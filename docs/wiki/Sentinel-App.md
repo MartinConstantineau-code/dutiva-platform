@@ -25,7 +25,7 @@ enforcement. Those capabilities require implementation, verification and
 client grants before use; they are not shipped today.
 
 The backend now carries the inert managed-authority boundary
-(migrations 0015–0062): one-use enrollment invitations, exact-retry enrollment
+(migrations 0015–0063): one-use enrollment invitations, exact-retry enrollment
 reconciliation bound to the consuming invitation, device public-key binding,
 authenticated individual grants, exact parameter-bearing digest-bound plans,
 an immutable policy registry whose sole inert schema is the disposable
@@ -209,7 +209,15 @@ pending deletion, matching invitation issuance. Migration 0062 adds the
 terminal managed-offboarding fact to that snapshot so the product never
 offers to reopen an authority record the database has made terminal. The snapshot carries no
 invitation secret, token digest, public/private key, parameters or execution
-capability, and it is never device, network or execution proof.
+capability, and it is never device, network or execution proof. Migration 0063
+adds the separate administrator-only managed-plan review read model: bounded
+keyset pages of exact immutable plan rows, parameter bytes and digests,
+membership-scoped actor/enrollment/grant/approval references, enrollment/grant
+expiry and revocation facts, approval, withdrawal and review-reservation facts. It intentionally carries no auth user
+identifier, invitation secret, token digest or device key material. It is raw
+database evidence for review surfaces only: it authorizes nothing by itself and
+is never command admission, network delivery, device execution, rollback or
+connectivity proof.
 
 The execution-side capabilities remain inert prerequisites, not production
 integration. Still absent are

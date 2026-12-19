@@ -167,6 +167,31 @@ select pg_temp.eq((select string_agg(n.nspname || '.' || p.proname || ':' || p.p
   'public.sentinel_managed_enrollment_status:s sentinel_private.sentinel_managed_enrollment_status:s',
   'managed enrollment status is explicitly stable in both wrapper and implementation');
 select pg_temp.eq(has_function_privilege('authenticated',
+  'public.sentinel_managed_plan_page(uuid,uuid,bigint,uuid,integer)','execute'), true,
+  'an authenticated administrator may read managed plan review evidence');
+select pg_temp.eq(has_function_privilege('anon',
+  'public.sentinel_managed_plan_page(uuid,uuid,bigint,uuid,integer)','execute'), false,
+  'an anonymous caller cannot read managed plan review evidence');
+select pg_temp.eq(has_function_privilege('service_role',
+  'public.sentinel_managed_plan_page(uuid,uuid,bigint,uuid,integer)','execute'), false,
+  'the broad service role cannot read managed plan review evidence');
+select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
+  'public.sentinel_managed_plan_page(uuid,uuid,bigint,uuid,integer)','execute'), false,
+  'the dispatcher cannot read administrator plan review evidence');
+select pg_temp.eq(has_function_privilege('sentinel_audit_exporter',
+  'public.sentinel_managed_plan_page(uuid,uuid,bigint,uuid,integer)','execute'), false,
+  'the audit exporter cannot read administrator plan review evidence');
+select pg_temp.eq((select string_agg(n.nspname || '.' || p.proname || ':' || p.provolatile::text, ' ' order by n.nspname)
+  from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  where n.nspname in ('public','sentinel_private')
+    and p.proname='sentinel_managed_plan_page'),
+  'public.sentinel_managed_plan_page:s sentinel_private.sentinel_managed_plan_page:s',
+  'managed plan review reads are explicitly stable in both wrapper and implementation');
+select pg_temp.eq((select count(*)::int from pg_catalog.pg_indexes
+  where schemaname='public' and tablename='sentinel_managed_plans'
+    and indexname='sentinel_managed_plans_review_page'), 1,
+  'managed plan review paging has its tenant asset cursor index');
+select pg_temp.eq(has_function_privilege('authenticated',
   'public.sentinel_managed_consume_invite(uuid,uuid,uuid,text,text)','execute'), false,
   'a client cannot consume its own invitation proof');
 select pg_temp.eq(has_function_privilege('service_role',
@@ -1755,6 +1780,330 @@ select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'managed_plan
 select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'managed_plan',:'ada',:'managed_parameters_digest'),
   'already_reserved', 'the same plan is not reserved twice');
 
+-- The administrator's review read model is exact, bounded and tenant-scoped.
+-- It is a raw evidence snapshot for review surfaces, not permission to execute.
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select pg_temp.managed_firewall_parameters(41901,41902) as review_parameters_hex,
+  encode(extensions.digest(decode(pg_temp.managed_firewall_parameters(41901,41902),'hex'),'sha256'),'hex')
+    as review_parameters_digest \gset
+select public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
+  :'review_parameters_hex',:'review_parameters_digest',now()+interval '19 minutes') as review_pending_plan \gset
+select pg_temp.eq(:'review_pending_plan'::uuid is not null,true,
+  'a distinct managed-plan fixture exists for review reads');
+reset role;
+insert into public.sentinel_assets (organization_id, kind, identifier, created_by)
+  values (:'maple','host','198.51.100.217',:'ada') returning id as review_revoked_host \gset
+insert into public.sentinel_managed_enrollments
+  (id,organization_id,asset_id,key_fingerprint,public_key_hex,enrolled_by,created_at,expires_at)
+  values ('00000000-0000-0000-0000-00000000f101',:'maple',:'review_revoked_host',
+    encode(extensions.digest(decode(repeat('7',64),'hex'),'sha256'),'hex'),repeat('7',64),
+    :'ada',now()-interval '1 hour',now()+interval '1 hour');
+insert into public.sentinel_managed_enrollment_revocations
+  (organization_id,asset_id,enrollment_id,revoked_by,created_at)
+  values (:'maple',:'review_revoked_host','00000000-0000-0000-0000-00000000f101',
+    :'ada',now()-interval '30 minutes');
+insert into public.sentinel_managed_grants
+  (id,organization_id,asset_id,enrollment_id,actor_id,granted_by,
+   capability,policy_version,created_at,expires_at)
+  values ('00000000-0000-0000-0000-00000000f102',:'maple',:'review_revoked_host',
+    '00000000-0000-0000-0000-00000000f101',:'ada',:'ada','host_firewall',1,
+    now()-interval '50 minutes',now()+interval '30 minutes');
+insert into public.sentinel_managed_grant_revocations
+  (organization_id,asset_id,enrollment_id,grant_id,revoked_by,created_at)
+  values (:'maple',:'review_revoked_host','00000000-0000-0000-0000-00000000f101',
+    '00000000-0000-0000-0000-00000000f102',:'ada',now()-interval '20 minutes');
+insert into public.sentinel_managed_plans
+  (id,organization_id,asset_id,enrollment_id,grant_id,actor_id,
+   capability,policy_version,parameters,parameters_digest,created_at,expires_at)
+  values ('00000000-0000-0000-0000-00000000f103',:'maple',:'review_revoked_host',
+    '00000000-0000-0000-0000-00000000f101','00000000-0000-0000-0000-00000000f102',
+    :'ada','host_firewall',1,decode(pg_temp.managed_firewall_parameters(41911,41912),'hex'),
+    encode(extensions.digest(decode(pg_temp.managed_firewall_parameters(41911,41912),'hex'),'sha256'),'hex'),
+    now()-interval '10 minutes',now()+interval '10 minutes');
+select (select pg_catalog.floor(extract(epoch from created_at) * 1000000)::bigint
+    from public.sentinel_managed_enrollment_revocations
+   where organization_id=:'maple' and enrollment_id='00000000-0000-0000-0000-00000000f101')
+    as review_enrollment_revoked_epoch,
+  (select pg_catalog.floor(extract(epoch from created_at) * 1000000)::bigint
+    from public.sentinel_managed_grant_revocations
+   where organization_id=:'maple' and grant_id='00000000-0000-0000-0000-00000000f102')
+    as review_grant_revoked_epoch,
+  (select pg_catalog.floor(extract(epoch from expires_at) * 1000000)::bigint
+    from public.sentinel_managed_enrollments
+   where id='00000000-0000-0000-0000-00000000f101')
+    as review_enrollment_expiry_epoch,
+  (select pg_catalog.floor(extract(epoch from expires_at) * 1000000)::bigint
+    from public.sentinel_managed_grants
+   where id='00000000-0000-0000-0000-00000000f102')
+    as review_grant_expiry_epoch \gset
+set role authenticated;
+select pg_temp.as_user(:'mia');
+select pg_temp.eq(public.sentinel_managed_plan_page(:'maple',:'host',null::bigint,null::uuid,1),
+  null::jsonb, 'an ordinary member cannot read managed plan review evidence');
+select pg_temp.as_user(:'eve');
+select pg_temp.eq(public.sentinel_managed_plan_page(:'maple',:'host',null::bigint,null::uuid,1),
+  null::jsonb, 'a foreign caller cannot read managed plan review evidence');
+select pg_temp.as_user(:'adam');
+select pg_temp.eq(public.sentinel_managed_plan_page(:'maple',:'dom',null::bigint,null::uuid,1),
+  null::jsonb, 'managed plan review evidence exists only for managed host and device assets');
+select pg_temp.eq(public.sentinel_managed_plan_page(:'maple',:'host',null::bigint,null::uuid,0),
+  null::jsonb, 'a zero managed-plan review page size is refused');
+select pg_temp.eq(public.sentinel_managed_plan_page(:'maple',:'host',null::bigint,null::uuid,21),
+  null::jsonb, 'managed-plan review pages are bounded at twenty rows');
+select pg_temp.eq(public.sentinel_managed_plan_page(:'maple',:'host',null::bigint,gen_random_uuid(),1),
+  null::jsonb, 'a managed-plan review cursor requires its timestamp half');
+select pg_temp.eq(public.sentinel_managed_plan_page(:'maple',:'host',1,null::uuid,1),
+  null::jsonb, 'a managed-plan review cursor requires its identifier half');
+select pg_temp.eq(public.sentinel_managed_plan_page(:'maple',:'host',9223372036854775807,gen_random_uuid(),1),
+  null::jsonb, 'an unrepresentable managed-plan review cursor is refused without erroring');
+
+with page as (
+  select public.sentinel_managed_plan_page(:'maple',:'review_revoked_host',null::bigint,null::uuid,1) as j
+)
+select pg_temp.eq((select (j->'rows'->0->>'enrollment_revoked_at_epoch_microseconds')::bigint from page),
+  :'review_enrollment_revoked_epoch'::bigint,
+  'managed-plan review carries exact enrollment-revocation evidence');
+with page as (
+  select public.sentinel_managed_plan_page(:'maple',:'review_revoked_host',null::bigint,null::uuid,1) as j
+)
+select pg_temp.eq((select (j->'rows'->0->>'grant_revoked_at_epoch_microseconds')::bigint from page),
+  :'review_grant_revoked_epoch'::bigint,
+  'managed-plan review carries exact grant-revocation evidence');
+with page as (
+  select public.sentinel_managed_plan_page(:'maple',:'review_revoked_host',null::bigint,null::uuid,1) as j
+)
+select pg_temp.eq((select (j->'rows'->0->>'enrollment_expires_at_epoch_microseconds')::bigint from page),
+  :'review_enrollment_expiry_epoch'::bigint,
+  'managed-plan review carries exact enrollment-expiry evidence');
+with page as (
+  select public.sentinel_managed_plan_page(:'maple',:'review_revoked_host',null::bigint,null::uuid,1) as j
+)
+select pg_temp.eq((select (j->'rows'->0->>'grant_expires_at_epoch_microseconds')::bigint from page),
+  :'review_grant_expiry_epoch'::bigint,
+  'managed-plan review carries exact grant-expiry evidence');
+
+with page as (
+  select public.sentinel_managed_plan_page(:'maple',:'host',null::bigint,null::uuid,1) as j
+)
+select j->>'next_before_created_at_epoch_microseconds' as review_cursor_epoch,
+  j->>'next_before_id' as review_cursor_id,
+  j->'rows'->0->>'plan_id' as review_first_plan
+  from page \gset
+
+with page as (
+  select public.sentinel_managed_plan_page(:'maple',:'host',
+    :'review_cursor_epoch'::bigint,:'review_cursor_id'::uuid,1) as j
+)
+select j->>'next_before_created_at_epoch_microseconds' as review_cursor2_epoch,
+  j->>'next_before_id' as review_cursor2_id,
+  j->'rows'->0->>'plan_id' as review_second_plan
+  from page \gset
+
+select pg_temp.eq((select count(*)::int from jsonb_each(
+    public.sentinel_managed_plan_page(:'maple',:'host',null::bigint,null::uuid,1))), 10,
+  'a managed-plan review page has exactly its reviewed metadata fields');
+select pg_temp.eq((public.sentinel_managed_plan_page(:'maple',:'host',null::bigint,null::uuid,1))->>'read_version',
+  '1', 'the managed-plan review read model carries its exact version');
+select pg_temp.eq((public.sentinel_managed_plan_page(:'maple',:'host',null::bigint,null::uuid,1))->>'organization_id',
+  :'maple', 'the managed-plan review page echoes its tenant');
+select pg_temp.eq((public.sentinel_managed_plan_page(:'maple',:'host',null::bigint,null::uuid,1))->>'asset_id',
+  :'host', 'the managed-plan review page echoes its asset');
+select pg_temp.eq((public.sentinel_managed_plan_page(:'maple',:'host',null::bigint,null::uuid,1))->>'limit',
+  '1', 'the managed-plan review page echoes its bound');
+select pg_temp.eq((public.sentinel_managed_plan_page(:'maple',:'host',null::bigint,null::uuid,1))->>'has_more',
+  'true', 'the first managed-plan review page continues');
+select pg_temp.eq((select pg_catalog.jsonb_array_length(
+    (public.sentinel_managed_plan_page(:'maple',:'host',null::bigint,null::uuid,1))->'rows')), 1,
+  'a bounded managed-plan review page returns exactly its requested row count');
+select pg_temp.eq((public.sentinel_managed_plan_page(:'maple',:'host',
+    :'review_cursor_epoch'::bigint,:'review_cursor_id'::uuid,1))->>'before_created_at_epoch_microseconds',
+  :'review_cursor_epoch', 'the second managed-plan review page echoes its exact cursor timestamp');
+select pg_temp.eq((public.sentinel_managed_plan_page(:'maple',:'host',
+    :'review_cursor_epoch'::bigint,:'review_cursor_id'::uuid,1))->>'before_id',
+  :'review_cursor_id', 'the second managed-plan review page echoes its exact cursor identifier');
+select pg_temp.eq((public.sentinel_managed_plan_page(:'maple',:'host',
+    :'review_cursor_epoch'::bigint,:'review_cursor_id'::uuid,1))->>'has_more',
+  'true', 'the second managed-plan review page continues to the oldest fixture row');
+select pg_temp.eq((public.sentinel_managed_plan_page(:'maple',:'host',
+    :'review_cursor_epoch'::bigint,:'review_cursor_id'::uuid,1))->'rows'->0->>'plan_id'
+    is distinct from :'review_first_plan', true,
+  'managed-plan review keyset paging does not repeat its boundary row');
+select pg_temp.eq((public.sentinel_managed_plan_page(:'maple',:'host',
+    :'review_cursor2_epoch'::bigint,:'review_cursor2_id'::uuid,1))->>'has_more',
+  'false', 'the third managed-plan review page is terminal');
+select pg_temp.eq((public.sentinel_managed_plan_page(:'maple',:'host',
+    :'review_cursor2_epoch'::bigint,:'review_cursor2_id'::uuid,1))->'rows'->0->>'plan_id'
+    is distinct from :'review_first_plan', true,
+  'the terminal managed-plan review page does not repeat the first row');
+select pg_temp.eq((public.sentinel_managed_plan_page(:'maple',:'host',
+    :'review_cursor2_epoch'::bigint,:'review_cursor2_id'::uuid,1))->'rows'->0->>'plan_id'
+    is distinct from :'review_second_plan', true,
+  'the terminal managed-plan review page does not repeat the second row');
+
+with page_rows as (
+  select value from pg_catalog.jsonb_array_elements(
+    (public.sentinel_managed_plan_page(:'maple',:'host',null::bigint,null::uuid,1))->'rows') value
+  union all
+  select value from pg_catalog.jsonb_array_elements(
+    (public.sentinel_managed_plan_page(:'maple',:'host',
+      :'review_cursor_epoch'::bigint,:'review_cursor_id'::uuid,1))->'rows') value
+  union all
+  select value from pg_catalog.jsonb_array_elements(
+    (public.sentinel_managed_plan_page(:'maple',:'host',
+      :'review_cursor2_epoch'::bigint,:'review_cursor2_id'::uuid,1))->'rows') value
+)
+select pg_temp.eq((select count(distinct value->>'plan_id')::int from page_rows), 3,
+  'the three managed-plan review pages carry three distinct plans');
+with page_rows as (
+  select value from pg_catalog.jsonb_array_elements(
+    (public.sentinel_managed_plan_page(:'maple',:'host',null::bigint,null::uuid,1))->'rows') value
+  union all
+  select value from pg_catalog.jsonb_array_elements(
+    (public.sentinel_managed_plan_page(:'maple',:'host',
+      :'review_cursor_epoch'::bigint,:'review_cursor_id'::uuid,1))->'rows') value
+  union all
+  select value from pg_catalog.jsonb_array_elements(
+    (public.sentinel_managed_plan_page(:'maple',:'host',
+      :'review_cursor2_epoch'::bigint,:'review_cursor2_id'::uuid,1))->'rows') value
+)
+select pg_temp.eq((select count(*)::int from page_rows
+  where value->>'plan_id' in (:'managed_plan',:'managed_plan_later_expiry',:'review_pending_plan')), 3,
+  'managed-plan review pages carry exactly the fixture plans');
+with page_rows as (
+  select value from pg_catalog.jsonb_array_elements(
+    (public.sentinel_managed_plan_page(:'maple',:'host',null::bigint,null::uuid,1))->'rows') value
+  union all
+  select value from pg_catalog.jsonb_array_elements(
+    (public.sentinel_managed_plan_page(:'maple',:'host',
+      :'review_cursor_epoch'::bigint,:'review_cursor_id'::uuid,1))->'rows') value
+  union all
+  select value from pg_catalog.jsonb_array_elements(
+    (public.sentinel_managed_plan_page(:'maple',:'host',
+      :'review_cursor2_epoch'::bigint,:'review_cursor2_id'::uuid,1))->'rows') value
+)
+select pg_temp.eq((select count(*)::int from page_rows
+  where (select count(*)::int from jsonb_each(value)) <> 24), 0,
+  'every managed-plan review row has exactly its reviewed evidence fields');
+with page_rows as (
+  select value from pg_catalog.jsonb_array_elements(
+    (public.sentinel_managed_plan_page(:'maple',:'host',null::bigint,null::uuid,1))->'rows') value
+  union all
+  select value from pg_catalog.jsonb_array_elements(
+    (public.sentinel_managed_plan_page(:'maple',:'host',
+      :'review_cursor_epoch'::bigint,:'review_cursor_id'::uuid,1))->'rows') value
+  union all
+  select value from pg_catalog.jsonb_array_elements(
+    (public.sentinel_managed_plan_page(:'maple',:'host',
+      :'review_cursor2_epoch'::bigint,:'review_cursor2_id'::uuid,1))->'rows') value
+)
+select pg_temp.eq((select count(*)::int from page_rows
+  where exists (select 1 from jsonb_each(value)
+    where key in ('auth_user_id','user_id','token','token_digest','private_key','public_key_hex','key_fingerprint'))), 0,
+  'managed-plan review rows carry no auth identifiers, secrets or device key material');
+with page_rows as (
+  select value from pg_catalog.jsonb_array_elements(
+    (public.sentinel_managed_plan_page(:'maple',:'host',null::bigint,null::uuid,1))->'rows') value
+  union all
+  select value from pg_catalog.jsonb_array_elements(
+    (public.sentinel_managed_plan_page(:'maple',:'host',
+      :'review_cursor_epoch'::bigint,:'review_cursor_id'::uuid,1))->'rows') value
+  union all
+  select value from pg_catalog.jsonb_array_elements(
+    (public.sentinel_managed_plan_page(:'maple',:'host',
+      :'review_cursor2_epoch'::bigint,:'review_cursor2_id'::uuid,1))->'rows') value
+), target as (
+  select value from page_rows where value->>'plan_id'=:'managed_plan'
+)
+select pg_temp.eq((select value->>'parameters_hex' from target), :'managed_parameters_hex',
+  'the approved managed-plan row carries exact parameter bytes');
+with page_rows as (
+  select value from pg_catalog.jsonb_array_elements(
+    (public.sentinel_managed_plan_page(:'maple',:'host',null::bigint,null::uuid,1))->'rows') value
+  union all
+  select value from pg_catalog.jsonb_array_elements(
+    (public.sentinel_managed_plan_page(:'maple',:'host',
+      :'review_cursor_epoch'::bigint,:'review_cursor_id'::uuid,1))->'rows') value
+  union all
+  select value from pg_catalog.jsonb_array_elements(
+    (public.sentinel_managed_plan_page(:'maple',:'host',
+      :'review_cursor2_epoch'::bigint,:'review_cursor2_id'::uuid,1))->'rows') value
+), target as (
+  select value from page_rows where value->>'plan_id'=:'managed_plan'
+)
+select pg_temp.eq((select value->>'parameters_digest' from target), :'managed_parameters_digest',
+  'the approved managed-plan row carries its exact parameter digest');
+with page_rows as (
+  select value from pg_catalog.jsonb_array_elements(
+    (public.sentinel_managed_plan_page(:'maple',:'host',null::bigint,null::uuid,1))->'rows') value
+  union all
+  select value from pg_catalog.jsonb_array_elements(
+    (public.sentinel_managed_plan_page(:'maple',:'host',
+      :'review_cursor_epoch'::bigint,:'review_cursor_id'::uuid,1))->'rows') value
+  union all
+  select value from pg_catalog.jsonb_array_elements(
+    (public.sentinel_managed_plan_page(:'maple',:'host',
+      :'review_cursor2_epoch'::bigint,:'review_cursor2_id'::uuid,1))->'rows') value
+), target as (
+  select value from page_rows where value->>'plan_id'=:'managed_plan'
+)
+select pg_temp.eq((select value->>'approval_id' from target), :'managed_approval',
+  'the approved managed-plan row carries exact approval evidence');
+with page_rows as (
+  select value from pg_catalog.jsonb_array_elements(
+    (public.sentinel_managed_plan_page(:'maple',:'host',null::bigint,null::uuid,1))->'rows') value
+  union all
+  select value from pg_catalog.jsonb_array_elements(
+    (public.sentinel_managed_plan_page(:'maple',:'host',
+      :'review_cursor_epoch'::bigint,:'review_cursor_id'::uuid,1))->'rows') value
+  union all
+  select value from pg_catalog.jsonb_array_elements(
+    (public.sentinel_managed_plan_page(:'maple',:'host',
+      :'review_cursor2_epoch'::bigint,:'review_cursor2_id'::uuid,1))->'rows') value
+), target as (
+  select value from page_rows where value->>'plan_id'=:'managed_plan'
+)
+select pg_temp.eq((select value->>'approved_by_membership_id' from target),
+  (select id::text from public.organization_members where organization_id=:'maple' and user_id=:'adam'),
+  'the approved managed-plan row names the approver membership without an auth identifier');
+with page_rows as (
+  select value from pg_catalog.jsonb_array_elements(
+    (public.sentinel_managed_plan_page(:'maple',:'host',null::bigint,null::uuid,1))->'rows') value
+  union all
+  select value from pg_catalog.jsonb_array_elements(
+    (public.sentinel_managed_plan_page(:'maple',:'host',
+      :'review_cursor_epoch'::bigint,:'review_cursor_id'::uuid,1))->'rows') value
+  union all
+  select value from pg_catalog.jsonb_array_elements(
+    (public.sentinel_managed_plan_page(:'maple',:'host',
+      :'review_cursor2_epoch'::bigint,:'review_cursor2_id'::uuid,1))->'rows') value
+), target as (
+  select value from page_rows where value->>'plan_id'=:'managed_plan'
+)
+select pg_temp.eq((select value ? 'review_reserved_at_epoch_microseconds' from target), true,
+  'the approved managed-plan row carries review-reservation evidence');
+with page_rows as (
+  select value from pg_catalog.jsonb_array_elements(
+    (public.sentinel_managed_plan_page(:'maple',:'host',null::bigint,null::uuid,1))->'rows') value
+  union all
+  select value from pg_catalog.jsonb_array_elements(
+    (public.sentinel_managed_plan_page(:'maple',:'host',
+      :'review_cursor_epoch'::bigint,:'review_cursor_id'::uuid,1))->'rows') value
+  union all
+  select value from pg_catalog.jsonb_array_elements(
+    (public.sentinel_managed_plan_page(:'maple',:'host',
+      :'review_cursor2_epoch'::bigint,:'review_cursor2_id'::uuid,1))->'rows') value
+), target as (
+  select value from page_rows where value->>'plan_id'=:'review_pending_plan'
+)
+select pg_temp.eq((select coalesce(value->>'approval_id','null') || ':' ||
+    coalesce(value->>'review_reserved_at_epoch_microseconds','null') || ':' ||
+    coalesce(value->>'approval_withdrawn_at_epoch_microseconds','null') from target),
+  'null:null:null', 'the pending managed-plan row has no approval, withdrawal or review-reservation evidence');
+set role service_role;
+select pg_temp.as_user('');
+
+
 -- ── Inert proof-bound command admission and receipts ───────────────────────
 -- SQL exercises the database boundary with shaped fixture signatures only. It
 -- does not verify Ed25519. Signer key IDs and fingerprints are now checked
@@ -2973,7 +3322,7 @@ select pg_temp.eq((select withdrawn_at is not null and withdrawn_by=:'ada'
 -- The rows prove only which database boundary outcomes were recorded; they do
 -- not prove network dispatch or execution.
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 217,
+  where organization_id=:'maple'), 218,
   'every dispatcher, grant-administration, plan-administration and enrollment-lifecycle outcome in the regression is audited once');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
   where organization_id=:'maple' and action='issue_grant' and outcome='issued'), 1,
@@ -3043,7 +3392,7 @@ select pg_temp.eq((select detail->>'evidence_grant_id' from public.sentinel_mana
   where organization_id=:'maple' and action='revoke_grant' and outcome='revoked'), :'managed_grant',
   'the grant-revocation audit references its durable authority evidence');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple' and action='create_plan' and outcome='created'), 10,
+  where organization_id=:'maple' and action='create_plan' and outcome='created'), 11,
   'every accepted managed plan creation is audited once');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
   where organization_id=:'maple' and action='create_plan' and outcome='already_created'), 1,
@@ -3052,7 +3401,7 @@ select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_event
   where organization_id=:'maple' and action='create_plan' and outcome='refused'), 18,
   'every refused managed plan creation is audited');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple' and action='create_plan' and actor_role='tenant_admin'), 27,
+  where organization_id=:'maple' and action='create_plan' and actor_role='tenant_admin'), 28,
   'plan-creation audit rows performed by owners or admins name the tenant-admin actor class');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
   where organization_id=:'maple' and action='create_plan' and actor_role='tenant_member'), 1,
@@ -3650,7 +3999,7 @@ select pg_temp.eq(pg_catalog.jsonb_array_length((:'audit_empty_page')::jsonb->'r
 select pg_temp.eq((:'audit_empty_page')::jsonb->>'has_more', 'false',
   'an audit export beyond the chain is complete');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 217,
+  where organization_id=:'maple'), 218,
   'audit export does not append or remove evidence');
 
 -- A completeness anchor is the only audit row the machine exporter may write.
@@ -3675,7 +4024,7 @@ select pg_temp.eq((:'audit_anchor_retry')::jsonb->>'row_hash',
   (:'audit_anchor_first')::jsonb->>'row_hash',
   'an exact audit-anchor retry returns the original anchor hash');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 218,
+  where organization_id=:'maple'), 219,
   'the retry-safe audit anchor appends exactly one row');
 select pg_temp.eq((select string_agg(key,' ' order by key)
   from pg_catalog.jsonb_object_keys((:'audit_anchor_first')::jsonb) as keys(key)),
@@ -3718,7 +4067,7 @@ select pg_temp.eq((:'audit_anchor_newer')::jsonb->>'appended', 'true',
 select pg_temp.eq((:'audit_anchor_newer')::jsonb->>'sequence' <> (:'audit_anchor_first')::jsonb->>'sequence',
   true, 'the newer audit anchor is a new chain row');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 220,
+  where organization_id=:'maple'), 221,
   'the newer audit anchor appends one row after the intervening evidence');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events e
   join public.sentinel_managed_audit_events prior

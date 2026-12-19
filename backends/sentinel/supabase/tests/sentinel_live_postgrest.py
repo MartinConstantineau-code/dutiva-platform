@@ -30,6 +30,11 @@ JWT_SECRET = "disposable-sentinel-live-secret-32b"
 USER = "00000000-0000-0000-0000-000000000001"
 FOREIGN_ASSET = "00000000-0000-0000-0000-0000000000a0"
 ENROLLMENT = "00000000-0000-0000-0000-0000000000e1"
+GRANT = "00000000-0000-0000-0000-0000000000b1"
+PLAN_APPROVED = "00000000-0000-0000-0000-0000000000c1"
+PLAN_PENDING = "00000000-0000-0000-0000-0000000000c2"
+APPROVAL = "00000000-0000-0000-0000-0000000000d1"
+FOREIGN_USER = "00000000-0000-0000-0000-000000000009"
 
 
 def free_port():
@@ -129,6 +134,30 @@ def jwt(role, sub=None):
 
 def member_jwt():
     return jwt("authenticated", USER)
+
+
+def firewall_payload(service, management):
+    return (
+        "DUTIVA-SENTINEL-HOST-FIREWALL-V1\n"
+        "loopback_service_drop\n"
+        f"service_port={service}\n"
+        f"management_port={management}\n"
+    ).encode()
+
+
+def rpc(name, payload, token):
+    req = urllib.request.Request(
+        f"http://127.0.0.1:{REST_PORT}/rpc/{name}",
+        data=json.dumps(payload, separators=(",", ":")).encode(),
+        method="POST",
+        headers={
+            "authorization": f"Bearer {token}",
+            "apikey": "disposable-anon-key",
+            "content-type": "application/json",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=15) as response:
+        return json.loads(response.read())
 
 
 def run(args, **kwargs):
@@ -247,6 +276,36 @@ def main():
             encode(extensions.digest(decode(repeat('f',64),'hex'),'sha256'),'hex'),repeat('f',64),
             '{USER}',now()-interval '1 day',now()+interval '29 days');
         """)
+        approved_payload = firewall_payload(43101, 43102)
+        pending_payload = firewall_payload(43111, 43112)
+        approved_hex = approved_payload.hex()
+        pending_hex = pending_payload.hex()
+        approved_digest = hashlib.sha256(approved_payload).hexdigest()
+        pending_digest = hashlib.sha256(pending_payload).hexdigest()
+        psql(pg_port, f"""
+          insert into public.sentinel_managed_grants
+            (id,organization_id,asset_id,enrollment_id,actor_id,granted_by,
+             capability,policy_version,created_at,expires_at)
+          values ('{GRANT}','{org}','{asset}','{ENROLLMENT}','{USER}','{USER}',
+            'host_firewall',1,now()-interval '3 minutes',now()+interval '30 minutes');
+          insert into public.sentinel_managed_plans
+            (id,organization_id,asset_id,enrollment_id,grant_id,actor_id,
+             capability,policy_version,parameters,parameters_digest,created_at,expires_at)
+          values
+            ('{PLAN_APPROVED}','{org}','{asset}','{ENROLLMENT}','{GRANT}','{USER}',
+             'host_firewall',1,decode('{approved_hex}','hex'),'{approved_digest}',
+             now()-interval '2 minutes',now()+interval '20 minutes'),
+            ('{PLAN_PENDING}','{org}','{asset}','{ENROLLMENT}','{GRANT}','{USER}',
+             'host_firewall',1,decode('{pending_hex}','hex'),'{pending_digest}',
+             now()-interval '1 minute',now()+interval '19 minutes');
+          insert into public.sentinel_managed_approvals
+            (id,organization_id,asset_id,enrollment_id,plan_id,approved_by,created_at,expires_at)
+          values ('{APPROVAL}','{org}','{asset}','{ENROLLMENT}','{PLAN_APPROVED}',
+            '{USER}',now()-interval '90 seconds',now()+interval '10 minutes');
+          insert into public.sentinel_managed_review_reservations
+            (organization_id,plan_id,actor_id,parameters_digest,reserved_at)
+          values ('{org}','{PLAN_APPROVED}','{USER}','{approved_digest}',now()-interval '80 seconds');
+        """)
         test_env["SENTINEL_LIVE_ASSET"] = asset
         test_env["SENTINEL_LIVE_ENROLLMENT"] = ENROLLMENT
         audit_export_path = tempdir / "sentinel-managed-audit-export.json"
@@ -287,6 +346,60 @@ def main():
         assert offboardings == "1", (offboardings, second)
         assert archived == "t", (archived, second)
         assert audit == "offboarded>already_offboarded", (audit, second)
+        first_page = rpc("sentinel_managed_plan_page", {
+            "p_org": org,
+            "p_asset": asset,
+            "p_before_created_at_epoch_microseconds": None,
+            "p_before_id": None,
+            "p_limit": 1,
+        }, member_jwt())
+        assert len(first_page) == 10, first_page
+        assert first_page["read_version"] == 1, first_page
+        assert first_page["organization_id"] == org, first_page
+        assert first_page["asset_id"] == asset, first_page
+        assert first_page["limit"] == 1, first_page
+        assert first_page["has_more"] is True, first_page
+        assert len(first_page["rows"]) == 1, first_page
+        first_row = first_page["rows"][0]
+        assert first_row["plan_id"] == PLAN_PENDING, first_page
+        assert len(first_row) == 24, first_row
+        cursor_epoch = first_page["next_before_created_at_epoch_microseconds"]
+        cursor_id = first_page["next_before_id"]
+        assert isinstance(cursor_epoch, int) and cursor_epoch > 0, first_page
+        assert cursor_id == PLAN_PENDING, first_page
+        second_page = rpc("sentinel_managed_plan_page", {
+            "p_org": org,
+            "p_asset": asset,
+            "p_before_created_at_epoch_microseconds": cursor_epoch,
+            "p_before_id": cursor_id,
+            "p_limit": 1,
+        }, member_jwt())
+        assert second_page["before_created_at_epoch_microseconds"] == cursor_epoch, second_page
+        assert second_page["before_id"] == cursor_id, second_page
+        assert second_page["has_more"] is False, second_page
+        assert len(second_page["rows"]) == 1, second_page
+        second_row = second_page["rows"][0]
+        assert second_row["plan_id"] == PLAN_APPROVED, second_page
+        assert second_row["parameters_hex"] == approved_hex, second_row
+        assert second_row["parameters_digest"] == approved_digest, second_row
+        assert second_row["approval_id"] == APPROVAL, second_row
+        assert second_row["approved_by_membership_id"], second_row
+        assert second_row["approval_withdrawn_at_epoch_microseconds"] is None, second_row
+        assert isinstance(second_row["review_reserved_at_epoch_microseconds"], int), second_row
+        assert first_row["approval_id"] is None, first_row
+        assert first_row["parameters_hex"] == pending_hex, first_row
+        forbidden = {"auth_user_id", "user_id", "token", "token_digest", "private_key", "public_key_hex", "key_fingerprint"}
+        assert not forbidden.intersection(first_row), first_row
+        assert not forbidden.intersection(second_row), second_row
+        foreign_page = rpc("sentinel_managed_plan_page", {
+            "p_org": org,
+            "p_asset": asset,
+            "p_before_created_at_epoch_microseconds": None,
+            "p_before_id": None,
+            "p_limit": 1,
+        }, jwt("authenticated", FOREIGN_USER))
+        assert foreign_page is None, foreign_page
+        print("SENTINEL LIVE MANAGED PLAN READ PASSED")
         verified = subprocess.run(
             [sys.executable, str(ROOT / "tool" / "sentinel_audit_verify.py"), str(audit_export_path)],
             text=True,

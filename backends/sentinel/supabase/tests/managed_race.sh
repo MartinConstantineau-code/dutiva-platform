@@ -319,6 +319,47 @@ if [ "$plan_successes" != "4" ] || [ "$plan_unique" != "1" ] || [ "$created_audi
   echo "managed plan-creation race failed: $plan_successes successes, $plan_unique unique, $created_audit created audits, $already_created_audit retry audits" >&2
   exit 1
 fi
+
+# A keyset review page stays exact while another session commits a newer plan:
+# the insertion must not duplicate the boundary row or hide the older row. The
+# second-page readers race the writer, but the cursor ordering makes either
+# serialization produce the same terminal page.
+page_newer_payload=$(firewall_payload_hex 45003)
+page_newer_digest=$(payload_digest "$page_newer_payload")
+page_newer=$(psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select coalesce(public.sentinel_managed_create_plan('$org','$asset','$enrollment','$grant','$page_newer_payload','$page_newer_digest',now()+interval '20 minutes')::text,'')" | tail -1)
+if ! printf '%s' "$page_newer" | grep -Eq '^[0-9a-f-]{36}$'; then
+  echo "managed plan-read fixture could not create its newer plan" >&2
+  exit 1
+fi
+page_first_line=$(psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); with page as (select public.sentinel_managed_plan_page('$org','$asset',null::bigint,null::uuid,1) j) select (j->'rows'->0->>'plan_id') || '|' || (j->>'next_before_created_at_epoch_microseconds') || '|' || (j->>'next_before_id') from page" | tail -1)
+IFS='|' read -r page_first_plan page_cursor_epoch page_cursor_id <<<"$page_first_line"
+if [ "$page_first_plan" != "$page_newer" ] || ! printf '%s' "$page_cursor_epoch" | grep -Eq '^[0-9]+$' || ! printf '%s' "$page_cursor_id" | grep -Eq '^[0-9a-f-]{36}$'; then
+  echo "managed plan-read first page failed: $page_first_line" >&2
+  exit 1
+fi
+page_newest_payload=$(firewall_payload_hex 45004)
+page_newest_digest=$(payload_digest "$page_newest_payload")
+psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select public.sentinel_managed_create_plan('$org','$asset','$enrollment','$grant','$page_newest_payload','$page_newest_digest',now()+interval '20 minutes')"   | tail -1 >"$tmp/plan-read-insert" 2>"$tmp/plan-read-insert.err" &
+for i in 1 2 3 4; do
+  psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); with page as (select public.sentinel_managed_plan_page('$org','$asset','$page_cursor_epoch','$page_cursor_id',1) j) select (j->'rows'->0->>'plan_id') || '|' || (j->>'has_more') from page"     | tail -1 >"$tmp/plan-read-second-$i" 2>"$tmp/plan-read-second-$i.err" &
+done
+wait
+if grep -h . "$tmp"/{plan-read-insert,plan-read-second-{1,2,3,4}}.err >/dev/null 2>&1; then
+  echo "managed plan-read insertion race produced PostgreSQL errors" >&2
+  cat "$tmp"/{plan-read-insert,plan-read-second-{1,2,3,4}}.err >&2
+  exit 1
+fi
+for i in 1 2 3 4; do
+  if [ "$(cat "$tmp/plan-read-second-$i")" != "$plan|false" ]; then
+    echo "managed plan-read insertion race returned $(cat "$tmp/plan-read-second-$i"), want $plan|false" >&2
+    exit 1
+  fi
+done
+page_read_rows=$(psql -qAtc "select count(*) from public.sentinel_managed_plans where organization_id='$org' and asset_id='$asset'")
+if [ "$page_read_rows" != "3" ]; then
+  echo "managed plan-read insertion race stored $page_read_rows plans" >&2
+  exit 1
+fi
 approval_expiry=$(psql -qAtc "select now()+interval '10 minutes'")
 for i in 1 2 3 4; do
   psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select coalesce(public.sentinel_managed_approve_plan('$org','$plan','$plan_digest','$approval_expiry')::text,'')" \

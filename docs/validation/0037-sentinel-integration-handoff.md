@@ -1886,6 +1886,18 @@ prove network delivery, execution, rollback, uninstall, production archival
 credentials/scheduling/transport/retention, large-archive streaming,
 production deployment or physical devices.
 
+## 2026-12-19 managed-plan review read model
+
+Validation 0109 adds migration 0063, an administrator-only bounded keyset read
+model for exact managed-plan review evidence. It exposes immutable plan,
+parameter, policy, membership-scoped provenance, enrollment/grant expiry and
+revocation, approval, withdrawal and review-reservation facts without direct
+authority-table access, auth user identifiers, secrets or device key material.
+Disposable SQL, concurrent pagination, rollback and live PostgREST evidence
+passed. This is only the backend read-model prerequisite for plan approval
+surfaces: it is not core/binding/UI integration, an approval action surface,
+command admission, dispatch, execution, deployment or release authorization.
+
 ## Gate A — repositories and runners
 
 Obtain backend Developer access with permission to create a branch and MR,
@@ -1912,7 +1924,7 @@ A green fixture run does not permit native release.
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0062; no separate candidate SQL copy remains the source of truth. The
+0015–0063; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database
@@ -1925,7 +1937,7 @@ enrollment withdrawal. Migration transaction rollback/failure behavior is
 covered by the static migration contract and `managed_migration_rollback.sh`.
 Role inheritance, security-definer ownership/search paths, privileges,
 foreign-key lock behavior and Supabase API exposure are reviewed and pinned by
-catalog assertions through migration 0062. Gate B's disposable backend-transfer
+catalog assertions through migration 0063. Gate B's disposable backend-transfer
 review is therefore complete; it is not production migration, deployment or
 execution approval. Existing enrollment rows must never be silently migrated
 across incompatible key or proof formats.
@@ -2034,8 +2046,9 @@ first managed enrollment/invitation status, cancellation and revocation
 slice, including disposable tenant-isolation evidence. Validation 0107 adds
 client product control for terminal database-authority offboarding with exact
 retry and local archive reconciliation. Validation 0108 adds tenant-visible
-managed-audit export with client and independent hash-chain verification;
-it does not complete production archival credentials/scheduling/transport,
+managed-audit export with client and independent hash-chain verification.
+Validation 0109 adds only the backend read-model prerequisite for managed-plan
+approval surfaces; it does not complete production archival credentials/scheduling/transport,
 large-archive streaming, managed enrollment execution, plan approval
 surfaces, operator/native uninstall or offboarding recovery, signed updates
 or the physical/browser matrix. Connect independent verification to existing
