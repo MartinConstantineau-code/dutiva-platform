@@ -187,7 +187,16 @@ It starts empty; no app ships a demo in any build.
   object transfer before the core's serialized collection/item metadata pass,
   because the server admits an item record only after the manifest it names.
   An item still waiting for object bytes is pending work, not a blocker for
-  unrelated item records in that pass.
+  unrelated item records in that pass. Uploads follow ADR-0028's metered-network
+  rule: the app reports the current Network Information answer with each chunk,
+  and the core refuses an item strictly over 100 decimal MB with
+  `large_upload_waits` before chunk signing or object network use while the
+  network is metered. Settings has a bilingual per-device large-files control;
+  small independent items continue, manual sync says large files are waiting
+  rather than up to date, and the minute maintenance pass retries a deferred
+  upload when the network becomes unmetered. The rule applies to Dutiva-hosted
+  encrypted sync; the person's own S3-compatible storage remains their own
+  network/policy choice.
   That same serialized pass retries exact object cleanup for admitted item
   replacements and tombstones; live rows first use one bounded batched exact
   status read so ordinary first admissions do not each cost a mutation-shaped

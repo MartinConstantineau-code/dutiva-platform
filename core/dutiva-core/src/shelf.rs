@@ -700,6 +700,12 @@ const KEY_CHECK_PENDING: &str = "shelf_key_check_pending";
 
 /// The meta row that says the person agreed to keep PNGs as pixels.
 const PNG_PIXELS: &str = "shelf_png_pixels";
+/// The meta row that says hosted chunks for large items may use a metered
+/// network on this device.
+const LARGE_UPLOADS_ON_METERED: &str = "shelf_large_uploads_on_metered";
+/// ADR-0028's large-upload threshold, in decimal bytes as Library displays
+/// sizes. Strictly over this size waits for an unmetered network by default.
+pub(crate) const LARGE_UPLOAD_BYTES: u64 = 100_000_000;
 
 /// Hosted registration's durable exact-retry state. The ciphertext is made
 /// once before the first network call: a random nonce regenerated on retry
@@ -1408,7 +1414,9 @@ impl LibraryCore {
 
     /// Uploads or completes one sealed chunk for a `synced` item. The bytes
     /// are first proven to open to the keyed chunk id their file name claims;
-    /// corrupt local bytes are never certified to the hosted ledger.
+    /// corrupt local bytes are never certified to the hosted ledger. When the
+    /// network is metered, an item over 100 MB stops before signing or object
+    /// network use unless the person has allowed large uploads there.
     ///
     /// # Errors
     /// `InvalidShelf`: `bad_name`, `not_found`, `not_synced`, `not_supported`,
@@ -1416,8 +1424,15 @@ impl LibraryCore {
     /// `device_not_registered` before registration; `Offline` for an uncertain
     /// network/object effect; `Rejected` for the server's stable refusal; or a
     /// store/server failure.
-    pub fn library_hosted_put(&self, item_id: &str, name: &str, bytes: &[u8]) -> Result<()> {
-        self.borrow().library_hosted_put(item_id, name, bytes)
+    pub fn library_hosted_put(
+        &self,
+        item_id: &str,
+        name: &str,
+        bytes: &[u8],
+        unmetered: bool,
+    ) -> Result<()> {
+        self.borrow()
+            .library_hosted_put(item_id, name, bytes, unmetered)
     }
 
     /// Commits every fully uploaded hosted manifest. Commit is idempotent;
@@ -1807,6 +1822,15 @@ impl LibraryCore {
     /// `InvalidShelf("not_library")`; a store failure.
     pub fn shelf_set_png_pixels(&self, agreed: bool) -> Result<ShelfSettings> {
         self.borrow().shelf_set_png_pixels(agreed)
+    }
+
+    /// Records whether hosted chunks for items over 100 MB may upload on a
+    /// metered network from this device. Items already kept stay queued.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_library")`; a store failure.
+    pub fn shelf_set_large_uploads_on_metered(&self, allowed: bool) -> Result<ShelfSettings> {
+        self.borrow().shelf_set_large_uploads_on_metered(allowed)
     }
 
     /// A book's chapters in reading order, from its whole file: EPUB's
@@ -3118,15 +3142,29 @@ impl LibraryCoreRef<'_> {
 
     pub(crate) fn shelf_settings(&self) -> Result<ShelfSettings> {
         self.shelf_product()?;
+        let png_pixels = self.db().meta_get(PNG_PIXELS)?.as_deref() == Some("1");
+        let large_uploads_on_metered =
+            self.db().meta_get(LARGE_UPLOADS_ON_METERED)?.as_deref() == Some("1");
         Ok(ShelfSettings {
             can_transform: shelf_transform::CAN_ENCODE,
-            png_pixels: self.db().meta_get(PNG_PIXELS)?.as_deref() == Some("1"),
+            png_pixels,
+            large_uploads_on_metered,
         })
     }
 
     pub(crate) fn shelf_set_png_pixels(&self, agreed: bool) -> Result<ShelfSettings> {
         self.shelf_product()?;
         self.db().meta_set(PNG_PIXELS, agreed.then_some("1"))?;
+        self.shelf_settings()
+    }
+
+    pub(crate) fn shelf_set_large_uploads_on_metered(
+        &self,
+        allowed: bool,
+    ) -> Result<ShelfSettings> {
+        self.shelf_product()?;
+        self.db()
+            .meta_set(LARGE_UPLOADS_ON_METERED, allowed.then_some("1"))?;
         self.shelf_settings()
     }
 
@@ -5805,9 +5843,104 @@ mod tests {
         job: &crate::shelf::LibraryHostedUpload,
     ) {
         for name in &job.chunks {
-            core.library_hosted_put(&item.id, name, &files[name])
+            core.library_hosted_put(&item.id, name, &files[name], true)
                 .unwrap();
         }
+    }
+
+    #[test]
+    fn hosted_large_uploads_wait_for_metered_permission() {
+        let (core, hosted) = hosted_sync_core();
+        let (large, large_files) = keep(
+            &core,
+            "hosted-large.txt",
+            b"hosted large upload network rule bytes",
+        );
+        core.borrow()
+            .db()
+            .conn
+            .execute(
+                "UPDATE shelf_items SET size = ?1 WHERE id = ?2",
+                params![i64::try_from(LARGE_UPLOAD_BYTES + 1).unwrap(), large.id],
+            )
+            .unwrap();
+        core.shelf_set_place(&large.id, "synced").unwrap();
+        let jobs = core.library_hosted_uploads().unwrap();
+        let first = jobs[0].chunks[0].clone();
+        let before = {
+            let server = lock(&hosted);
+            (server.sign_calls, server.put_calls, server.complete_calls)
+        };
+        assert!(matches!(
+            core.library_hosted_put(&large.id, &first, &large_files[&first], false),
+            Err(CoreError::InvalidShelf(ref failure_code)) if failure_code == "large_upload_waits"
+        ));
+        let after = {
+            let server = lock(&hosted);
+            (server.sign_calls, server.put_calls, server.complete_calls)
+        };
+        assert_eq!(after, before);
+
+        let (small, small_files) = keep(
+            &core,
+            "hosted-small.txt",
+            b"hosted small upload network rule bytes",
+        );
+        core.shelf_set_place(&small.id, "synced").unwrap();
+        let small_job = core
+            .library_hosted_uploads()
+            .unwrap()
+            .into_iter()
+            .find(|job| job.item_id == small.id)
+            .unwrap();
+        let small_first = small_job.chunks[0].clone();
+        core.library_hosted_put(&small.id, &small_first, &small_files[&small_first], false)
+            .unwrap();
+
+        assert!(
+            core.shelf_set_large_uploads_on_metered(true)
+                .unwrap()
+                .large_uploads_on_metered
+        );
+        let before_consent_put = lock(&hosted).put_calls;
+        core.library_hosted_put(&large.id, &first, &large_files[&first], false)
+            .unwrap();
+        assert_eq!(lock(&hosted).put_calls, before_consent_put + 1);
+
+        assert!(
+            !core
+                .shelf_set_large_uploads_on_metered(false)
+                .unwrap()
+                .large_uploads_on_metered
+        );
+        let (boundary, boundary_files) = keep(
+            &core,
+            "hosted-boundary.txt",
+            b"hosted exact boundary network rule bytes",
+        );
+        core.borrow()
+            .db()
+            .conn
+            .execute(
+                "UPDATE shelf_items SET size = ?1 WHERE id = ?2",
+                params![i64::try_from(LARGE_UPLOAD_BYTES).unwrap(), boundary.id],
+            )
+            .unwrap();
+        core.shelf_set_place(&boundary.id, "synced").unwrap();
+        let boundary_jobs = core
+            .library_hosted_uploads()
+            .unwrap()
+            .into_iter()
+            .find(|job| job.item_id == boundary.id)
+            .unwrap();
+        let boundary_first = boundary_jobs.chunks[0].clone();
+        core.library_hosted_put(
+            &boundary.id,
+            &boundary_first,
+            &boundary_files[&boundary_first],
+            false,
+        )
+        .unwrap();
     }
 
     #[test]
@@ -6763,12 +6896,12 @@ mod tests {
         let first = job.chunks[0].clone();
         lock(&hosted).offline_after_put = 1;
         assert!(matches!(
-            core.library_hosted_put(&item.id, &first, &files[&first]),
+            core.library_hosted_put(&item.id, &first, &files[&first], true),
             Err(CoreError::Offline)
         ));
         assert_eq!(lock(&hosted).put_calls, 1);
 
-        core.library_hosted_put(&item.id, &first, &files[&first])
+        core.library_hosted_put(&item.id, &first, &files[&first], true)
             .unwrap();
         assert_eq!(lock(&hosted).put_calls, 2);
     }
@@ -6780,13 +6913,13 @@ mod tests {
         let first = job.chunks[0].clone();
         lock(&hosted).offline_after_complete = 1;
         assert!(matches!(
-            core.library_hosted_put(&item.id, &first, &files[&first]),
+            core.library_hosted_put(&item.id, &first, &files[&first], true),
             Err(CoreError::Offline)
         ));
         let chunk_id = first.strip_suffix(".chunk").unwrap().to_owned();
         assert!(lock(&hosted).objects.contains_key(&chunk_id));
 
-        core.library_hosted_put(&item.id, &first, &files[&first])
+        core.library_hosted_put(&item.id, &first, &files[&first], true)
             .unwrap();
         let server = lock(&hosted);
         assert_eq!(server.put_calls, 1);
@@ -6849,7 +6982,7 @@ mod tests {
         lock(&hosted).expired_manifests.insert(manifest_id);
         let first = job.chunks[0].clone();
 
-        core.library_hosted_put(&item.id, &first, &files[&first])
+        core.library_hosted_put(&item.id, &first, &files[&first], true)
             .unwrap();
         assert_eq!(lock(&hosted).uploads.len(), 2);
         let operation_ids: Vec<String> = core
@@ -6898,7 +7031,7 @@ mod tests {
         assert_ne!(first_operation, second_operation);
         assert_eq!(lock(&hosted).uploads.len(), 2);
         let first = jobs[0].chunks[0].clone();
-        core.library_hosted_put(&item.id, &first, &files[&first])
+        core.library_hosted_put(&item.id, &first, &files[&first], true)
             .unwrap();
     }
 
@@ -6913,7 +7046,7 @@ mod tests {
         let before = lock(&hosted).sign_calls;
 
         assert!(matches!(
-            core.library_hosted_put(&item.id, &first, &damaged),
+            core.library_hosted_put(&item.id, &first, &damaged, true),
             Err(CoreError::InvalidShelf(error_code)) if error_code == "unreadable"
         ));
         assert_eq!(lock(&hosted).sign_calls, before);
@@ -6987,7 +7120,7 @@ mod tests {
         let jobs = core.library_hosted_uploads().unwrap();
         let job = jobs.into_iter().next().unwrap();
         for name in &job.chunks {
-            core.library_hosted_put(&item.id, name, &files[name])
+            core.library_hosted_put(&item.id, name, &files[name], true)
                 .unwrap();
         }
         assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
@@ -9273,6 +9406,7 @@ mod tests {
         let s = core.shelf_settings().unwrap();
         assert!(!s.png_pixels);
         assert_eq!(s.can_transform, cfg!(feature = "shelf_jxl"));
+        assert!(!s.large_uploads_on_metered);
         assert!(core.shelf_set_png_pixels(true).unwrap().png_pixels);
         assert!(core.shelf_settings().unwrap().png_pixels);
         assert!(!core.shelf_set_png_pixels(false).unwrap().png_pixels);

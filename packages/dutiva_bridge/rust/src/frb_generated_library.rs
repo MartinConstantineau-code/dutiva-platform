@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1749063383;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -178511979;
 
 // Section: executor
 
@@ -1300,6 +1300,7 @@ fn wire__crate__api__library__LibraryCore_library_hosted_put_impl(
             let api_item_id = <String>::sse_decode(&mut deserializer);
             let api_name = <String>::sse_decode(&mut deserializer);
             let api_bytes = <Vec<u8>>::sse_decode(&mut deserializer);
+            let api_unmetered = <bool>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -1322,6 +1323,7 @@ fn wire__crate__api__library__LibraryCore_library_hosted_put_impl(
                         api_item_id,
                         api_name,
                         api_bytes,
+                        api_unmetered,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -3707,6 +3709,60 @@ fn wire__crate__api__library__LibraryCore_shelf_set_in_collection_impl(
         },
     )
 }
+fn wire__crate__api__library__LibraryCore_shelf_set_large_uploads_on_metered_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "LibraryCore_shelf_set_large_uploads_on_metered",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LibraryCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_allowed = <bool>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok =
+                        crate::api::library::LibraryCore::shelf_set_large_uploads_on_metered(
+                            &*api_that_guard,
+                            api_allowed,
+                        )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__library__LibraryCore_shelf_set_left_off_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -4852,6 +4908,7 @@ const _: fn() = || {
         let ShelfSettings = None::<crate::api::library::ShelfSettings>.unwrap();
         let _: bool = ShelfSettings.can_transform;
         let _: bool = ShelfSettings.png_pixels;
+        let _: bool = ShelfSettings.large_uploads_on_metered;
     }
     {
         let ShelfSpan = None::<crate::api::library::ShelfSpan>.unwrap();
@@ -5696,9 +5753,11 @@ impl SseDecode for crate::api::library::ShelfSettings {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_canTransform = <bool>::sse_decode(deserializer);
         let mut var_pngPixels = <bool>::sse_decode(deserializer);
+        let mut var_largeUploadsOnMetered = <bool>::sse_decode(deserializer);
         return crate::api::library::ShelfSettings {
             can_transform: var_canTransform,
             png_pixels: var_pngPixels,
+            large_uploads_on_metered: var_largeUploadsOnMetered,
         };
     }
 }
@@ -6199,109 +6258,115 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        71 => wire__crate__api__library__LibraryCore_shelf_set_left_off_impl(
+        71 => wire__crate__api__library__LibraryCore_shelf_set_large_uploads_on_metered_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        72 => wire__crate__api__library__LibraryCore_shelf_set_place_impl(
+        72 => wire__crate__api__library__LibraryCore_shelf_set_left_off_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        73 => wire__crate__api__library__LibraryCore_shelf_set_png_pixels_impl(
+        73 => wire__crate__api__library__LibraryCore_shelf_set_place_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        74 => wire__crate__api__library__LibraryCore_shelf_settings_impl(
+        74 => wire__crate__api__library__LibraryCore_shelf_set_png_pixels_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        75 => wire__crate__api__library__LibraryCore_shelf_stream_close_impl(
+        75 => wire__crate__api__library__LibraryCore_shelf_settings_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        76 => wire__crate__api__library__LibraryCore_shelf_stream_fragment_impl(
+        76 => wire__crate__api__library__LibraryCore_shelf_stream_close_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        77 => wire__crate__api__library__LibraryCore_shelf_stream_open_impl(
+        77 => wire__crate__api__library__LibraryCore_shelf_stream_fragment_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        78 => wire__crate__api__library__LibraryCore_shelf_sweep_impl(
+        78 => wire__crate__api__library__LibraryCore_shelf_stream_open_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        79 => wire__crate__api__library__LibraryCore_shelf_thumbnail_impl(
+        79 => wire__crate__api__library__LibraryCore_shelf_sweep_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        80 => wire__crate__api__library__LibraryCore_shelf_transfer_accept_impl(
+        80 => wire__crate__api__library__LibraryCore_shelf_thumbnail_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        81 => wire__crate__api__library__LibraryCore_shelf_transfer_begin_impl(
+        81 => wire__crate__api__library__LibraryCore_shelf_transfer_accept_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        82 => wire__crate__api__library__LibraryCore_shelf_transfer_offer_impl(
+        82 => wire__crate__api__library__LibraryCore_shelf_transfer_begin_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        83 => wire__crate__api__library__LibraryCore_shelf_update_impl(
+        83 => wire__crate__api__library__LibraryCore_shelf_transfer_offer_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        84 => wire__crate__api__library__LibraryCore_shelf_usage_impl(
+        84 => wire__crate__api__library__LibraryCore_shelf_update_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        85 => wire__crate__api__library__LibraryCore_signed_in_email_impl(
+        85 => wire__crate__api__library__LibraryCore_shelf_usage_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        86 => wire__crate__api__library__LibraryCore_vault_changes_impl(
+        86 => wire__crate__api__library__LibraryCore_signed_in_email_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        87 => wire__crate__api__library__LibraryCore_vault_snapshot_impl(
+        87 => wire__crate__api__library__LibraryCore_vault_changes_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        88 => wire__crate__api__library__LibraryCore_verify_code_impl(
+        88 => wire__crate__api__library__LibraryCore_vault_snapshot_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        89 => wire__crate__api__library__LibraryCore_verify_code_impl(
             port,
             ptr,
             rust_vec_len,
@@ -6974,6 +7039,7 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::library::ShelfSett
         [
             self.0.can_transform.into_into_dart().into_dart(),
             self.0.png_pixels.into_into_dart().into_dart(),
+            self.0.large_uploads_on_metered.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -7655,6 +7721,7 @@ impl SseEncode for crate::api::library::ShelfSettings {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.can_transform, serializer);
         <bool>::sse_encode(self.png_pixels, serializer);
+        <bool>::sse_encode(self.large_uploads_on_metered, serializer);
     }
 }
 

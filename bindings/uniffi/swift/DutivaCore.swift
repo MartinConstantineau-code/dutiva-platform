@@ -8269,7 +8269,7 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
     /**
      * Uploads or completes one sealed chunk for a synced item.
      */
-    func libraryHostedPut(itemId: String, name: String, bytes: Data) throws 
+    func libraryHostedPut(itemId: String, name: String, bytes: Data, unmetered: Bool) throws
     
     /**
      * Prepares hosted object manifests and names the sealed chunk files the
@@ -8504,6 +8504,11 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
      */
     func shelfSetInCollection(item: String, collection: String, member: Bool) throws 
     
+    /**
+     * Records whether large hosted uploads may use a metered network.
+     */
+    func shelfSetLargeUploadsOnMetered(allowed: Bool) throws  -> ShelfSettings
+
     /**
      * Keeps where an item was left off.
      */
@@ -8999,13 +9004,14 @@ open func libraryHostedDownloaded(itemId: String, name: String, bytes: Data)thro
     /**
      * Uploads or completes one sealed chunk for a synced item.
      */
-open func libraryHostedPut(itemId: String, name: String, bytes: Data)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+open func libraryHostedPut(itemId: String, name: String, bytes: Data, unmetered: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_put(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(itemId),
         FfiConverterString.lower(name),
-        FfiConverterData.lower(bytes),uniffiCallStatus
+        FfiConverterData.lower(bytes),
+        FfiConverterBool.lower(unmetered),uniffiCallStatus
     )
 }
 }
@@ -9573,6 +9579,19 @@ open func shelfSetInCollection(item: String, collection: String, member: Bool)th
         FfiConverterBool.lower(member),uniffiCallStatus
     )
 }
+}
+
+    /**
+     * Records whether large hosted uploads may use a metered network.
+     */
+open func shelfSetLargeUploadsOnMetered(allowed: Bool)throws  -> ShelfSettings  {
+    return try  FfiConverterTypeShelfSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_shelf_set_large_uploads_on_metered(
+            self.uniffiCloneHandle(),
+        FfiConverterBool.lower(allowed),uniffiCallStatus
+    )
+})
 }
     
     /**
@@ -67505,6 +67524,11 @@ public struct ShelfSettings: Equatable, Hashable {
      * byte from the one kept). Off until they agree.
      */
     public var pngPixels: Bool
+    /**
+     * Whether hosted chunks for an item over 100 MB may upload on a metered
+     * network. Off until the person says otherwise on this device.
+     */
+    public var largeUploadsOnMetered: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -67517,9 +67541,14 @@ public struct ShelfSettings: Equatable, Hashable {
          * Whether the person agreed that a PNG may be kept as its pixels
          * (an exported PNG then shows the same image but may differ byte for
          * byte from the one kept). Off until they agree.
-         */pngPixels: Bool) {
+         */pngPixels: Bool,
+        /**
+         * Whether hosted chunks for an item over 100 MB may upload on a metered
+         * network. Off until the person says otherwise on this device.
+         */largeUploadsOnMetered: Bool) {
         self.canTransform = canTransform
         self.pngPixels = pngPixels
+        self.largeUploadsOnMetered = largeUploadsOnMetered
     }
 
     
@@ -67539,13 +67568,15 @@ public struct FfiConverterTypeShelfSettings: FfiConverterRustBuffer {
         return
             try ShelfSettings(
                 canTransform: FfiConverterBool.read(from: &buf), 
-                pngPixels: FfiConverterBool.read(from: &buf)
+                pngPixels: FfiConverterBool.read(from: &buf),
+                largeUploadsOnMetered: FfiConverterBool.read(from: &buf)
         )
     }
 
     public static func write(_ value: ShelfSettings, into buf: inout [UInt8]) {
         FfiConverterBool.write(value.canTransform, into: &buf)
         FfiConverterBool.write(value.pngPixels, into: &buf)
+        FfiConverterBool.write(value.largeUploadsOnMetered, into: &buf)
     }
 }
 
@@ -81386,7 +81417,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_downloaded() != 8310) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_put() != 6483) {
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_put() != 44509) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_uploads() != 8016) {
@@ -81513,6 +81544,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_set_in_collection() != 21619) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_set_large_uploads_on_metered() != 52675) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_set_left_off() != 40946) {

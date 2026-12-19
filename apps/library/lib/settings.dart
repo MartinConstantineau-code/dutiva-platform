@@ -107,6 +107,18 @@ class SettingsScreen extends StatelessWidget {
                     workspace.setPngPixels(v);
                   },
                 ),
+              if (workspace.hostedOffered && workspace.settings != null)
+                SwitchListTile.adaptive(
+                  key: const ValueKey('large-uploads-metered'),
+                  secondary: const Icon(LucideIcons.cloud),
+                  title: Text(context.t(LibraryCommon.largeUploadsOnMetered)),
+                  subtitle: Text(context.t(LibraryCommon.largeUploadsOnMeteredBody)),
+                  value: workspace.settings!.largeUploadsOnMetered,
+                  onChanged: (v) {
+                    Feel.selection();
+                    workspace.setLargeUploadsOnMetered(v);
+                  },
+                ),
               if (workspace.hostedOffered)
                 ListTile(
                   key: const ValueKey('hosted-sync'),

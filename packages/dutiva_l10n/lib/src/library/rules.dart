@@ -126,6 +126,10 @@ abstract final class LibraryRules {
       'Finish this device’s setup before syncing.',
       'Terminez la configuration de cet appareil avant la synchronisation.',
     ), // [FR self-authored]
+    'large_upload_waits': Msg(
+      'Files over 100 MB wait for Wi-Fi or another unmetered connection unless large uploads are allowed on metered networks.',
+      'Les fichiers de plus de 100 Mo attendent le Wi-Fi ou une autre connexion non mesurée, sauf si leur envoi est autorisé sur les connexions mesurées.',
+    ), // [FR self-authored]
     'invalid_device': Msg(
       'That device is no longer available. Sync again and try again.',
       'Cet appareil n’est plus disponible. Synchronisez de nouveau et réessayez.',

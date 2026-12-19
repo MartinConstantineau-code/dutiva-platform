@@ -1633,6 +1633,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_set_in_collection(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_set_large_uploads_on_metered(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_set_left_off(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_set_place(
@@ -3709,7 +3711,7 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_downloaded(`ptr`: Long,`itemId`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`bytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_put(`ptr`: Long,`itemId`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`bytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_put(`ptr`: Long,`itemId`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`bytes`: RustBuffer.ByValue,`unmetered`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_uploads(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -3795,6 +3797,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_set_in_collection(`ptr`: Long,`item`: RustBuffer.ByValue,`collection`: RustBuffer.ByValue,`member`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_set_large_uploads_on_metered(`ptr`: Long,`allowed`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_set_left_off(`ptr`: Long,`id`: RustBuffer.ByValue,`locator`: RustBuffer.ByValue,`fraction`: Double,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_set_place(`ptr`: Long,`id`: RustBuffer.ByValue,`place`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -6538,7 +6542,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_downloaded() and 0xFFFF) != 8310) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_put() and 0xFFFF) != 6483) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_put() and 0xFFFF) != 44509) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_uploads() and 0xFFFF) != 8016) {
@@ -6665,6 +6669,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_set_in_collection() and 0xFFFF) != 21619) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_set_large_uploads_on_metered() and 0xFFFF) != 52675) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_set_left_off() and 0xFFFF) != 40946) {
@@ -18929,7 +18936,7 @@ public interface LibraryCoreInterface {
     /**
      * Uploads or completes one sealed chunk for a synced item.
      */
-    fun `libraryHostedPut`(`itemId`: kotlin.String, `name`: kotlin.String, `bytes`: kotlin.ByteArray)
+    fun `libraryHostedPut`(`itemId`: kotlin.String, `name`: kotlin.String, `bytes`: kotlin.ByteArray, `unmetered`: kotlin.Boolean)
     
     /**
      * Prepares hosted object manifests and names the sealed chunk files the
@@ -19164,6 +19171,11 @@ public interface LibraryCoreInterface {
      */
     fun `shelfSetInCollection`(`item`: kotlin.String, `collection`: kotlin.String, `member`: kotlin.Boolean)
     
+    /**
+     * Records whether large hosted uploads may use a metered network.
+     */
+    fun `shelfSetLargeUploadsOnMetered`(`allowed`: kotlin.Boolean): ShelfSettings
+
     /**
      * Keeps where an item was left off.
      */
@@ -19784,7 +19796,7 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
     /**
      * Uploads or completes one sealed chunk for a synced item.
      */
-    @Throws(DutivaException::class)override fun `libraryHostedPut`(`itemId`: kotlin.String, `name`: kotlin.String, `bytes`: kotlin.ByteArray)
+    @Throws(DutivaException::class)override fun `libraryHostedPut`(`itemId`: kotlin.String, `name`: kotlin.String, `bytes`: kotlin.ByteArray, `unmetered`: kotlin.Boolean)
         = 
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
@@ -19793,7 +19805,8 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
         
         FfiConverterString.lower(`itemId`),
         FfiConverterString.lower(`name`),
-        FfiConverterByteArray.lower(`bytes`),_status)
+        FfiConverterByteArray.lower(`bytes`),
+        FfiConverterBoolean.lower(`unmetered`),_status)
 }
     }
     
@@ -20574,6 +20587,24 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
     
 
     
+    /**
+     * Records whether large hosted uploads may use a metered network.
+     */
+    @Throws(DutivaException::class)override fun `shelfSetLargeUploadsOnMetered`(`allowed`: kotlin.Boolean): ShelfSettings {
+            return FfiConverterTypeShelfSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_shelf_set_large_uploads_on_metered(
+        it,
+
+        FfiConverterBoolean.lower(`allowed`),_status)
+}
+    }
+    )
+    }
+
+
+
     /**
      * Keeps where an item was left off.
      */
@@ -72083,6 +72114,12 @@ data class ShelfSettings (
      * byte from the one kept). Off until they agree.
      */
     var `pngPixels`: kotlin.Boolean
+    ,
+    /**
+     * Whether hosted chunks for an item over 100 MB may upload on a metered
+     * network. Off until the person says otherwise on this device.
+     */
+    var `largeUploadsOnMetered`: kotlin.Boolean
     
 ){
     
@@ -72101,17 +72138,20 @@ public object FfiConverterTypeShelfSettings: FfiConverterRustBuffer<ShelfSetting
         return ShelfSettings(
             FfiConverterBoolean.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
         )
     }
 
     override fun allocationSize(value: ShelfSettings) = (
             FfiConverterBoolean.allocationSize(value.`canTransform`) +
-            FfiConverterBoolean.allocationSize(value.`pngPixels`)
+            FfiConverterBoolean.allocationSize(value.`pngPixels`) +
+            FfiConverterBoolean.allocationSize(value.`largeUploadsOnMetered`)
     )
 
     override fun write(value: ShelfSettings, buf: ByteBuffer) {
             FfiConverterBoolean.write(value.`canTransform`, buf)
             FfiConverterBoolean.write(value.`pngPixels`, buf)
+            FfiConverterBoolean.write(value.`largeUploadsOnMetered`, buf)
     }
 }
 

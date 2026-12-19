@@ -4452,7 +4452,7 @@ mod tests {
         assert_eq!(jobs.len(), 1);
         assert_ne!(jobs[0].chunks.len(), 0);
         for name in &jobs[0].chunks {
-            core.library_hosted_put(&item.id, name, &files[name])
+            core.library_hosted_put(&item.id, name, &files[name], true)
                 .unwrap();
         }
         let ready = core.library_hosted_uploads().unwrap();

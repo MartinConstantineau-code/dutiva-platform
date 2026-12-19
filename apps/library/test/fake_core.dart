@@ -24,6 +24,7 @@ class FakeCore implements CorePort {
   /// and the person's answer about PNGs.
   var canTransform = false;
   var pngPixels = false;
+  var largeUploadsOnMetered = false;
 
   /// The items read whole through the core (transformed ones).
   final originals = <String>[];
@@ -35,6 +36,7 @@ class FakeCore implements CorePort {
   final keptAfterRecompaction = <String>[];
   final durableRecompactions = <String, Uint8List>{};
   var hostedJobs = <LibraryHostedUpload>[];
+  final hostedLargeItems = <String>{};
   final hostedPuts = <String, Uint8List>{};
   final hostedObjects = <String, Uint8List>{};
   final hostedDownloaded = <String, Uint8List>{};
@@ -429,12 +431,21 @@ class FakeCore implements CorePort {
   }
 
   @override
-  Future<ShelfSettings> settings() async =>
-      ShelfSettings(canTransform: canTransform, pngPixels: pngPixels);
+  Future<ShelfSettings> settings() async => ShelfSettings(
+    canTransform: canTransform,
+    pngPixels: pngPixels,
+    largeUploadsOnMetered: largeUploadsOnMetered,
+  );
 
   @override
   Future<ShelfSettings> setPngPixels(bool agreed) async {
     pngPixels = agreed;
+    return settings();
+  }
+
+  @override
+  Future<ShelfSettings> setLargeUploadsOnMetered(bool allowed) async {
+    largeUploadsOnMetered = allowed;
     return settings();
   }
 
@@ -727,8 +738,11 @@ class FakeCore implements CorePort {
   }
 
   @override
-  Future<void> libraryHostedPut(String itemId, String name, Uint8List bytes) async {
+  Future<void> libraryHostedPut(String itemId, String name, Uint8List bytes, bool unmetered) async {
     hostedCalls.add('put:$name');
+    if (!unmetered && !largeUploadsOnMetered && hostedLargeItems.contains(itemId)) {
+      throw const Failure(kind: FailureKind.invalidShelf, code: 'large_upload_waits');
+    }
     hostedPuts[name] = bytes;
     hostedJobs = [
       for (final job in hostedJobs)
@@ -889,4 +903,17 @@ class FakeDevice implements DeviceState {
 
   @override
   Future<bool> unmetered() async => _unmetered;
+}
+
+class MutableDevice implements DeviceState {
+  MutableDevice({this.chargingAnswer = false, this.unmeteredAnswer = false});
+
+  bool chargingAnswer;
+  bool unmeteredAnswer;
+
+  @override
+  Future<bool> charging() async => chargingAnswer;
+
+  @override
+  Future<bool> unmetered() async => unmeteredAnswer;
 }

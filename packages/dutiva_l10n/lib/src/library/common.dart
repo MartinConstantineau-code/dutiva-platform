@@ -248,6 +248,10 @@ abstract final class LibraryCommon {
     'Some encrypted files are still waiting to sync.',
     'Certains fichiers chiffrés attendent encore la synchronisation.',
   ); // [FR self-authored]
+  static const hostedLargeWaiting = Msg(
+    'Large files are waiting for Wi-Fi or another unmetered connection.',
+    'Des fichiers volumineux attendent le Wi-Fi ou une autre connexion non mesurée.',
+  ); // [FR self-authored]
   static const hostedDevicesTitle = Msg(
     'Devices with this library',
     'Appareils avec cette bibliothèque',
@@ -312,6 +316,14 @@ abstract final class LibraryCommon {
   static const pngPixelsBody = Msg(
     'Takes less space. A copy you save shows the same image, but may not be the same file byte for byte.',
     'Prend moins de place. Une copie enregistrée montre la même image, mais n’est peut-être pas le même fichier octet pour octet.',
+  ); // [FR self-authored]
+  static const largeUploadsOnMetered = Msg(
+    'Large files on metered networks',
+    'Fichiers volumineux sur connexion mesurée',
+  ); // [FR self-authored]
+  static const largeUploadsOnMeteredBody = Msg(
+    'Files over 100 MB wait for Wi-Fi or another unmetered connection while this is off.',
+    'Les fichiers de plus de 100 Mo attendent le Wi-Fi ou une autre connexion non mesurée lorsque ce réglage est désactivé.',
   ); // [FR self-authored]
   static const itemOne = Msg('{n} item', '{n} élément'); // [FR self-authored]
   static const itemMany = Msg('{n} items', '{n} éléments'); // [FR self-authored]

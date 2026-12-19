@@ -12182,6 +12182,9 @@ pub struct ShelfSettings {
     /// (an exported PNG then shows the same image but may differ byte for
     /// byte from the one kept). Off until they agree.
     pub png_pixels: bool,
+    /// Whether hosted chunks for an item over 100 MB may upload on a metered
+    /// network. Off until the person says otherwise on this device.
+    pub large_uploads_on_metered: bool,
 }
 /// What the library holds on this device.
 #[cfg(feature = "library")]
@@ -19499,8 +19502,16 @@ impl LibraryCore {
     }
 
     /// Uploads or completes one sealed chunk for a synced item.
-    pub fn library_hosted_put(&self, item_id: String, name: String, bytes: Vec<u8>) -> Result<()> {
-        Ok(self.0.library_hosted_put(&item_id, &name, &bytes)?)
+    pub fn library_hosted_put(
+        &self,
+        item_id: String,
+        name: String,
+        bytes: Vec<u8>,
+        unmetered: bool,
+    ) -> Result<()> {
+        Ok(self
+            .0
+            .library_hosted_put(&item_id, &name, &bytes, unmetered)?)
     }
 
     /// Commits every fully uploaded hosted manifest.
@@ -19602,6 +19613,10 @@ impl LibraryCore {
     /// pixels.
     pub fn shelf_set_png_pixels(&self, agreed: bool) -> Result<ShelfSettings> {
         Ok(self.0.shelf_set_png_pixels(agreed)?)
+    }
+    /// Records whether large hosted uploads may use a metered network.
+    pub fn shelf_set_large_uploads_on_metered(&self, allowed: bool) -> Result<ShelfSettings> {
+        Ok(self.0.shelf_set_large_uploads_on_metered(allowed)?)
     }
     /// Every file the library keeps on this device.
     pub fn shelf_files(&self) -> Result<Vec<String>> {

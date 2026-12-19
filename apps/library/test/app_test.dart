@@ -868,6 +868,33 @@ void main() {
     });
   }
 
+  for (final french in [false, true]) {
+    testWidgets(
+      'the person chooses large hosted uploads on metered networks (${french ? 'FR' : 'EN'})',
+      (tester) async {
+        final p = await pumpApp(
+          tester,
+          size: french ? laptop : phone,
+          french: french,
+          theme: french ? ThemeMode.dark : ThemeMode.light,
+          hosted: true,
+        );
+        await tester.tap(find.text(w(LibraryCommon.settings, french: french)).last);
+        await tester.pumpAndSettle();
+        expect(find.text(w(LibraryCommon.largeUploadsOnMetered, french: french)), findsOneWidget);
+        expect(
+          find.text(w(LibraryCommon.largeUploadsOnMeteredBody, french: french)),
+          findsOneWidget,
+        );
+        expect(p.core.largeUploadsOnMetered, isFalse);
+        await tap(tester, 'large-uploads-metered');
+        expect(p.core.largeUploadsOnMetered, isTrue);
+        await tap(tester, 'large-uploads-metered');
+        expect(p.core.largeUploadsOnMetered, isFalse);
+      },
+    );
+  }
+
   testWidgets('an unreadable browser copy offers a confirmed fresh start', (tester) async {
     final boot = Future<Workspace>.error(
       WebVaultOpenFailure(vaultName: 'library', cause: 'unreadable'),
@@ -1034,6 +1061,45 @@ void main() {
     expect(await w.hostedObjectSync(), 2);
     expect(core.hostedPuts.keys, ['a.chunk']);
     expect(core.hostedPuts['a.chunk'], bytes);
+  });
+
+  test('a large hosted upload waits on a metered network without blocking a small item', () async {
+    final core = FakeCore()
+      ..hostedLargeItems.add('item-large')
+      ..hostedJobs = [
+        const LibraryHostedUpload(itemId: 'item-large', chunks: ['large.chunk']),
+        const LibraryHostedUpload(itemId: 'item-small', chunks: ['small.chunk']),
+      ];
+    final files = MemoryFiles();
+    await files.put('large.chunk', Uint8List.fromList([1]));
+    await files.put('small.chunk', Uint8List.fromList([2]));
+    final w = Workspace(core, files, FakeOut(), device: const FakeDevice(true, false));
+
+    final pass = await w.hostedSync();
+
+    expect(core.hostedPuts.keys, ['small.chunk']);
+    expect(pass.complete, isFalse);
+    expect(w.hostedLargeUploadsWaiting, isTrue);
+  });
+
+  test('a deferred large hosted upload retries when the network becomes unmetered', () async {
+    final core = FakeCore()
+      ..hostedLargeItems.add('item-large')
+      ..hostedJobs = [
+        const LibraryHostedUpload(itemId: 'item-large', chunks: ['large.chunk']),
+      ];
+    final files = MemoryFiles();
+    await files.put('large.chunk', Uint8List.fromList([1]));
+    final device = MutableDevice();
+    final w = Workspace(core, files, FakeOut(), device: device);
+
+    expect((await w.hostedSync()).complete, isFalse);
+    expect(core.hostedPuts, isEmpty);
+    device.unmeteredAnswer = true;
+    await w.retryHostedLargeUploads();
+
+    expect(core.hostedPuts.keys, ['large.chunk']);
+    expect(w.hostedLargeUploadsWaiting, isFalse);
   });
 
   test('one hosted pass commits object transfer before metadata sync', () async {

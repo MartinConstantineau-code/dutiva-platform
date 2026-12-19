@@ -139,7 +139,13 @@ class _HostedScreenState extends State<HostedScreen> {
       setState(() => _devicesFor = null);
       say(
         context,
-        context.t(pass.complete ? LibraryCommon.hostedSyncDone : LibraryCommon.hostedSyncWaiting),
+        context.t(
+          pass.complete
+              ? LibraryCommon.hostedSyncDone
+              : widget.workspace.hostedLargeUploadsWaiting
+              ? LibraryCommon.hostedLargeWaiting
+              : LibraryCommon.hostedSyncWaiting,
+        ),
       );
     }
   });

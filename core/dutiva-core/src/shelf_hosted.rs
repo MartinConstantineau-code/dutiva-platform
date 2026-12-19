@@ -117,6 +117,7 @@ type UploadShape = (Vec<(String, u32)>, u32, u64);
 #[derive(Debug, Clone)]
 struct UploadState {
     item_id: String,
+    item_size: u64,
     operation_id: String,
     manifest_id: Option<String>,
     expected_chunks: u32,
@@ -248,16 +249,16 @@ impl LibraryCoreRef<'_> {
         if !valid_uuid(item_id) {
             return Err(invalid("not_found"));
         }
-        let row: Option<(i64, String)> = self
+        let row: Option<(i64, String, i64)> = self
             .db()
             .conn
             .query_row(
-                "SELECT format, place FROM shelf_items WHERE id = ?1",
+                "SELECT format, place, size FROM shelf_items WHERE id = ?1",
                 [item_id],
-                |r| Ok((r.get(0)?, r.get(1)?)),
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
             )
             .optional()?;
-        let Some((format, place)) = row else {
+        let Some((format, place, size)) = row else {
             return Err(invalid("not_found"));
         };
         // Recently deleted is part of the item record, not a server tombstone:
@@ -270,6 +271,7 @@ impl LibraryCoreRef<'_> {
         if format != 2 {
             return Err(invalid("not_supported"));
         }
+        let item_size = u64::try_from(size).map_err(|_| CoreError::Store("bad_item".into()))?;
         let (chunks, expected_chunks, total_sealed_bytes) = self.hosted_upload_shape(item_id)?;
 
         let existing: Option<(String, Option<String>, i64, i64, i64)> = self
@@ -296,6 +298,7 @@ impl LibraryCoreRef<'_> {
             }
             UploadState {
                 item_id: item_id.to_owned(),
+                item_size,
                 operation_id,
                 manifest_id,
                 expected_chunks,
@@ -318,6 +321,7 @@ impl LibraryCoreRef<'_> {
             )?;
             UploadState {
                 item_id: item_id.to_owned(),
+                item_size,
                 operation_id,
                 manifest_id: None,
                 expected_chunks,
@@ -564,7 +568,13 @@ impl LibraryCoreRef<'_> {
     /// Uploads or completes one sealed chunk for `item_id`. The plaintext
     /// never leaves the device: the core first proves the sealed bytes open
     /// to the keyed chunk id their name claims.
-    pub(crate) fn library_hosted_put(&self, item_id: &str, name: &str, bytes: &[u8]) -> Result<()> {
+    pub(crate) fn library_hosted_put(
+        &self,
+        item_id: &str,
+        name: &str,
+        bytes: &[u8],
+        unmetered: bool,
+    ) -> Result<()> {
         self.shelf_product()?;
         let _hosted_sequence = lock(&self.shelf_state().hosted_sync);
         let _one_at_a_time = lock(&self.shelf_state().hosted_upload);
@@ -578,6 +588,12 @@ impl LibraryCoreRef<'_> {
             crate::shelf::ChunkId::try_from(&chunk_bytes[..]).map_err(|_| invalid("bad_name"))?;
         let chunk_hex = crate::shelf::hex(&chunk);
         let initial = self.hosted_upload_state(item_id)?;
+        if !unmetered
+            && initial.item_size > crate::shelf::LARGE_UPLOAD_BYTES
+            && !self.shelf_settings()?.large_uploads_on_metered
+        {
+            return Err(invalid("large_upload_waits"));
+        }
         let Some((_, declared)) = initial.chunks.iter().find(|(id, _)| id == &chunk_hex) else {
             return Err(invalid("not_found"));
         };

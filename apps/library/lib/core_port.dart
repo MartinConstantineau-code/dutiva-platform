@@ -68,6 +68,7 @@ abstract interface class CorePort {
   // person's agreement to keep PNGs as their pixels.
   Future<ShelfSettings> settings();
   Future<ShelfSettings> setPngPixels(bool agreed);
+  Future<ShelfSettings> setLargeUploadsOnMetered(bool allowed);
 
   // Streaming an MP4 in fragments over its own index (`shelf_media.rs`):
   // the box headers to find the index, then a fragment at a time.
@@ -154,7 +155,7 @@ abstract interface class CorePort {
   // it names.
   Future<LibraryMetadataSync> librarySyncMetadata();
   Future<List<LibraryHostedUpload>> libraryHostedUploads();
-  Future<void> libraryHostedPut(String itemId, String name, Uint8List bytes);
+  Future<void> libraryHostedPut(String itemId, String name, Uint8List bytes, bool unmetered);
   Future<int> libraryHostedCommitUploads();
   Future<Uint8List> libraryHostedDownload(String itemId, String name);
   Future<void> libraryHostedDownloaded(String itemId, String name, Uint8List bytes);
@@ -222,6 +223,10 @@ class BridgeCore implements CorePort {
 
   @override
   Future<ShelfSettings> setPngPixels(bool agreed) => _core.shelfSetPngPixels(agreed: agreed);
+
+  @override
+  Future<ShelfSettings> setLargeUploadsOnMetered(bool allowed) =>
+      _core.shelfSetLargeUploadsOnMetered(allowed: allowed);
 
   @override
   Future<ShelfBox?> mp4Box(Uint8List head) => _core.shelfMp4Box(head: head);
@@ -394,8 +399,8 @@ class BridgeCore implements CorePort {
   Future<List<LibraryHostedUpload>> libraryHostedUploads() => _core.libraryHostedUploads();
 
   @override
-  Future<void> libraryHostedPut(String itemId, String name, Uint8List bytes) =>
-      _core.libraryHostedPut(itemId: itemId, name: name, bytes: bytes);
+  Future<void> libraryHostedPut(String itemId, String name, Uint8List bytes, bool unmetered) =>
+      _core.libraryHostedPut(itemId: itemId, name: name, bytes: bytes, unmetered: unmetered);
 
   @override
   Future<int> libraryHostedCommitUploads() => _core.libraryHostedCommitUploads();

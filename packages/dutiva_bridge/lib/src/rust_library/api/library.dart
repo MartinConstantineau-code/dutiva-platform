@@ -102,6 +102,7 @@ abstract class LibraryCore implements RustOpaqueInterface {
     required String itemId,
     required String name,
     required List<int> bytes,
+    required bool unmetered,
   });
 
   /// Prepares hosted object manifests and names the sealed chunk files the
@@ -318,6 +319,9 @@ abstract class LibraryCore implements RustOpaqueInterface {
     required String collection,
     required bool member,
   });
+
+  /// Records whether large hosted uploads may use a metered network.
+  Future<ShelfSettings> shelfSetLargeUploadsOnMetered({required bool allowed});
 
   /// Keeps where an item was left off.
   Future<void> shelfSetLeftOff({
@@ -898,11 +902,16 @@ class ShelfPosition {
 class ShelfSettings {
   final bool canTransform;
   final bool pngPixels;
+  final bool largeUploadsOnMetered;
 
-  const ShelfSettings({required this.canTransform, required this.pngPixels});
+  const ShelfSettings({
+    required this.canTransform,
+    required this.pngPixels,
+    required this.largeUploadsOnMetered,
+  });
 
   @override
-  int get hashCode => canTransform.hashCode ^ pngPixels.hashCode;
+  int get hashCode => canTransform.hashCode ^ pngPixels.hashCode ^ largeUploadsOnMetered.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -910,7 +919,8 @@ class ShelfSettings {
       other is ShelfSettings &&
           runtimeType == other.runtimeType &&
           canTransform == other.canTransform &&
-          pngPixels == other.pngPixels;
+          pngPixels == other.pngPixels &&
+          largeUploadsOnMetered == other.largeUploadsOnMetered;
 }
 
 class ShelfSpan {

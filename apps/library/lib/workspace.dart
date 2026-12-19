@@ -71,6 +71,7 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   late DateTime _lastInput;
   Timer? _recompacting;
   bool _recompactBusy = false;
+  bool _hostedNetworkRetrying = false;
   final _recompactUnreadable = <String>{};
   Future<void> _ownTurn = Future<void>.value();
   Future<void> _hostedTurn = Future<void>.value();
@@ -122,6 +123,10 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   /// An orphan sealed file survived its deletion and its immediate retry.
   /// Maintenance retries it whenever the shelf is opened or synced.
   bool fileCleanupFailed = false;
+
+  /// Whether a hosted item over 100 MB is waiting because this device is on
+  /// a metered network and the person has not allowed large uploads there.
+  bool hostedLargeUploadsWaiting = false;
 
   /// Removes what waited out Recently deleted, and any file no item needs
   /// (an import the app was closed in the middle of), then reads the shelf.
@@ -216,6 +221,17 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     notifyListeners();
   }
 
+  /// Records this device's answer for large hosted uploads on metered
+  /// networks. Saying yes immediately retries work already waiting.
+  Future<void> setLargeUploadsOnMetered(bool allowed) async {
+    settings = await core.setLargeUploadsOnMetered(allowed);
+    if (allowed && hostedLargeUploadsWaiting) {
+      hostedLargeUploadsWaiting = false;
+      unawaited(_hostedQuiet());
+    }
+    notifyListeners();
+  }
+
   Future<void> show({String? kind, String? sort}) async {
     this.kind = kind;
     if (sort != null) this.sort = sort;
@@ -243,10 +259,29 @@ class Workspace extends ChangeNotifier implements AssistantHost {
 
   int get _idleSecs => _clock().difference(_lastInput).inSeconds;
 
-  /// Asks the core every minute whether to recompact, while the app is
-  /// open. Stopped by [dispose].
+  /// Runs device maintenance every minute while the app is open: hosted
+  /// metered-upload retry, then the core's recompaction question. Stopped by
+  /// [dispose].
   void startRecompaction({Duration every = const Duration(minutes: 1)}) {
-    _recompacting ??= Timer.periodic(every, (_) => recompactNow());
+    _recompacting ??= Timer.periodic(every, (_) {
+      unawaited(retryHostedLargeUploads());
+      unawaited(recompactNow());
+    });
+  }
+
+  /// Retries deferred large hosted chunks once the network is unmetered.
+  /// The minute maintenance timer calls this while the app is open; sync
+  /// remains serialized through the same hosted turn as every other pass.
+  Future<void> retryHostedLargeUploads() async {
+    if (!hostedLargeUploadsWaiting || _hostedNetworkRetrying || !await device.unmetered()) return;
+    _hostedNetworkRetrying = true;
+    try {
+      await hostedSync();
+    } on Object {
+      // Offline or server work stays durable; the next minute can retry it.
+    } finally {
+      _hostedNetworkRetrying = false;
+    }
   }
 
   /// One pass, as long as the core names chunks and nothing interrupts:
@@ -761,6 +796,7 @@ class Workspace extends ChangeNotifier implements AssistantHost {
 
   Future<int> _hostedObjectSyncOnce() async {
     Object? unreadableUpload;
+    var largeWaiting = false;
     for (final job in await core.libraryHostedUploads()) {
       for (final name in job.chunks) {
         final Uint8List bytes;
@@ -770,14 +806,20 @@ class Workspace extends ChangeNotifier implements AssistantHost {
           continue;
         }
         try {
-          await core.libraryHostedPut(job.itemId, name, bytes);
+          await core.libraryHostedPut(job.itemId, name, bytes, await device.unmetered());
         } on Failure catch (e) {
-          if (e.kind != FailureKind.invalidShelf || e.code != 'unreadable') rethrow;
+          if (e.kind != FailureKind.invalidShelf) rethrow;
+          if (e.code == 'large_upload_waits') {
+            largeWaiting = true;
+            break;
+          }
+          if (e.code != 'unreadable') rethrow;
           unreadableUpload ??= e;
         }
       }
     }
     final committed = await core.libraryHostedCommitUploads();
+    hostedLargeUploadsWaiting = largeWaiting;
     if (unreadableUpload case final e?) throw e;
     return committed;
   }

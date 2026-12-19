@@ -278,6 +278,9 @@ pub struct ShelfSettings {
     /// (an exported PNG then shows the same image but may differ byte for
     /// byte from the one kept). Off until they agree.
     pub png_pixels: bool,
+    /// Whether hosted chunks for an item over 100 MB may upload on a metered
+    /// network. Off until the person says otherwise on this device.
+    pub large_uploads_on_metered: bool,
 }
 
 /// What the library holds on this device.

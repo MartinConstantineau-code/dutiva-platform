@@ -179,6 +179,7 @@ pub struct _ShelfFragment {
 pub struct _ShelfSettings {
     pub can_transform: bool,
     pub png_pixels: bool,
+    pub large_uploads_on_metered: bool,
 }
 
 #[frb(mirror(ShelfUsage))]
@@ -325,8 +326,11 @@ impl LibraryCore {
         item_id: String,
         name: String,
         bytes: Vec<u8>,
+        unmetered: bool,
     ) -> Result<(), Failure> {
-        Ok(self.0.library_hosted_put(&item_id, &name, &bytes)?)
+        Ok(self
+            .0
+            .library_hosted_put(&item_id, &name, &bytes, unmetered)?)
     }
 
     /// Commits every fully uploaded hosted manifest.
@@ -453,6 +457,13 @@ impl LibraryCore {
     /// pixels.
     pub fn shelf_set_png_pixels(&self, agreed: bool) -> Result<ShelfSettings, Failure> {
         Ok(self.0.shelf_set_png_pixels(agreed)?)
+    }
+    /// Records whether large hosted uploads may use a metered network.
+    pub fn shelf_set_large_uploads_on_metered(
+        &self,
+        allowed: bool,
+    ) -> Result<ShelfSettings, Failure> {
+        Ok(self.0.shelf_set_large_uploads_on_metered(allowed)?)
     }
     /// Every file the library keeps on this device.
     pub fn shelf_files(&self) -> Result<Vec<String>, Failure> {
