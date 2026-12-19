@@ -379,7 +379,7 @@ class _InvestAppState extends State<InvestApp> {
           final recovery = switch (snap.error) {
             WebVaultOpenFailure(:final vaultName) =>
               widget.resetDeviceCopy ?? () => resetWebVault(vaultName),
-            _ => widget.resetDeviceCopy,
+            _ => null,
           };
           return _BootError(
             error: snap.error!,

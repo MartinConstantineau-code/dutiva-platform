@@ -1245,6 +1245,24 @@ void main() {
     expect(resets, 1);
   });
 
+  testWidgets('an unrelated startup failure never offers browser vault erasure', (tester) async {
+    tester.view.physicalSize = phone;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final prefs = Prefs(themeMode: ThemeMode.light, language: 'en', write: (_, _) async {});
+    var resets = 0;
+    final boot = Completer<Book>();
+    await tester.pumpWidget(
+      InvestApp(boot: boot.future, prefs: prefs, resetDeviceCopy: () async => resets++),
+    );
+    await tester.pump();
+    boot.completeError(StateError('network unavailable'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+    expect(resets, 0);
+  });
+
   testWidgets('the passkey gate opens the vault only after unlock and asks once', (tester) async {
     tester.view.physicalSize = phone;
     tester.view.devicePixelRatio = 1;
