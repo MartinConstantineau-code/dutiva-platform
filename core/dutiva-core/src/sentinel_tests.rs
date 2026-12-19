@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
 use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
 use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
 
@@ -12,7 +13,7 @@ use crate::api::Core;
 use crate::error::{CoreError, Result};
 use crate::remote::{AuthUser, Remote, Session};
 use crate::sentinel::*;
-use crate::store::Store;
+use crate::store::{Store, hex};
 
 const USER: &str = "6f1c1f9e-3b55-4d8a-9a52-0c7d1f0d4a11";
 
@@ -39,6 +40,10 @@ struct Server {
     managed_status: BTreeMap<String, Value>,
     /// A malformed invitation answer when a test injects one.
     managed_invite_response: Option<Value>,
+    /// Managed-audit evidence rows in export shape.
+    managed_audit_rows: Vec<Value>,
+    /// A malformed managed-audit export answer when a test injects one.
+    managed_audit_export_response: Option<Value>,
     /// The fake server's monotonic row revision.
     next_sync_revision: i64,
 }
@@ -227,6 +232,52 @@ fn managed_rpc(s: &mut Server, name: &str, args: &Value) -> Option<Result<Value>
             } else {
                 Some(Ok(json!(false)))
             }
+        }
+        "sentinel_managed_audit_export" => {
+            if let Some(response) = &s.managed_audit_export_response {
+                return Some(Ok(response.clone()));
+            }
+            let org = args["p_org"].as_str().unwrap_or_default();
+            let role = s
+                .orgs
+                .iter()
+                .find(|o| o.0 == org)
+                .map_or("member", |o| o.2.as_str());
+            if !matches!(role, "owner" | "admin") {
+                return Some(Ok(Value::Null));
+            }
+            let after = args["p_after_sequence"].as_i64().unwrap_or(0);
+            let limit =
+                usize::try_from(args["p_limit"].as_i64().unwrap_or(100).max(0)).unwrap_or(0);
+            let mut rows = s.managed_audit_rows.clone();
+            rows.sort_by_key(|row| row["sequence"].as_i64().unwrap_or(0));
+            let page_rows: Vec<Value> = rows
+                .iter()
+                .filter(|row| {
+                    row["organization_id"].as_str() == Some(org)
+                        && row["sequence"].as_i64().unwrap_or(0) > after
+                })
+                .take(limit)
+                .cloned()
+                .collect();
+            let next = page_rows
+                .last()
+                .and_then(|row| row["sequence"].as_i64())
+                .unwrap_or(after);
+            let has_more = rows.iter().any(|row| {
+                row["organization_id"].as_str() == Some(org)
+                    && row["sequence"].as_i64().unwrap_or(0) > next
+            });
+            Some(Ok(json!({
+                "export_version": 1,
+                "hash_domain": "DUTIVA-SENTINEL-MANAGED-AUDIT-V1",
+                "organization_id": org,
+                "after_sequence": after,
+                "limit": args["p_limit"].as_i64().unwrap_or(100),
+                "next_after_sequence": next,
+                "has_more": has_more,
+                "rows": page_rows,
+            })))
         }
         _ => None,
     }
@@ -524,6 +575,105 @@ fn refused<T: std::fmt::Debug>(r: Result<T>) -> String {
         Err(CoreError::InvalidSentinel(c)) => c,
         other => panic!("{other:?}"),
     }
+}
+
+fn managed_audit_row(
+    org: &str,
+    sequence: i64,
+    action: &str,
+    outcome: &str,
+    actor_role: &str,
+    previous_hash: Option<&str>,
+    detail: &Value,
+) -> Value {
+    let detail_text = serde_json::to_string(&detail).unwrap();
+    let created = 1_700_000_000_000_000 + sequence;
+    let canonical = format!(
+        "DUTIVA-SENTINEL-MANAGED-AUDIT-V1\n{org}\n\n{action}\n{outcome}\n{actor_role}\n{detail_text}\n{created}\n{}",
+        previous_hash.unwrap_or("")
+    );
+    let row_hash = hex(&Sha256::digest(canonical.as_bytes()));
+    json!({
+        "sequence": sequence,
+        "id": format!("aaaaaaaa-aaaa-4aaa-8aaa-{sequence:012}"),
+        "organization_id": org,
+        "command_id": null,
+        "action": action,
+        "outcome": outcome,
+        "actor_role": actor_role,
+        "detail": detail,
+        "detail_text": detail_text,
+        "created_at_epoch_microseconds": created,
+        "previous_hash": previous_hash,
+        "row_hash": row_hash,
+    })
+}
+
+fn rehash_managed_audit_row(row: &mut Value) {
+    let canonical = format!(
+        "DUTIVA-SENTINEL-MANAGED-AUDIT-V1
+{}
+{}
+{}
+{}
+{}
+{}
+{}
+{}",
+        row["organization_id"].as_str().unwrap(),
+        row["command_id"].as_str().unwrap_or(""),
+        row["action"].as_str().unwrap(),
+        row["outcome"].as_str().unwrap(),
+        row["actor_role"].as_str().unwrap(),
+        row["detail_text"].as_str().unwrap(),
+        row["created_at_epoch_microseconds"].as_i64().unwrap(),
+        row["previous_hash"].as_str().unwrap_or("")
+    );
+    row["row_hash"] = json!(hex(&Sha256::digest(canonical.as_bytes())));
+}
+
+fn managed_audit_page(org: &str, after: i64, rows: &[Value], has_more: bool) -> Value {
+    let next = rows
+        .last()
+        .and_then(|row| row["sequence"].as_i64())
+        .unwrap_or(after);
+    json!({
+        "export_version": 1,
+        "hash_domain": "DUTIVA-SENTINEL-MANAGED-AUDIT-V1",
+        "organization_id": org,
+        "after_sequence": after,
+        "limit": 100,
+        "next_after_sequence": next,
+        "has_more": has_more,
+        "rows": rows,
+    })
+}
+
+fn managed_audit_chain(org: &str, count: i64) -> Vec<Value> {
+    let mut rows = Vec::new();
+    let mut previous = None;
+    for sequence in 1..=count {
+        let row = managed_audit_row(
+            org,
+            sequence,
+            if sequence % 2 == 0 {
+                "offboard_asset"
+            } else {
+                "revoke_enrollment"
+            },
+            if sequence % 2 == 0 {
+                "offboarded"
+            } else {
+                "revoked"
+            },
+            "authenticated",
+            previous.as_deref(),
+            &json!({"sequence": sequence}),
+        );
+        previous = row["row_hash"].as_str().map(str::to_owned);
+        rows.push(row);
+    }
+    rows
 }
 
 /// A member of an organization named Maple, with `role`.
@@ -2903,4 +3053,156 @@ fn managed_offboarding_is_exact_and_reconciles_local_state() {
         .unwrap();
     assert_eq!(call.1["p_org"], json!(org));
     assert_eq!(call.1["p_asset"], json!(asset));
+}
+
+#[test]
+fn managed_audit_export_is_verified_and_paginated_from_genesis() {
+    let (fake, core, org) = member("owner");
+    fake.0.lock().unwrap().managed_audit_rows = managed_audit_chain(&org, 101);
+
+    let exported = core
+        .sentinel()
+        .sentinel_managed_audit_export_json()
+        .unwrap();
+    let pages: Value = serde_json::from_str(&exported).unwrap();
+    let pages = pages.as_array().unwrap();
+    assert_eq!(pages.len(), 2);
+    assert_eq!(pages[0]["rows"].as_array().unwrap().len(), 100);
+    assert_eq!(pages[1]["rows"].as_array().unwrap().len(), 1);
+    assert_eq!(pages[0]["after_sequence"], json!(0));
+    assert_eq!(pages[1]["after_sequence"], json!(100));
+    assert_eq!(pages[1]["has_more"], json!(false));
+    assert_eq!(
+        pages[1]["rows"][0]["row_hash"],
+        fake.0.lock().unwrap().managed_audit_rows[100]["row_hash"]
+    );
+
+    let calls: Vec<Value> = fake
+        .0
+        .lock()
+        .unwrap()
+        .calls
+        .iter()
+        .filter(|(name, _)| name == "sentinel_managed_audit_export")
+        .map(|(_, body)| body.clone())
+        .collect();
+    assert_eq!(calls.len(), 2);
+    assert_eq!(calls[0]["p_after_sequence"], json!(0));
+    assert_eq!(calls[1]["p_after_sequence"], json!(100));
+    assert!(calls.iter().all(|body| body["p_limit"] == json!(100)));
+    assert!(calls.iter().all(|body| body["p_org"] == json!(org)));
+}
+
+#[test]
+fn managed_audit_export_refuses_tampered_or_malformed_evidence() {
+    let (fake, core, org) = member("owner");
+    let mut rows = managed_audit_chain(&org, 2);
+    rows[1]["row_hash"] = json!("0".repeat(64));
+    fake.0.lock().unwrap().managed_audit_rows = rows;
+    assert_eq!(
+        refused(core.sentinel().sentinel_managed_audit_export_json()),
+        "bad_managed_audit_export"
+    );
+
+    let rows = managed_audit_chain(&org, 1);
+    fake.0.lock().unwrap().managed_audit_rows = rows;
+    fake.0.lock().unwrap().managed_audit_export_response = Some(json!({"rows": []}));
+    assert_eq!(
+        refused(core.sentinel().sentinel_managed_audit_export_json()),
+        "bad_managed_audit_export"
+    );
+
+    let base = managed_audit_chain(&org, 2);
+    let mut wrong_link = base.clone();
+    wrong_link[1]["previous_hash"] = json!("0".repeat(64));
+    rehash_managed_audit_row(&mut wrong_link[1]);
+
+    let mut detail_mismatch = base.clone();
+    detail_mismatch[0]["detail"] = json!({"sequence": 99});
+    rehash_managed_audit_row(&mut detail_mismatch[0]);
+
+    let mut foreign = base.clone();
+    foreign[0]["organization_id"] = json!("44444444-4444-4444-8444-444444444444");
+    rehash_managed_audit_row(&mut foreign[0]);
+
+    let mut uppercase_id = base.clone();
+    uppercase_id[0]["id"] = json!(uppercase_id[0]["id"].as_str().unwrap().to_uppercase());
+    rehash_managed_audit_row(&mut uppercase_id[0]);
+
+    for bad_rows in [wrong_link, detail_mismatch, foreign, uppercase_id] {
+        fake.0.lock().unwrap().managed_audit_export_response =
+            Some(managed_audit_page(&org, 0, &bad_rows, false));
+        assert_eq!(
+            refused(core.sentinel().sentinel_managed_audit_export_json()),
+            "bad_managed_audit_export"
+        );
+    }
+
+    for mutate in [(Some("unexpected"), None), (None, Some("row_hash"))] {
+        let rows = managed_audit_chain(&org, 1);
+        let mut page = managed_audit_page(&org, 0, &rows, false);
+        if let Some(key) = mutate.0 {
+            page[key] = json!(true);
+        }
+        if let Some(key) = mutate.1 {
+            page["rows"][0].as_object_mut().unwrap().remove(key);
+        }
+        fake.0.lock().unwrap().managed_audit_export_response = Some(page);
+        assert_eq!(
+            refused(core.sentinel().sentinel_managed_audit_export_json()),
+            "bad_managed_audit_export"
+        );
+    }
+}
+
+#[test]
+fn managed_audit_export_refuses_a_nonprogress_empty_page() {
+    let (fake, core, org) = member("owner");
+    fake.0.lock().unwrap().managed_audit_export_response =
+        Some(managed_audit_page(&org, 0, &[], true));
+    assert_eq!(
+        refused(core.sentinel().sentinel_managed_audit_export_json()),
+        "bad_managed_audit_export"
+    );
+    let calls = fake
+        .0
+        .lock()
+        .unwrap()
+        .calls
+        .iter()
+        .filter(|(name, _)| name == "sentinel_managed_audit_export")
+        .count();
+    assert_eq!(calls, 2);
+}
+
+#[test]
+fn managed_audit_export_requires_an_admin_before_network() {
+    let (fake, core, _org) = member("member");
+    assert_eq!(
+        refused(core.sentinel().sentinel_managed_audit_export_json()),
+        "admin_only"
+    );
+    assert!(
+        fake.0
+            .lock()
+            .unwrap()
+            .calls
+            .iter()
+            .all(|(name, _)| name != "sentinel_managed_audit_export")
+    );
+}
+
+#[test]
+fn managed_audit_export_of_an_empty_chain_is_one_exact_empty_page() {
+    let (_fake, core, _org) = member("owner");
+    let exported = core
+        .sentinel()
+        .sentinel_managed_audit_export_json()
+        .unwrap();
+    let pages: Value = serde_json::from_str(&exported).unwrap();
+    let pages = pages.as_array().unwrap();
+    assert_eq!(pages.len(), 1);
+    assert_eq!(pages[0]["rows"], json!([]));
+    assert_eq!(pages[0]["next_after_sequence"], json!(0));
+    assert_eq!(pages[0]["has_more"], json!(false));
 }

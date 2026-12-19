@@ -371,6 +371,18 @@ class FakeCore extends LocalCore {
     inviteList.add(SentinelInvite(id: newId(), email: email.trim().toLowerCase(), role: role));
   }
 
+  String managedAuditExport = '[]';
+  bool failManagedAuditExport = false;
+
+  @override
+  Future<String> managedAuditExportJson() async {
+    online();
+    if (!manages) throw refuse('admin_only');
+    calls.add('managed-audit-export');
+    if (failManagedAuditExport) throw refuse('bad_managed_audit_export');
+    return managedAuditExport;
+  }
+
   @override
   Future<String> exportJson() async => '{}';
 

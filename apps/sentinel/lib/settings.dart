@@ -59,6 +59,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String _memoryKind = 'context';
   String _role = 'member';
   bool _teamOffline = false;
+  bool _managedAuditExporting = false;
 
   @override
   void initState() {
@@ -107,6 +108,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (mounted) say(context, failureWords(f));
     } on Object {
       if (mounted) say(context, SentinelCommon.failed);
+    }
+  }
+
+  Future<void> _exportManagedAudit() async {
+    final w = widget.workspace;
+    final name = 'sentinel-managed-audit-${dayOf(w.clock)}.json';
+    setState(() => _managedAuditExporting = true);
+    try {
+      final json = await w.core.managedAuditExportJson();
+      final saved = await saveExport(name, json);
+      if (saved && mounted) say(context, SentinelSettings.exported);
+    } on Failure catch (f) {
+      if (mounted) say(context, failureWords(f));
+    } on Object {
+      if (mounted) say(context, SentinelCommon.failed);
+    } finally {
+      if (mounted) setState(() => _managedAuditExporting = false);
     }
   }
 
@@ -476,6 +494,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   child: Text(context.t(SentinelSettings.exportData)),
                 ),
               ),
+              if (w.manages) ...[
+                const SizedBox(height: Space.md),
+                Quiet(context.t(SentinelSettings.managedAuditExportBody)),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    key: const ValueKey('managed-audit-export'),
+                    onPressed: _managedAuditExporting ? null : _exportManagedAudit,
+                    child: Text(context.t(SentinelSettings.managedAuditExport)),
+                  ),
+                ),
+              ],
             ],
           ),
           SentinelCard(

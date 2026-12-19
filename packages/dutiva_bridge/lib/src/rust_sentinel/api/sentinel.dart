@@ -228,6 +228,9 @@ abstract class SentinelCore implements RustOpaqueInterface {
   /// Leaves the active organization (online); its estate leaves this device, with the member's own memories and conversations in it.
   Future<SentinelDoor> sentinelLeaveOrganization();
 
+  /// Exports this organization's managed-audit evidence from genesis as one JSON array of exact server pages (online, owner/admin). Every hash and chain link is verified first; evidence only, never network or execution proof.
+  Future<String> sentinelManagedAuditExportJson();
+
   /// One asset's managed enrollment and invitation authority (online). Database authority state only, never device or execution proof.
   Future<SentinelManagedEnrollmentStatus> sentinelManagedEnrollmentStatus({
     required String assetId,

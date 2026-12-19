@@ -68,7 +68,7 @@ class RustLibSentinel
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -930243044;
+  int get rustContentHash => -2088394148;
 
   static const kDefaultExternalLibraryLoaderConfig = ExternalLibraryLoaderConfig(
     stem: 'dutiva_bridge',
@@ -340,6 +340,10 @@ abstract class RustLibSentinelApi extends BaseApi {
   });
 
   Future<SentinelDoor> crateApiSentinelSentinelCoreSentinelLeaveOrganization({
+    required SentinelCore that,
+  });
+
+  Future<String> crateApiSentinelSentinelCoreSentinelManagedAuditExportJson({
     required SentinelCore that,
   });
 
@@ -2316,6 +2320,34 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
       );
 
   @override
+  Future<String> crateApiSentinelSentinelCoreSentinelManagedAuditExportJson({
+    required SentinelCore that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSentinelCore(
+            that,
+            serializer,
+          );
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 58, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
+        constMeta: kCrateApiSentinelSentinelCoreSentinelManagedAuditExportJsonConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSentinelSentinelCoreSentinelManagedAuditExportJsonConstMeta =>
+      const TaskConstMeta(
+        debugName: "SentinelCore_sentinel_managed_audit_export_json",
+        argNames: ["that"],
+      );
+
+  @override
   Future<SentinelManagedEnrollmentStatus>
   crateApiSentinelSentinelCoreSentinelManagedEnrollmentStatus({
     required SentinelCore that,
@@ -2330,7 +2362,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(assetId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 58, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 59, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_sentinel_managed_enrollment_status,
@@ -2363,7 +2395,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(assetId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 59, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 60, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_sentinel_managed_invitation,
@@ -2396,7 +2428,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(assetId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 60, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 61, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSentinelManagedOffboardAssetConstMeta,
@@ -2428,7 +2460,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
           );
           sse_encode_String(assetId, serializer);
           sse_encode_String(enrollmentId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 61, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 62, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSentinelManagedRevokeEnrollmentConstMeta,
@@ -2460,7 +2492,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
           );
           sse_encode_String(assetId, serializer);
           sse_encode_String(invitationId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 62, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 63, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSentinelManagedWithdrawInvitationConstMeta,
@@ -2488,7 +2520,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 63, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 64, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_sentinel_membership,
@@ -2516,7 +2548,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 64, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 65, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_sentinel_memory,
@@ -2544,7 +2576,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 65, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 66, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_sentinel_posture_mark,
@@ -2574,7 +2606,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_opt_String(assetId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 66, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 67, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_sentinel_probe_run,
@@ -2606,7 +2638,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(userId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 67, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 68, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSentinelRemoveMemberConstMeta,
@@ -2636,7 +2668,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(typedName, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 68, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 69, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSentinelRequestDeletionConstMeta,
@@ -2666,7 +2698,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(id, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 69, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 70, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSentinelRevokeRiskAcceptConstMeta,
@@ -2694,7 +2726,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 70, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 71, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_sentinel_risk_accept,
@@ -2720,7 +2752,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 71, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 72, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_String,
@@ -2750,7 +2782,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_sentinel_asset(a, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 72, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 73, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSentinelSaveAssetConstMeta,
@@ -2777,7 +2809,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_sentinel_attestation(a, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 73, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 74, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSentinelSaveAttestationConstMeta,
@@ -2807,7 +2839,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_sentinel_check(c, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 74, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 75, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSentinelSaveCheckConstMeta,
@@ -2834,7 +2866,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_sentinel_memory(m, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 75, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 76, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSentinelSaveMemoryConstMeta,
@@ -2861,7 +2893,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_sentinel_watch_item(w, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 76, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 77, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSentinelSaveWatchItemConstMeta,
@@ -2891,7 +2923,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_list_agent_cap(caps, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 77, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 78, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_agent_cap,
@@ -2926,7 +2958,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
           );
           sse_encode_String(userId, serializer);
           sse_encode_String(role, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 78, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 79, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSentinelSetRoleConstMeta,
@@ -2955,7 +2987,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_u_32(tier, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 79, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 80, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSentinelSetScanCeilingConstMeta,
@@ -2987,7 +3019,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
           );
           sse_encode_String(assetId, serializer);
           sse_encode_String(method, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 80, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 81, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_sentinel_challenge,
@@ -3018,7 +3050,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 81, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 82, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_sentinel_suggestion,
@@ -3046,7 +3078,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 82, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 83, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_sentinel_sweep_run,
@@ -3074,7 +3106,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 83, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 84, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_sentinel_team_member,
@@ -3108,7 +3140,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
           sse_encode_String(id, serializer);
           sse_encode_String(status, serializer);
           sse_encode_String(note, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 84, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 85, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSentinelTriageConstMeta,
@@ -3135,7 +3167,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 85, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 86, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_sentinel_finding,
@@ -3167,7 +3199,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
           );
           sse_encode_String(kind, serializer);
           sse_encode_String(id, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 86, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 87, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSentinelUseServerRowConstMeta,
@@ -3197,7 +3229,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(assetId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 87, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 88, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_sentinel_verification,
@@ -3226,7 +3258,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 88, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 89, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSentinelVigilBrainConstMeta,
@@ -3259,7 +3291,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
           sse_encode_String(text, serializer);
           sse_encode_String(reply, serializer);
           sse_encode_list_String(fileNames, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 89, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 90, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_sentinel_vigil_reply,
@@ -3298,7 +3330,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
           sse_encode_String(text, serializer);
           sse_encode_String(lang, serializer);
           sse_encode_list_sentinel_attachment(files, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 90, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 91, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_sentinel_vigil_turn,
@@ -3331,7 +3363,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(threadId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 91, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 92, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_sentinel_vigil_message,
@@ -3362,7 +3394,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 92, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 93, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_box_autoadd_sentinel_own_model,
@@ -3394,7 +3426,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
           );
           sse_encode_String(url, serializer);
           sse_encode_opt_String(key, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 93, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 94, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_String,
@@ -3433,7 +3465,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
           sse_encode_String(text, serializer);
           sse_encode_String(lang, serializer);
           sse_encode_list_sentinel_attachment(files, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 94, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 95, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_sentinel_vigil_reply,
@@ -3463,7 +3495,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 95, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 96, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_sentinel_vigil_thread,
@@ -3491,7 +3523,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 96, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 97, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_sentinel_watch_item,
@@ -3521,7 +3553,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(now, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 97, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 98, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_sentinel_watch_summary,
@@ -3554,7 +3586,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(id, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 98, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 99, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSentinelWithdrawInviteConstMeta,
@@ -3584,7 +3616,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(organizationId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 99, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 100, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSetSentinelActiveOrganizationConstMeta,
@@ -3614,7 +3646,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(brain, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 100, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 101, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSetSentinelVigilBrainConstMeta,
@@ -3648,7 +3680,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
           sse_encode_String(url, serializer);
           sse_encode_String(model, serializer);
           sse_encode_opt_String(key, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 101, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 102, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSetSentinelVigilOwnModelConstMeta,
@@ -3674,7 +3706,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 102, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 103, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSignOutConstMeta,
@@ -3697,7 +3729,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 103, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 104, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_String,
@@ -3723,7 +3755,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 104, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 105, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_sync_result,
@@ -3749,7 +3781,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 105, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 106, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_CastedPrimitive_u_64, decodeErrorData: null),
         constMeta: kCrateApiSentinelSentinelCoreVaultChangesConstMeta,
@@ -3772,7 +3804,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 106, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 107, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_prim_u_8_strict,
@@ -3804,7 +3836,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
           );
           sse_encode_String(email, serializer);
           sse_encode_String(code, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 107, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 108, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreVerifyCodeConstMeta,
@@ -3826,7 +3858,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(address, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 108)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 109)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_bool, decodeErrorData: null),
         constMeta: kCrateApiSentinelSentinelAddressPublicConstMeta,
@@ -3845,7 +3877,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 109, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 110, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_sentinel_asset, decodeErrorData: null),
         constMeta: kCrateApiSentinelSentinelAssetDefaultConstMeta,
@@ -3864,7 +3896,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 110, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 111, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_sentinel_attestation, decodeErrorData: null),
         constMeta: kCrateApiSentinelSentinelAttestationDefaultConstMeta,
@@ -3888,7 +3920,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(kind, serializer);
           sse_encode_String(input, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 111)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 112)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCanonicalIdentifierConstMeta,
@@ -3907,7 +3939,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 112, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 113, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_sentinel_check, decodeErrorData: null),
         constMeta: kCrateApiSentinelSentinelCheckDefaultConstMeta,
@@ -3927,7 +3959,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(kind, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 113)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 114)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_u_32, decodeErrorData: null),
         constMeta: kCrateApiSentinelSentinelCheckTierConstMeta,
@@ -3946,7 +3978,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 114, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 115, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_sentinel_memory, decodeErrorData: null),
         constMeta: kCrateApiSentinelSentinelMemoryDefaultConstMeta,
@@ -3966,7 +3998,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_u_32(score, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 115)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 116)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: null),
         constMeta: kCrateApiSentinelSentinelPostureBandConstMeta,
@@ -3987,7 +4019,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(from, serializer);
           sse_encode_String(to, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 116)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 117)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_bool, decodeErrorData: null),
         constMeta: kCrateApiSentinelSentinelTriageAllowedConstMeta,
@@ -4006,7 +4038,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 117, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 118, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_sentinel_watch_item, decodeErrorData: null),
         constMeta: kCrateApiSentinelSentinelWatchItemDefaultConstMeta,
@@ -7962,6 +7994,10 @@ class SentinelCoreImpl extends RustOpaque implements SentinelCore {
   /// Leaves the active organization (online); its estate leaves this device, with the member's own memories and conversations in it.
   Future<SentinelDoor> sentinelLeaveOrganization() => RustLibSentinel.instance.api
       .crateApiSentinelSentinelCoreSentinelLeaveOrganization(that: this);
+
+  /// Exports this organization's managed-audit evidence from genesis as one JSON array of exact server pages (online, owner/admin). Every hash and chain link is verified first; evidence only, never network or execution proof.
+  Future<String> sentinelManagedAuditExportJson() => RustLibSentinel.instance.api
+      .crateApiSentinelSentinelCoreSentinelManagedAuditExportJson(that: this);
 
   /// One asset's managed enrollment and invitation authority (online). Database authority state only, never device or execution proof.
   Future<SentinelManagedEnrollmentStatus> sentinelManagedEnrollmentStatus({

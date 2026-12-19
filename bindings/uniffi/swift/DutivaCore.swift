@@ -15975,6 +15975,13 @@ public protocol SentinelCoreProtocol: AnyObject, Sendable {
     func sentinelLeaveOrganization() throws  -> SentinelDoor
     
     /**
+     * Exports this organization's managed-audit evidence from genesis as one
+     * JSON array of exact server pages (online, owner/admin). Every hash and
+     * chain link is verified first; evidence only, never network or execution proof.
+     */
+    func sentinelManagedAuditExportJson() throws  -> String
+
+    /**
      * One asset's managed enrollment and invitation authority (online).
      * Database authority state only, never device or execution proof.
      */
@@ -17016,6 +17023,20 @@ open func sentinelLeaveOrganization()throws  -> SentinelDoor  {
     return try  FfiConverterTypeSentinelDoor_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_leave_organization(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Exports this organization's managed-audit evidence from genesis as one
+     * JSON array of exact server pages (online, owner/admin). Every hash and
+     * chain link is verified first; evidence only, never network or execution proof.
+     */
+open func sentinelManagedAuditExportJson()throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_audit_export_json(
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
@@ -82991,6 +83012,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_leave_organization() != 18813) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_audit_export_json() != 8943) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_enrollment_status() != 26753) {

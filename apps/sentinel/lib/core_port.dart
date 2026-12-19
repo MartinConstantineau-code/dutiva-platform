@@ -103,6 +103,10 @@ abstract interface class CorePort {
   /// Terminally reduces managed authority and archives the server-admitted
   /// asset. Never uninstall, rollback, network or execution evidence.
   Future<void> offboardManagedAsset(String assetId);
+
+  /// Verified managed-audit evidence pages as JSON (online). Database evidence
+  /// only, never network, device, rollback or execution proof.
+  Future<String> managedAuditExportJson();
   Future<SentinelGate> gate(String assetId, String checkKind);
 
   Future<List<SentinelCheck>> checks();
@@ -290,6 +294,8 @@ class BridgeCore implements CorePort {
   @override
   Future<void> offboardManagedAsset(String assetId) =>
       _core.sentinelManagedOffboardAsset(assetId: assetId);
+  @override
+  Future<String> managedAuditExportJson() => _core.sentinelManagedAuditExportJson();
   @override
   Future<SentinelGate> gate(String assetId, String checkKind) =>
       _core.sentinelGate(assetId: assetId, checkKind: checkKind);

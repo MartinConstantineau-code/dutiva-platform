@@ -181,6 +181,7 @@ def verify_pages(pages: list[dict[str, Any]], *, allow_middle: bool = False) -> 
     have_link = False
     terminal_hash = None
     expected_cursor = None
+    first_row = True
     for page_index, page in enumerate(pages):
         label = f"page {page_index + 1}"
         rows = verify_page(page, label)
@@ -194,9 +195,11 @@ def verify_pages(pages: list[dict[str, Any]], *, allow_middle: bool = False) -> 
                     "page 1: verification is not from the chain genesis "
                     "(use --allow-middle for a partial export)"
                 )
-            if page["after_sequence"] == 0 and rows and rows[0]["previous_hash"] is not None:
-                _fail("page 1: a genesis export starts with a non-null previous hash")
         for row in rows:
+            if first_row:
+                if not allow_middle and page["after_sequence"] == 0 and row["previous_hash"] is not None:
+                    _fail(f"{label}: a genesis export starts with a non-null previous hash")
+                first_row = False
             if have_link and row["previous_hash"] != previous_hash:
                 _fail(f"{label}: hash chain link is broken at sequence {row['sequence']}")
             previous_hash = row["row_hash"]
@@ -207,13 +210,27 @@ def verify_pages(pages: list[dict[str, Any]], *, allow_middle: bool = False) -> 
     return organization, rows_seen, terminal_hash
 
 
-def load_page(path: Path) -> dict[str, Any]:
+def load_json(path: Path) -> Any:
     try:
-        value = json.loads(path.read_text(encoding="utf-8"))
+        return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
         _fail(f"{path}: cannot read export JSON: {error}")
+
+
+def load_page(path: Path) -> dict[str, Any]:
+    value = load_json(path)
     if not isinstance(value, dict):
         _fail(f"{path}: export is not a JSON object")
+    return value
+
+
+def load_product_export(path: Path) -> list[dict[str, Any]]:
+    """Load the product's one-file export: a JSON array of exact pages."""
+    value = load_json(path)
+    if not isinstance(value, list) or not value:
+        _fail(f"{path}: product export is not a non-empty page array")
+    if not all(isinstance(page, dict) for page in value):
+        _fail(f"{path}: product export contains a non-object page")
     return value
 
 
@@ -230,9 +247,12 @@ def main(argv: list[str]) -> int:
         )
         return 2
     try:
-        organization, rows, terminal = verify_pages(
-            [load_page(Path(arg)) for arg in args], allow_middle=allow_middle
-        )
+        if len(args) == 1:
+            one = load_json(Path(args[0]))
+            pages = load_product_export(Path(args[0])) if isinstance(one, list) else [load_page(Path(args[0]))]
+        else:
+            pages = [load_page(Path(arg)) for arg in args]
+        organization, rows, terminal = verify_pages(pages, allow_middle=allow_middle)
     except AuditVerificationError as error:
         print(f"sentinel audit verification failed: {error}", file=sys.stderr)
         return 1

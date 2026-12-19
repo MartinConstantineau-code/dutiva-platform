@@ -4339,8 +4339,26 @@ mod tests {
                 .is_some(),
             "the reconciled local estate carries the server's archive marker"
         );
+        let audit_export = core.sentinel_managed_audit_export_json().unwrap();
+        let audit_pages: Value = serde_json::from_str(&audit_export).unwrap();
+        let audit_rows: Vec<&Value> = audit_pages
+            .as_array()
+            .unwrap()
+            .iter()
+            .flat_map(|page| page["rows"].as_array().unwrap().iter())
+            .collect();
+        assert!(
+            audit_rows
+                .iter()
+                .any(|row| row["action"] == json!("offboard_asset")),
+            "the verified export carries the offboarding evidence rows"
+        );
+        if let Ok(path) = std::env::var("SENTINEL_LIVE_AUDIT_EXPORT") {
+            std::fs::write(path, &audit_export).unwrap();
+        }
         println!("SENTINEL_LIVE_REVOCATION_PASSED");
         println!("SENTINEL_LIVE_OFFBOARDING_PASSED");
+        println!("SENTINEL_LIVE_AUDIT_EXPORT_PASSED");
     }
 
     #[cfg(feature = "shelf")]

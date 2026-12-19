@@ -306,7 +306,14 @@ endpoint implementations do not authorize or perform any client change.
   before bytes are written and atomically replacing the chosen copy, with save
   failure said in the app), deleting one's own account (the server checks and deletes it in one serialized transaction, never as a last owner), deleting the organization (an owner, by its name, 30
   days on, taken back with Keep it), leaving (the last owner stays) and
-  signing out.
+  signing out. For an owner or admin the same export card offers the
+  managed-authority audit export. The core downloads exact bounded server
+  pages from genesis, verifies their page/row shape, cursor, tenant,
+  `detail_text`, row hashes and chain links before returning one JSON array,
+  and the app saves that verified evidence through the same owner-only export
+  path. The copy says this is database outcome evidence only: not network
+  delivery, execution, rollback or uninstall proof. Members do not see the
+  control; a malformed or tampered server export is refused before saving.
 
 ## Vigil's suggestions
 

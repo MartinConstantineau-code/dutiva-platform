@@ -1871,6 +1871,21 @@ still database-authority reduction only: it does not prove agent uninstall,
 compromise recovery, network delivery, device stop/rollback, dispatch,
 execution, production credentials/TLS/WAF or physical devices.
 
+## 2026-12-19 tenant-visible managed-audit export
+
+Validation 0108 integrates the managed-audit export into the product. The
+core downloads bounded tenant pages from genesis, verifies exact page/row
+shape, cursor continuity, PostgreSQL `detail_text`, SHA-256 row preimages and
+chain links, and returns one JSON array of exact server pages. Sentinel
+Settings exposes it only to owners/admins, with bilingual copy that limits
+the claim to database evidence and saves through the owner-only export path.
+The independent Python verifier accepts that product file and verified 12
+real rows produced through disposable PostgreSQL/PostgREST/core integration.
+This closes only tenant-visible database-evidence export access. It does not
+prove network delivery, execution, rollback, uninstall, production archival
+credentials/scheduling/transport/retention, large-archive streaming,
+production deployment or physical devices.
+
 ## Gate A — repositories and runners
 
 Obtain backend Developer access with permission to create a branch and MR,
@@ -2018,14 +2033,17 @@ states; never show fixtures as customer data. Validation 0106 completes the
 first managed enrollment/invitation status, cancellation and revocation
 slice, including disposable tenant-isolation evidence. Validation 0107 adds
 client product control for terminal database-authority offboarding with exact
-retry and local archive reconciliation; it does not complete managed
-enrollment execution, plan approval surfaces, operator/native uninstall or
-offboarding recovery, export, signed updates or the physical/browser
-matrix. Connect independent verification to existing finding rules without
-changing the read-only probe path or model verdict restrictions. Test tenant
-isolation, operator/native offboarding recovery, export, absence/error
-handling and signed updates. Operator/native uninstall, compromise recovery
-and device-side offboarding evidence remain separate release prerequisites.
+retry and local archive reconciliation. Validation 0108 adds tenant-visible
+managed-audit export with client and independent hash-chain verification;
+it does not complete production archival credentials/scheduling/transport,
+large-archive streaming, managed enrollment execution, plan approval
+surfaces, operator/native uninstall or offboarding recovery, signed updates
+or the physical/browser matrix. Connect independent verification to existing
+finding rules without changing the read-only probe path or model verdict
+restrictions. Test tenant isolation, operator/native offboarding recovery,
+absence/error handling and signed updates. Operator/native uninstall,
+compromise recovery and device-side offboarding evidence remain separate
+release prerequisites.
 Run normal product/backend CI, native platform tests and documented
 smoke checks; review evidence against ADR-0037. Merge reviewed code through
 the normal MRs only after relevant checks pass. Keep all execution feature

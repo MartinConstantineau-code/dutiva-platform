@@ -221,6 +221,15 @@ abstract final class SentinelSettings {
     'Tout ce que cet appareil garde pour l’organisation, en JSON.',
   ); // [FR self-authored]
   static const exported = Msg('Saved.', 'Enregistré.'); // [FR self-authored]
+  static const managedAuditExport = Msg(
+    'Export managed-audit evidence',
+    'Exporter les preuves d’audit de la protection gérée',
+  ); // [FR self-authored]
+  static const managedAuditExportBody = Msg(
+    // [FR self-authored]
+    'Online. Sentinel downloads the organization’s hash-chained managed-authority audit pages, verifies every page, row hash and chain link, then saves them as JSON. The evidence records database outcomes only; it is not proof of network delivery, execution, rollback or uninstall.',
+    'En ligne. Sentinel télécharge les pages d’audit d’autorisation gérée de l’organisation avec leur chaîne de hachage, vérifie chaque page, chaque hachage de ligne et chaque lien de la chaîne, puis les enregistre en JSON. Ces preuves ne concernent que les résultats consignés dans la base de données; elles ne prouvent ni la transmission réseau, ni l’exécution, ni la restauration, ni la désinstallation.',
+  );
   static const leave = Msg(
     'Leave the organization',
     'Quitter l’organisation',

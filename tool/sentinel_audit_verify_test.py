@@ -1,4 +1,7 @@
 import copy
+import json
+from pathlib import Path
+import tempfile
 import unittest
 
 import sentinel_audit_verify as verify
@@ -136,6 +139,26 @@ class AuditVerifyTests(unittest.TestCase):
         rows[0]["command_id"] = None
         rows[0]["row_hash"] = verify.row_digest(rows[0])
         self.assertEqual(verify.verify_pages([make_page(rows)])[1], 1)
+
+    def test_empty_first_page_still_checks_the_first_row_as_genesis(self):
+        rows = chain(1)
+        empty = make_page([], after=0, has_more=True)
+        page = make_page(rows, after=0)
+        self.assertEqual(verify.verify_pages([empty, page])[1], 1)
+        bad_rows = chain(1)
+        bad_rows[0]["previous_hash"] = "0" * 64
+        bad_rows[0]["row_hash"] = verify.row_digest(bad_rows[0])
+        self.assert_bad([empty, make_page(bad_rows, after=0)], "genesis export")
+
+    def test_product_export_loads_one_page_array(self):
+        rows = chain(2)
+        pages = [make_page(rows[:1], limit=1, has_more=True), make_page(rows[1:], after=1)]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "audit.json"
+            path.write_text(json.dumps(pages), encoding="utf-8")
+            loaded = verify.load_product_export(path)
+        self.assertEqual(loaded, pages)
+        self.assertEqual(verify.verify_pages(loaded)[1], 2)
 
 
 if __name__ == "__main__":

@@ -239,6 +239,16 @@ delegate_product! {
     /// `InvalidSentinel` (`no_organization`, `admin_only`, `not_found`,
     /// `managed_state_changed`); a sync or remote error.
     pub fn sentinel_managed_offboard_asset(&self, asset_id: &str) -> Result<()>;
+    /// Exports this organization's managed-audit evidence from its genesis
+    /// row as one JSON array of exact server pages (online, owner/admin).
+    /// Every page shape, cursor, row hash and hash-chain link is verified in
+    /// Rust before the export is returned. Evidence only; never network
+    /// delivery, device execution, rollback or connectivity proof.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`,
+    /// `bad_managed_audit_export`); the remote's errors.
+    pub fn sentinel_managed_audit_export_json(&self) -> Result<String>;
     /// An asset's verification challenges, newest first (offline).
     ///
     /// # Errors

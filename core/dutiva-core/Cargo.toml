@@ -68,7 +68,7 @@ ops_workspace = ["sync", "safety", "agent", "dep:sha2", "dep:dutiva-types"]
 # on the device and synced through the per-row revision outbox, and the
 # estate's rules (canonical identifiers, the probe gate, triage); Vigil runs
 # the crisis rule before any model.
-sentinel_workspace = ["sync", "safety", "dep:dutiva-types"]
+sentinel_workspace = ["sync", "safety", "dep:sha2", "dep:dutiva-types"]
 # Dutiva Careers (ADR-0026): a candidate's own profile, résumé and
 # applications, and the public job board, on HR's project, cached on the
 # device and synced through the same per-row revision outbox.

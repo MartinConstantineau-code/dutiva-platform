@@ -1393,6 +1393,10 @@ impl SentinelCore {
     pub fn sentinel_managed_offboard_asset(&self, asset_id: String) -> Result<(), Failure> {
         Ok(self.0.sentinel_managed_offboard_asset(&asset_id)?)
     }
+    /// Exports this organization's managed-audit evidence from genesis as one JSON array of exact server pages (online, owner/admin). Every hash and chain link is verified first; evidence only, never network or execution proof.
+    pub fn sentinel_managed_audit_export_json(&self) -> Result<String, Failure> {
+        Ok(self.0.sentinel_managed_audit_export_json()?)
+    }
     /// An asset's verification challenges, newest first (offline).
     pub fn sentinel_verifications(
         &self,

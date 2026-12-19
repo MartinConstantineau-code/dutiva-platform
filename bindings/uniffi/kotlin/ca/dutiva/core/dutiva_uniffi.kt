@@ -2363,6 +2363,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_leave_organization(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_audit_export_json(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_enrollment_status(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_invite(
@@ -4588,6 +4590,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_keep_local_row(`ptr`: Long,`kind`: RustBuffer.ByValue,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_leave_organization(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_audit_export_json(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_enrollment_status(`ptr`: Long,`assetId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
@@ -7796,6 +7800,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_leave_organization() and 0xFFFF) != 18813) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_audit_export_json() and 0xFFFF) != 8943) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_enrollment_status() and 0xFFFF) != 26753) {
@@ -29470,6 +29477,13 @@ public interface SentinelCoreInterface {
     fun `sentinelLeaveOrganization`(): SentinelDoor
     
     /**
+     * Exports this organization's managed-audit evidence from genesis as one
+     * JSON array of exact server pages (online, owner/admin). Every hash and
+     * chain link is verified first; evidence only, never network or execution proof.
+     */
+    fun `sentinelManagedAuditExportJson`(): kotlin.String
+
+    /**
      * One asset's managed enrollment and invitation authority (online).
      * Database authority state only, never device or execution proof.
      */
@@ -30815,6 +30829,25 @@ open class SentinelCore: Disposable, AutoCloseable, SentinelCoreInterface
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_leave_organization(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Exports this organization's managed-audit evidence from genesis as one
+     * JSON array of exact server pages (online, owner/admin). Every hash and
+     * chain link is verified first; evidence only, never network or execution proof.
+     */
+    @Throws(DutivaException::class)override fun `sentinelManagedAuditExportJson`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_audit_export_json(
         it,
         _status)
 }

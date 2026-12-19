@@ -894,6 +894,52 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('an owner exports verified managed-audit evidence', (tester) async {
+      final core = busy()..managedAuditExport = '[{"rows":[]}]';
+      final saved = <(String, String)>[];
+      final before = settings.saveExport;
+      settings.saveExport = (name, json) async {
+        saved.add((name, json));
+        return true;
+      };
+      addTearDown(() => settings.saveExport = before);
+      await pumpApp(tester, core: core);
+      await tap(tester, 'open-settings');
+      await reach(tester, find.text(SentinelSettings.managedAuditExportBody.en));
+      expect(find.text(SentinelSettings.managedAuditExport.en), findsOneWidget);
+      await tap(tester, 'managed-audit-export');
+      expect(core.calls, contains('managed-audit-export'));
+      expect(saved.single.$1, startsWith('sentinel-managed-audit-'));
+      expect(saved.single.$1, endsWith('.json'));
+      expect(saved.single.$2, '[{"rows":[]}]');
+      expect(find.text(SentinelSettings.exported.en), findsOneWidget);
+    });
+
+    testWidgets('managed-audit export failure is exact and bilingual', (tester) async {
+      final core = busy()..failManagedAuditExport = true;
+      var saves = 0;
+      final before = settings.saveExport;
+      settings.saveExport = (name, json) async {
+        saves++;
+        return true;
+      };
+      addTearDown(() => settings.saveExport = before);
+      await pumpApp(tester, core: core, french: true);
+      await tap(tester, 'open-settings');
+      await reach(tester, find.text(SentinelSettings.managedAuditExportBody.fr));
+      expect(find.text(SentinelSettings.managedAuditExport.fr), findsOneWidget);
+      await tap(tester, 'managed-audit-export');
+      expect(find.text(SentinelRules.codes['bad_managed_audit_export']!.fr), findsOneWidget);
+      expect(saves, 0);
+    });
+
+    testWidgets('a member does not see managed-audit export', (tester) async {
+      await pumpApp(tester, core: busy(role: 'member'));
+      await tap(tester, 'open-settings');
+      await endOfPage(tester);
+      expect(find.byKey(const ValueKey('managed-audit-export')), findsNothing);
+    });
+
     testWidgets('a member cannot raise the ceiling or invite', (tester) async {
       await pumpApp(tester, core: busy(role: 'member'));
       await tap(tester, 'open-settings');

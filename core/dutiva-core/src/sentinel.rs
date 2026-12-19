@@ -26,6 +26,7 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 use rusqlite::{OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
 use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
 use uuid::Uuid;
@@ -33,7 +34,7 @@ use uuid::Uuid;
 use crate::api::Core;
 use crate::error::{CoreError, Result};
 use crate::remote::Session;
-use crate::store::Store;
+use crate::store::{Store, hex};
 
 pub use dutiva_types::sentinel::{
     SentinelAddressProof, SentinelCheckParams, SentinelFindingEvent, SentinelGate, SentinelImport,
@@ -213,6 +214,236 @@ fn managed_invitation_value(value: &Value) -> Result<SentinelManagedInvitation> 
         return Err(bad_managed_status());
     }
     Ok(SentinelManagedInvitation { id, token })
+}
+
+fn bad_audit_export() -> CoreError {
+    invalid("bad_managed_audit_export")
+}
+
+const AUDIT_HASH_DOMAIN: &str = "DUTIVA-SENTINEL-MANAGED-AUDIT-V1";
+const AUDIT_EXPORT_LIMIT: u8 = 100;
+const AUDIT_EXPORT_PAGE_GUARD: usize = 10_000;
+const AUDIT_PAGE_KEYS: [&str; 8] = [
+    "export_version",
+    "hash_domain",
+    "organization_id",
+    "after_sequence",
+    "limit",
+    "next_after_sequence",
+    "has_more",
+    "rows",
+];
+const AUDIT_ROW_KEYS: [&str; 12] = [
+    "sequence",
+    "id",
+    "organization_id",
+    "command_id",
+    "action",
+    "outcome",
+    "actor_role",
+    "detail",
+    "detail_text",
+    "created_at_epoch_microseconds",
+    "previous_hash",
+    "row_hash",
+];
+
+fn exact_keys(obj: &serde_json::Map<String, Value>, keys: &[&str]) -> bool {
+    obj.len() == keys.len() && keys.iter().all(|key| obj.contains_key(*key))
+}
+
+fn audit_integer(value: &Value) -> Result<i64> {
+    if let Some(number) = value.as_i64() {
+        return Ok(number);
+    }
+    value
+        .as_u64()
+        .and_then(|number| i64::try_from(number).ok())
+        .ok_or_else(bad_audit_export)
+}
+
+fn audit_str<'a>(obj: &'a serde_json::Map<String, Value>, key: &str) -> Result<&'a str> {
+    obj.get(key)
+        .and_then(Value::as_str)
+        .ok_or_else(bad_audit_export)
+}
+
+fn audit_canonical_uuid(value: &str) -> Result<()> {
+    if Uuid::parse_str(value).is_ok_and(|id| id.to_string() == value) {
+        Ok(())
+    } else {
+        Err(bad_audit_export())
+    }
+}
+
+fn audit_hash_text(value: &str) -> bool {
+    value.len() == 64
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+fn audit_actor_role(value: &str) -> bool {
+    !value.is_empty()
+        && value.len() <= 64
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
+}
+
+struct AuditPageCheck {
+    next_after_sequence: i64,
+    has_more: bool,
+    row_count: usize,
+}
+
+fn verify_managed_audit_page(
+    value: &Value,
+    organization_id: &str,
+    expected_after: i64,
+    first_row: &mut bool,
+    previous_hash: &mut Option<String>,
+) -> Result<AuditPageCheck> {
+    let page = value.as_object().ok_or_else(bad_audit_export)?;
+    if !exact_keys(page, &AUDIT_PAGE_KEYS) {
+        return Err(bad_audit_export());
+    }
+    if audit_integer(page.get("export_version").ok_or_else(bad_audit_export)?)? != 1
+        || audit_str(page, "hash_domain")? != AUDIT_HASH_DOMAIN
+        || audit_str(page, "organization_id")? != organization_id
+    {
+        return Err(bad_audit_export());
+    }
+    audit_canonical_uuid(organization_id)?;
+    let after = audit_integer(page.get("after_sequence").ok_or_else(bad_audit_export)?)?;
+    let limit = audit_integer(page.get("limit").ok_or_else(bad_audit_export)?)?;
+    let next = audit_integer(
+        page.get("next_after_sequence")
+            .ok_or_else(bad_audit_export)?,
+    )?;
+    let has_more = page
+        .get("has_more")
+        .and_then(Value::as_bool)
+        .ok_or_else(bad_audit_export)?;
+    if after != expected_after || after < 0 || limit != i64::from(AUDIT_EXPORT_LIMIT) {
+        return Err(bad_audit_export());
+    }
+    let rows = page
+        .get("rows")
+        .and_then(Value::as_array)
+        .ok_or_else(bad_audit_export)?;
+    if rows.len() > usize::from(AUDIT_EXPORT_LIMIT) {
+        return Err(bad_audit_export());
+    }
+    let mut expected_sequence = after;
+    for row_value in rows {
+        let check = verify_managed_audit_row(
+            row_value,
+            organization_id,
+            after,
+            expected_sequence,
+            first_row,
+            previous_hash,
+        )?;
+        expected_sequence = check.sequence;
+    }
+    if next != expected_sequence {
+        return Err(bad_audit_export());
+    }
+    Ok(AuditPageCheck {
+        next_after_sequence: next,
+        has_more,
+        row_count: rows.len(),
+    })
+}
+
+struct AuditRowCheck {
+    sequence: i64,
+}
+
+fn verify_managed_audit_row(
+    row_value: &Value,
+    organization_id: &str,
+    after: i64,
+    previous_sequence: i64,
+    first_row: &mut bool,
+    previous_hash: &mut Option<String>,
+) -> Result<AuditRowCheck> {
+    let row = row_value.as_object().ok_or_else(bad_audit_export)?;
+    if !exact_keys(row, &AUDIT_ROW_KEYS) {
+        return Err(bad_audit_export());
+    }
+    let sequence = audit_integer(row.get("sequence").ok_or_else(bad_audit_export)?)?;
+    if sequence <= after || sequence <= previous_sequence {
+        return Err(bad_audit_export());
+    }
+    let row_organization = audit_str(row, "organization_id")?;
+    if row_organization != organization_id {
+        return Err(bad_audit_export());
+    }
+    audit_canonical_uuid(audit_str(row, "id")?)?;
+    let command_id = match row.get("command_id") {
+        Some(Value::Null) => "",
+        Some(Value::String(value)) => {
+            audit_canonical_uuid(value)?;
+            value
+        }
+        _ => return Err(bad_audit_export()),
+    };
+    let action = audit_str(row, "action")?;
+    let outcome = audit_str(row, "outcome")?;
+    let actor_role = audit_str(row, "actor_role")?;
+    if action.is_empty() || outcome.is_empty() || !audit_actor_role(actor_role) {
+        return Err(bad_audit_export());
+    }
+    let detail = row.get("detail").ok_or_else(bad_audit_export)?;
+    if !detail.is_object() {
+        return Err(bad_audit_export());
+    }
+    let detail_text = audit_str(row, "detail_text")?;
+    let detail_decoded: Value =
+        serde_json::from_str(detail_text).map_err(|_| bad_audit_export())?;
+    if &detail_decoded != detail {
+        return Err(bad_audit_export());
+    }
+    let created = audit_integer(
+        row.get("created_at_epoch_microseconds")
+            .ok_or_else(bad_audit_export)?,
+    )?;
+    let row_previous = match row.get("previous_hash") {
+        Some(Value::Null) => None,
+        Some(Value::String(value)) if audit_hash_text(value) => Some(value.as_str()),
+        _ => return Err(bad_audit_export()),
+    };
+    let row_hash = audit_str(row, "row_hash")?;
+    if !audit_hash_text(row_hash) {
+        return Err(bad_audit_export());
+    }
+    if *first_row {
+        if row_previous.is_some() {
+            return Err(bad_audit_export());
+        }
+        *first_row = false;
+    } else if row_previous != previous_hash.as_deref() {
+        return Err(bad_audit_export());
+    }
+    let canonical = format!(
+        "{AUDIT_HASH_DOMAIN}
+{row_organization}
+{command_id}
+{action}
+{outcome}
+{actor_role}
+{detail_text}
+{created}
+{}",
+        row_previous.unwrap_or("")
+    );
+    if hex(&Sha256::digest(canonical.as_bytes())) != row_hash {
+        return Err(bad_audit_export());
+    }
+    *previous_hash = Some(row_hash.to_owned());
+    Ok(AuditRowCheck { sequence })
 }
 
 // ------------------------------------------------------------------ types
@@ -1942,6 +2173,63 @@ impl SentinelCoreRef<'_> {
             return Err(invalid("managed_state_changed"));
         }
         self.core.sync().map(|_| ())
+    }
+
+    /// Exports this organization's managed-audit evidence from its genesis
+    /// row as one JSON array of exact server pages (online, owner/admin).
+    /// Every page shape, cursor, row hash and hash-chain link is verified in
+    /// Rust before the export is returned; a failed verification saves and
+    /// returns nothing. The evidence proves recorded database outcomes only,
+    /// never network delivery, device execution, rollback or connectivity.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`,
+    /// `bad_managed_audit_export`); the remote's errors.
+    pub(crate) fn sentinel_managed_audit_export_json(&self) -> Result<String> {
+        let m = self.sentinel_admin()?;
+        let mut pages = Vec::new();
+        let mut after = 0;
+        let mut first_row = true;
+        let mut previous_hash = None;
+        let mut empty_progress_page = false;
+        loop {
+            let page = self.sentinel_rpc(
+                "sentinel_managed_audit_export",
+                &json!({
+                    "p_org": m.organization_id,
+                    "p_after_sequence": after,
+                    "p_limit": AUDIT_EXPORT_LIMIT,
+                }),
+            )?;
+            if page.is_null() {
+                return Err(invalid("admin_only"));
+            }
+            let check = verify_managed_audit_page(
+                &page,
+                &m.organization_id,
+                after,
+                &mut first_row,
+                &mut previous_hash,
+            )?;
+            if check.row_count == 0 && check.has_more {
+                if empty_progress_page {
+                    return Err(bad_audit_export());
+                }
+                empty_progress_page = true;
+            } else {
+                empty_progress_page = false;
+            }
+            after = check.next_after_sequence;
+            let has_more = check.has_more;
+            pages.push(page);
+            if !has_more {
+                break;
+            }
+            if pages.len() >= AUDIT_EXPORT_PAGE_GUARD {
+                return Err(bad_audit_export());
+            }
+        }
+        Ok(serde_json::to_string_pretty(&Value::Array(pages))?)
     }
 
     /// How far the organization lets Vigil go, kind by kind (ADR-0034).

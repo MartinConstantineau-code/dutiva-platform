@@ -14,6 +14,7 @@ from pathlib import Path
 import shutil
 import socket
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -248,12 +249,16 @@ def main():
         """)
         test_env["SENTINEL_LIVE_ASSET"] = asset
         test_env["SENTINEL_LIVE_ENROLLMENT"] = ENROLLMENT
+        audit_export_path = tempdir / "sentinel-managed-audit-export.json"
+        test_env["SENTINEL_LIVE_AUDIT_EXPORT"] = str(audit_export_path)
         second = cargo_test("sentinel_live_managed_enrollment_revocation", test_env)
         print(second, end="")
         if "SENTINEL_LIVE_REVOCATION_PASSED" not in second:
             raise RuntimeError("second live core completion marker absent")
         if "SENTINEL_LIVE_OFFBOARDING_PASSED" not in second:
             raise RuntimeError("offboarding live core completion marker absent")
+        if "SENTINEL_LIVE_AUDIT_EXPORT_PASSED" not in second:
+            raise RuntimeError("audit-export live core completion marker absent")
         revocations = psql_scalar(pg_port, f"""
           select count(*) from public.sentinel_managed_enrollment_revocations
           where organization_id='{org}' and asset_id='{asset}' and enrollment_id='{ENROLLMENT}'
@@ -282,6 +287,15 @@ def main():
         assert offboardings == "1", (offboardings, second)
         assert archived == "t", (archived, second)
         assert audit == "offboarded>already_offboarded", (audit, second)
+        verified = subprocess.run(
+            [sys.executable, str(ROOT / "tool" / "sentinel_audit_verify.py"), str(audit_export_path)],
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+        )
+        print(verified.stdout, end="")
+        assert verified.returncode == 0, (verified.returncode, verified.stdout)
+        assert "row(s) verified" in verified.stdout, verified.stdout
         print("SENTINEL LIVE POSTGREST CORE PASSED")
     finally:
         if proxy is not None:
