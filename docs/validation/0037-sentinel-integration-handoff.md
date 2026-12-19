@@ -1733,8 +1733,9 @@ Strict validation passed all ten `NativeLab` tests with no skips
 (`bash tool/sentinel_validate.sh native`). The focused journal suite passed
 `10/10`; Sentinel Python discovery passed `97/97`; Node fixture/service tests
 passed `64/64`; and the Rust management laboratory passed `12/12`. Production
-service uninstall/removal, production-agent crash recovery, external-network
-loss, kernel/power interruption, independent remote observation, deployment,
+service uninstall/removal, production-agent crash recovery, physical or
+production external-network loss, kernel/power interruption, independent
+remote observation outside the cross-namespace laboratory, deployment,
 execution and production migration remain absent or unauthorized.
 
 ### 2026-12-16 verifier transport configuration hardening
@@ -1815,6 +1816,29 @@ is injected. Windows and macOS are unvalidated, and there is still no signed
 dispatch, device agent, production firewall adapter, persistent offboarding
 drill or permission to change any client or host.
 
+## 2026-12-19 managed-enrollment status read model
+
+Migration 0060 adds the first real product-facing read model for managed
+enrollment control. An owner or administrator can read one point-in-time
+authority snapshot for a host or device: whether it is enrollable, the newest
+enrollment's lifecycle state (`none`, `active`, `expired` or `revoked`), the
+newest invitation's lifecycle state (`none`, `outstanding`, `expired`,
+`withdrawn` or `consumed`), and only the active enrollment or outstanding
+invitation identifier needed for withdrawal or cancellation plus its exact
+expiry. Ordinary members, foreign callers, signed-out callers, the broad
+service role and the internal verifier/dispatcher/exporter principals receive
+no access. Missing assets are hidden rather than enumerable; direct
+foreign-asset isolation remains a product-integration test requirement.
+
+The read model deliberately omits invitation secrets, token digests, public
+or private keys, command parameters and execution capability. It is database
+authority state only: it does not claim network reachability, device health,
+agent installation, dispatch, rollback or execution. Asset, enrollment and
+invitation facts are read in one SQL statement inside explicitly stable
+wrapper/implementation functions, so they share one read-committed snapshot
+rather than being assembled from different committed instants. Expiry values
+remain RFC 3339 JSON text for client parsers.
+
 ## Gate A — repositories and runners
 
 Obtain backend Developer access with permission to create a branch and MR,
@@ -1834,14 +1858,14 @@ bash tool/sentinel_validate.sh rust
 bash tool/sentinel_validate.sh native
 ```
 
-The last command must pass all ten current tests, not skip any. Run normal
+The last command must pass all eleven current tests, not skip any. Run normal
 platform gates too (Rust, Dart, docs, bindings, assistant and wording).
 A green fixture run does not permit native release.
 
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0058; no separate candidate SQL copy remains the source of truth. The
+0015–0060; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database
@@ -1854,7 +1878,7 @@ enrollment withdrawal. Migration transaction rollback/failure behavior is
 covered by the static migration contract and `managed_migration_rollback.sh`.
 Role inheritance, security-definer ownership/search paths, privileges,
 foreign-key lock behavior and Supabase API exposure are reviewed and pinned by
-catalog assertions through migration 0059. Gate B's disposable backend-transfer
+catalog assertions through migration 0060. Gate B's disposable backend-transfer
 review is therefore complete; it is not production migration, deployment or
 execution approval. Existing enrollment rows must never be silently migrated
 across incompatible key or proof formats.
@@ -1941,14 +1965,17 @@ apply/restore, management-connectivity preflight refusal, invalid-input
 refusal, abrupt-process restart recovery, loopback management-loss recovery
 and injected partial-state rollback in a real namespace. Its durable journal
 now also covers interrupted terminal policy-removal offboarding, exact retry
-and evidence-bound closure, but it still proves only those laboratory
-behaviors. Still required before any adapter claim: kernel/power interruption
-and external network-loss drills, production-agent crash recovery, production
-service uninstall/removal, independent remote observation,
-package provenance/compatibility evidence and production-shaped privilege
-separation. Do not enable encryption until the firewall vertical slice is
-verified and an independent native encryption recovery and interruption
-laboratory passes. Other control families follow ADR-0037
+and evidence-bound closure. A separate cross-namespace drill covers external
+service loss while preserving management connectivity, loss of that management
+path, fail-closed unknown-state recovery and rollback; it still proves only
+those laboratory behaviors. Still required before any adapter claim:
+kernel/power interruption drills, production-agent crash recovery, production
+service uninstall/removal, physical or production external-network-loss
+evidence, independent remote observation outside the cross-namespace
+laboratory, package provenance/compatibility evidence and production-shaped
+privilege separation. Do not enable encryption until the firewall vertical
+slice is verified and an independent native encryption recovery and
+interruption laboratory passes. Other control families follow ADR-0037
 dependency order, not a blanket release.
 
 ## Gate E — product integration and release

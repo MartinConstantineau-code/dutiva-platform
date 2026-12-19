@@ -25,7 +25,7 @@ enforcement. Those capabilities require implementation, verification and
 client grants before use; they are not shipped today.
 
 The backend now carries the inert managed-authority boundary
-(migrations 0015–0059): one-use enrollment invitations, exact-retry enrollment
+(migrations 0015–0060): one-use enrollment invitations, exact-retry enrollment
 reconciliation bound to the consuming invitation, device public-key binding,
 authenticated individual grants, exact parameter-bearing digest-bound plans,
 an immutable policy registry whose sole inert schema is the disposable
@@ -171,7 +171,13 @@ invitation side effects without embedding auth user identifiers. Migration
 0055 audits successful erasure-triggering managed-authority changes as
 aggregate per-tenant counts without copying user or authority-row identifiers.
 Migration 0059 audits managed-asset offboarding and its enrollment/invitation
-side effects without embedding auth user identifiers.
+side effects without embedding auth user identifiers. Migration 0060 adds an
+administrator-only read-only enrollment/invitation status snapshot for real
+product control surfaces: exact lifecycle state, the active enrollment or
+outstanding invitation identifier needed for revocation/cancellation, and its
+expiry. It carries no invitation secret, token digest, public/private key,
+parameters or execution capability, and it is never device, network or
+execution proof.
 They remain inert prerequisites, not production integration. Still absent are
 a deployed verifier or dispatcher credential/JWT, production credential
 provisioning, custody or a reviewed rotation procedure, verified production

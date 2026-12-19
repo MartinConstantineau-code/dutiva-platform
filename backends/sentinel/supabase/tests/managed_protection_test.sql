@@ -146,6 +146,27 @@ select pg_temp.eq((select string_agg(role||'='||count::text, ' ' order by role)
 select pg_temp.eq(has_function_privilege('authenticated',
   'public.sentinel_managed_invite(uuid,uuid)','execute'), true, 'an authenticated admin may request an invitation');
 select pg_temp.eq(has_function_privilege('authenticated',
+  'public.sentinel_managed_enrollment_status(uuid,uuid)','execute'), true,
+  'an authenticated administrator may read managed enrollment status');
+select pg_temp.eq(has_function_privilege('anon',
+  'public.sentinel_managed_enrollment_status(uuid,uuid)','execute'), false,
+  'an anonymous caller cannot read managed enrollment status');
+select pg_temp.eq(has_function_privilege('service_role',
+  'public.sentinel_managed_enrollment_status(uuid,uuid)','execute'), false,
+  'the broad service role cannot read managed enrollment status');
+select pg_temp.eq(has_function_privilege('sentinel_enrollment_verifier',
+  'public.sentinel_managed_enrollment_status(uuid,uuid)','execute'), false,
+  'the enrollment verifier cannot read administrator enrollment status');
+select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
+  'public.sentinel_managed_enrollment_status(uuid,uuid)','execute'), false,
+  'the dispatcher cannot read administrator enrollment status');
+select pg_temp.eq((select string_agg(n.nspname || '.' || p.proname || ':' || p.provolatile::text, ' ' order by n.nspname)
+  from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  where n.nspname in ('public','sentinel_private')
+    and p.proname='sentinel_managed_enrollment_status'),
+  'public.sentinel_managed_enrollment_status:s sentinel_private.sentinel_managed_enrollment_status:s',
+  'managed enrollment status is explicitly stable in both wrapper and implementation');
+select pg_temp.eq(has_function_privilege('authenticated',
   'public.sentinel_managed_consume_invite(uuid,uuid,uuid,text,text)','execute'), false,
   'a client cannot consume its own invitation proof');
 select pg_temp.eq(has_function_privilege('service_role',
@@ -707,6 +728,87 @@ select pg_temp.as_user(:'ada');
 select pg_temp.eq(public.sentinel_managed_invite(:'maple',:'dom'), null::jsonb,
   'a domain cannot enroll as a managed host');
 
+-- Read-only managed status is administrator-only, exact about enrollment and
+-- invitation lifecycle state, and never carries secrets or key material.
+select pg_temp.as_user('');
+select pg_temp.eq(public.sentinel_managed_enrollment_status(:'maple',:'host'), null::jsonb,
+  'a signed-out caller cannot read managed enrollment status');
+select pg_temp.as_user(:'eve');
+select pg_temp.eq(public.sentinel_managed_enrollment_status(:'maple',:'host'), null::jsonb,
+  'a foreign person cannot read managed enrollment status');
+select pg_temp.as_user(:'mia');
+select pg_temp.eq(public.sentinel_managed_enrollment_status(:'maple',:'host'), null::jsonb,
+  'an ordinary member cannot read managed enrollment status');
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(public.sentinel_managed_enrollment_status(:'maple','00000000-0000-0000-0000-000000000099'),
+  null::jsonb, 'managed enrollment status hides a missing asset');
+select pg_temp.eq(public.sentinel_managed_enrollment_status(:'maple',:'host'),
+  pg_catalog.jsonb_build_object(
+    'enrollable',true,
+    'enrollment_state','none',
+    'enrollment_id',null::text,
+    'enrollment_expires_at',null::timestamptz,
+    'invitation_state','none',
+    'invitation_id',null::text,
+    'invitation_expires_at',null::timestamptz),
+  'an unmanaged host starts with exact empty enrollment status');
+select pg_temp.eq((public.sentinel_managed_enrollment_status(:'maple',:'dom'))->>'enrollable',
+  'false', 'a domain is not enrollable as a managed host');
+select pg_temp.eq((select count(*)::int from jsonb_each(
+    public.sentinel_managed_enrollment_status(:'maple',:'host'))), 7,
+  'managed enrollment status has exactly its reviewed fields');
+select pg_temp.eq((select count(*)::int from jsonb_each(
+    public.sentinel_managed_enrollment_status(:'maple',:'host'))
+    where key in ('token','token_digest','public_key_hex','key_fingerprint','parameters')), 0,
+  'managed enrollment status carries no secret, digest, key material or parameters');
+
+reset role;
+insert into public.sentinel_assets (organization_id, kind, identifier, created_by)
+  values (:'maple','host','198.51.100.213',:'ada') returning id as status_expired_host \gset
+insert into public.sentinel_managed_enrollments
+  (organization_id,asset_id,key_fingerprint,public_key_hex,enrolled_by,created_at,expires_at)
+  values (:'maple',:'status_expired_host',
+    encode(extensions.digest(decode(repeat('d',64),'hex'),'sha256'),'hex'),repeat('d',64),
+    :'ada',now()-interval '40 days',now()-interval '10 days');
+insert into public.sentinel_assets (organization_id, kind, identifier, created_by)
+  values (:'maple','host','198.51.100.214',:'ada') returning id as status_revoked_host \gset
+insert into public.sentinel_managed_enrollments
+  (organization_id,asset_id,id,key_fingerprint,public_key_hex,enrolled_by,created_at,expires_at)
+  values (:'maple',:'status_revoked_host','00000000-0000-0000-0000-00000000e001',
+    encode(extensions.digest(decode(repeat('e',64),'hex'),'sha256'),'hex'),repeat('e',64),
+    :'ada',now()-interval '2 days',now()+interval '28 days')
+  returning id as status_revoked_enrollment \gset
+insert into public.sentinel_managed_enrollment_revocations
+  (organization_id,asset_id,enrollment_id,revoked_by)
+  values (:'maple',:'status_revoked_host',:'status_revoked_enrollment',:'ada');
+insert into public.sentinel_assets (organization_id, kind, identifier, created_by)
+  values (:'maple','host','198.51.100.215',:'ada') returning id as status_expired_invite_host \gset
+insert into public.sentinel_managed_invitations
+  (organization_id,asset_id,issued_by,token_digest,created_at,expires_at)
+  values (:'maple',:'status_expired_invite_host',:'ada',repeat('2',64),
+    now()-interval '20 minutes',now()-interval '10 minutes');
+insert into public.sentinel_assets (organization_id, kind, identifier, created_by)
+  values (:'maple','host','198.51.100.216',:'ada') returning id as status_withdrawn_invite_host \gset
+insert into public.sentinel_managed_invitations
+  (organization_id,asset_id,issued_by,token_digest,created_at,expires_at,withdrawn_at)
+  values (:'maple',:'status_withdrawn_invite_host',:'ada',repeat('3',64),
+    now()-interval '20 minutes',now()+interval '9 minutes',now()-interval '5 minutes');
+
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select pg_temp.eq((public.sentinel_managed_enrollment_status(:'maple',:'status_expired_host'))->>'enrollment_state',
+  'expired', 'managed status reports an expired enrollment');
+select pg_temp.eq((public.sentinel_managed_enrollment_status(:'maple',:'status_revoked_host'))->>'enrollment_state',
+  'revoked', 'managed status reports a revoked enrollment');
+select pg_temp.eq((public.sentinel_managed_enrollment_status(:'maple',:'status_expired_invite_host'))->>'invitation_state',
+  'expired', 'managed status reports an expired invitation');
+select pg_temp.eq((public.sentinel_managed_enrollment_status(:'maple',:'status_withdrawn_invite_host'))->>'invitation_state',
+  'withdrawn', 'managed status reports a withdrawn invitation');
+select pg_temp.eq((public.sentinel_managed_enrollment_status(:'maple',:'status_expired_host'))->>'enrollment_id',
+  null::text, 'an expired enrollment exposes no action identifier');
+select pg_temp.eq((public.sentinel_managed_enrollment_status(:'maple',:'status_expired_invite_host'))->>'invitation_id',
+  null::text, 'an expired invitation exposes no cancellation identifier');
+
 -- Explicit cancellation removes an outstanding enrollment invitation without
 -- consuming it, preserves first-withdrawal evidence and remains retry-safe.
 reset role;
@@ -760,6 +862,21 @@ select pg_temp.as_user(:'ada');
 select (i->>'invitation') as managed_invitation,
   encode(extensions.digest(convert_to(i->>'token','UTF8'),'sha256'),'hex') as managed_token_digest
   from (select public.sentinel_managed_invite(:'maple',:'host') i) s \gset
+reset role;
+select expires_at as managed_invitation_expiry from public.sentinel_managed_invitations
+  where id=:'managed_invitation' \gset
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select pg_temp.eq((public.sentinel_managed_enrollment_status(:'maple',:'host'))->>'invitation_state',
+  'outstanding', 'managed status reports an outstanding invitation');
+select pg_temp.eq((public.sentinel_managed_enrollment_status(:'maple',:'host'))->>'invitation_id',
+  :'managed_invitation', 'managed status exposes the outstanding invitation cancellation identifier');
+select pg_temp.eq(((public.sentinel_managed_enrollment_status(:'maple',:'host'))->>'invitation_expires_at')::timestamptz,
+  :'managed_invitation_expiry'::timestamptz,
+  'managed status carries the exact outstanding invitation expiry');
+select pg_temp.eq((public.sentinel_managed_enrollment_status(:'maple',:'host'))->>'invitation_expires_at'
+    ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]+)?([+-][0-9]{2}:[0-9]{2}|Z)$',
+  true, 'managed status invitation expiry uses RFC 3339 JSON text');
 
 -- The SQL boundary is exercised with the digest a trusted proof service would
 -- derive after validating the V2 Ed25519 proof. SQL itself remains unable to
@@ -778,8 +895,24 @@ select pg_temp.eq(public.sentinel_managed_consume_invite(:'maple',:'host',:'mana
   'the same invitation cannot enroll a conflicting key');
 select pg_temp.eq((select invitation_id from public.sentinel_managed_enrollments where id=:'managed_enrollment'),
   :'managed_invitation'::uuid, 'the enrollment is bound to its consumed invitation');
+select expires_at as managed_enrollment_expiry from public.sentinel_managed_enrollments
+  where id=:'managed_enrollment' \gset
 set role authenticated;
 select pg_temp.as_user(:'ada');
+select pg_temp.eq((public.sentinel_managed_enrollment_status(:'maple',:'host'))->>'enrollment_state',
+  'active', 'managed status reports the active enrollment');
+select pg_temp.eq((public.sentinel_managed_enrollment_status(:'maple',:'host'))->>'enrollment_id',
+  :'managed_enrollment', 'managed status exposes the active enrollment withdrawal identifier');
+select pg_temp.eq(((public.sentinel_managed_enrollment_status(:'maple',:'host'))->>'enrollment_expires_at')::timestamptz,
+  :'managed_enrollment_expiry'::timestamptz,
+  'managed status carries the exact active enrollment expiry');
+select pg_temp.eq((public.sentinel_managed_enrollment_status(:'maple',:'host'))->>'enrollment_expires_at'
+    ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]+)?([+-][0-9]{2}:[0-9]{2}|Z)$',
+  true, 'managed status enrollment expiry uses RFC 3339 JSON text');
+select pg_temp.eq((public.sentinel_managed_enrollment_status(:'maple',:'host'))->>'invitation_state',
+  'consumed', 'managed status reports the consumed invitation');
+select pg_temp.eq((public.sentinel_managed_enrollment_status(:'maple',:'host'))->>'invitation_id',
+  null::text, 'a consumed invitation exposes no cancellation identifier');
 select pg_temp.eq(public.sentinel_managed_withdraw_invitation(:'maple',:'host',:'managed_invitation'),
   false, 'a consumed enrollment invitation cannot be cancelled');
 reset role;
@@ -2555,6 +2688,10 @@ select pg_temp.eq(public.sentinel_managed_revoke_enrollment(:'maple',:'host',:'m
 select pg_temp.as_user(:'ada');
 select pg_temp.eq(public.sentinel_managed_revoke_enrollment(:'maple',:'host',:'managed_enrollment'),
   true, 'an owner withdraws enrollment');
+select pg_temp.eq((public.sentinel_managed_enrollment_status(:'maple',:'host'))->>'enrollment_state',
+  'revoked', 'managed status reports enrollment withdrawal');
+select pg_temp.eq((public.sentinel_managed_enrollment_status(:'maple',:'host'))->>'enrollment_id',
+  null::text, 'a revoked enrollment exposes no withdrawal identifier');
 select pg_temp.eq(public.sentinel_managed_revoke_enrollment(:'maple',:'host',:'managed_enrollment'),
   true, 'enrollment withdrawal is idempotent');
 select pg_temp.eq(public.sentinel_managed_issue_grant(:'maple',:'host',:'managed_enrollment',

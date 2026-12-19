@@ -69,6 +69,7 @@
 \ir ../migrations/0057_internal_role_hardening.sql
 \ir ../migrations/0058_audit_export_anchor.sql
 \ir ../migrations/0059_managed_asset_offboarding.sql
+\ir ../migrations/0060_managed_enrollment_status.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -965,7 +966,7 @@ select pg_temp.eq((select string_agg(distinct p.proname, ' ' order by p.proname)
                      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
                     where n.nspname = 'public'
                       and has_function_privilege('authenticated', p.oid, 'execute')),
-  'agent_ceiling_valid is_sentinel_admin is_sentinel_member sentinel_admit_risk_accept sentinel_cancel_deletion sentinel_check_tier sentinel_claim_invitations sentinel_create_org sentinel_identifier_ok sentinel_in_any_org sentinel_leave_org sentinel_managed_approve_plan sentinel_managed_audit_export sentinel_managed_cancel_command sentinel_managed_create_plan sentinel_managed_invite sentinel_managed_invite_rotation sentinel_managed_issue_grant sentinel_managed_offboard_asset sentinel_managed_revoke_enrollment sentinel_managed_revoke_grant sentinel_managed_set_execution_paused sentinel_managed_withdraw_approval sentinel_managed_withdraw_invitation sentinel_managed_withdraw_rotation_invitation sentinel_memberships sentinel_remove_member sentinel_request_deletion sentinel_role sentinel_row_sync_write sentinel_set_role sentinel_start_verification sentinel_team sentinel_trusted',
+  'agent_ceiling_valid is_sentinel_admin is_sentinel_member sentinel_admit_risk_accept sentinel_cancel_deletion sentinel_check_tier sentinel_claim_invitations sentinel_create_org sentinel_identifier_ok sentinel_in_any_org sentinel_leave_org sentinel_managed_approve_plan sentinel_managed_audit_export sentinel_managed_cancel_command sentinel_managed_create_plan sentinel_managed_enrollment_status sentinel_managed_invite sentinel_managed_invite_rotation sentinel_managed_issue_grant sentinel_managed_offboard_asset sentinel_managed_revoke_enrollment sentinel_managed_revoke_grant sentinel_managed_set_execution_paused sentinel_managed_withdraw_approval sentinel_managed_withdraw_invitation sentinel_managed_withdraw_rotation_invitation sentinel_memberships sentinel_remove_member sentinel_request_deletion sentinel_role sentinel_row_sync_write sentinel_set_role sentinel_start_verification sentinel_team sentinel_trusted',
   'the authenticated exposed-function allowlist is exact');
 select pg_temp.eq((select string_agg(t.relname || ':' ||
                      case when has_table_privilege('authenticated', t.oid, 'insert') then 'w' else '-' end ||
