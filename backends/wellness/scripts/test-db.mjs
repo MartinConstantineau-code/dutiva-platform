@@ -259,6 +259,14 @@ try {
   const journalA = psqlFileAsync(join(testsDir, 'journal_sync_race_a.sql'))
   const journalB = psqlFileAsync(join(testsDir, 'journal_sync_race_b.sql'))
   const [journalAOut, journalBOut] = await Promise.all([journalA, journalB])
+
+  // Guide operations share the receipt ledger but had no operation lock before
+  // exact receipts. Race them as freshly started sessions so receipt lookup and
+  // insertion overlap without relying on the preceding journal timing.
+  const guideA = psqlFileAsync(join(testsDir, 'guide_receipt_race_a.sql'))
+  const guideB = psqlFileAsync(join(testsDir, 'guide_receipt_race_b.sql'))
+  await Promise.all([guideA, guideB])
+
   const sameA = journalAOut.stdout.trim().split(/\n/).find((line) => line.startsWith('{'))
   const sameB = journalBOut.stdout.trim().split(/\n/).find((line) => line.startsWith('{'))
   if (!sameA || sameA !== sameB) {
@@ -299,7 +307,15 @@ try {
   ) {
     throw new Error(`journal delete/update atomicity failed: ${deleteState}`)
   }
-  process.stdout.write('journal server-ordered sync concurrency passed\n')
+
+  const guideReceiptState = psqlQuiet(
+    "select (select count(*) from public.portal_member_sync_operations where user_id = '00000000-0000-4000-8000-0000000000c1' and operation_id = '10000000-0000-4000-8000-0000000003c1') || '|' || " +
+      "(select count(*) from public.portal_guide_sections where user_id = '00000000-0000-4000-8000-0000000000c1' and section = 's1' and mira_shared_at = '2026-01-01T00:00:00Z'::timestamptz)",
+  )
+  if (guideReceiptState !== '1|1') {
+    throw new Error(`guide same-operation race state failed: ${guideReceiptState}`)
+  }
+  process.stdout.write('journal and guide server-ordered sync concurrency passed\n')
   process.stdout.write('test:db passed\n')
 } finally {
   if (ownServer) {

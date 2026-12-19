@@ -63,7 +63,7 @@ select public.portal_guide_line_write(
 select public.portal_guide_line_write(
   '10000000-0000-4000-8000-000000000061',
   '00000000-0000-4000-8000-0000000000b1',
-  's1', 'note', 'Retry must not reopen', null, 4, 'member',
+  's1', 'note', 'Original words', null, 0, 'member',
   '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z', null,
   null, null, null, false
 );
@@ -71,7 +71,16 @@ select pg_temp.ok(
   (select archived_at is not null and body = 'Original words'
    from public.portal_guide_lines
     where id = '00000000-0000-4000-8000-0000000000b1'),
-  'a late guide-line retry does not reopen after archival');
+  'a late exact guide-line retry does not reopen after archival');
+select pg_temp.expect_error(
+  $$select public.portal_guide_line_write(
+      '10000000-0000-4000-8000-000000000061',
+      '00000000-0000-4000-8000-0000000000b1',
+      's1', 'note', 'Retry must not reopen', null, 4, 'member',
+      '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z', null,
+      null, null, null, false)$$,
+  'key_conflict',
+  'an altered guide-line retry is a key conflict');
 
 select public.portal_guide_line_write(
   '10000000-0000-4000-8000-000000000068',
@@ -88,7 +97,7 @@ select pg_temp.ok(
 select public.portal_guide_line_write(
   '10000000-0000-4000-8000-000000000062',
   '00000000-0000-4000-8000-0000000000b1',
-  's1', 'note', 'Archived retry must not restore state', null, 0, 'member',
+  's1', 'note', 'Original words', null, 0, 'member',
   '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z', '2026-01-02T00:00:00Z',
   null, null, null, false
 );
@@ -96,7 +105,7 @@ select pg_temp.ok(
   (select archived_at is null and body = 'Restored words'
    from public.portal_guide_lines
     where id = '00000000-0000-4000-8000-0000000000b1'),
-  'a late archive retry does not undo a genuine restore');
+  'a late exact archive retry does not undo a genuine restore');
 
 select pg_temp.expect_error(
   $$delete from public.portal_guide_lines
@@ -114,7 +123,12 @@ select pg_temp.ok(
   (select mira_shared_at is null and sync_revision is not null
    from public.portal_guide_sections
     where user_id = '00000000-0000-4000-8000-0000000000e1' and section = 's1'),
-  'a late section-share retry does not reverse revocation');
+  'a late exact section-share retry does not reverse revocation');
+select pg_temp.expect_error(
+  $$select public.portal_guide_section_write(
+      '10000000-0000-4000-8000-000000000063', 's1', null)$$,
+  'key_conflict',
+  'an altered section-share retry is a key conflict');
 
 select pg_temp.expect_error(
   $$select public.portal_guide_section_write(

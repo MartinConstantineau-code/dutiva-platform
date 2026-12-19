@@ -34,3 +34,29 @@ drop trigger if exists test_journal_sync_pause on public.portal_journal_entries;
 create trigger test_journal_sync_pause
   before insert or update or delete on public.portal_journal_entries
   for each row execute function public.test_journal_sync_pause();
+
+-- The guide receipt race below uses a receipt-insert pause for the same
+-- timing-only reason. Without operation serialization both sessions can pass
+-- receipt lookup before either insert becomes visible.
+create or replace function public.test_member_sync_receipt_pause()
+returns trigger
+language plpgsql
+as $$
+begin
+  if new.operation_id = '10000000-0000-4000-8000-0000000003c1' then
+    perform pg_sleep(0.2);
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists test_member_sync_receipt_pause on public.portal_member_sync_operations;
+create trigger test_member_sync_receipt_pause
+  before insert on public.portal_member_sync_operations
+  for each row execute function public.test_member_sync_receipt_pause();
+
+create table if not exists public.test_guide_race_barrier (
+  session text primary key,
+  ready_at timestamptz not null default now()
+);
+grant insert, select on public.test_guide_race_barrier to authenticated;

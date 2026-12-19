@@ -762,7 +762,13 @@ items, habits, ticks, check-ins, day modes, guide lines, guide section
 switches and journey-consent switches also carry the operation UUID for
 the revision currently waiting,
 while the server keeps those receipts in the shared
-`portal_member_sync_operations` ledger. During the client cutover, legacy
+`portal_member_sync_operations` ledger. New receipts carry a SHA-256
+fingerprint of the exact mutation facts: only an exact retry replays the
+receipt, and reusing the operation id for different facts is
+`key_conflict`. Receipts written before that migration do not contain
+enough facts for the comparison; during migration compatibility they
+remain replayable only for the same collection and row, never another
+row. During the client cutover, legacy
 direct PostgREST writes remain possible; server-side triggers replace
 caller-supplied stamps/revisions, write journal/record delete tombstones,
 and refuse direct hard deletes of habit/check-in/guide rows, but older

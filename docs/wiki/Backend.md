@@ -53,8 +53,8 @@ synthetic database; neither touches a real project.
 `tool/backend_checks_local.sh wellness-postgrest` additionally replays
 Wellness's migration chain in disposable PostgreSQL behind real PostgREST,
 then races authenticated journal/record operations over HTTP to prove the
-member-row exact-retry and delete/tombstone barriers at the transport a
-client uses. It is still loopback-only synthetic evidence, not a Supabase
+member-row exact-retry, altered-operation `key_conflict` and
+delete/tombstone barriers at the transport a client uses. It is still loopback-only synthetic evidence, not a Supabase
 project or deployment proof.
 The contract also rejects statements that cannot run inside the runner's
 transaction, such as concurrent indexes, `VACUUM` and database-level role or

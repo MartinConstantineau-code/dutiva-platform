@@ -54,13 +54,19 @@ select public.portal_checkin_sync_write(
 );
 select public.portal_checkin_sync_write(
   '10000000-0000-4000-8000-000000000051', '2026-01-02',
-  1, null, null, true, 'Retry must not apply'
+  3, null, null, true, 'Before the drop'
 );
 select pg_temp.ok(
   (select mood = 4 and note = 'Later words' and mira_reads = false
    from public.portal_checkins
     where user_id = '00000000-0000-4000-8000-0000000000d1' and day = '2026-01-02'),
-  'a late check-in retry does not overwrite the later day save');
+  'a late exact check-in retry does not overwrite the later day save');
+select pg_temp.expect_error(
+  $$select public.portal_checkin_sync_write(
+    '10000000-0000-4000-8000-000000000051', '2026-01-02',
+    1, null, null, true, 'Retry must not apply')$$,
+  'key_conflict',
+  'an altered check-in retry is a key conflict');
 
 select public.portal_checkin_mode_write(
   '10000000-0000-4000-8000-000000000053', '2026-01-03', 'full'
@@ -89,7 +95,12 @@ select pg_temp.ok(
   (select sensory_load = 2 and day_mode is null
    from public.portal_checkins
     where user_id = '00000000-0000-4000-8000-0000000000d1' and day = '2026-01-03'),
-  'a late mode-clear retry does not delete a later content row');
+  'a late exact mode-clear retry does not delete a later content row');
+select pg_temp.expect_error(
+  $$select public.portal_checkin_mode_write(
+    '10000000-0000-4000-8000-000000000054', '2026-01-03', 'full')$$,
+  'key_conflict',
+  'an altered mode retry is a key conflict');
 
 select public.portal_checkin_mode_write(
   '10000000-0000-4000-8000-000000000056', '2026-01-02', 'low'

@@ -58,14 +58,22 @@ select pg_temp.ok(
 select public.portal_record_sync_write(
   '10000000-0000-4000-8000-000000000011',
   '00000000-0000-4000-8000-0000000000f1',
-  'medication', 'A mistaken retry must not apply', null, null, true,
+  'medication', 'Vitamin D', 'With breakfast', '2026-01-02', false,
   '2001-01-01T00:00:00Z', false
 );
 select pg_temp.ok(
   (select title = 'Vitamin D' and detail ->> 'note' = 'With breakfast'
    from public.portal_health_items
     where id = '00000000-0000-4000-8000-0000000000f1'),
-  'a retried record operation does not write a second time');
+  'an exact retried record operation does not write a second time');
+select pg_temp.expect_error(
+  $$select public.portal_record_sync_write(
+    '10000000-0000-4000-8000-000000000011',
+    '00000000-0000-4000-8000-0000000000f1',
+    'medication', 'A mistaken retry must not apply', null, null, true,
+    '2001-01-01T00:00:00Z', false)$$,
+  'key_conflict',
+  'an altered record retry is a key conflict');
 select pg_temp.ok(
   (select count(*) = 1 from public.portal_member_sync_operations
     where user_id = '00000000-0000-4000-8000-0000000000d1'

@@ -53,13 +53,20 @@ select pg_temp.ok(
 select public.portal_habit_sync_write(
   '10000000-0000-4000-8000-000000000031',
   '00000000-0000-4000-8000-0000000000a1',
-  'Retry must not apply', 'bad', 4, '2001-01-01T00:00:00Z', null
+  'Stretch', null, 0, '2001-01-01T00:00:00Z', null
 );
 select pg_temp.ok(
   (select name = 'Stretch' and small_version is null
    from public.portal_habits
     where id = '00000000-0000-4000-8000-0000000000a1'),
-  'a retried habit operation does not write a second time');
+  'an exact retried habit operation does not write a second time');
+select pg_temp.expect_error(
+  $$select public.portal_habit_sync_write(
+    '10000000-0000-4000-8000-000000000031',
+    '00000000-0000-4000-8000-0000000000a1',
+    'Retry must not apply', 'bad', 4, '2001-01-01T00:00:00Z', null)$$,
+  'key_conflict',
+  'an altered habit retry is a key conflict');
 
 select public.portal_habit_tick_write(
   '10000000-0000-4000-8000-000000000032',
@@ -77,7 +84,13 @@ select pg_temp.ok(
   (select count(*) = 0 from public.portal_habit_logs
     where habit_id = '00000000-0000-4000-8000-0000000000a1'
       and day = '2026-01-02'),
-  'a late tick retry does not resurrect after the untick');
+  'a late exact tick retry does not resurrect after the untick');
+select pg_temp.expect_error(
+  $$select public.portal_habit_tick_write(
+    '10000000-0000-4000-8000-000000000032',
+    '00000000-0000-4000-8000-0000000000a1', '2026-01-02', false)$$,
+  'key_conflict',
+  'an altered tick retry is a key conflict');
 
 select public.portal_habit_tick_write(
   '10000000-0000-4000-8000-000000000034',
@@ -103,7 +116,7 @@ select pg_temp.ok(
   (select archived_at is not null
    from public.portal_habits
     where id = '00000000-0000-4000-8000-0000000000a1'),
-  'a late habit retry does not reopen the archived habit');
+  'a late exact habit retry does not reopen the archived habit');
 
 select pg_temp.expect_error(
   $$select public.portal_habit_sync_write(

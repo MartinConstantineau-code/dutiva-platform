@@ -40,12 +40,11 @@ select pg_temp.ok(
     where id = '00000000-0000-4000-8000-0000000000e1'),
   'the first admission writes the row and server-stamps it');
 
--- The same operation retried after a lost response is receipt replay, even
--- if the attempted payload is accidentally different.
+-- The exact same operation retried after a lost response is receipt replay.
 select public.portal_journal_sync_write(
   '10000000-0000-4000-8000-000000000001',
   '00000000-0000-4000-8000-0000000000e1',
-  'A mistaken retry must not apply.',
+  'Before the network dropped.',
   null,
   '2001-01-01T00:00:00Z',
   '2000-12-31',
@@ -62,6 +61,35 @@ select pg_temp.ok(
       and operation_id = '10000000-0000-4000-8000-000000000001'
       and coll = 'portal_journal_entries'),
   'the admission has one durable receipt');
+
+-- Reusing that operation identity for different mutation facts is not the
+-- same operation. It must fail closed rather than replay false evidence.
+do $$
+declare
+  v_error text;
+begin
+  begin
+    perform public.portal_journal_sync_write(
+      '10000000-0000-4000-8000-000000000001',
+      '00000000-0000-4000-8000-0000000000e1',
+      'A mistaken retry must not apply.',
+      null,
+      '2001-01-01T00:00:00Z',
+      '2000-12-31',
+      false
+    );
+    v_error := 'missing';
+  exception when others then
+    v_error := sqlerrm;
+  end;
+  if v_error is distinct from 'key_conflict' then
+    raise exception 'FAIL: altered retry error was %', v_error;
+  end if;
+end $$;
+select pg_temp.ok(
+  (select body = 'Before the network dropped.' from public.portal_journal_entries
+    where id = '00000000-0000-4000-8000-0000000000e1'),
+  'an altered retry is a key conflict');
 
 -- Another admission deletes the page.
 select public.portal_journal_sync_write(
@@ -84,6 +112,43 @@ select pg_temp.ok(
       and coll = 'portal_journal_entries'
       and row_id = '00000000-0000-4000-8000-0000000000e1'),
   'the delete admission writes a tombstone');
+
+select public.portal_journal_sync_write(
+  '10000000-0000-4000-8000-000000000002',
+  '00000000-0000-4000-8000-0000000000e1',
+  'Before the network dropped.',
+  null,
+  '2001-01-01T00:00:00Z',
+  '2000-12-31',
+  true
+) as exact_delete_retry_result;
+do $$
+declare
+  v_error text;
+begin
+  begin
+    perform public.portal_journal_sync_write(
+      '10000000-0000-4000-8000-000000000002',
+      '00000000-0000-4000-8000-0000000000e1',
+      'Before the network dropped.',
+      null,
+      '2001-01-01T00:00:00Z',
+      '2000-12-31',
+      false
+    );
+    v_error := 'missing';
+  exception when others then
+    v_error := sqlerrm;
+  end;
+  if v_error is distinct from 'key_conflict' then
+    raise exception 'FAIL: altered delete retry error was %', v_error;
+  end if;
+end $$;
+select pg_temp.ok(
+  (select count(*) = 1 from public.portal_member_sync_operations
+    where user_id = '00000000-0000-4000-8000-0000000000d1'
+      and operation_id = '10000000-0000-4000-8000-000000000002'),
+  'an exact delete retry replays and altered facts conflict');
 
 -- The original operation arriving late now replays its receipt only: it does
 -- not resurrect the deleted page.
@@ -126,6 +191,62 @@ begin
   end if;
 end $$;
 select pg_temp.ok(true, 'a later upsert is delete-final');
+
+-- Receipts written before exact fingerprinting do not contain enough facts
+-- to reject an altered retry. During cutover they remain replayable only for
+-- the same collection and row; reuse for another row still fails closed.
+select public.portal_journal_sync_write(
+  '10000000-0000-4000-8000-000000000005',
+  '00000000-0000-4000-8000-0000000000e4',
+  'A pre-fingerprint receipt row.',
+  null,
+  '2001-01-01T00:00:00Z',
+  null,
+  false
+);
+reset role;
+update public.portal_member_sync_operations
+   set request_fingerprint = null
+ where user_id = '00000000-0000-4000-8000-0000000000d1'
+   and operation_id = '10000000-0000-4000-8000-000000000005';
+set local role authenticated;
+select public.portal_journal_sync_write(
+  '10000000-0000-4000-8000-000000000005',
+  '00000000-0000-4000-8000-0000000000e4',
+  'Legacy altered facts still replay during cutover.',
+  null,
+  '2001-01-01T00:00:00Z',
+  null,
+  false
+);
+select pg_temp.ok(
+  (select body = 'A pre-fingerprint receipt row.'
+   from public.portal_journal_entries
+    where id = '00000000-0000-4000-8000-0000000000e4'),
+  'a legacy receipt remains replayable for the same row');
+do $$
+declare
+  v_error text;
+begin
+  begin
+    perform public.portal_journal_sync_write(
+      '10000000-0000-4000-8000-000000000005',
+      '00000000-0000-4000-8000-0000000000e5',
+      'A legacy id cannot move rows.',
+      null,
+      '2001-01-01T00:00:00Z',
+      null,
+      false
+    );
+    v_error := 'missing';
+  exception when others then
+    v_error := sqlerrm;
+  end;
+  if v_error is distinct from 'key_conflict' then
+    raise exception 'FAIL: legacy row reuse error was %', v_error;
+  end if;
+end $$;
+select pg_temp.ok(true, 'a legacy receipt cannot move to another row');
 
 -- Legacy direct writes are server-stamped too, and their deletes create the
 -- same tombstone barrier during the client cutover.

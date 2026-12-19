@@ -331,6 +331,20 @@ def main():
             if same_state != "1|1":
                 raise RuntimeError(f"same-operation PostgREST state failed: {same_state}")
 
+            altered_same = write_payload(
+                OP_SAME, ROW_SAME, "altered-facts-under-same-operation",
+                "2001-01-01T00:00:00Z", "2000-12-31",
+            )
+            altered_result = rpc(rest_port, token, "portal_journal_sync_write", altered_same)
+            if not deleted_refusal(altered_result, "key_conflict"):
+                raise RuntimeError(f"altered-operation PostgREST refusal failed: {altered_result!r}")
+            exact_after_conflict = rpc(rest_port, token, "portal_journal_sync_write", same)
+            if exact_after_conflict[0] != 200 or exact_after_conflict[1] != same_a[1]:
+                raise RuntimeError(
+                    "exact replay after altered-operation conflict failed: "
+                    f"{exact_after_conflict!r} / {same_a[1]!r}"
+                )
+
             edit_a = write_payload(
                 OP_A, ROW_DISTINCT, "race-device-a",
                 "2999-01-01T00:00:00Z", "2998-12-31",
@@ -577,8 +591,9 @@ create trigger test_tombstone_sync_pause
 
             print(
                 "member-row sync PostgREST concurrency passed: "
-                "journal retry/device/delete races, legacy direct delete ordering, "
-                "never-present delete ordering, and record delete race all server-ordered"
+                "journal retry/key-conflict/device/delete races, legacy direct "
+                "delete ordering, never-present delete ordering, and record delete "
+                "race all server-ordered"
             )
         finally:
             docker("rm", "-f", rest_name, check=False)

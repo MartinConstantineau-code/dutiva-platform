@@ -55,7 +55,12 @@ select pg_temp.ok(
   (select journey_mood_chart
      from public.portal_members
       where user_id = '00000000-0000-4000-8000-0000000000f1'),
-  'a late withdrawal retry does not reverse the later consent choice');
+  'a late exact withdrawal retry does not reverse the later consent choice');
+select pg_temp.expect_error(
+  $$select public.portal_journey_privacy_write(
+      '20000000-0000-4000-8000-000000000071', 'mood_chart', true)$$,
+  'key_conflict',
+  'an altered consent retry is a key conflict');
 
 select public.portal_journey_privacy_write(
   '20000000-0000-4000-8000-000000000073', 'journal', false);
