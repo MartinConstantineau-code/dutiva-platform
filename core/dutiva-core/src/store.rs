@@ -224,6 +224,41 @@ pub struct Store {
     key: RwLock<[u8; 32]>,
 }
 
+const WIPE_BATCH: &str =
+    "DELETE FROM accounts; DELETE FROM cash_events; DELETE FROM outbox; DELETE FROM meta;
+DELETE FROM memories; DELETE FROM memory_outbox; DELETE FROM checkins;
+DELETE FROM guide_lines; DELETE FROM guide_sections;
+DELETE FROM habits; DELETE FROM habit_logs;
+DELETE FROM journal_entries; DELETE FROM record_items; DELETE FROM letters;
+DELETE FROM journey_privacy_withdrawn; DELETE FROM journey_privacy;
+DELETE FROM money_feelings;
+DELETE FROM mira_unsent_photos; DELETE FROM mira_unsent;
+DELETE FROM positions; DELETE FROM price_marks; DELETE FROM fx_rates;
+DELETE FROM book_marks; DELETE FROM index_marks; DELETE FROM overnight;
+DELETE FROM checkups; DELETE FROM check_answers; DELETE FROM goals;
+DELETE FROM topics; DELETE FROM alerts; DELETE FROM alert_rules;
+DELETE FROM rule_runs; DELETE FROM checkup_events; DELETE FROM orders; DELETE FROM order_fills;
+DELETE FROM watchlist; DELETE FROM recurring; DELETE FROM scenarios;
+DELETE FROM tally_threads; DELETE FROM tally_messages;
+DELETE FROM tally_suggestions; DELETE FROM charters; DELETE FROM decisions;
+DELETE FROM invest_calls; DELETE FROM invest_call_scores;
+DELETE FROM assistant_threads; DELETE FROM assistant_messages;
+DELETE FROM agent_proposals;
+DELETE FROM vault_topic_blocks; DELETE FROM vault_topics; DELETE FROM vault_milestones;
+DELETE FROM headlines; DELETE FROM news_mutes;
+DELETE FROM hr_memberships; DELETE FROM hr_records;
+DELETE FROM press_memberships; DELETE FROM press_records;
+DELETE FROM ops_memberships; DELETE FROM ops_records;
+DELETE FROM sentinel_memberships; DELETE FROM sentinel_records;
+DELETE FROM careers_records; DELETE FROM row_outbox;
+DELETE FROM shelf_hosted_rewrites; DELETE FROM shelf_hosted_upload_chunks;
+DELETE FROM shelf_hosted_uploads; DELETE FROM shelf_hosted_items;
+DELETE FROM shelf_hosted_collections; DELETE FROM shelf_hosted_cursor;
+DELETE FROM shelf_own_items; DELETE FROM shelf_own_tombs;
+DELETE FROM shelf_chunks; DELETE FROM shelf_members; DELETE FROM shelf_text;
+DELETE FROM shelf_collections; DELETE FROM shelf_items;
+INSERT INTO shelf_hosted_cursor (one, cursor) VALUES (1, 0);";
+
 impl Store {
     /// Opens (or creates) the database at `path` with a 32-byte key.
     ///
@@ -349,30 +384,7 @@ impl Store {
     /// # Errors
     /// Any SQLite failure.
     pub fn wipe(&self) -> Result<()> {
-        self.conn.execute_batch(
-            "DELETE FROM accounts; DELETE FROM cash_events; DELETE FROM outbox; DELETE FROM meta;
-             DELETE FROM memories; DELETE FROM memory_outbox; DELETE FROM checkins;
-             DELETE FROM guide_lines; DELETE FROM guide_sections;
-             DELETE FROM habits; DELETE FROM habit_logs;
-             DELETE FROM journal_entries; DELETE FROM record_items; DELETE FROM letters;
-             DELETE FROM mira_unsent_photos; DELETE FROM mira_unsent;
-             DELETE FROM positions; DELETE FROM price_marks; DELETE FROM fx_rates;
-             DELETE FROM book_marks; DELETE FROM index_marks; DELETE FROM overnight;
-             DELETE FROM checkups; DELETE FROM check_answers; DELETE FROM goals;
-             DELETE FROM topics; DELETE FROM alerts; DELETE FROM alert_rules;
-             DELETE FROM rule_runs; DELETE FROM checkup_events; DELETE FROM orders; DELETE FROM order_fills;
-             DELETE FROM watchlist; DELETE FROM recurring; DELETE FROM scenarios;
-             DELETE FROM tally_threads; DELETE FROM tally_messages;
-             DELETE FROM tally_suggestions; DELETE FROM charters; DELETE FROM decisions;
-             DELETE FROM invest_calls; DELETE FROM invest_call_scores;
-             DELETE FROM assistant_threads; DELETE FROM assistant_messages;
-             DELETE FROM headlines; DELETE FROM news_mutes;
-             DELETE FROM hr_memberships; DELETE FROM hr_records;
-             DELETE FROM press_memberships; DELETE FROM press_records;
-             DELETE FROM ops_memberships; DELETE FROM ops_records;
-             DELETE FROM sentinel_memberships; DELETE FROM sentinel_records;
-             DELETE FROM careers_records; DELETE FROM row_outbox;",
-        )?;
+        self.conn.execute_batch(WIPE_BATCH)?;
         Ok(())
     }
 }
@@ -410,6 +422,32 @@ mod tests {
 
     fn migrated_from_21(old: &str) -> Store {
         migrated_from(21, old)
+    }
+
+    #[test]
+    fn wipe_batch_names_every_product_table() {
+        let s = Store::open_in_memory(&[0; 32]).unwrap();
+        let mut statement = s
+            .conn
+            .prepare(
+                "SELECT name FROM sqlite_master
+                 WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
+            )
+            .unwrap();
+        let tables = statement
+            .query_map([], |row| row.get::<_, String>(0))
+            .unwrap()
+            .collect::<std::result::Result<Vec<_>, _>>()
+            .unwrap();
+        s.wipe().unwrap();
+        let missing = tables
+            .into_iter()
+            // Deleting the FTS5 virtual table clears its shadow tables;
+            // writing to those implementation tables directly is invalid.
+            .filter(|table| !table.starts_with("shelf_text_"))
+            .filter(|table| !WIPE_BATCH.contains(&format!("DELETE FROM {table};")))
+            .collect::<Vec<_>>();
+        assert_eq!(missing, Vec::<String>::new());
     }
 
     #[test]

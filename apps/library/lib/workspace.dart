@@ -37,6 +37,17 @@ class AddResult {
   final List<(String, Object)> failed;
 }
 
+/// What self-serve hosted erasure finished. Server object/Auth cleanup may
+/// honestly remain server-owned work after the account row is erased; sealed
+/// file deletion and platform-key persistence are this device's part.
+class HostedEraseResult {
+  const HostedEraseResult({required this.serverFinished, required this.deviceFinished});
+  final bool serverFinished;
+  final bool deviceFinished;
+
+  bool get complete => serverFinished && deviceFinished;
+}
+
 Future<bool?> _deviceKept() async => null;
 Future<void> _keepNoLibraryKey(Uint8List key) async {}
 
@@ -946,6 +957,77 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   Future<void> hostedSignOut() async {
     await core.librarySignOut();
     await _readHosted();
+  }
+
+  /// Erases the hosted account and every library byte this app can reach on
+  /// this device. The core wipes the vault and adopts a fresh random library
+  /// key before this returns or reports post-commit incomplete cleanup. This
+  /// workspace then persists that fresh key and uses ordinary orphan-file
+  /// maintenance to remove every sealed chunk file; because the vault's file
+  /// list is empty, every remaining file is orphan ciphertext. A pre-commit
+  /// refusal or uncertain network effect is rethrown with nothing forgotten.
+  Future<HostedEraseResult> eraseHostedAccount() async {
+    var serverFinished = true;
+    try {
+      await core.libraryEraseAccount();
+    } on Failure catch (e) {
+      if (e.kind != FailureKind.rejected || e.code != 'delete_incomplete') rethrow;
+      serverFinished = false;
+    }
+
+    var deviceFinished = true;
+    try {
+      final code = await core.recoveryCode();
+      await saveLibraryKey(await core.recoveryKeyBytes(code));
+    } on Object {
+      deviceFinished = false;
+    }
+    try {
+      await _sweepFiles();
+    } on Object {
+      deviceFinished = false;
+    }
+
+    // Opened plaintext and decrypted thumbnails are process state too. Drop
+    // every cached piece before the empty shelf is published.
+    _thumbs.clear();
+    _pieces.clear();
+    _opened.clear();
+    adding.value = null;
+    hostedLargeUploadsWaiting = false;
+    try {
+      await _readHosted();
+      await refresh();
+    } on Object {
+      items = const [];
+      collections = const [];
+      usage = null;
+      settings = null;
+      own = null;
+      proposals = const [];
+      hostedEmail = null;
+      hostedRegistration = null;
+      notifyListeners();
+    }
+    // Post-commit server erasure is never allowed to masquerade as device
+    // completion when local rows, auth state or registration evidence survived
+    // a partial store failure.
+    if (items.isNotEmpty ||
+        collections.isNotEmpty ||
+        hostedEmail != null ||
+        hostedRegistration != null) {
+      deviceFinished = false;
+    }
+    try {
+      if ((await core.deleted()).isNotEmpty ||
+          (await core.files()).isNotEmpty ||
+          (await files.names()).isNotEmpty) {
+        deviceFinished = false;
+      }
+    } on Object {
+      deviceFinished = false;
+    }
+    return HostedEraseResult(serverFinished: serverFinished, deviceFinished: deviceFinished);
   }
 
   /// Starts the emailed sign-in code for Library's own account.

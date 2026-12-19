@@ -19468,6 +19468,12 @@ impl LibraryCore {
         Ok(self.0.library_sign_out()?)
     }
 
+    /// Erases the hosted account, wipes this device's vault, and rekeys it;
+    /// the caller must persist the fresh recovery key and remove sealed files.
+    pub fn library_erase_account(&self) -> Result<()> {
+        Ok(self.0.library_erase_account()?)
+    }
+
     /// Registers this device for Library's hosted ciphertext sync and
     /// returns its stable opaque device id.
     pub fn library_register_device(&self, label: String) -> Result<String> {

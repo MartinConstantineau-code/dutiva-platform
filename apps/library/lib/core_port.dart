@@ -149,6 +149,7 @@ abstract interface class CorePort {
   Future<List<LibraryDevice>> libraryDevices();
   Future<LibrarySignOutSummary> librarySignOutSummary();
   Future<void> librarySignOut();
+  Future<void> libraryEraseAccount();
 
   // Dutiva-hosted metadata/object transfer. The core prepares and certifies
   // every server step; the app only reads and writes the sealed chunk files
@@ -391,6 +392,9 @@ class BridgeCore implements CorePort {
 
   @override
   Future<void> librarySignOut() => _core.librarySignOut();
+
+  @override
+  Future<void> libraryEraseAccount() => _core.libraryEraseAccount();
 
   @override
   Future<LibraryMetadataSync> librarySyncMetadata() => _core.librarySyncMetadata();

@@ -183,6 +183,29 @@ It starts empty; no app ships a demo in any build.
   revocation/replacement actions and the founder-decided hosted recovery-envelope
   flow remain open.
 
+  The active screen also has Delete account and library, after the device list
+  and behind a bilingual destructive confirmation. The confirmation counts the
+  same local places and says that copies already in the person's own storage,
+  on another device, exported, or opened outside Library are not deleted there.
+  Confirming calls the core's exact
+  hosted erasure operation. A pre-commit refusal, open import/stream or uncertain
+  network effect forgets nothing and stays retryable. Once the server has
+  committed or accepted erasure, the core wipes the vault, discards any
+  waiting transfer secret, plaintext manifest cache, rewrite handoff cache and
+  person-owned object client, and rekeys the empty store to a fresh random
+  library key; the workspace persists that key through
+  the platform key store, clears in-memory plaintext/thumbnail/piece caches,
+  and treats every remaining sealed file as orphan ciphertext for its ordinary
+  retrying deletion sweep. Completion is honest: the success words appear only
+  when server erasure finished and no rows/files/auth/registration evidence
+  remain locally; otherwise the person is told server cleanup is finishing or
+  device cleanup is incomplete without being told to create a second erasure.
+  SQLCipher rekeying and the platform key store are separate writes; a process
+  killed between them can leave the already-wiped vault unopenable. That is
+  fail-closed cleanup state, not recovery of the erased library: starting fresh
+  removes the empty copy and a still-unfinished server erasure remains
+  server-owned or can be erased again after sign-in.
+
   The byte-carrier plumbing is explicit: `Workspace.hostedSync` commits hosted
   object transfer before the core's serialized collection/item metadata pass,
   because the server admits an item record only after the manifest it names.

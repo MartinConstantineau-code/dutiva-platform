@@ -1074,6 +1074,37 @@ impl Remote for Supabase {
     }
 
     #[cfg(feature = "shelf")]
+    fn library_erase_account(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        operation_id: &str,
+    ) -> Result<bool> {
+        let (status, answer) = self.post(
+            "/functions/v1/library-storage",
+            Some(access_token),
+            &json!({
+                "action": "erase_account",
+                "deviceId": device_id,
+                "operationId": operation_id,
+            }),
+        )?;
+        let answer = function_status(status, answer)?;
+        let bad = || CoreError::Server("bad_response".into());
+        if answer["ok"] != true || answer["erased"] != true {
+            return Err(bad());
+        }
+        let stage = answer["stage"].as_str().ok_or_else(bad)?;
+        if !matches!(stage, "objects_pending" | "finished") {
+            return Err(bad());
+        }
+        answer["chunkCount"].as_u64().ok_or_else(bad)?;
+        answer["sealedBytes"].as_u64().ok_or_else(bad)?;
+        answer["deletedObjects"].as_u64().ok_or_else(bad)?;
+        Ok(stage == "finished")
+    }
+
+    #[cfg(feature = "shelf")]
     fn library_sync_feed(
         &self,
         access_token: &str,
@@ -4412,6 +4443,57 @@ mod tests {
     }
 
     #[cfg(feature = "shelf")]
+    fn library_remove_test_dbs(paths: &[std::path::PathBuf]) {
+        for path in paths {
+            let text = path.to_string_lossy().into_owned();
+            let _ = std::fs::remove_file(path);
+            let _ = std::fs::remove_file(format!("{text}-wal"));
+            let _ = std::fs::remove_file(format!("{text}-shm"));
+        }
+    }
+
+    #[cfg(feature = "shelf")]
+    fn library_live_prove_erasure_crypto_shredding(
+        core: &crate::shelf::LibraryCore,
+        item_id: &str,
+        refresh_token: &str,
+        db_path: &str,
+        proxy: &str,
+        anon: &str,
+        api: &str,
+    ) {
+        let erasure_key_before = core.shelf_recovery_code().unwrap();
+        core.library_erase_account().unwrap();
+        assert_ne!(core.shelf_recovery_code().unwrap(), erasure_key_before);
+        assert_eq!(core.signed_in_email().unwrap(), None);
+        assert!(core.library_device_registration().unwrap().is_none());
+        assert!(core.shelf_item(item_id).unwrap().is_none());
+        let remote = Supabase::library(api, anon);
+        assert!(matches!(
+            remote.refresh(refresh_token),
+            Err(CoreError::SignedOut)
+        ));
+        let rotated_key = crate::shelf::LibraryCore::shelf_recovery_key_bytes(
+            &core.shelf_recovery_code().unwrap(),
+        )
+        .unwrap();
+        let reopened = crate::shelf::LibraryCore::open_hosted(
+            std::path::Path::new(db_path),
+            &[1; 32],
+            &rotated_key,
+            proxy,
+            anon,
+        )
+        .unwrap();
+        assert_eq!(
+            reopened
+                .shelf_items(&crate::shelf::ShelfFilter::default())
+                .unwrap(),
+            Vec::new()
+        );
+    }
+
+    #[cfg(feature = "shelf")]
     #[test]
     #[ignore = "needs Library's disposable local Supabase/object-store evidence script"]
     fn library_hosted_object_upload_against_local_supabase() {
@@ -4512,14 +4594,20 @@ mod tests {
 
         library_live_remove_hosted_copy(&core, &item, &first, &database);
 
-        drop(second);
-        drop(core);
-        for path in [db, second_db] {
-            let text = path.to_string_lossy().into_owned();
-            let _ = std::fs::remove_file(&path);
-            let _ = std::fs::remove_file(format!("{text}-wal"));
-            let _ = std::fs::remove_file(format!("{text}-shm"));
-        }
+        // Object cleanup is drained above, so erasure must finish Auth deletion
+        // immediately while wiping and crypto-shredding this vault onto a fresh key.
+        library_live_prove_erasure_crypto_shredding(
+            &core,
+            &item.id,
+            &session.refresh_token,
+            &db_path,
+            &proxy,
+            &anon,
+            &api,
+        );
+
+        drop((second, core));
+        library_remove_test_dbs(&[db, second_db]);
     }
 
     #[test]

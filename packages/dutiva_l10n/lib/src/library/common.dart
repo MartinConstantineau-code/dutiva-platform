@@ -274,6 +274,30 @@ abstract final class LibraryCommon {
     'Signed out. This library stayed on this device.',
     'Session fermée. Cette bibliothèque est restée sur cet appareil.',
   ); // [FR self-authored]
+  static const hostedErase = Msg(
+    'Delete account and library',
+    'Supprimer le compte et la bibliothèque',
+  ); // [FR self-authored]
+  static const hostedEraseTitle = Msg(
+    'Delete the Library account?',
+    'Supprimer le compte Bibliothèque?',
+  ); // [FR self-authored]
+  static const hostedEraseBody = Msg(
+    'This erases your Library account, encrypted Dutiva sync, every library file Library keeps on this device and this device’s key. The library has {device} on this device only, {own} in your own storage and {synced} in encrypted Dutiva sync. Copies already in your own storage or on another device are not deleted there. Copies you exported or opened outside Library are not deleted. This cannot be undone.',
+    'Ceci supprime votre compte Bibliothèque, la synchronisation chiffrée Dutiva, chaque fichier de bibliothèque que Bibliothèque conserve sur cet appareil et la clé de cet appareil. La bibliothèque contient {device} seulement sur cet appareil, {own} dans votre propre stockage et {synced} dans la synchronisation chiffrée Dutiva. Les copies déjà dans votre propre stockage ou sur un autre appareil n’y sont pas supprimées. Les copies que vous avez exportées ou ouvertes hors de Bibliothèque ne sont pas supprimées. Cette action est irréversible.',
+  ); // [FR self-authored]
+  static const hostedEraseDone = Msg(
+    'Your Library account and this device’s library are erased.',
+    'Votre compte Bibliothèque et la bibliothèque de cet appareil sont supprimés.',
+  ); // [FR self-authored]
+  static const hostedEraseServerFinishing = Msg(
+    'This device’s library is erased. Dutiva is finishing server cleanup; you do not need to try again.',
+    'La bibliothèque de cet appareil est supprimée. Dutiva termine le nettoyage du serveur; vous n’avez pas à réessayer.',
+  ); // [FR self-authored]
+  static const hostedEraseDeviceFinishing = Msg(
+    'Account erasure started. Some cleanup on this device could not finish; Library will keep cleaning encrypted files it can reach on this device.',
+    'La suppression du compte a commencé. Une partie du nettoyage sur cet appareil n’a pas pu se terminer; la bibliothèque continuera de nettoyer les fichiers chiffrés qu’elle peut atteindre sur cet appareil.',
+  ); // [FR self-authored]
   static const itemCountNone = Msg('no items', 'aucun élément'); // [FR self-authored]
   static const badEmail = Msg(
     'Enter a valid email.',

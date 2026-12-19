@@ -634,6 +634,154 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('hosted account erasure wipes the device library and persists its fresh key', (
+    tester,
+  ) async {
+    final written = <Uint8List>[];
+    final p = await pumpApp(
+      tester,
+      hosted: true,
+      files: [('erase.txt', text('erase me'))],
+      saveLibraryKey: (bytes) async => written.add(bytes),
+    );
+    await activateHostedThroughUi(tester);
+    expect(p.files.files, isNotEmpty);
+
+    await tap(tester, 'hosted-erase-account');
+    expect(find.text(LibraryCommon.hostedEraseTitle.en), findsOneWidget);
+    expect(find.textContaining('1 item on this device only'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('confirm-yes')));
+    await tester.pumpAndSettle();
+
+    expect(p.core.eraseCalls, 1);
+    expect(p.files.files, isEmpty);
+    expect(p.workspace.items, isEmpty);
+    expect(p.workspace.hostedEmail, isNull);
+    expect(p.workspace.hostedRegistration, isNull);
+    expect(written, hasLength(1));
+    expect(written.single, hasLength(32));
+    expect(find.byKey(const ValueKey('hosted-email')), findsOneWidget);
+    expect(find.text(LibraryCommon.hostedEraseDone.en), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('hosted erasure server cleanup is honest while the device is wiped', (tester) async {
+    final p = await pumpApp(tester, hosted: true, files: [('erase.txt', text('erase me'))]);
+    await activateHostedThroughUi(tester);
+    p.core.eraseIncomplete = true;
+
+    await tap(tester, 'hosted-erase-account');
+    await tester.tap(find.byKey(const ValueKey('confirm-yes')));
+    await tester.pumpAndSettle();
+
+    expect(p.core.eraseCalls, 1);
+    expect(p.files.files, isEmpty);
+    expect(p.workspace.items, isEmpty);
+    expect(find.text(LibraryCommon.hostedEraseServerFinishing.en), findsOneWidget);
+    expect(find.text(LibraryCommon.hostedEraseDone.en), findsNothing);
+  });
+
+  testWidgets('hosted erasure device cleanup failure is honest', (tester) async {
+    final p = await pumpApp(tester, hosted: true, files: [('erase.txt', text('erase me'))]);
+    await activateHostedThroughUi(tester);
+    final sealed = p.files.files.keys.single;
+    p.files.blockedDeletes.add(sealed);
+
+    await tap(tester, 'hosted-erase-account');
+    await tester.tap(find.byKey(const ValueKey('confirm-yes')));
+    await tester.pumpAndSettle();
+
+    expect(p.core.eraseCalls, 1);
+    expect(p.files.files, contains(sealed));
+    expect(p.workspace.items, isEmpty);
+    expect(find.text(LibraryCommon.hostedEraseDeviceFinishing.en), findsOneWidget);
+    expect(find.text(LibraryCommon.hostedEraseDone.en), findsNothing);
+  });
+
+  testWidgets('hosted erasure key persistence failure is honest', (tester) async {
+    final p = await pumpApp(
+      tester,
+      hosted: true,
+      files: [('erase.txt', text('erase me'))],
+      saveLibraryKey: (_) async => throw StateError('key store unavailable'),
+    );
+    await activateHostedThroughUi(tester);
+
+    await tap(tester, 'hosted-erase-account');
+    await tester.tap(find.byKey(const ValueKey('confirm-yes')));
+    await tester.pumpAndSettle();
+
+    expect(p.core.eraseCalls, 1);
+    expect(p.files.files, isEmpty);
+    expect(find.text(LibraryCommon.hostedEraseDeviceFinishing.en), findsOneWidget);
+    expect(find.text(LibraryCommon.hostedEraseDone.en), findsNothing);
+  });
+
+  testWidgets('pre-commit hosted erasure refusal forgets nothing', (tester) async {
+    final p = await pumpApp(tester, hosted: true, files: [('keep.txt', text('keep'))]);
+    await activateHostedThroughUi(tester);
+    p.core.eraseRefusal = 'rate_limited';
+
+    await tap(tester, 'hosted-erase-account');
+    await tester.tap(find.byKey(const ValueKey('confirm-yes')));
+    await tester.pumpAndSettle();
+
+    expect(p.core.eraseCalls, 1);
+    expect(p.files.files, isNotEmpty);
+    expect(p.workspace.items.map((item) => item.fileName), contains('keep.txt'));
+    expect(p.workspace.hostedEmail, 'ada@maple.ca');
+    expect(find.text(LibraryCommon.tooMany.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('hosted-active')), findsOneWidget);
+  });
+
+  testWidgets('busy hosted erasure explains that nothing was forgotten', (tester) async {
+    final p = await pumpApp(tester, hosted: true, files: [('keep.txt', text('keep'))]);
+    await activateHostedThroughUi(tester);
+    p.core.eraseInvalid = 'busy';
+
+    await tap(tester, 'hosted-erase-account');
+    await tester.tap(find.byKey(const ValueKey('confirm-yes')));
+    await tester.pumpAndSettle();
+
+    expect(p.files.files, isNotEmpty);
+    expect(p.workspace.hostedEmail, 'ada@maple.ca');
+    expect(find.text(LibraryRules.codes['busy']!.en), findsOneWidget);
+  });
+
+  testWidgets('uncertain hosted erasure forgets nothing and can be retried', (tester) async {
+    final p = await pumpApp(tester, hosted: true, files: [('keep.txt', text('keep'))]);
+    await activateHostedThroughUi(tester);
+    p.core.eraseFailures = 1;
+
+    await tap(tester, 'hosted-erase-account');
+    await tester.tap(find.byKey(const ValueKey('confirm-yes')));
+    await tester.pumpAndSettle();
+
+    expect(find.text(LibraryCommon.offline.en), findsOneWidget);
+    expect(p.files.files, isNotEmpty);
+    expect(p.workspace.hostedEmail, 'ada@maple.ca');
+
+    await tap(tester, 'hosted-erase-account');
+    await tester.tap(find.byKey(const ValueKey('confirm-yes')));
+    await tester.pumpAndSettle();
+
+    expect(p.core.eraseCalls, 2);
+    expect(p.files.files, isEmpty);
+    expect(p.workspace.hostedEmail, isNull);
+    expect(find.text(LibraryCommon.hostedEraseDone.en), findsOneWidget);
+  });
+
+  testWidgets('hosted erasure confirmation is bilingual', (tester) async {
+    await pumpApp(tester, hosted: true, french: true, files: [('efface.txt', text('efface'))]);
+    await activateHostedThroughUi(tester, french: true);
+
+    await tap(tester, 'hosted-erase-account');
+    expect(find.text(LibraryCommon.hostedEraseTitle.fr), findsOneWidget);
+    expect(find.textContaining('1 élément seulement sur cet appareil'), findsOneWidget);
+    await tester.tap(find.text(LibraryCommon.cancel.fr));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('hosted sign-out cancellation keeps the session', (tester) async {
     final p = await pumpApp(tester, hosted: true);
     await activateHostedThroughUi(tester);

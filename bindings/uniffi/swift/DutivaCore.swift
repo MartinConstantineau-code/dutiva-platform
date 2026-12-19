@@ -8252,6 +8252,12 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
     func libraryDevices() throws  -> [LibraryDevice]
     
     /**
+     * Erases the hosted account, wipes this device's vault, and rekeys it;
+     * the caller must persist the fresh recovery key and remove sealed files.
+     */
+    func libraryEraseAccount() throws
+
+    /**
      * Commits every fully uploaded hosted manifest.
      */
     func libraryHostedCommitUploads() throws  -> UInt32
@@ -8959,6 +8965,18 @@ open func libraryDevices()throws  -> [LibraryDevice]  {
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
+}
+
+    /**
+     * Erases the hosted account, wipes this device's vault, and rekeys it;
+     * the caller must persist the fresh recovery key and remove sealed files.
+     */
+open func libraryEraseAccount()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_library_erase_account(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
 }
     
     /**
@@ -81406,6 +81424,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_devices() != 45747) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_erase_account() != 4509) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_commit_uploads() != 30451) {

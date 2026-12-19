@@ -131,6 +131,42 @@ class _HostedScreenState extends State<HostedScreen> {
     }
   });
 
+  Future<void> _erase() => _run(() async {
+    final summary = await widget.workspace.hostedSignOutSummary();
+    if (!mounted) return;
+    final yes = await confirm(
+      context,
+      title: context.t(LibraryCommon.hostedEraseTitle),
+      body: context.tf(LibraryCommon.hostedEraseBody, {
+        'device': _items(context, summary.deviceItems),
+        'own': _items(context, summary.ownItems),
+        'synced': _items(context, summary.syncedItems),
+      }),
+      yes: context.t(LibraryCommon.hostedErase),
+      destructive: true,
+    );
+    if (!yes) return;
+    final result = await widget.workspace.eraseHostedAccount();
+    if (mounted) {
+      setState(() {
+        _devicesFor = null;
+        _devices = null;
+        _sent = false;
+        _code.clear();
+      });
+      say(
+        context,
+        context.t(
+          result.complete
+              ? LibraryCommon.hostedEraseDone
+              : result.deviceFinished
+              ? LibraryCommon.hostedEraseServerFinishing
+              : LibraryCommon.hostedEraseDeviceFinishing,
+        ),
+      );
+    }
+  });
+
   Future<void> _sync() => _run(() async {
     final pass = await widget.workspace.hostedSyncNow();
     if (mounted) {
@@ -277,6 +313,15 @@ class _HostedScreenState extends State<HostedScreen> {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             _deviceList(context, registration.id),
+            const SizedBox(height: Space.xl),
+            TextButton(
+              key: const ValueKey('hosted-erase-account'),
+              onPressed: _busy ? null : _erase,
+              child: Text(
+                context.t(LibraryCommon.hostedErase),
+                style: TextStyle(color: DutivaTokens.of(context).neg),
+              ),
+            ),
           ] else if (email != null) ...[
             ListTile(
               key: const ValueKey('hosted-pending'),

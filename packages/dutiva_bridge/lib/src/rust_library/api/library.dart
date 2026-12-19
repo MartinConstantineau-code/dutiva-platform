@@ -84,6 +84,10 @@ abstract class LibraryCore implements RustOpaqueInterface {
   /// Reads hosted devices with their ciphertext labels opened locally.
   Future<List<LibraryDevice>> libraryDevices();
 
+  /// Erases the hosted account, wipes this device's vault, and rekeys it;
+  /// the caller must persist the fresh recovery key and remove sealed files.
+  Future<void> libraryEraseAccount();
+
   /// Commits every fully uploaded hosted manifest.
   Future<int> libraryHostedCommitUploads();
 

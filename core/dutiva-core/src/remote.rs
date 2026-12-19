@@ -486,6 +486,23 @@ pub trait Remote: Send + Sync {
         Err(crate::CoreError::Offline)
     }
 
+    /// Admits or exactly resumes Library account erasure. `operation_id` is
+    /// the stable bearer receipt credential after the auth session is gone.
+    ///
+    /// # Errors
+    /// See the trait's error contract. `Server("erasure_incomplete")` is a
+    /// post-commit cleanup failure, not uncertainty about whether erasure began.
+    #[cfg(feature = "shelf")]
+    fn library_erase_account(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        operation_id: &str,
+    ) -> Result<bool> {
+        let _ = (access_token, device_id, operation_id);
+        Err(crate::CoreError::Offline)
+    }
+
     /// Reads one bounded hosted Library sync page after `cursor`.
     ///
     /// # Errors

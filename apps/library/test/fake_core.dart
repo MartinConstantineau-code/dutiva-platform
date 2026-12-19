@@ -55,6 +55,11 @@ class FakeCore implements CorePort {
   String? registrationRefusal;
   final signOutCalls = <String?>[];
   var signOutFailures = 0;
+  var eraseCalls = 0;
+  var eraseFailures = 0;
+  String? eraseRefusal;
+  String? eraseInvalid;
+  var eraseIncomplete = false;
   final _items = <String, _Rec>{};
   final _imports = <String, (String, String, String, int, BytesBuilder)>{};
   final _collections = <String, String>{};
@@ -279,6 +284,39 @@ class FakeCore implements CorePort {
       throw const Failure(kind: FailureKind.offline, code: '');
     }
     email = null;
+  }
+
+  @override
+  Future<void> libraryEraseAccount() async {
+    eraseCalls++;
+    if (eraseRefusal case final code?) {
+      throw Failure(kind: FailureKind.rejected, code: code);
+    }
+    if (eraseInvalid case final code?) {
+      throw Failure(kind: FailureKind.invalidShelf, code: code);
+    }
+    if (eraseFailures > 0) {
+      eraseFailures--;
+      throw const Failure(kind: FailureKind.offline, code: '');
+    }
+    if (email == null || !deviceRegistered) {
+      throw const Failure(kind: FailureKind.invalidShelf, code: 'device_not_registered');
+    }
+    _items.clear();
+    _collections.clear();
+    _members.clear();
+    _words.clear();
+    leftOffs.clear();
+    hostedJobs = const [];
+    hostedPuts.clear();
+    hostedObjects.clear();
+    hostedDownloaded.clear();
+    email = null;
+    deviceLabel = null;
+    deviceRegistered = false;
+    if (eraseIncomplete) {
+      throw const Failure(kind: FailureKind.rejected, code: 'delete_incomplete');
+    }
   }
 
   @override

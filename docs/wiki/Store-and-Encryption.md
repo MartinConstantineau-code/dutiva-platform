@@ -129,13 +129,20 @@ To change the schema: append a batch to `MIGRATIONS`, bump
 
 ## Wipe
 
-`Store::wipe` deletes every row of every table. It runs on sign-out and,
-for products whose server copy can be restored, when a different person signs
-in on the same device, so the next person starts from nothing. Library refuses
-that different-account sign-in instead because device-only or unsynced records
-can be the only copy; erasing them is never a sign-in side effect. Because
-`secure_delete` is on, rows deleted by an explicit wipe are overwritten in the
-file.
+`Store::wipe` deletes the rows in every product table in the final schema,
+including assistant proposals, privacy/vault state, and Library's shelf,
+hosted sync/upload/rewrite, collection, membership, search and chunk tables.
+A store regression enumerates the migrated database's tables and requires the
+batch to name each one, while the FTS5 shadow tables remain owned by their
+virtual table. It runs on destructive sign-out/erasure and, for
+products whose server copy can be restored, when a different person signs in on
+the same device, so the next person starts from nothing. Library refuses that
+different-account sign-in instead because device-only or unsynced records can
+be the only copy; erasing them is never a sign-in side effect. Library's
+self-serve erasure uses the wipe only after the hosted operation is committed
+or accepted, then rekeys the empty SQLCipher store to a fresh random library
+key. Because `secure_delete` is on, rows deleted by an explicit wipe are
+overwritten in the file.
 
 ## What is on disk
 

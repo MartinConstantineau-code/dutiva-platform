@@ -1541,6 +1541,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_devices(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_erase_account(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_commit_uploads(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_download(
@@ -3705,6 +3707,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_devices(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_erase_account(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_commit_uploads(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Int
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_download(`ptr`: Long,`itemId`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -6531,6 +6535,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_devices() and 0xFFFF) != 45747) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_erase_account() and 0xFFFF) != 4509) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_commit_uploads() and 0xFFFF) != 30451) {
@@ -18919,6 +18926,12 @@ public interface LibraryCoreInterface {
     fun `libraryDevices`(): List<LibraryDevice>
     
     /**
+     * Erases the hosted account, wipes this device's vault, and rekeys it;
+     * the caller must persist the fresh recovery key and remove sealed files.
+     */
+    fun `libraryEraseAccount`()
+
+    /**
      * Commits every fully uploaded hosted manifest.
      */
     fun `libraryHostedCommitUploads`(): kotlin.UInt
@@ -19738,6 +19751,23 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
     
 
     
+    /**
+     * Erases the hosted account, wipes this device's vault, and rekeys it;
+     * the caller must persist the fresh recovery key and remove sealed files.
+     */
+    @Throws(DutivaException::class)override fun `libraryEraseAccount`()
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_library_erase_account(
+        it,
+        _status)
+}
+    }
+
+
+
+
     /**
      * Commits every fully uploaded hosted manifest.
      */

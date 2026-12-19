@@ -132,8 +132,14 @@ The random operation id is then the bearer retry credential after the session
 is gone: it can only finish or acknowledge the globally unique receipt it
 names, a different signed-in member is forbidden, and it widens to no other
 storage action. The finished receipt still blocks same-identity
-re-provisioning even though the Auth user is gone. Retention/purge of that
-minimal erasure receipt remains the separate unresolved decision.
+re-provisioning even though the Auth user is gone. The native client's
+self-serve flow treats only pre-commit refusal or uncertain network effect as
+forget-nothing: once the server commits or accepts erasure it wipes and
+fresh-key rekeys the device vault, persists that fresh key through the
+platform key store, and deletes the external sealed chunk files, reporting
+server- or device-incomplete cleanup without telling the person to erase a
+second time. Retention/purge of that minimal erasure receipt remains the
+separate unresolved decision.
 
 Hosted recompaction is a server-admitted object-generation protocol, not an
 overwrite. `sign_rewrite` requires a smaller declared ciphertext size and a

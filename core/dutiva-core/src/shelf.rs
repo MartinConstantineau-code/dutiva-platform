@@ -1324,6 +1324,28 @@ impl LibraryCore {
         self.borrow().library_sign_out()
     }
 
+    /// Erases Library's hosted account and this device's encrypted vault
+    /// state. The server removes ciphertext objects, product rows and the Auth
+    /// identity under the durable exact operation id. Once that operation is
+    /// committed or accepted, the vault is wiped and re-encrypted under a
+    /// fresh random library key. The caller must persist that fresh key (the
+    /// bytes decoded from `shelf_recovery_code`) and remove the external
+    /// sealed chunk files, which are app/platform storage outside the SQLite
+    /// vault. If cleanup remains server-owned or device cleanup is incomplete,
+    /// the call returns `Rejected("delete_incomplete")`. A pre-commit refusal
+    /// or uncertain network effect forgets nothing and can be retried exactly.
+    /// Copies on other devices or already in the person's own storage are not
+    /// deleted by this call.
+    ///
+    /// # Errors
+    /// `SignedOut` when sign-in is needed, `InvalidShelf` when this device is
+    /// not registered, `Offline` for an uncertain network effect, `Rejected`
+    /// for the server's stable refusal or post-commit incomplete cleanup, or
+    /// a store/server failure.
+    pub fn library_erase_account(&self) -> Result<()> {
+        self.borrow().library_erase_account()
+    }
+
     /// Registers this device for Library's hosted ciphertext sync and
     /// returns its stable opaque device id. `label` is encrypted under the
     /// library key before it leaves the device; the first ciphertext is
@@ -2270,6 +2292,85 @@ impl LibraryCoreRef<'_> {
         self.core.end_session_preserving_data()
     }
 
+    /// Erases the hosted account through its durable exact operation, then
+    /// wipes this vault. A pending or post-commit cleanup failure is already
+    /// server-owned erasure work, so the device still forgets its copy and the
+    /// caller receives the platform's stable `delete_incomplete` state.
+    pub(crate) fn library_erase_account(&self) -> Result<()> {
+        self.shelf_product()?;
+        let registration = self
+            .library_device_registration()?
+            .filter(|registration| registration.registered)
+            .ok_or_else(|| invalid("device_not_registered"))?;
+        let operation = self.core.erasure_operation_id()?;
+        // Hold the hosted sequences for the whole server operation and local
+        // wipe. Otherwise a background metadata/object/device completion could
+        // write rows back into the vault after `sign_out` erased them. Taking
+        // the outer sequence before the upload guard follows every hosted
+        // operation's existing lock order.
+        // A receiving transfer holds its secret while adoption waits for the
+        // sync and key-lifecycle sequences, so this guard must be outermost
+        // here. The plaintext manifest/recompaction guards then serialize
+        // reads and rewrite handoff with the wipe instead of letting erased
+        // library state survive in memory.
+        let mut transfer = lock(&self.shelf_state().transfer);
+        #[cfg(feature = "shelf_own")]
+        let _own_sequence = lock(&self.shelf_state().own_sync);
+        #[cfg(feature = "shelf_own")]
+        let mut own_s3 = lock(&self.shelf_state().own_s3);
+        let _hosted_sequence = lock(&self.shelf_state().hosted_sync);
+        let _hosted_uploads = lock(&self.shelf_state().hosted_upload);
+        let _hosted_devices = lock(&self.shelf_state().hosted_devices);
+        let mut manifests = lock(&self.shelf_state().manifests);
+        let mut recompacted = lock(&self.shelf_state().recompacted);
+        let _key_lifecycle = lock(&self.shelf_state().key_lifecycle);
+        // Keep these held for the whole operation as well: merely checking
+        // them would let a new import/read start after the check and lose its
+        // in-memory/plaintext boundary underneath the wipe.
+        let imports = lock(&self.shelf_state().imports);
+        let streams = lock(&self.shelf_state().streams);
+        if !imports.is_empty() || !streams.is_empty() {
+            return Err(invalid("busy"));
+        }
+        let erased = self.core.erasure_call(|token| {
+            self.core
+                .remote
+                .library_erase_account(token, &registration.id, &operation)
+        });
+        let mut wipe = |core: &Self| -> Result<()> {
+            core.core.sign_out()?;
+            transfer.take();
+            manifests.clear();
+            recompacted.clear();
+            #[cfg(feature = "shelf_own")]
+            own_s3.take();
+            // Erasure must not leave this device's library key able to open a
+            // copy of the wiped vault. The vault is empty now, so the same
+            // atomic empty-vault rekey path moves it to a fresh random key.
+            let key = SecretKey::generate().map_err(|_| CoreError::Store("random".into()))?;
+            core.shelf_rekey_empty(key)
+        };
+        let incomplete = || CoreError::Rejected("delete_incomplete".into());
+        match erased {
+            Ok(true) => match wipe(self) {
+                Ok(()) => Ok(()),
+                // The account is already erased server-side. A local cleanup
+                // failure must stay in the platform's stable post-commit state
+                // so the app still removes every ciphertext file it can reach.
+                Err(_) => Err(incomplete()),
+            },
+            Ok(false) => {
+                let _ = wipe(self);
+                Err(incomplete())
+            }
+            Err(CoreError::Server(code)) if code == "erasure_incomplete" => {
+                let _ = wipe(self);
+                Err(incomplete())
+            }
+            Err(err) => Err(err),
+        }
+    }
+
     /// Proves the account's existing device ciphertext belongs to this
     /// vault's library key before hosted registration may write. A network
     /// or session failure stays retryable; ciphertext that does not open is
@@ -2739,6 +2840,13 @@ impl LibraryCoreRef<'_> {
         if !self.shelf_empty()? {
             return Err(invalid("not_empty"));
         }
+        self.shelf_rekey_empty(key)
+    }
+
+    /// Moves a proven-empty vault to `key`, leaving the one-open recovery
+    /// probe if the exact rekey/promotion sequence is interrupted. Callers
+    /// own the lifecycle and sync serialization that proves the vault empty.
+    fn shelf_rekey_empty(&self, key: SecretKey) -> Result<()> {
         // The vault is empty, so moving its SQLCipher key under the newly
         // adopted library key rewrites no item metadata. Stage the probe
         // first: if the rekey lands and the promotion cannot, the next
@@ -4653,6 +4761,13 @@ mod tests {
         offline_after_complete: usize,
         offline_after_commit: usize,
         expired_manifests: HashSet<String>,
+        erasure_calls: Vec<(String, String, String)>,
+        erasure_operations: HashSet<String>,
+        erasure_finished: bool,
+        erasure_incomplete_failures: usize,
+        erasure_offline_after_apply: usize,
+        erasure_precommit_refusals: usize,
+        refresh_signed_out: bool,
     }
 
     type DeviceRenameCalls = std::sync::Arc<Mutex<Vec<(String, String, String, String)>>>;
@@ -4712,6 +4827,9 @@ mod tests {
         }
 
         fn refresh(&self, refresh_token: &str) -> Result<crate::remote::Session> {
+            if lock(&self.hosted).refresh_signed_out {
+                return Err(CoreError::SignedOut);
+            }
             (refresh_token == "refresh")
                 .then(|| crate::remote::Session {
                     access_token: "renewed".into(),
@@ -4821,6 +4939,37 @@ mod tests {
 
         fn library_devices(&self, _: &str) -> Result<Vec<crate::remote::LibraryDeviceRow>> {
             Ok(lock(&self.device_rows).clone())
+        }
+
+        fn library_erase_account(
+            &self,
+            access_token: &str,
+            device_id: &str,
+            operation_id: &str,
+        ) -> Result<bool> {
+            let mut server = lock(&self.hosted);
+            server.erasure_calls.push((
+                access_token.to_owned(),
+                device_id.to_owned(),
+                operation_id.to_owned(),
+            ));
+            if access_token.is_empty() && !server.erasure_operations.contains(operation_id) {
+                return Err(CoreError::SignedOut);
+            }
+            if server.erasure_precommit_refusals > 0 {
+                server.erasure_precommit_refusals -= 1;
+                return Err(CoreError::Rejected("rate_limited".into()));
+            }
+            let first = server.erasure_operations.insert(operation_id.to_owned());
+            if first && server.erasure_offline_after_apply > 0 {
+                server.erasure_offline_after_apply -= 1;
+                return Err(CoreError::Offline);
+            }
+            if server.erasure_incomplete_failures > 0 {
+                server.erasure_incomplete_failures -= 1;
+                return Err(CoreError::Server("erasure_incomplete".into()));
+            }
+            Ok(server.erasure_finished)
         }
 
         fn library_sync_write(
@@ -5481,6 +5630,207 @@ mod tests {
             },
         );
         revision
+    }
+
+    fn hosted_shelf_row_count(core: &LibraryCore) -> i64 {
+        core.borrow()
+            .db()
+            .conn
+            .query_row("SELECT count(*) FROM shelf_items", [], |row| row.get(0))
+            .unwrap()
+    }
+
+    #[test]
+    fn hosted_finished_erasure_wipes_the_device_vault() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, _files) = keep(&core, "erase.txt", b"erase me");
+        lock(&hosted).erasure_finished = true;
+        core.shelf_pieces(&item.id).unwrap();
+        assert!(!lock(&core.borrow().shelf_state().manifests).is_empty());
+        let before = core.shelf_recovery_code().unwrap();
+
+        core.library_erase_account().unwrap();
+
+        assert!(lock(&core.borrow().shelf_state().manifests).is_empty());
+        assert_ne!(core.shelf_recovery_code().unwrap(), before);
+
+        assert_eq!(hosted_shelf_row_count(&core), 0);
+        assert_eq!(core.signed_in_email().unwrap(), None);
+        assert!(core.library_device_registration().unwrap().is_none());
+        let calls = &lock(&hosted).erasure_calls;
+        assert_eq!(calls.len(), 1);
+        assert_eq!(calls[0].0, "access");
+        Uuid::parse_str(&calls[0].1).unwrap();
+        Uuid::parse_str(&calls[0].2).unwrap();
+    }
+
+    #[cfg(feature = "shelf_own")]
+    struct ErasureS3;
+
+    #[cfg(feature = "shelf_own")]
+    impl crate::shelf_s3::S3 for ErasureS3 {
+        fn put(&self, _key: &str, _bytes: &[u8]) -> Result<()> {
+            Err(CoreError::Offline)
+        }
+
+        fn get(&self, _key: &str, _from: Option<u64>) -> Result<Vec<u8>> {
+            Err(CoreError::Offline)
+        }
+
+        fn check(&self) -> Result<()> {
+            Err(CoreError::Offline)
+        }
+
+        fn list(&self, _prefix: &str) -> Result<Vec<String>> {
+            Err(CoreError::Offline)
+        }
+
+        fn delete(&self, _key: &str) -> Result<()> {
+            Err(CoreError::Offline)
+        }
+    }
+
+    #[test]
+    fn hosted_finished_erasure_clears_waiting_secret_and_own_client() {
+        let hosted = std::sync::Arc::new(Mutex::new(HostedServer::default()));
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(AuthFake {
+                hosted: hosted.clone(),
+                ..AuthFake::default()
+            }),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        core.shelf_transfer_begin().unwrap();
+        core.library_register_device("Ada’s hosted laptop").unwrap();
+        #[cfg(feature = "shelf_own")]
+        core.borrow().set_own_s3(std::sync::Arc::new(ErasureS3));
+        lock(&hosted).erasure_finished = true;
+        assert!(lock(&core.borrow().shelf_state().transfer).is_some());
+        #[cfg(feature = "shelf_own")]
+        assert!(lock(&core.borrow().shelf_state().own_s3).is_some());
+
+        core.library_erase_account().unwrap();
+
+        assert!(lock(&core.borrow().shelf_state().transfer).is_none());
+        #[cfg(feature = "shelf_own")]
+        assert!(lock(&core.borrow().shelf_state().own_s3).is_none());
+    }
+
+    #[test]
+    fn hosted_pending_erasure_wipes_without_claiming_success() {
+        let (core, _hosted) = hosted_sync_core();
+        let (_item, _files) = keep(&core, "pending.txt", b"pending erasure");
+
+        let before = core.shelf_recovery_code().unwrap();
+        let err = core.library_erase_account().unwrap_err();
+
+        assert!(
+            matches!(err, CoreError::Rejected(error_code) if error_code == "delete_incomplete")
+        );
+        assert_ne!(core.shelf_recovery_code().unwrap(), before);
+        assert_eq!(hosted_shelf_row_count(&core), 0);
+        assert_eq!(core.signed_in_email().unwrap(), None);
+    }
+
+    #[test]
+    fn hosted_postcommit_erasure_failure_wipes_without_claiming_success() {
+        let (core, hosted) = hosted_sync_core();
+        let (_item, _files) = keep(&core, "failure.txt", b"failure erasure");
+        lock(&hosted).erasure_incomplete_failures = 1;
+
+        let err = core.library_erase_account().unwrap_err();
+
+        assert!(
+            matches!(err, CoreError::Rejected(error_code) if error_code == "delete_incomplete")
+        );
+        assert_eq!(hosted_shelf_row_count(&core), 0);
+        assert_eq!(core.signed_in_email().unwrap(), None);
+    }
+
+    #[test]
+    fn hosted_erasure_refuses_an_open_import_before_any_network_effect() {
+        let (core, hosted) = hosted_sync_core();
+        let import = core.shelf_import_begin("open.txt", 4, b"open").unwrap();
+
+        let err = core.library_erase_account().unwrap_err();
+
+        assert!(matches!(err, CoreError::InvalidShelf(error_code) if error_code == "busy"));
+        assert_eq!(lock(&hosted).erasure_calls.len(), 0);
+        core.shelf_import_cancel(&import.id);
+        assert_eq!(
+            core.signed_in_email().unwrap().as_deref(),
+            Some("ada@maple.ca")
+        );
+    }
+
+    #[test]
+    fn hosted_precommit_erasure_refusal_forgets_nothing() {
+        let (core, hosted) = hosted_sync_core();
+        let (_item, _files) = keep(&core, "keep.txt", b"keep erasure");
+        lock(&hosted).erasure_precommit_refusals = 1;
+
+        let err = core.library_erase_account().unwrap_err();
+
+        assert!(matches!(err, CoreError::Rejected(error_code) if error_code == "rate_limited"));
+        assert_eq!(hosted_shelf_row_count(&core), 1);
+        assert_eq!(
+            core.signed_in_email().unwrap().as_deref(),
+            Some("ada@maple.ca")
+        );
+    }
+
+    #[test]
+    fn hosted_uncertain_erasure_retries_the_same_operation_before_wiping() {
+        let (core, hosted) = hosted_sync_core();
+        let (_item, _files) = keep(&core, "retry.txt", b"retry erasure");
+        {
+            let mut server = lock(&hosted);
+            server.erasure_offline_after_apply = 1;
+            server.erasure_finished = true;
+        }
+
+        assert!(matches!(
+            core.library_erase_account().unwrap_err(),
+            CoreError::Offline
+        ));
+        assert_eq!(hosted_shelf_row_count(&core), 1);
+        core.library_erase_account().unwrap();
+        assert_eq!(hosted_shelf_row_count(&core), 0);
+        let calls = &lock(&hosted).erasure_calls;
+        assert_eq!(calls.len(), 2);
+        assert_eq!(calls[0].2, calls[1].2);
+    }
+
+    #[test]
+    fn hosted_erasure_retry_uses_its_operation_receipt_when_the_session_is_gone() {
+        let (core, hosted) = hosted_sync_core();
+        {
+            let mut server = lock(&hosted);
+            server.erasure_offline_after_apply = 1;
+            server.erasure_finished = true;
+        }
+        assert!(matches!(
+            core.library_erase_account().unwrap_err(),
+            CoreError::Offline
+        ));
+        let mut session = crate::api::load_session(&core.borrow().db())
+            .unwrap()
+            .unwrap();
+        session.expires_at = OffsetDateTime::now_utc().unix_timestamp() - 1;
+        crate::api::save_test_session(&core.borrow().db(), &session).unwrap();
+        lock(&hosted).refresh_signed_out = true;
+
+        core.library_erase_account().unwrap();
+
+        let calls = &lock(&hosted).erasure_calls;
+        assert_eq!(calls.len(), 2);
+        assert_eq!(calls[0].0, "access");
+        assert_eq!(calls[1].0, "");
+        assert_eq!(calls[0].2, calls[1].2);
+        assert_eq!(hosted_shelf_row_count(&core), 0);
     }
 
     #[test]
