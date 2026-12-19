@@ -216,6 +216,422 @@ fn managed_invitation_value(value: &Value) -> Result<SentinelManagedInvitation> 
     Ok(SentinelManagedInvitation { id, token })
 }
 
+fn bad_plan_page() -> CoreError {
+    invalid("bad_managed_plan_page")
+}
+
+const MANAGED_PLAN_PAGE_KEYS: [&str; 10] = [
+    "read_version",
+    "organization_id",
+    "asset_id",
+    "before_created_at_epoch_microseconds",
+    "before_id",
+    "limit",
+    "next_before_created_at_epoch_microseconds",
+    "next_before_id",
+    "has_more",
+    "rows",
+];
+const MANAGED_PLAN_ROW_KEYS: [&str; 24] = [
+    "plan_id",
+    "asset_id",
+    "enrollment_id",
+    "grant_id",
+    "actor_membership_id",
+    "enrolled_by_membership_id",
+    "granted_by_membership_id",
+    "enrollment_expires_at_epoch_microseconds",
+    "enrollment_revoked_at_epoch_microseconds",
+    "grant_expires_at_epoch_microseconds",
+    "grant_revoked_at_epoch_microseconds",
+    "capability",
+    "policy_version",
+    "parameter_format",
+    "parameters_hex",
+    "parameters_digest",
+    "created_at_epoch_microseconds",
+    "expires_at_epoch_microseconds",
+    "approval_id",
+    "approved_by_membership_id",
+    "approval_created_at_epoch_microseconds",
+    "approval_expires_at_epoch_microseconds",
+    "approval_withdrawn_at_epoch_microseconds",
+    "review_reserved_at_epoch_microseconds",
+];
+const MANAGED_FIREWALL_FORMAT: &str = "DUTIVA-SENTINEL-HOST-FIREWALL-LOOPBACK-DROP-V1";
+
+fn plan_integer(value: &Value) -> Result<i64> {
+    if let Some(number) = value.as_i64() {
+        return Ok(number);
+    }
+    value
+        .as_u64()
+        .and_then(|number| i64::try_from(number).ok())
+        .ok_or_else(bad_plan_page)
+}
+
+fn plan_integer_field(obj: &serde_json::Map<String, Value>, key: &str) -> Result<i64> {
+    plan_integer(obj.get(key).ok_or_else(bad_plan_page)?)
+}
+
+fn plan_optional_integer(obj: &serde_json::Map<String, Value>, key: &str) -> Result<Option<i64>> {
+    match obj.get(key) {
+        Some(Value::Null) => Ok(None),
+        Some(value) => Ok(Some(plan_integer(value)?)),
+        None => Err(bad_plan_page()),
+    }
+}
+
+fn plan_str<'a>(obj: &'a serde_json::Map<String, Value>, key: &str) -> Result<&'a str> {
+    obj.get(key)
+        .and_then(Value::as_str)
+        .ok_or_else(bad_plan_page)
+}
+
+fn plan_uuid(value: &str) -> Result<String> {
+    if Uuid::parse_str(value).is_ok_and(|id| id.to_string() == value) {
+        Ok(value.to_owned())
+    } else {
+        Err(bad_plan_page())
+    }
+}
+
+fn plan_uuid_field(obj: &serde_json::Map<String, Value>, key: &str) -> Result<String> {
+    plan_uuid(plan_str(obj, key)?)
+}
+
+fn plan_optional_uuid(obj: &serde_json::Map<String, Value>, key: &str) -> Result<Option<String>> {
+    match obj.get(key) {
+        Some(Value::Null) => Ok(None),
+        Some(Value::String(value)) => Ok(Some(plan_uuid(value)?)),
+        _ => Err(bad_plan_page()),
+    }
+}
+
+fn plan_unhex(value: &str) -> Result<Vec<u8>> {
+    if !value.len().is_multiple_of(2) || value.len() > 65_536 {
+        return Err(bad_plan_page());
+    }
+    let digit = |byte: u8| -> Result<u8> {
+        match byte {
+            b'0'..=b'9' => Ok(byte - b'0'),
+            b'a'..=b'f' => Ok(byte - b'a' + 10),
+            _ => Err(bad_plan_page()),
+        }
+    };
+    let bytes = value.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len() / 2);
+    for index in (0..bytes.len()).step_by(2) {
+        out.push((digit(bytes[index])? << 4) | digit(bytes[index + 1])?);
+    }
+    Ok(out)
+}
+
+fn plan_port(value: &str) -> Option<u16> {
+    if value.is_empty() || value.len() > 5 || !value.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    if value.len() > 1 && value.starts_with('0') {
+        return None;
+    }
+    let port: u32 = value.parse().ok()?;
+    u16::try_from(port).ok().filter(|port| *port != 0)
+}
+
+struct ManagedFirewallOperation {
+    operation: String,
+    service_port: u32,
+    management_port: u32,
+}
+
+fn firewall_operation(bytes: &[u8]) -> Option<ManagedFirewallOperation> {
+    let text = std::str::from_utf8(bytes).ok()?;
+    let lines: Vec<&str> = text.split('\n').collect();
+    if lines.len() != 5
+        || lines[0] != "DUTIVA-SENTINEL-HOST-FIREWALL-V1"
+        || lines[1] != "loopback_service_drop"
+        || !lines[4].is_empty()
+    {
+        return None;
+    }
+    let service = lines[2].strip_prefix("service_port=").and_then(plan_port)?;
+    let management = lines[3]
+        .strip_prefix("management_port=")
+        .and_then(plan_port)?;
+    if service == management {
+        return None;
+    }
+    Some(ManagedFirewallOperation {
+        operation: lines[1].to_owned(),
+        service_port: u32::from(service),
+        management_port: u32::from(management),
+    })
+}
+
+fn positive_epoch(value: i64) -> Result<i64> {
+    if value > 0 {
+        Ok(value)
+    } else {
+        Err(bad_plan_page())
+    }
+}
+
+struct ManagedPlanApprovalFacts {
+    approval_id: Option<String>,
+    approved_by: Option<String>,
+    approval_created: Option<i64>,
+    approval_expires: Option<i64>,
+    approval_withdrawn: Option<i64>,
+    review_reserved: Option<i64>,
+}
+
+fn managed_plan_approval_facts(
+    row: &serde_json::Map<String, Value>,
+    plan_expires: i64,
+) -> Result<ManagedPlanApprovalFacts> {
+    let approval_id = plan_optional_uuid(row, "approval_id")?;
+    let approved_by = plan_optional_uuid(row, "approved_by_membership_id")?;
+    let approval_created = plan_optional_integer(row, "approval_created_at_epoch_microseconds")?;
+    let approval_expires = plan_optional_integer(row, "approval_expires_at_epoch_microseconds")?;
+    let approval_withdrawn =
+        plan_optional_integer(row, "approval_withdrawn_at_epoch_microseconds")?;
+    let review_reserved = plan_optional_integer(row, "review_reserved_at_epoch_microseconds")?;
+    if approval_id.is_some() {
+        let Some(approval_created) = approval_created else {
+            return Err(bad_plan_page());
+        };
+        let Some(approval_expires) = approval_expires else {
+            return Err(bad_plan_page());
+        };
+        if approval_expires <= approval_created || approval_expires > plan_expires {
+            return Err(bad_plan_page());
+        }
+        if approval_withdrawn.is_some_and(|at| at < approval_created)
+            || review_reserved.is_some_and(|at| at < approval_created)
+        {
+            return Err(bad_plan_page());
+        }
+    } else if approved_by.is_some()
+        || approval_created.is_some()
+        || approval_expires.is_some()
+        || approval_withdrawn.is_some()
+        || review_reserved.is_some()
+    {
+        return Err(bad_plan_page());
+    }
+    Ok(ManagedPlanApprovalFacts {
+        approval_id,
+        approved_by,
+        approval_created,
+        approval_expires,
+        approval_withdrawn,
+        review_reserved,
+    })
+}
+
+struct ManagedPlanParameterFacts {
+    capability: String,
+    policy_version: u32,
+    parameter_format: String,
+    operation: ManagedFirewallOperation,
+    parameters_hex: String,
+    parameters_digest: String,
+}
+
+fn managed_plan_parameter_facts(
+    row: &serde_json::Map<String, Value>,
+) -> Result<ManagedPlanParameterFacts> {
+    let capability = plan_str(row, "capability")?.to_owned();
+    let policy_version_i64 = plan_integer_field(row, "policy_version")?;
+    let policy_version = u32::try_from(policy_version_i64).map_err(|_| bad_plan_page())?;
+    let parameter_format = plan_str(row, "parameter_format")?.to_owned();
+    if capability != "host_firewall"
+        || policy_version != 1
+        || parameter_format != MANAGED_FIREWALL_FORMAT
+    {
+        return Err(bad_plan_page());
+    }
+    let parameters_hex = plan_str(row, "parameters_hex")?.to_owned();
+    let parameters_digest = plan_str(row, "parameters_digest")?.to_owned();
+    if parameters_digest.len() != 64
+        || !parameters_digest
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    {
+        return Err(bad_plan_page());
+    }
+    let parameters = plan_unhex(&parameters_hex)?;
+    let Some(operation) = firewall_operation(&parameters) else {
+        return Err(bad_plan_page());
+    };
+    if hex(&Sha256::digest(&parameters)) != parameters_digest {
+        return Err(bad_plan_page());
+    }
+    Ok(ManagedPlanParameterFacts {
+        capability,
+        policy_version,
+        parameter_format,
+        operation,
+        parameters_hex,
+        parameters_digest,
+    })
+}
+
+fn managed_plan_row_value(value: &Value, asset_id: &str) -> Result<SentinelManagedPlan> {
+    let row = value.as_object().ok_or_else(bad_plan_page)?;
+    if !exact_keys(row, &MANAGED_PLAN_ROW_KEYS) {
+        return Err(bad_plan_page());
+    }
+    let plan_id = plan_uuid_field(row, "plan_id")?;
+    let row_asset = plan_uuid_field(row, "asset_id")?;
+    if row_asset != asset_id {
+        return Err(bad_plan_page());
+    }
+    let parameters = managed_plan_parameter_facts(row)?;
+    let created = positive_epoch(plan_integer_field(row, "created_at_epoch_microseconds")?)?;
+    let expires = positive_epoch(plan_integer_field(row, "expires_at_epoch_microseconds")?)?;
+    if expires <= created {
+        return Err(bad_plan_page());
+    }
+    positive_epoch(plan_integer_field(
+        row,
+        "enrollment_expires_at_epoch_microseconds",
+    )?)?;
+    positive_epoch(plan_integer_field(
+        row,
+        "grant_expires_at_epoch_microseconds",
+    )?)?;
+    for key in [
+        "enrollment_revoked_at_epoch_microseconds",
+        "grant_revoked_at_epoch_microseconds",
+        "approval_created_at_epoch_microseconds",
+        "approval_expires_at_epoch_microseconds",
+        "approval_withdrawn_at_epoch_microseconds",
+        "review_reserved_at_epoch_microseconds",
+    ] {
+        if let Some(value) = plan_optional_integer(row, key)? {
+            positive_epoch(value)?;
+        }
+    }
+
+    let approval = managed_plan_approval_facts(row, expires)?;
+
+    Ok(SentinelManagedPlan {
+        plan_id,
+        asset_id: row_asset,
+        enrollment_id: plan_uuid_field(row, "enrollment_id")?,
+        grant_id: plan_uuid_field(row, "grant_id")?,
+        actor_membership_id: plan_optional_uuid(row, "actor_membership_id")?,
+        enrolled_by_membership_id: plan_optional_uuid(row, "enrolled_by_membership_id")?,
+        granted_by_membership_id: plan_optional_uuid(row, "granted_by_membership_id")?,
+        enrollment_expires_at_epoch_microseconds: plan_integer_field(
+            row,
+            "enrollment_expires_at_epoch_microseconds",
+        )?,
+        enrollment_revoked_at_epoch_microseconds: plan_optional_integer(
+            row,
+            "enrollment_revoked_at_epoch_microseconds",
+        )?,
+        grant_expires_at_epoch_microseconds: plan_integer_field(
+            row,
+            "grant_expires_at_epoch_microseconds",
+        )?,
+        grant_revoked_at_epoch_microseconds: plan_optional_integer(
+            row,
+            "grant_revoked_at_epoch_microseconds",
+        )?,
+        capability: parameters.capability,
+        policy_version: parameters.policy_version,
+        parameter_format: parameters.parameter_format,
+        operation: parameters.operation.operation,
+        service_port: parameters.operation.service_port,
+        management_port: parameters.operation.management_port,
+        parameters_hex: parameters.parameters_hex,
+        parameters_digest: parameters.parameters_digest,
+        created_at_epoch_microseconds: created,
+        expires_at_epoch_microseconds: expires,
+        approval_id: approval.approval_id,
+        approved_by_membership_id: approval.approved_by,
+        approval_created_at_epoch_microseconds: approval.approval_created,
+        approval_expires_at_epoch_microseconds: approval.approval_expires,
+        approval_withdrawn_at_epoch_microseconds: approval.approval_withdrawn,
+        review_reserved_at_epoch_microseconds: approval.review_reserved,
+    })
+}
+
+fn managed_plan_page_value(
+    value: &Value,
+    organization_id: &str,
+    asset_id: &str,
+    before_epoch: Option<i64>,
+    before_id: Option<&str>,
+    limit: u32,
+) -> Result<SentinelManagedPlanPage> {
+    let page = value.as_object().ok_or_else(bad_plan_page)?;
+    if !exact_keys(page, &MANAGED_PLAN_PAGE_KEYS) {
+        return Err(bad_plan_page());
+    }
+    if plan_integer_field(page, "read_version")? != 1
+        || plan_uuid_field(page, "organization_id")? != organization_id
+        || plan_uuid_field(page, "asset_id")? != asset_id
+        || plan_optional_integer(page, "before_created_at_epoch_microseconds")? != before_epoch
+        || plan_optional_uuid(page, "before_id")? != before_id.map(str::to_owned)
+        || u32::try_from(plan_integer_field(page, "limit")?).map_err(|_| bad_plan_page())? != limit
+    {
+        return Err(bad_plan_page());
+    }
+    let has_more = page
+        .get("has_more")
+        .and_then(Value::as_bool)
+        .ok_or_else(bad_plan_page)?;
+    let row_values = page
+        .get("rows")
+        .and_then(Value::as_array)
+        .ok_or_else(bad_plan_page)?;
+    if row_values.len() > usize::try_from(limit).map_err(|_| bad_plan_page())?
+        || (row_values.len() < usize::try_from(limit).map_err(|_| bad_plan_page())? && has_more)
+        || (row_values.is_empty() && has_more)
+    {
+        return Err(bad_plan_page());
+    }
+    let mut rows = Vec::with_capacity(row_values.len());
+    let mut previous: Option<(i64, String)> = None;
+    for row_value in row_values {
+        let row = managed_plan_row_value(row_value, asset_id)?;
+        if let Some((previous_created, previous_id)) = &previous
+            && (row.created_at_epoch_microseconds > *previous_created
+                || (row.created_at_epoch_microseconds == *previous_created
+                    && row.plan_id >= *previous_id))
+        {
+            return Err(bad_plan_page());
+        }
+        previous = Some((row.created_at_epoch_microseconds, row.plan_id.clone()));
+        rows.push(row);
+    }
+    let next_epoch = plan_optional_integer(page, "next_before_created_at_epoch_microseconds")?;
+    let next_id = plan_optional_uuid(page, "next_before_id")?;
+    if let Some(last) = rows.last() {
+        if next_epoch != Some(last.created_at_epoch_microseconds)
+            || next_id.as_deref() != Some(last.plan_id.as_str())
+        {
+            return Err(bad_plan_page());
+        }
+    } else if next_epoch.is_some() || next_id.is_some() {
+        return Err(bad_plan_page());
+    }
+    Ok(SentinelManagedPlanPage {
+        organization_id: organization_id.to_owned(),
+        asset_id: asset_id.to_owned(),
+        before_created_at_epoch_microseconds: before_epoch,
+        before_id: before_id.map(str::to_owned),
+        limit,
+        next_before_created_at_epoch_microseconds: next_epoch,
+        next_before_id: next_id,
+        has_more,
+        rows,
+    })
+}
+
 fn bad_audit_export() -> CoreError {
     invalid("bad_managed_audit_export")
 }
@@ -494,6 +910,91 @@ pub struct SentinelManagedEnrollmentStatus {
     pub invitation_id: Option<String>,
     /// The outstanding invitation expiry (RFC 3339), when outstanding.
     pub invitation_expires_at: Option<String>,
+}
+
+/// One managed plan's exact review evidence. Database state only: never
+/// command admission, network delivery, device execution, rollback or
+/// connectivity proof. Membership identifiers are organizational row ids,
+/// never auth user identifiers.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelManagedPlan {
+    /// The immutable plan identifier.
+    pub plan_id: String,
+    /// Its asset identifier.
+    pub asset_id: String,
+    /// Its enrollment identifier.
+    pub enrollment_id: String,
+    /// Its grant identifier.
+    pub grant_id: String,
+    /// The plan actor's organization-membership row, when still present.
+    pub actor_membership_id: Option<String>,
+    /// The enrolling member's organization-membership row, when still present.
+    pub enrolled_by_membership_id: Option<String>,
+    /// The granting member's organization-membership row, when still present.
+    pub granted_by_membership_id: Option<String>,
+    /// Enrollment expiry in epoch microseconds.
+    pub enrollment_expires_at_epoch_microseconds: i64,
+    /// Enrollment revocation time in epoch microseconds, when revoked.
+    pub enrollment_revoked_at_epoch_microseconds: Option<i64>,
+    /// Grant expiry in epoch microseconds.
+    pub grant_expires_at_epoch_microseconds: i64,
+    /// Grant revocation time in epoch microseconds, when revoked.
+    pub grant_revoked_at_epoch_microseconds: Option<i64>,
+    /// The managed capability.
+    pub capability: String,
+    /// The immutable policy version.
+    pub policy_version: u32,
+    /// The immutable parameter-format identifier.
+    pub parameter_format: String,
+    /// The typed operation named by the exact parameter bytes.
+    pub operation: String,
+    /// The service TCP port the operation names.
+    pub service_port: u32,
+    /// The distinct management TCP port the operation preserves.
+    pub management_port: u32,
+    /// Exact operation parameter bytes as lowercase hexadecimal.
+    pub parameters_hex: String,
+    /// SHA-256 of those exact bytes as lowercase hexadecimal.
+    pub parameters_digest: String,
+    /// Plan creation in epoch microseconds.
+    pub created_at_epoch_microseconds: i64,
+    /// Plan expiry in epoch microseconds.
+    pub expires_at_epoch_microseconds: i64,
+    /// Approval identifier, when approved.
+    pub approval_id: Option<String>,
+    /// Approver organization-membership row, when still present.
+    pub approved_by_membership_id: Option<String>,
+    /// Approval creation in epoch microseconds, when approved.
+    pub approval_created_at_epoch_microseconds: Option<i64>,
+    /// Approval expiry in epoch microseconds, when approved.
+    pub approval_expires_at_epoch_microseconds: Option<i64>,
+    /// Approval withdrawal in epoch microseconds, when withdrawn.
+    pub approval_withdrawn_at_epoch_microseconds: Option<i64>,
+    /// Review reservation in epoch microseconds, when reserved.
+    pub review_reserved_at_epoch_microseconds: Option<i64>,
+}
+
+/// One bounded newest-first page of managed-plan review evidence.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelManagedPlanPage {
+    /// The organization the page belongs to.
+    pub organization_id: String,
+    /// The asset the page belongs to.
+    pub asset_id: String,
+    /// The exact cursor creation time supplied for this page, if any.
+    pub before_created_at_epoch_microseconds: Option<i64>,
+    /// The exact cursor plan id supplied for this page, if any.
+    pub before_id: Option<String>,
+    /// The exact row limit honored by the server.
+    pub limit: u32,
+    /// The next cursor creation time, normally the last row's creation time.
+    pub next_before_created_at_epoch_microseconds: Option<i64>,
+    /// The next cursor plan id, normally the last row's id.
+    pub next_before_id: Option<String>,
+    /// Whether another page exists.
+    pub has_more: bool,
+    /// The page's rows, newest first.
+    pub rows: Vec<SentinelManagedPlan>,
 }
 
 /// A managed-enrollment invitation secret returned once. The server stores
@@ -2173,6 +2674,57 @@ impl SentinelCoreRef<'_> {
             return Err(invalid("managed_state_changed"));
         }
         self.core.sync().map(|_| ())
+    }
+
+    /// Reads one bounded page of managed-plan review evidence (online,
+    /// owner/admin). The response shape, cursor echo, row ordering, exact
+    /// parameter bytes, digest binding and currently defined typed firewall
+    /// payload are all validated before anything is returned. This is database
+    /// evidence only, never command admission, dispatch, execution, rollback
+    /// or connectivity proof.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`, `not_found`,
+    /// `bad_managed_plan_page`); the remote's errors.
+    pub(crate) fn sentinel_managed_plan_page(
+        &self,
+        asset_id: &str,
+        before_epoch: Option<i64>,
+        before_id: Option<&str>,
+        limit: u32,
+    ) -> Result<SentinelManagedPlanPage> {
+        let m = self.sentinel_admin()?;
+        let asset_id = managed_input_uuid(asset_id)?;
+        if (before_epoch.is_some() != before_id.is_some())
+            || before_epoch.is_some_and(|epoch| epoch < 0)
+            || before_id.is_some_and(|id| {
+                Uuid::parse_str(id).is_err() || Uuid::parse_str(id).unwrap().to_string() != id
+            })
+            || !(1..=20).contains(&limit)
+        {
+            return Err(bad_plan_page());
+        }
+        let out = self.sentinel_rpc(
+            "sentinel_managed_plan_page",
+            &json!({
+                "p_org": m.organization_id,
+                "p_asset": asset_id,
+                "p_before_created_at_epoch_microseconds": before_epoch,
+                "p_before_id": before_id,
+                "p_limit": limit,
+            }),
+        )?;
+        if out.is_null() {
+            return Err(invalid("not_found"));
+        }
+        managed_plan_page_value(
+            &out,
+            &m.organization_id,
+            asset_id,
+            before_epoch,
+            before_id,
+            limit,
+        )
     }
 
     /// Exports this organization's managed-audit evidence from its genesis

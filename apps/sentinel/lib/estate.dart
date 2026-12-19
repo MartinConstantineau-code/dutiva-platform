@@ -254,9 +254,15 @@ class _AssetScreenState extends State<AssetScreen> {
   SentinelManagedEnrollmentStatus? _managed;
   SentinelManagedInvitation? _managedToken;
   Msg? _managedError;
+  List<SentinelManagedPlan> _managedPlans = const [];
+  Msg? _managedPlanError;
+  int? _managedPlanCursorEpoch;
+  String? _managedPlanCursorId;
+  bool _managedPlansHaveMore = false;
   Msg? _result;
   bool _busy = false;
   bool _managedBusy = false;
+  bool _managedPlanBusy = false;
 
   @override
   void initState() {
@@ -271,11 +277,18 @@ class _AssetScreenState extends State<AssetScreen> {
     final open = (await core.verifications(widget.id)).where((v) => v.verifiedAt == null);
     SentinelManagedEnrollmentStatus? managed;
     Msg? managedError;
+    SentinelManagedPlanPage? planPage;
+    Msg? managedPlanError;
     if (_showsManaged) {
       try {
         managed = await core.managedEnrollmentStatus(widget.id);
       } on Failure catch (f) {
         managedError = failureWords(f);
+      }
+      try {
+        planPage = await core.managedPlanPage(widget.id);
+      } on Failure catch (f) {
+        managedPlanError = failureWords(f);
       }
     }
     final token = _managedToken;
@@ -289,6 +302,11 @@ class _AssetScreenState extends State<AssetScreen> {
       _probes = probes;
       _managed = managed;
       _managedError = managedError;
+      _managedPlans = planPage?.rows ?? const [];
+      _managedPlanError = managedPlanError;
+      _managedPlanCursorEpoch = planPage?.nextBeforeCreatedAtEpochMicroseconds;
+      _managedPlanCursorId = planPage?.nextBeforeId;
+      _managedPlansHaveMore = planPage?.hasMore ?? false;
       if (tokenSpent) _managedToken = null;
       final v = open.firstOrNull;
       if (_challenge == null && v != null) {
@@ -558,6 +576,155 @@ class _AssetScreenState extends State<AssetScreen> {
     );
   }
 
+  Future<void> _loadEarlierManagedPlans() async {
+    final epoch = _managedPlanCursorEpoch;
+    final id = _managedPlanCursorId;
+    if (_managedPlanBusy || epoch == null || id == null) return;
+    final core = widget.workspace.core;
+    final messenger = ScaffoldMessenger.of(context);
+    final words = context.t;
+    setState(() => _managedPlanBusy = true);
+    try {
+      final page = await core.managedPlanPage(widget.id, beforeEpoch: epoch, beforeId: id);
+      if (!mounted) return;
+      setState(() {
+        final seen = _managedPlans.map((row) => row.planId).toSet();
+        _managedPlans = [
+          ..._managedPlans,
+          for (final row in page.rows)
+            if (!seen.contains(row.planId)) row,
+        ];
+        _managedPlanError = null;
+        _managedPlanCursorEpoch = page.nextBeforeCreatedAtEpochMicroseconds;
+        _managedPlanCursorId = page.nextBeforeId;
+        _managedPlansHaveMore = page.hasMore;
+      });
+    } on Failure catch (f) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(words(failureWords(f)))));
+    } finally {
+      if (mounted) setState(() => _managedPlanBusy = false);
+    }
+  }
+
+  String _epochWhen(int epoch) {
+    final at = DateTime.fromMicrosecondsSinceEpoch(epoch, isUtc: true).toIso8601String();
+    return whenExact(context, at);
+  }
+
+  Widget _managedPlanTile(SentinelManagedPlan row) {
+    final state = row.approvalWithdrawnAtEpochMicroseconds != null
+        ? 'withdrawn'
+        : row.approvalId != null
+        ? 'approved'
+        : 'pending';
+    return Padding(
+      key: ValueKey('managed-plan-${row.planId}'),
+      padding: const EdgeInsets.only(top: Space.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  context.tf(SentinelEstate.managedPlanFirewallOperation, {
+                    'service': '${row.servicePort}',
+                    'management': '${row.managementPort}',
+                  }),
+                ),
+              ),
+              StatusChip(state, SentinelEstate.managedPlanStates[state]!),
+            ],
+          ),
+          const SizedBox(height: Space.xs),
+          Quiet(
+            context.tf(SentinelEstate.managedPlanPolicy, {
+              'capability': row.capability,
+              'version': '${row.policyVersion}',
+            }),
+          ),
+          Quiet('${context.t(SentinelEstate.managedPlanParameterFormat)}: ${row.parameterFormat}'),
+          Quiet(
+            context.tf(SentinelEstate.managedPlanCreated, {
+              'when': _epochWhen(row.createdAtEpochMicroseconds),
+            }),
+          ),
+          Quiet(
+            context.tf(SentinelEstate.managedPlanExpires, {
+              'when': _epochWhen(row.expiresAtEpochMicroseconds),
+            }),
+          ),
+          Quiet(
+            context.tf(SentinelEstate.managedPlanEnrollmentExpires, {
+              'when': _epochWhen(row.enrollmentExpiresAtEpochMicroseconds),
+            }),
+          ),
+          Quiet(
+            context.tf(SentinelEstate.managedPlanGrantExpires, {
+              'when': _epochWhen(row.grantExpiresAtEpochMicroseconds),
+            }),
+          ),
+          if (row.approvalExpiresAtEpochMicroseconds case final at?)
+            Quiet(context.tf(SentinelEstate.managedPlanApprovalExpires, {'when': _epochWhen(at)})),
+          if (row.approvalWithdrawnAtEpochMicroseconds case final at?)
+            Quiet(context.tf(SentinelEstate.managedPlanWithdrawnAt, {'when': _epochWhen(at)})),
+          if (row.reviewReservedAtEpochMicroseconds case final at?)
+            Quiet(context.tf(SentinelEstate.managedPlanReservedAt, {'when': _epochWhen(at)})),
+          if (row.enrollmentRevokedAtEpochMicroseconds case final at?)
+            Quiet(
+              context.tf(SentinelEstate.managedPlanEnrollmentRevoked, {'when': _epochWhen(at)}),
+            ),
+          if (row.grantRevokedAtEpochMicroseconds case final at?)
+            Quiet(context.tf(SentinelEstate.managedPlanGrantRevoked, {'when': _epochWhen(at)})),
+          const SizedBox(height: Space.xs),
+          Text(context.t(SentinelEstate.managedPlanId)),
+          SelectableText(row.planId, style: Theme.of(context).textTheme.bodySmall),
+          Text(context.t(SentinelEstate.managedPlanDigest)),
+          SelectableText(row.parametersDigest, style: Theme.of(context).textTheme.bodySmall),
+        ],
+      ),
+    );
+  }
+
+  Widget _managedPlanCard() => SentinelCard(
+    title: context.t(SentinelEstate.managedPlanReview),
+    children: [
+      Quiet(context.t(SentinelEstate.managedPlanReviewIntro)),
+      if (_managedPlanError case final error?) ...[
+        const SizedBox(height: Space.sm),
+        FormError(context.t(error)),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            key: const ValueKey('managed-plans-check-again'),
+            onPressed: _managedBusy ? null : _refreshManaged,
+            child: Text(context.t(SentinelEstate.managedCheckAgain)),
+          ),
+        ),
+      ] else ...[
+        if (_managedPlans.isEmpty) ...[
+          const SizedBox(height: Space.sm),
+          Quiet(context.t(SentinelEstate.managedPlanNone)),
+        ],
+        for (final row in _managedPlans) _managedPlanTile(row),
+        if (_managedPlansHaveMore) ...[
+          const SizedBox(height: Space.sm),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton(
+              key: const ValueKey('managed-plans-more'),
+              onPressed: _managedPlanBusy ? null : _loadEarlierManagedPlans,
+              child: Text(context.t(SentinelEstate.managedPlanMore)),
+            ),
+          ),
+        ],
+      ],
+    ],
+  );
+
   SentinelAsset? get _asset => widget.workspace.asset(widget.id);
 
   Future<void> _start(String method) async {
@@ -742,7 +909,7 @@ class _AssetScreenState extends State<AssetScreen> {
               ],
             ],
           ),
-          if (_showsManaged) ...[_managedCard()],
+          if (_showsManaged) ...[_managedCard(), _managedPlanCard()],
           SentinelCard(
             title: context.t(SentinelEstate.policy),
             children: [

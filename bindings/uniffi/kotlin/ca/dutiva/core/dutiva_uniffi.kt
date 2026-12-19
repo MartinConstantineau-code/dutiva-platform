@@ -2371,6 +2371,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_offboard_asset(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_plan_page(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_revoke_enrollment(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_withdraw_invitation(
@@ -4599,6 +4601,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_offboard_asset(`ptr`: Long,`assetId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_plan_page(`ptr`: Long,`assetId`: RustBuffer.ByValue,`beforeEpoch`: RustBuffer.ByValue,`beforeId`: RustBuffer.ByValue,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_revoke_enrollment(`ptr`: Long,`assetId`: RustBuffer.ByValue,`enrollmentId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_withdraw_invitation(`ptr`: Long,`assetId`: RustBuffer.ByValue,`invitationId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
@@ -7812,6 +7816,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_offboard_asset() and 0xFFFF) != 36641) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_plan_page() and 0xFFFF) != 16402) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_revoke_enrollment() and 0xFFFF) != 38999) {
@@ -29503,6 +29510,13 @@ public interface SentinelCoreInterface {
     fun `sentinelManagedOffboardAsset`(`assetId`: kotlin.String)
 
     /**
+     * Reads one bounded page of managed-plan review evidence (online,
+     * owner/admin). Strict shape, cursor, parameter and digest validation
+     * happens in the core; evidence only, never execution proof.
+     */
+    fun `sentinelManagedPlanPage`(`assetId`: kotlin.String, `beforeEpoch`: kotlin.Long?, `beforeId`: kotlin.String?, `limit`: kotlin.UInt): SentinelManagedPlanPage
+
+    /**
      * Revokes an active managed enrollment (online). Authority reduction
      * only; never uninstall, rollback or device evidence.
      */
@@ -30911,6 +30925,29 @@ open class SentinelCore: Disposable, AutoCloseable, SentinelCoreInterface
 }
     }
 
+
+
+
+    /**
+     * Reads one bounded page of managed-plan review evidence (online,
+     * owner/admin). Strict shape, cursor, parameter and digest validation
+     * happens in the core; evidence only, never execution proof.
+     */
+    @Throws(DutivaException::class)override fun `sentinelManagedPlanPage`(`assetId`: kotlin.String, `beforeEpoch`: kotlin.Long?, `beforeId`: kotlin.String?, `limit`: kotlin.UInt): SentinelManagedPlanPage {
+            return FfiConverterTypeSentinelManagedPlanPage.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_plan_page(
+        it,
+
+        FfiConverterString.lower(`assetId`),
+        FfiConverterOptionalLong.lower(`beforeEpoch`),
+        FfiConverterOptionalString.lower(`beforeId`),
+        FfiConverterUInt.lower(`limit`),_status)
+}
+    }
+    )
+    }
 
 
 
@@ -70030,6 +70067,357 @@ public object FfiConverterTypeSentinelManagedInvitation: FfiConverterRustBuffer<
 
 
 /**
+ * One managed plan's exact review evidence. Database state only, never
+ * command admission, network delivery, device execution or rollback proof.
+ */
+data class SentinelManagedPlan (
+    /**
+     * The immutable plan identifier.
+     */
+    var `planId`: kotlin.String
+    ,
+    /**
+     * Its asset identifier.
+     */
+    var `assetId`: kotlin.String
+    ,
+    /**
+     * Its enrollment identifier.
+     */
+    var `enrollmentId`: kotlin.String
+    ,
+    /**
+     * Its grant identifier.
+     */
+    var `grantId`: kotlin.String
+    ,
+    /**
+     * The plan actor organization-membership row, when still present.
+     */
+    var `actorMembershipId`: kotlin.String?
+    ,
+    /**
+     * The enrolling member organization-membership row, when still present.
+     */
+    var `enrolledByMembershipId`: kotlin.String?
+    ,
+    /**
+     * The granting member organization-membership row, when still present.
+     */
+    var `grantedByMembershipId`: kotlin.String?
+    ,
+    /**
+     * Enrollment expiry in epoch microseconds.
+     */
+    var `enrollmentExpiresAtEpochMicroseconds`: kotlin.Long
+    ,
+    /**
+     * Enrollment revocation in epoch microseconds, when revoked.
+     */
+    var `enrollmentRevokedAtEpochMicroseconds`: kotlin.Long?
+    ,
+    /**
+     * Grant expiry in epoch microseconds.
+     */
+    var `grantExpiresAtEpochMicroseconds`: kotlin.Long
+    ,
+    /**
+     * Grant revocation in epoch microseconds, when revoked.
+     */
+    var `grantRevokedAtEpochMicroseconds`: kotlin.Long?
+    ,
+    /**
+     * The managed capability.
+     */
+    var `capability`: kotlin.String
+    ,
+    /**
+     * The immutable policy version.
+     */
+    var `policyVersion`: kotlin.UInt
+    ,
+    /**
+     * The immutable parameter-format identifier.
+     */
+    var `parameterFormat`: kotlin.String
+    ,
+    /**
+     * The typed operation named by the exact parameter bytes.
+     */
+    var `operation`: kotlin.String
+    ,
+    /**
+     * The service TCP port the operation names.
+     */
+    var `servicePort`: kotlin.UInt
+    ,
+    /**
+     * The distinct management TCP port the operation preserves.
+     */
+    var `managementPort`: kotlin.UInt
+    ,
+    /**
+     * Exact operation parameter bytes as lowercase hexadecimal.
+     */
+    var `parametersHex`: kotlin.String
+    ,
+    /**
+     * SHA-256 of those bytes as lowercase hexadecimal.
+     */
+    var `parametersDigest`: kotlin.String
+    ,
+    /**
+     * Plan creation in epoch microseconds.
+     */
+    var `createdAtEpochMicroseconds`: kotlin.Long
+    ,
+    /**
+     * Plan expiry in epoch microseconds.
+     */
+    var `expiresAtEpochMicroseconds`: kotlin.Long
+    ,
+    /**
+     * Approval identifier, when approved.
+     */
+    var `approvalId`: kotlin.String?
+    ,
+    /**
+     * Approver organization-membership row, when still present.
+     */
+    var `approvedByMembershipId`: kotlin.String?
+    ,
+    /**
+     * Approval creation in epoch microseconds, when approved.
+     */
+    var `approvalCreatedAtEpochMicroseconds`: kotlin.Long?
+    ,
+    /**
+     * Approval expiry in epoch microseconds, when approved.
+     */
+    var `approvalExpiresAtEpochMicroseconds`: kotlin.Long?
+    ,
+    /**
+     * Approval withdrawal in epoch microseconds, when withdrawn.
+     */
+    var `approvalWithdrawnAtEpochMicroseconds`: kotlin.Long?
+    ,
+    /**
+     * Review reservation in epoch microseconds, when reserved.
+     */
+    var `reviewReservedAtEpochMicroseconds`: kotlin.Long?
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelManagedPlan: FfiConverterRustBuffer<SentinelManagedPlan> {
+    override fun read(buf: ByteBuffer): SentinelManagedPlan {
+        return SentinelManagedPlan(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterOptionalLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterOptionalLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalLong.read(buf),
+            FfiConverterOptionalLong.read(buf),
+            FfiConverterOptionalLong.read(buf),
+            FfiConverterOptionalLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelManagedPlan) = (
+            FfiConverterString.allocationSize(value.`planId`) +
+            FfiConverterString.allocationSize(value.`assetId`) +
+            FfiConverterString.allocationSize(value.`enrollmentId`) +
+            FfiConverterString.allocationSize(value.`grantId`) +
+            FfiConverterOptionalString.allocationSize(value.`actorMembershipId`) +
+            FfiConverterOptionalString.allocationSize(value.`enrolledByMembershipId`) +
+            FfiConverterOptionalString.allocationSize(value.`grantedByMembershipId`) +
+            FfiConverterLong.allocationSize(value.`enrollmentExpiresAtEpochMicroseconds`) +
+            FfiConverterOptionalLong.allocationSize(value.`enrollmentRevokedAtEpochMicroseconds`) +
+            FfiConverterLong.allocationSize(value.`grantExpiresAtEpochMicroseconds`) +
+            FfiConverterOptionalLong.allocationSize(value.`grantRevokedAtEpochMicroseconds`) +
+            FfiConverterString.allocationSize(value.`capability`) +
+            FfiConverterUInt.allocationSize(value.`policyVersion`) +
+            FfiConverterString.allocationSize(value.`parameterFormat`) +
+            FfiConverterString.allocationSize(value.`operation`) +
+            FfiConverterUInt.allocationSize(value.`servicePort`) +
+            FfiConverterUInt.allocationSize(value.`managementPort`) +
+            FfiConverterString.allocationSize(value.`parametersHex`) +
+            FfiConverterString.allocationSize(value.`parametersDigest`) +
+            FfiConverterLong.allocationSize(value.`createdAtEpochMicroseconds`) +
+            FfiConverterLong.allocationSize(value.`expiresAtEpochMicroseconds`) +
+            FfiConverterOptionalString.allocationSize(value.`approvalId`) +
+            FfiConverterOptionalString.allocationSize(value.`approvedByMembershipId`) +
+            FfiConverterOptionalLong.allocationSize(value.`approvalCreatedAtEpochMicroseconds`) +
+            FfiConverterOptionalLong.allocationSize(value.`approvalExpiresAtEpochMicroseconds`) +
+            FfiConverterOptionalLong.allocationSize(value.`approvalWithdrawnAtEpochMicroseconds`) +
+            FfiConverterOptionalLong.allocationSize(value.`reviewReservedAtEpochMicroseconds`)
+    )
+
+    override fun write(value: SentinelManagedPlan, buf: ByteBuffer) {
+            FfiConverterString.write(value.`planId`, buf)
+            FfiConverterString.write(value.`assetId`, buf)
+            FfiConverterString.write(value.`enrollmentId`, buf)
+            FfiConverterString.write(value.`grantId`, buf)
+            FfiConverterOptionalString.write(value.`actorMembershipId`, buf)
+            FfiConverterOptionalString.write(value.`enrolledByMembershipId`, buf)
+            FfiConverterOptionalString.write(value.`grantedByMembershipId`, buf)
+            FfiConverterLong.write(value.`enrollmentExpiresAtEpochMicroseconds`, buf)
+            FfiConverterOptionalLong.write(value.`enrollmentRevokedAtEpochMicroseconds`, buf)
+            FfiConverterLong.write(value.`grantExpiresAtEpochMicroseconds`, buf)
+            FfiConverterOptionalLong.write(value.`grantRevokedAtEpochMicroseconds`, buf)
+            FfiConverterString.write(value.`capability`, buf)
+            FfiConverterUInt.write(value.`policyVersion`, buf)
+            FfiConverterString.write(value.`parameterFormat`, buf)
+            FfiConverterString.write(value.`operation`, buf)
+            FfiConverterUInt.write(value.`servicePort`, buf)
+            FfiConverterUInt.write(value.`managementPort`, buf)
+            FfiConverterString.write(value.`parametersHex`, buf)
+            FfiConverterString.write(value.`parametersDigest`, buf)
+            FfiConverterLong.write(value.`createdAtEpochMicroseconds`, buf)
+            FfiConverterLong.write(value.`expiresAtEpochMicroseconds`, buf)
+            FfiConverterOptionalString.write(value.`approvalId`, buf)
+            FfiConverterOptionalString.write(value.`approvedByMembershipId`, buf)
+            FfiConverterOptionalLong.write(value.`approvalCreatedAtEpochMicroseconds`, buf)
+            FfiConverterOptionalLong.write(value.`approvalExpiresAtEpochMicroseconds`, buf)
+            FfiConverterOptionalLong.write(value.`approvalWithdrawnAtEpochMicroseconds`, buf)
+            FfiConverterOptionalLong.write(value.`reviewReservedAtEpochMicroseconds`, buf)
+    }
+}
+
+
+
+/**
+ * One bounded newest-first page of managed-plan review evidence.
+ */
+data class SentinelManagedPlanPage (
+    /**
+     * The organization this page belongs to.
+     */
+    var `organizationId`: kotlin.String
+    ,
+    /**
+     * The asset this page belongs to.
+     */
+    var `assetId`: kotlin.String
+    ,
+    /**
+     * The exact cursor creation time supplied, if any.
+     */
+    var `beforeCreatedAtEpochMicroseconds`: kotlin.Long?
+    ,
+    /**
+     * The exact cursor plan id supplied, if any.
+     */
+    var `beforeId`: kotlin.String?
+    ,
+    /**
+     * The exact row limit honored by the server.
+     */
+    var `limit`: kotlin.UInt
+    ,
+    /**
+     * The next cursor creation time.
+     */
+    var `nextBeforeCreatedAtEpochMicroseconds`: kotlin.Long?
+    ,
+    /**
+     * The next cursor plan id.
+     */
+    var `nextBeforeId`: kotlin.String?
+    ,
+    /**
+     * Whether another page exists.
+     */
+    var `hasMore`: kotlin.Boolean
+    ,
+    /**
+     * Rows, newest first.
+     */
+    var `rows`: List<SentinelManagedPlan>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelManagedPlanPage: FfiConverterRustBuffer<SentinelManagedPlanPage> {
+    override fun read(buf: ByteBuffer): SentinelManagedPlanPage {
+        return SentinelManagedPlanPage(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalLong.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterOptionalLong.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeSentinelManagedPlan.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelManagedPlanPage) = (
+            FfiConverterString.allocationSize(value.`organizationId`) +
+            FfiConverterString.allocationSize(value.`assetId`) +
+            FfiConverterOptionalLong.allocationSize(value.`beforeCreatedAtEpochMicroseconds`) +
+            FfiConverterOptionalString.allocationSize(value.`beforeId`) +
+            FfiConverterUInt.allocationSize(value.`limit`) +
+            FfiConverterOptionalLong.allocationSize(value.`nextBeforeCreatedAtEpochMicroseconds`) +
+            FfiConverterOptionalString.allocationSize(value.`nextBeforeId`) +
+            FfiConverterBoolean.allocationSize(value.`hasMore`) +
+            FfiConverterSequenceTypeSentinelManagedPlan.allocationSize(value.`rows`)
+    )
+
+    override fun write(value: SentinelManagedPlanPage, buf: ByteBuffer) {
+            FfiConverterString.write(value.`organizationId`, buf)
+            FfiConverterString.write(value.`assetId`, buf)
+            FfiConverterOptionalLong.write(value.`beforeCreatedAtEpochMicroseconds`, buf)
+            FfiConverterOptionalString.write(value.`beforeId`, buf)
+            FfiConverterUInt.write(value.`limit`, buf)
+            FfiConverterOptionalLong.write(value.`nextBeforeCreatedAtEpochMicroseconds`, buf)
+            FfiConverterOptionalString.write(value.`nextBeforeId`, buf)
+            FfiConverterBoolean.write(value.`hasMore`, buf)
+            FfiConverterSequenceTypeSentinelManagedPlan.write(value.`rows`, buf)
+    }
+}
+
+
+
+/**
  * One of the member's organizations, as last read.
  */
 data class SentinelMembership (
@@ -84259,6 +84647,34 @@ public object FfiConverterSequenceTypeSentinelInvite: FfiConverterRustBuffer<Lis
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeSentinelInvite.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSentinelManagedPlan: FfiConverterRustBuffer<List<SentinelManagedPlan>> {
+    override fun read(buf: ByteBuffer): List<SentinelManagedPlan> {
+        val len = buf.getInt()
+        return List<SentinelManagedPlan>(len) {
+            FfiConverterTypeSentinelManagedPlan.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SentinelManagedPlan>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSentinelManagedPlan.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SentinelManagedPlan>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSentinelManagedPlan.write(it, buf)
         }
     }
 }

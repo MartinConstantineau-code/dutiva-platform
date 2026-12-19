@@ -141,6 +141,10 @@ abstract final class SentinelRules {
       'That managed-protection state already changed. Check it again.',
       'Cet état de protection gérée a déjà changé. Vérifiez-le de nouveau.',
     ), // [FR self-authored]
+    'bad_managed_plan_page': Msg(
+      'The server sent managed-plan evidence Sentinel can’t read. Try again later.',
+      'Le serveur a envoyé des preuves de plan géré que Sentinel ne peut pas lire. Réessayez plus tard.',
+    ), // [FR self-authored]
     'bad_managed_audit_export': Msg(
       'The server sent managed-audit evidence Sentinel can’t verify. Nothing was saved.',
       'Le serveur a envoyé des preuves d’audit géré que Sentinel ne peut pas vérifier. Rien n’a été enregistré.',

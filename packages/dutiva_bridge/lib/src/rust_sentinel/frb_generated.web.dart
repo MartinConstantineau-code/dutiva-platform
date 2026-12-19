@@ -40,6 +40,9 @@ abstract class RustLibSentinelApiImplPlatform extends BaseApiImpl<RustLibSentine
   );
 
   @protected
+  int dco_decode_CastedPrimitive_i_64(dynamic raw);
+
+  @protected
   int dco_decode_CastedPrimitive_u_64(dynamic raw);
 
   @protected
@@ -106,6 +109,9 @@ abstract class RustLibSentinelApiImplPlatform extends BaseApiImpl<RustLibSentine
   int dco_decode_i_32(dynamic raw);
 
   @protected
+  PlatformInt64 dco_decode_i_64(dynamic raw);
+
+  @protected
   List<String> dco_decode_list_String(dynamic raw);
 
   @protected
@@ -163,6 +169,9 @@ abstract class RustLibSentinelApiImplPlatform extends BaseApiImpl<RustLibSentine
   List<SentinelInvite> dco_decode_list_sentinel_invite(dynamic raw);
 
   @protected
+  List<SentinelManagedPlan> dco_decode_list_sentinel_managed_plan(dynamic raw);
+
+  @protected
   List<SentinelMembership> dco_decode_list_sentinel_membership(dynamic raw);
 
   @protected
@@ -200,6 +209,9 @@ abstract class RustLibSentinelApiImplPlatform extends BaseApiImpl<RustLibSentine
 
   @protected
   List<SentinelWatchItem> dco_decode_list_sentinel_watch_item(dynamic raw);
+
+  @protected
+  int? dco_decode_opt_CastedPrimitive_i_64(dynamic raw);
 
   @protected
   String? dco_decode_opt_String(dynamic raw);
@@ -269,6 +281,12 @@ abstract class RustLibSentinelApiImplPlatform extends BaseApiImpl<RustLibSentine
 
   @protected
   SentinelManagedInvitation dco_decode_sentinel_managed_invitation(dynamic raw);
+
+  @protected
+  SentinelManagedPlan dco_decode_sentinel_managed_plan(dynamic raw);
+
+  @protected
+  SentinelManagedPlanPage dco_decode_sentinel_managed_plan_page(dynamic raw);
 
   @protected
   SentinelMembership dco_decode_sentinel_membership(dynamic raw);
@@ -358,6 +376,9 @@ abstract class RustLibSentinelApiImplPlatform extends BaseApiImpl<RustLibSentine
   );
 
   @protected
+  int sse_decode_CastedPrimitive_i_64(SseDeserializer deserializer);
+
+  @protected
   int sse_decode_CastedPrimitive_u_64(SseDeserializer deserializer);
 
   @protected
@@ -424,6 +445,9 @@ abstract class RustLibSentinelApiImplPlatform extends BaseApiImpl<RustLibSentine
   int sse_decode_i_32(SseDeserializer deserializer);
 
   @protected
+  PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
+
+  @protected
   List<String> sse_decode_list_String(SseDeserializer deserializer);
 
   @protected
@@ -481,6 +505,9 @@ abstract class RustLibSentinelApiImplPlatform extends BaseApiImpl<RustLibSentine
   List<SentinelInvite> sse_decode_list_sentinel_invite(SseDeserializer deserializer);
 
   @protected
+  List<SentinelManagedPlan> sse_decode_list_sentinel_managed_plan(SseDeserializer deserializer);
+
+  @protected
   List<SentinelMembership> sse_decode_list_sentinel_membership(SseDeserializer deserializer);
 
   @protected
@@ -518,6 +545,9 @@ abstract class RustLibSentinelApiImplPlatform extends BaseApiImpl<RustLibSentine
 
   @protected
   List<SentinelWatchItem> sse_decode_list_sentinel_watch_item(SseDeserializer deserializer);
+
+  @protected
+  int? sse_decode_opt_CastedPrimitive_i_64(SseDeserializer deserializer);
 
   @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
@@ -591,6 +621,12 @@ abstract class RustLibSentinelApiImplPlatform extends BaseApiImpl<RustLibSentine
 
   @protected
   SentinelManagedInvitation sse_decode_sentinel_managed_invitation(SseDeserializer deserializer);
+
+  @protected
+  SentinelManagedPlan sse_decode_sentinel_managed_plan(SseDeserializer deserializer);
+
+  @protected
+  SentinelManagedPlanPage sse_decode_sentinel_managed_plan_page(SseDeserializer deserializer);
 
   @protected
   SentinelMembership sse_decode_sentinel_membership(SseDeserializer deserializer);
@@ -682,6 +718,9 @@ abstract class RustLibSentinelApiImplPlatform extends BaseApiImpl<RustLibSentine
   );
 
   @protected
+  void sse_encode_CastedPrimitive_i_64(int self, SseSerializer serializer);
+
+  @protected
   void sse_encode_CastedPrimitive_u_64(int self, SseSerializer serializer);
 
   @protected
@@ -757,6 +796,9 @@ abstract class RustLibSentinelApiImplPlatform extends BaseApiImpl<RustLibSentine
   void sse_encode_i_32(int self, SseSerializer serializer);
 
   @protected
+  void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_String(List<String> self, SseSerializer serializer);
 
   @protected
@@ -823,6 +865,12 @@ abstract class RustLibSentinelApiImplPlatform extends BaseApiImpl<RustLibSentine
   void sse_encode_list_sentinel_invite(List<SentinelInvite> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_sentinel_managed_plan(
+    List<SentinelManagedPlan> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_sentinel_membership(List<SentinelMembership> self, SseSerializer serializer);
 
   @protected
@@ -878,6 +926,9 @@ abstract class RustLibSentinelApiImplPlatform extends BaseApiImpl<RustLibSentine
 
   @protected
   void sse_encode_list_sentinel_watch_item(List<SentinelWatchItem> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_CastedPrimitive_i_64(int? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
@@ -960,6 +1011,15 @@ abstract class RustLibSentinelApiImplPlatform extends BaseApiImpl<RustLibSentine
   @protected
   void sse_encode_sentinel_managed_invitation(
     SentinelManagedInvitation self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_sentinel_managed_plan(SentinelManagedPlan self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_managed_plan_page(
+    SentinelManagedPlanPage self,
     SseSerializer serializer,
   );
 

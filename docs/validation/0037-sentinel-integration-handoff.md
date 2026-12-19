@@ -1898,6 +1898,18 @@ passed. This is only the backend read-model prerequisite for plan approval
 surfaces: it is not core/binding/UI integration, an approval action surface,
 command admission, dispatch, execution, deployment or release authorization.
 
+## 2026-12-19 managed-plan review product surface
+
+Validation 0110 integrates migration 0063's read model into the product. The
+owning Sentinel core strictly validates exact page/row shape, cursor ordering,
+parameter bytes/digest and the sole typed loopback-drop payload before typed
+review records reach Flutter bridge, UniFFI or the asset screen. The bilingual
+surface shows exact plan/operation/expiry/digest/approval/withdrawal/reservation
+evidence and pages through server cursors without exposing secrets or auth-user
+identifiers. Disposable live PostgreSQL/PostgREST/core evidence passed. This is
+still only the review/read surface: approval and withdrawal actions, command
+admission, dispatch, execution, deployment and release remain separate.
+
 ## Gate A — repositories and runners
 
 Obtain backend Developer access with permission to create a branch and MR,
@@ -2047,11 +2059,12 @@ slice, including disposable tenant-isolation evidence. Validation 0107 adds
 client product control for terminal database-authority offboarding with exact
 retry and local archive reconciliation. Validation 0108 adds tenant-visible
 managed-audit export with client and independent hash-chain verification.
-Validation 0109 adds only the backend read-model prerequisite for managed-plan
-approval surfaces; it does not complete production archival credentials/scheduling/transport,
-large-archive streaming, managed enrollment execution, plan approval
-surfaces, operator/native uninstall or offboarding recovery, signed updates
-or the physical/browser matrix. Connect independent verification to existing
+Validation 0109 adds the backend read-model prerequisite and validation 0110
+adds its strictly validated review/read product surface. They do not complete
+production archival credentials/scheduling/transport, large-archive streaming,
+managed enrollment execution, plan approval/withdrawal action surfaces,
+operator/native uninstall or offboarding recovery, signed updates or the
+physical/browser matrix. Connect independent verification to existing
 finding rules without changing the read-only probe path or model verdict
 restrictions. Test tenant isolation, operator/native offboarding recovery,
 absence/error handling and signed updates. Operator/native uninstall,

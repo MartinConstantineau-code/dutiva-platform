@@ -8628,6 +8628,139 @@ fn sentinel_managed_status_out(
     }
 }
 
+/// One managed plan's exact review evidence. Database state only, never
+/// command admission, network delivery, device execution or rollback proof.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SentinelManagedPlan {
+    /// The immutable plan identifier.
+    pub plan_id: String,
+    /// Its asset identifier.
+    pub asset_id: String,
+    /// Its enrollment identifier.
+    pub enrollment_id: String,
+    /// Its grant identifier.
+    pub grant_id: String,
+    /// The plan actor organization-membership row, when still present.
+    pub actor_membership_id: Option<String>,
+    /// The enrolling member organization-membership row, when still present.
+    pub enrolled_by_membership_id: Option<String>,
+    /// The granting member organization-membership row, when still present.
+    pub granted_by_membership_id: Option<String>,
+    /// Enrollment expiry in epoch microseconds.
+    pub enrollment_expires_at_epoch_microseconds: i64,
+    /// Enrollment revocation in epoch microseconds, when revoked.
+    pub enrollment_revoked_at_epoch_microseconds: Option<i64>,
+    /// Grant expiry in epoch microseconds.
+    pub grant_expires_at_epoch_microseconds: i64,
+    /// Grant revocation in epoch microseconds, when revoked.
+    pub grant_revoked_at_epoch_microseconds: Option<i64>,
+    /// The managed capability.
+    pub capability: String,
+    /// The immutable policy version.
+    pub policy_version: u32,
+    /// The immutable parameter-format identifier.
+    pub parameter_format: String,
+    /// The typed operation named by the exact parameter bytes.
+    pub operation: String,
+    /// The service TCP port the operation names.
+    pub service_port: u32,
+    /// The distinct management TCP port the operation preserves.
+    pub management_port: u32,
+    /// Exact operation parameter bytes as lowercase hexadecimal.
+    pub parameters_hex: String,
+    /// SHA-256 of those bytes as lowercase hexadecimal.
+    pub parameters_digest: String,
+    /// Plan creation in epoch microseconds.
+    pub created_at_epoch_microseconds: i64,
+    /// Plan expiry in epoch microseconds.
+    pub expires_at_epoch_microseconds: i64,
+    /// Approval identifier, when approved.
+    pub approval_id: Option<String>,
+    /// Approver organization-membership row, when still present.
+    pub approved_by_membership_id: Option<String>,
+    /// Approval creation in epoch microseconds, when approved.
+    pub approval_created_at_epoch_microseconds: Option<i64>,
+    /// Approval expiry in epoch microseconds, when approved.
+    pub approval_expires_at_epoch_microseconds: Option<i64>,
+    /// Approval withdrawal in epoch microseconds, when withdrawn.
+    pub approval_withdrawn_at_epoch_microseconds: Option<i64>,
+    /// Review reservation in epoch microseconds, when reserved.
+    pub review_reserved_at_epoch_microseconds: Option<i64>,
+}
+
+/// One bounded newest-first page of managed-plan review evidence.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SentinelManagedPlanPage {
+    /// The organization this page belongs to.
+    pub organization_id: String,
+    /// The asset this page belongs to.
+    pub asset_id: String,
+    /// The exact cursor creation time supplied, if any.
+    pub before_created_at_epoch_microseconds: Option<i64>,
+    /// The exact cursor plan id supplied, if any.
+    pub before_id: Option<String>,
+    /// The exact row limit honored by the server.
+    pub limit: u32,
+    /// The next cursor creation time.
+    pub next_before_created_at_epoch_microseconds: Option<i64>,
+    /// The next cursor plan id.
+    pub next_before_id: Option<String>,
+    /// Whether another page exists.
+    pub has_more: bool,
+    /// Rows, newest first.
+    pub rows: Vec<SentinelManagedPlan>,
+}
+
+#[cfg(feature = "sentinel")]
+fn sentinel_managed_plan_out(x: dutiva_core::sentinel::SentinelManagedPlan) -> SentinelManagedPlan {
+    SentinelManagedPlan {
+        plan_id: x.plan_id,
+        asset_id: x.asset_id,
+        enrollment_id: x.enrollment_id,
+        grant_id: x.grant_id,
+        actor_membership_id: x.actor_membership_id,
+        enrolled_by_membership_id: x.enrolled_by_membership_id,
+        granted_by_membership_id: x.granted_by_membership_id,
+        enrollment_expires_at_epoch_microseconds: x.enrollment_expires_at_epoch_microseconds,
+        enrollment_revoked_at_epoch_microseconds: x.enrollment_revoked_at_epoch_microseconds,
+        grant_expires_at_epoch_microseconds: x.grant_expires_at_epoch_microseconds,
+        grant_revoked_at_epoch_microseconds: x.grant_revoked_at_epoch_microseconds,
+        capability: x.capability,
+        policy_version: x.policy_version,
+        parameter_format: x.parameter_format,
+        operation: x.operation,
+        service_port: x.service_port,
+        management_port: x.management_port,
+        parameters_hex: x.parameters_hex,
+        parameters_digest: x.parameters_digest,
+        created_at_epoch_microseconds: x.created_at_epoch_microseconds,
+        expires_at_epoch_microseconds: x.expires_at_epoch_microseconds,
+        approval_id: x.approval_id,
+        approved_by_membership_id: x.approved_by_membership_id,
+        approval_created_at_epoch_microseconds: x.approval_created_at_epoch_microseconds,
+        approval_expires_at_epoch_microseconds: x.approval_expires_at_epoch_microseconds,
+        approval_withdrawn_at_epoch_microseconds: x.approval_withdrawn_at_epoch_microseconds,
+        review_reserved_at_epoch_microseconds: x.review_reserved_at_epoch_microseconds,
+    }
+}
+
+#[cfg(feature = "sentinel")]
+fn sentinel_managed_plan_page_out(
+    x: dutiva_core::sentinel::SentinelManagedPlanPage,
+) -> SentinelManagedPlanPage {
+    SentinelManagedPlanPage {
+        organization_id: x.organization_id,
+        asset_id: x.asset_id,
+        before_created_at_epoch_microseconds: x.before_created_at_epoch_microseconds,
+        before_id: x.before_id,
+        limit: x.limit,
+        next_before_created_at_epoch_microseconds: x.next_before_created_at_epoch_microseconds,
+        next_before_id: x.next_before_id,
+        has_more: x.has_more,
+        rows: x.rows.into_iter().map(sentinel_managed_plan_out).collect(),
+    }
+}
+
 /// A one-use managed-enrollment invitation returned once. Never persisted.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct SentinelManagedInvitation {
@@ -13639,6 +13772,25 @@ impl SentinelCore {
     /// delivery, device or execution evidence.
     pub fn sentinel_managed_offboard_asset(&self, asset_id: String) -> Result<()> {
         Ok(self.0.sentinel_managed_offboard_asset(&asset_id)?)
+    }
+    /// Reads one bounded page of managed-plan review evidence (online,
+    /// owner/admin). Strict shape, cursor, parameter and digest validation
+    /// happens in the core; evidence only, never execution proof.
+    pub fn sentinel_managed_plan_page(
+        &self,
+        asset_id: String,
+        before_epoch: Option<i64>,
+        before_id: Option<String>,
+        limit: u32,
+    ) -> Result<SentinelManagedPlanPage> {
+        Ok(sentinel_managed_plan_page_out(
+            self.0.sentinel_managed_plan_page(
+                &asset_id,
+                before_epoch,
+                before_id.as_deref(),
+                limit,
+            )?,
+        ))
     }
     /// Exports this organization's managed-audit evidence from genesis as one
     /// JSON array of exact server pages (online, owner/admin). Every hash and

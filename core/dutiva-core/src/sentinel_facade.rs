@@ -13,8 +13,9 @@ use crate::sentinel::{
     SentinelAddressProof, SentinelAsset, SentinelAttestation, SentinelCheck, SentinelControl,
     SentinelCoreRef, SentinelDoor, SentinelFinding, SentinelFindingEvent, SentinelGate,
     SentinelImport, SentinelIntelItem, SentinelManagedEnrollmentStatus, SentinelManagedInvitation,
-    SentinelMembership, SentinelMemory, SentinelPostureMark, SentinelProbeRun, SentinelRiskAccept,
-    SentinelSuggestion, SentinelSweepRun, SentinelVerification, SentinelWatchItem,
+    SentinelManagedPlanPage, SentinelMembership, SentinelMemory, SentinelPostureMark,
+    SentinelProbeRun, SentinelRiskAccept, SentinelSuggestion, SentinelSweepRun,
+    SentinelVerification, SentinelWatchItem,
 };
 use crate::sentinel_book::{
     SentinelChallenge, SentinelInvite, SentinelTeamMember, SentinelVerifyOutcome,
@@ -239,6 +240,21 @@ delegate_product! {
     /// `InvalidSentinel` (`no_organization`, `admin_only`, `not_found`,
     /// `managed_state_changed`); a sync or remote error.
     pub fn sentinel_managed_offboard_asset(&self, asset_id: &str) -> Result<()>;
+    /// Reads one bounded newest-first page of managed-plan review evidence
+    /// (online, owner/admin). Strict validation covers exact shape, cursor
+    /// echo/order, parameter bytes and digest binding. Database evidence only;
+    /// never command admission, dispatch, execution, rollback or connectivity.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`, `not_found`,
+    /// `bad_managed_plan_page`); the remote's errors.
+    pub fn sentinel_managed_plan_page(
+        &self,
+        asset_id: &str,
+        before_epoch: Option<i64>,
+        before_id: Option<&str>,
+        limit: u32,
+    ) -> Result<SentinelManagedPlanPage>;
     /// Exports this organization's managed-audit evidence from its genesis
     /// row as one JSON array of exact server pages (online, owner/admin).
     /// Every page shape, cursor, row hash and hash-chain link is verified in

@@ -260,6 +260,14 @@ class LocalCore implements CorePort {
   Future<void> offboardManagedAsset(String assetId) async => throw notInThisBuild;
 
   @override
+  Future<SentinelManagedPlanPage> managedPlanPage(
+    String assetId, {
+    int? beforeEpoch,
+    String? beforeId,
+    int limit = 20,
+  }) async => throw notInThisBuild;
+
+  @override
   Future<String> managedAuditExportJson() async => throw notInThisBuild;
 
   @override

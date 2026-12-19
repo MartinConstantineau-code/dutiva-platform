@@ -8,8 +8,8 @@ import 'core.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `sentinel_asset_in`, `sentinel_asset_out`, `sentinel_attestation_in`, `sentinel_attestation_out`, `sentinel_check_in`, `sentinel_check_out`, `sentinel_control_out`, `sentinel_door_out`, `sentinel_finding_out`, `sentinel_managed_status_out`, `sentinel_membership_out`, `sentinel_memory_in`, `sentinel_memory_out`, `sentinel_risk_accept_out`, `sentinel_suggestion_out`, `sentinel_watch_item_in`, `sentinel_watch_item_out`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+// These functions are ignored because they are not marked as `pub`: `sentinel_asset_in`, `sentinel_asset_out`, `sentinel_attestation_in`, `sentinel_attestation_out`, `sentinel_check_in`, `sentinel_check_out`, `sentinel_control_out`, `sentinel_door_out`, `sentinel_finding_out`, `sentinel_managed_plan_out`, `sentinel_managed_plan_page_out`, `sentinel_managed_status_out`, `sentinel_membership_out`, `sentinel_memory_in`, `sentinel_memory_out`, `sentinel_risk_accept_out`, `sentinel_suggestion_out`, `sentinel_watch_item_in`, `sentinel_watch_item_out`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
 /// An asset's identifier in the canonical form the server keeps (ADR-0024).
 String sentinelCanonicalIdentifier({required String kind, required String input}) => RustLibSentinel
@@ -241,6 +241,14 @@ abstract class SentinelCore implements RustOpaqueInterface {
 
   /// Offboards a host or device from managed authority (online). Terminal database-authority reduction only; never uninstall, rollback, network delivery, device or execution evidence.
   Future<void> sentinelManagedOffboardAsset({required String assetId});
+
+  /// Reads one bounded page of managed-plan review evidence (online, owner/admin). Strict shape, cursor, parameter and digest validation happens in the core; evidence only, never execution proof.
+  Future<SentinelManagedPlanPage> sentinelManagedPlanPage({
+    required String assetId,
+    int? beforeEpoch,
+    String? beforeId,
+    required int limit,
+  });
 
   /// Revokes an active managed enrollment (online). Authority reduction only; never uninstall, rollback or device evidence.
   Future<void> sentinelManagedRevokeEnrollment({
@@ -1615,6 +1623,253 @@ class SentinelManagedInvitation {
           runtimeType == other.runtimeType &&
           id == other.id &&
           token == other.token;
+}
+
+/// One managed plan's exact review evidence. Database state only, never
+/// command admission, network delivery, device execution or rollback proof.
+class SentinelManagedPlan {
+  /// The immutable plan identifier.
+  final String planId;
+
+  /// Its asset identifier.
+  final String assetId;
+
+  /// Its enrollment identifier.
+  final String enrollmentId;
+
+  /// Its grant identifier.
+  final String grantId;
+
+  /// The plan actor organization-membership row, when still present.
+  final String? actorMembershipId;
+
+  /// The enrolling member organization-membership row, when still present.
+  final String? enrolledByMembershipId;
+
+  /// The granting member organization-membership row, when still present.
+  final String? grantedByMembershipId;
+
+  /// Enrollment expiry in epoch microseconds.
+  final int enrollmentExpiresAtEpochMicroseconds;
+
+  /// Enrollment revocation in epoch microseconds, when revoked.
+  final int? enrollmentRevokedAtEpochMicroseconds;
+
+  /// Grant expiry in epoch microseconds.
+  final int grantExpiresAtEpochMicroseconds;
+
+  /// Grant revocation in epoch microseconds, when revoked.
+  final int? grantRevokedAtEpochMicroseconds;
+
+  /// The managed capability.
+  final String capability;
+
+  /// The immutable policy version.
+  final int policyVersion;
+
+  /// The immutable parameter-format identifier.
+  final String parameterFormat;
+
+  /// The typed operation named by the exact parameter bytes.
+  final String operation;
+
+  /// The service TCP port the operation names.
+  final int servicePort;
+
+  /// The distinct management TCP port the operation preserves.
+  final int managementPort;
+
+  /// Exact operation parameter bytes as lowercase hexadecimal.
+  final String parametersHex;
+
+  /// SHA-256 of those bytes as lowercase hexadecimal.
+  final String parametersDigest;
+
+  /// Plan creation in epoch microseconds.
+  final int createdAtEpochMicroseconds;
+
+  /// Plan expiry in epoch microseconds.
+  final int expiresAtEpochMicroseconds;
+
+  /// Approval identifier, when approved.
+  final String? approvalId;
+
+  /// Approver organization-membership row, when still present.
+  final String? approvedByMembershipId;
+
+  /// Approval creation in epoch microseconds, when approved.
+  final int? approvalCreatedAtEpochMicroseconds;
+
+  /// Approval expiry in epoch microseconds, when approved.
+  final int? approvalExpiresAtEpochMicroseconds;
+
+  /// Approval withdrawal in epoch microseconds, when withdrawn.
+  final int? approvalWithdrawnAtEpochMicroseconds;
+
+  /// Review reservation in epoch microseconds, when reserved.
+  final int? reviewReservedAtEpochMicroseconds;
+
+  const SentinelManagedPlan({
+    required this.planId,
+    required this.assetId,
+    required this.enrollmentId,
+    required this.grantId,
+    this.actorMembershipId,
+    this.enrolledByMembershipId,
+    this.grantedByMembershipId,
+    required this.enrollmentExpiresAtEpochMicroseconds,
+    this.enrollmentRevokedAtEpochMicroseconds,
+    required this.grantExpiresAtEpochMicroseconds,
+    this.grantRevokedAtEpochMicroseconds,
+    required this.capability,
+    required this.policyVersion,
+    required this.parameterFormat,
+    required this.operation,
+    required this.servicePort,
+    required this.managementPort,
+    required this.parametersHex,
+    required this.parametersDigest,
+    required this.createdAtEpochMicroseconds,
+    required this.expiresAtEpochMicroseconds,
+    this.approvalId,
+    this.approvedByMembershipId,
+    this.approvalCreatedAtEpochMicroseconds,
+    this.approvalExpiresAtEpochMicroseconds,
+    this.approvalWithdrawnAtEpochMicroseconds,
+    this.reviewReservedAtEpochMicroseconds,
+  });
+
+  @override
+  int get hashCode =>
+      planId.hashCode ^
+      assetId.hashCode ^
+      enrollmentId.hashCode ^
+      grantId.hashCode ^
+      actorMembershipId.hashCode ^
+      enrolledByMembershipId.hashCode ^
+      grantedByMembershipId.hashCode ^
+      enrollmentExpiresAtEpochMicroseconds.hashCode ^
+      enrollmentRevokedAtEpochMicroseconds.hashCode ^
+      grantExpiresAtEpochMicroseconds.hashCode ^
+      grantRevokedAtEpochMicroseconds.hashCode ^
+      capability.hashCode ^
+      policyVersion.hashCode ^
+      parameterFormat.hashCode ^
+      operation.hashCode ^
+      servicePort.hashCode ^
+      managementPort.hashCode ^
+      parametersHex.hashCode ^
+      parametersDigest.hashCode ^
+      createdAtEpochMicroseconds.hashCode ^
+      expiresAtEpochMicroseconds.hashCode ^
+      approvalId.hashCode ^
+      approvedByMembershipId.hashCode ^
+      approvalCreatedAtEpochMicroseconds.hashCode ^
+      approvalExpiresAtEpochMicroseconds.hashCode ^
+      approvalWithdrawnAtEpochMicroseconds.hashCode ^
+      reviewReservedAtEpochMicroseconds.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelManagedPlan &&
+          runtimeType == other.runtimeType &&
+          planId == other.planId &&
+          assetId == other.assetId &&
+          enrollmentId == other.enrollmentId &&
+          grantId == other.grantId &&
+          actorMembershipId == other.actorMembershipId &&
+          enrolledByMembershipId == other.enrolledByMembershipId &&
+          grantedByMembershipId == other.grantedByMembershipId &&
+          enrollmentExpiresAtEpochMicroseconds == other.enrollmentExpiresAtEpochMicroseconds &&
+          enrollmentRevokedAtEpochMicroseconds == other.enrollmentRevokedAtEpochMicroseconds &&
+          grantExpiresAtEpochMicroseconds == other.grantExpiresAtEpochMicroseconds &&
+          grantRevokedAtEpochMicroseconds == other.grantRevokedAtEpochMicroseconds &&
+          capability == other.capability &&
+          policyVersion == other.policyVersion &&
+          parameterFormat == other.parameterFormat &&
+          operation == other.operation &&
+          servicePort == other.servicePort &&
+          managementPort == other.managementPort &&
+          parametersHex == other.parametersHex &&
+          parametersDigest == other.parametersDigest &&
+          createdAtEpochMicroseconds == other.createdAtEpochMicroseconds &&
+          expiresAtEpochMicroseconds == other.expiresAtEpochMicroseconds &&
+          approvalId == other.approvalId &&
+          approvedByMembershipId == other.approvedByMembershipId &&
+          approvalCreatedAtEpochMicroseconds == other.approvalCreatedAtEpochMicroseconds &&
+          approvalExpiresAtEpochMicroseconds == other.approvalExpiresAtEpochMicroseconds &&
+          approvalWithdrawnAtEpochMicroseconds == other.approvalWithdrawnAtEpochMicroseconds &&
+          reviewReservedAtEpochMicroseconds == other.reviewReservedAtEpochMicroseconds;
+}
+
+/// One bounded newest-first page of managed-plan review evidence.
+class SentinelManagedPlanPage {
+  /// The organization this page belongs to.
+  final String organizationId;
+
+  /// The asset this page belongs to.
+  final String assetId;
+
+  /// The exact cursor creation time supplied, if any.
+  final int? beforeCreatedAtEpochMicroseconds;
+
+  /// The exact cursor plan id supplied, if any.
+  final String? beforeId;
+
+  /// The exact row limit honored by the server.
+  final int limit;
+
+  /// The next cursor creation time.
+  final int? nextBeforeCreatedAtEpochMicroseconds;
+
+  /// The next cursor plan id.
+  final String? nextBeforeId;
+
+  /// Whether another page exists.
+  final bool hasMore;
+
+  /// Rows, newest first.
+  final List<SentinelManagedPlan> rows;
+
+  const SentinelManagedPlanPage({
+    required this.organizationId,
+    required this.assetId,
+    this.beforeCreatedAtEpochMicroseconds,
+    this.beforeId,
+    required this.limit,
+    this.nextBeforeCreatedAtEpochMicroseconds,
+    this.nextBeforeId,
+    required this.hasMore,
+    required this.rows,
+  });
+
+  @override
+  int get hashCode =>
+      organizationId.hashCode ^
+      assetId.hashCode ^
+      beforeCreatedAtEpochMicroseconds.hashCode ^
+      beforeId.hashCode ^
+      limit.hashCode ^
+      nextBeforeCreatedAtEpochMicroseconds.hashCode ^
+      nextBeforeId.hashCode ^
+      hasMore.hashCode ^
+      rows.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelManagedPlanPage &&
+          runtimeType == other.runtimeType &&
+          organizationId == other.organizationId &&
+          assetId == other.assetId &&
+          beforeCreatedAtEpochMicroseconds == other.beforeCreatedAtEpochMicroseconds &&
+          beforeId == other.beforeId &&
+          limit == other.limit &&
+          nextBeforeCreatedAtEpochMicroseconds == other.nextBeforeCreatedAtEpochMicroseconds &&
+          nextBeforeId == other.nextBeforeId &&
+          hasMore == other.hasMore &&
+          rows == other.rows;
 }
 
 /// One of the member's organizations, as last read.

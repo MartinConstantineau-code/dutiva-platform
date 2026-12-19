@@ -310,6 +310,10 @@ def main():
         test_env["SENTINEL_LIVE_ENROLLMENT"] = ENROLLMENT
         audit_export_path = tempdir / "sentinel-managed-audit-export.json"
         test_env["SENTINEL_LIVE_AUDIT_EXPORT"] = str(audit_export_path)
+        plan_page = cargo_test("sentinel_live_managed_plan_page", test_env)
+        print(plan_page, end="")
+        if "SENTINEL_LIVE_PLAN_PAGE_CORE_PASSED" not in plan_page:
+            raise RuntimeError("managed-plan live core completion marker absent")
         second = cargo_test("sentinel_live_managed_enrollment_revocation", test_env)
         print(second, end="")
         if "SENTINEL_LIVE_REVOCATION_PASSED" not in second:

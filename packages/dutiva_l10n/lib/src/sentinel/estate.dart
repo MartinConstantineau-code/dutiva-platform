@@ -269,6 +269,81 @@ abstract final class SentinelEstate {
     'Cet actif ne peut pas s’inscrire maintenant. L’organisation ne doit pas être en attente de suppression, et l’actif doit être un serveur ou un appareil non archivé.',
   );
 
+  // Managed-plan review evidence (ADR-0037): exact database facts, never execution proof.
+  static const managedPlanReview = Msg('Plan review', 'Examen des plans'); // [FR self-authored]
+  static const managedPlanReviewIntro = Msg(
+    // [FR self-authored]
+    'These exact database records are what an approval binds. They are not command admission, network delivery, device execution or rollback proof.',
+    'Ces registres exacts de la base sont ce qu’une approbation lie. Ils ne sont ni une admission de commande, ni une livraison réseau, ni une exécution sur l’appareil, ni une preuve de restauration.',
+  );
+  static const managedPlanNone = Msg(
+    'No managed plan is recorded for this asset.',
+    'Aucun plan géré n’est enregistré pour cet actif.',
+  ); // [FR self-authored]
+  static const managedPlanStates = {
+    'pending': Msg('Waiting for approval', 'En attente d’approbation'), // [FR self-authored]
+    'approved': Msg('Approved', 'Approuvé'), // [FR self-authored]
+    'withdrawn': Msg('Approval withdrawn', 'Approbation retirée'), // [FR self-authored]
+  };
+  static const managedPlanFirewallOperation = Msg(
+    // [FR self-authored]
+    'Operation: drop loopback service traffic on TCP port {service}; preserve management TCP port {management}.',
+    'Opération : bloquer le service sur boucle locale au port TCP {service}; conserver le port TCP de gestion {management}.',
+  );
+  static const managedPlanPolicy = Msg(
+    'Policy {capability}, version {version}',
+    'Politique {capability}, version {version}',
+  ); // [FR self-authored]
+  static const managedPlanParameterFormat = Msg(
+    'Parameter format',
+    'Format des paramètres',
+  ); // [FR self-authored]
+  static const managedPlanId = Msg('Plan identifier', 'Identifiant du plan'); // [FR self-authored]
+  static const managedPlanCreated = Msg(
+    'Plan recorded {when}.',
+    'Plan enregistré {when}.',
+  ); // [FR self-authored]
+  static const managedPlanEnrollmentExpires = Msg(
+    'Enrollment expires {when}.',
+    'L’inscription expire {when}.',
+  ); // [FR self-authored]
+  static const managedPlanGrantExpires = Msg(
+    'Grant expires {when}.',
+    'L’autorisation expire {when}.',
+  ); // [FR self-authored]
+  static const managedPlanExpires = Msg(
+    'Plan expires {when}.',
+    'Le plan expire {when}.',
+  ); // [FR self-authored]
+  static const managedPlanApprovalExpires = Msg(
+    'Approval expires {when}.',
+    'L’approbation expire {when}.',
+  ); // [FR self-authored]
+  static const managedPlanWithdrawnAt = Msg(
+    'Approval withdrawn {when}.',
+    'Approbation retirée {when}.',
+  ); // [FR self-authored]
+  static const managedPlanReservedAt = Msg(
+    'Reserved for review {when}.',
+    'Réservé pour examen {when}.',
+  ); // [FR self-authored]
+  static const managedPlanEnrollmentRevoked = Msg(
+    'Enrollment revoked {when}.',
+    'Inscription révoquée {when}.',
+  ); // [FR self-authored]
+  static const managedPlanGrantRevoked = Msg(
+    'Grant revoked {when}.',
+    'Autorisation révoquée {when}.',
+  ); // [FR self-authored]
+  static const managedPlanDigest = Msg(
+    'Parameter digest',
+    'Empreinte des paramètres',
+  ); // [FR self-authored]
+  static const managedPlanMore = Msg(
+    'Show earlier plans',
+    'Montrer les plans précédents',
+  ); // [FR self-authored]
+
   // Checks.
   static const checks = Msg('Checks', 'Vérifications'); // [FR self-authored]
   static const checksEmpty = Msg(

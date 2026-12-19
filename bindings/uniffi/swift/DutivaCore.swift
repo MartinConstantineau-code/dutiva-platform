@@ -16001,6 +16001,13 @@ public protocol SentinelCoreProtocol: AnyObject, Sendable {
     func sentinelManagedOffboardAsset(assetId: String) throws
 
     /**
+     * Reads one bounded page of managed-plan review evidence (online,
+     * owner/admin). Strict shape, cursor, parameter and digest validation
+     * happens in the core; evidence only, never execution proof.
+     */
+    func sentinelManagedPlanPage(assetId: String, beforeEpoch: Int64?, beforeId: String?, limit: UInt32) throws  -> SentinelManagedPlanPage
+
+    /**
      * Revokes an active managed enrollment (online). Authority reduction
      * only; never uninstall, rollback or device evidence.
      */
@@ -17082,6 +17089,24 @@ open func sentinelManagedOffboardAsset(assetId: String)throws   {try rustCallWit
         FfiConverterString.lower(assetId),uniffiCallStatus
     )
 }
+}
+
+    /**
+     * Reads one bounded page of managed-plan review evidence (online,
+     * owner/admin). Strict shape, cursor, parameter and digest validation
+     * happens in the core; evidence only, never execution proof.
+     */
+open func sentinelManagedPlanPage(assetId: String, beforeEpoch: Int64?, beforeId: String?, limit: UInt32)throws  -> SentinelManagedPlanPage  {
+    return try  FfiConverterTypeSentinelManagedPlanPage_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_plan_page(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(assetId),
+        FfiConverterOptionInt64.lower(beforeEpoch),
+        FfiConverterOptionString.lower(beforeId),
+        FfiConverterUInt32.lower(limit),uniffiCallStatus
+    )
+})
 }
 
     /**
@@ -64448,6 +64473,465 @@ public func FfiConverterTypeSentinelManagedInvitation_lower(_ value: SentinelMan
 
 
 /**
+ * One managed plan's exact review evidence. Database state only, never
+ * command admission, network delivery, device execution or rollback proof.
+ */
+public struct SentinelManagedPlan: Equatable, Hashable {
+    /**
+     * The immutable plan identifier.
+     */
+    public var planId: String
+    /**
+     * Its asset identifier.
+     */
+    public var assetId: String
+    /**
+     * Its enrollment identifier.
+     */
+    public var enrollmentId: String
+    /**
+     * Its grant identifier.
+     */
+    public var grantId: String
+    /**
+     * The plan actor organization-membership row, when still present.
+     */
+    public var actorMembershipId: String?
+    /**
+     * The enrolling member organization-membership row, when still present.
+     */
+    public var enrolledByMembershipId: String?
+    /**
+     * The granting member organization-membership row, when still present.
+     */
+    public var grantedByMembershipId: String?
+    /**
+     * Enrollment expiry in epoch microseconds.
+     */
+    public var enrollmentExpiresAtEpochMicroseconds: Int64
+    /**
+     * Enrollment revocation in epoch microseconds, when revoked.
+     */
+    public var enrollmentRevokedAtEpochMicroseconds: Int64?
+    /**
+     * Grant expiry in epoch microseconds.
+     */
+    public var grantExpiresAtEpochMicroseconds: Int64
+    /**
+     * Grant revocation in epoch microseconds, when revoked.
+     */
+    public var grantRevokedAtEpochMicroseconds: Int64?
+    /**
+     * The managed capability.
+     */
+    public var capability: String
+    /**
+     * The immutable policy version.
+     */
+    public var policyVersion: UInt32
+    /**
+     * The immutable parameter-format identifier.
+     */
+    public var parameterFormat: String
+    /**
+     * The typed operation named by the exact parameter bytes.
+     */
+    public var operation: String
+    /**
+     * The service TCP port the operation names.
+     */
+    public var servicePort: UInt32
+    /**
+     * The distinct management TCP port the operation preserves.
+     */
+    public var managementPort: UInt32
+    /**
+     * Exact operation parameter bytes as lowercase hexadecimal.
+     */
+    public var parametersHex: String
+    /**
+     * SHA-256 of those bytes as lowercase hexadecimal.
+     */
+    public var parametersDigest: String
+    /**
+     * Plan creation in epoch microseconds.
+     */
+    public var createdAtEpochMicroseconds: Int64
+    /**
+     * Plan expiry in epoch microseconds.
+     */
+    public var expiresAtEpochMicroseconds: Int64
+    /**
+     * Approval identifier, when approved.
+     */
+    public var approvalId: String?
+    /**
+     * Approver organization-membership row, when still present.
+     */
+    public var approvedByMembershipId: String?
+    /**
+     * Approval creation in epoch microseconds, when approved.
+     */
+    public var approvalCreatedAtEpochMicroseconds: Int64?
+    /**
+     * Approval expiry in epoch microseconds, when approved.
+     */
+    public var approvalExpiresAtEpochMicroseconds: Int64?
+    /**
+     * Approval withdrawal in epoch microseconds, when withdrawn.
+     */
+    public var approvalWithdrawnAtEpochMicroseconds: Int64?
+    /**
+     * Review reservation in epoch microseconds, when reserved.
+     */
+    public var reviewReservedAtEpochMicroseconds: Int64?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The immutable plan identifier.
+         */planId: String,
+        /**
+         * Its asset identifier.
+         */assetId: String,
+        /**
+         * Its enrollment identifier.
+         */enrollmentId: String,
+        /**
+         * Its grant identifier.
+         */grantId: String,
+        /**
+         * The plan actor organization-membership row, when still present.
+         */actorMembershipId: String?,
+        /**
+         * The enrolling member organization-membership row, when still present.
+         */enrolledByMembershipId: String?,
+        /**
+         * The granting member organization-membership row, when still present.
+         */grantedByMembershipId: String?,
+        /**
+         * Enrollment expiry in epoch microseconds.
+         */enrollmentExpiresAtEpochMicroseconds: Int64,
+        /**
+         * Enrollment revocation in epoch microseconds, when revoked.
+         */enrollmentRevokedAtEpochMicroseconds: Int64?,
+        /**
+         * Grant expiry in epoch microseconds.
+         */grantExpiresAtEpochMicroseconds: Int64,
+        /**
+         * Grant revocation in epoch microseconds, when revoked.
+         */grantRevokedAtEpochMicroseconds: Int64?,
+        /**
+         * The managed capability.
+         */capability: String,
+        /**
+         * The immutable policy version.
+         */policyVersion: UInt32,
+        /**
+         * The immutable parameter-format identifier.
+         */parameterFormat: String,
+        /**
+         * The typed operation named by the exact parameter bytes.
+         */operation: String,
+        /**
+         * The service TCP port the operation names.
+         */servicePort: UInt32,
+        /**
+         * The distinct management TCP port the operation preserves.
+         */managementPort: UInt32,
+        /**
+         * Exact operation parameter bytes as lowercase hexadecimal.
+         */parametersHex: String,
+        /**
+         * SHA-256 of those bytes as lowercase hexadecimal.
+         */parametersDigest: String,
+        /**
+         * Plan creation in epoch microseconds.
+         */createdAtEpochMicroseconds: Int64,
+        /**
+         * Plan expiry in epoch microseconds.
+         */expiresAtEpochMicroseconds: Int64,
+        /**
+         * Approval identifier, when approved.
+         */approvalId: String?,
+        /**
+         * Approver organization-membership row, when still present.
+         */approvedByMembershipId: String?,
+        /**
+         * Approval creation in epoch microseconds, when approved.
+         */approvalCreatedAtEpochMicroseconds: Int64?,
+        /**
+         * Approval expiry in epoch microseconds, when approved.
+         */approvalExpiresAtEpochMicroseconds: Int64?,
+        /**
+         * Approval withdrawal in epoch microseconds, when withdrawn.
+         */approvalWithdrawnAtEpochMicroseconds: Int64?,
+        /**
+         * Review reservation in epoch microseconds, when reserved.
+         */reviewReservedAtEpochMicroseconds: Int64?) {
+        self.planId = planId
+        self.assetId = assetId
+        self.enrollmentId = enrollmentId
+        self.grantId = grantId
+        self.actorMembershipId = actorMembershipId
+        self.enrolledByMembershipId = enrolledByMembershipId
+        self.grantedByMembershipId = grantedByMembershipId
+        self.enrollmentExpiresAtEpochMicroseconds = enrollmentExpiresAtEpochMicroseconds
+        self.enrollmentRevokedAtEpochMicroseconds = enrollmentRevokedAtEpochMicroseconds
+        self.grantExpiresAtEpochMicroseconds = grantExpiresAtEpochMicroseconds
+        self.grantRevokedAtEpochMicroseconds = grantRevokedAtEpochMicroseconds
+        self.capability = capability
+        self.policyVersion = policyVersion
+        self.parameterFormat = parameterFormat
+        self.operation = operation
+        self.servicePort = servicePort
+        self.managementPort = managementPort
+        self.parametersHex = parametersHex
+        self.parametersDigest = parametersDigest
+        self.createdAtEpochMicroseconds = createdAtEpochMicroseconds
+        self.expiresAtEpochMicroseconds = expiresAtEpochMicroseconds
+        self.approvalId = approvalId
+        self.approvedByMembershipId = approvedByMembershipId
+        self.approvalCreatedAtEpochMicroseconds = approvalCreatedAtEpochMicroseconds
+        self.approvalExpiresAtEpochMicroseconds = approvalExpiresAtEpochMicroseconds
+        self.approvalWithdrawnAtEpochMicroseconds = approvalWithdrawnAtEpochMicroseconds
+        self.reviewReservedAtEpochMicroseconds = reviewReservedAtEpochMicroseconds
+    }
+
+
+
+
+}
+
+#if compiler(>=6)
+extension SentinelManagedPlan: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelManagedPlan: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelManagedPlan {
+        return
+            try SentinelManagedPlan(
+                planId: FfiConverterString.read(from: &buf),
+                assetId: FfiConverterString.read(from: &buf),
+                enrollmentId: FfiConverterString.read(from: &buf),
+                grantId: FfiConverterString.read(from: &buf),
+                actorMembershipId: FfiConverterOptionString.read(from: &buf),
+                enrolledByMembershipId: FfiConverterOptionString.read(from: &buf),
+                grantedByMembershipId: FfiConverterOptionString.read(from: &buf),
+                enrollmentExpiresAtEpochMicroseconds: FfiConverterInt64.read(from: &buf),
+                enrollmentRevokedAtEpochMicroseconds: FfiConverterOptionInt64.read(from: &buf),
+                grantExpiresAtEpochMicroseconds: FfiConverterInt64.read(from: &buf),
+                grantRevokedAtEpochMicroseconds: FfiConverterOptionInt64.read(from: &buf),
+                capability: FfiConverterString.read(from: &buf),
+                policyVersion: FfiConverterUInt32.read(from: &buf),
+                parameterFormat: FfiConverterString.read(from: &buf),
+                operation: FfiConverterString.read(from: &buf),
+                servicePort: FfiConverterUInt32.read(from: &buf),
+                managementPort: FfiConverterUInt32.read(from: &buf),
+                parametersHex: FfiConverterString.read(from: &buf),
+                parametersDigest: FfiConverterString.read(from: &buf),
+                createdAtEpochMicroseconds: FfiConverterInt64.read(from: &buf),
+                expiresAtEpochMicroseconds: FfiConverterInt64.read(from: &buf),
+                approvalId: FfiConverterOptionString.read(from: &buf),
+                approvedByMembershipId: FfiConverterOptionString.read(from: &buf),
+                approvalCreatedAtEpochMicroseconds: FfiConverterOptionInt64.read(from: &buf),
+                approvalExpiresAtEpochMicroseconds: FfiConverterOptionInt64.read(from: &buf),
+                approvalWithdrawnAtEpochMicroseconds: FfiConverterOptionInt64.read(from: &buf),
+                reviewReservedAtEpochMicroseconds: FfiConverterOptionInt64.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelManagedPlan, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.planId, into: &buf)
+        FfiConverterString.write(value.assetId, into: &buf)
+        FfiConverterString.write(value.enrollmentId, into: &buf)
+        FfiConverterString.write(value.grantId, into: &buf)
+        FfiConverterOptionString.write(value.actorMembershipId, into: &buf)
+        FfiConverterOptionString.write(value.enrolledByMembershipId, into: &buf)
+        FfiConverterOptionString.write(value.grantedByMembershipId, into: &buf)
+        FfiConverterInt64.write(value.enrollmentExpiresAtEpochMicroseconds, into: &buf)
+        FfiConverterOptionInt64.write(value.enrollmentRevokedAtEpochMicroseconds, into: &buf)
+        FfiConverterInt64.write(value.grantExpiresAtEpochMicroseconds, into: &buf)
+        FfiConverterOptionInt64.write(value.grantRevokedAtEpochMicroseconds, into: &buf)
+        FfiConverterString.write(value.capability, into: &buf)
+        FfiConverterUInt32.write(value.policyVersion, into: &buf)
+        FfiConverterString.write(value.parameterFormat, into: &buf)
+        FfiConverterString.write(value.operation, into: &buf)
+        FfiConverterUInt32.write(value.servicePort, into: &buf)
+        FfiConverterUInt32.write(value.managementPort, into: &buf)
+        FfiConverterString.write(value.parametersHex, into: &buf)
+        FfiConverterString.write(value.parametersDigest, into: &buf)
+        FfiConverterInt64.write(value.createdAtEpochMicroseconds, into: &buf)
+        FfiConverterInt64.write(value.expiresAtEpochMicroseconds, into: &buf)
+        FfiConverterOptionString.write(value.approvalId, into: &buf)
+        FfiConverterOptionString.write(value.approvedByMembershipId, into: &buf)
+        FfiConverterOptionInt64.write(value.approvalCreatedAtEpochMicroseconds, into: &buf)
+        FfiConverterOptionInt64.write(value.approvalExpiresAtEpochMicroseconds, into: &buf)
+        FfiConverterOptionInt64.write(value.approvalWithdrawnAtEpochMicroseconds, into: &buf)
+        FfiConverterOptionInt64.write(value.reviewReservedAtEpochMicroseconds, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelManagedPlan_lift(_ buf: RustBuffer) throws -> SentinelManagedPlan {
+    return try FfiConverterTypeSentinelManagedPlan.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelManagedPlan_lower(_ value: SentinelManagedPlan) -> RustBuffer {
+    return FfiConverterTypeSentinelManagedPlan.lower(value)
+}
+
+
+/**
+ * One bounded newest-first page of managed-plan review evidence.
+ */
+public struct SentinelManagedPlanPage: Equatable, Hashable {
+    /**
+     * The organization this page belongs to.
+     */
+    public var organizationId: String
+    /**
+     * The asset this page belongs to.
+     */
+    public var assetId: String
+    /**
+     * The exact cursor creation time supplied, if any.
+     */
+    public var beforeCreatedAtEpochMicroseconds: Int64?
+    /**
+     * The exact cursor plan id supplied, if any.
+     */
+    public var beforeId: String?
+    /**
+     * The exact row limit honored by the server.
+     */
+    public var limit: UInt32
+    /**
+     * The next cursor creation time.
+     */
+    public var nextBeforeCreatedAtEpochMicroseconds: Int64?
+    /**
+     * The next cursor plan id.
+     */
+    public var nextBeforeId: String?
+    /**
+     * Whether another page exists.
+     */
+    public var hasMore: Bool
+    /**
+     * Rows, newest first.
+     */
+    public var rows: [SentinelManagedPlan]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The organization this page belongs to.
+         */organizationId: String,
+        /**
+         * The asset this page belongs to.
+         */assetId: String,
+        /**
+         * The exact cursor creation time supplied, if any.
+         */beforeCreatedAtEpochMicroseconds: Int64?,
+        /**
+         * The exact cursor plan id supplied, if any.
+         */beforeId: String?,
+        /**
+         * The exact row limit honored by the server.
+         */limit: UInt32,
+        /**
+         * The next cursor creation time.
+         */nextBeforeCreatedAtEpochMicroseconds: Int64?,
+        /**
+         * The next cursor plan id.
+         */nextBeforeId: String?,
+        /**
+         * Whether another page exists.
+         */hasMore: Bool,
+        /**
+         * Rows, newest first.
+         */rows: [SentinelManagedPlan]) {
+        self.organizationId = organizationId
+        self.assetId = assetId
+        self.beforeCreatedAtEpochMicroseconds = beforeCreatedAtEpochMicroseconds
+        self.beforeId = beforeId
+        self.limit = limit
+        self.nextBeforeCreatedAtEpochMicroseconds = nextBeforeCreatedAtEpochMicroseconds
+        self.nextBeforeId = nextBeforeId
+        self.hasMore = hasMore
+        self.rows = rows
+    }
+
+
+
+
+}
+
+#if compiler(>=6)
+extension SentinelManagedPlanPage: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelManagedPlanPage: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelManagedPlanPage {
+        return
+            try SentinelManagedPlanPage(
+                organizationId: FfiConverterString.read(from: &buf),
+                assetId: FfiConverterString.read(from: &buf),
+                beforeCreatedAtEpochMicroseconds: FfiConverterOptionInt64.read(from: &buf),
+                beforeId: FfiConverterOptionString.read(from: &buf),
+                limit: FfiConverterUInt32.read(from: &buf),
+                nextBeforeCreatedAtEpochMicroseconds: FfiConverterOptionInt64.read(from: &buf),
+                nextBeforeId: FfiConverterOptionString.read(from: &buf),
+                hasMore: FfiConverterBool.read(from: &buf),
+                rows: FfiConverterSequenceTypeSentinelManagedPlan.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelManagedPlanPage, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.organizationId, into: &buf)
+        FfiConverterString.write(value.assetId, into: &buf)
+        FfiConverterOptionInt64.write(value.beforeCreatedAtEpochMicroseconds, into: &buf)
+        FfiConverterOptionString.write(value.beforeId, into: &buf)
+        FfiConverterUInt32.write(value.limit, into: &buf)
+        FfiConverterOptionInt64.write(value.nextBeforeCreatedAtEpochMicroseconds, into: &buf)
+        FfiConverterOptionString.write(value.nextBeforeId, into: &buf)
+        FfiConverterBool.write(value.hasMore, into: &buf)
+        FfiConverterSequenceTypeSentinelManagedPlan.write(value.rows, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelManagedPlanPage_lift(_ buf: RustBuffer) throws -> SentinelManagedPlanPage {
+    return try FfiConverterTypeSentinelManagedPlanPage.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelManagedPlanPage_lower(_ value: SentinelManagedPlanPage) -> RustBuffer {
+    return FfiConverterTypeSentinelManagedPlanPage.lower(value)
+}
+
+
+/**
  * One of the member's organizations, as last read.
  */
 public struct SentinelMembership: Equatable, Hashable {
@@ -79173,6 +79657,31 @@ fileprivate struct FfiConverterSequenceTypeSentinelInvite: FfiConverterRustBuffe
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeSentinelManagedPlan: FfiConverterRustBuffer {
+    typealias SwiftType = [SentinelManagedPlan]
+
+    public static func write(_ value: [SentinelManagedPlan], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSentinelManagedPlan.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelManagedPlan] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SentinelManagedPlan]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSentinelManagedPlan.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeSentinelMembership: FfiConverterRustBuffer {
     typealias SwiftType = [SentinelMembership]
 
@@ -83024,6 +83533,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_offboard_asset() != 36641) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_plan_page() != 16402) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_revoke_enrollment() != 38999) {

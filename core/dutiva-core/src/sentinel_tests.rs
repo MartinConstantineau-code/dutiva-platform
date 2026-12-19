@@ -44,6 +44,8 @@ struct Server {
     managed_audit_rows: Vec<Value>,
     /// A malformed managed-audit export answer when a test injects one.
     managed_audit_export_response: Option<Value>,
+    /// A managed-plan review answer when a test injects one.
+    managed_plan_page_response: Option<Value>,
     /// The fake server's monotonic row revision.
     next_sync_revision: i64,
 }
@@ -233,6 +235,10 @@ fn managed_rpc(s: &mut Server, name: &str, args: &Value) -> Option<Result<Value>
                 Some(Ok(json!(false)))
             }
         }
+        "sentinel_managed_plan_page" => Some(Ok(s
+            .managed_plan_page_response
+            .clone()
+            .unwrap_or(Value::Null))),
         "sentinel_managed_audit_export" => {
             if let Some(response) = &s.managed_audit_export_response {
                 return Some(Ok(response.clone()));
@@ -3205,4 +3211,337 @@ fn managed_audit_export_of_an_empty_chain_is_one_exact_empty_page() {
     assert_eq!(pages[0]["rows"], json!([]));
     assert_eq!(pages[0]["next_after_sequence"], json!(0));
     assert_eq!(pages[0]["has_more"], json!(false));
+}
+
+fn managed_plan_review_parameters() -> String {
+    "DUTIVA-SENTINEL-HOST-FIREWALL-V1\nloopback_service_drop\nservice_port=41001\nmanagement_port=41002\n".to_owned()
+}
+
+fn managed_plan_review_page(org: &str, asset: &str) -> Value {
+    let parameters = managed_plan_review_parameters();
+    let parameters_hex = hex(parameters.as_bytes());
+    let digest = hex(&Sha256::digest(parameters.as_bytes()));
+    json!({
+        "read_version": 1,
+        "organization_id": org,
+        "asset_id": asset,
+        "before_created_at_epoch_microseconds": null,
+        "before_id": null,
+        "limit": 20,
+        "next_before_created_at_epoch_microseconds": 1_800_000_000_000_000_i64,
+        "next_before_id": "11111111-1111-4111-8111-111111111111",
+        "has_more": false,
+        "rows": [{
+            "plan_id": "11111111-1111-4111-8111-111111111111",
+            "asset_id": asset,
+            "enrollment_id": "44444444-4444-4444-8444-444444444444",
+            "grant_id": "55555555-5555-4555-8555-555555555555",
+            "actor_membership_id": "66666666-6666-4666-8666-666666666666",
+            "enrolled_by_membership_id": "77777777-7777-4777-8777-777777777777",
+            "granted_by_membership_id": "88888888-8888-4888-8888-888888888888",
+            "enrollment_expires_at_epoch_microseconds": 1_800_010_000_000_000_i64,
+            "enrollment_revoked_at_epoch_microseconds": null,
+            "grant_expires_at_epoch_microseconds": 1_800_005_000_000_000_i64,
+            "grant_revoked_at_epoch_microseconds": null,
+            "capability": "host_firewall",
+            "policy_version": 1,
+            "parameter_format": "DUTIVA-SENTINEL-HOST-FIREWALL-LOOPBACK-DROP-V1",
+            "parameters_hex": parameters_hex,
+            "parameters_digest": digest,
+            "created_at_epoch_microseconds": 1_800_000_000_000_000_i64,
+            "expires_at_epoch_microseconds": 1_800_000_600_000_000_i64,
+            "approval_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+            "approved_by_membership_id": "99999999-9999-4999-8999-999999999999",
+            "approval_created_at_epoch_microseconds": 1_800_000_000_001_000_i64,
+            "approval_expires_at_epoch_microseconds": 1_800_000_500_000_000_i64,
+            "approval_withdrawn_at_epoch_microseconds": null,
+            "review_reserved_at_epoch_microseconds": 1_800_000_000_002_000_i64,
+        }],
+    })
+}
+
+#[allow(clippy::too_many_lines)] // one table-driven shape/oracle regression
+#[test]
+fn managed_plan_review_page_is_exact_and_fail_closed() {
+    let (fake, core, org) = member("owner");
+    let asset = "33333333-3333-4333-8333-333333333333";
+    let good = managed_plan_review_page(&org, asset);
+    fake.0.lock().unwrap().managed_plan_page_response = Some(good.clone());
+
+    let page = core
+        .sentinel()
+        .sentinel_managed_plan_page(asset, None, None, 20)
+        .unwrap();
+    assert_eq!(page.organization_id, org);
+    assert_eq!(page.asset_id, asset);
+    assert_eq!(page.limit, 20);
+    assert!(!page.has_more);
+    assert_eq!(page.rows.len(), 1);
+    let row = &page.rows[0];
+    assert_eq!(row.plan_id, "11111111-1111-4111-8111-111111111111");
+    assert_eq!(row.capability, "host_firewall");
+    assert_eq!(row.policy_version, 1);
+    assert_eq!(
+        row.parameter_format,
+        "DUTIVA-SENTINEL-HOST-FIREWALL-LOOPBACK-DROP-V1"
+    );
+    assert_eq!(row.operation, "loopback_service_drop");
+    assert_eq!(row.service_port, 41001);
+    assert_eq!(row.management_port, 41002);
+    assert_eq!(
+        row.parameters_digest,
+        hex(&Sha256::digest(managed_plan_review_parameters().as_bytes()))
+    );
+    assert_eq!(
+        row.approval_id.as_deref(),
+        Some("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb")
+    );
+    assert_eq!(
+        row.review_reserved_at_epoch_microseconds,
+        Some(1_800_000_000_002_000)
+    );
+
+    let call = fake
+        .0
+        .lock()
+        .unwrap()
+        .calls
+        .iter()
+        .find(|(name, _)| name == "sentinel_managed_plan_page")
+        .unwrap()
+        .1
+        .clone();
+    assert_eq!(call["p_org"], json!(org));
+    assert_eq!(call["p_asset"], json!(asset));
+    assert_eq!(call["p_before_created_at_epoch_microseconds"], Value::Null);
+    assert_eq!(call["p_before_id"], Value::Null);
+    assert_eq!(call["p_limit"], json!(20));
+
+    let mut tampered = good.clone();
+    tampered["unexpected"] = json!(true);
+    let mut row_tampered = good.clone();
+    row_tampered["rows"][0]["auth_user_id"] = json!(USER);
+    let mut missing_digest = good.clone();
+    missing_digest["rows"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("parameters_digest");
+    let mut wrong_org = good.clone();
+    wrong_org["organization_id"] = json!("44444444-4444-4444-8444-444444444444");
+    let mut uppercase = good.clone();
+    uppercase["rows"][0]["approval_id"] = json!(
+        uppercase["rows"][0]["approval_id"]
+            .as_str()
+            .unwrap()
+            .to_uppercase()
+    );
+    let mut bad_digest = good.clone();
+    bad_digest["rows"][0]["parameters_digest"] = json!("0".repeat(64));
+    let mut uppercase_hex = good.clone();
+    uppercase_hex["rows"][0]["parameters_hex"] = json!(
+        uppercase_hex["rows"][0]["parameters_hex"]
+            .as_str()
+            .unwrap()
+            .to_uppercase()
+    );
+    let mut bad_format = good.clone();
+    bad_format["rows"][0]["parameter_format"] = json!("UNKNOWN");
+    let mut bad_expiry = good.clone();
+    bad_expiry["rows"][0]["expires_at_epoch_microseconds"] = json!(1_800_000_000_000_000_i64);
+    let mut pending_reserved = good.clone();
+    pending_reserved["rows"][0]["approval_id"] = Value::Null;
+    pending_reserved["rows"][0]["approved_by_membership_id"] = Value::Null;
+    pending_reserved["rows"][0]["approval_created_at_epoch_microseconds"] = Value::Null;
+    pending_reserved["rows"][0]["approval_expires_at_epoch_microseconds"] = Value::Null;
+    let mut orphan_withdrawal = good.clone();
+    orphan_withdrawal["rows"][0]["approval_id"] = Value::Null;
+    let mut bad_next = good.clone();
+    bad_next["next_before_id"] = json!("22222222-2222-4222-8222-222222222222");
+    let mut empty_progress = good.clone();
+    empty_progress["rows"] = json!([]);
+    empty_progress["has_more"] = json!(true);
+    empty_progress["next_before_created_at_epoch_microseconds"] = Value::Null;
+    empty_progress["next_before_id"] = Value::Null;
+    let mut bad_limit_echo = good.clone();
+    bad_limit_echo["limit"] = json!(10);
+
+    for (case, bad) in [
+        (1, tampered),
+        (2, row_tampered),
+        (3, missing_digest),
+        (4, wrong_org),
+        (5, uppercase),
+        (6, bad_digest),
+        (7, uppercase_hex),
+        (8, bad_format),
+        (9, bad_expiry),
+        (10, orphan_withdrawal),
+        (11, bad_next),
+        (12, empty_progress),
+        (13, bad_limit_echo),
+        (14, pending_reserved),
+    ] {
+        fake.0.lock().unwrap().managed_plan_page_response = Some(bad);
+        let result = core
+            .sentinel()
+            .sentinel_managed_plan_page(asset, None, None, 20);
+        assert!(result.is_err(), "shape case {case} unexpectedly passed");
+        assert_eq!(
+            refused(result),
+            "bad_managed_plan_page",
+            "shape case {case}"
+        );
+    }
+
+    fake.0.lock().unwrap().managed_plan_page_response = None;
+    assert_eq!(
+        refused(
+            core.sentinel()
+                .sentinel_managed_plan_page(asset, None, None, 20)
+        ),
+        "not_found"
+    );
+    assert_eq!(
+        refused(
+            core.sentinel()
+                .sentinel_managed_plan_page("not-a-uuid", None, None, 20)
+        ),
+        "not_found"
+    );
+    for (case, before_epoch, before_id, limit) in [
+        (1, Some(1), None, 20),
+        (2, None, Some("11111111-1111-4111-8111-111111111111"), 20),
+        (3, Some(1), Some("not-a-uuid"), 20),
+        (
+            4,
+            Some(-1),
+            Some("11111111-1111-4111-8111-111111111111"),
+            20,
+        ),
+        (5, None, None, 0),
+        (6, None, None, 21),
+    ] {
+        let result =
+            core.sentinel()
+                .sentinel_managed_plan_page(asset, before_epoch, before_id, limit);
+        assert_eq!(
+            refused(result),
+            "bad_managed_plan_page",
+            "input case {case}"
+        );
+    }
+}
+
+#[test]
+fn managed_plan_review_cursor_and_ordering_are_exact() {
+    let (fake, core, org) = member("owner");
+    let asset = "33333333-3333-4333-8333-333333333333";
+    let mut empty = managed_plan_review_page(&org, asset);
+    empty["before_created_at_epoch_microseconds"] = json!(1_800_000_000_000_000_i64);
+    empty["before_id"] = json!("11111111-1111-4111-8111-111111111111");
+    empty["limit"] = json!(7);
+    empty["rows"] = json!([]);
+    empty["next_before_created_at_epoch_microseconds"] = Value::Null;
+    empty["next_before_id"] = Value::Null;
+    empty["has_more"] = json!(false);
+    fake.0.lock().unwrap().managed_plan_page_response = Some(empty);
+    let page = core
+        .sentinel()
+        .sentinel_managed_plan_page(
+            asset,
+            Some(1_800_000_000_000_000),
+            Some("11111111-1111-4111-8111-111111111111"),
+            7,
+        )
+        .unwrap();
+    assert_eq!(
+        page.before_created_at_epoch_microseconds,
+        Some(1_800_000_000_000_000)
+    );
+    assert_eq!(
+        page.before_id.as_deref(),
+        Some("11111111-1111-4111-8111-111111111111")
+    );
+    assert_eq!(page.rows.len(), 0);
+    let call = fake
+        .0
+        .lock()
+        .unwrap()
+        .calls
+        .iter()
+        .rfind(|(name, _)| name == "sentinel_managed_plan_page")
+        .unwrap()
+        .1
+        .clone();
+    assert_eq!(
+        call["p_before_created_at_epoch_microseconds"],
+        json!(1_800_000_000_000_000_i64)
+    );
+    assert_eq!(
+        call["p_before_id"],
+        json!("11111111-1111-4111-8111-111111111111")
+    );
+    assert_eq!(call["p_limit"], json!(7));
+
+    let mut ordered = managed_plan_review_page(&org, asset);
+    let older = ordered["rows"][0].clone();
+    let mut newer = older.clone();
+    newer["plan_id"] = json!("22222222-2222-4222-8222-222222222222");
+    newer["created_at_epoch_microseconds"] = json!(1_800_000_000_100_000_i64);
+    ordered["rows"] = json!([newer, older]);
+    ordered["limit"] = json!(20);
+    ordered["next_before_created_at_epoch_microseconds"] = json!(1_800_000_000_000_000_i64);
+    ordered["next_before_id"] = json!("11111111-1111-4111-8111-111111111111");
+    fake.0.lock().unwrap().managed_plan_page_response = Some(ordered.clone());
+    assert_eq!(
+        core.sentinel()
+            .sentinel_managed_plan_page(asset, None, None, 20)
+            .unwrap()
+            .rows
+            .len(),
+        2
+    );
+
+    let mut reversed = ordered.clone();
+    reversed["rows"] = json!([ordered["rows"][1].clone(), ordered["rows"][0].clone()]);
+    let mut same_time_reversed = ordered.clone();
+    same_time_reversed["rows"][0]["created_at_epoch_microseconds"] =
+        json!(1_800_000_000_000_000_i64);
+    same_time_reversed["rows"][1]["created_at_epoch_microseconds"] =
+        json!(1_800_000_000_000_000_i64);
+    same_time_reversed["rows"] = json!([
+        same_time_reversed["rows"][1].clone(),
+        same_time_reversed["rows"][0].clone()
+    ]);
+    for bad in [reversed, same_time_reversed] {
+        fake.0.lock().unwrap().managed_plan_page_response = Some(bad);
+        assert_eq!(
+            refused(
+                core.sentinel()
+                    .sentinel_managed_plan_page(asset, None, None, 20)
+            ),
+            "bad_managed_plan_page"
+        );
+    }
+}
+
+#[test]
+fn managed_plan_review_page_is_admin_only_before_network() {
+    let (fake, core, _org) = member("member");
+    let asset = "33333333-3333-4333-8333-333333333333";
+    assert_eq!(
+        refused(
+            core.sentinel()
+                .sentinel_managed_plan_page(asset, None, None, 20)
+        ),
+        "admin_only"
+    );
+    assert!(
+        fake.0
+            .lock()
+            .unwrap()
+            .calls
+            .iter()
+            .all(|(name, _)| name != "sentinel_managed_plan_page")
+    );
 }

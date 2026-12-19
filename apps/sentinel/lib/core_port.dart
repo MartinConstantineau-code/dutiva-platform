@@ -37,6 +37,8 @@ export 'package:dutiva_bridge/sentinel.dart'
         SentinelInvite,
         SentinelManagedEnrollmentStatus,
         SentinelManagedInvitation,
+        SentinelManagedPlan,
+        SentinelManagedPlanPage,
         SentinelMembership,
         SentinelMemory,
         SentinelOwnModel,
@@ -103,6 +105,16 @@ abstract interface class CorePort {
   /// Terminally reduces managed authority and archives the server-admitted
   /// asset. Never uninstall, rollback, network or execution evidence.
   Future<void> offboardManagedAsset(String assetId);
+
+  /// One bounded newest-first page of exact managed-plan review evidence
+  /// (online). Database evidence only, never command admission, dispatch,
+  /// network, device, rollback or execution proof.
+  Future<SentinelManagedPlanPage> managedPlanPage(
+    String assetId, {
+    int? beforeEpoch,
+    String? beforeId,
+    int limit = 20,
+  });
 
   /// Verified managed-audit evidence pages as JSON (online). Database evidence
   /// only, never network, device, rollback or execution proof.
@@ -294,6 +306,18 @@ class BridgeCore implements CorePort {
   @override
   Future<void> offboardManagedAsset(String assetId) =>
       _core.sentinelManagedOffboardAsset(assetId: assetId);
+  @override
+  Future<SentinelManagedPlanPage> managedPlanPage(
+    String assetId, {
+    int? beforeEpoch,
+    String? beforeId,
+    int limit = 20,
+  }) => _core.sentinelManagedPlanPage(
+    assetId: assetId,
+    beforeEpoch: beforeEpoch,
+    beforeId: beforeId,
+    limit: limit,
+  );
   @override
   Future<String> managedAuditExportJson() => _core.sentinelManagedAuditExportJson();
   @override

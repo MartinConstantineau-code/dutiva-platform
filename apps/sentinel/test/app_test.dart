@@ -217,6 +217,46 @@ SentinelAsset hostAsset(String id, {bool pendingSync = false, String? archivedAt
   pendingSync: pendingSync,
 );
 
+SentinelManagedPlan managedPlan(
+  String assetId,
+  int index, {
+  bool approved = false,
+  bool withdrawn = false,
+}) {
+  final suffix = index.toRadixString(16).padLeft(12, '0');
+  final created = 1800000000000000 - index * 1000;
+  final approvalCreated = approved || withdrawn ? created + 100 : null;
+  return SentinelManagedPlan(
+    planId: '00000000-0000-4000-8000-$suffix',
+    assetId: assetId,
+    enrollmentId: '44444444-4444-4444-8444-444444444444',
+    grantId: '55555555-5555-4555-8555-555555555555',
+    actorMembershipId: '66666666-6666-4666-8666-666666666666',
+    enrolledByMembershipId: '77777777-7777-4777-8777-777777777777',
+    grantedByMembershipId: '88888888-8888-4888-8888-888888888888',
+    enrollmentExpiresAtEpochMicroseconds: created + 100000000,
+    grantExpiresAtEpochMicroseconds: created + 90000000,
+    capability: 'host_firewall',
+    policyVersion: 1,
+    parameterFormat: 'DUTIVA-SENTINEL-HOST-FIREWALL-LOOPBACK-DROP-V1',
+    operation: 'loopback_service_drop',
+    servicePort: 41000 + index,
+    managementPort: 42000 + index,
+    parametersHex: '4455544956',
+    parametersDigest: 'ab' * 32,
+    createdAtEpochMicroseconds: created,
+    expiresAtEpochMicroseconds: created + 600000000,
+    approvalId: approved || withdrawn ? 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' : null,
+    approvedByMembershipId: approved || withdrawn ? '99999999-9999-4999-8999-999999999999' : null,
+    approvalCreatedAtEpochMicroseconds: approvalCreated,
+    approvalExpiresAtEpochMicroseconds: approvalCreated == null
+        ? null
+        : approvalCreated + 500000000,
+    approvalWithdrawnAtEpochMicroseconds: withdrawn ? created + 200 : null,
+    reviewReservedAtEpochMicroseconds: approved || withdrawn ? created + 150 : null,
+  );
+}
+
 void main() {
   group('the shell', () {
     testWidgets('a phone has the bottom bar with the five destinations, each empty', (
@@ -489,6 +529,68 @@ void main() {
       expect(find.byKey(const ValueKey('managed-start')), findsOneWidget);
     });
 
+    testWidgets('managed plan review shows exact evidence and pages earlier rows', (tester) async {
+      final core = busy();
+      core.assetList.add(hostAsset('h1'));
+      core.managedPlanRows['h1'] = [for (var i = 0; i < 21; i++) managedPlan('h1', i)];
+      await pumpApp(tester, core: core, size: laptop, theme: ThemeMode.dark);
+      await goTo(tester, SentinelCommon.estate);
+      await tap(tester, 'asset-h1');
+      expect(find.text(SentinelEstate.managedPlanReview.en), findsOneWidget);
+      expect(find.textContaining('not command admission'), findsOneWidget);
+      expect(find.text(SentinelEstate.managedPlanStates['pending']!.en), findsWidgets);
+      expect(find.textContaining('TCP port 41000'), findsOneWidget);
+      expect(find.textContaining('preserve management TCP port 42000'), findsOneWidget);
+      expect(find.textContaining('Policy host_firewall, version 1'), findsWidgets);
+      expect(find.textContaining('DUTIVA-SENTINEL-HOST-FIREWALL-LOOPBACK-DROP-V1'), findsWidgets);
+      expect(find.textContaining('Plan recorded'), findsWidgets);
+      expect(find.textContaining('Plan expires'), findsWidgets);
+      expect(find.textContaining('Enrollment expires'), findsWidgets);
+      expect(find.textContaining('Grant expires'), findsWidgets);
+      expect(find.text('00000000-0000-4000-8000-000000000000'), findsWidgets);
+      expect(find.text('ab' * 32), findsWidgets);
+      expect(find.textContaining('TCP port 41020'), findsNothing);
+      await reach(tester, find.byKey(const ValueKey('managed-plans-more')));
+      await tap(tester, 'managed-plans-more');
+      await endOfPage(tester);
+      expect(find.textContaining('TCP port 41020'), findsOneWidget);
+      expect(core.calls.where((call) => call == 'managed-plan-page').length, 2);
+    });
+
+    testWidgets('managed plan review failure is exact and recovers', (tester) async {
+      final core = busy()..failManagedPlanPage = true;
+      core.assetList.add(hostAsset('h1'));
+      await pumpApp(tester, core: core);
+      await goTo(tester, SentinelCommon.estate);
+      await tap(tester, 'asset-h1');
+      expect(find.text(SentinelRules.codes['bad_managed_plan_page']!.en), findsOneWidget);
+      expect(find.text(SentinelEstate.managedPlanNone.en), findsNothing);
+      core.failManagedPlanPage = false;
+      core.managedPlanRows['h1'] = [managedPlan('h1', 0)];
+      await tap(tester, 'managed-plans-check-again');
+      expect(find.text(SentinelRules.codes['bad_managed_plan_page']!.en), findsNothing);
+      expect(find.textContaining('TCP port 41000'), findsOneWidget);
+    });
+
+    testWidgets('managed plan approval evidence shows withdrawn and approved states', (
+      tester,
+    ) async {
+      final core = busy();
+      core.assetList.add(hostAsset('h1'));
+      core.managedPlanRows['h1'] = [
+        managedPlan('h1', 0, approved: true),
+        managedPlan('h1', 1, withdrawn: true),
+      ];
+      await pumpApp(tester, core: core);
+      await goTo(tester, SentinelCommon.estate);
+      await tap(tester, 'asset-h1');
+      expect(find.text(SentinelEstate.managedPlanStates['approved']!.en), findsOneWidget);
+      expect(find.text(SentinelEstate.managedPlanStates['withdrawn']!.en), findsOneWidget);
+      expect(find.textContaining('Approval expires'), findsWidgets);
+      expect(find.textContaining('Approval withdrawn Jan'), findsOneWidget);
+      expect(find.textContaining('Reserved for review'), findsWidgets);
+    });
+
     testWidgets('a changed managed state refreshes instead of staying actionable', (tester) async {
       final core = busy();
       core.assetList.add(hostAsset('h1'));
@@ -603,15 +705,16 @@ void main() {
       await goTo(tester, SentinelCommon.estate);
       await tap(tester, 'show-archived');
       await tap(tester, 'asset-h1');
+      expect(find.byKey(const ValueKey('managed-offboard')), findsOneWidget);
       await reach(tester, find.byKey(const ValueKey('archive')));
       expect(find.byKey(const ValueKey('archive')), findsOneWidget);
       expect(find.text(SentinelEstate.unarchive.en), findsOneWidget);
-      expect(find.byKey(const ValueKey('managed-offboard')), findsOneWidget);
     });
 
     testWidgets('managed enrollment is bilingual', (tester) async {
       final core = busy();
       core.assetList.add(hostAsset('h1'));
+      core.managedPlanRows['h1'] = [managedPlan('h1', 0)];
       await pumpApp(tester, core: core, french: true);
       await goTo(tester, SentinelCommon.estate, french: true);
       await tap(tester, 'asset-h1');
@@ -619,6 +722,10 @@ void main() {
       expect(find.text(SentinelEstate.managedStart.fr), findsOneWidget);
       expect(find.text(SentinelEstate.managedOffboard.fr), findsOneWidget);
       expect(find.text(SentinelEstate.managedEnrollmentStates['none']!.fr), findsOneWidget);
+      await reach(tester, find.text(SentinelEstate.managedPlanReview.fr));
+      expect(find.text(SentinelEstate.managedPlanReview.fr), findsOneWidget);
+      expect(find.textContaining('port TCP 41000'), findsOneWidget);
+      expect(find.text(SentinelEstate.managedPlanStates['pending']!.fr), findsOneWidget);
     });
 
     testWidgets('managed enrollment is hidden from an ordinary member', (tester) async {
@@ -628,6 +735,8 @@ void main() {
       await goTo(tester, SentinelCommon.estate);
       await tap(tester, 'asset-h1');
       expect(find.text(SentinelEstate.managedProtection.en), findsNothing);
+      expect(find.text(SentinelEstate.managedPlanReview.en), findsNothing);
+      expect(core.calls, isNot(contains('managed-plan-page')));
     });
 
     testWidgets('managed enrollment is hidden for an unsupported asset kind', (tester) async {

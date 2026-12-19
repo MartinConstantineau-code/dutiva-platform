@@ -116,6 +116,11 @@ class FakeCore extends LocalCore {
   /// The server-side managed-authority states the test has established.
   final managedStatuses = <String, SentinelManagedEnrollmentStatus>{};
 
+  /// Exact managed-plan review rows by asset, newest first or not; the fake
+  /// server orders them the way the backend contract does.
+  final managedPlanRows = <String, List<SentinelManagedPlan>>{};
+  bool failManagedPlanPage = false;
+
   /// Make the post-invitation reread fail, after the one-time secret exists.
   bool failManagedStatusAfterInvite = false;
   bool _managedStatusFails = false;
@@ -369,6 +374,46 @@ class FakeCore extends LocalCore {
     online();
     if (!email.contains('@')) throw refuse('bad_email');
     inviteList.add(SentinelInvite(id: newId(), email: email.trim().toLowerCase(), role: role));
+  }
+
+  @override
+  Future<SentinelManagedPlanPage> managedPlanPage(
+    String assetId, {
+    int? beforeEpoch,
+    String? beforeId,
+    int limit = 20,
+  }) async {
+    online();
+    calls.add('managed-plan-page');
+    if (!manages) throw refuse('admin_only');
+    if (failManagedPlanPage) throw refuse('bad_managed_plan_page');
+    final rows = List<SentinelManagedPlan>.of(managedPlanRows[assetId] ?? const []);
+    rows.sort((a, b) {
+      final created = b.createdAtEpochMicroseconds.compareTo(a.createdAtEpochMicroseconds);
+      return created != 0 ? created : b.planId.compareTo(a.planId);
+    });
+    var start = 0;
+    if (beforeEpoch != null && beforeId != null) {
+      final at = rows.indexWhere(
+        (row) =>
+            row.createdAtEpochMicroseconds < beforeEpoch ||
+            (row.createdAtEpochMicroseconds == beforeEpoch && row.planId.compareTo(beforeId) < 0),
+      );
+      start = at < 0 ? rows.length : at;
+    }
+    final pageRows = rows.skip(start).take(limit).toList();
+    final last = pageRows.lastOrNull;
+    return SentinelManagedPlanPage(
+      organizationId: organization ?? 'org',
+      assetId: assetId,
+      beforeCreatedAtEpochMicroseconds: beforeEpoch,
+      beforeId: beforeId,
+      limit: limit,
+      nextBeforeCreatedAtEpochMicroseconds: last?.createdAtEpochMicroseconds,
+      nextBeforeId: last?.planId,
+      hasMore: start + pageRows.length < rows.length,
+      rows: pageRows,
+    );
   }
 
   String managedAuditExport = '[]';

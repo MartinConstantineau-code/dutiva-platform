@@ -108,7 +108,22 @@ rollback or execution. Ordinary members, unsupported asset kinds and assets
 still waiting for their first server admission do not see the control surface;
 a state changed underneath the screen is reread instead of remaining
 actionable. An asset is enrollable only when its organization is
-not pending deletion and the asset is an unarchived host or device. Generated
+not pending deletion and the asset is an unarchived host or device.
+
+The same asset screen has a separate managed-plan review card for owners and
+admins. Through the product core it reads bounded newest-first keyset pages of
+the exact plan rows the backend exposes: typed loopback-service-drop operation
+and distinct service/management ports, capability and policy version, exact
+parameter digest, plan/approval expiry, withdrawal, review reservation, and
+enrollment/grant revocation evidence. The core verifies the response's exact
+ten-field page shape and 24-field row shape, cursor echo, row ordering,
+canonical hexadecimal parameter bytes, SHA-256 digest binding and the one
+currently defined typed parameter format before any row reaches the screen; a
+tampered or unknown shape is refused as `bad_managed_plan_page`. Earlier pages
+load only through the exact server cursor. The copy states that these are
+database review records: not command admission, network delivery, device
+execution or rollback proof. Ordinary members, unsupported asset kinds and
+assets still waiting for first server admission do not see the card. Generated
 Flutter bridge and UniFFI surfaces carry the same product methods under the
 binding-parity rule.
 

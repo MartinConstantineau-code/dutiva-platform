@@ -4290,6 +4290,51 @@ mod tests {
     #[cfg(feature = "sentinel")]
     #[test]
     #[ignore = "needs Sentinel's disposable PostgreSQL/PostgREST harness"]
+    fn sentinel_live_managed_plan_page() {
+        let core = sentinel_live_core();
+        let asset_id = std::env::var("SENTINEL_LIVE_ASSET").expect("SENTINEL_LIVE_ASSET");
+        let first = core
+            .sentinel_managed_plan_page(&asset_id, None, None, 1)
+            .unwrap();
+        assert!(first.has_more);
+        assert_eq!(first.rows.len(), 1);
+        let pending = &first.rows[0];
+        assert_eq!(pending.plan_id, "00000000-0000-0000-0000-0000000000c2");
+        assert_eq!(pending.operation, "loopback_service_drop");
+        assert_eq!(
+            (pending.service_port, pending.management_port),
+            (43111, 43112)
+        );
+        assert_eq!(pending.capability, "host_firewall");
+        assert_eq!(pending.policy_version, 1);
+        assert!(pending.approval_id.is_none());
+        assert!(pending.review_reserved_at_epoch_microseconds.is_none());
+        let cursor_epoch = first.next_before_created_at_epoch_microseconds.unwrap();
+        let cursor_id = first.next_before_id.clone().unwrap();
+        let second = core
+            .sentinel_managed_plan_page(&asset_id, Some(cursor_epoch), Some(&cursor_id), 1)
+            .unwrap();
+        assert!(!second.has_more);
+        assert_eq!(second.rows.len(), 1);
+        let approved = &second.rows[0];
+        assert_eq!(approved.plan_id, "00000000-0000-0000-0000-0000000000c1");
+        assert_eq!(approved.operation, "loopback_service_drop");
+        assert_eq!(
+            (approved.service_port, approved.management_port),
+            (43101, 43102)
+        );
+        assert_eq!(
+            approved.approval_id.as_deref(),
+            Some("00000000-0000-0000-0000-0000000000d1")
+        );
+        assert!(approved.approval_withdrawn_at_epoch_microseconds.is_none());
+        assert!(approved.review_reserved_at_epoch_microseconds.is_some());
+        println!("SENTINEL_LIVE_PLAN_PAGE_CORE_PASSED");
+    }
+
+    #[cfg(feature = "sentinel")]
+    #[test]
+    #[ignore = "needs Sentinel's disposable PostgreSQL/PostgREST harness"]
     fn sentinel_live_managed_enrollment_revocation() {
         let core = sentinel_live_core();
         let asset_id = std::env::var("SENTINEL_LIVE_ASSET").expect("SENTINEL_LIVE_ASSET");
