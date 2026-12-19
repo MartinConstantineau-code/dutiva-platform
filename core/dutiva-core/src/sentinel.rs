@@ -116,8 +116,9 @@ fn managed_time(value: Option<String>) -> Result<Option<String>> {
     }
 }
 
-const MANAGED_STATUS_KEYS: [&str; 7] = [
+const MANAGED_STATUS_KEYS: [&str; 8] = [
     "enrollable",
+    "offboarded",
     "enrollment_state",
     "enrollment_id",
     "enrollment_expires_at",
@@ -137,6 +138,10 @@ fn managed_enrollment_status_value(value: &Value) -> Result<SentinelManagedEnrol
     }
     let enrollable = obj
         .get("enrollable")
+        .and_then(Value::as_bool)
+        .ok_or_else(bad_managed_status)?;
+    let offboarded = obj
+        .get("offboarded")
         .and_then(Value::as_bool)
         .ok_or_else(bad_managed_status)?;
     let enrollment_state = managed_string(obj, "enrollment_state")?.to_owned();
@@ -175,6 +180,7 @@ fn managed_enrollment_status_value(value: &Value) -> Result<SentinelManagedEnrol
     }
     Ok(SentinelManagedEnrollmentStatus {
         enrollable,
+        offboarded,
         enrollment_state,
         enrollment_id: enrollment_id.map(managed_uuid).transpose()?,
         enrollment_expires_at,
@@ -242,6 +248,9 @@ impl SentinelMembership {
 pub struct SentinelManagedEnrollmentStatus {
     /// Whether this asset may enroll now (a live host or device).
     pub enrollable: bool,
+    /// Whether terminal database-authority offboarding has been recorded.
+    /// This is not uninstall, device, network or execution evidence.
+    pub offboarded: bool,
     /// `none`, `active`, `expired` or `revoked`.
     pub enrollment_state: String,
     /// The active enrollment withdrawal identifier, when one may be withdrawn.
@@ -1904,6 +1913,35 @@ impl SentinelCoreRef<'_> {
         } else {
             Err(invalid("managed_state_changed"))
         }
+    }
+
+    /// Offboards a host or device from managed authority (online). The server
+    /// archives the asset terminally, withdraws outstanding invitations and
+    /// revokes enrollments. This is database-authority reduction only: it is
+    /// not uninstall, compromise recovery, network delivery, device stop,
+    /// rollback, dispatch, execution, data-access or connectivity evidence.
+    /// A repeated call is exact; after the first success the server-visible
+    /// estate is read back so the local archive marker is the server's row.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`, `not_found`,
+    /// `managed_state_changed`); a sync or remote error. When reconciliation
+    /// fails after the server accepted offboarding, calling this again is the
+    /// exact retry.
+    pub(crate) fn sentinel_managed_offboard_asset(&self, asset_id: &str) -> Result<()> {
+        let m = self.sentinel_admin()?;
+        let asset_id = managed_input_uuid(asset_id)?;
+        let out = self.sentinel_rpc(
+            "sentinel_managed_offboard_asset",
+            &json!({
+                "p_org": m.organization_id,
+                "p_asset": asset_id,
+            }),
+        )?;
+        if out.as_bool() != Some(true) {
+            return Err(invalid("managed_state_changed"));
+        }
+        self.core.sync().map(|_| ())
     }
 
     /// How far the organization lets Vigil go, kind by kind (ADR-0034).

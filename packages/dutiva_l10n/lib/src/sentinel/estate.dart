@@ -239,6 +239,20 @@ abstract final class SentinelEstate {
     'Revoke this enrollment? Sentinel’s authority record will refuse its future use and withdraw waiting invitations. This does not uninstall anything or undo anything already done.',
     'Révoquer cette inscription? Le registre d’autorisation de Sentinel refusera son utilisation future et retirera les invitations en attente. Cela ne désinstalle rien et n’annule rien de ce qui a déjà été fait.',
   );
+  static const managedOffboard = Msg(
+    'Offboard asset',
+    'Retirer l’actif de la gestion',
+  ); // [FR self-authored]
+  static const managedOffboardBody = Msg(
+    // [FR self-authored]
+    'Offboard this asset? Sentinel’s authority record will archive it terminally, withdraw waiting invitations, and revoke enrollments. The record cannot be reopened. This does not uninstall anything, recover the asset, or change the network or device.',
+    'Retirer cet actif de la gestion? Le registre d’autorisation de Sentinel l’archivera définitivement, retirera les invitations en attente et révoquera les inscriptions. Le registre ne peut pas être rouvert. Cela ne désinstalle rien, ne restaure pas l’actif et ne change ni le réseau ni l’appareil.',
+  );
+  static const managedOffboarded = Msg(
+    // [FR self-authored]
+    'This asset is offboarded. Its authority record is terminal and cannot be reopened. Nothing was uninstalled.',
+    'Cet actif est retiré de la gestion. Son registre d’autorisation est définitif et ne peut pas être rouvert. Rien n’a été désinstallé.',
+  );
   static const managedTokenOnce = Msg(
     // [FR self-authored]
     'Copy this invitation secret now for a device enrollment client. It is shown once and is never saved by this app.',

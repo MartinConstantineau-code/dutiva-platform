@@ -3,6 +3,11 @@
 Date: 2026-12-19
 Status: disposable PostgreSQL/PostgREST/core and widget validation; no production migration, deployment, device agent, managed execution or merge
 
+> Later extension: validation 0107 adds terminal managed-asset offboarding.
+> The status snapshot is now eight reviewed fields, not seven, because
+> migration 0062 adds `offboarded`. Read the seven-field statements below as
+> this slice's point-in-time evidence, not the final status semantics.
+
 ## Evidence gap and reproduced failure
 
 Validation 0105 proved only the backend read model. The product still had no

@@ -210,6 +210,24 @@ fn managed_rpc(s: &mut Server, name: &str, args: &Value) -> Option<Result<Value>
         "sentinel_managed_revoke_enrollment" => Some(Ok(json!(
             args["p_enrollment"].as_str() != Some("00000000-0000-4000-8000-000000000bad")
         ))),
+        "sentinel_managed_offboard_asset" => {
+            let asset = args["p_asset"].as_str().unwrap_or_default();
+            let found = s
+                .tables
+                .get_mut("sentinel_assets")
+                .and_then(|rows| rows.get_mut(asset));
+            if let Some(row) = found {
+                let unarchived = row.get("archived_at").is_none_or(Value::is_null);
+                if unarchived {
+                    s.next_sync_revision += 1;
+                    row["archived_at"] = json!("2026-12-20T12:00:00Z");
+                    row["sync_revision"] = json!(s.next_sync_revision);
+                }
+                Some(Ok(json!(true)))
+            } else {
+                Some(Ok(json!(false)))
+            }
+        }
         _ => None,
     }
 }
@@ -588,6 +606,7 @@ fn the_door_makes_an_organization_and_its_creator_owns_it() {
 fn empty_managed_status() -> Value {
     json!({
         "enrollable": true,
+        "offboarded": false,
         "enrollment_state": "none",
         "enrollment_id": null,
         "enrollment_expires_at": null,
@@ -602,6 +621,7 @@ fn assert_bad_managed_status_shapes(fake: &Fake, core: &Core, asset: &str, invit
         json!({"enrollable": true}),
         json!({
             "enrollable": true,
+            "offboarded": false,
             "enrollment_state": "active",
             "enrollment_id": null,
             "enrollment_expires_at": null,
@@ -611,6 +631,7 @@ fn assert_bad_managed_status_shapes(fake: &Fake, core: &Core, asset: &str, invit
         }),
         json!({
             "enrollable": true,
+            "offboarded": false,
             "enrollment_state": "unknown",
             "enrollment_id": null,
             "enrollment_expires_at": null,
@@ -620,6 +641,7 @@ fn assert_bad_managed_status_shapes(fake: &Fake, core: &Core, asset: &str, invit
         }),
         json!({
             "enrollable": true,
+            "offboarded": false,
             "enrollment_state": "none",
             "enrollment_id": null,
             "enrollment_expires_at": null,
@@ -630,6 +652,7 @@ fn assert_bad_managed_status_shapes(fake: &Fake, core: &Core, asset: &str, invit
         }),
         json!({
             "enrollable": true,
+            "offboarded": false,
             "enrollment_state": "none",
             "enrollment_id": null,
             "enrollment_expires_at": null,
@@ -674,6 +697,7 @@ fn managed_enrollment_control_is_exact_and_fail_closed() {
         .sentinel_managed_enrollment_status(asset)
         .unwrap();
     assert!(read.enrollable);
+    assert!(!read.offboarded);
     assert_eq!(read.enrollment_state, "active");
     assert_eq!(read.enrollment_id.as_deref(), Some(enrollment));
     assert_eq!(
@@ -814,6 +838,10 @@ fn managed_enrollment_control_is_admin_only_before_the_network() {
             core.sentinel()
                 .sentinel_managed_revoke_enrollment(asset, "44444444-4444-4444-8444-444444444444")
         ),
+        "admin_only"
+    );
+    assert_eq!(
+        refused(core.sentinel().sentinel_managed_offboard_asset(asset)),
         "admin_only"
     );
     assert!(
@@ -2798,4 +2826,81 @@ mod assistant {
             crate::agent::Level::Prepare
         );
     }
+}
+
+#[test]
+fn managed_offboarding_is_exact_and_reconciles_local_state() {
+    let (fake, core, org) = member("owner");
+    let asset = core
+        .sentinel()
+        .sentinel_save_asset(&SentinelAsset {
+            kind: "host".into(),
+            identifier: "203.0.113.8".into(),
+            criticality: "standard".into(),
+            ..SentinelAsset::default()
+        })
+        .unwrap();
+    core.sync().unwrap();
+    core.sentinel()
+        .sentinel_managed_offboard_asset(&asset)
+        .unwrap();
+    assert!(
+        core.sentinel()
+            .sentinel_asset(&asset)
+            .unwrap()
+            .archived_at
+            .is_some()
+    );
+    core.sentinel()
+        .sentinel_managed_offboard_asset(&asset)
+        .unwrap();
+    assert_eq!(
+        refused(
+            core.sentinel()
+                .sentinel_managed_offboard_asset("33333333-3333-4333-8333-333333333333")
+        ),
+        "managed_state_changed"
+    );
+
+    // If the first authority reduction succeeds but reconciliation is lost,
+    // calling the same offboarding action again is the exact retry.
+    let retry_asset = core
+        .sentinel()
+        .sentinel_save_asset(&SentinelAsset {
+            kind: "host".into(),
+            identifier: "203.0.113.9".into(),
+            criticality: "standard".into(),
+            ..SentinelAsset::default()
+        })
+        .unwrap();
+    core.sync().unwrap();
+    core.sentinel()
+        .sentinel_save_watch_item(&SentinelWatchItem {
+            kind: "keyword".into(),
+            value: "lost-offboarding-reconciliation".into(),
+            ..SentinelWatchItem::default()
+        })
+        .unwrap();
+    fake.0.lock().unwrap().drop_row_sync_response = true;
+    let first = core
+        .sentinel()
+        .sentinel_managed_offboard_asset(&retry_asset);
+    assert!(matches!(first, Err(CoreError::Offline)));
+    core.sentinel()
+        .sentinel_managed_offboard_asset(&retry_asset)
+        .unwrap();
+    assert!(
+        core.sentinel()
+            .sentinel_asset(&retry_asset)
+            .unwrap()
+            .archived_at
+            .is_some()
+    );
+    let calls = fake.0.lock().unwrap().calls.clone();
+    let call = calls
+        .iter()
+        .find(|(name, _)| name == "sentinel_managed_offboard_asset")
+        .unwrap();
+    assert_eq!(call.1["p_org"], json!(org));
+    assert_eq!(call.1["p_asset"], json!(asset));
 }

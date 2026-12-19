@@ -132,6 +132,7 @@ class FakeCore extends LocalCore {
           asset != null &&
           (asset.kind == 'host' || asset.kind == 'device') &&
           asset.archivedAt == null,
+      offboarded: false,
       enrollmentState: 'none',
       invitationState: 'none',
     );
@@ -147,6 +148,7 @@ class FakeCore extends LocalCore {
     String? invitationExpiresAt,
   }) => SentinelManagedEnrollmentStatus(
     enrollable: before.enrollable,
+    offboarded: before.offboarded,
     enrollmentState: enrollmentState ?? before.enrollmentState,
     enrollmentId: enrollmentId,
     enrollmentExpiresAt: enrollmentExpiresAt,
@@ -215,10 +217,51 @@ class FakeCore extends LocalCore {
     final invitationWithdrawn = before.invitationState == 'outstanding';
     managedStatuses[assetId] = SentinelManagedEnrollmentStatus(
       enrollable: before.enrollable,
+      offboarded: before.offboarded,
       enrollmentState: 'revoked',
       invitationState: invitationWithdrawn ? 'withdrawn' : before.invitationState,
       invitationId: invitationWithdrawn ? null : before.invitationId,
       invitationExpiresAt: invitationWithdrawn ? null : before.invitationExpiresAt,
+    );
+  }
+
+  @override
+  Future<void> offboardManagedAsset(String assetId) async {
+    online();
+    if (!manages) throw refuse('admin_only');
+    final index = assetList.indexWhere((x) => x.id == assetId);
+    final before = managedStatuses[assetId] ?? _managedEmpty(assetId);
+    if (index < 0) throw refuse('managed_state_changed');
+    final asset = assetList[index];
+    if (asset.kind != 'host' && asset.kind != 'device') throw refuse('managed_state_changed');
+    if (before.offboarded) return;
+    managedStatuses[assetId] = SentinelManagedEnrollmentStatus(
+      enrollable: false,
+      offboarded: true,
+      enrollmentState: before.enrollmentState == 'active' ? 'revoked' : before.enrollmentState,
+      invitationState: before.invitationState == 'outstanding'
+          ? 'withdrawn'
+          : before.invitationState,
+      invitationId: before.invitationState == 'outstanding' ? null : before.invitationId,
+      invitationExpiresAt: before.invitationState == 'outstanding'
+          ? null
+          : before.invitationExpiresAt,
+    );
+    assetList[index] = SentinelAsset(
+      id: asset.id,
+      kind: asset.kind,
+      identifier: asset.identifier,
+      verification: asset.verification,
+      criticality: asset.criticality,
+      stack: asset.stack,
+      probeMaxTier: asset.probeMaxTier,
+      probePorts: asset.probePorts,
+      internal: asset.internal,
+      tags: asset.tags,
+      note: asset.note,
+      source: asset.source,
+      archivedAt: nowIso(),
+      pendingSync: false,
     );
   }
 

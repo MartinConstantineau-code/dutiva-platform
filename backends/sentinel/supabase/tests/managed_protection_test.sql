@@ -745,6 +745,7 @@ select pg_temp.eq(public.sentinel_managed_enrollment_status(:'maple','00000000-0
 select pg_temp.eq(public.sentinel_managed_enrollment_status(:'maple',:'host'),
   pg_catalog.jsonb_build_object(
     'enrollable',true,
+    'offboarded',false,
     'enrollment_state','none',
     'enrollment_id',null::text,
     'enrollment_expires_at',null::timestamptz,
@@ -766,7 +767,7 @@ update public.organizations set deletion_requested_at=null where id=:'maple';
 set role authenticated;
 select pg_temp.as_user(:'ada');
 select pg_temp.eq((select count(*)::int from jsonb_each(
-    public.sentinel_managed_enrollment_status(:'maple',:'host'))), 7,
+    public.sentinel_managed_enrollment_status(:'maple',:'host'))), 8,
   'managed enrollment status has exactly its reviewed fields');
 select pg_temp.eq((select count(*)::int from jsonb_each(
     public.sentinel_managed_enrollment_status(:'maple',:'host'))
@@ -3863,6 +3864,14 @@ select pg_temp.eq((select offboarded_by_membership::text from public.sentinel_ma
 select pg_temp.eq((select archived_at is not null from public.sentinel_assets
   where organization_id=:'maple' and id=:'offboard_host'), true,
   'offboarding archives the managed asset');
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select pg_temp.eq((public.sentinel_managed_enrollment_status(:'maple',:'offboard_host'))->>'offboarded',
+  'true', 'managed status reports terminal offboarding');
+select pg_temp.eq((public.sentinel_managed_enrollment_status(:'maple',:'offboard_host'))->>'enrollable',
+  'false', 'an offboarded asset is not enrollable');
+reset role;
+select pg_temp.as_user('');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_enrollment_revocations
   where organization_id=:'maple' and asset_id=:'offboard_host'
     and enrollment_id=:'offboard_enrollment'), 1,

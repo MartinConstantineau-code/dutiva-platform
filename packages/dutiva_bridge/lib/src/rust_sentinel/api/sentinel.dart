@@ -236,6 +236,9 @@ abstract class SentinelCore implements RustOpaqueInterface {
   /// Mints a one-use managed-enrollment invitation (online). Its secret is returned once and never persisted.
   Future<SentinelManagedInvitation> sentinelManagedInvite({required String assetId});
 
+  /// Offboards a host or device from managed authority (online). Terminal database-authority reduction only; never uninstall, rollback, network delivery, device or execution evidence.
+  Future<void> sentinelManagedOffboardAsset({required String assetId});
+
   /// Revokes an active managed enrollment (online). Authority reduction only; never uninstall, rollback or device evidence.
   Future<void> sentinelManagedRevokeEnrollment({
     required String assetId,
@@ -1531,6 +1534,9 @@ class SentinelManagedEnrollmentStatus {
   /// Whether this asset may enroll now.
   final bool enrollable;
 
+  /// Whether terminal database-authority offboarding has been recorded.
+  final bool offboarded;
+
   /// `none`, `active`, `expired` or `revoked`.
   final String enrollmentState;
 
@@ -1551,6 +1557,7 @@ class SentinelManagedEnrollmentStatus {
 
   const SentinelManagedEnrollmentStatus({
     required this.enrollable,
+    required this.offboarded,
     required this.enrollmentState,
     this.enrollmentId,
     this.enrollmentExpiresAt,
@@ -1562,6 +1569,7 @@ class SentinelManagedEnrollmentStatus {
   @override
   int get hashCode =>
       enrollable.hashCode ^
+      offboarded.hashCode ^
       enrollmentState.hashCode ^
       enrollmentId.hashCode ^
       enrollmentExpiresAt.hashCode ^
@@ -1575,6 +1583,7 @@ class SentinelManagedEnrollmentStatus {
       other is SentinelManagedEnrollmentStatus &&
           runtimeType == other.runtimeType &&
           enrollable == other.enrollable &&
+          offboarded == other.offboarded &&
           enrollmentState == other.enrollmentState &&
           enrollmentId == other.enrollmentId &&
           enrollmentExpiresAt == other.enrollmentExpiresAt &&

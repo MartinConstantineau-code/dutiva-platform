@@ -63,6 +63,7 @@
 \ir ../migrations/0059_managed_asset_offboarding.sql
 \ir ../migrations/0060_managed_enrollment_status.sql
 \ir ../migrations/0061_managed_status_enrollable.sql
+\ir ../migrations/0062_managed_status_offboarded.sql
 
 do $$ begin
   create role authenticator login password 'postgrest-local' noinherit;

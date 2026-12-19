@@ -71,6 +71,15 @@ Future<void> reach(WidgetTester tester, Finder f) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> endOfPage(WidgetTester tester) async {
+  final list = find.byType(ListView).hitTestable().first;
+  final scrollable = tester.state<ScrollableState>(
+    find.descendant(of: list, matching: find.byType(Scrollable)).first,
+  );
+  scrollable.position.jumpTo(scrollable.position.maxScrollExtent);
+  await tester.pumpAndSettle();
+}
+
 Future<void> enter(WidgetTester tester, String key, String text) async {
   final f = find.byKey(ValueKey(key));
   await reach(tester, f);
@@ -189,7 +198,7 @@ FakeCore busy({String role = 'owner'}) {
   return c;
 }
 
-SentinelAsset hostAsset(String id, {bool pendingSync = false}) => SentinelAsset(
+SentinelAsset hostAsset(String id, {bool pendingSync = false, String? archivedAt}) => SentinelAsset(
   id: id,
   kind: 'host',
   identifier: 'https://core-1.maple.ca',
@@ -204,6 +213,7 @@ SentinelAsset hostAsset(String id, {bool pendingSync = false}) => SentinelAsset(
   tags: const [],
   note: '',
   source: 'manual',
+  archivedAt: archivedAt,
   pendingSync: pendingSync,
 );
 
@@ -457,6 +467,7 @@ void main() {
       core.assetList.add(hostAsset('h1'));
       core.managedStatuses['h1'] = const SentinelManagedEnrollmentStatus(
         enrollable: true,
+        offboarded: false,
         enrollmentState: 'active',
         enrollmentId: '44444444-4444-4444-8444-444444444444',
         enrollmentExpiresAt: '2027-01-18T12:00:00Z',
@@ -483,6 +494,7 @@ void main() {
       core.assetList.add(hostAsset('h1'));
       core.managedStatuses['h1'] = const SentinelManagedEnrollmentStatus(
         enrollable: true,
+        offboarded: false,
         enrollmentState: 'active',
         enrollmentId: '44444444-4444-4444-8444-444444444444',
         enrollmentExpiresAt: '2027-01-18T12:00:00Z',
@@ -493,6 +505,7 @@ void main() {
       await tap(tester, 'asset-h1');
       core.managedStatuses['h1'] = const SentinelManagedEnrollmentStatus(
         enrollable: true,
+        offboarded: false,
         enrollmentState: 'revoked',
         invitationState: 'none',
       );
@@ -503,6 +516,99 @@ void main() {
       expect(find.byKey(const ValueKey('managed-revoke')), findsNothing);
     });
 
+    testWidgets('managed offboarding terminally archives only after confirmation', (tester) async {
+      final core = busy();
+      core.assetList.add(hostAsset('h1'));
+      core.managedStatuses['h1'] = const SentinelManagedEnrollmentStatus(
+        enrollable: true,
+        offboarded: false,
+        enrollmentState: 'active',
+        enrollmentId: '44444444-4444-4444-8444-444444444444',
+        enrollmentExpiresAt: '2027-01-18T12:00:00Z',
+        invitationState: 'outstanding',
+        invitationId: '22222222-2222-4222-8222-222222222222',
+        invitationExpiresAt: '2026-11-23T12:10:00Z',
+      );
+      await pumpApp(tester, core: core);
+      await goTo(tester, SentinelCommon.estate);
+      await tap(tester, 'asset-h1');
+      expect(find.byKey(const ValueKey('managed-offboard')), findsOneWidget);
+      await tap(tester, 'managed-offboard');
+      expect(find.text(SentinelEstate.managedOffboardBody.en), findsOneWidget);
+      await tap(tester, 'confirm-cancel');
+      expect(core.managedStatuses['h1']!.offboarded, isFalse);
+      expect(core.assetList.firstWhere((a) => a.id == 'h1').archivedAt, isNull);
+      await tap(tester, 'managed-offboard');
+      await tap(tester, 'confirm-yes');
+      expect(core.managedStatuses['h1']!.offboarded, isTrue);
+      expect(core.managedStatuses['h1']!.enrollmentState, 'revoked');
+      expect(core.managedStatuses['h1']!.invitationState, 'withdrawn');
+      expect(core.assetList.firstWhere((a) => a.id == 'h1').archivedAt, isNotNull);
+      expect(find.text(SentinelEstate.managedOffboarded.en), findsOneWidget);
+      expect(find.text(SentinelEstate.managedEnrollmentStates['revoked']!.en), findsOneWidget);
+      expect(find.text(SentinelEstate.managedInvitationStates['withdrawn']!.en), findsOneWidget);
+      await endOfPage(tester);
+      for (final key in [
+        'managed-start',
+        'managed-cancel',
+        'managed-revoke',
+        'managed-offboard',
+        'archive',
+      ]) {
+        expect(find.byKey(ValueKey(key)), findsNothing, reason: key);
+      }
+    });
+
+    testWidgets(
+      'an archived managed-capable asset hides unarchive while terminal state is unknown',
+      (tester) async {
+        final core = busy()..offline = true;
+        core.assetList.add(hostAsset('h1', archivedAt: '2026-11-23T12:00:00Z', pendingSync: true));
+        await pumpApp(tester, core: core);
+        await goTo(tester, SentinelCommon.estate);
+        await tap(tester, 'show-archived');
+        await tap(tester, 'asset-h1');
+        await endOfPage(tester);
+        expect(find.byKey(const ValueKey('archive')), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'an offboarded managed-capable asset hides archive even before local reconciliation',
+      (tester) async {
+        final core = busy();
+        core.assetList.add(hostAsset('h1'));
+        core.managedStatuses['h1'] = const SentinelManagedEnrollmentStatus(
+          enrollable: false,
+          offboarded: true,
+          enrollmentState: 'revoked',
+          invitationState: 'withdrawn',
+        );
+        await pumpApp(tester, core: core);
+        await goTo(tester, SentinelCommon.estate);
+        await tap(tester, 'asset-h1');
+        await endOfPage(tester);
+        expect(find.text(SentinelEstate.managedOffboarded.en), findsOneWidget);
+        expect(find.byKey(const ValueKey('archive')), findsNothing);
+        expect(find.byKey(const ValueKey('managed-offboard')), findsOneWidget);
+      },
+    );
+
+    testWidgets('an ordinarily archived managed-capable asset can still be unarchived', (
+      tester,
+    ) async {
+      final core = busy();
+      core.assetList.add(hostAsset('h1', archivedAt: '2026-11-23T12:00:00Z'));
+      await pumpApp(tester, core: core);
+      await goTo(tester, SentinelCommon.estate);
+      await tap(tester, 'show-archived');
+      await tap(tester, 'asset-h1');
+      await reach(tester, find.byKey(const ValueKey('archive')));
+      expect(find.byKey(const ValueKey('archive')), findsOneWidget);
+      expect(find.text(SentinelEstate.unarchive.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('managed-offboard')), findsOneWidget);
+    });
+
     testWidgets('managed enrollment is bilingual', (tester) async {
       final core = busy();
       core.assetList.add(hostAsset('h1'));
@@ -511,6 +617,7 @@ void main() {
       await tap(tester, 'asset-h1');
       expect(find.text(SentinelEstate.managedProtection.fr), findsOneWidget);
       expect(find.text(SentinelEstate.managedStart.fr), findsOneWidget);
+      expect(find.text(SentinelEstate.managedOffboard.fr), findsOneWidget);
       expect(find.text(SentinelEstate.managedEnrollmentStates['none']!.fr), findsOneWidget);
     });
 

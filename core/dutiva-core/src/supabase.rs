@@ -4296,6 +4296,7 @@ mod tests {
         let enrollment_id =
             std::env::var("SENTINEL_LIVE_ENROLLMENT").expect("SENTINEL_LIVE_ENROLLMENT");
         let active = core.sentinel_managed_enrollment_status(&asset_id).unwrap();
+        assert!(!active.offboarded);
         assert_eq!(active.enrollment_state, "active");
         assert_eq!(
             active.enrollment_id.as_deref(),
@@ -4310,6 +4311,7 @@ mod tests {
         core.sentinel_managed_revoke_enrollment(&asset_id, &enrollment_id)
             .unwrap();
         let revoked = core.sentinel_managed_enrollment_status(&asset_id).unwrap();
+        assert!(!revoked.offboarded);
         assert_eq!(revoked.enrollment_state, "revoked");
         assert_eq!(revoked.enrollment_id, None);
         assert_eq!(revoked.invitation_state, "withdrawn");
@@ -4321,7 +4323,24 @@ mod tests {
             ),
             "managed_state_changed",
         );
+        core.sentinel_managed_offboard_asset(&asset_id).unwrap();
+        // Offboarding is exact under retry. The second call reaches the same
+        // terminal database-authority outcome and reconciliation stays local.
+        core.sentinel_managed_offboard_asset(&asset_id).unwrap();
+        let terminal = core.sentinel_managed_enrollment_status(&asset_id).unwrap();
+        assert!(terminal.offboarded);
+        assert!(!terminal.enrollable);
+        assert_eq!(terminal.enrollment_state, "revoked");
+        assert_eq!(terminal.invitation_state, "withdrawn");
+        assert!(
+            core.sentinel_asset(&asset_id)
+                .unwrap()
+                .archived_at
+                .is_some(),
+            "the reconciled local estate carries the server's archive marker"
+        );
         println!("SENTINEL_LIVE_REVOCATION_PASSED");
+        println!("SENTINEL_LIVE_OFFBOARDING_PASSED");
     }
 
     #[cfg(feature = "shelf")]

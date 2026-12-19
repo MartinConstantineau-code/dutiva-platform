@@ -15987,6 +15987,13 @@ public protocol SentinelCoreProtocol: AnyObject, Sendable {
     func sentinelManagedInvite(assetId: String) throws  -> SentinelManagedInvitation
 
     /**
+     * Offboards a host or device from managed authority (online). Terminal
+     * database-authority reduction only; never uninstall, rollback, network
+     * delivery, device or execution evidence.
+     */
+    func sentinelManagedOffboardAsset(assetId: String) throws
+
+    /**
      * Revokes an active managed enrollment (online). Authority reduction
      * only; never uninstall, rollback or device evidence.
      */
@@ -17040,6 +17047,20 @@ open func sentinelManagedInvite(assetId: String)throws  -> SentinelManagedInvita
         FfiConverterString.lower(assetId),uniffiCallStatus
     )
 })
+}
+
+    /**
+     * Offboards a host or device from managed authority (online). Terminal
+     * database-authority reduction only; never uninstall, rollback, network
+     * delivery, device or execution evidence.
+     */
+open func sentinelManagedOffboardAsset(assetId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_offboard_asset(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(assetId),uniffiCallStatus
+    )
+}
 }
 
     /**
@@ -64216,6 +64237,10 @@ public struct SentinelManagedEnrollmentStatus: Equatable, Hashable {
      */
     public var enrollable: Bool
     /**
+     * Whether terminal database-authority offboarding has been recorded.
+     */
+    public var offboarded: Bool
+    /**
      * `none`, `active`, `expired` or `revoked`.
      */
     public var enrollmentState: String
@@ -64247,6 +64272,9 @@ public struct SentinelManagedEnrollmentStatus: Equatable, Hashable {
          * Whether this asset may enroll now.
          */enrollable: Bool,
         /**
+         * Whether terminal database-authority offboarding has been recorded.
+         */offboarded: Bool,
+        /**
          * `none`, `active`, `expired` or `revoked`.
          */enrollmentState: String,
         /**
@@ -64265,6 +64293,7 @@ public struct SentinelManagedEnrollmentStatus: Equatable, Hashable {
          * The outstanding invitation expiry (RFC 3339), when outstanding.
          */invitationExpiresAt: String?) {
         self.enrollable = enrollable
+        self.offboarded = offboarded
         self.enrollmentState = enrollmentState
         self.enrollmentId = enrollmentId
         self.enrollmentExpiresAt = enrollmentExpiresAt
@@ -64290,6 +64319,7 @@ public struct FfiConverterTypeSentinelManagedEnrollmentStatus: FfiConverterRustB
         return
             try SentinelManagedEnrollmentStatus(
                 enrollable: FfiConverterBool.read(from: &buf),
+                offboarded: FfiConverterBool.read(from: &buf),
                 enrollmentState: FfiConverterString.read(from: &buf),
                 enrollmentId: FfiConverterOptionString.read(from: &buf),
                 enrollmentExpiresAt: FfiConverterOptionString.read(from: &buf),
@@ -64301,6 +64331,7 @@ public struct FfiConverterTypeSentinelManagedEnrollmentStatus: FfiConverterRustB
 
     public static func write(_ value: SentinelManagedEnrollmentStatus, into buf: inout [UInt8]) {
         FfiConverterBool.write(value.enrollable, into: &buf)
+        FfiConverterBool.write(value.offboarded, into: &buf)
         FfiConverterString.write(value.enrollmentState, into: &buf)
         FfiConverterOptionString.write(value.enrollmentId, into: &buf)
         FfiConverterOptionString.write(value.enrollmentExpiresAt, into: &buf)
@@ -82966,6 +82997,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_invite() != 30700) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_offboard_asset() != 36641) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_revoke_enrollment() != 38999) {

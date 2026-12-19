@@ -25,7 +25,7 @@ enforcement. Those capabilities require implementation, verification and
 client grants before use; they are not shipped today.
 
 The backend now carries the inert managed-authority boundary
-(migrations 0015–0061): one-use enrollment invitations, exact-retry enrollment
+(migrations 0015–0062): one-use enrollment invitations, exact-retry enrollment
 reconciliation bound to the consuming invitation, device public-key binding,
 authenticated individual grants, exact parameter-bearing digest-bound plans,
 an immutable policy registry whose sole inert schema is the disposable
@@ -87,7 +87,13 @@ The asset screen now exposes that authority boundary to owners and admins for
 host and device assets. Through the product core it reads the exact
 enrollment/invitation lifecycle state and actionable withdrawal or
 cancellation identifier, mints a one-use enrollment invitation, cancels an
-outstanding invitation, or revokes an active enrollment. The screen never
+outstanding invitation, revokes an active enrollment, or terminally offboards
+the asset from managed authority. Offboarding asks first, reaches the server's
+exact-retry RPC through the core, then reconciles the server-archived asset
+into the local estate. An offboarded asset is shown as terminal and its
+ordinary unarchive action is not offered; while terminal state is unknown the
+screen fails closed rather than offering unarchive for a managed-capable
+archived host or device. The screen never
 silently replaces an outstanding invitation: it must be cancelled first, then
 a fresh one issued. Each mutation asks first; the invitation secret is shown
 once for copying and is never saved by the app or core; the copy action says
@@ -199,7 +205,9 @@ administrator-only read-only enrollment/invitation status snapshot for real
 product control surfaces: exact lifecycle state, the active enrollment or
 outstanding invitation identifier needed for revocation/cancellation, and its
 expiry. Migration 0061 keeps `enrollable` false while the organization is
-pending deletion, matching invitation issuance. The snapshot carries no
+pending deletion, matching invitation issuance. Migration 0062 adds the
+terminal managed-offboarding fact to that snapshot so the product never
+offers to reopen an authority record the database has made terminal. The snapshot carries no
 invitation secret, token digest, public/private key, parameters or execution
 capability, and it is never device, network or execution proof.
 

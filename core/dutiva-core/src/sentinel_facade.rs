@@ -230,6 +230,15 @@ delegate_product! {
         asset_id: &str,
         enrollment_id: &str,
     ) -> Result<()>;
+    /// Offboards a host or device from managed authority (online). Terminal
+    /// database-authority reduction only; never uninstall, rollback, network
+    /// delivery, device or execution evidence. Exact retry reconciles the
+    /// server's archived row into the local estate.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`, `not_found`,
+    /// `managed_state_changed`); a sync or remote error.
+    pub fn sentinel_managed_offboard_asset(&self, asset_id: &str) -> Result<()>;
     /// An asset's verification challenges, newest first (offline).
     ///
     /// # Errors

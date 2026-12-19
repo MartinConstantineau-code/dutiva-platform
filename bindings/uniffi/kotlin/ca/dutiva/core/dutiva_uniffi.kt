@@ -2367,6 +2367,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_invite(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_offboard_asset(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_revoke_enrollment(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_withdraw_invitation(
@@ -4591,6 +4593,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_invite(`ptr`: Long,`assetId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_offboard_asset(`ptr`: Long,`assetId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_revoke_enrollment(`ptr`: Long,`assetId`: RustBuffer.ByValue,`enrollmentId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_withdraw_invitation(`ptr`: Long,`assetId`: RustBuffer.ByValue,`invitationId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
@@ -7798,6 +7802,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_invite() and 0xFFFF) != 30700) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_offboard_asset() and 0xFFFF) != 36641) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_revoke_enrollment() and 0xFFFF) != 38999) {
@@ -29475,6 +29482,13 @@ public interface SentinelCoreInterface {
     fun `sentinelManagedInvite`(`assetId`: kotlin.String): SentinelManagedInvitation
 
     /**
+     * Offboards a host or device from managed authority (online). Terminal
+     * database-authority reduction only; never uninstall, rollback, network
+     * delivery, device or execution evidence.
+     */
+    fun `sentinelManagedOffboardAsset`(`assetId`: kotlin.String)
+
+    /**
      * Revokes an active managed enrollment (online). Authority reduction
      * only; never uninstall, rollback or device evidence.
      */
@@ -30845,6 +30859,25 @@ open class SentinelCore: Disposable, AutoCloseable, SentinelCoreInterface
     }
     )
     }
+
+
+
+    /**
+     * Offboards a host or device from managed authority (online). Terminal
+     * database-authority reduction only; never uninstall, rollback, network
+     * delivery, device or execution evidence.
+     */
+    @Throws(DutivaException::class)override fun `sentinelManagedOffboardAsset`(`assetId`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_offboard_asset(
+        it,
+
+        FfiConverterString.lower(`assetId`),_status)
+}
+    }
+
 
 
 
@@ -69831,6 +69864,11 @@ data class SentinelManagedEnrollmentStatus (
     var `enrollable`: kotlin.Boolean
     ,
     /**
+     * Whether terminal database-authority offboarding has been recorded.
+     */
+    var `offboarded`: kotlin.Boolean
+    ,
+    /**
      * `none`, `active`, `expired` or `revoked`.
      */
     var `enrollmentState`: kotlin.String
@@ -69876,6 +69914,7 @@ public object FfiConverterTypeSentinelManagedEnrollmentStatus: FfiConverterRustB
     override fun read(buf: ByteBuffer): SentinelManagedEnrollmentStatus {
         return SentinelManagedEnrollmentStatus(
             FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
             FfiConverterString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
@@ -69887,6 +69926,7 @@ public object FfiConverterTypeSentinelManagedEnrollmentStatus: FfiConverterRustB
 
     override fun allocationSize(value: SentinelManagedEnrollmentStatus) = (
             FfiConverterBoolean.allocationSize(value.`enrollable`) +
+            FfiConverterBoolean.allocationSize(value.`offboarded`) +
             FfiConverterString.allocationSize(value.`enrollmentState`) +
             FfiConverterOptionalString.allocationSize(value.`enrollmentId`) +
             FfiConverterOptionalString.allocationSize(value.`enrollmentExpiresAt`) +
@@ -69897,6 +69937,7 @@ public object FfiConverterTypeSentinelManagedEnrollmentStatus: FfiConverterRustB
 
     override fun write(value: SentinelManagedEnrollmentStatus, buf: ByteBuffer) {
             FfiConverterBoolean.write(value.`enrollable`, buf)
+            FfiConverterBoolean.write(value.`offboarded`, buf)
             FfiConverterString.write(value.`enrollmentState`, buf)
             FfiConverterOptionalString.write(value.`enrollmentId`, buf)
             FfiConverterOptionalString.write(value.`enrollmentExpiresAt`, buf)

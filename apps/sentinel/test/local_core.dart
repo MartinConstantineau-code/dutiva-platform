@@ -257,6 +257,9 @@ class LocalCore implements CorePort {
       throw notInThisBuild;
 
   @override
+  Future<void> offboardManagedAsset(String assetId) async => throw notInThisBuild;
+
+  @override
   Future<SentinelGate> gate(String assetId, String checkKind) async =>
       const SentinelGate(allowed: true, tier: 0, allowedTier: 1);
 

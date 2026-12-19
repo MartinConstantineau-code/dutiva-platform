@@ -1856,6 +1856,21 @@ generation, agent installation, network delivery, dispatch, rollback,
 execution, offboarding uninstall, production credentials/TLS/WAF or physical
 devices.
 
+## 2026-12-19 managed offboarding product control
+
+Validation 0107 extends the first product-control slice to terminal managed
+asset offboarding. Migration 0062 exposes the terminal offboarding fact in the
+same administrator-only status snapshot; the core offboards through the real
+RPC, treats the operation as exact under retry, and synchronizes the
+server-archived asset back into the encrypted local estate. The asset screen
+shows offboarding as terminal authority state and does not offer ordinary
+unarchive for an offboarded host or device. Disposable PostgreSQL/PostgREST
+evidence proves exact repeated offboarding, one immutable evidence row,
+archival, revocation/invitation withdrawal and local reconciliation. This is
+still database-authority reduction only: it does not prove agent uninstall,
+compromise recovery, network delivery, device stop/rollback, dispatch,
+execution, production credentials/TLS/WAF or physical devices.
+
 ## Gate A — repositories and runners
 
 Obtain backend Developer access with permission to create a branch and MR,
@@ -1882,7 +1897,7 @@ A green fixture run does not permit native release.
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0061; no separate candidate SQL copy remains the source of truth. The
+0015–0062; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database
@@ -1895,7 +1910,7 @@ enrollment withdrawal. Migration transaction rollback/failure behavior is
 covered by the static migration contract and `managed_migration_rollback.sh`.
 Role inheritance, security-definer ownership/search paths, privileges,
 foreign-key lock behavior and Supabase API exposure are reviewed and pinned by
-catalog assertions through migration 0061. Gate B's disposable backend-transfer
+catalog assertions through migration 0062. Gate B's disposable backend-transfer
 review is therefore complete; it is not production migration, deployment or
 execution approval. Existing enrollment rows must never be silently migrated
 across incompatible key or proof formats.
@@ -2001,13 +2016,17 @@ Add real enrollment and managed-control status surfaces to Sentinel with
 bilingual accessible strings, clear approval, revocation and recovery
 states; never show fixtures as customer data. Validation 0106 completes the
 first managed enrollment/invitation status, cancellation and revocation
-slice, including disposable tenant-isolation evidence; it does not complete
-managed enrollment execution, plan approval surfaces, operator/client
-offboarding, export, signed updates or the physical/browser matrix. Connect
-independent verification to existing finding rules without changing the
-read-only probe path or model verdict restrictions. Test tenant isolation,
-operator and client offboarding, export, absence/error handling and signed
-updates. Run normal product/backend CI, native platform tests and documented
+slice, including disposable tenant-isolation evidence. Validation 0107 adds
+client product control for terminal database-authority offboarding with exact
+retry and local archive reconciliation; it does not complete managed
+enrollment execution, plan approval surfaces, operator/native uninstall or
+offboarding recovery, export, signed updates or the physical/browser
+matrix. Connect independent verification to existing finding rules without
+changing the read-only probe path or model verdict restrictions. Test tenant
+isolation, operator/native offboarding recovery, export, absence/error
+handling and signed updates. Operator/native uninstall, compromise recovery
+and device-side offboarding evidence remain separate release prerequisites.
+Run normal product/backend CI, native platform tests and documented
 smoke checks; review evidence against ADR-0037. Merge reviewed code through
 the normal MRs only after relevant checks pass. Keep all execution feature
 flags off until the corresponding capability's release evidence exists.

@@ -252,6 +252,8 @@ def main():
         print(second, end="")
         if "SENTINEL_LIVE_REVOCATION_PASSED" not in second:
             raise RuntimeError("second live core completion marker absent")
+        if "SENTINEL_LIVE_OFFBOARDING_PASSED" not in second:
+            raise RuntimeError("offboarding live core completion marker absent")
         revocations = psql_scalar(pg_port, f"""
           select count(*) from public.sentinel_managed_enrollment_revocations
           where organization_id='{org}' and asset_id='{asset}' and enrollment_id='{ENROLLMENT}'
@@ -261,8 +263,25 @@ def main():
           where organization_id='{org}' and asset_id='{asset}'
             and consumed_at is null and withdrawn_at is null
         """)
+        offboardings = psql_scalar(pg_port, f"""
+          select count(*) from public.sentinel_managed_asset_offboardings
+          where organization_id='{org}' and asset_id='{asset}'
+        """)
+        archived = psql_scalar(pg_port, f"""
+          select archived_at is not null from public.sentinel_assets
+          where organization_id='{org}' and id='{asset}'
+        """)
+        audit = psql_scalar(pg_port, f"""
+          select string_agg(outcome,'>' order by sequence)
+          from public.sentinel_managed_audit_events
+          where organization_id='{org}' and action='offboard_asset'
+            and detail->>'target_asset_id'='{asset}'
+        """)
         assert revocations == "1", (revocations, second)
         assert outstanding == "0", (outstanding, second)
+        assert offboardings == "1", (offboardings, second)
+        assert archived == "t", (archived, second)
+        assert audit == "offboarded>already_offboarded", (audit, second)
         print("SENTINEL LIVE POSTGREST CORE PASSED")
     finally:
         if proxy is not None:

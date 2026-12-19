@@ -6,7 +6,8 @@ Status: disposable PostgreSQL validation; no production migration, deployment, d
 > Later correction: validation 0106 reproduced one boundary error in this
 > read model. A deletion-pending organization's live host still read
 > `enrollable: true`; migration 0061 corrected it. Read this document as the
-> migration-0060 evidence record, not the final status semantics.
+> migration-0060 evidence record, not the final status semantics. Validation
+> 0107 later adds migration 0062's eighth `offboarded` field.
 
 ## Evidence gap and reproduced failure
 

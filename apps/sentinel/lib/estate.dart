@@ -304,13 +304,21 @@ class _AssetScreenState extends State<AssetScreen> {
     });
   }
 
+  bool get _managedCapable {
+    final kind = _asset?.kind;
+    return widget.workspace.manages && (kind == 'host' || kind == 'device');
+  }
+
   bool get _showsManaged {
     final asset = _asset;
-    final kind = asset?.kind;
-    return widget.workspace.manages &&
-        asset != null &&
-        !asset.pendingSync &&
-        (kind == 'host' || kind == 'device');
+    return _managedCapable && asset != null && !asset.pendingSync;
+  }
+
+  bool _archiveControlHidden(SentinelAsset asset) {
+    if (!_managedCapable) return false;
+    if (_managed?.offboarded ?? false) return true;
+    // Unknown terminal state must not fail open into unarchive.
+    return asset.archivedAt != null && _managed == null;
   }
 
   Future<void> _refreshManaged() async {
@@ -416,6 +424,36 @@ class _AssetScreenState extends State<AssetScreen> {
     }
   }
 
+  Future<void> _offboardManaged() async {
+    final w = widget.workspace;
+    final core = w.core;
+    final messenger = ScaffoldMessenger.of(context);
+    final words = context.t;
+    if (!await confirm(
+      context,
+      SentinelEstate.managedOffboard,
+      SentinelEstate.managedOffboardBody,
+      SentinelEstate.managedOffboard,
+    )) {
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _managedBusy = true);
+    try {
+      await core.offboardManagedAsset(widget.id);
+      Feel.commit();
+      await w.changed();
+      await _read();
+    } on Failure catch (f) {
+      await _read();
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(words(failureWords(f)))));
+    } finally {
+      if (mounted) setState(() => _managedBusy = false);
+    }
+  }
+
   Widget _managedStatusLine(Msg label, String state, String? expiresAt, Map<String, Msg> states) =>
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -460,6 +498,10 @@ class _AssetScreenState extends State<AssetScreen> {
             ),
           ),
         ] else if (status != null) ...[
+          if (status.offboarded) ...[
+            const SizedBox(height: Space.sm),
+            Quiet(context.t(SentinelEstate.managedOffboarded)),
+          ],
           const SizedBox(height: Space.sm),
           _managedStatusLine(
             SentinelEstate.managedEnrollment,
@@ -502,6 +544,12 @@ class _AssetScreenState extends State<AssetScreen> {
                   key: const ValueKey('managed-revoke'),
                   onPressed: _managedBusy ? null : _revokeManaged,
                   child: Text(context.t(SentinelEstate.managedRevoke)),
+                ),
+              if (!status.offboarded || _asset?.archivedAt == null)
+                OutlinedButton(
+                  key: const ValueKey('managed-offboard'),
+                  onPressed: _managedBusy ? null : _offboardManaged,
+                  child: Text(context.t(SentinelEstate.managedOffboard)),
                 ),
             ],
           ),
@@ -719,17 +767,20 @@ class _AssetScreenState extends State<AssetScreen> {
                 ),
             ],
           ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(
-              key: const ValueKey('archive'),
-              onPressed: () =>
-                  attempt(context, w, () => w.core.archiveAsset(a.id, a.archivedAt == null)),
-              child: Text(
-                context.t(a.archivedAt == null ? SentinelEstate.archive : SentinelEstate.unarchive),
+          if (!_archiveControlHidden(a))
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                key: const ValueKey('archive'),
+                onPressed: () =>
+                    attempt(context, w, () => w.core.archiveAsset(a.id, a.archivedAt == null)),
+                child: Text(
+                  context.t(
+                    a.archivedAt == null ? SentinelEstate.archive : SentinelEstate.unarchive,
+                  ),
+                ),
               ),
             ),
-          ),
         ],
       );
     },

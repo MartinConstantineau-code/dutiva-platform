@@ -99,6 +99,10 @@ abstract interface class CorePort {
   Future<SentinelManagedInvitation> managedInvite(String assetId);
   Future<void> withdrawManagedInvitation(String assetId, String invitationId);
   Future<void> revokeManagedEnrollment(String assetId, String enrollmentId);
+
+  /// Terminally reduces managed authority and archives the server-admitted
+  /// asset. Never uninstall, rollback, network or execution evidence.
+  Future<void> offboardManagedAsset(String assetId);
   Future<SentinelGate> gate(String assetId, String checkKind);
 
   Future<List<SentinelCheck>> checks();
@@ -283,6 +287,9 @@ class BridgeCore implements CorePort {
   @override
   Future<void> revokeManagedEnrollment(String assetId, String enrollmentId) =>
       _core.sentinelManagedRevokeEnrollment(assetId: assetId, enrollmentId: enrollmentId);
+  @override
+  Future<void> offboardManagedAsset(String assetId) =>
+      _core.sentinelManagedOffboardAsset(assetId: assetId);
   @override
   Future<SentinelGate> gate(String assetId, String checkKind) =>
       _core.sentinelGate(assetId: assetId, checkKind: checkKind);

@@ -8596,6 +8596,8 @@ fn sentinel_membership_out(x: dutiva_core::sentinel::SentinelMembership) -> Sent
 pub struct SentinelManagedEnrollmentStatus {
     /// Whether this asset may enroll now.
     pub enrollable: bool,
+    /// Whether terminal database-authority offboarding has been recorded.
+    pub offboarded: bool,
     /// `none`, `active`, `expired` or `revoked`.
     pub enrollment_state: String,
     /// The active enrollment withdrawal identifier, when one may be withdrawn.
@@ -8616,6 +8618,7 @@ fn sentinel_managed_status_out(
 ) -> SentinelManagedEnrollmentStatus {
     SentinelManagedEnrollmentStatus {
         enrollable: x.enrollable,
+        offboarded: x.offboarded,
         enrollment_state: x.enrollment_state,
         enrollment_id: x.enrollment_id,
         enrollment_expires_at: x.enrollment_expires_at,
@@ -13630,6 +13633,12 @@ impl SentinelCore {
         Ok(self
             .0
             .sentinel_managed_revoke_enrollment(&asset_id, &enrollment_id)?)
+    }
+    /// Offboards a host or device from managed authority (online). Terminal
+    /// database-authority reduction only; never uninstall, rollback, network
+    /// delivery, device or execution evidence.
+    pub fn sentinel_managed_offboard_asset(&self, asset_id: String) -> Result<()> {
+        Ok(self.0.sentinel_managed_offboard_asset(&asset_id)?)
     }
     /// An asset's verification challenges, newest first (offline).
     pub fn sentinel_verifications(&self, asset_id: String) -> Result<Vec<SentinelVerification>> {
