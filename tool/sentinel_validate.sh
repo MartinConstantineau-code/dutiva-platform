@@ -31,8 +31,8 @@ case "${1:-local}" in
 import unittest
 from sentinel_linux_firewall_lab import NativeLab
 result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(NativeLab))
-if not result.wasSuccessful() or result.skipped or result.testsRun != 10:
-    raise SystemExit('Native firewall gate did not execute and pass all ten tests')
+if not result.wasSuccessful() or result.skipped or result.testsRun != 11:
+    raise SystemExit('Native firewall gate did not execute and pass all eleven tests')
 PY
     ;;
   local)

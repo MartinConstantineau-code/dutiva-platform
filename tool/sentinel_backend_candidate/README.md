@@ -120,11 +120,14 @@ Current database boundary, still inert:
   hash verification and is not an archival schedule, immutable transport or
   retention policy.
 - the disposable Linux firewall laboratory's durable journal now covers
-  interrupted terminal policy-removal offboarding: unresolved or unknown
-  ordinary work blocks offboarding, restart recovery never fabricates success,
-  exact retry can finish removal, only exact removal evidence closes the
-  terminal state, and later ordinary operations remain blocked. It is not
-  production service uninstall/removal.
+  interrupted terminal policy-removal offboarding and a cross-namespace
+  external-network-loss drill: unresolved or unknown ordinary work blocks
+  offboarding, restart recovery never fabricates success, exact retry can
+  finish removal, only exact removal evidence closes the terminal state,
+  later ordinary operations remain blocked, and exact firewall rule bytes
+  cannot close an interrupted external operation while management connectivity
+  is absent. It is not production service uninstall/removal or
+  production external-network evidence.
 - `tool/sentinel_audit_archive.py` is a non-deployed local archival primitive:
   verified HTTPS outside loopback tests, a per-organization lock, independent
   page verification before writing, exact response bytes, atomic page/state
