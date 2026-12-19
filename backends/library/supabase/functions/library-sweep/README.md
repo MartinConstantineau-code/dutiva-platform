@@ -40,7 +40,7 @@ durable deletion work, claims due object rows, verifies that every row is either
 `.../rewrite/<operation id>` generation, sends a short-lived signed DELETE, and confirms the exact
 object row only after 200, 202, 204 or 404. It separately drains cancelled recompaction objects
 after their 16-minute signed-PUT drain and removes their rewrite cleanup rows after object evidence.
-Finally it finishes pending erasure receipts whose object outbox and rewrite cleanup rows are empty.
+Finally it finishes pending erasure receipts whose object outbox and rewrite cleanup rows are empty; that finish deletes the Supabase Auth user and completes the exact receipt in one database transaction.
 
 A successful answer has `ok: true` plus truthful counts and completion booleans. External object or
 database failure returns retryable `sweep_incomplete`; a deletion row outside the canonical/rewrite object-key shapes fails closed

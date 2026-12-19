@@ -114,6 +114,24 @@ Returns exact service-side `itemRemaining` cleanup evidence for each requested i
 preparing or deleting objects. Hosted clients batch this read for live items pulled from another
 device so an ordinary first admission does not cost one mutation-shaped cleanup call per item.
 
+### `erase_account`
+
+Body: `operationId`.
+
+The first call requires a verified member JWT and an active registered device. The database moves
+the union of ledgered and upload-expected ciphertext objects into the durable deletion outbox and
+removes the member's product rows in one transaction. The function verifies every claimed row as
+that member/chunk's canonical or rewrite object key before mutation, confirms due signed object
+DELETEs and rewrite-generation cleanup, and answers honest retryable `202`/`objects_pending` while
+external object evidence remains. Once those rows are empty, `shelf_finish_account_erasure` deletes
+the Supabase Auth user and marks the minimal erasure receipt `finished` in one database transaction.
+
+The random operation id is the exact-retry credential after that Auth deletion: an unauthenticated
+retry can only finish or acknowledge the receipt it names, a different signed-in member is
+`forbidden`, and without a receipt the endpoint still requires a verified member session. Operation
+ids are unique across erasure receipts. Finishing erasure does not purge the minimal receipt; its
+retention/purge period remains a separate founder decision.
+
 ### `delete_item_chunks`
 
 Body: `itemId`.
@@ -130,7 +148,7 @@ removal.
 ## Refusal codes
 
 - `bad_json` (400), `invalid_request` (400), `method_not_allowed` (405), `too_large` (413)
-- `not_signed_in` (401), `account_required` (403)
+- `not_signed_in` (401), `account_required` (403), `forbidden` (403)
 - `manifest_not_found` (404), `item_not_found` (404), `chunk_not_found` (404)
 - `invalid_manifest` (400), `invalid_chunk_batch` (400), `invalid_deletion_claim` (400),
   `invalid_cleanup_status` (400)
@@ -144,7 +162,7 @@ removal.
   `rewrite_incomplete` (409)
 - `rate_limited` (429)
 - `server_misconfigured` (500), `storage_unavailable` (503), `storage_write_failed` (503),
-  `deletion_incomplete` (503)
+  `deletion_incomplete` (503), `erasure_incomplete` (503)
 
 ## Fixed hourly abuse ceilings
 

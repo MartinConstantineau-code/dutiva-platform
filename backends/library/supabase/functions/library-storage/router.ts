@@ -77,7 +77,8 @@ function rpcFailure(err: unknown): Response {
   if (code) {
     const status = code === 'account_required'
       ? 403
-      : code === 'manifest_not_found' || code === 'item_not_found' || code === 'erasure_not_found' ||
+      : code === 'manifest_not_found' || code === 'item_not_found' ||
+          code === 'erasure_not_found' ||
           code === 'chunk_not_found' || code === 'rewrite_not_found'
       ? 404
       : code === 'invalid_manifest' || code === 'invalid_chunk_batch' ||
@@ -599,7 +600,10 @@ async function eraseAccount(
     if (!Array.isArray(claimed)) return incomplete(deletedObjects)
     if (claimed.length === 0) break
     for (const row of claimed) {
-      if (!isChunkId(row.chunk_id) || typeof row.object_key !== 'string') {
+      if (
+        !isChunkId(row.chunk_id) || typeof row.object_key !== 'string' ||
+        !validChunkObjectKey(caller.userId, row.chunk_id, row.object_key)
+      ) {
         return incomplete(deletedObjects)
       }
       let res: Response
@@ -825,9 +829,30 @@ export async function handle(req: Request, deps: StorageDeps): Promise<Response>
   const read = await readJsonObjectAtMost(req, REQUEST_BYTES)
   if (read.kind === 'too_large') return fail('too_large', 413)
   if (read.kind === 'bad_json') return fail('bad_json', 400)
+  const body = read.value
+  if (body.action === 'erase_account' && isUuid(body.operationId)) {
+    let receipt: Awaited<ReturnType<LibraryBackend['erasureOperationById']>>
+    try {
+      receipt = await deps.backend.erasureOperationById((body.operationId as string).toLowerCase())
+    } catch (err) {
+      return rpcFailure(err)
+    }
+    if (receipt) {
+      const token = bearer(req)
+      const authenticatedUser = token ? await deps.backend.userId(token) : null
+      if (authenticatedUser && authenticatedUser !== receipt.user_id) {
+        return fail('forbidden', 403)
+      }
+      /* The random operation id is the retry credential after auth deletion.
+         It permits only finishing or acknowledging the erasure receipt it
+         names; it cannot create an erasure or reach any other storage action. */
+      const config = s3Config(deps.env)
+      if (!config) return fail('server_misconfigured', 500)
+      return await eraseAccount(body, { userId: receipt.user_id }, deps, config)
+    }
+  }
   const caller = await authenticate(req, deps)
   if (caller instanceof Response) return caller
-  const body = read.value
   if (!isUuid(body.deviceId)) return invalid()
   // Erasure removes device rows atomically before object cleanup. An exact
   // retry of that already-admitted operation must still be able to finish the

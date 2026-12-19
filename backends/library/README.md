@@ -232,7 +232,8 @@ measurements.
 
 The founder actions above do not authorize production migration, deployment, hosted AI, member-data
 access, object-provider substitution, paid-plan activation or client release. Hosted sign-in/device
-activation UI and hosted client object/recompaction orchestration now have local disposable evidence,
-but the founder-decided recovery-envelope format/rotation, device revocation/replacement,
-Auth-user deletion and erasure-receipt retention/purge remain separate engineering or
+activation UI and hosted client object/recompaction orchestration now have local disposable evidence.
+Finished account erasure now deletes the Supabase Auth identity in the same database transaction
+that completes the exact receipt, but the founder-decided recovery-envelope format/rotation,
+device revocation/replacement and erasure-receipt retention/purge remain separate engineering or
 founder-decision work.

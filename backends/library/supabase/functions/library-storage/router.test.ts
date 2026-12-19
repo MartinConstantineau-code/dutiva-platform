@@ -28,10 +28,11 @@ class FakeBackend implements LibraryBackend {
   chunks = new Map<string, ChunkRow>()
   deleting = new Set<string>()
   devices = new Set([`${USER}:${DEVICE}`])
+  users = new Map([['member-token', USER]])
   pending = 0
 
   userId(token: string): Promise<string | null> {
-    return Promise.resolve(token === 'member-token' ? USER : null)
+    return Promise.resolve(this.users.get(token) ?? null)
   }
 
   deviceActive(userId: string, deviceId: string): Promise<boolean> {
@@ -42,9 +43,15 @@ class FakeBackend implements LibraryBackend {
     return Promise.resolve(this.erasureRow)
   }
 
+  erasureOperationById(operationId: string): Promise<ErasureOperationRow | null> {
+    return Promise.resolve(this.erasureRow?.operation_id === operationId ? this.erasureRow : null)
+  }
+
   rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
     this.rpcs.push({ name, args })
-    if (name === 'shelf_claim_rewrite_cleanups' && !(name in this.rpcAnswers) && !this.rpcQueues[name]) {
+    if (
+      name === 'shelf_claim_rewrite_cleanups' && !(name in this.rpcAnswers) && !this.rpcQueues[name]
+    ) {
       return Promise.resolve([] as T)
     }
     if (name === 'shelf_finish_rewrite_cleanup' && !(name in this.rpcAnswers)) {
@@ -613,9 +620,78 @@ Deno.test('erase_account reports pending object cleanup instead of false complet
   assertEquals(calls.filter((call) => call.method === 'DELETE').length, 0)
 })
 
+Deno.test('erase_account bearer operation receipt finishes after the auth session is gone', async () => {
+  const { deps, backend, calls } = harness()
+  backend.erasureRow = {
+    user_id: USER,
+    operation_id: OP,
+    stage: 'objects_pending',
+    chunk_count: 1,
+    sealed_bytes: 100,
+  }
+  backend.devices.clear()
+  backend.rpcAnswers['shelf_begin_account_erasure'] = {
+    stage: 'objects_pending',
+    chunkCount: 1,
+    sealedBytes: 100,
+  }
+  backend.rpcQueues['shelf_claim_object_deletions'] = [
+    [{ chunk_id: CHUNK_A, object_key: `owner/${USER}/chunks/${CHUNK_A}` }],
+    [],
+  ]
+  backend.rpcAnswers['shelf_finish_object_deletion'] = null
+  backend.rpcAnswers['shelf_finish_account_erasure'] = {
+    stage: 'finished',
+    chunkCount: 1,
+    sealedBytes: 100,
+  }
+
+  const res = await handle(request({ action: 'erase_account', operationId: OP }, ''), deps)
+
+  assertEquals(res.status, 200)
+  const body = await res.json()
+  assertEquals(body.erased, true)
+  assertEquals(body.stage, 'finished')
+  assertEquals(body.deletedObjects, 1)
+  assertEquals(calls.filter((call) => call.method === 'DELETE').length, 1)
+  assertEquals(
+    backend.rpcs.some((row) =>
+      row.name === 'shelf_claim_storage_rate' && row.args.p_action === 'erase_account'
+    ),
+    false,
+  )
+})
+
+Deno.test('erase_account bearer receipt cannot be used through another signed-in member', async () => {
+  const { deps, backend } = harness()
+  backend.erasureRow = {
+    user_id: USER,
+    operation_id: OP,
+    stage: 'finished',
+    chunk_count: 0,
+    sealed_bytes: 0,
+  }
+  backend.users.set('member-token', '00000000-0000-0000-0000-000000000002')
+
+  const res = await handle(request({ action: 'erase_account', operationId: OP }), deps)
+
+  assertEquals(res.status, 403)
+  assertEquals(await errorOf(res), 'forbidden')
+  assertEquals(backend.rpcs.length, 0)
+})
+
+Deno.test('erase_account without a receipt still requires a verified member session', async () => {
+  const { deps, backend } = harness()
+  const res = await handle(request({ action: 'erase_account', operationId: OP }, ''), deps)
+  assertEquals(res.status, 401)
+  assertEquals(await errorOf(res), 'not_signed_in')
+  assertEquals(backend.rpcs.length, 0)
+})
+
 Deno.test('erase_account exact retry skips rate work after the account row is gone', async () => {
   const { deps, backend } = harness()
   backend.erasureRow = {
+    user_id: USER,
     operation_id: OP,
     stage: 'finished',
     chunk_count: 0,
@@ -647,6 +723,7 @@ Deno.test('erase_account exact retry skips rate work after the account row is go
 Deno.test('erase_account conflict and object failure stay retryable and explicit', async () => {
   const first = harness()
   first.backend.erasureRow = {
+    user_id: USER,
     operation_id: '00000000-0000-0000-0000-000000000399',
     stage: 'objects_pending',
     chunk_count: 1,
@@ -843,6 +920,28 @@ Deno.test('complete_chunk accepts an already hosted rewrite generation without c
   assertEquals(calls.length, 0)
   const completion = backend.rpcs.find((row) => row.name === 'shelf_complete_chunk')
   assertEquals(completion?.args.p_sealed_bytes, 80)
+})
+
+Deno.test('erase_account refuses a non-canonical object key before object mutation', async () => {
+  const { deps, backend, calls } = harness()
+  backend.rpcAnswers['shelf_begin_account_erasure'] = {
+    stage: 'objects_pending',
+    chunkCount: 1,
+    sealedBytes: 100,
+  }
+  backend.rpcQueues['shelf_claim_object_deletions'] = [
+    [{ chunk_id: CHUNK_A, object_key: 'shared/not-a-member-chunk' }],
+  ]
+  const res = await handle(request({ action: 'erase_account', operationId: OP }), deps)
+  assertEquals(res.status, 503)
+  const body = await res.json()
+  assertEquals(body.error, 'erasure_incomplete')
+  assertEquals(body.retryable, true)
+  assertEquals(calls.filter((call) => call.method === 'DELETE').length, 0)
+  assertEquals(
+    backend.rpcs.some((row) => row.name === 'shelf_finish_object_deletion'),
+    false,
+  )
 })
 
 Deno.test('erase_account drains rewrite-specific ciphertext objects before finishing', async () => {

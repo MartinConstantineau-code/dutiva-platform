@@ -125,12 +125,15 @@ The union is required because a signed PUT may have landed while its completion
 response was lost. `library-storage` confirms due object DELETEs and cancelled
 rewrite-generation cleanup, then returns an honest `202`/`objects_pending`
 result while rows remain; it finishes the minimal erasure receipt only when the
-object outbox and rewrite cleanup rows are empty. An exact retry may continue
-after device/account rows are gone, without widening to any other storage action.
-Because Auth-user deletion is not yet represented, the same auth identity cannot
-re-provision over the erasure receipt while object cleanup is pending or after
-it finishes. This local slice does not delete the Supabase Auth user identity or
-purge the minimal erasure receipt.
+object outbox and rewrite cleanup rows are empty. At that point the finish RPC
+deletes the Supabase Auth user and marks the minimal receipt finished in one
+database transaction; injected failure leaves both sides unfinished for retry.
+The random operation id is then the bearer retry credential after the session
+is gone: it can only finish or acknowledge the globally unique receipt it
+names, a different signed-in member is forbidden, and it widens to no other
+storage action. The finished receipt still blocks same-identity
+re-provisioning even though the Auth user is gone. Retention/purge of that
+minimal erasure receipt remains the separate unresolved decision.
 
 Hosted recompaction is a server-admitted object-generation protocol, not an
 overwrite. `sign_rewrite` requires a smaller declared ciphertext size and a

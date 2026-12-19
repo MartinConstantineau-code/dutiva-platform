@@ -18,6 +18,7 @@
 \ir ../migrations/20261217130000_library_item_object_cleanup.sql
 \ir ../migrations/20261217140000_library_replacement_object_cleanup.sql
 \ir ../migrations/20261218000000_library_device_rename.sql
+\ir ../migrations/20261218010000_library_auth_erasure.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -221,9 +222,33 @@ select public.shelf_finish_object_deletion(
 where user_id = '00000000-0000-0000-0000-000000000001';
 select pg_temp.eq((select count(*) from public.shelf_object_deletions where user_id = '00000000-0000-0000-0000-000000000001'),
   0::bigint, 'confirmed object removal empties the erasure outbox');
+
+-- Auth deletion and receipt completion are one transaction. Injected failure
+-- must leave both sides untouched rather than producing an unreconcilable
+-- half-finished erasure.
+create function pg_temp.fail_auth_delete() returns trigger language plpgsql as $$
+begin
+  raise exception 'injected auth delete failure';
+end $$;
+create trigger fail_auth_delete before delete on auth.users
+for each row execute function pg_temp.fail_auth_delete();
+select pg_temp.eq(pg_temp.refused_error($q$
+  select public.shelf_finish_account_erasure(
+    '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000901'
+  )
+$q$, 'injected auth delete failure'), 'refused', 'auth deletion failure refuses erasure completion');
+select pg_temp.eq((select stage from public.shelf_erasure_operations
+  where user_id = '00000000-0000-0000-0000-000000000001'), 'objects_pending',
+  'failed auth deletion leaves the receipt pending');
+select pg_temp.eq((select count(*) from auth.users where id = '00000000-0000-0000-0000-000000000001'),
+  1::bigint, 'failed auth deletion leaves the auth identity intact');
+drop trigger fail_auth_delete on auth.users;
+
 select pg_temp.eq(public.shelf_finish_account_erasure(
   '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000901'
 ) ->> 'stage', 'finished', 'erasure finishes after object cleanup');
+select pg_temp.eq((select count(*) from auth.users where id = '00000000-0000-0000-0000-000000000001'),
+  0::bigint, 'finished erasure removes the Supabase Auth user');
 select pg_temp.eq(public.shelf_finish_account_erasure(
   '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000901'
 ) ->> 'stage', 'finished', 'finishing erasure is exactly retryable');
@@ -232,11 +257,18 @@ select pg_temp.eq(public.shelf_begin_account_erasure(
 ) ->> 'stage', 'finished', 'exact retry after cleanup returns the finished receipt');
 select pg_temp.eq((select count(*) from public.shelf_erasure_operations where user_id = '00000000-0000-0000-0000-000000000001'),
   1::bigint, 'finished erasure leaves one minimal receipt');
+select pg_temp.eq(pg_temp.refused($q$
+  insert into public.shelf_erasure_operations(user_id, operation_id, stage, chunk_count, sealed_bytes)
+  values (
+    '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000901',
+    'finished', 0, 0
+  )
+$q$, '23505'), 'refused', 'an erasure operation id names one receipt globally');
 
 -- A finished receipt also blocks direct re-provisioning of the same auth
--- identity. Library does not yet delete the Supabase Auth user, so permitting
--- recreation here would silently reverse the erasure lifecycle. A genuinely
--- later signup must have a distinct auth identity.
+-- identity even though the Supabase Auth user is gone. A genuinely later
+-- signup must have a distinct auth identity and cannot reuse this one because
+-- the identity itself has been deleted.
 set role authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-000000000001');
 select pg_temp.eq(pg_temp.refused_error($q$

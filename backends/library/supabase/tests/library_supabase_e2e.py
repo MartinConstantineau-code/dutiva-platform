@@ -181,6 +181,7 @@ def main():
             "20261217130000_library_item_object_cleanup.sql",
             "20261217140000_library_replacement_object_cleanup.sql",
             "20261218000000_library_device_rename.sql",
+            "20261218010000_library_auth_erasure.sql",
         ):
             if migration not in reset.stdout:
                 raise RuntimeError(f"supabase db reset did not apply {migration}\n{reset.stdout}")
@@ -485,16 +486,24 @@ def main():
         for chunk, url in exported_chunks.items():
             get_status, _, _ = object_request("GET", url)
             assert get_status in {403, 404}, (chunk, get_status)
+        # Finishing the receipt deletes the Auth identity in the same database
+        # transaction. A lost response is therefore retried by the random
+        # bearer operation id alone; the deleted session cannot authenticate.
         status_code, erasure_retry = edge_request(
-            STORAGE_EDGE_PORT, "erase_account", member, operationId=erasure_op,
+            STORAGE_EDGE_PORT, "erase_account", "", operationId=erasure_op,
         )
         assert status_code == 200 and erasure_retry["erased"] and erasure_retry["stage"] == "finished", (status_code, erasure_retry)
         assert erasure_retry["chunkCount"] == len(chunk_ids) and erasure_retry["deletedObjects"] == 0, erasure_retry
-        status_code, erasure_conflict = edge_request(
-            STORAGE_EDGE_PORT, "erase_account", member,
+        code, gone = http_json(
+            "GET", f"{status['API_URL']}/auth/v1/admin/users/{user_id}",
+            None, headers,
+        )
+        assert code == 404, (code, gone)
+        status_code, no_receipt = edge_request(
+            STORAGE_EDGE_PORT, "erase_account", "",
             operationId="00000000-0000-0000-0000-000000000902",
         )
-        assert (status_code, erasure_conflict.get("error")) == (409, "operation_conflict"), (status_code, erasure_conflict)
+        assert (status_code, no_receipt.get("error")) == (401, "not_signed_in"), (status_code, no_receipt)
         for table in (
             "shelf_accounts", "shelf_devices", "shelf_keys", "shelf_items",
             "shelf_collections", "shelf_sync_operations", "shelf_chunks",

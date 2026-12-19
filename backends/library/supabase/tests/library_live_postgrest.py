@@ -989,13 +989,23 @@ def main():
             assert erasure_retry["chunkCount"] == expected_erasure_chunks, erasure_retry
             assert erasure_retry["deletedObjects"] == remaining_object_rows, erasure_retry
             assert not any(key.startswith(owner_prefix) for key in ObjectStore.objects), "erasure left a chunk object"
-            status, erasure_retry = edge_request("erase_account", member, operationId=erasure_op)
+            auth_users = psql_scalar(pg_port, f"""
+              select count(*) from auth.users where id = '{user}'
+            """)
+            assert auth_users == "0", auth_users
+            status, forbidden = edge_request("erase_account", replacement_member, operationId=erasure_op)
+            assert (status, forbidden.get("error")) == (403, "forbidden"), (status, forbidden)
+            # Once the Auth identity is gone the deleted session cannot
+            # authenticate. The random operation id alone is the exact-retry
+            # credential, and only for the receipt it names.
+            SupabaseShapeProxy.member_tokens.pop(member, None)
+            status, erasure_retry = edge_request("erase_account", "", operationId=erasure_op)
             assert status == 200 and erasure_retry["erased"] and erasure_retry["stage"] == "finished", (status, erasure_retry)
             assert erasure_retry["chunkCount"] == expected_erasure_chunks and erasure_retry["deletedObjects"] == 0, erasure_retry
-            status, erasure_conflict = edge_request(
-                "erase_account", member, operationId="00000000-0000-0000-0000-000000000902",
+            status, no_receipt = edge_request(
+                "erase_account", "", operationId="00000000-0000-0000-0000-000000000902",
             )
-            assert (status, erasure_conflict.get("error")) == (409, "operation_conflict"), (status, erasure_conflict)
+            assert (status, no_receipt.get("error")) == (401, "not_signed_in"), (status, no_receipt)
             erased_user = "00000000-0000-0000-0000-000000000001"
             remaining_rows = psql_scalar(pg_port, f"""
               select (select count(*) from public.shelf_accounts where user_id = '{erased_user}')
