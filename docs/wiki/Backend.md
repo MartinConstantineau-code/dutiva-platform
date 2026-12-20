@@ -933,11 +933,17 @@ repo owns only the client contract. The feed-specific rules are:
   core keeps the entry queued instead of marking it rejected.
 - **Numerics come back as text** through `::text` casts, so no amount
   passes through a JSON float.
-- **Replicated member rows carry `updated_at`.** Invest migration
-  `0039_row_sync` adds the merge stamp to the watchlist, recurring
-  contributions and scenarios, plus `invest_sync_tombstones`. A trigger
-  stamps web writes that omit it; native writes send the writing device's
-  stamp. Row conflicts are last-writer-wins, server wins ties.
+- **Replicated member rows are server-ordered.** Invest migration
+  `0039_row_sync` adds the watchlist, recurring-contribution and scenario
+  tombstone ledger; `0053_server_ordered_row_sync` makes server stamps and
+  `sync_revision` the only ordering authority; `0062_row_sync_exact_receipts`
+  binds retry receipts to exact mutation facts; and
+  `0065_row_sync_admission_serialization` serializes independent admissions
+  for one member row before mutation, keeps legacy direct row writes in the
+  same atomic tombstone boundary, and keeps tombstone stamps/revisions
+  server-owned while preserving the legacy upsert path without letting a
+  late upsert recreate deletion evidence beside a live row. Device clocks
+  never decide conflicts.
 - **The server computes balances** and writes `balance_after`. The
   device only shows them.
 

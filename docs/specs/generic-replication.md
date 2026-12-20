@@ -40,10 +40,21 @@ replicated table needs:
 - member-scoped RLS (`auth.uid() = user_id`),
 - server-stamped `updated_at` and `sync_revision` on mutable rows,
 - insert/update/delete policies for the owner during client cutover, with
-  triggers replacing caller-supplied time/revision authority,
+  triggers replacing caller-supplied time/revision authority and keeping
+  the row/tombstone pair atomic; direct inserts take the same member-row
+  admission lock before speculative insertion, direct deletes join the same
+  admission protocol before mutation, and tombstone retirement is rechecked
+  after INSERT/UPDATE completion because PostgreSQL does not rerun a BEFORE
+  INSERT trigger after an ON CONFLICT upsert waits behind a delete,
 - a per-product sync-tombstone ledger keyed by `(user_id, table, row_id)`,
+  member-readable for reconciliation; legacy cutover tombstone upserts may
+  remain member paths, but server triggers own time/revision, keep identity
+  immutable, turn late upserts into no-ops after the row is restored, and
+  direct tombstone deletion stays closed,
 - an atomic admission RPC that writes the row delete and tombstone (or the
   upsert and tombstone retirement) in one database transaction,
+- transaction-scoped admission serialization for independent operations on
+  the same member row after exact-retry reconciliation and before mutation,
 - a durable per-member operation receipt keyed by `(user_id, operation_id)`;
   direct receipt writes are not member-writable.
 

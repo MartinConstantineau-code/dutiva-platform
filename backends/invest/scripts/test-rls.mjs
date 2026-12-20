@@ -238,6 +238,61 @@ try {
   // rejection, malformed-write atomicity, tenant isolation and access gates.
   psql(join(testsDir, "row_sync_server_order_test.sql"));
 
+  // Independent delete and upsert operations for one row must serialize into
+  // one server admission order. The test trigger only stretches the moment
+  // after the upsert locks a pre-existing tombstone for retirement; it never
+  // changes either write's facts.
+  psql(join(testsDir, "row_sync_delete_upsert_race_setup.sql"));
+  const rowUpsert = psqlFileAsync(join(testsDir, "row_sync_delete_upsert_race_upsert.sql"));
+  let rowUpsertPaused = "0";
+  for (let attempt = 0; attempt < 100 && rowUpsertPaused !== "1"; attempt++) {
+    rowUpsertPaused = psqlQuiet(
+      "select case when count(*) > 0 then 1 else 0 end from pg_stat_activity " +
+        "where pid <> pg_backend_pid() and wait_event_type = 'Timeout' " +
+        "and query like '%88888888-0000-4000-8000-0000000000a1%'",
+    );
+    if (rowUpsertPaused !== "1") await wait(10);
+  }
+  if (rowUpsertPaused !== "1") {
+    throw new Error("row sync delete/upsert race upsert did not reach its timed overlap");
+  }
+  const rowDelete = psqlFileAsync(join(testsDir, "row_sync_delete_upsert_race_delete.sql"));
+  await Promise.all([rowUpsert, rowDelete]);
+
+  const directInsert = psqlFileAsync(join(testsDir, "row_sync_delete_upsert_race_direct_insert.sql"));
+  let directInsertPaused = "0";
+  for (let attempt = 0; attempt < 100 && directInsertPaused !== "1"; attempt++) {
+    directInsertPaused = psqlQuiet(
+      "select case when count(*) > 0 then 1 else 0 end from pg_stat_activity " +
+        "where pid <> pg_backend_pid() and wait_event_type = 'Timeout' " +
+        "and query like '%79797979-7979-4979-8979-797979797979%'",
+    );
+    if (directInsertPaused !== "1") await wait(10);
+  }
+  if (directInsertPaused !== "1") {
+    throw new Error("row sync direct-insert/delete race insert did not reach its timed overlap");
+  }
+  const directDelete = psqlFileAsync(join(testsDir, "row_sync_delete_upsert_race_delete_direct.sql"));
+  await Promise.all([directInsert, directDelete]);
+
+  const legacyDelete = psqlFileAsync(join(testsDir, "row_sync_delete_upsert_race_direct_delete_existing.sql"));
+  let legacyDeletePaused = "0";
+  for (let attempt = 0; attempt < 100 && legacyDeletePaused !== "1"; attempt++) {
+    legacyDeletePaused = psqlQuiet(
+      "select case when count(*) > 0 then 1 else 0 end from pg_stat_activity " +
+        "where pid <> pg_backend_pid() and wait_event_type = 'Timeout' " +
+        "and query like '%7a7a7a7a-7a7a-47a7-8a7a-7a7a7a7a7a7a%'",
+    );
+    if (legacyDeletePaused !== "1") await wait(10);
+  }
+  if (legacyDeletePaused !== "1") {
+    throw new Error("row sync legacy delete/merge-upsert race delete did not reach its timed overlap");
+  }
+  const legacyUpsert = psqlFileAsync(join(testsDir, "row_sync_delete_upsert_race_direct_merge_upsert.sql"));
+  await Promise.all([legacyDelete, legacyUpsert]);
+  psql(join(testsDir, "row_sync_delete_upsert_race_verify.sql"));
+  process.stdout.write("row sync delete/upsert concurrency passed\n");
+
   // 7a. A lost answer-check response can be retried without duplicating the
   // answer or its audit event; changed answers and later readings remain.
   psql(join(testsDir, "check_answer_dedupe_test.sql"));

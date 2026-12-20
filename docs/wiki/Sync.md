@@ -65,10 +65,13 @@ row-level rather than field-level:
   collection stamp is read first and no device clock is compared.
 - **The server's admission order wins.** The RPC writes each operation in
   one database transaction: an upsert retires any older tombstone, while
-  a delete removes the row and writes `invest_sync_tombstones`. The
-  server assigns `updated_at` and a monotonically increasing
-  `sync_revision`. This is a deterministic server order, not a claim
-  about when the member acted while offline.
+  a delete removes the row and writes `invest_sync_tombstones`. After
+  exact-retry reconciliation and before mutation, independent operations
+  for the same member row take one transaction-scoped advisory admission
+  lock, so a delete and upsert cannot overlap into row-plus-tombstone
+  state that matches no serial order. The server assigns `updated_at` and
+  a monotonically increasing `sync_revision`. This is a deterministic
+  server order, not a claim about when the member acted while offline.
 - **A lost response is safe.** The operation keeps one `op_id`; the
   server's durable `invest_sync_operations` receipt makes an exact retry
   return the committed result instead of applying the write again. New
@@ -91,10 +94,22 @@ row-level rather than field-level:
   refusal. Schema-absent answers stay server gaps and retry.
 
 During the client cutover, legacy direct PostgREST writes remain possible;
-server-side triggers replace every caller-supplied timestamp and revision.
-Older native clients can still read and write, but they do not provide the
-new conflict-safety guarantee until they run the release containing the
-server-ordered outbox.
+server-side triggers replace every caller-supplied timestamp and revision
+and keep the row/tombstone pair atomic for direct inserts, updates and
+deletes. Tombstones are member-readable reconciliation evidence. Legacy
+cutover clients may still upsert them directly, but server triggers own
+their time/revision, keep tombstone identity immutable, close direct
+tombstone deletion, and turn a late upsert into a no-op when the row has
+already been restored. Direct row inserts and deletes join the same
+member-row admission protocol before mutation; insert revision allocation
+itself joins that protocol rather than relying on trigger order, and
+write-complete triggers recheck tombstone retirement after an upsert
+conflict wait. Older native
+clients can therefore preserve the server-order state boundary, but they
+still write no durable operation receipt; a direct row DELETE that matches
+no row also cannot leave new tombstone evidence beyond its follow-up legacy
+upsert. They do not provide the full exact-retry conflict-safety guarantee
+until they run the release containing the server-ordered outbox.
 
 ## Sentinel risk accepts
 
