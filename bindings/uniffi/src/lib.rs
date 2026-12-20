@@ -3710,6 +3710,7 @@ pub struct VoicePermit {
 
 /// Receives generated speech wire bytes as they stream. Return false to
 /// stop reading.
+#[cfg(feature = "wellness")]
 #[uniffi::export(with_foreign)]
 pub trait SpeechChunkListener: Send + Sync {
     /// One chunk; false stops the stream.
@@ -16253,11 +16254,13 @@ impl InvestCore {
     pub fn delete_scenario(&self, id: String) -> Result<()> {
         Ok(self.0.delete_scenario(&id)?)
     }
-    /// This year's realized gains on sales, as CSV text, in `now`'s
-    /// calendar year (RFC 3339 with the device's offset).
+    /// This year's realized gains on sales, as CSV text, in the calendar
+    /// year of the device's current IANA time zone. `now` supplies the
+    /// instant (the current UTC instant when empty); its numeric offset does
+    /// not override the device zone.
     ///
     /// # Errors
-    /// A bad time; a store failure.
+    /// A bad time or unavailable time zone; a store failure.
     pub fn realized_csv(&self, now: String) -> Result<String> {
         Ok(self.0.realized_csv(&now)?)
     }

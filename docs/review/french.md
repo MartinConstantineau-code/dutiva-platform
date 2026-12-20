@@ -2071,7 +2071,7 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `InvestTrades.scenarioRun` | Run {name} | Lancer {name} | Invest: trades_screen |
 | `InvestTrades.scenarioForget` | Forget {name} | Oublier {name} | Invest: trades_screen |
 | `InvestTrades.gains` | This year’s gains on sales | Gains de l’année sur les ventes | Invest: trades_screen |
-| `InvestTrades.gainsHint` | Each sale against what a unit had cost, as a CSV for your records or your accountant. | Chaque vente par rapport au coût d’une unité, en CSV pour vos dossiers ou votre comptable. | Invest: trades_screen |
+| `InvestTrades.gainsHint` | Each sale against what a unit had cost, as a CSV for your records or your accountant. The year follows this device’s current time zone; check it before relying on the export. | Chaque vente par rapport au coût d’une unité, en CSV pour vos dossiers ou votre comptable. L’année suit le fuseau horaire actuel de cet appareil. Vérifiez-le avant d’utiliser l’export. | Invest: trades_screen |
 | `InvestTrades.gainsExport` | Share the CSV | Partager le CSV | Invest: trades_screen |
 | `InvestTrades.gainsNone` | No sales recorded this year. | Aucune vente inscrite cette année. | Invest: trades_screen |
 | `InvestTally.warnings['action_incomplete']` | Tally couldn’t finish every proposal in this reply. | Tally n’a pas pu terminer chaque proposition de cette réponse. | Invest: tally_screen |

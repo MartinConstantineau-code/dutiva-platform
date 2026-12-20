@@ -220,6 +220,16 @@ void main() {
     expect(find.text(InvestTrades.gainsNone.fr), findsOneWidget);
   });
 
+  testWidgets('the gains copy says the device time zone chooses the export year', (tester) async {
+    final core = FakeCore();
+    await pumpApp(tester, core: core, language: 'fr');
+    await openTradesTab(tester, french: true);
+    final share = find.byKey(const ValueKey('gains-share'));
+    await tester.scrollUntilVisible(share, 200, scrollable: find.byType(Scrollable).last);
+    expect(find.text(InvestTrades.gainsHint.fr), findsOneWidget);
+    expect(InvestTrades.gainsHint.fr, contains('fuseau horaire actuel'));
+  });
+
   test('every trades string has French', () {
     for (final m in [
       InvestTrades.title,
@@ -227,6 +237,7 @@ void main() {
       InvestTrades.oopStart,
       InvestTrades.whatIf,
       InvestTrades.gainsExport,
+      InvestTrades.gainsHint,
       InvestTrades.rowRefused,
       InvestTrades.rowRefusedDismiss,
     ]) {

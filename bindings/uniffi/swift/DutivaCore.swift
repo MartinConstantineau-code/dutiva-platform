@@ -5289,11 +5289,13 @@ public protocol InvestCoreProtocol: AnyObject, Sendable {
     func portfolio() throws  -> Portfolio
     
     /**
-     * This year's realized gains on sales, as CSV text, in `now`'s
-     * calendar year (RFC 3339 with the device's offset).
+     * This year's realized gains on sales, as CSV text, in the calendar
+     * year of the device's current IANA time zone. `now` supplies the
+     * instant (the current UTC instant when empty); its numeric offset does
+     * not override the device zone.
      *
      * # Errors
-     * A bad time; a store failure.
+     * A bad time or unavailable time zone; a store failure.
      */
     func realizedCsv(now: String) throws  -> String
     
@@ -7113,11 +7115,13 @@ open func portfolio()throws  -> Portfolio  {
 }
     
     /**
-     * This year's realized gains on sales, as CSV text, in `now`'s
-     * calendar year (RFC 3339 with the device's offset).
+     * This year's realized gains on sales, as CSV text, in the calendar
+     * year of the device's current IANA time zone. `now` supplies the
+     * instant (the current UTC instant when empty); its numeric offset does
+     * not override the device zone.
      *
      * # Errors
-     * A bad time; a store failure.
+     * A bad time or unavailable time zone; a store failure.
      */
 open func realizedCsv(now: String)throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
@@ -8245,7 +8249,7 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
      * This vault's durable hosted device registration state. Works offline.
      */
     func libraryDeviceRegistration() throws  -> LibraryDeviceRegistration?
-
+    
     /**
      * Reads hosted devices with their ciphertext labels opened locally.
      */
@@ -8255,8 +8259,8 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
      * Erases the hosted account, wipes this device's vault, and rekeys it;
      * the caller must persist the fresh recovery key and remove sealed files.
      */
-    func libraryEraseAccount() throws
-
+    func libraryEraseAccount() throws 
+    
     /**
      * Commits every fully uploaded hosted manifest.
      */
@@ -8266,7 +8270,7 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
      * Marks one declared chunk complete when the hosted server already ledgers its object.
      */
     func libraryHostedCompletePresent(itemId: String, name: String) throws  -> Bool
-
+    
     /**
      * Downloads and authenticates one hosted sealed chunk for the client to write.
      */
@@ -8280,7 +8284,7 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
     /**
      * Uploads or completes one sealed chunk for a synced item.
      */
-    func libraryHostedPut(itemId: String, name: String, bytes: Data, unmetered: Bool) throws
+    func libraryHostedPut(itemId: String, name: String, bytes: Data, unmetered: Bool) throws 
     
     /**
      * Prepares hosted object manifests and names the sealed chunk files the
@@ -8297,24 +8301,24 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
     /**
      * Renames one active hosted device through ciphertext-only exact retry.
      */
-    func libraryRenameDevice(deviceId: String, label: String) throws
-
+    func libraryRenameDevice(deviceId: String, label: String) throws 
+    
     /**
      * Revokes another active hosted device's current registration through exact retry.
      */
-    func libraryRevokeDevice(deviceId: String) throws
-
+    func libraryRevokeDevice(deviceId: String) throws 
+    
     /**
      * Ends this hosted sign-in without erasing the library.
      */
-    func librarySignOut() throws
-
+    func librarySignOut() throws 
+    
     /**
      * Counts what a safe sign-out confirmation must distinguish. Works
      * offline and never decides deletion.
      */
     func librarySignOutSummary() throws  -> LibrarySignOutSummary
-
+    
     /**
      * Synchronizes collection and item metadata with the hosted Library backend.
      * Object bytes for a dirty item must be committed before its item upsert.
@@ -8524,7 +8528,7 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
      * Records whether large hosted uploads may use a metered network.
      */
     func shelfSetLargeUploadsOnMetered(allowed: Bool) throws  -> ShelfSettings
-
+    
     /**
      * Keeps where an item was left off.
      */
@@ -8952,7 +8956,7 @@ open func agentUnmute(action: String)throws  -> AgentSettings  {
     )
 })
 }
-
+    
     /**
      * This vault's durable hosted device registration state. Works offline.
      */
@@ -8976,7 +8980,7 @@ open func libraryDevices()throws  -> [LibraryDevice]  {
     )
 })
 }
-
+    
     /**
      * Erases the hosted account, wipes this device's vault, and rekeys it;
      * the caller must persist the fresh recovery key and remove sealed files.
@@ -9014,7 +9018,7 @@ open func libraryHostedCompletePresent(itemId: String, name: String)throws  -> B
     )
 })
 }
-
+    
     /**
      * Downloads and authenticates one hosted sealed chunk for the client to write.
      */
@@ -9084,7 +9088,7 @@ open func libraryRegisterDevice(label: String)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Renames one active hosted device through ciphertext-only exact retry.
      */
@@ -9097,7 +9101,7 @@ open func libraryRenameDevice(deviceId: String, label: String)throws   {try rust
     )
 }
 }
-
+    
     /**
      * Revokes another active hosted device's current registration through exact retry.
      */
@@ -9109,7 +9113,7 @@ open func libraryRevokeDevice(deviceId: String)throws   {try rustCallWithError(F
     )
 }
 }
-
+    
     /**
      * Ends this hosted sign-in without erasing the library.
      */
@@ -9120,7 +9124,7 @@ open func librarySignOut()throws   {try rustCallWithError(FfiConverterTypeDutiva
     )
 }
 }
-
+    
     /**
      * Counts what a safe sign-out confirmation must distinguish. Works
      * offline and never decides deletion.
@@ -9634,7 +9638,7 @@ open func shelfSetInCollection(item: String, collection: String, member: Bool)th
     )
 }
 }
-
+    
     /**
      * Records whether large hosted uploads may use a metered network.
      */
@@ -15980,79 +15984,79 @@ public protocol SentinelCoreProtocol: AnyObject, Sendable {
      * never dispatch or execution proof.
      */
     func sentinelManagedApprovePlan(planId: String, parametersDigest: String, expiresAtEpochMicroseconds: Int64) throws  -> String
-
+    
     /**
      * Exports this organization's managed-audit evidence from genesis as one
      * JSON array of exact server pages (online, owner/admin). Every hash and
      * chain link is verified first; evidence only, never network or execution proof.
      */
     func sentinelManagedAuditExportJson() throws  -> String
-
+    
     /**
      * One asset's managed enrollment and invitation authority (online).
      * Database authority state only, never device or execution proof.
      */
     func sentinelManagedEnrollmentStatus(assetId: String) throws  -> SentinelManagedEnrollmentStatus
-
+    
     /**
      * The organization's emergency managed-execution pause state (online).
      * Database authority state only, never device stop, rollback, network or
      * execution proof.
      */
     func sentinelManagedExecutionStatus() throws  -> SentinelManagedExecutionStatus
-
+    
     /**
      * Mints a one-use managed-enrollment invitation (online). Its secret is
      * returned once and never persisted.
      */
     func sentinelManagedInvite(assetId: String) throws  -> SentinelManagedInvitation
-
+    
     /**
      * Offboards a host or device from managed authority (online). Terminal
      * database-authority reduction only; never uninstall, rollback, network
      * delivery, device or execution evidence.
      */
-    func sentinelManagedOffboardAsset(assetId: String) throws
-
+    func sentinelManagedOffboardAsset(assetId: String) throws 
+    
     /**
      * Reads one bounded page of managed-plan review evidence (online,
      * owner/admin). Strict shape, cursor, parameter and digest validation
      * happens in the core; evidence only, never execution proof.
      */
     func sentinelManagedPlanPage(assetId: String, beforeEpoch: Int64?, beforeId: String?, limit: UInt32) throws  -> SentinelManagedPlanPage
-
+    
     /**
      * Reserves one approved managed plan for review exactly (online,
      * owner/admin). Evidence only, never command admission, dispatch, network
      * or execution proof.
      */
-    func sentinelManagedReserveReview(planId: String, parametersDigest: String) throws
-
+    func sentinelManagedReserveReview(planId: String, parametersDigest: String) throws 
+    
     /**
      * Revokes an active managed enrollment (online). Authority reduction
      * only; never uninstall, rollback or device evidence.
      */
-    func sentinelManagedRevokeEnrollment(assetId: String, enrollmentId: String) throws
-
+    func sentinelManagedRevokeEnrollment(assetId: String, enrollmentId: String) throws 
+    
     /**
      * Sets the organization's emergency managed-execution pause state
      * (online, owner/admin). Repeating the same state is exact; database
      * authority only, never device or execution proof.
      */
-    func sentinelManagedSetExecutionPaused(paused: Bool) throws
-
+    func sentinelManagedSetExecutionPaused(paused: Bool) throws 
+    
     /**
      * Withdraws one managed plan approval exactly (online, owner/admin).
      * Database-authority reduction only, never command recall, network or
      * rollback proof.
      */
-    func sentinelManagedWithdrawApproval(planId: String) throws
-
+    func sentinelManagedWithdrawApproval(planId: String) throws 
+    
     /**
      * Cancels an outstanding managed-enrollment invitation (online).
      */
-    func sentinelManagedWithdrawInvitation(assetId: String, invitationId: String) throws
-
+    func sentinelManagedWithdrawInvitation(assetId: String, invitationId: String) throws 
+    
     /**
      * The organizations this member belongs to, as last read (offline).
      */
@@ -17069,7 +17073,7 @@ open func sentinelLeaveOrganization()throws  -> SentinelDoor  {
     )
 })
 }
-
+    
     /**
      * Approves one reviewed managed plan exactly (online, owner/admin).
      * Deterministic plan-expiry binding makes retry exact; evidence only,
@@ -17086,7 +17090,7 @@ open func sentinelManagedApprovePlan(planId: String, parametersDigest: String, e
     )
 })
 }
-
+    
     /**
      * Exports this organization's managed-audit evidence from genesis as one
      * JSON array of exact server pages (online, owner/admin). Every hash and
@@ -17100,7 +17104,7 @@ open func sentinelManagedAuditExportJson()throws  -> String  {
     )
 })
 }
-
+    
     /**
      * One asset's managed enrollment and invitation authority (online).
      * Database authority state only, never device or execution proof.
@@ -17114,7 +17118,7 @@ open func sentinelManagedEnrollmentStatus(assetId: String)throws  -> SentinelMan
     )
 })
 }
-
+    
     /**
      * The organization's emergency managed-execution pause state (online).
      * Database authority state only, never device stop, rollback, network or
@@ -17128,7 +17132,7 @@ open func sentinelManagedExecutionStatus()throws  -> SentinelManagedExecutionSta
     )
 })
 }
-
+    
     /**
      * Mints a one-use managed-enrollment invitation (online). Its secret is
      * returned once and never persisted.
@@ -17142,7 +17146,7 @@ open func sentinelManagedInvite(assetId: String)throws  -> SentinelManagedInvita
     )
 })
 }
-
+    
     /**
      * Offboards a host or device from managed authority (online). Terminal
      * database-authority reduction only; never uninstall, rollback, network
@@ -17156,7 +17160,7 @@ open func sentinelManagedOffboardAsset(assetId: String)throws   {try rustCallWit
     )
 }
 }
-
+    
     /**
      * Reads one bounded page of managed-plan review evidence (online,
      * owner/admin). Strict shape, cursor, parameter and digest validation
@@ -17174,7 +17178,7 @@ open func sentinelManagedPlanPage(assetId: String, beforeEpoch: Int64?, beforeId
     )
 })
 }
-
+    
     /**
      * Reserves one approved managed plan for review exactly (online,
      * owner/admin). Evidence only, never command admission, dispatch, network
@@ -17189,7 +17193,7 @@ open func sentinelManagedReserveReview(planId: String, parametersDigest: String)
     )
 }
 }
-
+    
     /**
      * Revokes an active managed enrollment (online). Authority reduction
      * only; never uninstall, rollback or device evidence.
@@ -17203,7 +17207,7 @@ open func sentinelManagedRevokeEnrollment(assetId: String, enrollmentId: String)
     )
 }
 }
-
+    
     /**
      * Sets the organization's emergency managed-execution pause state
      * (online, owner/admin). Repeating the same state is exact; database
@@ -17217,7 +17221,7 @@ open func sentinelManagedSetExecutionPaused(paused: Bool)throws   {try rustCallW
     )
 }
 }
-
+    
     /**
      * Withdraws one managed plan approval exactly (online, owner/admin).
      * Database-authority reduction only, never command recall, network or
@@ -17231,7 +17235,7 @@ open func sentinelManagedWithdrawApproval(planId: String)throws   {try rustCallW
     )
 }
 }
-
+    
     /**
      * Cancels an outstanding managed-enrollment invitation (online).
      */
@@ -43822,10 +43826,10 @@ public struct LibraryDeviceRegistration: Equatable, Hashable {
     public init(
         /**
          * Its stable client-generated id (a UUID).
-         */id: String,
+         */id: String, 
         /**
          * The member-facing device label, opened locally.
-         */label: String,
+         */label: String, 
         /**
          * Whether the server has answered this exact registration successfully.
          */registered: Bool) {
@@ -43834,9 +43838,9 @@ public struct LibraryDeviceRegistration: Equatable, Hashable {
         self.registered = registered
     }
 
+    
 
-
-
+    
 }
 
 #if compiler(>=6)
@@ -43850,8 +43854,8 @@ public struct FfiConverterTypeLibraryDeviceRegistration: FfiConverterRustBuffer 
     public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LibraryDeviceRegistration {
         return
             try LibraryDeviceRegistration(
-                id: FfiConverterString.read(from: &buf),
-                label: FfiConverterString.read(from: &buf),
+                id: FfiConverterString.read(from: &buf), 
+                label: FfiConverterString.read(from: &buf), 
                 registered: FfiConverterBool.read(from: &buf)
         )
     }
@@ -44147,13 +44151,13 @@ public struct LibrarySignOutSummary: Equatable, Hashable {
     public init(
         /**
          * Items kept only on this device.
-         */deviceItems: UInt32,
+         */deviceItems: UInt32, 
         /**
          * Items kept through the person's own storage.
-         */ownItems: UInt32,
+         */ownItems: UInt32, 
         /**
          * Items chosen for Dutiva-hosted encrypted sync.
-         */syncedItems: UInt32,
+         */syncedItems: UInt32, 
         /**
          * Distinct hosted sync/upload/rewrite/cleanup units still owed.
          */waitingWork: UInt32) {
@@ -44163,9 +44167,9 @@ public struct LibrarySignOutSummary: Equatable, Hashable {
         self.waitingWork = waitingWork
     }
 
+    
 
-
-
+    
 }
 
 #if compiler(>=6)
@@ -44179,9 +44183,9 @@ public struct FfiConverterTypeLibrarySignOutSummary: FfiConverterRustBuffer {
     public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LibrarySignOutSummary {
         return
             try LibrarySignOutSummary(
-                deviceItems: FfiConverterUInt32.read(from: &buf),
-                ownItems: FfiConverterUInt32.read(from: &buf),
-                syncedItems: FfiConverterUInt32.read(from: &buf),
+                deviceItems: FfiConverterUInt32.read(from: &buf), 
+                ownItems: FfiConverterUInt32.read(from: &buf), 
+                syncedItems: FfiConverterUInt32.read(from: &buf), 
                 waitingWork: FfiConverterUInt32.read(from: &buf)
         )
     }
@@ -64425,25 +64429,25 @@ public struct SentinelManagedEnrollmentStatus: Equatable, Hashable {
     public init(
         /**
          * Whether this asset may enroll now.
-         */enrollable: Bool,
+         */enrollable: Bool, 
         /**
          * Whether terminal database-authority offboarding has been recorded.
-         */offboarded: Bool,
+         */offboarded: Bool, 
         /**
          * `none`, `active`, `expired` or `revoked`.
-         */enrollmentState: String,
+         */enrollmentState: String, 
         /**
          * The active enrollment withdrawal identifier, when one may be withdrawn.
-         */enrollmentId: String?,
+         */enrollmentId: String?, 
         /**
          * The active enrollment expiry (RFC 3339), when active.
-         */enrollmentExpiresAt: String?,
+         */enrollmentExpiresAt: String?, 
         /**
          * `none`, `outstanding`, `expired`, `withdrawn` or `consumed`.
-         */invitationState: String,
+         */invitationState: String, 
         /**
          * The outstanding invitation cancellation identifier, when one may be cancelled.
-         */invitationId: String?,
+         */invitationId: String?, 
         /**
          * The outstanding invitation expiry (RFC 3339), when outstanding.
          */invitationExpiresAt: String?) {
@@ -64457,9 +64461,9 @@ public struct SentinelManagedEnrollmentStatus: Equatable, Hashable {
         self.invitationExpiresAt = invitationExpiresAt
     }
 
+    
 
-
-
+    
 }
 
 #if compiler(>=6)
@@ -64473,13 +64477,13 @@ public struct FfiConverterTypeSentinelManagedEnrollmentStatus: FfiConverterRustB
     public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelManagedEnrollmentStatus {
         return
             try SentinelManagedEnrollmentStatus(
-                enrollable: FfiConverterBool.read(from: &buf),
-                offboarded: FfiConverterBool.read(from: &buf),
-                enrollmentState: FfiConverterString.read(from: &buf),
-                enrollmentId: FfiConverterOptionString.read(from: &buf),
-                enrollmentExpiresAt: FfiConverterOptionString.read(from: &buf),
-                invitationState: FfiConverterString.read(from: &buf),
-                invitationId: FfiConverterOptionString.read(from: &buf),
+                enrollable: FfiConverterBool.read(from: &buf), 
+                offboarded: FfiConverterBool.read(from: &buf), 
+                enrollmentState: FfiConverterString.read(from: &buf), 
+                enrollmentId: FfiConverterOptionString.read(from: &buf), 
+                enrollmentExpiresAt: FfiConverterOptionString.read(from: &buf), 
+                invitationState: FfiConverterString.read(from: &buf), 
+                invitationId: FfiConverterOptionString.read(from: &buf), 
                 invitationExpiresAt: FfiConverterOptionString.read(from: &buf)
         )
     }
@@ -64531,7 +64535,7 @@ public struct SentinelManagedExecutionStatus: Equatable, Hashable {
     public init(
         /**
          * Whether command admission is paused.
-         */paused: Bool,
+         */paused: Bool, 
         /**
          * First pause time in epoch microseconds while paused.
          */pausedAtEpochMicroseconds: Int64?) {
@@ -64539,9 +64543,9 @@ public struct SentinelManagedExecutionStatus: Equatable, Hashable {
         self.pausedAtEpochMicroseconds = pausedAtEpochMicroseconds
     }
 
+    
 
-
-
+    
 }
 
 #if compiler(>=6)
@@ -64555,7 +64559,7 @@ public struct FfiConverterTypeSentinelManagedExecutionStatus: FfiConverterRustBu
     public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelManagedExecutionStatus {
         return
             try SentinelManagedExecutionStatus(
-                paused: FfiConverterBool.read(from: &buf),
+                paused: FfiConverterBool.read(from: &buf), 
                 pausedAtEpochMicroseconds: FfiConverterOptionInt64.read(from: &buf)
         )
     }
@@ -64600,7 +64604,7 @@ public struct SentinelManagedInvitation: Equatable, Hashable {
     public init(
         /**
          * The invitation's cancellation identifier.
-         */id: String,
+         */id: String, 
         /**
          * The one-use secret to give the enrolling device.
          */token: String) {
@@ -64608,9 +64612,9 @@ public struct SentinelManagedInvitation: Equatable, Hashable {
         self.token = token
     }
 
+    
 
-
-
+    
 }
 
 #if compiler(>=6)
@@ -64624,7 +64628,7 @@ public struct FfiConverterTypeSentinelManagedInvitation: FfiConverterRustBuffer 
     public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelManagedInvitation {
         return
             try SentinelManagedInvitation(
-                id: FfiConverterString.read(from: &buf),
+                id: FfiConverterString.read(from: &buf), 
                 token: FfiConverterString.read(from: &buf)
         )
     }
@@ -64770,82 +64774,82 @@ public struct SentinelManagedPlan: Equatable, Hashable {
     public init(
         /**
          * The immutable plan identifier.
-         */planId: String,
+         */planId: String, 
         /**
          * Its asset identifier.
-         */assetId: String,
+         */assetId: String, 
         /**
          * Its enrollment identifier.
-         */enrollmentId: String,
+         */enrollmentId: String, 
         /**
          * Its grant identifier.
-         */grantId: String,
+         */grantId: String, 
         /**
          * The plan actor organization-membership row, when still present.
-         */actorMembershipId: String?,
+         */actorMembershipId: String?, 
         /**
          * The enrolling member organization-membership row, when still present.
-         */enrolledByMembershipId: String?,
+         */enrolledByMembershipId: String?, 
         /**
          * The granting member organization-membership row, when still present.
-         */grantedByMembershipId: String?,
+         */grantedByMembershipId: String?, 
         /**
          * Enrollment expiry in epoch microseconds.
-         */enrollmentExpiresAtEpochMicroseconds: Int64,
+         */enrollmentExpiresAtEpochMicroseconds: Int64, 
         /**
          * Enrollment revocation in epoch microseconds, when revoked.
-         */enrollmentRevokedAtEpochMicroseconds: Int64?,
+         */enrollmentRevokedAtEpochMicroseconds: Int64?, 
         /**
          * Grant expiry in epoch microseconds.
-         */grantExpiresAtEpochMicroseconds: Int64,
+         */grantExpiresAtEpochMicroseconds: Int64, 
         /**
          * Grant revocation in epoch microseconds, when revoked.
-         */grantRevokedAtEpochMicroseconds: Int64?,
+         */grantRevokedAtEpochMicroseconds: Int64?, 
         /**
          * The managed capability.
-         */capability: String,
+         */capability: String, 
         /**
          * The immutable policy version.
-         */policyVersion: UInt32,
+         */policyVersion: UInt32, 
         /**
          * The immutable parameter-format identifier.
-         */parameterFormat: String,
+         */parameterFormat: String, 
         /**
          * The typed operation named by the exact parameter bytes.
-         */operation: String,
+         */operation: String, 
         /**
          * The service TCP port the operation names.
-         */servicePort: UInt32,
+         */servicePort: UInt32, 
         /**
          * The distinct management TCP port the operation preserves.
-         */managementPort: UInt32,
+         */managementPort: UInt32, 
         /**
          * Exact operation parameter bytes as lowercase hexadecimal.
-         */parametersHex: String,
+         */parametersHex: String, 
         /**
          * SHA-256 of those bytes as lowercase hexadecimal.
-         */parametersDigest: String,
+         */parametersDigest: String, 
         /**
          * Plan creation in epoch microseconds.
-         */createdAtEpochMicroseconds: Int64,
+         */createdAtEpochMicroseconds: Int64, 
         /**
          * Plan expiry in epoch microseconds.
-         */expiresAtEpochMicroseconds: Int64,
+         */expiresAtEpochMicroseconds: Int64, 
         /**
          * Approval identifier, when approved.
-         */approvalId: String?,
+         */approvalId: String?, 
         /**
          * Approver organization-membership row, when still present.
-         */approvedByMembershipId: String?,
+         */approvedByMembershipId: String?, 
         /**
          * Approval creation in epoch microseconds, when approved.
-         */approvalCreatedAtEpochMicroseconds: Int64?,
+         */approvalCreatedAtEpochMicroseconds: Int64?, 
         /**
          * Approval expiry in epoch microseconds, when approved.
-         */approvalExpiresAtEpochMicroseconds: Int64?,
+         */approvalExpiresAtEpochMicroseconds: Int64?, 
         /**
          * Approval withdrawal in epoch microseconds, when withdrawn.
-         */approvalWithdrawnAtEpochMicroseconds: Int64?,
+         */approvalWithdrawnAtEpochMicroseconds: Int64?, 
         /**
          * Review reservation in epoch microseconds, when reserved.
          */reviewReservedAtEpochMicroseconds: Int64?) {
@@ -64878,9 +64882,9 @@ public struct SentinelManagedPlan: Equatable, Hashable {
         self.reviewReservedAtEpochMicroseconds = reviewReservedAtEpochMicroseconds
     }
 
+    
 
-
-
+    
 }
 
 #if compiler(>=6)
@@ -64894,32 +64898,32 @@ public struct FfiConverterTypeSentinelManagedPlan: FfiConverterRustBuffer {
     public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelManagedPlan {
         return
             try SentinelManagedPlan(
-                planId: FfiConverterString.read(from: &buf),
-                assetId: FfiConverterString.read(from: &buf),
-                enrollmentId: FfiConverterString.read(from: &buf),
-                grantId: FfiConverterString.read(from: &buf),
-                actorMembershipId: FfiConverterOptionString.read(from: &buf),
-                enrolledByMembershipId: FfiConverterOptionString.read(from: &buf),
-                grantedByMembershipId: FfiConverterOptionString.read(from: &buf),
-                enrollmentExpiresAtEpochMicroseconds: FfiConverterInt64.read(from: &buf),
-                enrollmentRevokedAtEpochMicroseconds: FfiConverterOptionInt64.read(from: &buf),
-                grantExpiresAtEpochMicroseconds: FfiConverterInt64.read(from: &buf),
-                grantRevokedAtEpochMicroseconds: FfiConverterOptionInt64.read(from: &buf),
-                capability: FfiConverterString.read(from: &buf),
-                policyVersion: FfiConverterUInt32.read(from: &buf),
-                parameterFormat: FfiConverterString.read(from: &buf),
-                operation: FfiConverterString.read(from: &buf),
-                servicePort: FfiConverterUInt32.read(from: &buf),
-                managementPort: FfiConverterUInt32.read(from: &buf),
-                parametersHex: FfiConverterString.read(from: &buf),
-                parametersDigest: FfiConverterString.read(from: &buf),
-                createdAtEpochMicroseconds: FfiConverterInt64.read(from: &buf),
-                expiresAtEpochMicroseconds: FfiConverterInt64.read(from: &buf),
-                approvalId: FfiConverterOptionString.read(from: &buf),
-                approvedByMembershipId: FfiConverterOptionString.read(from: &buf),
-                approvalCreatedAtEpochMicroseconds: FfiConverterOptionInt64.read(from: &buf),
-                approvalExpiresAtEpochMicroseconds: FfiConverterOptionInt64.read(from: &buf),
-                approvalWithdrawnAtEpochMicroseconds: FfiConverterOptionInt64.read(from: &buf),
+                planId: FfiConverterString.read(from: &buf), 
+                assetId: FfiConverterString.read(from: &buf), 
+                enrollmentId: FfiConverterString.read(from: &buf), 
+                grantId: FfiConverterString.read(from: &buf), 
+                actorMembershipId: FfiConverterOptionString.read(from: &buf), 
+                enrolledByMembershipId: FfiConverterOptionString.read(from: &buf), 
+                grantedByMembershipId: FfiConverterOptionString.read(from: &buf), 
+                enrollmentExpiresAtEpochMicroseconds: FfiConverterInt64.read(from: &buf), 
+                enrollmentRevokedAtEpochMicroseconds: FfiConverterOptionInt64.read(from: &buf), 
+                grantExpiresAtEpochMicroseconds: FfiConverterInt64.read(from: &buf), 
+                grantRevokedAtEpochMicroseconds: FfiConverterOptionInt64.read(from: &buf), 
+                capability: FfiConverterString.read(from: &buf), 
+                policyVersion: FfiConverterUInt32.read(from: &buf), 
+                parameterFormat: FfiConverterString.read(from: &buf), 
+                operation: FfiConverterString.read(from: &buf), 
+                servicePort: FfiConverterUInt32.read(from: &buf), 
+                managementPort: FfiConverterUInt32.read(from: &buf), 
+                parametersHex: FfiConverterString.read(from: &buf), 
+                parametersDigest: FfiConverterString.read(from: &buf), 
+                createdAtEpochMicroseconds: FfiConverterInt64.read(from: &buf), 
+                expiresAtEpochMicroseconds: FfiConverterInt64.read(from: &buf), 
+                approvalId: FfiConverterOptionString.read(from: &buf), 
+                approvedByMembershipId: FfiConverterOptionString.read(from: &buf), 
+                approvalCreatedAtEpochMicroseconds: FfiConverterOptionInt64.read(from: &buf), 
+                approvalExpiresAtEpochMicroseconds: FfiConverterOptionInt64.read(from: &buf), 
+                approvalWithdrawnAtEpochMicroseconds: FfiConverterOptionInt64.read(from: &buf), 
                 reviewReservedAtEpochMicroseconds: FfiConverterOptionInt64.read(from: &buf)
         )
     }
@@ -65017,28 +65021,28 @@ public struct SentinelManagedPlanPage: Equatable, Hashable {
     public init(
         /**
          * The organization this page belongs to.
-         */organizationId: String,
+         */organizationId: String, 
         /**
          * The asset this page belongs to.
-         */assetId: String,
+         */assetId: String, 
         /**
          * The exact cursor creation time supplied, if any.
-         */beforeCreatedAtEpochMicroseconds: Int64?,
+         */beforeCreatedAtEpochMicroseconds: Int64?, 
         /**
          * The exact cursor plan id supplied, if any.
-         */beforeId: String?,
+         */beforeId: String?, 
         /**
          * The exact row limit honored by the server.
-         */limit: UInt32,
+         */limit: UInt32, 
         /**
          * The next cursor creation time.
-         */nextBeforeCreatedAtEpochMicroseconds: Int64?,
+         */nextBeforeCreatedAtEpochMicroseconds: Int64?, 
         /**
          * The next cursor plan id.
-         */nextBeforeId: String?,
+         */nextBeforeId: String?, 
         /**
          * Whether another page exists.
-         */hasMore: Bool,
+         */hasMore: Bool, 
         /**
          * Rows, newest first.
          */rows: [SentinelManagedPlan]) {
@@ -65053,9 +65057,9 @@ public struct SentinelManagedPlanPage: Equatable, Hashable {
         self.rows = rows
     }
 
+    
 
-
-
+    
 }
 
 #if compiler(>=6)
@@ -65069,14 +65073,14 @@ public struct FfiConverterTypeSentinelManagedPlanPage: FfiConverterRustBuffer {
     public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelManagedPlanPage {
         return
             try SentinelManagedPlanPage(
-                organizationId: FfiConverterString.read(from: &buf),
-                assetId: FfiConverterString.read(from: &buf),
-                beforeCreatedAtEpochMicroseconds: FfiConverterOptionInt64.read(from: &buf),
-                beforeId: FfiConverterOptionString.read(from: &buf),
-                limit: FfiConverterUInt32.read(from: &buf),
-                nextBeforeCreatedAtEpochMicroseconds: FfiConverterOptionInt64.read(from: &buf),
-                nextBeforeId: FfiConverterOptionString.read(from: &buf),
-                hasMore: FfiConverterBool.read(from: &buf),
+                organizationId: FfiConverterString.read(from: &buf), 
+                assetId: FfiConverterString.read(from: &buf), 
+                beforeCreatedAtEpochMicroseconds: FfiConverterOptionInt64.read(from: &buf), 
+                beforeId: FfiConverterOptionString.read(from: &buf), 
+                limit: FfiConverterUInt32.read(from: &buf), 
+                nextBeforeCreatedAtEpochMicroseconds: FfiConverterOptionInt64.read(from: &buf), 
+                nextBeforeId: FfiConverterOptionString.read(from: &buf), 
+                hasMore: FfiConverterBool.read(from: &buf), 
                 rows: FfiConverterSequenceTypeSentinelManagedPlan.read(from: &buf)
         )
     }
@@ -68577,7 +68581,7 @@ public struct ShelfSettings: Equatable, Hashable {
          * Whether the person agreed that a PNG may be kept as its pixels
          * (an exported PNG then shows the same image but may differ byte for
          * byte from the one kept). Off until they agree.
-         */pngPixels: Bool,
+         */pngPixels: Bool, 
         /**
          * Whether hosted chunks for an item over 100 MB may upload on a metered
          * network. Off until the person says otherwise on this device.
@@ -68604,7 +68608,7 @@ public struct FfiConverterTypeShelfSettings: FfiConverterRustBuffer {
         return
             try ShelfSettings(
                 canTransform: FfiConverterBool.read(from: &buf), 
-                pngPixels: FfiConverterBool.read(from: &buf),
+                pngPixels: FfiConverterBool.read(from: &buf), 
                 largeUploadsOnMetered: FfiConverterBool.read(from: &buf)
         )
     }
@@ -82232,7 +82236,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_investcore_portfolio() != 7493) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_investcore_realized_csv() != 28692) {
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_realized_csv() != 43554) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_investcore_reason_words() != 17116) {

@@ -76,6 +76,27 @@ mod tests {
 
     #[cfg(feature = "trades")]
     #[test]
+    fn year_bounds_follow_date_line_zones() {
+        let kiritimati = TimeZone::get("Pacific/Kiritimati").unwrap();
+        assert_eq!(
+            year_bounds(2026, &kiritimati).unwrap(),
+            (
+                "2025-12-31T10:00:00Z".to_owned(),
+                "2026-12-31T10:00:00Z".to_owned()
+            )
+        );
+        let pago_pago = TimeZone::get("Pacific/Pago_Pago").unwrap();
+        assert_eq!(
+            year_bounds(2026, &pago_pago).unwrap(),
+            (
+                "2026-01-01T11:00:00Z".to_owned(),
+                "2027-01-01T11:00:00Z".to_owned()
+            )
+        );
+    }
+
+    #[cfg(feature = "trades")]
+    #[test]
     fn year_at_unix_uses_the_date_in_the_zone() {
         let zone = TimeZone::get("America/Toronto").unwrap();
         // 2026-01-01T01:00Z is still New Year's Eve in Toronto.

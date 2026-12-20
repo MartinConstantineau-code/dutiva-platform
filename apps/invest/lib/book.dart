@@ -591,14 +591,14 @@ class Book extends ChangeNotifier implements AssistantHost {
   /// The book under [shocks], on this device; nothing is sent or kept.
   Future<Stress> stress(List<StressShock> shocks) => _core.stress(shocks);
 
-  /// This year's gains on sales as CSV, in the holder's own calendar year.
+  /// This year's gains on sales as CSV, in this device's IANA calendar year.
   Future<String> realizedCsv() => _core.realizedCsv(_localNow());
 
   /// Words in a reason, as the server counts them.
   int reasonWords(String text) => _core.reasonWords(text);
 
-  /// Now with the device's offset (RFC 3339), so "this year" is the
-  /// holder's.
+  /// Now with the device's offset (RFC 3339). The core applies the
+  /// device's IANA zone; this numeric offset does not choose the year.
   String _localNow() {
     final d = _clock();
     final o = d.timeZoneOffset;

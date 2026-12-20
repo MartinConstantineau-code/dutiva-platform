@@ -2912,11 +2912,13 @@ impl InvestCore {
     pub fn delete_scenario(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.delete_scenario(&id)?)
     }
-    /// This year's realized gains on sales, as CSV text, in `now`'s
-    /// calendar year (RFC 3339 with the device's offset).
+    /// This year's realized gains on sales, as CSV text, in the calendar
+    /// year of the device's current IANA time zone. `now` supplies the
+    /// instant (the current UTC instant when empty); its numeric offset does
+    /// not override the device zone.
     ///
     /// # Errors
-    /// A bad time; a store failure.
+    /// A bad time or unavailable time zone; a store failure.
     #[cfg(feature = "invest")]
     pub fn realized_csv(&self, now: String) -> Result<String, Failure> {
         Ok(self.0.realized_csv(&now)?)

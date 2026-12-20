@@ -60,6 +60,8 @@ for object in WellnessCore HrCore CareersCore PressCore OpsCore SentinelCore Lib
   ! grep -q "class $object" "$invest_binding" \
     || { echo "Invest's generated UniFFI binding contains $object" >&2; exit 1; }
 done
+! grep -q 'interface SpeechChunkListener' "$invest_binding" \
+  || { echo "Invest's generated UniFFI binding contains Wellness's speech stream listener" >&2; exit 1; }
 grep -q 'bindings/uniffi/kotlin-invest' apps/invest-wear/app/build.gradle.kts \
   || { echo "Invest Wear no longer compiles its product binding" >&2; exit 1; }
 

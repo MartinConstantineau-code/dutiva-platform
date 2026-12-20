@@ -2361,6 +2361,92 @@ mod tests {
     }
 
     #[test]
+    fn the_csv_year_boundary_follows_date_line_zones() {
+        let fills = vec![
+            // Exactly the first local instant of 2026 in Kiritimati (UTC+14).
+            fill("f1", "o1", "sell", "1", "10", "8", "2025-12-31T10:00:00Z"),
+            // One nanosecond before that local midnight is still 2025.
+            fill(
+                "f2",
+                "o2",
+                "sell",
+                "1",
+                "10",
+                "8",
+                "2025-12-31T09:59:59.999999999Z",
+            ),
+            // Exactly the first local instant of 2026 in Pago Pago (UTC-11).
+            fill("f3", "o3", "sell", "1", "10", "8", "2026-01-01T11:00:00Z"),
+            // One nanosecond before that local midnight is still 2025.
+            fill(
+                "f4",
+                "o4",
+                "sell",
+                "1",
+                "10",
+                "8",
+                "2026-01-01T10:59:59.999999999Z",
+            ),
+        ];
+        let kiritimati = jiff::tz::TimeZone::get("Pacific/Kiritimati").unwrap();
+        let csv = realized_csv(&fills, 2026, &kiritimati).unwrap();
+        assert!(csv.contains("\no1,"), "{csv}");
+        assert!(!csv.contains("\no2,"), "{csv}");
+        assert!(csv.contains("\no3,"), "{csv}");
+        assert!(csv.contains("\no4,"), "{csv}");
+
+        let pago_pago = jiff::tz::TimeZone::get("Pacific/Pago_Pago").unwrap();
+        let csv = realized_csv(&fills, 2026, &pago_pago).unwrap();
+        assert!(!csv.contains("\no1,"), "{csv}");
+        assert!(!csv.contains("\no2,"), "{csv}");
+        assert!(csv.contains("\no3,"), "{csv}");
+        assert!(!csv.contains("\no4,"), "{csv}");
+    }
+
+    #[test]
+    fn the_csv_year_end_follows_date_line_zones() {
+        let fills = vec![
+            // The last local nanosecond of 2026 in Kiritimati.
+            fill(
+                "f1",
+                "o1",
+                "sell",
+                "1",
+                "10",
+                "8",
+                "2026-12-31T09:59:59.999999999Z",
+            ),
+            // The first local instant of 2027 there.
+            fill("f2", "o2", "sell", "1", "10", "8", "2026-12-31T10:00:00Z"),
+            // The last local nanosecond of 2026 in Pago Pago.
+            fill(
+                "f3",
+                "o3",
+                "sell",
+                "1",
+                "10",
+                "8",
+                "2027-01-01T10:59:59.999999999Z",
+            ),
+            // The first local instant of 2027 there.
+            fill("f4", "o4", "sell", "1", "10", "8", "2027-01-01T11:00:00Z"),
+        ];
+        let kiritimati = jiff::tz::TimeZone::get("Pacific/Kiritimati").unwrap();
+        let csv = realized_csv(&fills, 2026, &kiritimati).unwrap();
+        assert!(csv.contains("\no1,"), "{csv}");
+        assert!(!csv.contains("\no2,"), "{csv}");
+        assert!(!csv.contains("\no3,"), "{csv}");
+        assert!(!csv.contains("\no4,"), "{csv}");
+
+        let pago_pago = jiff::tz::TimeZone::get("Pacific/Pago_Pago").unwrap();
+        let csv = realized_csv(&fills, 2026, &pago_pago).unwrap();
+        assert!(csv.contains("\no1,"), "{csv}");
+        assert!(csv.contains("\no2,"), "{csv}");
+        assert!(csv.contains("\no3,"), "{csv}");
+        assert!(!csv.contains("\no4,"), "{csv}");
+    }
+
+    #[test]
     fn an_unrepresentable_export_gain_is_not_a_blank_cell() {
         let fills = vec![fill(
             "f1",

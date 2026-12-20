@@ -3731,33 +3731,33 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_agent_unmute(`ptr`: Long,`action`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_device_registration(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_device_registration(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_devices(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_erase_account(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_erase_account(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_commit_uploads(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Int
-    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_complete_present(`ptr`: Long,`itemId`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_complete_present(`ptr`: Long,`itemId`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_download(`ptr`: Long,`itemId`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_downloaded(`ptr`: Long,`itemId`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`bytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_put(`ptr`: Long,`itemId`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`bytes`: RustBuffer.ByValue,`unmetered`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_put(`ptr`: Long,`itemId`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`bytes`: RustBuffer.ByValue,`unmetered`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_uploads(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_register_device(`ptr`: Long,`label`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_rename_device(`ptr`: Long,`deviceId`: RustBuffer.ByValue,`label`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_rename_device(`ptr`: Long,`deviceId`: RustBuffer.ByValue,`label`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_revoke_device(`ptr`: Long,`deviceId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_revoke_device(`ptr`: Long,`deviceId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_sign_out(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_sign_out(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_sign_out_summary(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_sign_out_summary(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_sync_metadata(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -3833,7 +3833,7 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_set_in_collection(`ptr`: Long,`item`: RustBuffer.ByValue,`collection`: RustBuffer.ByValue,`member`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_set_large_uploads_on_metered(`ptr`: Long,`allowed`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_set_large_uploads_on_metered(`ptr`: Long,`allowed`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_set_left_off(`ptr`: Long,`id`: RustBuffer.ByValue,`locator`: RustBuffer.ByValue,`fraction`: Double,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -4603,29 +4603,29 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_leave_organization(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_approve_plan(`ptr`: Long,`planId`: RustBuffer.ByValue,`parametersDigest`: RustBuffer.ByValue,`expiresAtEpochMicroseconds`: Long,uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_approve_plan(`ptr`: Long,`planId`: RustBuffer.ByValue,`parametersDigest`: RustBuffer.ByValue,`expiresAtEpochMicroseconds`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_audit_export_json(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_audit_export_json(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_enrollment_status(`ptr`: Long,`assetId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_enrollment_status(`ptr`: Long,`assetId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_execution_status(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_execution_status(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_invite(`ptr`: Long,`assetId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_invite(`ptr`: Long,`assetId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_offboard_asset(`ptr`: Long,`assetId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_offboard_asset(`ptr`: Long,`assetId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_plan_page(`ptr`: Long,`assetId`: RustBuffer.ByValue,`beforeEpoch`: RustBuffer.ByValue,`beforeId`: RustBuffer.ByValue,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_plan_page(`ptr`: Long,`assetId`: RustBuffer.ByValue,`beforeEpoch`: RustBuffer.ByValue,`beforeId`: RustBuffer.ByValue,`limit`: Int,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_reserve_review(`ptr`: Long,`planId`: RustBuffer.ByValue,`parametersDigest`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_reserve_review(`ptr`: Long,`planId`: RustBuffer.ByValue,`parametersDigest`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_revoke_enrollment(`ptr`: Long,`assetId`: RustBuffer.ByValue,`enrollmentId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_revoke_enrollment(`ptr`: Long,`assetId`: RustBuffer.ByValue,`enrollmentId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_set_execution_paused(`ptr`: Long,`paused`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_set_execution_paused(`ptr`: Long,`paused`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_withdraw_approval(`ptr`: Long,`planId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_withdraw_approval(`ptr`: Long,`planId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_withdraw_invitation(`ptr`: Long,`assetId`: RustBuffer.ByValue,`invitationId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_withdraw_invitation(`ptr`: Long,`assetId`: RustBuffer.ByValue,`invitationId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_memberships(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -6356,7 +6356,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_portfolio() and 0xFFFF) != 7493) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_realized_csv() and 0xFFFF) != 28692) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_realized_csv() and 0xFFFF) != 43554) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_reason_words() and 0xFFFF) != 17116) {
@@ -15238,11 +15238,13 @@ public interface InvestCoreInterface {
     fun `portfolio`(): Portfolio
     
     /**
-     * This year's realized gains on sales, as CSV text, in `now`'s
-     * calendar year (RFC 3339 with the device's offset).
+     * This year's realized gains on sales, as CSV text, in the calendar
+     * year of the device's current IANA time zone. `now` supplies the
+     * instant (the current UTC instant when empty); its numeric offset does
+     * not override the device zone.
      *
      * # Errors
-     * A bad time; a store failure.
+     * A bad time or unavailable time zone; a store failure.
      */
     fun `realizedCsv`(`now`: kotlin.String): kotlin.String
     
@@ -17471,11 +17473,13 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
 
     
     /**
-     * This year's realized gains on sales, as CSV text, in `now`'s
-     * calendar year (RFC 3339 with the device's offset).
+     * This year's realized gains on sales, as CSV text, in the calendar
+     * year of the device's current IANA time zone. `now` supplies the
+     * instant (the current UTC instant when empty); its numeric offset does
+     * not override the device zone.
      *
      * # Errors
-     * A bad time; a store failure.
+     * A bad time or unavailable time zone; a store failure.
      */
     @Throws(DutivaException::class)override fun `realizedCsv`(`now`: kotlin.String): kotlin.String {
             return FfiConverterString.lift(
@@ -19017,7 +19021,7 @@ public interface LibraryCoreInterface {
      * This vault's durable hosted device registration state. Works offline.
      */
     fun `libraryDeviceRegistration`(): LibraryDeviceRegistration?
-
+    
     /**
      * Reads hosted devices with their ciphertext labels opened locally.
      */
@@ -19028,7 +19032,7 @@ public interface LibraryCoreInterface {
      * the caller must persist the fresh recovery key and remove sealed files.
      */
     fun `libraryEraseAccount`()
-
+    
     /**
      * Commits every fully uploaded hosted manifest.
      */
@@ -19038,7 +19042,7 @@ public interface LibraryCoreInterface {
      * Marks one declared chunk complete when the hosted server already ledgers its object.
      */
     fun `libraryHostedCompletePresent`(`itemId`: kotlin.String, `name`: kotlin.String): kotlin.Boolean
-
+    
     /**
      * Downloads and authenticates one hosted sealed chunk for the client to write.
      */
@@ -19070,23 +19074,23 @@ public interface LibraryCoreInterface {
      * Renames one active hosted device through ciphertext-only exact retry.
      */
     fun `libraryRenameDevice`(`deviceId`: kotlin.String, `label`: kotlin.String)
-
+    
     /**
      * Revokes another active hosted device's current registration through exact retry.
      */
     fun `libraryRevokeDevice`(`deviceId`: kotlin.String)
-
+    
     /**
      * Ends this hosted sign-in without erasing the library.
      */
     fun `librarySignOut`()
-
+    
     /**
      * Counts what a safe sign-out confirmation must distinguish. Works
      * offline and never decides deletion.
      */
     fun `librarySignOutSummary`(): LibrarySignOutSummary
-
+    
     /**
      * Synchronizes collection and item metadata with the hosted Library backend.
      * Object bytes for a dirty item must be committed before its item upsert.
@@ -19296,7 +19300,7 @@ public interface LibraryCoreInterface {
      * Records whether large hosted uploads may use a metered network.
      */
     fun `shelfSetLargeUploadsOnMetered`(`allowed`: kotlin.Boolean): ShelfSettings
-
+    
     /**
      * Keeps where an item was left off.
      */
@@ -19822,9 +19826,9 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
     }
     )
     }
+    
 
-
-
+    
     /**
      * This vault's durable hosted device registration state. Works offline.
      */
@@ -19864,7 +19868,7 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
      * the caller must persist the fresh recovery key and remove sealed files.
      */
     @Throws(DutivaException::class)override fun `libraryEraseAccount`()
-        =
+        = 
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_library_erase_account(
@@ -19872,10 +19876,10 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
         _status)
 }
     }
+    
+    
 
-
-
-
+    
     /**
      * Commits every fully uploaded hosted manifest.
      */
@@ -19902,16 +19906,16 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_complete_present(
         it,
-
+        
         FfiConverterString.lower(`itemId`),
         FfiConverterString.lower(`name`),_status)
 }
     }
     )
     }
+    
 
-
-
+    
     /**
      * Downloads and authenticates one hosted sealed chunk for the client to write.
      */
@@ -20011,42 +20015,42 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
      * Renames one active hosted device through ciphertext-only exact retry.
      */
     @Throws(DutivaException::class)override fun `libraryRenameDevice`(`deviceId`: kotlin.String, `label`: kotlin.String)
-        =
+        = 
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_library_rename_device(
         it,
-
+        
         FfiConverterString.lower(`deviceId`),
         FfiConverterString.lower(`label`),_status)
 }
     }
+    
+    
 
-
-
-
+    
     /**
      * Revokes another active hosted device's current registration through exact retry.
      */
     @Throws(DutivaException::class)override fun `libraryRevokeDevice`(`deviceId`: kotlin.String)
-        =
+        = 
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_library_revoke_device(
         it,
-
+        
         FfiConverterString.lower(`deviceId`),_status)
 }
     }
+    
+    
 
-
-
-
+    
     /**
      * Ends this hosted sign-in without erasing the library.
      */
     @Throws(DutivaException::class)override fun `librarySignOut`()
-        =
+        = 
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_library_sign_out(
@@ -20054,10 +20058,10 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
         _status)
 }
     }
+    
+    
 
-
-
-
+    
     /**
      * Counts what a safe sign-out confirmation must distinguish. Works
      * offline and never decides deletion.
@@ -20073,9 +20077,9 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
     }
     )
     }
+    
 
-
-
+    
     /**
      * Synchronizes collection and item metadata with the hosted Library backend.
      * Object bytes for a dirty item must be committed before its item upsert.
@@ -20770,15 +20774,15 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_shelf_set_large_uploads_on_metered(
         it,
-
+        
         FfiConverterBoolean.lower(`allowed`),_status)
 }
     }
     )
     }
+    
 
-
-
+    
     /**
      * Keeps where an item was left off.
      */
@@ -29524,79 +29528,79 @@ public interface SentinelCoreInterface {
      * never dispatch or execution proof.
      */
     fun `sentinelManagedApprovePlan`(`planId`: kotlin.String, `parametersDigest`: kotlin.String, `expiresAtEpochMicroseconds`: kotlin.Long): kotlin.String
-
+    
     /**
      * Exports this organization's managed-audit evidence from genesis as one
      * JSON array of exact server pages (online, owner/admin). Every hash and
      * chain link is verified first; evidence only, never network or execution proof.
      */
     fun `sentinelManagedAuditExportJson`(): kotlin.String
-
+    
     /**
      * One asset's managed enrollment and invitation authority (online).
      * Database authority state only, never device or execution proof.
      */
     fun `sentinelManagedEnrollmentStatus`(`assetId`: kotlin.String): SentinelManagedEnrollmentStatus
-
+    
     /**
      * The organization's emergency managed-execution pause state (online).
      * Database authority state only, never device stop, rollback, network or
      * execution proof.
      */
     fun `sentinelManagedExecutionStatus`(): SentinelManagedExecutionStatus
-
+    
     /**
      * Mints a one-use managed-enrollment invitation (online). Its secret is
      * returned once and never persisted.
      */
     fun `sentinelManagedInvite`(`assetId`: kotlin.String): SentinelManagedInvitation
-
+    
     /**
      * Offboards a host or device from managed authority (online). Terminal
      * database-authority reduction only; never uninstall, rollback, network
      * delivery, device or execution evidence.
      */
     fun `sentinelManagedOffboardAsset`(`assetId`: kotlin.String)
-
+    
     /**
      * Reads one bounded page of managed-plan review evidence (online,
      * owner/admin). Strict shape, cursor, parameter and digest validation
      * happens in the core; evidence only, never execution proof.
      */
     fun `sentinelManagedPlanPage`(`assetId`: kotlin.String, `beforeEpoch`: kotlin.Long?, `beforeId`: kotlin.String?, `limit`: kotlin.UInt): SentinelManagedPlanPage
-
+    
     /**
      * Reserves one approved managed plan for review exactly (online,
      * owner/admin). Evidence only, never command admission, dispatch, network
      * or execution proof.
      */
     fun `sentinelManagedReserveReview`(`planId`: kotlin.String, `parametersDigest`: kotlin.String)
-
+    
     /**
      * Revokes an active managed enrollment (online). Authority reduction
      * only; never uninstall, rollback or device evidence.
      */
     fun `sentinelManagedRevokeEnrollment`(`assetId`: kotlin.String, `enrollmentId`: kotlin.String)
-
+    
     /**
      * Sets the organization's emergency managed-execution pause state
      * (online, owner/admin). Repeating the same state is exact; database
      * authority only, never device or execution proof.
      */
     fun `sentinelManagedSetExecutionPaused`(`paused`: kotlin.Boolean)
-
+    
     /**
      * Withdraws one managed plan approval exactly (online, owner/admin).
      * Database-authority reduction only, never command recall, network or
      * rollback proof.
      */
     fun `sentinelManagedWithdrawApproval`(`planId`: kotlin.String)
-
+    
     /**
      * Cancels an outstanding managed-enrollment invitation (online).
      */
     fun `sentinelManagedWithdrawInvitation`(`assetId`: kotlin.String, `invitationId`: kotlin.String)
-
+    
     /**
      * The organizations this member belongs to, as last read (offline).
      */
@@ -30919,9 +30923,9 @@ open class SentinelCore: Disposable, AutoCloseable, SentinelCoreInterface
     }
     )
     }
+    
 
-
-
+    
     /**
      * Approves one reviewed managed plan exactly (online, owner/admin).
      * Deterministic plan-expiry binding makes retry exact; evidence only,
@@ -30933,7 +30937,7 @@ open class SentinelCore: Disposable, AutoCloseable, SentinelCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_approve_plan(
         it,
-
+        
         FfiConverterString.lower(`planId`),
         FfiConverterString.lower(`parametersDigest`),
         FfiConverterLong.lower(`expiresAtEpochMicroseconds`),_status)
@@ -30941,9 +30945,9 @@ open class SentinelCore: Disposable, AutoCloseable, SentinelCoreInterface
     }
     )
     }
+    
 
-
-
+    
     /**
      * Exports this organization's managed-audit evidence from genesis as one
      * JSON array of exact server pages (online, owner/admin). Every hash and
@@ -30973,15 +30977,15 @@ open class SentinelCore: Disposable, AutoCloseable, SentinelCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_enrollment_status(
         it,
-
+        
         FfiConverterString.lower(`assetId`),_status)
 }
     }
     )
     }
+    
 
-
-
+    
     /**
      * The organization's emergency managed-execution pause state (online).
      * Database authority state only, never device stop, rollback, network or
@@ -30998,9 +31002,9 @@ open class SentinelCore: Disposable, AutoCloseable, SentinelCoreInterface
     }
     )
     }
+    
 
-
-
+    
     /**
      * Mints a one-use managed-enrollment invitation (online). Its secret is
      * returned once and never persisted.
@@ -31011,34 +31015,34 @@ open class SentinelCore: Disposable, AutoCloseable, SentinelCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_invite(
         it,
-
+        
         FfiConverterString.lower(`assetId`),_status)
 }
     }
     )
     }
+    
 
-
-
+    
     /**
      * Offboards a host or device from managed authority (online). Terminal
      * database-authority reduction only; never uninstall, rollback, network
      * delivery, device or execution evidence.
      */
     @Throws(DutivaException::class)override fun `sentinelManagedOffboardAsset`(`assetId`: kotlin.String)
-        =
+        = 
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_offboard_asset(
         it,
-
+        
         FfiConverterString.lower(`assetId`),_status)
 }
     }
+    
+    
 
-
-
-
+    
     /**
      * Reads one bounded page of managed-plan review evidence (online,
      * owner/admin). Strict shape, cursor, parameter and digest validation
@@ -31050,7 +31054,7 @@ open class SentinelCore: Disposable, AutoCloseable, SentinelCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_plan_page(
         it,
-
+        
         FfiConverterString.lower(`assetId`),
         FfiConverterOptionalLong.lower(`beforeEpoch`),
         FfiConverterOptionalString.lower(`beforeId`),
@@ -31059,104 +31063,104 @@ open class SentinelCore: Disposable, AutoCloseable, SentinelCoreInterface
     }
     )
     }
+    
 
-
-
+    
     /**
      * Reserves one approved managed plan for review exactly (online,
      * owner/admin). Evidence only, never command admission, dispatch, network
      * or execution proof.
      */
     @Throws(DutivaException::class)override fun `sentinelManagedReserveReview`(`planId`: kotlin.String, `parametersDigest`: kotlin.String)
-        =
+        = 
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_reserve_review(
         it,
-
+        
         FfiConverterString.lower(`planId`),
         FfiConverterString.lower(`parametersDigest`),_status)
 }
     }
+    
+    
 
-
-
-
+    
     /**
      * Revokes an active managed enrollment (online). Authority reduction
      * only; never uninstall, rollback or device evidence.
      */
     @Throws(DutivaException::class)override fun `sentinelManagedRevokeEnrollment`(`assetId`: kotlin.String, `enrollmentId`: kotlin.String)
-        =
+        = 
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_revoke_enrollment(
         it,
-
+        
         FfiConverterString.lower(`assetId`),
         FfiConverterString.lower(`enrollmentId`),_status)
 }
     }
+    
+    
 
-
-
-
+    
     /**
      * Sets the organization's emergency managed-execution pause state
      * (online, owner/admin). Repeating the same state is exact; database
      * authority only, never device or execution proof.
      */
     @Throws(DutivaException::class)override fun `sentinelManagedSetExecutionPaused`(`paused`: kotlin.Boolean)
-        =
+        = 
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_set_execution_paused(
         it,
-
+        
         FfiConverterBoolean.lower(`paused`),_status)
 }
     }
+    
+    
 
-
-
-
+    
     /**
      * Withdraws one managed plan approval exactly (online, owner/admin).
      * Database-authority reduction only, never command recall, network or
      * rollback proof.
      */
     @Throws(DutivaException::class)override fun `sentinelManagedWithdrawApproval`(`planId`: kotlin.String)
-        =
+        = 
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_withdraw_approval(
         it,
-
+        
         FfiConverterString.lower(`planId`),_status)
 }
     }
+    
+    
 
-
-
-
+    
     /**
      * Cancels an outstanding managed-enrollment invitation (online).
      */
     @Throws(DutivaException::class)override fun `sentinelManagedWithdrawInvitation`(`assetId`: kotlin.String, `invitationId`: kotlin.String)
-        =
+        = 
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_withdraw_invitation(
         it,
-
+        
         FfiConverterString.lower(`assetId`),
         FfiConverterString.lower(`invitationId`),_status)
 }
     }
+    
+    
 
-
-
-
+    
     /**
      * The organizations this member belongs to, as last read (offline).
      */
@@ -54824,23 +54828,23 @@ data class LibraryDeviceRegistration (
      * Its stable client-generated id (a UUID).
      */
     var `id`: kotlin.String
-    ,
+    , 
     /**
      * The member-facing device label, opened locally.
      */
     var `label`: kotlin.String
-    ,
+    , 
     /**
      * Whether the server has answered this exact registration successfully.
      */
     var `registered`: kotlin.Boolean
-
+    
 ){
+    
 
+    
 
-
-
-
+    
     companion object
 }
 
@@ -55061,28 +55065,28 @@ data class LibrarySignOutSummary (
      * Items kept only on this device.
      */
     var `deviceItems`: kotlin.UInt
-    ,
+    , 
     /**
      * Items kept through the person's own storage.
      */
     var `ownItems`: kotlin.UInt
-    ,
+    , 
     /**
      * Items chosen for Dutiva-hosted encrypted sync.
      */
     var `syncedItems`: kotlin.UInt
-    ,
+    , 
     /**
      * Distinct hosted sync/upload/rewrite/cleanup units still owed.
      */
     var `waitingWork`: kotlin.UInt
-
+    
 ){
+    
 
+    
 
-
-
-
+    
     companion object
 }
 
@@ -70101,48 +70105,48 @@ data class SentinelManagedEnrollmentStatus (
      * Whether this asset may enroll now.
      */
     var `enrollable`: kotlin.Boolean
-    ,
+    , 
     /**
      * Whether terminal database-authority offboarding has been recorded.
      */
     var `offboarded`: kotlin.Boolean
-    ,
+    , 
     /**
      * `none`, `active`, `expired` or `revoked`.
      */
     var `enrollmentState`: kotlin.String
-    ,
+    , 
     /**
      * The active enrollment withdrawal identifier, when one may be withdrawn.
      */
     var `enrollmentId`: kotlin.String?
-    ,
+    , 
     /**
      * The active enrollment expiry (RFC 3339), when active.
      */
     var `enrollmentExpiresAt`: kotlin.String?
-    ,
+    , 
     /**
      * `none`, `outstanding`, `expired`, `withdrawn` or `consumed`.
      */
     var `invitationState`: kotlin.String
-    ,
+    , 
     /**
      * The outstanding invitation cancellation identifier, when one may be cancelled.
      */
     var `invitationId`: kotlin.String?
-    ,
+    , 
     /**
      * The outstanding invitation expiry (RFC 3339), when outstanding.
      */
     var `invitationExpiresAt`: kotlin.String?
-
+    
 ){
+    
 
+    
 
-
-
-
+    
     companion object
 }
 
@@ -70197,18 +70201,18 @@ data class SentinelManagedExecutionStatus (
      * Whether command admission is paused.
      */
     var `paused`: kotlin.Boolean
-    ,
+    , 
     /**
      * First pause time in epoch microseconds while paused.
      */
     var `pausedAtEpochMicroseconds`: kotlin.Long?
-
+    
 ){
+    
 
+    
 
-
-
-
+    
     companion object
 }
 
@@ -70244,18 +70248,18 @@ data class SentinelManagedInvitation (
      * The invitation's cancellation identifier.
      */
     var `id`: kotlin.String
-    ,
+    , 
     /**
      * The one-use secret to give the enrolling device.
      */
     var `token`: kotlin.String
-
+    
 ){
+    
 
+    
 
-
-
-
+    
     companion object
 }
 
@@ -70292,143 +70296,143 @@ data class SentinelManagedPlan (
      * The immutable plan identifier.
      */
     var `planId`: kotlin.String
-    ,
+    , 
     /**
      * Its asset identifier.
      */
     var `assetId`: kotlin.String
-    ,
+    , 
     /**
      * Its enrollment identifier.
      */
     var `enrollmentId`: kotlin.String
-    ,
+    , 
     /**
      * Its grant identifier.
      */
     var `grantId`: kotlin.String
-    ,
+    , 
     /**
      * The plan actor organization-membership row, when still present.
      */
     var `actorMembershipId`: kotlin.String?
-    ,
+    , 
     /**
      * The enrolling member organization-membership row, when still present.
      */
     var `enrolledByMembershipId`: kotlin.String?
-    ,
+    , 
     /**
      * The granting member organization-membership row, when still present.
      */
     var `grantedByMembershipId`: kotlin.String?
-    ,
+    , 
     /**
      * Enrollment expiry in epoch microseconds.
      */
     var `enrollmentExpiresAtEpochMicroseconds`: kotlin.Long
-    ,
+    , 
     /**
      * Enrollment revocation in epoch microseconds, when revoked.
      */
     var `enrollmentRevokedAtEpochMicroseconds`: kotlin.Long?
-    ,
+    , 
     /**
      * Grant expiry in epoch microseconds.
      */
     var `grantExpiresAtEpochMicroseconds`: kotlin.Long
-    ,
+    , 
     /**
      * Grant revocation in epoch microseconds, when revoked.
      */
     var `grantRevokedAtEpochMicroseconds`: kotlin.Long?
-    ,
+    , 
     /**
      * The managed capability.
      */
     var `capability`: kotlin.String
-    ,
+    , 
     /**
      * The immutable policy version.
      */
     var `policyVersion`: kotlin.UInt
-    ,
+    , 
     /**
      * The immutable parameter-format identifier.
      */
     var `parameterFormat`: kotlin.String
-    ,
+    , 
     /**
      * The typed operation named by the exact parameter bytes.
      */
     var `operation`: kotlin.String
-    ,
+    , 
     /**
      * The service TCP port the operation names.
      */
     var `servicePort`: kotlin.UInt
-    ,
+    , 
     /**
      * The distinct management TCP port the operation preserves.
      */
     var `managementPort`: kotlin.UInt
-    ,
+    , 
     /**
      * Exact operation parameter bytes as lowercase hexadecimal.
      */
     var `parametersHex`: kotlin.String
-    ,
+    , 
     /**
      * SHA-256 of those bytes as lowercase hexadecimal.
      */
     var `parametersDigest`: kotlin.String
-    ,
+    , 
     /**
      * Plan creation in epoch microseconds.
      */
     var `createdAtEpochMicroseconds`: kotlin.Long
-    ,
+    , 
     /**
      * Plan expiry in epoch microseconds.
      */
     var `expiresAtEpochMicroseconds`: kotlin.Long
-    ,
+    , 
     /**
      * Approval identifier, when approved.
      */
     var `approvalId`: kotlin.String?
-    ,
+    , 
     /**
      * Approver organization-membership row, when still present.
      */
     var `approvedByMembershipId`: kotlin.String?
-    ,
+    , 
     /**
      * Approval creation in epoch microseconds, when approved.
      */
     var `approvalCreatedAtEpochMicroseconds`: kotlin.Long?
-    ,
+    , 
     /**
      * Approval expiry in epoch microseconds, when approved.
      */
     var `approvalExpiresAtEpochMicroseconds`: kotlin.Long?
-    ,
+    , 
     /**
      * Approval withdrawal in epoch microseconds, when withdrawn.
      */
     var `approvalWithdrawnAtEpochMicroseconds`: kotlin.Long?
-    ,
+    , 
     /**
      * Review reservation in epoch microseconds, when reserved.
      */
     var `reviewReservedAtEpochMicroseconds`: kotlin.Long?
-
+    
 ){
+    
 
+    
 
-
-
-
+    
     companion object
 }
 
@@ -70539,53 +70543,53 @@ data class SentinelManagedPlanPage (
      * The organization this page belongs to.
      */
     var `organizationId`: kotlin.String
-    ,
+    , 
     /**
      * The asset this page belongs to.
      */
     var `assetId`: kotlin.String
-    ,
+    , 
     /**
      * The exact cursor creation time supplied, if any.
      */
     var `beforeCreatedAtEpochMicroseconds`: kotlin.Long?
-    ,
+    , 
     /**
      * The exact cursor plan id supplied, if any.
      */
     var `beforeId`: kotlin.String?
-    ,
+    , 
     /**
      * The exact row limit honored by the server.
      */
     var `limit`: kotlin.UInt
-    ,
+    , 
     /**
      * The next cursor creation time.
      */
     var `nextBeforeCreatedAtEpochMicroseconds`: kotlin.Long?
-    ,
+    , 
     /**
      * The next cursor plan id.
      */
     var `nextBeforeId`: kotlin.String?
-    ,
+    , 
     /**
      * Whether another page exists.
      */
     var `hasMore`: kotlin.Boolean
-    ,
+    , 
     /**
      * Rows, newest first.
      */
     var `rows`: List<SentinelManagedPlan>
-
+    
 ){
+    
 
+    
 
-
-
-
+    
     companion object
 }
 
@@ -73144,7 +73148,7 @@ data class ShelfSettings (
      * byte from the one kept). Off until they agree.
      */
     var `pngPixels`: kotlin.Boolean
-    ,
+    , 
     /**
      * Whether hosted chunks for an item over 100 MB may upload on a metered
      * network. Off until the person says otherwise on this device.

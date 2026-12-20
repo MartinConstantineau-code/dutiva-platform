@@ -1002,8 +1002,11 @@ ambiguous comma such as `1,234`. Use `1234`, `1 234` or `1.234` to make
 intent explicit. No malformed grouping is silently rewritten.
 
 Annual realized-gains exports require a server read of the requested year's
-sales, bounded by the member's IANA calendar year rather than a fixed current
-offset. The RPC returns one JSON array assembled in one SQL snapshot, so a
+sales, bounded by the calendar year of the device's current IANA time zone.
+`now` carries the current instant; its numeric RFC 3339 offset does not choose
+or override that zone. The screen says so in both languages because the
+correct home/travel tax-zone rule is not a decision the app may invent. The
+RPC returns one JSON array assembled in one SQL snapshot, so a
 PostgREST `max-rows` page cannot silently truncate a year. The server enforces
 the 100,000-fill export ceiling before materializing the JSON answer, refusing
 `realized_export_too_large`; offline, unavailable-zone or incomplete reads fail
