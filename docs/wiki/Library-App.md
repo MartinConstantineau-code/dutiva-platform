@@ -181,7 +181,16 @@ It starts empty; no app ships a demo in any build.
   already uploaded completes without a needless download or reupload; a chunk
   still absent there stays waiting. The core's stable `upload_incomplete`
   answer or a remaining upload queue leaves the person with an honest
-  still-waiting message. When active, the screen reads the account's device
+  still-waiting message. After each hosted pass the workspace also asks the
+  core for the server-maintained synced-storage gauge. The core reads only the
+  member's own `shelf_accounts.allowance_bytes` and `shelf_usage` row through
+  authenticated PostgREST/RLS, renewing an expired session as other hosted
+  reads do. The active screen shows that current gauge as sealed synced bytes
+  against the fixed launch allowance; a failed read discards the stale gauge
+  and says it cannot be read. That presentation never authorizes an upload:
+  reservation and ledger enforcement stay server-side. Settings' separate
+  Storage tile remains device-local usage and is not the hosted quota. When
+  active, the screen reads the account's device
   inventory through the core and shows each locally decrypted label, marking
   this device and any revoked device; manual Sync now also refreshes that list.
   An active device row has Rename. The core seals the new label under the

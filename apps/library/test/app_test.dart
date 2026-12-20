@@ -469,6 +469,65 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  for (final french in [false, true]) {
+    testWidgets('active hosted sync shows the server storage gauge: ${french ? 'FR' : 'EN'}', (
+      tester,
+    ) async {
+      final p = await pumpApp(tester, french: french, hosted: true);
+      p.core.hostedUsageStoredBytes = 43;
+
+      await activateHostedThroughUi(tester, french: french);
+
+      expect(find.byKey(const ValueKey('hosted-usage')), findsOneWidget);
+      expect(
+        find.text(
+          w(LibraryCommon.hostedStorageLine, french: french)
+              .replaceAll('{used}', formatBytes(43, french: french))
+              .replaceAll('{allowance}', formatBytes(5000000000, french: french)),
+        ),
+        findsOneWidget,
+      );
+      expect(p.workspace.hostedUsage?.storedBytes, 43);
+      expect(p.workspace.hostedUsage?.allowanceBytes, 5000000000);
+
+      p.core.hostedUsageStoredBytes = 44;
+      await tap(tester, 'hosted-sync-now');
+      expect(
+        find.text(
+          w(LibraryCommon.hostedStorageLine, french: french)
+              .replaceAll('{used}', formatBytes(44, french: french))
+              .replaceAll('{allowance}', formatBytes(5000000000, french: french)),
+        ),
+        findsOneWidget,
+      );
+    });
+  }
+
+  testWidgets('a failed hosted usage read is unavailable, never stale', (tester) async {
+    final p = await pumpApp(tester, hosted: true);
+    p.core.hostedUsageStoredBytes = 43;
+
+    await activateHostedThroughUi(tester);
+
+    expect(find.byKey(const ValueKey('hosted-usage')), findsOneWidget);
+    expect(p.workspace.hostedUsage?.storedBytes, 43);
+
+    p.core.hostedUsageStoredBytes = 44;
+    p.core.hostedUsageFailure = const Failure(kind: FailureKind.offline, code: '');
+    await tap(tester, 'hosted-sync-now');
+
+    expect(find.byKey(const ValueKey('hosted-usage')), findsNothing);
+    expect(find.byKey(const ValueKey('hosted-usage-unavailable')), findsOneWidget);
+    expect(find.text(LibraryCommon.hostedStorageUnavailable.en), findsOneWidget);
+    expect(p.workspace.hostedUsage, isNull);
+
+    p.core.hostedUsageFailure = null;
+    await tap(tester, 'hosted-sync-now');
+    expect(find.byKey(const ValueKey('hosted-usage')), findsOneWidget);
+    expect(find.byKey(const ValueKey('hosted-usage-unavailable')), findsNothing);
+    expect(p.workspace.hostedUsage?.storedBytes, 44);
+  });
+
   testWidgets('active hosted sync lists this and its other devices', (tester) async {
     final p = await pumpApp(tester, hosted: true);
     p.core.hostedDeviceRows.addAll([
@@ -512,8 +571,9 @@ void main() {
             ),
           );
           await activateHostedThroughUi(tester, french: french);
-
-          expect(find.text(w(LibraryCommon.hostedDevicesTitle, french: french)), findsOneWidget);
+          final titleFinder = find.text(w(LibraryCommon.hostedDevicesTitle, french: french));
+          await tester.scrollUntilVisible(titleFinder, 200, scrollable: screenScrollable());
+          expect(titleFinder, findsOneWidget);
           expect(
             find.text(
               'Ada’s tablet with a very long name that still stays readable on a small phone',
@@ -728,6 +788,7 @@ void main() {
   testWidgets('hosted sign-out keeps this device’s library and ends the sign-in', (tester) async {
     final p = await pumpApp(tester, hosted: true, files: [('keep.txt', text('keep'))]);
     await activateHostedThroughUi(tester);
+    expect(p.workspace.hostedUsage, isNotNull);
 
     expect(find.text('Sign out'), findsOneWidget);
     await tap(tester, 'hosted-sign-out');
@@ -740,6 +801,7 @@ void main() {
 
     expect(p.workspace.hostedEmail, isNull);
     expect(p.workspace.hostedActive, isFalse);
+    expect(p.workspace.hostedUsage, isNull);
     expect(p.core.signOutCalls, ['ada@maple.ca']);
     expect(p.core.deviceLabel, 'Ada’s laptop');
     expect(p.workspace.items.map((item) => item.fileName), contains('keep.txt'));
@@ -759,6 +821,7 @@ void main() {
       saveLibraryKey: (bytes) async => written.add(bytes),
     );
     await activateHostedThroughUi(tester);
+    expect(p.workspace.hostedUsage, isNotNull);
     expect(p.files.files, isNotEmpty);
 
     await tap(tester, 'hosted-erase-account');
@@ -770,6 +833,7 @@ void main() {
     expect(p.core.eraseCalls, 1);
     expect(p.files.files, isEmpty);
     expect(p.workspace.items, isEmpty);
+    expect(p.workspace.hostedUsage, isNull);
     expect(p.workspace.hostedEmail, isNull);
     expect(p.workspace.hostedRegistration, isNull);
     expect(written, hasLength(1));

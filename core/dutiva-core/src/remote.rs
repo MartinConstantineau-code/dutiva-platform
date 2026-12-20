@@ -285,6 +285,21 @@ pub trait Remote: Send + Sync {
         Err(crate::CoreError::Offline)
     }
 
+    /// Reads the server-maintained hosted Library storage gauge for the
+    /// signed-in member. This is presentation evidence only; upload admission
+    /// remains server-enforced.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_hosted_usage(
+        &self,
+        access_token: &str,
+    ) -> Result<dutiva_types::shelf::LibraryHostedUsage> {
+        let _ = access_token;
+        Err(crate::CoreError::Offline)
+    }
+
     /// Sends one exact hosted Library sync write.
     ///
     /// # Errors

@@ -12097,10 +12097,10 @@ pub struct OpsWorkflowRun {
 
 #[cfg(feature = "library")]
 pub use dutiva_core::shelf::{
-    LibraryDevice, LibraryDeviceRegistration, LibraryHostedUpload, LibraryMetadataSync,
-    LibrarySignOutSummary, ShelfBox, ShelfChapter, ShelfCollection, ShelfEdit, ShelfFile,
-    ShelfFilter, ShelfFragment, ShelfHit, ShelfImport, ShelfItem, ShelfPiece, ShelfPosition,
-    ShelfSettings, ShelfSpan, ShelfStream, ShelfUsage,
+    LibraryDevice, LibraryDeviceRegistration, LibraryHostedUpload, LibraryHostedUsage,
+    LibraryMetadataSync, LibrarySignOutSummary, ShelfBox, ShelfChapter, ShelfCollection, ShelfEdit,
+    ShelfFile, ShelfFilter, ShelfFragment, ShelfHit, ShelfImport, ShelfItem, ShelfPiece,
+    ShelfPosition, ShelfSettings, ShelfSpan, ShelfStream, ShelfUsage,
 };
 #[cfg(feature = "library")]
 pub use dutiva_core::shelf_own::{OwnSite, OwnSync};
@@ -12329,6 +12329,20 @@ pub struct LibraryMetadataSync {
     /// reconciled by reading that state before any retry.
     pub conflicts: u32,
 }
+/// The server-maintained hosted storage gauge a member may read. The server
+/// remains the enforcement boundary; this is a snapshot for presentation, not
+/// permission to upload.
+#[cfg(feature = "library")]
+#[uniffi::remote(Record)]
+pub struct LibraryHostedUsage {
+    /// The account's synced ciphertext allowance in decimal bytes.
+    pub allowance_bytes: u64,
+    /// Deduplicated sealed chunk bytes currently counted by the server ledger.
+    pub stored_bytes: u64,
+    /// When the server ledger last changed this gauge, RFC 3339.
+    pub updated_at: String,
+}
+
 /// One hosted item upload waiting on object work. Empty `chunks` means the
 /// manifest is ready to commit.
 #[cfg(feature = "library")]
@@ -19819,6 +19833,12 @@ impl LibraryCore {
     /// Revokes another active hosted device's current registration through exact retry.
     pub fn library_revoke_device(&self, device_id: String) -> Result<()> {
         Ok(self.0.library_revoke_device(&device_id)?)
+    }
+
+    /// Reads the server-maintained hosted storage gauge for member-facing
+    /// presentation. The server remains the upload enforcement boundary.
+    pub fn library_hosted_usage(&self) -> Result<LibraryHostedUsage> {
+        Ok(self.0.library_hosted_usage()?)
     }
 
     /// Synchronizes collection and item metadata with the hosted Library backend.

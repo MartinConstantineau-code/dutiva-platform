@@ -16,10 +16,10 @@ use dutiva_core::LibraryCore as DutivaLibraryCore;
 pub use dutiva_core::agent::{AgentCap, AgentProposal, AgentRun, AgentSettings, AgentStep};
 
 pub use dutiva_core::shelf::{
-    LibraryDevice, LibraryDeviceRegistration, LibraryHostedUpload, LibraryMetadataSync,
-    LibrarySignOutSummary, ShelfBox, ShelfChapter, ShelfCollection, ShelfEdit, ShelfFile,
-    ShelfFilter, ShelfFragment, ShelfHit, ShelfImport, ShelfItem, ShelfPiece, ShelfPosition,
-    ShelfSettings, ShelfSpan, ShelfStream, ShelfUsage,
+    LibraryDevice, LibraryDeviceRegistration, LibraryHostedUpload, LibraryHostedUsage,
+    LibraryMetadataSync, LibrarySignOutSummary, ShelfBox, ShelfChapter, ShelfCollection, ShelfEdit,
+    ShelfFile, ShelfFilter, ShelfFragment, ShelfHit, ShelfImport, ShelfItem, ShelfPiece,
+    ShelfPosition, ShelfSettings, ShelfSpan, ShelfStream, ShelfUsage,
 };
 pub use dutiva_core::shelf_own::{OwnSite, OwnSync};
 
@@ -146,6 +146,13 @@ pub struct _LibraryMetadataSync {
     pub pulled: u32,
     pub pushed: u32,
     pub conflicts: u32,
+}
+
+#[frb(mirror(LibraryHostedUsage))]
+pub struct _LibraryHostedUsage {
+    pub allowance_bytes: u64,
+    pub stored_bytes: u64,
+    pub updated_at: String,
 }
 
 #[frb(mirror(LibraryHostedUpload))]
@@ -317,6 +324,12 @@ impl LibraryCore {
     /// Revokes another active hosted device's current registration through exact retry.
     pub fn library_revoke_device(&self, device_id: String) -> Result<(), Failure> {
         Ok(self.0.library_revoke_device(&device_id)?)
+    }
+
+    /// Reads the server-maintained hosted storage gauge for member-facing presentation.
+    /// The server remains the upload enforcement boundary.
+    pub fn library_hosted_usage(&self) -> Result<LibraryHostedUsage, Failure> {
+        Ok(self.0.library_hosted_usage()?)
     }
 
     /// Synchronizes collection and item metadata with the hosted Library backend.

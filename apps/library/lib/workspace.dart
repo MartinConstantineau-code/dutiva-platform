@@ -113,6 +113,15 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   String? hostedEmail;
   LibraryDeviceRegistration? hostedRegistration;
 
+  /// The server-maintained synced-storage gauge as last read, or none when
+  /// there is no current successful read. It is presentation evidence only:
+  /// the server remains the upload enforcement boundary.
+  LibraryHostedUsage? hostedUsage;
+
+  /// Whether the latest synced-storage gauge read failed. A stale gauge is
+  /// never presented as current.
+  bool hostedUsageUnavailable = false;
+
   /// Signed in and this device's exact registration has server evidence.
   bool get hostedActive => hostedEmail != null && hostedRegistration?.registered == true;
 
@@ -893,6 +902,7 @@ class Workspace extends ChangeNotifier implements AssistantHost {
       } on Object {
         // Local cache reconciliation is not evidence about the hosted pass.
       }
+      await _readHostedUsageQuiet();
       turn.complete();
     }
   }
@@ -918,10 +928,49 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   Future<void> _readHosted() async {
     final email = await core.signedInEmail();
     final registration = await core.libraryDeviceRegistration();
-    if (email == hostedEmail && registration == hostedRegistration) return;
+    final inactiveUsage = email == null || registration?.registered != true;
+    if (email == hostedEmail && registration == hostedRegistration) {
+      if (inactiveUsage && (hostedUsage != null || hostedUsageUnavailable)) {
+        hostedUsage = null;
+        hostedUsageUnavailable = false;
+        notifyListeners();
+      }
+      return;
+    }
     hostedEmail = email;
     hostedRegistration = registration;
+    if (!hostedActive) {
+      hostedUsage = null;
+      hostedUsageUnavailable = false;
+    }
     notifyListeners();
+  }
+
+  /// Refreshes the server-maintained synced-storage gauge without letting a
+  /// read failure masquerade as a successful hosted sync or as current usage.
+  Future<void> _readHostedUsageQuiet() async {
+    if (!hostedActive) {
+      if (hostedUsage != null || hostedUsageUnavailable) {
+        hostedUsage = null;
+        hostedUsageUnavailable = false;
+        notifyListeners();
+      }
+      return;
+    }
+    try {
+      final next = await core.libraryHostedUsage();
+      if (hostedUsage != next || hostedUsageUnavailable) {
+        hostedUsage = next;
+        hostedUsageUnavailable = false;
+        notifyListeners();
+      }
+    } on Object {
+      if (hostedUsage != null || !hostedUsageUnavailable) {
+        hostedUsage = null;
+        hostedUsageUnavailable = true;
+        notifyListeners();
+      }
+    }
   }
 
   /// Completes this device's durable registration when its exact first send
@@ -982,6 +1031,8 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   /// registration and any owed sync work stay on this device.
   Future<void> hostedSignOut() async {
     await core.librarySignOut();
+    hostedUsage = null;
+    hostedUsageUnavailable = false;
     await _readHosted();
   }
 
@@ -1033,6 +1084,8 @@ class Workspace extends ChangeNotifier implements AssistantHost {
       proposals = const [];
       hostedEmail = null;
       hostedRegistration = null;
+      hostedUsage = null;
+      hostedUsageUnavailable = false;
       notifyListeners();
     }
     // Post-commit server erasure is never allowed to masquerade as device

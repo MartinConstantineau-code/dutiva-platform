@@ -20,6 +20,7 @@ export 'package:dutiva_bridge/library.dart'
         LibraryDeviceRegistration,
         LibraryMetadataSync,
         LibraryHostedUpload,
+        LibraryHostedUsage,
         LibrarySignOutSummary,
         Failure,
         FailureKind,
@@ -148,6 +149,7 @@ abstract interface class CorePort {
   Future<void> libraryRevokeDevice(String deviceId);
   Future<LibraryDeviceRegistration?> libraryDeviceRegistration();
   Future<List<LibraryDevice>> libraryDevices();
+  Future<LibraryHostedUsage> libraryHostedUsage();
   Future<LibrarySignOutSummary> librarySignOutSummary();
   Future<void> librarySignOut();
   Future<void> libraryEraseAccount();
@@ -392,6 +394,9 @@ class BridgeCore implements CorePort {
 
   @override
   Future<List<LibraryDevice>> libraryDevices() => _core.libraryDevices();
+
+  @override
+  Future<LibraryHostedUsage> libraryHostedUsage() => _core.libraryHostedUsage();
 
   @override
   Future<LibrarySignOutSummary> librarySignOutSummary() => _core.librarySignOutSummary();

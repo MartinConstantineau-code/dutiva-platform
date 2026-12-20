@@ -220,6 +220,19 @@ pub struct LibraryMetadataSync {
     pub conflicts: u32,
 }
 
+/// The server-maintained hosted storage gauge a member may read. The server
+/// remains the enforcement boundary; this is a snapshot for presentation, not
+/// permission to upload.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryHostedUsage {
+    /// The account's synced ciphertext allowance in decimal bytes.
+    pub allowance_bytes: u64,
+    /// Deduplicated sealed chunk bytes currently counted by the server ledger.
+    pub stored_bytes: u64,
+    /// When the server ledger last changed this gauge, RFC 3339.
+    pub updated_at: String,
+}
+
 /// One hosted item upload waiting on object work. `chunks` are the app's
 /// sealed chunk file names still needing upload/completion evidence for the
 /// item's current manifest; an empty list means the manifest is ready to

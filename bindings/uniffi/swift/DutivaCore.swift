@@ -8293,6 +8293,12 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
     func libraryHostedUploads() throws  -> [LibraryHostedUpload]
     
     /**
+     * Reads the server-maintained hosted storage gauge for member-facing
+     * presentation. The server remains the upload enforcement boundary.
+     */
+    func libraryHostedUsage() throws  -> LibraryHostedUsage
+    
+    /**
      * Registers this device for Library's hosted ciphertext sync and
      * returns its stable opaque device id.
      */
@@ -9070,6 +9076,19 @@ open func libraryHostedUploads()throws  -> [LibraryHostedUpload]  {
     return try  FfiConverterSequenceTypeLibraryHostedUpload.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_uploads(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Reads the server-maintained hosted storage gauge for member-facing
+     * presentation. The server remains the upload enforcement boundary.
+     */
+open func libraryHostedUsage()throws  -> LibraryHostedUsage  {
+    return try  FfiConverterTypeLibraryHostedUsage_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_usage(
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
@@ -43950,6 +43969,87 @@ public func FfiConverterTypeLibraryHostedUpload_lift(_ buf: RustBuffer) throws -
 #endif
 public func FfiConverterTypeLibraryHostedUpload_lower(_ value: LibraryHostedUpload) -> RustBuffer {
     return FfiConverterTypeLibraryHostedUpload.lower(value)
+}
+
+
+/**
+ * The server-maintained hosted storage gauge a member may read. The server
+ * remains the enforcement boundary; this is a snapshot for presentation, not
+ * permission to upload.
+ */
+public struct LibraryHostedUsage: Equatable, Hashable {
+    /**
+     * The account's synced ciphertext allowance in decimal bytes.
+     */
+    public var allowanceBytes: UInt64
+    /**
+     * Deduplicated sealed chunk bytes currently counted by the server ledger.
+     */
+    public var storedBytes: UInt64
+    /**
+     * When the server ledger last changed this gauge, RFC 3339.
+     */
+    public var updatedAt: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The account's synced ciphertext allowance in decimal bytes.
+         */allowanceBytes: UInt64, 
+        /**
+         * Deduplicated sealed chunk bytes currently counted by the server ledger.
+         */storedBytes: UInt64, 
+        /**
+         * When the server ledger last changed this gauge, RFC 3339.
+         */updatedAt: String) {
+        self.allowanceBytes = allowanceBytes
+        self.storedBytes = storedBytes
+        self.updatedAt = updatedAt
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension LibraryHostedUsage: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLibraryHostedUsage: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LibraryHostedUsage {
+        return
+            try LibraryHostedUsage(
+                allowanceBytes: FfiConverterUInt64.read(from: &buf), 
+                storedBytes: FfiConverterUInt64.read(from: &buf), 
+                updatedAt: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: LibraryHostedUsage, into buf: inout [UInt8]) {
+        FfiConverterUInt64.write(value.allowanceBytes, into: &buf)
+        FfiConverterUInt64.write(value.storedBytes, into: &buf)
+        FfiConverterString.write(value.updatedAt, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLibraryHostedUsage_lift(_ buf: RustBuffer) throws -> LibraryHostedUsage {
+    return try FfiConverterTypeLibraryHostedUsage.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLibraryHostedUsage_lower(_ value: LibraryHostedUsage) -> RustBuffer {
+    return FfiConverterTypeLibraryHostedUsage.lower(value)
 }
 
 
@@ -82492,6 +82592,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_uploads() != 8016) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_usage() != 1499) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_register_device() != 58430) {

@@ -33,6 +33,28 @@ const MARKET_PRICE_SELECT: &str = "select=asset_class,symbol,source,price::text,
 /// Server error codes that mean "try again later", not "this entry is wrong".
 const RETRYABLE: &[&str] = &["ledger_write_failed", "rate_limited"];
 
+#[cfg(feature = "shelf")]
+#[derive(Deserialize)]
+struct LibraryAccountAllowanceRow {
+    allowance_bytes: u64,
+}
+
+#[cfg(feature = "shelf")]
+#[derive(Deserialize)]
+struct LibraryUsageGaugeRow {
+    stored_bytes: u64,
+    updated_at: String,
+}
+
+#[cfg(feature = "shelf")]
+fn exactly_one<T>(rows: Vec<T>) -> Result<T> {
+    if rows.len() == 1 {
+        Ok(rows.into_iter().next().expect("one row"))
+    } else {
+        Err(CoreError::Server("bad_response".into()))
+    }
+}
+
 /// `PostgREST`'s and Postgres's codes for schema the project lacks: no such
 /// function (`PGRST202`), column (`PGRST204`, `42703`) or table
 /// (`PGRST205`, `42P01`). The server is behind the client, so the member's
@@ -702,6 +724,26 @@ impl Remote for Supabase {
             "/rest/v1/shelf_devices?select=device_id,label_ciphertext,registered_at,revoked_at&order=registered_at.asc,device_id.asc",
             access_token,
         )
+    }
+
+    #[cfg(feature = "shelf")]
+    fn library_hosted_usage(
+        &self,
+        access_token: &str,
+    ) -> Result<dutiva_types::shelf::LibraryHostedUsage> {
+        let allowance = exactly_one(self.get::<Vec<LibraryAccountAllowanceRow>>(
+            "/rest/v1/shelf_accounts?select=allowance_bytes",
+            access_token,
+        )?)?;
+        let usage = exactly_one(self.get::<Vec<LibraryUsageGaugeRow>>(
+            "/rest/v1/shelf_usage?select=stored_bytes,updated_at",
+            access_token,
+        )?)?;
+        Ok(dutiva_types::shelf::LibraryHostedUsage {
+            allowance_bytes: allowance.allowance_bytes,
+            stored_bytes: usage.stored_bytes,
+            updated_at: usage.updated_at,
+        })
     }
 
     #[cfg(feature = "shelf")]
@@ -5049,6 +5091,44 @@ mod tests {
     }
 
     #[cfg(feature = "shelf")]
+    fn library_live_put_upload(
+        core: &crate::shelf::LibraryCore,
+        item_id: &str,
+        files: &std::collections::HashMap<String, Vec<u8>>,
+    ) -> Vec<String> {
+        let jobs = core.library_hosted_uploads().unwrap();
+        assert_eq!(jobs.len(), 1);
+        assert_ne!(jobs[0].chunks.len(), 0);
+        for name in &jobs[0].chunks {
+            core.library_hosted_put(item_id, name, &files[name], true)
+                .unwrap();
+        }
+        let ready = core.library_hosted_uploads().unwrap();
+        assert_eq!(ready.len(), 1);
+        assert_eq!(ready[0].chunks, Vec::<String>::new());
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 0);
+        assert_eq!(core.library_hosted_uploads().unwrap(), Vec::new());
+        jobs[0].chunks.clone()
+    }
+
+    #[cfg(feature = "shelf")]
+    fn library_live_hosted_usage(
+        core: &crate::shelf::LibraryCore,
+        expected_stored: u64,
+        updated_floor: Option<&str>,
+    ) -> dutiva_types::shelf::LibraryHostedUsage {
+        let usage = core.library_hosted_usage().unwrap();
+        assert_eq!(usage.allowance_bytes, 5_000_000_000);
+        assert_eq!(usage.stored_bytes, expected_stored);
+        assert_ne!(usage.updated_at, "");
+        if let Some(floor) = updated_floor {
+            assert!(usage.updated_at.as_str() >= floor);
+        }
+        usage
+    }
+
+    #[cfg(feature = "shelf")]
     #[test]
     #[ignore = "needs Library's disposable local Supabase/object-store evidence script"]
     fn library_hosted_object_upload_against_local_supabase() {
@@ -5078,6 +5158,7 @@ mod tests {
         let first_device = core
             .library_register_device("Live object upload laptop")
             .unwrap();
+        let empty_usage = library_live_hosted_usage(&core, 0, None);
 
         let phrase = b"Library hosted recompaction evidence keeps ciphertext authenticated. ";
         let mut bytes = phrase.repeat(3_000);
@@ -5085,21 +5166,11 @@ mod tests {
         let (item, mut files) = library_live_import_item(&core, &bytes);
         core.shelf_set_place(&item.id, "synced").unwrap();
 
-        let jobs = core.library_hosted_uploads().unwrap();
-        assert_eq!(jobs.len(), 1);
-        assert_ne!(jobs[0].chunks.len(), 0);
-        for name in &jobs[0].chunks {
-            core.library_hosted_put(&item.id, name, &files[name], true)
-                .unwrap();
-        }
-        let ready = core.library_hosted_uploads().unwrap();
-        assert_eq!(ready.len(), 1);
-        assert_eq!(ready[0].chunks, Vec::<String>::new());
-        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
-        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 0);
-        assert_eq!(core.library_hosted_uploads().unwrap(), Vec::new());
+        let uploaded_chunks = library_live_put_upload(&core, &item.id, &files);
+        let expected_usage = files.values().map(|bytes| bytes.len() as u64).sum::<u64>();
+        library_live_hosted_usage(&core, expected_usage, Some(&empty_usage.updated_at));
 
-        let first = jobs[0].chunks[0].clone();
+        let first = uploaded_chunks[0].clone();
         let downloaded = core.library_hosted_download(&item.id, &first).unwrap();
         assert_eq!(downloaded, files[&first]);
         core.library_hosted_downloaded(&item.id, &first, &downloaded)
@@ -5151,6 +5222,7 @@ mod tests {
         library_live_prove_revocation(&core, &second, &second_device);
 
         library_live_remove_hosted_copy(&core, &item, &first, &database);
+        library_live_hosted_usage(&core, 0, None);
 
         // Object cleanup is drained above, so erasure must finish Auth deletion
         // immediately while wiping and crypto-shredding this vault onto a fresh key.
@@ -5166,6 +5238,18 @@ mod tests {
 
         drop((second, core));
         library_remove_test_dbs(&[db, second_db]);
+    }
+
+    #[cfg(feature = "shelf")]
+    #[test]
+    fn hosted_usage_rows_fail_closed_unless_exactly_one() {
+        assert!(exactly_one(Vec::<LibraryUsageGaugeRow>::new()).is_err());
+        let row = || LibraryUsageGaugeRow {
+            stored_bytes: 0,
+            updated_at: "2026-12-19T00:00:00Z".into(),
+        };
+        assert!(exactly_one(vec![row()]).is_ok());
+        assert!(exactly_one(vec![row(), row()]).is_err());
     }
 
     #[test]

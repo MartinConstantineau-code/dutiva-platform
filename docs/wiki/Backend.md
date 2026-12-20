@@ -211,7 +211,10 @@ moves exactly from reservation into ledgered usage, exact retry of an already
 admitted declaration inserts nothing, and committed or aborted uploads no longer
 reserve unfinished bytes. Expired uploads that still have state `open` remain a
 conservative reservation until the lifecycle worker aborts them; that can delay
-reuse, never permit excess synced storage.
+reuse, never permit excess synced storage. RLS also lets the member read their
+own `shelf_accounts.allowance_bytes` and server-maintained `shelf_usage` row;
+the core uses that read only for current quota presentation and never as upload
+authorization.
 The core client writes a hosted rewrite operation id and exact replacement
 ciphertext into its encrypted vault before first network use. It creates a
 rewrite only after a clean admitted item gives the server a live reference,

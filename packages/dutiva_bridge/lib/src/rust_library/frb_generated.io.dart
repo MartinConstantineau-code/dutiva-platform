@@ -115,6 +115,9 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
   LibraryHostedUpload dco_decode_library_hosted_upload(dynamic raw);
 
   @protected
+  LibraryHostedUsage dco_decode_library_hosted_usage(dynamic raw);
+
+  @protected
   LibraryMetadataSync dco_decode_library_metadata_sync(dynamic raw);
 
   @protected
@@ -354,6 +357,9 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
 
   @protected
   LibraryHostedUpload sse_decode_library_hosted_upload(SseDeserializer deserializer);
+
+  @protected
+  LibraryHostedUsage sse_decode_library_hosted_usage(SseDeserializer deserializer);
 
   @protected
   LibraryMetadataSync sse_decode_library_metadata_sync(SseDeserializer deserializer);
@@ -604,6 +610,9 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
 
   @protected
   void sse_encode_library_hosted_upload(LibraryHostedUpload self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_library_hosted_usage(LibraryHostedUsage self, SseSerializer serializer);
 
   @protected
   void sse_encode_library_metadata_sync(LibraryMetadataSync self, SseSerializer serializer);

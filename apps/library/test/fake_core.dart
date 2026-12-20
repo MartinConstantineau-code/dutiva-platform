@@ -49,6 +49,10 @@ class FakeCore implements CorePort {
   final revokeCalls = <String>[];
   var revokeFailures = 0;
   Object? hostedDevicesFailure;
+  var hostedUsageStoredBytes = 0;
+  var hostedUsageAllowanceBytes = 5000000000;
+  Object? hostedUsageFailure;
+  final hostedUsageCalls = <String>[];
   String? email;
   String? deviceLabel;
   String? currentDeviceServerLabel;
@@ -292,6 +296,19 @@ class FakeCore implements CorePort {
       deviceLabel = null;
     }
     return rows;
+  }
+
+  @override
+  Future<LibraryHostedUsage> libraryHostedUsage() async {
+    hostedUsageCalls.add('usage');
+    if (hostedUsageFailure case final failure?) throw failure;
+    if (email == null) throw const Failure(kind: FailureKind.signedOut, code: '');
+    if (!deviceRegistered) throw const Failure(kind: FailureKind.server, code: 'bad_response');
+    return LibraryHostedUsage(
+      allowanceBytes: hostedUsageAllowanceBytes,
+      storedBytes: hostedUsageStoredBytes,
+      updatedAt: '2026-12-19T00:00:00Z',
+    );
   }
 
   @override

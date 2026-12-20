@@ -224,6 +224,15 @@ abstract final class LibraryCommon {
     'Encrypted sync is on',
     'La synchronisation chiffrée est active',
   ); // [FR self-authored]
+  static const hostedStorage = Msg('Synced storage', 'Stockage synchronisé'); // [FR self-authored]
+  static const hostedStorageLine = Msg(
+    '{used} of {allowance}',
+    '{used} sur {allowance}',
+  ); // [FR self-authored]
+  static const hostedStorageUnavailable = Msg(
+    'Synced storage can’t be read right now. Try again shortly.',
+    'Le stockage synchronisé ne peut pas être lu pour le moment. Réessayez dans un moment.',
+  ); // [FR self-authored]
   static const hostedSignedIn = Msg(
     'Signed in as {email}',
     'Session ouverte avec {email}',

@@ -1555,6 +1555,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_uploads(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_usage(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_register_device(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_rename_device(
@@ -3748,6 +3750,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_put(`ptr`: Long,`itemId`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`bytes`: RustBuffer.ByValue,`unmetered`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_uploads(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_usage(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_register_device(`ptr`: Long,`label`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -6612,6 +6616,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_uploads() and 0xFFFF) != 8016) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_usage() and 0xFFFF) != 1499) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_register_device() and 0xFFFF) != 58430) {
@@ -19065,6 +19072,12 @@ public interface LibraryCoreInterface {
     fun `libraryHostedUploads`(): List<LibraryHostedUpload>
     
     /**
+     * Reads the server-maintained hosted storage gauge for member-facing
+     * presentation. The server remains the upload enforcement boundary.
+     */
+    fun `libraryHostedUsage`(): LibraryHostedUsage
+    
+    /**
      * Registers this device for Library's hosted ciphertext sync and
      * returns its stable opaque device id.
      */
@@ -19983,6 +19996,24 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_uploads(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Reads the server-maintained hosted storage gauge for member-facing
+     * presentation. The server remains the upload enforcement boundary.
+     */
+    @Throws(DutivaException::class)override fun `libraryHostedUsage`(): LibraryHostedUsage {
+            return FfiConverterTypeLibraryHostedUsage.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_usage(
         it,
         _status)
 }
@@ -54918,6 +54949,63 @@ public object FfiConverterTypeLibraryHostedUpload: FfiConverterRustBuffer<Librar
     override fun write(value: LibraryHostedUpload, buf: ByteBuffer) {
             FfiConverterString.write(value.`itemId`, buf)
             FfiConverterSequenceString.write(value.`chunks`, buf)
+    }
+}
+
+
+
+/**
+ * The server-maintained hosted storage gauge a member may read. The server
+ * remains the enforcement boundary; this is a snapshot for presentation, not
+ * permission to upload.
+ */
+data class LibraryHostedUsage (
+    /**
+     * The account's synced ciphertext allowance in decimal bytes.
+     */
+    var `allowanceBytes`: kotlin.ULong
+    , 
+    /**
+     * Deduplicated sealed chunk bytes currently counted by the server ledger.
+     */
+    var `storedBytes`: kotlin.ULong
+    , 
+    /**
+     * When the server ledger last changed this gauge, RFC 3339.
+     */
+    var `updatedAt`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeLibraryHostedUsage: FfiConverterRustBuffer<LibraryHostedUsage> {
+    override fun read(buf: ByteBuffer): LibraryHostedUsage {
+        return LibraryHostedUsage(
+            FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: LibraryHostedUsage) = (
+            FfiConverterULong.allocationSize(value.`allowanceBytes`) +
+            FfiConverterULong.allocationSize(value.`storedBytes`) +
+            FfiConverterString.allocationSize(value.`updatedAt`)
+    )
+
+    override fun write(value: LibraryHostedUsage, buf: ByteBuffer) {
+            FfiConverterULong.write(value.`allowanceBytes`, buf)
+            FfiConverterULong.write(value.`storedBytes`, buf)
+            FfiConverterString.write(value.`updatedAt`, buf)
     }
 }
 

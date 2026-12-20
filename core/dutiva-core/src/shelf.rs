@@ -59,10 +59,10 @@ use crate::shelf_pack::{self, Keys, Manifest, Packer, Transform};
 use crate::shelf_transform;
 
 pub use dutiva_types::shelf::{
-    LibraryDevice, LibraryDeviceRegistration, LibraryHostedUpload, LibraryMetadataSync,
-    LibrarySignOutSummary, ShelfChapter, ShelfCollection, ShelfEdit, ShelfFile, ShelfFilter,
-    ShelfFragment, ShelfHit, ShelfImport, ShelfItem, ShelfPiece, ShelfPosition, ShelfSettings,
-    ShelfSpan, ShelfStream, ShelfUsage,
+    LibraryDevice, LibraryDeviceRegistration, LibraryHostedUpload, LibraryHostedUsage,
+    LibraryMetadataSync, LibrarySignOutSummary, ShelfChapter, ShelfCollection, ShelfEdit,
+    ShelfFile, ShelfFilter, ShelfFragment, ShelfHit, ShelfImport, ShelfItem, ShelfPiece,
+    ShelfPosition, ShelfSettings, ShelfSpan, ShelfStream, ShelfUsage,
 };
 
 /// `shelf@2` names its chunks by it; `shelf_own` reuses it in keys.
@@ -1388,6 +1388,17 @@ impl LibraryCore {
     /// authenticate or decode, or a store failure.
     pub fn library_device_registration(&self) -> Result<Option<LibraryDeviceRegistration>> {
         self.borrow().library_device_registration()
+    }
+
+    /// Reads the server-maintained hosted storage gauge for member-facing
+    /// presentation. The server remains the upload enforcement boundary; this
+    /// snapshot never authorizes an upload by itself.
+    ///
+    /// # Errors
+    /// `SignedOut` when sign-in is needed, `Offline` for an uncertain network
+    /// effect, or a store/server failure.
+    pub fn library_hosted_usage(&self) -> Result<LibraryHostedUsage> {
+        self.borrow().library_hosted_usage()
     }
 
     /// Reads the member's hosted devices and opens their ciphertext labels
@@ -2848,6 +2859,21 @@ impl LibraryCoreRef<'_> {
             // The recovered operation belonged to an earlier requested label.
             // Its effect is now certain, so continue by creating the caller's
             // newer operation in a strictly later network position.
+        }
+    }
+
+    /// Reads the hosted usage gauge through the current session, renewing an
+    /// expired access token once as every hosted read does.
+    pub(crate) fn library_hosted_usage(&self) -> Result<LibraryHostedUsage> {
+        self.shelf_product()?;
+        let mut session = self.core.fresh_session()?;
+        match self.core.remote.library_hosted_usage(&session.access_token) {
+            Ok(usage) => Ok(usage),
+            Err(CoreError::SignedOut) => {
+                session = self.core.renew(&session)?;
+                self.core.remote.library_hosted_usage(&session.access_token)
+            }
+            Err(err) => Err(err),
         }
     }
 
@@ -4964,6 +4990,9 @@ mod tests {
         erasure_offline_after_apply: usize,
         erasure_precommit_refusals: usize,
         refresh_signed_out: bool,
+        usage_stored_bytes: u64,
+        usage_calls: Vec<String>,
+        usage_signed_out: usize,
     }
 
     type DeviceRenameCalls = std::sync::Arc<Mutex<Vec<(String, String, String, String)>>>;
@@ -5188,6 +5217,23 @@ mod tests {
 
         fn library_devices(&self, _: &str) -> Result<Vec<crate::remote::LibraryDeviceRow>> {
             Ok(lock(&self.device_rows).clone())
+        }
+
+        fn library_hosted_usage(
+            &self,
+            access_token: &str,
+        ) -> Result<dutiva_types::shelf::LibraryHostedUsage> {
+            let mut server = lock(&self.hosted);
+            server.usage_calls.push(access_token.to_owned());
+            if server.usage_signed_out > 0 {
+                server.usage_signed_out -= 1;
+                return Err(CoreError::SignedOut);
+            }
+            Ok(dutiva_types::shelf::LibraryHostedUsage {
+                allowance_bytes: 5_000_000_000,
+                stored_bytes: server.usage_stored_bytes,
+                updated_at: "2026-12-19T00:00:00Z".into(),
+            })
         }
 
         fn library_erase_account(&self, access_token: &str, operation_id: &str) -> Result<bool> {
@@ -5884,6 +5930,23 @@ mod tests {
             .conn
             .query_row("SELECT count(*) FROM shelf_items", [], |row| row.get(0))
             .unwrap()
+    }
+
+    #[test]
+    fn hosted_usage_reads_the_server_gauge_and_renews_an_expired_token() {
+        let (core, hosted) = hosted_sync_core();
+        {
+            let mut server = lock(&hosted);
+            server.usage_stored_bytes = 12_345;
+            server.usage_signed_out = 1;
+        }
+
+        let usage = core.library_hosted_usage().unwrap();
+
+        assert_eq!(usage.allowance_bytes, 5_000_000_000);
+        assert_eq!(usage.stored_bytes, 12_345);
+        assert_eq!(usage.updated_at, "2026-12-19T00:00:00Z");
+        assert_eq!(lock(&hosted).usage_calls, ["access", "renewed"]);
     }
 
     #[test]

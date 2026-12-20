@@ -116,6 +116,10 @@ abstract class LibraryCore implements RustOpaqueInterface {
   /// app still needs to hand to `library_hosted_put`.
   Future<List<LibraryHostedUpload>> libraryHostedUploads();
 
+  /// Reads the server-maintained hosted storage gauge for member-facing presentation.
+  /// The server remains the upload enforcement boundary.
+  Future<LibraryHostedUsage> libraryHostedUsage();
+
   /// Registers this device for Library's hosted ciphertext sync.
   Future<String> libraryRegisterDevice({required String label});
 
@@ -465,6 +469,30 @@ class LibraryHostedUpload {
           runtimeType == other.runtimeType &&
           itemId == other.itemId &&
           chunks == other.chunks;
+}
+
+class LibraryHostedUsage {
+  final int allowanceBytes;
+  final int storedBytes;
+  final String updatedAt;
+
+  const LibraryHostedUsage({
+    required this.allowanceBytes,
+    required this.storedBytes,
+    required this.updatedAt,
+  });
+
+  @override
+  int get hashCode => allowanceBytes.hashCode ^ storedBytes.hashCode ^ updatedAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LibraryHostedUsage &&
+          runtimeType == other.runtimeType &&
+          allowanceBytes == other.allowanceBytes &&
+          storedBytes == other.storedBytes &&
+          updatedAt == other.updatedAt;
 }
 
 class LibraryMetadataSync {

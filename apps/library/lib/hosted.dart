@@ -321,6 +321,31 @@ class _HostedScreenState extends State<HostedScreen> {
                 '${context.tf(LibraryCommon.hostedDeviceLine, {'label': registration.label})}',
               ),
             ),
+            if (w.hostedUsage case final usage?)
+              ListTile(
+                key: const ValueKey('hosted-usage'),
+                leading: const Icon(LucideIcons.hardDrive),
+                title: Text(context.t(LibraryCommon.hostedStorage)),
+                subtitle: Text(
+                  context.tf(LibraryCommon.hostedStorageLine, {
+                    'used': formatBytes(usage.storedBytes.toInt(), french: context.isFrench),
+                    'allowance': formatBytes(
+                      usage.allowanceBytes.toInt(),
+                      french: context.isFrench,
+                    ),
+                  }),
+                ),
+              )
+            else if (w.hostedUsageUnavailable)
+              ListTile(
+                key: const ValueKey('hosted-usage-unavailable'),
+                leading: Icon(
+                  LucideIcons.triangleAlert,
+                  color: DutivaTokens.of(context).status('partial'),
+                ),
+                title: Text(context.t(LibraryCommon.hostedStorage)),
+                subtitle: Text(context.t(LibraryCommon.hostedStorageUnavailable)),
+              ),
             const SizedBox(height: Space.md),
             FilledButton.icon(
               key: const ValueKey('hosted-sync-now'),
