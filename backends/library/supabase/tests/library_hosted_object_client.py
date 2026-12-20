@@ -178,7 +178,7 @@ def main():
             "SUPABASE_ANON_KEY": status["ANON_KEY"],
             "LIBRARY_S3_ENDPOINT": f"http://127.0.0.1:{object_port}",
             "LIBRARY_S3_BUCKET": "library-live",
-            "LIBRARY_S3_REGION": "ca-east-1",
+            "LIBRARY_S3_REGION": "ca-east-006",
             "LIBRARY_S3_ACCESS_KEY_ID": "localkey",
             "LIBRARY_S3_SECRET_ACCESS_KEY": "localsecret",
             "LIBRARY_LIVE_EDGE_PORT": str(storage_port),

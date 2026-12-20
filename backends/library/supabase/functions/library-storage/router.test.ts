@@ -115,7 +115,7 @@ function harness(
       ({
         LIBRARY_S3_ENDPOINT: 'http://127.0.0.1:9000',
         LIBRARY_S3_BUCKET: 'library-test',
-        LIBRARY_S3_REGION: 'ca-east-1',
+        LIBRARY_S3_REGION: 'ca-east-006',
         LIBRARY_S3_ACCESS_KEY_ID: 'localkey',
         LIBRARY_S3_SECRET_ACCESS_KEY: 'localsecret',
       })[name],

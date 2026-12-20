@@ -234,7 +234,7 @@ def main():
             "run", "-d", "--name", s3_container,
             "-p", f"127.0.0.1:{OBJECT_PORT}:7070",
             "-v", f"{s3_volume}:/data", VGW_IMAGE,
-            "--access", "localkey", "--secret", "localsecret", "--region", "ca-east-1",
+            "--access", "localkey", "--secret", "localsecret", "--region", "ca-east-006",
             "posix", "/data",
         ])
         wait_s3()
@@ -247,7 +247,7 @@ def main():
             "SUPABASE_ANON_KEY": status["ANON_KEY"],
             "LIBRARY_S3_ENDPOINT": f"http://127.0.0.1:{OBJECT_PORT}",
             "LIBRARY_S3_BUCKET": "library-live",
-            "LIBRARY_S3_REGION": "ca-east-1",
+            "LIBRARY_S3_REGION": "ca-east-006",
             "LIBRARY_S3_ACCESS_KEY_ID": "localkey",
             "LIBRARY_S3_SECRET_ACCESS_KEY": "localsecret",
             "LIBRARY_LIVE_EDGE_PORT": str(STORAGE_EDGE_PORT),

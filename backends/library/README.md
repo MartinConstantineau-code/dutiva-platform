@@ -90,13 +90,15 @@ b2 key create \
 Store the printed application key id and application key in the approved secret store immediately;
 B2 prints the secret only once. Do not use the master application key.
 
-Copy the bucket's S3 endpoint from the B2 bucket details. It has the form
-`https://s3.<region>.backblazeb2.com`; the signing region is the `<region>` label exactly as it
-appears in that endpoint. Do not invent an AWS-style region such as `ca-east-1`.
+Copy the bucket's S3 endpoint from the B2 bucket details. For the approved Canada East account it
+must be exactly `https://s3.ca-east-006.backblazeb2.com`, and the signing region must be exactly
+`ca-east-006`. Do not invent an AWS-style region such as `ca-east-1`; that name does not identify
+Backblaze's Canada East region. The edge functions refuse any other non-loopback endpoint or signing
+region rather than silently writing outside Canada East.
 
 ```sh
-LIBRARY_S3_ENDPOINT=https://s3.<region>.backblazeb2.com
-LIBRARY_S3_REGION=<region-from-the-endpoint>
+LIBRARY_S3_ENDPOINT=https://s3.ca-east-006.backblazeb2.com
+LIBRARY_S3_REGION=ca-east-006
 ```
 
 ### 3. Configure function secrets

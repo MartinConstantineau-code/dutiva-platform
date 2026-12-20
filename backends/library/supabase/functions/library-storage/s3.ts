@@ -2,6 +2,9 @@
    endpoint configuration is canonical and fail-closed; plaintext HTTP is
    accepted only for loopback disposable stores. */
 
+export const LIBRARY_B2_REGION = 'ca-east-006'
+export const LIBRARY_B2_ENDPOINT = 'https://s3.ca-east-006.backblazeb2.com'
+
 export interface S3Config {
   endpoint: string
   bucket: string
@@ -45,14 +48,21 @@ export function s3Config(env: (name: string) => string | undefined): S3Config | 
     endpoint.username || endpoint.password || endpoint.search || endpoint.hash ||
     endpoint.pathname !== '/' || rawEndpoint !== endpoint.origin
   ) return null
+  const loopback = loopbackHost(endpoint.hostname)
   if (
     endpoint.protocol !== 'https:' &&
-    !(endpoint.protocol === 'http:' && loopbackHost(endpoint.hostname))
+    !(endpoint.protocol === 'http:' && loopback)
   ) {
     return null
   }
+  // The hosted backend has one approved object provider and region. A generic
+  // HTTPS endpoint is not evidence of Canada East placement, and a wrong B2
+  // region can otherwise look like an ordinary credential/object failure.
+  // Loopback remains exempt only so disposable object stores can validate the
+  // exact SigV4 transport without claiming provider behavior.
+  if (!loopback && endpoint.origin !== LIBRARY_B2_ENDPOINT) return null
   if (!/^[a-z0-9][a-z0-9.-]{1,62}$/.test(bucket) || bucket.includes('..')) return null
-  if (!/^[a-z0-9][a-z0-9-]{1,31}$/.test(region)) return null
+  if (region !== LIBRARY_B2_REGION) return null
   return { endpoint: endpoint.origin, bucket, region, accessKeyId, secretAccessKey }
 }
 

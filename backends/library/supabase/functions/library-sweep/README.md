@@ -16,10 +16,10 @@ Required secrets/environment:
 
 - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
 - `LIBRARY_SWEEP_SECRET`
-- `LIBRARY_S3_ENDPOINT` — canonical HTTPS origin, or loopback HTTP only for a disposable local
-  store; no userinfo, path, query or fragment
+- `LIBRARY_S3_ENDPOINT` — exactly `https://s3.ca-east-006.backblazeb2.com` for a non-loopback
+  store, or loopback HTTP only for a disposable local store; no userinfo, path, query or fragment
 - `LIBRARY_S3_BUCKET`
-- `LIBRARY_S3_REGION`
+- `LIBRARY_S3_REGION` — exactly `ca-east-006`
 - `LIBRARY_S3_ACCESS_KEY_ID`
 - `LIBRARY_S3_SECRET_ACCESS_KEY`
 
