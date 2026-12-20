@@ -271,6 +271,9 @@ class LocalCore implements CorePort {
   Future<String> approveManagedPlan(SentinelManagedPlan plan) async => throw notInThisBuild;
 
   @override
+  Future<void> reserveManagedPlanReview(SentinelManagedPlan plan) async => throw notInThisBuild;
+
+  @override
   Future<void> withdrawManagedPlanApproval(SentinelManagedPlan plan) async => throw notInThisBuild;
 
   @override

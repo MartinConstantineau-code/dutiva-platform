@@ -49,6 +49,7 @@ struct Server {
     /// Managed-plan approval answers when a test injects them.
     managed_approve_response: Option<Value>,
     managed_withdraw_response: Option<Value>,
+    managed_reserve_response: Option<Value>,
     /// The fake server's monotonic row revision.
     next_sync_revision: i64,
 }
@@ -251,6 +252,10 @@ fn managed_rpc(s: &mut Server, name: &str, args: &Value) -> Option<Result<Value>
             .managed_withdraw_response
             .clone()
             .unwrap_or(json!(true)))),
+        "sentinel_managed_reserve_review" => Some(Ok(s
+            .managed_reserve_response
+            .clone()
+            .unwrap_or(json!("reserved_for_review")))),
         "sentinel_managed_audit_export" => {
             if let Some(response) = &s.managed_audit_export_response {
                 return Some(Ok(response.clone()));
@@ -3617,6 +3622,75 @@ fn managed_plan_approval_actions_fail_closed() {
             "input case {case}"
         );
     }
+}
+
+#[test]
+fn managed_plan_review_reservation_binds_exact_retry_facts() {
+    let (fake, core, _org) = member("owner");
+    let plan = "11111111-1111-4111-8111-111111111111";
+    let digest = "ab".repeat(32);
+    core.sentinel()
+        .sentinel_managed_reserve_review(plan, &digest)
+        .unwrap();
+    let call = fake
+        .0
+        .lock()
+        .unwrap()
+        .calls
+        .iter()
+        .rfind(|(name, _)| name == "sentinel_managed_reserve_review")
+        .unwrap()
+        .1
+        .clone();
+    assert_eq!(call["p_plan"], json!(plan));
+    assert_eq!(call["p_digest"], json!(digest));
+
+    fake.0.lock().unwrap().managed_reserve_response = Some(json!("already_reserved"));
+    core.sentinel()
+        .sentinel_managed_reserve_review(plan, &digest)
+        .unwrap();
+}
+
+#[test]
+fn managed_plan_review_reservation_fails_closed() {
+    let (fake, core, _org) = member("owner");
+    let plan = "11111111-1111-4111-8111-111111111111";
+    let digest = "ab".repeat(32);
+    fake.0.lock().unwrap().managed_reserve_response = Some(json!("refused"));
+    assert_eq!(
+        refused(
+            core.sentinel()
+                .sentinel_managed_reserve_review(plan, &digest)
+        ),
+        "managed_state_changed"
+    );
+    for (case, value) in [
+        (1, Value::Null),
+        (2, json!(true)),
+        (3, json!("RESERVED_FOR_REVIEW")),
+    ] {
+        fake.0.lock().unwrap().managed_reserve_response = Some(value);
+        assert!(
+            core.sentinel()
+                .sentinel_managed_reserve_review(plan, &digest)
+                .is_err(),
+            "response case {case} unexpectedly passed"
+        );
+    }
+    assert_eq!(
+        refused(
+            core.sentinel()
+                .sentinel_managed_reserve_review("not-a-uuid", &digest)
+        ),
+        "bad_managed_plan_page"
+    );
+    assert_eq!(
+        refused(
+            core.sentinel()
+                .sentinel_managed_reserve_review(plan, &digest.to_uppercase())
+        ),
+        "bad_managed_plan_page"
+    );
 }
 
 #[test]

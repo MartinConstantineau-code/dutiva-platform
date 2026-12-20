@@ -2100,6 +2100,48 @@ select pg_temp.eq((select coalesce(value->>'approval_id','null') || ':' ||
     coalesce(value->>'review_reserved_at_epoch_microseconds','null') || ':' ||
     coalesce(value->>'approval_withdrawn_at_epoch_microseconds','null') from target),
   'null:null:null', 'the pending managed-plan row has no approval, withdrawal or review-reservation evidence');
+
+-- The member-facing three-argument reservation surface derives its actor from
+-- auth.uid(). It is still only review evidence, never command admission or
+-- execution permission. The read-only pending-state assertions above completed
+-- before this mutation.
+select pg_temp.as_user(:'ada');
+select public.sentinel_managed_approve_plan(:'maple',:'review_pending_plan',:'review_parameters_digest',
+  now()+interval '9 minutes') as authreserve_approval \gset
+select pg_temp.eq(:'authreserve_approval'::uuid is not null,true,
+  'the member-facing reservation fixture is approved');
+select pg_temp.eq(pg_temp.refused(format(
+  'select public.sentinel_managed_reserve_review(%L,%L,%L,%L)',
+  :'maple',:'review_pending_plan',:'adam',:'review_parameters_digest'),'42501'),
+  'refused', 'the service-only four-argument reservation is not a member-facing function');
+select pg_temp.eq(sentinel_private.sentinel_managed_reserve_review(:'maple',:'review_pending_plan',:'adam',:'review_parameters_digest'),
+  'refused', 'the internal reservation binding refuses authenticated actor impersonation');
+select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'review_pending_plan',repeat('0',64)),
+  'refused', 'member-facing reservation refuses the wrong parameter digest');
+select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'review_pending_plan',:'review_parameters_digest'),
+  'reserved_for_review', 'the plan actor can reserve an exact approved plan for review');
+select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'review_pending_plan',:'review_parameters_digest'),
+  'already_reserved', 'an exact member-facing reservation retry reconciles the same review evidence');
+select pg_temp.as_user(:'mia');
+select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'review_pending_plan',:'review_parameters_digest'),
+  'refused', 'an ordinary member cannot reserve a managed plan for review');
+reset role;
+select pg_temp.as_user('');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='reserve_review' and outcome='reserved_for_review'
+    and actor_role='tenant_admin' and detail->>'target_plan_id'=:'review_pending_plan'), 1,
+  'member-facing reservation audit names the tenant administrator class');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='reserve_review' and outcome='already_reserved'
+    and actor_role='tenant_admin' and detail->>'target_plan_id'=:'review_pending_plan'), 1,
+  'member-facing exact reservation retry audit names the tenant administrator class');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='reserve_review'
+    and detail->>'target_plan_id'=:'review_pending_plan'
+    and detail ? 'actor_auth_user_id'), 0,
+  'member-facing reservation audit carries no auth user identifier');
+set role authenticated;
+select pg_temp.as_user(:'ada');
 set role service_role;
 select pg_temp.as_user('');
 
@@ -3322,7 +3364,7 @@ select pg_temp.eq((select withdrawn_at is not null and withdrawn_by=:'ada'
 -- The rows prove only which database boundary outcomes were recorded; they do
 -- not prove network dispatch or execution.
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 218,
+  where organization_id=:'maple'), 224,
   'every dispatcher, grant-administration, plan-administration and enrollment-lifecycle outcome in the regression is audited once');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
   where organization_id=:'maple' and action='issue_grant' and outcome='issued'), 1,
@@ -3769,13 +3811,13 @@ select pg_temp.eq((select detail ? 'actor_membership_id' from public.sentinel_ma
   where organization_id=:'maple' and action='set_execution_paused' and actor_role='authenticated_caller'), false,
   'a foreign emergency-pause refusal has no tenant membership attribution');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple' and action='reserve_review' and outcome='reserved_for_review'), 8,
+  where organization_id=:'maple' and action='reserve_review' and outcome='reserved_for_review'), 9,
   'every accepted review reservation is audited once');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple' and action='reserve_review' and outcome='already_reserved'), 1,
+  where organization_id=:'maple' and action='reserve_review' and outcome='already_reserved'), 2,
   'the exact review-reservation retry is audited as already reserved');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple' and action='reserve_review' and outcome='refused'), 2,
+  where organization_id=:'maple' and action='reserve_review' and outcome='refused'), 5,
   'every refused review reservation is audited');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
   where organization_id=:'maple' and action='reserve_review' and actor_role='service_role'), 11,
@@ -3816,7 +3858,7 @@ select pg_temp.eq((select detail::text like '%'||:'ada'||'%' from public.sentine
     and detail->>'target_plan_id'=:'managed_plan'), false,
   'the review-reservation audit does not embed the plan actor auth user id');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple' and action='approve_plan' and outcome='approved'), 9,
+  where organization_id=:'maple' and action='approve_plan' and outcome='approved'), 10,
   'every accepted plan approval is audited once');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
   where organization_id=:'maple' and action='approve_plan' and outcome='already_approved'), 2,
@@ -3999,7 +4041,7 @@ select pg_temp.eq(pg_catalog.jsonb_array_length((:'audit_empty_page')::jsonb->'r
 select pg_temp.eq((:'audit_empty_page')::jsonb->>'has_more', 'false',
   'an audit export beyond the chain is complete');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 218,
+  where organization_id=:'maple'), 224,
   'audit export does not append or remove evidence');
 
 -- A completeness anchor is the only audit row the machine exporter may write.
@@ -4024,7 +4066,7 @@ select pg_temp.eq((:'audit_anchor_retry')::jsonb->>'row_hash',
   (:'audit_anchor_first')::jsonb->>'row_hash',
   'an exact audit-anchor retry returns the original anchor hash');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 219,
+  where organization_id=:'maple'), 225,
   'the retry-safe audit anchor appends exactly one row');
 select pg_temp.eq((select string_agg(key,' ' order by key)
   from pg_catalog.jsonb_object_keys((:'audit_anchor_first')::jsonb) as keys(key)),
@@ -4067,7 +4109,7 @@ select pg_temp.eq((:'audit_anchor_newer')::jsonb->>'appended', 'true',
 select pg_temp.eq((:'audit_anchor_newer')::jsonb->>'sequence' <> (:'audit_anchor_first')::jsonb->>'sequence',
   true, 'the newer audit anchor is a new chain row');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 221,
+  where organization_id=:'maple'), 227,
   'the newer audit anchor appends one row after the intervening evidence');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events e
   join public.sentinel_managed_audit_events prior

@@ -269,6 +269,19 @@ delegate_product! {
         parameters_digest: &str,
         expires_at_epoch_microseconds: i64,
     ) -> Result<String>;
+    /// Reserves one approved immutable managed plan for review (online,
+    /// owner/admin). Exact retry reconciliation is not fresh authority. Review
+    /// evidence only; never command admission, dispatch, network delivery,
+    /// device execution or rollback proof.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`,
+    /// `managed_state_changed`, `bad_managed_plan_page`); the remote's errors.
+    pub fn sentinel_managed_reserve_review(
+        &self,
+        plan_id: &str,
+        parameters_digest: &str,
+    ) -> Result<()>;
     /// Withdraws one managed plan's approval (online, owner/admin). Exact
     /// retry is safe. Database-authority reduction only; never command recall,
     /// network delivery, device execution or rollback proof.

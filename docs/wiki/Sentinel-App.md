@@ -25,12 +25,12 @@ enforcement. Those capabilities require implementation, verification and
 client grants before use; they are not shipped today.
 
 The backend now carries the inert managed-authority boundary
-(migrations 0015–0063): one-use enrollment invitations, exact-retry enrollment
+(migrations 0015–0064): one-use enrollment invitations, exact-retry enrollment
 reconciliation bound to the consuming invitation, device public-key binding,
 authenticated individual grants, exact parameter-bearing digest-bound plans,
 an immutable policy registry whose sole inert schema is the disposable
 host-firewall laboratory loopback-drop format, authenticated approval and
-withdrawal, revocation records, a review-only reservation, a
+withdrawal, revocation records, an actor-derived review-only reservation, a
 customer-controlled emergency stop, tenant-scoped signer trust anchors,
 proof-bound enrollment-renewal evidence, administrator-authorized dual-key
 rotation invitations/evidence, retry-safe cancellation of outstanding
@@ -124,10 +124,13 @@ load only through the exact server cursor. The copy states that these are
 database review records: not command admission, network delivery, device
 execution or rollback proof. For a pending row the owner/admin may confirm
 approval of that exact identifier, digest and immutable plan expiry; for an
-approved row they may confirm withdrawal. The core sends the digest and plan
-expiry, making a lost approval response exactly retryable. Approval or
-withdrawal is only database authority evidence: never command admission or
-recall, network delivery, device execution or rollback proof. Ordinary members,
+approved row they may confirm withdrawal or, until one exists, reserve that
+exact identifier and digest for review. The core sends the digest and plan
+expiry, making a lost approval response exactly retryable; a repeated exact
+review reservation reconciles the same evidence only while authority remains
+admissible. Approval, withdrawal and reservation are only database authority or
+review evidence: never command admission or recall, network delivery, device
+execution or rollback proof. Ordinary members,
 unsupported asset kinds and assets still waiting for first server admission do
 not see the card. Generated
 Flutter bridge and UniFFI surfaces carry the same product methods under the
@@ -238,7 +241,12 @@ expiry and revocation facts, approval, withdrawal and review-reservation facts. 
 identifier, invitation secret, token digest or device key material. It is raw
 database evidence for review surfaces only: it authorizes nothing by itself and
 is never command admission, network delivery, device execution, rollback or
-connectivity proof.
+connectivity proof. Migration 0064 makes review reservation member-facing
+through a three-argument authenticated surface that derives its actor from the
+verified session rather than caller input. The older four-argument service
+surface remains outside member-facing execution; reservation remains review
+evidence only and exact retry reconciles it only while current authority stays
+admissible.
 
 The execution-side capabilities remain inert prerequisites, not production
 integration. Still absent are

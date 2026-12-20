@@ -257,6 +257,12 @@ abstract class SentinelCore implements RustOpaqueInterface {
     required int limit,
   });
 
+  /// Reserves one approved managed plan for review exactly (online, owner/admin). Evidence only, never command admission, dispatch, network or execution proof.
+  Future<void> sentinelManagedReserveReview({
+    required String planId,
+    required String parametersDigest,
+  });
+
   /// Revokes an active managed enrollment (online). Authority reduction only; never uninstall, rollback or device evidence.
   Future<void> sentinelManagedRevokeEnrollment({
     required String assetId,

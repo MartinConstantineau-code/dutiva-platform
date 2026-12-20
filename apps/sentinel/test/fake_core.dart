@@ -466,6 +466,54 @@ class FakeCore extends LocalCore {
   }
 
   @override
+  Future<void> reserveManagedPlanReview(SentinelManagedPlan plan) async {
+    online();
+    calls.add('managed-plan-reserve-review');
+    if (!manages) throw refuse('admin_only');
+    final rows = managedPlanRows[plan.assetId] ?? const [];
+    final index = rows.indexWhere((row) => row.planId == plan.planId);
+    if (index < 0) throw refuse('managed_state_changed');
+    final row = rows[index];
+    if (row.approvalId == null ||
+        row.approvalWithdrawnAtEpochMicroseconds != null ||
+        row.parametersDigest != plan.parametersDigest) {
+      throw refuse('managed_state_changed');
+    }
+    if (row.reviewReservedAtEpochMicroseconds != null) return;
+    rows[index] = SentinelManagedPlan(
+      planId: row.planId,
+      assetId: row.assetId,
+      enrollmentId: row.enrollmentId,
+      grantId: row.grantId,
+      actorMembershipId: row.actorMembershipId,
+      enrolledByMembershipId: row.enrolledByMembershipId,
+      grantedByMembershipId: row.grantedByMembershipId,
+      enrollmentExpiresAtEpochMicroseconds: row.enrollmentExpiresAtEpochMicroseconds,
+      enrollmentRevokedAtEpochMicroseconds: row.enrollmentRevokedAtEpochMicroseconds,
+      grantExpiresAtEpochMicroseconds: row.grantExpiresAtEpochMicroseconds,
+      grantRevokedAtEpochMicroseconds: row.grantRevokedAtEpochMicroseconds,
+      capability: row.capability,
+      policyVersion: row.policyVersion,
+      parameterFormat: row.parameterFormat,
+      operation: row.operation,
+      servicePort: row.servicePort,
+      managementPort: row.managementPort,
+      parametersHex: row.parametersHex,
+      parametersDigest: row.parametersDigest,
+      createdAtEpochMicroseconds: row.createdAtEpochMicroseconds,
+      expiresAtEpochMicroseconds: row.expiresAtEpochMicroseconds,
+      approvalId: row.approvalId,
+      approvedByMembershipId: row.approvedByMembershipId,
+      approvalCreatedAtEpochMicroseconds: row.approvalCreatedAtEpochMicroseconds,
+      approvalExpiresAtEpochMicroseconds: row.approvalExpiresAtEpochMicroseconds,
+      approvalWithdrawnAtEpochMicroseconds: row.approvalWithdrawnAtEpochMicroseconds,
+      reviewReservedAtEpochMicroseconds: row.approvalCreatedAtEpochMicroseconds == null
+          ? row.createdAtEpochMicroseconds + 150
+          : row.approvalCreatedAtEpochMicroseconds! + 50,
+    );
+  }
+
+  @override
   Future<void> withdrawManagedPlanApproval(SentinelManagedPlan plan) async {
     online();
     calls.add('managed-plan-withdraw');

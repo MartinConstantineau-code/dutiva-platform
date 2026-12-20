@@ -16015,6 +16015,13 @@ public protocol SentinelCoreProtocol: AnyObject, Sendable {
     func sentinelManagedPlanPage(assetId: String, beforeEpoch: Int64?, beforeId: String?, limit: UInt32) throws  -> SentinelManagedPlanPage
 
     /**
+     * Reserves one approved managed plan for review exactly (online,
+     * owner/admin). Evidence only, never command admission, dispatch, network
+     * or execution proof.
+     */
+    func sentinelManagedReserveReview(planId: String, parametersDigest: String) throws
+
+    /**
      * Revokes an active managed enrollment (online). Authority reduction
      * only; never uninstall, rollback or device evidence.
      */
@@ -17138,6 +17145,21 @@ open func sentinelManagedPlanPage(assetId: String, beforeEpoch: Int64?, beforeId
         FfiConverterUInt32.lower(limit),uniffiCallStatus
     )
 })
+}
+
+    /**
+     * Reserves one approved managed plan for review exactly (online,
+     * owner/admin). Evidence only, never command admission, dispatch, network
+     * or execution proof.
+     */
+open func sentinelManagedReserveReview(planId: String, parametersDigest: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_reserve_review(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(planId),
+        FfiConverterString.lower(parametersDigest),uniffiCallStatus
+    )
+}
 }
 
     /**
@@ -83584,6 +83606,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_plan_page() != 16402) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_reserve_review() != 30267) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_revoke_enrollment() != 38999) {

@@ -121,6 +121,11 @@ abstract interface class CorePort {
   /// Database authority evidence only, never dispatch or execution proof.
   Future<String> approveManagedPlan(SentinelManagedPlan plan);
 
+  /// Reserves one exactly approved managed plan for review (online). Exact
+  /// retry is reconciliation only. Review evidence only, never command
+  /// admission, dispatch, network, device execution or rollback proof.
+  Future<void> reserveManagedPlanReview(SentinelManagedPlan plan);
+
   /// Withdraws one managed-plan approval (online). Exact retry is safe.
   /// Database-authority reduction only, never command recall or rollback proof.
   Future<void> withdrawManagedPlanApproval(SentinelManagedPlan plan);
@@ -333,6 +338,9 @@ class BridgeCore implements CorePort {
     parametersDigest: plan.parametersDigest,
     expiresAtEpochMicroseconds: plan.expiresAtEpochMicroseconds,
   );
+  @override
+  Future<void> reserveManagedPlanReview(SentinelManagedPlan plan) => _core
+      .sentinelManagedReserveReview(planId: plan.planId, parametersDigest: plan.parametersDigest);
   @override
   Future<void> withdrawManagedPlanApproval(SentinelManagedPlan plan) =>
       _core.sentinelManagedWithdrawApproval(planId: plan.planId);

@@ -222,6 +222,7 @@ SentinelManagedPlan managedPlan(
   int index, {
   bool approved = false,
   bool withdrawn = false,
+  bool reserved = false,
 }) {
   final suffix = index.toRadixString(16).padLeft(12, '0');
   final created = 1800000000000000 - index * 1000;
@@ -253,7 +254,7 @@ SentinelManagedPlan managedPlan(
         ? null
         : approvalCreated + 500000000,
     approvalWithdrawnAtEpochMicroseconds: withdrawn ? created + 200 : null,
-    reviewReservedAtEpochMicroseconds: approved || withdrawn ? created + 150 : null,
+    reviewReservedAtEpochMicroseconds: reserved ? created + 150 : null,
   );
 }
 
@@ -578,8 +579,8 @@ void main() {
       final core = busy();
       core.assetList.add(hostAsset('h1'));
       core.managedPlanRows['h1'] = [
-        managedPlan('h1', 0, approved: true),
-        managedPlan('h1', 1, withdrawn: true),
+        managedPlan('h1', 0, approved: true, reserved: true),
+        managedPlan('h1', 1, withdrawn: true, reserved: true),
       ];
       await pumpApp(tester, core: core);
       await goTo(tester, SentinelCommon.estate);
@@ -615,6 +616,26 @@ void main() {
       await tap(tester, 'confirm-yes');
       expect(core.calls, contains('managed-plan-withdraw'));
       expect(find.text(SentinelEstate.managedPlanStates['withdrawn']!.en), findsOneWidget);
+    });
+
+    testWidgets('managed plan review reservation acts only after confirmation', (tester) async {
+      final core = busy();
+      core.assetList.add(hostAsset('h1'));
+      core.managedPlanRows['h1'] = [managedPlan('h1', 0, approved: true)];
+      await pumpApp(tester, core: core);
+      await goTo(tester, SentinelCommon.estate);
+      await tap(tester, 'asset-h1');
+      final plan = core.managedPlanRows['h1']!.first;
+      await tap(tester, 'managed-plan-reserve-${plan.planId}');
+      expect(find.text(SentinelEstate.managedPlanReserveBody.en), findsOneWidget);
+      await tap(tester, 'confirm-cancel');
+      expect(core.calls, isNot(contains('managed-plan-reserve-review')));
+      await tap(tester, 'managed-plan-reserve-${plan.planId}');
+      await tap(tester, 'confirm-yes');
+      expect(core.calls, contains('managed-plan-reserve-review'));
+      expect(find.textContaining('Reserved for review'), findsOneWidget);
+      expect(find.byKey(ValueKey('managed-plan-reserve-${plan.planId}')), findsNothing);
+      expect(find.byKey(ValueKey('managed-plan-withdraw-${plan.planId}')), findsOneWidget);
     });
 
     testWidgets('a changed managed state refreshes instead of staying actionable', (tester) async {

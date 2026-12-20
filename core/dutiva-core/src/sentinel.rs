@@ -2784,6 +2784,38 @@ impl SentinelCoreRef<'_> {
         plan_uuid(out.as_str().ok_or_else(bad_plan_page)?)
     }
 
+    /// Reserves one approved immutable plan for review (online, owner/admin).
+    /// The reservation binds the exact plan identifier and lowercase SHA-256
+    /// parameter digest. An exact retry while authority remains admissible is
+    /// reconciliation only. This is review evidence only, never command
+    /// admission, dispatch, network delivery, device execution or rollback proof.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`,
+    /// `managed_state_changed`, `bad_managed_plan_page`); the remote's errors.
+    pub(crate) fn sentinel_managed_reserve_review(
+        &self,
+        plan_id: &str,
+        parameters_digest: &str,
+    ) -> Result<()> {
+        let m = self.sentinel_admin()?;
+        let plan_id = plan_uuid(plan_id)?;
+        managed_plan_digest_input(parameters_digest)?;
+        let out = self.sentinel_rpc(
+            "sentinel_managed_reserve_review",
+            &json!({
+                "p_org": m.organization_id,
+                "p_plan": plan_id,
+                "p_digest": parameters_digest,
+            }),
+        )?;
+        match out.as_str() {
+            Some("reserved_for_review" | "already_reserved") => Ok(()),
+            Some("refused") => Err(invalid("managed_state_changed")),
+            _ => Err(bad_plan_page()),
+        }
+    }
+
     /// Withdraws one managed plan's approval (online, owner/admin). A repeated
     /// withdrawal is exact. Database-authority reduction only; not command
     /// recall, network delivery, device execution or rollback proof.

@@ -393,6 +393,7 @@ def main():
         assert isinstance(first_row["approval_id"], str), first_row
         assert first_row["approval_id"] != APPROVAL, first_row
         assert isinstance(first_row["approval_withdrawn_at_epoch_microseconds"], int), first_row
+        assert isinstance(first_row["review_reserved_at_epoch_microseconds"], int), first_row
         assert first_row["parameters_hex"] == pending_hex, first_row
         forbidden = {"auth_user_id", "user_id", "token", "token_digest", "private_key", "public_key_hex", "key_fingerprint"}
         assert not forbidden.intersection(first_row), first_row
@@ -405,6 +406,21 @@ def main():
             "p_limit": 1,
         }, jwt("authenticated", FOREIGN_USER))
         assert foreign_page is None, foreign_page
+        reserved_audit = psql_scalar(pg_port, f"""
+          select count(*) from public.sentinel_managed_audit_events
+          where organization_id='{org}' and action='reserve_review'
+            and outcome='reserved_for_review' and actor_role='tenant_admin'
+            and detail->>'target_plan_id'='{PLAN_PENDING}'
+        """)
+        already_audit = psql_scalar(pg_port, f"""
+          select count(*) from public.sentinel_managed_audit_events
+          where organization_id='{org}' and action='reserve_review'
+            and outcome='already_reserved' and actor_role='tenant_admin'
+            and detail->>'target_plan_id'='{PLAN_PENDING}'
+        """)
+        assert reserved_audit == "1", reserved_audit
+        assert already_audit == "1", already_audit
+        print("SENTINEL LIVE MANAGED PLAN REVIEW RESERVATION PASSED")
         print("SENTINEL LIVE MANAGED PLAN READ PASSED")
         verified = subprocess.run(
             [sys.executable, str(ROOT / "tool" / "sentinel_audit_verify.py"), str(audit_export_path)],

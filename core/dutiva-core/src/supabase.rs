@@ -4350,6 +4350,20 @@ mod tests {
                 .approval_withdrawn_at_epoch_microseconds
                 .is_none()
         );
+        core.sentinel_managed_reserve_review(&pending.plan_id, &pending.parameters_digest)
+            .unwrap();
+        // An exact retry while authority remains admissible reconciles the
+        // same review evidence; it is not a second reservation or execution authority.
+        core.sentinel_managed_reserve_review(&pending.plan_id, &pending.parameters_digest)
+            .unwrap();
+        let reserved_page = core
+            .sentinel_managed_plan_page(&asset_id, None, None, 1)
+            .unwrap();
+        assert!(
+            reserved_page.rows[0]
+                .review_reserved_at_epoch_microseconds
+                .is_some()
+        );
         core.sentinel_managed_withdraw_approval(&pending.plan_id)
             .unwrap();
         let withdrawn_page = core

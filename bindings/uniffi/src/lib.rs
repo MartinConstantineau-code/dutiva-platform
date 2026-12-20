@@ -13807,6 +13807,18 @@ impl SentinelCore {
             expires_at_epoch_microseconds,
         )?)
     }
+    /// Reserves one approved managed plan for review exactly (online,
+    /// owner/admin). Evidence only, never command admission, dispatch, network
+    /// or execution proof.
+    pub fn sentinel_managed_reserve_review(
+        &self,
+        plan_id: String,
+        parameters_digest: String,
+    ) -> Result<()> {
+        Ok(self
+            .0
+            .sentinel_managed_reserve_review(&plan_id, &parameters_digest)?)
+    }
     /// Withdraws one managed plan approval exactly (online, owner/admin).
     /// Database-authority reduction only, never command recall, network or
     /// rollback proof.
