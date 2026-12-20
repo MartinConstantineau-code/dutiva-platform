@@ -54,8 +54,13 @@ synthetic database; neither touches a real project.
 Wellness's migration chain in disposable PostgreSQL behind real PostgREST,
 then races authenticated journal/record operations over HTTP to prove the
 member-row exact-retry, altered-operation `key_conflict` and
-delete/tombstone barriers at the transport a client uses. It is still loopback-only synthetic evidence, not a Supabase
-project or deployment proof.
+delete/tombstone barriers at the transport a client uses.
+`tool/backend_checks_local.sh invest-postgrest` does the same for Invest's
+server-ordered member-row admission and legacy direct-write compatibility,
+including exact retry, altered-operation `key_conflict`, never-present
+delete/upsert ordering, late tombstone no-ops, uppercase UUID keys and the
+legacy merge/delete race. They are still loopback-only synthetic evidence,
+not a Supabase project or deployment proof.
 The contract also rejects statements that cannot run inside the runner's
 transaction, such as concurrent indexes, `VACUUM` and database-level role or
 system operations. These static deployment-auth and migration contracts run in

@@ -186,13 +186,49 @@ Related regression evidence passed:
 Backend page's stale last-writer-wins/device-stamp wording was replaced with
 the actual server-ordered contract.
 
+## PostgREST transport evidence
+
+`backends/invest/supabase/tests/row_sync_postgrest.py` starts loopback-only
+disposable `postgres:18` and `postgrest/postgrest:v14.1` containers, applies
+`local_shims.sql` and the complete Invest migration chain, creates a real
+authenticated caller, and proves the transport shape clients actually use:
+
+1. two concurrent uses of one operation return the same receipt and leave one
+   row plus one durable receipt;
+2. altered reuse of that operation id is refused through HTTP with the exact
+   `key_conflict` error, after which the exact retry still returns the first
+   receipt;
+3. competing device upserts leave two receipts and the surviving row revision
+   equal to the greatest admitted revision;
+4. a never-present row upsert/delete race stretched at tombstone retirement
+   leaves no live row, exactly one tombstone, two receipts, and the later
+   delete revision newer than the upsert receipt;
+5. the exact legacy direct row-delete plus follow-up tombstone-upsert shape
+   succeeds through PostgREST, caller stamps are replaced, direct tombstone
+   deletion remains ineffective, and a restored row retires the evidence;
+6. the late legacy tombstone upsert after that restore is also a successful
+   HTTP no-op and cannot recreate row-plus-tombstone state;
+7. a legacy direct insert after an RPC never-present delete retires the RPC's
+   tombstone;
+8. a newly written uppercase valid UUID tombstone key is canonicalized and
+   retired by the row restore; and
+9. a timed legacy direct delete/merge-upsert race through HTTP leaves the row
+   without deletion evidence.
+
+Mutation sensitivity is transport-specific too: with only the late-tombstone
+freshness guard removed, the harness failed with `RuntimeError: late legacy
+tombstone follow-up recreated deletion evidence`; the migration was restored
+immediately after the rehearsal. The non-mutated canonical command
+`bash tool/backend_checks_local.sh invest-postgrest` passed with
+`invest row-sync PostgREST concurrency passed`.
+
 ## Boundary
 
-This is disposable PostgreSQL evidence with synthetic member and row ids. It
-does not apply a production migration or touch production data. It covers the
-server-ordered RPC admission path and the direct-write trigger boundary for
-existing rows and direct inserts. A legacy direct DELETE that matches no row
-still cannot leave tombstone evidence because PostgreSQL fires no row trigger
-for a zero-row DELETE; full exact-retry safety therefore still requires the
-updated server-ordered outbox client. Browser, physical-device, deployment and
-release evidence remain open.
+This is disposable PostgreSQL/PostgREST evidence with synthetic member and row
+ids. It does not apply a production migration or touch production data. It
+covers the server-ordered RPC admission path and the direct-write trigger
+boundary for existing rows and direct inserts. A legacy direct DELETE that
+matches no row still cannot leave tombstone evidence because PostgreSQL fires
+no row trigger for a zero-row DELETE; full exact-retry safety therefore still
+requires the updated server-ordered outbox client. Browser, physical-device,
+hosted-Supabase, deployment and release evidence remain open.
