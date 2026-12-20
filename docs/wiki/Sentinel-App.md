@@ -77,12 +77,16 @@ canonical signed-command transport, including parameter digest, freshness and
 Ed25519 signature, before any future dispatch integration. Verified command
 digests are bound to the same private durable journal: exact retries reconcile
 without duplicate execution authority, altered reuse is refused and terminal
-offboarding blocks new intent. A signed receipt is device-attributed evidence
-only, never independent proof of host state. Those primitives are not
-production keychain custody, hardware-backed or encrypted-at-rest storage,
-safe post-acceptance rotation custody replacement, renewal scheduling, signer
-authority lookup, dispatch, command execution, independent verification,
-network transport, an installable agent or execution authority.
+offboarding blocks new intent. Rotation preparation stores the replacement seed
+and cryptographically verified exact proof in one strict owner-only state file;
+local custody is atomically replaced only after exact server acceptance, with
+crash recovery distinguishing pending, committed and inconsistent states. A
+signed receipt is device-attributed evidence only, never independent proof of
+host state. Those primitives are not production keychain custody,
+hardware-backed or encrypted-at-rest storage, automatic network transport or
+retry scheduling, renewal scheduling, signer authority lookup, dispatch,
+command execution, independent verification, an installable agent or execution
+authority.
 Enrollment withdrawal, expiry or asset archival prevents new receipt evidence
 from that device identity. Explicit managed-asset
 offboarding is a terminal database authority reduction: it archives a host or

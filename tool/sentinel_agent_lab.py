@@ -1,12 +1,14 @@
 """ADR-0037 local agent laboratory: discovery, key custody and run journal.
 
 No command execution, network transport or service installation. POSIX
-private-directory journal, disposable device-key signing and signed-command
-transport verification only; production keychain custody and Windows storage
-are not implemented. A signed receipt is a device-attributed report, never
-independent proof that a host state changed.
+private-directory journal, disposable device-key signing, crash-aware
+rotation-custody state and signed-command transport verification only;
+production keychain custody and Windows storage are not implemented. A signed
+receipt is a device-attributed report, never independent proof that a host
+state changed.
 """
 import hashlib
+import json
 import os
 import platform
 import re
@@ -78,8 +80,10 @@ COMMAND_CAPABILITIES = frozenset((
     'endpoint_containment',
 ))
 MAX_PARAMETERS_BYTES = 32 * 1024
+MAX_ROTATION_STATE_BYTES = 16 * 1024
 MAX_SAFE_INTEGER = 2**53 - 1
 INTEGER = re.compile(r'[1-9][0-9]{0,14}\Z')
+ROTATION_STATE_VERSION = 'DUTIVA-SENTINEL-ROTATION-STATE-V1'
 HEXEVEN = re.compile(r'(?:[0-9a-f]{2})*\Z')
 
 
@@ -121,13 +125,120 @@ def private_lock(directory):
         os.close(fd)
 
 
+
+def fsync_directory(directory):
+    """Durably record one rename or unlink in the trusted private directory."""
+    fd = os.open(directory, os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def write_private_atomic(path, data):
+    """Write bytes owner-only and atomically replace one private lab file."""
+    directory = path.parent
+    temporary = directory / ('.' + path.name + '.' + os.urandom(12).hex())
+    fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    try:
+        with os.fdopen(fd, 'wb', closefd=True) as file:
+            file.write(data)
+            file.flush()
+            os.fsync(file.fileno())
+        os.replace(temporary, path)
+        fsync_directory(directory)
+    except Exception:
+        temporary.unlink(missing_ok=True)
+        raise
+
+
+
+def clean_rotation_temporary_files(directory):
+    """Remove orphaned rotation temp files while the directory lock is held."""
+    prefix = '.device-ed25519.rotation.'
+    removed = False
+    for child in directory.iterdir():
+        if not child.name.startswith(prefix):
+            continue
+        info = child.lstat()
+        if not (stat.S_ISREG(info.st_mode) or stat.S_ISLNK(info.st_mode)):
+            raise RuntimeError('unexpected rotation temporary object')
+        child.unlink()
+        removed = True
+    if removed:
+        fsync_directory(directory)
+
+
+def rotation_canonical(envelope):
+    """Return the canonical rotation signing bytes for an already valid envelope."""
+    return (
+        ROTATION_DOMAIN + '\n'
+        + '\n'.join(envelope[field] for field in ROTATION_FIELDS) + '\n'
+    ).encode('ascii')
+
+
+def valid_rotation_proof(proof):
+    """Return True only for one exact, cryptographically valid rotation object."""
+    if (not isinstance(proof, dict) or len(proof) != 6
+            or any(field not in proof for field in (
+                'envelope', 'token', 'old_public_key_hex', 'old_signature_hex',
+                'new_public_key_hex', 'new_signature_hex',
+            ))):
+        return False
+    envelope = proof['envelope']
+    if (not isinstance(envelope, dict) or len(envelope) != len(ROTATION_FIELDS)
+            or any(field not in envelope for field in ROTATION_FIELDS)):
+        return False
+    for field in ROTATION_FIELDS:
+        value = envelope[field]
+        if not isinstance(value, str):
+            return False
+        if field in ('rotation_id', 'tenant_id', 'asset_id', 'enrollment_id', 'invitation_id'):
+            valid = UUID.fullmatch(value) is not None
+        elif field in ('old_key_fingerprint', 'new_key_fingerprint', 'token_digest'):
+            valid = HEX64.fullmatch(value) is not None
+        else:
+            valid = INTEGER.fullmatch(value) is not None
+        if not valid:
+            return False
+    if envelope['old_key_fingerprint'] == envelope['new_key_fingerprint']:
+        return False
+    lifetime = int(envelope['expires_at']) - int(envelope['issued_at'])
+    if lifetime <= 0 or lifetime > 300:
+        return False
+    token = proof['token']
+    if (not isinstance(token, str) or not HEX64.fullmatch(token)
+            or hashlib.sha256(token.encode('ascii')).hexdigest() != envelope['token_digest']):
+        return False
+    for key_field, fingerprint_field, signature_field in (
+        ('old_public_key_hex', 'old_key_fingerprint', 'old_signature_hex'),
+        ('new_public_key_hex', 'new_key_fingerprint', 'new_signature_hex'),
+    ):
+        public_key_hex = proof[key_field]
+        signature_hex = proof[signature_field]
+        if (not isinstance(public_key_hex, str) or len(public_key_hex) != 64
+                or not HEXEVEN.fullmatch(public_key_hex)
+                or not isinstance(signature_hex, str) or len(signature_hex) != 128
+                or not HEXEVEN.fullmatch(signature_hex)
+                or hashlib.sha256(bytes.fromhex(public_key_hex)).hexdigest()
+                != envelope[fingerprint_field]):
+            return False
+        try:
+            Ed25519PublicKey.from_public_bytes(bytes.fromhex(public_key_hex)).verify(
+                bytes.fromhex(signature_hex), rotation_canonical(envelope))
+        except (InvalidSignature, ValueError):
+            return False
+    return True
+
+
 class DeviceKey:
     """One POSIX-lab Ed25519 device identity behind an owner-only file.
 
     This is a disposable-agent custody primitive, not production keychain,
     hardware-backed key storage, service installation or execution authority.
-    The private seed never leaves the object except to the local cryptographic
-    signer; the public key, fingerprint and proof contain no private bytes.
+    The private seed is used only by the local cryptographic signer and the
+    laboratory's strict owner-only atomic custody files; the public key,
+    fingerprint and proof contain no private bytes.
     """
 
     def __init__(self, private):
@@ -316,10 +427,7 @@ class DeviceKey:
             'issued_at': issued_at,
             'expires_at': expires_at,
         }
-        message = (
-            ROTATION_DOMAIN + '\n'
-            + '\n'.join(envelope[field] for field in ROTATION_FIELDS) + '\n'
-        ).encode('ascii')
+        message = rotation_canonical(envelope)
         return {
             'envelope': envelope,
             'token': token,
@@ -328,6 +436,236 @@ class DeviceKey:
             'new_public_key_hex': replacement.public_key_hex,
             'new_signature_hex': replacement._private.sign(message).hex(),
         }
+
+    @staticmethod
+    def _validate_rotation_acceptance(outcome, proof):
+        """Require the exact endpoint acceptance facts for one pending rotation."""
+        envelope = proof['envelope']
+        if (not isinstance(outcome, dict) or len(outcome) != 4
+                or outcome.get('status') != 'rotated'
+                or outcome.get('rotation_id') != envelope['rotation_id']
+                or outcome.get('new_key_fingerprint') != envelope['new_key_fingerprint']
+                or not isinstance(outcome.get('rotated_at'), str)
+                or not 0 < len(outcome['rotated_at']) <= 64):
+            raise ValueError('invalid rotation acceptance')
+
+    @classmethod
+    def _read_rotation_state(cls, path):
+        """Read and independently verify one pending replacement state file."""
+        fd = private_file(path, os.O_RDONLY)
+        try:
+            with os.fdopen(fd, 'rb', closefd=True) as file:
+                raw = file.read(MAX_ROTATION_STATE_BYTES + 1)
+                if len(raw) > MAX_ROTATION_STATE_BYTES:
+                    raise ValueError('rotation state is too large')
+        except PermissionError:
+            raise
+        except OSError:
+            raise
+        except Exception:
+            raise ValueError('rotation state is malformed') from None
+        try:
+            state = json.loads(raw.decode('utf-8'))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            raise ValueError('rotation state is malformed') from None
+        if (not isinstance(state, dict) or len(state) != 3
+                or state.get('version') != ROTATION_STATE_VERSION
+                or not isinstance(state.get('replacement_seed_hex'), str)
+                or not HEX64.fullmatch(state['replacement_seed_hex'])
+                or 'proof' not in state):
+            raise ValueError('rotation state is malformed')
+        replacement = cls(Ed25519PrivateKey.from_private_bytes(
+            bytes.fromhex(state['replacement_seed_hex'])))
+        proof = state['proof']
+        if (not valid_rotation_proof(proof)
+                or replacement.key_fingerprint != proof['envelope']['new_key_fingerprint']):
+            raise ValueError('rotation state is inconsistent')
+        return proof, replacement
+
+    @classmethod
+    def _rotation_state_or_none(cls, path):
+        try:
+            return cls._read_rotation_state(path)
+        except FileNotFoundError:
+            return None
+        except (OSError, ValueError):
+            raise RuntimeError('pending rotation state is inconsistent') from None
+
+    @classmethod
+    def prepare_rotation(
+        cls, directory, rotation, organization, asset, enrollment, invitation,
+        token, issued_at, expires_at,
+    ):
+        """Prepare or exactly reconcile one pending rotation replacement.
+
+        The replacement seed and exact proof stay together in one strict
+        owner-only state file before any network submission. An identical call
+        after interruption returns the identical proof and replacement;
+        conflicting input or inconsistent state fails closed. This method does
+        not submit the proof or replace the active key.
+        """
+        directory = require_private_directory(directory)
+        key_path = directory / 'device-ed25519.key'
+        state_path = directory / 'device-ed25519.rotation'
+        facts = (
+            rotation, organization, asset, enrollment, invitation, token,
+            issued_at, expires_at,
+        )
+        with private_lock(directory):
+            clean_rotation_temporary_files(directory)
+            current = cls._read(key_path)
+            existing = cls._rotation_state_or_none(state_path)
+            if existing is not None:
+                proof, replacement = existing
+                envelope = proof['envelope']
+                if current.key_fingerprint == envelope['new_key_fingerprint']:
+                    raise RuntimeError('rotation already committed; run recovery')
+                if current.key_fingerprint != envelope['old_key_fingerprint']:
+                    raise RuntimeError('pending rotation does not match the active key')
+                retry = current.enrollment_rotation_proof(replacement, *facts)
+                if retry != proof:
+                    raise RuntimeError('conflicting pending rotation')
+                return proof
+            replacement = cls(Ed25519PrivateKey.generate())
+            proof = current.enrollment_rotation_proof(replacement, *facts)
+            seed_hex = replacement._private.private_bytes(
+                Encoding.Raw, PrivateFormat.Raw, NoEncryption()).hex()
+            state = {
+                'version': ROTATION_STATE_VERSION,
+                'replacement_seed_hex': seed_hex,
+                'proof': proof,
+            }
+            raw = json.dumps(state, sort_keys=True, separators=(',', ':')).encode('ascii') + b'\n'
+            write_private_atomic(state_path, raw)
+            return proof
+
+    @classmethod
+    def pending_rotation_proof(cls, directory):
+        """Return the verified pending rotation proof, or None when none exists."""
+        directory = require_private_directory(directory)
+        key_path = directory / 'device-ed25519.key'
+        state_path = directory / 'device-ed25519.rotation'
+        with private_lock(directory):
+            clean_rotation_temporary_files(directory)
+            existing = cls._rotation_state_or_none(state_path)
+            if existing is None:
+                return None
+            proof, _replacement = existing
+            current = cls._read(key_path)
+            envelope = proof['envelope']
+            if current.key_fingerprint == envelope['new_key_fingerprint']:
+                raise RuntimeError('rotation already committed; run recovery')
+            if current.key_fingerprint != envelope['old_key_fingerprint']:
+                raise RuntimeError('pending rotation does not match the active key')
+            return proof
+
+    @classmethod
+    def commit_rotation(cls, directory, outcome):
+        """Replace custody only after exact server acceptance evidence.
+
+        Custody replacement is ordered: validate the exact acceptance, atomically
+        replace the active key with the verified replacement, then remove the
+        pending state. Repeating the same acceptance while interrupted state
+        remains reconciles instead of rotating again. After cleanup, only a
+        well-formed acceptance for the already active replacement fingerprint
+        reconciles; it causes no further mutation. Any mismatched acceptance,
+        active key or state fails closed before mutation.
+        """
+        directory = require_private_directory(directory)
+        key_path = directory / 'device-ed25519.key'
+        state_path = directory / 'device-ed25519.rotation'
+        with private_lock(directory):
+            clean_rotation_temporary_files(directory)
+            current = cls._read(key_path)
+            existing = cls._rotation_state_or_none(state_path)
+            if existing is None:
+                if (isinstance(outcome, dict) and len(outcome) == 4
+                        and outcome.get('status') == 'rotated'
+                        and isinstance(outcome.get('rotation_id'), str)
+                        and UUID.fullmatch(outcome['rotation_id'])
+                        and outcome.get('new_key_fingerprint') == current.key_fingerprint
+                        and isinstance(outcome.get('rotated_at'), str)
+                        and 0 < len(outcome['rotated_at']) <= 64):
+                    return current
+                if isinstance(outcome, dict):
+                    raise ValueError('invalid rotation acceptance')
+                raise RuntimeError('no pending rotation')
+            proof, replacement = existing
+            cls._validate_rotation_acceptance(outcome, proof)
+            envelope = proof['envelope']
+            if current.key_fingerprint == envelope['new_key_fingerprint']:
+                state_path.unlink()
+                fsync_directory(directory)
+                return current
+            if current.key_fingerprint != envelope['old_key_fingerprint']:
+                raise RuntimeError('pending rotation does not match the active key')
+            seed_hex = replacement._private.private_bytes(
+                Encoding.Raw, PrivateFormat.Raw, NoEncryption()).hex()
+            write_private_atomic(
+                key_path, cls._text(replacement.public_key_hex, seed_hex))
+            state_path.unlink()
+            fsync_directory(directory)
+            return cls._read(key_path)
+
+    @classmethod
+    def abort_rotation(cls, directory, rotation):
+        """Discard only the matching uncommitted pending replacement state."""
+        directory = require_private_directory(directory)
+        key_path = directory / 'device-ed25519.key'
+        state_path = directory / 'device-ed25519.rotation'
+        with private_lock(directory):
+            clean_rotation_temporary_files(directory)
+            existing = cls._rotation_state_or_none(state_path)
+            if existing is None:
+                return False
+            proof, _replacement = existing
+            envelope = proof['envelope']
+            if rotation != envelope['rotation_id']:
+                raise ValueError('rotation abort identity mismatch')
+            current = cls._read(key_path)
+            if current.key_fingerprint == envelope['new_key_fingerprint']:
+                raise RuntimeError('rotation already committed; cannot abort')
+            if current.key_fingerprint != envelope['old_key_fingerprint']:
+                raise RuntimeError('pending rotation does not match the active key')
+            state_path.unlink()
+            fsync_directory(directory)
+            return True
+
+    @classmethod
+    def recover_rotation(cls, directory):
+        """Classify interrupted rotation custody without inventing authority.
+
+        Returns `none`, `pending`, `committed` or `inconsistent`. A committed
+        state left behind by a crash after key replacement is removed because no
+        further decision is needed. Malformed or contradictory state is retained
+        for operator disposal and never silently overwritten.
+        """
+        directory = require_private_directory(directory)
+        key_path = directory / 'device-ed25519.key'
+        state_path = directory / 'device-ed25519.rotation'
+        with private_lock(directory):
+            clean_rotation_temporary_files(directory)
+            try:
+                proof, _replacement = cls._read_rotation_state(state_path)
+            except FileNotFoundError:
+                return 'none'
+            except (OSError, ValueError):
+                return 'inconsistent'
+            try:
+                current = cls._read(key_path)
+            except (OSError, ValueError):
+                return 'inconsistent'
+            envelope = proof['envelope']
+            if current.key_fingerprint == envelope['new_key_fingerprint']:
+                try:
+                    state_path.unlink()
+                    fsync_directory(directory)
+                except OSError:
+                    return 'inconsistent'
+                return 'committed'
+            if current.key_fingerprint == envelope['old_key_fingerprint']:
+                return 'pending'
+            return 'inconsistent'
 
     def receipt_proof(
         self, receipt, organization, command, asset, enrollment, nonce, outcome,

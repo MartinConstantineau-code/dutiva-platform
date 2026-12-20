@@ -1,5 +1,6 @@
 """Agent lab tests. No privileged operations or live target."""
 import hashlib
+import json
 import multiprocessing
 import os
 import platform
@@ -59,6 +60,13 @@ def begin_verified_command_worker(arguments):
     """Multiprocessing worker: begin one verified command in a fresh journal."""
     directory, facts = arguments
     return Journal(directory).begin_verified_command(*facts, 1100)
+
+
+
+def prepare_rotation_worker(arguments):
+    """Multiprocessing worker: prepare one rotation in a fresh lab view."""
+    directory, facts = arguments
+    return DeviceKey.prepare_rotation(directory, *facts)
 
 
 @unittest.skipUnless(os.name == 'posix', 'POSIX lab only')
@@ -319,6 +327,171 @@ class AgentTests(unittest.TestCase):
             facts[8] = expires
             proof = old_key.enrollment_rotation_proof(*facts)
             self.assertEqual(proof['envelope']['new_key_fingerprint'], new_key.key_fingerprint)
+
+    def rotation_facts(self, token='a' * 64):
+        return [
+            '00000000-0000-0000-0000-000000000501',
+            '00000000-0000-0000-0000-000000000001',
+            '00000000-0000-0000-0000-000000000002',
+            '00000000-0000-0000-0000-000000000003',
+            '00000000-0000-0000-0000-000000000004',
+            token,
+            '1000',
+            '1300',
+        ]
+
+    def test_rotation_prepare_is_exact_retry_and_converges(self):
+        current = DeviceKey.load_or_create(self.directory)
+        facts = self.rotation_facts()
+        proof = DeviceKey.prepare_rotation(self.directory, *facts)
+        state = self.directory / 'device-ed25519.rotation'
+        self.assertEqual(state.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(proof['envelope']['old_key_fingerprint'], current.key_fingerprint)
+        self.assertNotEqual(proof['envelope']['new_key_fingerprint'], current.key_fingerprint)
+        self.assertEqual(DeviceKey.prepare_rotation(self.directory, *facts), proof)
+        self.assertEqual(DeviceKey.pending_rotation_proof(self.directory), proof)
+        conflicting = facts.copy()
+        conflicting[5] = 'b' * 64
+        with self.assertRaises(RuntimeError):
+            DeviceKey.prepare_rotation(self.directory, *conflicting)
+
+    def test_rotation_prepare_race_converges_across_processes(self):
+        facts = self.rotation_facts()
+        process_directory = self.directory / 'process-race'
+        process_directory.mkdir()
+        process_directory.chmod(0o700)
+        DeviceKey.load_or_create(process_directory)
+        with multiprocessing.Pool(3) as pool:
+            proofs = pool.map(prepare_rotation_worker, [(process_directory, facts)] * 3)
+        self.assertEqual(len({json.dumps(proof, sort_keys=True) for proof in proofs}), 1)
+        self.assertEqual(len({proof['envelope']['new_key_fingerprint'] for proof in proofs}), 1)
+
+    def test_rotation_commit_replaces_key_only_for_exact_acceptance(self):
+        current = DeviceKey.load_or_create(self.directory)
+        facts = self.rotation_facts()
+        proof = DeviceKey.prepare_rotation(self.directory, *facts)
+        outcome = {
+            'status': 'rotated',
+            'rotation_id': facts[0],
+            'new_key_fingerprint': proof['envelope']['new_key_fingerprint'],
+            'rotated_at': '2026-12-20T00:00:00.000Z',
+        }
+        wrong = dict(outcome, rotation_id='00000000-0000-0000-0000-000000000502')
+        with self.assertRaises(ValueError):
+            DeviceKey.commit_rotation(self.directory, wrong)
+        self.assertTrue((self.directory / 'device-ed25519.rotation').exists())
+        self.assertEqual(DeviceKey.load_or_create(self.directory).key_fingerprint, current.key_fingerprint)
+        committed = DeviceKey.commit_rotation(self.directory, outcome)
+        self.assertEqual(committed.key_fingerprint, proof['envelope']['new_key_fingerprint'])
+        self.assertFalse((self.directory / 'device-ed25519.rotation').exists())
+        self.assertEqual((self.directory / 'device-ed25519.key').stat().st_mode & 0o777, 0o600)
+        self.assertEqual(DeviceKey.load_or_create(self.directory).key_fingerprint, committed.key_fingerprint)
+        self.assertEqual(DeviceKey.commit_rotation(self.directory, outcome).key_fingerprint, committed.key_fingerprint)
+        with self.assertRaises(ValueError):
+            DeviceKey.commit_rotation(self.directory, dict(outcome, status='unknown'))
+
+    def test_rotation_abort_discards_only_the_matching_pending_replacement(self):
+        current = DeviceKey.load_or_create(self.directory)
+        facts = self.rotation_facts()
+        DeviceKey.prepare_rotation(self.directory, *facts)
+        with self.assertRaises(ValueError):
+            DeviceKey.abort_rotation(self.directory, '00000000-0000-0000-0000-000000000502')
+        self.assertTrue((self.directory / 'device-ed25519.rotation').exists())
+        self.assertTrue(DeviceKey.abort_rotation(self.directory, facts[0]))
+        self.assertFalse((self.directory / 'device-ed25519.rotation').exists())
+        self.assertEqual(DeviceKey.load_or_create(self.directory).key_fingerprint, current.key_fingerprint)
+        self.assertFalse(DeviceKey.abort_rotation(self.directory, facts[0]))
+
+    def test_rotation_recovery_reports_pending_committed_and_inconsistent_states(self):
+        self.assertEqual(DeviceKey.recover_rotation(self.directory), 'none')
+        DeviceKey.load_or_create(self.directory)
+        facts = self.rotation_facts()
+        proof = DeviceKey.prepare_rotation(self.directory, *facts)
+        state = self.directory / 'device-ed25519.rotation'
+        self.assertEqual(DeviceKey.recover_rotation(self.directory), 'pending')
+        outcome = {
+            'status': 'rotated',
+            'rotation_id': facts[0],
+            'new_key_fingerprint': proof['envelope']['new_key_fingerprint'],
+            'rotated_at': '2026-12-20T00:00:00.000Z',
+        }
+        interrupted = state.read_bytes()
+        committed = DeviceKey.commit_rotation(self.directory, outcome)
+        self.assertFalse(state.exists())
+        state.write_bytes(interrupted)
+        state.chmod(0o600)
+        self.assertEqual(DeviceKey.recover_rotation(self.directory), 'committed')
+        self.assertFalse(state.exists())
+        self.assertEqual(DeviceKey.load_or_create(self.directory).key_fingerprint, committed.key_fingerprint)
+
+    def test_rotation_refuses_malformed_or_inconsistent_pending_state(self):
+        DeviceKey.load_or_create(self.directory)
+        facts = self.rotation_facts()
+        DeviceKey.prepare_rotation(self.directory, *facts)
+        state = self.directory / 'device-ed25519.rotation'
+        state.write_text('{not json', encoding='utf-8')
+        state.chmod(0o600)
+        self.assertEqual(DeviceKey.recover_rotation(self.directory), 'inconsistent')
+        with self.assertRaises(RuntimeError):
+            DeviceKey.pending_rotation_proof(self.directory)
+        with self.assertRaises(RuntimeError):
+            DeviceKey.prepare_rotation(self.directory, *facts)
+
+    def test_rotation_recovery_removes_orphaned_owner_only_temp_files(self):
+        DeviceKey.load_or_create(self.directory)
+        orphan = self.directory / '.device-ed25519.rotation.orphaned'
+        orphan.write_text('replacement seed material', encoding='utf-8')
+        orphan.chmod(0o600)
+        self.assertEqual(DeviceKey.recover_rotation(self.directory), 'none')
+        self.assertFalse(orphan.exists())
+
+    def test_rotation_refuses_pending_state_for_a_different_active_key(self):
+        DeviceKey.load_or_create(self.directory)
+        facts = self.rotation_facts()
+        proof = DeviceKey.prepare_rotation(self.directory, *facts)
+        replacement = Ed25519PrivateKey.from_private_bytes(bytes([15]) * 32)
+        public = replacement.public_key().public_bytes_raw().hex()
+        key_path = self.directory / 'device-ed25519.key'
+        key_path.write_bytes(DeviceKey._text(public, '0f' * 32))
+        key_path.chmod(0o600)
+        outcome = {
+            'status': 'rotated',
+            'rotation_id': facts[0],
+            'new_key_fingerprint': proof['envelope']['new_key_fingerprint'],
+            'rotated_at': '2026-12-20T00:00:00.000Z',
+        }
+        self.assertEqual(DeviceKey.recover_rotation(self.directory), 'inconsistent')
+        for operation in (
+            lambda: DeviceKey.pending_rotation_proof(self.directory),
+            lambda: DeviceKey.prepare_rotation(self.directory, *facts),
+            lambda: DeviceKey.commit_rotation(self.directory, outcome),
+            lambda: DeviceKey.abort_rotation(self.directory, facts[0]),
+        ):
+            with self.assertRaises(RuntimeError):
+                operation()
+        self.assertTrue((self.directory / 'device-ed25519.rotation').exists())
+        self.assertEqual(DeviceKey.load_or_create(self.directory).public_key_hex, public)
+
+    def test_rotation_refuses_tampered_or_loose_pending_state(self):
+        DeviceKey.load_or_create(self.directory)
+        facts = self.rotation_facts()
+        DeviceKey.prepare_rotation(self.directory, *facts)
+        state = self.directory / 'device-ed25519.rotation'
+        parsed = json.loads(state.read_text(encoding='utf-8'))
+        signature = parsed['proof']['new_signature_hex']
+        parsed['proof']['new_signature_hex'] = ('0' if signature[0] != '0' else '1') + signature[1:]
+        state.write_text(json.dumps(parsed, sort_keys=True, separators=(',', ':')) + '\n', encoding='utf-8')
+        state.chmod(0o600)
+        self.assertEqual(DeviceKey.recover_rotation(self.directory), 'inconsistent')
+        with self.assertRaises(RuntimeError):
+            DeviceKey.pending_rotation_proof(self.directory)
+        state.unlink()
+        facts[0] = '00000000-0000-0000-0000-000000000502'
+        DeviceKey.prepare_rotation(self.directory, *facts)
+        state.chmod(0o640)
+        self.assertEqual(DeviceKey.recover_rotation(self.directory), 'inconsistent')
+        with self.assertRaises(RuntimeError):
+            DeviceKey.pending_rotation_proof(self.directory)
 
     def test_receipt_proof_matches_fixed_cross_runtime_vector(self):
         seed = '07' * 32
