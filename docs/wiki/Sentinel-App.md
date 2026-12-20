@@ -92,12 +92,18 @@ accepted only when its exact dispatcher shape, signer/device public-key
 fingerprints, active device key and enrolled tenant/asset/enrollment scope all
 match; only then does canonical verification create durable replay intent.
 Wrong-device or correctly re-signed out-of-scope substitutions fail closed.
-A signed receipt is device-attributed evidence only, never independent proof of
-host state. Those primitives are not
-production keychain custody, hardware-backed or encrypted-at-rest storage,
-automatic network transport, renewal timing policy/timers, signer authority
-lookup, dispatch, command execution, independent verification, an installable
-agent or execution authority.
+In the disposable Linux laboratory only, a first-begin signed loopback-firewall
+package can be parsed against the exact registered policy and applied to real
+nftables state inside a new isolated network namespace; exact retry is not
+execution permission, and exact kernel evidence plus preserved management
+connectivity is required before the journal closes. A signed receipt is
+device-attributed evidence only, never independent proof of host state. Those
+primitives are not production keychain custody, hardware-backed or
+encrypted-at-rest storage, automatic network transport, renewal timing
+policy/timers, signer authority lookup, production dispatch/execution channels,
+truthful executor outcome/receipt reconciliation, rollback or uninstall,
+independent verification, an installable agent or production execution
+authority.
 Enrollment withdrawal, expiry or asset archival prevents new receipt evidence
 from that device identity. Explicit managed-asset
 offboarding is a terminal database authority reduction: it archives a host or

@@ -2074,6 +2074,20 @@ pinning/compromise recovery, command execution, receipts for executed work,
 independent host verification, production custody, installable-agent integration,
 deployment or release approval.
 
+## 2026-12-20 signed loopback-firewall laboratory execution
+
+Validation 0125 connects the real disposable command chain to the Linux
+firewall laboratory. The admitted dispatcher work package is scope/device-bound,
+consumed only through first-begin intent, parsed against the exact registered
+loopback-firewall policy, applied to real nftables state inside a new isolated
+network namespace, and closed only after exact kernel evidence plus preserved
+management connectivity. Exact retry reconciles but is not execution permission;
+duplicate isolated execution was refused. This is a major disposable-lab proof,
+not production execution. Truthful outcome taxonomy/reconciliation, receipt
+submission, rollback/uninstall, kernel/power interruption drills for this newly
+connected path, production transport/custody/service supervision, installable
+agents, deployment and release approval remain open.
+
 ## Gate A — repositories and runners
 
 Obtain backend Developer access with permission to create a branch and MR,
@@ -2240,10 +2254,12 @@ custody replacement, and validation 0121 adds durable exact-retry renewal
 state, validation 0122 exposes server enrollment expiry, validation 0123
 persists that server-approved expiry as local scheduling input, and validation
 0124 binds complete signed command work packages to enrolled scope/device replay
-intent. They do not
+intent, and validation 0125 proves one signed loopback-firewall package in the
+isolated native laboratory. They do not
 complete production/installable custody integration, automatic transport or
-renewal scheduling policy/timers, dispatch, command execution, independent host
-verification, production key custody,
+renewal scheduling policy/timers, production dispatch/execution channels,
+truthful executor outcome/receipt reconciliation, rollback/uninstall,
+independent host verification, production key custody,
 production archival credentials/scheduling/transport, large-archive streaming,
 managed enrollment execution, operator/native uninstall or offboarding
 recovery, signed updates or the physical/browser matrix. Connect independent

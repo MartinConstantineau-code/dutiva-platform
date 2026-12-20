@@ -1,10 +1,11 @@
 """ADR-0037 local agent laboratory: discovery, key custody and run journal.
 
-No command execution, network transport or service installation. POSIX
-private-directory journal, disposable device-key signing, crash-aware
+No production command execution, network transport or service installation.
+POSIX private-directory journal, disposable device-key signing, crash-aware
 rotation/renewal retry state, local renewal schedule input and signed-command
-work-package verification/replay binding only;
-production keychain custody and Windows storage are not implemented. A signed
+work-package verification/replay binding only in this module; the separate
+disposable Linux firewall laboratory performs confined kernel execution proof.
+Production keychain custody and Windows storage are not implemented. A signed
 receipt is a device-attributed report, never independent proof that a host
 state changed.
 """
@@ -1159,6 +1160,50 @@ class DeviceKey:
         }
 
 
+def parse_loopback_firewall_parameters(capability, policy_version, parameters_hex):
+    """Parse the exact registered loopback firewall policy or return None.
+
+    The shape intentionally mirrors the server-side policy definition: four
+    UTF-8 lines plus a terminal empty line, fixed field order, canonical decimal
+    ports, distinct service/management ports and policy version 1. This parser
+    is input validation only; it is not approval, dispatch or execution
+    authority.
+    """
+    if capability != 'host_firewall' or policy_version != '1':
+        return None
+    if (not isinstance(parameters_hex, str) or len(parameters_hex) % 2
+            or len(parameters_hex) > MAX_PARAMETERS_BYTES * 2
+            or not HEXEVEN.fullmatch(parameters_hex)):
+        return None
+    try:
+        text = bytes.fromhex(parameters_hex).decode('utf-8')
+    except (UnicodeDecodeError, ValueError):
+        return None
+    lines = text.split('\n')
+    if (len(lines) != 5
+            or lines[0] != 'DUTIVA-SENTINEL-HOST-FIREWALL-V1'
+            or lines[1] != 'loopback_service_drop'
+            or not lines[2].startswith('service_port=')
+            or not lines[3].startswith('management_port=')
+            or lines[4] != ''):
+        return None
+    service_text = lines[2][len('service_port='):]
+    management_text = lines[3][len('management_port='):]
+    decimal = re.compile(r'(?:0|[1-9][0-9]{0,4})\Z')
+    if not decimal.fullmatch(service_text) or not decimal.fullmatch(management_text):
+        return None
+    service = int(service_text)
+    management = int(management_text)
+    if (not 1 <= service <= 65535 or not 1 <= management <= 65535
+            or service == management):
+        return None
+    return {
+        'operation': 'loopback_service_drop',
+        'service_port': service,
+        'management_port': management,
+    }
+
+
 def verified_command_digest(envelope, parameters_hex, signature_hex, public_key_hex, now):
     """Return the canonical command digest only when every exact fact verifies.
 
@@ -1332,13 +1377,17 @@ class Journal:
                 WHERE state='offboarding'""").rowcount
             return runs + offboarding
 
-    def record_observation_fixture(self, command, digest, observed):
-        """Synthetic independent observation; false or missing stays unresolved."""
+    def record_independent_observation(self, command, digest, observed):
+        """Close exact work only on positive independent observation evidence."""
         if observed is not True:
             return False
         with closing(self.connect()) as db, db:
             return db.execute("""UPDATE runs SET state='observed' WHERE command=?
                 AND digest=? AND state IN ('applying','unknown')""", (command, digest)).rowcount == 1
+
+    def record_observation_fixture(self, command, digest, observed):
+        """Fixture compatibility wrapper around independent observation recording."""
+        return self.record_independent_observation(command, digest, observed)
 
     def record_offboarding_observation_fixture(self, digest, observed):
         """Close exact offboarding only on independent removal evidence."""

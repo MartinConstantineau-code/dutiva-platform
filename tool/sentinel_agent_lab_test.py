@@ -737,6 +737,43 @@ class AgentTests(unittest.TestCase):
         DeviceKey.record_enrollment_schedule(
             self.directory, envelope['tenant_id'], envelope['asset_id'], outcome)
 
+    def test_loopback_firewall_parameters_require_the_exact_policy_format(self):
+        import sentinel_agent_lab
+        valid = (
+            'DUTIVA-SENTINEL-HOST-FIREWALL-V1\n'
+            'loopback_service_drop\n'
+            'service_port=41001\n'
+            'management_port=41002\n'
+        ).encode('utf-8').hex()
+        self.assertEqual(
+            sentinel_agent_lab.parse_loopback_firewall_parameters(
+                'host_firewall', '1', valid),
+            {'operation': 'loopback_service_drop', 'service_port': 41001,
+             'management_port': 41002})
+        malformed = [
+            valid[:-2],
+            ('DUTIVA-SENTINEL-HOST-FIREWALL-V1\nloopback_service_drop\n'
+             'management_port=41002\nservice_port=41001\n').encode().hex(),
+            ('DUTIVA-SENTINEL-HOST-FIREWALL-V1\nloopback_service_drop\n'
+             'service_port=41001\nmanagement_port=41001\n').encode().hex(),
+            ('DUTIVA-SENTINEL-HOST-FIREWALL-V1\nloopback_service_drop\n'
+             'service_port=041001\nmanagement_port=41002\n').encode().hex(),
+            ('DUTIVA-SENTINEL-HOST-FIREWALL-V1\nloopback_service_drop\n'
+             'service_port=65536\nmanagement_port=41002\n').encode().hex(),
+            ('DUTIVA-SENTINEL-HOST-FIREWALL-V1\nloopback_service_drop\n'
+             'service_port=41001\nmanagement_port=41002\nextra=true\n').encode().hex(),
+            b'\xff'.hex(),
+            '0',
+        ]
+        for parameters_hex in malformed:
+            self.assertIsNone(
+                sentinel_agent_lab.parse_loopback_firewall_parameters(
+                    'host_firewall', '1', parameters_hex), parameters_hex)
+        self.assertIsNone(
+            sentinel_agent_lab.parse_loopback_firewall_parameters('disk_encryption', '1', valid))
+        self.assertIsNone(
+            sentinel_agent_lab.parse_loopback_firewall_parameters('host_firewall', '2', valid))
+
     def test_command_work_binds_enrollment_device_and_replay_state(self):
         envelope, work = self.command_work_fixture()
         self.record_command_schedule(envelope)
