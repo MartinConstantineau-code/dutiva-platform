@@ -2075,6 +2075,20 @@ is still no daemon, installable service, wake/timer strategy, backoff/jitter or
 production timing policy, secure-time solution, production transport/custody,
 dispatch, execution, deployment or release approval.
 
+## 2026-12-20 enrollment-renewal service loop
+
+Validation 0144 adds a disposable service loop above the deterministic renewal
+step. A caller-supplied exact timing policy caps due wakes, retries transport
+uncertainty with bounded exponential backoff and retry-only jitter, stops for
+unenrolled/expired/conflicting states, halts on an explicit stop predicate and
+fails closed on clock regression. Live disposable PostgreSQL/PostgREST/Deno
+evidence dropped one successful response, recorded exactly one one-second retry
+sleep, automatically retried the same proof and preserved exactly one renewal
+row. This remains laboratory automation only: production timing/fleet-spread
+policy, daemon/installable service supervision, power/wake integration,
+secure-time source, production transport/custody, dispatch, execution,
+deployment and release approval remain open.
+
 ## 2026-12-20 command-work enrolled-scope binding
 
 Validation 0124 binds complete dispatcher work packages to the disposable
@@ -2409,8 +2423,9 @@ signed receipt acceptance and post-receipt redispatch refusal, and validation
 0134 adds post-claim cancellation transport refusal, validation 0135 adds
 interrupted-work nonterminal-to-terminal receipt progression, validation 0137
 adds the separate disposable execution-time recheck channel, and validation
-0143 adds the deterministic enrollment-renewal scheduler step. They do not
-complete production/installable custody integration, automatic transport or
+0143 adds the deterministic enrollment-renewal scheduler step, and validation
+0144 adds its disposable service-loop timing automation. They do not complete
+production/installable custody integration, production automatic transport or
 renewal scheduling policy/timers, production dispatch/execution channels,
 production rollback/uninstall, signer-pin provisioning/compromise recovery,
 independent host verification, production key custody, production archival

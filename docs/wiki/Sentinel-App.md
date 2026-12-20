@@ -103,9 +103,14 @@ durable pending proof before considering replacement facts, reports expired or
 conflicting state without inventing transport authority, and commits only exact
 endpoint acceptance. Its bounded disposable
 transport requires HTTPS except loopback test HTTP, never follows redirects,
-and accepts only the exact renewal identity/timestamp response shape. This is
-not a daemon, service timer, backoff policy or production transport. A complete
-signed command work package is
+and accepts only the exact renewal identity/timestamp response shape. A
+laboratory service loop can automate that step with caller-supplied exact
+timing: due wakes are capped, transport uncertainty uses bounded exponential
+retry backoff with jitter only on retry, terminal unenrolled/expired/conflicting
+states stop, stop requests halt it, and clock regression fails closed.
+This is not a daemon, installable service, production timing/fleet-spread
+policy, secure-time source or production transport. A complete signed command
+work package is
 accepted only when its exact dispatcher shape, signer/device public-key
 fingerprints, active device key and enrolled tenant/asset/enrollment scope all
 match; the signed key identity must also exactly select a tenant-scoped local

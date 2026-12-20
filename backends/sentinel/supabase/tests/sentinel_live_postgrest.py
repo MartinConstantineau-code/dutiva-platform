@@ -32,6 +32,7 @@ sys.path.insert(0, str(ROOT / "tool"))
 from sentinel_agent_lab import DeviceKey, Journal, write_private_atomic  # noqa: E402
 import sentinel_dispatch_lab  # noqa: E402
 import sentinel_renewal_lab  # noqa: E402
+import sentinel_renewal_service_lab  # noqa: E402
 PG = "dutiva-sentinel-live-pg"
 REST = "dutiva-sentinel-live-rest"
 JWT_SECRET = "disposable-sentinel-live-secret-32b"
@@ -662,33 +663,58 @@ def main():
 
         renewal_now = int(time.time())
         dropped_renewal_outcomes = []
+        submitted_renewal_proofs = []
+        first_pending_renewal_ids = []
 
-        def dropping_renewal_transport(proof):
+        def dropping_then_real_renewal_transport(proof):
+            submitted_renewal_proofs.append(proof)
             outcome = sentinel_renewal_lab.submit_renewal_proof(renewal_url, proof)
             if outcome is None:
                 status, body = post_json(renewal_url, proof)
                 raise AssertionError(
-                    f"renewal endpoint did not accept the first exact proof: {status} {body}")
-            dropped_renewal_outcomes.append(outcome)
-            return None
+                    f"renewal endpoint did not accept an exact proof: {status} {body}")
+            if not dropped_renewal_outcomes:
+                dropped_renewal_outcomes.append(outcome)
+                pending = DeviceKey.pending_renewal_proof(agent_dir)
+                assert pending is not None
+                first_pending_renewal_ids.append(pending["envelope"]["renewal_id"])
+                return None
+            return outcome
 
-        first_renewal = sentinel_renewal_lab.run_renewal_scheduler_step(
+        service_now = [renewal_now]
+        renewal_service_sleeps = []
+
+        def renewal_service_clock():
+            return service_now[0]
+
+        def renewal_service_sleep(seconds):
+            renewal_service_sleeps.append(seconds)
+            service_now[0] += seconds
+
+        renewal_service = sentinel_renewal_service_lab.run_renewal_service(
             agent_dir,
-            dropping_renewal_transport,
-            renewal_now,
+            dropping_then_real_renewal_transport,
+            renewal_service_clock,
+            renewal_service_sleep,
             2 * 24 * 60 * 60,
+            {
+                "idle_max_seconds": 60,
+                "retry_initial_seconds": 1,
+                "retry_max_seconds": 2,
+                "jitter_basis_points": 0,
+            },
+            random_fraction=lambda: 0,
+            max_iterations=2,
         )
-        assert first_renewal["status"] == "pending", first_renewal
-        pending_renewal = DeviceKey.pending_renewal_proof(agent_dir)
-        assert pending_renewal is not None
-        renewal_id = pending_renewal["envelope"]["renewal_id"]
-        second_renewal = sentinel_renewal_lab.run_renewal_scheduler_step(
-            agent_dir,
-            lambda proof: sentinel_renewal_lab.submit_renewal_proof(renewal_url, proof),
-            renewal_now + 1,
-            2 * 24 * 60 * 60,
-        )
-        assert second_renewal["status"] == "renewed", second_renewal
+        assert renewal_service["status"] == "iteration_limit", renewal_service
+        assert renewal_service["iterations"] == 2, renewal_service
+        assert renewal_service_sleeps == [1], renewal_service
+        assert len(submitted_renewal_proofs) == 2, submitted_renewal_proofs
+        assert submitted_renewal_proofs[0] == submitted_renewal_proofs[1]
+        second_renewal = renewal_service["last"]
+        assert second_renewal["status"] == "renewed", renewal_service
+        assert len(first_pending_renewal_ids) == 1
+        renewal_id = first_pending_renewal_ids[0]
         assert second_renewal["renewal_id"] == renewal_id, second_renewal
         assert second_renewal["renewed_through"] == dropped_renewal_outcomes[0]["renewed_through"], (
             second_renewal, dropped_renewal_outcomes,
@@ -702,12 +728,12 @@ def main():
         settled_renewal = sentinel_renewal_lab.run_renewal_scheduler_step(
             agent_dir,
             lambda _proof: (_ for _ in ()).throw(AssertionError("renewal transport reused")),
-            renewal_now + 2,
+            service_now[0] + 1,
             2 * 24 * 60 * 60,
         )
         assert settled_renewal["status"] == "not_due", settled_renewal
         print(
-            "evidence renewal_scheduler exact_retry=true rows=1 "
+            "evidence renewal_service exact_retry=true rows=1 sleeps=1 "
             f"renewed_through={second_renewal['renewed_through']}",
             flush=True,
         )
