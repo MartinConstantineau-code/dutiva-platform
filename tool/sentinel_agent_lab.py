@@ -2,8 +2,8 @@
 
 No command execution, network transport or service installation. POSIX
 private-directory journal, disposable device-key signing, crash-aware
-rotation/renewal retry state, local renewal schedule input and
-signed-command transport verification only;
+rotation/renewal retry state, local renewal schedule input and signed-command
+work-package verification/replay binding only;
 production keychain custody and Windows storage are not implemented. A signed
 receipt is a device-attributed report, never independent proof that a host
 state changed.
@@ -81,6 +81,10 @@ COMMAND_CAPABILITIES = frozenset((
     'backup_protection', 'certificate_management', 'dns_filtering',
     'endpoint_containment',
 ))
+COMMAND_WORK_FIELDS = (
+    'envelope', 'signature_hex', 'parameters_hex', 'device_public_key_hex',
+    'device_key_fingerprint', 'signer_public_key_hex', 'signer_key_fingerprint',
+)
 MAX_PARAMETERS_BYTES = 32 * 1024
 MAX_ROTATION_STATE_BYTES = 16 * 1024
 MAX_SAFE_INTEGER = 2**53 - 1
@@ -227,6 +231,12 @@ def timestamp_datetime(value):
     """Parse one timestamp only after `valid_timestamp_text` accepted it."""
     return datetime.datetime.fromisoformat(
         value[:-1] + '+00:00' if value.endswith('Z') else value)
+
+
+def exact_hex(value, length):
+    """Return True for one exact-length lowercase hexadecimal string."""
+    return (isinstance(value, str) and len(value) == length
+            and HEXEVEN.fullmatch(value) is not None)
 
 
 def valid_enrollment_schedule(state):
@@ -974,6 +984,57 @@ class DeviceKey:
                     return existing
             return cls._write_enrollment_schedule(
                 path, organization, asset, enrollment, renewed_through)
+
+    @classmethod
+    def accept_command_work(cls, directory, work, now):
+        """Bind one exact dispatcher work package to durable replay intent.
+
+        The untrusted work object must have the exact dispatcher shape, matching
+        signer/device public-key fingerprints, this active device key, and the
+        tenant/asset/enrollment scope already recorded from server enrollment
+        evidence. Only then is the canonical signed command verified and passed
+        to the durable replay journal. This binds transport evidence to local
+        intent; it is not network dispatch, server revalidation at execution
+        time, command execution or independent host verification. Refused input
+        returns None; inconsistent local custody/schedule state fails closed.
+        """
+        directory = require_private_directory(directory)
+        if (not isinstance(work, dict) or len(work) != len(COMMAND_WORK_FIELDS)
+                or any(field not in work for field in COMMAND_WORK_FIELDS)):
+            return None
+        envelope = work['envelope']
+        if not isinstance(envelope, dict):
+            return None
+        if (not exact_hex(work['signature_hex'], 128)
+                or not exact_hex(work['device_public_key_hex'], 64)
+                or not exact_hex(work['device_key_fingerprint'], 64)
+                or not exact_hex(work['signer_public_key_hex'], 64)
+                or not exact_hex(work['signer_key_fingerprint'], 64)):
+            return None
+        if (hashlib.sha256(bytes.fromhex(work['device_public_key_hex'])).hexdigest()
+                != work['device_key_fingerprint']):
+            return None
+        if (hashlib.sha256(bytes.fromhex(work['signer_public_key_hex'])).hexdigest()
+                != work['signer_key_fingerprint']):
+            return None
+        key_path = directory / 'device-ed25519.key'
+        schedule_path = directory / 'device-ed25519.enrollment'
+        with private_lock(directory):
+            clean_enrollment_temporary_files(directory)
+            current = cls._read(key_path)
+            schedule = cls._enrollment_schedule_or_none(schedule_path)
+            if schedule is None:
+                return None
+            if (work['device_public_key_hex'] != current.public_key_hex
+                    or work['device_key_fingerprint'] != current.key_fingerprint):
+                return None
+            if (envelope.get('tenant_id') != schedule['tenant_id']
+                    or envelope.get('asset_id') != schedule['asset_id']
+                    or envelope.get('enrollment_id') != schedule['enrollment_id']):
+                return None
+            return Journal(directory).begin_verified_command(
+                envelope, work['parameters_hex'], work['signature_hex'],
+                work['signer_public_key_hex'], now)
 
     @classmethod
     def commit_renewal(cls, directory, outcome):

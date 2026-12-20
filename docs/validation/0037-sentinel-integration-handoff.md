@@ -2060,6 +2060,20 @@ still no automatic due-timing policy, timer, backoff/jitter, daemon, service
 loop, status polling, production custody/transport, dispatch, execution,
 installable-agent integration, deployment or release approval.
 
+## 2026-12-20 command-work enrolled-scope binding
+
+Validation 0124 binds complete dispatcher work packages to the disposable
+agent's active device key and validated enrolled tenant/asset/enrollment scope
+before canonical signature verification and durable replay consumption. A real
+disposable PostgreSQL/PostgREST/Deno command chain produced one work package
+after preflight/recheck; the agent began it once, reconciled exact retry and
+refused a correctly fingerprinted wrong-device substitution. This remains local
+intent only. There is still no authenticated production transport, execution-time
+server revalidation integrated into an execution channel, independent signer
+pinning/compromise recovery, command execution, receipts for executed work,
+independent host verification, production custody, installable-agent integration,
+deployment or release approval.
+
 ## Gate A — repositories and runners
 
 Obtain backend Developer access with permission to create a branch and MR,
@@ -2223,8 +2237,10 @@ verification, validation 0118 binds verified commands to durable local
 replay state, and validation 0119 adds canonical dual-signed enrollment
 rotation proofs, while validation 0120 adds crash-aware POSIX-lab rotation
 custody replacement, and validation 0121 adds durable exact-retry renewal
-state, validation 0122 exposes server enrollment expiry, and validation 0123
-persists that server-approved expiry as local scheduling input. They do not
+state, validation 0122 exposes server enrollment expiry, validation 0123
+persists that server-approved expiry as local scheduling input, and validation
+0124 binds complete signed command work packages to enrolled scope/device replay
+intent. They do not
 complete production/installable custody integration, automatic transport or
 renewal scheduling policy/timers, dispatch, command execution, independent host
 verification, production key custody,

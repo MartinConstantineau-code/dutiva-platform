@@ -87,8 +87,13 @@ enrollment endpoint returns the server's `enrolled_through` timestamp through
 a narrow verifier-only lookup. The device laboratory persists that exact
 server-approved timestamp, tenant, asset and enrollment in owner-only atomic
 local state, advancing it before renewal retry state is cleared; older duplicate
-timestamps cannot move it backwards. A signed receipt is device-attributed
-evidence only, never independent proof of host state. Those primitives are not
+timestamps cannot move it backwards. A complete signed command work package is
+accepted only when its exact dispatcher shape, signer/device public-key
+fingerprints, active device key and enrolled tenant/asset/enrollment scope all
+match; only then does canonical verification create durable replay intent.
+Wrong-device or correctly re-signed out-of-scope substitutions fail closed.
+A signed receipt is device-attributed evidence only, never independent proof of
+host state. Those primitives are not
 production keychain custody, hardware-backed or encrypted-at-rest storage,
 automatic network transport, renewal timing policy/timers, signer authority
 lookup, dispatch, command execution, independent verification, an installable

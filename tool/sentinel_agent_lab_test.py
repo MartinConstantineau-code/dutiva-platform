@@ -714,6 +714,96 @@ class AgentTests(unittest.TestCase):
         self.assertTrue((self.directory / 'device-ed25519.renewal').exists())
         self.assertEqual(DeviceKey.enrollment_schedule(self.directory), initial)
 
+    def command_work_fixture(self):
+        envelope, payload_hex, signature_hex, signer_public = signed_command(
+            b'DUTIVA-SENTINEL-HOST-FIREWALL-V1\nfixture\n')
+        key = DeviceKey.load_or_create(self.directory)
+        return envelope, {
+            'envelope': envelope,
+            'signature_hex': signature_hex,
+            'parameters_hex': payload_hex,
+            'device_public_key_hex': key.public_key_hex,
+            'device_key_fingerprint': key.key_fingerprint,
+            'signer_public_key_hex': signer_public,
+            'signer_key_fingerprint': hashlib.sha256(bytes.fromhex(signer_public)).hexdigest(),
+        }
+
+    def record_command_schedule(self, envelope):
+        outcome = {
+            'status': 'enrolled',
+            'enrollment_id': envelope['enrollment_id'],
+            'enrolled_through': '2026-01-31T00:00:00Z',
+        }
+        DeviceKey.record_enrollment_schedule(
+            self.directory, envelope['tenant_id'], envelope['asset_id'], outcome)
+
+    def test_command_work_binds_enrollment_device_and_replay_state(self):
+        envelope, work = self.command_work_fixture()
+        self.record_command_schedule(envelope)
+        begun = DeviceKey.accept_command_work(self.directory, work, 1100)
+        self.assertEqual(begun['status'], 'begun')
+        self.assertEqual(begun['command_id'], envelope['command_id'])
+        retry = DeviceKey.accept_command_work(self.directory, work, 1100)
+        self.assertEqual(retry['status'], 'exact_retry')
+        self.assertEqual(retry['command_digest'], begun['command_digest'])
+        self.assertEqual(Journal(self.directory).state(envelope['command_id']), 'applying')
+
+    def test_command_work_refuses_wrong_device_scope_or_key_material(self):
+        envelope, work = self.command_work_fixture()
+        self.record_command_schedule(envelope)
+        DeviceKey.load_or_create(self.directory)
+        wrong_key = Ed25519PrivateKey.generate().public_key().public_bytes_raw().hex()
+        wrong_fp = hashlib.sha256(bytes.fromhex(wrong_key)).hexdigest()
+        refusals = [
+            dict(work, device_public_key_hex=wrong_key, device_key_fingerprint=wrong_fp),
+            dict(work, device_public_key_hex=wrong_key),
+            dict(work, signer_public_key_hex=work['device_public_key_hex']),
+            dict(work, signer_key_fingerprint='0' * 64),
+            dict(work, device_key_fingerprint='0' * 64),
+            dict(work, extra=True),
+        ]
+        signer_private = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
+        for field in ('tenant_id', 'asset_id', 'enrollment_id'):
+            changed = json.loads(json.dumps(work))
+            changed['envelope'][field] = '00000000-0000-0000-0000-000000000099'
+            canonical = (
+                'DUTIVA-SENTINEL-COMMAND-V1\n'
+                + '\n'.join(changed['envelope'][name] for name in COMMAND_ORDER) + '\n'
+            ).encode('ascii')
+            changed['signature_hex'] = signer_private.sign(canonical).hex()
+            refusals.append(changed)
+        for changed in refusals:
+            self.assertIsNone(DeviceKey.accept_command_work(self.directory, changed, 1100), changed)
+        self.assertIsNone(Journal(self.directory).state(envelope['command_id']))
+
+    def test_command_work_refuses_bad_signature_payload_expiry_and_missing_schedule(self):
+        envelope, work = self.command_work_fixture()
+        self.assertIsNone(DeviceKey.accept_command_work(self.directory, work, 1100))
+        self.record_command_schedule(envelope)
+        bad_payload = dict(work, parameters_hex='00' + work['parameters_hex'][2:])
+        bad_signature = dict(work, signature_hex='00' + work['signature_hex'][2:])
+        missing_envelope_field = json.loads(json.dumps(work))
+        del missing_envelope_field['envelope']['grant_id']
+        for changed, moment in (
+            (bad_payload, 1100),
+            (bad_signature, 1100),
+            (missing_envelope_field, 1100),
+            (work, 1300),
+        ):
+            self.assertIsNone(DeviceKey.accept_command_work(self.directory, changed, moment), changed)
+        self.assertIsNone(Journal(self.directory).state(envelope['command_id']))
+
+    def test_command_work_exact_retry_converges_under_threads(self):
+        envelope, work = self.command_work_fixture()
+        self.record_command_schedule(envelope)
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            results = list(pool.map(
+                lambda _: DeviceKey.accept_command_work(self.directory, work, 1100), range(4)))
+        self.assertTrue(all(item is not None for item in results), results)
+        self.assertEqual({item['command_digest'] for item in results}, {results[0]['command_digest']})
+        self.assertEqual({item['status'] for item in results}, {'begun', 'exact_retry'})
+        self.assertEqual([item['status'] for item in results].count('begun'), 1)
+
     def test_renewal_abort_discards_only_the_matching_pending_proof(self):
         DeviceKey.load_or_create(self.directory)
         facts = self.renewal_facts()
