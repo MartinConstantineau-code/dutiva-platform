@@ -334,6 +334,18 @@ provider rejection clears the reservation; a network or uncertain failure
 leaves it. Same-day reminder mail still uses its own
 recipient/content/date-bound idempotency key.
 
+Validation `0130-hr-advisor-live-recovery.md` exercises the real copied Deno
+edge handlers against a fully migrated disposable PostgreSQL/PostgREST backend
+and a loopback provider double. It proves three narrow boundaries end to end:
+an accepted-but-lost provider response recovers through the same idempotency
+key with two HTTP posts but one logical provider acceptance; an expired
+unconfirmed reservation makes no further provider call and remains
+nonterminal; and revoked organization authority blocks even renewal of the
+recovery lease without moving the lease or contacting the provider. Two real
+concurrent edge clients also produce exactly one success and one
+`execution_in_progress`, with one logical provider acceptance. This does not
+implement the still-separate expired-reservation reconciliation decision.
+
 ## Press's edge functions and files
 
 `press-ai` is the member action surface (Paige, exports, account
