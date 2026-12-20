@@ -1452,7 +1452,9 @@ def parse_loopback_firewall_parameters(capability, policy_version, parameters_he
     }
 
 
-def verified_command_digest(envelope, parameters_hex, signature_hex, public_key_hex, now):
+def verified_command_digest(
+    envelope, parameters_hex, signature_hex, public_key_hex, now, require_freshness=True,
+):
     """Return the canonical command digest only when every exact fact verifies.
 
     This is cryptographic transport verification for one signed command. It is
@@ -1495,7 +1497,8 @@ def verified_command_digest(envelope, parameters_hex, signature_hex, public_key_
             or not isinstance(public_key_hex, str) or len(public_key_hex) != 64
             or not HEXEVEN.fullmatch(public_key_hex)):
         return None
-    if (not isinstance(now, int) or isinstance(now, bool)
+    if require_freshness and (
+            not isinstance(now, int) or isinstance(now, bool)
             or abs(now) > MAX_SAFE_INTEGER
             or now < int(values['issued_at']) or now >= int(values['expires_at'])):
         return None
@@ -1528,6 +1531,8 @@ class Journal:
               command TEXT PRIMARY KEY, digest TEXT NOT NULL, state TEXT NOT NULL);
               CREATE UNIQUE INDEX IF NOT EXISTS one_unresolved ON runs((1))
                 WHERE state IN ('applying','unknown');
+              CREATE TABLE IF NOT EXISTS run_mutation(
+                command TEXT PRIMARY KEY, digest TEXT NOT NULL);
               CREATE TABLE IF NOT EXISTS offboarding(
                 id INTEGER PRIMARY KEY CHECK(id=1), digest TEXT NOT NULL,
                 state TEXT NOT NULL CHECK(state IN ('offboarding','unknown','offboarded')));""")
@@ -1550,7 +1555,8 @@ class Journal:
         and every verification failure return None.
         """
         digest = verified_command_digest(
-            envelope, parameters_hex, signature_hex, public_key_hex, now)
+            envelope, parameters_hex, signature_hex, public_key_hex, now,
+            require_freshness=False)
         if digest is None:
             return None
         command = envelope['command_id']
@@ -1569,6 +1575,10 @@ class Journal:
                     'command_id': command,
                     'command_digest': digest,
                 }
+            if (not isinstance(now, int) or isinstance(now, bool)
+                    or abs(now) > MAX_SAFE_INTEGER
+                    or now < int(envelope['issued_at']) or now >= int(envelope['expires_at'])):
+                return None
             try:
                 db.execute("INSERT INTO runs VALUES(?,?,'applying')", (command, digest))
             except sqlite3.IntegrityError:
@@ -1624,6 +1634,33 @@ class Journal:
             offboarding = db.execute("""UPDATE offboarding SET state='unknown'
                 WHERE state='offboarding'""").rowcount
             return runs + offboarding
+
+    def mark_mutation_started(self, command, digest):
+        """Durable record that mutation may begin for one exact operation."""
+        if not isinstance(command, str) or not IDENT.fullmatch(command):
+            raise ValueError('invalid command identity')
+        if not isinstance(digest, str) or not DIGEST.fullmatch(digest):
+            raise ValueError('invalid payload digest')
+        with closing(self.connect()) as db, db:
+            db.execute('BEGIN IMMEDIATE')
+            row = db.execute(
+                'SELECT state FROM runs WHERE command=? AND digest=?', (command, digest)).fetchone()
+            if not row or row[0] != 'applying':
+                return False
+            existing = db.execute(
+                'SELECT digest FROM run_mutation WHERE command=?', (command,)).fetchone()
+            if existing:
+                return existing[0] == digest
+            return db.execute(
+                'INSERT INTO run_mutation VALUES(?,?)', (command, digest)).rowcount == 1
+
+    def mutation_started(self, command, digest):
+        """Return whether mutation was durably marked for one exact operation."""
+        with closing(self.connect()) as db:
+            row = db.execute(
+                'SELECT 1 FROM run_mutation WHERE command=? AND digest=?',
+                (command, digest)).fetchone()
+            return row is not None
 
     def record_executor_outcome(self, command, digest, outcome):
         """Record one exact executor outcome without overwriting final evidence.

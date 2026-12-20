@@ -102,9 +102,16 @@ In the disposable Linux laboratory only, a first-begin signed loopback-firewall
 package can be parsed against the exact registered policy and applied to real
 nftables state inside a new isolated network namespace; exact retry is not
 execution permission, and exact kernel evidence plus preserved management
-connectivity is required before the journal closes. A signed receipt is
-device-attributed evidence only, never independent proof of host state. Those
-primitives are not production keychain custody, hardware-backed or
+connectivity is required before the journal closes. A durable mutation-start
+marker bounds interruption uncertainty: crash before mutation can close as
+failed only with no policy state plus positive connectivity evidence, residual
+partial state is rolled back before failed, complete exact state can close as
+observed, and absent post-restart kernel state remains unknown when mutation
+may have occurred. Recovery never re-executes exact-retried signed work;
+execution expiry blocks new command intent but does not erase exact evidence
+reconciliation for work already journaled before interruption. A signed
+receipt is device-attributed evidence only, never independent proof of
+host state. Those primitives are not production keychain custody, hardware-backed or
 encrypted-at-rest storage, automatic network transport, renewal timing
 policy/timers, signer authority lookup, production dispatch/execution channels,
 truthful executor outcome/receipt reconciliation, rollback or uninstall,

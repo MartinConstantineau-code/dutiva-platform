@@ -944,6 +944,21 @@ class AgentTests(unittest.TestCase):
         self.assertFalse(self.journal.record_executor_outcome(interrupted, digest, 'refused'))
         self.assertTrue(self.journal.record_executor_outcome(interrupted, digest, 'failed'))
 
+    def test_mutation_marker_is_exact_durable_and_not_terminal_permission(self):
+        command = '00000000-0000-0000-0000-000000000104'
+        digest = 'e' * 64
+        self.assertFalse(self.journal.mark_mutation_started(command, digest))
+        self.assertTrue(self.journal.begin_fixture(command, digest))
+        self.assertFalse(self.journal.mutation_started(command, digest))
+        self.assertTrue(self.journal.mark_mutation_started(command, digest))
+        self.assertTrue(self.journal.mark_mutation_started(command, digest))
+        self.assertFalse(self.journal.mark_mutation_started(command, 'f' * 64))
+        self.assertTrue(Journal(self.directory).mutation_started(command, digest))
+        self.assertFalse(Journal(self.directory).mutation_started(command, 'f' * 64))
+        self.assertTrue(self.journal.record_executor_outcome(command, digest, 'failed'))
+        self.assertFalse(self.journal.mark_mutation_started(command, digest))
+        self.assertTrue(self.journal.mutation_started(command, digest))
+
     def test_executor_outcome_exact_recording_converges_across_threads(self):
         command = '00000000-0000-0000-0000-000000000101'
         digest = 'd' * 64
@@ -1394,6 +1409,24 @@ class AgentTests(unittest.TestCase):
         with sqlite3.connect(self.journal.path) as db:
             rows = list(db.execute('SELECT command, digest, state FROM runs'))
         self.assertEqual(rows, [(facts[0]['command_id'], digest, 'applying')])
+
+    def test_expired_exact_retry_reconciles_without_new_execution_authority(self):
+        facts = signed_command(b'expired-exact-retry')
+        first = self.journal.begin_verified_command(*facts, 1100)
+        self.assertEqual(first['status'], 'begun')
+        retry = self.journal.begin_verified_command(*facts, 1300)
+        self.assertEqual(retry, {
+            'status': 'exact_retry',
+            'state': 'applying',
+            'command_id': facts[0]['command_id'],
+            'command_digest': first['command_digest'],
+        })
+        self.assertTrue(self.journal.record_executor_outcome(
+            facts[0]['command_id'], first['command_digest'], 'failed'))
+        other = signed_command(
+            b'expired-new-command', command='00000000-0000-0000-0000-000000000109')
+        self.assertIsNone(self.journal.begin_verified_command(*other, 1300))
+        self.assertIsNone(self.journal.state(other[0]['command_id']))
 
     def test_begin_verified_command_converges_and_serializes_unresolved_work(self):
         facts = signed_command(b'concurrent-command-parameters')

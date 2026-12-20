@@ -242,7 +242,76 @@ def external_listeners():
     return service, management
 
 
-def execute_accepted_loopback_drop(directory, work, now, parent_namespace):
+def write_signed_loopback_work_fixture(directory, command_id, service_port, management_port, now):
+    """Write one enrolled-device signed loopback command fixture for the lab."""
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+    from sentinel_agent_lab import DeviceKey, write_private_atomic
+
+    seed = bytes([7]) * 32
+    device_private = Ed25519PrivateKey.from_private_bytes(seed)
+    device_public = device_private.public_key().public_bytes(
+        Encoding.Raw, PublicFormat.Raw).hex()
+    device_fingerprint = hashlib.sha256(bytes.fromhex(device_public)).hexdigest()
+    key_path = directory / 'device-ed25519.key'
+    write_private_atomic(key_path, DeviceKey._text(device_public, seed.hex()))
+    organization = '00000000-0000-0000-0000-000000000101'
+    asset = '00000000-0000-0000-0000-000000000102'
+    enrollment = '00000000-0000-0000-0000-000000000103'
+    enrollment_outcome = {
+        'status': 'enrolled',
+        'enrollment_id': enrollment,
+        'enrolled_through': '2099-01-01T00:00:00Z',
+    }
+    DeviceKey.record_enrollment_schedule(directory, organization, asset, enrollment_outcome)
+    payload = (
+        'DUTIVA-SENTINEL-HOST-FIREWALL-V1\n'
+        'loopback_service_drop\n'
+        f'service_port={service_port}\n'
+        f'management_port={management_port}\n'
+    ).encode('utf-8')
+    envelope = {
+        'key_id': 'fixture-signer',
+        'command_id': command_id,
+        'tenant_id': organization,
+        'asset_id': asset,
+        'enrollment_id': enrollment,
+        'actor_id': '00000000-0000-0000-0000-000000000105',
+        'grant_id': '00000000-0000-0000-0000-000000000106',
+        'approval_id': '00000000-0000-0000-0000-000000000107',
+        'capability': 'host_firewall',
+        'policy_version': '1',
+        'parameters_sha256': hashlib.sha256(payload).hexdigest(),
+        'issued_at': str(now),
+        'expires_at': str(now + 240),
+    }
+    order = (
+        'key_id', 'command_id', 'tenant_id', 'asset_id', 'enrollment_id',
+        'actor_id', 'grant_id', 'approval_id', 'capability', 'policy_version',
+        'parameters_sha256', 'issued_at', 'expires_at',
+    )
+    canonical = (
+        'DUTIVA-SENTINEL-COMMAND-V1\n'
+        + '\n'.join(envelope[field] for field in order) + '\n'
+    ).encode('ascii')
+    signer_private = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
+    signer_public = signer_private.public_key().public_bytes(
+        Encoding.Raw, PublicFormat.Raw).hex()
+    work = {
+        'envelope': envelope,
+        'signature_hex': signer_private.sign(canonical).hex(),
+        'parameters_hex': payload.hex(),
+        'device_public_key_hex': device_public,
+        'device_key_fingerprint': device_fingerprint,
+        'signer_public_key_hex': signer_public,
+        'signer_key_fingerprint': hashlib.sha256(bytes.fromhex(signer_public)).hexdigest(),
+    }
+    work_path = directory / 'command-work.json'
+    work_path.write_text(json.dumps(work), encoding='utf-8')
+    return work, canonical, work_path
+
+
+def execute_accepted_loopback_drop(directory, work, now, parent_namespace, crash_after=None):
     """Execute one first-begin signed loopback-drop work package in this namespace.
 
     This is disposable laboratory execution only. Exact-retry state is never
@@ -263,6 +332,8 @@ def execute_accepted_loopback_drop(directory, work, now, parent_namespace):
         raise RuntimeError('signed command work was refused')
     if begun['status'] != 'begun':
         raise RuntimeError('exact retry is not execution permission')
+    if crash_after == 'after_begin':
+        os._exit(95)
     envelope = work['envelope']
     journal = Journal(directory)
     operation = parse_loopback_firewall_parameters(
@@ -289,9 +360,19 @@ def execute_accepted_loopback_drop(directory, work, now, parent_namespace):
                     envelope['command_id'], begun['command_digest'], 'failed'):
                 raise RuntimeError('pre-mutation failure was not durably recorded')
             raise
+        if not journal.mark_mutation_started(
+                envelope['command_id'], begun['command_digest']):
+            raise RuntimeError('mutation start was not durably recorded')
         mutation_started = True
-        validated_apply(managed_drop_script(
-            operation['service_port'], operation['management_port']))
+        script = managed_drop_script(
+            operation['service_port'], operation['management_port'])
+        if crash_after == 'partial_apply':
+            partial = ''.join(script.splitlines(keepends=True)[:2])
+            validated_apply(partial)
+            os._exit(97)
+        validated_apply(script)
+        if crash_after == 'after_apply':
+            os._exit(96)
         exact_drop = exact_service_drop_state(operation['service_port'])
         service_isolated = not reachable(operation['service_port'])
         management_preserved = reachable(operation['management_port'])
@@ -320,6 +401,117 @@ def execute_accepted_loopback_drop(directory, work, now, parent_namespace):
     finally:
         service.close()
         management.close()
+
+
+def recover_signed_loopback_drop(directory, work, now, parent_namespace):
+    """Reconcile one interrupted signed loopback execution without re-executing it.
+
+    This recovery routine is part of the disposable laboratory. It never treats
+    exact retry as permission to execute again. Positive closure requires the
+    exact kernel rule, service isolation and management connectivity. Missing
+    or rolled-back laboratory policy state can close as failed only after
+    service and management connectivity are both positively verified;
+    otherwise the operation remains unknown.
+    """
+    isolated(parent_namespace)
+    from sentinel_agent_lab import (
+        DeviceKey, Journal, parse_loopback_firewall_parameters,
+    )
+
+    journal = Journal(directory)
+    journal.recover_after_restart()
+    retry = DeviceKey.accept_command_work(directory, work, now)
+    if retry is None or retry['status'] != 'exact_retry':
+        raise RuntimeError('signed interrupted work did not reconcile exactly')
+    envelope = work['envelope']
+    command = envelope['command_id']
+    if retry['state'] != 'unknown':
+        return retry['state']
+    operation = parse_loopback_firewall_parameters(
+        envelope['capability'], envelope['policy_version'], work['parameters_hex'])
+    if operation is None:
+        return 'unknown'
+
+    service = socket.socket()
+    management = socket.socket()
+    try:
+        service.bind(('127.0.0.1', operation['service_port']))
+        management.bind(('127.0.0.1', operation['management_port']))
+        service.listen(8)
+        management.listen(8)
+        mutation_marked = journal.mutation_started(command, retry['command_digest'])
+        exact_drop = exact_service_drop_state(operation['service_port'])
+        if (exact_drop and not reachable(operation['service_port'])
+                and reachable(operation['management_port'])):
+            if not journal.record_independent_observation(
+                    command, retry['command_digest'], True):
+                raise RuntimeError('exact interrupted evidence was not durably recorded')
+            return 'observed'
+
+        had_policy_state = table_exists()
+        if had_policy_state and mutation_marked:
+            delete_table()
+        recovered = (not table_exists()
+                     and reachable(operation['service_port'])
+                     and reachable(operation['management_port']))
+        if not recovered:
+            return 'unknown'
+        if not mutation_marked and not had_policy_state:
+            # The durable marker is written before the first nft mutation. Its
+            # absence plus verified baseline connectivity proves this operation
+            # cannot have applied laboratory policy state in this namespace.
+            if journal.record_executor_outcome(command, retry['command_digest'], 'failed'):
+                return 'failed'
+        elif mutation_marked and had_policy_state:
+            # Residual non-exact policy state proves mutation occurred without
+            # the exact successful end state. Rollback plus connectivity makes
+            # failure truthful; it does not erase the fact that mutation began.
+            if journal.record_executor_outcome(command, retry['command_digest'], 'failed'):
+                return 'failed'
+        return 'unknown'
+    finally:
+        service.close()
+        management.close()
+
+
+def signed_work_crash_child(parent, directory, work_path, now, mode):
+    """Terminate at one instrumented signed-work point inside the namespace."""
+    isolated(parent)
+    run('ip', 'link', 'set', 'lo', 'up')
+    with open(work_path, encoding='utf-8') as file:
+        work = json.load(file)
+    execute_accepted_loopback_drop(directory, work, int(now), parent, crash_after=mode)
+
+
+def signed_interruption_child(parent, directory, work_path, now, scenario):
+    """Run one signed-work crash and recovery drill in one persistent namespace."""
+    isolated(parent)
+    run('ip', 'link', 'set', 'lo', 'up')
+    mode = {
+        'after_begin': 'after_begin',
+        'after_apply': 'after_apply',
+        'partial_apply': 'partial_apply',
+        'power_loss': 'after_apply',
+    }[scenario]
+    crashed = subprocess.run([
+        sys.executable, __file__, '--signed-work-crash-helper', parent, directory,
+        work_path, now, mode,
+    ], capture_output=True, text=True, timeout=30)
+    expected = {'after_begin': 95, 'after_apply': 96, 'partial_apply': 97}[mode]
+    if crashed.returncode != expected:
+        raise AssertionError('signed crash helper failed before its crash point: '
+                             + crashed.stderr.strip())
+    if scenario == 'power_loss':
+        # Model the reboot-cleared nftables state of a power interruption. The
+        # durable journal survives while kernel state is absent; this is not a
+        # claim about host persistence or production power-loss behavior.
+        delete_table()
+    with open(work_path, encoding='utf-8') as file:
+        work = json.load(file)
+    # Reconcile after the command's five-minute execution admission window.
+    # Expiry blocks new execution authority, not evidence recovery for work
+    # already accepted and journaled before the interruption.
+    print(recover_signed_loopback_drop(directory, work, int(now) + 241, parent))
 
 
 def signed_work_child(parent, directory, work_path, now):
@@ -710,75 +902,15 @@ class NativeLab(unittest.TestCase):
         if probe.returncode:
             self.skipTest('isolated user/network namespaces unavailable')
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-        from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
-        from sentinel_agent_lab import DeviceKey, Journal
+        from sentinel_agent_lab import COMMAND_FIELDS, DeviceKey, Journal
         with tempfile.TemporaryDirectory() as temporary:
             from pathlib import Path
             directory = Path(temporary)
             directory.chmod(0o700)
-            seed = bytes([7]) * 32
-            device_private = Ed25519PrivateKey.from_private_bytes(seed)
-            device_public = device_private.public_key().public_bytes(
-                Encoding.Raw, PublicFormat.Raw).hex()
-            device_fingerprint = hashlib.sha256(bytes.fromhex(device_public)).hexdigest()
-            key_path = directory / 'device-ed25519.key'
-            key_path.write_bytes(DeviceKey._text(device_public, seed.hex()))
-            key_path.chmod(0o600)
-            organization = '00000000-0000-0000-0000-000000000101'
-            asset = '00000000-0000-0000-0000-000000000102'
-            enrollment = '00000000-0000-0000-0000-000000000103'
-            enrollment_outcome = {
-                'status': 'enrolled',
-                'enrollment_id': enrollment,
-                'enrolled_through': '2099-01-01T00:00:00Z',
-            }
-            DeviceKey.record_enrollment_schedule(
-                directory, organization, asset, enrollment_outcome)
-            payload = (
-                'DUTIVA-SENTINEL-HOST-FIREWALL-V1\n'
-                'loopback_service_drop\n'
-                'service_port=41001\n'
-                'management_port=41002\n'
-            ).encode('utf-8')
             now = int(time.time()) - 1
-            envelope = {
-                'key_id': 'fixture-signer',
-                'command_id': '00000000-0000-0000-0000-000000000104',
-                'tenant_id': organization,
-                'asset_id': asset,
-                'enrollment_id': enrollment,
-                'actor_id': '00000000-0000-0000-0000-000000000105',
-                'grant_id': '00000000-0000-0000-0000-000000000106',
-                'approval_id': '00000000-0000-0000-0000-000000000107',
-                'capability': 'host_firewall',
-                'policy_version': '1',
-                'parameters_sha256': hashlib.sha256(payload).hexdigest(),
-                'issued_at': str(now),
-                'expires_at': str(now + 240),
-            }
-            order = (
-                'key_id', 'command_id', 'tenant_id', 'asset_id', 'enrollment_id',
-                'actor_id', 'grant_id', 'approval_id', 'capability', 'policy_version',
-                'parameters_sha256', 'issued_at', 'expires_at',
-            )
-            canonical = (
-                'DUTIVA-SENTINEL-COMMAND-V1\n'
-                + '\n'.join(envelope[field] for field in order) + '\n'
-            ).encode('ascii')
-            signer_private = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
-            signer_public = signer_private.public_key().public_bytes(
-                Encoding.Raw, PublicFormat.Raw).hex()
-            work = {
-                'envelope': envelope,
-                'signature_hex': signer_private.sign(canonical).hex(),
-                'parameters_hex': payload.hex(),
-                'device_public_key_hex': device_public,
-                'device_key_fingerprint': device_fingerprint,
-                'signer_public_key_hex': signer_public,
-                'signer_key_fingerprint': hashlib.sha256(bytes.fromhex(signer_public)).hexdigest(),
-            }
-            work_path = directory / 'command-work.json'
-            work_path.write_text(json.dumps(work), encoding='utf-8')
+            work, canonical, work_path = write_signed_loopback_work_fixture(
+                directory, '00000000-0000-0000-0000-000000000104', 41001, 41002, now)
+            envelope = work['envelope']
             parent = os.readlink('/proc/self/ns/net')
             result = subprocess.run([
                 'unshare', '-Urn', sys.executable, __file__, '--signed-work-child',
@@ -806,8 +938,9 @@ class NativeLab(unittest.TestCase):
             malformed_envelope['parameters_sha256'] = hashlib.sha256(malformed_payload).hexdigest()
             malformed_canonical = (
                 'DUTIVA-SENTINEL-COMMAND-V1\n'
-                + '\n'.join(malformed_envelope[field] for field in order) + '\n'
+                + '\n'.join(malformed_envelope[field] for field in COMMAND_FIELDS) + '\n'
             ).encode('ascii')
+            signer_private = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
             malformed_work = dict(work)
             malformed_work['envelope'] = malformed_envelope
             malformed_work['signature_hex'] = signer_private.sign(malformed_canonical).hex()
@@ -826,6 +959,62 @@ class NativeLab(unittest.TestCase):
                 directory, malformed_work, now + 1)
             self.assertEqual(reconciled['status'], 'exact_retry')
             self.assertEqual(reconciled['state'], 'refused')
+
+    def test_signed_command_interruption_recovers_without_reexecution(self):
+        if sys.platform != 'linux' or not all(shutil.which(p) for p in ('unshare', 'ip', 'nft')):
+            self.skipTest('Linux unshare/ip/nft unavailable')
+        probe = subprocess.run(['unshare', '-Urn', 'true'], capture_output=True, timeout=10)
+        if probe.returncode:
+            self.skipTest('isolated user/network namespaces unavailable')
+        from pathlib import Path
+        from sentinel_agent_lab import DeviceKey, Journal, valid_receipt_proof
+
+        scenarios = (
+            ('after_begin', 'failed'),
+            ('after_apply', 'observed'),
+            ('partial_apply', 'failed'),
+            ('power_loss', 'unknown'),
+        )
+        for index, (scenario, expected) in enumerate(scenarios):
+            with self.subTest(scenario=scenario), tempfile.TemporaryDirectory() as temporary:
+                directory = Path(temporary)
+                directory.chmod(0o700)
+                now = int(time.time()) - 1
+                command_id = f'00000000-0000-0000-0000-0000000002{index:02d}'
+                work, _canonical, work_path = write_signed_loopback_work_fixture(
+                    directory, command_id, 41101, 41102, now)
+                parent = os.readlink('/proc/self/ns/net')
+                result = subprocess.run([
+                    'unshare', '-Urn', sys.executable, __file__, '--signed-interruption-child',
+                    parent, str(directory), str(work_path), str(now + 1), scenario,
+                ], capture_output=True, text=True, timeout=30)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout.strip(), expected)
+                self.assertEqual(Journal(directory).state(command_id), expected)
+                retry = DeviceKey.accept_command_work(directory, work, now + 241)
+                self.assertEqual(retry['status'], 'exact_retry')
+                self.assertEqual(retry['state'], expected)
+                receipt = f'00000000-0000-0000-0000-0000000003{index:02d}'
+                proof = DeviceKey.prepare_receipt(
+                    directory, receipt, work['envelope']['tenant_id'], command_id,
+                    work['envelope']['asset_id'], work['envelope']['enrollment_id'],
+                    str(now + 2))
+                self.assertIsNotNone(proof)
+                self.assertEqual(proof, DeviceKey.prepare_receipt(
+                    directory, receipt, work['envelope']['tenant_id'], command_id,
+                    work['envelope']['asset_id'], work['envelope']['enrollment_id'],
+                    str(now + 2)))
+                self.assertTrue(valid_receipt_proof(proof, work['device_public_key_hex']))
+                expected_receipt_outcome = {
+                    'observed': 'succeeded', 'failed': 'failed', 'unknown': 'unknown',
+                }[expected]
+                self.assertEqual(proof['envelope']['outcome'], expected_receipt_outcome)
+                duplicate = subprocess.run([
+                    'unshare', '-Urn', sys.executable, __file__, '--signed-work-child',
+                    parent, str(directory), str(work_path), str(now + 241),
+                ], capture_output=True, text=True, timeout=30)
+                self.assertNotEqual(duplicate.returncode, 0, duplicate.stdout + duplicate.stderr)
+                self.assertIn('exact retry is not execution permission', duplicate.stderr)
 
     def test_interrupted_applied_policy_reconciles_actual_evidence(self):
         self.launch('restart_applied')
@@ -851,6 +1040,12 @@ if __name__ == '__main__':
         child(sys.argv[2], sys.argv[3])
     elif len(sys.argv) == 6 and sys.argv[1] == '--signed-work-child':
         signed_work_child(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5])
+    elif len(sys.argv) == 7 and sys.argv[1] == '--signed-work-crash-helper':
+        signed_work_crash_child(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5],
+                                sys.argv[6])
+    elif len(sys.argv) == 7 and sys.argv[1] == '--signed-interruption-child':
+        signed_interruption_child(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5],
+                                  sys.argv[6])
     elif len(sys.argv) == 6 and sys.argv[1] == '--crash-child':
         crashing_apply_child(sys.argv[2], int(sys.argv[3]), int(sys.argv[4]),
                              sys.argv[5] == 'partial')

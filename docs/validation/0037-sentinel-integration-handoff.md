@@ -2106,6 +2106,24 @@ This is not production transport/custody/execution, independent remote host
 verification, rollback/uninstall, interruption proof for the signed-work path,
 or release approval.
 
+## 2026-12-20 signed-work interruption recovery
+
+Validation 0127 adds disposable signed-work crash and power-loss-model drills.
+Recovery never treats exact retry as permission to execute again. A durable
+mutation-start marker now distinguishes work that never entered mutation from
+work whose post-restart absence is uncertain. Crash before mutation closes as
+failed only after no policy state plus service/management connectivity are
+positively verified; complete apply reconciles to observed only with exact
+kernel/service/management evidence; partial apply rolls back before failed;
+and the power-loss model remains unknown when mutation may have occurred but
+reboot-cleared nftables state cannot prove whether apply happened before
+reboot. Exact retry of already journaled work reconciles after execution
+expiry without becoming execution authority; new expired commands remain
+refused. Signed receipts are prepared from those journal outcomes. This is
+still not production host power-loss evidence, production supervision,
+managed rollback/uninstall, independent remote verification, production
+transport or release approval.
+
 ## Gate A — repositories and runners
 
 Obtain backend Developer access with permission to create a branch and MR,
@@ -2237,11 +2255,14 @@ and evidence-bound closure. A separate cross-namespace drill covers external
 service loss while preserving management connectivity, loss of that management
 path, fail-closed unknown-state recovery and rollback; it still proves only
 those laboratory behaviors. Still required before any adapter claim:
-kernel/power interruption drills, production-agent crash recovery, production
+production-agent crash recovery, production
 service uninstall/removal, physical or production external-network-loss
 evidence, independent remote observation outside the cross-namespace
 laboratory, package provenance/compatibility evidence and production-shaped
-privilege separation. Do not enable encryption until the firewall vertical
+privilege separation. Validation 0127 adds signed-work crash/power-loss-model
+recovery drills in the disposable namespace, but production-agent crash
+recovery, physical host power interruption and production service recovery
+remain unproven. Do not enable encryption until the firewall vertical
 slice is verified and an independent native encryption recovery and
 interruption laboratory passes. Other control families follow ADR-0037
 dependency order, not a blanket release.
@@ -2275,7 +2296,9 @@ persists that server-approved expiry as local scheduling input, and validation
 intent, and validation 0125 proves one signed loopback-firewall package in the
 isolated native laboratory. Validation 0126 adds truthful disposable executor
 outcomes, durable signed receipt exact retry, nonterminal-to-terminal receipt
-progression and post-rotation exact receipt reconciliation. They do not
+progression and post-rotation exact receipt reconciliation. Validation 0127
+adds signed-work interruption recovery and power-loss-model truthfulness in
+the disposable namespace. They do not
 complete production/installable custody integration, automatic transport or
 renewal scheduling policy/timers, production dispatch/execution channels,
 rollback/uninstall,
