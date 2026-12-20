@@ -102,7 +102,7 @@ select pg_temp.eq((select string_agg(distinct p.proname, ' ' order by p.proname)
 select pg_temp.eq((select string_agg(distinct p.proname, ' ' order by p.proname)
   from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and has_function_privilege('sentinel_enrollment_verifier',p.oid,'execute')),
-  'sentinel_enrollment_rate_limit sentinel_managed_consume_invite sentinel_managed_renew_enrollment sentinel_managed_rotate_enrollment_key',
+  'sentinel_enrollment_rate_limit sentinel_managed_consume_invite sentinel_managed_enrollment_expiry sentinel_managed_renew_enrollment sentinel_managed_rotate_enrollment_key',
   'the enrollment verifier public API allowlist is exact');
 select pg_temp.eq((select string_agg(distinct p.proname, ' ' order by p.proname)
   from pg_proc p join pg_namespace n on n.oid=p.pronamespace
@@ -141,7 +141,7 @@ select pg_temp.eq((select string_agg(role||'='||count::text, ' ' order by role)
       from pg_proc p join pg_namespace n on n.oid=p.pronamespace
       where n.nspname='public' and has_function_privilege('sentinel_receipt_verifier',p.oid,'execute')
   ) counts),
-  'audit_exporter=3 command_verifier=3 dispatcher=4 enrollment_verifier=4 receipt_verifier=3',
+  'audit_exporter=3 command_verifier=3 dispatcher=4 enrollment_verifier=5 receipt_verifier=3',
   'the internal public API allowlists count exact function signatures, including overloads');
 select pg_temp.eq(has_function_privilege('authenticated',
   'public.sentinel_managed_invite(uuid,uuid)','execute'), true, 'an authenticated admin may request an invitation');
@@ -233,6 +233,30 @@ select pg_temp.eq(has_function_privilege('sentinel_enrollment_verifier',
 select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
   'public.sentinel_managed_consume_invite(uuid,uuid,uuid,text,text)','execute'), false,
   'the command verifier cannot consume proof-bearing invitations');
+select pg_temp.eq(has_function_privilege('sentinel_enrollment_verifier',
+  'public.sentinel_managed_enrollment_expiry(uuid,uuid,uuid)','execute'), true,
+  'the dedicated enrollment verifier can read proof-bound enrollment expiry');
+select pg_temp.eq(has_function_privilege('authenticated',
+  'public.sentinel_managed_enrollment_expiry(uuid,uuid,uuid)','execute'), false,
+  'a client cannot directly read verifier enrollment expiry');
+select pg_temp.eq(has_function_privilege('service_role',
+  'public.sentinel_managed_enrollment_expiry(uuid,uuid,uuid)','execute'), false,
+  'the broad service role cannot read verifier enrollment expiry');
+select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
+  'public.sentinel_managed_enrollment_expiry(uuid,uuid,uuid)','execute'), false,
+  'the command verifier cannot read enrollment expiry');
+select pg_temp.eq(has_function_privilege('sentinel_receipt_verifier',
+  'public.sentinel_managed_enrollment_expiry(uuid,uuid,uuid)','execute'), false,
+  'the receipt verifier cannot read enrollment expiry');
+select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
+  'public.sentinel_managed_enrollment_expiry(uuid,uuid,uuid)','execute'), false,
+  'the dispatcher cannot read enrollment expiry');
+select pg_temp.eq((select string_agg(n.nspname || '.' || p.proname || ':' || p.provolatile::text, ' ' order by n.nspname)
+  from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  where n.nspname in ('public','sentinel_private')
+    and p.proname='sentinel_managed_enrollment_expiry'),
+  'public.sentinel_managed_enrollment_expiry:s sentinel_private.sentinel_managed_enrollment_expiry:s',
+  'enrollment expiry reads are explicitly stable in both wrapper and implementation');
 select pg_temp.eq(has_table_privilege('sentinel_enrollment_verifier','public.sentinel_managed_invitations','SELECT,INSERT,UPDATE,DELETE'),
   false, 'the enrollment verifier has no invitation table privileges');
 select pg_temp.eq(has_table_privilege('sentinel_enrollment_verifier','public.sentinel_managed_enrollments','SELECT,INSERT,UPDATE,DELETE'),
@@ -964,6 +988,15 @@ select pg_temp.eq((select invitation_id from public.sentinel_managed_enrollments
   :'managed_invitation'::uuid, 'the enrollment is bound to its consumed invitation');
 select expires_at as managed_enrollment_expiry from public.sentinel_managed_enrollments
   where id=:'managed_enrollment' \gset
+set role sentinel_enrollment_verifier;
+select pg_temp.eq(public.sentinel_managed_enrollment_expiry(:'maple',:'host',:'managed_enrollment'),
+  :'managed_enrollment_expiry'::timestamptz,
+  'the verifier expiry lookup returns the exact enrolled scope expiry');
+select pg_temp.eq(public.sentinel_managed_enrollment_expiry(:'maple','00000000-0000-0000-0000-000000000991'::uuid,:'managed_enrollment'),
+  null::timestamptz, 'the verifier expiry lookup refuses a mismatched asset scope');
+select pg_temp.eq(public.sentinel_managed_enrollment_expiry(:'maple',:'host','00000000-0000-0000-0000-000000000992'::uuid),
+  null::timestamptz, 'the verifier expiry lookup refuses a mismatched enrollment');
+reset role;
 set role authenticated;
 select pg_temp.as_user(:'ada');
 select pg_temp.eq((public.sentinel_managed_enrollment_status(:'maple',:'host'))->>'enrollment_state',

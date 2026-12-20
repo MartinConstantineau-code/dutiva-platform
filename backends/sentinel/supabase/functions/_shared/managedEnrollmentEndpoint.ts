@@ -104,7 +104,30 @@ export async function handleManagedEnrollment(
   if (typeof consumed.data !== 'string' || !STRICT_UUID.test(consumed.data)) {
     return fail('verifier_unavailable', 503)
   }
-  return json({ status: 'enrolled', enrollment_id: consumed.data })
+  const expiry = await verifierRpc(
+    deps,
+    config.restUrl,
+    config.jwt,
+    'sentinel_managed_enrollment_expiry',
+    {
+      p_org: body.organization,
+      p_asset: body.asset,
+      p_enrollment: consumed.data,
+    },
+    MAX_RPC_RESPONSE_BYTES,
+  )
+  if (!expiry.ok) return fail('verifier_unavailable', 503)
+  if (
+    typeof expiry.data !== 'string' || expiry.data.length > 64 ||
+    Number.isNaN(Date.parse(expiry.data))
+  ) {
+    return fail('verifier_unavailable', 503)
+  }
+  return json({
+    status: 'enrolled',
+    enrollment_id: consumed.data,
+    enrolled_through: expiry.data,
+  })
 }
 
 export function createManagedEnrollmentHandler(

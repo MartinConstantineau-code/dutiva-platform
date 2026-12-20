@@ -75,6 +75,7 @@
 \ir ../migrations/0063_managed_plan_read_model.sql
 \ir ../migrations/0064_managed_review_authenticated.sql
 \ir ../migrations/0065_managed_execution_status.sql
+\ir ../migrations/0066_enrollment_expiry_verifier.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin

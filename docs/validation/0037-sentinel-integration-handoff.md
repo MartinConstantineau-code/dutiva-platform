@@ -2036,6 +2036,18 @@ exact-retry/refusal behavior. Automatic scheduling, durable schedule storage,
 service loops, server status polling, production custody, dispatch, execution,
 installable-agent integration, deployment and release approval remain open.
 
+## 2026-12-20 enrollment expiry scheduling input
+
+Validation 0122 adds migration 0066 and returns `enrolled_through` from the
+proof-bound enrollment endpoint. The expiry lookup is stable, exact-scoped and
+executable only by the dedicated enrollment verifier; endpoint failure or
+malformed timestamp evidence fails closed, while exact consumption retry still
+reconciles. Disposable PostgreSQL/PostgREST/Deno evidence matched the response
+to PostgreSQL expiry at microsecond precision. This is scheduling input only.
+Agent-side schedule storage/due calculation, automatic service loops, server
+status polling, production custody/transport, dispatch, execution,
+installable-agent integration, deployment and release approval remain open.
+
 ## Gate A — repositories and runners
 
 Obtain backend Developer access with permission to create a branch and MR,
@@ -2199,9 +2211,10 @@ verification, validation 0118 binds verified commands to durable local
 replay state, and validation 0119 adds canonical dual-signed enrollment
 rotation proofs, while validation 0120 adds crash-aware POSIX-lab rotation
 custody replacement, and validation 0121 adds durable exact-retry renewal
-state. They do not complete production/installable custody integration,
-automatic transport or renewal scheduling, durable schedule storage, dispatch,
-command execution, independent host verification, production key custody,
+state, while validation 0122 exposes server enrollment expiry as scheduling
+input. They do not complete production/installable custody integration,
+automatic transport or renewal scheduling, agent-side durable schedule storage,
+dispatch, command execution, independent host verification, production key custody,
 production archival credentials/scheduling/transport, large-archive streaming,
 managed enrollment execution, operator/native uninstall or offboarding
 recovery, signed updates or the physical/browser matrix. Connect independent

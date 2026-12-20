@@ -7,6 +7,7 @@ const organization = '00000000-0000-0000-0000-000000000001'
 const asset = '00000000-0000-0000-0000-000000000002'
 const invitation = '00000000-0000-0000-0000-000000000003'
 const enrollment = '00000000-0000-0000-0000-000000000004'
+const enrolledThrough = '1970-01-16T11:00:00+00:00'
 const token = 'a'.repeat(64)
 const tokenDigest = 'ffe054fe7ae0cb6dc65c3af9b61d5209f439851db43d0ba5997337df154668eb'
 const publicKeyHex = '0b513ad9b4924015ca0902ed079044d3ac5dbec2306f06948c10da8eb6e39f2d'
@@ -38,6 +39,8 @@ function enrollmentBody(changes: Record<string, unknown> = {}) {
 function fixture(options: {
   consumed?: unknown
   consumeStatus?: number
+  expiry?: unknown
+  expiryStatus?: number
 } = {}) {
   const calls: Call[] = []
   const fetchImpl = (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
@@ -49,6 +52,14 @@ function fixture(options: {
         new Response(
           JSON.stringify(options.consumed === undefined ? enrollment : options.consumed),
           { status: options.consumeStatus ?? 200 },
+        ),
+      )
+    }
+    if (url.endsWith('/rpc/sentinel_managed_enrollment_expiry')) {
+      return Promise.resolve(
+        new Response(
+          JSON.stringify(options.expiry === undefined ? enrolledThrough : options.expiry),
+          { status: options.expiryStatus ?? 200 },
         ),
       )
     }
@@ -76,9 +87,14 @@ describe('managed enrollment verification endpoint', () => {
   it('verifies the V2 proof and consumes through the dedicated verifier role', async () => {
     const { res, calls } = await handle(enrollmentBody())
     expect(res.status).toBe(200)
-    expect(await res.json()).toEqual({ status: 'enrolled', enrollment_id: enrollment })
+    expect(await res.json()).toEqual({
+      status: 'enrolled',
+      enrollment_id: enrollment,
+      enrolled_through: enrolledThrough,
+    })
     expect(calls.map((call) => call.url.split('/rpc/')[1])).toEqual([
       'sentinel_managed_consume_invite',
+      'sentinel_managed_enrollment_expiry',
     ])
     expect(calls[0].args).toEqual({
       p_org: organization,
@@ -86,6 +102,11 @@ describe('managed enrollment verification endpoint', () => {
       p_invitation: invitation,
       p_token_digest: tokenDigest,
       p_public_key_hex: publicKeyHex,
+    })
+    expect(calls[1].args).toEqual({
+      p_org: organization,
+      p_asset: asset,
+      p_enrollment: enrollment,
     })
   })
 
@@ -124,7 +145,14 @@ describe('managed enrollment verification endpoint', () => {
   it('does not enroll on SQL refusal and fails closed on database failure or malformed success', async () => {
     const refused = await handle(enrollmentBody(), { consumed: null })
     expect(refused.res.status).toBe(422)
-    for (const options of [{ consumeStatus: 500 }, { consumed: true }]) {
+    for (const options of [
+      { consumeStatus: 500 },
+      { consumed: true },
+      { expiryStatus: 500 },
+      { expiry: null },
+      { expiry: true },
+      { expiry: 'not-a-time' },
+    ]) {
       const { res } = await handle(enrollmentBody(), options)
       expect(res.status).toBe(503)
     }
