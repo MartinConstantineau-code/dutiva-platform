@@ -1,9 +1,10 @@
 """ADR-0037 local agent laboratory: discovery, key custody and run journal.
 
 No command execution, network transport or service installation. POSIX
-private-directory journal and disposable device-key signing only; production
-keychain custody and Windows storage are not implemented. A signed receipt is
-a device-attributed report, never independent proof that a host state changed.
+private-directory journal, disposable device-key signing and signed-command
+transport verification only; production keychain custody and Windows storage
+are not implemented. A signed receipt is a device-attributed report, never
+independent proof that a host state changed.
 """
 import hashlib
 import os
@@ -15,7 +16,10 @@ import stat
 from contextlib import closing, contextmanager
 from pathlib import Path
 
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey, Ed25519PublicKey,
+)
 from cryptography.hazmat.primitives.serialization import (
     Encoding, NoEncryption, PrivateFormat, PublicFormat,
 )
@@ -51,7 +55,26 @@ RECEIPT_FIELDS = (
     'nonce', 'outcome', 'receipted_at',
 )
 RECEIPT_OUTCOMES = frozenset(('refused', 'succeeded', 'failed', 'partial', 'unknown'))
+COMMAND_DOMAIN = 'DUTIVA-SENTINEL-COMMAND-V1'
+COMMAND_FIELDS = (
+    'key_id', 'command_id', 'tenant_id', 'asset_id', 'enrollment_id', 'actor_id',
+    'grant_id', 'approval_id', 'capability', 'policy_version', 'parameters_sha256',
+    'issued_at', 'expires_at',
+)
+COMMAND_UUID_FIELDS = frozenset((
+    'command_id', 'tenant_id', 'asset_id', 'enrollment_id', 'actor_id', 'grant_id',
+    'approval_id',
+))
+COMMAND_INTEGER_FIELDS = frozenset(('policy_version', 'issued_at', 'expires_at'))
+COMMAND_CAPABILITIES = frozenset((
+    'host_firewall', 'disk_encryption', 'endpoint_protection', 'security_patch',
+    'backup_protection', 'certificate_management', 'dns_filtering',
+    'endpoint_containment',
+))
+MAX_PARAMETERS_BYTES = 32 * 1024
+MAX_SAFE_INTEGER = 2**53 - 1
 INTEGER = re.compile(r'[1-9][0-9]{0,14}\Z')
+HEXEVEN = re.compile(r'(?:[0-9a-f]{2})*\Z')
 
 
 def require_private_directory(directory):
@@ -286,6 +309,68 @@ class DeviceKey:
             'envelope': envelope,
             'signature_hex': self._private.sign(message).hex(),
         }
+
+
+def verified_command_digest(envelope, parameters_hex, signature_hex, public_key_hex, now):
+    """Return the canonical command digest only when every exact fact verifies.
+
+    This is cryptographic transport verification for one signed command. It is
+    not signer-registry lookup, tenant authority, replay consumption, dispatch
+    authorization, execution or independent host verification. Invalid or
+    refused input returns None rather than partial evidence.
+    """
+    if (not isinstance(envelope, dict) or len(envelope) != len(COMMAND_FIELDS)
+            or any(field not in envelope for field in COMMAND_FIELDS)):
+        return None
+    values = {}
+    for field in COMMAND_FIELDS:
+        value = envelope[field]
+        if not isinstance(value, str):
+            return None
+        if field in COMMAND_UUID_FIELDS:
+            valid = UUID.fullmatch(value) is not None
+        elif field == 'key_id':
+            valid = IDENT.fullmatch(value) is not None
+        elif field in COMMAND_INTEGER_FIELDS:
+            valid = INTEGER.fullmatch(value) is not None
+        elif field == 'parameters_sha256':
+            valid = HEX64.fullmatch(value) is not None
+        else:
+            valid = True
+        if not valid or '\r' in value or '\n' in value:
+            return None
+        values[field] = value
+    if values['capability'] not in COMMAND_CAPABILITIES:
+        return None
+    lifetime = int(values['expires_at']) - int(values['issued_at'])
+    if lifetime <= 0 or lifetime > 300:
+        return None
+    if (not isinstance(parameters_hex, str) or len(parameters_hex) % 2
+            or len(parameters_hex) > MAX_PARAMETERS_BYTES * 2
+            or not HEXEVEN.fullmatch(parameters_hex)):
+        return None
+    if (not isinstance(signature_hex, str) or len(signature_hex) != 128
+            or not HEXEVEN.fullmatch(signature_hex)
+            or not isinstance(public_key_hex, str) or len(public_key_hex) != 64
+            or not HEXEVEN.fullmatch(public_key_hex)):
+        return None
+    if (not isinstance(now, int) or isinstance(now, bool)
+            or abs(now) > MAX_SAFE_INTEGER
+            or now < int(values['issued_at']) or now >= int(values['expires_at'])):
+        return None
+    parameters = bytes.fromhex(parameters_hex)
+    if hashlib.sha256(parameters).hexdigest() != values['parameters_sha256']:
+        return None
+    canonical = (
+        COMMAND_DOMAIN + '\n'
+        + '\n'.join(values[field] for field in COMMAND_FIELDS) + '\n'
+    ).encode('ascii')
+    try:
+        Ed25519PublicKey.from_public_bytes(bytes.fromhex(public_key_hex)).verify(
+            bytes.fromhex(signature_hex), canonical)
+    except (InvalidSignature, ValueError):
+        return None
+    return hashlib.sha256(canonical).hexdigest()
 
 
 class Journal:

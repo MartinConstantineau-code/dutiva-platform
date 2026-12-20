@@ -72,10 +72,13 @@ uninstall/removal or production external-network evidence. The POSIX agent
 laboratory also keeps one disposable Ed25519 enrollment identity in a strict
 owner-only non-symlink file and signs the exact canonical V2 enrollment, V1
 enrollment-renewal and V1 receipt proofs; first creation is atomic across
-concurrent laboratory callers. A signed receipt is device-attributed evidence
-only, never independent proof of host state. That primitive is not production
-keychain custody, hardware-backed or encrypted-at-rest storage, renewal
-scheduling or rotation signing, command dispatch or execution, independent
+concurrent laboratory callers. The laboratory also verifies the exact
+canonical signed-command transport, including parameter digest, freshness and
+Ed25519 signature, before any future dispatch integration. A signed receipt is
+device-attributed evidence only, never independent proof of host state. Those
+primitives are not production keychain custody, hardware-backed or
+encrypted-at-rest storage, renewal scheduling or rotation signing, signer
+authority lookup, replay-integrated dispatch, command execution, independent
 verification, network transport, an installable agent or execution authority.
 Enrollment withdrawal, expiry or asset archival prevents new receipt evidence
 from that device identity. Explicit managed-asset

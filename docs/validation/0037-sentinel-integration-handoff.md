@@ -1969,6 +1969,18 @@ independent host verification, truthful executor outcomes, renewal scheduling,
 rotation, network transport, an installable agent, deployment and release
 approval remain open.
 
+## 2026-12-20 disposable agent signed-command verification
+
+Validation 0117 adds fail-closed agent-side verification of the canonical
+signed-command transport: exact envelope/carriers, parameter digest, freshness
+window and Ed25519 signature. Disposable PostgreSQL/PostgREST/Deno evidence
+verified the exact live command before admission, refused tampered
+capability/parameters and expired evaluation, then admitted through the real
+endpoint with concurrent exact-retry reconciliation. This remains
+cryptographic transport verification only. Signer-registry authority, replay
+consumption, dispatch, execution, independent host verification, network
+transport, an installable agent, deployment and release approval remain open.
+
 ## Gate A — repositories and runners
 
 Obtain backend Developer access with permission to create a branch and MR,
@@ -2126,9 +2138,11 @@ confirmed review-reservation product action, and validation 0113 adds the
 administrator-only emergency-pause status/control surface. Validation 0114 adds
 the disposable POSIX laboratory's owner-only enrollment-key custody and
 canonical enrollment proof primitive; validation 0115 adds its canonical
-renewal-proof signing, and validation 0116 adds canonical signed-receipt
-generation. They do not complete command dispatch/execution, independent host
-verification, renewal scheduling, production key custody,
+renewal-proof signing, validation 0116 adds canonical signed-receipt
+generation, and validation 0117 adds agent-side signed-command transport
+verification. They do not complete replay-integrated dispatch,
+command execution, independent host verification, renewal scheduling,
+production key custody,
 production archival credentials/scheduling/transport, large-archive streaming,
 managed enrollment execution, operator/native uninstall or offboarding
 recovery, signed updates or the physical/browser matrix. Connect independent

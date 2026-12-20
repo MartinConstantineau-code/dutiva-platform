@@ -8,7 +8,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 from concurrent.futures import ThreadPoolExecutor
-from sentinel_agent_lab import DeviceKey, Journal, discover
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from sentinel_agent_lab import DeviceKey, Journal, discover, verified_command_digest
 
 
 def device_public_key(directory):
@@ -264,6 +265,166 @@ class AgentTests(unittest.TestCase):
             facts = valid.copy()
             facts[7] = timestamp
             self.assertEqual(key.receipt_proof(*facts)['envelope']['receipted_at'], timestamp)
+
+    def test_command_verification_matches_fixed_cross_runtime_vector(self):
+        envelope = {
+            'key_id': 'fixture-key',
+            'command_id': '00000000-0000-0000-0000-000000000101',
+            'tenant_id': '00000000-0000-0000-0000-000000000001',
+            'asset_id': '00000000-0000-0000-0000-000000000002',
+            'enrollment_id': '00000000-0000-0000-0000-000000000003',
+            'actor_id': '00000000-0000-0000-0000-000000000004',
+            'grant_id': '00000000-0000-0000-0000-000000000005',
+            'approval_id': '00000000-0000-0000-0000-000000000006',
+            'capability': 'host_firewall',
+            'policy_version': '1',
+            'parameters_sha256': '50f3ca301706596f8f08af76f2b5b50ce8a44550fe60afdb1c07d1ca50010371',
+            'issued_at': '1000',
+            'expires_at': '1300',
+        }
+        payload = b'{"fixture":"firewall-policy-A"}'
+        digest = verified_command_digest(
+            envelope,
+            payload.hex(),
+            'e9734129e30b8f88580013bf29f2bfa93518914ec5eeb4cab2f6c032a3434a46'
+            '2324c30e042d087ff454828d830ff23a310dd04a19ea9ea5fccafc57afc0670c',
+            '03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8',
+            1100,
+        )
+        self.assertEqual(
+            digest,
+            '7ee39a2104ebd36efff8e7ddc83cf88a4fce9a6b570cdffc52cea7748c53fe43',
+        )
+        canonical = (
+            'DUTIVA-SENTINEL-COMMAND-V1\n'
+            'fixture-key\n'
+            '00000000-0000-0000-0000-000000000101\n'
+            '00000000-0000-0000-0000-000000000001\n'
+            '00000000-0000-0000-0000-000000000002\n'
+            '00000000-0000-0000-0000-000000000003\n'
+            '00000000-0000-0000-0000-000000000004\n'
+            '00000000-0000-0000-0000-000000000005\n'
+            '00000000-0000-0000-0000-000000000006\n'
+            'host_firewall\n1\n'
+            '50f3ca301706596f8f08af76f2b5b50ce8a44550fe60afdb1c07d1ca50010371\n'
+            '1000\n1300\n'
+        ).encode('ascii')
+        self.assertEqual(hashlib.sha256(canonical).hexdigest(), digest)
+        self.assertEqual(hashlib.sha256(payload).hexdigest(), envelope['parameters_sha256'])
+
+    def test_command_verification_refuses_tampering_malformation_and_staleness(self):
+        envelope = {
+            'key_id': 'fixture-key',
+            'command_id': '00000000-0000-0000-0000-000000000101',
+            'tenant_id': '00000000-0000-0000-0000-000000000001',
+            'asset_id': '00000000-0000-0000-0000-000000000002',
+            'enrollment_id': '00000000-0000-0000-0000-000000000003',
+            'actor_id': '00000000-0000-0000-0000-000000000004',
+            'grant_id': '00000000-0000-0000-0000-000000000005',
+            'approval_id': '00000000-0000-0000-0000-000000000006',
+            'capability': 'host_firewall',
+            'policy_version': '1',
+            'parameters_sha256': '50f3ca301706596f8f08af76f2b5b50ce8a44550fe60afdb1c07d1ca50010371',
+            'issued_at': '1000',
+            'expires_at': '1300',
+        }
+        payload_hex = b'{"fixture":"firewall-policy-A"}'.hex()
+        signature = (
+            'e9734129e30b8f88580013bf29f2bfa93518914ec5eeb4cab2f6c032a3434a46'
+            '2324c30e042d087ff454828d830ff23a310dd04a19ea9ea5fccafc57afc0670c'
+        )
+        public = '03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8'
+        for change in [
+            {'key_id': 'bad\nkey'},
+            {'command_id': 'not-a-uuid'},
+            {'tenant_id': 'A0000000-0000-0000-0000-000000000001'},
+            {'asset_id': ''},
+            {'enrollment_id': '00000000-0000-0000-0000-000000000003\n'},
+            {'actor_id': '00000000-0000-0000-0000-00000000000Z'},
+            {'grant_id': 5},
+            {'approval_id': None},
+            {'capability': 'verified'},
+            {'capability': 'HOST_FIREWALL'},
+            {'policy_version': '01'},
+            {'parameters_sha256': 'F' * 64},
+            {'issued_at': '01000'},
+            {'expires_at': '0'},
+            {'issued_at': '1000', 'expires_at': '1000'},
+            {'issued_at': '1000', 'expires_at': '1301'},
+            {'issued_at': '1300', 'expires_at': '1000'},
+        ]:
+            altered = dict(envelope)
+            altered.update(change)
+            self.assertIsNone(verified_command_digest(altered, payload_hex, signature, public, 1100), change)
+        for malformed in [
+            {key: value for key, value in envelope.items() if key != 'command_id'},
+            dict(envelope, extra='field'),
+            None,
+            [],
+        ]:
+            self.assertIsNone(verified_command_digest(malformed, payload_hex, signature, public, 1100))
+        for bad_payload in [
+            '00' + payload_hex[2:],
+            'A' + payload_hex[1:],
+            payload_hex[:-1],
+            '0' * (32 * 1024 * 2 + 2),
+            None,
+        ]:
+            self.assertIsNone(verified_command_digest(envelope, bad_payload, signature, public, 1100))
+        for bad_signature in [
+            '1' + signature[1:],
+            'A' + signature[1:],
+            signature[:-2],
+            None,
+        ]:
+            self.assertIsNone(verified_command_digest(envelope, payload_hex, bad_signature, public, 1100))
+        wrong_public = 'ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c'
+        for bad_public in [wrong_public, 'A' + public[1:], public[:-2], None]:
+            self.assertIsNone(verified_command_digest(envelope, payload_hex, signature, bad_public, 1100))
+        for now in (999, 1300, 1100.0, True, None, 2**53):
+            self.assertIsNone(verified_command_digest(envelope, payload_hex, signature, public, now))
+        for now in (1000, 1100, 1299):
+            self.assertIsNotNone(verified_command_digest(envelope, payload_hex, signature, public, now))
+
+    def test_command_verification_parameter_size_boundary_with_valid_signatures(self):
+        fields = [
+            'key_id', 'command_id', 'tenant_id', 'asset_id', 'enrollment_id', 'actor_id',
+            'grant_id', 'approval_id', 'capability', 'policy_version', 'parameters_sha256',
+            'issued_at', 'expires_at',
+        ]
+        private = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
+        public = private.public_key().public_bytes_raw().hex()
+
+        def signed(payload):
+            envelope = {
+                'key_id': 'fixture-key',
+                'command_id': '00000000-0000-0000-0000-000000000101',
+                'tenant_id': '00000000-0000-0000-0000-000000000001',
+                'asset_id': '00000000-0000-0000-0000-000000000002',
+                'enrollment_id': '00000000-0000-0000-0000-000000000003',
+                'actor_id': '00000000-0000-0000-0000-000000000004',
+                'grant_id': '00000000-0000-0000-0000-000000000005',
+                'approval_id': '00000000-0000-0000-0000-000000000006',
+                'capability': 'host_firewall',
+                'policy_version': '1',
+                'parameters_sha256': hashlib.sha256(payload).hexdigest(),
+                'issued_at': '1000',
+                'expires_at': '1300',
+            }
+            canonical = (
+                'DUTIVA-SENTINEL-COMMAND-V1\n'
+                + '\n'.join(envelope[field] for field in fields) + '\n'
+            ).encode('ascii')
+            return envelope, payload.hex(), private.sign(canonical).hex()
+
+        for payload, expected in [
+            (b'', True),
+            (bytes(32 * 1024), True),
+            (bytes(32 * 1024 + 1), False),
+        ]:
+            envelope, payload_hex, signature = signed(payload)
+            digest = verified_command_digest(envelope, payload_hex, signature, public, 1100)
+            self.assertEqual(digest is not None, expected, len(payload))
 
     def test_device_key_refuses_inconsistent_or_malformed_file(self):
         seed = '0c' * 32
