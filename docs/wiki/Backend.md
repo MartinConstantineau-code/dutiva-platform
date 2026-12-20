@@ -60,10 +60,11 @@ server-ordered member-row admission and legacy direct-write compatibility,
 including exact retry, altered-operation `key_conflict`, never-present
 delete/upsert ordering, late tombstone no-ops, uppercase UUID keys and the
 legacy merge/delete race. It also drives the real public Invest facade through
-a Supabase-shaped loopback gateway for a watchlist upsert/delete round trip;
-only the public path/auth shape and unrelated empty assistant read are
-fixture-shaped, while row transport, JWT authorization, RLS, receipts and
-triggers run in real PostgREST/PostgreSQL. They are still loopback-only
+a Supabase-shaped loopback gateway for a watchlist upsert/delete round trip,
+including a committed response dropped before the caller so the durable
+operation's exact retry is exercised. Only the public path/auth shape and
+unrelated empty assistant read are fixture-shaped, while row transport, JWT
+authorization, RLS, receipts and triggers run in real PostgREST/PostgreSQL. They are still loopback-only
 synthetic evidence, not a Supabase project or deployment proof.
 The contract also rejects statements that cannot run inside the runner's
 transaction, such as concurrent indexes, `VACUUM` and database-level role or

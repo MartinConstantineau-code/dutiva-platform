@@ -215,10 +215,12 @@ authenticated caller, and proves the transport shape clients actually use:
 9. a timed legacy direct delete/merge-upsert race through HTTP leaves the row
    without deletion evidence; and
 10. the real public Invest facade signs in through the Supabase-shaped fixture,
-    writes a watchlist row locally, syncs it through `invest_row_sync_write`,
-    reads it back, deletes it locally, syncs the delete, and leaves exactly the
-    server state `row=0 tombstone=1` with one confirmed push and no rejection
-    on each write.
+    writes a watchlist row locally, has the first committed
+    `invest_row_sync_write` response dropped before it reaches the caller,
+    retries the same durable operation exactly once, reads the row back,
+    deletes it locally, syncs the delete, and leaves exactly the server state
+    `row=0 tombstone=1` with two durable receipts total (one upsert, one
+    delete), one confirmed push and no rejection on each write.
 
 Mutation sensitivity is transport-specific too: with only the late-tombstone
 freshness guard removed, the harness failed with `RuntimeError: late legacy
@@ -228,7 +230,19 @@ immediately after the rehearsal. The non-mutated canonical command
 `invest row-sync PostgREST concurrency passed: exact retry/key conflict,
 device-order and never-present races, legacy direct delete/upsert
 compatibility, late/uppercase tombstones, RPC-delete/direct-create,
-merge/delete race, and real-core upsert/delete round trip`.
+merge/delete race, and real-core lost-response retry plus upsert/delete
+round trip`.
+
+After the lost-response probe, documentation and wiki corrections, the final
+uncommitted tree passed the complete `tool/gates.sh` sequence and ended
+`== all gates passed`. In that run the workspace Rust suite passed 1121/1121
+counted tests with 10 pre-existing ignored tests, the Kotlin/UniFFI-facing
+binary passed 17/17 counted tests with one ignored, documentation validation
+was clean across 301 Markdown files, the browser speech regression passed in
+real Chrome, and formatting, Clippy/feature matrices, cargo-deny, every
+application/package analysis and test suite, backend static contracts,
+generated token/string/pronunciation checks, PWA/voice-build and binding-pool
+checks all passed in the same pass.
 
 ## Boundary
 
@@ -236,7 +250,7 @@ This is disposable PostgreSQL/PostgREST evidence with synthetic member and row
 ids. It does not apply a production migration or touch production data. It
 covers the server-ordered RPC admission path, the direct-write trigger
 boundary for existing rows and direct inserts, and the current public core's
-upsert/delete round trip. The loopback gateway adapts only Supabase's public
+lost-response exact retry plus upsert/delete round trip. The loopback gateway adapts only Supabase's public
 path shape and synthetic sign-in/session responses; bearer authorization,
 RLS, the RPC, receipts, triggers and row reads still run in real PostgREST
 and PostgreSQL. The empty `invest-ai` calls read is fixture-shaped because

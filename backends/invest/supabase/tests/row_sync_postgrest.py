@@ -234,6 +234,8 @@ class CoreGateway(http.server.BaseHTTPRequestHandler):
     """
 
     postgrest_port = 0
+    drop_first_row_sync = True
+    dropped_row_sync = 0
     user_id = USER_ID
     email = "row-sync@test.dev"
     server_version = "DutivaInvestFixture/1"
@@ -358,6 +360,18 @@ class CoreGateway(http.server.BaseHTTPRequestHandler):
             status = error.code
         except OSError as error:
             self.answer_json(502, {"message": f"fixture upstream failure: {error}"})
+            return
+        if (
+            self.command == "POST"
+            and target_path.startswith("/rpc/invest_row_sync_write")
+            and status == 200
+            and CoreGateway.drop_first_row_sync
+        ):
+            # The server committed the write, but the caller never receives
+            # the response: the uncertainty a durable operation id exists for.
+            CoreGateway.drop_first_row_sync = False
+            CoreGateway.dropped_row_sync += 1
+            self.close_connection = True
             return
         if status >= 400:
             import sys
@@ -712,13 +726,28 @@ create trigger test_invest_postgrest_insert_pause
                     or probe_out.get("rejected") != 0
                     or probe_out.get("delete_pushed") != 1
                     or probe_out.get("delete_rejected") != 0
+                    or not probe_out.get("retried_after_lost_response")
                 ):
                     raise RuntimeError(f"Invest core probe sync counts failed: {probe_out!r}")
+                if CoreGateway.dropped_row_sync != 1:
+                    raise RuntimeError(
+                        "the committed row-sync response was not dropped before the core retry"
+                    )
                 client_state = row_tombstone_state(pg_port, probe_out["row_id"])
                 if client_state != "0|1":
                     raise RuntimeError(
                         "Invest core delete did not reach the server row/tombstone boundary: "
                         f"{client_state}"
+                    )
+                receipt_count = psql_scalar(
+                    pg_port,
+                    "select count(*) from public.invest_sync_operations "
+                    f"where user_id = '{USER_ID}' and row_id = '{probe_out['row_id']}'",
+                )
+                if receipt_count != "2":
+                    raise RuntimeError(
+                        "lost-response exact retry did not converge to one upsert receipt "
+                        f"plus one delete receipt: {receipt_count}"
                     )
             finally:
                 gateway.shutdown()
@@ -728,7 +757,7 @@ create trigger test_invest_postgrest_insert_pause
                 "invest row-sync PostgREST concurrency passed: exact retry/key conflict, "
                 "device-order and never-present races, legacy direct delete/upsert compatibility, "
                 "late/uppercase tombstones, RPC-delete/direct-create, merge/delete race, "
-                "and real-core upsert/delete round trip"
+                "and real-core lost-response retry plus upsert/delete round trip"
             )
         finally:
             docker("rm", "-f", rest_name, check=False)
