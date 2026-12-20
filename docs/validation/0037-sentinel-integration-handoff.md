@@ -2105,6 +2105,22 @@ laboratory polling: production periodic policy, service integration,
 daemon/installable supervision, secure time, production transport/custody,
 dispatch, execution, deployment and release approval remain open.
 
+## 2026-12-20 renewal service status integration
+
+Validation 0146 composes proof-bound enrollment-status polling into the
+disposable renewal service loop. Polling requires an exactly paired transport
+and caller-supplied initial/interval cadence; no production timing policy is
+invented. A durable pending renewal exact retry is reconciled before terminal
+status may stop the loop. Otherwise fully active status facts reconcile expiry
+before new renewal work, non-active control facts stop automatic renewal without
+local deletion or remediation, and transport failure does not block renewal.
+Live disposable PostgreSQL/PostgREST/Deno evidence used the service's own fresh
+status proof, completed the dropped-response exact renewal retry, proved replay
+refusal and preserved exactly three accepted replay-cache rows after service,
+manual and high-level polls. Production periodic policy, daemon/installable
+supervision, secure time, power/wake integration, production transport/custody,
+dispatch, execution, deployment and release approval remain open.
+
 ## 2026-12-20 command-work enrolled-scope binding
 
 Validation 0124 binds complete dispatcher work packages to the disposable
@@ -2440,8 +2456,9 @@ signed receipt acceptance and post-receipt redispatch refusal, and validation
 interrupted-work nonterminal-to-terminal receipt progression, validation 0137
 adds the separate disposable execution-time recheck channel, and validation
 0143 adds the deterministic enrollment-renewal scheduler step, validation
-0144 adds its disposable service-loop timing automation, and validation 0145
-adds proof-bound one-shot enrollment-status polling. They do not complete
+0144 adds its disposable service-loop timing automation, validation 0145
+adds proof-bound one-shot enrollment-status polling, and validation 0146 adds
+its caller-timed disposable service integration. They do not complete
 production/installable custody integration, production automatic transport or
 renewal scheduling policy/timers, production dispatch/execution channels,
 production rollback/uninstall, signer-pin provisioning/compromise recovery,

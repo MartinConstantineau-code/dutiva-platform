@@ -48,6 +48,11 @@ class _RenewalSchedulerLock:
         return False
 
 
+def renewal_scheduler_lock(directory):
+    """Serialize renewal/status reconciliation in one trusted private laboratory directory."""
+    return _RenewalSchedulerLock(require_private_directory(directory))
+
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     """Never follow a redirect while carrying proof-bearing renewal traffic."""
 
@@ -101,7 +106,7 @@ def run_renewal_scheduler_step(
         renewal_id_factory = uuid.uuid4
     if not callable(renewal_id_factory):
         raise ValueError('invalid renewal identity factory')
-    with _RenewalSchedulerLock(require_private_directory(directory)):
+    with renewal_scheduler_lock(directory):
         return _run_renewal_scheduler_step_locked(
             directory, submit, now, renew_before_seconds,
             proof_lifetime_seconds, renewal_id_factory)

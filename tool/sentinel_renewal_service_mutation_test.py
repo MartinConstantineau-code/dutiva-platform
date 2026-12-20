@@ -13,6 +13,7 @@ def copy_harness(directory):
     for name in (
         'sentinel_agent_lab.py',
         'sentinel_renewal_lab.py',
+        'sentinel_enrollment_status_lab.py',
         'sentinel_renewal_service_lab.py',
         'sentinel_renewal_service_lab_test.py',
     ):
@@ -85,6 +86,26 @@ def main():
         'clock_regression_allowed',
         'if previous_now is not None and now < previous_now:',
         'if False:',
+    )
+    run_case(
+        'pending_exact_retry_skipped_before_terminal_status',
+        '            if pending_exact_retry:',
+        '            if False:',
+    )
+    run_case(
+        'terminal_status_still_renews',
+        '                    if enrollment_status_blocks_renewal(enrollment_status):',
+        '                    if False:',
+    )
+    run_case(
+        'status_cadence_not_capping_wake',
+        'wait = min(wait, max(1, next_status_poll_at - now))',
+        'wait = wait',
+    )
+    run_case(
+        'scheduler_lock_removed',
+        '        with renewal_scheduler_lock(directory):',
+        '        if True:',
     )
     print('SENTINEL RENEWAL SERVICE MUTATIONS PASSED')
 

@@ -1,15 +1,19 @@
 """Enrollment-renewal service timing laboratory tests."""
 import os
 import tempfile
+import threading
 import unittest
 from datetime import datetime
 from pathlib import Path
 
 from sentinel_agent_lab import DeviceKey
+from sentinel_enrollment_status_lab import run_enrollment_status_poll
 from sentinel_renewal_service_lab import (
+    enrollment_status_blocks_renewal,
     renewal_service_wait_seconds,
     run_renewal_service,
     validate_renewal_service_timing,
+    validate_status_service_timing,
 )
 
 ORG = '00000000-0000-0000-0000-000000000001'
@@ -53,7 +57,7 @@ class RenewalServiceTests(unittest.TestCase):
             'enrolled_through': through,
         })
 
-    def service(self, submit, start, timing=None, max_iterations=10):
+    def service(self, submit, start, timing=None, max_iterations=10, **kwargs):
         now = [start]
         sleeps = []
 
@@ -73,6 +77,7 @@ class RenewalServiceTests(unittest.TestCase):
             timing or TIMING,
             random_fraction=lambda: 0,
             max_iterations=max_iterations,
+            **kwargs,
         )
         return result, sleeps, now[0]
 
@@ -159,6 +164,203 @@ class RenewalServiceTests(unittest.TestCase):
         self.assertEqual(len(seen), 3)
         self.assertEqual(seen[0], seen[1])
         self.assertEqual(seen[1], seen[2])
+
+    def status_outcome(self, proof, enrollment_state='active', organization_state='active',
+                       asset_state='active', enrolled_through=RENEWED):
+        return {
+            'status': 'enrollment_status',
+            'status_id': proof['envelope']['status_id'],
+            'enrollment_state': enrollment_state,
+            'organization_state': organization_state,
+            'asset_state': asset_state,
+            'enrolled_through': enrolled_through,
+        }
+
+    def test_status_timing_shape_pairing_and_terminal_classifier(self):
+        cadence = {'initial_seconds': 0, 'interval_seconds': 10}
+        self.assertEqual(validate_status_service_timing(cadence), cadence)
+        for replacement in (
+            {'initial_seconds': 0},
+            {**cadence, 'extra': 1},
+            {'initial_seconds': -1, 'interval_seconds': 10},
+            {'initial_seconds': 0, 'interval_seconds': 0},
+            {'initial_seconds': True, 'interval_seconds': 10},
+        ):
+            with self.assertRaises(ValueError):
+                validate_status_service_timing(replacement)
+        self.assertTrue(enrollment_status_blocks_renewal({
+            'status': 'enrollment_status',
+            'enrollment_state': 'revoked',
+            'organization_state': 'active',
+            'asset_state': 'active',
+        }))
+        self.assertFalse(enrollment_status_blocks_renewal({
+            'status': 'enrollment_status',
+            'enrollment_state': 'active',
+            'organization_state': 'active',
+            'asset_state': 'active',
+        }))
+        self.assertFalse(enrollment_status_blocks_renewal({'status': 'transport_failed'}))
+        with self.assertRaises(ValueError):
+            self.service(lambda _proof: None, epoch(THROUGH), status_submit=lambda _proof: None)
+        with self.assertRaises(ValueError):
+            self.service(lambda _proof: None, epoch(THROUGH), status_timing=cadence)
+
+    def test_active_status_advances_schedule_before_renewal(self):
+        near = '2027-01-01T00:30:00Z'
+        self.schedule(near)
+        status_proofs = []
+
+        def status_transport(proof):
+            status_proofs.append(proof)
+            return self.status_outcome(proof, enrolled_through=RENEWED)
+
+        result, sleeps, _now = self.service(
+            lambda _proof: self.fail('renewal transport used'),
+            epoch(near) - 1800,
+            max_iterations=1,
+            status_submit=status_transport,
+            status_timing={'initial_seconds': 0, 'interval_seconds': 60},
+        )
+        self.assertEqual(result['status'], 'iteration_limit')
+        self.assertEqual(result['last']['status'], 'not_due')
+        self.assertEqual(result['status_polls'], 1)
+        self.assertEqual(len(status_proofs), 1)
+        self.assertEqual(DeviceKey.enrollment_schedule(self.directory)['renewed_through'], RENEWED)
+        self.assertEqual(sleeps, [])
+
+    def test_non_active_status_stops_before_renewal_without_local_remediation(self):
+        self.schedule()
+        original = DeviceKey.enrollment_schedule(self.directory)
+        result, sleeps, _now = self.service(
+            lambda _proof: self.fail('renewal transport used'),
+            epoch(THROUGH) - 1800,
+            max_iterations=1,
+            status_submit=lambda proof: self.status_outcome(proof, enrollment_state='revoked'),
+            status_timing={'initial_seconds': 0, 'interval_seconds': 60},
+        )
+        self.assertEqual(result['status'], 'terminal')
+        self.assertEqual(result['reason'], 'enrollment_status')
+        self.assertEqual(result['iterations'], 0)
+        self.assertEqual(result['status_polls'], 1)
+        self.assertEqual(result['last_enrollment_status']['enrollment_state'], 'revoked')
+        self.assertEqual(DeviceKey.enrollment_schedule(self.directory), original)
+        self.assertEqual(sleeps, [])
+
+    def test_terminal_status_does_not_skip_pending_exact_retry_reconciliation(self):
+        self.schedule()
+        renewal_proofs = []
+
+        def renewal_transport(proof):
+            renewal_proofs.append(proof)
+            if len(renewal_proofs) == 1:
+                return None
+            return outcome(proof)
+
+        def status_transport(proof):
+            state = 'active' if len(renewal_proofs) < 2 else 'revoked'
+            return self.status_outcome(
+                proof, enrollment_state=state, enrolled_through=THROUGH)
+
+        result, sleeps, _now = self.service(
+            renewal_transport,
+            epoch(THROUGH) - 1800,
+            timing={**TIMING, 'retry_initial_seconds': 1, 'retry_max_seconds': 2},
+            max_iterations=5,
+            status_submit=status_transport,
+            status_timing={'initial_seconds': 0, 'interval_seconds': 1},
+        )
+        self.assertEqual(result['status'], 'terminal')
+        self.assertEqual(result['reason'], 'enrollment_status')
+        self.assertEqual(result['iterations'], 2)
+        self.assertEqual(result['status_polls'], 2)
+        self.assertEqual(result['last']['status'], 'renewed')
+        self.assertEqual(len(renewal_proofs), 2)
+        self.assertEqual(renewal_proofs[0], renewal_proofs[1])
+        self.assertEqual(DeviceKey.enrollment_schedule(self.directory)['renewed_through'], RENEWED)
+        self.assertEqual(sleeps, [1])
+
+    def test_status_transport_failure_does_not_block_renewal(self):
+        self.schedule()
+        result, sleeps, _now = self.service(
+            outcome,
+            epoch(THROUGH) - 1800,
+            max_iterations=1,
+            status_submit=lambda _proof: None,
+            status_timing={'initial_seconds': 0, 'interval_seconds': 60},
+        )
+        self.assertEqual(result['last']['status'], 'renewed')
+        self.assertEqual(result['last_enrollment_status']['status'], 'transport_failed')
+        self.assertEqual(result['status_polls'], 1)
+        self.assertEqual(sleeps, [])
+
+    def test_status_cadence_caps_idle_wake_and_uses_fresh_identity(self):
+        self.schedule()
+        status_proofs = []
+
+        def status_transport(proof):
+            status_proofs.append(proof)
+            return self.status_outcome(proof)
+
+        result, sleeps, _now = self.service(
+            lambda _proof: self.fail('renewal transport used'),
+            epoch(THROUGH) - 10_000,
+            timing={**TIMING, 'idle_max_seconds': 150},
+            max_iterations=3,
+            status_submit=status_transport,
+            status_timing={'initial_seconds': 5, 'interval_seconds': 2},
+        )
+        self.assertEqual(result['status'], 'iteration_limit')
+        self.assertEqual(result['status_polls'], 2)
+        self.assertEqual(sleeps, [5, 2])
+        self.assertEqual(result['next_wait_seconds'], 2)
+        self.assertEqual(len(status_proofs), 2)
+        self.assertNotEqual(
+            status_proofs[0]['envelope']['status_id'],
+            status_proofs[1]['envelope']['status_id'],
+        )
+
+    def test_status_and_renewal_share_the_scheduler_lock(self):
+        self.schedule()
+        started = threading.Event()
+        acquired = threading.Event()
+        errors = []
+
+        def nested_submit(_proof):
+            acquired.set()
+            return None
+
+        def worker():
+            started.set()
+            try:
+                run_enrollment_status_poll(
+                    self.directory, nested_submit, epoch(THROUGH) - 1800)
+            except Exception as error:  # surfaced in the main thread
+                errors.append(error)
+
+        def status_transport(proof):
+            thread = threading.Thread(target=worker)
+            thread.start()
+            self.assertTrue(started.wait(2))
+            self._lock_probe_thread = thread
+            return self.status_outcome(proof, enrolled_through=THROUGH)
+
+        def renewal_transport(proof):
+            self.assertFalse(acquired.is_set())
+            return outcome(proof)
+
+        result, _sleeps, _now = self.service(
+            renewal_transport,
+            epoch(THROUGH) - 1800,
+            max_iterations=1,
+            status_submit=status_transport,
+            status_timing={'initial_seconds': 0, 'interval_seconds': 60},
+        )
+        self.assertEqual(result['last']['status'], 'renewed')
+        self._lock_probe_thread.join(2)
+        self.assertFalse(self._lock_probe_thread.is_alive())
+        self.assertEqual(errors, [])
+        self.assertTrue(acquired.is_set())
 
     def test_stop_predicate_stops_before_transport(self):
         result = run_renewal_service(

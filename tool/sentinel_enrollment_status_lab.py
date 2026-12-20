@@ -18,7 +18,11 @@ from sentinel_agent_lab import (
     valid_status_proof,
     valid_timestamp_text,
 )
-from sentinel_renewal_lab import NoRedirect, validate_renewal_endpoint_url
+from sentinel_renewal_lab import (
+    NoRedirect,
+    renewal_scheduler_lock,
+    validate_renewal_endpoint_url,
+)
 
 MAX_STATUS_RESPONSE_BYTES = 2048
 STATUS_RESPONSE_FIELDS = (
@@ -92,25 +96,13 @@ def submit_enrollment_status_proof(url, proof, timeout=10):
     return parse_status_response(raw, proof['envelope']['status_id'])
 
 
-def run_enrollment_status_poll(
-    directory,
+def validate_enrollment_status_poll_inputs(
     submit,
     now,
-    proof_lifetime_seconds=240,
-    status_id_factory=None,
+    proof_lifetime_seconds,
+    status_id_factory,
 ):
-    """Sign and submit one fresh read-only enrollment-status poll.
-
-    A missing local enrollment reports `unenrolled`. `transport_failed` covers
-    refusal, replay, network failure and malformed transport: none proves a
-    server state, so the caller may retry later with a new proof identity. A
-    syntactically returned but conflicting/malformed outcome reports
-    `invalid_status`. Successful active responses reconcile the server-approved
-    expiry into the same monotonic local schedule record used by renewal; older
-    or duplicate timestamps cannot move it backwards. Terminal or unavailable
-    control states are returned without inventing a local deletion, recovery,
-    remediation or service-stop policy.
-    """
+    """Return the exact identity factory after validating poll inputs."""
     if not callable(submit):
         raise ValueError('invalid enrollment status transport')
     _positive_seconds(now, 'enrollment status clock')
@@ -119,6 +111,17 @@ def run_enrollment_status_poll(
         status_id_factory = uuid.uuid4
     if not callable(status_id_factory):
         raise ValueError('invalid enrollment status identity factory')
+    return status_id_factory
+
+
+def _run_enrollment_status_poll_locked(
+    directory,
+    submit,
+    now,
+    proof_lifetime_seconds,
+    status_id_factory,
+):
+    """Run one validated status poll while the lifecycle lock is held."""
     schedule = DeviceKey.enrollment_schedule(directory)
     if schedule is None:
         return {'status': 'unenrolled'}
@@ -148,3 +151,30 @@ def run_enrollment_status_poll(
             'enrolled_through': outcome['enrolled_through'],
         })
     return dict(outcome)
+
+
+def run_enrollment_status_poll(
+    directory,
+    submit,
+    now,
+    proof_lifetime_seconds=240,
+    status_id_factory=None,
+):
+    """Sign and submit one fresh read-only enrollment-status poll.
+
+    A missing local enrollment reports `unenrolled`. `transport_failed` covers
+    refusal, replay, network failure and malformed transport: none proves a
+    server state, so the caller may retry later with a new proof identity. A
+    syntactically returned but conflicting/malformed outcome reports
+    `invalid_status`. Successful active responses reconcile the server-approved
+    expiry into the same monotonic local schedule record used by renewal; older
+    or duplicate timestamps cannot move it backwards. Terminal or unavailable
+    control states are returned without inventing a local deletion, recovery,
+    remediation or service-stop policy. The complete poll is serialized with
+    renewal scheduler state in this trusted private laboratory directory.
+    """
+    status_id_factory = validate_enrollment_status_poll_inputs(
+        submit, now, proof_lifetime_seconds, status_id_factory)
+    with renewal_scheduler_lock(directory):
+        return _run_enrollment_status_poll_locked(
+            directory, submit, now, proof_lifetime_seconds, status_id_factory)

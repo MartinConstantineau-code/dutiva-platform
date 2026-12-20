@@ -697,6 +697,18 @@ def main():
                 return None
             return outcome
 
+        submitted_status_proofs = []
+
+        def service_status_transport(proof):
+            submitted_status_proofs.append(proof)
+            outcome = sentinel_enrollment_status_lab.submit_enrollment_status_proof(
+                status_url, proof)
+            if outcome is None:
+                status, body = post_json(status_url, proof)
+                raise AssertionError(
+                    f"status endpoint did not accept the service proof: {status} {body}")
+            return outcome
+
         service_now = [renewal_now]
         renewal_service_sleeps = []
 
@@ -721,9 +733,18 @@ def main():
             },
             random_fraction=lambda: 0,
             max_iterations=2,
+            status_submit=service_status_transport,
+            status_timing={"initial_seconds": 0, "interval_seconds": 60},
         )
         assert renewal_service["status"] == "iteration_limit", renewal_service
         assert renewal_service["iterations"] == 2, renewal_service
+        assert renewal_service["status_polls"] == 1, renewal_service
+        service_status = renewal_service["last_enrollment_status"]
+        assert service_status["status"] == "enrollment_status", renewal_service
+        assert service_status["enrollment_state"] == "active", renewal_service
+        assert service_status["organization_state"] == "active", renewal_service
+        assert service_status["asset_state"] == "active", renewal_service
+        assert len(submitted_status_proofs) == 1, submitted_status_proofs
         assert renewal_service_sleeps == [1], renewal_service
         assert len(submitted_renewal_proofs) == 2, submitted_renewal_proofs
         assert submitted_renewal_proofs[0] == submitted_renewal_proofs[1]
@@ -788,10 +809,10 @@ def main():
           where organization_id='{org}' and asset_id='{ROLLBACK_ASSET}'
             and enrollment_id='{ROLLBACK_ENROLLMENT}'
         """)
-        assert status_rows == "2", status_rows
+        assert status_rows == "3", status_rows
         print(
             "evidence renewal_service exact_retry=true rows=1 sleeps=1 "
-            "status_poll=true replay_refused=true "
+            "status_poll=service_integrated replay_refused=true rows=3 "
             f"renewed_through={second_renewal['renewed_through']}",
             flush=True,
         )

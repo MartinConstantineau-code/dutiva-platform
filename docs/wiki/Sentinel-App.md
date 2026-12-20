@@ -118,8 +118,15 @@ asset and the server-approved expiry. Because the read has no mutation to
 reconcile, exact replay is refused rather than replaying a stale snapshot; a
 lost response uses a newly signed proof. A successful active response advances
 the same monotonic local renewal schedule, while terminal facts do not invent
-local deletion, recovery, remediation or service-stop policy. A complete signed
-command work package is
+local deletion, recovery, remediation or service-stop policy. The disposable
+service loop can compose that primitive only through an exactly paired transport
+and caller-supplied initial/interval cadence. It reconciles any durable pending
+renewal exact retry before terminal status may stop the loop; otherwise fully
+active facts are evaluated before new renewal work, non-active control facts stop
+automatic renewal truthfully without local remediation, and status transport
+failure never blocks renewal because it proves no server state. This remains
+caller-driven laboratory timing, never production polling/fleet-spread policy.
+A complete signed command work package is
 accepted only when its exact dispatcher shape, signer/device public-key
 fingerprints, active device key and enrolled tenant/asset/enrollment scope all
 match; the signed key identity must also exactly select a tenant-scoped local
