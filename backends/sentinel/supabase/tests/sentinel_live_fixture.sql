@@ -67,6 +67,9 @@
 \ir ../migrations/0063_managed_plan_read_model.sql
 \ir ../migrations/0064_managed_review_authenticated.sql
 \ir ../migrations/0065_managed_execution_status.sql
+\ir ../migrations/0066_enrollment_expiry_verifier.sql
+\ir ../migrations/0067_receipt_rotation_exact_retry.sql
+\ir ../migrations/0068_loopback_rollback_policy.sql
 
 do $$ begin
   create role authenticator login password 'postgrest-local' noinherit;

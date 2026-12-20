@@ -138,7 +138,7 @@ describe('managed dispatch preflight endpoint', () => {
   it('claims, verifies the exact package and rechecks before answering', async () => {
     const { res, calls } = await handle(body())
     expect(res.status).toBe(200)
-    expect(await res.json()).toEqual({ status: 'verified_at_recheck', command_id: command })
+    expect(await res.json()).toEqual({ status: 'verified_at_recheck', command_id: command, work })
     expect(calls.map((call) => call.url.split('/rpc/')[1])).toEqual([
       'sentinel_managed_begin_dispatch',
       'sentinel_managed_dispatch_work',

@@ -187,7 +187,7 @@ export async function handleManagedDispatch(
   if (recheck.data === 'refused' || recheck.data === null) return fail('refused', 422)
   if (recheck.data !== 'ready') return fail('verifier_unavailable', 503)
 
-  return json({ status: 'verified_at_recheck', command_id: command })
+  return json({ status: 'verified_at_recheck', command_id: command, work })
 }
 
 export function createManagedDispatchHandler(

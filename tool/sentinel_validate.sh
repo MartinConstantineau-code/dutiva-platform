@@ -39,8 +39,8 @@ PYDEP
 import unittest
 from sentinel_linux_firewall_lab import NativeLab
 result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(NativeLab))
-if not result.wasSuccessful() or result.skipped or result.testsRun != 11:
-    raise SystemExit('Native firewall gate did not execute and pass all eleven tests')
+if not result.wasSuccessful() or result.skipped or result.testsRun != 18:
+    raise SystemExit('Native firewall gate did not execute and pass all eighteen tests')
 PY
     ;;
   local)

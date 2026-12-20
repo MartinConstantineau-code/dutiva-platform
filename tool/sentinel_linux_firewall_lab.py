@@ -705,6 +705,23 @@ def signed_work_child(parent, directory, work_path, now):
     print(result['command_digest'])
 
 
+def signed_rollback_prepared_child(parent, directory, work_path, now):
+    """Prepare exact laboratory drop state directly, then execute signed rollback."""
+    isolated(parent)
+    run('ip', 'link', 'set', 'lo', 'up')
+    with open(work_path, encoding='utf-8') as file:
+        work = json.load(file)
+    from sentinel_agent_lab import parse_loopback_firewall_parameters
+    operation = parse_loopback_firewall_parameters(
+        work['envelope']['capability'], work['envelope']['policy_version'],
+        work['parameters_hex'])
+    if operation is None or operation['operation'] != 'loopback_service_drop_rollback':
+        raise RuntimeError('prepared rollback fixture did not parse')
+    validated_apply(managed_drop_script(operation['service_port'], operation['management_port']))
+    result = execute_signed_loopback_work(directory, work, int(now), parent)
+    print(result['command_digest'])
+
+
 def signed_rollback_chain_child(parent, directory, drop_work_path, rollback_work_path, now):
     """Apply then roll back exact signed policy in one persistent laboratory namespace."""
     isolated(parent)
@@ -1623,6 +1640,9 @@ if __name__ == '__main__':
     elif len(sys.argv) == 7 and sys.argv[1] == '--signed-interruption-child':
         signed_interruption_child(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5],
                                   sys.argv[6])
+    elif len(sys.argv) == 6 and sys.argv[1] == '--signed-rollback-prepared-child':
+        signed_rollback_prepared_child(sys.argv[2], sys.argv[3], sys.argv[4],
+                                       sys.argv[5])
     elif len(sys.argv) == 7 and sys.argv[1] == '--signed-rollback-chain-child':
         signed_rollback_chain_child(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5],
                                     sys.argv[6])

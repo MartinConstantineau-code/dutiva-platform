@@ -38,6 +38,20 @@ class SentinelMigrationContractTest(unittest.TestCase):
                     failures.append(f"{path.name}:{number}: transaction control")
         self.assertEqual([], failures)
 
+    def test_sql_validation_harnesses_apply_every_migration(self):
+        tests = ROOT / "backends" / "sentinel" / "supabase" / "tests"
+        harnesses = (
+            tests / "sentinel_test.sql",
+            tests / "sentinel_live_fixture.sql",
+        )
+        missing = []
+        for harness in harnesses:
+            text = harness.read_text()
+            for migration in sorted(MIGRATIONS.glob("*.sql")):
+                if f"\ir ../migrations/{migration.name}" not in text:
+                    missing.append(f"{harness.name}: {migration.name}")
+        self.assertEqual([], missing)
+
     def test_migrations_have_no_pipeline_incompatible_statements(self):
         failures = []
         for path in sorted(MIGRATIONS.glob("*.sql")):

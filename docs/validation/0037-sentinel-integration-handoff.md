@@ -2172,6 +2172,20 @@ uninstall, agent removal, complete host-firewall classification, production
 transport/custody/execution, independent remote verification and release
 approval remain open.
 
+## 2026-12-20 disposable dispatcher transport
+
+Validation 0132 makes the non-deployed dispatcher-preflight endpoint return the
+exact signed work package only after its existing claim, cryptographic
+validation and immediate authority recheck, and adds a bounded disposable
+transport client that never follows redirects while carrying the internal
+service secret. Live disposable PostgreSQL/PostgREST/Deno evidence carried one
+version-2 rollback package into the POSIX agent laboratory, executed it inside
+the isolated namespace, preserved one exact dispatch claim across transport
+retry and refused duplicate execution. The shared secret is only internal
+caller authentication. This is not production transport, service identity,
+execution-channel routing, TLS/deployment evidence or authority at a later
+execution instant.
+
 ## Gate A — repositories and runners
 
 Obtain backend Developer access with permission to create a branch and MR,
@@ -2259,7 +2273,9 @@ The following are blockers, not future optional polish:
    `ready` is only a serialized database check at that instant. Migration 0038
    and the non-deployed preflight endpoint now validate the required claim,
    exact work-package verification and immediate recheck ordering in disposable
-   integration, plus a distributed dispatcher defensive ceiling. Still
+   integration, plus a distributed dispatcher defensive ceiling. Validation 0132
+   adds one bounded disposable internal transport client and live proof that the
+   endpoint's exact signed work package reaches the laboratory agent. Still
    required: rollout budgets, production audit-archival credentials,
    scheduling, immutable transport and retention surfaces, production
    dispatcher credentials/service identity, an execution-channel routing
@@ -2350,8 +2366,10 @@ adds signed-work interruption recovery and power-loss-model truthfulness in
 the disposable namespace. Validation 0128 adds local tenant-scoped signer-pin
 enforcement for command-work acceptance, validation 0129 adds monotonic
 local signer revocation while preserving exact evidence reconciliation without
-new execution authority, and validation 0131 adds disposable signed exact
-loopback rollback/recovery evidence. They do not
+new execution authority, validation 0131 adds disposable signed exact
+loopback rollback/recovery evidence, and validation 0132 adds authenticated
+disposable dispatcher transport of that exact signed work package into the
+laboratory agent. They do not
 complete production/installable custody integration, automatic transport or
 renewal scheduling policy/timers, production dispatch/execution channels,
 production rollback/uninstall, signer-pin provisioning/compromise recovery,

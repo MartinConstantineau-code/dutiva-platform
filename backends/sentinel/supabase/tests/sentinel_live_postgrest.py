@@ -21,9 +21,16 @@ import time
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from datetime import datetime, timedelta, timezone
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
 ROOT = Path(__file__).resolve().parents[4]
 TESTS = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "tool"))
+from sentinel_agent_lab import DeviceKey, Journal, write_private_atomic  # noqa: E402
+import sentinel_dispatch_lab  # noqa: E402
 PG = "dutiva-sentinel-live-pg"
 REST = "dutiva-sentinel-live-rest"
 JWT_SECRET = "disposable-sentinel-live-secret-32b"
@@ -35,6 +42,13 @@ PLAN_APPROVED = "00000000-0000-0000-0000-0000000000c1"
 PLAN_PENDING = "00000000-0000-0000-0000-0000000000c2"
 APPROVAL = "00000000-0000-0000-0000-0000000000d1"
 FOREIGN_USER = "00000000-0000-0000-0000-000000000009"
+ROLLBACK_ASSET = "00000000-0000-0000-0000-0000000000b2"
+ROLLBACK_ENROLLMENT = "00000000-0000-0000-0000-0000000000e2"
+ROLLBACK_GRANT = "00000000-0000-0000-0000-0000000000b3"
+ROLLBACK_PLAN = "00000000-0000-0000-0000-0000000000c3"
+ROLLBACK_APPROVAL = "00000000-0000-0000-0000-0000000000d2"
+ROLLBACK_COMMAND = "00000000-0000-0000-0000-0000000000c4"
+DISPATCH_SECRET = "disposable-dispatch-secret"
 
 
 def free_port():
@@ -45,6 +59,8 @@ def free_port():
 
 REST_PORT = free_port()
 PROXY_PORT = free_port()
+DISPATCH_PORT = free_port()
+DENO = Path(shutil.which("deno") or "/home/ubuntu/toolchain/deno/deno")
 
 
 class SupabaseShapeProxy(BaseHTTPRequestHandler):
@@ -136,10 +152,10 @@ def member_jwt():
     return jwt("authenticated", USER)
 
 
-def firewall_payload(service, management):
+def firewall_payload(service, management, operation="loopback_service_drop"):
     return (
         "DUTIVA-SENTINEL-HOST-FIREWALL-V1\n"
-        "loopback_service_drop\n"
+        f"{operation}\n"
         f"service_port={service}\n"
         f"management_port={management}\n"
     ).encode()
@@ -186,6 +202,66 @@ def psql_scalar(port, sql):
     ], env=env, text=True).strip()
 
 
+def canonical_command(envelope):
+    order = (
+        "key_id", "command_id", "tenant_id", "asset_id", "enrollment_id",
+        "actor_id", "grant_id", "approval_id", "capability", "policy_version",
+        "parameters_sha256", "issued_at", "expires_at",
+    )
+    return (
+        "DUTIVA-SENTINEL-COMMAND-V1\n"
+        + "\n".join(envelope[field] for field in order) + "\n"
+    ).encode("ascii")
+
+
+def postgres_time(seconds):
+    return datetime.fromtimestamp(seconds, timezone.utc).isoformat()
+
+
+def copy_dispatch_function(tmpdir):
+    source = ROOT / "backends" / "sentinel" / "supabase" / "functions"
+    target = tmpdir / "functions"
+    shutil.copytree(source / "_shared", target / "_shared")
+    shutil.copytree(source / "sentinel-managed-dispatch", target / "sentinel-managed-dispatch")
+    index = target / "sentinel-managed-dispatch" / "index.ts"
+    index.write_text(index.read_text().replace(
+        "Deno.serve(async (req)",
+        f"Deno.serve({{ hostname: '127.0.0.1', port: {DISPATCH_PORT} }}, async (req)",
+        1,
+    ))
+    return target
+
+
+def start_dispatch_function(directory, log):
+    env = os.environ.copy()
+    env.update({
+        "SUPABASE_REST_URL": f"http://127.0.0.1:{REST_PORT}",
+        "SENTINEL_DISPATCHER_JWT": jwt("sentinel_dispatcher"),
+        "SENTINEL_DISPATCH_SECRET": DISPATCH_SECRET,
+        "SENTINEL_DISPATCH_RATE_LIMIT_PER_MINUTE": "20",
+    })
+    handle = open(log, "wb")
+    return subprocess.Popen(
+        [str(DENO), "run", "--allow-all", "index.ts"],
+        cwd=directory / "sentinel-managed-dispatch",
+        env=env,
+        stdout=handle,
+        stderr=subprocess.STDOUT,
+    )
+
+
+def wait_port(port, label, process, log):
+    for _ in range(100):
+        if process.poll() is not None:
+            raise RuntimeError(f"{label} exited early\n{Path(log).read_text(errors='replace')}")
+        try:
+            with socket.create_connection(("127.0.0.1", port), timeout=0.2):
+                return
+        except OSError:
+            time.sleep(0.1)
+    raise RuntimeError(f"{label} did not listen\n{Path(log).read_text(errors='replace')}")
+
+
 def cargo_test(test_name, env):
     cargo = shutil.which("cargo") or "/home/ubuntu/.cargo/bin/cargo"
     result = subprocess.run([
@@ -201,6 +277,7 @@ def main():
     subprocess.run(["docker", "rm", "-f", PG], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     subprocess.run(["docker", "rm", "-f", REST], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     proxy = None
+    dispatch_process = None
     tempdir = Path(tempfile.mkdtemp(prefix="sentinel-live-core-"))
     try:
         docker("run", "--rm", "-d", "--name", PG, "-e", "POSTGRES_PASSWORD=test",
@@ -331,6 +408,167 @@ def main():
         }, jwt("authenticated", FOREIGN_USER))
         assert foreign_pause_status is None, foreign_pause_status
         print("SENTINEL LIVE MANAGED EXECUTION PAUSE PASSED")
+
+        print("drill: authenticated dispatcher transport rollback", flush=True)
+        agent_dir = tempdir / "agent"
+        agent_dir.mkdir(mode=0o700)
+        agent_dir.chmod(0o700)
+        device_key = DeviceKey.load_or_create(agent_dir)
+        enrolled_through = (
+            datetime.now(timezone.utc).replace(microsecond=0) + timedelta(days=29)
+        ).isoformat().replace("+00:00", "Z")
+        DeviceKey.record_enrollment_schedule(agent_dir, org, ROLLBACK_ASSET, {
+            "status": "enrolled",
+            "enrollment_id": ROLLBACK_ENROLLMENT,
+            "enrolled_through": enrolled_through,
+        })
+        signer_private = Ed25519PrivateKey.generate()
+        signer_public = signer_private.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw).hex()
+        signer_fingerprint = hashlib.sha256(bytes.fromhex(signer_public)).hexdigest()
+        signer_key_id = "live-release-signer"
+        DeviceKey.record_signer_trust(
+            agent_dir, org, signer_key_id, signer_public, signer_fingerprint)
+        rollback_payload = firewall_payload(
+            46511, 46512, operation="loopback_service_drop_rollback")
+        rollback_hex = rollback_payload.hex()
+        rollback_digest = hashlib.sha256(rollback_payload).hexdigest()
+        psql(pg_port, f"""
+          insert into public.sentinel_assets (id,organization_id,kind,identifier,created_by)
+          values ('{ROLLBACK_ASSET}','{org}','host','198.51.100.95','{USER}');
+          insert into public.sentinel_managed_enrollments
+            (id,organization_id,asset_id,key_fingerprint,public_key_hex,enrolled_by,created_at,expires_at)
+          values ('{ROLLBACK_ENROLLMENT}','{org}','{ROLLBACK_ASSET}',
+            '{device_key.key_fingerprint}','{device_key.public_key_hex}',
+            '{USER}',now()-interval '1 minute',now()+interval '29 days');
+          insert into public.sentinel_managed_signer_keys
+            (organization_id,key_id,public_key_hex,key_fingerprint)
+          values ('{org}','{signer_key_id}','{signer_public}','{signer_fingerprint}');
+          insert into public.sentinel_managed_grants
+            (id,organization_id,asset_id,enrollment_id,actor_id,granted_by,
+             capability,policy_version,created_at,expires_at)
+          values ('{ROLLBACK_GRANT}','{org}','{ROLLBACK_ASSET}','{ROLLBACK_ENROLLMENT}',
+            '{USER}','{USER}','host_firewall',2,now()-interval '1 minute',now()+interval '30 minutes');
+          insert into public.sentinel_managed_plans
+            (id,organization_id,asset_id,enrollment_id,grant_id,actor_id,
+             capability,policy_version,parameters,parameters_digest,created_at,expires_at)
+          values ('{ROLLBACK_PLAN}','{org}','{ROLLBACK_ASSET}','{ROLLBACK_ENROLLMENT}',
+            '{ROLLBACK_GRANT}','{USER}','host_firewall',2,decode('{rollback_hex}','hex'),
+            '{rollback_digest}',now()-interval '50 seconds',now()+interval '20 minutes');
+          insert into public.sentinel_managed_approvals
+            (id,organization_id,asset_id,enrollment_id,plan_id,approved_by,created_at,expires_at)
+          values ('{ROLLBACK_APPROVAL}','{org}','{ROLLBACK_ASSET}','{ROLLBACK_ENROLLMENT}',
+            '{ROLLBACK_PLAN}','{USER}',now()-interval '40 seconds',now()+interval '10 minutes');
+          insert into public.sentinel_managed_review_reservations
+            (organization_id,plan_id,actor_id,parameters_digest,reserved_at)
+          values ('{org}','{ROLLBACK_PLAN}','{USER}','{rollback_digest}',now()-interval '30 seconds');
+        """)
+        issued = int(time.time()) - 1
+        expires = issued + 240
+        envelope = {
+            "key_id": signer_key_id,
+            "command_id": ROLLBACK_COMMAND,
+            "tenant_id": org,
+            "asset_id": ROLLBACK_ASSET,
+            "enrollment_id": ROLLBACK_ENROLLMENT,
+            "actor_id": USER,
+            "grant_id": ROLLBACK_GRANT,
+            "approval_id": ROLLBACK_APPROVAL,
+            "capability": "host_firewall",
+            "policy_version": "2",
+            "parameters_sha256": rollback_digest,
+            "issued_at": str(issued),
+            "expires_at": str(expires),
+        }
+        canonical = canonical_command(envelope)
+        command_digest = hashlib.sha256(canonical).hexdigest()
+        signature = signer_private.sign(canonical).hex()
+        admitted = rpc("sentinel_managed_admit_command", {
+            "p_org": org,
+            "p_plan": ROLLBACK_PLAN,
+            "p_command": ROLLBACK_COMMAND,
+            "p_asset": ROLLBACK_ASSET,
+            "p_enrollment": ROLLBACK_ENROLLMENT,
+            "p_actor": USER,
+            "p_grant": ROLLBACK_GRANT,
+            "p_approval": ROLLBACK_APPROVAL,
+            "p_capability": "host_firewall",
+            "p_policy_version": 2,
+            "p_parameters_digest": rollback_digest,
+            "p_signer_key_id": signer_key_id,
+            "p_nonce": command_digest,
+            "p_command_digest": command_digest,
+            "p_signature_hex": signature,
+            "p_signer_key_fingerprint": signer_fingerprint,
+            "p_issued_at": postgres_time(issued),
+            "p_expires_at": postgres_time(expires),
+        }, jwt("sentinel_command_verifier"))
+        assert admitted == ROLLBACK_COMMAND, admitted
+
+        functions = copy_dispatch_function(tempdir)
+        dispatch_log = tempdir / "managed-dispatch.log"
+        dispatch_process = start_dispatch_function(functions, dispatch_log)
+        wait_port(DISPATCH_PORT, "sentinel-managed-dispatch", dispatch_process, dispatch_log)
+        dispatch_url = f"http://127.0.0.1:{DISPATCH_PORT}/"
+        refused = sentinel_dispatch_lab.fetch_verified_work(
+            dispatch_url, "wrong-secret", org, ROLLBACK_COMMAND)
+        assert refused is None, refused
+        claims_before = psql_scalar(pg_port, f"""
+          select count(*) from public.sentinel_managed_dispatch_claims
+          where organization_id='{org}' and command_id='{ROLLBACK_COMMAND}'
+        """)
+        assert claims_before == "0", claims_before
+        work = sentinel_dispatch_lab.fetch_verified_work(
+            dispatch_url, DISPATCH_SECRET, org, ROLLBACK_COMMAND)
+        expected_work = {
+            "envelope": envelope,
+            "signature_hex": signature,
+            "parameters_hex": rollback_hex,
+            "device_public_key_hex": device_key.public_key_hex,
+            "device_key_fingerprint": device_key.key_fingerprint,
+            "signer_public_key_hex": signer_public,
+            "signer_key_fingerprint": signer_fingerprint,
+        }
+        assert work == expected_work, (work, expected_work)
+        exact_retry = sentinel_dispatch_lab.fetch_verified_work(
+            dispatch_url, DISPATCH_SECRET, org, ROLLBACK_COMMAND)
+        assert exact_retry == work, exact_retry
+        claims_after = psql_scalar(pg_port, f"""
+          select count(*) from public.sentinel_managed_dispatch_claims
+          where organization_id='{org}' and command_id='{ROLLBACK_COMMAND}'
+        """)
+        assert claims_after == "1", claims_after
+
+        work_path = agent_dir / "rollback-work.json"
+        write_private_atomic(work_path, json.dumps(work, separators=(",", ":")).encode())
+        parent_namespace = os.readlink("/proc/self/ns/net")
+        execute_now = int(time.time())
+        executed = subprocess.run([
+            "unshare", "-Urn", sys.executable,
+            str(ROOT / "tool" / "sentinel_linux_firewall_lab.py"),
+            "--signed-rollback-prepared-child", parent_namespace, str(agent_dir),
+            str(work_path), str(execute_now),
+        ], capture_output=True, text=True, timeout=30)
+        assert executed.returncode == 0, executed.stdout + executed.stderr
+        assert executed.stdout.strip() == command_digest, executed.stdout
+        assert Journal(agent_dir).state(ROLLBACK_COMMAND) == "observed"
+        duplicate = subprocess.run([
+            "unshare", "-Urn", sys.executable,
+            str(ROOT / "tool" / "sentinel_linux_firewall_lab.py"),
+            "--signed-work-child", parent_namespace, str(agent_dir),
+            str(work_path), str(execute_now),
+        ], capture_output=True, text=True, timeout=30)
+        assert duplicate.returncode != 0, duplicate.stdout + duplicate.stderr
+        assert "exact retry is not execution permission" in duplicate.stderr, duplicate.stderr
+        reconciled = DeviceKey.accept_command_work(agent_dir, work, expires + 1)
+        assert reconciled["status"] == "exact_retry", reconciled
+        assert reconciled["state"] == "observed", reconciled
+        print(
+            "evidence dispatch_transport rollback_observed=true exact_claim_rows=1 "
+            "duplicate_execution_refused=true",
+            flush=True,
+        )
+        print("SENTINEL LIVE DISPATCH TRANSPORT PASSED")
+
         second = cargo_test("sentinel_live_managed_enrollment_revocation", test_env)
         print(second, end="")
         if "SENTINEL_LIVE_REVOCATION_PASSED" not in second:
@@ -450,6 +688,13 @@ def main():
         assert "row(s) verified" in verified.stdout, verified.stdout
         print("SENTINEL LIVE POSTGREST CORE PASSED")
     finally:
+        if dispatch_process is not None:
+            dispatch_process.terminate()
+            try:
+                dispatch_process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                dispatch_process.kill()
+                dispatch_process.wait(timeout=5)
         if proxy is not None:
             proxy.shutdown()
             proxy.server_close()

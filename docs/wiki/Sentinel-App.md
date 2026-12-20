@@ -110,6 +110,14 @@ reconcile only as exact evidence through `allow_new=False`, never as execution
 authority. Signed/authenticated revocation artifacts, their distribution,
 initial pin provisioning, rotation distribution and complete compromise
 recovery remain unresolved.
+The disposable dispatcher transport client performs one bounded POST with the
+internal service secret, never follows a redirect while carrying it, accepts
+only one exact `verified_at_recheck` response for the requested organization
+and command, and requires the exact work/envelope field shape. Its output is
+only transport input for the agent's independent scope, signer-pin,
+cryptographic and replay checks. That shared secret authenticates only the laboratory internal
+caller; it is not device identity, customer authorization or execution
+permission.
 In the disposable Linux laboratory only, a first-begin signed loopback-firewall
 package can be parsed against the exact registered forward-drop policy and
 applied to real nftables state inside a new isolated network namespace; exact
@@ -224,9 +232,11 @@ rotation-overlap secret. The dispatcher preflight uses the isolated
 distributed dispatcher ceiling, claims or reconciles one command, validates
 the exact work package and key fingerprints, verifies its canonical
 signature/payload/freshness, then rechecks authority immediately before
-answering `verified_at_recheck`. That response carries no parameters,
-signature or device keys and is evidence only about the recheck instant, never
-network dispatch or execution. The audit-export endpoint uses the exporter JWT
+answering `verified_at_recheck` with the exact signed work package. The
+response carries parameters, signature and public keys only because the
+dispatcher must transport them; `verified_at_recheck` remains evidence only
+about the serialized recheck instant, never network dispatch, execution or
+authority at a later execution instant. The audit-export endpoint uses the exporter JWT
 and isolated distributed audit-export ceiling, validates the exact bounded
 request and export-page shape, writes or reconciles a retry-safe completeness
 anchor when explicitly requested on a retrieval, and returns one page through
