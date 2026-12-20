@@ -306,6 +306,9 @@ def write_signed_loopback_work_fixture(directory, command_id, service_port, mana
         'signer_public_key_hex': signer_public,
         'signer_key_fingerprint': hashlib.sha256(bytes.fromhex(signer_public)).hexdigest(),
     }
+    DeviceKey.record_signer_trust(
+        directory, organization, envelope['key_id'], signer_public,
+        hashlib.sha256(bytes.fromhex(signer_public)).hexdigest())
     work_path = directory / 'command-work.json'
     work_path.write_text(json.dumps(work), encoding='utf-8')
     return work, canonical, work_path

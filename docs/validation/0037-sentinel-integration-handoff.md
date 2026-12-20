@@ -2069,8 +2069,8 @@ disposable PostgreSQL/PostgREST/Deno command chain produced one work package
 after preflight/recheck; the agent began it once, reconciled exact retry and
 refused a correctly fingerprinted wrong-device substitution. This remains local
 intent only. There is still no authenticated production transport, execution-time
-server revalidation integrated into an execution channel, independent signer
-pinning/compromise recovery, command execution, receipts for executed work,
+server revalidation integrated into an execution channel, signer-pin provisioning/
+compromise recovery, command execution, receipts for executed work,
 independent host verification, production custody, installable-agent integration,
 deployment or release approval.
 
@@ -2123,6 +2123,21 @@ refused. Signed receipts are prepared from those journal outcomes. This is
 still not production host power-loss evidence, production supervision,
 managed rollback/uninstall, independent remote verification, production
 transport or release approval.
+
+## 2026-12-20 local signer-trust pinning
+
+Validation 0128 fixes the reproduced self-authorizing package defect: a
+correctly fingerprinted substituted signer previously reached `begun`. The
+disposable agent now keeps strict owner-only tenant-scoped public signer pins
+and requires the work package's key identity, public key and fingerprint to
+match one exactly before canonical verification can create replay intent.
+Exact pin recording converges, key overwrite and fingerprint rebinding are
+refused, and malformed/cross-tenant/missing trust fails closed. Disposable
+live command-chain evidence reran successfully with the pin provisioned in
+the laboratory. This is only the local enforcement primitive: initial pin
+provisioning authority, rotation distribution, signer compromise recovery,
+production transport/custody/execution, independent verification and release
+approval remain open.
 
 ## Gate A — repositories and runners
 
@@ -2298,12 +2313,13 @@ isolated native laboratory. Validation 0126 adds truthful disposable executor
 outcomes, durable signed receipt exact retry, nonterminal-to-terminal receipt
 progression and post-rotation exact receipt reconciliation. Validation 0127
 adds signed-work interruption recovery and power-loss-model truthfulness in
-the disposable namespace. They do not
+the disposable namespace. Validation 0128 adds local tenant-scoped signer-pin
+enforcement for command-work acceptance. They do not
 complete production/installable custody integration, automatic transport or
 renewal scheduling policy/timers, production dispatch/execution channels,
-rollback/uninstall,
-independent host verification, production key custody,
-production archival credentials/scheduling/transport, large-archive streaming,
+rollback/uninstall, signer-pin provisioning/compromise recovery, independent
+host verification, production key custody, production archival
+credentials/scheduling/transport, large-archive streaming,
 managed enrollment execution, operator/native uninstall or offboarding
 recovery, signed updates or the physical/browser matrix. Connect independent
 verification to existing finding rules without changing the read-only probe

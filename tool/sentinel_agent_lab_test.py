@@ -725,6 +725,10 @@ class AgentTests(unittest.TestCase):
         envelope, payload_hex, signature_hex, signer_public = signed_command(
             b'DUTIVA-SENTINEL-HOST-FIREWALL-V1\nfixture\n')
         key = DeviceKey.load_or_create(self.directory)
+        signer_fingerprint = hashlib.sha256(bytes.fromhex(signer_public)).hexdigest()
+        DeviceKey.record_signer_trust(
+            self.directory, envelope['tenant_id'], envelope['key_id'],
+            signer_public, signer_fingerprint)
         return envelope, {
             'envelope': envelope,
             'signature_hex': signature_hex,
@@ -732,7 +736,7 @@ class AgentTests(unittest.TestCase):
             'device_public_key_hex': key.public_key_hex,
             'device_key_fingerprint': key.key_fingerprint,
             'signer_public_key_hex': signer_public,
-            'signer_key_fingerprint': hashlib.sha256(bytes.fromhex(signer_public)).hexdigest(),
+            'signer_key_fingerprint': signer_fingerprint,
         }
 
     def record_command_schedule(self, envelope):
@@ -780,6 +784,93 @@ class AgentTests(unittest.TestCase):
             sentinel_agent_lab.parse_loopback_firewall_parameters('disk_encryption', '1', valid))
         self.assertIsNone(
             sentinel_agent_lab.parse_loopback_firewall_parameters('host_firewall', '2', valid))
+
+    def test_signer_trust_state_is_exact_durable_and_refuses_conflicts(self):
+        first_private = Ed25519PrivateKey.from_private_bytes(bytes([21]) * 32)
+        second_private = Ed25519PrivateKey.from_private_bytes(bytes([22]) * 32)
+        first_public = first_private.public_key().public_bytes_raw().hex()
+        second_public = second_private.public_key().public_bytes_raw().hex()
+        first_fp = hashlib.sha256(bytes.fromhex(first_public)).hexdigest()
+        second_fp = hashlib.sha256(bytes.fromhex(second_public)).hexdigest()
+        tenant = '00000000-0000-0000-0000-000000000001'
+        state = DeviceKey.record_signer_trust(
+            self.directory, tenant, 'primary-signer', first_public, first_fp)
+        self.assertEqual(DeviceKey.record_signer_trust(
+            self.directory, tenant, 'primary-signer', first_public, first_fp), state)
+        self.assertEqual(DeviceKey.signer_trust(self.directory), state)
+        path = self.directory / 'sentinel-managed-signer-trust'
+        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        with self.assertRaises(RuntimeError):
+            DeviceKey.record_signer_trust(
+                self.directory, tenant, 'primary-signer', second_public, second_fp)
+        with self.assertRaises(RuntimeError):
+            DeviceKey.record_signer_trust(
+                self.directory, tenant, 'rebound-signer', first_public, first_fp)
+        with self.assertRaises(RuntimeError):
+            DeviceKey.record_signer_trust(
+                self.directory, '00000000-0000-0000-0000-000000000099',
+                'other-signer', second_public, second_fp)
+        for arguments in (
+            (tenant, 'primary-signer', first_public, '0' * 64),
+            ('not-a-uuid', 'other-signer', second_public, second_fp),
+            (tenant, 'bad key', second_public, second_fp),
+            (tenant, 'other-signer', second_public[:-2], second_fp),
+        ):
+            with self.assertRaises(ValueError):
+                DeviceKey.record_signer_trust(self.directory, *arguments)
+        expanded = DeviceKey.record_signer_trust(
+            self.directory, tenant, 'secondary-signer', second_public, second_fp)
+        self.assertEqual(len(expanded['signers']), 2)
+        self.assertEqual(DeviceKey.signer_trust(self.directory), expanded)
+
+        original = path.read_bytes()
+        parsed = json.loads(original.decode('utf-8'))
+        parsed['signers'][0]['key_fingerprint'] = '0' * 64
+        path.write_text(json.dumps(parsed, sort_keys=True, separators=(',', ':')) + '\n', encoding='utf-8')
+        path.chmod(0o600)
+        with self.assertRaises(RuntimeError):
+            DeviceKey.signer_trust(self.directory)
+        path.write_bytes(original)
+        path.chmod(0o640)
+        with self.assertRaises(RuntimeError):
+            DeviceKey.signer_trust(self.directory)
+        path.chmod(0o600)
+        self.assertEqual(DeviceKey.signer_trust(self.directory), expanded)
+
+    def test_command_work_refuses_substituted_or_unpinned_signer(self):
+        envelope, work = self.command_work_fixture()
+        self.record_command_schedule(envelope)
+        trust_path = self.directory / 'sentinel-managed-signer-trust'
+        pinned = trust_path.read_bytes()
+        trust_path.unlink()
+        self.assertIsNone(DeviceKey.accept_command_work(self.directory, work, 1100))
+        trust_path.write_bytes(pinned)
+        trust_path.chmod(0o600)
+
+        evil_private = Ed25519PrivateKey.from_private_bytes(bytes([9]) * 32)
+        evil_public = evil_private.public_key().public_bytes_raw().hex()
+        canonical = (
+            'DUTIVA-SENTINEL-COMMAND-V1\n'
+            + '\n'.join(envelope[field] for field in COMMAND_ORDER) + '\n'
+        ).encode('ascii')
+        substituted = dict(work)
+        substituted['envelope'] = dict(envelope)
+        substituted['signature_hex'] = evil_private.sign(canonical).hex()
+        substituted['signer_public_key_hex'] = evil_public
+        substituted['signer_key_fingerprint'] = hashlib.sha256(bytes.fromhex(evil_public)).hexdigest()
+        self.assertIsNone(DeviceKey.accept_command_work(self.directory, substituted, 1100))
+        self.assertIsNone(Journal(self.directory).state(envelope['command_id']))
+
+        trust_state = json.loads(trust_path.read_text(encoding='utf-8'))
+        trust_state['tenant_id'] = '00000000-0000-0000-0000-000000000099'
+        original_trust = trust_path.read_bytes()
+        trust_path.write_text(json.dumps(trust_state, sort_keys=True, separators=(',', ':')) + '\n', encoding='utf-8')
+        trust_path.chmod(0o600)
+        self.assertIsNone(DeviceKey.accept_command_work(self.directory, work, 1100))
+        trust_path.write_bytes(original_trust)
+        trust_path.chmod(0o600)
+        begun = DeviceKey.accept_command_work(self.directory, work, 1100)
+        self.assertEqual(begun['status'], 'begun')
 
     def test_command_work_binds_enrollment_device_and_replay_state(self):
         envelope, work = self.command_work_fixture()

@@ -3,7 +3,8 @@
 No production command execution, network transport or service installation.
 POSIX private-directory journal, disposable device-key signing, crash-aware
 rotation/renewal retry state, local renewal schedule input and signed-command
-work-package verification/replay binding only in this module; the separate
+work-package verification/replay binding and local signer-trust pinning only in
+this module; the separate
 disposable Linux firewall laboratory performs confined kernel execution proof.
 Production keychain custody and Windows storage are not implemented. A signed
 receipt is a device-attributed report, never independent proof that a host
@@ -97,7 +98,9 @@ TIMESTAMP_TZ = re.compile(
 RENEWAL_STATE_VERSION = 'DUTIVA-SENTINEL-RENEWAL-STATE-V1'
 RECEIPT_STATE_VERSION = 'DUTIVA-SENTINEL-RECEIPT-STATE-V1'
 ENROLLMENT_SCHEDULE_VERSION = 'DUTIVA-SENTINEL-ENROLLMENT-SCHEDULE-V1'
+SIGNER_TRUST_VERSION = 'DUTIVA-SENTINEL-SIGNER-TRUST-V1'
 MAX_ENROLLMENT_SCHEDULE_BYTES = 2048
+MAX_SIGNER_TRUST_BYTES = 8192
 HEXEVEN = re.compile(r'(?:[0-9a-f]{2})*\Z')
 
 
@@ -201,6 +204,24 @@ def clean_enrollment_temporary_files(directory):
         fsync_directory(directory)
 
 
+def clean_signer_trust_temporary_files(directory):
+    """Remove orphaned signer-trust temp files while locked."""
+    prefix = '.sentinel-managed-signer-trust.'
+    removed = False
+    for child in directory.iterdir():
+        if not child.name.startswith(prefix):
+            continue
+        try:
+            info = child.lstat()
+            if stat.S_ISREG(info.st_mode) and info.st_uid == os.getuid():
+                child.unlink()
+                removed = True
+        except FileNotFoundError:
+            pass
+    if removed:
+        fsync_directory(directory)
+
+
 def clean_renewal_temporary_files(directory):
     """Remove orphaned renewal temp files while the directory lock is held."""
     prefix = '.device-ed25519.renewal.'
@@ -255,6 +276,38 @@ def exact_hex(value, length):
     """Return True for one exact-length lowercase hexadecimal string."""
     return (isinstance(value, str) and len(value) == length
             and HEXEVEN.fullmatch(value) is not None)
+
+
+def valid_signer_trust(state):
+    """Return True only for exact local signer trust-anchor state."""
+    if not isinstance(state, dict) or len(state) != 3:
+        return False
+    if state.get('version') != SIGNER_TRUST_VERSION:
+        return False
+    tenant = state.get('tenant_id')
+    signers = state.get('signers')
+    if (not isinstance(tenant, str) or not UUID.fullmatch(tenant)
+            or not isinstance(signers, list) or not 1 <= len(signers) <= 16):
+        return False
+    key_ids = set()
+    fingerprints = set()
+    for signer in signers:
+        if not isinstance(signer, dict) or len(signer) != 3:
+            return False
+        key_id = signer.get('key_id')
+        public_key = signer.get('public_key_hex')
+        fingerprint = signer.get('key_fingerprint')
+        if (not isinstance(key_id, str) or not IDENT.fullmatch(key_id)
+                or not isinstance(public_key, str) or not HEX64.fullmatch(public_key)
+                or not isinstance(fingerprint, str) or not HEX64.fullmatch(fingerprint)):
+            return False
+        if hashlib.sha256(bytes.fromhex(public_key)).hexdigest() != fingerprint:
+            return False
+        if key_id in key_ids or fingerprint in fingerprints:
+            return False
+        key_ids.add(key_id)
+        fingerprints.add(fingerprint)
+    return True
 
 
 def valid_enrollment_schedule(state):
@@ -1049,13 +1102,114 @@ class DeviceKey:
                 path, organization, asset, enrollment, renewed_through)
 
     @classmethod
+    def _read_signer_trust(cls, path):
+        """Read and validate owner-only local signer trust-anchor state."""
+        fd = private_file(path, os.O_RDONLY)
+        try:
+            with os.fdopen(fd, 'rb', closefd=True) as file:
+                raw = file.read(MAX_SIGNER_TRUST_BYTES + 1)
+                if len(raw) > MAX_SIGNER_TRUST_BYTES:
+                    raise ValueError('signer trust state is too large')
+        except PermissionError:
+            raise
+        except OSError:
+            raise
+        except Exception:
+            raise ValueError('signer trust state is malformed') from None
+        try:
+            state = json.loads(raw.decode('utf-8'))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            raise ValueError('signer trust state is malformed') from None
+        if not valid_signer_trust(state):
+            raise ValueError('signer trust state is malformed')
+        return state
+
+    @classmethod
+    def _signer_trust_or_none(cls, path):
+        try:
+            return cls._read_signer_trust(path)
+        except FileNotFoundError:
+            return None
+        except (OSError, ValueError):
+            raise RuntimeError('signer trust state is inconsistent') from None
+
+    @classmethod
+    def signer_trust(cls, directory):
+        """Return validated local signer trust-anchor state, or None.
+
+        This is a local pinning primitive only. The provisioning authority that
+        chooses the first pin and the compromise-recovery authorization path
+        remain separate unresolved operational decisions.
+        """
+        directory = require_private_directory(directory)
+        path = directory / 'sentinel-managed-signer-trust'
+        with private_lock(directory):
+            clean_signer_trust_temporary_files(directory)
+            return cls._signer_trust_or_none(path)
+
+    @classmethod
+    def record_signer_trust(
+        cls, directory, organization, key_id, public_key_hex, key_fingerprint,
+    ):
+        """Add one exact tenant-scoped signer pin or reconcile its exact retry.
+
+        A repeated exact fact converges. The same key identity can never be
+        overwritten with different key material, and one fingerprint cannot be
+        rebound to another key identity. This method records a local trust pin;
+        it does not decide who may provision that pin, rotate it or recover
+        from compromise.
+        """
+        directory = require_private_directory(directory)
+        if (not isinstance(organization, str) or not UUID.fullmatch(organization)
+                or not isinstance(key_id, str) or not IDENT.fullmatch(key_id)
+                or not isinstance(public_key_hex, str) or not HEX64.fullmatch(public_key_hex)
+                or not isinstance(key_fingerprint, str) or not HEX64.fullmatch(key_fingerprint)
+                or hashlib.sha256(bytes.fromhex(public_key_hex)).hexdigest() != key_fingerprint):
+            raise ValueError('invalid signer trust anchor')
+        path = directory / 'sentinel-managed-signer-trust'
+        addition = {
+            'key_id': key_id,
+            'public_key_hex': public_key_hex,
+            'key_fingerprint': key_fingerprint,
+        }
+        with private_lock(directory):
+            clean_signer_trust_temporary_files(directory)
+            existing = cls._signer_trust_or_none(path)
+            if existing is None:
+                signers = [addition]
+            else:
+                if existing['tenant_id'] != organization:
+                    raise RuntimeError('conflicting signer trust scope')
+                signers = list(existing['signers'])
+                for signer in signers:
+                    if signer['key_id'] == key_id:
+                        if signer == addition:
+                            return existing
+                        raise RuntimeError('conflicting signer trust anchor')
+                    if signer['key_fingerprint'] == key_fingerprint:
+                        raise RuntimeError('conflicting signer trust fingerprint')
+                if len(signers) >= 16:
+                    raise RuntimeError('signer trust anchor limit reached')
+                signers.append(addition)
+            signers.sort(key=lambda signer: signer['key_id'])
+            state = {
+                'version': SIGNER_TRUST_VERSION,
+                'tenant_id': organization,
+                'signers': signers,
+            }
+            raw = json.dumps(state, sort_keys=True, separators=(',', ':')).encode('ascii') + b'\n'
+            write_private_atomic(path, raw)
+            return state
+
+    @classmethod
     def accept_command_work(cls, directory, work, now):
         """Bind one exact dispatcher work package to durable replay intent.
 
         The untrusted work object must have the exact dispatcher shape, matching
-        signer/device public-key fingerprints, this active device key, and the
-        tenant/asset/enrollment scope already recorded from server enrollment
-        evidence. Only then is the canonical signed command verified and passed
+        signer/device public-key fingerprints, this active device key, the
+        tenant-scoped local signer trust pin and the tenant/asset/enrollment
+        scope already recorded from server enrollment evidence. Only then is
+        the canonical signed command verified and passed
         to the durable replay journal. This binds transport evidence to local
         intent; it is not network dispatch, server revalidation at execution
         time, command execution or independent host verification. Refused input
@@ -1082,11 +1236,14 @@ class DeviceKey:
             return None
         key_path = directory / 'device-ed25519.key'
         schedule_path = directory / 'device-ed25519.enrollment'
+        trust_path = directory / 'sentinel-managed-signer-trust'
         with private_lock(directory):
             clean_enrollment_temporary_files(directory)
+            clean_signer_trust_temporary_files(directory)
             current = cls._read(key_path)
             schedule = cls._enrollment_schedule_or_none(schedule_path)
-            if schedule is None:
+            trust = cls._signer_trust_or_none(trust_path)
+            if schedule is None or trust is None or trust['tenant_id'] != schedule['tenant_id']:
                 return None
             if (work['device_public_key_hex'] != current.public_key_hex
                     or work['device_key_fingerprint'] != current.key_fingerprint):
@@ -1094,6 +1251,13 @@ class DeviceKey:
             if (envelope.get('tenant_id') != schedule['tenant_id']
                     or envelope.get('asset_id') != schedule['asset_id']
                     or envelope.get('enrollment_id') != schedule['enrollment_id']):
+                return None
+            signer = next(
+                (item for item in trust['signers'] if item['key_id'] == envelope.get('key_id')),
+                None)
+            if (signer is None
+                    or signer['public_key_hex'] != work['signer_public_key_hex']
+                    or signer['key_fingerprint'] != work['signer_key_fingerprint']):
                 return None
             return Journal(directory).begin_verified_command(
                 envelope, work['parameters_hex'], work['signature_hex'],

@@ -96,8 +96,13 @@ local state, advancing it before renewal retry state is cleared; older duplicate
 timestamps cannot move it backwards. A complete signed command work package is
 accepted only when its exact dispatcher shape, signer/device public-key
 fingerprints, active device key and enrolled tenant/asset/enrollment scope all
-match; only then does canonical verification create durable replay intent.
-Wrong-device or correctly re-signed out-of-scope substitutions fail closed.
+match; the signed key identity must also exactly select a tenant-scoped local
+signer trust pin holding the same public key and fingerprint. Only then does
+canonical verification create durable replay intent. Missing, cross-tenant or
+substituted signer trust and wrong-device or correctly re-signed out-of-scope
+substitutions fail closed. Pin recording is exact-retry durable and refuses
+key overwrite or fingerprint rebinding, but initial pin provisioning,
+rotation distribution and compromise recovery remain unresolved.
 In the disposable Linux laboratory only, a first-begin signed loopback-firewall
 package can be parsed against the exact registered policy and applied to real
 nftables state inside a new isolated network namespace; exact retry is not
@@ -111,10 +116,11 @@ may have occurred. Recovery never re-executes exact-retried signed work;
 execution expiry blocks new command intent but does not erase exact evidence
 reconciliation for work already journaled before interruption. A signed
 receipt is device-attributed evidence only, never independent proof of
-host state. Those primitives are not production keychain custody, hardware-backed or
-encrypted-at-rest storage, automatic network transport, renewal timing
-policy/timers, signer authority lookup, production dispatch/execution channels,
-truthful executor outcome/receipt reconciliation, rollback or uninstall,
+host state. Those primitives are not production keychain custody,
+hardware-backed or encrypted-at-rest storage, automatic network transport,
+renewal timing policy/timers, signer-pin provisioning/compromise recovery,
+production dispatch/execution channels, truthful production executor outcome
+or receipt reconciliation, rollback or uninstall,
 independent verification, an installable agent or production execution
 authority.
 Enrollment withdrawal, expiry or asset archival prevents new receipt evidence
