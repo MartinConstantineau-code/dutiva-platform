@@ -80,12 +80,14 @@ without duplicate execution authority, altered reuse is refused and terminal
 offboarding blocks new intent. Rotation preparation stores the replacement seed
 and cryptographically verified exact proof in one strict owner-only state file;
 local custody is atomically replaced only after exact server acceptance, with
-crash recovery distinguishing pending, committed and inconsistent states. A
-signed receipt is device-attributed evidence only, never independent proof of
-host state. Those primitives are not production keychain custody,
-hardware-backed or encrypted-at-rest storage, automatic network transport or
-retry scheduling, renewal scheduling, signer authority lookup, dispatch,
-command execution, independent verification, an installable agent or execution
+crash recovery distinguishing pending, committed and inconsistent states.
+Renewal proofs are likewise persisted before submission for exact retry, and
+retry state clears only after exact endpoint acceptance. A signed receipt is
+device-attributed evidence only, never independent proof of host state. Those
+primitives are not production keychain custody, hardware-backed or
+encrypted-at-rest storage, automatic network transport, renewal scheduling,
+durable renewal schedule storage, signer authority lookup, dispatch, command
+execution, independent verification, an installable agent or execution
 authority.
 Enrollment withdrawal, expiry or asset archival prevents new receipt evidence
 from that device identity. Explicit managed-asset

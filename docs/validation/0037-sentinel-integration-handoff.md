@@ -2023,6 +2023,19 @@ transport/retry scheduling, operator abort policy, renewal scheduling,
 dispatch, execution, installable-agent integration, deployment and release
 approval remain open.
 
+## 2026-12-20 disposable agent durable renewal retry
+
+Validation 0121 adds durable exact-retry state for renewal proofs. Preparation
+atomically stores the cryptographically verified proof before submission;
+repeated preparation converges, pending proofs survive interruption and key
+rotation, exact endpoint acceptance is required before retry state clears,
+abort removes only the matching proof, recovery distinguishes
+none/pending/inconsistent, and malformed explicit-zone timestamps cannot clear
+state. Disposable endpoint evidence committed renewal state and preserved all
+exact-retry/refusal behavior. Automatic scheduling, durable schedule storage,
+service loops, server status polling, production custody, dispatch, execution,
+installable-agent integration, deployment and release approval remain open.
+
 ## Gate A — repositories and runners
 
 Obtain backend Developer access with permission to create a branch and MR,
@@ -2185,9 +2198,10 @@ generation, validation 0117 adds agent-side signed-command transport
 verification, validation 0118 binds verified commands to durable local
 replay state, and validation 0119 adds canonical dual-signed enrollment
 rotation proofs, while validation 0120 adds crash-aware POSIX-lab rotation
-custody replacement. They do not complete production/installable custody
-integration, automatic transport/retry scheduling, dispatch, command execution,
-independent host verification, renewal scheduling, production key custody,
+custody replacement, and validation 0121 adds durable exact-retry renewal
+state. They do not complete production/installable custody integration,
+automatic transport or renewal scheduling, durable schedule storage, dispatch,
+command execution, independent host verification, production key custody,
 production archival credentials/scheduling/transport, large-archive streaming,
 managed enrollment execution, operator/native uninstall or offboarding
 recovery, signed updates or the physical/browser matrix. Connect independent

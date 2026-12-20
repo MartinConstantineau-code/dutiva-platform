@@ -2,11 +2,12 @@
 
 No command execution, network transport or service installation. POSIX
 private-directory journal, disposable device-key signing, crash-aware
-rotation-custody state and signed-command transport verification only;
+rotation/renewal retry state and signed-command transport verification only;
 production keychain custody and Windows storage are not implemented. A signed
 receipt is a device-attributed report, never independent proof that a host
 state changed.
 """
+import datetime
 import hashlib
 import json
 import os
@@ -84,6 +85,10 @@ MAX_ROTATION_STATE_BYTES = 16 * 1024
 MAX_SAFE_INTEGER = 2**53 - 1
 INTEGER = re.compile(r'[1-9][0-9]{0,14}\Z')
 ROTATION_STATE_VERSION = 'DUTIVA-SENTINEL-ROTATION-STATE-V1'
+TIMESTAMP_TZ = re.compile(
+    r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}'
+    r'(?:\.[0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})\Z')
+RENEWAL_STATE_VERSION = 'DUTIVA-SENTINEL-RENEWAL-STATE-V1'
 HEXEVEN = re.compile(r'(?:[0-9a-f]{2})*\Z')
 
 
@@ -169,6 +174,34 @@ def clean_rotation_temporary_files(directory):
         fsync_directory(directory)
 
 
+def clean_renewal_temporary_files(directory):
+    """Remove orphaned renewal temp files while the directory lock is held."""
+    prefix = '.device-ed25519.renewal.'
+    removed = False
+    for child in directory.iterdir():
+        if not child.name.startswith(prefix):
+            continue
+        info = child.lstat()
+        if not (stat.S_ISREG(info.st_mode) or stat.S_ISLNK(info.st_mode)):
+            raise RuntimeError('unexpected renewal temporary object')
+        child.unlink()
+        removed = True
+    if removed:
+        fsync_directory(directory)
+
+
+def valid_timestamp_text(value):
+    """Return True for one bounded ISO-8601 timestamp with an explicit zone."""
+    if not isinstance(value, str) or len(value) > 64 or not TIMESTAMP_TZ.fullmatch(value):
+        return False
+    try:
+        datetime.datetime.fromisoformat(
+            value[:-1] + '+00:00' if value.endswith('Z') else value)
+    except ValueError:
+        return False
+    return True
+
+
 def rotation_canonical(envelope):
     """Return the canonical rotation signing bytes for an already valid envelope."""
     return (
@@ -228,6 +261,55 @@ def valid_rotation_proof(proof):
                 bytes.fromhex(signature_hex), rotation_canonical(envelope))
         except (InvalidSignature, ValueError):
             return False
+    return True
+
+
+def renewal_canonical(envelope):
+    """Return the canonical renewal signing bytes for an already valid envelope."""
+    return (
+        RENEWAL_DOMAIN + '\n'
+        + '\n'.join(envelope[field] for field in RENEWAL_FIELDS) + '\n'
+    ).encode('ascii')
+
+
+def valid_renewal_proof(proof):
+    """Return True only for one exact, cryptographically valid renewal object."""
+    if (not isinstance(proof, dict) or len(proof) != 3
+            or any(field not in proof for field in ('envelope', 'public_key_hex', 'signature_hex'))):
+        return False
+    envelope = proof['envelope']
+    if (not isinstance(envelope, dict) or len(envelope) != len(RENEWAL_FIELDS)
+            or any(field not in envelope for field in RENEWAL_FIELDS)):
+        return False
+    for field in RENEWAL_FIELDS:
+        value = envelope[field]
+        if not isinstance(value, str):
+            return False
+        if field in ('renewal_id', 'tenant_id', 'asset_id', 'enrollment_id'):
+            valid = UUID.fullmatch(value) is not None
+        elif field == 'key_fingerprint':
+            valid = HEX64.fullmatch(value) is not None
+        else:
+            valid = INTEGER.fullmatch(value) is not None
+        if not valid:
+            return False
+    lifetime = int(envelope['expires_at']) - int(envelope['issued_at'])
+    if lifetime <= 0 or lifetime > 300:
+        return False
+    public_key_hex = proof['public_key_hex']
+    signature_hex = proof['signature_hex']
+    if (not isinstance(public_key_hex, str) or len(public_key_hex) != 64
+            or not HEXEVEN.fullmatch(public_key_hex)
+            or not isinstance(signature_hex, str) or len(signature_hex) != 128
+            or not HEXEVEN.fullmatch(signature_hex)
+            or hashlib.sha256(bytes.fromhex(public_key_hex)).hexdigest()
+            != envelope['key_fingerprint']):
+        return False
+    try:
+        Ed25519PublicKey.from_public_bytes(bytes.fromhex(public_key_hex)).verify(
+            bytes.fromhex(signature_hex), renewal_canonical(envelope))
+    except (InvalidSignature, ValueError):
+        return False
     return True
 
 
@@ -373,10 +455,7 @@ class DeviceKey:
             'issued_at': issued_at,
             'expires_at': expires_at,
         }
-        message = (
-            RENEWAL_DOMAIN + '\n'
-            + '\n'.join(envelope[field] for field in RENEWAL_FIELDS) + '\n'
-        ).encode('ascii')
+        message = renewal_canonical(envelope)
         return {
             'envelope': envelope,
             'public_key_hex': self.public_key_hex,
@@ -445,8 +524,7 @@ class DeviceKey:
                 or outcome.get('status') != 'rotated'
                 or outcome.get('rotation_id') != envelope['rotation_id']
                 or outcome.get('new_key_fingerprint') != envelope['new_key_fingerprint']
-                or not isinstance(outcome.get('rotated_at'), str)
-                or not 0 < len(outcome['rotated_at']) <= 64):
+                or not valid_timestamp_text(outcome.get('rotated_at'))):
             raise ValueError('invalid rotation acceptance')
 
     @classmethod
@@ -584,8 +662,7 @@ class DeviceKey:
                         and isinstance(outcome.get('rotation_id'), str)
                         and UUID.fullmatch(outcome['rotation_id'])
                         and outcome.get('new_key_fingerprint') == current.key_fingerprint
-                        and isinstance(outcome.get('rotated_at'), str)
-                        and 0 < len(outcome['rotated_at']) <= 64):
+                        and valid_timestamp_text(outcome.get('rotated_at'))):
                     return current
                 if isinstance(outcome, dict):
                     raise ValueError('invalid rotation acceptance')
@@ -666,6 +743,160 @@ class DeviceKey:
             if current.key_fingerprint == envelope['old_key_fingerprint']:
                 return 'pending'
             return 'inconsistent'
+
+    @staticmethod
+    def _validate_renewal_acceptance(outcome, proof):
+        """Require the exact endpoint acceptance facts for one pending renewal."""
+        if (not isinstance(outcome, dict) or len(outcome) != 3
+                or outcome.get('status') != 'renewed'
+                or outcome.get('renewal_id') != proof['envelope']['renewal_id']
+                or not valid_timestamp_text(outcome.get('renewed_through'))):
+            raise ValueError('invalid renewal acceptance')
+
+    @classmethod
+    def _read_renewal_state(cls, path):
+        """Read and independently verify one pending renewal state file."""
+        fd = private_file(path, os.O_RDONLY)
+        try:
+            with os.fdopen(fd, 'rb', closefd=True) as file:
+                raw = file.read(MAX_ROTATION_STATE_BYTES + 1)
+                if len(raw) > MAX_ROTATION_STATE_BYTES:
+                    raise ValueError('renewal state is too large')
+        except PermissionError:
+            raise
+        except OSError:
+            raise
+        except Exception:
+            raise ValueError('renewal state is malformed') from None
+        try:
+            state = json.loads(raw.decode('utf-8'))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            raise ValueError('renewal state is malformed') from None
+        if (not isinstance(state, dict) or len(state) != 2
+                or state.get('version') != RENEWAL_STATE_VERSION
+                or 'proof' not in state
+                or not valid_renewal_proof(state['proof'])):
+            raise ValueError('renewal state is malformed')
+        return state['proof']
+
+    @classmethod
+    def _renewal_state_or_none(cls, path):
+        try:
+            return cls._read_renewal_state(path)
+        except FileNotFoundError:
+            return None
+        except (OSError, ValueError):
+            raise RuntimeError('pending renewal state is inconsistent') from None
+
+    @classmethod
+    def prepare_renewal(
+        cls, directory, renewal, organization, asset, enrollment, issued_at, expires_at,
+    ):
+        """Prepare or exactly reconcile one pending renewal proof.
+
+        The exact proof is stored before any network submission so a lost
+        response retries the same renewal instead of inventing another identity.
+        Conflicting input or inconsistent state fails closed. Once prepared,
+        the proof is self-contained so exact retry can survive a concurrent key
+        rotation. This method does not submit the proof or schedule a service
+        loop.
+        """
+        directory = require_private_directory(directory)
+        key_path = directory / 'device-ed25519.key'
+        state_path = directory / 'device-ed25519.renewal'
+        facts = (renewal, organization, asset, enrollment, issued_at, expires_at)
+        with private_lock(directory):
+            clean_renewal_temporary_files(directory)
+            current = cls._read(key_path)
+            existing = cls._renewal_state_or_none(state_path)
+            if existing is not None:
+                envelope = existing['envelope']
+                if (renewal != envelope['renewal_id']
+                        or organization != envelope['tenant_id']
+                        or asset != envelope['asset_id']
+                        or enrollment != envelope['enrollment_id']
+                        or issued_at != envelope['issued_at']
+                        or expires_at != envelope['expires_at']):
+                    raise RuntimeError('conflicting pending renewal')
+                return existing
+            proof = current.enrollment_renewal_proof(*facts)
+            state = {'version': RENEWAL_STATE_VERSION, 'proof': proof}
+            raw = json.dumps(state, sort_keys=True, separators=(',', ':')).encode('ascii') + b'\n'
+            write_private_atomic(state_path, raw)
+            return proof
+
+    @classmethod
+    def pending_renewal_proof(cls, directory):
+        """Return the verified pending renewal proof, or None when none exists."""
+        directory = require_private_directory(directory)
+        state_path = directory / 'device-ed25519.renewal'
+        with private_lock(directory):
+            clean_renewal_temporary_files(directory)
+            existing = cls._renewal_state_or_none(state_path)
+            if existing is None:
+                return None
+            return existing
+
+    @classmethod
+    def commit_renewal(cls, directory, outcome):
+        """Remove pending state only after exact renewal acceptance evidence.
+
+        Renewal commit has no key mutation: the server acceptance is evidence
+        that the exact proof was recorded, after which local retry state can be
+        cleared. Repeating a well-formed acceptance after cleanup reconciles
+        without changing anything. The caller remains responsible for using the
+        returned `renewed_through` value in a separate schedule.
+        """
+        directory = require_private_directory(directory)
+        state_path = directory / 'device-ed25519.renewal'
+        with private_lock(directory):
+            clean_renewal_temporary_files(directory)
+            existing = cls._renewal_state_or_none(state_path)
+            if existing is None:
+                if (isinstance(outcome, dict) and len(outcome) == 3
+                        and outcome.get('status') == 'renewed'
+                        and isinstance(outcome.get('renewal_id'), str)
+                        and UUID.fullmatch(outcome['renewal_id'])
+                        and valid_timestamp_text(outcome.get('renewed_through'))):
+                    return outcome['renewed_through']
+                if isinstance(outcome, dict):
+                    raise ValueError('invalid renewal acceptance')
+                raise RuntimeError('no pending renewal')
+            cls._validate_renewal_acceptance(outcome, existing)
+            state_path.unlink()
+            fsync_directory(directory)
+            return outcome['renewed_through']
+
+    @classmethod
+    def abort_renewal(cls, directory, renewal):
+        """Discard only the matching pending renewal proof state."""
+        directory = require_private_directory(directory)
+        state_path = directory / 'device-ed25519.renewal'
+        with private_lock(directory):
+            clean_renewal_temporary_files(directory)
+            existing = cls._renewal_state_or_none(state_path)
+            if existing is None:
+                return False
+            if renewal != existing['envelope']['renewal_id']:
+                raise ValueError('renewal abort identity mismatch')
+            state_path.unlink()
+            fsync_directory(directory)
+            return True
+
+    @classmethod
+    def recover_renewal(cls, directory):
+        """Report `none`, `pending` or `inconsistent` renewal retry state."""
+        directory = require_private_directory(directory)
+        state_path = directory / 'device-ed25519.renewal'
+        with private_lock(directory):
+            clean_renewal_temporary_files(directory)
+            try:
+                proof = cls._read_renewal_state(state_path)
+            except FileNotFoundError:
+                return 'none'
+            except (OSError, ValueError):
+                return 'inconsistent'
+            return 'pending'
 
     def receipt_proof(
         self, receipt, organization, command, asset, enrollment, nonce, outcome,

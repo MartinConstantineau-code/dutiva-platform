@@ -69,6 +69,13 @@ def prepare_rotation_worker(arguments):
     return DeviceKey.prepare_rotation(directory, *facts)
 
 
+
+def prepare_renewal_worker(arguments):
+    """Multiprocessing worker: prepare one renewal in a fresh lab view."""
+    directory, facts = arguments
+    return DeviceKey.prepare_renewal(directory, *facts)
+
+
 @unittest.skipUnless(os.name == 'posix', 'POSIX lab only')
 class AgentTests(unittest.TestCase):
     def setUp(self):
@@ -379,6 +386,8 @@ class AgentTests(unittest.TestCase):
         wrong = dict(outcome, rotation_id='00000000-0000-0000-0000-000000000502')
         with self.assertRaises(ValueError):
             DeviceKey.commit_rotation(self.directory, wrong)
+        with self.assertRaises(ValueError):
+            DeviceKey.commit_rotation(self.directory, dict(outcome, rotated_at='not-a-time'))
         self.assertTrue((self.directory / 'device-ed25519.rotation').exists())
         self.assertEqual(DeviceKey.load_or_create(self.directory).key_fingerprint, current.key_fingerprint)
         committed = DeviceKey.commit_rotation(self.directory, outcome)
@@ -492,6 +501,116 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(DeviceKey.recover_rotation(self.directory), 'inconsistent')
         with self.assertRaises(RuntimeError):
             DeviceKey.pending_rotation_proof(self.directory)
+
+    def renewal_facts(self):
+        return [
+            '00000000-0000-0000-0000-000000000401',
+            '00000000-0000-0000-0000-000000000001',
+            '00000000-0000-0000-0000-000000000002',
+            '00000000-0000-0000-0000-000000000003',
+            '1000',
+            '1300',
+        ]
+
+    def renewal_outcome(self, facts, through='2026-12-21T00:00:00.000Z'):
+        return {'status': 'renewed', 'renewal_id': facts[0], 'renewed_through': through}
+
+    def test_renewal_prepare_is_exact_retry_and_converges(self):
+        current = DeviceKey.load_or_create(self.directory)
+        facts = self.renewal_facts()
+        proof = DeviceKey.prepare_renewal(self.directory, *facts)
+        state = self.directory / 'device-ed25519.renewal'
+        self.assertEqual(state.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(proof['envelope']['key_fingerprint'], current.key_fingerprint)
+        self.assertEqual(DeviceKey.prepare_renewal(self.directory, *facts), proof)
+        self.assertEqual(DeviceKey.pending_renewal_proof(self.directory), proof)
+        conflicting = facts.copy()
+        conflicting[0] = '00000000-0000-0000-0000-000000000402'
+        with self.assertRaises(RuntimeError):
+            DeviceKey.prepare_renewal(self.directory, *conflicting)
+
+    def test_renewal_prepare_race_converges_across_processes(self):
+        facts = self.renewal_facts()
+        process_directory = self.directory / 'renewal-process-race'
+        process_directory.mkdir()
+        process_directory.chmod(0o700)
+        DeviceKey.load_or_create(process_directory)
+        with multiprocessing.Pool(3) as pool:
+            proofs = pool.map(prepare_renewal_worker, [(process_directory, facts)] * 3)
+        self.assertEqual(len({json.dumps(proof, sort_keys=True) for proof in proofs}), 1)
+
+    def test_renewal_commit_removes_state_only_for_exact_acceptance(self):
+        DeviceKey.load_or_create(self.directory)
+        facts = self.renewal_facts()
+        DeviceKey.prepare_renewal(self.directory, *facts)
+        outcome = self.renewal_outcome(facts)
+        wrong = dict(outcome, renewal_id='00000000-0000-0000-0000-000000000402')
+        with self.assertRaises(ValueError):
+            DeviceKey.commit_renewal(self.directory, wrong)
+        with self.assertRaises(ValueError):
+            DeviceKey.commit_renewal(self.directory, dict(outcome, renewed_through='not-a-time'))
+        self.assertTrue((self.directory / 'device-ed25519.renewal').exists())
+        self.assertEqual(DeviceKey.commit_renewal(self.directory, outcome), outcome['renewed_through'])
+        self.assertFalse((self.directory / 'device-ed25519.renewal').exists())
+        self.assertEqual(DeviceKey.commit_renewal(self.directory, outcome), outcome['renewed_through'])
+        with self.assertRaises(ValueError):
+            DeviceKey.commit_renewal(self.directory, dict(outcome, status='unknown'))
+
+    def test_renewal_abort_discards_only_the_matching_pending_proof(self):
+        DeviceKey.load_or_create(self.directory)
+        facts = self.renewal_facts()
+        DeviceKey.prepare_renewal(self.directory, *facts)
+        with self.assertRaises(ValueError):
+            DeviceKey.abort_renewal(self.directory, '00000000-0000-0000-0000-000000000402')
+        self.assertTrue((self.directory / 'device-ed25519.renewal').exists())
+        self.assertTrue(DeviceKey.abort_renewal(self.directory, facts[0]))
+        self.assertFalse((self.directory / 'device-ed25519.renewal').exists())
+        self.assertFalse(DeviceKey.abort_renewal(self.directory, facts[0]))
+
+    def test_renewal_recovery_and_orphaned_temp_cleanup(self):
+        DeviceKey.load_or_create(self.directory)
+        self.assertEqual(DeviceKey.recover_renewal(self.directory), 'none')
+        orphan = self.directory / '.device-ed25519.renewal.orphaned'
+        orphan.write_text('interrupted renewal write', encoding='utf-8')
+        orphan.chmod(0o600)
+        self.assertEqual(DeviceKey.recover_renewal(self.directory), 'none')
+        self.assertFalse(orphan.exists())
+        facts = self.renewal_facts()
+        DeviceKey.prepare_renewal(self.directory, *facts)
+        self.assertEqual(DeviceKey.recover_renewal(self.directory), 'pending')
+
+    def test_renewal_state_survives_key_rotation_and_refuses_tampering(self):
+        key = DeviceKey.load_or_create(self.directory)
+        facts = self.renewal_facts()
+        DeviceKey.prepare_renewal(self.directory, *facts)
+        state = self.directory / 'device-ed25519.renewal'
+        original = state.read_bytes()
+        parsed = json.loads(original.decode('utf-8'))
+        signature = parsed['proof']['signature_hex']
+        parsed['proof']['signature_hex'] = ('0' if signature[0] != '0' else '1') + signature[1:]
+        state.write_text(json.dumps(parsed, sort_keys=True, separators=(',', ':')) + '\n', encoding='utf-8')
+        state.chmod(0o600)
+        self.assertEqual(DeviceKey.recover_renewal(self.directory), 'inconsistent')
+        with self.assertRaises(RuntimeError):
+            DeviceKey.pending_renewal_proof(self.directory)
+        state.write_bytes(original)
+        state.chmod(0o640)
+        self.assertEqual(DeviceKey.recover_renewal(self.directory), 'inconsistent')
+        state.chmod(0o600)
+        replacement = Ed25519PrivateKey.from_private_bytes(bytes([15]) * 32)
+        public = replacement.public_key().public_bytes_raw().hex()
+        key_path = self.directory / 'device-ed25519.key'
+        key_path.write_bytes(DeviceKey._text(public, '0f' * 32))
+        key_path.chmod(0o600)
+        self.assertEqual(DeviceKey.recover_renewal(self.directory), 'pending')
+        proof = DeviceKey.pending_renewal_proof(self.directory)
+        self.assertEqual(DeviceKey.prepare_renewal(self.directory, *facts), proof)
+        self.assertEqual(
+            DeviceKey.commit_renewal(self.directory, self.renewal_outcome(facts)),
+            '2026-12-21T00:00:00.000Z',
+        )
+        self.assertFalse(state.exists())
+        self.assertNotEqual(DeviceKey.load_or_create(self.directory).key_fingerprint, key.key_fingerprint)
 
     def test_receipt_proof_matches_fixed_cross_runtime_vector(self):
         seed = '07' * 32
