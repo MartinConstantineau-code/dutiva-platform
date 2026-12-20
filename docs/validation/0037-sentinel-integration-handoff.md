@@ -1981,6 +1981,19 @@ cryptographic transport verification only. Signer-registry authority, replay
 consumption, dispatch, execution, independent host verification, network
 transport, an installable agent, deployment and release approval remain open.
 
+## 2026-12-20 disposable agent verified-command replay state
+
+Validation 0118 binds verified command digests to the laboratory's durable
+journal. Restart, thread and process evidence converges one exact command to
+one persisted intent, exact retries report the persisted state without
+duplicate execution authority, altered validly signed reuse is refused, and
+terminal offboarding blocks new intent. Disposable endpoint evidence used a
+real signed command admitted through PostgreSQL/PostgREST/Deno. This remains
+local replay state only. Dispatch, execution, signer authority lookup,
+independent verification, truthful executor outcomes, renewal scheduling,
+rotation, network transport, an installable agent, deployment and release
+approval remain open.
+
 ## Gate A — repositories and runners
 
 Obtain backend Developer access with permission to create a branch and MR,
@@ -2139,10 +2152,10 @@ administrator-only emergency-pause status/control surface. Validation 0114 adds
 the disposable POSIX laboratory's owner-only enrollment-key custody and
 canonical enrollment proof primitive; validation 0115 adds its canonical
 renewal-proof signing, validation 0116 adds canonical signed-receipt
-generation, and validation 0117 adds agent-side signed-command transport
-verification. They do not complete replay-integrated dispatch,
-command execution, independent host verification, renewal scheduling,
-production key custody,
+generation, validation 0117 adds agent-side signed-command transport
+verification, and validation 0118 binds verified commands to durable local
+replay state. They do not complete dispatch, command execution, independent
+host verification, renewal scheduling, production key custody,
 production archival credentials/scheduling/transport, large-archive streaming,
 managed enrollment execution, operator/native uninstall or offboarding
 recovery, signed updates or the physical/browser matrix. Connect independent

@@ -396,6 +396,49 @@ class Journal:
         db.execute('PRAGMA synchronous=FULL')
         return db
 
+    def begin_verified_command(
+        self, envelope, parameters_hex, signature_hex, public_key_hex, now,
+    ):
+        """Persist durable intent for one verified command without reusing it.
+
+        A `begun` result means the exact command digest was newly persisted as
+        local intent; it is still not execution authorization. An `exact_retry`
+        result only reports the already persisted state for the identical
+        command and digest, so a caller can reconcile instead of executing a
+        duplicate. Altered reuse, unresolved concurrent work, lifecycle blocks
+        and every verification failure return None.
+        """
+        digest = verified_command_digest(
+            envelope, parameters_hex, signature_hex, public_key_hex, now)
+        if digest is None:
+            return None
+        command = envelope['command_id']
+        with closing(self.connect()) as db, db:
+            db.execute('BEGIN IMMEDIATE')
+            if db.execute('SELECT 1 FROM offboarding WHERE id=1').fetchone():
+                return None
+            row = db.execute(
+                'SELECT digest, state FROM runs WHERE command=?', (command,)).fetchone()
+            if row:
+                if row[0] != digest:
+                    return None
+                return {
+                    'status': 'exact_retry',
+                    'state': row[1],
+                    'command_id': command,
+                    'command_digest': digest,
+                }
+            try:
+                db.execute("INSERT INTO runs VALUES(?,?,'applying')", (command, digest))
+            except sqlite3.IntegrityError:
+                return None
+            return {
+                'status': 'begun',
+                'state': 'applying',
+                'command_id': command,
+                'command_digest': digest,
+            }
+
     def begin_fixture(self, command, digest):
         """Persist intent before a hypothetical apply; not authorization."""
         if not isinstance(command, str) or not IDENT.fullmatch(command):

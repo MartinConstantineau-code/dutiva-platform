@@ -3,6 +3,7 @@ import hashlib
 import multiprocessing
 import os
 import platform
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -15,6 +16,49 @@ from sentinel_agent_lab import DeviceKey, Journal, discover, verified_command_di
 def device_public_key(directory):
     """Multiprocessing worker: load one lab key and return only its public hex."""
     return DeviceKey.load_or_create(directory).public_key_hex
+
+
+COMMAND_ORDER = (
+    'key_id', 'command_id', 'tenant_id', 'asset_id', 'enrollment_id', 'actor_id',
+    'grant_id', 'approval_id', 'capability', 'policy_version', 'parameters_sha256',
+    'issued_at', 'expires_at',
+)
+
+
+def signed_command(payload, command='00000000-0000-0000-0000-000000000101'):
+    """Independently sign one small command fixture with the cross-runtime key."""
+    envelope = {
+        'key_id': 'fixture-key',
+        'command_id': command,
+        'tenant_id': '00000000-0000-0000-0000-000000000001',
+        'asset_id': '00000000-0000-0000-0000-000000000002',
+        'enrollment_id': '00000000-0000-0000-0000-000000000003',
+        'actor_id': '00000000-0000-0000-0000-000000000004',
+        'grant_id': '00000000-0000-0000-0000-000000000005',
+        'approval_id': '00000000-0000-0000-0000-000000000006',
+        'capability': 'host_firewall',
+        'policy_version': '1',
+        'parameters_sha256': hashlib.sha256(payload).hexdigest(),
+        'issued_at': '1000',
+        'expires_at': '1300',
+    }
+    private = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
+    canonical = (
+        'DUTIVA-SENTINEL-COMMAND-V1\n'
+        + '\n'.join(envelope[field] for field in COMMAND_ORDER) + '\n'
+    ).encode('ascii')
+    return (
+        envelope,
+        payload.hex(),
+        private.sign(canonical).hex(),
+        private.public_key().public_bytes_raw().hex(),
+    )
+
+
+def begin_verified_command_worker(arguments):
+    """Multiprocessing worker: begin one verified command in a fresh journal."""
+    directory, facts = arguments
+    return Journal(directory).begin_verified_command(*facts, 1100)
 
 
 @unittest.skipUnless(os.name == 'posix', 'POSIX lab only')
@@ -425,6 +469,71 @@ class AgentTests(unittest.TestCase):
             envelope, payload_hex, signature = signed(payload)
             digest = verified_command_digest(envelope, payload_hex, signature, public, 1100)
             self.assertEqual(digest is not None, expected, len(payload))
+
+    def test_begin_verified_command_persists_exact_replay_and_refuses_altered_reuse(self):
+        facts = signed_command(b'first-command-parameters')
+        first = self.journal.begin_verified_command(*facts, 1100)
+        self.assertEqual(first['status'], 'begun')
+        self.assertEqual(first['state'], 'applying')
+        digest = first['command_digest']
+
+        restarted = Journal(self.directory)
+        retry = restarted.begin_verified_command(*facts, 1100)
+        self.assertEqual(retry, {
+            'status': 'exact_retry',
+            'state': 'applying',
+            'command_id': facts[0]['command_id'],
+            'command_digest': digest,
+        })
+
+        altered = signed_command(b'altered-command-parameters')
+        self.assertIsNone(restarted.begin_verified_command(*altered, 1100))
+        self.assertEqual(restarted.state(facts[0]['command_id']), 'applying')
+        with sqlite3.connect(self.journal.path) as db:
+            rows = list(db.execute('SELECT command, digest, state FROM runs'))
+        self.assertEqual(rows, [(facts[0]['command_id'], digest, 'applying')])
+
+    def test_begin_verified_command_converges_and_serializes_unresolved_work(self):
+        facts = signed_command(b'concurrent-command-parameters')
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            threaded = list(pool.map(lambda _: self.journal.begin_verified_command(*facts, 1100), range(4)))
+        self.assertEqual([result['status'] for result in threaded].count('begun'), 1)
+        self.assertEqual([result['status'] for result in threaded].count('exact_retry'), 3)
+        self.assertEqual(len({result['command_digest'] for result in threaded}), 1)
+
+        process_directory = self.directory / 'process-replay'
+        process_directory.mkdir()
+        process_directory.chmod(0o700)
+        with multiprocessing.Pool(3) as pool:
+            processes = pool.map(begin_verified_command_worker, [(process_directory, facts)] * 3)
+        self.assertEqual([result['status'] for result in processes].count('begun'), 1)
+        self.assertEqual([result['status'] for result in processes].count('exact_retry'), 2)
+
+        other = signed_command(
+            b'other-command-parameters',
+            command='00000000-0000-0000-0000-000000000102',
+        )
+        self.assertIsNone(self.journal.begin_verified_command(*other, 1100))
+        digest = threaded[0]['command_digest']
+        self.assertTrue(self.journal.record_observation_fixture(
+            facts[0]['command_id'], digest, True))
+        retry = self.journal.begin_verified_command(*facts, 1100)
+        self.assertEqual(retry['status'], 'exact_retry')
+        self.assertEqual(retry['state'], 'observed')
+        begun = self.journal.begin_verified_command(*other, 1100)
+        self.assertEqual(begun['status'], 'begun')
+
+    def test_begin_verified_command_refuses_unverified_or_lifecycle_blocked_input(self):
+        facts = signed_command(b'command-parameters')
+        bad_signature = '1' + facts[2][1:]
+        self.assertIsNone(self.journal.begin_verified_command(
+            facts[0], facts[1], bad_signature, facts[3], 1100))
+        self.assertIsNone(self.journal.state(facts[0]['command_id']))
+        self.assertIsNone(self.journal.begin_verified_command(*facts, 1300))
+        self.assertIsNone(self.journal.state(facts[0]['command_id']))
+        self.assertTrue(self.journal.begin_offboarding_fixture('c' * 64))
+        self.assertIsNone(self.journal.begin_verified_command(*facts, 1100))
+        self.assertIsNone(self.journal.state(facts[0]['command_id']))
 
     def test_device_key_refuses_inconsistent_or_malformed_file(self):
         seed = '0c' * 32
