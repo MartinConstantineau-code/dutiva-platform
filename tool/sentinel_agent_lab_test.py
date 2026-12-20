@@ -176,6 +176,95 @@ class AgentTests(unittest.TestCase):
                 key.key_fingerprint,
             )
 
+    def test_receipt_proof_matches_fixed_cross_runtime_vector(self):
+        seed = '07' * 32
+        public = 'ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c'
+        path = self.directory / 'device-ed25519.key'
+        path.write_bytes(DeviceKey._text(public, seed))
+        path.chmod(0o600)
+        key = DeviceKey.load_or_create(self.directory)
+        proof = key.receipt_proof(
+            '00000000-0000-0000-0000-000000000201',
+            '00000000-0000-0000-0000-000000000001',
+            '00000000-0000-0000-0000-000000000101',
+            '00000000-0000-0000-0000-000000000002',
+            '00000000-0000-0000-0000-000000000003',
+            'b' * 64,
+            'succeeded',
+            '1100',
+        )
+        envelope = {
+            'receipt_id': '00000000-0000-0000-0000-000000000201',
+            'tenant_id': '00000000-0000-0000-0000-000000000001',
+            'command_id': '00000000-0000-0000-0000-000000000101',
+            'asset_id': '00000000-0000-0000-0000-000000000002',
+            'enrollment_id': '00000000-0000-0000-0000-000000000003',
+            'nonce': 'b' * 64,
+            'outcome': 'succeeded',
+            'receipted_at': '1100',
+        }
+        self.assertEqual(proof, {
+            'envelope': envelope,
+            'signature_hex': '064fb5dac93d4ff2fd4220c7b945b7ccf2f0150d38cdcb43b5baa5bbebf33afe'
+                             '0035cdae2453a7be3a20ba73fe0665daa7ff9d58d028ad95cf60fd87c5fe1006',
+        })
+        canonical = (
+            'DUTIVA-SENTINEL-RECEIPT-V1\n'
+            '00000000-0000-0000-0000-000000000201\n'
+            '00000000-0000-0000-0000-000000000001\n'
+            '00000000-0000-0000-0000-000000000101\n'
+            '00000000-0000-0000-0000-000000000002\n'
+            '00000000-0000-0000-0000-000000000003\n'
+            + 'b' * 64 + '\n'
+            + 'succeeded\n1100\n'
+        ).encode('ascii')
+        self.assertEqual(
+            hashlib.sha256(canonical).hexdigest(),
+            '4ca1f0993f71733d2179cfb6a3d9e3563d75294ab674939e7ee5a86c239918ce',
+        )
+
+    def test_receipt_proof_refuses_malformed_facts_and_outcomes(self):
+        key = DeviceKey.load_or_create(self.directory)
+        valid = [
+            '00000000-0000-0000-0000-000000000201',
+            '00000000-0000-0000-0000-000000000001',
+            '00000000-0000-0000-0000-000000000101',
+            '00000000-0000-0000-0000-000000000002',
+            '00000000-0000-0000-0000-000000000003',
+            'b' * 64,
+            'succeeded',
+            '1100',
+        ]
+        for index, bad in [
+            (0, 'not-a-uuid'),
+            (1, 'A0000000-0000-0000-0000-000000000001'),
+            (2, ''),
+            (3, '00000000-0000-0000-0000-00000000000Z'),
+            (4, '00000000-0000-0000-0000-000000000003\n'),
+            (5, 'B' * 64),
+            (5, 'b' * 63),
+            (6, 'verified'),
+            (6, 'Succeeded'),
+            (6, ''),
+            (6, ['succeeded']),
+            (7, '01100'),
+            (7, 1100),
+            (7, '0'),
+            (7, '1' * 16),
+        ]:
+            facts = valid.copy()
+            facts[index] = bad
+            with self.assertRaises(ValueError):
+                key.receipt_proof(*facts)
+        for outcome in ('refused', 'succeeded', 'failed', 'partial', 'unknown'):
+            facts = valid.copy()
+            facts[6] = outcome
+            self.assertEqual(key.receipt_proof(*facts)['envelope']['outcome'], outcome)
+        for timestamp in ('1', '9' + '0' * 14):
+            facts = valid.copy()
+            facts[7] = timestamp
+            self.assertEqual(key.receipt_proof(*facts)['envelope']['receipted_at'], timestamp)
+
     def test_device_key_refuses_inconsistent_or_malformed_file(self):
         seed = '0c' * 32
         public = '0b513ad9b4924015ca0902ed079044d3ac5dbec2306f06948c10da8eb6e39f2d'

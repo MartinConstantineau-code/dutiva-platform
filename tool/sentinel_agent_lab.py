@@ -1,8 +1,9 @@
 """ADR-0037 local agent laboratory: discovery, key custody and run journal.
 
 No command execution, network transport or service installation. POSIX
-private-directory journal and disposable device-key custody only; production
-keychain custody and Windows storage are not implemented.
+private-directory journal and disposable device-key signing only; production
+keychain custody and Windows storage are not implemented. A signed receipt is
+a device-attributed report, never independent proof that a host state changed.
 """
 import hashlib
 import os
@@ -44,6 +45,12 @@ RENEWAL_FIELDS = (
     'renewal_id', 'tenant_id', 'asset_id', 'enrollment_id', 'key_fingerprint',
     'issued_at', 'expires_at',
 )
+RECEIPT_DOMAIN = 'DUTIVA-SENTINEL-RECEIPT-V1'
+RECEIPT_FIELDS = (
+    'receipt_id', 'tenant_id', 'command_id', 'asset_id', 'enrollment_id',
+    'nonce', 'outcome', 'receipted_at',
+)
+RECEIPT_OUTCOMES = frozenset(('refused', 'succeeded', 'failed', 'partial', 'unknown'))
 INTEGER = re.compile(r'[1-9][0-9]{0,14}\Z')
 
 
@@ -233,6 +240,50 @@ class DeviceKey:
         return {
             'envelope': envelope,
             'public_key_hex': self.public_key_hex,
+            'signature_hex': self._private.sign(message).hex(),
+        }
+
+    def receipt_proof(
+        self, receipt, organization, command, asset, enrollment, nonce, outcome,
+        receipted_at,
+    ):
+        """Return the exact transport object for one device-attributed receipt.
+
+        The caller supplies the server-issued command identity, nonce and honest
+        terminal outcome. This method only validates and signs the canonical
+        facts. It does not execute the command, verify the host independently,
+        prove current enrollment authority or consume the nonce; SQL remains
+        responsible for those stateful decisions.
+        """
+        uuids = {
+            'receipt_id': receipt,
+            'tenant_id': organization,
+            'command_id': command,
+            'asset_id': asset,
+            'enrollment_id': enrollment,
+        }
+        if (not all(isinstance(value, str) and UUID.fullmatch(value) for value in uuids.values())
+                or not isinstance(nonce, str) or not HEX64.fullmatch(nonce)
+                or not isinstance(outcome, str) or outcome not in RECEIPT_OUTCOMES
+                or not isinstance(receipted_at, str)
+                or not INTEGER.fullmatch(receipted_at)):
+            raise ValueError('invalid receipt fact')
+        envelope = {
+            'receipt_id': receipt,
+            'tenant_id': organization,
+            'command_id': command,
+            'asset_id': asset,
+            'enrollment_id': enrollment,
+            'nonce': nonce,
+            'outcome': outcome,
+            'receipted_at': receipted_at,
+        }
+        message = (
+            RECEIPT_DOMAIN + '\n'
+            + '\n'.join(envelope[field] for field in RECEIPT_FIELDS) + '\n'
+        ).encode('ascii')
+        return {
+            'envelope': envelope,
             'signature_hex': self._private.sign(message).hex(),
         }
 
