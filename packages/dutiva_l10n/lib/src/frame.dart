@@ -28,6 +28,14 @@ abstract final class FrameText {
   // [FR self-authored]
   static const settings = Msg('Settings', 'Paramètres');
 
+  /// The browser or deployment cannot run the web core; nothing in the
+  /// encrypted copy was found corrupt or erased.
+  // [FR self-authored]
+  static const browserCopyUnsupported = Msg(
+    'This browser can’t run the app in this setup. Nothing was erased. Try reloading, or use a current browser.',
+    'Ce navigateur ne peut pas exécuter l’application dans cette configuration. Rien n’a été effacé. Rechargez ou essayez un navigateur actuel.',
+  );
+
   /// The browser's encrypted copy could not open; recovery is a choice.
   // [FR self-authored]
   static const browserCopyNotOpened = Msg(

@@ -85,10 +85,12 @@ Money and date formatting comes from `dutiva_l10n`
 
 A startup failure logs only its type and message (never keys or book
 data) and shows a sentence: configuration, a known `Failure`, or a
-generic store error. A browser vault opening failure instead uses the shared
-browser-specific explanation and offers "Start fresh on this browser", behind
-a destructive confirmation; it forgets the browser vault and reloads, so
-entries not yet synced never reach the server.
+generic store error. Missing browser cross-origin isolation uses the shared
+unsupported-setup explanation and has no destructive action. A browser vault
+opening failure instead uses the shared browser-specific explanation and
+offers "Start fresh on this browser", behind a destructive confirmation; it
+forgets the browser vault and reloads, so entries not yet synced never reach
+the server.
 
 ## `CorePort` and `Book`
 

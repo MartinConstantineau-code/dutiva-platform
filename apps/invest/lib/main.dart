@@ -26,6 +26,7 @@ import 'package:dutiva_web/web_vault.dart'
         VaultRecoveryButton,
         VaultSaveWarning,
         WebVaultOpenFailure,
+        WebVaultUnsupportedFailure,
         resetWebVault,
         takeOverVault;
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -600,6 +601,7 @@ class _BootError extends StatelessWidget {
     final msg = switch (error) {
       _NotConfigured() => S.errConfig,
       VaultOpenElsewhere() => S.errOpenElsewhere,
+      WebVaultUnsupportedFailure() => FrameText.browserCopyUnsupported,
       WebVaultOpenFailure() => FrameText.browserCopyNotOpened,
       Failure f => failureMessage(f),
       _ => S.errStore,

@@ -154,7 +154,7 @@ wording:
 # vault/passkey surface because the image is large.
 browser-vault:
   stage: test
-  image: mcr.microsoft.com/playwright/python:v1.65.3-noble
+  image: mcr.microsoft.com/playwright/python:v1.66.1-noble
   rules:
   - changes:
     - .gitlab-ci.yml
@@ -165,9 +165,10 @@ browser-vault:
     - apps/invest/web/passkey_lock.js
     - apps/invest/web/vault_passkey.js
     - apps/*/web/vault_store.js
+    - packages/dutiva_web/lib/src/web_vault_common.dart
     - packages/dutiva_web/lib/src/web_vault_web.dart
   script:
-  - python3 -m pip install --quiet --user --no-warn-script-location --root-user-action=ignore playwright==1.65.3
+  - python3 -m pip install --quiet --user --no-warn-script-location --root-user-action=ignore playwright==1.66.1
   - python3 apps/invest/test/browser_vault.py
   - python3 apps/invest/test/browser_vault_matrix.py
   - python3 tool/test_cross_product_browser_isolation.py
@@ -178,14 +179,14 @@ browser-vault:
 # image is large.
 browser-own-transport:
   stage: test
-  image: mcr.microsoft.com/playwright/python:v1.65.3-noble
+  image: mcr.microsoft.com/playwright/python:v1.66.1-noble
   rules:
   - changes:
     - .gitlab-ci.yml
     - core/dutiva-core/src/own_transport_worker.js
     - tool/test_own_transport_browser.py
   script:
-  - python3 -m pip install --quiet --user --no-warn-script-location --root-user-action=ignore playwright==1.65.3
+  - python3 -m pip install --quiet --user --no-warn-script-location --root-user-action=ignore playwright==1.66.1
   - python3 tool/test_own_transport_browser.py --browser chromium
   - python3 tool/test_own_transport_browser.py --browser webkit
   - python3 tool/test_own_transport_browser.py --browser firefox

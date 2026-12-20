@@ -18,6 +18,7 @@ table, not this page, when a version moves.
 | Acceptance-index and pure Dart static/generated-file checks | GitLab CI's shared runner, or Linux locally | They are seconds-long merge contracts and do not wait for the optional full-gates runner; Flutter-dependent generation checks remain in the full gates. |
 | Browser voice/player regression | Linux with Chrome, through the full gates | Runs `packages/dutiva_voice/test/browser_speech_test.dart` in real Chrome; the normal VM package suite does not execute it. |
 | Browser own-endpoint transport regression | GitLab CI's pinned Playwright image, or Linux with Playwright browsers locally | Runs the exact embedded worker against synthetic loopback fixtures in Chromium and WebKit, plus the Node lifecycle harness in its own shared-runner job. |
+| Library browser runtime/accessibility matrix | Linux with a release-WASM Library build and Playwright browsers locally | Covers Chromium, Firefox and WebKit persistent profiles, cross-origin-isolation failure behavior, OPFS ciphertext, keyboard activation, localization and text-viewer semantics. It is validated locally but is not yet wired into CI or the full gates. |
 | Kotlin binding check | Any JDK machine | `:core-check` needs no Android SDK. |
 | Swift binding check | Linux or macOS | Swift 6.4.2 on Linux. |
 | iOS | macOS | Xcode 26.6 and CocoaPods 1.17.0; debug builds run here. A simulator runtime check needs the normal signed debug build: `--no-codesign` compiles, but its keychain use fails with `errSecMissingEntitlement`. The wasm gate needs Homebrew LLVM because Apple clang has no wasm target. |
@@ -40,14 +41,17 @@ table, not this page, when a version moves.
   owner-only device-key proof. `tool/sentinel_validate.sh python` fails closed
   when the pinned dependency is absent or mismatched.
 - **Browser regressions (ADR-0008 and ADR-0032):** `python3 -m pip install
-  --user playwright==1.65.3`, plus Chrome for the manual rollout check;
+  --user playwright==1.66.1`, plus Chrome for the manual rollout check;
   without Chrome the vault suite uses Playwright's Chromium. Run `python3
   apps/invest/test/browser_vault.py`, `python3
   apps/invest/test/browser_vault_matrix.py`, `python3
   tool/test_cross_product_browser_isolation.py`, `python3
   tool/test_own_transport_browser.py --browser chromium` and the same
-  transport check with `--browser webkit` and `--browser firefox`. CI uses
-  the pinned image in the
+  transport check with `--browser webkit` and `--browser firefox`. After
+  `flutter build web --release --wasm --no-web-resources-cdn --base-href /app/`
+  in `apps/library`, run `python3 apps/library/test/browser_app_matrix.py`.
+  Playwright 1.66.1 is required because 1.65.x Firefox automation fires a
+  spurious file-chooser cancel before change. CI uses the pinned image in the
   toolchain table.
 - **JPEG XL for Library (ADR-0029, step 3):** the core's `shelf_jxl`
   feature (and the bindings' `shelf_jxl`, which turn it on) builds

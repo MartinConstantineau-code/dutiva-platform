@@ -20,6 +20,7 @@ import 'package:dutiva_web/web_vault.dart'
         VaultOpenElsewhere,
         VaultRecoveryButton,
         WebVaultOpenFailure,
+        WebVaultUnsupportedFailure,
         VaultSaveWarning,
         takeOverVault;
 import 'package:material_ui/material_ui.dart';
@@ -225,6 +226,7 @@ class _OpsAppState extends State<OpsApp> {
             action: OpsCommon.useHere,
             onAction: _useHere,
           ),
+          WebVaultUnsupportedFailure() => const _Message(FrameText.browserCopyUnsupported),
           WebVaultOpenFailure(:final vaultName) => _Message(
             FrameText.browserCopyNotOpened,
             recovery: VaultRecoveryButton(vaultName: vaultName),

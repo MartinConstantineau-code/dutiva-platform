@@ -129,7 +129,10 @@ class _Text extends StatelessWidget {
       constraints: const BoxConstraints(maxWidth: 720),
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(Space.lg),
-        child: SelectableText(text, key: const ValueKey('text-view')),
+        // Static text stays in the browser's accessibility tree; a read-only
+        // SelectableText reaches Flutter web as an empty editable-text node.
+        // SelectionArea is Flutter's selection surface without that semantics shape.
+        child: SelectionArea(child: Text(text, key: const ValueKey('text-view'))),
       ),
     ),
   );

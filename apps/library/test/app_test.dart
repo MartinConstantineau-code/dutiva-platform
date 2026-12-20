@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/library.dart';
 import 'package:dutiva_library/app.dart';
-import 'package:dutiva_web/web_vault.dart' show WebVaultOpenFailure;
+import 'package:dutiva_web/web_vault.dart' show WebVaultOpenFailure, WebVaultUnsupportedFailure;
 import 'package:dutiva_library/core_port.dart'
     show Failure, FailureKind, LibraryDevice, LibraryMetadataSync, LibraryHostedUpload;
 import 'package:dutiva_library/device_state.dart';
@@ -187,6 +187,15 @@ void main() {
           expect(find.text(formatBytes(32, french: french)), findsOneWidget);
           await tap(tester, 'open');
           expect(find.byKey(const ValueKey('text-view')), findsOneWidget);
+          // Flutter web exposes a read-only editable-text control as an empty
+          // semantics node; the browser regression needs this static text shape.
+          expect(
+            find.ancestor(
+              of: find.byKey(const ValueKey('text-view')),
+              matching: find.byType(SelectionArea),
+            ),
+            findsOneWidget,
+          );
           expect(find.text('The notary confirmed the estate.'), findsOneWidget);
           await back(tester);
           await tester.pumpAndSettle();
@@ -1173,6 +1182,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(FrameText.browserCopyNotOpened.en), findsOneWidget);
     expect(find.byKey(const ValueKey('start-fresh')), findsOneWidget);
+  });
+
+  testWidgets('an unsupported browser setup never offers a fresh start', (tester) async {
+    final boot = Future<Workspace>.error(const WebVaultUnsupportedFailure())..ignore();
+    await tester.pumpWidget(LibraryApp(boot: boot, prefs: Prefs()));
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyUnsupported.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+  });
+
+  testWidgets('an unsupported browser setup never offers a fresh start in French', (tester) async {
+    final boot = Future<Workspace>.error(const WebVaultUnsupportedFailure())..ignore();
+    await tester.pumpWidget(
+      LibraryApp(
+        boot: boot,
+        prefs: Prefs(locale: supportedLocales.last),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyUnsupported.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
   });
 
   group('recompaction', () {

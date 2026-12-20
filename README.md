@@ -76,7 +76,7 @@ Always the latest stable release of each tool. Verified 2026-11-27:
 | Swift (Linux checks; Apple builds use Xcode's) | 6.4.2 |
 | Xcode / CocoaPods (iOS) | 26.6 / 1.17.0 |
 | Node.js (edge and transport contract tests) | 22.16.0 |
-| Python Playwright (browser vault and transport regressions) | 1.65.3; CI image `mcr.microsoft.com/playwright/python:v1.65.3-noble` |
+| Python Playwright (browser vault and transport regressions) | 1.66.1 (verified 2026-12-20); CI image `mcr.microsoft.com/playwright/python:v1.66.1-noble` |
 | Python cryptography (Sentinel managed-enrollment lab proofs) | 51.0.1 (verified 2026-12-20) |
 
 ## Machine setup

@@ -19,6 +19,7 @@ import 'package:dutiva_web/web_vault.dart'
         VaultOpenElsewhere,
         VaultRecoveryButton,
         WebVaultOpenFailure,
+        WebVaultUnsupportedFailure,
         VaultSaveWarning,
         takeOverVault;
 import 'package:flutter/services.dart';
@@ -260,6 +261,7 @@ class _LibraryAppState extends State<LibraryApp> {
               action: widget.writeLibraryKey == null ? null : LibraryCommon.useRecovery,
               onAction: widget.writeLibraryKey == null ? null : () => _recoverKey(context),
             ),
+            WebVaultUnsupportedFailure() => const _Message(FrameText.browserCopyUnsupported),
             WebVaultOpenFailure(:final vaultName) => _Message(
               FrameText.browserCopyNotOpened,
               recovery: VaultRecoveryButton(vaultName: vaultName),

@@ -157,11 +157,17 @@ into it.
 
 ### Snapshot and recovery safeguards
 
-A browser vault that cannot be opened is preserved, including unsynced changes;
-the shared browser opener marks that failure as a `WebVaultOpenFailure`
-carrying only the product vault name and diagnostic cause type. Each app then
-offers the shared bilingual "start fresh" recovery action, which erases only
-that browser's encrypted copy after explicit confirmation; it never resets
+The shared browser opener first checks `crossOriginIsolated`: the WebAssembly
+core's worker pool cannot start without the deployment's cross-origin
+isolation. Missing isolation is a `WebVaultUnsupportedFailure`, never a
+`WebVaultOpenFailure`; each app shows the shared bilingual unsupported-browser
+setup explanation and offers no destructive action, because nothing about the
+encrypted copy has been found corrupt. Once isolation is available, a browser
+vault that cannot be opened is preserved, including unsynced changes; the
+shared browser opener marks that failure as a `WebVaultOpenFailure` carrying
+only the product vault name and diagnostic cause type. Each app then offers
+the shared bilingual "start fresh" recovery action, which erases only that
+browser's encrypted copy after explicit confirmation; it never resets
 automatically and never treats an unrelated startup failure as permission to
 erase. In Invest this means the passkey reset callback is passed through only
 when the failure is a `WebVaultOpenFailure`; ordinary network/store startup

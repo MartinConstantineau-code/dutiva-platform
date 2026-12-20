@@ -10,7 +10,7 @@ import 'bubble_view.dart';
 import 'package:dutiva_device_ai/dutiva_device_ai.dart' show PlatformDeviceAi, embeddingModels;
 import 'package:dutiva_web/browser_bar.dart';
 import 'package:dutiva_web/web_vault.dart'
-    show VaultRecoveryButton, VaultSaveWarning, WebVaultOpenFailure;
+    show VaultRecoveryButton, VaultSaveWarning, WebVaultOpenFailure, WebVaultUnsupportedFailure;
 
 import 'dart:math';
 
@@ -614,6 +614,7 @@ class _BootError extends StatelessWidget {
     final msg = switch (error) {
       _NotConfigured() => S.errConfig,
       VaultOpenElsewhere() => S.errOpenElsewhere,
+      WebVaultUnsupportedFailure() => FrameText.browserCopyUnsupported,
       WebVaultOpenFailure() => FrameText.browserCopyNotOpened,
       Failure f => failureMessage(f),
       _ => S.errStore,

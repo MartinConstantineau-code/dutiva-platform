@@ -45,6 +45,9 @@ extension type _Store(JSObject _) implements JSObject {
   external JSPromise<JSAny?> persist();
 }
 
+@JS('crossOriginIsolated')
+external JSBoolean? get _crossOriginIsolated;
+
 @JS('document')
 external _Document get _document;
 
@@ -74,6 +77,9 @@ Future<T> openProductWebVault<T>({
   bool takeOver = false,
   bool preserveDeviceCopy = false,
 }) async {
+  if (_crossOriginIsolated?.toDart != true) {
+    throw const WebVaultUnsupportedFailure();
+  }
   final store = _vault(name);
   try {
     if (!(await store.claim(takeOver).toDart).toDart) throw const VaultOpenElsewhere();

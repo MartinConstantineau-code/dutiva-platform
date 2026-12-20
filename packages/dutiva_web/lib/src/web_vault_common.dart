@@ -24,6 +24,16 @@ class WebVaultOpenFailure implements Exception {
   String toString() => 'browser vault $vaultName did not open: ${cause.runtimeType}';
 }
 
+/// The browser or the deployment cannot supply the cross-origin isolation
+/// the web core needs. This is never evidence that the saved vault is
+/// corrupt, so it must never lead to destructive vault recovery.
+class WebVaultUnsupportedFailure implements Exception {
+  const WebVaultUnsupportedFailure();
+
+  @override
+  String toString() => 'browser vault isolation is unavailable';
+}
+
 /// Another window of the app has the vault open; this one opens it once
 /// that one closes (the browser only).
 class VaultOpenElsewhere implements Exception {

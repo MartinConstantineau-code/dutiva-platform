@@ -25,6 +25,14 @@ Settings then offers Dutiva sync. Because no production project exists, such
 a build is still local/disposable validation evidence, not a release. The
 compile-time values are build configuration, never member input.
 
+The browser build cannot run without cross-origin isolation: the WebAssembly
+core's worker pool uses shared memory. When a deployment or browser misses
+that capability, the shared vault opener stops before treating the vault as
+corrupt. Library explains the unsupported setup in the member's language and
+offers no destructive start-fresh action; a genuinely unreadable vault still
+uses the confirmed recovery path documented in
+[Store and encryption](Store-and-Encryption.md).
+
 It starts empty; no app ships a demo in any build.
 
 ## The keys, and where the bytes are
@@ -305,7 +313,11 @@ On a computer each place has an address and a tab title
   it was left off kept as `chapter:N`), PDFs in the browser's own viewer
   in a frame, video and audio on `video_player` with play, pause, ten
   seconds back and forward and a scrubber, resuming where it was left off
-  (`ms:N`, kept on pause and close). In a browser an MP4 the core can
+  (`ms:N`, kept on pause and close). Plain text uses a static `Text` inside
+  `SelectionArea`, rather than a read-only editable-text control: on Flutter
+  web the editable form reaches the browser accessibility tree as an empty
+  node, while the static form is exposed and still selectable. In a browser
+  an MP4 the core can
   stream plays as a stream (`stream.dart`): the app walks the decrypted
   file's top-level boxes to its index (a few chunks opened, wherever the
   index is), the core plans fragments over it (`shelf_media.rs`), and
@@ -427,15 +439,26 @@ ran short of space: the site's storage was not persistent. The key's
 notice and Settings now say so; installing the app is what makes Chrome
 keep it.
 
+Automated browser-shaped evidence now covers Chromium, Firefox and WebKit
+release-WASM profiles: first-party-only resources, the key flow with keyboard
+activation, importing a text file, opening it with plaintext exposed in
+browser semantic text in every engine and in Chromium's accessibility tree,
+Chromium keyboard copy of that plaintext, ciphertext-only
+OPFS bytes before/after opening, close-and-reopen persistence in the same
+profile, missing-isolation fail-closed recovery copy in all three engines,
+and the French first render/key flow in Chromium. These are automated engine
+profiles, not physical Safari/Firefox installs or browser-distribution release
+evidence.
+
 Not yet seen: physical hardware, the system share sheet (Android's
 intent filter, iOS's share extension, and the web's share target are
-not built), the offline shell in control, installing, Safari, Firefox,
-a film over a few hundred megabytes, and WebM or HEVC films (they play
-from the whole decrypted copy).
+not built), the offline shell in control, installing, physical Safari or
+Firefox installs, a film over a few hundred megabytes, and WebM or HEVC films
+(they play from the whole decrypted copy).
 
 ## Tests
 
-65 widget tests (`apps/library/test`, the matrix-expanded cases
+128 widget tests (`apps/library/test`, the matrix-expanded cases
 included) over `FakeCore` (an in-memory `CorePort` whose sealing is the
 identity) and `MemoryFiles`:
 every place at phone and laptop sizes, in English and French, light and
