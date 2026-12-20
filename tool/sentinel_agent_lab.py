@@ -39,6 +39,12 @@ UUID = re.compile(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
 HEX64 = re.compile(r'[0-9a-f]{64}\Z')
 KEY_DOMAIN = b'DUTIVA-SENTINEL-DEVICE-KEY-V1\n'
 ENROLLMENT_DOMAIN = 'DUTIVA-SENTINEL-ENROLLMENT-V2'
+RENEWAL_DOMAIN = 'DUTIVA-SENTINEL-ENROLLMENT-RENEWAL-V1'
+RENEWAL_FIELDS = (
+    'renewal_id', 'tenant_id', 'asset_id', 'enrollment_id', 'key_fingerprint',
+    'issued_at', 'expires_at',
+)
+INTEGER = re.compile(r'[1-9][0-9]{0,14}\Z')
 
 
 def require_private_directory(directory):
@@ -185,6 +191,49 @@ class DeviceKey:
             'token': token,
             'publicKeyHex': self.public_key_hex,
             'signatureHex': signature,
+        }
+
+    def enrollment_renewal_proof(
+        self, renewal, organization, asset, enrollment, issued_at, expires_at,
+    ):
+        """Return the exact transport object for one renewal proof.
+
+        Renewal is identity maintenance for this already enrolled key only. It
+        is not dispatch, execution, current authority or proof that the device
+        remains healthy. The caller supplies the fresh renewal identity and
+        whole-second freshness window; this method only validates and signs the
+        exact canonical facts.
+        """
+        uuids = {
+            'renewal_id': renewal,
+            'tenant_id': organization,
+            'asset_id': asset,
+            'enrollment_id': enrollment,
+        }
+        if (not all(isinstance(value, str) and UUID.fullmatch(value) for value in uuids.values())
+                or not isinstance(issued_at, str) or not INTEGER.fullmatch(issued_at)
+                or not isinstance(expires_at, str) or not INTEGER.fullmatch(expires_at)):
+            raise ValueError('invalid enrollment renewal fact')
+        lifetime = int(expires_at) - int(issued_at)
+        if lifetime <= 0 or lifetime > 300:
+            raise ValueError('invalid enrollment renewal freshness window')
+        envelope = {
+            'renewal_id': renewal,
+            'tenant_id': organization,
+            'asset_id': asset,
+            'enrollment_id': enrollment,
+            'key_fingerprint': self.key_fingerprint,
+            'issued_at': issued_at,
+            'expires_at': expires_at,
+        }
+        message = (
+            RENEWAL_DOMAIN + '\n'
+            + '\n'.join(envelope[field] for field in RENEWAL_FIELDS) + '\n'
+        ).encode('ascii')
+        return {
+            'envelope': envelope,
+            'public_key_hex': self.public_key_hex,
+            'signature_hex': self._private.sign(message).hex(),
         }
 
 

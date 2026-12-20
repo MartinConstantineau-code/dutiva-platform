@@ -1,4 +1,5 @@
 """Agent lab tests. No privileged operations or live target."""
+import hashlib
 import multiprocessing
 import os
 import platform
@@ -92,6 +93,88 @@ class AgentTests(unittest.TestCase):
             facts[index] = bad
             with self.assertRaises(ValueError):
                 key.enrollment_proof(*facts)
+
+    def test_enrollment_renewal_proof_matches_fixed_cross_runtime_vector(self):
+        seed = '0c' * 32
+        public = '0b513ad9b4924015ca0902ed079044d3ac5dbec2306f06948c10da8eb6e39f2d'
+        path = self.directory / 'device-ed25519.key'
+        path.write_bytes(DeviceKey._text(public, seed))
+        path.chmod(0o600)
+        key = DeviceKey.load_or_create(self.directory)
+        proof = key.enrollment_renewal_proof(
+            '00000000-0000-0000-0000-000000000301',
+            '00000000-0000-0000-0000-000000000001',
+            '00000000-0000-0000-0000-000000000002',
+            '00000000-0000-0000-0000-000000000003',
+            '1000',
+            '1300',
+        )
+        envelope = {
+            'renewal_id': '00000000-0000-0000-0000-000000000301',
+            'tenant_id': '00000000-0000-0000-0000-000000000001',
+            'asset_id': '00000000-0000-0000-0000-000000000002',
+            'enrollment_id': '00000000-0000-0000-0000-000000000003',
+            'key_fingerprint': 'ed23d853125a3acff2782dddf84e018ebc85942ebf328ff1287202a479964207',
+            'issued_at': '1000',
+            'expires_at': '1300',
+        }
+        self.assertEqual(proof, {
+            'envelope': envelope,
+            'public_key_hex': public,
+            'signature_hex': '4102d54e323b840a88f6a8796f3ebfd2719db7ec3318f610c74215aa0c7f1e8dcda6'
+                             'eb3d3063be9541eca47b234a09f835cb48d3059a3b9a004c203620e0210c',
+        })
+        canonical = (
+            'DUTIVA-SENTINEL-ENROLLMENT-RENEWAL-V1\n'
+            '00000000-0000-0000-0000-000000000301\n'
+            '00000000-0000-0000-0000-000000000001\n'
+            '00000000-0000-0000-0000-000000000002\n'
+            '00000000-0000-0000-0000-000000000003\n'
+            'ed23d853125a3acff2782dddf84e018ebc85942ebf328ff1287202a479964207\n'
+            '1000\n1300\n'
+        ).encode('ascii')
+        self.assertEqual(
+            hashlib.sha256(canonical).hexdigest(),
+            '8676b77030cebfc779732052dfd7d36aae0fad30304e78a1cc41531223ae356e',
+        )
+
+    def test_enrollment_renewal_proof_refuses_malformed_facts_and_windows(self):
+        key = DeviceKey.load_or_create(self.directory)
+        valid = [
+            '00000000-0000-0000-0000-000000000301',
+            '00000000-0000-0000-0000-000000000001',
+            '00000000-0000-0000-0000-000000000002',
+            '00000000-0000-0000-0000-000000000003',
+            '1000',
+            '1300',
+        ]
+        for index, bad in [
+            (0, 'not-a-uuid'),
+            (1, 'A0000000-0000-0000-0000-000000000001'),
+            (2, '00000000-0000-0000-0000-00000000000Z'),
+            (3, ''),
+            (4, '01000'),
+            (4, 1000),
+            (5, '0'),
+        ]:
+            facts = valid.copy()
+            facts[index] = bad
+            with self.assertRaises(ValueError):
+                key.enrollment_renewal_proof(*facts)
+        for issued, expires in [('1000', '1000'), ('1000', '1301'), ('1300', '1000')]:
+            facts = valid.copy()
+            facts[4] = issued
+            facts[5] = expires
+            with self.assertRaises(ValueError):
+                key.enrollment_renewal_proof(*facts)
+        for issued, expires in [('1000', '1001'), ('1000', '1300')]:
+            facts = valid.copy()
+            facts[4] = issued
+            facts[5] = expires
+            self.assertEqual(
+                key.enrollment_renewal_proof(*facts)['envelope']['key_fingerprint'],
+                key.key_fingerprint,
+            )
 
     def test_device_key_refuses_inconsistent_or_malformed_file(self):
         seed = '0c' * 32

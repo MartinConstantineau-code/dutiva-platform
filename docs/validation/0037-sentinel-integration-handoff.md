@@ -1943,6 +1943,18 @@ production keychain custody, hardware-backed storage, renewal/rotation signing,
 network transport, an installable agent, execution, deployment or release
 approval.
 
+## 2026-12-20 disposable agent enrollment-renewal proof
+
+Validation 0115 extends the laboratory device key with canonical
+enrollment-renewal proof generation. Disposable PostgreSQL/PostgREST/Deno
+evidence enrolled a fresh random key, then used the implemented agent object
+rather than harness-inline proof construction: concurrent exact renewals
+reconciled to one response, a tampered envelope and never-admitted stale proof
+were refused, and an exact post-expiry retry reconciled without extending the
+enrollment twice. This remains signing only. Renewal scheduling/persistence,
+production key custody, key rotation, network transport, an installable agent,
+execution, deployment and release approval remain open.
+
 ## Gate A — repositories and runners
 
 Obtain backend Developer access with permission to create a branch and MR,
@@ -2098,8 +2110,10 @@ its strictly validated review/read product surface, validation 0111 adds its
 confirmed approval/withdrawal product actions, validation 0112 adds its
 confirmed review-reservation product action, and validation 0113 adds the
 administrator-only emergency-pause status/control surface. Validation 0114 adds
-only the disposable POSIX laboratory's owner-only enrollment-key custody and
-canonical proof primitive. They do not complete production key custody,
+the disposable POSIX laboratory's owner-only enrollment-key custody and
+canonical enrollment proof primitive; validation 0115 adds its canonical
+renewal-proof signing. They do not complete renewal scheduling, production key
+custody,
 production archival credentials/scheduling/transport, large-archive streaming,
 managed enrollment execution, operator/native uninstall or offboarding
 recovery, signed updates or the physical/browser matrix. Connect independent
