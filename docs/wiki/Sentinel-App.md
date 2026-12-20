@@ -127,7 +127,11 @@ transports a distinct signed command once, cancels it through the real
 authenticated administrator RPC before execution, and proves a repeated
 dispatcher request is refused while the first claim and immutable cancellation
 evidence remain. Cancellation cannot recall bytes already transported or stop
-host work already begun.
+host work already begun. A third transported command is interrupted in a crash model after a real
+namespace firewall mutation, reports durable `unknown` evidence through the
+receipt endpoint before recovery, blocks redispatch while nonterminal, then
+uses exact kernel/connectivity evidence to close without reexecution and add a
+distinct terminal receipt. PostgreSQL preserves both evidence rows.
 In the disposable Linux laboratory only, a first-begin signed loopback-firewall
 package can be parsed against the exact registered forward-drop policy and
 applied to real nftables state inside a new isolated network namespace; exact

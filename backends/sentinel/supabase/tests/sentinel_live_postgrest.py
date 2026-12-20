@@ -52,6 +52,12 @@ CANCEL_GRANT = "00000000-0000-0000-0000-0000000000b4"
 CANCEL_PLAN = "00000000-0000-0000-0000-0000000000c5"
 CANCEL_APPROVAL = "00000000-0000-0000-0000-0000000000d3"
 CANCEL_COMMAND = "00000000-0000-0000-0000-0000000000c6"
+PROGRESS_GRANT = "00000000-0000-0000-0000-0000000000b5"
+PROGRESS_PLAN = "00000000-0000-0000-0000-0000000000c7"
+PROGRESS_APPROVAL = "00000000-0000-0000-0000-0000000000d4"
+PROGRESS_COMMAND = "00000000-0000-0000-0000-0000000000c8"
+PROGRESS_UNKNOWN_RECEIPT = "00000000-0000-0000-0000-0000000000e4"
+PROGRESS_FINAL_RECEIPT = "00000000-0000-0000-0000-0000000000e5"
 ROLLBACK_RECEIPT = "00000000-0000-0000-0000-0000000000e3"
 DISPATCH_SECRET = "disposable-dispatch-secret"
 
@@ -525,6 +531,9 @@ def main():
             46511, 46512, operation="loopback_service_drop_rollback")
         rollback_hex = rollback_payload.hex()
         rollback_digest = hashlib.sha256(rollback_payload).hexdigest()
+        progress_payload = firewall_payload(46521, 46522)
+        progress_hex = progress_payload.hex()
+        progress_digest = hashlib.sha256(progress_payload).hexdigest()
         psql(pg_port, f"""
           insert into public.sentinel_assets (id,organization_id,kind,identifier,created_by)
           values ('{ROLLBACK_ASSET}','{org}','host','198.51.100.95','{USER}');
@@ -572,6 +581,24 @@ def main():
           insert into public.sentinel_managed_review_reservations
             (organization_id,plan_id,actor_id,parameters_digest,reserved_at)
           values ('{org}','{CANCEL_PLAN}','{USER}','{rollback_digest}',now()-interval '30 seconds');
+          insert into public.sentinel_managed_grants
+            (id,organization_id,asset_id,enrollment_id,actor_id,granted_by,
+             capability,policy_version,created_at,expires_at)
+          values ('{PROGRESS_GRANT}','{org}','{ROLLBACK_ASSET}','{ROLLBACK_ENROLLMENT}',
+            '{USER}','{USER}','host_firewall',1,now()-interval '1 minute',now()+interval '30 minutes');
+          insert into public.sentinel_managed_plans
+            (id,organization_id,asset_id,enrollment_id,grant_id,actor_id,
+             capability,policy_version,parameters,parameters_digest,created_at,expires_at)
+          values ('{PROGRESS_PLAN}','{org}','{ROLLBACK_ASSET}','{ROLLBACK_ENROLLMENT}',
+            '{PROGRESS_GRANT}','{USER}','host_firewall',1,decode('{progress_hex}','hex'),
+            '{progress_digest}',now()-interval '50 seconds',now()+interval '20 minutes');
+          insert into public.sentinel_managed_approvals
+            (id,organization_id,asset_id,enrollment_id,plan_id,approved_by,created_at,expires_at)
+          values ('{PROGRESS_APPROVAL}','{org}','{ROLLBACK_ASSET}','{ROLLBACK_ENROLLMENT}',
+            '{PROGRESS_PLAN}','{USER}',now()-interval '40 seconds',now()+interval '10 minutes');
+          insert into public.sentinel_managed_review_reservations
+            (organization_id,plan_id,actor_id,parameters_digest,reserved_at)
+          values ('{org}','{PROGRESS_PLAN}','{USER}','{progress_digest}',now()-interval '30 seconds');
         """)
         issued = int(time.time()) - 1
         expires = issued + 240
@@ -582,6 +609,10 @@ def main():
         cancel_envelope, cancel_signature, cancel_digest = admit_signed_command(
             org, CANCEL_PLAN, CANCEL_COMMAND, ROLLBACK_ASSET, ROLLBACK_ENROLLMENT,
             CANCEL_GRANT, CANCEL_APPROVAL, "host_firewall", 2, rollback_digest,
+            signer_key_id, signer_private, signer_fingerprint, issued, expires)
+        progress_envelope, progress_signature, progress_digest_signed = admit_signed_command(
+            org, PROGRESS_PLAN, PROGRESS_COMMAND, ROLLBACK_ASSET, ROLLBACK_ENROLLMENT,
+            PROGRESS_GRANT, PROGRESS_APPROVAL, "host_firewall", 1, progress_digest,
             signer_key_id, signer_private, signer_fingerprint, issued, expires)
 
         functions = copy_edge_functions(tempdir)
@@ -603,6 +634,8 @@ def main():
           where organization_id='{org}' and command_id='{ROLLBACK_COMMAND}'
         """)
         assert claims_before == "0", claims_before
+        parent_namespace = os.readlink("/proc/self/ns/net")
+        execute_now = int(time.time())
 
         cancel_work = sentinel_dispatch_lab.fetch_verified_work(
             dispatch_url, DISPATCH_SECRET, org, CANCEL_COMMAND)
@@ -644,6 +677,115 @@ def main():
         """)
         assert cancellation_rows == "1", cancellation_rows
 
+        progress_work = sentinel_dispatch_lab.fetch_verified_work(
+            dispatch_url, DISPATCH_SECRET, org, PROGRESS_COMMAND)
+        expected_progress_work = {
+            "envelope": progress_envelope,
+            "signature_hex": progress_signature,
+            "parameters_hex": progress_hex,
+            "device_public_key_hex": device_key.public_key_hex,
+            "device_key_fingerprint": device_key.key_fingerprint,
+            "signer_public_key_hex": signer_public,
+            "signer_key_fingerprint": signer_fingerprint,
+        }
+        assert progress_work == expected_progress_work, (progress_work, expected_progress_work)
+        progress_work_path = agent_dir / "progress-work.json"
+        write_private_atomic(
+            progress_work_path, json.dumps(progress_work, separators=(",", ":")).encode())
+        progress_stage = tempdir / "progression-stage"
+        progress_stage.mkdir(mode=0o700)
+        progress_ready = progress_stage / "progression-ready"
+        progress_release = progress_stage / "progression-release"
+        progression = subprocess.Popen([
+            "unshare", "-Urn", sys.executable,
+            str(ROOT / "tool" / "sentinel_linux_firewall_lab.py"),
+            "--signed-progression-child", parent_namespace, str(agent_dir),
+            str(progress_work_path), str(execute_now), str(progress_stage),
+        ], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        ready = False
+        for _ in range(300):
+            if progress_ready.exists():
+                ready = True
+                break
+            if progression.poll() is not None:
+                progress_out, progress_err = progression.communicate(timeout=5)
+                raise AssertionError(
+                    "progression child exited before receipt stage\n"
+                    + progress_out + progress_err)
+            time.sleep(0.05)
+        if not ready:
+            progression.kill()
+            progress_out, progress_err = progression.communicate(timeout=5)
+            raise AssertionError("progression receipt stage timed out\n" + progress_out + progress_err)
+        assert Journal(agent_dir).state(PROGRESS_COMMAND) == "unknown"
+
+        progress_receipted_at = str(int(time.time()))
+        unknown_proof = DeviceKey.prepare_receipt(
+            agent_dir, PROGRESS_UNKNOWN_RECEIPT, org, PROGRESS_COMMAND, ROLLBACK_ASSET,
+            ROLLBACK_ENROLLMENT, progress_receipted_at)
+        assert unknown_proof is not None
+        assert unknown_proof["envelope"]["outcome"] == "unknown", unknown_proof
+        expected_unknown_acceptance = {"status": "recorded", "receipt_id": PROGRESS_UNKNOWN_RECEIPT}
+        unknown_responses = [
+            post_json(receipt_url, unknown_proof),
+            post_json(receipt_url, unknown_proof),
+        ]
+        assert unknown_responses == [
+            (200, expected_unknown_acceptance),
+            (200, expected_unknown_acceptance),
+        ], unknown_responses
+        assert DeviceKey.commit_receipt(agent_dir, expected_unknown_acceptance) == PROGRESS_UNKNOWN_RECEIPT
+        unknown_rows = psql_scalar(pg_port, f"""
+          select count(*) from public.sentinel_managed_command_receipts
+          where organization_id='{org}' and command_id='{PROGRESS_COMMAND}'
+            and id='{PROGRESS_UNKNOWN_RECEIPT}' and outcome='unknown'
+        """)
+        assert unknown_rows == "1", unknown_rows
+        nonterminal_status, nonterminal_body = post_json(dispatch_url, {
+            "organization_id": org,
+            "command_id": PROGRESS_COMMAND,
+        }, DISPATCH_SECRET)
+        assert nonterminal_status == 422, (nonterminal_status, nonterminal_body)
+        assert nonterminal_body == {"error": "refused"}, nonterminal_body
+
+        progress_release.write_text("release", encoding="ascii")
+        progress_out, progress_err = progression.communicate(timeout=20)
+        assert progression.returncode == 0, progress_out + progress_err
+        assert progress_out.strip() == "observed", progress_out
+        assert Journal(agent_dir).state(PROGRESS_COMMAND) == "observed"
+        final_receipted_at = str(int(time.time()))
+        final_proof = DeviceKey.prepare_receipt(
+            agent_dir, PROGRESS_FINAL_RECEIPT, org, PROGRESS_COMMAND, ROLLBACK_ASSET,
+            ROLLBACK_ENROLLMENT, final_receipted_at)
+        assert final_proof is not None
+        assert final_proof["envelope"]["outcome"] == "succeeded", final_proof
+        expected_final_acceptance = {"status": "recorded", "receipt_id": PROGRESS_FINAL_RECEIPT}
+        final_status, final_body = post_json(receipt_url, final_proof)
+        assert (final_status, final_body) == (200, expected_final_acceptance), (
+            final_status, final_body)
+        assert DeviceKey.commit_receipt(agent_dir, expected_final_acceptance) == PROGRESS_FINAL_RECEIPT
+        progression_outcomes = psql_scalar(pg_port, f"""
+          select string_agg(outcome||':'||row_count, ',' order by outcome)
+          from (
+            select outcome, count(*)::text as row_count
+            from public.sentinel_managed_command_receipts
+            where organization_id='{org}' and command_id='{PROGRESS_COMMAND}'
+            group by outcome
+          ) counted
+        """)
+        assert progression_outcomes == "succeeded:1,unknown:1", progression_outcomes
+        terminal_status, terminal_body = post_json(dispatch_url, {
+            "organization_id": org,
+            "command_id": PROGRESS_COMMAND,
+        }, DISPATCH_SECRET)
+        assert terminal_status == 422, (terminal_status, terminal_body)
+        assert terminal_body == {"error": "refused"}, terminal_body
+        progress_claims = psql_scalar(pg_port, f"""
+          select count(*) from public.sentinel_managed_dispatch_claims
+          where organization_id='{org}' and command_id='{PROGRESS_COMMAND}'
+        """)
+        assert progress_claims == "1", progress_claims
+
         work = sentinel_dispatch_lab.fetch_verified_work(
             dispatch_url, DISPATCH_SECRET, org, ROLLBACK_COMMAND)
         expected_work = {
@@ -667,8 +809,6 @@ def main():
 
         work_path = agent_dir / "rollback-work.json"
         write_private_atomic(work_path, json.dumps(work, separators=(",", ":")).encode())
-        parent_namespace = os.readlink("/proc/self/ns/net")
-        execute_now = int(time.time())
         executed = subprocess.run([
             "unshare", "-Urn", sys.executable,
             str(ROOT / "tool" / "sentinel_linux_firewall_lab.py"),
@@ -741,7 +881,7 @@ def main():
         assert claims_terminal == "1", claims_terminal
         print(
             "evidence dispatch_transport rollback_observed=true exact_claim_rows=1 "
-            "duplicate_execution_refused=true post_claim_cancel_refused=true receipt_exact_retry_rows=1 redispatch_refused=true",
+            "duplicate_execution_refused=true post_claim_cancel_refused=true unknown_to_terminal_receipt=true receipt_exact_retry_rows=1 redispatch_refused=true",
             flush=True,
         )
         print("SENTINEL LIVE DISPATCH TRANSPORT PASSED")

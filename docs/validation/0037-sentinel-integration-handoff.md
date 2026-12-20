@@ -2189,7 +2189,12 @@ the original claim. Validation 0134 adds the post-claim cancellation boundary:
 one distinct signed command is transported once, owner cancellation is recorded
 before execution, and a repeated dispatcher request is refused without erasing
 the claim or cancellation evidence. Cancellation cannot recall transported
-bytes or stop host work already begun. The shared secret is only internal caller authentication.
+bytes or stop host work already begun. Validation 0135 adds interrupted-work
+evidence progression: a real namespace mutation is interrupted before outcome
+recording in the crash model, durable `unknown` receipt evidence is accepted and blocks
+redispatch, exact kernel/connectivity recovery closes without reexecution, and
+a distinct terminal receipt is appended without erasing the nonterminal row.
+The shared secret is only internal caller authentication.
 This is not production transport, service identity, execution-channel routing,
 TLS/deployment evidence, independent host verification or authority at a later
 execution instant.
@@ -2286,7 +2291,9 @@ The following are blockers, not future optional polish:
    endpoint's exact signed work package reaches the laboratory agent;
    validation 0133 extends that drill through exact signed receipt acceptance
    and post-receipt redispatch refusal, and validation 0134 proves post-claim
-   owner cancellation makes a repeated dispatcher request fail closed. Still
+   owner cancellation makes a repeated dispatcher request fail closed, and
+   validation 0135 proves nonterminal receipt evidence blocks redispatch while
+   still permitting later truthful terminal evidence. Still
    required: rollout budgets, production audit-archival credentials,
    scheduling, immutable transport and retention surfaces, production
    dispatcher credentials/service identity, an execution-channel routing
@@ -2382,7 +2389,8 @@ loopback rollback/recovery evidence, validation 0132 adds authenticated
 disposable dispatcher transport of that exact signed work package into the
 laboratory agent, validation 0133 extends the same drill through exact
 signed receipt acceptance and post-receipt redispatch refusal, and validation
-0134 adds post-claim cancellation transport refusal. They do not
+0134 adds post-claim cancellation transport refusal, and validation 0135 adds
+interrupted-work nonterminal-to-terminal receipt progression. They do not
 complete production/installable custody integration, automatic transport or
 renewal scheduling policy/timers, production dispatch/execution channels,
 production rollback/uninstall, signer-pin provisioning/compromise recovery,

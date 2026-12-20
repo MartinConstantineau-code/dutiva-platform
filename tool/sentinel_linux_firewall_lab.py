@@ -664,6 +664,38 @@ def signed_work_crash_child(parent, directory, work_path, now, mode):
     execute_signed_loopback_work(directory, work, int(now), parent, crash_after=mode)
 
 
+def signed_progression_child(parent, directory, work_path, now, stage_dir):
+    """Crash after a real apply, wait for outside receipt evidence, then recover.
+
+    The wait is laboratory orchestration only: the network namespace has no
+    server route, so the live harness submits the nonterminal receipt outside
+    and releases this child to reconcile the already journaled mutation.
+    """
+    from pathlib import Path
+    isolated(parent)
+    run('ip', 'link', 'set', 'lo', 'up')
+    stage = Path(stage_dir)
+    crashed = subprocess.run([
+        sys.executable, __file__, '--signed-work-crash-helper', parent, directory,
+        work_path, now, 'after_apply',
+    ], capture_output=True, text=True, timeout=30)
+    if crashed.returncode != 96:
+        raise AssertionError('signed progression crash helper failed before its crash point: '
+                             + crashed.stderr.strip())
+    from sentinel_agent_lab import Journal
+    if Journal(directory).recover_after_restart() != 1:
+        raise AssertionError('signed progression interruption was not recovered')
+    (stage / 'progression-ready').write_text('ready', encoding='ascii')
+    deadline = time.time() + 15
+    while not (stage / 'progression-release').exists():
+        if time.time() > deadline:
+            raise AssertionError('signed progression receipt release timed out')
+        time.sleep(0.05)
+    with open(work_path, encoding='utf-8') as file:
+        work = json.load(file)
+    print(recover_signed_loopback_drop(directory, work, int(now) + 241, parent))
+
+
 def signed_interruption_child(parent, directory, work_path, now, scenario):
     """Run one signed-work crash and recovery drill in one persistent namespace."""
     isolated(parent)
@@ -1637,6 +1669,9 @@ if __name__ == '__main__':
     elif len(sys.argv) == 7 and sys.argv[1] == '--signed-work-crash-helper':
         signed_work_crash_child(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5],
                                 sys.argv[6])
+    elif len(sys.argv) == 7 and sys.argv[1] == '--signed-progression-child':
+        signed_progression_child(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5],
+                                 sys.argv[6])
     elif len(sys.argv) == 7 and sys.argv[1] == '--signed-interruption-child':
         signed_interruption_child(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5],
                                   sys.argv[6])
