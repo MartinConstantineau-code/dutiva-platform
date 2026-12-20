@@ -303,7 +303,8 @@ const MANAGED_PLAN_ROW_KEYS: [&str; 24] = [
     "approval_withdrawn_at_epoch_microseconds",
     "review_reserved_at_epoch_microseconds",
 ];
-const MANAGED_FIREWALL_FORMAT: &str = "DUTIVA-SENTINEL-HOST-FIREWALL-LOOPBACK-DROP-V1";
+const MANAGED_FIREWALL_DROP_FORMAT: &str = "DUTIVA-SENTINEL-HOST-FIREWALL-LOOPBACK-DROP-V1";
+const MANAGED_FIREWALL_ROLLBACK_FORMAT: &str = "DUTIVA-SENTINEL-HOST-FIREWALL-LOOPBACK-ROLLBACK-V1";
 
 fn plan_integer(value: &Value) -> Result<i64> {
     if let Some(number) = value.as_i64() {
@@ -389,12 +390,12 @@ struct ManagedFirewallOperation {
     management_port: u32,
 }
 
-fn firewall_operation(bytes: &[u8]) -> Option<ManagedFirewallOperation> {
+fn firewall_operation(bytes: &[u8], expected_operation: &str) -> Option<ManagedFirewallOperation> {
     let text = std::str::from_utf8(bytes).ok()?;
     let lines: Vec<&str> = text.split('\n').collect();
     if lines.len() != 5
         || lines[0] != "DUTIVA-SENTINEL-HOST-FIREWALL-V1"
-        || lines[1] != "loopback_service_drop"
+        || lines[1] != expected_operation
         || !lines[4].is_empty()
     {
         return None;
@@ -490,12 +491,14 @@ fn managed_plan_parameter_facts(
     let policy_version_i64 = plan_integer_field(row, "policy_version")?;
     let policy_version = u32::try_from(policy_version_i64).map_err(|_| bad_plan_page())?;
     let parameter_format = plan_str(row, "parameter_format")?.to_owned();
-    if capability != "host_firewall"
-        || policy_version != 1
-        || parameter_format != MANAGED_FIREWALL_FORMAT
-    {
+    if capability != "host_firewall" {
         return Err(bad_plan_page());
     }
+    let expected_operation = match (policy_version, parameter_format.as_str()) {
+        (1, MANAGED_FIREWALL_DROP_FORMAT) => "loopback_service_drop",
+        (2, MANAGED_FIREWALL_ROLLBACK_FORMAT) => "loopback_service_drop_rollback",
+        _ => return Err(bad_plan_page()),
+    };
     let parameters_hex = plan_str(row, "parameters_hex")?.to_owned();
     let parameters_digest = plan_str(row, "parameters_digest")?.to_owned();
     if parameters_digest.len() != 64
@@ -506,7 +509,7 @@ fn managed_plan_parameter_facts(
         return Err(bad_plan_page());
     }
     let parameters = plan_unhex(&parameters_hex)?;
-    let Some(operation) = firewall_operation(&parameters) else {
+    let Some(operation) = firewall_operation(&parameters, expected_operation) else {
         return Err(bad_plan_page());
     };
     if hex(&Sha256::digest(&parameters)) != parameters_digest {

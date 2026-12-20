@@ -290,6 +290,11 @@ abstract final class SentinelEstate {
     'Operation: drop loopback service traffic on TCP port {service}; preserve management TCP port {management}.',
     'Opération : bloquer le service sur boucle locale au port TCP {service}; conserver le port TCP de gestion {management}.',
   );
+  static const managedPlanFirewallRollbackOperation = Msg(
+    // [FR self-authored]
+    'Operation: remove the exact loopback service traffic drop on TCP port {service}; preserve management TCP port {management}.',
+    'Opération : retirer le blocage exact du service sur boucle locale au port TCP {service}; conserver le port TCP de gestion {management}.',
+  );
   static const managedPlanPolicy = Msg(
     'Policy {capability}, version {version}',
     'Politique {capability}, version {version}',

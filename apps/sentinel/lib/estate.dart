@@ -716,10 +716,12 @@ class _AssetScreenState extends State<AssetScreen> {
             children: [
               Expanded(
                 child: Text(
-                  context.tf(SentinelEstate.managedPlanFirewallOperation, {
-                    'service': '${row.servicePort}',
-                    'management': '${row.managementPort}',
-                  }),
+                  context.tf(
+                    row.operation == 'loopback_service_drop_rollback'
+                        ? SentinelEstate.managedPlanFirewallRollbackOperation
+                        : SentinelEstate.managedPlanFirewallOperation,
+                    {'service': '${row.servicePort}', 'management': '${row.managementPort}'},
+                  ),
                 ),
               ),
               StatusChip(state, SentinelEstate.managedPlanStates[state]!),

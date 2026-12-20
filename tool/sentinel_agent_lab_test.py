@@ -780,10 +780,27 @@ class AgentTests(unittest.TestCase):
             self.assertIsNone(
                 sentinel_agent_lab.parse_loopback_firewall_parameters(
                     'host_firewall', '1', parameters_hex), parameters_hex)
+        rollback = (
+            'DUTIVA-SENTINEL-HOST-FIREWALL-V1\n'
+            'loopback_service_drop_rollback\n'
+            'service_port=41001\n'
+            'management_port=41002\n'
+        ).encode('utf-8').hex()
+        self.assertEqual(
+            sentinel_agent_lab.parse_loopback_firewall_parameters(
+                'host_firewall', '2', rollback),
+            {'operation': 'loopback_service_drop_rollback', 'service_port': 41001,
+             'management_port': 41002})
+        self.assertIsNone(
+            sentinel_agent_lab.parse_loopback_firewall_parameters(
+                'host_firewall', '1', rollback))
+        self.assertIsNone(
+            sentinel_agent_lab.parse_loopback_firewall_parameters(
+                'host_firewall', '2', valid))
         self.assertIsNone(
             sentinel_agent_lab.parse_loopback_firewall_parameters('disk_encryption', '1', valid))
         self.assertIsNone(
-            sentinel_agent_lab.parse_loopback_firewall_parameters('host_firewall', '2', valid))
+            sentinel_agent_lab.parse_loopback_firewall_parameters('host_firewall', '3', valid))
 
     def test_signer_trust_state_is_exact_durable_and_refuses_conflicts(self):
         first_private = Ed25519PrivateKey.from_private_bytes(bytes([21]) * 32)

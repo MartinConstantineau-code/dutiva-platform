@@ -25,11 +25,11 @@ enforcement. Those capabilities require implementation, verification and
 client grants before use; they are not shipped today.
 
 The backend now carries the inert managed-authority boundary
-(migrations 0015–0065): one-use enrollment invitations, exact-retry enrollment
+(migrations 0015–0068): one-use enrollment invitations, exact-retry enrollment
 reconciliation bound to the consuming invitation, device public-key binding,
 authenticated individual grants, exact parameter-bearing digest-bound plans,
-an immutable policy registry whose sole inert schema is the disposable
-host-firewall laboratory loopback-drop format, authenticated approval and
+an immutable policy registry whose two inert schemas are the disposable
+host-firewall laboratory loopback-drop format and its exact rollback format, authenticated approval and
 withdrawal, revocation records, an actor-derived review-only reservation, a
 customer-controlled emergency stop, tenant-scoped signer trust anchors,
 proof-bound enrollment-renewal evidence, administrator-authorized dual-key
@@ -111,12 +111,22 @@ authority. Signed/authenticated revocation artifacts, their distribution,
 initial pin provisioning, rotation distribution and complete compromise
 recovery remain unresolved.
 In the disposable Linux laboratory only, a first-begin signed loopback-firewall
-package can be parsed against the exact registered policy and applied to real
-nftables state inside a new isolated network namespace; exact retry is not
-execution permission, and exact kernel evidence plus preserved management
-connectivity is required before the journal closes. A durable mutation-start
-marker bounds interruption uncertainty: crash before mutation can close as
-failed only with no policy state plus positive connectivity evidence, residual
+package can be parsed against the exact registered forward-drop policy and
+applied to real nftables state inside a new isolated network namespace; exact
+retry is not execution permission, and exact kernel evidence plus preserved
+management connectivity is required before the journal closes. A separately
+signed version-2 rollback package can delete that same table only when its
+pre-existing contents exactly match the approved loopback drop; extra or
+unknown rules inside the laboratory table are refused rather than deleted
+outside the approved parameters, an already absent target is not falsely
+reported as a performed rollback, and closure requires table absence plus
+service and management connectivity. Rollback interruption recovery never
+deletes again: verified absence/connectivity can close as observed, verified
+continued exact drop can close as failed, and unknown or unverifiable state
+remains in its current nonterminal unknown/partial state. A durable partial
+outcome can later close only through positive evidence, never reexecution. For
+the forward drop, a durable mutation-start marker bounds interruption uncertainty: crash before mutation
+can close as failed only with no policy state plus positive connectivity evidence, residual
 partial state is rolled back before failed, complete exact state can close as
 observed, and absent post-restart kernel state remains unknown when mutation
 may have occurred. Recovery never re-executes exact-retried signed work;
@@ -128,7 +138,7 @@ hardware-backed or encrypted-at-rest storage, automatic network transport,
 renewal timing policy/timers, signer-pin provisioning/authenticated
 revocation distribution/compromise recovery,
 production dispatch/execution channels, truthful production executor outcome
-or receipt reconciliation, rollback or uninstall,
+or receipt reconciliation, production rollback or uninstall,
 independent verification, an installable agent or production execution
 authority.
 Enrollment withdrawal, expiry or asset archival prevents new receipt evidence
@@ -174,13 +184,13 @@ not pending deletion and the asset is an unarchived host or device.
 
 The same asset screen has a separate managed-plan review card for owners and
 admins. Through the product core it reads bounded newest-first keyset pages of
-the exact plan rows the backend exposes: typed loopback-service-drop operation
-and distinct service/management ports, capability and policy version, exact
+the exact plan rows the backend exposes: typed forward-drop or rollback
+operation and distinct service/management ports, capability and policy version, exact
 parameter digest, plan/approval expiry, withdrawal, review reservation, and
 enrollment/grant revocation evidence. The core verifies the response's exact
 ten-field page shape and 24-field row shape, cursor echo, row ordering,
-canonical hexadecimal parameter bytes, SHA-256 digest binding and the one
-currently defined typed parameter format before any row reaches the screen; a
+canonical hexadecimal parameter bytes, SHA-256 digest binding and the exact
+version/format/operation pair before any row reaches the screen; a
 tampered or unknown shape is refused as `bad_managed_plan_page`. Earlier pages
 load only through the exact server cursor. The copy states that these are
 database review records: not command admission, network delivery, device
@@ -312,7 +322,9 @@ admissible. Migration 0065 adds the administrator-only emergency-pause status
 snapshot used by product controls: exact organization, paused state and first
 pause timestamp, without exposing execution capability. That snapshot remains
 database authority evidence only and never proves device stop, rollback,
-network delivery or execution.
+network delivery or execution. Migration 0068 registers the immutable
+version-2 exact rollback policy format; it types parameter bytes only and is
+still not rollback execution authority.
 
 The execution-side capabilities remain inert prerequisites, not production
 integration. Still absent are

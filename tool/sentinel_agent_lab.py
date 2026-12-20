@@ -1683,13 +1683,19 @@ class DeviceKey:
 def parse_loopback_firewall_parameters(capability, policy_version, parameters_hex):
     """Parse the exact registered loopback firewall policy or return None.
 
-    The shape intentionally mirrors the server-side policy definition: four
+    The shape intentionally mirrors the server-side policy definitions: four
     UTF-8 lines plus a terminal empty line, fixed field order, canonical decimal
-    ports, distinct service/management ports and policy version 1. This parser
+    ports and distinct service/management ports. Policy version 1 is the
+    forward loopback service drop; version 2 is its exact rollback. This parser
     is input validation only; it is not approval, dispatch or execution
     authority.
     """
-    if capability != 'host_firewall' or policy_version != '1':
+    operations = {
+        '1': 'loopback_service_drop',
+        '2': 'loopback_service_drop_rollback',
+    }
+    operation = operations.get(policy_version)
+    if capability != 'host_firewall' or operation is None:
         return None
     if (not isinstance(parameters_hex, str) or len(parameters_hex) % 2
             or len(parameters_hex) > MAX_PARAMETERS_BYTES * 2
@@ -1702,7 +1708,7 @@ def parse_loopback_firewall_parameters(capability, policy_version, parameters_he
     lines = text.split('\n')
     if (len(lines) != 5
             or lines[0] != 'DUTIVA-SENTINEL-HOST-FIREWALL-V1'
-            or lines[1] != 'loopback_service_drop'
+            or lines[1] != operation
             or not lines[2].startswith('service_port=')
             or not lines[3].startswith('management_port=')
             or lines[4] != ''):
@@ -1718,7 +1724,7 @@ def parse_loopback_firewall_parameters(capability, policy_version, parameters_he
             or service == management):
         return None
     return {
-        'operation': 'loopback_service_drop',
+        'operation': operation,
         'service_port': service,
         'management_port': management,
     }

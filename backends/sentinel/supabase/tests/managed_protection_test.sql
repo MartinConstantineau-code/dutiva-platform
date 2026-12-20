@@ -602,6 +602,15 @@ select pg_temp.eq(pg_temp.refused($$delete from public.sentinel_managed_policy_d
   'managed policy definitions are immutable'), 'refused', 'policy definitions cannot be deleted');
 select pg_temp.eq(pg_temp.refused($$truncate public.sentinel_managed_policy_definitions$$,
   'managed policy definitions are immutable'), 'refused', 'policy definitions cannot be truncated');
+select pg_temp.eq(sentinel_private.sentinel_managed_parameters_valid('host_firewall',2,
+  convert_to(E'DUTIVA-SENTINEL-HOST-FIREWALL-V1\nloopback_service_drop_rollback\nservice_port=41001\nmanagement_port=41002\n','UTF8')),
+  true, 'the immutable rollback policy definition validates its exact parameter bytes');
+select pg_temp.eq(sentinel_private.sentinel_managed_parameters_valid('host_firewall',2,
+  convert_to(E'DUTIVA-SENTINEL-HOST-FIREWALL-V1\nloopback_service_drop\nservice_port=41001\nmanagement_port=41002\n','UTF8')),
+  false, 'the rollback policy definition refuses the forward-drop operation');
+select pg_temp.eq(sentinel_private.sentinel_managed_parameters_valid('host_firewall',1,
+  convert_to(E'DUTIVA-SENTINEL-HOST-FIREWALL-V1\nloopback_service_drop_rollback\nservice_port=41001\nmanagement_port=41002\n','UTF8')),
+  false, 'the forward-drop policy definition refuses the rollback operation');
 select pg_temp.eq(has_table_privilege('sentinel_enrollment_verifier','public.sentinel_managed_verifier_rate_windows','SELECT,INSERT,UPDATE,DELETE'),
   false, 'the enrollment verifier has no rate-window table privileges');
 select pg_temp.eq(has_table_privilege('service_role','public.sentinel_managed_verifier_rate_windows','SELECT,INSERT,UPDATE,DELETE'),
@@ -1593,7 +1602,7 @@ select pg_temp.eq(public.sentinel_managed_issue_grant(:'maple',:'host',:'managed
 select pg_temp.eq(public.sentinel_managed_issue_grant(:'maple',:'host',:'managed_enrollment',
   :'ada','disk_encryption',1,now()+interval '1 hour'), null::uuid, 'a capability without an immutable policy definition cannot be granted');
 select pg_temp.eq(public.sentinel_managed_issue_grant(:'maple',:'host',:'managed_enrollment',
-  :'ada','host_firewall',2,now()+interval '1 hour'), null::uuid, 'an undefined policy version cannot be granted');
+  :'ada','host_firewall',3,now()+interval '1 hour'), null::uuid, 'an undefined policy version cannot be granted');
 select pg_temp.eq(public.sentinel_managed_issue_grant(:'maple',:'host',:'managed_enrollment',
   :'ada','host_firewall',1,now()+interval '25 hours'), null::uuid, 'the provisional 24 hour grant ceiling is enforced');
 select public.sentinel_managed_issue_grant(:'maple',:'host',:'managed_enrollment',
@@ -2255,6 +2264,92 @@ begin
     p_issued_at,p_expires_at);
 end;
 $$;
+
+-- A second isolated host proves the immutable version-2 rollback policy through
+-- the same grant/plan/approval/review/admission boundary without changing the
+-- original read-model fixture cardinality. This remains shaped SQL evidence,
+-- not dispatch or execution authority.
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select public.sentinel_create_org('Rollback policy fixture') ->> 'id' as rollback_org \gset
+reset role;
+insert into public.organization_members (organization_id,user_id,role,invited_by)
+values (:'rollback_org',:'adam','admin',:'ada');
+insert into public.sentinel_managed_signer_keys
+  (organization_id,key_id,public_key_hex,key_fingerprint)
+values (:'rollback_org','fixture-release-signer',repeat('05',32),
+  encode(extensions.digest(decode(repeat('05',32),'hex'),'sha256'),'hex'));
+select key_fingerprint as rollback_signer_key_fingerprint
+  from public.sentinel_managed_signer_keys
+  where organization_id=:'rollback_org' and key_id='fixture-release-signer' \gset
+insert into public.sentinel_assets (organization_id, kind, identifier, created_by)
+  values (:'rollback_org','host','198.51.100.218',:'ada') returning id as rollback_host \gset
+insert into public.sentinel_managed_enrollments
+  (organization_id,asset_id,key_fingerprint,public_key_hex,enrolled_by,expires_at)
+  values (:'rollback_org',:'rollback_host',
+    encode(extensions.digest(decode(repeat('8',64),'hex'),'sha256'),'hex'),repeat('8',64),
+    :'ada',now()+interval '30 days')
+  returning id as rollback_enrollment \gset
+select gen_random_uuid() as rollback_command \gset
+create function pg_temp.managed_firewall_rollback_parameters(p_service integer,p_management integer)
+returns text language sql immutable as $$
+  select encode(convert_to(
+    'DUTIVA-SENTINEL-HOST-FIREWALL-V1'||chr(10)||
+    'loopback_service_drop_rollback'||chr(10)||
+    'service_port='||p_service||chr(10)||
+    'management_port='||p_management||chr(10),'UTF8'),'hex')
+$$;
+select pg_temp.managed_firewall_rollback_parameters(41501,41502) as rollback_parameters_hex,
+  encode(extensions.digest(decode(pg_temp.managed_firewall_rollback_parameters(41501,41502),'hex'),'sha256'),'hex')
+    as rollback_parameters_digest \gset
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select public.sentinel_managed_issue_grant(:'rollback_org',:'rollback_host',:'rollback_enrollment',
+  :'ada','host_firewall',2,now()+interval '1 hour') as rollback_grant \gset
+select pg_temp.eq((:'rollback_grant'::uuid is not null), true,
+  'the immutable rollback policy version can be granted for its exact host');
+select now()+interval '20 minutes' as rollback_plan_expiry \gset
+select public.sentinel_managed_create_plan(:'rollback_org',:'rollback_host',:'rollback_enrollment',:'rollback_grant',
+  :'rollback_parameters_hex',:'rollback_parameters_digest',:'rollback_plan_expiry'::timestamptz) as rollback_plan \gset
+select pg_temp.eq((:'rollback_plan'::uuid is not null), true,
+  'the immutable rollback policy version admits exact typed parameter bytes');
+select pg_temp.as_user(:'adam');
+select now()+interval '10 minutes' as rollback_approval_expiry \gset
+select public.sentinel_managed_approve_plan(:'rollback_org',:'rollback_plan',:'rollback_parameters_digest',
+  :'rollback_approval_expiry'::timestamptz) as rollback_approval \gset
+select pg_temp.eq((:'rollback_approval'::uuid is not null), true,
+  'the exact rollback plan can be approved');
+select pg_temp.eq((public.sentinel_managed_plan_page(:'rollback_org',:'rollback_host',null::bigint,null::uuid,1)
+  ->'rows'->0->>'policy_version'), '2',
+  'the admin read model exposes the rollback policy version');
+select pg_temp.eq((public.sentinel_managed_plan_page(:'rollback_org',:'rollback_host',null::bigint,null::uuid,1)
+  ->'rows'->0->>'parameter_format'), 'DUTIVA-SENTINEL-HOST-FIREWALL-LOOPBACK-ROLLBACK-V1',
+  'the admin read model exposes the exact rollback parameter format');
+select pg_temp.eq((public.sentinel_managed_plan_page(:'rollback_org',:'rollback_host',null::bigint,null::uuid,1)
+  ->'rows'->0->>'parameters_digest'), :'rollback_parameters_digest',
+  'the admin read model preserves the rollback parameter digest');
+reset role;
+select pg_temp.as_user('');
+select pg_temp.eq(public.sentinel_managed_reserve_review(:'rollback_org',:'rollback_plan',:'ada',:'rollback_parameters_digest'),
+  'reserved_for_review', 'the exact rollback plan can be reserved for review');
+select pg_temp.eq(public.sentinel_managed_admit_command(:'rollback_org',:'rollback_plan',gen_random_uuid(),
+  :'rollback_host',:'rollback_enrollment',:'ada',:'rollback_grant',:'rollback_approval',
+  'host_firewall',1,:'rollback_parameters_digest','fixture-release-signer',repeat('1',64),repeat('2',64),repeat('3',128),
+  :'rollback_signer_key_fingerprint',:'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
+  'a rollback command cannot be rebound to the forward-drop policy version');
+select pg_temp.admit_command(:'rollback_org',:'rollback_plan',:'rollback_command',
+  repeat('4',64),repeat('5',64),repeat('6',128),:'rollback_signer_key_fingerprint',
+  :'command_issued'::timestamptz,:'command_expires'::timestamptz) as rollback_admitted \gset
+select pg_temp.eq(:'rollback_admitted'::uuid, :'rollback_command'::uuid,
+  'the exact rollback policy admits one proof-bound command');
+select pg_temp.eq(pg_temp.admit_command(:'rollback_org',:'rollback_plan',:'rollback_command',
+  repeat('4',64),repeat('5',64),repeat('6',128),:'rollback_signer_key_fingerprint',
+  :'command_issued'::timestamptz,:'command_expires'::timestamptz), :'rollback_command'::uuid,
+  'an exact rollback command retry reconciles the same command');
+select pg_temp.eq((select p.policy_version from public.sentinel_managed_commands c
+  join public.sentinel_managed_plans p on p.organization_id=c.organization_id and p.id=c.plan_id
+  where c.organization_id=:'rollback_org' and c.id=:'rollback_command'), 2::bigint,
+  'the admitted rollback command preserves its immutable policy version through its plan binding');
 
 set role service_role;
 select pg_temp.eq(pg_temp.refused(format(

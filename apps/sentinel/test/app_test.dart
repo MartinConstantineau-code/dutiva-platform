@@ -225,6 +225,9 @@ SentinelManagedPlan managedPlan(
   bool approved = false,
   bool withdrawn = false,
   bool reserved = false,
+  int policyVersion = 1,
+  String parameterFormat = 'DUTIVA-SENTINEL-HOST-FIREWALL-LOOPBACK-DROP-V1',
+  String operation = 'loopback_service_drop',
 }) {
   final suffix = index.toRadixString(16).padLeft(12, '0');
   final created = 1800000000000000 - index * 1000;
@@ -240,9 +243,9 @@ SentinelManagedPlan managedPlan(
     enrollmentExpiresAtEpochMicroseconds: created + 100000000,
     grantExpiresAtEpochMicroseconds: created + 90000000,
     capability: 'host_firewall',
-    policyVersion: 1,
-    parameterFormat: 'DUTIVA-SENTINEL-HOST-FIREWALL-LOOPBACK-DROP-V1',
-    operation: 'loopback_service_drop',
+    policyVersion: policyVersion,
+    parameterFormat: parameterFormat,
+    operation: operation,
     servicePort: 41000 + index,
     managementPort: 42000 + index,
     parametersHex: '4455544956',
@@ -558,6 +561,30 @@ void main() {
       await endOfPage(tester);
       expect(find.textContaining('TCP port 41020'), findsOneWidget);
       expect(core.calls.where((call) => call == 'managed-plan-page').length, 2);
+    });
+
+    testWidgets('managed plan review words a rollback as rollback', (tester) async {
+      final core = busy();
+      core.assetList.add(hostAsset('h1'));
+      core.managedPlanRows['h1'] = [
+        managedPlan(
+          'h1',
+          0,
+          policyVersion: 2,
+          parameterFormat: 'DUTIVA-SENTINEL-HOST-FIREWALL-LOOPBACK-ROLLBACK-V1',
+          operation: 'loopback_service_drop_rollback',
+        ),
+      ];
+      await pumpApp(tester, core: core);
+      await goTo(tester, SentinelCommon.estate);
+      await tap(tester, 'asset-h1');
+      expect(find.textContaining('remove the exact loopback service traffic drop'), findsOneWidget);
+      expect(find.textContaining('Operation: drop loopback service traffic'), findsNothing);
+      expect(find.textContaining('Policy host_firewall, version 2'), findsOneWidget);
+      expect(
+        find.textContaining('DUTIVA-SENTINEL-HOST-FIREWALL-LOOPBACK-ROLLBACK-V1'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('managed plan review failure is exact and recovers', (tester) async {

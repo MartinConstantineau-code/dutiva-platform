@@ -2152,6 +2152,26 @@ a signed revocation artifact, compromise-detection proof, distribution channel,
 pin replacement procedure, production custody/transport/execution or release
 approval.
 
+## 2026-12-20 signed loopback rollback laboratory evidence
+
+Validation 0131 registers immutable host-firewall policy version 2 and proves
+one exact signed rollback inside the disposable isolated nftables laboratory.
+The adapter deletes the laboratory table only when its contents exactly match
+the approved loopback service drop; extra or unknown laboratory-table rules
+are refused rather than removed outside the approved parameters. Exact retry
+cannot execute again, an already absent target cannot be falsely reported as a
+performed rollback, closure requires table absence plus service/management
+connectivity, and interruption recovery reconciles verified truth without
+deleting again. A reproduced defect that stranded durable partial forward-drop
+and rollback outcomes is fixed: later positive evidence can close them without
+reexecution, while unverifiable state remains nonterminal. The backend now has
+disposable SQL evidence for version-2
+grant, typed plan, approval, review reservation, proof-bound command admission
+and exact retry. This remains laboratory evidence only: production rollback,
+uninstall, agent removal, complete host-firewall classification, production
+transport/custody/execution, independent remote verification and release
+approval remain open.
+
 ## Gate A — repositories and runners
 
 Obtain backend Developer access with permission to create a branch and MR,
@@ -2276,8 +2296,9 @@ snapshot, management connectivity, verified recovery and independent
 post-apply observation. Verify native package provenance, compatibility
 and rollback floor. The disposable Linux laboratory now covers exact
 apply/restore, management-connectivity preflight refusal, invalid-input
-refusal, abrupt-process restart recovery, loopback management-loss recovery
-and injected partial-state rollback in a real namespace. Its durable journal
+refusal, abrupt-process restart recovery, loopback management-loss recovery,
+injected partial-state rollback and one signed exact loopback rollback in a
+real namespace. Its durable journal
 now also covers interrupted terminal policy-removal offboarding, exact retry
 and evidence-bound closure. A separate cross-namespace drill covers external
 service loss while preserving management connectivity, loss of that management
@@ -2327,13 +2348,14 @@ outcomes, durable signed receipt exact retry, nonterminal-to-terminal receipt
 progression and post-rotation exact receipt reconciliation. Validation 0127
 adds signed-work interruption recovery and power-loss-model truthfulness in
 the disposable namespace. Validation 0128 adds local tenant-scoped signer-pin
-enforcement for command-work acceptance, and validation 0129 adds monotonic
+enforcement for command-work acceptance, validation 0129 adds monotonic
 local signer revocation while preserving exact evidence reconciliation without
-new execution authority. They do not
+new execution authority, and validation 0131 adds disposable signed exact
+loopback rollback/recovery evidence. They do not
 complete production/installable custody integration, automatic transport or
 renewal scheduling policy/timers, production dispatch/execution channels,
-rollback/uninstall, signer-pin provisioning/compromise recovery, independent
-host verification, production key custody, production archival
+production rollback/uninstall, signer-pin provisioning/compromise recovery,
+independent host verification, production key custody, production archival
 credentials/scheduling/transport, large-archive streaming,
 managed enrollment execution, operator/native uninstall or offboarding
 recovery, signed updates or the physical/browser matrix. Connect independent

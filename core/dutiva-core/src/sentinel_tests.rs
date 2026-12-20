@@ -3483,6 +3483,58 @@ fn managed_plan_review_page_is_exact_and_fail_closed() {
 }
 
 #[test]
+fn managed_plan_review_accepts_exact_rollback_and_refuses_cross_binding() {
+    let (fake, core, org) = member("owner");
+    let asset = "33333333-3333-4333-8333-333333333333";
+    let rollback_parameters = "DUTIVA-SENTINEL-HOST-FIREWALL-V1\nloopback_service_drop_rollback\nservice_port=41001\nmanagement_port=41002\n";
+    let mut rollback = managed_plan_review_page(&org, asset);
+    rollback["rows"][0]["policy_version"] = json!(2);
+    rollback["rows"][0]["parameter_format"] =
+        json!("DUTIVA-SENTINEL-HOST-FIREWALL-LOOPBACK-ROLLBACK-V1");
+    rollback["rows"][0]["parameters_hex"] = json!(hex(rollback_parameters.as_bytes()));
+    rollback["rows"][0]["parameters_digest"] =
+        json!(hex(&Sha256::digest(rollback_parameters.as_bytes())));
+    fake.0.lock().unwrap().managed_plan_page_response = Some(rollback.clone());
+    let page = core
+        .sentinel()
+        .sentinel_managed_plan_page(asset, None, None, 20)
+        .unwrap();
+    assert_eq!(page.rows[0].policy_version, 2);
+    assert_eq!(page.rows[0].operation, "loopback_service_drop_rollback");
+    assert_eq!(
+        page.rows[0].parameter_format,
+        "DUTIVA-SENTINEL-HOST-FIREWALL-LOOPBACK-ROLLBACK-V1"
+    );
+
+    let mut wrong_version = rollback.clone();
+    wrong_version["rows"][0]["policy_version"] = json!(1);
+    let mut wrong_operation = rollback.clone();
+    wrong_operation["rows"][0]["parameters_hex"] =
+        json!(hex(managed_plan_review_parameters().as_bytes()));
+    wrong_operation["rows"][0]["parameters_digest"] = json!(hex(&Sha256::digest(
+        managed_plan_review_parameters().as_bytes()
+    )));
+    let mut wrong_format = rollback.clone();
+    wrong_format["rows"][0]["parameter_format"] =
+        json!("DUTIVA-SENTINEL-HOST-FIREWALL-LOOPBACK-DROP-V1");
+    for (case, bad) in [(1, wrong_version), (2, wrong_operation), (3, wrong_format)] {
+        fake.0.lock().unwrap().managed_plan_page_response = Some(bad);
+        let result = core
+            .sentinel()
+            .sentinel_managed_plan_page(asset, None, None, 20);
+        assert!(
+            result.is_err(),
+            "rollback binding case {case} unexpectedly passed"
+        );
+        assert_eq!(
+            refused(result),
+            "bad_managed_plan_page",
+            "rollback binding case {case}"
+        );
+    }
+}
+
+#[test]
 fn managed_plan_review_cursor_and_ordering_are_exact() {
     let (fake, core, org) = member("owner");
     let asset = "33333333-3333-4333-8333-333333333333";

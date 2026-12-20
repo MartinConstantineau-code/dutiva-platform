@@ -5084,6 +5084,7 @@ Les publications qui enfreignent les règles peuvent être retenues, retirées o
 "Dutiva Sentinel","SentinelEstate.managedPlanStates['approved']","Approved","Approuvé","",,
 "Dutiva Sentinel","SentinelEstate.managedPlanStates['withdrawn']","Approval withdrawn","Approbation retirée","",,
 "Dutiva Sentinel","SentinelEstate.managedPlanFirewallOperation","Operation: drop loopback service traffic on TCP port {service}; preserve management TCP port {management}.","Opération : bloquer le service sur boucle locale au port TCP {service}; conserver le port TCP de gestion {management}.","",,
+"Dutiva Sentinel","SentinelEstate.managedPlanFirewallRollbackOperation","Operation: remove the exact loopback service traffic drop on TCP port {service}; preserve management TCP port {management}.","Opération : retirer le blocage exact du service sur boucle locale au port TCP {service}; conserver le port TCP de gestion {management}.","",,
 "Dutiva Sentinel","SentinelEstate.managedPlanPolicy","Policy {capability}, version {version}","Politique {capability}, version {version}","",,
 "Dutiva Sentinel","SentinelEstate.managedPlanParameterFormat","Parameter format","Format des paramètres","",,
 "Dutiva Sentinel","SentinelEstate.managedPlanId","Plan identifier","Identifiant du plan","",,

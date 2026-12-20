@@ -242,7 +242,9 @@ def external_listeners():
     return service, management
 
 
-def write_signed_loopback_work_fixture(directory, command_id, service_port, management_port, now):
+def write_signed_loopback_work_fixture(directory, command_id, service_port, management_port, now,
+                                       operation='loopback_service_drop', policy_version='1',
+                                       work_name='command-work.json'):
     """Write one enrolled-device signed loopback command fixture for the lab."""
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
     from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
@@ -266,7 +268,7 @@ def write_signed_loopback_work_fixture(directory, command_id, service_port, mana
     DeviceKey.record_enrollment_schedule(directory, organization, asset, enrollment_outcome)
     payload = (
         'DUTIVA-SENTINEL-HOST-FIREWALL-V1\n'
-        'loopback_service_drop\n'
+        f'{operation}\n'
         f'service_port={service_port}\n'
         f'management_port={management_port}\n'
     ).encode('utf-8')
@@ -280,7 +282,7 @@ def write_signed_loopback_work_fixture(directory, command_id, service_port, mana
         'grant_id': '00000000-0000-0000-0000-000000000106',
         'approval_id': '00000000-0000-0000-0000-000000000107',
         'capability': 'host_firewall',
-        'policy_version': '1',
+        'policy_version': policy_version,
         'parameters_sha256': hashlib.sha256(payload).hexdigest(),
         'issued_at': str(now),
         'expires_at': str(now + 240),
@@ -309,7 +311,7 @@ def write_signed_loopback_work_fixture(directory, command_id, service_port, mana
     DeviceKey.record_signer_trust(
         directory, organization, envelope['key_id'], signer_public,
         hashlib.sha256(bytes.fromhex(signer_public)).hexdigest())
-    work_path = directory / 'command-work.json'
+    work_path = directory / work_name
     work_path.write_text(json.dumps(work), encoding='utf-8')
     return work, canonical, work_path
 
@@ -406,6 +408,178 @@ def execute_accepted_loopback_drop(directory, work, now, parent_namespace, crash
         management.close()
 
 
+def managed_rollback_script():
+    """Return the single atomic laboratory rollback mutation."""
+    return 'delete table inet sentinel_lab\n'
+
+
+def loopback_drop_state(service_port):
+    """Classify only the exact approved drop, its absence, or out-of-scope state."""
+    if not table_exists():
+        return 'absent'
+    if exact_service_drop_state(service_port):
+        return 'exact_drop'
+    return 'other'
+
+
+def execute_accepted_loopback_rollback(directory, work, now, parent_namespace, crash_after=None):
+    """Execute one first-begin signed exact loopback rollback in this namespace.
+
+    The approved mutation is deliberately narrower than generic table deletion:
+    the pre-existing table must be exactly the approved loopback service-drop
+    state. Unknown or extra rules inside the laboratory table are refused rather
+    than deleted outside the approved parameters. Exact retry is never execution permission, and
+    positive closure requires both absence of the table and restored service
+    plus management connectivity.
+    """
+    isolated(parent_namespace)
+    from sentinel_agent_lab import (
+        DeviceKey, Journal, parse_loopback_firewall_parameters,
+    )
+    begun = DeviceKey.accept_command_work(directory, work, now)
+    if begun is None:
+        raise RuntimeError('signed command work was refused')
+    if begun['status'] != 'begun':
+        raise RuntimeError('exact retry is not execution permission')
+    if crash_after == 'after_begin':
+        os._exit(95)
+    envelope = work['envelope']
+    journal = Journal(directory)
+    operation = parse_loopback_firewall_parameters(
+        envelope['capability'], envelope['policy_version'], work['parameters_hex'])
+    if operation is None or operation['operation'] != 'loopback_service_drop_rollback':
+        if not journal.record_executor_outcome(
+                envelope['command_id'], begun['command_digest'], 'refused'):
+            raise RuntimeError('registered-policy refusal was not durably recorded')
+        raise RuntimeError('command parameters do not match the registered rollback policy')
+
+    service = socket.socket()
+    management = socket.socket()
+    try:
+        service.bind(('127.0.0.1', operation['service_port']))
+        management.bind(('127.0.0.1', operation['management_port']))
+        service.listen(8)
+        management.listen(8)
+        state = loopback_drop_state(operation['service_port'])
+        if state == 'other':
+            if not journal.record_executor_outcome(
+                    envelope['command_id'], begun['command_digest'], 'refused'):
+                raise RuntimeError('out-of-scope rollback refusal was not durably recorded')
+            raise RuntimeError('rollback target is not the exact approved policy state')
+        if state == 'absent':
+            if (reachable(operation['service_port'])
+                    and reachable(operation['management_port'])):
+                if not journal.record_executor_outcome(
+                        envelope['command_id'], begun['command_digest'], 'failed'):
+                    raise RuntimeError('pre-mutation rollback failure was not durably recorded')
+                raise RuntimeError('approved rollback target was already absent')
+            raise RuntimeError('rollback target evidence is uncertain')
+
+        if not journal.mark_mutation_started(
+                envelope['command_id'], begun['command_digest']):
+            raise RuntimeError('mutation start was not durably recorded')
+        if crash_after == 'after_mark':
+            os._exit(98)
+        script = managed_rollback_script()
+        check = attempt('nft', '-c', '-f', '-', data=script)
+        if check.returncode:
+            raise RuntimeError('nft rollback validation failed: ' + check.stderr.strip())
+        if crash_after == 'after_validate':
+            os._exit(97)
+        run('nft', '-f', '-', data=script)
+        if crash_after == 'after_delete':
+            os._exit(96)
+
+        absent = not table_exists()
+        service_restored = reachable(operation['service_port'])
+        management_preserved = reachable(operation['management_port'])
+        if absent and service_restored and management_preserved:
+            if not journal.record_independent_observation(
+                    envelope['command_id'], begun['command_digest'], True):
+                raise AssertionError('exact rollback evidence did not close execution intent')
+            return begun
+        if absent:
+            outcome = 'partial'
+        elif exact_service_drop_state(operation['service_port']):
+            outcome = 'failed'
+        else:
+            outcome = 'partial'
+        if not journal.record_executor_outcome(
+                envelope['command_id'], begun['command_digest'], outcome):
+            raise RuntimeError('rollback execution outcome was not durably recorded')
+        raise RuntimeError('rollback did not reach independently verified final state')
+    finally:
+        service.close()
+        management.close()
+
+
+def execute_signed_loopback_work(directory, work, now, parent_namespace, crash_after=None):
+    """Dispatch only to a validated typed adapter; the envelope itself is rechecked."""
+    if work['envelope'].get('policy_version') == '2':
+        return execute_accepted_loopback_rollback(
+            directory, work, now, parent_namespace, crash_after=crash_after)
+    return execute_accepted_loopback_drop(
+        directory, work, now, parent_namespace, crash_after=crash_after)
+
+
+def recover_signed_loopback_rollback(directory, work, now, parent_namespace):
+    """Reconcile interrupted signed rollback without deleting anything again.
+
+    Absence of the exact policy table plus restored service and management
+    connectivity is positive end-state evidence. If the exact drop is still
+    present with its expected connectivity effects, the operation truthfully
+    closes as failed because the rollback mutation did not reach its final
+    state. Unknown or unverifiable host state remains in its current
+    nonterminal unknown/partial state; recovery never retries the deletion.
+    """
+    isolated(parent_namespace)
+    from sentinel_agent_lab import (
+        DeviceKey, Journal, parse_loopback_firewall_parameters,
+    )
+
+    journal = Journal(directory)
+    journal.recover_after_restart()
+    retry = DeviceKey.accept_command_work(directory, work, now)
+    if retry is None or retry['status'] != 'exact_retry':
+        raise RuntimeError('signed interrupted rollback did not reconcile exactly')
+    envelope = work['envelope']
+    command = envelope['command_id']
+    if retry['state'] not in ('unknown', 'partial'):
+        return retry['state']
+    nonterminal = retry['state']
+    operation = parse_loopback_firewall_parameters(
+        envelope['capability'], envelope['policy_version'], work['parameters_hex'])
+    if operation is None or operation['operation'] != 'loopback_service_drop_rollback':
+        return nonterminal
+
+    service = socket.socket()
+    management = socket.socket()
+    try:
+        service.bind(('127.0.0.1', operation['service_port']))
+        management.bind(('127.0.0.1', operation['management_port']))
+        service.listen(8)
+        management.listen(8)
+        state = loopback_drop_state(operation['service_port'])
+        if state == 'absent':
+            if (reachable(operation['service_port'])
+                    and reachable(operation['management_port'])
+                    and journal.record_independent_observation(
+                        command, retry['command_digest'], True)):
+                return 'observed'
+            return nonterminal
+        if state == 'exact_drop':
+            if (not reachable(operation['service_port'])
+                    and reachable(operation['management_port'])
+                    and journal.record_executor_outcome(
+                        command, retry['command_digest'], 'failed')):
+                return 'failed'
+            return nonterminal
+        return nonterminal
+    finally:
+        service.close()
+        management.close()
+
+
 def recover_signed_loopback_drop(directory, work, now, parent_namespace):
     """Reconcile one interrupted signed loopback execution without re-executing it.
 
@@ -414,7 +588,8 @@ def recover_signed_loopback_drop(directory, work, now, parent_namespace):
     exact kernel rule, service isolation and management connectivity. Missing
     or rolled-back laboratory policy state can close as failed only after
     service and management connectivity are both positively verified;
-    otherwise the operation remains unknown.
+    otherwise the operation remains in its current nonterminal unknown/partial
+    state.
     """
     isolated(parent_namespace)
     from sentinel_agent_lab import (
@@ -428,12 +603,13 @@ def recover_signed_loopback_drop(directory, work, now, parent_namespace):
         raise RuntimeError('signed interrupted work did not reconcile exactly')
     envelope = work['envelope']
     command = envelope['command_id']
-    if retry['state'] != 'unknown':
+    if retry['state'] not in ('unknown', 'partial'):
         return retry['state']
+    nonterminal = retry['state']
     operation = parse_loopback_firewall_parameters(
         envelope['capability'], envelope['policy_version'], work['parameters_hex'])
     if operation is None:
-        return 'unknown'
+        return nonterminal
 
     service = socket.socket()
     management = socket.socket()
@@ -458,20 +634,22 @@ def recover_signed_loopback_drop(directory, work, now, parent_namespace):
                      and reachable(operation['service_port'])
                      and reachable(operation['management_port']))
         if not recovered:
-            return 'unknown'
+            return nonterminal
         if not mutation_marked and not had_policy_state:
             # The durable marker is written before the first nft mutation. Its
             # absence plus verified baseline connectivity proves this operation
             # cannot have applied laboratory policy state in this namespace.
             if journal.record_executor_outcome(command, retry['command_digest'], 'failed'):
                 return 'failed'
-        elif mutation_marked and had_policy_state:
-            # Residual non-exact policy state proves mutation occurred without
-            # the exact successful end state. Rollback plus connectivity makes
-            # failure truthful; it does not erase the fact that mutation began.
+        elif mutation_marked and (had_policy_state or nonterminal == 'partial'):
+            # Residual policy state proves mutation occurred without the exact
+            # successful end state. A durable partial outcome also proves exact
+            # mutation already occurred, so once recovery rollback is complete
+            # and connectivity is positive its absence is truthful failure
+            # evidence rather than a reason to strand the operation forever.
             if journal.record_executor_outcome(command, retry['command_digest'], 'failed'):
                 return 'failed'
-        return 'unknown'
+        return nonterminal
     finally:
         service.close()
         management.close()
@@ -483,7 +661,7 @@ def signed_work_crash_child(parent, directory, work_path, now, mode):
     run('ip', 'link', 'set', 'lo', 'up')
     with open(work_path, encoding='utf-8') as file:
         work = json.load(file)
-    execute_accepted_loopback_drop(directory, work, int(now), parent, crash_after=mode)
+    execute_signed_loopback_work(directory, work, int(now), parent, crash_after=mode)
 
 
 def signed_interruption_child(parent, directory, work_path, now, scenario):
@@ -523,8 +701,212 @@ def signed_work_child(parent, directory, work_path, now):
     run('ip', 'link', 'set', 'lo', 'up')
     with open(work_path, encoding='utf-8') as file:
         work = json.load(file)
-    result = execute_accepted_loopback_drop(directory, work, int(now), parent)
+    result = execute_signed_loopback_work(directory, work, int(now), parent)
     print(result['command_digest'])
+
+
+def signed_rollback_chain_child(parent, directory, drop_work_path, rollback_work_path, now):
+    """Apply then roll back exact signed policy in one persistent laboratory namespace."""
+    isolated(parent)
+    run('ip', 'link', 'set', 'lo', 'up')
+    with open(drop_work_path, encoding='utf-8') as file:
+        drop_work = json.load(file)
+    with open(rollback_work_path, encoding='utf-8') as file:
+        rollback_work = json.load(file)
+    execute_signed_loopback_work(directory, drop_work, int(now), parent)
+    result = execute_signed_loopback_work(directory, rollback_work, int(now), parent)
+    try:
+        execute_signed_loopback_work(directory, rollback_work, int(now), parent)
+    except RuntimeError as error:
+        if 'exact retry is not execution permission' not in str(error):
+            raise
+    else:
+        raise AssertionError('exact rollback retry executed again')
+    print(result['command_digest'])
+
+
+def signed_rollback_interruption_child(parent, directory, work_path, now, scenario):
+    """Run one signed rollback crash/recovery drill in one persistent namespace."""
+    isolated(parent)
+    run('ip', 'link', 'set', 'lo', 'up')
+    with open(work_path, encoding='utf-8') as file:
+        work = json.load(file)
+    from sentinel_agent_lab import parse_loopback_firewall_parameters
+    operation = parse_loopback_firewall_parameters(
+        work['envelope']['capability'], work['envelope']['policy_version'],
+        work['parameters_hex'])
+    if operation is None:
+        raise RuntimeError('rollback fixture did not parse')
+    validated_apply(managed_drop_script(operation['service_port'], operation['management_port']))
+    mode = {
+        'after_begin': 'after_begin',
+        'after_mark': 'after_mark',
+        'after_validate': 'after_validate',
+        'after_delete': 'after_delete',
+    }[scenario]
+    crashed = subprocess.run([
+        sys.executable, __file__, '--signed-work-crash-helper', parent, directory,
+        work_path, now, mode,
+    ], capture_output=True, text=True, timeout=30)
+    expected = {'after_begin': 95, 'after_delete': 96, 'after_validate': 97,
+                'after_mark': 98}[mode]
+    if crashed.returncode != expected:
+        raise AssertionError('signed rollback crash helper failed before its crash point: '
+                             + crashed.stderr.strip())
+    print(recover_signed_loopback_rollback(directory, work, int(now) + 241, parent))
+
+
+def signed_drop_partial_recovery_child(parent, directory, work_path, now):
+    """Lose management evidence after a real apply, then reconcile without reexecution."""
+    isolated(parent)
+    run('ip', 'link', 'set', 'lo', 'up')
+    with open(work_path, encoding='utf-8') as file:
+        work = json.load(file)
+    from sentinel_agent_lab import Journal, parse_loopback_firewall_parameters
+    operation = parse_loopback_firewall_parameters(
+        work['envelope']['capability'], work['envelope']['policy_version'],
+        work['parameters_hex'])
+    if operation is None:
+        raise RuntimeError('drop fixture did not parse')
+    original_apply = validated_apply
+    original_reachable = reachable
+
+    def apply_then_lose_management_evidence(script):
+        original_apply(script)
+
+        def incomplete_reachable(port):
+            if port == operation['management_port']:
+                return False
+            return original_reachable(port)
+
+        globals()['reachable'] = incomplete_reachable
+
+    globals()['validated_apply'] = apply_then_lose_management_evidence
+    try:
+        try:
+            execute_signed_loopback_work(directory, work, int(now), parent)
+        except AssertionError as error:
+            if 'exact firewall evidence did not close execution intent' not in str(error):
+                raise
+        else:
+            raise AssertionError('degraded evidence unexpectedly closed as observed')
+    finally:
+        globals()['validated_apply'] = original_apply
+        globals()['reachable'] = original_reachable
+    if Journal(directory).state(work['envelope']['command_id']) != 'partial':
+        raise AssertionError('degraded apply evidence was not durable as partial')
+    print(recover_signed_loopback_drop(directory, work, int(now) + 241, parent))
+
+
+def signed_drop_partial_rollback_recovery_child(parent, directory, work_path, now):
+    """Keep evidence degraded through recovery rollback, then reconcile that failure."""
+    isolated(parent)
+    run('ip', 'link', 'set', 'lo', 'up')
+    with open(work_path, encoding='utf-8') as file:
+        work = json.load(file)
+    from sentinel_agent_lab import Journal, parse_loopback_firewall_parameters
+    operation = parse_loopback_firewall_parameters(
+        work['envelope']['capability'], work['envelope']['policy_version'],
+        work['parameters_hex'])
+    if operation is None:
+        raise RuntimeError('drop fixture did not parse')
+    original_apply = validated_apply
+    original_reachable = reachable
+    degraded = {'active': False}
+
+    def conditional_reachable(port):
+        if degraded['active'] and port == operation['management_port']:
+            return False
+        return original_reachable(port)
+
+    def apply_then_lose_management_evidence(script):
+        original_apply(script)
+        degraded['active'] = True
+        globals()['reachable'] = conditional_reachable
+
+    globals()['validated_apply'] = apply_then_lose_management_evidence
+    try:
+        try:
+            execute_signed_loopback_work(directory, work, int(now), parent)
+        except AssertionError as error:
+            if 'exact firewall evidence did not close execution intent' not in str(error):
+                raise
+        else:
+            raise AssertionError('degraded evidence unexpectedly closed as observed')
+        first = recover_signed_loopback_drop(directory, work, int(now) + 120, parent)
+        if first != 'partial':
+            raise AssertionError('degraded recovery did not remain partial: ' + first)
+        if table_exists():
+            raise AssertionError('degraded recovery did not roll back the partial policy')
+        degraded['active'] = False
+        second = recover_signed_loopback_drop(directory, work, int(now) + 241, parent)
+    finally:
+        globals()['validated_apply'] = original_apply
+        globals()['reachable'] = original_reachable
+    if Journal(directory).state(work['envelope']['command_id']) == 'observed':
+        raise AssertionError('rolled-back partial policy falsely closed as observed')
+    print(second)
+
+
+def signed_rollback_partial_recovery_child(parent, directory, work_path, now):
+    """Lose service evidence after a real rollback delete, then reconcile truthfully."""
+    isolated(parent)
+    run('ip', 'link', 'set', 'lo', 'up')
+    with open(work_path, encoding='utf-8') as file:
+        work = json.load(file)
+    from sentinel_agent_lab import Journal, parse_loopback_firewall_parameters
+    operation = parse_loopback_firewall_parameters(
+        work['envelope']['capability'], work['envelope']['policy_version'],
+        work['parameters_hex'])
+    if operation is None:
+        raise RuntimeError('rollback fixture did not parse')
+    validated_apply(managed_drop_script(operation['service_port'], operation['management_port']))
+    original_run = run
+    original_reachable = reachable
+
+    def run_then_lose_service_evidence(*args, **kwargs):
+        result = original_run(*args, **kwargs)
+        if args[:2] == ('nft', '-f'):
+            def incomplete_reachable(port):
+                if port == operation['service_port']:
+                    return False
+                return original_reachable(port)
+
+            globals()['reachable'] = incomplete_reachable
+        return result
+
+    globals()['run'] = run_then_lose_service_evidence
+    try:
+        try:
+            execute_signed_loopback_work(directory, work, int(now), parent)
+        except RuntimeError as error:
+            if 'rollback did not reach independently verified final state' not in str(error):
+                raise
+        else:
+            raise AssertionError('degraded rollback evidence unexpectedly closed as observed')
+    finally:
+        globals()['run'] = original_run
+        globals()['reachable'] = original_reachable
+    if Journal(directory).state(work['envelope']['command_id']) != 'partial':
+        raise AssertionError('degraded rollback evidence was not durable as partial')
+    print(recover_signed_loopback_rollback(directory, work, int(now) + 241, parent))
+
+
+def signed_rollback_unknown_state_child(parent, directory, work_path, now):
+    """Refuse rollback when the laboratory table contains anything beyond exact authority."""
+    isolated(parent)
+    run('ip', 'link', 'set', 'lo', 'up')
+    with open(work_path, encoding='utf-8') as file:
+        work = json.load(file)
+    from sentinel_agent_lab import parse_loopback_firewall_parameters
+    operation = parse_loopback_firewall_parameters(
+        work['envelope']['capability'], work['envelope']['policy_version'],
+        work['parameters_hex'])
+    if operation is None:
+        raise RuntimeError('rollback fixture did not parse')
+    validated_apply(managed_drop_script(operation['service_port'], operation['management_port']))
+    validated_apply('add rule inet sentinel_lab input iifname "lo" tcp dport 9 accept\n')
+    execute_signed_loopback_work(directory, work, int(now), parent)
 
 
 def crashing_apply_child(directory, service_port, management_port, partial):
@@ -963,6 +1345,198 @@ class NativeLab(unittest.TestCase):
             self.assertEqual(reconciled['status'], 'exact_retry')
             self.assertEqual(reconciled['state'], 'refused')
 
+    def test_signed_rollback_restores_exact_loopback_drop_without_reexecution(self):
+        if sys.platform != 'linux' or not all(shutil.which(p) for p in ('unshare', 'ip', 'nft')):
+            self.skipTest('Linux unshare/ip/nft unavailable')
+        probe = subprocess.run(['unshare', '-Urn', 'true'], capture_output=True, timeout=10)
+        if probe.returncode:
+            self.skipTest('isolated user/network namespaces unavailable')
+        from pathlib import Path
+        from sentinel_agent_lab import DeviceKey, Journal
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            directory.chmod(0o700)
+            now = int(time.time()) - 1
+            drop_work, _drop_canonical, drop_path = write_signed_loopback_work_fixture(
+                directory, '00000000-0000-0000-0000-000000000401', 41201, 41202, now,
+                work_name='drop-command-work.json')
+            rollback_work, rollback_canonical, rollback_path = write_signed_loopback_work_fixture(
+                directory, '00000000-0000-0000-0000-000000000402', 41201, 41202, now,
+                operation='loopback_service_drop_rollback', policy_version='2',
+                work_name='rollback-command-work.json')
+            parent = os.readlink('/proc/self/ns/net')
+            result = subprocess.run([
+                'unshare', '-Urn', sys.executable, __file__, '--signed-rollback-chain-child',
+                parent, str(directory), str(drop_path), str(rollback_path), str(now + 1),
+            ], capture_output=True, text=True, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.strip(), hashlib.sha256(rollback_canonical).hexdigest())
+            self.assertEqual(
+                Journal(directory).state(drop_work['envelope']['command_id']), 'observed')
+            self.assertEqual(
+                Journal(directory).state(rollback_work['envelope']['command_id']), 'observed')
+            retry = subprocess.run([
+                'unshare', '-Urn', sys.executable, __file__, '--signed-work-child',
+                parent, str(directory), str(rollback_path), str(now + 1),
+            ], capture_output=True, text=True, timeout=30)
+            self.assertNotEqual(retry.returncode, 0, retry.stdout + retry.stderr)
+            self.assertIn('exact retry is not execution permission', retry.stderr)
+            self.assertEqual(
+                Journal(directory).state(rollback_work['envelope']['command_id']), 'observed')
+            reconciled = DeviceKey.accept_command_work(directory, rollback_work, now + 241)
+            self.assertEqual(reconciled['status'], 'exact_retry')
+            self.assertEqual(reconciled['state'], 'observed')
+
+    def test_signed_rollback_refuses_unknown_or_already_absent_policy_state(self):
+        if sys.platform != 'linux' or not all(shutil.which(p) for p in ('unshare', 'ip', 'nft')):
+            self.skipTest('Linux unshare/ip/nft unavailable')
+        probe = subprocess.run(['unshare', '-Urn', 'true'], capture_output=True, timeout=10)
+        if probe.returncode:
+            self.skipTest('isolated user/network namespaces unavailable')
+        from pathlib import Path
+        from sentinel_agent_lab import Journal
+        parent = os.readlink('/proc/self/ns/net')
+        for scenario in ('unknown', 'absent'):
+            with self.subTest(scenario=scenario), tempfile.TemporaryDirectory() as temporary:
+                directory = Path(temporary)
+                directory.chmod(0o700)
+                now = int(time.time()) - 1
+                suffix = '411' if scenario == 'unknown' else '412'
+                work, _canonical, work_path = write_signed_loopback_work_fixture(
+                    directory, f'00000000-0000-0000-0000-000000000{suffix}',
+                    41211, 41212, now,
+                    operation='loopback_service_drop_rollback', policy_version='2')
+                if scenario == 'unknown':
+                    command = '--signed-rollback-unknown-state-child'
+                    expected_error = 'rollback target is not the exact approved policy state'
+                    expected_state = 'refused'
+                else:
+                    command = '--signed-work-child'
+                    expected_error = 'approved rollback target was already absent'
+                    expected_state = 'failed'
+                result = subprocess.run([
+                    'unshare', '-Urn', sys.executable, __file__, command,
+                    parent, str(directory), str(work_path), str(now + 1),
+                ], capture_output=True, text=True, timeout=30)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(expected_error, result.stderr)
+                self.assertEqual(
+                    Journal(directory).state(work['envelope']['command_id']), expected_state)
+
+    def test_signed_partial_outcomes_reconcile_later_without_reexecution(self):
+        if sys.platform != 'linux' or not all(shutil.which(p) for p in ('unshare', 'ip', 'nft')):
+            self.skipTest('Linux unshare/ip/nft unavailable')
+        probe = subprocess.run(['unshare', '-Urn', 'true'], capture_output=True, timeout=10)
+        if probe.returncode:
+            self.skipTest('isolated user/network namespaces unavailable')
+        from pathlib import Path
+        from sentinel_agent_lab import DeviceKey, Journal
+        cases = (
+            ('drop', 'loopback_service_drop', '1', '--signed-drop-partial-recovery-child',
+             '00000000-0000-0000-0000-000000000413', 41401, 41402),
+            ('rollback', 'loopback_service_drop_rollback', '2',
+             '--signed-rollback-partial-recovery-child',
+             '00000000-0000-0000-0000-000000000414', 41411, 41412),
+        )
+        for name, operation, version, helper, command_id, service_port, management_port in cases:
+            with self.subTest(operation=name), tempfile.TemporaryDirectory() as temporary:
+                directory = Path(temporary)
+                directory.chmod(0o700)
+                now = int(time.time()) - 1
+                work, _canonical, work_path = write_signed_loopback_work_fixture(
+                    directory, command_id, service_port, management_port, now,
+                    operation=operation, policy_version=version)
+                parent = os.readlink('/proc/self/ns/net')
+                result = subprocess.run([
+                    'unshare', '-Urn', sys.executable, __file__, helper,
+                    parent, str(directory), str(work_path), str(now + 1),
+                ], capture_output=True, text=True, timeout=30)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout.strip(), 'observed')
+                self.assertEqual(Journal(directory).state(command_id), 'observed')
+                retry = DeviceKey.accept_command_work(directory, work, now + 241)
+                self.assertEqual(retry['status'], 'exact_retry')
+                self.assertEqual(retry['state'], 'observed')
+
+    def test_signed_partial_drop_rollback_recovery_eventually_closes_failed(self):
+        if sys.platform != 'linux' or not all(shutil.which(p) for p in ('unshare', 'ip', 'nft')):
+            self.skipTest('Linux unshare/ip/nft unavailable')
+        probe = subprocess.run(['unshare', '-Urn', 'true'], capture_output=True, timeout=10)
+        if probe.returncode:
+            self.skipTest('isolated user/network namespaces unavailable')
+        from pathlib import Path
+        from sentinel_agent_lab import DeviceKey, Journal
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            directory.chmod(0o700)
+            now = int(time.time()) - 1
+            command_id = '00000000-0000-0000-0000-000000000415'
+            work, _canonical, work_path = write_signed_loopback_work_fixture(
+                directory, command_id, 41421, 41422, now)
+            parent = os.readlink('/proc/self/ns/net')
+            result = subprocess.run([
+                'unshare', '-Urn', sys.executable, __file__,
+                '--signed-drop-partial-rollback-recovery-child',
+                parent, str(directory), str(work_path), str(now + 1),
+            ], capture_output=True, text=True, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.strip(), 'failed')
+            self.assertEqual(Journal(directory).state(command_id), 'failed')
+            retry = DeviceKey.accept_command_work(directory, work, now + 241)
+            self.assertEqual(retry['status'], 'exact_retry')
+            self.assertEqual(retry['state'], 'failed')
+
+    def test_signed_rollback_interruption_recovers_without_reexecution(self):
+        if sys.platform != 'linux' or not all(shutil.which(p) for p in ('unshare', 'ip', 'nft')):
+            self.skipTest('Linux unshare/ip/nft unavailable')
+        probe = subprocess.run(['unshare', '-Urn', 'true'], capture_output=True, timeout=10)
+        if probe.returncode:
+            self.skipTest('isolated user/network namespaces unavailable')
+        from pathlib import Path
+        from sentinel_agent_lab import DeviceKey, Journal, valid_receipt_proof
+        scenarios = (
+            ('after_begin', 'failed'),
+            ('after_mark', 'failed'),
+            ('after_validate', 'failed'),
+            ('after_delete', 'observed'),
+        )
+        for index, (scenario, expected) in enumerate(scenarios):
+            with self.subTest(scenario=scenario), tempfile.TemporaryDirectory() as temporary:
+                directory = Path(temporary)
+                directory.chmod(0o700)
+                now = int(time.time()) - 1
+                command_id = f'00000000-0000-0000-0000-0000000005{index:02d}'
+                work, _canonical, work_path = write_signed_loopback_work_fixture(
+                    directory, command_id, 41301, 41302, now,
+                    operation='loopback_service_drop_rollback', policy_version='2')
+                parent = os.readlink('/proc/self/ns/net')
+                result = subprocess.run([
+                    'unshare', '-Urn', sys.executable, __file__,
+                    '--signed-rollback-interruption-child', parent, str(directory),
+                    str(work_path), str(now + 1), scenario,
+                ], capture_output=True, text=True, timeout=30)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout.strip(), expected)
+                self.assertEqual(Journal(directory).state(command_id), expected)
+                retry = DeviceKey.accept_command_work(directory, work, now + 241)
+                self.assertEqual(retry['status'], 'exact_retry')
+                self.assertEqual(retry['state'], expected)
+                receipt = f'00000000-0000-0000-0000-0000000006{index:02d}'
+                proof = DeviceKey.prepare_receipt(
+                    directory, receipt, work['envelope']['tenant_id'], command_id,
+                    work['envelope']['asset_id'], work['envelope']['enrollment_id'],
+                    str(now + 2))
+                self.assertIsNotNone(proof)
+                self.assertTrue(valid_receipt_proof(proof, work['device_public_key_hex']))
+                self.assertEqual(proof['envelope']['outcome'],
+                                 'succeeded' if expected == 'observed' else expected)
+                duplicate = subprocess.run([
+                    'unshare', '-Urn', sys.executable, __file__, '--signed-work-child',
+                    parent, str(directory), str(work_path), str(now + 241),
+                ], capture_output=True, text=True, timeout=30)
+                self.assertNotEqual(duplicate.returncode, 0, duplicate.stdout + duplicate.stderr)
+                self.assertIn('exact retry is not execution permission', duplicate.stderr)
+
     def test_signed_command_interruption_recovers_without_reexecution(self):
         if sys.platform != 'linux' or not all(shutil.which(p) for p in ('unshare', 'ip', 'nft')):
             self.skipTest('Linux unshare/ip/nft unavailable')
@@ -1049,6 +1623,24 @@ if __name__ == '__main__':
     elif len(sys.argv) == 7 and sys.argv[1] == '--signed-interruption-child':
         signed_interruption_child(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5],
                                   sys.argv[6])
+    elif len(sys.argv) == 7 and sys.argv[1] == '--signed-rollback-chain-child':
+        signed_rollback_chain_child(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5],
+                                    sys.argv[6])
+    elif len(sys.argv) == 7 and sys.argv[1] == '--signed-rollback-interruption-child':
+        signed_rollback_interruption_child(sys.argv[2], sys.argv[3], sys.argv[4],
+                                           sys.argv[5], sys.argv[6])
+    elif len(sys.argv) == 6 and sys.argv[1] == '--signed-drop-partial-recovery-child':
+        signed_drop_partial_recovery_child(sys.argv[2], sys.argv[3], sys.argv[4],
+                                           sys.argv[5])
+    elif len(sys.argv) == 6 and sys.argv[1] == '--signed-drop-partial-rollback-recovery-child':
+        signed_drop_partial_rollback_recovery_child(sys.argv[2], sys.argv[3], sys.argv[4],
+                                                    sys.argv[5])
+    elif len(sys.argv) == 6 and sys.argv[1] == '--signed-rollback-partial-recovery-child':
+        signed_rollback_partial_recovery_child(sys.argv[2], sys.argv[3], sys.argv[4],
+                                               sys.argv[5])
+    elif len(sys.argv) == 6 and sys.argv[1] == '--signed-rollback-unknown-state-child':
+        signed_rollback_unknown_state_child(sys.argv[2], sys.argv[3], sys.argv[4],
+                                            sys.argv[5])
     elif len(sys.argv) == 6 and sys.argv[1] == '--crash-child':
         crashing_apply_child(sys.argv[2], int(sys.argv[3]), int(sys.argv[4]),
                              sys.argv[5] == 'partial')
