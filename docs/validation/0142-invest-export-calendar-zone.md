@@ -118,8 +118,8 @@ DUTIVA_LIB_DIR=/home/ubuntu/repos/dutiva-platform/target/debug \
 
 Swift evidence is not claimed: no Swift executable exists on this Linux VM.
 
-After the final source, generated-binding, documentation and validation-record
-edits, the full platform gate completed:
+After the final source, generated-binding and documentation edits, the full
+platform gate completed:
 
 ```text
 tool/gates.sh
