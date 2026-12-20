@@ -12,10 +12,10 @@ use crate::error::Result;
 use crate::sentinel::{
     SentinelAddressProof, SentinelAsset, SentinelAttestation, SentinelCheck, SentinelControl,
     SentinelCoreRef, SentinelDoor, SentinelFinding, SentinelFindingEvent, SentinelGate,
-    SentinelImport, SentinelIntelItem, SentinelManagedEnrollmentStatus, SentinelManagedInvitation,
-    SentinelManagedPlanPage, SentinelMembership, SentinelMemory, SentinelPostureMark,
-    SentinelProbeRun, SentinelRiskAccept, SentinelSuggestion, SentinelSweepRun,
-    SentinelVerification, SentinelWatchItem,
+    SentinelImport, SentinelIntelItem, SentinelManagedEnrollmentStatus,
+    SentinelManagedExecutionStatus, SentinelManagedInvitation, SentinelManagedPlanPage,
+    SentinelMembership, SentinelMemory, SentinelPostureMark, SentinelProbeRun, SentinelRiskAccept,
+    SentinelSuggestion, SentinelSweepRun, SentinelVerification, SentinelWatchItem,
 };
 use crate::sentinel_book::{
     SentinelChallenge, SentinelInvite, SentinelTeamMember, SentinelVerifyOutcome,
@@ -193,6 +193,23 @@ delegate_product! {
     /// # Errors
     /// `InvalidSentinel` (`admin_only`, `not_found`).
     pub fn sentinel_delete_asset(&self, id: &str) -> Result<()>;
+    /// The organization's emergency managed-execution pause state (online).
+    /// Database authority state only, never device stop, rollback, network or
+    /// execution proof.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`, `not_found`,
+    /// `bad_managed_status`); the remote's errors.
+    pub fn sentinel_managed_execution_status(&self) -> Result<SentinelManagedExecutionStatus>;
+    /// Sets the organization's emergency managed-execution pause state
+    /// (online, owner/admin). Repeating the same state is exact. Database
+    /// authority mutation only, never device stop, rollback, network or
+    /// execution proof.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`,
+    /// `managed_state_changed`, `bad_managed_status`); the remote's errors.
+    pub fn sentinel_managed_set_execution_paused(&self, paused: bool) -> Result<()>;
     /// One asset's managed enrollment and invitation authority (online).
     /// Database authority state only, never device or execution proof.
     ///

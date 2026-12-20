@@ -4290,6 +4290,35 @@ mod tests {
     #[cfg(feature = "sentinel")]
     #[test]
     #[ignore = "needs Sentinel's disposable PostgreSQL/PostgREST harness"]
+    fn sentinel_live_managed_execution_pause() {
+        let core = sentinel_live_core();
+        let initial = core.sentinel_managed_execution_status().unwrap();
+        assert!(!initial.paused);
+        assert_eq!(initial.paused_at_epoch_microseconds, None);
+
+        core.sentinel_managed_set_execution_paused(true).unwrap();
+        let paused = core.sentinel_managed_execution_status().unwrap();
+        assert!(paused.paused);
+        let first_at = paused.paused_at_epoch_microseconds.unwrap();
+        assert!(first_at > 0);
+        // Repeating the same desired state is exact and preserves the first
+        // pause evidence rather than rewriting it.
+        core.sentinel_managed_set_execution_paused(true).unwrap();
+        let repeated = core.sentinel_managed_execution_status().unwrap();
+        assert!(repeated.paused);
+        assert_eq!(repeated.paused_at_epoch_microseconds, Some(first_at));
+
+        core.sentinel_managed_set_execution_paused(false).unwrap();
+        let resumed = core.sentinel_managed_execution_status().unwrap();
+        assert!(!resumed.paused);
+        assert_eq!(resumed.paused_at_epoch_microseconds, None);
+        core.sentinel_managed_set_execution_paused(false).unwrap();
+        println!("SENTINEL_LIVE_EXECUTION_PAUSE_PASSED");
+    }
+
+    #[cfg(feature = "sentinel")]
+    #[test]
+    #[ignore = "needs Sentinel's disposable PostgreSQL/PostgREST harness"]
     fn sentinel_live_managed_plan_page() {
         let core = sentinel_live_core();
         let asset_id = std::env::var("SENTINEL_LIVE_ASSET").expect("SENTINEL_LIVE_ASSET");

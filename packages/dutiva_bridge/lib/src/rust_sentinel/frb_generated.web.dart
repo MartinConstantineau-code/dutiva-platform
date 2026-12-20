@@ -280,6 +280,9 @@ abstract class RustLibSentinelApiImplPlatform extends BaseApiImpl<RustLibSentine
   SentinelManagedEnrollmentStatus dco_decode_sentinel_managed_enrollment_status(dynamic raw);
 
   @protected
+  SentinelManagedExecutionStatus dco_decode_sentinel_managed_execution_status(dynamic raw);
+
+  @protected
   SentinelManagedInvitation dco_decode_sentinel_managed_invitation(dynamic raw);
 
   @protected
@@ -616,6 +619,11 @@ abstract class RustLibSentinelApiImplPlatform extends BaseApiImpl<RustLibSentine
 
   @protected
   SentinelManagedEnrollmentStatus sse_decode_sentinel_managed_enrollment_status(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  SentinelManagedExecutionStatus sse_decode_sentinel_managed_execution_status(
     SseDeserializer deserializer,
   );
 
@@ -1005,6 +1013,12 @@ abstract class RustLibSentinelApiImplPlatform extends BaseApiImpl<RustLibSentine
   @protected
   void sse_encode_sentinel_managed_enrollment_status(
     SentinelManagedEnrollmentStatus self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_sentinel_managed_execution_status(
+    SentinelManagedExecutionStatus self,
     SseSerializer serializer,
   );
 

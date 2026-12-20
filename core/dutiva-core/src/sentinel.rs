@@ -191,6 +191,51 @@ fn managed_enrollment_status_value(value: &Value) -> Result<SentinelManagedEnrol
     })
 }
 
+const MANAGED_EXECUTION_STATUS_KEYS: [&str; 3] = [
+    "organization_id",
+    "managed_execution_paused",
+    "managed_execution_paused_at_epoch_microseconds",
+];
+
+fn managed_execution_status_value(
+    value: &Value,
+    organization_id: &str,
+) -> Result<SentinelManagedExecutionStatus> {
+    let obj = value.as_object().ok_or_else(bad_managed_status)?;
+    if obj.len() != MANAGED_EXECUTION_STATUS_KEYS.len()
+        || MANAGED_EXECUTION_STATUS_KEYS
+            .iter()
+            .any(|key| !obj.contains_key(*key))
+    {
+        return Err(bad_managed_status());
+    }
+    if managed_uuid(managed_string(obj, "organization_id")?.to_owned())? != organization_id {
+        return Err(bad_managed_status());
+    }
+    let paused = obj
+        .get("managed_execution_paused")
+        .and_then(Value::as_bool)
+        .ok_or_else(bad_managed_status)?;
+    let paused_at = match obj.get("managed_execution_paused_at_epoch_microseconds") {
+        Some(Value::Null) => None,
+        Some(value) => Some(
+            value
+                .as_i64()
+                .or_else(|| value.as_u64().and_then(|n| i64::try_from(n).ok()))
+                .filter(|n| *n >= 0)
+                .ok_or_else(bad_managed_status)?,
+        ),
+        None => return Err(bad_managed_status()),
+    };
+    if paused != paused_at.is_some() {
+        return Err(bad_managed_status());
+    }
+    Ok(SentinelManagedExecutionStatus {
+        paused,
+        paused_at_epoch_microseconds: paused_at,
+    })
+}
+
 fn managed_input_uuid(value: &str) -> Result<&str> {
     if Uuid::parse_str(value).is_ok() {
         Ok(value)
@@ -932,6 +977,17 @@ pub struct SentinelManagedEnrollmentStatus {
     pub invitation_id: Option<String>,
     /// The outstanding invitation expiry (RFC 3339), when outstanding.
     pub invitation_expires_at: Option<String>,
+}
+
+/// The organization's emergency managed-execution pause state. Database
+/// authority state only: never proof that a device stopped, rolled back,
+/// received a network message or executed work.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelManagedExecutionStatus {
+    /// Whether command admission is paused.
+    pub paused: bool,
+    /// First pause time in epoch microseconds while paused.
+    pub paused_at_epoch_microseconds: Option<i64>,
 }
 
 /// One managed plan's exact review evidence. Database state only: never
@@ -2561,6 +2617,51 @@ impl SentinelCoreRef<'_> {
             Ok(m)
         } else {
             Err(invalid("admin_only"))
+        }
+    }
+
+    /// Reads the organization's emergency managed-execution pause state
+    /// (online, owner/admin). The answer is database authority state only,
+    /// never device stop, rollback, network or execution proof.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`, `not_found`,
+    /// `bad_managed_status`); the remote's errors.
+    pub(crate) fn sentinel_managed_execution_status(
+        &self,
+    ) -> Result<SentinelManagedExecutionStatus> {
+        let m = self.sentinel_admin()?;
+        let out = self.sentinel_rpc(
+            "sentinel_managed_execution_status",
+            &json!({ "p_org": m.organization_id }),
+        )?;
+        if out.is_null() {
+            return Err(invalid("not_found"));
+        }
+        managed_execution_status_value(&out, &m.organization_id)
+    }
+
+    /// Sets the organization's emergency managed-execution pause state
+    /// (online, owner/admin). Repeating the same state is exact. This is a
+    /// database authority mutation only, never proof that a device stopped,
+    /// rolled back, received a network message or executed work.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`,
+    /// `managed_state_changed`, `bad_managed_status`); the remote's errors.
+    pub(crate) fn sentinel_managed_set_execution_paused(&self, paused: bool) -> Result<()> {
+        let m = self.sentinel_admin()?;
+        let out = self.sentinel_rpc(
+            "sentinel_managed_set_execution_paused",
+            &json!({
+                "p_org": m.organization_id,
+                "p_paused": paused,
+            }),
+        )?;
+        match out.as_bool() {
+            Some(true) => Ok(()),
+            Some(false) => Err(invalid("managed_state_changed")),
+            None => Err(bad_managed_status()),
         }
     }
 

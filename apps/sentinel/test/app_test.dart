@@ -61,18 +61,20 @@ Future<void> reach(WidgetTester tester, Finder f) async {
   await tester.pump();
   // Already there (a dialog's button, a field on screen): nothing to scroll.
   if (f.hitTestable().evaluate().isNotEmpty) return;
-  // The page's own list: the one a person can touch, not a field's.
-  final list = find.byType(ListView).hitTestable().first;
+  // The pushed page's own list is the topmost one a person can touch, not a
+  // field's and not the destination still underneath it.
+  final list = find.byType(ListView).hitTestable().last;
   await tester.scrollUntilVisible(
     f,
     200,
     scrollable: find.descendant(of: list, matching: find.byType(Scrollable)).first,
+    maxScrolls: 120,
   );
   await tester.pumpAndSettle();
 }
 
 Future<void> endOfPage(WidgetTester tester) async {
-  final list = find.byType(ListView).hitTestable().first;
+  final list = find.byType(ListView).hitTestable().last;
   final scrollable = tester.state<ScrollableState>(
     find.descendant(of: list, matching: find.byType(Scrollable)).first,
   );
@@ -1034,6 +1036,48 @@ void main() {
       await tap(tester, 'leave');
       await tap(tester, 'leave-confirm');
       expect(find.text(SentinelRules.codes['last_owner']!.en), findsOneWidget);
+    });
+
+    testWidgets('an owner confirms pausing and resuming managed command admission', (tester) async {
+      final core = busy();
+      await pumpApp(tester, core: core);
+      await tap(tester, 'open-settings');
+      await reach(tester, find.text(SentinelSettings.managedExecutionPauseBody.en));
+      expect(find.text(SentinelSettings.managedExecutionRunningState.en), findsOneWidget);
+
+      await tap(tester, 'managed-execution-toggle');
+      await tap(tester, 'confirm-cancel');
+      expect(core.calls, isNot(contains('managed-execution-paused:true')));
+      expect(find.text(SentinelSettings.managedExecutionRunningState.en), findsOneWidget);
+
+      await tap(tester, 'managed-execution-toggle');
+      await tap(tester, 'confirm-yes');
+      expect(core.calls, contains('managed-execution-paused:true'));
+      expect(find.text(SentinelSettings.managedExecutionPausedState.en), findsOneWidget);
+      expect(find.textContaining('2027-01-15T08:00:00.000Z'), findsOneWidget);
+      expect(find.text(SentinelSettings.managedExecutionResumeAction.en), findsWidgets);
+
+      await tap(tester, 'managed-execution-toggle');
+      await tap(tester, 'confirm-yes');
+      expect(core.calls, contains('managed-execution-paused:false'));
+      expect(find.text(SentinelSettings.managedExecutionRunningState.en), findsOneWidget);
+    });
+
+    testWidgets('managed execution pause copy and unavailable state are bilingual', (tester) async {
+      final core = busy()..failManagedExecutionStatus = true;
+      await pumpApp(tester, core: core, french: true);
+      await tap(tester, 'open-settings');
+      await reach(tester, find.text(SentinelSettings.managedExecutionPauseBody.fr));
+      expect(find.text(SentinelSettings.managedExecutionUnavailable.fr), findsOneWidget);
+      expect(find.byKey(const ValueKey('managed-execution-toggle')), findsOneWidget);
+    });
+
+    testWidgets('a member does not see the managed execution pause control', (tester) async {
+      await pumpApp(tester, core: busy(role: 'member'));
+      await tap(tester, 'open-settings');
+      await endOfPage(tester);
+      expect(find.byKey(const ValueKey('managed-execution-toggle')), findsNothing);
+      expect(find.text(SentinelSettings.managedExecutionPause.en), findsNothing);
     });
 
     testWidgets('a copy that cannot be saved is said instead of thrown away silently', (

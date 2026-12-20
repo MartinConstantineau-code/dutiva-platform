@@ -36,6 +36,7 @@ export 'package:dutiva_bridge/sentinel.dart'
         SentinelIntelItem,
         SentinelInvite,
         SentinelManagedEnrollmentStatus,
+        SentinelManagedExecutionStatus,
         SentinelManagedInvitation,
         SentinelManagedPlan,
         SentinelManagedPlanPage,
@@ -94,6 +95,15 @@ abstract interface class CorePort {
   Future<List<SentinelAddressProof>> addressProofs(String assetId);
   Future<SentinelChallenge> startVerification(String assetId, String method);
   Future<SentinelVerifyOutcome> checkVerification(String assetId);
+
+  /// Emergency managed-execution pause state (online). Database authority
+  /// state only, never device stop, rollback, network or execution proof.
+  Future<SentinelManagedExecutionStatus> managedExecutionStatus();
+
+  /// Sets the emergency managed-execution pause state (online). Repeating
+  /// the same state is exact. Database authority only, never device stop,
+  /// rollback, network or execution proof.
+  Future<void> setManagedExecutionPaused(bool paused);
 
   /// Managed enrollment authority (online). Database state only, never
   /// device, network or execution proof.
@@ -305,6 +315,12 @@ class BridgeCore implements CorePort {
   Future<SentinelVerifyOutcome> checkVerification(String assetId) =>
       _core.sentinelCheckVerification(assetId: assetId);
 
+  @override
+  Future<SentinelManagedExecutionStatus> managedExecutionStatus() =>
+      _core.sentinelManagedExecutionStatus();
+  @override
+  Future<void> setManagedExecutionPaused(bool paused) =>
+      _core.sentinelManagedSetExecutionPaused(paused: paused);
   @override
   Future<SentinelManagedEnrollmentStatus> managedEnrollmentStatus(String assetId) =>
       _core.sentinelManagedEnrollmentStatus(assetId: assetId);

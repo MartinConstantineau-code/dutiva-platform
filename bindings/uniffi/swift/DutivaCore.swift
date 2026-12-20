@@ -15995,6 +15995,13 @@ public protocol SentinelCoreProtocol: AnyObject, Sendable {
     func sentinelManagedEnrollmentStatus(assetId: String) throws  -> SentinelManagedEnrollmentStatus
 
     /**
+     * The organization's emergency managed-execution pause state (online).
+     * Database authority state only, never device stop, rollback, network or
+     * execution proof.
+     */
+    func sentinelManagedExecutionStatus() throws  -> SentinelManagedExecutionStatus
+
+    /**
      * Mints a one-use managed-enrollment invitation (online). Its secret is
      * returned once and never persisted.
      */
@@ -16026,6 +16033,13 @@ public protocol SentinelCoreProtocol: AnyObject, Sendable {
      * only; never uninstall, rollback or device evidence.
      */
     func sentinelManagedRevokeEnrollment(assetId: String, enrollmentId: String) throws
+
+    /**
+     * Sets the organization's emergency managed-execution pause state
+     * (online, owner/admin). Repeating the same state is exact; database
+     * authority only, never device or execution proof.
+     */
+    func sentinelManagedSetExecutionPaused(paused: Bool) throws
 
     /**
      * Withdraws one managed plan approval exactly (online, owner/admin).
@@ -17102,6 +17116,20 @@ open func sentinelManagedEnrollmentStatus(assetId: String)throws  -> SentinelMan
 }
 
     /**
+     * The organization's emergency managed-execution pause state (online).
+     * Database authority state only, never device stop, rollback, network or
+     * execution proof.
+     */
+open func sentinelManagedExecutionStatus()throws  -> SentinelManagedExecutionStatus  {
+    return try  FfiConverterTypeSentinelManagedExecutionStatus_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_execution_status(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
      * Mints a one-use managed-enrollment invitation (online). Its secret is
      * returned once and never persisted.
      */
@@ -17172,6 +17200,20 @@ open func sentinelManagedRevokeEnrollment(assetId: String, enrollmentId: String)
             self.uniffiCloneHandle(),
         FfiConverterString.lower(assetId),
         FfiConverterString.lower(enrollmentId),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Sets the organization's emergency managed-execution pause state
+     * (online, owner/admin). Repeating the same state is exact; database
+     * authority only, never device or execution proof.
+     */
+open func sentinelManagedSetExecutionPaused(paused: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_set_execution_paused(
+            self.uniffiCloneHandle(),
+        FfiConverterBool.lower(paused),uniffiCallStatus
     )
 }
 }
@@ -64471,6 +64513,76 @@ public func FfiConverterTypeSentinelManagedEnrollmentStatus_lower(_ value: Senti
 
 
 /**
+ * The organization's emergency managed-execution pause state. Database
+ * authority state only: never device stop, rollback, network or execution proof.
+ */
+public struct SentinelManagedExecutionStatus: Equatable, Hashable {
+    /**
+     * Whether command admission is paused.
+     */
+    public var paused: Bool
+    /**
+     * First pause time in epoch microseconds while paused.
+     */
+    public var pausedAtEpochMicroseconds: Int64?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Whether command admission is paused.
+         */paused: Bool,
+        /**
+         * First pause time in epoch microseconds while paused.
+         */pausedAtEpochMicroseconds: Int64?) {
+        self.paused = paused
+        self.pausedAtEpochMicroseconds = pausedAtEpochMicroseconds
+    }
+
+
+
+
+}
+
+#if compiler(>=6)
+extension SentinelManagedExecutionStatus: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelManagedExecutionStatus: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelManagedExecutionStatus {
+        return
+            try SentinelManagedExecutionStatus(
+                paused: FfiConverterBool.read(from: &buf),
+                pausedAtEpochMicroseconds: FfiConverterOptionInt64.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelManagedExecutionStatus, into buf: inout [UInt8]) {
+        FfiConverterBool.write(value.paused, into: &buf)
+        FfiConverterOptionInt64.write(value.pausedAtEpochMicroseconds, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelManagedExecutionStatus_lift(_ buf: RustBuffer) throws -> SentinelManagedExecutionStatus {
+    return try FfiConverterTypeSentinelManagedExecutionStatus.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelManagedExecutionStatus_lower(_ value: SentinelManagedExecutionStatus) -> RustBuffer {
+    return FfiConverterTypeSentinelManagedExecutionStatus.lower(value)
+}
+
+
+/**
  * A one-use managed-enrollment invitation returned once. Never persisted.
  */
 public struct SentinelManagedInvitation: Equatable, Hashable {
@@ -83599,6 +83711,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_enrollment_status() != 26753) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_execution_status() != 21419) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_invite() != 30700) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -83612,6 +83727,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_revoke_enrollment() != 38999) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_set_execution_paused() != 33410) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_withdraw_approval() != 2134) {

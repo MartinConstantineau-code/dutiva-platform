@@ -8628,6 +8628,26 @@ fn sentinel_managed_status_out(
     }
 }
 
+/// The organization's emergency managed-execution pause state. Database
+/// authority state only: never device stop, rollback, network or execution proof.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SentinelManagedExecutionStatus {
+    /// Whether command admission is paused.
+    pub paused: bool,
+    /// First pause time in epoch microseconds while paused.
+    pub paused_at_epoch_microseconds: Option<i64>,
+}
+
+#[cfg(feature = "sentinel")]
+fn sentinel_managed_execution_status_out(
+    x: dutiva_core::sentinel::SentinelManagedExecutionStatus,
+) -> SentinelManagedExecutionStatus {
+    SentinelManagedExecutionStatus {
+        paused: x.paused,
+        paused_at_epoch_microseconds: x.paused_at_epoch_microseconds,
+    }
+}
+
 /// One managed plan's exact review evidence. Database state only, never
 /// command admission, network delivery, device execution or rollback proof.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
@@ -13726,6 +13746,20 @@ impl SentinelCore {
     /// Deletes an asset and everything filed about it (offline, queued): an owner's or admin's.
     pub fn sentinel_delete_asset(&self, id: String) -> Result<()> {
         Ok(self.0.sentinel_delete_asset(&id)?)
+    }
+    /// The organization's emergency managed-execution pause state (online).
+    /// Database authority state only, never device stop, rollback, network or
+    /// execution proof.
+    pub fn sentinel_managed_execution_status(&self) -> Result<SentinelManagedExecutionStatus> {
+        Ok(sentinel_managed_execution_status_out(
+            self.0.sentinel_managed_execution_status()?,
+        ))
+    }
+    /// Sets the organization's emergency managed-execution pause state
+    /// (online, owner/admin). Repeating the same state is exact; database
+    /// authority only, never device or execution proof.
+    pub fn sentinel_managed_set_execution_paused(&self, paused: bool) -> Result<()> {
+        Ok(self.0.sentinel_managed_set_execution_paused(paused)?)
     }
     /// One asset's managed enrollment and invitation authority (online).
     /// Database authority state only, never device or execution proof.

@@ -148,6 +148,36 @@ select pg_temp.eq(has_function_privilege('authenticated',
 select pg_temp.eq(has_function_privilege('authenticated',
   'public.sentinel_managed_enrollment_status(uuid,uuid)','execute'), true,
   'an authenticated administrator may read managed enrollment status');
+select pg_temp.eq(has_function_privilege('authenticated',
+  'public.sentinel_managed_execution_status(uuid)','execute'), true,
+  'an authenticated administrator may read managed execution pause status');
+select pg_temp.eq(has_function_privilege('anon',
+  'public.sentinel_managed_execution_status(uuid)','execute'), false,
+  'an anonymous caller cannot read managed execution pause status');
+select pg_temp.eq(has_function_privilege('service_role',
+  'public.sentinel_managed_execution_status(uuid)','execute'), false,
+  'the broad service role cannot read managed execution pause status');
+select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
+  'public.sentinel_managed_execution_status(uuid)','execute'), false,
+  'the dispatcher cannot read administrator execution pause status');
+select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
+  'public.sentinel_managed_execution_status(uuid)','execute'), false,
+  'the command verifier cannot read administrator execution pause status');
+select pg_temp.eq(has_function_privilege('sentinel_receipt_verifier',
+  'public.sentinel_managed_execution_status(uuid)','execute'), false,
+  'the receipt verifier cannot read administrator execution pause status');
+select pg_temp.eq(has_function_privilege('sentinel_enrollment_verifier',
+  'public.sentinel_managed_execution_status(uuid)','execute'), false,
+  'the enrollment verifier cannot read administrator execution pause status');
+select pg_temp.eq(has_function_privilege('sentinel_audit_exporter',
+  'public.sentinel_managed_execution_status(uuid)','execute'), false,
+  'the audit exporter cannot read administrator execution pause status');
+select pg_temp.eq((select string_agg(n.nspname || '.' || p.proname || ':' || p.provolatile::text, ' ' order by n.nspname)
+  from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  where n.nspname in ('public','sentinel_private')
+    and p.proname='sentinel_managed_execution_status'),
+  'public.sentinel_managed_execution_status:s sentinel_private.sentinel_managed_execution_status:s',
+  'managed execution pause status is explicitly stable in both wrapper and implementation');
 select pg_temp.eq(has_function_privilege('anon',
   'public.sentinel_managed_enrollment_status(uuid,uuid)','execute'), false,
   'an anonymous caller cannot read managed enrollment status');
@@ -2200,16 +2230,33 @@ select pg_temp.eq(pg_temp.refused(format(
 
 set role authenticated;
 select pg_temp.as_user(:'eve');
+select pg_temp.eq(public.sentinel_managed_execution_status(:'maple'), null::jsonb,
+  'a foreign caller cannot read managed execution pause status');
 select pg_temp.eq(public.sentinel_managed_set_execution_paused(:'maple',true),
   false, 'a foreign caller cannot pause managed execution');
 select pg_temp.as_user(:'mia');
+select pg_temp.eq(public.sentinel_managed_execution_status(:'maple'), null::jsonb,
+  'an ordinary member cannot read managed execution pause status');
 select pg_temp.eq(public.sentinel_managed_set_execution_paused(:'maple',true),
   false, 'an ordinary member cannot pause managed execution');
 select pg_temp.as_user(:'ada');
+select pg_temp.eq((public.sentinel_managed_execution_status(:'maple'))->>'organization_id',
+  :'maple', 'the execution pause status belongs to the exact organization');
+select pg_temp.eq((public.sentinel_managed_execution_status(:'maple'))->>'managed_execution_paused',
+  'false', 'managed execution starts unpaused in the status snapshot');
+select pg_temp.eq((public.sentinel_managed_execution_status(:'maple'))->'managed_execution_paused_at_epoch_microseconds',
+  'null'::jsonb, 'an unpaused snapshot has no pause timestamp');
 select pg_temp.eq(public.sentinel_managed_set_execution_paused(:'maple',true),
   true, 'an owner pauses managed execution');
+select pg_temp.eq((public.sentinel_managed_execution_status(:'maple'))->>'managed_execution_paused',
+  'true', 'the pause status snapshot shows the pause');
+select pg_temp.eq((public.sentinel_managed_execution_status(:'maple'))->>'managed_execution_paused_at_epoch_microseconds' ~ '^[0-9]+$',
+  true, 'a paused snapshot carries integer epoch-microsecond evidence');
+select (public.sentinel_managed_execution_status(:'maple'))->>'managed_execution_paused_at_epoch_microseconds' as pause_first_epoch \gset
 select pg_temp.eq(public.sentinel_managed_set_execution_paused(:'maple',true),
   true, 'pausing managed execution is idempotent');
+select pg_temp.eq((public.sentinel_managed_execution_status(:'maple'))->>'managed_execution_paused_at_epoch_microseconds',
+  :'pause_first_epoch', 'an exact pause retry preserves the first pause evidence');
 reset role;
 select pg_temp.as_user('');
 
@@ -2223,6 +2270,10 @@ select pg_temp.eq(public.sentinel_managed_set_execution_paused(:'maple',false),
   true, 'an owner resumes managed admission review');
 select pg_temp.eq(public.sentinel_managed_set_execution_paused(:'maple',false),
   true, 'resuming managed execution is idempotent');
+select pg_temp.eq((public.sentinel_managed_execution_status(:'maple'))->>'managed_execution_paused',
+  'false', 'the pause status snapshot shows resumption');
+select pg_temp.eq((public.sentinel_managed_execution_status(:'maple'))->'managed_execution_paused_at_epoch_microseconds',
+  'null'::jsonb, 'a resumed snapshot has no pause timestamp');
 reset role;
 select pg_temp.as_user('');
 

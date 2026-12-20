@@ -130,6 +130,36 @@ class FakeCore extends LocalCore {
     _managedStatusFails = false;
   }
 
+  /// Server-side emergency pause state for settings tests.
+  bool managedExecutionPaused = false;
+  int? managedExecutionPausedAtEpochMicroseconds;
+  bool failManagedExecutionStatus = false;
+
+  @override
+  Future<SentinelManagedExecutionStatus> managedExecutionStatus() async {
+    online();
+    if (!manages) throw refuse('admin_only');
+    if (failManagedExecutionStatus) throw const Failure(kind: FailureKind.offline, code: '');
+    return SentinelManagedExecutionStatus(
+      paused: managedExecutionPaused,
+      pausedAtEpochMicroseconds: managedExecutionPaused
+          ? managedExecutionPausedAtEpochMicroseconds
+          : null,
+    );
+  }
+
+  @override
+  Future<void> setManagedExecutionPaused(bool paused) async {
+    online();
+    if (!manages) throw refuse('admin_only');
+    calls.add('managed-execution-paused:$paused');
+    if (paused && !managedExecutionPaused) {
+      managedExecutionPausedAtEpochMicroseconds = 1800000000000000;
+    }
+    managedExecutionPaused = paused;
+    if (!paused) managedExecutionPausedAtEpochMicroseconds = null;
+  }
+
   SentinelManagedEnrollmentStatus _managedEmpty(String assetId) {
     final asset = assetList.where((x) => x.id == assetId).firstOrNull;
     return SentinelManagedEnrollmentStatus(

@@ -8,8 +8,8 @@ import 'core.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `sentinel_asset_in`, `sentinel_asset_out`, `sentinel_attestation_in`, `sentinel_attestation_out`, `sentinel_check_in`, `sentinel_check_out`, `sentinel_control_out`, `sentinel_door_out`, `sentinel_finding_out`, `sentinel_managed_plan_out`, `sentinel_managed_plan_page_out`, `sentinel_managed_status_out`, `sentinel_membership_out`, `sentinel_memory_in`, `sentinel_memory_out`, `sentinel_risk_accept_out`, `sentinel_suggestion_out`, `sentinel_watch_item_in`, `sentinel_watch_item_out`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+// These functions are ignored because they are not marked as `pub`: `sentinel_asset_in`, `sentinel_asset_out`, `sentinel_attestation_in`, `sentinel_attestation_out`, `sentinel_check_in`, `sentinel_check_out`, `sentinel_control_out`, `sentinel_door_out`, `sentinel_finding_out`, `sentinel_managed_execution_status_out`, `sentinel_managed_plan_out`, `sentinel_managed_plan_page_out`, `sentinel_managed_status_out`, `sentinel_membership_out`, `sentinel_memory_in`, `sentinel_memory_out`, `sentinel_risk_accept_out`, `sentinel_suggestion_out`, `sentinel_watch_item_in`, `sentinel_watch_item_out`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
 /// An asset's identifier in the canonical form the server keeps (ADR-0024).
 String sentinelCanonicalIdentifier({required String kind, required String input}) => RustLibSentinel
@@ -243,6 +243,9 @@ abstract class SentinelCore implements RustOpaqueInterface {
     required String assetId,
   });
 
+  /// The organization's emergency managed-execution pause state (online). Database authority state only, never device stop, rollback, network or execution proof.
+  Future<SentinelManagedExecutionStatus> sentinelManagedExecutionStatus();
+
   /// Mints a one-use managed-enrollment invitation (online). Its secret is returned once and never persisted.
   Future<SentinelManagedInvitation> sentinelManagedInvite({required String assetId});
 
@@ -268,6 +271,9 @@ abstract class SentinelCore implements RustOpaqueInterface {
     required String assetId,
     required String enrollmentId,
   });
+
+  /// Sets the organization's emergency managed-execution pause state (online, owner/admin). Repeating the same state is exact; database authority only, never device or execution proof.
+  Future<void> sentinelManagedSetExecutionPaused({required bool paused});
 
   /// Withdraws one managed plan approval exactly (online, owner/admin). Database-authority reduction only, never command recall, network or rollback proof.
   Future<void> sentinelManagedWithdrawApproval({required String planId});
@@ -1617,6 +1623,29 @@ class SentinelManagedEnrollmentStatus {
           invitationState == other.invitationState &&
           invitationId == other.invitationId &&
           invitationExpiresAt == other.invitationExpiresAt;
+}
+
+/// The organization's emergency managed-execution pause state. Database
+/// authority state only: never device stop, rollback, network or execution proof.
+class SentinelManagedExecutionStatus {
+  /// Whether command admission is paused.
+  final bool paused;
+
+  /// First pause time in epoch microseconds while paused.
+  final int? pausedAtEpochMicroseconds;
+
+  const SentinelManagedExecutionStatus({required this.paused, this.pausedAtEpochMicroseconds});
+
+  @override
+  int get hashCode => paused.hashCode ^ pausedAtEpochMicroseconds.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelManagedExecutionStatus &&
+          runtimeType == other.runtimeType &&
+          paused == other.paused &&
+          pausedAtEpochMicroseconds == other.pausedAtEpochMicroseconds;
 }
 
 /// A one-use managed-enrollment invitation returned once. Never persisted.

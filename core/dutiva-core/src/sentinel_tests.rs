@@ -50,6 +50,10 @@ struct Server {
     managed_approve_response: Option<Value>,
     managed_withdraw_response: Option<Value>,
     managed_reserve_response: Option<Value>,
+    /// Managed execution pause state and malformed answers when tests inject them.
+    managed_execution_paused: bool,
+    managed_execution_status_response: Option<Value>,
+    managed_pause_response: Option<Value>,
     /// The fake server's monotonic row revision.
     next_sync_revision: i64,
 }
@@ -200,6 +204,35 @@ fn row_sync_write(s: &mut Server, args: &Value) -> Result<Value> {
 #[allow(clippy::too_many_lines)] // the fake server mirrors each managed RPC explicitly
 fn managed_rpc(s: &mut Server, name: &str, args: &Value) -> Option<Result<Value>> {
     match name {
+        "sentinel_managed_execution_status" => {
+            if let Some(response) = &s.managed_execution_status_response {
+                return Some(Ok(response.clone()));
+            }
+            let org = args["p_org"].as_str().unwrap_or_default();
+            if !s.orgs.iter().any(|o| o.0 == org) {
+                return Some(Ok(Value::Null));
+            }
+            Some(Ok(json!({
+                "organization_id": org,
+                "managed_execution_paused": s.managed_execution_paused,
+                "managed_execution_paused_at_epoch_microseconds": if s.managed_execution_paused {
+                    json!(1_800_000_000_000_000_i64)
+                } else {
+                    Value::Null
+                },
+            })))
+        }
+        "sentinel_managed_set_execution_paused" => {
+            if let Some(response) = &s.managed_pause_response {
+                return Some(Ok(response.clone()));
+            }
+            let org = args["p_org"].as_str().unwrap_or_default();
+            if !s.orgs.iter().any(|o| o.0 == org) {
+                return Some(Ok(json!(false)));
+            }
+            s.managed_execution_paused = args["p_paused"].as_bool().unwrap_or(false);
+            Some(Ok(json!(true)))
+        }
         "sentinel_managed_enrollment_status" => {
             let asset = args["p_asset"].as_str().unwrap_or_default();
             Some(Ok(s
@@ -3711,5 +3744,145 @@ fn managed_plan_review_page_is_admin_only_before_network() {
             .calls
             .iter()
             .all(|(name, _)| name != "sentinel_managed_plan_page")
+    );
+}
+
+#[test]
+fn managed_execution_pause_binds_exact_facts_and_retry() {
+    let (fake, core, org) = member("owner");
+    let initial = core.sentinel().sentinel_managed_execution_status().unwrap();
+    assert!(!initial.paused);
+    assert_eq!(initial.paused_at_epoch_microseconds, None);
+
+    core.sentinel()
+        .sentinel_managed_set_execution_paused(true)
+        .unwrap();
+    let paused = core.sentinel().sentinel_managed_execution_status().unwrap();
+    assert!(paused.paused);
+    assert_eq!(
+        paused.paused_at_epoch_microseconds,
+        Some(1_800_000_000_000_000)
+    );
+    core.sentinel()
+        .sentinel_managed_set_execution_paused(true)
+        .unwrap();
+    assert_eq!(
+        core.sentinel()
+            .sentinel_managed_execution_status()
+            .unwrap()
+            .paused_at_epoch_microseconds,
+        Some(1_800_000_000_000_000)
+    );
+
+    let (pause_call, status_call) = {
+        let server = fake.0.lock().unwrap();
+        (
+            server
+                .calls
+                .iter()
+                .rfind(|(name, _)| name == "sentinel_managed_set_execution_paused")
+                .unwrap()
+                .1
+                .clone(),
+            server
+                .calls
+                .iter()
+                .rfind(|(name, _)| name == "sentinel_managed_execution_status")
+                .unwrap()
+                .1
+                .clone(),
+        )
+    };
+    assert_eq!(pause_call["p_org"], json!(org));
+    assert_eq!(pause_call["p_paused"], json!(true));
+    assert_eq!(
+        status_call,
+        json!({"p_org": pause_call["p_org"].clone()}),
+        "the status read binds exactly the active organization"
+    );
+
+    core.sentinel()
+        .sentinel_managed_set_execution_paused(false)
+        .unwrap();
+    let resumed = core.sentinel().sentinel_managed_execution_status().unwrap();
+    assert!(!resumed.paused);
+    assert_eq!(resumed.paused_at_epoch_microseconds, None);
+}
+
+#[test]
+fn managed_execution_pause_status_and_control_fail_closed() {
+    let (fake, core, org) = member("owner");
+    let good = json!({
+        "organization_id": org,
+        "managed_execution_paused": true,
+        "managed_execution_paused_at_epoch_microseconds": 1_800_000_000_000_000_i64,
+    });
+    let mut wrong_org = good.clone();
+    wrong_org["organization_id"] = json!("22222222-2222-4222-8222-222222222222");
+    let mut uppercase_org = good.clone();
+    uppercase_org["organization_id"] = json!(org.to_uppercase());
+    let mut wrong_paused = good.clone();
+    wrong_paused["managed_execution_paused"] = json!("true");
+    let mut missing_pause_time = good.clone();
+    missing_pause_time["managed_execution_paused_at_epoch_microseconds"] = Value::Null;
+    let mut resumed_with_time = good.clone();
+    resumed_with_time["managed_execution_paused"] = json!(false);
+    let mut negative_time = good.clone();
+    negative_time["managed_execution_paused_at_epoch_microseconds"] = json!(-1);
+    let mut extra = good.clone();
+    extra["extra"] = json!(false);
+    let mut missing = good.clone();
+    missing.as_object_mut().unwrap().remove("organization_id");
+
+    fake.0.lock().unwrap().managed_execution_status_response = Some(Value::Null);
+    assert_eq!(
+        refused(core.sentinel().sentinel_managed_execution_status()),
+        "not_found"
+    );
+    for (case, bad) in [
+        (1, wrong_org),
+        (2, uppercase_org),
+        (3, wrong_paused),
+        (4, missing_pause_time),
+        (5, resumed_with_time),
+        (6, negative_time),
+        (7, extra),
+        (8, missing),
+    ] {
+        fake.0.lock().unwrap().managed_execution_status_response = Some(bad);
+        assert_eq!(
+            refused(core.sentinel().sentinel_managed_execution_status()),
+            "bad_managed_status",
+            "status shape case {case}"
+        );
+    }
+    fake.0.lock().unwrap().managed_execution_status_response = None;
+
+    for (case, value, want) in [
+        (1, Value::Null, "bad_managed_status"),
+        (2, json!("true"), "bad_managed_status"),
+        (3, json!(false), "managed_state_changed"),
+    ] {
+        fake.0.lock().unwrap().managed_pause_response = Some(value);
+        assert_eq!(
+            refused(core.sentinel().sentinel_managed_set_execution_paused(true)),
+            want,
+            "mutation response case {case}"
+        );
+    }
+    fake.0.lock().unwrap().managed_pause_response = None;
+
+    let (_member_fake, member_core, _member_org) = member("member");
+    assert_eq!(
+        refused(member_core.sentinel().sentinel_managed_execution_status()),
+        "admin_only"
+    );
+    assert_eq!(
+        refused(
+            member_core
+                .sentinel()
+                .sentinel_managed_set_execution_paused(true)
+        ),
+        "admin_only"
     );
 }

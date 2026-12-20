@@ -245,6 +245,11 @@ class LocalCore implements CorePort {
   Future<SentinelVerifyOutcome> checkVerification(String assetId) async => throw notInThisBuild;
 
   @override
+  Future<SentinelManagedExecutionStatus> managedExecutionStatus() async => throw notInThisBuild;
+  @override
+  Future<void> setManagedExecutionPaused(bool paused) async => throw notInThisBuild;
+
+  @override
   Future<SentinelManagedEnrollmentStatus> managedEnrollmentStatus(String assetId) async =>
       throw notInThisBuild;
   @override

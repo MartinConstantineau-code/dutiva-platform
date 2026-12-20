@@ -1914,6 +1914,20 @@ product action for an exact approved plan, still evidence only. These remain
 database authority mutations only: command admission, dispatch, execution,
 deployment and release remain separate.
 
+## 2026-12-20 emergency managed-execution pause product control
+
+Validation 0113 adds migration 0065 and integrates the administrator-only
+emergency-pause status/control surface through Sentinel core, both binding
+surfaces and Settings. The status snapshot carries only the exact organization,
+paused state and first pause timestamp. The confirmed pause/resume action uses
+the pre-existing exact-retry server control and rereads server state after a
+mutation. Disposable PostgreSQL/PostgREST evidence proves initial unpaused
+state, exact pause retry timestamp preservation, resume, exact resume retry,
+foreign-caller denial and protected audit outcomes. This is database authority
+evidence/control only: it is not command admission integration, dispatch,
+network delivery, device stop, rollback, execution, deployment or release
+authorization.
+
 ## Gate A — repositories and runners
 
 Obtain backend Developer access with permission to create a branch and MR,
@@ -1940,7 +1954,7 @@ A green fixture run does not permit native release.
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0064; no separate candidate SQL copy remains the source of truth. The
+0015–0065; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database
@@ -1953,7 +1967,7 @@ enrollment withdrawal. Migration transaction rollback/failure behavior is
 covered by the static migration contract and `managed_migration_rollback.sh`.
 Role inheritance, security-definer ownership/search paths, privileges,
 foreign-key lock behavior and Supabase API exposure are reviewed and pinned by
-catalog assertions through migration 0064. Gate B's disposable backend-transfer
+catalog assertions through migration 0065. Gate B's disposable backend-transfer
 review is therefore complete; it is not production migration, deployment or
 execution approval. Existing enrollment rows must never be silently migrated
 across incompatible key or proof formats.

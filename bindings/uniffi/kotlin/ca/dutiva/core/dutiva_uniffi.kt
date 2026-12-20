@@ -2369,6 +2369,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_enrollment_status(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_execution_status(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_invite(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_offboard_asset(
@@ -2378,6 +2380,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_reserve_review(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_revoke_enrollment(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_set_execution_paused(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_withdraw_approval(
     ): Int
@@ -4605,6 +4609,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_enrollment_status(`ptr`: Long,`assetId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_execution_status(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_invite(`ptr`: Long,`assetId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_offboard_asset(`ptr`: Long,`assetId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
@@ -4614,6 +4620,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_reserve_review(`ptr`: Long,`planId`: RustBuffer.ByValue,`parametersDigest`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_revoke_enrollment(`ptr`: Long,`assetId`: RustBuffer.ByValue,`enrollmentId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_set_execution_paused(`ptr`: Long,`paused`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_withdraw_approval(`ptr`: Long,`planId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
@@ -7827,6 +7835,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_enrollment_status() and 0xFFFF) != 26753) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_execution_status() and 0xFFFF) != 21419) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_invite() and 0xFFFF) != 30700) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -7840,6 +7851,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_revoke_enrollment() and 0xFFFF) != 38999) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_set_execution_paused() and 0xFFFF) != 33410) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_withdraw_approval() and 0xFFFF) != 2134) {
@@ -29525,6 +29539,13 @@ public interface SentinelCoreInterface {
     fun `sentinelManagedEnrollmentStatus`(`assetId`: kotlin.String): SentinelManagedEnrollmentStatus
 
     /**
+     * The organization's emergency managed-execution pause state (online).
+     * Database authority state only, never device stop, rollback, network or
+     * execution proof.
+     */
+    fun `sentinelManagedExecutionStatus`(): SentinelManagedExecutionStatus
+
+    /**
      * Mints a one-use managed-enrollment invitation (online). Its secret is
      * returned once and never persisted.
      */
@@ -29556,6 +29577,13 @@ public interface SentinelCoreInterface {
      * only; never uninstall, rollback or device evidence.
      */
     fun `sentinelManagedRevokeEnrollment`(`assetId`: kotlin.String, `enrollmentId`: kotlin.String)
+
+    /**
+     * Sets the organization's emergency managed-execution pause state
+     * (online, owner/admin). Repeating the same state is exact; database
+     * authority only, never device or execution proof.
+     */
+    fun `sentinelManagedSetExecutionPaused`(`paused`: kotlin.Boolean)
 
     /**
      * Withdraws one managed plan approval exactly (online, owner/admin).
@@ -30955,6 +30983,25 @@ open class SentinelCore: Disposable, AutoCloseable, SentinelCoreInterface
 
 
     /**
+     * The organization's emergency managed-execution pause state (online).
+     * Database authority state only, never device stop, rollback, network or
+     * execution proof.
+     */
+    @Throws(DutivaException::class)override fun `sentinelManagedExecutionStatus`(): SentinelManagedExecutionStatus {
+            return FfiConverterTypeSentinelManagedExecutionStatus.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_execution_status(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
      * Mints a one-use managed-enrollment invitation (online). Its secret is
      * returned once and never persisted.
      */
@@ -31048,6 +31095,25 @@ open class SentinelCore: Disposable, AutoCloseable, SentinelCoreInterface
 
         FfiConverterString.lower(`assetId`),
         FfiConverterString.lower(`enrollmentId`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Sets the organization's emergency managed-execution pause state
+     * (online, owner/admin). Repeating the same state is exact; database
+     * authority only, never device or execution proof.
+     */
+    @Throws(DutivaException::class)override fun `sentinelManagedSetExecutionPaused`(`paused`: kotlin.Boolean)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_set_execution_paused(
+        it,
+
+        FfiConverterBoolean.lower(`paused`),_status)
 }
     }
 
@@ -70117,6 +70183,54 @@ public object FfiConverterTypeSentinelManagedEnrollmentStatus: FfiConverterRustB
             FfiConverterString.write(value.`invitationState`, buf)
             FfiConverterOptionalString.write(value.`invitationId`, buf)
             FfiConverterOptionalString.write(value.`invitationExpiresAt`, buf)
+    }
+}
+
+
+
+/**
+ * The organization's emergency managed-execution pause state. Database
+ * authority state only: never device stop, rollback, network or execution proof.
+ */
+data class SentinelManagedExecutionStatus (
+    /**
+     * Whether command admission is paused.
+     */
+    var `paused`: kotlin.Boolean
+    ,
+    /**
+     * First pause time in epoch microseconds while paused.
+     */
+    var `pausedAtEpochMicroseconds`: kotlin.Long?
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelManagedExecutionStatus: FfiConverterRustBuffer<SentinelManagedExecutionStatus> {
+    override fun read(buf: ByteBuffer): SentinelManagedExecutionStatus {
+        return SentinelManagedExecutionStatus(
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelManagedExecutionStatus) = (
+            FfiConverterBoolean.allocationSize(value.`paused`) +
+            FfiConverterOptionalLong.allocationSize(value.`pausedAtEpochMicroseconds`)
+    )
+
+    override fun write(value: SentinelManagedExecutionStatus, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`paused`, buf)
+            FfiConverterOptionalLong.write(value.`pausedAtEpochMicroseconds`, buf)
     }
 }
 

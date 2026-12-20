@@ -25,7 +25,7 @@ enforcement. Those capabilities require implementation, verification and
 client grants before use; they are not shipped today.
 
 The backend now carries the inert managed-authority boundary
-(migrations 0015–0064): one-use enrollment invitations, exact-retry enrollment
+(migrations 0015–0065): one-use enrollment invitations, exact-retry enrollment
 reconciliation bound to the consuming invitation, device public-key binding,
 authenticated individual grants, exact parameter-bearing digest-bound plans,
 an immutable policy registry whose sole inert schema is the disposable
@@ -246,7 +246,11 @@ through a three-argument authenticated surface that derives its actor from the
 verified session rather than caller input. The older four-argument service
 surface remains outside member-facing execution; reservation remains review
 evidence only and exact retry reconciles it only while current authority stays
-admissible.
+admissible. Migration 0065 adds the administrator-only emergency-pause status
+snapshot used by product controls: exact organization, paused state and first
+pause timestamp, without exposing execution capability. That snapshot remains
+database authority evidence only and never proves device stop, rollback,
+network delivery or execution.
 
 The execution-side capabilities remain inert prerequisites, not production
 integration. Still absent are
@@ -343,8 +347,14 @@ endpoint implementations do not authorize or perform any client change.
   before bytes are written and atomically replacing the chosen copy, with save
   failure said in the app), deleting one's own account (the server checks and deletes it in one serialized transaction, never as a last owner), deleting the organization (an owner, by its name, 30
   days on, taken back with Keep it), leaving (the last owner stays) and
-  signing out. For an owner or admin the same export card offers the
-  managed-authority audit export. The core downloads exact bounded server
+  signing out. For an owner or admin, Settings also reads the emergency
+  managed command-admission pause state and asks explicitly before pausing or
+  resuming it. The exact server state is reread after the mutation; unavailable
+  state is shown instead of guessed. Its copy says pausing is database authority
+  only: it can refuse future managed command admission, but it is not proof
+  that any device stopped, rolled back, received a network message or executed
+  work. Members do not see that control. For an owner or admin the same export
+  card offers the managed-authority audit export. The core downloads exact bounded server
   pages from genesis, verifies their page/row shape, cursor, tenant,
   `detail_text`, row hashes and chain links before returning one JSON array,
   and the app saves that verified evidence through the same owner-only export

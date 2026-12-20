@@ -314,6 +314,23 @@ def main():
         print(plan_page, end="")
         if "SENTINEL_LIVE_PLAN_PAGE_CORE_PASSED" not in plan_page:
             raise RuntimeError("managed-plan live core completion marker absent")
+        pause = cargo_test("sentinel_live_managed_execution_pause", test_env)
+        print(pause, end="")
+        if "SENTINEL_LIVE_EXECUTION_PAUSE_PASSED" not in pause:
+            raise RuntimeError("execution-pause live core completion marker absent")
+        pause_outcomes = psql_scalar(pg_port, f"""
+          select string_agg(outcome,'>' order by sequence)
+          from public.sentinel_managed_audit_events
+          where organization_id='{org}' and action='set_execution_paused'
+        """)
+        assert pause_outcomes == "paused>already_paused>resumed>already_resumed", (
+            pause_outcomes, pause,
+        )
+        foreign_pause_status = rpc("sentinel_managed_execution_status", {
+            "p_org": org,
+        }, jwt("authenticated", FOREIGN_USER))
+        assert foreign_pause_status is None, foreign_pause_status
+        print("SENTINEL LIVE MANAGED EXECUTION PAUSE PASSED")
         second = cargo_test("sentinel_live_managed_enrollment_revocation", test_env)
         print(second, end="")
         if "SENTINEL_LIVE_REVOCATION_PASSED" not in second:

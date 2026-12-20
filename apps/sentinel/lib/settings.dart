@@ -60,11 +60,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String _role = 'member';
   bool _teamOffline = false;
   bool _managedAuditExporting = false;
+  SentinelManagedExecutionStatus? _executionStatus;
+  bool _executionStatusOffline = false;
+  bool _executionPauseBusy = false;
 
   @override
   void initState() {
     super.initState();
     _readTeam();
+    _readExecutionStatus();
   }
 
   @override
@@ -95,6 +99,50 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _online(Future<void> Function() act) async {
     final ok = await attempt(context, widget.workspace, act);
     if (ok) await _readTeam();
+  }
+
+  Future<void> _readExecutionStatus() async {
+    final w = widget.workspace;
+    if (!w.manages) return;
+    try {
+      final status = await w.core.managedExecutionStatus();
+      if (mounted) {
+        setState(() {
+          _executionStatus = status;
+          _executionStatusOffline = false;
+        });
+      }
+    } on Failure {
+      if (mounted) setState(() => _executionStatusOffline = true);
+    }
+  }
+
+  Future<void> _setManagedExecutionPaused(bool paused) async {
+    final w = widget.workspace;
+    final yes = await confirm(
+      context,
+      paused
+          ? SentinelSettings.managedExecutionPauseAsk
+          : SentinelSettings.managedExecutionResumeAsk,
+      paused
+          ? SentinelSettings.managedExecutionPauseAskBody
+          : SentinelSettings.managedExecutionResumeAskBody,
+      paused
+          ? SentinelSettings.managedExecutionPauseAction
+          : SentinelSettings.managedExecutionResumeAction,
+      destructive: paused,
+    );
+    if (!yes || !mounted) return;
+    setState(() => _executionPauseBusy = true);
+    try {
+      await w.core.setManagedExecutionPaused(paused);
+      Feel.commit();
+    } on Failure catch (f) {
+      if (mounted) say(context, failureWords(f));
+    } finally {
+      await _readExecutionStatus();
+      if (mounted) setState(() => _executionPauseBusy = false);
+    }
   }
 
   Future<void> _export() async {
@@ -307,6 +355,50 @@ class _SettingsScreenState extends State<SettingsScreen> {
               if (!w.manages) Quiet(context.t(SentinelCommon.adminOnly)),
             ],
           ),
+          if (w.manages)
+            SentinelCard(
+              title: context.t(SentinelSettings.managedExecutionPause),
+              children: [
+                Quiet(context.t(SentinelSettings.managedExecutionPauseBody)),
+                const SizedBox(height: Space.sm),
+                if (_executionStatusOffline)
+                  Quiet(context.t(SentinelSettings.managedExecutionUnavailable))
+                else if (_executionStatus case final status?) ...[
+                  Text(
+                    context.t(
+                      status.paused
+                          ? SentinelSettings.managedExecutionPausedState
+                          : SentinelSettings.managedExecutionRunningState,
+                    ),
+                  ),
+                  if (status.pausedAtEpochMicroseconds case final at?)
+                    Quiet(
+                      context.tf(SentinelSettings.managedExecutionPausedAt, {
+                        'when': DateTime.fromMicrosecondsSinceEpoch(
+                          at,
+                          isUtc: true,
+                        ).toIso8601String(),
+                      }),
+                    ),
+                ],
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: OutlinedButton(
+                    key: const ValueKey('managed-execution-toggle'),
+                    onPressed: _executionPauseBusy || _executionStatus == null
+                        ? null
+                        : () => _setManagedExecutionPaused(!_executionStatus!.paused),
+                    child: Text(
+                      context.t(
+                        (_executionStatus?.paused ?? false)
+                            ? SentinelSettings.managedExecutionResumeAction
+                            : SentinelSettings.managedExecutionPauseAction,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           SentinelCard(
             title: context.t(SentinelSettings.team),
             children: [
