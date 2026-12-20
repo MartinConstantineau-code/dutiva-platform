@@ -2048,6 +2048,18 @@ Agent-side schedule storage/due calculation, automatic service loops, server
 status polling, production custody/transport, dispatch, execution,
 installable-agent integration, deployment and release approval remain open.
 
+## 2026-12-20 durable enrollment renewal schedule input
+
+Validation 0123 records the server-approved enrollment expiry in strict
+owner-only atomic local state and orders renewal acceptance reconciliation so
+that state advances before retry state is removed. Exact retries reconcile,
+older duplicate timestamps cannot regress the record, conflicting enrolled
+scope fails closed, and disposable endpoint validation proved the initial and
+renewed timestamps end-to-end. This is durable scheduling input only. There is
+still no automatic due-timing policy, timer, backoff/jitter, daemon, service
+loop, status polling, production custody/transport, dispatch, execution,
+installable-agent integration, deployment or release approval.
+
 ## Gate A — repositories and runners
 
 Obtain backend Developer access with permission to create a branch and MR,
@@ -2211,10 +2223,11 @@ verification, validation 0118 binds verified commands to durable local
 replay state, and validation 0119 adds canonical dual-signed enrollment
 rotation proofs, while validation 0120 adds crash-aware POSIX-lab rotation
 custody replacement, and validation 0121 adds durable exact-retry renewal
-state, while validation 0122 exposes server enrollment expiry as scheduling
-input. They do not complete production/installable custody integration,
-automatic transport or renewal scheduling, agent-side durable schedule storage,
-dispatch, command execution, independent host verification, production key custody,
+state, validation 0122 exposes server enrollment expiry, and validation 0123
+persists that server-approved expiry as local scheduling input. They do not
+complete production/installable custody integration, automatic transport or
+renewal scheduling policy/timers, dispatch, command execution, independent host
+verification, production key custody,
 production archival credentials/scheduling/transport, large-archive streaming,
 managed enrollment execution, operator/native uninstall or offboarding
 recovery, signed updates or the physical/browser matrix. Connect independent

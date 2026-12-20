@@ -84,13 +84,15 @@ crash recovery distinguishing pending, committed and inconsistent states.
 Renewal proofs are likewise persisted before submission for exact retry, and
 retry state clears only after exact endpoint acceptance. The proof-bound
 enrollment endpoint returns the server's `enrolled_through` timestamp through
-a narrow verifier-only lookup as input to future scheduling. A signed receipt
-is device-attributed evidence only, never independent proof of host state.
-Those primitives are not production keychain custody, hardware-backed or
-encrypted-at-rest storage, automatic network transport, renewal scheduling,
-agent-side durable renewal schedule storage, signer authority lookup, dispatch,
-command execution, independent verification, an installable agent or execution
-authority.
+a narrow verifier-only lookup. The device laboratory persists that exact
+server-approved timestamp, tenant, asset and enrollment in owner-only atomic
+local state, advancing it before renewal retry state is cleared; older duplicate
+timestamps cannot move it backwards. A signed receipt is device-attributed
+evidence only, never independent proof of host state. Those primitives are not
+production keychain custody, hardware-backed or encrypted-at-rest storage,
+automatic network transport, renewal timing policy/timers, signer authority
+lookup, dispatch, command execution, independent verification, an installable
+agent or execution authority.
 Enrollment withdrawal, expiry or asset archival prevents new receipt evidence
 from that device identity. Explicit managed-asset
 offboarding is a terminal database authority reduction: it archives a host or

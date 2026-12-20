@@ -556,6 +556,164 @@ class AgentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             DeviceKey.commit_renewal(self.directory, dict(outcome, status='unknown'))
 
+    def test_enrollment_schedule_records_server_expiry_and_exact_retry(self):
+        organization = '00000000-0000-0000-0000-000000000001'
+        asset = '00000000-0000-0000-0000-000000000002'
+        enrollment = '00000000-0000-0000-0000-000000000003'
+        outcome = {
+            'status': 'enrolled',
+            'enrollment_id': enrollment,
+            'enrolled_through': '2026-01-31T00:00:00Z',
+        }
+        schedule = DeviceKey.record_enrollment_schedule(
+            self.directory, organization, asset, outcome)
+        self.assertEqual(schedule, {
+            'version': 'DUTIVA-SENTINEL-ENROLLMENT-SCHEDULE-V1',
+            'tenant_id': organization,
+            'asset_id': asset,
+            'enrollment_id': enrollment,
+            'renewed_through': '2026-01-31T00:00:00Z',
+        })
+        self.assertEqual(
+            DeviceKey.record_enrollment_schedule(self.directory, organization, asset, outcome),
+            schedule)
+        self.assertEqual(DeviceKey.enrollment_schedule(self.directory), schedule)
+        self.assertEqual((self.directory / 'device-ed25519.enrollment').stat().st_mode & 0o777, 0o600)
+
+    def test_enrollment_schedule_is_monotonic_and_scope_bound(self):
+        organization = '00000000-0000-0000-0000-000000000001'
+        asset = '00000000-0000-0000-0000-000000000002'
+        enrollment = '00000000-0000-0000-0000-000000000003'
+        initial = {
+            'status': 'enrolled',
+            'enrollment_id': enrollment,
+            'enrolled_through': '2026-01-31T00:00:00Z',
+        }
+        first = DeviceKey.record_enrollment_schedule(self.directory, organization, asset, initial)
+        older = dict(initial, enrolled_through='2026-01-01T00:00:00Z')
+        self.assertEqual(
+            DeviceKey.record_enrollment_schedule(self.directory, organization, asset, older), first)
+        newer = dict(initial, enrolled_through='2026-02-15T00:00:00Z')
+        updated = DeviceKey.record_enrollment_schedule(self.directory, organization, asset, newer)
+        self.assertEqual(updated['renewed_through'], '2026-02-15T00:00:00Z')
+        for changed in (
+            dict(initial, enrollment_id='00000000-0000-0000-0000-000000000099'),
+            dict(initial, status='renewed'),
+            dict(initial, enrolled_through='not-a-time'),
+        ):
+            with self.assertRaises((RuntimeError, ValueError)):
+                DeviceKey.record_enrollment_schedule(self.directory, organization, asset, changed)
+        other_asset = '00000000-0000-0000-0000-000000000009'
+        with self.assertRaises(RuntimeError):
+            DeviceKey.record_enrollment_schedule(self.directory, organization, other_asset, initial)
+
+    def test_renewal_commit_updates_schedule_before_retry_state_is_cleared(self):
+        organization = '00000000-0000-0000-0000-000000000001'
+        asset = '00000000-0000-0000-0000-000000000002'
+        enrollment = '00000000-0000-0000-0000-000000000003'
+        renewal = '00000000-0000-0000-0000-000000000004'
+        DeviceKey.load_or_create(self.directory)
+        DeviceKey.prepare_renewal(
+            self.directory, renewal, organization, asset, enrollment, '1000', '1100')
+        outcome = {
+            'status': 'renewed',
+            'renewal_id': renewal,
+            'renewed_through': '2026-02-15T00:00:00Z',
+        }
+        self.assertEqual(DeviceKey.commit_renewal(self.directory, outcome), outcome['renewed_through'])
+        schedule = DeviceKey.enrollment_schedule(self.directory)
+        self.assertEqual(schedule['tenant_id'], organization)
+        self.assertEqual(schedule['asset_id'], asset)
+        self.assertEqual(schedule['enrollment_id'], enrollment)
+        self.assertEqual(schedule['renewed_through'], outcome['renewed_through'])
+        self.assertFalse((self.directory / 'device-ed25519.renewal').exists())
+        self.assertEqual(DeviceKey.commit_renewal(self.directory, outcome), outcome['renewed_through'])
+        self.assertEqual(DeviceKey.enrollment_schedule(self.directory), schedule)
+
+    def test_enrollment_schedule_and_renewal_commit_converge_under_threads(self):
+        organization = '00000000-0000-0000-0000-000000000001'
+        asset = '00000000-0000-0000-0000-000000000002'
+        enrollment = '00000000-0000-0000-0000-000000000003'
+        renewal = '00000000-0000-0000-0000-000000000004'
+        enrolled = {
+            'status': 'enrolled',
+            'enrollment_id': enrollment,
+            'enrolled_through': '2026-01-31T00:00:00Z',
+        }
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            recorded = list(pool.map(
+                lambda _: DeviceKey.record_enrollment_schedule(
+                    self.directory, organization, asset, enrolled),
+                range(4)))
+        self.assertTrue(all(item == recorded[0] for item in recorded))
+        DeviceKey.load_or_create(self.directory)
+        DeviceKey.prepare_renewal(
+            self.directory, renewal, organization, asset, enrollment, '1000', '1100')
+        outcome = {
+            'status': 'renewed',
+            'renewal_id': renewal,
+            'renewed_through': '2026-02-15T00:00:00Z',
+        }
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            committed = list(pool.map(
+                lambda _: DeviceKey.commit_renewal(self.directory, outcome), range(4)))
+        self.assertEqual(committed, [outcome['renewed_through']] * 4)
+        self.assertFalse((self.directory / 'device-ed25519.renewal').exists())
+        self.assertEqual(
+            DeviceKey.enrollment_schedule(self.directory)['renewed_through'],
+            outcome['renewed_through'])
+
+    def test_enrollment_schedule_fails_closed_and_cleans_orphans(self):
+        organization = '00000000-0000-0000-0000-000000000001'
+        asset = '00000000-0000-0000-0000-000000000002'
+        enrollment = '00000000-0000-0000-0000-000000000003'
+        path = self.directory / 'device-ed25519.enrollment'
+        orphan = self.directory / '.device-ed25519.enrollment.orphaned'
+        orphan.write_text('partial')
+        orphan.chmod(0o600)
+        self.assertIsNone(DeviceKey.enrollment_schedule(self.directory))
+        self.assertFalse(orphan.exists())
+        outcome = {
+            'status': 'enrolled',
+            'enrollment_id': enrollment,
+            'enrolled_through': '2026-01-31T00:00:00Z',
+        }
+        DeviceKey.record_enrollment_schedule(self.directory, organization, asset, outcome)
+        path.write_text('{')
+        with self.assertRaises(RuntimeError):
+            DeviceKey.enrollment_schedule(self.directory)
+        path.unlink()
+        DeviceKey.record_enrollment_schedule(self.directory, organization, asset, outcome)
+        path.chmod(0o644)
+        with self.assertRaises(RuntimeError):
+            DeviceKey.record_enrollment_schedule(self.directory, organization, asset, outcome)
+
+    def test_renewal_commit_refuses_conflicting_schedule_before_mutation(self):
+        organization = '00000000-0000-0000-0000-000000000001'
+        asset = '00000000-0000-0000-0000-000000000002'
+        enrollment = '00000000-0000-0000-0000-000000000003'
+        other_enrollment = '00000000-0000-0000-0000-000000000099'
+        renewal = '00000000-0000-0000-0000-000000000004'
+        DeviceKey.load_or_create(self.directory)
+        enrolled = {
+            'status': 'enrolled',
+            'enrollment_id': other_enrollment,
+            'enrolled_through': '2026-01-31T00:00:00Z',
+        }
+        initial = DeviceKey.record_enrollment_schedule(
+            self.directory, organization, asset, enrolled)
+        DeviceKey.prepare_renewal(
+            self.directory, renewal, organization, asset, enrollment, '1000', '1100')
+        outcome = {
+            'status': 'renewed',
+            'renewal_id': renewal,
+            'renewed_through': '2026-02-15T00:00:00Z',
+        }
+        with self.assertRaises(RuntimeError):
+            DeviceKey.commit_renewal(self.directory, outcome)
+        self.assertTrue((self.directory / 'device-ed25519.renewal').exists())
+        self.assertEqual(DeviceKey.enrollment_schedule(self.directory), initial)
+
     def test_renewal_abort_discards_only_the_matching_pending_proof(self):
         DeviceKey.load_or_create(self.directory)
         facts = self.renewal_facts()

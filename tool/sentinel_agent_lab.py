@@ -2,7 +2,8 @@
 
 No command execution, network transport or service installation. POSIX
 private-directory journal, disposable device-key signing, crash-aware
-rotation/renewal retry state and signed-command transport verification only;
+rotation/renewal retry state, local renewal schedule input and
+signed-command transport verification only;
 production keychain custody and Windows storage are not implemented. A signed
 receipt is a device-attributed report, never independent proof that a host
 state changed.
@@ -89,6 +90,8 @@ TIMESTAMP_TZ = re.compile(
     r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}'
     r'(?:\.[0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})\Z')
 RENEWAL_STATE_VERSION = 'DUTIVA-SENTINEL-RENEWAL-STATE-V1'
+ENROLLMENT_SCHEDULE_VERSION = 'DUTIVA-SENTINEL-ENROLLMENT-SCHEDULE-V1'
+MAX_ENROLLMENT_SCHEDULE_BYTES = 2048
 HEXEVEN = re.compile(r'(?:[0-9a-f]{2})*\Z')
 
 
@@ -174,6 +177,24 @@ def clean_rotation_temporary_files(directory):
         fsync_directory(directory)
 
 
+def clean_enrollment_temporary_files(directory):
+    """Remove orphaned enrollment-schedule temp files while locked."""
+    prefix = '.device-ed25519.enrollment.'
+    removed = False
+    for child in directory.iterdir():
+        if not child.name.startswith(prefix):
+            continue
+        try:
+            info = child.lstat()
+            if stat.S_ISREG(info.st_mode) and info.st_uid == os.getuid():
+                child.unlink()
+                removed = True
+        except FileNotFoundError:
+            pass
+    if removed:
+        fsync_directory(directory)
+
+
 def clean_renewal_temporary_files(directory):
     """Remove orphaned renewal temp files while the directory lock is held."""
     prefix = '.device-ed25519.renewal.'
@@ -200,6 +221,25 @@ def valid_timestamp_text(value):
     except ValueError:
         return False
     return True
+
+
+def timestamp_datetime(value):
+    """Parse one timestamp only after `valid_timestamp_text` accepted it."""
+    return datetime.datetime.fromisoformat(
+        value[:-1] + '+00:00' if value.endswith('Z') else value)
+
+
+def valid_enrollment_schedule(state):
+    """Return True only for one exact local renewal-schedule record."""
+    if not isinstance(state, dict) or len(state) != 5:
+        return False
+    if state.get('version') != ENROLLMENT_SCHEDULE_VERSION:
+        return False
+    for field in ('tenant_id', 'asset_id', 'enrollment_id'):
+        value = state.get(field)
+        if not isinstance(value, str) or not UUID.fullmatch(value):
+            return False
+    return valid_timestamp_text(state.get('renewed_through'))
 
 
 def rotation_canonical(envelope):
@@ -837,6 +877,104 @@ class DeviceKey:
                 return None
             return existing
 
+    @staticmethod
+    def _validate_enrollment_outcome(outcome):
+        """Require the exact enrollment response carrying server expiry."""
+        if (not isinstance(outcome, dict) or len(outcome) != 3
+                or outcome.get('status') != 'enrolled'
+                or not isinstance(outcome.get('enrollment_id'), str)
+                or not UUID.fullmatch(outcome['enrollment_id'])
+                or not valid_timestamp_text(outcome.get('enrolled_through'))):
+            raise ValueError('invalid enrollment acceptance')
+
+    @classmethod
+    def _read_enrollment_schedule(cls, path):
+        """Read and validate one owner-only local enrollment schedule."""
+        fd = private_file(path, os.O_RDONLY)
+        try:
+            with os.fdopen(fd, 'rb', closefd=True) as file:
+                raw = file.read(MAX_ENROLLMENT_SCHEDULE_BYTES + 1)
+                if len(raw) > MAX_ENROLLMENT_SCHEDULE_BYTES:
+                    raise ValueError('enrollment schedule is too large')
+        except PermissionError:
+            raise
+        except OSError:
+            raise
+        except Exception:
+            raise ValueError('enrollment schedule is malformed') from None
+        try:
+            state = json.loads(raw.decode('utf-8'))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            raise ValueError('enrollment schedule is malformed') from None
+        if not valid_enrollment_schedule(state):
+            raise ValueError('enrollment schedule is malformed')
+        return state
+
+    @classmethod
+    def _enrollment_schedule_or_none(cls, path):
+        try:
+            return cls._read_enrollment_schedule(path)
+        except FileNotFoundError:
+            return None
+        except (OSError, ValueError):
+            raise RuntimeError('enrollment schedule is inconsistent') from None
+
+    @staticmethod
+    def _write_enrollment_schedule(path, organization, asset, enrollment, renewed_through):
+        """Atomically replace the exact local renewal schedule input."""
+        state = {
+            'version': ENROLLMENT_SCHEDULE_VERSION,
+            'tenant_id': organization,
+            'asset_id': asset,
+            'enrollment_id': enrollment,
+            'renewed_through': renewed_through,
+        }
+        raw = json.dumps(state, sort_keys=True, separators=(',', ':')).encode('ascii') + b'\n'
+        write_private_atomic(path, raw)
+        return state
+
+    @classmethod
+    def enrollment_schedule(cls, directory):
+        """Return the validated local enrollment schedule input, or None."""
+        directory = require_private_directory(directory)
+        path = directory / 'device-ed25519.enrollment'
+        with private_lock(directory):
+            clean_enrollment_temporary_files(directory)
+            return cls._enrollment_schedule_or_none(path)
+
+    @classmethod
+    def record_enrollment_schedule(cls, directory, organization, asset, outcome):
+        """Record server enrollment expiry as monotonic scheduling input.
+
+        An exact retry reconciles, a newer timestamp advances the same enrolled
+        scope, and an older duplicate cannot move the schedule backwards.
+        Conflicting enrolled scope or malformed endpoint evidence fails closed.
+        The caller chooses when renewal is due; no timer or service loop exists
+        here.
+        """
+        directory = require_private_directory(directory)
+        if (not isinstance(organization, str) or not UUID.fullmatch(organization)
+                or not isinstance(asset, str) or not UUID.fullmatch(asset)):
+            raise ValueError('invalid enrollment schedule scope')
+        cls._validate_enrollment_outcome(outcome)
+        enrollment = outcome['enrollment_id']
+        renewed_through = outcome['enrolled_through']
+        path = directory / 'device-ed25519.enrollment'
+        with private_lock(directory):
+            clean_enrollment_temporary_files(directory)
+            existing = cls._enrollment_schedule_or_none(path)
+            if existing is not None:
+                if (existing['tenant_id'] != organization
+                        or existing['asset_id'] != asset
+                        or existing['enrollment_id'] != enrollment):
+                    raise RuntimeError('conflicting enrollment schedule')
+                existing_time = timestamp_datetime(existing['renewed_through'])
+                outcome_time = timestamp_datetime(renewed_through)
+                if outcome_time <= existing_time:
+                    return existing
+            return cls._write_enrollment_schedule(
+                path, organization, asset, enrollment, renewed_through)
+
     @classmethod
     def commit_renewal(cls, directory, outcome):
         """Remove pending state only after exact renewal acceptance evidence.
@@ -844,8 +982,10 @@ class DeviceKey:
         Renewal commit has no key mutation: the server acceptance is evidence
         that the exact proof was recorded, after which local retry state can be
         cleared. Repeating a well-formed acceptance after cleanup reconciles
-        without changing anything. The caller remains responsible for using the
-        returned `renewed_through` value in a separate schedule.
+        without changing anything. Before retry state is removed, the exact scope
+        and accepted `renewed_through` are atomically advanced in the local
+        enrollment schedule. No timer, service loop or automatic submission is
+        created here.
         """
         directory = require_private_directory(directory)
         state_path = directory / 'device-ed25519.renewal'
@@ -863,6 +1003,21 @@ class DeviceKey:
                     raise ValueError('invalid renewal acceptance')
                 raise RuntimeError('no pending renewal')
             cls._validate_renewal_acceptance(outcome, existing)
+            envelope = existing['envelope']
+            schedule_path = directory / 'device-ed25519.enrollment'
+            clean_enrollment_temporary_files(directory)
+            schedule = cls._enrollment_schedule_or_none(schedule_path)
+            if schedule is not None:
+                if (schedule['tenant_id'] != envelope['tenant_id']
+                        or schedule['asset_id'] != envelope['asset_id']
+                        or schedule['enrollment_id'] != envelope['enrollment_id']):
+                    raise RuntimeError('conflicting enrollment schedule')
+                if timestamp_datetime(schedule['renewed_through']) > timestamp_datetime(
+                        outcome['renewed_through']):
+                    raise RuntimeError('enrollment schedule is newer than renewal acceptance')
+            cls._write_enrollment_schedule(
+                schedule_path, envelope['tenant_id'], envelope['asset_id'],
+                envelope['enrollment_id'], outcome['renewed_through'])
             state_path.unlink()
             fsync_directory(directory)
             return outcome['renewed_through']
