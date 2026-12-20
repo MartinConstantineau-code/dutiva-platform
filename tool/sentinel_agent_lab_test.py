@@ -12,7 +12,9 @@ from pathlib import Path
 from unittest.mock import patch
 from concurrent.futures import ThreadPoolExecutor
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from sentinel_agent_lab import DeviceKey, Journal, discover, verified_command_digest
+from sentinel_agent_lab import (
+    DeviceKey, Journal, discover, valid_status_proof, verified_command_digest,
+)
 
 
 def device_public_key(directory):
@@ -242,6 +244,83 @@ class AgentTests(unittest.TestCase):
                 key.enrollment_renewal_proof(*facts)['envelope']['key_fingerprint'],
                 key.key_fingerprint,
             )
+
+    def test_enrollment_status_proof_matches_fixed_cross_runtime_vector(self):
+        seed = '0c' * 32
+        public = '0b513ad9b4924015ca0902ed079044d3ac5dbec2306f06948c10da8eb6e39f2d'
+        path = self.directory / 'device-ed25519.key'
+        path.write_bytes(DeviceKey._text(public, seed))
+        path.chmod(0o600)
+        key = DeviceKey.load_or_create(self.directory)
+        proof = key.enrollment_status_proof(
+            '00000000-0000-0000-0000-000000000601',
+            '00000000-0000-0000-0000-000000000001',
+            '00000000-0000-0000-0000-000000000002',
+            '00000000-0000-0000-0000-000000000003',
+            '1000',
+            '1300',
+        )
+        envelope = {
+            'status_id': '00000000-0000-0000-0000-000000000601',
+            'tenant_id': '00000000-0000-0000-0000-000000000001',
+            'asset_id': '00000000-0000-0000-0000-000000000002',
+            'enrollment_id': '00000000-0000-0000-0000-000000000003',
+            'key_fingerprint': 'ed23d853125a3acff2782dddf84e018ebc85942ebf328ff1287202a479964207',
+            'issued_at': '1000',
+            'expires_at': '1300',
+        }
+        self.assertEqual(proof, {
+            'envelope': envelope,
+            'public_key_hex': public,
+            'signature_hex': 'e67b8604e58336b6ce158a26e08f02b4da2a54c0bd609327b2a7ac0edda2b3d6'
+                             'aec05a320bd3ac11fa99b0896d2c0757182eb2545c917b62754fc27d556fae03',
+        })
+        self.assertTrue(valid_status_proof(proof))
+        canonical = (
+            'DUTIVA-SENTINEL-ENROLLMENT-STATUS-V1\n'
+            '00000000-0000-0000-0000-000000000601\n'
+            '00000000-0000-0000-0000-000000000001\n'
+            '00000000-0000-0000-0000-000000000002\n'
+            '00000000-0000-0000-0000-000000000003\n'
+            'ed23d853125a3acff2782dddf84e018ebc85942ebf328ff1287202a479964207\n'
+            '1000\n1300\n'
+        ).encode('ascii')
+        self.assertEqual(
+            hashlib.sha256(canonical).hexdigest(),
+            '87bb789e02bf7c32579c78d781448b1e22bb9bdf01a035c4703f018db6394b83',
+        )
+        tampered = dict(proof, envelope=dict(envelope, tenant_id=envelope['asset_id']))
+        self.assertFalse(valid_status_proof(tampered))
+
+    def test_enrollment_status_proof_refuses_malformed_facts_and_windows(self):
+        key = DeviceKey.load_or_create(self.directory)
+        valid = [
+            '00000000-0000-0000-0000-000000000601',
+            '00000000-0000-0000-0000-000000000001',
+            '00000000-0000-0000-0000-000000000002',
+            '00000000-0000-0000-0000-000000000003',
+            '1000',
+            '1300',
+        ]
+        for index, bad in [
+            (0, 'not-a-uuid'),
+            (1, 'A0000000-0000-0000-0000-000000000001'),
+            (2, '00000000-0000-0000-0000-00000000000Z'),
+            (3, ''),
+            (4, '01000'),
+            (4, 1000),
+            (5, '0'),
+        ]:
+            facts = valid.copy()
+            facts[index] = bad
+            with self.assertRaises(ValueError):
+                key.enrollment_status_proof(*facts)
+        for issued, expires in [('1000', '1000'), ('1000', '1301'), ('1300', '1000')]:
+            facts = valid.copy()
+            facts[4] = issued
+            facts[5] = expires
+            with self.assertRaises(ValueError):
+                key.enrollment_status_proof(*facts)
 
     def test_enrollment_rotation_proof_matches_fixed_cross_runtime_vector(self):
         old_key = DeviceKey(Ed25519PrivateKey.from_private_bytes(bytes([12]) * 32))

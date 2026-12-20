@@ -467,6 +467,29 @@ PostgREST, Deno and isolated-laboratory evidence is validation source only;
 production service identity, credential custody, routing, TLS/deployment and
 execution authorization remain separate release gates.
 
+## Sentinel enrollment-status polling
+
+Migration `0070_enrollment_status_verifier.sql` adds the proof-bound
+`sentinel_managed_enrollment_status_poll` boundary for only the no-login
+`sentinel_enrollment_verifier` principal. SQL validates exact tenant, asset,
+enrollment, current-key fingerprint and whole-second freshness under the
+enrollment row lock, consumes one canonical-proof digest in a short-lived replay
+cache, and returns exact scoped control facts: active/expired/revoked
+enrollment, active/deletion-requested organization, active/archived/unsupported
+asset and `enrolled_through`. The cache is not audit evidence; rows are pruned
+only after their proofs can no longer be accepted. Because the read is
+side-effect-free apart from replay consumption, even an exact replay is refused
+rather than replaying stale state.
+
+The non-deployed `sentinel-managed-enrollment-status` edge function verifies
+the canonical Ed25519 proof before database access, applies the enrollment
+verifier's instance-local and database-backed rate ceilings, validates the exact
+RPC outcome and returns only the reviewed response fields. Disposable agent
+evidence signs a fresh status identity for every poll and reconciles a
+successful active expiry through the monotonic local renewal schedule. This is
+read-only laboratory control reconciliation, never device-health, dispatch,
+execution, connectivity, rollback, uninstall or production polling evidence.
+
 ## Sentinel personal erasure
 
 Sentinel account erasure is the service-only `sentinel_delete_account`

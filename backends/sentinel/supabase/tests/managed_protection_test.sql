@@ -105,7 +105,7 @@ select pg_temp.eq((select string_agg(distinct p.proname, ' ' order by p.proname)
 select pg_temp.eq((select string_agg(distinct p.proname, ' ' order by p.proname)
   from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and has_function_privilege('sentinel_enrollment_verifier',p.oid,'execute')),
-  'sentinel_enrollment_rate_limit sentinel_managed_consume_invite sentinel_managed_enrollment_expiry sentinel_managed_renew_enrollment sentinel_managed_rotate_enrollment_key',
+  'sentinel_enrollment_rate_limit sentinel_managed_consume_invite sentinel_managed_enrollment_expiry sentinel_managed_enrollment_status_poll sentinel_managed_renew_enrollment sentinel_managed_rotate_enrollment_key',
   'the enrollment verifier public API allowlist is exact');
 select pg_temp.eq((select string_agg(distinct p.proname, ' ' order by p.proname)
   from pg_proc p join pg_namespace n on n.oid=p.pronamespace
@@ -153,7 +153,7 @@ select pg_temp.eq((select string_agg(role||'='||count::text, ' ' order by role)
       from pg_proc p join pg_namespace n on n.oid=p.pronamespace
       where n.nspname='public' and has_function_privilege('sentinel_receipt_verifier',p.oid,'execute')
   ) counts),
-  'audit_exporter=3 command_verifier=3 dispatcher=4 enrollment_verifier=5 execution_verifier=2 receipt_verifier=4',
+  'audit_exporter=3 command_verifier=3 dispatcher=4 enrollment_verifier=6 execution_verifier=2 receipt_verifier=4',
   'the internal public API allowlists count exact function signatures, including overloads');
 select pg_temp.eq(has_function_privilege('authenticated',
   'public.sentinel_managed_invite(uuid,uuid)','execute'), true, 'an authenticated admin may request an invitation');
@@ -269,6 +269,37 @@ select pg_temp.eq((select string_agg(n.nspname || '.' || p.proname || ':' || p.p
     and p.proname='sentinel_managed_enrollment_expiry'),
   'public.sentinel_managed_enrollment_expiry:s sentinel_private.sentinel_managed_enrollment_expiry:s',
   'enrollment expiry reads are explicitly stable in both wrapper and implementation');
+select pg_temp.eq(has_table_privilege('sentinel_enrollment_verifier','public.sentinel_managed_enrollment_status_challenges','SELECT,INSERT,UPDATE,DELETE'),
+  false, 'the enrollment verifier has no status replay-cache table privileges');
+select pg_temp.eq(has_table_privilege('service_role','public.sentinel_managed_enrollment_status_challenges','SELECT,INSERT,UPDATE,DELETE'),
+  false, 'the broad service role has no status replay-cache table privileges');
+select pg_temp.eq(has_function_privilege('sentinel_enrollment_verifier',
+  'public.sentinel_managed_enrollment_status_poll(uuid,uuid,uuid,uuid,text,text,timestamptz,timestamptz)','execute'), true,
+  'the enrollment verifier can use the guarded status polling boundary');
+select pg_temp.eq(has_function_privilege('sentinel_enrollment_verifier',
+  'sentinel_private.sentinel_managed_enrollment_status_poll(uuid,uuid,uuid,uuid,text,text,timestamptz,timestamptz)','execute'), true,
+  'the enrollment verifier can reach the wrapped status polling implementation');
+select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
+  'public.sentinel_managed_enrollment_status_poll(uuid,uuid,uuid,uuid,text,text,timestamptz,timestamptz)','execute'), false,
+  'the command verifier cannot poll enrollment status');
+select pg_temp.eq(has_function_privilege('sentinel_receipt_verifier',
+  'public.sentinel_managed_enrollment_status_poll(uuid,uuid,uuid,uuid,text,text,timestamptz,timestamptz)','execute'), false,
+  'the receipt verifier cannot poll enrollment status');
+select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
+  'public.sentinel_managed_enrollment_status_poll(uuid,uuid,uuid,uuid,text,text,timestamptz,timestamptz)','execute'), false,
+  'the dispatcher cannot poll enrollment status');
+select pg_temp.eq(has_function_privilege('authenticated',
+  'public.sentinel_managed_enrollment_status_poll(uuid,uuid,uuid,uuid,text,text,timestamptz,timestamptz)','execute'), false,
+  'a member cannot call the proof-trusting status polling boundary');
+select pg_temp.eq(has_function_privilege('service_role',
+  'public.sentinel_managed_enrollment_status_poll(uuid,uuid,uuid,uuid,text,text,timestamptz,timestamptz)','execute'), false,
+  'the broad service role cannot call the proof-trusting status polling boundary');
+select pg_temp.eq((select string_agg(n.nspname || '.' || p.proname || ':' || p.provolatile::text, ' ' order by n.nspname)
+  from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  where n.nspname in ('public','sentinel_private')
+    and p.proname='sentinel_managed_enrollment_status_poll'),
+  'public.sentinel_managed_enrollment_status_poll:v sentinel_private.sentinel_managed_enrollment_status_poll:v',
+  'enrollment status polling is explicitly volatile because it consumes replay identity');
 select pg_temp.eq(has_table_privilege('sentinel_enrollment_verifier','public.sentinel_managed_invitations','SELECT,INSERT,UPDATE,DELETE'),
   false, 'the enrollment verifier has no invitation table privileges');
 select pg_temp.eq(has_table_privilege('sentinel_enrollment_verifier','public.sentinel_managed_enrollments','SELECT,INSERT,UPDATE,DELETE'),
@@ -980,7 +1011,8 @@ insert into public.sentinel_managed_enrollments
   (organization_id,asset_id,key_fingerprint,public_key_hex,enrolled_by,created_at,expires_at)
   values (:'maple',:'status_expired_host',
     encode(extensions.digest(decode(repeat('d',64),'hex'),'sha256'),'hex'),repeat('d',64),
-    :'ada',now()-interval '40 days',now()-interval '10 days');
+    :'ada',now()-interval '40 days',now()-interval '10 days')
+  returning id as status_expired_enrollment \gset
 insert into public.sentinel_assets (organization_id, kind, identifier, created_by)
   values (:'maple','host','198.51.100.214',:'ada') returning id as status_revoked_host \gset
 insert into public.sentinel_managed_enrollments
@@ -1116,7 +1148,136 @@ select pg_temp.eq(public.sentinel_managed_enrollment_expiry(:'maple','00000000-0
   null::timestamptz, 'the verifier expiry lookup refuses a mismatched asset scope');
 select pg_temp.eq(public.sentinel_managed_enrollment_expiry(:'maple',:'host','00000000-0000-0000-0000-000000000992'::uuid),
   null::timestamptz, 'the verifier expiry lookup refuses a mismatched enrollment');
+
+-- The status-polling SQL boundary is exercised with digests a trusted proof
+-- service would derive after validating the canonical Ed25519 proof. SQL
+-- remains unable to validate that signature, but it binds the current enrolled
+-- key fingerprint, freshness window, exact scope and one-use proof identity.
+select pg_catalog.date_trunc('second',pg_catalog.now()) as status_proof_issued,
+  pg_catalog.date_trunc('second',pg_catalog.now())+interval '4 minutes' as status_proof_expires \gset
+select public.sentinel_managed_enrollment_status_poll(:'maple',:'host',:'managed_enrollment',
+  '00000000-0000-0000-0000-000000000701',
+  'e0e77a507412b120f6ede61f62295b1a7b2ff19d3dcc8f7253e51663470c888e',repeat('f0',32),
+  :'status_proof_issued'::timestamptz,:'status_proof_expires'::timestamptz) as managed_status_poll \gset
+select pg_temp.eq((:'managed_status_poll')::jsonb->>'status_id',
+  '00000000-0000-0000-0000-000000000701',
+  'device status polling echoes the exact signed status identity');
+select pg_temp.eq((:'managed_status_poll')::jsonb->>'enrollment_state',
+  'active', 'device status polling reports the active enrollment');
+select pg_temp.eq((:'managed_status_poll')::jsonb->>'organization_state',
+  'active', 'device status polling reports the active organization');
+select pg_temp.eq((:'managed_status_poll')::jsonb->>'asset_state',
+  'active', 'device status polling reports the active asset');
+select pg_temp.eq(((:'managed_status_poll')::jsonb->>'enrolled_through')::timestamptz,
+  :'managed_enrollment_expiry'::timestamptz,
+  'device status polling carries the exact enrollment expiry');
+select pg_temp.eq((select count(*)::int from jsonb_each((:'managed_status_poll')::jsonb)), 5,
+  'device status polling has exactly its reviewed fields');
+select pg_temp.eq(public.sentinel_managed_enrollment_status_poll(:'maple',:'host',:'managed_enrollment',
+  '00000000-0000-0000-0000-000000000701',
+  'e0e77a507412b120f6ede61f62295b1a7b2ff19d3dcc8f7253e51663470c888e',repeat('f0',32),
+  :'status_proof_issued'::timestamptz,:'status_proof_expires'::timestamptz), null::jsonb,
+  'device status polling refuses even an exact replay because no mutation needs reconciliation');
+select pg_temp.eq(public.sentinel_managed_enrollment_status_poll(:'maple',:'host',:'managed_enrollment',
+  '00000000-0000-0000-0000-000000000702',repeat('0',64),repeat('f1',32),
+  pg_catalog.date_trunc('second',pg_catalog.now()),
+  pg_catalog.date_trunc('second',pg_catalog.now())+interval '4 minutes'), null::jsonb,
+  'device status polling refuses a key fingerprint other than the enrolled key');
+select pg_temp.eq(public.sentinel_managed_enrollment_status_poll(:'maple','00000000-0000-0000-0000-000000000991'::uuid,:'managed_enrollment',
+  '00000000-0000-0000-0000-000000000703',
+  'e0e77a507412b120f6ede61f62295b1a7b2ff19d3dcc8f7253e51663470c888e',repeat('f2',32),
+  pg_catalog.date_trunc('second',pg_catalog.now()),
+  pg_catalog.date_trunc('second',pg_catalog.now())+interval '4 minutes'), null::jsonb,
+  'device status polling refuses a mismatched asset scope');
+select pg_temp.eq(public.sentinel_managed_enrollment_status_poll(:'maple',:'host',:'managed_enrollment',
+  '00000000-0000-0000-0000-000000000704',
+  'e0e77a507412b120f6ede61f62295b1a7b2ff19d3dcc8f7253e51663470c888e',repeat('f3',32),
+  pg_catalog.date_trunc('second',pg_catalog.now())-interval '10 minutes',
+  pg_catalog.date_trunc('second',pg_catalog.now())-interval '5 minutes'), null::jsonb,
+  'device status polling refuses a stale proof');
+select pg_temp.eq(public.sentinel_managed_enrollment_status_poll(:'maple',:'host',:'managed_enrollment',
+  '00000000-0000-0000-0000-000000000705',
+  'e0e77a507412b120f6ede61f62295b1a7b2ff19d3dcc8f7253e51663470c888e',repeat('f4',32),
+  pg_catalog.date_trunc('second',pg_catalog.now())+interval '1 second',
+  pg_catalog.date_trunc('second',pg_catalog.now())+interval '4 minutes'), null::jsonb,
+  'device status polling refuses a future-issued proof');
+select pg_temp.eq(public.sentinel_managed_enrollment_status_poll(:'maple',:'host',:'managed_enrollment',
+  '00000000-0000-0000-0000-000000000706',
+  'e0e77a507412b120f6ede61f62295b1a7b2ff19d3dcc8f7253e51663470c888e',repeat('f5',32),
+  pg_catalog.date_trunc('second',pg_catalog.now()),
+  pg_catalog.date_trunc('second',pg_catalog.now())+interval '5 minutes 1 second'), null::jsonb,
+  'device status polling refuses an overlong proof window');
 reset role;
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_enrollment_status_challenges
+  where organization_id=:'maple' and asset_id=:'host' and enrollment_id=:'managed_enrollment'), 1,
+  'refused device status proofs do not consume additional replay identities');
+reset role;
+insert into public.sentinel_managed_enrollment_status_challenges
+  (organization_id,asset_id,enrollment_id,id,status_digest,key_fingerprint,issued_at,proof_expires_at,consumed_at)
+  values (:'maple',:'host',:'managed_enrollment','00000000-0000-0000-0000-000000000707',
+    repeat('f6',32),'e0e77a507412b120f6ede61f62295b1a7b2ff19d3dcc8f7253e51663470c888e',
+    now()-interval '30 minutes',now()-interval '20 minutes',now()-interval '20 minutes');
+set role sentinel_enrollment_verifier;
+select pg_temp.eq((public.sentinel_managed_enrollment_status_poll(:'maple',:'host',:'managed_enrollment',
+  '00000000-0000-0000-0000-000000000708',
+  'e0e77a507412b120f6ede61f62295b1a7b2ff19d3dcc8f7253e51663470c888e',repeat('f7',32),
+  pg_catalog.date_trunc('second',pg_catalog.now()),
+  pg_catalog.date_trunc('second',pg_catalog.now())+interval '4 minutes'))->>'enrollment_state',
+  'active', 'device status polling succeeds while pruning expired replay identities');
+reset role;
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_enrollment_status_challenges
+  where status_digest=repeat('f6',32)), 0,
+  'expired device status replay identities are pruned');
+update public.organizations set deletion_requested_at=now() where id=:'maple';
+set role sentinel_enrollment_verifier;
+select pg_temp.eq((public.sentinel_managed_enrollment_status_poll(:'maple',:'host',:'managed_enrollment',
+  '00000000-0000-0000-0000-000000000709',
+  'e0e77a507412b120f6ede61f62295b1a7b2ff19d3dcc8f7253e51663470c888e',repeat('f8',32),
+  pg_catalog.date_trunc('second',pg_catalog.now()),
+  pg_catalog.date_trunc('second',pg_catalog.now())+interval '4 minutes'))->>'organization_state',
+  'deletion_requested', 'device status polling reports organization deletion truthfully');
+reset role;
+update public.organizations set deletion_requested_at=null where id=:'maple';
+update public.sentinel_assets set archived_at=now() where organization_id=:'maple' and id=:'host';
+set role sentinel_enrollment_verifier;
+select pg_temp.eq((public.sentinel_managed_enrollment_status_poll(:'maple',:'host',:'managed_enrollment',
+  '00000000-0000-0000-0000-00000000070a',
+  'e0e77a507412b120f6ede61f62295b1a7b2ff19d3dcc8f7253e51663470c888e',repeat('f9',32),
+  pg_catalog.date_trunc('second',pg_catalog.now()),
+  pg_catalog.date_trunc('second',pg_catalog.now())+interval '4 minutes'))->>'asset_state',
+  'archived', 'device status polling reports asset archival truthfully');
+reset role;
+update public.sentinel_assets set archived_at=null where organization_id=:'maple' and id=:'host';
+set role sentinel_enrollment_verifier;
+select pg_temp.eq((public.sentinel_managed_enrollment_status_poll(:'maple',:'status_revoked_host',:'status_revoked_enrollment',
+  '00000000-0000-0000-0000-00000000070b',
+  '4d12332c7f14cdaafa2b617b50feec749250000a8d75662c72c8931374176fca',repeat('fa',32),
+  pg_catalog.date_trunc('second',pg_catalog.now()),
+  pg_catalog.date_trunc('second',pg_catalog.now())+interval '4 minutes'))->>'enrollment_state',
+  'revoked', 'device status polling reports revocation truthfully');
+select pg_temp.eq((public.sentinel_managed_enrollment_status_poll(:'maple',:'status_expired_host',
+  :'status_expired_enrollment'::uuid,
+  '00000000-0000-0000-0000-00000000070c',
+  '2b26816b927877095c29b14358af3c137109084ba54aa6aa6e19734940d7ae98',repeat('fb',32),
+  pg_catalog.date_trunc('second',pg_catalog.now()),
+  pg_catalog.date_trunc('second',pg_catalog.now())+interval '4 minutes'))->>'enrollment_state',
+  'expired', 'device status polling reports expiry truthfully');
+reset role;
+insert into public.sentinel_managed_enrollments
+  (organization_id,asset_id,key_fingerprint,public_key_hex,enrolled_by,created_at,expires_at)
+  values (:'maple',:'dom',
+    'e29442e61ad354e5cb0831e2e8359e8fb50cf024ad5a8f407c8f9de63bdf7371',repeat('7',64),
+    :'ada',now()-interval '1 day',now()+interval '29 days')
+  returning id as status_domain_enrollment \gset
+set role sentinel_enrollment_verifier;
+select pg_temp.eq((public.sentinel_managed_enrollment_status_poll(:'maple',:'dom',:'status_domain_enrollment',
+  '00000000-0000-0000-0000-00000000070d',
+  'e29442e61ad354e5cb0831e2e8359e8fb50cf024ad5a8f407c8f9de63bdf7371',repeat('fc',32),
+  pg_catalog.date_trunc('second',pg_catalog.now()),
+  pg_catalog.date_trunc('second',pg_catalog.now())+interval '4 minutes'))->>'asset_state',
+  'unsupported', 'device status polling reports an unsupported asset kind truthfully');
+reset role;
+delete from public.sentinel_managed_enrollments where id=:'status_domain_enrollment';
 set role authenticated;
 select pg_temp.as_user(:'ada');
 select pg_temp.eq((public.sentinel_managed_enrollment_status(:'maple',:'host'))->>'enrollment_state',

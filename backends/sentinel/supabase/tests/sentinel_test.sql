@@ -79,6 +79,7 @@
 \ir ../migrations/0067_receipt_rotation_exact_retry.sql
 \ir ../migrations/0068_loopback_rollback_policy.sql
 \ir ../migrations/0069_execution_channel_recheck.sql
+\ir ../migrations/0070_enrollment_status_verifier.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin

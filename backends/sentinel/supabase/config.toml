@@ -51,6 +51,12 @@ verify_jwt = false
 [functions.sentinel-managed-enrollment-rotation]
 verify_jwt = false
 
+# Enrollment-status polling authenticates by the enrolled device's fresh
+# canonical proof of possession; no member JWT is part of that read-only
+# control boundary.
+[functions.sentinel-managed-enrollment-status]
+verify_jwt = false
+
 # Internal audit export authenticates its in-band service secret itself; no
 # member JWT is part of that trust boundary. It performs no execution.
 [functions.sentinel-managed-audit-export]

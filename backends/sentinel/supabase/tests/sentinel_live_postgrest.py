@@ -33,6 +33,7 @@ from sentinel_agent_lab import DeviceKey, Journal, write_private_atomic  # noqa:
 import sentinel_dispatch_lab  # noqa: E402
 import sentinel_renewal_lab  # noqa: E402
 import sentinel_renewal_service_lab  # noqa: E402
+import sentinel_enrollment_status_lab  # noqa: E402
 PG = "dutiva-sentinel-live-pg"
 REST = "dutiva-sentinel-live-rest"
 JWT_SECRET = "disposable-sentinel-live-secret-32b"
@@ -77,6 +78,7 @@ DISPATCH_PORT = free_port()
 RECEIPT_PORT = free_port()
 EXECUTION_PORT = free_port()
 RENEWAL_PORT = free_port()
+STATUS_PORT = free_port()
 DENO = Path(shutil.which("deno") or "/home/ubuntu/toolchain/deno/deno")
 
 
@@ -289,6 +291,7 @@ def copy_edge_functions(tmpdir):
         ("sentinel-managed-receipt", RECEIPT_PORT),
         ("sentinel-managed-execution-precheck", EXECUTION_PORT),
         ("sentinel-managed-enrollment-renewal", RENEWAL_PORT),
+        ("sentinel-managed-enrollment-status", STATUS_PORT),
     ):
         shutil.copytree(source / name, target / name)
         index = target / name / "index.ts"
@@ -341,6 +344,13 @@ def start_execution_function(directory, log):
 
 def start_renewal_function(directory, log):
     return start_edge_function(directory, "sentinel-managed-enrollment-renewal", log, {
+        "SENTINEL_ENROLLMENT_VERIFIER_JWT": jwt("sentinel_enrollment_verifier"),
+        "SENTINEL_ENROLLMENT_RATE_LIMIT_PER_MINUTE": "20",
+    })
+
+
+def start_status_function(directory, log):
+    return start_edge_function(directory, "sentinel-managed-enrollment-status", log, {
         "SENTINEL_ENROLLMENT_VERIFIER_JWT": jwt("sentinel_enrollment_verifier"),
         "SENTINEL_ENROLLMENT_RATE_LIMIT_PER_MINUTE": "20",
     })
@@ -660,6 +670,12 @@ def main():
         wait_port(
             RENEWAL_PORT, "sentinel-managed-enrollment-renewal", renewal_process, renewal_log)
         renewal_url = f"http://127.0.0.1:{RENEWAL_PORT}/"
+        status_log = tempdir / "managed-enrollment-status.log"
+        status_process = start_status_function(functions, status_log)
+        edge_processes.append(status_process)
+        wait_port(
+            STATUS_PORT, "sentinel-managed-enrollment-status", status_process, status_log)
+        status_url = f"http://127.0.0.1:{STATUS_PORT}/"
 
         renewal_now = int(time.time())
         dropped_renewal_outcomes = []
@@ -732,8 +748,50 @@ def main():
             2 * 24 * 60 * 60,
         )
         assert settled_renewal["status"] == "not_due", settled_renewal
+
+        status_now = int(time.time())
+        manual_status_id = "00000000-0000-0000-0000-000000000701"
+        manual_status_proof = device_key.enrollment_status_proof(
+            manual_status_id, org, ROLLBACK_ASSET, ROLLBACK_ENROLLMENT,
+            str(status_now), str(status_now + 240),
+        )
+        manual_status = sentinel_enrollment_status_lab.submit_enrollment_status_proof(
+            status_url, manual_status_proof)
+        if manual_status is None:
+            status, body = post_json(status_url, manual_status_proof)
+            raise AssertionError(
+                f"status endpoint did not accept the first exact proof: {status} {body}")
+        assert manual_status["status"] == "enrollment_status", manual_status
+        assert manual_status["status_id"] == manual_status_id, manual_status
+        assert manual_status["enrollment_state"] == "active", manual_status
+        assert manual_status["organization_state"] == "active", manual_status
+        assert manual_status["asset_state"] == "active", manual_status
+        assert manual_status["enrolled_through"] == second_renewal["renewed_through"], (
+            manual_status, second_renewal,
+        )
+        replayed_status = sentinel_enrollment_status_lab.submit_enrollment_status_proof(
+            status_url, manual_status_proof)
+        assert replayed_status is None, replayed_status
+        polled_status_id = "00000000-0000-0000-0000-000000000702"
+        polled_status = sentinel_enrollment_status_lab.run_enrollment_status_poll(
+            agent_dir,
+            lambda proof: sentinel_enrollment_status_lab.submit_enrollment_status_proof(
+                status_url, proof),
+            int(time.time()),
+            status_id_factory=lambda: polled_status_id,
+        )
+        assert polled_status["status"] == "enrollment_status", polled_status
+        assert polled_status["status_id"] == polled_status_id, polled_status
+        assert polled_status["enrollment_state"] == "active", polled_status
+        status_rows = psql_scalar(pg_port, f"""
+          select count(*) from public.sentinel_managed_enrollment_status_challenges
+          where organization_id='{org}' and asset_id='{ROLLBACK_ASSET}'
+            and enrollment_id='{ROLLBACK_ENROLLMENT}'
+        """)
+        assert status_rows == "2", status_rows
         print(
             "evidence renewal_service exact_retry=true rows=1 sleeps=1 "
+            "status_poll=true replay_refused=true "
             f"renewed_through={second_renewal['renewed_through']}",
             flush=True,
         )

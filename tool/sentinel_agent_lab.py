@@ -51,6 +51,11 @@ HEX64 = re.compile(r'[0-9a-f]{64}\Z')
 KEY_DOMAIN = b'DUTIVA-SENTINEL-DEVICE-KEY-V1\n'
 ENROLLMENT_DOMAIN = 'DUTIVA-SENTINEL-ENROLLMENT-V2'
 RENEWAL_DOMAIN = 'DUTIVA-SENTINEL-ENROLLMENT-RENEWAL-V1'
+STATUS_DOMAIN = 'DUTIVA-SENTINEL-ENROLLMENT-STATUS-V1'
+STATUS_FIELDS = (
+    'status_id', 'tenant_id', 'asset_id', 'enrollment_id', 'key_fingerprint',
+    'issued_at', 'expires_at',
+)
 RENEWAL_FIELDS = (
     'renewal_id', 'tenant_id', 'asset_id', 'enrollment_id', 'key_fingerprint',
     'issued_at', 'expires_at',
@@ -482,6 +487,55 @@ def valid_renewal_proof(proof):
     return True
 
 
+def status_canonical(envelope):
+    """Return the canonical enrollment-status signing bytes for a valid envelope."""
+    return (
+        STATUS_DOMAIN + '\n'
+        + '\n'.join(envelope[field] for field in STATUS_FIELDS) + '\n'
+    ).encode('ascii')
+
+
+def valid_status_proof(proof):
+    """Return True only for one exact, cryptographically valid status object."""
+    if (not isinstance(proof, dict) or len(proof) != 3
+            or any(field not in proof for field in ('envelope', 'public_key_hex', 'signature_hex'))):
+        return False
+    envelope = proof['envelope']
+    if (not isinstance(envelope, dict) or len(envelope) != len(STATUS_FIELDS)
+            or any(field not in envelope for field in STATUS_FIELDS)):
+        return False
+    for field in STATUS_FIELDS:
+        value = envelope[field]
+        if not isinstance(value, str):
+            return False
+        if field in ('status_id', 'tenant_id', 'asset_id', 'enrollment_id'):
+            valid = UUID.fullmatch(value) is not None
+        elif field == 'key_fingerprint':
+            valid = HEX64.fullmatch(value) is not None
+        else:
+            valid = INTEGER.fullmatch(value) is not None
+        if not valid:
+            return False
+    lifetime = int(envelope['expires_at']) - int(envelope['issued_at'])
+    if lifetime <= 0 or lifetime > 300:
+        return False
+    public_key_hex = proof['public_key_hex']
+    signature_hex = proof['signature_hex']
+    if (not isinstance(public_key_hex, str) or len(public_key_hex) != 64
+            or not HEXEVEN.fullmatch(public_key_hex)
+            or not isinstance(signature_hex, str) or len(signature_hex) != 128
+            or not HEXEVEN.fullmatch(signature_hex)
+            or hashlib.sha256(bytes.fromhex(public_key_hex)).hexdigest()
+            != envelope['key_fingerprint']):
+        return False
+    try:
+        Ed25519PublicKey.from_public_bytes(bytes.fromhex(public_key_hex)).verify(
+            bytes.fromhex(signature_hex), status_canonical(envelope))
+    except (InvalidSignature, ValueError):
+        return False
+    return True
+
+
 def receipt_canonical(envelope):
     """Return the canonical receipt signing bytes for a valid envelope."""
     return (
@@ -670,6 +724,46 @@ class DeviceKey:
             'expires_at': expires_at,
         }
         message = renewal_canonical(envelope)
+        return {
+            'envelope': envelope,
+            'public_key_hex': self.public_key_hex,
+            'signature_hex': self._private.sign(message).hex(),
+        }
+
+    def enrollment_status_proof(
+        self, status, organization, asset, enrollment, issued_at, expires_at,
+    ):
+        """Return one fresh exact proof for reading this enrollment's status.
+
+        Status polling is read-only device-control reconciliation. The proof
+        is not dispatch, execution, renewal, current authority or device-health
+        evidence. A lost response may be retried with a newly signed status
+        identity; because the read has no mutation to reconcile, replayed
+        identities are refused rather than replaying stale snapshots.
+        """
+        uuids = {
+            'status_id': status,
+            'tenant_id': organization,
+            'asset_id': asset,
+            'enrollment_id': enrollment,
+        }
+        if (not all(isinstance(value, str) and UUID.fullmatch(value) for value in uuids.values())
+                or not isinstance(issued_at, str) or not INTEGER.fullmatch(issued_at)
+                or not isinstance(expires_at, str) or not INTEGER.fullmatch(expires_at)):
+            raise ValueError('invalid enrollment status fact')
+        lifetime = int(expires_at) - int(issued_at)
+        if lifetime <= 0 or lifetime > 300:
+            raise ValueError('invalid enrollment status freshness window')
+        envelope = {
+            'status_id': status,
+            'tenant_id': organization,
+            'asset_id': asset,
+            'enrollment_id': enrollment,
+            'key_fingerprint': self.key_fingerprint,
+            'issued_at': issued_at,
+            'expires_at': expires_at,
+        }
+        message = status_canonical(envelope)
         return {
             'envelope': envelope,
             'public_key_hex': self.public_key_hex,

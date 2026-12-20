@@ -2089,6 +2089,22 @@ policy, daemon/installable service supervision, power/wake integration,
 secure-time source, production transport/custody, dispatch, execution,
 deployment and release approval remain open.
 
+## 2026-12-20 enrollment-status polling
+
+Validation 0145 adds proof-bound read-only enrollment-status polling. The
+laboratory device signs a fresh canonical status identity; the dedicated
+enrollment verifier validates current-key/freshness/scope under SQL, consumes
+the proof digest once and returns exact enrollment, organization, asset and
+expiry facts. Exact replay is refused because no mutation needs a stale
+snapshot reconciled; a lost response uses a newly signed proof. Successful
+active responses reconcile server-approved expiry into the monotonic local
+renewal schedule. Live disposable PostgreSQL/PostgREST/Deno evidence proved an
+active response matching the renewed expiry, replay refusal, a fresh high-level
+poll and exactly two accepted replay-cache rows. This remains one-shot
+laboratory polling: production periodic policy, service integration,
+daemon/installable supervision, secure time, production transport/custody,
+dispatch, execution, deployment and release approval remain open.
+
 ## 2026-12-20 command-work enrolled-scope binding
 
 Validation 0124 binds complete dispatcher work packages to the disposable
@@ -2423,8 +2439,9 @@ signed receipt acceptance and post-receipt redispatch refusal, and validation
 0134 adds post-claim cancellation transport refusal, validation 0135 adds
 interrupted-work nonterminal-to-terminal receipt progression, validation 0137
 adds the separate disposable execution-time recheck channel, and validation
-0143 adds the deterministic enrollment-renewal scheduler step, and validation
-0144 adds its disposable service-loop timing automation. They do not complete
+0143 adds the deterministic enrollment-renewal scheduler step, validation
+0144 adds its disposable service-loop timing automation, and validation 0145
+adds proof-bound one-shot enrollment-status polling. They do not complete
 production/installable custody integration, production automatic transport or
 renewal scheduling policy/timers, production dispatch/execution channels,
 production rollback/uninstall, signer-pin provisioning/compromise recovery,

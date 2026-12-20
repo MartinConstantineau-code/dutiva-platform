@@ -109,8 +109,17 @@ timing: due wakes are capped, transport uncertainty uses bounded exponential
 retry backoff with jitter only on retry, terminal unenrolled/expired/conflicting
 states stop, stop requests halt it, and clock regression fails closed.
 This is not a daemon, installable service, production timing/fleet-spread
-policy, secure-time source or production transport. A complete signed command
-work package is
+policy, secure-time source or production transport. The laboratory can also
+poll enrollment status once with a fresh canonical proof. The dedicated
+verifier consumes that proof identity once, binds the current enrolled key and
+freshness window, and returns exact scoped facts: active/expired/revoked
+enrollment, active/deletion-requested organization, active/archived/unsupported
+asset and the server-approved expiry. Because the read has no mutation to
+reconcile, exact replay is refused rather than replaying a stale snapshot; a
+lost response uses a newly signed proof. A successful active response advances
+the same monotonic local renewal schedule, while terminal facts do not invent
+local deletion, recovery, remediation or service-stop policy. A complete signed
+command work package is
 accepted only when its exact dispatcher shape, signer/device public-key
 fingerprints, active device key and enrolled tenant/asset/enrollment scope all
 match; the signed key identity must also exactly select a tenant-scoped local
