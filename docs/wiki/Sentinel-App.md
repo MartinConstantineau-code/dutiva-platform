@@ -122,7 +122,12 @@ executed through that transport is followed by a durable exact signed receipt
 submission through the real non-deployed receipt endpoint: exact endpoint
 retries preserve one PostgreSQL receipt row, local retry state commits only
 after exact acceptance, and terminal receipt evidence makes a later dispatcher
-request fail closed without erasing the original claim.
+request fail closed without erasing the original claim. The same drill also
+transports a distinct signed command once, cancels it through the real
+authenticated administrator RPC before execution, and proves a repeated
+dispatcher request is refused while the first claim and immutable cancellation
+evidence remain. Cancellation cannot recall bytes already transported or stop
+host work already begun.
 In the disposable Linux laboratory only, a first-begin signed loopback-firewall
 package can be parsed against the exact registered forward-drop policy and
 applied to real nftables state inside a new isolated network namespace; exact

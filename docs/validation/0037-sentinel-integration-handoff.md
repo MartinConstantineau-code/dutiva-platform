@@ -2185,7 +2185,11 @@ retry and refused duplicate execution. Validation 0133 extends that same
 canonical drill through the real receipt endpoint: exact signed receipt retry
 stores one terminal row, local retry state commits only after exact acceptance,
 and terminal receipt evidence blocks a later dispatcher request without erasing
-the original claim. The shared secret is only internal caller authentication.
+the original claim. Validation 0134 adds the post-claim cancellation boundary:
+one distinct signed command is transported once, owner cancellation is recorded
+before execution, and a repeated dispatcher request is refused without erasing
+the claim or cancellation evidence. Cancellation cannot recall transported
+bytes or stop host work already begun. The shared secret is only internal caller authentication.
 This is not production transport, service identity, execution-channel routing,
 TLS/deployment evidence, independent host verification or authority at a later
 execution instant.
@@ -2281,7 +2285,8 @@ The following are blockers, not future optional polish:
    adds one bounded disposable internal transport client and live proof that the
    endpoint's exact signed work package reaches the laboratory agent;
    validation 0133 extends that drill through exact signed receipt acceptance
-   and post-receipt redispatch refusal. Still
+   and post-receipt redispatch refusal, and validation 0134 proves post-claim
+   owner cancellation makes a repeated dispatcher request fail closed. Still
    required: rollout budgets, production audit-archival credentials,
    scheduling, immutable transport and retention surfaces, production
    dispatcher credentials/service identity, an execution-channel routing
@@ -2375,8 +2380,9 @@ local signer revocation while preserving exact evidence reconciliation without
 new execution authority, validation 0131 adds disposable signed exact
 loopback rollback/recovery evidence, validation 0132 adds authenticated
 disposable dispatcher transport of that exact signed work package into the
-laboratory agent, and validation 0133 extends the same drill through exact
-signed receipt acceptance and post-receipt redispatch refusal. They do not
+laboratory agent, validation 0133 extends the same drill through exact
+signed receipt acceptance and post-receipt redispatch refusal, and validation
+0134 adds post-claim cancellation transport refusal. They do not
 complete production/installable custody integration, automatic transport or
 renewal scheduling policy/timers, production dispatch/execution channels,
 production rollback/uninstall, signer-pin provisioning/compromise recovery,

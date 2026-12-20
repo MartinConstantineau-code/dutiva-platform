@@ -48,6 +48,10 @@ ROLLBACK_GRANT = "00000000-0000-0000-0000-0000000000b3"
 ROLLBACK_PLAN = "00000000-0000-0000-0000-0000000000c3"
 ROLLBACK_APPROVAL = "00000000-0000-0000-0000-0000000000d2"
 ROLLBACK_COMMAND = "00000000-0000-0000-0000-0000000000c4"
+CANCEL_GRANT = "00000000-0000-0000-0000-0000000000b4"
+CANCEL_PLAN = "00000000-0000-0000-0000-0000000000c5"
+CANCEL_APPROVAL = "00000000-0000-0000-0000-0000000000d3"
+CANCEL_COMMAND = "00000000-0000-0000-0000-0000000000c6"
 ROLLBACK_RECEIPT = "00000000-0000-0000-0000-0000000000e3"
 DISPATCH_SECRET = "disposable-dispatch-secret"
 
@@ -214,6 +218,51 @@ def canonical_command(envelope):
         "DUTIVA-SENTINEL-COMMAND-V1\n"
         + "\n".join(envelope[field] for field in order) + "\n"
     ).encode("ascii")
+
+
+def admit_signed_command(org, plan, command, asset, enrollment, grant, approval,
+                         capability, policy_version, parameters_digest, signer_key_id,
+                         signer_private, signer_fingerprint, issued, expires):
+    envelope = {
+        "key_id": signer_key_id,
+        "command_id": command,
+        "tenant_id": org,
+        "asset_id": asset,
+        "enrollment_id": enrollment,
+        "actor_id": USER,
+        "grant_id": grant,
+        "approval_id": approval,
+        "capability": capability,
+        "policy_version": str(policy_version),
+        "parameters_sha256": parameters_digest,
+        "issued_at": str(issued),
+        "expires_at": str(expires),
+    }
+    canonical = canonical_command(envelope)
+    command_digest = hashlib.sha256(canonical).hexdigest()
+    signature = signer_private.sign(canonical).hex()
+    admitted = rpc("sentinel_managed_admit_command", {
+        "p_org": org,
+        "p_plan": plan,
+        "p_command": command,
+        "p_asset": asset,
+        "p_enrollment": enrollment,
+        "p_actor": USER,
+        "p_grant": grant,
+        "p_approval": approval,
+        "p_capability": capability,
+        "p_policy_version": policy_version,
+        "p_parameters_digest": parameters_digest,
+        "p_signer_key_id": signer_key_id,
+        "p_nonce": command_digest,
+        "p_command_digest": command_digest,
+        "p_signature_hex": signature,
+        "p_signer_key_fingerprint": signer_fingerprint,
+        "p_issued_at": postgres_time(issued),
+        "p_expires_at": postgres_time(expires),
+    }, jwt("sentinel_command_verifier"))
+    assert admitted == command, admitted
+    return envelope, signature, command_digest
 
 
 def postgres_time(seconds):
@@ -505,48 +554,35 @@ def main():
           insert into public.sentinel_managed_review_reservations
             (organization_id,plan_id,actor_id,parameters_digest,reserved_at)
           values ('{org}','{ROLLBACK_PLAN}','{USER}','{rollback_digest}',now()-interval '30 seconds');
+          insert into public.sentinel_managed_grants
+            (id,organization_id,asset_id,enrollment_id,actor_id,granted_by,
+             capability,policy_version,created_at,expires_at)
+          values ('{CANCEL_GRANT}','{org}','{ROLLBACK_ASSET}','{ROLLBACK_ENROLLMENT}',
+            '{USER}','{USER}','host_firewall',2,now()-interval '1 minute',now()+interval '30 minutes');
+          insert into public.sentinel_managed_plans
+            (id,organization_id,asset_id,enrollment_id,grant_id,actor_id,
+             capability,policy_version,parameters,parameters_digest,created_at,expires_at)
+          values ('{CANCEL_PLAN}','{org}','{ROLLBACK_ASSET}','{ROLLBACK_ENROLLMENT}',
+            '{CANCEL_GRANT}','{USER}','host_firewall',2,decode('{rollback_hex}','hex'),
+            '{rollback_digest}',now()-interval '50 seconds',now()+interval '20 minutes');
+          insert into public.sentinel_managed_approvals
+            (id,organization_id,asset_id,enrollment_id,plan_id,approved_by,created_at,expires_at)
+          values ('{CANCEL_APPROVAL}','{org}','{ROLLBACK_ASSET}','{ROLLBACK_ENROLLMENT}',
+            '{CANCEL_PLAN}','{USER}',now()-interval '40 seconds',now()+interval '10 minutes');
+          insert into public.sentinel_managed_review_reservations
+            (organization_id,plan_id,actor_id,parameters_digest,reserved_at)
+          values ('{org}','{CANCEL_PLAN}','{USER}','{rollback_digest}',now()-interval '30 seconds');
         """)
         issued = int(time.time()) - 1
         expires = issued + 240
-        envelope = {
-            "key_id": signer_key_id,
-            "command_id": ROLLBACK_COMMAND,
-            "tenant_id": org,
-            "asset_id": ROLLBACK_ASSET,
-            "enrollment_id": ROLLBACK_ENROLLMENT,
-            "actor_id": USER,
-            "grant_id": ROLLBACK_GRANT,
-            "approval_id": ROLLBACK_APPROVAL,
-            "capability": "host_firewall",
-            "policy_version": "2",
-            "parameters_sha256": rollback_digest,
-            "issued_at": str(issued),
-            "expires_at": str(expires),
-        }
-        canonical = canonical_command(envelope)
-        command_digest = hashlib.sha256(canonical).hexdigest()
-        signature = signer_private.sign(canonical).hex()
-        admitted = rpc("sentinel_managed_admit_command", {
-            "p_org": org,
-            "p_plan": ROLLBACK_PLAN,
-            "p_command": ROLLBACK_COMMAND,
-            "p_asset": ROLLBACK_ASSET,
-            "p_enrollment": ROLLBACK_ENROLLMENT,
-            "p_actor": USER,
-            "p_grant": ROLLBACK_GRANT,
-            "p_approval": ROLLBACK_APPROVAL,
-            "p_capability": "host_firewall",
-            "p_policy_version": 2,
-            "p_parameters_digest": rollback_digest,
-            "p_signer_key_id": signer_key_id,
-            "p_nonce": command_digest,
-            "p_command_digest": command_digest,
-            "p_signature_hex": signature,
-            "p_signer_key_fingerprint": signer_fingerprint,
-            "p_issued_at": postgres_time(issued),
-            "p_expires_at": postgres_time(expires),
-        }, jwt("sentinel_command_verifier"))
-        assert admitted == ROLLBACK_COMMAND, admitted
+        envelope, signature, command_digest = admit_signed_command(
+            org, ROLLBACK_PLAN, ROLLBACK_COMMAND, ROLLBACK_ASSET, ROLLBACK_ENROLLMENT,
+            ROLLBACK_GRANT, ROLLBACK_APPROVAL, "host_firewall", 2, rollback_digest,
+            signer_key_id, signer_private, signer_fingerprint, issued, expires)
+        cancel_envelope, cancel_signature, cancel_digest = admit_signed_command(
+            org, CANCEL_PLAN, CANCEL_COMMAND, ROLLBACK_ASSET, ROLLBACK_ENROLLMENT,
+            CANCEL_GRANT, CANCEL_APPROVAL, "host_firewall", 2, rollback_digest,
+            signer_key_id, signer_private, signer_fingerprint, issued, expires)
 
         functions = copy_edge_functions(tempdir)
         dispatch_log = tempdir / "managed-dispatch.log"
@@ -567,6 +603,47 @@ def main():
           where organization_id='{org}' and command_id='{ROLLBACK_COMMAND}'
         """)
         assert claims_before == "0", claims_before
+
+        cancel_work = sentinel_dispatch_lab.fetch_verified_work(
+            dispatch_url, DISPATCH_SECRET, org, CANCEL_COMMAND)
+        expected_cancel_work = {
+            "envelope": cancel_envelope,
+            "signature_hex": cancel_signature,
+            "parameters_hex": rollback_hex,
+            "device_public_key_hex": device_key.public_key_hex,
+            "device_key_fingerprint": device_key.key_fingerprint,
+            "signer_public_key_hex": signer_public,
+            "signer_key_fingerprint": signer_fingerprint,
+        }
+        assert cancel_work == expected_cancel_work, (cancel_work, expected_cancel_work)
+        cancel_claim = psql_scalar(pg_port, f"""
+          select count(*) from public.sentinel_managed_dispatch_claims
+          where organization_id='{org}' and command_id='{CANCEL_COMMAND}'
+        """)
+        assert cancel_claim == "1", cancel_claim
+        cancelled = rpc("sentinel_managed_cancel_command", {
+            "p_org": org,
+            "p_command": CANCEL_COMMAND,
+        }, member_jwt())
+        assert cancelled is True, cancelled
+        cancelled_status, cancelled_body = post_json(dispatch_url, {
+            "organization_id": org,
+            "command_id": CANCEL_COMMAND,
+        }, DISPATCH_SECRET)
+        assert cancelled_status == 422, (cancelled_status, cancelled_body)
+        assert cancelled_body == {"error": "refused"}, cancelled_body
+        cancel_claim_terminal = psql_scalar(pg_port, f"""
+          select count(*) from public.sentinel_managed_dispatch_claims
+          where organization_id='{org}' and command_id='{CANCEL_COMMAND}'
+        """)
+        assert cancel_claim_terminal == "1", cancel_claim_terminal
+        assert Journal(agent_dir).run_record(CANCEL_COMMAND) is None
+        cancellation_rows = psql_scalar(pg_port, f"""
+          select count(*) from public.sentinel_managed_command_cancellations
+          where organization_id='{org}' and command_id='{CANCEL_COMMAND}'
+        """)
+        assert cancellation_rows == "1", cancellation_rows
+
         work = sentinel_dispatch_lab.fetch_verified_work(
             dispatch_url, DISPATCH_SECRET, org, ROLLBACK_COMMAND)
         expected_work = {
@@ -664,7 +741,7 @@ def main():
         assert claims_terminal == "1", claims_terminal
         print(
             "evidence dispatch_transport rollback_observed=true exact_claim_rows=1 "
-            "duplicate_execution_refused=true receipt_exact_retry_rows=1 redispatch_refused=true",
+            "duplicate_execution_refused=true post_claim_cancel_refused=true receipt_exact_retry_rows=1 redispatch_refused=true",
             flush=True,
         )
         print("SENTINEL LIVE DISPATCH TRANSPORT PASSED")
