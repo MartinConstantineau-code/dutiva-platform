@@ -167,6 +167,7 @@ cargo clippy -p dutiva-speech --features local-voice,dutiva-core/wellness --all-
 dart format --set-exit-if-changed lib test   # per app/package; width 100, set in analysis_options.yaml
 flutter analyze && flutter test   # per app/package
 flutter test --platform chrome test/browser_speech_test.dart   # the browser voice/player in real Chrome, from packages/dutiva_voice
+python3 tool/test_cross_product_browser_isolation.py   # product vault namespaces stay isolated in a real browser, including mutation detection
 dart run tool/check_docs.dart     # from the repo root
 python3 tool/backend_edge_config_test.py   # reviewed public/in-band edge deployment auth boundaries
 python3 tool/sentinel_config_test.py   # Sentinel managed/probe in-band deployment auth boundaries
@@ -178,6 +179,8 @@ python3 tool/library_migration_contract_test.py   # Library migration runner tra
 python3 tool/migration_contract_scanner_test.py   # SQL-aware migration contract scanning
 python3 tool/request_envelope_contract_test.py   # no unbounded edge request body parsing
 python3 tool/sentinel_migration_contract_test.py   # Sentinel migration runner transaction boundary
+python3 tool/check_cross_product_isolation.py   # no shared native/browser container, keychain or vault namespace
+python3 tool/cross_product_isolation_test.py   # mutation-sensitive product-isolation guard regression
 python3 tool/ci_static_contracts_test.py   # static contracts are executable local and shared-runner merge gates
 dart run tool/check_assistant.dart
 dart run tool/gen_tokens.dart --check

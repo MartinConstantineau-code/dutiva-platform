@@ -26,6 +26,7 @@ languages that use them.
 | Wear app | 4 unit tests (`MoneyTest.kt`) | Plain Kotlin |
 | Docs | `tool/check_docs.dart` | The wiki and the code |
 | Product feature composition | `tool/check_product_features.sh`, including `tool/remote_feature_parity_test.py` | Each product umbrella compiles alone; the real Supabase adapter's method gates match the `Remote` trait so a product build cannot silently fall back to an offline default |
+| Cross-product isolation | `tool/check_cross_product_isolation.py`, `tool/cross_product_isolation_test.py` and `tool/test_cross_product_browser_isolation.py` | Source-controlled Android/iOS/browser container boundaries plus a real-browser vault namespace probe: unique Android/iOS application ids, no shared user/keychain/app-group entitlement, product-scoped browser vault and service-worker namespaces |
 | The assistant | `tool/check_assistant.dart` | Every app draws the shared assistant pieces and words each action the core can propose |
 | Generated tokens | `tool/gen_tokens.dart --check` | The token source and its outputs |
 | Mira's art | `tool/gen_mira.dart --check` | The art generators and palette, and `packages/dutiva_mira`'s generated art |

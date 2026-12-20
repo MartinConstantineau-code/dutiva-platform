@@ -160,6 +160,7 @@ browser-vault:
     - .gitlab-ci.yml
     - apps/invest/test/browser_vault.py
     - apps/invest/test/browser_vault_matrix.py
+    - tool/test_cross_product_browser_isolation.py
     - apps/invest/web/index.html
     - apps/invest/web/passkey_lock.js
     - apps/invest/web/vault_passkey.js
@@ -169,6 +170,7 @@ browser-vault:
   - python3 -m pip install --quiet --user --no-warn-script-location --root-user-action=ignore playwright==1.65.3
   - python3 apps/invest/test/browser_vault.py
   - python3 apps/invest/test/browser_vault_matrix.py
+  - python3 tool/test_cross_product_browser_isolation.py
 
 # ADR-0008's exact embedded browser transport, with synthetic loopback
 # fixtures only. The pinned image carries matching Chromium and WebKit
@@ -457,6 +459,8 @@ backend-static-contracts:
   - python3 tool/migration_contract_scanner_test.py
   - python3 tool/request_envelope_contract_test.py
   - python3 tool/sentinel_migration_contract_test.py
+  - python3 tool/check_cross_product_isolation.py
+  - python3 tool/cross_product_isolation_test.py
   - python3 tool/ci_static_contracts_test.py
 
 # These products and the Press newsroom have source-owned Deno tasks

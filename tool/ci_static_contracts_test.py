@@ -18,6 +18,8 @@ BACKEND_CONTRACTS = (
     'tool/migration_contract_scanner_test.py',
     'tool/request_envelope_contract_test.py',
     'tool/sentinel_migration_contract_test.py',
+    'tool/check_cross_product_isolation.py',
+    'tool/cross_product_isolation_test.py',
 )
 
 ACCEPTANCE_CONTRACTS = (
@@ -118,6 +120,7 @@ class CiStaticContractsTest(unittest.TestCase):
         gates = (ROOT / 'tool' / 'gates.sh').read_text()
         self.assertIn('CHROME_EXECUTABLE="$chrome"', gates)
         self.assertIn('flutter test --platform chrome test/browser_speech_test.dart', gates)
+        self.assertIn('python3 tool/test_cross_product_browser_isolation.py', gates)
 
     def test_dependency_security_gate_cannot_be_skipped(self):
         gates = (ROOT / 'tool' / 'gates.sh').read_text()

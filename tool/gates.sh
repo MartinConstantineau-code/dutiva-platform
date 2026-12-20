@@ -88,6 +88,8 @@ if $dart; then
   run python3 tool/migration_contract_scanner_test.py
   run python3 tool/request_envelope_contract_test.py
   run python3 tool/sentinel_migration_contract_test.py
+  run python3 tool/check_cross_product_isolation.py
+  run python3 tool/cross_product_isolation_test.py
   run python3 tool/ci_static_contracts_test.py
   run dart run tool/check_assistant.dart
   run dart run tool/check_wording.dart
@@ -131,6 +133,7 @@ if $dart; then
       cd packages/dutiva_voice
       CHROME_EXECUTABLE="$chrome" flutter test --platform chrome test/browser_speech_test.dart
     )
+    run env CHROME_BIN="$chrome" python3 tool/test_cross_product_browser_isolation.py
   fi
 fi
 
