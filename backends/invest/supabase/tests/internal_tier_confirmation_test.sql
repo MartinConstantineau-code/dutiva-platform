@@ -160,4 +160,26 @@ begin
 end $$;
 reset role;
 
+-- Operator access is evaluated from the live grant on each request. Once the
+-- grant is reduced to client, the same bearer cannot keep internal rows.
+update public.invest_access
+   set role = 'client'
+ where user_id = '36363636-0000-4000-8000-000000000004';
+set role authenticated;
+select set_config('request.jwt.claims',
+  '{"role":"authenticated","sub":"36363636-0000-4000-8000-000000000004","email":"admin@example.ca"}', false);
+do $$
+declare n int;
+begin
+  select count(*) into n from public.invest_calls;
+  perform pg_temp.ok(n = 0, 'admin demotion to client revokes internal calls at once');
+  select count(*) into n from public.invest_call_scores;
+  perform pg_temp.ok(n = 0, 'admin demotion to client revokes internal scores at once');
+  select count(*) into n from public.invest_idea_themes;
+  perform pg_temp.ok(n = 0, 'admin demotion to client revokes internal idea themes at once');
+  select count(*) into n from public.agent_suggestions where kind = 'idea';
+  perform pg_temp.ok(n = 0, 'admin demotion to client revokes internal idea cards at once');
+end $$;
+reset role;
+
 select pg_temp.ok(true, 'internal-tier confirmation boundary passed');

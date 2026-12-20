@@ -2894,6 +2894,8 @@ impl Remote for Supabase {
         feature = "community",
         feature = "mira",
         feature = "guide",
+        feature = "journal",
+        feature = "invest",
         feature = "hr_workspace",
         feature = "press_workspace",
         feature = "ops_workspace",

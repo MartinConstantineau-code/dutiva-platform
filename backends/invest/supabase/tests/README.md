@@ -28,9 +28,17 @@ bearer is refused as `401 JWT expired` before any row is returned.
 ADR-0036's internal tier. It proves an unconfirmed internal-domain bearer
 reads and writes nothing internal, a confirmed bearer reads exactly its own
 rows, a bearer whose internal `email` claim went stale after a server-side
-email change reads nothing, and direct call-verdict writes never reach the
-database. It is included in `invest-postgrest` in
+email change reads nothing, direct call-verdict writes never reach the
+database, and demoting an admin to client empties the same bearer's internal
+reads at once. It is included in `invest-postgrest` in
 `tool/backend_checks_local.sh`.
+
+`row_sync_postgrest.py` also drives real public-core probes in the
+Invest-only feature composition. Besides the lost-response row-sync retry,
+`invest-export-probe` exports through the authenticated disposable transport
+in fresh local vaults and asserts exact internal-tier counts: zero for an
+unconfirmed or stale internal-domain identity and exactly one call, score,
+theme and idea card for a confirmed owner.
 
 Run it with `npm run test:rls`:
 

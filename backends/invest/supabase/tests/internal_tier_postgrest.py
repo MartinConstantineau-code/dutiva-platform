@@ -278,9 +278,12 @@ def main():
             if status != 200 or admin_calls != [{"symbol": "ADM"}]:
                 raise RuntimeError(f"admin bearer did not keep its deliberate exception: {status} {admin_calls!r}")
 
+            psql(pg_port, "-c", f"update public.invest_access set role='client' where user_id='{ADMIN}'")
+            expect_empty(rest_port, admin_token, "demoted internal operator bearer")
+
             print(
                 "internal-tier PostgREST passed: unconfirmed=empty confirmed=own "
-                "direct_call_write=refused stale_jwt=empty admin=own"
+                "direct_call_write=refused stale_jwt=empty admin=own demotion=empty"
             )
         finally:
             docker("rm", "-f", rest_name, check=False)

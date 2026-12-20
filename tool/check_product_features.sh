@@ -25,6 +25,7 @@ bridge_features() {
 python3 tool/check_product_surface.py
 python3 tool/check_native_product_flags.py
 python3 tool/test_native_product_flags.py
+python3 tool/remote_feature_parity_test.py
 
 # Android, iOS and desktop read the same per-app native properties. Keep
 # those properties present and pointed at the right product before compiling.

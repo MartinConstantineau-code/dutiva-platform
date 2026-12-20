@@ -45,6 +45,12 @@ ROW_RPC_DIRECT = "78787878-0000-4000-8000-000000000005"
 ROW_MERGE = "78787878-0000-4000-8000-000000000006"
 ROW_UPPER = "78787878-0000-4000-8000-00000000000a"
 OP_RPC_DIRECT_DELETE = "88888888-0000-4000-8000-000000000006"
+EXPORT_UNCONFIRMED = "79797979-0000-4000-8000-000000000001"
+EXPORT_CONFIRMED = "79797979-0000-4000-8000-000000000002"
+EXPORT_CHANGED = "79797979-0000-4000-8000-000000000003"
+EXPORT_UNCONFIRMED_EMAIL = "export-unconfirmed@dutiva.ca"
+EXPORT_CONFIRMED_EMAIL = "export-confirmed@dutiva.ca"
+EXPORT_CHANGED_EMAIL = "export-changed@dutiva.ca"
 
 
 def free_port() -> int:
@@ -87,7 +93,7 @@ def psql_scalar(port: int, sql: str) -> str:
     ], env=env).stdout.strip()
 
 
-def jwt(sub: str, expires_at: int) -> str:
+def jwt(sub: str, expires_at: int, email: str = "row-sync@test.dev") -> str:
     def part(value) -> str:
         raw = json.dumps(value, separators=(",", ":")).encode()
         return base64.urlsafe_b64encode(raw).decode().rstrip("=")
@@ -97,7 +103,7 @@ def jwt(sub: str, expires_at: int) -> str:
         "iss": "supabase-demo",
         "role": "authenticated",
         "sub": sub,
-        "email": "row-sync@test.dev",
+        "email": email,
         "iat": expires_at - 7200,
         "exp": expires_at,
     })
@@ -267,7 +273,7 @@ class CoreGateway(http.server.BaseHTTPRequestHandler):
     def session_payload(self):
         now = int(time.time())
         return {
-            "access_token": jwt(self.user_id, now + 3600),
+            "access_token": jwt(self.user_id, now + 3600, self.email),
             "refresh_token": "fixture-refresh",
             "token_type": "bearer",
             "expires_in": 3600,
@@ -310,13 +316,27 @@ class CoreGateway(http.server.BaseHTTPRequestHandler):
             return True
         return False
 
+    def read_authorized_rows(self, path: str):
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{self.postgrest_port}{path}",
+            headers={"authorization": self.headers.get("authorization", "")},
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=20) as response:
+                return response.status, json.loads(response.read() or b"null")
+        except urllib.error.HTTPError as error:
+            try:
+                return error.code, json.loads(error.read() or b"null")
+            except json.JSONDecodeError:
+                return error.code, None
+
     def handle_any(self):
         if self.handle_auth():
             return
         if self.path.startswith("/functions/v1/invest-ai") and self.command == "POST":
-            # The read model needed for an empty disposable estate. Row sync
-            # itself still uses PostgREST below; this fixture only prevents an
-            # unrelated assistant read from blocking the core's whole sync.
+            # Disposable edge read model: ask PostgREST with the caller's own
+            # bearer, so migration 0066's real RLS decides which internal rows
+            # are visible. This is not production edge deployment evidence.
             length = int(self.headers.get("content-length") or 0)
             body = self.rfile.read(length) if length else b"{}"
             try:
@@ -326,12 +346,19 @@ class CoreGateway(http.server.BaseHTTPRequestHandler):
             if payload.get("action") != "calls":
                 self.answer_json(400, {"error": "unsupported_action"})
             else:
-                self.answer_json(200, {
-                    "calls": [],
-                    "scores": [],
-                    "ideaThemes": [],
-                    "ideaThemesCustomized": False,
-                })
+                call_status, calls = self.read_authorized_rows("/invest_calls?select=*")
+                score_status, scores = self.read_authorized_rows("/invest_call_scores?select=*")
+                theme_status, theme_rows = self.read_authorized_rows("/invest_idea_themes?select=theme")
+                if call_status != 200 or score_status != 200 or theme_status != 200:
+                    self.answer_json(502, {"error": "fixture_read_failed"})
+                else:
+                    themes = [row["theme"] for row in theme_rows]
+                    self.answer_json(200, {
+                        "calls": calls,
+                        "scores": scores,
+                        "ideaThemes": themes,
+                        "ideaThemesCustomized": bool(themes),
+                    })
             return
         prefix = "/rest/v1"
         if not self.path.startswith(prefix + "/"):
@@ -399,6 +426,50 @@ def core_gateway(postgrest_port: int):
     return server
 
 
+def run_core_example(
+    example: str,
+    gateway_port: int,
+    user_id: str,
+    email: str,
+    label: str,
+    drop_first_row_sync: bool = False,
+):
+    """Drive one public-core example through the disposable gateway.
+
+    Each run receives a fresh local vault, so a successful export proves the
+    internal server rows reached a newly exported member copy rather than a
+    pre-existing local cache.
+    """
+    CoreGateway.user_id = user_id
+    CoreGateway.email = email
+    CoreGateway.drop_first_row_sync = drop_first_row_sync
+    CoreGateway.dropped_row_sync = 0
+    with tempfile.TemporaryDirectory(prefix="invest-core-probe-") as core_dir:
+        probe = run([
+            "cargo", "run", "-q", "--manifest-path", ROOT / "Cargo.toml",
+            "-p", "dutiva-core", "--example", example,
+            "--features", "invest", "--",
+            Path(core_dir) / "invest.db", f"http://127.0.0.1:{gateway_port}", email,
+        ])
+    lines = [line for line in probe.stdout.splitlines() if line.strip()]
+    try:
+        result = json.loads(lines[-1])
+    except (IndexError, json.JSONDecodeError) as error:
+        raise RuntimeError(f"{label} core probe gave no result object\n{probe.stdout}") from error
+    print(f"{label}: {json.dumps(result, sort_keys=True)}")
+    return result
+
+
+def expect_export_counts(result, expected: int, label: str):
+    actual = {
+        key: result.get(key)
+        for key in ("invest_calls", "invest_call_scores", "invest_idea_themes", "idea_cards")
+    }
+    wanted = {key: expected for key in actual}
+    if actual != wanted:
+        raise RuntimeError(f"{label} export internal-tier counts failed: wanted {wanted}, got {actual}")
+
+
 def main():
     if not shutil.which("docker"):
         raise RuntimeError("docker is required for the disposable PostgreSQL/PostgREST containers")
@@ -444,7 +515,31 @@ def main():
             "create role authenticator login password 'postgrest' noinherit;",
             "grant anon, authenticated to authenticator;",
             f"insert into auth.users (id, email, email_confirmed_at) values ('{USER_ID}', 'row-sync@test.dev', now());",
+            f"insert into auth.users (id, email, email_confirmed_at) values ('{EXPORT_UNCONFIRMED}', '{EXPORT_UNCONFIRMED_EMAIL}', null);",
+            f"insert into auth.users (id, email, email_confirmed_at) values ('{EXPORT_CONFIRMED}', '{EXPORT_CONFIRMED_EMAIL}', now());",
+            f"insert into auth.users (id, email, email_confirmed_at) values ('{EXPORT_CHANGED}', '{EXPORT_CHANGED_EMAIL}', now());",
             f"insert into public.invest_access (user_id, role, granted_by) values ('{USER_ID}', 'client', 'test');",
+            "insert into public.invest_access (user_id, role, granted_by) values "
+            f"('{EXPORT_UNCONFIRMED}', 'client', 'test'),"
+            f"('{EXPORT_CONFIRMED}', 'client', 'test'),"
+            f"('{EXPORT_CHANGED}', 'client', 'test') "
+            "on conflict (user_id) do nothing;",
+            "insert into public.invest_calls (id, user_id, symbol, asset_class, stance, size, placement, defaults_used, fingerprint) values "
+            f"('79797979-1000-4000-8000-000000000001', '{EXPORT_UNCONFIRMED}', 'EUN', 'equity', 'hold', '{{}}', '{{}}', true, 'export-unconfirmed-call'),"
+            f"('79797979-1000-4000-8000-000000000002', '{EXPORT_CONFIRMED}', 'ECF', 'equity', 'hold', '{{}}', '{{}}', true, 'export-confirmed-call'),"
+            f"('79797979-1000-4000-8000-000000000003', '{EXPORT_CHANGED}', 'ECH', 'equity', 'hold', '{{}}', '{{}}', true, 'export-changed-call');",
+            "insert into public.invest_call_scores (call_id, user_id, horizon_months, symbol, asset_class, stance) values "
+            f"('79797979-1000-4000-8000-000000000001', '{EXPORT_UNCONFIRMED}', 1, 'EUN', 'equity', 'hold'),"
+            f"('79797979-1000-4000-8000-000000000002', '{EXPORT_CONFIRMED}', 1, 'ECF', 'equity', 'hold'),"
+            f"('79797979-1000-4000-8000-000000000003', '{EXPORT_CHANGED}', 1, 'ECH', 'equity', 'hold');",
+            "insert into public.invest_idea_themes (user_id, theme) values "
+            f"('{EXPORT_UNCONFIRMED}', 'export unconfirmed theme'),"
+            f"('{EXPORT_CONFIRMED}', 'export confirmed theme'),"
+            f"('{EXPORT_CHANGED}', 'export changed theme');",
+            "insert into public.agent_suggestions (id, user_id, kind, title, payload, dedupe_key, status) values "
+            f"('79797979-2000-4000-8000-000000000001', '{EXPORT_UNCONFIRMED}', 'idea', 'export unconfirmed idea', '{{}}', 'export-unconfirmed-idea', 'pending'),"
+            f"('79797979-2000-4000-8000-000000000002', '{EXPORT_CONFIRMED}', 'idea', 'export confirmed idea', '{{}}', 'export-confirmed-idea', 'pending'),"
+            f"('79797979-2000-4000-8000-000000000003', '{EXPORT_CHANGED}', 'idea', 'export changed idea', '{{}}', 'export-changed-idea', 'pending');",
         ]))
 
         docker(
@@ -708,19 +803,14 @@ create trigger test_invest_postgrest_insert_pause
             gateway = core_gateway(rest_port)
             try:
                 gateway_port = gateway.server_address[1]
-                with tempfile.TemporaryDirectory(prefix="invest-core-probe-") as core_dir:
-                    probe_db = Path(core_dir) / "invest.db"
-                    probe = run([
-                        "cargo", "run", "-q", "--manifest-path", ROOT / "Cargo.toml",
-                        "-p", "dutiva-core", "--example", "invest-row-sync-probe",
-                        "--features", "invest", "--",
-                        probe_db, f"http://127.0.0.1:{gateway_port}", CoreGateway.email,
-                    ])
-                probe_lines = [line for line in probe.stdout.splitlines() if line.strip()]
-                try:
-                    probe_out = json.loads(probe_lines[-1])
-                except (IndexError, json.JSONDecodeError) as error:
-                    raise RuntimeError(f"Invest core probe gave no result object\n{probe.stdout}") from error
+                probe_out = run_core_example(
+                    "invest-row-sync-probe",
+                    gateway_port,
+                    USER_ID,
+                    "row-sync@test.dev",
+                    "row-sync core",
+                    drop_first_row_sync=True,
+                )
                 if (
                     probe_out.get("pushed") != 1
                     or probe_out.get("rejected") != 0
@@ -749,6 +839,46 @@ create trigger test_invest_postgrest_insert_pause
                         "lost-response exact retry did not converge to one upsert receipt "
                         f"plus one delete receipt: {receipt_count}"
                     )
+
+                unconfirmed_export = run_core_example(
+                    "invest-export-probe",
+                    gateway_port,
+                    EXPORT_UNCONFIRMED,
+                    EXPORT_UNCONFIRMED_EMAIL,
+                    "unconfirmed export core",
+                )
+                expect_export_counts(unconfirmed_export, 0, "unconfirmed")
+
+                confirmed_export = run_core_example(
+                    "invest-export-probe",
+                    gateway_port,
+                    EXPORT_CONFIRMED,
+                    EXPORT_CONFIRMED_EMAIL,
+                    "confirmed export core",
+                )
+                expect_export_counts(confirmed_export, 1, "confirmed")
+
+                changed_positive_export = run_core_example(
+                    "invest-export-probe",
+                    gateway_port,
+                    EXPORT_CHANGED,
+                    EXPORT_CHANGED_EMAIL,
+                    "pre-change export core",
+                )
+                expect_export_counts(changed_positive_export, 1, "pre-change confirmed")
+                psql(
+                    pg_port,
+                    "-c",
+                    f"update auth.users set email='export-changed@example.ca' where id='{EXPORT_CHANGED}'",
+                )
+                stale_export = run_core_example(
+                    "invest-export-probe",
+                    gateway_port,
+                    EXPORT_CHANGED,
+                    EXPORT_CHANGED_EMAIL,
+                    "stale-email export core",
+                )
+                expect_export_counts(stale_export, 0, "stale bearer email")
             finally:
                 gateway.shutdown()
                 gateway.server_close()
@@ -757,7 +887,8 @@ create trigger test_invest_postgrest_insert_pause
                 "invest row-sync PostgREST concurrency passed: exact retry/key conflict, "
                 "device-order and never-present races, legacy direct delete/upsert compatibility, "
                 "late/uppercase tombstones, RPC-delete/direct-create, merge/delete race, "
-                "and real-core lost-response retry plus upsert/delete round trip"
+                "and real-core lost-response retry plus upsert/delete round trip; "
+                "confirmed/unconfirmed/stale internal-tier export counts"
             )
         finally:
             docker("rm", "-f", rest_name, check=False)

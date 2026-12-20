@@ -102,3 +102,28 @@ Deno.test("invest-ai calls: an admin remains the deliberate operator exception",
   }, "admin");
   assertEquals(res.status, 200);
 });
+
+Deno.test("invest-ai calls: admin demotion is enforced on the next request", async () => {
+  const user = {
+    id,
+    email: "operations@example.ca",
+    email_confirmed_at: "2026-01-01T00:00:00Z",
+  };
+  const { sb, state } = client(user, "admin");
+  const request = () =>
+    new Request("https://functions.example/invest-ai", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: "Bearer test",
+      },
+      body: JSON.stringify({ action: "calls" }),
+    });
+
+  const before = await investAiHandler(request(), sb as never);
+  assertEquals(before.status, 200);
+  state.role = "client";
+  const after = await investAiHandler(request(), sb as never);
+  assertEquals(after.status, 403);
+  assertEquals(await after.json(), { error: "forbidden" });
+});

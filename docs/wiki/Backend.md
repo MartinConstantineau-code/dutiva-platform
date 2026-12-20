@@ -537,7 +537,11 @@ internal-domain address internal. The edge functions apply the same rule to
 the complete auth user object they resolve; a missing or unconfirmed
 identity falls to the external tier. Calls and scores remain server-written
 verdicts: even an internal holder cannot insert them directly through
-PostgREST.
+PostgREST. The operator grant is evaluated on each request, so demoting an
+admin to client removes the exception at once. The disposable
+PostgreSQL/PostgREST harness also drives the real Invest-only core export:
+confirmed owners receive their internal call, score, theme and idea-card
+rows while unconfirmed or stale-identity bearers receive none.
 
 ## Invest's edge functions
 
