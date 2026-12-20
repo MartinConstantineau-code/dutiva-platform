@@ -2088,6 +2088,24 @@ submission, rollback/uninstall, kernel/power interruption drills for this newly
 connected path, production transport/custody/service supervision, installable
 agents, deployment and release approval remain open.
 
+## 2026-12-20 truthful executor outcomes and signed receipt lifecycle
+
+Validation 0126 connects the disposable signed-work chain to truthful local
+executor outcomes and durable signed receipt retry state. Executor truth is
+now recorded as refused/failed/partial, restart uncertainty remains unknown,
+and only positive independent observation closes work as observed. Receipt
+preparation derives its outcome from that journal, generates a fresh random
+one-use nonce rather than consuming the command digest, persists the exact
+signed proof before submission, and requires exact endpoint acceptance before
+commit. Migration 0067 and the receipt endpoint now reconcile exact immutable
+receipt retries after enrollment-key rotation from historical rotation key
+evidence while still requiring the current key for new evidence. Disposable
+live evidence covers success, unknown-to-succeeded progression, partial
+evidence, exact retry, redispatch blocking and post-rotation reconciliation.
+This is not production transport/custody/execution, independent remote host
+verification, rollback/uninstall, interruption proof for the signed-work path,
+or release approval.
+
 ## Gate A — repositories and runners
 
 Obtain backend Developer access with permission to create a branch and MR,
@@ -2108,14 +2126,14 @@ bash tool/sentinel_validate.sh rust
 bash tool/sentinel_validate.sh native
 ```
 
-The last command must pass all eleven current tests, not skip any. Run normal
+The last command must pass all twelve current tests, not skip any. Run normal
 platform gates too (Rust, Dart, docs, bindings, assistant and wording).
 A green fixture run does not permit native release.
 
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0065; no separate candidate SQL copy remains the source of truth. The
+0015–0067; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database
@@ -2255,10 +2273,12 @@ state, validation 0122 exposes server enrollment expiry, validation 0123
 persists that server-approved expiry as local scheduling input, and validation
 0124 binds complete signed command work packages to enrolled scope/device replay
 intent, and validation 0125 proves one signed loopback-firewall package in the
-isolated native laboratory. They do not
+isolated native laboratory. Validation 0126 adds truthful disposable executor
+outcomes, durable signed receipt exact retry, nonterminal-to-terminal receipt
+progression and post-rotation exact receipt reconciliation. They do not
 complete production/installable custody integration, automatic transport or
 renewal scheduling policy/timers, production dispatch/execution channels,
-truthful executor outcome/receipt reconciliation, rollback/uninstall,
+rollback/uninstall,
 independent host verification, production key custody,
 production archival credentials/scheduling/transport, large-archive streaming,
 managed enrollment execution, operator/native uninstall or offboarding

@@ -248,8 +248,10 @@ def execute_accepted_loopback_drop(directory, work, now, parent_namespace):
     This is disposable laboratory execution only. Exact-retry state is never
     treated as permission to execute again: only the first `begun` result may
     enter the adapter. Kernel evidence plus preserved management connectivity
-    is required before the exact journal operation closes as observed. Failure
-    or interruption leaves the operation unresolved for recovery rather than
+    is required before the exact journal operation closes as observed. Clean
+    pre-mutation failure is recorded as failed, registered-policy refusal as
+    refused, applied but incomplete evidence as partial, and interruption or
+    uncertain kernel evidence remains unresolved for recovery rather than
     fabricating success.
     """
     isolated(parent_namespace)
@@ -262,29 +264,59 @@ def execute_accepted_loopback_drop(directory, work, now, parent_namespace):
     if begun['status'] != 'begun':
         raise RuntimeError('exact retry is not execution permission')
     envelope = work['envelope']
+    journal = Journal(directory)
     operation = parse_loopback_firewall_parameters(
         envelope['capability'], envelope['policy_version'], work['parameters_hex'])
     if operation is None:
+        if not journal.record_executor_outcome(
+                envelope['command_id'], begun['command_digest'], 'refused'):
+            raise RuntimeError('registered-policy refusal was not durably recorded')
         raise RuntimeError('command parameters do not match the registered policy')
     service = socket.socket()
     management = socket.socket()
+    mutation_started = False
     try:
-        service.bind(('127.0.0.1', operation['service_port']))
-        management.bind(('127.0.0.1', operation['management_port']))
-        service.listen(8)
-        management.listen(8)
-        if (not reachable(operation['service_port'])
-                or not reachable(operation['management_port'])):
-            raise AssertionError('baseline connectivity failed')
+        try:
+            service.bind(('127.0.0.1', operation['service_port']))
+            management.bind(('127.0.0.1', operation['management_port']))
+            service.listen(8)
+            management.listen(8)
+            if (not reachable(operation['service_port'])
+                    or not reachable(operation['management_port'])):
+                raise AssertionError('baseline connectivity failed')
+        except Exception:
+            if not journal.record_executor_outcome(
+                    envelope['command_id'], begun['command_digest'], 'failed'):
+                raise RuntimeError('pre-mutation failure was not durably recorded')
+            raise
+        mutation_started = True
         validated_apply(managed_drop_script(
             operation['service_port'], operation['management_port']))
-        evidence = (exact_service_drop_state(operation['service_port'])
-                    and not reachable(operation['service_port'])
-                    and reachable(operation['management_port']))
-        if not Journal(directory).record_independent_observation(
-                envelope['command_id'], begun['command_digest'], evidence):
-            raise AssertionError('exact firewall evidence did not close execution intent')
-        return begun
+        exact_drop = exact_service_drop_state(operation['service_port'])
+        service_isolated = not reachable(operation['service_port'])
+        management_preserved = reachable(operation['management_port'])
+        evidence = exact_drop and service_isolated and management_preserved
+        if evidence:
+            if not journal.record_independent_observation(
+                    envelope['command_id'], begun['command_digest'], True):
+                raise AssertionError('exact firewall evidence did not close execution intent')
+            return begun
+        outcome = 'partial' if exact_drop else 'failed'
+        if not journal.record_executor_outcome(
+                envelope['command_id'], begun['command_digest'], outcome):
+            raise RuntimeError('firewall executor outcome was not durably recorded')
+        raise AssertionError('exact firewall evidence did not close execution intent')
+    except Exception:
+        if mutation_started:
+            record = journal.run_record(envelope['command_id'])
+            if record is not None and record['state'] in ('applying', 'unknown'):
+                try:
+                    if not table_exists():
+                        journal.record_executor_outcome(
+                            envelope['command_id'], begun['command_digest'], 'failed')
+                except Exception:
+                    pass
+        raise
     finally:
         service.close()
         management.close()
@@ -762,6 +794,38 @@ class NativeLab(unittest.TestCase):
             self.assertNotEqual(retry.returncode, 0, retry.stdout + retry.stderr)
             self.assertIn('exact retry is not execution permission', retry.stderr)
             self.assertEqual(Journal(directory).state(envelope['command_id']), 'observed')
+
+            malformed_payload = (
+                'DUTIVA-SENTINEL-HOST-FIREWALL-V1\n'
+                'loopback_service_drop\n'
+                'service_port=41003\n'
+                'management_port=41003\n'
+            ).encode('utf-8')
+            malformed_envelope = dict(envelope)
+            malformed_envelope['command_id'] = '00000000-0000-0000-0000-000000000108'
+            malformed_envelope['parameters_sha256'] = hashlib.sha256(malformed_payload).hexdigest()
+            malformed_canonical = (
+                'DUTIVA-SENTINEL-COMMAND-V1\n'
+                + '\n'.join(malformed_envelope[field] for field in order) + '\n'
+            ).encode('ascii')
+            malformed_work = dict(work)
+            malformed_work['envelope'] = malformed_envelope
+            malformed_work['signature_hex'] = signer_private.sign(malformed_canonical).hex()
+            malformed_work['parameters_hex'] = malformed_payload.hex()
+            malformed_path = directory / 'malformed-command-work.json'
+            malformed_path.write_text(json.dumps(malformed_work), encoding='utf-8')
+            refused = subprocess.run([
+                'unshare', '-Urn', sys.executable, __file__, '--signed-work-child',
+                parent, str(directory), str(malformed_path), str(now + 1),
+            ], capture_output=True, text=True, timeout=30)
+            self.assertNotEqual(refused.returncode, 0, refused.stdout + refused.stderr)
+            self.assertIn('command parameters do not match the registered policy', refused.stderr)
+            self.assertEqual(
+                Journal(directory).state(malformed_envelope['command_id']), 'refused')
+            reconciled = DeviceKey.accept_command_work(
+                directory, malformed_work, now + 1)
+            self.assertEqual(reconciled['status'], 'exact_retry')
+            self.assertEqual(reconciled['state'], 'refused')
 
     def test_interrupted_applied_policy_reconciles_actual_evidence(self):
         self.launch('restart_applied')

@@ -22,6 +22,8 @@ const envelope = Object.freeze({
 })
 const publicKey = 'ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c'
 const fingerprint = 'fe812c12f3ab4ce6ac5db69ac352f906cb1b11ef43fb33e252ef7ff552263889'
+const rotatedPublicKey = 'f'.repeat(64)
+const rotatedFingerprint = 'af9613760f72635fbdb44a5a0a63c39f12af30f950a6ee5c971be188e89c4051'
 const signature =
   '064fb5dac93d4ff2fd4220c7b945b7ccf2f0150d38cdcb43b5baa5bbebf33afe0035cdae2453a7be3a20ba73fe0665daa7ff9d58d028ad95cf60fd87c5fe1006'
 const digest = '4ca1f0993f71733d2179cfb6a3d9e3563d75294ab674939e7ee5a86c239918ce'
@@ -42,8 +44,10 @@ function receiptBody(changes: Record<string, unknown> = {}) {
 
 function fixture(options: {
   deviceRows?: unknown
+  exactRows?: unknown
   recorded?: unknown
   deviceStatus?: number
+  exactStatus?: number
   recordStatus?: number
   rateResult?: unknown
   rateStatus?: number
@@ -68,6 +72,14 @@ function fixture(options: {
             options.deviceRows ?? [{ public_key_hex: publicKey, key_fingerprint: fingerprint }],
           ),
           { status: options.deviceStatus ?? 200 },
+        ),
+      )
+    }
+    if (url.endsWith('/rpc/sentinel_managed_receipt_exact_key')) {
+      return Promise.resolve(
+        new Response(
+          JSON.stringify(options.exactRows ?? []),
+          { status: options.exactStatus ?? 200 },
         ),
       )
     }
@@ -162,7 +174,63 @@ describe('managed receipt verification endpoint', () => {
     for (const body of [alteredOutcome, alteredSignature]) {
       const { res, calls } = await handle(body)
       expect(res.status).toBe(422)
-      expect(calls.map((call) => call.url)).toHaveLength(1)
+      expect(calls.map((call) => call.url)).toHaveLength(2)
+    }
+  })
+
+  it('reconciles an exact retry signed by a rotated-out device key', async () => {
+    const { res, calls } = await handle(receiptBody(), {
+      deviceRows: [{ public_key_hex: rotatedPublicKey, key_fingerprint: rotatedFingerprint }],
+      exactRows: [{ public_key_hex: publicKey, key_fingerprint: fingerprint }],
+    })
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ status: 'recorded', receipt_id: receipt })
+    expect(calls.map((call) => call.url.split('/rpc/')[1])).toEqual([
+      'sentinel_managed_receipt_device_key',
+      'sentinel_managed_receipt_exact_key',
+      'sentinel_managed_record_receipt',
+    ])
+    expect(calls[1].args).toEqual({
+      p_org: org,
+      p_command: command,
+      p_receipt: receipt,
+      p_nonce: envelope.nonce,
+      p_receipt_digest: digest,
+      p_outcome: 'succeeded',
+      p_signature_hex: signature,
+      p_receipted_at: '1970-01-01T00:18:20.000Z',
+    })
+    expect(calls[2].args.p_device_key_fingerprint).toBe(fingerprint)
+  })
+
+  it('does not give a rotated-out key authority without exact immutable evidence', async () => {
+    const { res, calls } = await handle(receiptBody(), {
+      deviceRows: [{ public_key_hex: rotatedPublicKey, key_fingerprint: rotatedFingerprint }],
+      exactRows: [],
+    })
+    expect(res.status).toBe(422)
+    expect(calls.map((call) => call.url.split('/rpc/')[1])).toEqual([
+      'sentinel_managed_receipt_device_key',
+      'sentinel_managed_receipt_exact_key',
+    ])
+  })
+
+  it('fails closed on malformed exact-key evidence', async () => {
+    for (
+      const exactRows of [
+        [{ public_key_hex: publicKey, key_fingerprint: '0'.repeat(64) }],
+        [{ public_key_hex: publicKey, key_fingerprint: fingerprint }, {
+          public_key_hex: publicKey,
+          key_fingerprint: fingerprint,
+        }],
+        {},
+      ]
+    ) {
+      const { res } = await handle(receiptBody(), {
+        deviceRows: [{ public_key_hex: rotatedPublicKey, key_fingerprint: rotatedFingerprint }],
+        exactRows,
+      })
+      expect(res.status).toBe(503)
     }
   })
 

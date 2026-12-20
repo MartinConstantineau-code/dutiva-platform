@@ -95,6 +95,7 @@ TIMESTAMP_TZ = re.compile(
     r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}'
     r'(?:\.[0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})\Z')
 RENEWAL_STATE_VERSION = 'DUTIVA-SENTINEL-RENEWAL-STATE-V1'
+RECEIPT_STATE_VERSION = 'DUTIVA-SENTINEL-RECEIPT-STATE-V1'
 ENROLLMENT_SCHEDULE_VERSION = 'DUTIVA-SENTINEL-ENROLLMENT-SCHEDULE-V1'
 MAX_ENROLLMENT_SCHEDULE_BYTES = 2048
 HEXEVEN = re.compile(r'(?:[0-9a-f]{2})*\Z')
@@ -210,6 +211,22 @@ def clean_renewal_temporary_files(directory):
         info = child.lstat()
         if not (stat.S_ISREG(info.st_mode) or stat.S_ISLNK(info.st_mode)):
             raise RuntimeError('unexpected renewal temporary object')
+        child.unlink()
+        removed = True
+    if removed:
+        fsync_directory(directory)
+
+
+def clean_receipt_temporary_files(directory):
+    """Remove orphaned receipt temp files while the directory lock is held."""
+    prefix = '.device-ed25519.receipt.'
+    removed = False
+    for child in directory.iterdir():
+        if not child.name.startswith(prefix):
+            continue
+        info = child.lstat()
+        if not (stat.S_ISREG(info.st_mode) or stat.S_ISLNK(info.st_mode)):
+            raise RuntimeError('unexpected receipt temporary object')
         child.unlink()
         removed = True
     if removed:
@@ -359,6 +376,51 @@ def valid_renewal_proof(proof):
     try:
         Ed25519PublicKey.from_public_bytes(bytes.fromhex(public_key_hex)).verify(
             bytes.fromhex(signature_hex), renewal_canonical(envelope))
+    except (InvalidSignature, ValueError):
+        return False
+    return True
+
+
+def receipt_canonical(envelope):
+    """Return the canonical receipt signing bytes for a valid envelope."""
+    return (
+        RECEIPT_DOMAIN + '\n'
+        + '\n'.join(envelope[field] for field in RECEIPT_FIELDS) + '\n'
+    ).encode('ascii')
+
+
+def valid_receipt_proof(proof, public_key_hex):
+    """Return True only for an exact cryptographically valid receipt object."""
+    if (not isinstance(proof, dict) or len(proof) != 2
+            or any(field not in proof for field in ('envelope', 'signature_hex'))):
+        return False
+    envelope = proof['envelope']
+    if (not isinstance(envelope, dict) or len(envelope) != len(RECEIPT_FIELDS)
+            or any(field not in envelope for field in RECEIPT_FIELDS)):
+        return False
+    for field in RECEIPT_FIELDS:
+        value = envelope[field]
+        if not isinstance(value, str):
+            return False
+        if field in ('receipt_id', 'tenant_id', 'command_id', 'asset_id', 'enrollment_id'):
+            valid = UUID.fullmatch(value) is not None
+        elif field == 'nonce':
+            valid = HEX64.fullmatch(value) is not None
+        elif field == 'outcome':
+            valid = value in RECEIPT_OUTCOMES
+        else:
+            valid = INTEGER.fullmatch(value) is not None
+        if not valid:
+            return False
+    signature_hex = proof['signature_hex']
+    if (not isinstance(public_key_hex, str) or len(public_key_hex) != 64
+            or not HEXEVEN.fullmatch(public_key_hex)
+            or not isinstance(signature_hex, str) or len(signature_hex) != 128
+            or not HEXEVEN.fullmatch(signature_hex)):
+        return False
+    try:
+        Ed25519PublicKey.from_public_bytes(bytes.fromhex(public_key_hex)).verify(
+            bytes.fromhex(signature_hex), receipt_canonical(envelope))
     except (InvalidSignature, ValueError):
         return False
     return True
@@ -1115,6 +1177,192 @@ class DeviceKey:
                 return 'inconsistent'
             return 'pending'
 
+    @classmethod
+    def _read_receipt_state(cls, path):
+        """Read and independently verify one pending receipt state file."""
+        fd = private_file(path, os.O_RDONLY)
+        try:
+            with os.fdopen(fd, 'rb', closefd=True) as file:
+                raw = file.read(MAX_ROTATION_STATE_BYTES + 1)
+                if len(raw) > MAX_ROTATION_STATE_BYTES:
+                    raise ValueError('receipt state is too large')
+        except PermissionError:
+            raise
+        except OSError:
+            raise
+        except Exception:
+            raise ValueError('receipt state is malformed') from None
+        try:
+            state = json.loads(raw.decode('utf-8'))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            raise ValueError('receipt state is malformed') from None
+        if (not isinstance(state, dict) or len(state) != 3
+                or state.get('version') != RECEIPT_STATE_VERSION
+                or not isinstance(state.get('public_key_hex'), str)
+                or not valid_receipt_proof(state.get('proof'), state['public_key_hex'])):
+            raise ValueError('receipt state is malformed')
+        return state['proof'], state['public_key_hex']
+
+    @classmethod
+    def _receipt_state_or_none(cls, path):
+        try:
+            return cls._read_receipt_state(path)
+        except FileNotFoundError:
+            return None
+        except (OSError, ValueError):
+            raise RuntimeError('pending receipt state is inconsistent') from None
+
+    @staticmethod
+    def _write_receipt_state(path, proof, public_key_hex):
+        state = {
+            'version': RECEIPT_STATE_VERSION,
+            'proof': proof,
+            'public_key_hex': public_key_hex,
+        }
+        raw = json.dumps(state, sort_keys=True, separators=(',', ':')).encode('ascii') + b'\n'
+        write_private_atomic(path, raw)
+
+    @classmethod
+    def prepare_receipt(
+        cls, directory, receipt, organization, command, asset, enrollment,
+        receipted_at,
+    ):
+        """Prepare or exactly reconcile one evidence-bound receipt proof.
+
+        The outcome is derived from the exact durable journal state rather than
+        caller-controlled copy: `observed` maps to `succeeded`, while recorded
+        executor `refused`, `failed`, `partial` and restart `unknown` states map
+        to the same server outcomes. A fresh random one-use nonce is generated
+        for a new receipt identity; it is deliberately not the command digest,
+        so nonterminal evidence does not consume the command's only chance to
+        report a later truthful terminal outcome. The exact proof is stored
+        before network submission so a lost response retries the same receipt
+        identity and nonce. This method neither submits the proof nor treats
+        device-attributed evidence as independent host verification.
+        """
+        directory = require_private_directory(directory)
+        key_path = directory / 'device-ed25519.key'
+        state_path = directory / 'device-ed25519.receipt'
+        schedule_path = directory / 'device-ed25519.enrollment'
+        facts = (receipt, organization, command, asset, enrollment)
+        with private_lock(directory):
+            clean_receipt_temporary_files(directory)
+            current = cls._read(key_path)
+            existing = cls._receipt_state_or_none(state_path)
+            if existing is not None:
+                proof, _public_key_hex = existing
+                envelope = proof['envelope']
+                if (receipt != envelope['receipt_id']
+                        or organization != envelope['tenant_id']
+                        or command != envelope['command_id']
+                        or asset != envelope['asset_id']
+                        or enrollment != envelope['enrollment_id']
+                        or receipted_at != envelope['receipted_at']):
+                    raise RuntimeError('conflicting pending receipt')
+                return proof
+            schedule = cls._enrollment_schedule_or_none(schedule_path)
+            if schedule is None:
+                return None
+            if (organization != schedule['tenant_id']
+                    or asset != schedule['asset_id']
+                    or enrollment != schedule['enrollment_id']):
+                return None
+            record = Journal(directory).run_record(command)
+            if record is None:
+                return None
+            outcome = {
+                'observed': 'succeeded',
+                'refused': 'refused',
+                'failed': 'failed',
+                'partial': 'partial',
+                'unknown': 'unknown',
+            }.get(record['state'])
+            if outcome is None:
+                return None
+            proof = current.receipt_proof(
+                *facts, os.urandom(32).hex(), outcome, receipted_at)
+            cls._write_receipt_state(state_path, proof, current.public_key_hex)
+            return proof
+
+    @classmethod
+    def pending_receipt_proof(cls, directory):
+        """Return the verified pending receipt proof, or None when none exists."""
+        directory = require_private_directory(directory)
+        state_path = directory / 'device-ed25519.receipt'
+        with private_lock(directory):
+            clean_receipt_temporary_files(directory)
+            existing = cls._receipt_state_or_none(state_path)
+            if existing is None:
+                return None
+            proof, _public_key_hex = existing
+            return proof
+
+    @staticmethod
+    def _validate_receipt_acceptance(outcome, receipt=None):
+        """Require exact receipt-endpoint acceptance evidence."""
+        if (not isinstance(outcome, dict) or len(outcome) != 2
+                or outcome.get('status') != 'recorded'
+                or not isinstance(outcome.get('receipt_id'), str)
+                or not UUID.fullmatch(outcome['receipt_id'])
+                or (receipt is not None and outcome['receipt_id'] != receipt)):
+            raise ValueError('invalid receipt acceptance')
+
+    @classmethod
+    def commit_receipt(cls, directory, outcome):
+        """Clear pending state only after exact receipt acceptance evidence.
+
+        Repeating a well-formed acceptance after cleanup reconciles without
+        changing anything. The method performs no execution, host verification
+        or server revalidation; it only completes the local exact-retry
+        transport lifecycle.
+        """
+        directory = require_private_directory(directory)
+        state_path = directory / 'device-ed25519.receipt'
+        with private_lock(directory):
+            clean_receipt_temporary_files(directory)
+            existing = cls._receipt_state_or_none(state_path)
+            if existing is None:
+                cls._validate_receipt_acceptance(outcome)
+                return outcome['receipt_id']
+            proof, _public_key_hex = existing
+            receipt = proof['envelope']['receipt_id']
+            cls._validate_receipt_acceptance(outcome, receipt)
+            state_path.unlink()
+            fsync_directory(directory)
+            return receipt
+
+    @classmethod
+    def abort_receipt(cls, directory, receipt):
+        """Discard only the matching pending receipt proof state."""
+        directory = require_private_directory(directory)
+        state_path = directory / 'device-ed25519.receipt'
+        with private_lock(directory):
+            clean_receipt_temporary_files(directory)
+            existing = cls._receipt_state_or_none(state_path)
+            if existing is None:
+                return False
+            proof, _public_key_hex = existing
+            if receipt != proof['envelope']['receipt_id']:
+                raise ValueError('receipt abort identity mismatch')
+            state_path.unlink()
+            fsync_directory(directory)
+            return True
+
+    @classmethod
+    def recover_receipt(cls, directory):
+        """Report `none`, `pending` or `inconsistent` receipt retry state."""
+        directory = require_private_directory(directory)
+        state_path = directory / 'device-ed25519.receipt'
+        with private_lock(directory):
+            clean_receipt_temporary_files(directory)
+            try:
+                cls._read_receipt_state(state_path)
+            except FileNotFoundError:
+                return 'none'
+            except (OSError, ValueError):
+                return 'inconsistent'
+            return 'pending'
+
     def receipt_proof(
         self, receipt, organization, command, asset, enrollment, nonce, outcome,
         receipted_at,
@@ -1377,13 +1625,47 @@ class Journal:
                 WHERE state='offboarding'""").rowcount
             return runs + offboarding
 
+    def record_executor_outcome(self, command, digest, outcome):
+        """Record one exact executor outcome without overwriting final evidence.
+
+        `refused` and `failed` are terminal for this command identity. `partial`
+        remains reconciliable: it can retry as the same partial outcome, later
+        close as failed through executor evidence, or close as observed only
+        through independent positive evidence. Repeating the same outcome is
+        reconciliation, never a new execution.
+        """
+        if not isinstance(command, str) or not IDENT.fullmatch(command):
+            raise ValueError('invalid command identity')
+        if not isinstance(digest, str) or not DIGEST.fullmatch(digest):
+            raise ValueError('invalid payload digest')
+        if outcome not in ('refused', 'failed', 'partial'):
+            return False
+        with closing(self.connect()) as db, db:
+            db.execute('BEGIN IMMEDIATE')
+            row = db.execute(
+                'SELECT state FROM runs WHERE command=? AND digest=?', (command, digest)).fetchone()
+            if not row:
+                return False
+            state = row[0]
+            if state == outcome:
+                return True
+            if state in ('observed', 'refused', 'failed'):
+                return False
+            if outcome == 'refused' and state != 'applying':
+                return False
+            if outcome in ('failed', 'partial') and state not in ('applying', 'unknown', 'partial'):
+                return False
+            return db.execute("""UPDATE runs SET state=? WHERE command=? AND digest=?
+                AND state IN ('applying','unknown','partial')""",
+                              (outcome, command, digest)).rowcount == 1
+
     def record_independent_observation(self, command, digest, observed):
         """Close exact work only on positive independent observation evidence."""
         if observed is not True:
             return False
         with closing(self.connect()) as db, db:
             return db.execute("""UPDATE runs SET state='observed' WHERE command=?
-                AND digest=? AND state IN ('applying','unknown')""", (command, digest)).rowcount == 1
+                AND digest=? AND state IN ('applying','unknown','partial')""", (command, digest)).rowcount == 1
 
     def record_observation_fixture(self, command, digest, observed):
         """Fixture compatibility wrapper around independent observation recording."""
@@ -1405,6 +1687,13 @@ class Journal:
             return db.execute("""UPDATE offboarding SET state='offboarded'
                 WHERE id=1 AND digest=? AND state IN ('offboarding','unknown')""",
                               (digest,)).rowcount == 1
+
+    def run_record(self, command):
+        """Return the exact durable digest/state pair for one command, if any."""
+        with closing(self.connect()) as db:
+            row = db.execute(
+                'SELECT digest, state FROM runs WHERE command=?', (command,)).fetchone()
+            return {'digest': row[0], 'state': row[1]} if row else None
 
     def state(self, command):
         with closing(self.connect()) as db:

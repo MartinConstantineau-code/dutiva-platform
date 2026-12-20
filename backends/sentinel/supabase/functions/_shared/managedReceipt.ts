@@ -57,6 +57,14 @@ export interface VerifiedReceipt {
   receiptDigest: string
 }
 
+/** Canonical receipt digest before key selection. This is not verification;
+    it only lets exact-retry lookup find the immutable row being retried. */
+export async function unverifiedReceiptDigest(value: unknown): Promise<string | null> {
+  const envelope = parseReceiptEnvelope(value)
+  const canonical = envelope ? canonicalReceipt(envelope) : null
+  return canonical ? await sha256Hex(canonical) : null
+}
+
 /** Verifies a device signature over the exact canonical receipt. A true
     result is evidence attributed to that device key only; it is not replay
     protection, current enrollment authority or independent verification. */

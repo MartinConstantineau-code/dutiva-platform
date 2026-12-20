@@ -107,7 +107,7 @@ select pg_temp.eq((select string_agg(distinct p.proname, ' ' order by p.proname)
 select pg_temp.eq((select string_agg(distinct p.proname, ' ' order by p.proname)
   from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and has_function_privilege('sentinel_receipt_verifier',p.oid,'execute')),
-  'sentinel_managed_receipt_device_key sentinel_managed_record_receipt sentinel_receipt_rate_limit',
+  'sentinel_managed_receipt_device_key sentinel_managed_receipt_exact_key sentinel_managed_record_receipt sentinel_receipt_rate_limit',
   'the receipt verifier public API allowlist is exact');
 select pg_temp.eq((select string_agg(distinct p.proname, ' ' order by p.proname)
   from pg_proc p join pg_namespace n on n.oid=p.pronamespace
@@ -141,7 +141,7 @@ select pg_temp.eq((select string_agg(role||'='||count::text, ' ' order by role)
       from pg_proc p join pg_namespace n on n.oid=p.pronamespace
       where n.nspname='public' and has_function_privilege('sentinel_receipt_verifier',p.oid,'execute')
   ) counts),
-  'audit_exporter=3 command_verifier=3 dispatcher=4 enrollment_verifier=5 receipt_verifier=3',
+  'audit_exporter=3 command_verifier=3 dispatcher=4 enrollment_verifier=5 receipt_verifier=4',
   'the internal public API allowlists count exact function signatures, including overloads');
 select pg_temp.eq(has_function_privilege('authenticated',
   'public.sentinel_managed_invite(uuid,uuid)','execute'), true, 'an authenticated admin may request an invitation');
@@ -3163,11 +3163,65 @@ select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'managed_comm
   repeat('8',64),repeat('9',64),'succeeded',repeat('a',128),:'managed_key_fingerprint',
   :'late_receipted_at'::timestamptz), :'terminal_receipt'::uuid,
   'an exact terminal receipt retry reconciles');
+
 select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'managed_command',:'conflicting_receipt',
   repeat('9',64),repeat('0',64),'failed',repeat('b',128),:'managed_key_fingerprint',
   :'late_receipted_at'::timestamptz), null::uuid,
   'a terminal command cannot gain a conflicting outcome');
 
+reset role;
+
+-- Compress an already-reviewed rotation chain into immutable fixture rows: a
+-- consumed second invitation rotates the receipt key while preserving its
+-- public key as historical rotation evidence. This fixture isolates receipt
+-- reconciliation; rotation admission itself is exercised elsewhere.
+select encode(extensions.digest(decode(repeat('f',64),'hex'),'sha256'),'hex')
+  as receipt_rotated_key_fingerprint \gset
+insert into public.sentinel_managed_rotation_invitations
+  (id,organization_id,asset_id,enrollment_id,issued_by,token_digest,created_at,
+   expires_at,consumed_at)
+  values ('00000000-0000-0000-0000-000000000704',:'maple',:'host',
+    :'managed_enrollment',:'ada',repeat('c5',32),clock_timestamp(),
+    clock_timestamp()+interval '1 hour',clock_timestamp());
+insert into public.sentinel_managed_enrollment_key_rotations
+  (organization_id,asset_id,enrollment_id,invitation_id,id,rotation_digest,
+   token_digest,old_key_fingerprint,new_key_fingerprint,old_public_key_hex,
+   new_public_key_hex,old_signature_hex,new_signature_hex,issued_at,
+   proof_expires_at,rotated_at)
+  values (:'maple',:'host',:'managed_enrollment','00000000-0000-0000-0000-000000000704',
+    '00000000-0000-0000-0000-000000000705',repeat('c1',32),repeat('c2',32),
+    :'rotation_new_key_fingerprint',:'receipt_rotated_key_fingerprint',
+    repeat('b',64),repeat('f',64),repeat('c3',64),repeat('c4',64),
+    pg_catalog.date_trunc('second',clock_timestamp()),
+    pg_catalog.date_trunc('second',clock_timestamp())+interval '240 seconds',
+    clock_timestamp());
+update public.sentinel_managed_enrollments
+  set key_fingerprint=:'receipt_rotated_key_fingerprint', public_key_hex=repeat('f',64)
+  where organization_id=:'maple' and asset_id=:'host' and id=:'managed_enrollment';
+set role sentinel_receipt_verifier;
+select pg_temp.eq((select public_key_hex from public.sentinel_managed_receipt_exact_key(
+    :'maple',:'managed_command',:'terminal_receipt',repeat('8',64),repeat('9',64),
+    'succeeded',repeat('a',128),:'late_receipted_at'::timestamptz)),
+  repeat('b',64),
+  'the exact receipt key lookup returns historical rotation key evidence');
+select pg_temp.eq((select key_fingerprint from public.sentinel_managed_receipt_exact_key(
+    :'maple',:'managed_command',:'terminal_receipt',repeat('8',64),repeat('9',64),
+    'succeeded',repeat('a',128),:'late_receipted_at'::timestamptz)),
+  :'managed_key_fingerprint',
+  'the exact receipt key lookup returns the retired signing fingerprint');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_receipt_exact_key(
+    :'maple',:'managed_command',:'terminal_receipt',repeat('8',64),repeat('9',64),
+    'failed',repeat('a',128),:'late_receipted_at'::timestamptz)),
+  0, 'the exact receipt key lookup does not match altered receipt facts');
+select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'managed_command',:'terminal_receipt',
+  repeat('8',64),repeat('9',64),'succeeded',repeat('a',128),:'managed_key_fingerprint',
+  :'late_receipted_at'::timestamptz), :'terminal_receipt'::uuid,
+  'an exact receipt retry reconciles after enrollment-key rotation');
+select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'managed_command',gen_random_uuid(),
+  repeat('a',64),repeat('b',64),'partial',repeat('c',128),:'managed_key_fingerprint',
+  :'late_receipted_at'::timestamptz), null::uuid,
+  'a rotated-out key cannot add new receipt evidence');
+reset role;
 set role authenticated;
 select pg_temp.as_user(:'mia');
 select pg_temp.eq(public.sentinel_managed_revoke_enrollment(:'maple',:'host',:'managed_enrollment'),
@@ -3448,7 +3502,7 @@ select pg_temp.eq((select withdrawn_at is not null and withdrawn_by=:'ada'
 -- The rows prove only which database boundary outcomes were recorded; they do
 -- not prove network dispatch or execution.
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 224,
+  where organization_id=:'maple'), 226,
   'every dispatcher, grant-administration, plan-administration and enrollment-lifecycle outcome in the regression is audited once');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
   where organization_id=:'maple' and action='issue_grant' and outcome='issued'), 1,
@@ -3679,20 +3733,20 @@ select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_event
   where organization_id=:'maple' and action='record_receipt' and outcome='recorded'), 6,
   'every first device-receipt recording is audited once');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple' and action='record_receipt' and outcome='already_recorded'), 4,
+  where organization_id=:'maple' and action='record_receipt' and outcome='already_recorded'), 5,
   'every exact device-receipt retry is audited as already recorded');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple' and action='record_receipt' and outcome='refused'), 6,
+  where organization_id=:'maple' and action='record_receipt' and outcome='refused'), 7,
   'every refused device-receipt recording is audited');
 select pg_temp.eq((select string_agg(outcome,'>' order by sequence) from public.sentinel_managed_audit_events
   where organization_id=:'maple' and action='record_receipt'),
-  'refused>recorded>already_recorded>refused>refused>recorded>already_recorded>recorded>recorded>refused>recorded>recorded>already_recorded>refused>already_recorded>refused',
+  'refused>recorded>already_recorded>refused>refused>recorded>already_recorded>recorded>recorded>refused>recorded>recorded>already_recorded>refused>already_recorded>refused>already_recorded>refused',
   'device-receipt audit outcomes preserve their exact order');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple' and action='record_receipt' and actor_role='sentinel_receipt_verifier'), 16,
+  where organization_id=:'maple' and action='record_receipt' and actor_role='sentinel_receipt_verifier'), 18,
   'device-receipt audit rows truthfully name the narrow verifier boundary');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple' and action='record_receipt' and command_id is not null), 16,
+  where organization_id=:'maple' and action='record_receipt' and command_id is not null), 18,
   'device-receipt audit rows populate their command evidence reference');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
   where organization_id=:'maple' and action='record_receipt' and detail ? 'actor_membership_id'), 0,
@@ -4125,7 +4179,7 @@ select pg_temp.eq(pg_catalog.jsonb_array_length((:'audit_empty_page')::jsonb->'r
 select pg_temp.eq((:'audit_empty_page')::jsonb->>'has_more', 'false',
   'an audit export beyond the chain is complete');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 224,
+  where organization_id=:'maple'), 226,
   'audit export does not append or remove evidence');
 
 -- A completeness anchor is the only audit row the machine exporter may write.
@@ -4150,7 +4204,7 @@ select pg_temp.eq((:'audit_anchor_retry')::jsonb->>'row_hash',
   (:'audit_anchor_first')::jsonb->>'row_hash',
   'an exact audit-anchor retry returns the original anchor hash');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 225,
+  where organization_id=:'maple'), 227,
   'the retry-safe audit anchor appends exactly one row');
 select pg_temp.eq((select string_agg(key,' ' order by key)
   from pg_catalog.jsonb_object_keys((:'audit_anchor_first')::jsonb) as keys(key)),
@@ -4193,7 +4247,7 @@ select pg_temp.eq((:'audit_anchor_newer')::jsonb->>'appended', 'true',
 select pg_temp.eq((:'audit_anchor_newer')::jsonb->>'sequence' <> (:'audit_anchor_first')::jsonb->>'sequence',
   true, 'the newer audit anchor is a new chain row');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 227,
+  where organization_id=:'maple'), 229,
   'the newer audit anchor appends one row after the intervening evidence');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events e
   join public.sentinel_managed_audit_events prior

@@ -5,6 +5,7 @@ import multiprocessing
 import os
 import platform
 import sqlite3
+import threading
 import tempfile
 import unittest
 from pathlib import Path
@@ -74,6 +75,12 @@ def prepare_renewal_worker(arguments):
     """Multiprocessing worker: prepare one renewal in a fresh lab view."""
     directory, facts = arguments
     return DeviceKey.prepare_renewal(directory, *facts)
+
+
+def prepare_receipt_worker(arguments):
+    """Multiprocessing worker: prepare one receipt in a fresh lab view."""
+    directory, facts = arguments
+    return DeviceKey.prepare_receipt(directory, *facts)
 
 
 @unittest.skipUnless(os.name == 'posix', 'POSIX lab only')
@@ -896,6 +903,225 @@ class AgentTests(unittest.TestCase):
         )
         self.assertFalse(state.exists())
         self.assertNotEqual(DeviceKey.load_or_create(self.directory).key_fingerprint, key.key_fingerprint)
+
+    def receipt_command_fixture(self):
+        envelope, work = self.command_work_fixture()
+        self.record_command_schedule(envelope)
+        begun = DeviceKey.accept_command_work(self.directory, work, 1100)
+        self.assertEqual(begun['status'], 'begun')
+        return envelope, begun
+
+    def receipt_facts(self, envelope, begun):
+        return [
+            '00000000-0000-0000-0000-000000000201',
+            envelope['tenant_id'],
+            envelope['command_id'],
+            envelope['asset_id'],
+            envelope['enrollment_id'],
+            '1100',
+        ]
+
+    def test_executor_outcome_recording_is_exact_and_truthful(self):
+        command = '00000000-0000-0000-0000-000000000101'
+        other = '00000000-0000-0000-0000-000000000102'
+        digest = 'd' * 64
+        self.assertTrue(self.journal.begin_fixture(command, digest))
+        self.assertFalse(self.journal.record_executor_outcome(command, 'e' * 64, 'refused'))
+        self.assertFalse(self.journal.record_executor_outcome(command, digest, 'succeeded'))
+        self.assertTrue(self.journal.record_executor_outcome(command, digest, 'refused'))
+        self.assertTrue(self.journal.record_executor_outcome(command, digest, 'refused'))
+        self.assertFalse(self.journal.record_executor_outcome(command, digest, 'failed'))
+        self.assertFalse(self.journal.record_independent_observation(command, digest, True))
+        self.assertTrue(self.journal.begin_fixture(other, digest))
+        self.assertTrue(self.journal.record_executor_outcome(other, digest, 'partial'))
+        self.assertFalse(self.journal.record_executor_outcome(other, digest, 'refused'))
+        self.assertTrue(self.journal.record_independent_observation(other, digest, True))
+        self.assertEqual(self.journal.state(other), 'observed')
+        interrupted = '00000000-0000-0000-0000-000000000103'
+        self.assertTrue(self.journal.begin_fixture(interrupted, digest))
+        self.assertEqual(self.journal.recover_after_restart(), 1)
+        self.assertEqual(self.journal.state(interrupted), 'unknown')
+        self.assertFalse(self.journal.record_executor_outcome(interrupted, digest, 'refused'))
+        self.assertTrue(self.journal.record_executor_outcome(interrupted, digest, 'failed'))
+
+    def test_executor_outcome_exact_recording_converges_across_threads(self):
+        command = '00000000-0000-0000-0000-000000000101'
+        digest = 'd' * 64
+        for index in range(12):
+            directory = self.directory / f'outcome-race-{index}'
+            directory.mkdir()
+            directory.chmod(0o700)
+            journal = Journal(directory)
+            self.assertTrue(journal.begin_fixture(command, digest))
+            outcomes = []
+            threads = [
+                threading.Thread(
+                    target=lambda: outcomes.append(
+                        Journal(directory).record_executor_outcome(command, digest, 'failed')))
+                for _ in range(2)
+            ]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join()
+            self.assertEqual(outcomes, [True, True])
+            self.assertEqual(Journal(directory).state(command), 'failed')
+
+    def test_receipt_prepare_binds_journal_success_and_exact_retry(self):
+        envelope, begun = self.receipt_command_fixture()
+        facts = self.receipt_facts(envelope, begun)
+        self.assertIsNone(DeviceKey.prepare_receipt(self.directory, *facts))
+        self.assertTrue(self.journal.record_independent_observation(
+            envelope['command_id'], begun['command_digest'], True))
+        proof = DeviceKey.prepare_receipt(self.directory, *facts)
+        self.assertEqual(proof['envelope']['outcome'], 'succeeded')
+        state = self.directory / 'device-ed25519.receipt'
+        self.assertEqual(state.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(DeviceKey.prepare_receipt(self.directory, *facts), proof)
+        self.assertEqual(DeviceKey.pending_receipt_proof(self.directory), proof)
+        conflicting = facts.copy()
+        conflicting[0] = '00000000-0000-0000-0000-000000000202'
+        with self.assertRaises(RuntimeError):
+            DeviceKey.prepare_receipt(self.directory, *conflicting)
+
+    def test_receipt_prepare_uses_journal_outcome_without_caller_control(self):
+        cases = (
+            ('refused', 'refused'),
+            ('failed', 'failed'),
+            ('partial', 'partial'),
+            ('unknown', 'unknown'),
+        )
+        for index, (recorded, expected) in enumerate(cases):
+            with self.subTest(recorded=recorded):
+                directory = self.directory / f'receipt-{index}'
+                directory.mkdir()
+                directory.chmod(0o700)
+                DeviceKey.load_or_create(directory)
+                journal = Journal(directory)
+                command = f'00000000-0000-0000-0000-0000000003{index:02d}'
+                digest = hashlib.sha256(bytes([index])).hexdigest()
+                self.assertTrue(journal.begin_fixture(command, digest))
+                if recorded == 'unknown':
+                    self.assertEqual(Journal(directory).recover_after_restart(), 1)
+                else:
+                    self.assertTrue(journal.record_executor_outcome(command, digest, recorded))
+                outcome = {
+                    'status': 'enrolled',
+                    'enrollment_id': '00000000-0000-0000-0000-000000000003',
+                    'enrolled_through': '2026-01-31T00:00:00Z',
+                }
+                DeviceKey.record_enrollment_schedule(
+                    directory,
+                    '00000000-0000-0000-0000-000000000001',
+                    '00000000-0000-0000-0000-000000000002',
+                    outcome,
+                )
+                proof = DeviceKey.prepare_receipt(
+                    directory,
+                    '00000000-0000-0000-0000-000000000201',
+                    '00000000-0000-0000-0000-000000000001',
+                    command,
+                    '00000000-0000-0000-0000-000000000002',
+                    '00000000-0000-0000-0000-000000000003',
+                    '1100',
+                )
+                self.assertEqual(proof['envelope']['outcome'], expected)
+
+    def test_nonterminal_receipt_does_not_consume_terminal_outcome_reporting(self):
+        envelope, begun = self.receipt_command_fixture()
+        first_facts = self.receipt_facts(envelope, begun)
+        self.assertTrue(self.journal.record_executor_outcome(
+            envelope['command_id'], begun['command_digest'], 'partial'))
+        first = DeviceKey.prepare_receipt(self.directory, *first_facts)
+        self.assertEqual(first['envelope']['outcome'], 'partial')
+        self.assertRegex(first['envelope']['nonce'], r'^[0-9a-f]{64}$')
+        self.assertNotEqual(first['envelope']['nonce'], begun['command_digest'])
+        DeviceKey.commit_receipt(self.directory, {
+            'status': 'recorded', 'receipt_id': first['envelope']['receipt_id'],
+        })
+        self.assertTrue(self.journal.record_independent_observation(
+            envelope['command_id'], begun['command_digest'], True))
+        second_facts = first_facts.copy()
+        second_facts[0] = '00000000-0000-0000-0000-000000000202'
+        second_facts[-1] = '1101'
+        second = DeviceKey.prepare_receipt(self.directory, *second_facts)
+        self.assertEqual(second['envelope']['outcome'], 'succeeded')
+        self.assertNotEqual(second['envelope']['nonce'], first['envelope']['nonce'])
+
+    def test_receipt_prepare_race_converges_across_processes(self):
+        envelope, begun = self.receipt_command_fixture()
+        self.assertTrue(self.journal.record_independent_observation(
+            envelope['command_id'], begun['command_digest'], True))
+        facts = self.receipt_facts(envelope, begun)
+        process_directory = self.directory / 'receipt-process-race'
+        process_directory.mkdir()
+        process_directory.chmod(0o700)
+        DeviceKey.load_or_create(process_directory)
+        source_key = self.directory / 'device-ed25519.key'
+        (process_directory / 'device-ed25519.key').write_bytes(source_key.read_bytes())
+        (process_directory / 'device-ed25519.key').chmod(0o600)
+        outcome = {
+            'status': 'enrolled',
+            'enrollment_id': envelope['enrollment_id'],
+            'enrolled_through': '2026-01-31T00:00:00Z',
+        }
+        DeviceKey.record_enrollment_schedule(
+            process_directory, envelope['tenant_id'], envelope['asset_id'], outcome)
+        process_journal = Journal(process_directory)
+        self.assertTrue(process_journal.begin_fixture(
+            envelope['command_id'], begun['command_digest']))
+        self.assertTrue(process_journal.record_independent_observation(
+            envelope['command_id'], begun['command_digest'], True))
+        with multiprocessing.Pool(3) as pool:
+            proofs = pool.map(prepare_receipt_worker, [(process_directory, facts)] * 3)
+        self.assertEqual(len({json.dumps(proof, sort_keys=True) for proof in proofs}), 1)
+        self.assertEqual(proofs[0]['envelope']['outcome'], 'succeeded')
+
+    def test_receipt_commit_requires_exact_recorded_acceptance(self):
+        envelope, begun = self.receipt_command_fixture()
+        facts = self.receipt_facts(envelope, begun)
+        self.assertTrue(self.journal.record_independent_observation(
+            envelope['command_id'], begun['command_digest'], True))
+        proof = DeviceKey.prepare_receipt(self.directory, *facts)
+        outcome = {'status': 'recorded', 'receipt_id': facts[0]}
+        wrong = dict(outcome, receipt_id='00000000-0000-0000-0000-000000000202')
+        with self.assertRaises(ValueError):
+            DeviceKey.commit_receipt(self.directory, wrong)
+        self.assertTrue((self.directory / 'device-ed25519.receipt').exists())
+        self.assertEqual(DeviceKey.commit_receipt(self.directory, outcome), facts[0])
+        self.assertFalse((self.directory / 'device-ed25519.receipt').exists())
+        self.assertIsNone(DeviceKey.pending_receipt_proof(self.directory))
+        self.assertEqual(DeviceKey.commit_receipt(self.directory, outcome), facts[0])
+        self.assertEqual(proof['envelope']['receipt_id'], facts[0])
+
+    def test_receipt_state_survives_rotation_and_refuses_tampering(self):
+        envelope, begun = self.receipt_command_fixture()
+        facts = self.receipt_facts(envelope, begun)
+        self.assertTrue(self.journal.record_independent_observation(
+            envelope['command_id'], begun['command_digest'], True))
+        proof = DeviceKey.prepare_receipt(self.directory, *facts)
+        state = self.directory / 'device-ed25519.receipt'
+        original = state.read_bytes()
+        parsed = json.loads(original.decode('utf-8'))
+        signature = parsed['proof']['signature_hex']
+        parsed['proof']['signature_hex'] = ('0' if signature[0] != '0' else '1') + signature[1:]
+        state.write_text(json.dumps(parsed, sort_keys=True, separators=(',', ':')) + '\n', encoding='utf-8')
+        state.chmod(0o600)
+        self.assertEqual(DeviceKey.recover_receipt(self.directory), 'inconsistent')
+        with self.assertRaises(RuntimeError):
+            DeviceKey.pending_receipt_proof(self.directory)
+        state.write_bytes(original)
+        state.chmod(0o640)
+        self.assertEqual(DeviceKey.recover_receipt(self.directory), 'inconsistent')
+        state.chmod(0o600)
+        replacement = Ed25519PrivateKey.from_private_bytes(bytes([16]) * 32)
+        public = replacement.public_key().public_bytes_raw().hex()
+        key_path = self.directory / 'device-ed25519.key'
+        key_path.write_bytes(DeviceKey._text(public, '10' * 32))
+        key_path.chmod(0o600)
+        self.assertEqual(DeviceKey.recover_receipt(self.directory), 'pending')
+        self.assertEqual(DeviceKey.pending_receipt_proof(self.directory), proof)
+        self.assertEqual(DeviceKey.prepare_receipt(self.directory, *facts), proof)
 
     def test_receipt_proof_matches_fixed_cross_runtime_vector(self):
         seed = '07' * 32

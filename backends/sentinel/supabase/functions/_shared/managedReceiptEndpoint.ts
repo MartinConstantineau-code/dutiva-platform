@@ -5,7 +5,11 @@
 
 import { hexBytes, sha256Hex } from './ed25519.ts'
 import { fail, json } from './http.ts'
-import { parseReceiptEnvelope, verifyReceiptSignature } from './managedReceipt.ts'
+import {
+  parseReceiptEnvelope,
+  unverifiedReceiptDigest,
+  verifyReceiptSignature,
+} from './managedReceipt.ts'
 import {
   combinedMinuteLimiter,
   type ManagedVerifierDeps,
@@ -103,11 +107,62 @@ export async function handleManagedReceipt(
     return fail('verifier_unavailable', 503)
   }
 
-  const verified = await verifyReceiptSignature(
+  let verified = await verifyReceiptSignature(
     envelope,
     body.signature_hex,
     keyRow.public_key_hex,
   )
+  let deviceKeyFingerprint = keyRow.key_fingerprint
+  if (!verified) {
+    /* Rotation must not erase acknowledgement of evidence already recorded
+       under the prior key. The exact immutable receipt row is the only lookup
+       key; a retired key still cannot add a new receipt because SQL performs
+       its current-key check after exact reconciliation. */
+    const receiptDigest = await unverifiedReceiptDigest(envelope)
+    if (!receiptDigest) return fail('bad_request', 400)
+    const exactKey = await verifierRpc(
+      deps,
+      config.restUrl,
+      config.jwt,
+      'sentinel_managed_receipt_exact_key',
+      {
+        p_org: parsedEnvelope.tenant_id,
+        p_command: parsedEnvelope.command_id,
+        p_receipt: parsedEnvelope.receipt_id,
+        p_nonce: parsedEnvelope.nonce,
+        p_receipt_digest: receiptDigest,
+        p_outcome: parsedEnvelope.outcome,
+        p_signature_hex: body.signature_hex,
+        p_receipted_at: verifierTimestamp(parsedEnvelope.receipted_at),
+      },
+      MAX_RPC_RESPONSE_BYTES,
+    )
+    if (!exactKey.ok) return fail('verifier_unavailable', 503)
+    if (!Array.isArray(exactKey.data) || exactKey.data.length > 1) {
+      return fail('verifier_unavailable', 503)
+    }
+    if (exactKey.data.length === 1) {
+      const exactRow = exactKey.data[0] as Record<string, unknown>
+      if (
+        typeof exactRow.public_key_hex !== 'string' ||
+        typeof exactRow.key_fingerprint !== 'string'
+      ) {
+        return fail('verifier_unavailable', 503)
+      }
+      const exactPublicKeyBytes = hexBytes(exactRow.public_key_hex, 32)
+      if (
+        !exactPublicKeyBytes || await sha256Hex(exactPublicKeyBytes) !== exactRow.key_fingerprint
+      ) {
+        return fail('verifier_unavailable', 503)
+      }
+      verified = await verifyReceiptSignature(
+        envelope,
+        body.signature_hex,
+        exactRow.public_key_hex,
+      )
+      if (verified) deviceKeyFingerprint = exactRow.key_fingerprint
+    }
+  }
   if (!verified) return fail('refused', 422)
 
   const recorded = await verifierRpc(
@@ -123,7 +178,7 @@ export async function handleManagedReceipt(
       p_receipt_digest: verified.receiptDigest,
       p_outcome: verified.envelope.outcome,
       p_signature_hex: body.signature_hex,
-      p_device_key_fingerprint: keyRow.key_fingerprint,
+      p_device_key_fingerprint: deviceKeyFingerprint,
       p_receipted_at: verifierTimestamp(verified.envelope.receipted_at),
     },
     MAX_RPC_RESPONSE_BYTES,

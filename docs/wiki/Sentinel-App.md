@@ -54,9 +54,15 @@ terminal evidence. A dedicated dispatcher principal can atomically make one
 first-dispatch claim only while the organization, asset, enrollment, grant,
 plan, approval, signer and personnel chain remains current, uncancelled and
 without receipt evidence; retries reconcile as `already_claimed`, and any
-partial/unknown outcome blocks automatic redispatch until reconciliation is
-designed. The claim is only a database reservation, not network dispatch or
-execution. The same dispatcher principal can recheck that claim immediately
+partial/unknown outcome blocks automatic redispatch; later truthful terminal
+evidence can be recorded, but it does not itself authorize retry. The
+disposable POSIX laboratory now derives signed receipt outcomes only from its
+durable journal, uses a fresh random one-use receipt nonce,
+persists exact signed retry state before submission, and reconciles an exact
+immutable receipt after enrollment-key rotation; new evidence still requires
+the current key. This receipt is device-attributed evidence only, never
+independent host verification. The claim is only a database reservation, not
+network dispatch or execution. The same dispatcher principal can recheck that claim immediately
 before execution; `ready` only means the authority chain was current at that
 serialized database instant, and cancellation, pause, revocation, expiry or any
 receipt outcome fails closed. For a currently authorized claimed command, the
