@@ -1,16 +1,23 @@
-"""ADR-0037 local agent laboratory: read-only discovery and durable run journal.
+"""ADR-0037 local agent laboratory: discovery, key custody and run journal.
 
-No command execution, transport, key provisioning or service installation.
-POSIX private-directory journal only; Windows storage is not implemented.
+No command execution, network transport or service installation. POSIX
+private-directory journal and disposable device-key custody only; production
+keychain custody and Windows storage are not implemented.
 """
+import hashlib
 import os
 import platform
 import re
 import shutil
 import sqlite3
 import stat
-from contextlib import closing
+from contextlib import closing, contextmanager
 from pathlib import Path
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives.serialization import (
+    Encoding, NoEncryption, PrivateFormat, PublicFormat,
+)
 
 
 IDENT = re.compile(r'[A-Za-z0-9_-]{1,128}\Z')
@@ -28,25 +35,168 @@ def discover():
             'execution_enabled': False}
 
 
+UUID = re.compile(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\Z')
+HEX64 = re.compile(r'[0-9a-f]{64}\Z')
+KEY_DOMAIN = b'DUTIVA-SENTINEL-DEVICE-KEY-V1\n'
+ENROLLMENT_DOMAIN = 'DUTIVA-SENTINEL-ENROLLMENT-V2'
+
+
+def require_private_directory(directory):
+    """Return a trusted private POSIX lab directory path or fail closed."""
+    if os.name != 'posix':
+        raise RuntimeError('POSIX lab only')
+    directory = Path(directory)
+    info = directory.lstat()
+    if (not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid()
+            or info.st_mode & 0o077):
+        raise PermissionError('agent directory must be private and owned')
+    return directory
+
+
+def private_file(path, flags):
+    """Open one owner-only regular file without following a final symlink."""
+    fd = os.open(path, flags | os.O_NOFOLLOW, 0o600)
+    try:
+        info = os.fstat(fd)
+        if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
+                or info.st_nlink != 1 or info.st_mode & 0o077):
+            raise PermissionError('agent file must be private and owned')
+        return fd
+    except Exception:
+        os.close(fd)
+        raise
+
+
+@contextmanager
+def private_lock(directory):
+    """Serialize lifecycle operations in one trusted private lab directory."""
+    fd = private_file(directory / 'agent.lock', os.O_CREAT | os.O_RDWR)
+    try:
+        import fcntl
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(fd)
+
+
+class DeviceKey:
+    """One POSIX-lab Ed25519 device identity behind an owner-only file.
+
+    This is a disposable-agent custody primitive, not production keychain,
+    hardware-backed key storage, service installation or execution authority.
+    The private seed never leaves the object except to the local cryptographic
+    signer; the public key, fingerprint and proof contain no private bytes.
+    """
+
+    def __init__(self, private):
+        self._private = private
+        self.public_key_hex = private.public_key().public_bytes(
+            Encoding.Raw, PublicFormat.Raw).hex()
+        self.key_fingerprint = hashlib.sha256(
+            bytes.fromhex(self.public_key_hex)).hexdigest()
+
+    @staticmethod
+    def _text(public_key_hex, seed_hex):
+        return (KEY_DOMAIN + public_key_hex.encode('ascii') + b'\n'
+                + seed_hex.encode('ascii') + b'\n')
+
+    @classmethod
+    def _read(cls, path):
+        fd = private_file(path, os.O_RDONLY)
+        try:
+            with os.fdopen(fd, 'rb', closefd=True) as file:
+                raw = file.read(len(KEY_DOMAIN) + 130)
+                if file.read(1):
+                    raise ValueError('device key file has trailing bytes')
+        except PermissionError:
+            raise
+        except OSError:
+            raise
+        except Exception:
+            raise ValueError('device key file is malformed') from None
+        lines = raw.split(b'\n')
+        try:
+            public_key_hex = lines[1].decode('ascii') if len(lines) == 4 else ''
+            seed_hex = lines[2].decode('ascii') if len(lines) == 4 else ''
+        except UnicodeDecodeError:
+            raise ValueError('device key file is malformed') from None
+        if (len(lines) != 4 or lines[0] + b'\n' != KEY_DOMAIN or lines[3] != b''
+                or not HEX64.fullmatch(public_key_hex) or not HEX64.fullmatch(seed_hex)):
+            raise ValueError('device key file is malformed')
+        private = Ed25519PrivateKey.from_private_bytes(bytes.fromhex(seed_hex))
+        derived = private.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw).hex()
+        if derived != public_key_hex:
+            raise ValueError('device key file is inconsistent')
+        return cls(private)
+
+    @classmethod
+    def load_or_create(cls, directory):
+        """Load the exact device key, or atomically create it once for the lab."""
+        directory = require_private_directory(directory)
+        path = directory / 'device-ed25519.key'
+        with private_lock(directory):
+            try:
+                return cls._read(path)
+            except FileNotFoundError:
+                pass
+            private = Ed25519PrivateKey.generate()
+            seed = private.private_bytes(Encoding.Raw, PrivateFormat.Raw, NoEncryption())
+            public = private.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+            temporary = directory / ('.device-ed25519.key.' + os.urandom(12).hex())
+            fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+            try:
+                with os.fdopen(fd, 'wb', closefd=True) as file:
+                    file.write(cls._text(public.hex(), seed.hex()))
+                    file.flush()
+                    os.fsync(file.fileno())
+                os.rename(temporary, path)
+                directory_fd = os.open(directory, os.O_RDONLY)
+                try:
+                    os.fsync(directory_fd)
+                finally:
+                    os.close(directory_fd)
+            except Exception:
+                temporary.unlink(missing_ok=True)
+                raise
+            return cls(private)
+
+    def enrollment_proof(self, organization, asset, invitation, token):
+        """Return the exact V2 enrollment transport object for this device key.
+
+        The invitation token remains the enrollment authority. The signature
+        proves control of this device key only; it is not command, execution or
+        device-change authority.
+        """
+        values = {'organization': organization, 'asset': asset, 'invitation': invitation}
+        if (not all(isinstance(value, str) and UUID.fullmatch(value) for value in values.values())
+                or not isinstance(token, str) or not HEX64.fullmatch(token)):
+            raise ValueError('invalid enrollment proof fact')
+        token_digest = hashlib.sha256(token.encode('ascii')).hexdigest()
+        message = (
+            ENROLLMENT_DOMAIN + '\n' + organization + '\n' + asset + '\n'
+            + invitation + '\n'
+            + self.key_fingerprint + '\n' + token_digest + '\n'
+        ).encode('ascii')
+        signature = self._private.sign(message).hex()
+        return {
+            'organization': organization,
+            'asset': asset,
+            'invitation': invitation,
+            'token': token,
+            'publicKeyHex': self.public_key_hex,
+            'signatureHex': signature,
+        }
+
+
 class Journal:
     """Single-agent fixture. Parent directory must already be private and trusted."""
     def __init__(self, directory):
         if os.name != 'posix':
             raise RuntimeError('POSIX lab only')
-        directory = Path(directory)
-        info = directory.lstat()
-        if (not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid()
-                or info.st_mode & 0o077):
-            raise PermissionError('journal directory must be private and owned')
+        directory = require_private_directory(directory)
         self.path = directory / 'agent.sqlite'
-        fd = os.open(self.path, os.O_CREAT | os.O_NOFOLLOW | os.O_RDWR, 0o600)
-        try:
-            info = os.fstat(fd)
-            if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
-                    or info.st_nlink != 1 or info.st_mode & 0o077):
-                raise PermissionError('journal file must be private and owned')
-        finally:
-            os.close(fd)
+        fd = private_file(self.path, os.O_CREAT | os.O_RDWR)
+        os.close(fd)
         with closing(self.connect()) as db, db:
             db.executescript("""CREATE TABLE IF NOT EXISTS runs(
               command TEXT PRIMARY KEY, digest TEXT NOT NULL, state TEXT NOT NULL);

@@ -4,6 +4,14 @@ set -euo pipefail
 tool=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 case "${1:-local}" in
   python)
+    python - <<'PYDEP'
+try:
+    import cryptography
+except ImportError:
+    raise SystemExit('missing: cryptography==51.0.1 (python3 -m pip install --user cryptography==51.0.1)')
+if cryptography.__version__ != '51.0.1':
+    raise SystemExit('cryptography must be exactly 51.0.1 for the pinned Sentinel enrollment lab')
+PYDEP
     python -W error::ResourceWarning -m unittest discover -s "$tool" -p 'sentinel_*_test.py' -v
     ;;
   node)

@@ -110,6 +110,7 @@ sentinel-python-contracts:
   stage: test
   image: python:3.13.5
   script:
+  - python3 -m pip install --quiet --user --no-warn-script-location --root-user-action=ignore cryptography==51.0.1
   - bash tool/sentinel_validate.sh python
 
 sentinel-node-contracts:

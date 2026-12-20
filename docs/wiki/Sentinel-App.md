@@ -68,9 +68,15 @@ journal also covers interrupted terminal policy-removal offboarding, exact
 retry, and a cross-namespace external-network-loss drill where exact kernel
 rule bytes cannot close recovery while management connectivity is absent. It
 runs only inside isolated namespaces; it is not production service
-uninstall/removal or production external-network evidence. Enrollment
-withdrawal, expiry or asset archival prevents new receipt evidence from that
-device identity. Explicit managed-asset
+uninstall/removal or production external-network evidence. The POSIX agent
+laboratory also keeps one disposable Ed25519 enrollment identity in a strict
+owner-only non-symlink file and signs the exact canonical V2 enrollment proof;
+first creation is atomic across concurrent laboratory callers. That primitive
+is not production keychain custody, hardware-backed or encrypted-at-rest
+storage, renewal/rotation signing, network transport, an installable agent or
+execution authority.
+Enrollment withdrawal, expiry or asset archival prevents new receipt evidence
+from that device identity. Explicit managed-asset
 offboarding is a terminal database authority reduction: it archives a host or
 device, withdraws its outstanding enrollment/rotation invitations, revokes its
 enrollments, preserves membership-only protected audit evidence and prevents

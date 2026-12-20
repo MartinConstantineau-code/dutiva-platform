@@ -77,6 +77,7 @@ Always the latest stable release of each tool. Verified 2026-11-27:
 | Xcode / CocoaPods (iOS) | 26.6 / 1.17.0 |
 | Node.js (edge and transport contract tests) | 22.16.0 |
 | Python Playwright (browser vault and transport regressions) | 1.65.3; CI image `mcr.microsoft.com/playwright/python:v1.65.3-noble` |
+| Python cryptography (Sentinel managed-enrollment lab proofs) | 51.0.1 (verified 2026-12-20) |
 
 ## Machine setup
 
@@ -93,6 +94,10 @@ Always the latest stable release of each tool. Verified 2026-11-27:
   (`cargo install --locked cargo-deny`). The keyring must have a login
   collection (`gnome-keyring-daemon --login`), as a desktop session provides;
   without one the app waits at "Waiting for this device's key store".
+- **Sentinel Python validation:** `python3 -m pip install --user
+  cryptography==51.0.1`. Python's standard library has no Ed25519 signer; the
+  pinned library backs the disposable managed-enrollment key-custody proof
+  tests.
 - **iOS:** macOS with Xcode and CocoaPods. The full gates also use
   Homebrew's LLVM (Apple clang has no wasm target); cargo-deny is required on
   every gate host. watchOS and visionOS still need their own checks.

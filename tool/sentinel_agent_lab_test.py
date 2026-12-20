@@ -1,11 +1,18 @@
 """Agent lab tests. No privileged operations or live target."""
+import multiprocessing
 import os
 import platform
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from sentinel_agent_lab import Journal, discover
+from concurrent.futures import ThreadPoolExecutor
+from sentinel_agent_lab import DeviceKey, Journal, discover
+
+
+def device_public_key(directory):
+    """Multiprocessing worker: load one lab key and return only its public hex."""
+    return DeviceKey.load_or_create(directory).public_key_hex
 
 
 @unittest.skipUnless(os.name == 'posix', 'POSIX lab only')
@@ -28,6 +35,96 @@ class AgentTests(unittest.TestCase):
         with patch('sentinel_agent_lab.platform.system', return_value='Linux'), \
              patch('sentinel_agent_lab.shutil.which', return_value=None):
             self.assertEqual(discover()['tools_present'], {'nft': False, 'cryptsetup': False})
+
+    def test_device_key_persists_owner_only_and_reopens_exactly(self):
+        key = DeviceKey.load_or_create(self.directory)
+        path = self.directory / 'device-ed25519.key'
+        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        self.assertEqual((self.directory / 'agent.lock').stat().st_mode & 0o777, 0o600)
+        reopened = DeviceKey.load_or_create(self.directory)
+        self.assertEqual(reopened.public_key_hex, key.public_key_hex)
+        self.assertEqual(reopened.key_fingerprint, key.key_fingerprint)
+
+    def test_device_key_creation_race_converges_on_one_key(self):
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            keys = list(pool.map(lambda _: DeviceKey.load_or_create(self.directory), range(4)))
+        self.assertEqual(len({key.public_key_hex for key in keys}), 1)
+        process_directory = self.directory / 'process-race'
+        process_directory.mkdir()
+        process_directory.chmod(0o700)
+        with multiprocessing.Pool(3) as pool:
+            process_keys = pool.map(device_public_key, [process_directory] * 3)
+        self.assertEqual(len(set(process_keys)), 1)
+
+    def test_enrollment_proof_matches_fixed_cross_runtime_vector(self):
+        seed = '0c' * 32
+        public = '0b513ad9b4924015ca0902ed079044d3ac5dbec2306f06948c10da8eb6e39f2d'
+        path = self.directory / 'device-ed25519.key'
+        path.write_bytes(DeviceKey._text(public, seed))
+        path.chmod(0o600)
+        key = DeviceKey.load_or_create(self.directory)
+        proof = key.enrollment_proof(
+            '00000000-0000-0000-0000-000000000001',
+            '00000000-0000-0000-0000-000000000002',
+            '00000000-0000-0000-0000-000000000003',
+            'a' * 64,
+        )
+        self.assertEqual(proof, {
+            'organization': '00000000-0000-0000-0000-000000000001',
+            'asset': '00000000-0000-0000-0000-000000000002',
+            'invitation': '00000000-0000-0000-0000-000000000003',
+            'token': 'a' * 64,
+            'publicKeyHex': public,
+            'signatureHex': '053b9740b6129afa30a1d41191e21cbd5c6f477bdbf0cfc2be82c15b1eff3f56'
+                             'ef771dce5eb3ee295047cec4dc29f3af7a1539b97b963104ca1f6f576dfee908',
+        })
+
+    def test_enrollment_proof_refuses_malformed_scope_and_token(self):
+        key = DeviceKey.load_or_create(self.directory)
+        valid = ['00000000-0000-0000-0000-000000000001'] * 3 + ['a' * 64]
+        for index, bad in [
+            (0, '00000000-0000-0000-0000-00000000000Z'),
+            (1, 'A0000000-0000-0000-0000-000000000002'),
+            (2, 'not-a-uuid'),
+            (3, 'a' * 63),
+        ]:
+            facts = valid.copy()
+            facts[index] = bad
+            with self.assertRaises(ValueError):
+                key.enrollment_proof(*facts)
+
+    def test_device_key_refuses_inconsistent_or_malformed_file(self):
+        seed = '0c' * 32
+        public = '0b513ad9b4924015ca0902ed079044d3ac5dbec2306f06948c10da8eb6e39f2d'
+        path = self.directory / 'device-ed25519.key'
+        original = DeviceKey._text(public, seed)
+        for raw in [
+            original.replace(seed[:2].encode('ascii'), b'00', 1),
+            original.replace(public[:2].encode('ascii'), b'00', 1),
+            original + b'x',
+            original[:-1],
+            original[:20] + b'\xff' + original[21:],
+        ]:
+            path.write_bytes(raw)
+            path.chmod(0o600)
+            with self.assertRaises(ValueError):
+                DeviceKey.load_or_create(self.directory)
+
+    def test_device_key_private_storage_and_symlink_refused(self):
+        key = DeviceKey.load_or_create(self.directory)
+        path = self.directory / 'device-ed25519.key'
+        path.chmod(0o644)
+        with self.assertRaises(PermissionError):
+            DeviceKey.load_or_create(self.directory)
+        path.chmod(0o600)
+        self.assertEqual(DeviceKey.load_or_create(self.directory).public_key_hex, key.public_key_hex)
+        with tempfile.TemporaryDirectory() as other:
+            target = Path(other) / 'untouched'
+            target.write_bytes(path.read_bytes())
+            path.unlink()
+            path.symlink_to(target)
+            with self.assertRaises(OSError):
+                DeviceKey.load_or_create(self.directory)
 
     def test_reopen_and_interruption(self):
         self.assertTrue(self.journal.begin_fixture('command', self.digest))

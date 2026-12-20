@@ -34,6 +34,11 @@ table, not this page, when a version moves.
   collection (`gnome-keyring-daemon --login`, as a desktop session
   provides); without one the app waits at "Waiting for this device's key
   store".
+- **Sentinel managed-enrollment lab proofs:** `python3 -m pip install --user
+  cryptography==51.0.1`. Python's standard library has no Ed25519 signer; the
+  disposable POSIX lab uses this maintained cryptographic primitive for its
+  owner-only device-key proof. `tool/sentinel_validate.sh python` fails closed
+  when the pinned dependency is absent or mismatched.
 - **Browser regressions (ADR-0008 and ADR-0032):** `python3 -m pip install
   --user playwright==1.65.3`, plus Chrome for the manual rollout check;
   without Chrome the vault suite uses Playwright's Chromium. Run `python3

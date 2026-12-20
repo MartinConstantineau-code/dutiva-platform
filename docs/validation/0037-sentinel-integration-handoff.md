@@ -1928,12 +1928,28 @@ evidence/control only: it is not command admission integration, dispatch,
 network delivery, device stop, rollback, execution, deployment or release
 authorization.
 
+## 2026-12-20 disposable agent enrollment key custody and proof
+
+Validation 0114 adds the POSIX agent laboratory's first reusable device-key
+custody primitive. It keeps one Ed25519 device identity in a strict owner-only
+non-symlink file, converges concurrent first creation atomically, validates the
+stored public key against the seed, and signs the exact canonical V2 enrollment
+proof. Disposable PostgreSQL/PostgREST/Deno endpoint evidence used that object
+rather than harness-inline proof construction and proved concurrent exact
+enrollment convergence plus wrong-token/conflicting-key refusal. Pinned
+`cryptography==51.0.1` is now a documented Sentinel Python validation
+dependency. This remains a disposable laboratory primitive only: it is not
+production keychain custody, hardware-backed storage, renewal/rotation signing,
+network transport, an installable agent, execution, deployment or release
+approval.
+
 ## Gate A — repositories and runners
 
 Obtain backend Developer access with permission to create a branch and MR,
 and restore shared CI or provision the existing platform local runner.
 Use dedicated disposable Linux lab hosts with a supported kernel, Python,
-iproute2, unshare and nftables. Do not run native tests against production
+the pinned cryptography primitive recorded in the toolchain table, iproute2,
+unshare and nftables. Do not run native tests against production
 hosts. Provision Rust matching the platform toolchain and PostgreSQL
 matching the backend environment, plus Deno for backend tests. On the
 platform, the dedicated lab runner must carry tag sentinel-disposable-lab;
@@ -2079,15 +2095,17 @@ retry and local archive reconciliation. Validation 0108 adds tenant-visible
 managed-audit export with client and independent hash-chain verification.
 Validation 0109 adds the backend read-model prerequisite, validation 0110 adds
 its strictly validated review/read product surface, validation 0111 adds its
-confirmed approval/withdrawal product actions, and validation 0112 adds its
-confirmed review-reservation product action. They do not complete production
-archival credentials/scheduling/transport, large-archive streaming, managed
-enrollment execution, operator/native uninstall or offboarding recovery, signed
-updates or the
-physical/browser matrix. Connect independent verification to existing
-finding rules without changing the read-only probe path or model verdict
-restrictions. Test tenant isolation, operator/native offboarding recovery,
-absence/error handling and signed updates. Operator/native uninstall,
+confirmed approval/withdrawal product actions, validation 0112 adds its
+confirmed review-reservation product action, and validation 0113 adds the
+administrator-only emergency-pause status/control surface. Validation 0114 adds
+only the disposable POSIX laboratory's owner-only enrollment-key custody and
+canonical proof primitive. They do not complete production key custody,
+production archival credentials/scheduling/transport, large-archive streaming,
+managed enrollment execution, operator/native uninstall or offboarding
+recovery, signed updates or the physical/browser matrix. Connect independent
+verification to existing finding rules without changing the read-only probe
+path or model verdict restrictions. Test tenant isolation, operator/native
+offboarding recovery, absence/error handling and signed updates. Operator/native uninstall,
 compromise recovery and device-side offboarding evidence remain separate
 release prerequisites.
 Run normal product/backend CI, native platform tests and documented
