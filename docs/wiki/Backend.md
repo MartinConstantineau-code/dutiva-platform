@@ -431,6 +431,33 @@ organization/member/attachment path, without rewriting or dropping legacy
 rows. Current Helm attachment bytes are used for their turn and never
 persisted; this exact-key cleanup covers legacy rows/files that did persist.
 
+## Sentinel managed dispatch and execution recheck
+
+Sentinel's managed command path separates dispatcher preflight from the
+execution-time recheck boundary. The no-login `sentinel_dispatcher` principal
+can atomically claim or reconcile a command, read its exact signed work
+package, and run the dispatcher preflight recheck; it cannot enroll devices,
+admit commands or record receipts. Migration
+`0069_execution_channel_recheck.sql` adds the separate no-login
+`sentinel_execution_verifier` principal. Its exact public surface is only the
+distributed execution rate ceiling and `sentinel_managed_execution_recheck`:
+it never creates or reconciles a claim and never returns parameters, signed
+work, asset routing or member data. `ready` means the already claimed
+authority chain was current at one serialized database instant and is recorded
+with execution-verifier audit attribution; it is not network dispatch,
+execution, device stop/rollback, data access or production connectivity.
+
+The non-deployed `sentinel-managed-execution-precheck` edge function is the
+matching internal transport boundary. It authenticates its own rotating
+in-band execution secret, applies the independent instance-local and
+database-backed fixed-minute ceilings, accepts exactly
+`{organization_id, command_id}`, calls only that recheck RPC, and answers only
+`{status: "ready_at_recheck", command_id}` when current. It intentionally does
+not transport command work or execute anything. Disposable PostgreSQL,
+PostgREST, Deno and isolated-laboratory evidence is validation source only;
+production service identity, credential custody, routing, TLS/deployment and
+execution authorization remain separate release gates.
+
 ## Sentinel personal erasure
 
 Sentinel account erasure is the service-only `sentinel_delete_account`

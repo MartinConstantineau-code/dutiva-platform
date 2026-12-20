@@ -2293,13 +2293,15 @@ The following are blockers, not future optional polish:
    and post-receipt redispatch refusal, and validation 0134 proves post-claim
    owner cancellation makes a repeated dispatcher request fail closed, and
    validation 0135 proves nonterminal receipt evidence blocks redispatch while
-   still permitting later truthful terminal evidence. Still
-   required: rollout budgets, production audit-archival credentials,
-   scheduling, immutable transport and retention surfaces, production
-   dispatcher credentials/service identity, an execution-channel routing
-   design, a channel caller that performs the same verification/recheck
-   atomically enough for its transport, and explicit unknown-outcome
-   reconciliation before any retry. Migration 0034 records cancellation
+   still permitting later truthful terminal evidence. Validation 0137 adds a
+   separate least-privilege disposable execution-precheck channel that never
+   claims or carries work and proves ready/cancelled authority immediately
+   before the laboratory execution decision. Still required: rollout budgets,
+   production audit-archival credentials, scheduling, immutable transport and
+   retention surfaces, production dispatcher credentials/service identity, a
+   production execution-channel routing design, a production channel caller
+   that performs the same verification/recheck atomically enough for its
+   transport, and explicit unknown-outcome reconciliation before any retry. Migration 0034 records cancellation
    evidence and preserves truthful terminal outcomes, but no deployed
    dispatcher or execution channel acts on it. Reservation for review is not
    permission to execute, and neither a database claim nor a `ready` recheck
@@ -2389,8 +2391,9 @@ loopback rollback/recovery evidence, validation 0132 adds authenticated
 disposable dispatcher transport of that exact signed work package into the
 laboratory agent, validation 0133 extends the same drill through exact
 signed receipt acceptance and post-receipt redispatch refusal, and validation
-0134 adds post-claim cancellation transport refusal, and validation 0135 adds
-interrupted-work nonterminal-to-terminal receipt progression. They do not
+0134 adds post-claim cancellation transport refusal, validation 0135 adds
+interrupted-work nonterminal-to-terminal receipt progression, and validation
+0137 adds the separate disposable execution-time recheck channel. They do not
 complete production/installable custody integration, automatic transport or
 renewal scheduling policy/timers, production dispatch/execution channels,
 production rollback/uninstall, signer-pin provisioning/compromise recovery,

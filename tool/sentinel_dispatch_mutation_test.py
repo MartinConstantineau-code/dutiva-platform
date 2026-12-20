@@ -84,6 +84,21 @@ def main():
         'if len(raw) > MAX_DISPATCH_RESPONSE_BYTES:',
         'if False:',
     )
+    run_case(
+        'execution_shape_validation_disabled',
+        "and len(response) == len(EXECUTION_RESPONSE_FIELDS)",
+        'and True',
+    )
+    run_case(
+        'execution_secret_header_confused',
+        "'x-sentinel-execution-secret': secret,",
+        "'x-sentinel-dispatch-secret': secret,",
+    )
+    run_case(
+        'execution_status_accepted',
+        "and response['status'] == 'ready_at_recheck'",
+        'and True',
+    )
     print('SENTINEL DISPATCH MUTATIONS PASSED')
 
 

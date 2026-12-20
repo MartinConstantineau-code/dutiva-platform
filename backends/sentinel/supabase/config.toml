@@ -34,6 +34,12 @@ verify_jwt = false
 [functions.sentinel-managed-dispatch]
 verify_jwt = false
 
+# Internal execution recheck authenticates its own in-band service secret;
+# no member JWT is part of that trust boundary. It returns only authority at
+# one serialized instant and performs no dispatch or execution.
+[functions.sentinel-managed-execution-precheck]
+verify_jwt = false
+
 # Enrollment renewal authenticates by the enrolled device's canonical proof of
 # possession; no member JWT is part of that boundary.
 [functions.sentinel-managed-enrollment-renewal]

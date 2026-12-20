@@ -14,7 +14,9 @@ import urllib.request
 from sentinel_agent_lab import COMMAND_FIELDS, COMMAND_WORK_FIELDS
 
 MAX_DISPATCH_RESPONSE_BYTES = 96 * 1024
+MAX_EXECUTION_RESPONSE_BYTES = 1024
 RESPONSE_FIELDS = ('status', 'command_id', 'work')
+EXECUTION_RESPONSE_FIELDS = ('status', 'command_id')
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -80,3 +82,51 @@ def fetch_verified_work(url, secret, organization, command, timeout=10):
     except (OSError, urllib.error.URLError, urllib.error.HTTPError):
         return None
     return parse_dispatch_response(raw, organization, command)
+
+
+def parse_execution_recheck_response(raw, command):
+    """Return True only for the exact ready-at-recheck execution answer."""
+    if len(raw) > MAX_EXECUTION_RESPONSE_BYTES:
+        return False
+    try:
+        response = json.loads(raw.decode('utf-8'))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return False
+    return (isinstance(response, dict)
+            and len(response) == len(EXECUTION_RESPONSE_FIELDS)
+            and all(field in response for field in EXECUTION_RESPONSE_FIELDS)
+            and response['status'] == 'ready_at_recheck'
+            and response['command_id'] == command)
+
+
+def recheck_execution_authorization(url, secret, organization, command, timeout=10):
+    """Recheck current authority for one already transported command.
+
+    This separate disposable execution-channel call never claims the command and
+    never carries parameters or signed work. True means only that the database
+    authority chain was current at the serialized recheck instant immediately
+    before the caller acts; it is not network dispatch, execution or authority
+    at any later instant.
+    """
+    body = json.dumps({
+        'organization_id': organization,
+        'command_id': command,
+    }, separators=(',', ':')).encode('utf-8')
+    request = urllib.request.Request(
+        url,
+        data=body,
+        method='POST',
+        headers={
+            'content-type': 'application/json',
+            'x-sentinel-execution-secret': secret,
+        },
+    )
+    opener = urllib.request.build_opener(NoRedirect())
+    try:
+        with opener.open(request, timeout=timeout) as response:
+            if response.status != 200:
+                return False
+            raw = response.read(MAX_EXECUTION_RESPONSE_BYTES + 1)
+    except (OSError, urllib.error.URLError, urllib.error.HTTPError):
+        return False
+    return parse_execution_recheck_response(raw, command)

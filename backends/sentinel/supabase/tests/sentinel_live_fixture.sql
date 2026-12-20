@@ -70,6 +70,7 @@
 \ir ../migrations/0066_enrollment_expiry_verifier.sql
 \ir ../migrations/0067_receipt_rotation_exact_retry.sql
 \ir ../migrations/0068_loopback_rollback_policy.sql
+\ir ../migrations/0069_execution_channel_recheck.sql
 
 do $$ begin
   create role authenticator login password 'postgrest-local' noinherit;

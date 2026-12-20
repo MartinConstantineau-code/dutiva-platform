@@ -52,7 +52,8 @@ select pg_temp.eq(has_table_privilege('service_role','public.sentinel_managed_in
 select pg_temp.eq((select string_agg(rolname, ' ' order by rolname)
   from pg_roles
   where rolname in ('sentinel_command_verifier','sentinel_enrollment_verifier',
-    'sentinel_receipt_verifier','sentinel_dispatcher','sentinel_audit_exporter')
+    'sentinel_receipt_verifier','sentinel_dispatcher','sentinel_audit_exporter',
+    'sentinel_execution_verifier')
     and rolinherit),
   null::text,
   'managed service principals do not inherit role privileges');
@@ -61,7 +62,8 @@ select pg_temp.eq((select string_agg(member.rolname || '>' || parent.rolname, ' 
   join pg_roles member on member.oid=membership.member
   join pg_roles parent on parent.oid=membership.roleid
   where member.rolname in ('sentinel_command_verifier','sentinel_enrollment_verifier',
-    'sentinel_receipt_verifier','sentinel_dispatcher','sentinel_audit_exporter')),
+    'sentinel_receipt_verifier','sentinel_dispatcher','sentinel_audit_exporter',
+    'sentinel_execution_verifier')),
   null::text,
   'managed service principals are not members of any other role');
 select pg_temp.eq((select string_agg(parent.rolname, ' ' order by parent.rolname)
@@ -70,8 +72,9 @@ select pg_temp.eq((select string_agg(parent.rolname, ' ' order by parent.rolname
   join pg_roles parent on parent.oid=membership.roleid
   where member.rolname='authenticator'
     and parent.rolname in ('sentinel_command_verifier','sentinel_enrollment_verifier',
-      'sentinel_receipt_verifier','sentinel_dispatcher','sentinel_audit_exporter')),
-  'sentinel_audit_exporter sentinel_command_verifier sentinel_dispatcher sentinel_enrollment_verifier sentinel_receipt_verifier',
+      'sentinel_receipt_verifier','sentinel_dispatcher','sentinel_audit_exporter',
+      'sentinel_execution_verifier')),
+  'sentinel_audit_exporter sentinel_command_verifier sentinel_dispatcher sentinel_enrollment_verifier sentinel_execution_verifier sentinel_receipt_verifier',
   'authenticator can assume exactly the managed service principals');
 
 -- Security-definer functions share the migration owner, never an API or custom
@@ -116,6 +119,11 @@ select pg_temp.eq((select string_agg(distinct p.proname, ' ' order by p.proname)
   'the dispatcher public API allowlist is exact');
 select pg_temp.eq((select string_agg(distinct p.proname, ' ' order by p.proname)
   from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  where n.nspname='public' and has_function_privilege('sentinel_execution_verifier',p.oid,'execute')),
+  'sentinel_execution_rate_limit sentinel_managed_execution_recheck',
+  'the execution verifier public API allowlist is exact');
+select pg_temp.eq((select string_agg(distinct p.proname, ' ' order by p.proname)
+  from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and has_function_privilege('sentinel_audit_exporter',p.oid,'execute')),
   'sentinel_audit_export_rate_limit sentinel_managed_audit_anchor_export sentinel_managed_audit_service_export',
   'the audit exporter public API allowlist is exact');
@@ -137,11 +145,15 @@ select pg_temp.eq((select string_agg(role||'='||count::text, ' ' order by role)
       from pg_proc p join pg_namespace n on n.oid=p.pronamespace
       where n.nspname='public' and has_function_privilege('sentinel_enrollment_verifier',p.oid,'execute')
     union all
+    select 'execution_verifier', count(*)
+      from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+      where n.nspname='public' and has_function_privilege('sentinel_execution_verifier',p.oid,'execute')
+    union all
     select 'receipt_verifier', count(*)
       from pg_proc p join pg_namespace n on n.oid=p.pronamespace
       where n.nspname='public' and has_function_privilege('sentinel_receipt_verifier',p.oid,'execute')
   ) counts),
-  'audit_exporter=3 command_verifier=3 dispatcher=4 enrollment_verifier=5 receipt_verifier=4',
+  'audit_exporter=3 command_verifier=3 dispatcher=4 enrollment_verifier=5 execution_verifier=2 receipt_verifier=4',
   'the internal public API allowlists count exact function signatures, including overloads');
 select pg_temp.eq(has_function_privilege('authenticated',
   'public.sentinel_managed_invite(uuid,uuid)','execute'), true, 'an authenticated admin may request an invitation');
@@ -419,6 +431,45 @@ select pg_temp.eq(has_function_privilege('sentinel_receipt_verifier',
 select pg_temp.eq(has_function_privilege('sentinel_enrollment_verifier',
   'public.sentinel_managed_recheck_execution(uuid,uuid)','execute'), false,
   'the enrollment verifier cannot use the pre-execution recheck boundary');
+select pg_temp.eq(has_function_privilege('sentinel_execution_verifier',
+  'public.sentinel_managed_execution_recheck(uuid,uuid)','execute'), true,
+  'the execution verifier can use the separate execution-recheck boundary');
+select pg_temp.eq(has_function_privilege('sentinel_execution_verifier',
+  'sentinel_private.sentinel_managed_execution_recheck(uuid,uuid)','execute'), true,
+  'the execution verifier can reach the wrapped execution-recheck implementation');
+select pg_temp.eq(has_function_privilege('sentinel_execution_verifier',
+  'sentinel_private.sentinel_managed_dispatch_authority_state(uuid,uuid,boolean)','execute'), false,
+  'the execution verifier cannot call the shared dispatch validation helper directly');
+select pg_temp.eq(has_function_privilege('sentinel_execution_verifier',
+  'public.sentinel_managed_begin_dispatch(uuid,uuid)','execute'), false,
+  'the execution verifier cannot claim dispatch');
+select pg_temp.eq(has_function_privilege('sentinel_execution_verifier',
+  'public.sentinel_managed_dispatch_work(uuid,uuid)','execute'), false,
+  'the execution verifier cannot read command work');
+select pg_temp.eq(has_function_privilege('sentinel_execution_verifier',
+  'public.sentinel_managed_recheck_execution(uuid,uuid)','execute'), false,
+  'the execution verifier cannot use the dispatcher preflight recheck boundary');
+select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
+  'public.sentinel_managed_execution_recheck(uuid,uuid)','execute'), false,
+  'the dispatcher cannot use the separate execution-recheck boundary');
+select pg_temp.eq(has_function_privilege('authenticated',
+  'public.sentinel_managed_execution_recheck(uuid,uuid)','execute'), false,
+  'a member cannot use the separate execution-recheck boundary');
+select pg_temp.eq(has_function_privilege('service_role',
+  'public.sentinel_managed_execution_recheck(uuid,uuid)','execute'), false,
+  'the broad service role cannot use the separate execution-recheck boundary');
+select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
+  'public.sentinel_managed_execution_recheck(uuid,uuid)','execute'), false,
+  'the command verifier cannot use the separate execution-recheck boundary');
+select pg_temp.eq(has_function_privilege('sentinel_receipt_verifier',
+  'public.sentinel_managed_execution_recheck(uuid,uuid)','execute'), false,
+  'the receipt verifier cannot use the separate execution-recheck boundary');
+select pg_temp.eq(has_function_privilege('sentinel_enrollment_verifier',
+  'public.sentinel_managed_execution_recheck(uuid,uuid)','execute'), false,
+  'the enrollment verifier cannot use the separate execution-recheck boundary');
+select pg_temp.eq(has_function_privilege('sentinel_audit_exporter',
+  'public.sentinel_managed_execution_recheck(uuid,uuid)','execute'), false,
+  'the audit exporter cannot use the separate execution-recheck boundary');
 select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
   'public.sentinel_managed_dispatch_work(uuid,uuid)','execute'), true,
   'the dedicated dispatcher can use the claimed-work lookup boundary');
@@ -442,6 +493,18 @@ select pg_temp.eq(has_function_privilege('sentinel_enrollment_verifier',
   'the enrollment verifier cannot use the claimed-work lookup boundary');
 select pg_temp.eq(has_schema_privilege('sentinel_dispatcher','sentinel_private','USAGE'),
   true, 'the dispatcher can reach its wrapped private implementation');
+select pg_temp.eq(has_schema_privilege('sentinel_execution_verifier','sentinel_private','USAGE'),
+  true, 'the execution verifier can reach its wrapped private implementation');
+select pg_temp.eq((select string_agg(c.relname, ' ' order by c.relname)
+  from pg_class c join pg_namespace n on n.oid=c.relnamespace
+ where n.nspname='public' and c.relkind='r' and c.relname like 'sentinel_managed%'
+   and has_table_privilege('sentinel_execution_verifier',c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')),
+  null::text, 'the execution verifier has no managed authority table privileges');
+select pg_temp.eq(has_sequence_privilege('sentinel_execution_verifier','public.sentinel_managed_audit_events_sequence_seq','USAGE,SELECT,UPDATE'),
+  false, 'the execution verifier cannot advance or inspect the audit sequence');
+select pg_temp.eq(has_function_privilege('sentinel_execution_verifier',
+  'sentinel_private.sentinel_managed_audit_append(uuid,uuid,text,text,text,jsonb)','execute'), false,
+  'the execution verifier cannot call the audit writer directly');
 select pg_temp.eq(has_table_privilege('sentinel_dispatcher','public.sentinel_managed_audit_events','SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
   false, 'the dispatcher has no managed audit table privileges');
 select pg_temp.eq(has_table_privilege('service_role','public.sentinel_managed_audit_events','SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
@@ -776,6 +839,54 @@ select pg_temp.eq(has_function_privilege('authenticated',
 select pg_temp.eq(has_function_privilege('service_role',
   'public.sentinel_audit_export_rate_limit(integer)','execute'), false,
   'the broad service role cannot use the audit-export rate ceiling');
+select pg_temp.eq(sentinel_private.sentinel_execution_rate_limit_at(1,'2100-01-01 00:00:57+00'::timestamptz),
+  true, 'the execution-recheck rate ceiling has an independent bucket');
+select pg_temp.eq(sentinel_private.sentinel_execution_rate_limit_at(1,'2100-01-01 00:00:58+00'::timestamptz),
+  false, 'the execution-recheck rate ceiling refuses over its independent bucket');
+select pg_temp.eq((select request_count from public.sentinel_managed_verifier_rate_windows
+  where bucket='execution' and window_start='2100-01-01 00:00:00+00'::timestamptz), 1::bigint,
+  'a refused execution-recheck request does not rewrite the shared window count');
+select pg_temp.eq(sentinel_private.sentinel_execution_rate_limit_at(1,'2100-01-01 00:01:00+00'::timestamptz),
+  true, 'the next fixed minute has its own execution-recheck window');
+select pg_temp.eq(sentinel_private.sentinel_execution_rate_limit_at(0,'2100-01-01 00:02:00+00'::timestamptz),
+  false, 'a zero execution-recheck rate limit fails closed');
+select pg_temp.eq(sentinel_private.sentinel_execution_rate_limit_at(null,null),
+  false, 'a null execution-recheck rate limit or clock fails closed');
+select pg_temp.eq(has_table_privilege('sentinel_execution_verifier','public.sentinel_managed_verifier_rate_windows','SELECT,INSERT,UPDATE,DELETE'),
+  false, 'the execution verifier has no rate-window table privileges');
+select pg_temp.eq(has_function_privilege('sentinel_execution_verifier',
+  'public.sentinel_execution_rate_limit(integer)','execute'), true,
+  'the execution verifier can use its own distributed rate ceiling');
+select pg_temp.eq(has_function_privilege('sentinel_execution_verifier',
+  'sentinel_private.sentinel_execution_rate_limit_at(integer,timestamptz)','execute'), true,
+  'the execution verifier can reach its pinned rate-ceiling implementation');
+select pg_temp.eq(has_function_privilege('sentinel_execution_verifier',
+  'sentinel_private.sentinel_verifier_rate_limit_at(text,integer,timestamptz)','execute'), false,
+  'the execution verifier cannot reach the cross-bucket rate implementation');
+select pg_temp.eq(has_function_privilege('sentinel_execution_verifier',
+  'public.sentinel_dispatcher_rate_limit(integer)','execute'), false,
+  'the execution verifier cannot use the dispatcher rate ceiling');
+select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
+  'public.sentinel_execution_rate_limit(integer)','execute'), false,
+  'the dispatcher cannot use the execution-recheck rate ceiling');
+select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
+  'public.sentinel_execution_rate_limit(integer)','execute'), false,
+  'the command verifier cannot use the execution-recheck rate ceiling');
+select pg_temp.eq(has_function_privilege('sentinel_receipt_verifier',
+  'public.sentinel_execution_rate_limit(integer)','execute'), false,
+  'the receipt verifier cannot use the execution-recheck rate ceiling');
+select pg_temp.eq(has_function_privilege('sentinel_enrollment_verifier',
+  'public.sentinel_execution_rate_limit(integer)','execute'), false,
+  'the enrollment verifier cannot use the execution-recheck rate ceiling');
+select pg_temp.eq(has_function_privilege('sentinel_audit_exporter',
+  'public.sentinel_execution_rate_limit(integer)','execute'), false,
+  'the audit exporter cannot use the execution-recheck rate ceiling');
+select pg_temp.eq(has_function_privilege('authenticated',
+  'public.sentinel_execution_rate_limit(integer)','execute'), false,
+  'a member cannot use the execution-recheck rate ceiling');
+select pg_temp.eq(has_function_privilege('service_role',
+  'public.sentinel_execution_rate_limit(integer)','execute'), false,
+  'the broad service role cannot use the execution-recheck rate ceiling');
 select pg_temp.eq(has_function_privilege('service_role',
   'public.sentinel_managed_receipt_device_key(uuid,uuid)','execute'), false,
   'the broad service role cannot use the receipt device-key lookup');
@@ -2729,10 +2840,18 @@ select pg_temp.eq(public.sentinel_managed_begin_dispatch(:'maple',:'dispatch_cla
 select pg_temp.eq(public.sentinel_managed_recheck_execution(:'maple',:'dispatch_claimed_cancel_command'),
   'ready', 'the cancellation-after-claim fixture is ready before cancellation');
 reset role;
+set role sentinel_execution_verifier;
+select pg_temp.eq(public.sentinel_managed_execution_recheck(:'maple',:'dispatch_claimed_cancel_command'),
+  'ready', 'the separate execution recheck is ready before cancellation');
+reset role;
 set role authenticated;
 select pg_temp.as_user(:'ada');
 select pg_temp.eq(public.sentinel_managed_cancel_command(:'maple',:'dispatch_claimed_cancel_command'),
   true, 'the owner cancels the claimed cancellation fixture');
+set role sentinel_execution_verifier;
+select pg_temp.eq(public.sentinel_managed_execution_recheck(:'maple',:'dispatch_claimed_cancel_command'),
+  'refused', 'the separate execution recheck refuses after command cancellation');
+reset role;
 set role sentinel_dispatcher;
 select pg_temp.eq(public.sentinel_managed_recheck_execution(:'maple',:'dispatch_claimed_cancel_command'),
   'refused', 'pre-execution recheck refuses after command cancellation');
@@ -2779,6 +2898,10 @@ select pg_temp.eq(public.sentinel_managed_recheck_execution(:'maple',:'rotation_
   'refused', 'pre-execution recheck refuses an unclaimed command');
 select pg_temp.eq(public.sentinel_managed_dispatch_work(:'maple',:'rotation_command'),
   null::jsonb, 'the work lookup refuses an unclaimed command');
+reset role;
+set role sentinel_execution_verifier;
+select pg_temp.eq(public.sentinel_managed_execution_recheck(:'maple',:'rotation_command'),
+  'refused', 'the separate execution recheck refuses an unclaimed command');
 reset role;
 set role authenticated;
 select pg_temp.as_user(:'ada');
@@ -3593,12 +3716,12 @@ select pg_temp.eq((select withdrawn_at is not null and withdrawn_by=:'ada'
   where id=:'rotation_back_invitation'), true,
   'enrollment withdrawal withdraws outstanding rotation invitations and preserves its actor');
 
--- Dispatcher audit evidence is append-only, tenant-scoped and hash-chained.
+-- Dispatcher and execution-recheck audit evidence is append-only, tenant-scoped and hash-chained.
 -- The rows prove only which database boundary outcomes were recorded; they do
 -- not prove network dispatch or execution.
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 226,
-  'every dispatcher, grant-administration, plan-administration and enrollment-lifecycle outcome in the regression is audited once');
+  where organization_id=:'maple'), 229,
+  'every dispatcher, execution-recheck, grant-administration, plan-administration and enrollment-lifecycle outcome in the regression is audited once');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
   where organization_id=:'maple' and action='issue_grant' and outcome='issued'), 1,
   'the accepted grant issuance is audited once');
@@ -4159,11 +4282,20 @@ select pg_temp.eq((select string_agg(action||':'||outcome,' ' order by sequence)
   from public.sentinel_managed_audit_events
   where organization_id=:'maple' and command_id=:'rotation_command'
     and action in ('begin_dispatch','recheck_execution','dispatch_work')),
-  'recheck_execution:refused dispatch_work:refused begin_dispatch:refused begin_dispatch:claimed begin_dispatch:already_claimed recheck_execution:ready dispatch_work:returned recheck_execution:refused dispatch_work:refused recheck_execution:ready begin_dispatch:already_claimed recheck_execution:refused dispatch_work:refused',
-  'the claimed command audit preserves exact dispatcher action order and outcomes');
+  'recheck_execution:refused dispatch_work:refused recheck_execution:refused begin_dispatch:refused begin_dispatch:claimed begin_dispatch:already_claimed recheck_execution:ready dispatch_work:returned recheck_execution:refused dispatch_work:refused recheck_execution:ready begin_dispatch:already_claimed recheck_execution:refused dispatch_work:refused',
+  'the claimed command audit preserves exact dispatcher/execution action order and outcomes');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
   where organization_id=:'maple' and actor_role='sentinel_dispatcher'), 26,
   'dispatcher audit rows name only the machine boundary principal');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and actor_role='sentinel_execution_verifier'), 3,
+  'execution-recheck audit rows name the separate machine boundary principal');
+select pg_temp.eq((select string_agg(outcome,'>' order by sequence)
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and command_id=:'dispatch_claimed_cancel_command'
+    and actor_role='sentinel_execution_verifier'),
+  'ready>refused',
+  'the separate execution recheck audit preserves cancellation before-and-after outcomes');
 select pg_temp.eq((select count(*)::int from (
     select lag(row_hash) over (order by sequence) as expected, previous_hash
       from public.sentinel_managed_audit_events
@@ -4274,7 +4406,7 @@ select pg_temp.eq(pg_catalog.jsonb_array_length((:'audit_empty_page')::jsonb->'r
 select pg_temp.eq((:'audit_empty_page')::jsonb->>'has_more', 'false',
   'an audit export beyond the chain is complete');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 226,
+  where organization_id=:'maple'), 229,
   'audit export does not append or remove evidence');
 
 -- A completeness anchor is the only audit row the machine exporter may write.
@@ -4299,7 +4431,7 @@ select pg_temp.eq((:'audit_anchor_retry')::jsonb->>'row_hash',
   (:'audit_anchor_first')::jsonb->>'row_hash',
   'an exact audit-anchor retry returns the original anchor hash');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 227,
+  where organization_id=:'maple'), 230,
   'the retry-safe audit anchor appends exactly one row');
 select pg_temp.eq((select string_agg(key,' ' order by key)
   from pg_catalog.jsonb_object_keys((:'audit_anchor_first')::jsonb) as keys(key)),
@@ -4342,7 +4474,7 @@ select pg_temp.eq((:'audit_anchor_newer')::jsonb->>'appended', 'true',
 select pg_temp.eq((:'audit_anchor_newer')::jsonb->>'sequence' <> (:'audit_anchor_first')::jsonb->>'sequence',
   true, 'the newer audit anchor is a new chain row');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 229,
+  where organization_id=:'maple'), 232,
   'the newer audit anchor appends one row after the intervening evidence');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events e
   join public.sentinel_managed_audit_events prior

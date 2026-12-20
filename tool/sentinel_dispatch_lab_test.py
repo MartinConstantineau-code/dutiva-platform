@@ -39,10 +39,12 @@ class DispatchServer(BaseHTTPRequestHandler):
     response_object = None
     redirect = False
     seen_secret = None
+    seen_execution_secret = None
     seen_body = None
 
     def do_POST(self):
         type(self).seen_secret = self.headers.get('x-sentinel-dispatch-secret')
+        type(self).seen_execution_secret = self.headers.get('x-sentinel-execution-secret')
         length = int(self.headers.get('content-length') or '0')
         type(self).seen_body = self.rfile.read(length)
         if type(self).redirect and self.path != '/final':
@@ -87,6 +89,12 @@ class DispatchLabTests(unittest.TestCase):
     def fetch(self, url, secret='internal-secret'):
         return sentinel_dispatch_lab.fetch_verified_work(url, secret, ORG, COMMAND)
 
+    def execution_response(self):
+        return {'status': 'ready_at_recheck', 'command_id': COMMAND}
+
+    def recheck(self, url, secret='execution-secret'):
+        return sentinel_dispatch_lab.recheck_execution_authorization(url, secret, ORG, COMMAND)
+
     def test_exact_verified_response_returns_work_once(self):
         url = self.server(self.good_response())
         self.assertEqual(self.fetch(url), WORK)
@@ -119,6 +127,34 @@ class DispatchLabTests(unittest.TestCase):
                      'work': oversized_work}
         self.assertIsNone(sentinel_dispatch_lab.parse_dispatch_response(
             json.dumps(oversized).encode(), ORG, COMMAND))
+
+    def test_exact_execution_recheck_returns_true(self):
+        url = self.server(self.execution_response())
+        self.assertTrue(self.recheck(url))
+        self.assertEqual(DispatchServer.seen_execution_secret, 'execution-secret')
+        self.assertEqual(
+            json.loads(DispatchServer.seen_body.decode()),
+            {'organization_id': ORG, 'command_id': COMMAND})
+
+    def test_missing_or_tampered_execution_response_is_not_ready(self):
+        good = self.execution_response()
+        cases = [
+            {'status': 'ready_at_recheck'},
+            {**good, 'extra': True},
+            {**good, 'status': 'ready'},
+            {**good, 'command_id': '00000000-0000-0000-0000-000000000102'},
+            {'status': 'ready_at_recheck', 'other': COMMAND},
+        ]
+        for response in cases:
+            with self.subTest(response=response):
+                self.assertFalse(self.recheck(self.server(response)))
+
+    def test_execution_refusal_redirect_and_oversize_are_not_ready(self):
+        self.assertFalse(self.recheck(self.server(self.execution_response(), status=422)))
+        self.assertFalse(self.recheck(self.server(self.execution_response(), redirect=True)))
+        oversized = {'status': 'ready_at_recheck', 'command_id': COMMAND, 'padding': '0' * 2048}
+        self.assertFalse(sentinel_dispatch_lab.parse_execution_recheck_response(
+            json.dumps(oversized).encode(), COMMAND))
 
 
 if __name__ == '__main__':

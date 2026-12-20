@@ -60,6 +60,7 @@ PROGRESS_UNKNOWN_RECEIPT = "00000000-0000-0000-0000-0000000000e4"
 PROGRESS_FINAL_RECEIPT = "00000000-0000-0000-0000-0000000000e5"
 ROLLBACK_RECEIPT = "00000000-0000-0000-0000-0000000000e3"
 DISPATCH_SECRET = "disposable-dispatch-secret"
+EXECUTION_SECRET = "disposable-execution-secret"
 
 
 def free_port():
@@ -72,6 +73,7 @@ REST_PORT = free_port()
 PROXY_PORT = free_port()
 DISPATCH_PORT = free_port()
 RECEIPT_PORT = free_port()
+EXECUTION_PORT = free_port()
 DENO = Path(shutil.which("deno") or "/home/ubuntu/toolchain/deno/deno")
 
 
@@ -282,6 +284,7 @@ def copy_edge_functions(tmpdir):
     for name, port in (
         ("sentinel-managed-dispatch", DISPATCH_PORT),
         ("sentinel-managed-receipt", RECEIPT_PORT),
+        ("sentinel-managed-execution-precheck", EXECUTION_PORT),
     ):
         shutil.copytree(source / name, target / name)
         index = target / name / "index.ts"
@@ -321,6 +324,14 @@ def start_receipt_function(directory, log):
     return start_edge_function(directory, "sentinel-managed-receipt", log, {
         "SENTINEL_RECEIPT_VERIFIER_JWT": jwt("sentinel_receipt_verifier"),
         "SENTINEL_RECEIPT_RATE_LIMIT_PER_MINUTE": "20",
+    })
+
+
+def start_execution_function(directory, log):
+    return start_edge_function(directory, "sentinel-managed-execution-precheck", log, {
+        "SENTINEL_EXECUTION_VERIFIER_JWT": jwt("sentinel_execution_verifier"),
+        "SENTINEL_EXECUTION_SECRET": EXECUTION_SECRET,
+        "SENTINEL_EXECUTION_RATE_LIMIT_PER_MINUTE": "20",
     })
 
 
@@ -624,11 +635,25 @@ def main():
         receipt_process = start_receipt_function(functions, receipt_log)
         edge_processes.append(receipt_process)
         wait_port(RECEIPT_PORT, "sentinel-managed-receipt", receipt_process, receipt_log)
+        execution_log = tempdir / "managed-execution-precheck.log"
+        execution_process = start_execution_function(functions, execution_log)
+        edge_processes.append(execution_process)
+        wait_port(
+            EXECUTION_PORT, "sentinel-managed-execution-precheck", execution_process, execution_log)
         dispatch_url = f"http://127.0.0.1:{DISPATCH_PORT}/"
         receipt_url = f"http://127.0.0.1:{RECEIPT_PORT}/"
+        execution_url = f"http://127.0.0.1:{EXECUTION_PORT}/"
         refused = sentinel_dispatch_lab.fetch_verified_work(
             dispatch_url, "wrong-secret", org, ROLLBACK_COMMAND)
         assert refused is None, refused
+        execution_refused = sentinel_dispatch_lab.recheck_execution_authorization(
+            execution_url, "wrong-secret", org, ROLLBACK_COMMAND)
+        assert execution_refused is False, execution_refused
+        execution_audit_before = psql_scalar(pg_port, f"""
+          select count(*) from public.sentinel_managed_audit_events
+          where organization_id='{org}' and actor_role='sentinel_execution_verifier'
+        """)
+        assert execution_audit_before == "0", execution_audit_before
         claims_before = psql_scalar(pg_port, f"""
           select count(*) from public.sentinel_managed_dispatch_claims
           where organization_id='{org}' and command_id='{ROLLBACK_COMMAND}'
@@ -659,6 +684,9 @@ def main():
             "p_command": CANCEL_COMMAND,
         }, member_jwt())
         assert cancelled is True, cancelled
+        cancelled_execution_ready = sentinel_dispatch_lab.recheck_execution_authorization(
+            execution_url, EXECUTION_SECRET, org, CANCEL_COMMAND)
+        assert cancelled_execution_ready is False, cancelled_execution_ready
         cancelled_status, cancelled_body = post_json(dispatch_url, {
             "organization_id": org,
             "command_id": CANCEL_COMMAND,
@@ -807,6 +835,10 @@ def main():
         """)
         assert claims_after == "1", claims_after
 
+        execution_ready = sentinel_dispatch_lab.recheck_execution_authorization(
+            execution_url, EXECUTION_SECRET, org, ROLLBACK_COMMAND)
+        assert execution_ready is True, execution_ready
+
         work_path = agent_dir / "rollback-work.json"
         write_private_atomic(work_path, json.dumps(work, separators=(",", ":")).encode())
         executed = subprocess.run([
@@ -879,9 +911,24 @@ def main():
           where organization_id='{org}' and command_id='{ROLLBACK_COMMAND}'
         """)
         assert claims_terminal == "1", claims_terminal
+        execution_audit_count = psql_scalar(pg_port, f"""
+          select count(*) from public.sentinel_managed_audit_events
+          where organization_id='{org}' and actor_role='sentinel_execution_verifier'
+        """)
+        assert execution_audit_count == "2", execution_audit_count
+        execution_audit_outcomes = psql_scalar(pg_port, f"""
+          select string_agg(command_id::text||':'||outcome, ',' order by sequence)
+          from public.sentinel_managed_audit_events
+          where organization_id='{org}' and actor_role='sentinel_execution_verifier'
+            and command_id in ('{CANCEL_COMMAND}','{ROLLBACK_COMMAND}')
+        """)
+        expected_execution_audit = f"{CANCEL_COMMAND}:refused,{ROLLBACK_COMMAND}:ready"
+        assert execution_audit_outcomes == expected_execution_audit, execution_audit_outcomes
         print(
             "evidence dispatch_transport rollback_observed=true exact_claim_rows=1 "
-            "duplicate_execution_refused=true post_claim_cancel_refused=true unknown_to_terminal_receipt=true receipt_exact_retry_rows=1 redispatch_refused=true",
+            "execution_recheck=ready/refused duplicate_execution_refused=true "
+            "post_claim_cancel_refused=true unknown_to_terminal_receipt=true "
+            "receipt_exact_retry_rows=1 redispatch_refused=true",
             flush=True,
         )
         print("SENTINEL LIVE DISPATCH TRANSPORT PASSED")
