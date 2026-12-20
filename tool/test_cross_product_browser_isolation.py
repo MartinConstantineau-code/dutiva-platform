@@ -129,7 +129,7 @@ class CrossProductBrowserIsolationTest(unittest.TestCase):
         cls.addClassCleanup(cls.playwright.stop)
         cls.executable = os.environ.get('CHROME_BIN') or which('google-chrome') or which('chromium')
 
-    def open_page(self, mutate=False):
+    def open_page(self, browser_name='chromium', mutate=False):
         handler = type('FixtureHandler', (Handler,), {'mutate_shared_file': mutate})
         server = ThreadingHTTPServer(('127.0.0.1', 0), partial(handler, directory=WEB))
         thread = Thread(target=server.serve_forever, daemon=True)
@@ -138,15 +138,16 @@ class CrossProductBrowserIsolationTest(unittest.TestCase):
         self.addCleanup(server.shutdown)
         profile = tempfile.TemporaryDirectory()
         self.addCleanup(profile.cleanup)
-        launch = {'executable_path': self.executable} if self.executable else {}
-        context = self.playwright.chromium.launch_persistent_context(profile.name, **launch)
+        launch = {}
+        if browser_name == 'chromium' and self.executable:
+            launch['executable_path'] = self.executable
+        context = getattr(self.playwright, browser_name).launch_persistent_context(
+            profile.name, **launch)
         self.addCleanup(context.close)
         page = context.pages[0] if context.pages else context.new_page()
         return page, f'http://localhost:{server.server_port}/'
 
-    def test_product_vault_namespaces_survive_reload_and_targeted_erasure(self):
-        page, url = self.open_page()
-        result = probe(page, url)
+    def assert_exact_isolation(self, result):
         self.assertEqual(BYTES, result['after_reload'])
         self.assertEqual([], result['after_forget']['wellness'])
         self.assertEqual(BYTES['invest'], result['after_forget']['invest'])
@@ -164,8 +165,14 @@ class CrossProductBrowserIsolationTest(unittest.TestCase):
             result['keys_after_forget']['wellness-deadbeef'],
         )
 
+    def test_product_vault_namespaces_survive_reload_and_targeted_erasure(self):
+        for browser_name in ('chromium', 'firefox', 'webkit'):
+            with self.subTest(browser=browser_name):
+                page, url = self.open_page(browser_name)
+                self.assert_exact_isolation(probe(page, url))
+
     def test_shared_filename_mutation_breaks_the_probe(self):
-        page, url = self.open_page(mutate=True)
+        page, url = self.open_page('chromium', mutate=True)
         result = probe(page, url)
         unique_keys = {tuple(value) for value in result['keys'].values()}
         self.assertTrue(

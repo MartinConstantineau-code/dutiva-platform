@@ -185,6 +185,9 @@ over-quota write fail as `QuotaExceededError`, verifies the prior vault bytes
 remain intact, verifies a small replacement still writes under the same quota,
 resets the override and verifies a later write succeeds. Browser-shaped smoke
 also saves and reloads vault bytes and the wrapped key in Chromium, Firefox and
-WebKit persistent profiles, then verifies erasure and key replacement.
-These safeguards require native and browser regression execution before
-release.
+WebKit persistent profiles, then verifies erasure and key replacement. A
+separate stricter one-origin fixture proves Invest, hosted Wellness and
+own-server Wellness vault namespaces keep distinct bytes and wrapping keys in
+Chromium, Firefox and WebKit across reload and targeted erasure; a shared-file
+mutation breaks that probe. These safeguards require native and browser
+regression execution before release.
