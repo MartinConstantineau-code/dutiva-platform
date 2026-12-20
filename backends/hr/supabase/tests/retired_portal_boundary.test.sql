@@ -1,4 +1,4 @@
--- Migration 0275: retired Invest/Wellness/Press portal residue has no
+-- Migration 0278: retired Invest/Wellness/Press portal residue has no
 -- signed-in product API surface in the HR project and its auth-signup
 -- residue triggers are gone. Tables intentionally remain for a separately
 -- approved inventory/archive/erasure decision.
@@ -34,6 +34,24 @@ begin
         'pr_access_dutiva_staff'
       )
   ), 'retired portal auth trigger remains';
+
+  assert not exists (
+    select 1 from cron.job
+    where active
+      and (
+        jobname in (
+          'invest-bot-daily',
+          'invest-bot-midday',
+          'invest-market-sync-daily',
+          'invest-market-sync-hour-news',
+          'invest-market-sync-quarter-hour',
+          'health-streak-notify',
+          'pr-mentions-sync',
+          'pr-geo-check'
+        )
+        or command ~* '(trigger_invest_bot|trigger_invest_market_sync|trigger_health_streak_notify|trigger_pr_mentions_sync|trigger_pr_geo_check|invest-bot|invest-market-sync|health-habit-notify|pr-mentions-feed|pr-geo-check)'
+      )
+  ), 'retired portal scheduled execution remains active';
 end $$;
 
 select 'retired portal boundary passed' as result;

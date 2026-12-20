@@ -60,6 +60,7 @@ case "$mode" in
   hr-legacy-boundary)
     require python3
     python3 backends/hr/scripts/check_legacy_boundary.py
+    python3 backends/hr/scripts/check_legacy_boundary_test.py
     ;;
   hr-node)
     require node

@@ -181,6 +181,10 @@ python3 tool/request_envelope_contract_test.py   # no unbounded edge request bod
 python3 tool/sentinel_migration_contract_test.py   # Sentinel migration runner transaction boundary
 python3 tool/check_cross_product_isolation.py   # no shared native/browser container, keychain or vault namespace
 python3 tool/cross_product_isolation_test.py   # mutation-sensitive product-isolation guard regression
+python3 tool/check_backend_project_isolation.py   # no cross-project backend URL, foreign-data wrapper or replication input
+python3 tool/backend_project_isolation_test.py   # mutation-sensitive backend project-isolation guard regression
+python3 backends/hr/scripts/check_legacy_boundary.py   # no new legacy cross-product table, scheduler or edge surface in HR
+python3 backends/hr/scripts/check_legacy_boundary_test.py   # mutation-sensitive HR legacy-boundary guard regression
 python3 tool/ci_static_contracts_test.py   # static contracts are executable local and shared-runner merge gates
 dart run tool/check_assistant.dart
 dart run tool/gen_tokens.dart --check

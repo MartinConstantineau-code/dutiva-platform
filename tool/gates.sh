@@ -90,6 +90,10 @@ if $dart; then
   run python3 tool/sentinel_migration_contract_test.py
   run python3 tool/check_cross_product_isolation.py
   run python3 tool/cross_product_isolation_test.py
+  run python3 tool/check_backend_project_isolation.py
+  run python3 tool/backend_project_isolation_test.py
+  run python3 backends/hr/scripts/check_legacy_boundary.py
+  run python3 backends/hr/scripts/check_legacy_boundary_test.py
   run python3 tool/ci_static_contracts_test.py
   run dart run tool/check_assistant.dart
   run dart run tool/check_wording.dart

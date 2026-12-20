@@ -20,6 +20,8 @@ BACKEND_CONTRACTS = (
     'tool/sentinel_migration_contract_test.py',
     'tool/check_cross_product_isolation.py',
     'tool/cross_product_isolation_test.py',
+    'tool/check_backend_project_isolation.py',
+    'tool/backend_project_isolation_test.py',
 )
 
 ACCEPTANCE_CONTRACTS = (
@@ -110,6 +112,16 @@ class CiStaticContractsTest(unittest.TestCase):
             'scratch env PGDATABASE=backend_proposals bash backends/hr/supabase/tests/advisor_proposal_race.sh\n',
             job,
         )
+
+    def test_hr_legacy_boundary_is_a_local_and_shared_runner_contract(self):
+        ci = (ROOT / '.gitlab-ci.yml').read_text()
+        job = ci_job(ci, 'backend-hr-legacy-boundary')
+        self.assertIsNotNone(job)
+        self.assertIn('- python3 backends/hr/scripts/check_legacy_boundary.py\n', job)
+        self.assertIn('- python3 backends/hr/scripts/check_legacy_boundary_test.py\n', job)
+        gates = (ROOT / 'tool' / 'gates.sh').read_text()
+        self.assertIn('run python3 backends/hr/scripts/check_legacy_boundary.py', gates)
+        self.assertIn('run python3 backends/hr/scripts/check_legacy_boundary_test.py', gates)
 
     def test_source_owned_deno_contract_is_not_duplicated(self):
         ci = (ROOT / '.gitlab-ci.yml').read_text()

@@ -461,6 +461,8 @@ backend-static-contracts:
   - python3 tool/sentinel_migration_contract_test.py
   - python3 tool/check_cross_product_isolation.py
   - python3 tool/cross_product_isolation_test.py
+  - python3 tool/check_backend_project_isolation.py
+  - python3 tool/backend_project_isolation_test.py
   - python3 tool/ci_static_contracts_test.py
 
 # These products and the Press newsroom have source-owned Deno tasks
@@ -579,6 +581,7 @@ backend-hr-legacy-boundary:
   image: python:3.13.5
   script:
   - python3 backends/hr/scripts/check_legacy_boundary.py
+  - python3 backends/hr/scripts/check_legacy_boundary_test.py
 
 # These two HR/Careers Node suites use only Node built-ins and local
 # TypeScript with type-only external imports. They need neither the React

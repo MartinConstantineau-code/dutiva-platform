@@ -29,6 +29,15 @@ prunes functions or pushes schema migrations; production migration pushes
 are a separate reviewed operation, with HR's duplicate-prefix archaeology
 handled by `tool/backend_hr_migration_workdir.sh`.
 
+`tool/check_backend_project_isolation.py` keeps the project boundary
+executable in production backend inputs. Migrations, schema snapshots and
+edge-function source must not hard-code another product's concrete Supabase
+project URL, and must not introduce `postgres_fdw`, `dblink`, foreign tables
+or servers, or custom replication publications/subscriptions. Library has no
+approved project ref yet, so no concrete Supabase project URL is allowed in
+its backend inputs until that separate provisioning decision is made.
+`tool/backend_project_isolation_test.py` mutation-proves the scanner.
+
 Each product `supabase/config.toml` is deployment input, not reference
 commentary: a public endpoint, cron worker authenticated by its own secret,
 provider webhook, or member endpoint that must accept a durable erasure
@@ -840,7 +849,12 @@ signup triggers that kept writing new access rows.
 inventory (row counts and best-effort first / last write times) that must
 precede any archive/export/delete migration.
 `backends/hr/scripts/check_legacy_boundary.py` is the static regression
-check: no new `invest_*`, `health_*` or `pr_*` table may be added to HR.
+check: no new `invest_*`, `health_*` or `pr_*` table may be added to HR, no
+post-0263 migration may reintroduce the retired portals' cron jobs, trigger
+helpers or edge endpoints, and the retired edge-function directories may not
+return. `check_legacy_boundary_test.py` mutation-proves that guard. The
+disposable full migration replay also proves no retired portal job remains
+active in the final database state.
 
 ## HR/Careers candidate-agent contract and spend rail
 

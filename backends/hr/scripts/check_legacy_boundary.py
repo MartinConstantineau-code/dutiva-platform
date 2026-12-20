@@ -4,7 +4,10 @@
 The 44 invest_*, health_* and pr_* tables below are the known legacy residue
 inventoried after migration 0263. No new table with those product prefixes
 may be added to the HR schema: new product data belongs in that product's own
-Supabase project. Exits 1 and names the offending migration when one appears.
+Supabase project. The retired portals also stay unscheduled: no post-0263
+migration may reintroduce their cron jobs, trigger helpers or edge endpoints,
+and their edge-function directories may not return. Exits 1 and names the
+offending migration or directory when one appears.
 """
 
 from pathlib import Path
@@ -18,6 +21,40 @@ PATTERN = re.compile(
     r"create\s+table\s+(?:if\s+not\s+exists\s+)?(?:public\.)?((?:invest|health|pr)_[a-zA-Z0-9_]+)",
     re.IGNORECASE,
 )
+RETIREMENT_MIGRATION = 263
+LEGACY_JOBS = {
+    "invest-bot-daily",
+    "invest-bot-midday",
+    "invest-market-sync-daily",
+    "invest-market-sync-hour-news",
+    "invest-market-sync-quarter-hour",
+    "health-streak-notify",
+    "pr-mentions-sync",
+    "pr-geo-check",
+}
+LEGACY_TRIGGER_HELPERS = {
+    "trigger_invest_bot",
+    "trigger_invest_market_sync",
+    "trigger_health_streak_notify",
+    "trigger_pr_mentions_sync",
+    "trigger_pr_geo_check",
+}
+LEGACY_ENDPOINTS = {
+    "invest-bot",
+    "invest-market-sync",
+    "health-habit-notify",
+    "pr-mentions-feed",
+    "pr-geo-check",
+}
+LEGACY_MARKERS = LEGACY_JOBS | LEGACY_TRIGGER_HELPERS | LEGACY_ENDPOINTS
+
+
+def migration_number(path: Path) -> int | None:
+    try:
+        return int(path.name.split("_", 1)[0])
+    except (IndexError, ValueError):
+        return None
+
 
 offenders = []
 for migration in sorted((ROOT / "supabase" / "migrations").glob("*.sql")):
@@ -25,12 +62,26 @@ for migration in sorted((ROOT / "supabase" / "migrations").glob("*.sql")):
     for match in PATTERN.finditer(text):
         table = match.group(1).lower()
         if table not in KNOWN:
-            offenders.append(f"{migration.name}: {table}")
+            offenders.append(f"table {migration.name}: {table}")
+    number = migration_number(migration)
+    if number is not None and number > RETIREMENT_MIGRATION:
+        for marker in sorted(LEGACY_MARKERS):
+            if marker in text:
+                offenders.append(f"retired scheduling/execution marker {migration.name}: {marker}")
+
+functions = ROOT / "supabase" / "functions"
+if functions.is_dir():
+    for child in sorted(functions.iterdir()):
+        if child.is_dir() and child.name in LEGACY_ENDPOINTS:
+            offenders.append(f"retired edge function returned: functions/{child.name}")
 
 if offenders:
-    print("new cross-product tables in HR migrations:", file=sys.stderr)
+    print("new cross-product surface in HR backend:", file=sys.stderr)
     for offender in offenders:
         print(f"  {offender}", file=sys.stderr)
     sys.exit(1)
 
-print(f"legacy boundary: {len(KNOWN)} known residue tables, no new cross-product tables")
+print(
+    f"legacy boundary: {len(KNOWN)} known residue tables, "
+    "no new tables, jobs, trigger helpers or edge endpoints"
+)
