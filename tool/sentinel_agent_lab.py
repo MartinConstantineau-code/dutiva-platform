@@ -49,6 +49,12 @@ RENEWAL_FIELDS = (
     'renewal_id', 'tenant_id', 'asset_id', 'enrollment_id', 'key_fingerprint',
     'issued_at', 'expires_at',
 )
+ROTATION_DOMAIN = 'DUTIVA-SENTINEL-ENROLLMENT-ROTATION-V1'
+ROTATION_FIELDS = (
+    'rotation_id', 'tenant_id', 'asset_id', 'enrollment_id', 'invitation_id',
+    'old_key_fingerprint', 'new_key_fingerprint', 'token_digest', 'issued_at',
+    'expires_at',
+)
 RECEIPT_DOMAIN = 'DUTIVA-SENTINEL-RECEIPT-V1'
 RECEIPT_FIELDS = (
     'receipt_id', 'tenant_id', 'command_id', 'asset_id', 'enrollment_id',
@@ -264,6 +270,63 @@ class DeviceKey:
             'envelope': envelope,
             'public_key_hex': self.public_key_hex,
             'signature_hex': self._private.sign(message).hex(),
+        }
+
+    def enrollment_rotation_proof(
+        self, replacement, rotation, organization, asset, enrollment, invitation,
+        token, issued_at, expires_at,
+    ):
+        """Return the exact transport object for one enrollment-key rotation.
+
+        Both keys sign the same canonical facts: the current key authorizes
+        replacement and the replacement proves possession. Rotation is identity
+        maintenance only; it is not compromise recovery by itself, dispatch,
+        execution or proof of device health. The caller supplies the fresh
+        rotation identity, administrator rotation token and freshness window;
+        safe local custody replacement is a separate decision after server
+        acceptance.
+        """
+        uuids = {
+            'rotation_id': rotation,
+            'tenant_id': organization,
+            'asset_id': asset,
+            'enrollment_id': enrollment,
+            'invitation_id': invitation,
+        }
+        if (not isinstance(replacement, DeviceKey)
+                or not all(isinstance(value, str) and UUID.fullmatch(value) for value in uuids.values())
+                or not isinstance(token, str) or not HEX64.fullmatch(token)
+                or not isinstance(issued_at, str) or not INTEGER.fullmatch(issued_at)
+                or not isinstance(expires_at, str) or not INTEGER.fullmatch(expires_at)):
+            raise ValueError('invalid enrollment rotation fact')
+        if self.key_fingerprint == replacement.key_fingerprint:
+            raise ValueError('rotation replacement key must be distinct')
+        lifetime = int(expires_at) - int(issued_at)
+        if lifetime <= 0 or lifetime > 300:
+            raise ValueError('invalid enrollment rotation freshness window')
+        envelope = {
+            'rotation_id': rotation,
+            'tenant_id': organization,
+            'asset_id': asset,
+            'enrollment_id': enrollment,
+            'invitation_id': invitation,
+            'old_key_fingerprint': self.key_fingerprint,
+            'new_key_fingerprint': replacement.key_fingerprint,
+            'token_digest': hashlib.sha256(token.encode('ascii')).hexdigest(),
+            'issued_at': issued_at,
+            'expires_at': expires_at,
+        }
+        message = (
+            ROTATION_DOMAIN + '\n'
+            + '\n'.join(envelope[field] for field in ROTATION_FIELDS) + '\n'
+        ).encode('ascii')
+        return {
+            'envelope': envelope,
+            'token': token,
+            'old_public_key_hex': self.public_key_hex,
+            'old_signature_hex': self._private.sign(message).hex(),
+            'new_public_key_hex': replacement.public_key_hex,
+            'new_signature_hex': replacement._private.sign(message).hex(),
         }
 
     def receipt_proof(

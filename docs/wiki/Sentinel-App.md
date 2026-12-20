@@ -71,8 +71,8 @@ runs only inside isolated namespaces; it is not production service
 uninstall/removal or production external-network evidence. The POSIX agent
 laboratory also keeps one disposable Ed25519 enrollment identity in a strict
 owner-only non-symlink file and signs the exact canonical V2 enrollment, V1
-enrollment-renewal and V1 receipt proofs; first creation is atomic across
-concurrent laboratory callers. The laboratory also verifies the exact
+enrollment-renewal, V1 enrollment-rotation and V1 receipt proofs; first
+creation is atomic across concurrent laboratory callers. The laboratory also verifies the exact
 canonical signed-command transport, including parameter digest, freshness and
 Ed25519 signature, before any future dispatch integration. Verified command
 digests are bound to the same private durable journal: exact retries reconcile
@@ -80,9 +80,9 @@ without duplicate execution authority, altered reuse is refused and terminal
 offboarding blocks new intent. A signed receipt is device-attributed evidence
 only, never independent proof of host state. Those primitives are not
 production keychain custody, hardware-backed or encrypted-at-rest storage,
-renewal scheduling or rotation signing, signer authority lookup, dispatch,
-command execution, independent verification, network transport, an installable
-agent or execution authority.
+safe post-acceptance rotation custody replacement, renewal scheduling, signer
+authority lookup, dispatch, command execution, independent verification,
+network transport, an installable agent or execution authority.
 Enrollment withdrawal, expiry or asset archival prevents new receipt evidence
 from that device identity. Explicit managed-asset
 offboarding is a terminal database authority reduction: it archives a host or

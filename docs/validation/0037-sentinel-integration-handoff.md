@@ -1994,6 +1994,19 @@ independent verification, truthful executor outcomes, renewal scheduling,
 rotation, network transport, an installable agent, deployment and release
 approval remain open.
 
+## 2026-12-20 disposable agent enrollment-rotation proof
+
+Validation 0119 extends the laboratory device key with canonical dual-signed
+enrollment-rotation proof generation. Disposable PostgreSQL/PostgREST/Deno
+evidence used the implemented object for enrollment, rotation and renewal:
+concurrent exact rotation retries reconciled, tampered/wrong-token/wrong-key
+submissions were refused, key reuse was refused, post-rotation renewal by the
+replacement key succeeded, post-revocation exact retry reconciled and new
+post-revocation rotation was refused. This remains rotation signing only. Safe
+local custody replacement, lost-response recovery, renewal scheduling,
+dispatch, execution, network transport, an installable agent, deployment and
+release approval remain open.
+
 ## Gate A — repositories and runners
 
 Obtain backend Developer access with permission to create a branch and MR,
@@ -2153,9 +2166,11 @@ the disposable POSIX laboratory's owner-only enrollment-key custody and
 canonical enrollment proof primitive; validation 0115 adds its canonical
 renewal-proof signing, validation 0116 adds canonical signed-receipt
 generation, validation 0117 adds agent-side signed-command transport
-verification, and validation 0118 binds verified commands to durable local
-replay state. They do not complete dispatch, command execution, independent
-host verification, renewal scheduling, production key custody,
+verification, validation 0118 binds verified commands to durable local
+replay state, and validation 0119 adds canonical dual-signed enrollment
+rotation proofs. They do not complete safe custody replacement, dispatch,
+command execution, independent host verification, renewal scheduling,
+production key custody,
 production archival credentials/scheduling/transport, large-archive streaming,
 managed enrollment execution, operator/native uninstall or offboarding
 recovery, signed updates or the physical/browser matrix. Connect independent

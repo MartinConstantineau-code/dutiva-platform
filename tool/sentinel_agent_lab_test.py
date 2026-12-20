@@ -221,6 +221,105 @@ class AgentTests(unittest.TestCase):
                 key.key_fingerprint,
             )
 
+    def test_enrollment_rotation_proof_matches_fixed_cross_runtime_vector(self):
+        old_key = DeviceKey(Ed25519PrivateKey.from_private_bytes(bytes([12]) * 32))
+        new_key = DeviceKey(Ed25519PrivateKey.from_private_bytes(bytes([13]) * 32))
+        proof = old_key.enrollment_rotation_proof(
+            new_key,
+            '00000000-0000-0000-0000-000000000501',
+            '00000000-0000-0000-0000-000000000001',
+            '00000000-0000-0000-0000-000000000002',
+            '00000000-0000-0000-0000-000000000003',
+            '00000000-0000-0000-0000-000000000004',
+            'a' * 64,
+            '1000',
+            '1300',
+        )
+        envelope = {
+            'rotation_id': '00000000-0000-0000-0000-000000000501',
+            'tenant_id': '00000000-0000-0000-0000-000000000001',
+            'asset_id': '00000000-0000-0000-0000-000000000002',
+            'enrollment_id': '00000000-0000-0000-0000-000000000003',
+            'invitation_id': '00000000-0000-0000-0000-000000000004',
+            'old_key_fingerprint': 'ed23d853125a3acff2782dddf84e018ebc85942ebf328ff1287202a479964207',
+            'new_key_fingerprint': 'defe6330f78fcc11efd0fb28614f0d29d7b60d6e66c25c1c5b0f98fe505fc8bb',
+            'token_digest': 'ffe054fe7ae0cb6dc65c3af9b61d5209f439851db43d0ba5997337df154668eb',
+            'issued_at': '1000',
+            'expires_at': '1300',
+        }
+        self.assertEqual(proof, {
+            'envelope': envelope,
+            'token': 'a' * 64,
+            'old_public_key_hex': '0b513ad9b4924015ca0902ed079044d3ac5dbec2306f06948c10da8eb6e39f2d',
+            'old_signature_hex': '16e2722b8e54338c9fb94ff4d851ea393f903094a2393dd7380573afa73fc3bb'
+                                 'a31395901c1635b0085623cf357e06ac8a5ace6cc67e89584f2d86ebb7b1c907',
+            'new_public_key_hex': '91a28a0b74381593a4d9469579208926afc8ad82c8839b7644359b9eba9a4b3a',
+            'new_signature_hex': '847e81c6d819f9b92398009b5d320fe962a31380137b9e593b7c3356c575ec18'
+                                 '877bd01e0c2438506a84d38252f2c98de552e0cb90ae7d3102bede03c943f30d',
+        })
+        canonical = (
+            'DUTIVA-SENTINEL-ENROLLMENT-ROTATION-V1\n'
+            '00000000-0000-0000-0000-000000000501\n'
+            '00000000-0000-0000-0000-000000000001\n'
+            '00000000-0000-0000-0000-000000000002\n'
+            '00000000-0000-0000-0000-000000000003\n'
+            '00000000-0000-0000-0000-000000000004\n'
+            'ed23d853125a3acff2782dddf84e018ebc85942ebf328ff1287202a479964207\n'
+            'defe6330f78fcc11efd0fb28614f0d29d7b60d6e66c25c1c5b0f98fe505fc8bb\n'
+            'ffe054fe7ae0cb6dc65c3af9b61d5209f439851db43d0ba5997337df154668eb\n'
+            '1000\n1300\n'
+        ).encode('ascii')
+        self.assertEqual(
+            hashlib.sha256(canonical).hexdigest(),
+            '003bbc9f9b720b16f569e9958cbdb478d68dbdf37f8ac273e83bb58eebc52b23',
+        )
+
+    def test_enrollment_rotation_proof_refuses_malformed_facts_and_same_key(self):
+        old_key = DeviceKey.load_or_create(self.directory)
+        new_key = DeviceKey(Ed25519PrivateKey.from_private_bytes(bytes([13]) * 32))
+        valid = [
+            new_key,
+            '00000000-0000-0000-0000-000000000501',
+            '00000000-0000-0000-0000-000000000001',
+            '00000000-0000-0000-0000-000000000002',
+            '00000000-0000-0000-0000-000000000003',
+            '00000000-0000-0000-0000-000000000004',
+            'a' * 64,
+            '1000',
+            '1300',
+        ]
+        for index, bad in [
+            (0, old_key),
+            (0, object()),
+            (1, 'not-a-uuid'),
+            (2, 'A0000000-0000-0000-0000-000000000001'),
+            (3, ''),
+            (4, '00000000-0000-0000-0000-00000000000Z'),
+            (5, '00000000-0000-0000-0000-000000000004\n'),
+            (6, 'a' * 63),
+            (6, 'A' * 64),
+            (6, 1),
+            (7, '01000'),
+            (7, 1000),
+            (8, '0'),
+        ]:
+            facts = valid.copy()
+            facts[index] = bad
+            with self.assertRaises(ValueError):
+                old_key.enrollment_rotation_proof(*facts)
+        for issued, expires in [('1000', '1000'), ('1000', '1301'), ('1300', '1000')]:
+            facts = valid.copy()
+            facts[7] = issued
+            facts[8] = expires
+            with self.assertRaises(ValueError):
+                old_key.enrollment_rotation_proof(*facts)
+        for issued, expires in [('1000', '1001'), ('1000', '1300')]:
+            facts = valid.copy()
+            facts[7] = issued
+            facts[8] = expires
+            proof = old_key.enrollment_rotation_proof(*facts)
+            self.assertEqual(proof['envelope']['new_key_fingerprint'], new_key.key_fingerprint)
+
     def test_receipt_proof_matches_fixed_cross_runtime_vector(self):
         seed = '07' * 32
         public = 'ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c'
