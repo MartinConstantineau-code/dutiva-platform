@@ -31,6 +31,7 @@ TESTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "tool"))
 from sentinel_agent_lab import DeviceKey, Journal, write_private_atomic  # noqa: E402
 import sentinel_dispatch_lab  # noqa: E402
+import sentinel_renewal_lab  # noqa: E402
 PG = "dutiva-sentinel-live-pg"
 REST = "dutiva-sentinel-live-rest"
 JWT_SECRET = "disposable-sentinel-live-secret-32b"
@@ -74,6 +75,7 @@ PROXY_PORT = free_port()
 DISPATCH_PORT = free_port()
 RECEIPT_PORT = free_port()
 EXECUTION_PORT = free_port()
+RENEWAL_PORT = free_port()
 DENO = Path(shutil.which("deno") or "/home/ubuntu/toolchain/deno/deno")
 
 
@@ -285,6 +287,7 @@ def copy_edge_functions(tmpdir):
         ("sentinel-managed-dispatch", DISPATCH_PORT),
         ("sentinel-managed-receipt", RECEIPT_PORT),
         ("sentinel-managed-execution-precheck", EXECUTION_PORT),
+        ("sentinel-managed-enrollment-renewal", RENEWAL_PORT),
     ):
         shutil.copytree(source / name, target / name)
         index = target / name / "index.ts"
@@ -332,6 +335,13 @@ def start_execution_function(directory, log):
         "SENTINEL_EXECUTION_VERIFIER_JWT": jwt("sentinel_execution_verifier"),
         "SENTINEL_EXECUTION_SECRET": EXECUTION_SECRET,
         "SENTINEL_EXECUTION_RATE_LIMIT_PER_MINUTE": "20",
+    })
+
+
+def start_renewal_function(directory, log):
+    return start_edge_function(directory, "sentinel-managed-enrollment-renewal", log, {
+        "SENTINEL_ENROLLMENT_VERIFIER_JWT": jwt("sentinel_enrollment_verifier"),
+        "SENTINEL_ENROLLMENT_RATE_LIMIT_PER_MINUTE": "20",
     })
 
 
@@ -525,7 +535,7 @@ def main():
         agent_dir.chmod(0o700)
         device_key = DeviceKey.load_or_create(agent_dir)
         enrolled_through = (
-            datetime.now(timezone.utc).replace(microsecond=0) + timedelta(days=29)
+            datetime.now(timezone.utc).replace(microsecond=0) + timedelta(days=1)
         ).isoformat().replace("+00:00", "Z")
         DeviceKey.record_enrollment_schedule(agent_dir, org, ROLLBACK_ASSET, {
             "status": "enrolled",
@@ -552,7 +562,7 @@ def main():
             (id,organization_id,asset_id,key_fingerprint,public_key_hex,enrolled_by,created_at,expires_at)
           values ('{ROLLBACK_ENROLLMENT}','{org}','{ROLLBACK_ASSET}',
             '{device_key.key_fingerprint}','{device_key.public_key_hex}',
-            '{USER}',now()-interval '1 minute',now()+interval '29 days');
+            '{USER}',now()-interval '1 minute',now()+interval '1 day');
           insert into public.sentinel_managed_signer_keys
             (organization_id,key_id,public_key_hex,key_fingerprint)
           values ('{org}','{signer_key_id}','{signer_public}','{signer_fingerprint}');
@@ -643,6 +653,65 @@ def main():
         dispatch_url = f"http://127.0.0.1:{DISPATCH_PORT}/"
         receipt_url = f"http://127.0.0.1:{RECEIPT_PORT}/"
         execution_url = f"http://127.0.0.1:{EXECUTION_PORT}/"
+        renewal_log = tempdir / "managed-enrollment-renewal.log"
+        renewal_process = start_renewal_function(functions, renewal_log)
+        edge_processes.append(renewal_process)
+        wait_port(
+            RENEWAL_PORT, "sentinel-managed-enrollment-renewal", renewal_process, renewal_log)
+        renewal_url = f"http://127.0.0.1:{RENEWAL_PORT}/"
+
+        renewal_now = int(time.time())
+        dropped_renewal_outcomes = []
+
+        def dropping_renewal_transport(proof):
+            outcome = sentinel_renewal_lab.submit_renewal_proof(renewal_url, proof)
+            if outcome is None:
+                status, body = post_json(renewal_url, proof)
+                raise AssertionError(
+                    f"renewal endpoint did not accept the first exact proof: {status} {body}")
+            dropped_renewal_outcomes.append(outcome)
+            return None
+
+        first_renewal = sentinel_renewal_lab.run_renewal_scheduler_step(
+            agent_dir,
+            dropping_renewal_transport,
+            renewal_now,
+            2 * 24 * 60 * 60,
+        )
+        assert first_renewal["status"] == "pending", first_renewal
+        pending_renewal = DeviceKey.pending_renewal_proof(agent_dir)
+        assert pending_renewal is not None
+        renewal_id = pending_renewal["envelope"]["renewal_id"]
+        second_renewal = sentinel_renewal_lab.run_renewal_scheduler_step(
+            agent_dir,
+            lambda proof: sentinel_renewal_lab.submit_renewal_proof(renewal_url, proof),
+            renewal_now + 1,
+            2 * 24 * 60 * 60,
+        )
+        assert second_renewal["status"] == "renewed", second_renewal
+        assert second_renewal["renewal_id"] == renewal_id, second_renewal
+        assert second_renewal["renewed_through"] == dropped_renewal_outcomes[0]["renewed_through"], (
+            second_renewal, dropped_renewal_outcomes,
+        )
+        renewal_rows = psql_scalar(pg_port, f"""
+          select count(*) from public.sentinel_managed_enrollment_renewals
+          where organization_id='{org}' and asset_id='{ROLLBACK_ASSET}'
+            and enrollment_id='{ROLLBACK_ENROLLMENT}'
+        """)
+        assert renewal_rows == "1", renewal_rows
+        settled_renewal = sentinel_renewal_lab.run_renewal_scheduler_step(
+            agent_dir,
+            lambda _proof: (_ for _ in ()).throw(AssertionError("renewal transport reused")),
+            renewal_now + 2,
+            2 * 24 * 60 * 60,
+        )
+        assert settled_renewal["status"] == "not_due", settled_renewal
+        print(
+            "evidence renewal_scheduler exact_retry=true rows=1 "
+            f"renewed_through={second_renewal['renewed_through']}",
+            flush=True,
+        )
+
         refused = sentinel_dispatch_lab.fetch_verified_work(
             dispatch_url, "wrong-secret", org, ROLLBACK_COMMAND)
         assert refused is None, refused

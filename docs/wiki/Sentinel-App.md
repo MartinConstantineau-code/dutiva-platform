@@ -93,7 +93,19 @@ enrollment endpoint returns the server's `enrolled_through` timestamp through
 a narrow verifier-only lookup. The device laboratory persists that exact
 server-approved timestamp, tenant, asset and enrollment in owner-only atomic
 local state, advancing it before renewal retry state is cleared; older duplicate
-timestamps cannot move it backwards. A complete signed command work package is
+timestamps cannot move it backwards. A deterministic laboratory scheduler step
+can validate that schedule as unenrolled, not due, due or expired for a
+caller-supplied clock and lead time. A strict owner-only scheduler lock
+serializes the complete laboratory step, including transport uncertainty and
+acceptance commit. It prepares at most one same-scope renewal proof after
+rechecking the exact schedule under the lifecycle lock, always retries a
+durable pending proof before considering replacement facts, reports expired or
+conflicting state without inventing transport authority, and commits only exact
+endpoint acceptance. Its bounded disposable
+transport requires HTTPS except loopback test HTTP, never follows redirects,
+and accepts only the exact renewal identity/timestamp response shape. This is
+not a daemon, service timer, backoff policy or production transport. A complete
+signed command work package is
 accepted only when its exact dispatcher shape, signer/device public-key
 fingerprints, active device key and enrolled tenant/asset/enrollment scope all
 match; the signed key identity must also exactly select a tenant-scoped local
@@ -156,8 +168,9 @@ execution expiry blocks new command intent but does not erase exact evidence
 reconciliation for work already journaled before interruption. A signed
 receipt is device-attributed evidence only, never independent proof of
 host state. Those primitives are not production keychain custody,
-hardware-backed or encrypted-at-rest storage, automatic network transport,
-renewal timing policy/timers, signer-pin provisioning/authenticated
+hardware-backed or encrypted-at-rest storage, automatic production network
+transport, service-supervised renewal timers/backoff policy,
+signer-pin provisioning/authenticated
 revocation distribution/compromise recovery,
 production dispatch/execution channels, truthful production executor outcome
 or receipt reconciliation, production rollback or uninstall,

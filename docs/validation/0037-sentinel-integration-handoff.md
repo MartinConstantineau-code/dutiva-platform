@@ -2060,6 +2060,21 @@ still no automatic due-timing policy, timer, backoff/jitter, daemon, service
 loop, status polling, production custody/transport, dispatch, execution,
 installable-agent integration, deployment or release approval.
 
+## 2026-12-20 enrollment-renewal scheduler step
+
+Validation 0143 adds the deterministic laboratory scheduler step and bounded
+non-deployed renewal transport. The step validates the durable server-approved
+schedule, serializes the complete laboratory step, prepares at most one
+same-scope proof, retries durable pending exact evidence before any replacement
+facts, reports expired/conflicting state without inventing authority, and
+commits only exact endpoint acceptance. Live disposable
+PostgreSQL/PostgREST/Deno evidence dropped one successful response deliberately,
+retried the same proof, preserved exactly one renewal row and reached `not_due`
+without further transport. This remains a manual deterministic primitive: there
+is still no daemon, installable service, wake/timer strategy, backoff/jitter or
+production timing policy, secure-time solution, production transport/custody,
+dispatch, execution, deployment or release approval.
+
 ## 2026-12-20 command-work enrolled-scope binding
 
 Validation 0124 binds complete dispatcher work packages to the disposable
@@ -2392,8 +2407,9 @@ disposable dispatcher transport of that exact signed work package into the
 laboratory agent, validation 0133 extends the same drill through exact
 signed receipt acceptance and post-receipt redispatch refusal, and validation
 0134 adds post-claim cancellation transport refusal, validation 0135 adds
-interrupted-work nonterminal-to-terminal receipt progression, and validation
-0137 adds the separate disposable execution-time recheck channel. They do not
+interrupted-work nonterminal-to-terminal receipt progression, validation 0137
+adds the separate disposable execution-time recheck channel, and validation
+0143 adds the deterministic enrollment-renewal scheduler step. They do not
 complete production/installable custody integration, automatic transport or
 renewal scheduling policy/timers, production dispatch/execution channels,
 production rollback/uninstall, signer-pin provisioning/compromise recovery,

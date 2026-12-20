@@ -1040,6 +1040,65 @@ class DeviceKey:
             return proof
 
     @classmethod
+    def prepare_scheduled_renewal(
+        cls, directory, renewal, organization, asset, enrollment, issued_at, expires_at,
+        expected_schedule=None,
+    ):
+        """Prepare one scheduled renewal, with existing exact retry taking precedence.
+
+        One enrolled scope can have only one pending scheduled renewal in this
+        laboratory. If a same-scope proof is already durable, it is returned
+        unchanged even though the caller supplied fresh replacement facts: that
+        pending proof is the only exact reconciliation evidence for a possibly
+        lost response. Conflicting scope or malformed new facts fail closed. When
+        the caller supplies the schedule used for its due decision, that exact
+        schedule is rechecked under the lifecycle lock before a new proof is
+        created. This detects a concurrent acceptance that advanced the schedule;
+        the scheduler's separate whole-step lock covers acceptances that leave a
+        long-lived expiry unchanged. This method still creates no timer, service
+        loop or network submission.
+        """
+        directory = require_private_directory(directory)
+        uuids = {
+            'renewal_id': renewal,
+            'tenant_id': organization,
+            'asset_id': asset,
+            'enrollment_id': enrollment,
+        }
+        if (not all(isinstance(value, str) and UUID.fullmatch(value) for value in uuids.values())
+                or not isinstance(issued_at, str) or not INTEGER.fullmatch(issued_at)
+                or not isinstance(expires_at, str) or not INTEGER.fullmatch(expires_at)):
+            raise ValueError('invalid enrollment renewal fact')
+        lifetime = int(expires_at) - int(issued_at)
+        if lifetime <= 0 or lifetime > 300:
+            raise ValueError('invalid enrollment renewal freshness window')
+        key_path = directory / 'device-ed25519.key'
+        state_path = directory / 'device-ed25519.renewal'
+        with private_lock(directory):
+            clean_renewal_temporary_files(directory)
+            existing = cls._renewal_state_or_none(state_path)
+            if existing is not None:
+                envelope = existing['envelope']
+                if (organization != envelope['tenant_id']
+                        or asset != envelope['asset_id']
+                        or enrollment != envelope['enrollment_id']):
+                    raise RuntimeError('conflicting pending renewal')
+                return existing
+            if expected_schedule is not None:
+                clean_enrollment_temporary_files(directory)
+                current_schedule = cls._enrollment_schedule_or_none(
+                    directory / 'device-ed25519.enrollment')
+                if current_schedule != expected_schedule:
+                    raise RuntimeError('stale enrollment schedule')
+            current = cls._read(key_path)
+            proof = current.enrollment_renewal_proof(
+                renewal, organization, asset, enrollment, issued_at, expires_at)
+            state = {'version': RENEWAL_STATE_VERSION, 'proof': proof}
+            raw = json.dumps(state, sort_keys=True, separators=(',', ':')).encode('ascii') + b'\n'
+            write_private_atomic(state_path, raw)
+            return proof
+
+    @classmethod
     def pending_renewal_proof(cls, directory):
         """Return the verified pending renewal proof, or None when none exists."""
         directory = require_private_directory(directory)
@@ -1123,8 +1182,8 @@ class DeviceKey:
         An exact retry reconciles, a newer timestamp advances the same enrolled
         scope, and an older duplicate cannot move the schedule backwards.
         Conflicting enrolled scope or malformed endpoint evidence fails closed.
-        The caller chooses when renewal is due; no timer or service loop exists
-        here.
+        The caller or laboratory scheduler chooses when renewal is due; no
+        production timer or service loop exists here.
         """
         directory = require_private_directory(directory)
         if (not isinstance(organization, str) or not UUID.fullmatch(organization)
@@ -1380,8 +1439,8 @@ class DeviceKey:
         cleared. Repeating a well-formed acceptance after cleanup reconciles
         without changing anything. Before retry state is removed, the exact scope
         and accepted `renewed_through` are atomically advanced in the local
-        enrollment schedule. No timer, service loop or automatic submission is
-        created here.
+        enrollment schedule. No production timer, service loop or automatic
+        service submission is created here.
         """
         directory = require_private_directory(directory)
         state_path = directory / 'device-ed25519.renewal'
