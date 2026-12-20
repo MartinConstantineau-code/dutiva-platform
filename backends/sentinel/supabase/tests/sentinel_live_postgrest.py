@@ -48,6 +48,7 @@ ROLLBACK_GRANT = "00000000-0000-0000-0000-0000000000b3"
 ROLLBACK_PLAN = "00000000-0000-0000-0000-0000000000c3"
 ROLLBACK_APPROVAL = "00000000-0000-0000-0000-0000000000d2"
 ROLLBACK_COMMAND = "00000000-0000-0000-0000-0000000000c4"
+ROLLBACK_RECEIPT = "00000000-0000-0000-0000-0000000000e3"
 DISPATCH_SECRET = "disposable-dispatch-secret"
 
 
@@ -60,6 +61,7 @@ def free_port():
 REST_PORT = free_port()
 PROXY_PORT = free_port()
 DISPATCH_PORT = free_port()
+RECEIPT_PORT = free_port()
 DENO = Path(shutil.which("deno") or "/home/ubuntu/toolchain/deno/deno")
 
 
@@ -218,36 +220,78 @@ def postgres_time(seconds):
     return datetime.fromtimestamp(seconds, timezone.utc).isoformat()
 
 
-def copy_dispatch_function(tmpdir):
+def copy_edge_functions(tmpdir):
     source = ROOT / "backends" / "sentinel" / "supabase" / "functions"
     target = tmpdir / "functions"
     shutil.copytree(source / "_shared", target / "_shared")
-    shutil.copytree(source / "sentinel-managed-dispatch", target / "sentinel-managed-dispatch")
-    index = target / "sentinel-managed-dispatch" / "index.ts"
-    index.write_text(index.read_text().replace(
-        "Deno.serve(async (req)",
-        f"Deno.serve({{ hostname: '127.0.0.1', port: {DISPATCH_PORT} }}, async (req)",
-        1,
-    ))
+    for name, port in (
+        ("sentinel-managed-dispatch", DISPATCH_PORT),
+        ("sentinel-managed-receipt", RECEIPT_PORT),
+    ):
+        shutil.copytree(source / name, target / name)
+        index = target / name / "index.ts"
+        index.write_text(index.read_text().replace(
+            "Deno.serve(async (req)",
+            f"Deno.serve({{ hostname: '127.0.0.1', port: {port} }}, async (req)",
+            1,
+        ))
     return target
 
 
-def start_dispatch_function(directory, log):
+def start_edge_function(directory, name, log, extra_env):
     env = os.environ.copy()
     env.update({
         "SUPABASE_REST_URL": f"http://127.0.0.1:{REST_PORT}",
-        "SENTINEL_DISPATCHER_JWT": jwt("sentinel_dispatcher"),
-        "SENTINEL_DISPATCH_SECRET": DISPATCH_SECRET,
-        "SENTINEL_DISPATCH_RATE_LIMIT_PER_MINUTE": "20",
     })
+    env.update(extra_env)
     handle = open(log, "wb")
     return subprocess.Popen(
         [str(DENO), "run", "--allow-all", "index.ts"],
-        cwd=directory / "sentinel-managed-dispatch",
+        cwd=directory / name,
         env=env,
         stdout=handle,
         stderr=subprocess.STDOUT,
     )
+
+
+def start_dispatch_function(directory, log):
+    return start_edge_function(directory, "sentinel-managed-dispatch", log, {
+        "SENTINEL_DISPATCHER_JWT": jwt("sentinel_dispatcher"),
+        "SENTINEL_DISPATCH_SECRET": DISPATCH_SECRET,
+        "SENTINEL_DISPATCH_RATE_LIMIT_PER_MINUTE": "20",
+    })
+
+
+def start_receipt_function(directory, log):
+    return start_edge_function(directory, "sentinel-managed-receipt", log, {
+        "SENTINEL_RECEIPT_VERIFIER_JWT": jwt("sentinel_receipt_verifier"),
+        "SENTINEL_RECEIPT_RATE_LIMIT_PER_MINUTE": "20",
+    })
+
+
+def post_json(url, payload, secret=None):
+    headers = {"content-type": "application/json"}
+    if secret is not None:
+        headers["x-sentinel-dispatch-secret"] = secret
+    request = urllib.request.Request(
+        url,
+        data=json.dumps(payload, separators=(",", ":")).encode(),
+        method="POST",
+        headers=headers,
+    )
+    opener = urllib.request.build_opener(sentinel_dispatch_lab.NoRedirect())
+    try:
+        with opener.open(request, timeout=10) as response:
+            raw = response.read(8192)
+            status = response.status
+    except urllib.error.HTTPError as error:
+        raw = error.read(8192)
+        status = error.code
+    try:
+        body = json.loads(raw.decode())
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        body = None
+    return status, body
 
 
 def wait_port(port, label, process, log):
@@ -277,7 +321,7 @@ def main():
     subprocess.run(["docker", "rm", "-f", PG], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     subprocess.run(["docker", "rm", "-f", REST], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     proxy = None
-    dispatch_process = None
+    edge_processes = []
     tempdir = Path(tempfile.mkdtemp(prefix="sentinel-live-core-"))
     try:
         docker("run", "--rm", "-d", "--name", PG, "-e", "POSTGRES_PASSWORD=test",
@@ -504,11 +548,17 @@ def main():
         }, jwt("sentinel_command_verifier"))
         assert admitted == ROLLBACK_COMMAND, admitted
 
-        functions = copy_dispatch_function(tempdir)
+        functions = copy_edge_functions(tempdir)
         dispatch_log = tempdir / "managed-dispatch.log"
         dispatch_process = start_dispatch_function(functions, dispatch_log)
+        edge_processes.append(dispatch_process)
         wait_port(DISPATCH_PORT, "sentinel-managed-dispatch", dispatch_process, dispatch_log)
+        receipt_log = tempdir / "managed-receipt.log"
+        receipt_process = start_receipt_function(functions, receipt_log)
+        edge_processes.append(receipt_process)
+        wait_port(RECEIPT_PORT, "sentinel-managed-receipt", receipt_process, receipt_log)
         dispatch_url = f"http://127.0.0.1:{DISPATCH_PORT}/"
+        receipt_url = f"http://127.0.0.1:{RECEIPT_PORT}/"
         refused = sentinel_dispatch_lab.fetch_verified_work(
             dispatch_url, "wrong-secret", org, ROLLBACK_COMMAND)
         assert refused is None, refused
@@ -562,9 +612,59 @@ def main():
         reconciled = DeviceKey.accept_command_work(agent_dir, work, expires + 1)
         assert reconciled["status"] == "exact_retry", reconciled
         assert reconciled["state"] == "observed", reconciled
+
+        receipted_at = str(int(time.time()))
+        proof = DeviceKey.prepare_receipt(
+            agent_dir, ROLLBACK_RECEIPT, org, ROLLBACK_COMMAND, ROLLBACK_ASSET,
+            ROLLBACK_ENROLLMENT, receipted_at)
+        assert proof is not None
+        assert proof["envelope"]["outcome"] == "succeeded", proof
+        prepared_retry = DeviceKey.prepare_receipt(
+            agent_dir, ROLLBACK_RECEIPT, org, ROLLBACK_COMMAND, ROLLBACK_ASSET,
+            ROLLBACK_ENROLLMENT, receipted_at)
+        assert prepared_retry == proof, prepared_retry
+        receipt_responses = []
+        receipt_errors = []
+
+        def submit_receipt():
+            try:
+                receipt_responses.append(post_json(receipt_url, proof))
+            except Exception as error:  # evidence must name the transport failure
+                receipt_errors.append(error)
+
+        submitters = [threading.Thread(target=submit_receipt) for _ in range(2)]
+        for submitter in submitters:
+            submitter.start()
+        for submitter in submitters:
+            submitter.join(timeout=10)
+        assert not receipt_errors, receipt_errors
+        assert len(receipt_responses) == 2, receipt_responses
+        expected_acceptance = {"status": "recorded", "receipt_id": ROLLBACK_RECEIPT}
+        assert receipt_responses == [(200, expected_acceptance), (200, expected_acceptance)], receipt_responses
+        receipt_rows = psql_scalar(pg_port, f"""
+          select count(*) from public.sentinel_managed_command_receipts
+          where organization_id='{org}' and command_id='{ROLLBACK_COMMAND}'
+            and id='{ROLLBACK_RECEIPT}' and outcome='succeeded'
+            and device_key_fingerprint='{device_key.key_fingerprint}'
+        """)
+        assert receipt_rows == "1", receipt_rows
+        committed_receipt = DeviceKey.commit_receipt(agent_dir, expected_acceptance)
+        assert committed_receipt == ROLLBACK_RECEIPT, committed_receipt
+        assert DeviceKey.recover_receipt(agent_dir) == "none"
+        redispatch_status, redispatch_body = post_json(dispatch_url, {
+            "organization_id": org,
+            "command_id": ROLLBACK_COMMAND,
+        }, DISPATCH_SECRET)
+        assert redispatch_status == 422, (redispatch_status, redispatch_body)
+        assert redispatch_body == {"error": "refused"}, redispatch_body
+        claims_terminal = psql_scalar(pg_port, f"""
+          select count(*) from public.sentinel_managed_dispatch_claims
+          where organization_id='{org}' and command_id='{ROLLBACK_COMMAND}'
+        """)
+        assert claims_terminal == "1", claims_terminal
         print(
             "evidence dispatch_transport rollback_observed=true exact_claim_rows=1 "
-            "duplicate_execution_refused=true",
+            "duplicate_execution_refused=true receipt_exact_retry_rows=1 redispatch_refused=true",
             flush=True,
         )
         print("SENTINEL LIVE DISPATCH TRANSPORT PASSED")
@@ -688,13 +788,13 @@ def main():
         assert "row(s) verified" in verified.stdout, verified.stdout
         print("SENTINEL LIVE POSTGREST CORE PASSED")
     finally:
-        if dispatch_process is not None:
-            dispatch_process.terminate()
+        for process in edge_processes:
+            process.terminate()
             try:
-                dispatch_process.wait(timeout=5)
+                process.wait(timeout=5)
             except subprocess.TimeoutExpired:
-                dispatch_process.kill()
-                dispatch_process.wait(timeout=5)
+                process.kill()
+                process.wait(timeout=5)
         if proxy is not None:
             proxy.shutdown()
             proxy.server_close()

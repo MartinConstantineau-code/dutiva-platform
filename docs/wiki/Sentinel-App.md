@@ -117,7 +117,12 @@ and command, and requires the exact work/envelope field shape. Its output is
 only transport input for the agent's independent scope, signer-pin,
 cryptographic and replay checks. That shared secret authenticates only the laboratory internal
 caller; it is not device identity, customer authorization or execution
-permission.
+permission. In the canonical disposable live harness, the signed rollback
+executed through that transport is followed by a durable exact signed receipt
+submission through the real non-deployed receipt endpoint: exact endpoint
+retries preserve one PostgreSQL receipt row, local retry state commits only
+after exact acceptance, and terminal receipt evidence makes a later dispatcher
+request fail closed without erasing the original claim.
 In the disposable Linux laboratory only, a first-begin signed loopback-firewall
 package can be parsed against the exact registered forward-drop policy and
 applied to real nftables state inside a new isolated network namespace; exact

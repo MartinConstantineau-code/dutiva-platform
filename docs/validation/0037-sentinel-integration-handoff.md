@@ -2181,9 +2181,13 @@ transport client that never follows redirects while carrying the internal
 service secret. Live disposable PostgreSQL/PostgREST/Deno evidence carried one
 version-2 rollback package into the POSIX agent laboratory, executed it inside
 the isolated namespace, preserved one exact dispatch claim across transport
-retry and refused duplicate execution. The shared secret is only internal
-caller authentication. This is not production transport, service identity,
-execution-channel routing, TLS/deployment evidence or authority at a later
+retry and refused duplicate execution. Validation 0133 extends that same
+canonical drill through the real receipt endpoint: exact signed receipt retry
+stores one terminal row, local retry state commits only after exact acceptance,
+and terminal receipt evidence blocks a later dispatcher request without erasing
+the original claim. The shared secret is only internal caller authentication.
+This is not production transport, service identity, execution-channel routing,
+TLS/deployment evidence, independent host verification or authority at a later
 execution instant.
 
 ## Gate A — repositories and runners
@@ -2275,7 +2279,9 @@ The following are blockers, not future optional polish:
    exact work-package verification and immediate recheck ordering in disposable
    integration, plus a distributed dispatcher defensive ceiling. Validation 0132
    adds one bounded disposable internal transport client and live proof that the
-   endpoint's exact signed work package reaches the laboratory agent. Still
+   endpoint's exact signed work package reaches the laboratory agent;
+   validation 0133 extends that drill through exact signed receipt acceptance
+   and post-receipt redispatch refusal. Still
    required: rollout budgets, production audit-archival credentials,
    scheduling, immutable transport and retention surfaces, production
    dispatcher credentials/service identity, an execution-channel routing
@@ -2367,9 +2373,10 @@ the disposable namespace. Validation 0128 adds local tenant-scoped signer-pin
 enforcement for command-work acceptance, validation 0129 adds monotonic
 local signer revocation while preserving exact evidence reconciliation without
 new execution authority, validation 0131 adds disposable signed exact
-loopback rollback/recovery evidence, and validation 0132 adds authenticated
+loopback rollback/recovery evidence, validation 0132 adds authenticated
 disposable dispatcher transport of that exact signed work package into the
-laboratory agent. They do not
+laboratory agent, and validation 0133 extends the same drill through exact
+signed receipt acceptance and post-receipt redispatch refusal. They do not
 complete production/installable custody integration, automatic transport or
 renewal scheduling policy/timers, production dispatch/execution channels,
 production rollback/uninstall, signer-pin provisioning/compromise recovery,
