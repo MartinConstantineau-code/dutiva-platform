@@ -2890,8 +2890,8 @@ async function sweepAll(sb: SupabaseClient): Promise<{
   const { data: users } = await sb.from("invest_access").select("user_id, role");
   /* listUsers pages — reading one page dropped every holder past the first
      thousand to the external tier. A failed page stops the walk; a missing
-     email resolves external, the safe side. */
-  const emails = new Map<string, string | null>();
+     or unconfirmed identity resolves external, the safe side. */
+  const identities = new Map<string, { email: string | null; email_confirmed_at: string | null }>();
   const PER_PAGE = 1000;
   for (let page = 1; page <= 1000; page++) {
     const { data: auth, error } = await sb.auth.admin.listUsers({
@@ -2900,14 +2900,19 @@ async function sweepAll(sb: SupabaseClient): Promise<{
     });
     if (error) break;
     const batch = auth?.users ?? [];
-    for (const u of batch) emails.set(u.id as string, u.email ?? null);
+    for (const u of batch) {
+      identities.set(u.id as string, {
+        email: u.email ?? null,
+        email_confirmed_at: u.email_confirmed_at ?? null,
+      });
+    }
     if (batch.length < PER_PAGE) break;
   }
   const benchmarkWarnings = await syncBenchmarks(sb).catch(() => ["benchmark_sync_failed"]);
   const totals = { users: 0, succeeded: 0, failed: 0, signals: 0, drafts: 0 };
   for (const u of users ?? []) {
     totals.users++;
-    const internal = u.role === "admin" || isInternalDutivaAccount(emails.get(u.user_id));
+    const internal = u.role === "admin" || isInternalDutivaAccount(identities.get(u.user_id));
     try {
       const sync = await syncForUser(sb, u.user_id);
       const sweep = await sweepUser(sb, u.user_id, internal, true);
@@ -3045,7 +3050,7 @@ export async function investBotHandler(
   if (!me) return json({ error: "unauthorized" }, 401);
   const access = await requireAccess(sb, me.id);
   if (!access.ok) return json({ error: access.error }, access.status);
-  const internal = access.role === "admin" || isInternalDutivaAccount(me.email);
+  const internal = access.role === "admin" || isInternalDutivaAccount(me);
 
   try {
     switch (action) {

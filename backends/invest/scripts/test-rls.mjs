@@ -188,6 +188,10 @@ try {
   // 5. The enumeration suite.
   psql(join(testsDir, "rls_enumeration.sql"));
 
+  // 5a. Internal-tier calls/ideas require the current confirmed server
+  // identity, never only a stale bearer email claim.
+  psql(join(testsDir, "internal_tier_confirmation_test.sql"));
+
   // 6. The annual export RPC: complete beyond the old page size,
   // member-scoped under RLS, exact at the client boundary.
   psql(join(testsDir, "realized_export_test.sql"));

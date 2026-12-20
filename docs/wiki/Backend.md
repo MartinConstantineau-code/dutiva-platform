@@ -525,6 +525,20 @@ the member does not need to try again. The core never turns that state into
 success; a pre-commit refusal still leaves the device signed in and its
 local records intact.
 
+## Invest internal-tier confirmed identity
+
+Invest's ADR-0036 call and research-idea surfaces are internal-tier only.
+Migration `0066_internal_tier_confirmed_identity.sql` makes the database
+predicate use the current server-side auth identity: either the caller has
+the deliberate admin grant, or its current `auth.users` address is a
+confirmed `@dutiva.ca` address. A bearer token's stale `email` claim is not
+authority, and ordinary product access does not make an unconfirmed
+internal-domain address internal. The edge functions apply the same rule to
+the complete auth user object they resolve; a missing or unconfirmed
+identity falls to the external tier. Calls and scores remain server-written
+verdicts: even an internal holder cannot insert them directly through
+PostgREST.
+
 ## Invest's edge functions
 
 Invest's server-side model calls refuse redirects before a target can

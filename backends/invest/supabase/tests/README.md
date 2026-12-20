@@ -24,6 +24,14 @@ transport check. It starts disposable PostgreSQL/PostgREST containers,
 proves a valid bearer exports one synthetic row, and proves an expired
 bearer is refused as `401 JWT expired` before any row is returned.
 
+`internal_tier_postgrest.py` uses the same disposable transport model for
+ADR-0036's internal tier. It proves an unconfirmed internal-domain bearer
+reads and writes nothing internal, a confirmed bearer reads exactly its own
+rows, a bearer whose internal `email` claim went stale after a server-side
+email change reads nothing, and direct call-verdict writes never reach the
+database. It is included in `invest-postgrest` in
+`tool/backend_checks_local.sh`.
+
 Run it with `npm run test:rls`:
 
 - **CI** — the `test:rls` job runs it against a `postgres:18` service.

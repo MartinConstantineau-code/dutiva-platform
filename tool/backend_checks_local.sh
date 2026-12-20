@@ -41,6 +41,7 @@ case "$mode" in
     require docker
     require psql
     clean python3 backends/invest/supabase/tests/row_sync_postgrest.py
+    clean python3 backends/invest/supabase/tests/internal_tier_postgrest.py
     ;;
   wellness-postgrest)
     require python3

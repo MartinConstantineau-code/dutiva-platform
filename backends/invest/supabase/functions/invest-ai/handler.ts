@@ -3125,7 +3125,7 @@ async function weeklyIdeas(
     sb.auth.admin.getUserById(userId),
   ]);
   const internal =
-    accessRow?.role === "admin" || isInternalDutivaAccount(authUser?.user?.email ?? null);
+    accessRow?.role === "admin" || isInternalDutivaAccount(authUser?.user);
   if (!internal) return json({ error: "forbidden" }, 403);
 
   const since = new Date(Date.now() - 7 * 86_400_000).toISOString();
@@ -3307,7 +3307,7 @@ export async function investAiHandler(req: Request, client?: SupabaseClient): Pr
     .select("prefs")
     .eq("user_id", me.id)
     .maybeSingle();
-  const internal = access.role === "admin" || isInternalDutivaAccount(me.email);
+  const internal = access.role === "admin" || isInternalDutivaAccount(me);
   // Consent is asked for, never assumed — the internal tier widens what
   // Tally may propose, not where a holder's book is sent.
   const consent = (prof?.prefs as Record<string, unknown> | null)?.cloudConsent === true;
