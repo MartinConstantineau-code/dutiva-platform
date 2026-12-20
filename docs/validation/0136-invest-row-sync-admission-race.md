@@ -213,22 +213,37 @@ authenticated caller, and proves the transport shape clients actually use:
 8. a newly written uppercase valid UUID tombstone key is canonicalized and
    retired by the row restore; and
 9. a timed legacy direct delete/merge-upsert race through HTTP leaves the row
-   without deletion evidence.
+   without deletion evidence; and
+10. the real public Invest facade signs in through the Supabase-shaped fixture,
+    writes a watchlist row locally, syncs it through `invest_row_sync_write`,
+    reads it back, deletes it locally, syncs the delete, and leaves exactly the
+    server state `row=0 tombstone=1` with one confirmed push and no rejection
+    on each write.
 
 Mutation sensitivity is transport-specific too: with only the late-tombstone
 freshness guard removed, the harness failed with `RuntimeError: late legacy
 tombstone follow-up recreated deletion evidence`; the migration was restored
 immediately after the rehearsal. The non-mutated canonical command
 `bash tool/backend_checks_local.sh invest-postgrest` passed with
-`invest row-sync PostgREST concurrency passed`.
+`invest row-sync PostgREST concurrency passed: exact retry/key conflict,
+device-order and never-present races, legacy direct delete/upsert
+compatibility, late/uppercase tombstones, RPC-delete/direct-create,
+merge/delete race, and real-core upsert/delete round trip`.
 
 ## Boundary
 
 This is disposable PostgreSQL/PostgREST evidence with synthetic member and row
 ids. It does not apply a production migration or touch production data. It
-covers the server-ordered RPC admission path and the direct-write trigger
-boundary for existing rows and direct inserts. A legacy direct DELETE that
-matches no row still cannot leave tombstone evidence because PostgreSQL fires
-no row trigger for a zero-row DELETE; full exact-retry safety therefore still
-requires the updated server-ordered outbox client. Browser, physical-device,
-hosted-Supabase, deployment and release evidence remain open.
+covers the server-ordered RPC admission path, the direct-write trigger
+boundary for existing rows and direct inserts, and the current public core's
+upsert/delete round trip. The loopback gateway adapts only Supabase's public
+path shape and synthetic sign-in/session responses; bearer authorization,
+RLS, the RPC, receipts, triggers and row reads still run in real PostgREST
+and PostgreSQL. The empty `invest-ai` calls read is fixture-shaped because
+that unrelated assistant edge service is outside this row-sync proof. A
+legacy direct DELETE that matches no row still cannot leave tombstone evidence
+because PostgreSQL fires no row trigger for a zero-row DELETE; older
+direct-only clients therefore remain compatibility clients, while the current
+outbox client is the server-ordered path proven above. Browser,
+physical-device, hosted-Supabase/GoTrue, deployment and release evidence
+remain open.

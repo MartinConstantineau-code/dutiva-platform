@@ -11,6 +11,7 @@ import base64
 import concurrent.futures
 import hashlib
 import hmac
+import http.server
 import json
 import os
 from pathlib import Path
@@ -18,6 +19,8 @@ import secrets
 import shutil
 import socket
 import subprocess
+import tempfile
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -220,11 +223,175 @@ def expect_2xx(result, label: str):
         raise RuntimeError(f"{label} failed through PostgREST: {result!r}")
 
 
+class CoreGateway(http.server.BaseHTTPRequestHandler):
+    """Supabase-shaped loopback gateway in front of bare PostgREST.
+
+    Product cores correctly speak Supabase's public `/rest/v1` and `/auth/v1`
+    shapes. The disposable database fixture exposes bare PostgREST, so this
+    adapter strips the REST prefix and answers only the synthetic sign-in and
+    renewal calls needed by the probe. Bearer-token authorization itself is
+    still enforced by PostgREST's real JWT verification.
+    """
+
+    postgrest_port = 0
+    user_id = USER_ID
+    email = "row-sync@test.dev"
+    server_version = "DutivaInvestFixture/1"
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, _format, *args):
+        return
+
+    def do_GET(self):
+        self.handle_any()
+
+    def do_POST(self):
+        self.handle_any()
+
+    def do_PATCH(self):
+        self.handle_any()
+
+    def do_DELETE(self):
+        self.handle_any()
+
+    def answer_json(self, status: int, value):
+        raw = json.dumps(value, separators=(",", ":")).encode()
+        self.send_response(status)
+        self.send_header("content-type", "application/json")
+        self.send_header("content-length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def session_payload(self):
+        now = int(time.time())
+        return {
+            "access_token": jwt(self.user_id, now + 3600),
+            "refresh_token": "fixture-refresh",
+            "token_type": "bearer",
+            "expires_in": 3600,
+            "user": {"id": self.user_id, "email": self.email},
+        }
+
+    def handle_auth(self) -> bool:
+        def request_body() -> bytes:
+            length = int(self.headers.get("content-length") or 0)
+            return self.rfile.read(length) if length else b"{}"
+
+        if self.path.startswith("/auth/v1/verify") and self.command == "POST":
+            try:
+                payload = json.loads(request_body())
+            except json.JSONDecodeError:
+                payload = {}
+            if payload.get("email") != self.email or payload.get("token") != "123456":
+                self.answer_json(400, {"code": "otp_invalid", "message": "invalid code"})
+            else:
+                self.answer_json(200, self.session_payload())
+            return True
+        if self.path.startswith("/auth/v1/token") and self.command == "POST":
+            try:
+                payload = json.loads(request_body())
+            except json.JSONDecodeError:
+                payload = {}
+            if payload.get("refresh_token") != "fixture-refresh":
+                self.answer_json(400, {"code": "refresh_token_not_found", "message": "missing refresh token"})
+            else:
+                self.answer_json(200, self.session_payload())
+            return True
+        if self.path.startswith("/auth/v1/user") and self.command == "GET":
+            if not self.headers.get("authorization", "").startswith("Bearer "):
+                self.answer_json(401, {"code": "no_authorization", "message": "missing bearer token"})
+            else:
+                self.answer_json(200, {"id": self.user_id, "email": self.email})
+            return True
+        if self.path.startswith("/auth/v1/otp") and self.command == "POST":
+            self.answer_json(200, {})
+            return True
+        return False
+
+    def handle_any(self):
+        if self.handle_auth():
+            return
+        if self.path.startswith("/functions/v1/invest-ai") and self.command == "POST":
+            # The read model needed for an empty disposable estate. Row sync
+            # itself still uses PostgREST below; this fixture only prevents an
+            # unrelated assistant read from blocking the core's whole sync.
+            length = int(self.headers.get("content-length") or 0)
+            body = self.rfile.read(length) if length else b"{}"
+            try:
+                payload = json.loads(body)
+            except json.JSONDecodeError:
+                payload = {}
+            if payload.get("action") != "calls":
+                self.answer_json(400, {"error": "unsupported_action"})
+            else:
+                self.answer_json(200, {
+                    "calls": [],
+                    "scores": [],
+                    "ideaThemes": [],
+                    "ideaThemesCustomized": False,
+                })
+            return
+        prefix = "/rest/v1"
+        if not self.path.startswith(prefix + "/"):
+            self.answer_json(404, {"message": "not found"})
+            return
+        length = int(self.headers.get("content-length") or 0)
+        body = self.rfile.read(length) if length else None
+        target_path = self.path[len(prefix):]
+        headers = {}
+        for name in ("authorization", "content-type", "accept", "prefer"):
+            value = self.headers.get(name)
+            if value:
+                headers[name] = value
+        upstream = urllib.request.Request(
+            f"http://127.0.0.1:{self.postgrest_port}{target_path}",
+            data=body,
+            method=self.command,
+            headers=headers,
+        )
+        try:
+            with urllib.request.urlopen(upstream, timeout=20) as response:
+                raw = response.read()
+                status = response.status
+        except urllib.error.HTTPError as error:
+            raw = error.read()
+            status = error.code
+        except OSError as error:
+            self.answer_json(502, {"message": f"fixture upstream failure: {error}"})
+            return
+        if status >= 400:
+            import sys
+            print(
+                f"fixture upstream failure {self.command} {target_path} -> {status}: {raw[:500]!r}",
+                file=sys.stderr,
+                flush=True,
+            )
+        self.send_response(status)
+        self.send_header("content-type", "application/json")
+        self.send_header("content-length", str(len(raw)))
+        self.end_headers()
+        try:
+            if raw:
+                self.wfile.write(raw)
+        except BrokenPipeError:
+            pass
+
+
+def core_gateway(postgrest_port: int):
+    CoreGateway.postgrest_port = postgrest_port
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), CoreGateway)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    return server
+
+
 def main():
     if not shutil.which("docker"):
         raise RuntimeError("docker is required for the disposable PostgreSQL/PostgREST containers")
     if not shutil.which("psql"):
         raise RuntimeError("psql is required for the disposable PostgreSQL fixture")
+    if not shutil.which("cargo"):
+        raise RuntimeError("cargo is required for the real Invest core probe")
 
     suffix = f"{os.getpid()}-{int(time.time())}"
     pg_name = f"invest-row-sync-pg-{suffix}"
@@ -519,10 +686,49 @@ create trigger test_invest_postgrest_insert_pause
                     f"{row_tombstone_state(pg_port, ROW_MERGE)}"
                 )
 
+            # Drive the real public Invest core through the same authenticated
+            # PostgREST transport. The loopback gateway only adapts Supabase's
+            # public path/auth shape; every row write and read still passes
+            # through PostgREST, its JWT verification, RLS, RPC receipts and
+            # migration triggers.
+            gateway = core_gateway(rest_port)
+            try:
+                gateway_port = gateway.server_address[1]
+                with tempfile.TemporaryDirectory(prefix="invest-core-probe-") as core_dir:
+                    probe_db = Path(core_dir) / "invest.db"
+                    probe = run([
+                        "cargo", "run", "-q", "--manifest-path", ROOT / "Cargo.toml",
+                        "-p", "dutiva-core", "--example", "invest-row-sync-probe",
+                        "--features", "invest", "--",
+                        probe_db, f"http://127.0.0.1:{gateway_port}", CoreGateway.email,
+                    ])
+                probe_lines = [line for line in probe.stdout.splitlines() if line.strip()]
+                try:
+                    probe_out = json.loads(probe_lines[-1])
+                except (IndexError, json.JSONDecodeError) as error:
+                    raise RuntimeError(f"Invest core probe gave no result object\n{probe.stdout}") from error
+                if (
+                    probe_out.get("pushed") != 1
+                    or probe_out.get("rejected") != 0
+                    or probe_out.get("delete_pushed") != 1
+                    or probe_out.get("delete_rejected") != 0
+                ):
+                    raise RuntimeError(f"Invest core probe sync counts failed: {probe_out!r}")
+                client_state = row_tombstone_state(pg_port, probe_out["row_id"])
+                if client_state != "0|1":
+                    raise RuntimeError(
+                        "Invest core delete did not reach the server row/tombstone boundary: "
+                        f"{client_state}"
+                    )
+            finally:
+                gateway.shutdown()
+                gateway.server_close()
+
             print(
                 "invest row-sync PostgREST concurrency passed: exact retry/key conflict, "
                 "device-order and never-present races, legacy direct delete/upsert compatibility, "
-                "late/uppercase tombstones, RPC-delete/direct-create, and merge/delete race"
+                "late/uppercase tombstones, RPC-delete/direct-create, merge/delete race, "
+                "and real-core upsert/delete round trip"
             )
         finally:
             docker("rm", "-f", rest_name, check=False)

@@ -193,6 +193,7 @@ pub struct JourneyPrivacy {
 }
 
 /// One queued journey-consent admission.
+#[cfg(feature = "journal")]
 pub(crate) struct QueuedJourneyPrivacy {
     /// The switch (`mood_chart`, `milestones`, `journal`, or `patterns`).
     pub part: String,

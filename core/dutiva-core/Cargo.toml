@@ -20,6 +20,11 @@ name = "snapshot-restore-probe"
 path = "examples/snapshot_restore_probe.rs"
 required-features = ["careers"]
 
+[[example]]
+name = "invest-row-sync-probe"
+path = "examples/invest_row_sync_probe.rs"
+required-features = ["invest"]
+
 [features]
 # Every device class picks only what fits it. A watch build is
 # `--no-default-features --features store,sync`. Each feature pulls in
