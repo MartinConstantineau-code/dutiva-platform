@@ -101,8 +101,15 @@ signer trust pin holding the same public key and fingerprint. Only then does
 canonical verification create durable replay intent. Missing, cross-tenant or
 substituted signer trust and wrong-device or correctly re-signed out-of-scope
 substitutions fail closed. Pin recording is exact-retry durable and refuses
-key overwrite or fingerprint rebinding, but initial pin provisioning,
-rotation distribution and compromise recovery remain unresolved.
+key overwrite or fingerprint rebinding. Revocation-aware version 2 pins add a
+strict monotonic revoked marker: exact revocation retries converge, unknown or
+conflicting key material cannot create or alter trust, re-recording the pin
+cannot unrevoke it, and valid version 1 pins upgrade with `revoked` false. A
+revoked signer cannot begin new work; already journaled identical work may
+reconcile only as exact evidence through `allow_new=False`, never as execution
+authority. Signed/authenticated revocation artifacts, their distribution,
+initial pin provisioning, rotation distribution and complete compromise
+recovery remain unresolved.
 In the disposable Linux laboratory only, a first-begin signed loopback-firewall
 package can be parsed against the exact registered policy and applied to real
 nftables state inside a new isolated network namespace; exact retry is not
@@ -118,7 +125,8 @@ reconciliation for work already journaled before interruption. A signed
 receipt is device-attributed evidence only, never independent proof of
 host state. Those primitives are not production keychain custody,
 hardware-backed or encrypted-at-rest storage, automatic network transport,
-renewal timing policy/timers, signer-pin provisioning/compromise recovery,
+renewal timing policy/timers, signer-pin provisioning/authenticated
+revocation distribution/compromise recovery,
 production dispatch/execution channels, truthful production executor outcome
 or receipt reconciliation, rollback or uninstall,
 independent verification, an installable agent or production execution

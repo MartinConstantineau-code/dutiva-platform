@@ -3,8 +3,8 @@
 No production command execution, network transport or service installation.
 POSIX private-directory journal, disposable device-key signing, crash-aware
 rotation/renewal retry state, local renewal schedule input and signed-command
-work-package verification/replay binding and local signer-trust pinning only in
-this module; the separate
+work-package verification/replay binding and local signer-trust pinning/revocation
+only in this module; the separate
 disposable Linux firewall laboratory performs confined kernel execution proof.
 Production keychain custody and Windows storage are not implemented. A signed
 receipt is a device-attributed report, never independent proof that a host
@@ -98,7 +98,8 @@ TIMESTAMP_TZ = re.compile(
 RENEWAL_STATE_VERSION = 'DUTIVA-SENTINEL-RENEWAL-STATE-V1'
 RECEIPT_STATE_VERSION = 'DUTIVA-SENTINEL-RECEIPT-STATE-V1'
 ENROLLMENT_SCHEDULE_VERSION = 'DUTIVA-SENTINEL-ENROLLMENT-SCHEDULE-V1'
-SIGNER_TRUST_VERSION = 'DUTIVA-SENTINEL-SIGNER-TRUST-V1'
+SIGNER_TRUST_VERSION = 'DUTIVA-SENTINEL-SIGNER-TRUST-V2'
+LEGACY_SIGNER_TRUST_VERSION = 'DUTIVA-SENTINEL-SIGNER-TRUST-V1'
 MAX_ENROLLMENT_SCHEDULE_BYTES = 2048
 MAX_SIGNER_TRUST_BYTES = 8192
 HEXEVEN = re.compile(r'(?:[0-9a-f]{2})*\Z')
@@ -278,6 +279,51 @@ def exact_hex(value, length):
             and HEXEVEN.fullmatch(value) is not None)
 
 
+def valid_legacy_signer_trust(state):
+    """Return True for the pre-revocation V1 signer-pin shape."""
+    if not isinstance(state, dict) or len(state) != 3:
+        return False
+    if state.get('version') != LEGACY_SIGNER_TRUST_VERSION:
+        return False
+    tenant = state.get('tenant_id')
+    signers = state.get('signers')
+    if (not isinstance(tenant, str) or not UUID.fullmatch(tenant)
+            or not isinstance(signers, list) or not 1 <= len(signers) <= 16):
+        return False
+    key_ids = set()
+    fingerprints = set()
+    for signer in signers:
+        if not isinstance(signer, dict) or len(signer) != 3:
+            return False
+        key_id = signer.get('key_id')
+        public_key = signer.get('public_key_hex')
+        fingerprint = signer.get('key_fingerprint')
+        if (not isinstance(key_id, str) or not IDENT.fullmatch(key_id)
+                or not isinstance(public_key, str) or not HEX64.fullmatch(public_key)
+                or not isinstance(fingerprint, str) or not HEX64.fullmatch(fingerprint)):
+            return False
+        if hashlib.sha256(bytes.fromhex(public_key)).hexdigest() != fingerprint:
+            return False
+        if key_id in key_ids or fingerprint in fingerprints:
+            return False
+        key_ids.add(key_id)
+        fingerprints.add(fingerprint)
+    return True
+
+
+def upgrade_signer_trust(state):
+    """Normalize a valid legacy signer-pin state to the revocation shape."""
+    if valid_signer_trust(state):
+        return state
+    if not valid_legacy_signer_trust(state):
+        return None
+    return {
+        'version': SIGNER_TRUST_VERSION,
+        'tenant_id': state['tenant_id'],
+        'signers': [dict(signer, revoked=False) for signer in state['signers']],
+    }
+
+
 def valid_signer_trust(state):
     """Return True only for exact local signer trust-anchor state."""
     if not isinstance(state, dict) or len(state) != 3:
@@ -292,7 +338,9 @@ def valid_signer_trust(state):
     key_ids = set()
     fingerprints = set()
     for signer in signers:
-        if not isinstance(signer, dict) or len(signer) != 3:
+        if not isinstance(signer, dict) or len(signer) != 4:
+            return False
+        if not isinstance(signer.get('revoked'), bool):
             return False
         key_id = signer.get('key_id')
         public_key = signer.get('public_key_hex')
@@ -1120,9 +1168,10 @@ class DeviceKey:
             state = json.loads(raw.decode('utf-8'))
         except (UnicodeDecodeError, json.JSONDecodeError):
             raise ValueError('signer trust state is malformed') from None
-        if not valid_signer_trust(state):
+        upgraded = upgrade_signer_trust(state)
+        if upgraded is None:
             raise ValueError('signer trust state is malformed')
-        return state
+        return upgraded
 
     @classmethod
     def _signer_trust_or_none(cls, path):
@@ -1171,6 +1220,7 @@ class DeviceKey:
             'key_id': key_id,
             'public_key_hex': public_key_hex,
             'key_fingerprint': key_fingerprint,
+            'revoked': False,
         }
         with private_lock(directory):
             clean_signer_trust_temporary_files(directory)
@@ -1183,7 +1233,11 @@ class DeviceKey:
                 signers = list(existing['signers'])
                 for signer in signers:
                     if signer['key_id'] == key_id:
-                        if signer == addition:
+                        if signer == addition or (
+                                signer['revoked']
+                                and signer['key_id'] == addition['key_id']
+                                and signer['public_key_hex'] == addition['public_key_hex']
+                                and signer['key_fingerprint'] == addition['key_fingerprint']):
                             return existing
                         raise RuntimeError('conflicting signer trust anchor')
                     if signer['key_fingerprint'] == key_fingerprint:
@@ -1192,6 +1246,60 @@ class DeviceKey:
                     raise RuntimeError('signer trust anchor limit reached')
                 signers.append(addition)
             signers.sort(key=lambda signer: signer['key_id'])
+            state = {
+                'version': SIGNER_TRUST_VERSION,
+                'tenant_id': organization,
+                'signers': signers,
+            }
+            raw = json.dumps(state, sort_keys=True, separators=(',', ':')).encode('ascii') + b'\n'
+            write_private_atomic(path, raw)
+            return state
+
+    @classmethod
+    def record_signer_revocation(
+        cls, directory, organization, key_id, public_key_hex, key_fingerprint,
+    ):
+        """Monotonically revoke one exact pinned signer or reconcile exact retry.
+
+        The revocation marker is durable inside this laboratory trust store and
+        cannot be cleared by re-recording the same pin. It is only the local
+        state primitive: the authorization evidence, distribution channel and
+        production recovery procedure that should trigger it remain unresolved.
+        Unknown pins return None rather than creating trust or authority.
+        """
+        directory = require_private_directory(directory)
+        if (not isinstance(organization, str) or not UUID.fullmatch(organization)
+                or not isinstance(key_id, str) or not IDENT.fullmatch(key_id)
+                or not isinstance(public_key_hex, str) or not HEX64.fullmatch(public_key_hex)
+                or not isinstance(key_fingerprint, str) or not HEX64.fullmatch(key_fingerprint)
+                or hashlib.sha256(bytes.fromhex(public_key_hex)).hexdigest() != key_fingerprint):
+            raise ValueError('invalid signer revocation')
+        path = directory / 'sentinel-managed-signer-trust'
+        with private_lock(directory):
+            clean_signer_trust_temporary_files(directory)
+            existing = cls._signer_trust_or_none(path)
+            if existing is None or existing['tenant_id'] != organization:
+                return None
+            signers = []
+            matched = False
+            conflict = False
+            for signer in existing['signers']:
+                updated = dict(signer)
+                if signer['key_id'] == key_id:
+                    if (signer['public_key_hex'] != public_key_hex
+                            or signer['key_fingerprint'] != key_fingerprint):
+                        conflict = True
+                    else:
+                        matched = True
+                        updated['revoked'] = True
+                signers.append(updated)
+            if conflict:
+                raise RuntimeError('conflicting signer revocation')
+            if not matched:
+                return None
+            prior = next(signer for signer in existing['signers'] if signer['key_id'] == key_id)
+            if prior['revoked']:
+                return existing
             state = {
                 'version': SIGNER_TRUST_VERSION,
                 'tenant_id': organization,
@@ -1261,7 +1369,7 @@ class DeviceKey:
                 return None
             return Journal(directory).begin_verified_command(
                 envelope, work['parameters_hex'], work['signature_hex'],
-                work['signer_public_key_hex'], now)
+                work['signer_public_key_hex'], now, allow_new=not signer['revoked'])
 
     @classmethod
     def commit_renewal(cls, directory, outcome):
@@ -1708,6 +1816,7 @@ class Journal:
 
     def begin_verified_command(
         self, envelope, parameters_hex, signature_hex, public_key_hex, now,
+        allow_new=True,
     ):
         """Persist durable intent for one verified command without reusing it.
 
@@ -1715,8 +1824,10 @@ class Journal:
         local intent; it is still not execution authorization. An `exact_retry`
         result only reports the already persisted state for the identical
         command and digest, so a caller can reconcile instead of executing a
-        duplicate. Altered reuse, unresolved concurrent work, lifecycle blocks
-        and every verification failure return None.
+        duplicate. `allow_new=False` permits only that exact reconciliation;
+        it never converts expired, revoked or otherwise withdrawn authority
+        into a new first begin. Altered reuse, unresolved concurrent work,
+        lifecycle blocks and every verification failure return None.
         """
         digest = verified_command_digest(
             envelope, parameters_hex, signature_hex, public_key_hex, now,
@@ -1739,6 +1850,8 @@ class Journal:
                     'command_id': command,
                     'command_digest': digest,
                 }
+            if not allow_new:
+                return None
             if (not isinstance(now, int) or isinstance(now, bool)
                     or abs(now) > MAX_SAFE_INTEGER
                     or now < int(envelope['issued_at']) or now >= int(envelope['expires_at'])):

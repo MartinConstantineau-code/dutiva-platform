@@ -872,6 +872,83 @@ class AgentTests(unittest.TestCase):
         begun = DeviceKey.accept_command_work(self.directory, work, 1100)
         self.assertEqual(begun['status'], 'begun')
 
+    def test_signer_revocation_is_exact_monotonic_and_blocks_new_work(self):
+        envelope, work = self.command_work_fixture()
+        self.record_command_schedule(envelope)
+        begun = DeviceKey.accept_command_work(self.directory, work, 1100)
+        self.assertEqual(begun['status'], 'begun')
+        self.assertTrue(self.journal.record_executor_outcome(
+            envelope['command_id'], begun['command_digest'], 'failed'))
+
+        key_id = envelope['key_id']
+        signer_public = work['signer_public_key_hex']
+        signer_fp = work['signer_key_fingerprint']
+        tenant = envelope['tenant_id']
+        revoked = DeviceKey.record_signer_revocation(
+            self.directory, tenant, key_id, signer_public, signer_fp)
+        self.assertIsNotNone(revoked)
+        self.assertEqual(len(revoked['signers']), 1)
+        self.assertTrue(revoked['signers'][0]['revoked'])
+        self.assertEqual(DeviceKey.record_signer_revocation(
+            self.directory, tenant, key_id, signer_public, signer_fp), revoked)
+        self.assertEqual(DeviceKey.record_signer_trust(
+            self.directory, tenant, key_id, signer_public, signer_fp), revoked)
+        self.assertTrue(DeviceKey.signer_trust(self.directory)['signers'][0]['revoked'])
+        self.assertIsNone(DeviceKey.record_signer_revocation(
+            self.directory, tenant, 'unknown-signer', signer_public, signer_fp))
+
+        other_public = Ed25519PrivateKey.from_private_bytes(bytes([23]) * 32).public_key().public_bytes_raw().hex()
+        other_fp = hashlib.sha256(bytes.fromhex(other_public)).hexdigest()
+        with self.assertRaises(RuntimeError):
+            DeviceKey.record_signer_revocation(
+                self.directory, tenant, key_id, other_public, other_fp)
+
+        second_envelope, second_payload, second_signature, second_public = signed_command(
+            b'second-command', command='00000000-0000-0000-0000-000000000110')
+        second_work = {
+            'envelope': second_envelope,
+            'signature_hex': second_signature,
+            'parameters_hex': second_payload,
+            'device_public_key_hex': work['device_public_key_hex'],
+            'device_key_fingerprint': work['device_key_fingerprint'],
+            'signer_public_key_hex': second_public,
+            'signer_key_fingerprint': hashlib.sha256(bytes.fromhex(second_public)).hexdigest(),
+        }
+        self.assertEqual(second_public, signer_public)
+        self.assertIsNone(DeviceKey.accept_command_work(self.directory, second_work, 1100))
+        self.assertIsNone(Journal(self.directory).state(second_envelope['command_id']))
+        exact_retry = DeviceKey.accept_command_work(self.directory, work, 1100)
+        self.assertEqual(exact_retry['status'], 'exact_retry')
+        self.assertEqual(exact_retry['state'], 'failed')
+        self.assertEqual(exact_retry['command_digest'], begun['command_digest'])
+
+    def test_legacy_signer_pin_upgrades_and_then_revokes(self):
+        envelope, work = self.command_work_fixture()
+        self.record_command_schedule(envelope)
+        trust_path = self.directory / 'sentinel-managed-signer-trust'
+        current = json.loads(trust_path.read_text(encoding='utf-8'))
+        legacy = {
+            'version': 'DUTIVA-SENTINEL-SIGNER-TRUST-V1',
+            'tenant_id': current['tenant_id'],
+            'signers': [{
+                'key_id': current['signers'][0]['key_id'],
+                'public_key_hex': current['signers'][0]['public_key_hex'],
+                'key_fingerprint': current['signers'][0]['key_fingerprint'],
+            }],
+        }
+        trust_path.write_text(json.dumps(legacy, sort_keys=True, separators=(',', ':')) + '\n', encoding='utf-8')
+        trust_path.chmod(0o600)
+        upgraded = DeviceKey.signer_trust(self.directory)
+        self.assertEqual(upgraded['version'], 'DUTIVA-SENTINEL-SIGNER-TRUST-V2')
+        self.assertFalse(upgraded['signers'][0]['revoked'])
+        revoked = DeviceKey.record_signer_revocation(
+            self.directory, envelope['tenant_id'], envelope['key_id'],
+            work['signer_public_key_hex'], work['signer_key_fingerprint'])
+        self.assertTrue(revoked['signers'][0]['revoked'])
+        persisted = json.loads(trust_path.read_text(encoding='utf-8'))
+        self.assertEqual(persisted['version'], 'DUTIVA-SENTINEL-SIGNER-TRUST-V2')
+        self.assertTrue(persisted['signers'][0]['revoked'])
+
     def test_command_work_binds_enrollment_device_and_replay_state(self):
         envelope, work = self.command_work_fixture()
         self.record_command_schedule(envelope)

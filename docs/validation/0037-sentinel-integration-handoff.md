@@ -2139,6 +2139,19 @@ provisioning authority, rotation distribution, signer compromise recovery,
 production transport/custody/execution, independent verification and release
 approval remain open.
 
+## 2026-12-20 local signer revocation
+
+Validation 0129 adds the disposable agent's monotonic local signer-revocation
+primitive. Revocation-aware version 2 pin state keeps exact tenant/key/public-
+key/fingerprint bindings, upgrades valid version 1 pins, refuses conflicting
+key material and has no unrevoke operation. Re-recording an exact revoked pin
+cannot clear the marker. A revoked signer cannot begin new command work, but
+already journaled identical work can still reconcile as exact evidence with
+`allow_new=False`; that reconciliation is not execution authority. This is not
+a signed revocation artifact, compromise-detection proof, distribution channel,
+pin replacement procedure, production custody/transport/execution or release
+approval.
+
 ## Gate A — repositories and runners
 
 Obtain backend Developer access with permission to create a branch and MR,
@@ -2159,7 +2172,7 @@ bash tool/sentinel_validate.sh rust
 bash tool/sentinel_validate.sh native
 ```
 
-The last command must pass all twelve current tests, not skip any. Run normal
+The last command must pass every current test, not skip any. Run normal
 platform gates too (Rust, Dart, docs, bindings, assistant and wording).
 A green fixture run does not permit native release.
 
@@ -2314,7 +2327,9 @@ outcomes, durable signed receipt exact retry, nonterminal-to-terminal receipt
 progression and post-rotation exact receipt reconciliation. Validation 0127
 adds signed-work interruption recovery and power-loss-model truthfulness in
 the disposable namespace. Validation 0128 adds local tenant-scoped signer-pin
-enforcement for command-work acceptance. They do not
+enforcement for command-work acceptance, and validation 0129 adds monotonic
+local signer revocation while preserving exact evidence reconciliation without
+new execution authority. They do not
 complete production/installable custody integration, automatic transport or
 renewal scheduling policy/timers, production dispatch/execution channels,
 rollback/uninstall, signer-pin provisioning/compromise recovery, independent
