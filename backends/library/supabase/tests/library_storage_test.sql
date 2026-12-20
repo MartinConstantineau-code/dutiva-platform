@@ -20,6 +20,7 @@
 \ir ../migrations/20261218010000_library_auth_erasure.sql
 \ir ../migrations/20261219000000_library_device_revocation.sql
 \ir ../migrations/20261219010000_library_generation_deletion.sql
+\ir ../migrations/20261219020000_library_upload_quota_reservation.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -39,10 +40,12 @@ end $$;
 
 insert into auth.users values
   ('00000000-0000-0000-0000-000000000001', 'ada@example.test'),
-  ('00000000-0000-0000-0000-000000000002', 'eve@example.test');
+  ('00000000-0000-0000-0000-000000000002', 'eve@example.test'),
+  ('00000000-0000-0000-0000-000000000003', 'carol@example.test');
 insert into public.shelf_accounts(user_id) values
   ('00000000-0000-0000-0000-000000000001'),
-  ('00000000-0000-0000-0000-000000000002');
+  ('00000000-0000-0000-0000-000000000002'),
+  ('00000000-0000-0000-0000-000000000003');
 
 -- Opening is small and exact-retry safe; chunk rows are added separately so
 -- even a worst-case shelf@2 import never needs one huge member request.
@@ -314,6 +317,130 @@ select pg_temp.eq((select count(*) from public.shelf_object_deletions
 select pg_temp.eq(pg_temp.refused(
   'select public.shelf_prepare_item_chunk_deletion(''00000000-0000-0000-0000-000000000001'', ''00000000-0000-0000-0000-000000000299'')',
   'P0001'), 'refused', 'missing item deletion is not falsely successful');
+
+-- Open first-upload reservations count toward the same allowance before a
+-- signed PUT can land. Eve is 43 bytes below the cap: one new 43-byte chunk
+-- exactly fills it, while any additional new chunk must stop before object
+-- upload. Exact retry and already-ledgered deduplication remain allowed.
+update public.shelf_usage set stored_bytes = 4999999957
+where user_id = '00000000-0000-0000-0000-000000000002';
+create temporary table quota_open(manifest_id uuid);
+insert into quota_open
+select public.shelf_open_upload(
+  '00000000-0000-0000-0000-000000000002',
+  '00000000-0000-0000-0000-000000000910',
+  '00000000-0000-0000-0000-000000000210',
+  2, 86);
+select pg_temp.eq(pg_temp.refused(
+  'select public.shelf_add_manifest_chunks(''00000000-0000-0000-0000-000000000002'', (select manifest_id from quota_open), jsonb_build_array(jsonb_build_object(''chunkId'', repeat(''0'', 64), ''sealedBytes'', 43), jsonb_build_object(''chunkId'', repeat(''2'', 64), ''sealedBytes'', 43)))',
+  'P0001'), 'refused', 'declaring new chunks beyond the remaining allowance fails before signing');
+select pg_temp.eq((
+  select public.shelf_add_manifest_chunks(
+    '00000000-0000-0000-0000-000000000002',
+    (select manifest_id from quota_open),
+    jsonb_build_array(jsonb_build_object('chunkId', repeat('0', 64), 'sealedBytes', 43)))
+), 1::integer, 'one new chunk that exactly fills the allowance can be declared');
+select pg_temp.eq(pg_temp.refused(
+  'select public.shelf_add_manifest_chunks(''00000000-0000-0000-0000-000000000002'', (select manifest_id from quota_open), jsonb_build_array(jsonb_build_object(''chunkId'', repeat(''2'', 64), ''sealedBytes'', 43)))',
+  'P0001'), 'refused', 'a second new chunk cannot be declared past the allowance');
+select pg_temp.eq((
+  select public.shelf_add_manifest_chunks(
+    '00000000-0000-0000-0000-000000000002',
+    (select manifest_id from quota_open),
+    jsonb_build_array(jsonb_build_object('chunkId', repeat('0', 64), 'sealedBytes', 43)))
+), 0::integer, 'exact declaration retry remains idempotent at the allowance boundary');
+select pg_temp.eq(public.shelf_mark_chunk_sign(
+  '00000000-0000-0000-0000-000000000002',
+  (select manifest_id from quota_open), repeat('0', 64)
+), 43::bigint, 'a chunk that exactly fills the allowance can be signed');
+select pg_temp.eq(public.shelf_mark_chunk_sign(
+  '00000000-0000-0000-0000-000000000002',
+  (select manifest_id from quota_open), repeat('0', 64)
+), 43::bigint, 'exact signing retry remains allowed at the allowance boundary');
+create temporary table quota_dedupe_open(manifest_id uuid);
+insert into quota_dedupe_open
+select public.shelf_open_upload(
+  '00000000-0000-0000-0000-000000000002',
+  '00000000-0000-0000-0000-000000000911',
+  '00000000-0000-0000-0000-000000000211',
+  1, 43);
+select pg_temp.eq((
+  select public.shelf_add_manifest_chunks(
+    '00000000-0000-0000-0000-000000000002',
+    (select manifest_id from quota_dedupe_open),
+    jsonb_build_array(jsonb_build_object('chunkId', repeat('0', 64), 'sealedBytes', 43)))
+), 1::integer, 'the same unledgered chunk in a second open upload does not reserve twice');
+select pg_temp.eq(public.shelf_mark_chunk_sign(
+  '00000000-0000-0000-0000-000000000002',
+  (select manifest_id from quota_dedupe_open), repeat('0', 64)
+), 43::bigint, 'the shared unledgered chunk can sign in either upload without double reservation');
+select public.shelf_complete_chunk(
+  '00000000-0000-0000-0000-000000000002',
+  (select manifest_id from quota_open), repeat('0', 64), 43);
+select pg_temp.eq((select stored_bytes from public.shelf_usage
+  where user_id = '00000000-0000-0000-0000-000000000002'), 5000000000::bigint,
+  'the completed reservation becomes exact ledgered usage');
+select public.shelf_complete_chunk(
+  '00000000-0000-0000-0000-000000000002',
+  (select manifest_id from quota_dedupe_open), repeat('0', 64), 43);
+select public.shelf_commit_manifest(
+  '00000000-0000-0000-0000-000000000002',
+  (select manifest_id from quota_dedupe_open));
+select pg_temp.eq((select stored_bytes from public.shelf_usage
+  where user_id = '00000000-0000-0000-0000-000000000002'), 5000000000::bigint,
+  'dedupe at a full allowance adds no stored bytes');
+create temporary table quota_over_open(manifest_id uuid);
+insert into quota_over_open
+select public.shelf_open_upload(
+  '00000000-0000-0000-0000-000000000002',
+  '00000000-0000-0000-0000-000000000912',
+  '00000000-0000-0000-0000-000000000212',
+  1, 43);
+select pg_temp.eq(pg_temp.refused(
+  'select public.shelf_add_manifest_chunks(''00000000-0000-0000-0000-000000000002'', (select manifest_id from quota_over_open), jsonb_build_array(jsonb_build_object(''chunkId'', repeat(''2'', 64), ''sealedBytes'', 43)))',
+  'P0001'), 'refused', 'a new chunk cannot be declared once the allowance is full');
+
+-- Expired rows still in open state are conservative reservations until the
+-- lifecycle boundary aborts them; after abortion the allowance is reusable.
+update public.shelf_usage set stored_bytes = 4999999957
+where user_id = '00000000-0000-0000-0000-000000000003';
+create temporary table quota_expired_open(manifest_id uuid);
+insert into quota_expired_open
+select public.shelf_open_upload(
+  '00000000-0000-0000-0000-000000000003',
+  '00000000-0000-0000-0000-000000000920',
+  '00000000-0000-0000-0000-000000000220',
+  1, 43);
+select pg_temp.eq((
+  select public.shelf_add_manifest_chunks(
+    '00000000-0000-0000-0000-000000000003',
+    (select manifest_id from quota_expired_open),
+    jsonb_build_array(jsonb_build_object('chunkId', repeat('2', 64), 'sealedBytes', 43)))
+), 1::integer, 'an upload can exactly reserve the remaining allowance before expiry');
+update public.shelf_manifests
+set created_at = now() - interval '2 days', expires_at = now() - interval '1 minute'
+where user_id = '00000000-0000-0000-0000-000000000003'
+  and manifest_id = (select manifest_id from quota_expired_open);
+create temporary table quota_after_expired_open(manifest_id uuid);
+insert into quota_after_expired_open
+select public.shelf_open_upload(
+  '00000000-0000-0000-0000-000000000003',
+  '00000000-0000-0000-0000-000000000921',
+  '00000000-0000-0000-0000-000000000221',
+  1, 43);
+select pg_temp.eq(pg_temp.refused(
+  'select public.shelf_add_manifest_chunks(''00000000-0000-0000-0000-000000000003'', (select manifest_id from quota_after_expired_open), jsonb_build_array(jsonb_build_object(''chunkId'', repeat(''3'', 64), ''sealedBytes'', 43)))',
+  'P0001'), 'refused', 'an expired open row remains a conservative reservation before lifecycle abortion');
+select pg_temp.eq(public.shelf_prepare_expired_upload(
+  '00000000-0000-0000-0000-000000000003',
+  (select manifest_id from quota_expired_open)
+), 1, 'expired lifecycle preparation aborts the open upload');
+select pg_temp.eq((
+  select public.shelf_add_manifest_chunks(
+    '00000000-0000-0000-0000-000000000003',
+    (select manifest_id from quota_after_expired_open),
+    jsonb_build_array(jsonb_build_object('chunkId', repeat('3', 64), 'sealedBytes', 43)))
+), 1::integer, 'aborting the expired upload releases its reservation');
 
 -- Fixed distributed ceilings are exact. The first 60 open requests pass and
 -- the 61st inside the same hour is refused.

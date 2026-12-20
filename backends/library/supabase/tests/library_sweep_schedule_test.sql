@@ -23,6 +23,7 @@
 \ir ../migrations/20261218010000_library_auth_erasure.sql
 \ir ../migrations/20261219000000_library_device_revocation.sql
 \ir ../migrations/20261219010000_library_generation_deletion.sql
+\ir ../migrations/20261219020000_library_upload_quota_reservation.sql
 -- Reapplication is part of the migration-runner rollback contract.
 \ir ../migrations/20261217090000_library_sweep_schedule.sql
 

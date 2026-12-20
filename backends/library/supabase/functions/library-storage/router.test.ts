@@ -255,6 +255,38 @@ Deno.test('sign_upload refuses a chunk already entering deletion before issuing 
   assertEquals(calls.length, 0)
 })
 
+Deno.test('add_chunks surfaces reservation quota refusal before object signing', async () => {
+  const { deps, backend } = harness()
+  backend.rpcErrors['shelf_add_manifest_chunks'] = new RpcError('quota_exceeded')
+  const res = await handle(
+    request({
+      action: 'add_chunks',
+      manifestId: MANIFEST,
+      chunks: [{ chunkId: CHUNK_A, sealedBytes: 100 }],
+    }),
+    deps,
+  )
+  assertEquals(res.status, 409)
+  assertEquals(await errorOf(res), 'quota_exceeded')
+})
+
+Deno.test('sign_upload surfaces reservation quota refusal without issuing a URL', async () => {
+  const { deps, backend, calls } = harness()
+  backend.manifests.set(`${USER}:${MANIFEST}`, manifest())
+  backend.manifestChunks.set(`${USER}:${MANIFEST}:${CHUNK_A}`, {
+    chunk_id: CHUNK_A,
+    sealed_bytes: 100,
+  })
+  backend.rpcErrors['shelf_mark_chunk_sign'] = new RpcError('quota_exceeded')
+  const res = await handle(
+    request({ action: 'sign_upload', manifestId: MANIFEST, chunkId: CHUNK_A }),
+    deps,
+  )
+  assertEquals(res.status, 409)
+  assertEquals(await errorOf(res), 'quota_exceeded')
+  assertEquals(calls.length, 0)
+})
+
 Deno.test('upload signing distinguishes closed and expired manifests truthfully', async () => {
   for (
     const [state, expected] of [['committed', 'manifest_not_open'], [

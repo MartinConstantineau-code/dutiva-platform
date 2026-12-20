@@ -635,6 +635,75 @@ def main():
             get_status, got, _ = object_request("GET", download["url"])
             assert get_status == 200 and got == ciphertexts[chunk_a], (get_status, len(got))
 
+            # The same allowance boundary is enforced before an object-capability
+            # is issued, not merely when a completed chunk reaches the ledger.
+            # Disposable SQL setup moves only the usage gauge; the endpoint and
+            # database enforce the real reservation path. The gauge is restored
+            # from the ledger before unrelated lifecycle evidence continues.
+            quota_chunk = "6" * 64
+            quota_op = "00000000-0000-0000-0000-000000000412"
+            quota_item = "00000000-0000-0000-0000-000000000213"
+            psql_execute(pg_port, f"""
+              update public.shelf_usage set stored_bytes = 4999999957
+              where user_id = '{user}';
+            """)
+            status, quota_opened = edge_request(
+                "open_upload", member, opId=quota_op, itemId=quota_item,
+                expectedChunks=1, totalSealedBytes=43,
+            )
+            assert status == 200 and quota_opened["ok"], (status, quota_opened)
+            quota_manifest = quota_opened["manifestId"]
+            status, quota_added = edge_request(
+                "add_chunks", member, manifestId=quota_manifest,
+                chunks=[{"chunkId": quota_chunk, "sealedBytes": 43}],
+            )
+            assert status == 200 and quota_added["inserted"] == 1, (status, quota_added)
+            psql_execute(pg_port, f"""
+              update public.shelf_usage set stored_bytes = 5000000000
+              where user_id = '{user}';
+            """)
+            status, quota_signed = edge_request(
+                "sign_upload", member, manifestId=quota_manifest, chunkId=quota_chunk,
+            )
+            assert (status, quota_signed.get("error")) == (409, "quota_exceeded"), (status, quota_signed)
+            quota_key = f"/library-live/owner/{user}/chunks/{quota_chunk}"
+            assert quota_key not in ObjectStore.objects, "quota-refused upload landed an object"
+
+            psql_execute(pg_port, f"""
+              update public.shelf_manifests
+              set state = 'aborted', aborted_at = now()
+              where user_id = '{user}' and manifest_id = '{quota_manifest}';
+            """)
+            over_chunk = "e" * 64
+            status, over_opened = edge_request(
+                "open_upload", member,
+                opId="00000000-0000-0000-0000-000000000413",
+                itemId="00000000-0000-0000-0000-000000000214",
+                expectedChunks=1, totalSealedBytes=43,
+            )
+            assert status == 200 and over_opened["ok"], (status, over_opened)
+            status, over_added = edge_request(
+                "add_chunks", member, manifestId=over_opened["manifestId"],
+                chunks=[{"chunkId": over_chunk, "sealedBytes": 43}],
+            )
+            assert (status, over_added.get("error")) == (409, "quota_exceeded"), (status, over_added)
+            over_rows = int(psql_scalar(pg_port, f"""
+              select count(*) from public.shelf_manifest_chunks
+              where user_id = '{user}' and manifest_id = '{over_opened["manifestId"]}'
+            """))
+            assert over_rows == 0, "quota-refused declaration was partially committed"
+            psql_execute(pg_port, f"""
+              delete from public.shelf_manifests
+              where user_id = '{user}' and manifest_id in ('{quota_manifest}', '{over_opened["manifestId"]}');
+              update public.shelf_usage usage
+              set stored_bytes = coalesce((
+                select sum(ledger.sealed_bytes) from public.shelf_chunks ledger
+                where ledger.user_id = usage.user_id
+              ), 0)
+              where usage.user_id = '{user}';
+            """)
+            print("LIBRARY LIVE UPLOAD QUOTA PASSED")
+
             # Hosted recompaction uses a rewrite-specific object generation. The
             # backend-check chunk is live-referenced here, rewritten from 100 to
             # 43 bytes through the member endpoint, and then downloaded through

@@ -226,9 +226,10 @@ Production evidence still requires the exact B2 rule and browser preflight above
 
 ADR-0028 requires legal review before launch covering what a provider of private encrypted storage
 must do in Canada, including mandatory reporting. That review must also consider the B2 versioning
-and one-day hidden-version lifecycle boundary above. The allowance and any paid-plan launch remain
-open until real provider costs are known; do not invent pricing or claim a saving not supported by
-measurements.
+and one-day hidden-version lifecycle boundary above. Server-side enforcement of the fixed 5 GB
+synced allowance is implemented and locally validated, including open-upload reservations before
+signed PUTs. The commercial allowance/plan decision remains open until real provider costs are
+known; do not invent pricing or claim a saving not supported by measurements.
 
 ## Current non-goals
 

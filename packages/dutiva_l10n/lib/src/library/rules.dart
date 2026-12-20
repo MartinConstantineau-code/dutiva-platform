@@ -176,6 +176,10 @@ abstract final class LibraryRules {
       'Le serveur a demandé de ralentir — réessayez dans un moment.',
     ), // [FR self-authored]
     'no_space': Msg('The server is full.', 'Le serveur est plein.'), // [FR self-authored]
+    'quota_exceeded': Msg(
+      'Your synced library is full. Keep this file on this device only, or try again after synced storage is freed.',
+      'Votre bibliothèque synchronisée est pleine. Gardez ce fichier seulement sur cet appareil, ou réessayez lorsque de l’espace synchronisé sera libéré.',
+    ), // [FR self-authored]
     'different_account': Msg(
       'This library belongs to another Dutiva account. Nothing was erased or changed.',
       'Cette bibliothèque appartient à un autre compte Dutiva. Rien n’a été effacé ni modifié.',

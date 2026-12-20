@@ -164,6 +164,17 @@ removal.
 - `server_misconfigured` (500), `storage_unavailable` (503), `storage_write_failed` (503),
   `deletion_incomplete` (503), `erasure_incomplete` (503)
 
+## Upload allowance admission
+
+The fixed decimal 5 GB allowance is enforced before object upload as well as at ledger completion.
+`add_chunks` inserts a batch transactionally, then reserves every unledgered declared chunk in the
+member's open uploads once per plaintext chunk id. `sign_upload` re-checks the same total immediately
+before marking signed-PUT evidence. If ledgered bytes plus reservations exceed the allowance, both
+paths fail with `quota_exceeded` and no signed URL is issued. Already-ledgered chunks add no
+reservation, so hosted deduplication remains available at a full allowance. Reservations are
+conservative while an upload remains `open` (including an expired row awaiting lifecycle abort),
+move into usage when completion ledgering succeeds, and end when the upload is committed or aborted.
+
 ## Fixed hourly abuse ceilings
 
 Per member: 60 open uploads, 600 chunk batches, 5,000 upload signatures, 5,000 completions, 5,000

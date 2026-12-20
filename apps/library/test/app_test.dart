@@ -1628,6 +1628,14 @@ void main() {
     });
   });
 
+  test('a full hosted allowance is worded without promising instant cleanup', () {
+    final words = failureWords(const Failure(kind: FailureKind.rejected, code: 'quota_exceeded'));
+    expect(words.en, contains('synced library is full'));
+    expect(words.en, contains('on this device only'));
+    expect(words.fr, contains('bibliothèque synchronisée est pleine'));
+    expect(words.fr, contains('seulement sur cet appareil'));
+  });
+
   test('a different hosted account is refused without threatening this library', () {
     final words = failureWords(
       const Failure(kind: FailureKind.rejected, code: 'different_account'),

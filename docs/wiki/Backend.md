@@ -201,6 +201,17 @@ first uploads cannot race the canonical object across open upload manifests;
 same-length concurrent first uploads may share it because the plaintext chunk id
 and accounting length agree. Obsolete canonical duplicates left by an upload
 that raced a rewrite are object-only cleanup, never logical chunk deletion.
+First-upload admission also reserves quota before a signed PUT exists. Under the
+per-member database lock, an unledgered chunk declared in any still-open upload
+reserves its sealed bytes once per plaintext chunk id; declaration and the final
+pre-signing RPC fail with `quota_exceeded` when ledgered bytes plus those
+reservations exceed the fixed decimal 5 GB allowance. Already-ledgered chunks
+reserve nothing because hosted deduplication adds no bytes. A completing chunk
+moves exactly from reservation into ledgered usage, exact retry of an already
+admitted declaration inserts nothing, and committed or aborted uploads no longer
+reserve unfinished bytes. Expired uploads that still have state `open` remain a
+conservative reservation until the lifecycle worker aborts them; that can delay
+reuse, never permit excess synced storage.
 The core client writes a hosted rewrite operation id and exact replacement
 ciphertext into its encrypted vault before first network use. It creates a
 rewrite only after a clean admitted item gives the server a live reference,
