@@ -97,6 +97,17 @@ window.seedDone = dutivaVault({product})
             self.end_headers()
             self.wfile.write(body)
             return
+        if self.path == "/blank":
+            body = b"""<!doctype html>
+<script src="/app/vault_store.js"></script>
+<script>window.blankReady = true;</script>
+"""
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         super().do_GET()
 
     def send_error(self, code, message=None, explain=None):
@@ -180,6 +191,94 @@ def vault_summary(page, product):
     )
 
 
+def vault_hash(page, product):
+    return page.evaluate(
+        """async (name) => {
+            const bytes = await dutivaVault(name).load();
+            if (!bytes) return null;
+            const digest = await crypto.subtle.digest('SHA-256', bytes);
+            return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+        }""",
+        product,
+    )
+
+
+def delete_key_record(page, product):
+    page.evaluate(
+        """async (name) => {
+            const db = await new Promise((resolve, reject) => {
+                const open = indexedDB.open('dutiva-' + name, 1);
+                open.onupgradeneeded = () => open.result.createObjectStore('keys');
+                open.onsuccess = () => resolve(open.result);
+                open.onerror = () => reject(open.error);
+            });
+            try {
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction('keys', 'readwrite');
+                    tx.objectStore('keys').delete('db');
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                    tx.onabort = () => reject(tx.error);
+                });
+            } finally {
+                db.close();
+            }
+        }""",
+        product,
+    )
+
+
+def write_malformed_key_record(page, product):
+    page.evaluate(
+        """async (name) => {
+            const db = await new Promise((resolve, reject) => {
+                const open = indexedDB.open('dutiva-' + name, 1);
+                open.onupgradeneeded = () => open.result.createObjectStore('keys');
+                open.onsuccess = () => resolve(open.result);
+                open.onerror = () => reject(open.error);
+            });
+            try {
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction('keys', 'readwrite');
+                    tx.objectStore('keys').put({
+                        iv: new Uint8Array(12),
+                        data: new Uint8Array(16)
+                    }, 'db');
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                    tx.onabort = () => reject(tx.error);
+                });
+            } finally {
+                db.close();
+            }
+        }""",
+        product,
+    )
+
+
+def remove_vault_file(page, product):
+    page.evaluate(
+        """async (name) => {
+            const dir = await navigator.storage.getDirectory();
+            await dir.removeEntry(name + '.vault');
+        }""",
+        product,
+    )
+
+
+def wait_for_key(page, product, timeout=45):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            fingerprint = key_fingerprint(page, product)
+            if fingerprint is not None:
+                return fingerprint
+        except Exception:
+            pass
+        time.sleep(0.2)
+    raise AssertionError(f"{product}: no wrapping-key record appeared")
+
+
 def install_remove_failure(page):
     page.evaluate(
         """(() => {
@@ -245,12 +344,162 @@ def wait_for_replacement_vault(page, product, timeout=45):
     raise AssertionError(f"{product}: no valid replacement vault after confirmed reset; last={last!r}")
 
 
+def wait_for_changed_vault(page, product, previous_hash, timeout=45):
+    deadline = time.monotonic() + timeout
+    last = None
+    while time.monotonic() < deadline:
+        try:
+            last = vault_summary(page, product)
+            if (
+                last is not None
+                and last["length"] > 100
+                and vault_hash(page, product) != previous_hash
+            ):
+                return last
+        except Exception:
+            # The reset reload can replace the execution context while polling.
+            pass
+        time.sleep(0.2)
+    raise AssertionError(f"{product}: no changed replacement vault after confirmed reset; last={last!r}")
+
+
+def confirm_start_fresh(page, copy):
+    page.get_by_role("button", name=copy["start"], exact=True).click()
+    page.get_by_text(copy["body"]).wait_for(timeout=10000)
+    page.get_by_role("button", name=copy["start"], exact=True).last.click()
+
+
 class CrossProductBrowserRecoveryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.playwright = sync_playwright().start()
         cls.addClassCleanup(cls.playwright.stop)
 
+    def test_historical_partial_vault_states_fail_closed(self):
+        # Wellness uses exactly the shared vault key named after the product.
+        # Library is not a substitute for this generic drill: its product key
+        # is derived from the separate `library-items` key, while the vault's
+        # own key is only legacy migration input.
+        product = "wellness"
+        covered = []
+        for browser_name in ("chromium", "firefox", "webkit"):
+            copy = BROWSER_COPY[browser_name]
+            with self.subTest(browser=browser_name, product=product):
+                profile = tempfile.TemporaryDirectory()
+                self.addCleanup(profile.cleanup)
+                contexts = []
+
+                def close_contexts():
+                    for context in contexts:
+                        try:
+                            context.close()
+                        except Exception:
+                            pass
+
+                self.addCleanup(close_contexts)
+
+                def reopen_context():
+                    if contexts:
+                        try:
+                            contexts[-1].close()
+                        except Exception:
+                            pass
+                    context = getattr(self.playwright, browser_name).launch_persistent_context(
+                        profile.name,
+                        locale=BROWSER_LOCALE[browser_name],
+                    )
+                    contexts.append(context)
+                    return context.pages[0] if context.pages else context.new_page()
+
+                page = reopen_context()
+                server = serve(product)
+                try:
+                    base = f"http://127.0.0.1:{server.server_port}"
+                    page.goto(base + "/app/", wait_until="domcontentloaded")
+                    page.get_by_text(copy["ready"][product]).wait_for(timeout=45000)
+                    initial = wait_for_replacement_vault(page, product)
+                    initial_hash = vault_hash(page, product)
+                    initial_key = wait_for_key(page, product)
+                    self.assertGreater(initial["length"], 100)
+                    self.assertNotEqual(
+                        bytes(initial["prefix"]), b"SQLite format 3\x00",
+                        "the initial vault must be SQLCipher ciphertext, not plaintext SQLite",
+                    )
+
+                    # Historical shape: valid ciphertext remains, but its key record is gone.
+                    # Key loss is a browser-restart shape; closing the context also keeps
+                    # the drill independent of the open window's Web Lock and workers.
+                    page = reopen_context()
+                    page.goto(base + "/blank", wait_until="domcontentloaded")
+                    self.assertTrue(page.evaluate("window.blankReady"))
+                    delete_key_record(page, product)
+                    self.assertIsNone(key_fingerprint(page, product))
+                    page.goto(base + "/app/", wait_until="domcontentloaded")
+                    page.get_by_text(copy["error"]).wait_for(timeout=45000)
+                    self.assertEqual(
+                        vault_hash(page, product),
+                        initial_hash,
+                        "a valid vault whose key is missing must be preserved byte-for-byte",
+                    )
+                    replacement_key = key_fingerprint(page, product)
+                    self.assertIsNotNone(replacement_key)
+                    self.assertNotEqual(replacement_key, initial_key)
+                    confirm_start_fresh(page, copy)
+                    replacement = wait_for_changed_vault(page, product, initial_hash)
+                    self.assertGreater(replacement["length"], 100)
+                    page.get_by_text(copy["ready"][product]).wait_for(timeout=45000)
+                    covered.append((browser_name, "missing-key"))
+                    print(f"browser historical partial covered: {browser_name}/missing-key")
+
+                    # Historical shape: a valid key remains, but the vault file is gone.
+                    retained_key = wait_for_key(page, product)
+                    page = reopen_context()
+                    page.goto(base + "/blank", wait_until="domcontentloaded")
+                    self.assertTrue(page.evaluate("window.blankReady"))
+                    remove_vault_file(page, product)
+                    self.assertIsNone(vault_bytes(page, product))
+                    page.goto(base + "/app/", wait_until="domcontentloaded")
+                    page.get_by_text(copy["ready"][product]).wait_for(timeout=45000)
+                    # Whether this shape also needs a non-destructive missing-copy
+                    # warning is a product/UX decision outside this drill. It must
+                    # never become destructive vault recovery.
+                    self.assertEqual(
+                        page.get_by_role("button", name=copy["start"], exact=True).count(),
+                        0,
+                        "a missing vault file alone must not offer destructive recovery",
+                    )
+                    self.assertEqual(
+                        key_fingerprint(page, product),
+                        retained_key,
+                        "a missing vault file must not rotate or erase the surviving key",
+                    )
+                    self.assertGreater(wait_for_replacement_vault(page, product)["length"], 100)
+                    covered.append((browser_name, "missing-vault"))
+                    print(f"browser historical partial covered: {browser_name}/missing-vault")
+
+                    # Historical shape: valid ciphertext remains with a malformed key record.
+                    valid_hash = vault_hash(page, product)
+                    page = reopen_context()
+                    page.goto(base + "/blank", wait_until="domcontentloaded")
+                    self.assertTrue(page.evaluate("window.blankReady"))
+                    write_malformed_key_record(page, product)
+                    page.goto(base + "/app/", wait_until="domcontentloaded")
+                    page.get_by_text(copy["error"]).wait_for(timeout=45000)
+                    self.assertEqual(
+                        vault_hash(page, product),
+                        valid_hash,
+                        "a valid vault whose key record is malformed must be preserved byte-for-byte",
+                    )
+                    confirm_start_fresh(page, copy)
+                    replacement = wait_for_changed_vault(page, product, valid_hash)
+                    self.assertGreater(replacement["length"], 100)
+                    page.get_by_text(copy["ready"][product]).wait_for(timeout=45000)
+                    covered.append((browser_name, "malformed-key"))
+                    print(f"browser historical partial covered: {browser_name}/malformed-key")
+                finally:
+                    stop_server(server)
+        self.assertEqual(len(covered), 9)
+        print(f"browser historical partial coverage count: {len(covered)}")
 
     def test_partial_erasure_retry_recovers(self):
         product = "library"

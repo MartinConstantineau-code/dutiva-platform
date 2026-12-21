@@ -235,6 +235,17 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('the partial-erasure drill must first remove the vault file', matrix)
         self.assertIn('a failed key deletion must preserve the wrapping-key record', matrix)
         self.assertIn('browser partial erasure coverage count', matrix)
+        self.assertIn('test_historical_partial_vault_states_fail_closed', matrix)
+        self.assertIn('product = "wellness"', matrix)
+        self.assertIn('library-items', matrix)
+        self.assertRegex(matrix, r'(?m)^[ \t]+delete_key_record\(page, product\)$')
+        self.assertRegex(matrix, r'(?m)^[ \t]+remove_vault_file\(page, product\)$')
+        self.assertRegex(matrix, r'(?m)^[ \t]+write_malformed_key_record\(page, product\)$')
+        self.assertRegex(matrix, r'(?m)^[ \t]+confirm_start_fresh\(page, copy\)$')
+        self.assertIn('a valid vault whose key is missing must be preserved byte-for-byte', matrix)
+        self.assertIn('a missing vault file must not rotate or erase the surviving key', matrix)
+        self.assertIn('a valid vault whose key record is malformed must be preserved byte-for-byte', matrix)
+        self.assertIn('browser historical partial coverage count', matrix)
 
     def test_invest_postgrest_entrypoint_executes_export_authentication_contract(self):
         backend = (ROOT / 'tool' / 'backend_checks_local.sh').read_text()

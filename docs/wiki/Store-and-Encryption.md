@@ -213,10 +213,20 @@ bytes and wrapping key must remain exact, and an unforced retry must then
 complete recovery. A separate partial-erasure drill lets vault-file removal
 succeed, forces IndexedDB key deletion to fail, requires the same truthful
 failure with the key record preserved, and proves an unforced retry completes
-recovery. The same compiled-shell matrix serves each product without
-cross-origin isolation and requires the bilingual unsupported-setup explanation
-instead: the browser is told that nothing was erased, and no destructive
-start-fresh action may appear.
+recovery. The matrix also reconstructs three historical partial states in
+Wellness in each browser, across real browser restarts: valid ciphertext whose
+key record is missing, a surviving key whose vault file is missing, and valid
+ciphertext whose key record is malformed. In the first and third shapes the
+ciphertext must remain byte-for-byte exact behind the recovery explanation until
+explicit confirmation replaces it. A missing vault file alone must not rotate
+or erase the surviving key and must not offer destructive recovery, because
+there is no ciphertext to recover. Wellness carries this generic drill because
+it uses exactly the product-named vault key; Library does not, since its store
+key is derived from the separate `library-items` key and its product-named key
+is only legacy migration input. The same compiled-shell matrix serves each
+product without cross-origin isolation and requires the bilingual
+unsupported-setup explanation instead: the browser is told that nothing was
+erased, and no destructive start-fresh action may appear.
 
 Real Chromium regression overrides the origin's storage quota, observes the
 over-quota write fail as `QuotaExceededError`, verifies the prior vault bytes
