@@ -49,6 +49,17 @@ VAULT_SAVE_WARNING = (
     "open tab. The app keeps trying; keep it open, and export or copy anything you can’t "
     "lose before closing."
 )
+VAULT_NOT_OPENED = (
+    "This browser’s encrypted copy couldn’t be opened. If reloading doesn’t open it, "
+    "you can start fresh. Anything not yet sent to the server, or kept only on this device, "
+    "will be lost."
+)
+START_FRESH = "Start fresh on this browser"
+START_FRESH_BODY = (
+    "Starting fresh erases only this browser’s encrypted copy. Anything that has not reached "
+    "the product’s server, or is kept only on this device, will be lost. You can then sign in "
+    "or use the app again."
+)
 BROWSERS = ("chromium", "firefox", "webkit")
 
 
@@ -387,6 +398,81 @@ class LibraryBrowserMatrixTests(unittest.TestCase):
                 entries = opfs_scan(page)
                 self.assertFalse(any(row["plaintext"] for row in entries), entries)
                 context.close()
+
+    def test_unreadable_vault_recovery_requires_confirmation_and_is_accessible(self):
+        for browser_name in BROWSERS:
+            with self.subTest(browser=browser_name):
+                profile = tempfile.TemporaryDirectory()
+                self.addCleanup(profile.cleanup)
+                profile, context, page = self.open_page(
+                    browser_name, self.isolated_url, profile=profile
+                )
+                wait_for_button(page, "I understand").click()
+                page.get_by_text("Recovery code", exact=True).wait_for(timeout=10000)
+                semantic_button(page, "Close").click()
+                # Let the initial vault snapshot settle. No later vault change is
+                # made before corruption, so the keeper will not write it back.
+                page.wait_for_timeout(3000)
+                self.assertIsNotNone(page.evaluate("dutivaVault('library').load()"))
+                page.evaluate(
+                    """async () => {
+                        const root = await navigator.storage.getDirectory();
+                        const handle = await root.getFileHandle('library.vault');
+                        const out = await handle.createWritable();
+                        await out.write(new Uint8Array([66, 65, 68, 32, 86, 65, 85, 76, 84]));
+                        await out.close();
+                    }"""
+                )
+                context.close()
+
+                _, context, page = self.open_page(
+                    browser_name, self.isolated_url, profile=profile
+                )
+                self.addCleanup(context.close)
+                warning = page.locator("flt-semantics").get_by_text(VAULT_NOT_OPENED, exact=True)
+                warning.wait_for(timeout=45000)
+                start = page.get_by_role("button", name=START_FRESH, exact=True)
+                start.first.wait_for(state="visible", timeout=10000)
+                if browser_name == "chromium":
+                    assert_chromium_accessibility_text(
+                        self, page, "encrypted copy couldn’t be opened"
+                    )
+
+                start.first.click()
+                body = page.locator("flt-semantics").get_by_text(START_FRESH_BODY, exact=True)
+                body.wait_for(timeout=10000)
+                if browser_name == "chromium":
+                    assert_chromium_accessibility_text(
+                        self, page, "Starting fresh erases only this browser’s encrypted copy"
+                    )
+                corrupted = page.evaluate(
+                    "async () => [...await dutivaVault('library').load()]"
+                )
+                page.get_by_role("button", name="Cancel", exact=True).click()
+                body.wait_for(state="hidden", timeout=10000)
+                self.assertEqual(
+                    page.evaluate("async () => [...await dutivaVault('library').load()]"),
+                    corrupted,
+                    "cancelling recovery must preserve the unreadable vault bytes",
+                )
+
+                start.first.click()
+                body.wait_for(timeout=10000)
+                # The dialog and the underlying action share the same words; the
+                # dialog's confirmation is the later semantics node.
+                page.get_by_role("button", name=START_FRESH, exact=True).last.click()
+                page.get_by_text("Nothing here yet", exact=True).wait_for(timeout=45000)
+                self.assertEqual(
+                    page.locator("flt-semantics").get_by_text(VAULT_NOT_OPENED, exact=True).count(),
+                    0,
+                )
+                replacement = page.evaluate("dutivaVault('library').load()")
+                self.assertIsNotNone(replacement)
+                self.assertNotEqual(
+                    page.evaluate("async () => [...await dutivaVault('library').load()]"),
+                    corrupted,
+                    "confirmed recovery must replace the unreadable copy, not silently keep it",
+                )
 
     def test_french_first_render_and_key_flow_are_localized(self):
         profile, context, page = self.open_page("chromium", self.isolated_url, locale="fr-CA")

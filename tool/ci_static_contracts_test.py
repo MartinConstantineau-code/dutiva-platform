@@ -178,6 +178,18 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('missing: cargo-deny (cargo install --locked cargo-deny)', gates)
         self.assertIn('run cargo deny --workspace check advisories bans sources', gates)
 
+    def test_local_full_gates_execute_browser_vault_contracts(self):
+        gates = (ROOT / 'tool' / 'gates.sh').read_text()
+        agents = (ROOT / 'AGENTS.md').read_text()
+        self.assertIn('run env CHROME_BIN="$chrome" python3 apps/invest/test/browser_vault.py', gates)
+        self.assertIn('run python3 apps/invest/test/browser_vault_matrix.py', gates)
+        for command in (
+            'python3 apps/invest/test/browser_vault.py',
+            'python3 apps/invest/test/browser_vault_matrix.py',
+        ):
+            self.assertIn(command, agents)
+            self.assertLess(gates.index('if ! $quick; then'), gates.index(command))
+
     def test_shared_runner_browser_vault_contract_inputs(self):
         ci = (ROOT / '.gitlab-ci.yml').read_text()
         self.assertEqual(ci.count('browser-vault:'), 1)

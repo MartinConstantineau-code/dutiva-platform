@@ -167,6 +167,8 @@ cargo clippy -p dutiva-speech --features local-voice,dutiva-core/wellness --all-
 dart format --set-exit-if-changed lib test   # per app/package; width 100, set in analysis_options.yaml
 flutter analyze && flutter test   # per app/package
 flutter test --platform chrome test/browser_speech_test.dart   # the browser voice/player in real Chrome, from packages/dutiva_voice
+python3 apps/invest/test/browser_vault.py   # browser-vault WebAuthn/locking/quota/erasure regressions in real Chrome
+python3 apps/invest/test/browser_vault_matrix.py   # browser-vault OPFS/key persistence and erasure in Chromium/Firefox/WebKit
 python3 tool/test_cross_product_browser_isolation.py   # product vault namespaces stay isolated in a real browser, including mutation detection
 dart run tool/check_docs.dart     # from the repo root
 python3 tool/backend_edge_config_test.py   # reviewed public/in-band edge deployment auth boundaries

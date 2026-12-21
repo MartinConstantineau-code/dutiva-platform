@@ -191,7 +191,12 @@ the testing notice from the web accessibility tree. Library's browser matrix
 injects a page-local OPFS write failure for `library.vault`, requires the
 persistent warning in browser semantics (and Chromium's accessibility tree),
 requires a later retry to clear it, and verifies after close/reopen that the
-retried vault write survived.
+retried vault write survived. The same matrix corrupts a synthetic saved vault,
+reopens the persistent profile, requires the exact bilingual-component recovery
+explanation and destructive action in browser semantics (and Chromium's
+accessibility tree), proves cancellation preserves the unreadable bytes, then
+proves explicit confirmation replaces them and returns Library to a usable
+fresh state.
 Real Chromium regression overrides the origin's storage quota, observes the
 over-quota write fail as `QuotaExceededError`, verifies the prior vault bytes
 remain intact, verifies a small replacement still writes under the same quota,
@@ -201,5 +206,7 @@ WebKit persistent profiles, then verifies erasure and key replacement. A
 separate stricter one-origin fixture proves Invest, hosted Wellness and
 own-server Wellness vault namespaces keep distinct bytes and wrapping keys in
 Chromium, Firefox and WebKit across reload and targeted erasure; a shared-file
-mutation breaks that probe. These safeguards require native and browser
+mutation breaks that probe. The Chromium browser-vault regressions and the
+Chromium/Firefox/WebKit storage matrix run in non-quick full gates, so this
+evidence is not manual-only. These safeguards require native and browser
 regression execution before release.
