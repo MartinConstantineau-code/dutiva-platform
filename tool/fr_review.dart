@@ -22,7 +22,9 @@
 // - all of Press's and Ops's catalogues: neither has a web catalogue to
 //   port from, so all their French is self-authored.
 // Invest's ported catalogue (common, memories, errors, status) carries the
-// web's authored French and is left out.
+// web's authored French and is otherwise left out; individual native-only
+// entries in it are listed when their entry comment carries
+// `[FR self-authored]` immediately before the key.
 //
 // Where a string shows comes from where the apps use it: each Dart file
 // that names it (directly, or through one `S.alias`), as a screen.
@@ -60,6 +62,7 @@ const _sources = [
   'packages/dutiva_l10n/lib/src/conversation.dart',
   'packages/dutiva_l10n/lib/src/frame.dart',
   'packages/dutiva_l10n/lib/src/install.dart',
+  'packages/dutiva_l10n/lib/src/invest/errors.dart',
   'packages/dutiva_l10n/lib/src/invest/ledger.dart',
   'packages/dutiva_l10n/lib/src/invest/portfolio.dart',
   'packages/dutiva_l10n/lib/src/invest/checkups.dart',
@@ -279,6 +282,9 @@ int _skip(String s, int i) {
   return i;
 }
 
+/// Ported files included only for entries explicitly marked self-authored.
+const _selectiveSources = {'packages/dutiva_l10n/lib/src/invest/errors.dart'};
+
 /// A catalogue list and the members it holds (`Class.list` to the
 /// `Class.member` names inside it): naming the list in an app shows
 /// each member, as naming the list's name does for indexed entries.
@@ -306,11 +312,28 @@ List<Item> _read(String path) {
     if (j >= s.length || s[j] != ',') continue;
     final b = _strings(s, j + 1);
     if (b == null) continue;
-    final cls = classes.lastWhere((c) => c.start < m.start, orElse: () => classes.first).group(1)!;
-    final member = members.lastWhere((c) => c.start < m.start).group(1)!;
+    final topLevelMap = classes.isEmpty
+        ? RegExp(r'const\s+(\w+)\s*=\s*<String,\s*Msg>').firstMatch(s)?.group(1)
+        : null;
+    final cls = classes.isEmpty
+        ? null
+        : classes.lastWhere((c) => c.start < m.start, orElse: () => classes.first).group(1)!;
+    final member =
+        topLevelMap ??
+        (members.isEmpty ? null : members.lastWhere((c) => c.start < m.start).group(1)!);
+    if (member == null) continue;
     final before = s.substring((m.start - 80).clamp(0, m.start), m.start);
+    if (_selectiveSources.contains(path)) {
+      final longBefore = s.substring((m.start - 500).clamp(0, m.start), m.start);
+      final entryBefore =
+          RegExp(r"((?:\s*//[^\n]*\n)*\s*'[\w.-]+'\s*:\s*(?:const\s+)?)$")
+              .firstMatch(longBefore)
+              ?.group(1) ??
+          '';
+      if (!entryBefore.contains('[FR self-authored]')) continue;
+    }
     final key = RegExp(r"'([\w.-]+)'\s*:\s*(?:const\s+)?$").firstMatch(before)?.group(1);
-    final base = '$cls.$member';
+    final base = cls == null ? member : '$cls.$member';
     final String id;
     if (key != null) {
       id = "$base['$key']";
@@ -360,6 +383,9 @@ void _place(List<Item> items) {
       if (ref == 'InvestTally.warnings' || ref == 'InvestTally.genericWarning') {
         names.add('investWarningMessage');
       }
+      // Server error entries likewise show through their lookup helper, not
+      // by naming one map entry in the screen source.
+      if (ref == 'investErrors') names.add('investErrorMessage');
       for (final MapEntry(key: f, value: text) in texts.entries) {
         final stem = f.uri.pathSegments.last.replaceAll('.dart', '');
         if (stem == 'strings') continue;
@@ -420,8 +446,8 @@ String _csv(String s) => '"${s.replaceAll('"', '""')}"';
       "Wellness's catalogue (its French is self-authored on the web too), "
       "Invest's native words, all of HR's catalogue (ported and self-authored "
       "alike), and the words every app shares for carrying a "
-      'memory. Invest\'s ported catalogue carries the web\'s authored French '
-      'and is not listed.',
+      'memory. Invest\'s ported catalogue carries the web\'s authored French; '
+      'only its entries explicitly marked `[FR self-authored]` are listed.',
     )
     ..writeln()
     ..writeln(

@@ -1,5 +1,6 @@
 // Ported from the Invest web app (dutiva-canada/invest, commit d5d0d4e),
-// src/i18n/errors.ts `CODES`, `GENERIC` and `ALIASES`.
+// src/i18n/errors.ts `CODES`, `GENERIC` and `ALIASES`, except entries
+// explicitly marked `[FR self-authored]`.
 
 part of '../../invest.dart';
 
@@ -180,6 +181,16 @@ const investErrors = <String, Msg>{
     'No exchange rate is available for this currency yet.',
     'Aucun taux de change n’est disponible pour cette devise.',
   ),
+  // [FR self-authored] Native-only missing-rate answer.
+  'fx_unavailable': Msg(
+    'The exchange rate needed for this trade isn’t available yet.',
+    'Le taux de change nécessaire à cette opération n’est pas encore disponible.',
+  ),
+  // [FR self-authored] Native-only mixed-currency refusal.
+  'fill_currency_mismatch': Msg(
+    'This trade can’t be recorded because the price currency no longer matches the currency of the recorded cost.',
+    'Cette opération ne peut pas être enregistrée parce que la devise du cours ne correspond plus à celle du coût inscrit.',
+  ),
   'account_not_found': Msg('That account no longer exists.', 'Ce compte n’existe plus.'),
   'no_account': Msg('No account to record this in.', 'Aucun compte où l’inscrire.'),
   'no_paper_account': Msg('Add a paper account first.', 'Ajoutez d’abord un compte papier.'),
@@ -263,8 +274,7 @@ const investErrors = <String, Msg>{
     'This email has no invitation. Access is invite-only.',
     'Ce courriel n’a pas d’invitation. L’accès est sur invitation seulement.',
   ),
-  // Native sync conflict resolution is native-only; its French is
-  // [FR self-authored].
+  // [FR self-authored] Native-only sync conflict resolution.
   'sync_conflict': Msg(
     'Another change reached the server first. Your unsent change is still on this device.',
     'Un autre changement est arrivé au serveur avant. Votre modification non envoyée est encore sur cet appareil.',

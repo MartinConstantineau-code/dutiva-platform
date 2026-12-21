@@ -1038,7 +1038,13 @@ repo owns only the client contract. The feed-specific rules are:
   `invest_execute_fill`; either the whole settlement exists or none of it
   does. Positions and portfolio history are server-written rows, and a
   client cannot delete an account ledger. A backdated import may append
-  behind the position's existing fills, never before them.
+  behind the position's existing fills, never before them. Cash settlement
+  converts the fill through the one exact FX path when the quote currency
+  differs from the account currency. Price and stored cost basis must remain
+  in one currency: if the symbol's current quote currency no longer matches
+  the position's stored cost-basis currency, execution fails closed as
+  `fill_currency_mismatch` rather than mixing them. Currency conversion or
+  re-denomination of existing cost basis is not implemented.
 - **Refusals carry a stable code** in `error` (edge functions) or
   `error_code` (GoTrue). The app turns codes into sentences
   ([Invest app](Invest-App.md#failures-into-words)).

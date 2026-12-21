@@ -874,6 +874,7 @@ async function executeOrder(
   sb: SupabaseClient,
   userId: string,
   body: Record<string, unknown>,
+  quoteFetch: typeof fetchQuote = fetchQuote,
 ): Promise<Response> {
   const orderId = String(body.orderId ?? "");
   const { data: orderData } = await sb
@@ -970,6 +971,17 @@ async function executeOrder(
       : pos?.currency
         ? String(pos.currency)
         : String(acct.base_currency);
+  const positionCcy = pos?.currency ? String(pos.currency) : null;
+  if (positionCcy !== null && positionCcy !== quoteCcy) {
+    /* Price and stored average cost are not tagged per fill. Re-denominating
+       them after a symbol changes quote currency would silently mix two
+       currencies in one cost basis, so refuse until that product decision is
+       made explicitly. Cash settlement can still convert the fill itself. */
+    return json(
+      { error: "fill_currency_mismatch", detail: `${positionCcy}:${quoteCcy}` },
+      400,
+    );
+  }
   const baseCcy = String(acct.base_currency);
   // Exact decimal text, zero/garbage rates treated as missing — one path.
   const { data: fxRows } = await sb
@@ -987,7 +999,7 @@ async function executeOrder(
     !fxRates.has(`${quoteCcy}:${baseCcy}`) &&
     !fxRates.has(`${baseCcy}:${quoteCcy}`)
   ) {
-    const q = await fetchQuote(`${quoteCcy}${baseCcy}=X`, "other" as never);
+    const q = await quoteFetch(`${quoteCcy}${baseCcy}=X`, "other" as never);
     if (q) {
       await sb.from("fx_rates").upsert(
         {
@@ -2989,6 +3001,7 @@ export interface InvestBotHandlerDeps {
   client?: ReturnType<typeof serviceClient>;
   sweepAll?: typeof sweepAll;
   waitUntil?: (promise: Promise<unknown>) => void;
+  fetchQuote?: typeof fetchQuote;
 }
 
 export async function investBotHandler(
@@ -3134,7 +3147,7 @@ export async function investBotHandler(
         });
       }
       case "execute-order":
-        return await executeOrder(sb, me.id, body);
+        return await executeOrder(sb, me.id, body, deps.fetchQuote);
       case "import-fill": {
         // A fill against a draft order reuses the same settlement path.
         const orderId = String(body.orderId ?? "");
@@ -3154,13 +3167,18 @@ export async function investBotHandler(
           }
           filledAt = d.toISOString();
         }
-        return await executeOrder(sb, me.id, {
-          orderId,
-          fillPrice: body.price,
-          quantity: body.quantity,
-          filledAt,
-          imported: true,
-        });
+        return await executeOrder(
+          sb,
+          me.id,
+          {
+            orderId,
+            fillPrice: body.price,
+            quantity: body.quantity,
+            filledAt,
+            imported: true,
+          },
+          deps.fetchQuote,
+        );
       }
       case "record-cash":
         return await recordCash(sb, me.id, body);

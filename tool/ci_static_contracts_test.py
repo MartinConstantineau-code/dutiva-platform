@@ -186,6 +186,16 @@ class CiStaticContractsTest(unittest.TestCase):
             gates.index('run bash tool/invest_browser_preview_matrix.sh'),
         )
 
+    def test_invest_postgrest_entrypoint_executes_export_authentication_contract(self):
+        backend = (ROOT / 'tool' / 'backend_checks_local.sh').read_text()
+        mode = backend[backend.index('  invest-postgrest)'):backend.index('  wellness-postgrest)')]
+        self.assertIn('clean python3 backends/invest/supabase/tests/row_sync_postgrest.py', mode)
+        self.assertIn('clean python3 backends/invest/supabase/tests/internal_tier_postgrest.py', mode)
+        self.assertIn('clean python3 backends/invest/supabase/tests/realized_export_postgrest_auth.py', mode)
+        row_sync = (ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'row_sync_postgrest.py').read_text()
+        self.assertIn('first_success = None', row_sync)
+        self.assertIn('time.time() - first_success >= 2', row_sync)
+
     def test_invest_signed_browser_export_uses_the_integration_entrypoint(self):
         backend = (ROOT / 'tool' / 'backend_checks_local.sh').read_text()
         script = (ROOT / 'tool' / 'invest_browser_signed_export_matrix.sh').read_text()

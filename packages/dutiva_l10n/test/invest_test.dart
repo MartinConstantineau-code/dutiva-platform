@@ -153,8 +153,12 @@ void main() {
       investErrorMessage('realized_export_too_large'),
       investErrors['realized_export_too_large'],
     );
+    expect(investErrorMessage('fx_unavailable'), investErrors['fx_unavailable']);
+    expect(investErrorMessage('fill_currency_mismatch'), investErrors['fill_currency_mismatch']);
     expect(investErrors['invalid_quantity']!.fr, isNot(investErrors['invalid_quantity']!.en));
     expect(investErrors['realized_export_too_large']!.fr, isNotEmpty);
+    expect(investErrors['fx_unavailable']!.fr, isNotEmpty);
+    expect(investErrors['fill_currency_mismatch']!.fr, isNotEmpty);
     expect(investErrorMessage('a server said something odd'), investGenericError);
     expect(investErrorMessage(null), investGenericError);
   });
