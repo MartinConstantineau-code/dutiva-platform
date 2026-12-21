@@ -22,6 +22,7 @@
 \ir ../migrations/20261219000000_library_device_revocation.sql
 \ir ../migrations/20261219010000_library_generation_deletion.sql
 \ir ../migrations/20261219020000_library_upload_quota_reservation.sql
+\ir ../migrations/20261221000000_library_metadata_usage.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -78,11 +79,19 @@ insert into public.shelf_chunks(user_id, chunk_id, object_key, sealed_bytes) val
    'owner/00000000-0000-0000-0000-000000000001/chunks/' || repeat('c', 64), 300),
   ('00000000-0000-0000-0000-000000000002', repeat('d', 64),
    'owner/00000000-0000-0000-0000-000000000002/chunks/' || repeat('d', 64), 400);
+insert into public.shelf_items(user_id, item_id, record_version, ciphertext, operation_id) values
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000111',
+   2, decode(repeat('61', 40), 'hex'), '00000000-0000-0000-0000-000000000211');
+insert into public.shelf_collections(user_id, collection_id, record_version, ciphertext, operation_id) values
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000112',
+   1, decode(repeat('62', 45), 'hex'), '00000000-0000-0000-0000-000000000212');
 
 select pg_temp.eq((public.shelf_export_metadata('00000000-0000-0000-0000-000000000001') ->> 'allowanceBytes')::bigint,
   5000000000::bigint, 'export metadata carries the fixed launch allowance');
 select pg_temp.eq((public.shelf_export_metadata('00000000-0000-0000-0000-000000000001') ->> 'storedBytes')::bigint,
   600::bigint, 'export metadata carries stored ciphertext bytes');
+select pg_temp.eq((public.shelf_export_metadata('00000000-0000-0000-0000-000000000001') ->> 'metadataBytes')::bigint,
+  85::bigint, 'export metadata carries sealed item and collection ciphertext bytes');
 select pg_temp.eq(public.shelf_export_metadata('00000000-0000-0000-0000-000000000001') #>> '{devices,0,deviceId}',
   '00000000-0000-0000-0000-000000000101', 'export metadata carries the opaque device id');
 select pg_temp.eq(public.shelf_export_metadata('00000000-0000-0000-0000-000000000001') #>> '{devices,0,labelCiphertext}',

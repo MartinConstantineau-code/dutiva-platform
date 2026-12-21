@@ -474,16 +474,19 @@ class LibraryHostedUpload {
 class LibraryHostedUsage {
   final int allowanceBytes;
   final int storedBytes;
+  final int metadataBytes;
   final String updatedAt;
 
   const LibraryHostedUsage({
     required this.allowanceBytes,
     required this.storedBytes,
+    required this.metadataBytes,
     required this.updatedAt,
   });
 
   @override
-  int get hashCode => allowanceBytes.hashCode ^ storedBytes.hashCode ^ updatedAt.hashCode;
+  int get hashCode =>
+      allowanceBytes.hashCode ^ storedBytes.hashCode ^ metadataBytes.hashCode ^ updatedAt.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -492,6 +495,7 @@ class LibraryHostedUsage {
           runtimeType == other.runtimeType &&
           allowanceBytes == other.allowanceBytes &&
           storedBytes == other.storedBytes &&
+          metadataBytes == other.metadataBytes &&
           updatedAt == other.updatedAt;
 }
 

@@ -563,6 +563,7 @@ function exportMetadata(): Record<string, unknown> {
   return {
     allowanceBytes: 5000000000,
     storedBytes: 300,
+    metadataBytes: 85,
     usageUpdatedAt: '2026-12-17T00:00:00+00:00',
     devices: [{
       deviceId: DEVICE,
@@ -588,6 +589,7 @@ Deno.test('export returns ciphertext feed rows plus ciphertext-only account meta
   const body = await res.json()
   assertEquals(body.allowanceBytes, 5000000000)
   assertEquals(body.storedBytes, 300)
+  assertEquals(body.metadataBytes, 85)
   assertEquals(body.devices[0].deviceId, DEVICE)
   assertEquals(body.recoveryKey.format, 1)
   assertEquals(body.rows.length, 1)
@@ -605,6 +607,11 @@ Deno.test('export fails closed for malformed metadata or feed rows', async () =>
   const badMetadata = await handle(request({ action: 'export', cursor: 0 }), deps(backend))
   assertEquals(badMetadata.status, 503)
   assertEquals((await badMetadata.json()).error, 'sync_read_failed')
+
+  backend.exportMetadata = { ...exportMetadata(), metadataBytes: -1 }
+  const badMeasurement = await handle(request({ action: 'export', cursor: 0 }), deps(backend))
+  assertEquals(badMeasurement.status, 503)
+  assertEquals((await badMeasurement.json()).error, 'sync_read_failed')
 
   backend.exportMetadata = exportMetadata()
   backend.feedRows = [{ ...feedRow(7), ciphertext: 'not canonical!' }]

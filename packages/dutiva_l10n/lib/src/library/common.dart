@@ -229,6 +229,10 @@ abstract final class LibraryCommon {
     '{used} of {allowance}',
     '{used} sur {allowance}',
   ); // [FR self-authored]
+  static const hostedMetadataLine = Msg(
+    'Encrypted records measured separately: {metadata}',
+    'Enregistrements chiffrés mesurés séparément : {metadata}',
+  ); // [FR self-authored]
   static const hostedStorageUnavailable = Msg(
     'Synced storage can’t be read right now. Try again shortly.',
     'Le stockage synchronisé ne peut pas être lu pour le moment. Réessayez dans un moment.',

@@ -12339,6 +12339,9 @@ pub struct LibraryHostedUsage {
     pub allowance_bytes: u64,
     /// Deduplicated sealed chunk bytes currently counted by the server ledger.
     pub stored_bytes: u64,
+    /// Sealed item/collection record bytes currently stored, measured
+    /// separately and not yet charged against the allowance.
+    pub metadata_bytes: u64,
     /// When the server ledger last changed this gauge, RFC 3339.
     pub updated_at: String,
 }

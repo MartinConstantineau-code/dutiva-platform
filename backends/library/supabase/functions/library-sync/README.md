@@ -149,7 +149,8 @@ several times while a device is away is represented by its newest state.
 Body: `cursor`/`limit` with the same paging contract as `feed`, plus the active `deviceId`.
 
 Returns one ciphertext export page: the same sealed sync rows plus account metadata containing only
-the storage allowance/usage, ciphertext device labels, and the wrapped recovery envelope when one
+the storage allowance/usage, the separate sealed item/collection metadata-byte measurement,
+ciphertext device labels, and the wrapped recovery envelope when one
 exists. It contains no plaintext titles, file names, notes, search text, thumbnails, library keys
 or recovery codes. Object bytes are exported separately by `library-storage` through signed GET
 URLs.

@@ -5807,6 +5807,7 @@ Les publications qui enfreignent les règles peuvent être retenues, retirées o
 "Dutiva Library","LibraryCommon.hostedOn","Encrypted sync is on","La synchronisation chiffrée est active","",,
 "Dutiva Library","LibraryCommon.hostedStorage","Synced storage","Stockage synchronisé","",,
 "Dutiva Library","LibraryCommon.hostedStorageLine","{used} of {allowance}","{used} sur {allowance}","",,
+"Dutiva Library","LibraryCommon.hostedMetadataLine","Encrypted records measured separately: {metadata}","Enregistrements chiffrés mesurés séparément : {metadata}","",,
 "Dutiva Library","LibraryCommon.hostedStorageUnavailable","Synced storage can’t be read right now. Try again shortly.","Le stockage synchronisé ne peut pas être lu pour le moment. Réessayez dans un moment.","",,
 "Dutiva Library","LibraryCommon.hostedSignedIn","Signed in as {email}","Session ouverte avec {email}","",,
 "Dutiva Library","LibraryCommon.hostedDeviceLine","This device: {label}","Cet appareil : {label}","",,

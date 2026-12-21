@@ -457,6 +457,7 @@ function validExportMetadata(value: unknown): value is Record<string, unknown> {
   if (
     !Number.isSafeInteger(metadata.allowanceBytes) || (metadata.allowanceBytes as number) < 0 ||
     !Number.isSafeInteger(metadata.storedBytes) || (metadata.storedBytes as number) < 0 ||
+    !Number.isSafeInteger(metadata.metadataBytes) || (metadata.metadataBytes as number) < 0 ||
     (metadata.usageUpdatedAt !== null && typeof metadata.usageUpdatedAt !== 'string') ||
     !Array.isArray(metadata.devices)
   ) {

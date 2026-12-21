@@ -437,6 +437,9 @@ backend-scratch-sql:
           scratch bash backends/library/supabase/tests/library_migration_rollback.sh
           scratch bash backends/library/supabase/tests/library_quota_race.sh
           scratch bash backends/library/supabase/tests/library_sync_race.sh
+          scratch createdb backend_metadata_usage_test
+          scratch psql -X -v ON_ERROR_STOP=1 -d backend_metadata_usage_test -f backends/library/supabase/tests/library_metadata_usage_test.sql
+          scratch bash backends/library/supabase/tests/library_metadata_usage_race.sh
         fi
         ;;
       *) exit 1 ;;

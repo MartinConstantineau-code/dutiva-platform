@@ -215,7 +215,13 @@ conservative reservation until the lifecycle worker aborts them; that can delay
 reuse, never permit excess synced storage. RLS also lets the member read their
 own `shelf_accounts.allowance_bytes` and server-maintained `shelf_usage` row;
 the core uses that read only for current quota presentation and never as upload
-authorization.
+authorization. That usage row separately measures `metadata_bytes`: the exact
+sealed item/collection record ciphertext currently stored, backfilled for
+pre-existing rows and maintained by row insert/update/delete triggers. The
+measurement is physical stored ciphertext, so retained tombstone rows count
+until erasure removes them. It is reported in the member export and usage read
+but is not added to `stored_bytes`, does not consume the fixed allowance, and
+does not decide the open product policy question about metadata charging.
 The core client writes a hosted rewrite operation id and exact replacement
 ciphertext into its encrypted vault before first network use. It creates a
 rewrite only after a clean admitted item gives the server a live reference,

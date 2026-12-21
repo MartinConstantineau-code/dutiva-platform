@@ -4991,6 +4991,7 @@ mod tests {
         erasure_precommit_refusals: usize,
         refresh_signed_out: bool,
         usage_stored_bytes: u64,
+        usage_metadata_bytes: u64,
         usage_calls: Vec<String>,
         usage_signed_out: usize,
     }
@@ -5232,6 +5233,7 @@ mod tests {
             Ok(dutiva_types::shelf::LibraryHostedUsage {
                 allowance_bytes: 5_000_000_000,
                 stored_bytes: server.usage_stored_bytes,
+                metadata_bytes: server.usage_metadata_bytes,
                 updated_at: "2026-12-19T00:00:00Z".into(),
             })
         }
@@ -5938,6 +5940,7 @@ mod tests {
         {
             let mut server = lock(&hosted);
             server.usage_stored_bytes = 12_345;
+            server.usage_metadata_bytes = 678;
             server.usage_signed_out = 1;
         }
 
@@ -5945,6 +5948,7 @@ mod tests {
 
         assert_eq!(usage.allowance_bytes, 5_000_000_000);
         assert_eq!(usage.stored_bytes, 12_345);
+        assert_eq!(usage.metadata_bytes, 678);
         assert_eq!(usage.updated_at, "2026-12-19T00:00:00Z");
         assert_eq!(lock(&hosted).usage_calls, ["access", "renewed"]);
     }

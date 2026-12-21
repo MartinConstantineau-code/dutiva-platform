@@ -4998,6 +4998,7 @@ const _: fn() = || {
         let LibraryHostedUsage = None::<crate::api::library::LibraryHostedUsage>.unwrap();
         let _: u64 = LibraryHostedUsage.allowance_bytes;
         let _: u64 = LibraryHostedUsage.stored_bytes;
+        let _: u64 = LibraryHostedUsage.metadata_bytes;
         let _: String = LibraryHostedUsage.updated_at;
     }
     {
@@ -5406,10 +5407,12 @@ impl SseDecode for crate::api::library::LibraryHostedUsage {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_allowanceBytes = <u64>::sse_decode(deserializer);
         let mut var_storedBytes = <u64>::sse_decode(deserializer);
+        let mut var_metadataBytes = <u64>::sse_decode(deserializer);
         let mut var_updatedAt = <String>::sse_decode(deserializer);
         return crate::api::library::LibraryHostedUsage {
             allowance_bytes: var_allowanceBytes,
             stored_bytes: var_storedBytes,
+            metadata_bytes: var_metadataBytes,
             updated_at: var_updatedAt,
         };
     }
@@ -6917,6 +6920,7 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::library::LibraryHo
         [
             self.0.allowance_bytes.into_into_dart().into_dart(),
             self.0.stored_bytes.into_into_dart().into_dart(),
+            self.0.metadata_bytes.into_into_dart().into_dart(),
             self.0.updated_at.into_into_dart().into_dart(),
         ]
         .into_dart()
@@ -7589,6 +7593,7 @@ impl SseEncode for crate::api::library::LibraryHostedUsage {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <u64>::sse_encode(self.allowance_bytes, serializer);
         <u64>::sse_encode(self.stored_bytes, serializer);
+        <u64>::sse_encode(self.metadata_bytes, serializer);
         <String>::sse_encode(self.updated_at, serializer);
     }
 }

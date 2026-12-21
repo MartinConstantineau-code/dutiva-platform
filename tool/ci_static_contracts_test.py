@@ -86,6 +86,21 @@ class CiStaticContractsTest(unittest.TestCase):
         for contract in DART_CONTRACTS:
             self.assertIn(f'- {contract}\n', job)
 
+    def test_library_sql_job_executes_metadata_measurement_contracts(self):
+        ci = (ROOT / '.gitlab-ci.yml').read_text()
+        job = ci_job(ci, 'backend-scratch-sql')
+        self.assertIsNotNone(job)
+        self.assertIn('scratch createdb backend_metadata_usage_test\n', job)
+        self.assertIn(
+            'scratch psql -X -v ON_ERROR_STOP=1 -d backend_metadata_usage_test '
+            '-f backends/library/supabase/tests/library_metadata_usage_test.sql\n',
+            job,
+        )
+        self.assertIn(
+            'scratch bash backends/library/supabase/tests/library_metadata_usage_race.sh\n',
+            job,
+        )
+
     def test_hr_deno_job_executes_edge_transport_contracts(self):
         ci = (ROOT / '.gitlab-ci.yml').read_text()
         job = ci_job(ci, 'backend-hr-deno')

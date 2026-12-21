@@ -172,6 +172,8 @@ case "$mode" in
         scratch psql -X -v ON_ERROR_STOP=1 -d backend_sync_test -f backends/library/supabase/tests/library_sync_test.sql
         scratch createdb backend_export_test
         scratch psql -X -v ON_ERROR_STOP=1 -d backend_export_test -f backends/library/supabase/tests/library_export_erasure_test.sql
+        scratch createdb backend_metadata_usage_test
+        scratch psql -X -v ON_ERROR_STOP=1 -d backend_metadata_usage_test -f backends/library/supabase/tests/library_metadata_usage_test.sql
         scratch createdb backend_lifecycle_test
         scratch psql -X -v ON_ERROR_STOP=1 -d backend_lifecycle_test -f backends/library/supabase/tests/library_lifecycle_test.sql
         scratch createdb backend_recovery_test
@@ -182,6 +184,7 @@ case "$mode" in
         scratch psql -X -v ON_ERROR_STOP=1 -d backend_recompaction_test -f backends/library/supabase/tests/library_recompaction_test.sql
         scratch bash backends/library/supabase/tests/library_migration_rollback.sh
         scratch bash backends/library/supabase/tests/library_quota_race.sh
+        scratch bash backends/library/supabase/tests/library_metadata_usage_race.sh
         scratch bash backends/library/supabase/tests/library_sync_race.sh
         ;;
       *) scratch createdb backend_test; scratch psql -X -v ON_ERROR_STOP=1 -d backend_test -f "backends/$product/supabase/tests/${product}_test.sql" ;;

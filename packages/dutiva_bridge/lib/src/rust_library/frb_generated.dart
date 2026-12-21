@@ -3509,11 +3509,12 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
   LibraryHostedUsage dco_decode_library_hosted_usage(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 3) throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    if (arr.length != 4) throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return LibraryHostedUsage(
       allowanceBytes: dco_decode_CastedPrimitive_u_64(arr[0]),
       storedBytes: dco_decode_CastedPrimitive_u_64(arr[1]),
-      updatedAt: dco_decode_String(arr[2]),
+      metadataBytes: dco_decode_CastedPrimitive_u_64(arr[2]),
+      updatedAt: dco_decode_String(arr[3]),
     );
   }
 
@@ -4222,10 +4223,12 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_allowanceBytes = sse_decode_CastedPrimitive_u_64(deserializer);
     var var_storedBytes = sse_decode_CastedPrimitive_u_64(deserializer);
+    var var_metadataBytes = sse_decode_CastedPrimitive_u_64(deserializer);
     var var_updatedAt = sse_decode_String(deserializer);
     return LibraryHostedUsage(
       allowanceBytes: var_allowanceBytes,
       storedBytes: var_storedBytes,
+      metadataBytes: var_metadataBytes,
       updatedAt: var_updatedAt,
     );
   }
@@ -5022,6 +5025,7 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_CastedPrimitive_u_64(self.allowanceBytes, serializer);
     sse_encode_CastedPrimitive_u_64(self.storedBytes, serializer);
+    sse_encode_CastedPrimitive_u_64(self.metadataBytes, serializer);
     sse_encode_String(self.updatedAt, serializer);
   }
 

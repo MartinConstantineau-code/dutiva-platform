@@ -43,6 +43,7 @@ struct LibraryAccountAllowanceRow {
 #[derive(Deserialize)]
 struct LibraryUsageGaugeRow {
     stored_bytes: u64,
+    metadata_bytes: u64,
     updated_at: String,
 }
 
@@ -736,12 +737,13 @@ impl Remote for Supabase {
             access_token,
         )?)?;
         let usage = exactly_one(self.get::<Vec<LibraryUsageGaugeRow>>(
-            "/rest/v1/shelf_usage?select=stored_bytes,updated_at",
+            "/rest/v1/shelf_usage?select=stored_bytes,metadata_bytes,updated_at",
             access_token,
         )?)?;
         Ok(dutiva_types::shelf::LibraryHostedUsage {
             allowance_bytes: allowance.allowance_bytes,
             stored_bytes: usage.stored_bytes,
+            metadata_bytes: usage.metadata_bytes,
             updated_at: usage.updated_at,
         })
     }
@@ -5129,6 +5131,25 @@ mod tests {
     }
 
     #[cfg(feature = "shelf")]
+    fn library_live_metadata_evidence(database: &str, user_id: &str) -> (u64, u64) {
+        let sql = format!(
+            "select (select metadata_bytes from public.shelf_usage where user_id = '{user_id}')::text || ':' || (coalesce((select sum(octet_length(ciphertext)) from public.shelf_items where user_id = '{user_id}'), 0) + coalesce((select sum(octet_length(ciphertext)) from public.shelf_collections where user_id = '{user_id}'), 0))::text"
+        );
+        let output = std::process::Command::new("psql")
+            .arg(database)
+            .arg("-X")
+            .arg("-qAt")
+            .arg("-c")
+            .arg(sql)
+            .output()
+            .unwrap();
+        assert!(output.status.success());
+        let text = String::from_utf8(output.stdout).unwrap();
+        let pair = text.trim().split_once(':').unwrap();
+        (pair.0.parse().unwrap(), pair.1.parse().unwrap())
+    }
+
+    #[cfg(feature = "shelf")]
     #[test]
     #[ignore = "needs Library's disposable local Supabase/object-store evidence script"]
     fn library_hosted_object_upload_against_local_supabase() {
@@ -5155,10 +5176,14 @@ mod tests {
         )
         .unwrap();
         library_accept_next_sign_in_code(&core, &api, &anon, &mailpit, &email);
+        let session = crate::api::load_session(&core.borrow().db())
+            .unwrap()
+            .unwrap();
         let first_device = core
             .library_register_device("Live object upload laptop")
             .unwrap();
         let empty_usage = library_live_hosted_usage(&core, 0, None);
+        assert_eq!(empty_usage.metadata_bytes, 0);
 
         let phrase = b"Library hosted recompaction evidence keeps ciphertext authenticated. ";
         let mut bytes = phrase.repeat(3_000);
@@ -5178,6 +5203,11 @@ mod tests {
 
         let sync = core.library_sync_metadata().unwrap();
         assert_eq!((sync.pulled, sync.pushed, sync.conflicts), (0, 1, 0));
+        let usage = core.library_hosted_usage().unwrap();
+        let (measured, independent) = library_live_metadata_evidence(&database, &session.user_id);
+        assert_eq!(usage.metadata_bytes, measured);
+        assert_eq!(measured, independent);
+        assert!(measured > 0);
 
         let rewritten = library_live_recompact_hosted_chunk(&core, &item, &mut files, &first);
 
@@ -5199,9 +5229,6 @@ mod tests {
             &anon,
         )
         .unwrap();
-        let session = crate::api::load_session(&core.borrow().db())
-            .unwrap()
-            .unwrap();
         crate::api::save_test_session(&second.borrow().db(), &session).unwrap();
         let second_device = second
             .library_register_device("Live object upload tablet")
@@ -5246,6 +5273,7 @@ mod tests {
         assert!(exactly_one(Vec::<LibraryUsageGaugeRow>::new()).is_err());
         let row = || LibraryUsageGaugeRow {
             stored_bytes: 0,
+            metadata_bytes: 0,
             updated_at: "2026-12-19T00:00:00Z".into(),
         };
         assert!(exactly_one(vec![row()]).is_ok());

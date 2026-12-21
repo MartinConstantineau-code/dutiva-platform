@@ -228,7 +228,9 @@ ADR-0028 requires legal review before launch covering what a provider of private
 must do in Canada, including mandatory reporting. That review must also consider the B2 versioning
 and one-day hidden-version lifecycle boundary above. Server-side enforcement of the fixed 5 GB
 synced allowance is implemented and locally validated, including open-upload reservations before
-signed PUTs. The commercial allowance/plan decision remains open until real provider costs are
+signed PUTs. Sealed item/collection metadata bytes are measured and reported separately as exact
+stored ciphertext evidence; they are not charged against the allowance while the product policy
+decision remains open. The commercial allowance/plan decision remains open until real provider costs are
 known; do not invent pricing or claim a saving not supported by measurements.
 
 ## Current non-goals

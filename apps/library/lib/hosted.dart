@@ -327,13 +327,8 @@ class _HostedScreenState extends State<HostedScreen> {
                 leading: const Icon(LucideIcons.hardDrive),
                 title: Text(context.t(LibraryCommon.hostedStorage)),
                 subtitle: Text(
-                  context.tf(LibraryCommon.hostedStorageLine, {
-                    'used': formatBytes(usage.storedBytes.toInt(), french: context.isFrench),
-                    'allowance': formatBytes(
-                      usage.allowanceBytes.toInt(),
-                      french: context.isFrench,
-                    ),
-                  }),
+                  '${context.tf(LibraryCommon.hostedStorageLine, {'used': formatBytes(usage.storedBytes.toInt(), french: context.isFrench), 'allowance': formatBytes(usage.allowanceBytes.toInt(), french: context.isFrench)})}\n'
+                  '${context.tf(LibraryCommon.hostedMetadataLine, {'metadata': formatBytes(usage.metadataBytes.toInt(), french: context.isFrench)})}',
                 ),
               )
             else if (w.hostedUsageUnavailable)

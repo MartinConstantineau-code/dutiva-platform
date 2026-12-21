@@ -98,6 +98,17 @@ Future<void> tapFound(WidgetTester tester, Finder f) async {
 
 Future<void> tap(WidgetTester tester, String key) => tapFound(tester, find.byKey(ValueKey(key)));
 
+/// Brings a finder into the lazy screen list before asserting it. Merely
+/// asserting the finder would only prove whether the current viewport happened
+/// to build it, not whether the person can scroll to it.
+Future<void> reveal(WidgetTester tester, Finder f) async {
+  if (f.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(f, 200, scrollable: screenScrollable());
+  }
+  await tester.ensureVisible(f.first);
+  await tester.pumpAndSettle();
+}
+
 List<int> text(String s) => utf8.encode(s);
 
 void expectStaticSelectable(WidgetTester tester, String text) {
@@ -482,28 +493,28 @@ void main() {
     ) async {
       final p = await pumpApp(tester, french: french, hosted: true);
       p.core.hostedUsageStoredBytes = 43;
+      p.core.hostedUsageMetadataBytes = 17;
 
       await activateHostedThroughUi(tester, french: french);
 
       expect(find.byKey(const ValueKey('hosted-usage')), findsOneWidget);
       expect(
         find.text(
-          w(LibraryCommon.hostedStorageLine, french: french)
-              .replaceAll('{used}', formatBytes(43, french: french))
-              .replaceAll('{allowance}', formatBytes(5000000000, french: french)),
+          '${w(LibraryCommon.hostedStorageLine, french: french).replaceAll('{used}', formatBytes(43, french: french)).replaceAll('{allowance}', formatBytes(5000000000, french: french))}\n'
+          '${w(LibraryCommon.hostedMetadataLine, french: french).replaceAll('{metadata}', formatBytes(17, french: french))}',
         ),
         findsOneWidget,
       );
       expect(p.workspace.hostedUsage?.storedBytes, 43);
+      expect(p.workspace.hostedUsage?.metadataBytes, 17);
       expect(p.workspace.hostedUsage?.allowanceBytes, 5000000000);
 
       p.core.hostedUsageStoredBytes = 44;
       await tap(tester, 'hosted-sync-now');
       expect(
         find.text(
-          w(LibraryCommon.hostedStorageLine, french: french)
-              .replaceAll('{used}', formatBytes(44, french: french))
-              .replaceAll('{allowance}', formatBytes(5000000000, french: french)),
+          '${w(LibraryCommon.hostedStorageLine, french: french).replaceAll('{used}', formatBytes(44, french: french)).replaceAll('{allowance}', formatBytes(5000000000, french: french))}\n'
+          '${w(LibraryCommon.hostedMetadataLine, french: french).replaceAll('{metadata}', formatBytes(17, french: french))}',
         ),
         findsOneWidget,
       );
@@ -553,6 +564,8 @@ void main() {
     ]);
     await activateHostedThroughUi(tester);
 
+    await reveal(tester, find.text(LibraryCommon.hostedDevicesTitle.en));
+    await reveal(tester, find.byKey(const ValueKey('hosted-device-device-2')));
     expect(find.text(LibraryCommon.hostedDevicesTitle.en), findsOneWidget);
     expect(find.text('Ada’s laptop'), findsWidgets);
     expect(find.text('Ada’s tablet'), findsOneWidget);
@@ -581,12 +594,11 @@ void main() {
           final titleFinder = find.text(w(LibraryCommon.hostedDevicesTitle, french: french));
           await tester.scrollUntilVisible(titleFinder, 200, scrollable: screenScrollable());
           expect(titleFinder, findsOneWidget);
-          expect(
-            find.text(
-              'Ada’s tablet with a very long name that still stays readable on a small phone',
-            ),
-            findsOneWidget,
+          final deviceName = find.text(
+            'Ada’s tablet with a very long name that still stays readable on a small phone',
           );
+          await reveal(tester, deviceName);
+          expect(deviceName, findsOneWidget);
           expect(find.text(w(LibraryCommon.hostedDeviceRevoked, french: french)), findsOneWidget);
           expect(tester.takeException(), isNull);
         });
@@ -612,6 +624,7 @@ void main() {
     ]);
     await activateHostedThroughUi(tester);
 
+    await reveal(tester, find.byKey(const ValueKey('rename-device-device-2')));
     expect(find.byKey(const ValueKey('rename-device-device-2')), findsOneWidget);
     expect(find.byKey(const ValueKey('rename-device-device-3')), findsNothing);
     await tap(tester, 'rename-device-device-2');
@@ -647,6 +660,7 @@ void main() {
     );
     await activateHostedThroughUi(tester);
 
+    await reveal(tester, find.byKey(const ValueKey('revoke-device-device-2')));
     expect(find.byKey(const ValueKey('revoke-device-device-2')), findsOneWidget);
     expect(find.byKey(const ValueKey('revoke-device-device-1')), findsNothing);
     await tap(tester, 'revoke-device-device-2');
@@ -776,6 +790,7 @@ void main() {
     await activateHostedThroughUi(tester);
 
     expect(find.byKey(const ValueKey('hosted-active')), findsOneWidget);
+    await reveal(tester, find.text(LibraryCommon.hostedDevicesError.en));
     expect(find.text(LibraryCommon.hostedDevicesError.en), findsOneWidget);
 
     p.core.hostedDevicesFailure = null;
@@ -789,6 +804,7 @@ void main() {
     );
     await tap(tester, 'hosted-sync-now');
     expect(find.text(LibraryCommon.hostedDevicesError.en), findsNothing);
+    await reveal(tester, find.text('Ada’s tablet'));
     expect(find.text('Ada’s tablet'), findsOneWidget);
   });
 

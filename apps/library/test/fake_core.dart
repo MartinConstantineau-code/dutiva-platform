@@ -50,6 +50,7 @@ class FakeCore implements CorePort {
   var revokeFailures = 0;
   Object? hostedDevicesFailure;
   var hostedUsageStoredBytes = 0;
+  var hostedUsageMetadataBytes = 0;
   var hostedUsageAllowanceBytes = 5000000000;
   Object? hostedUsageFailure;
   final hostedUsageCalls = <String>[];
@@ -307,6 +308,7 @@ class FakeCore implements CorePort {
     return LibraryHostedUsage(
       allowanceBytes: hostedUsageAllowanceBytes,
       storedBytes: hostedUsageStoredBytes,
+      metadataBytes: hostedUsageMetadataBytes,
       updatedAt: '2026-12-19T00:00:00Z',
     );
   }

@@ -276,6 +276,15 @@ def edge_request(action, token, port=EDGE_PORT, **fields):
         return err.code, json.loads(err.read())
 
 
+def rest_get(path, token):
+    req = urllib.request.Request(
+        f"http://127.0.0.1:{PROXY_PORT}/rest/v1/{path}",
+        headers={"authorization": f"Bearer {token}", "apikey": token},
+    )
+    with urllib.request.urlopen(req, timeout=10) as res:
+        return json.loads(res.read())
+
+
 def sweep_request(port=SWEEP_EDGE_PORT, secret=SWEEP_SECRET, **fields):
     payload = json.dumps(fields).encode()
     req = urllib.request.Request(
@@ -805,6 +814,19 @@ def main():
             )
             assert status == 200 and second_page["rows"] == [] and second_page["cursor"] == tombstone_revision and second_page["complete"], (status, second_page)
 
+            # The member-visible usage row carries the exact sealed metadata
+            # bytes measured by the database. This is reporting evidence only;
+            # it does not charge those bytes against the chunk allowance.
+            expected_metadata = int(psql_scalar(pg_port, f"""
+              select coalesce((select sum(octet_length(ciphertext)) from public.shelf_items where user_id = '{user}'), 0)
+                   + coalesce((select sum(octet_length(ciphertext)) from public.shelf_collections where user_id = '{user}'), 0)
+            """))
+            usage_rows = rest_get("shelf_usage?select=stored_bytes,metadata_bytes,updated_at", member)
+            assert len(usage_rows) == 1, usage_rows
+            assert usage_rows[0]["metadata_bytes"] == expected_metadata, (usage_rows, expected_metadata)
+            assert expected_metadata > 0, "live sync evidence did not store metadata ciphertext"
+            print("LIBRARY LIVE METADATA USAGE PASSED")
+
             # A second registered key-holding device identity downloads the
             # sealed record and chunks through member/device-scoped endpoints;
             # core shelf@2 code opens the record, manifest, chunks and original.
@@ -976,6 +998,11 @@ def main():
             ], exported
             assert exported["allowanceBytes"] == 5000000000, exported
             assert exported["storedBytes"] == total_sealed + 343, exported
+            expected_export_metadata = int(psql_scalar(pg_port, f"""
+              select coalesce((select sum(octet_length(ciphertext)) from public.shelf_items where user_id = '{user}'), 0)
+                   + coalesce((select sum(octet_length(ciphertext)) from public.shelf_collections where user_id = '{user}'), 0)
+            """))
+            assert exported["metadataBytes"] == expected_export_metadata, exported
             assert len(exported["devices"]) == 2, exported
             assert exported["recoveryKey"]["format"] == 1, exported
             assert exported["recoveryKey"]["ciphertext"] == recovery_ciphertext, exported

@@ -43987,6 +43987,11 @@ public struct LibraryHostedUsage: Equatable, Hashable {
      */
     public var storedBytes: UInt64
     /**
+     * Sealed item/collection record bytes currently stored, measured
+     * separately and not yet charged against the allowance.
+     */
+    public var metadataBytes: UInt64
+    /**
      * When the server ledger last changed this gauge, RFC 3339.
      */
     public var updatedAt: String
@@ -44001,10 +44006,15 @@ public struct LibraryHostedUsage: Equatable, Hashable {
          * Deduplicated sealed chunk bytes currently counted by the server ledger.
          */storedBytes: UInt64, 
         /**
+         * Sealed item/collection record bytes currently stored, measured
+         * separately and not yet charged against the allowance.
+         */metadataBytes: UInt64, 
+        /**
          * When the server ledger last changed this gauge, RFC 3339.
          */updatedAt: String) {
         self.allowanceBytes = allowanceBytes
         self.storedBytes = storedBytes
+        self.metadataBytes = metadataBytes
         self.updatedAt = updatedAt
     }
 
@@ -44026,6 +44036,7 @@ public struct FfiConverterTypeLibraryHostedUsage: FfiConverterRustBuffer {
             try LibraryHostedUsage(
                 allowanceBytes: FfiConverterUInt64.read(from: &buf), 
                 storedBytes: FfiConverterUInt64.read(from: &buf), 
+                metadataBytes: FfiConverterUInt64.read(from: &buf), 
                 updatedAt: FfiConverterString.read(from: &buf)
         )
     }
@@ -44033,6 +44044,7 @@ public struct FfiConverterTypeLibraryHostedUsage: FfiConverterRustBuffer {
     public static func write(_ value: LibraryHostedUsage, into buf: inout [UInt8]) {
         FfiConverterUInt64.write(value.allowanceBytes, into: &buf)
         FfiConverterUInt64.write(value.storedBytes, into: &buf)
+        FfiConverterUInt64.write(value.metadataBytes, into: &buf)
         FfiConverterString.write(value.updatedAt, into: &buf)
     }
 }

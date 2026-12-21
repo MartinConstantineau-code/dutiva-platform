@@ -187,6 +187,7 @@ def main():
             "20261219000000_library_device_revocation.sql",
             "20261219010000_library_generation_deletion.sql",
             "20261219020000_library_upload_quota_reservation.sql",
+            "20261221000000_library_metadata_usage.sql",
         ):
             if migration not in reset.stdout:
                 raise RuntimeError(f"supabase db reset did not apply {migration}\n{reset.stdout}")
@@ -474,6 +475,7 @@ def main():
         assert exported["rows"][0]["ciphertext"] == record_ciphertext, exported
         assert exported["allowanceBytes"] == 5000000000, exported
         assert exported["storedBytes"] == total_sealed, exported
+        assert exported["metadataBytes"] == len(base64.b64decode(record_ciphertext)), exported
         assert len(exported["devices"]) == 4, exported
         exported_labels = {row["deviceId"]: row["labelCiphertext"] for row in exported["devices"]}
         assert exported_labels[DEVICE_SECOND] == RENAMED_DEVICE_LABEL, exported_labels

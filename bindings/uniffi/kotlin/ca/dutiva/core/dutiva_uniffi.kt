@@ -54971,6 +54971,12 @@ data class LibraryHostedUsage (
     var `storedBytes`: kotlin.ULong
     , 
     /**
+     * Sealed item/collection record bytes currently stored, measured
+     * separately and not yet charged against the allowance.
+     */
+    var `metadataBytes`: kotlin.ULong
+    , 
+    /**
      * When the server ledger last changed this gauge, RFC 3339.
      */
     var `updatedAt`: kotlin.String
@@ -54992,6 +54998,7 @@ public object FfiConverterTypeLibraryHostedUsage: FfiConverterRustBuffer<Library
         return LibraryHostedUsage(
             FfiConverterULong.read(buf),
             FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
             FfiConverterString.read(buf),
         )
     }
@@ -54999,12 +55006,14 @@ public object FfiConverterTypeLibraryHostedUsage: FfiConverterRustBuffer<Library
     override fun allocationSize(value: LibraryHostedUsage) = (
             FfiConverterULong.allocationSize(value.`allowanceBytes`) +
             FfiConverterULong.allocationSize(value.`storedBytes`) +
+            FfiConverterULong.allocationSize(value.`metadataBytes`) +
             FfiConverterString.allocationSize(value.`updatedAt`)
     )
 
     override fun write(value: LibraryHostedUsage, buf: ByteBuffer) {
             FfiConverterULong.write(value.`allowanceBytes`, buf)
             FfiConverterULong.write(value.`storedBytes`, buf)
+            FfiConverterULong.write(value.`metadataBytes`, buf)
             FfiConverterString.write(value.`updatedAt`, buf)
     }
 }

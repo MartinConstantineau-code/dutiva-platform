@@ -152,6 +152,7 @@ pub struct _LibraryMetadataSync {
 pub struct _LibraryHostedUsage {
     pub allowance_bytes: u64,
     pub stored_bytes: u64,
+    pub metadata_bytes: u64,
     pub updated_at: String,
 }
 
