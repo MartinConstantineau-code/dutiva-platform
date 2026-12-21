@@ -43,6 +43,15 @@ case "$mode" in
     clean python3 backends/invest/supabase/tests/row_sync_postgrest.py
     clean python3 backends/invest/supabase/tests/internal_tier_postgrest.py
     ;;
+  invest-browser-export)
+    require python3
+    require docker
+    require psql
+    require cargo
+    require flutter
+    require wasm-bindgen
+    bash tool/invest_browser_signed_export_matrix.sh
+    ;;
   wellness-postgrest)
     require python3
     require docker
@@ -203,7 +212,7 @@ case "$mode" in
     fi
     ;;
   *)
-    echo "Usage: bash tool/backend_checks_local.sh {integrity|library-live|sentinel-live|hr-advisor-live|invest-postgrest|wellness-postgrest|library-supabase|hr-legacy-boundary|hr-node|invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql|library-sql|hr-proposal-sql|hr-full-sql|hr-candidate-sql|hr-vitest|hr-scanner|hr-deno|invest-deno|wellness-deno|ops-deno|press-deno|sentinel-deno|library-deno}" >&2
+    echo "Usage: bash tool/backend_checks_local.sh {integrity|library-live|sentinel-live|hr-advisor-live|invest-postgrest|invest-browser-export|wellness-postgrest|library-supabase|hr-legacy-boundary|hr-node|invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql|library-sql|hr-proposal-sql|hr-full-sql|hr-candidate-sql|hr-vitest|hr-scanner|hr-deno|invest-deno|wellness-deno|ops-deno|press-deno|sentinel-deno|library-deno}" >&2
     exit 2
     ;;
 esac

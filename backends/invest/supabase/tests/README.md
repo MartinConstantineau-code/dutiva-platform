@@ -24,6 +24,15 @@ transport check. It starts disposable PostgreSQL/PostgREST containers,
 proves a valid bearer exports one synthetic row, and proves an expired
 bearer is refused as `401 JWT expired` before any row is returned.
 
+`apps/invest/test/browser_signed_export.py` extends that transport proof into
+the real signed-in release-WASM browser. Run it through
+`bash tool/backend_checks_local.sh invest-browser-export`: the command rebuilds
+the current release web core/application, signs in through the browser UI with
+the synthetic fixture code, and proves the Kiritimati/Pago Pago date-line
+boundary in Chromium, Firefox and WebKit. Each click must reach
+`invest_realized_fills_export` exactly once through the disposable PostgREST
+transport. It uses no Supabase project, production endpoint or member data.
+
 `internal_tier_postgrest.py` uses the same disposable transport model for
 ADR-0036's internal tier. It proves an unconfirmed internal-domain bearer
 reads and writes nothing internal, a confirmed bearer reads exactly its own

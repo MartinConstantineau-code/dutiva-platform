@@ -186,6 +186,22 @@ class CiStaticContractsTest(unittest.TestCase):
             gates.index('run bash tool/invest_browser_preview_matrix.sh'),
         )
 
+    def test_invest_signed_browser_export_uses_the_integration_entrypoint(self):
+        backend = (ROOT / 'tool' / 'backend_checks_local.sh').read_text()
+        script = (ROOT / 'tool' / 'invest_browser_signed_export_matrix.sh').read_text()
+        harness = (ROOT / 'apps' / 'invest' / 'test' / 'browser_signed_export.py').read_text()
+        self.assertIn('invest-browser-export)', backend)
+        self.assertIn('bash tool/invest_browser_signed_export_matrix.sh', backend)
+        self.assertIn('bash tool/build_web_core.sh invest', script)
+        self.assertIn('flutter build web --release --wasm --no-web-resources-cdn', script)
+        self.assertIn('--dart-define=SUPABASE_URL="http://127.0.0.1:${port}"', script)
+        self.assertIn('python3 apps/invest/test/browser_signed_export.py', script)
+        self.assertIn('BROWSERS = ("chromium", "firefox", "webkit")', harness)
+        self.assertIn('("Pacific/Kiritimati", True)', harness)
+        self.assertIn('("Pacific/Pago_Pago", False)', harness)
+        self.assertIn('/rest/v1/rpc/invest_realized_fills_export', harness)
+        self.assertIn('does not carry the fixture port compiled into this harness', harness)
+
     def test_dependency_security_gate_cannot_be_skipped(self):
         gates = (ROOT / 'tool' / 'gates.sh').read_text()
         self.assertNotIn('skipped: cargo deny', gates)

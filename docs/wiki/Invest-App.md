@@ -1035,5 +1035,18 @@ the real debug-only preview in Chromium, Firefox and WebKit under both IANA
 zones with the explicit preview clock in January 2027. In each engine the
 Kiritimati run shares exactly one CSV row and the Pago Pago run instead says
 there are no sales and does not share. That is automated browser-engine proof
-of the browser `Intl` zone path, not release-WASM, signed-in, physical-browser
-or production evidence.
+of the browser `Intl` zone path in the debug preview, not signed-in or
+physical-browser evidence.
+
+`tool/invest_browser_signed_export_matrix.sh` is the signed-in release-WASM
+counterpart, run through `bash tool/backend_checks_local.sh invest-browser-export`.
+It rebuilds the current release web core/application, starts disposable
+loopback PostgreSQL/PostgREST infrastructure, signs in through the real browser
+UI with the synthetic fixture code, and seeds one sale at the previous year's
+UTC date-line instant chosen relative to each browser's own current year. In
+Chromium, Firefox and WebKit the Kiritimati run shares exactly one server CSV
+row while the Pago Pago run says there are no sales and does not share; each
+click is also counted as exactly one `invest_realized_fills_export` RPC through
+PostgREST. This is authenticated release-browser integration evidence over
+synthetic disposable data, not a Supabase project, physical browser,
+installed-PWA or production deployment.
