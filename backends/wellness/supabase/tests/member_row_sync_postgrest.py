@@ -266,26 +266,20 @@ def main():
         POSTGRES_IMAGE,
     )
     try:
-        deadline = time.time() + 30
-        stable_reads = 0
-        while True:
-            ready = docker("exec", pg_name, "pg_isready", "-U", "postgres", check=False)
-            if ready.returncode == 0:
-                try:
-                    if psql_scalar(pg_port, "select 1") == "1":
-                        stable_reads += 1
-                    else:
-                        stable_reads = 0
-                except RuntimeError:
-                    stable_reads = 0
-                # The image's initialization postmaster can accept a probe and
-                # then stop before the final server starts. Require two real
-                # reads before applying the schema.
-                if stable_reads >= 2:
-                    break
-            if time.time() >= deadline:
-                raise RuntimeError("disposable PostgreSQL did not become ready")
-            time.sleep(0.5)
+        env = os.environ.copy()
+        env["PGPASSWORD"] = "postgres"
+        subprocess.run(
+            [
+                "bash",
+                str(ROOT / "tool" / "wait_postgres.sh"),
+                "127.0.0.1",
+                str(pg_port),
+                "postgres",
+                "postgres",
+            ],
+            check=True,
+            env=env,
+        )
 
         psql(pg_port, "-f", TESTS / "local_shims.sql")
         with tempfile.TemporaryDirectory(prefix="wellness-postgrest-sql-") as rewritten:

@@ -27,6 +27,7 @@ from pathlib import Path
 import re
 import secrets
 import shutil
+import subprocess
 import sys
 import tempfile
 import threading
@@ -310,28 +311,20 @@ def start_backend():
     )
     rest_started = False
     try:
-        deadline = time.time() + 30
-        first_success = None
-        while True:
-            ready = fixture.docker("exec", pg_name, "pg_isready", "-U", "postgres", check=False)
-            if ready.returncode == 0:
-                try:
-                    probe = fixture.psql_scalar(pg_port, "select 1")
-                except RuntimeError:
-                    probe = ""
-                if probe == "1":
-                    if first_success is None:
-                        first_success = time.time()
-                    elif time.time() - first_success >= 2:
-                        break
-                else:
-                    first_success = None
-            if time.time() >= deadline:
-                raise RuntimeError("disposable PostgreSQL did not become ready")
-            # The image first listens on a temporary initialization server,
-            # stops it, then starts the durable one; require readiness to
-            # survive that restart interval.
-            time.sleep(0.2)
+        env = os.environ.copy()
+        env["PGPASSWORD"] = "postgres"
+        subprocess.run(
+            [
+                "bash",
+                str(REPO / "tool" / "wait_postgres.sh"),
+                "127.0.0.1",
+                str(pg_port),
+                "postgres",
+                "postgres",
+            ],
+            check=True,
+            env=env,
+        )
 
         fixture.psql(pg_port, "-f", BACKEND_TESTS / "local_shims.sql")
         migrations = REPO / "backends" / "invest" / "supabase" / "migrations"

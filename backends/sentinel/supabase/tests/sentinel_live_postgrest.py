@@ -414,20 +414,22 @@ def main():
     try:
         docker("run", "--rm", "-d", "--name", PG, "-e", "POSTGRES_PASSWORD=test",
                "-p", "127.0.0.1::5432", "postgres:18", stdout=subprocess.DEVNULL)
-        consecutive_ready = 0
-        for _ in range(80):
-            ready = subprocess.run(["docker", "exec", PG, "pg_isready", "-U", "postgres"],
-                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            consecutive_ready = consecutive_ready + 1 if ready.returncode == 0 else 0
-            if consecutive_ready >= 4:
-                break
-            time.sleep(0.5)
-        else:
-            raise RuntimeError("PostgreSQL did not become ready")
         port_line = subprocess.check_output(["docker", "port", PG, "5432/tcp"], text=True).strip().splitlines()[0]
         pg_port = int(port_line.rsplit(":", 1)[1])
         env = os.environ.copy()
         env["PGPASSWORD"] = "test"
+        subprocess.run(
+            [
+                "bash",
+                str(ROOT / "tool" / "wait_postgres.sh"),
+                "127.0.0.1",
+                str(pg_port),
+                "postgres",
+                "postgres",
+            ],
+            check=True,
+            env=env,
+        )
         run([
             "psql", "-X", "-v", "ON_ERROR_STOP=1", "-h", "127.0.0.1", "-p", str(pg_port),
             "-U", "postgres", "-d", "postgres", "-f", str(TESTS / "sentinel_live_fixture.sql"),

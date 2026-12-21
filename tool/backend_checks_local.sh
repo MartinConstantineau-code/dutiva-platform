@@ -148,12 +148,8 @@ case "$mode" in
       docker run --rm -d --name "$container" -e POSTGRES_PASSWORD=test -p 127.0.0.1::5432 postgres:18 >/dev/null
       cleanup() { docker rm -f "$container" >/dev/null 2>&1 || true; }
       trap cleanup EXIT
-      for _ in $(seq 1 30); do
-        docker exec "$container" pg_isready -U postgres >/dev/null 2>&1 && break
-        sleep 1
-      done
-      docker exec "$container" pg_isready -U postgres >/dev/null
       pg_port="$(docker port "$container" 5432/tcp | sed -n 's/.*://p' | head -1)"
+      PGPASSWORD=test bash tool/wait_postgres.sh 127.0.0.1 "$pg_port" postgres postgres
       scratch() { env -i PATH="$PATH" HOME="${HOME:-/tmp}" PGHOST=127.0.0.1 PGPORT="$pg_port" PGUSER=postgres PGPASSWORD=test PGDATABASE=postgres "$@"; }
     fi
     product="${mode%-sql}"

@@ -408,8 +408,7 @@ backend-scratch-sql:
     - PRODUCT: [invest, wellness, ops, press, sentinel, library]
   before_script:
   - apt-get update -qq && apt-get install -y -qq postgresql-client
-  - for i in $(seq 1 60); do pg_isready -h postgres -p 5432 && break; sleep 1; done
-  - pg_isready -h postgres -p 5432
+  - bash tool/wait_postgres.sh postgres 5432 postgres postgres
   script:
   - |
     # Override inherited database settings, including PG* credentials.
@@ -545,8 +544,7 @@ backend-hr-sql:
     POSTGRES_PASSWORD: postgres
   before_script:
   - apt-get update -qq && apt-get install -y -qq postgresql-client
-  - for i in $(seq 1 60); do pg_isready -h postgres -p 5432 -U postgres && break; sleep 1; done
-  - pg_isready -h postgres -p 5432 -U postgres
+  - PGPASSWORD=postgres bash tool/wait_postgres.sh postgres 5432 postgres postgres
   script:
   - |
     scratch() {

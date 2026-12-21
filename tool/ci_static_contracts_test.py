@@ -192,15 +192,37 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('clean python3 backends/invest/supabase/tests/row_sync_postgrest.py', mode)
         self.assertIn('clean python3 backends/invest/supabase/tests/internal_tier_postgrest.py', mode)
         self.assertIn('clean python3 backends/invest/supabase/tests/realized_export_postgrest_auth.py', mode)
+
+    def test_docker_postgres_readiness_requires_durable_sql(self):
+        backend = (ROOT / 'tool' / 'backend_checks_local.sh').read_text()
+        helper = (ROOT / 'tool' / 'wait_postgres.sh').read_text()
+        ci = (ROOT / '.gitlab-ci.yml').read_text()
         for harness in (
             ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'row_sync_postgrest.py',
             ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'internal_tier_postgrest.py',
             ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'realized_export_postgrest_auth.py',
             ROOT / 'apps' / 'invest' / 'test' / 'browser_signed_export.py',
+            ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'member_row_sync_postgrest.py',
+            ROOT / 'backends' / 'sentinel' / 'supabase' / 'tests' / 'sentinel_live_postgrest.py',
+            ROOT / 'backends' / 'library' / 'supabase' / 'tests' / 'library_live_postgrest.py',
+            ROOT / 'tool' / 'backend_hr_advisor_live_test.py',
         ):
             text = harness.read_text()
-            self.assertIn('first_success = None', text, harness)
-            self.assertIn('time.time() - first_success >= 2', text, harness)
+            root_name = 'REPO' if harness.name == 'browser_signed_export.py' else 'ROOT'
+            self.assertIn(f'str({root_name} / "tool" / "wait_postgres.sh")', text, harness)
+            self.assertIn('env["PGPASSWORD"]', text, harness)
+            self.assertIn('"127.0.0.1",\n                str(pg_port),', text, harness)
+            self.assertNotIn('pg_isready', text, harness)
+            self.assertNotIn('first_success = None', text, harness)
+        self.assertIn('first_success=0', helper)
+        self.assertIn('date +%s%N', helper)
+        self.assertIn('now - first_success >= 2000000000', helper)
+        self.assertIn('pg_isready -h "$host" -p "$port" -U "$user"', helper)
+        self.assertIn("psql -X -h \"$host\" -p \"$port\" -U \"$user\" -d \"$database\" -Atc 'select 1'", helper)
+        self.assertIn('PGPASSWORD=test bash tool/wait_postgres.sh 127.0.0.1 "$pg_port" postgres postgres', backend)
+        self.assertIn('  - bash tool/wait_postgres.sh postgres 5432 postgres postgres\n', ci)
+        self.assertIn('  - PGPASSWORD=postgres bash tool/wait_postgres.sh postgres 5432 postgres postgres\n', ci)
+        self.assertNotIn('pg_isready -h postgres -p 5432', ci)
 
     def test_invest_signed_browser_export_uses_the_integration_entrypoint(self):
         backend = (ROOT / 'tool' / 'backend_checks_local.sh').read_text()

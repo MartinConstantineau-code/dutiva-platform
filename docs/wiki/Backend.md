@@ -57,8 +57,16 @@ and Library) is covered by migration-contract regressions.
 Disposable SQL validation uses a local PostgreSQL 18 or newer cluster when one
 is installed. Older local PostgreSQL cannot replay the current migration
 syntax, so `tool/backend_checks_local.sh` instead starts a loopback-only
-`postgres:18` Docker container and removes it at exit. Both paths use a fresh
-synthetic database; neither touches a real project.
+`postgres:18` Docker container and removes it at exit. The official image
+first starts a socket-only temporary initialization server, stops it, and then
+starts the durable TCP server, so an in-container readiness probe is not
+evidence that the host/client TCP path is usable. Every Docker-backed SQL or
+live harness therefore uses shared `tool/wait_postgres.sh` against the exact
+client host and port. The helper requires a real `select 1` SQL read to remain
+successful for at least two seconds before migrations are applied;
+`pg_isready` alone is not readiness evidence. GitLab's disposable PostgreSQL
+service jobs use the same rule. Both database paths use a fresh synthetic
+database; neither touches a real project.
 `tool/backend_checks_local.sh wellness-postgrest` additionally replays
 Wellness's migration chain in disposable PostgreSQL behind real PostgREST,
 then races authenticated journal/record operations over HTTP to prove the
