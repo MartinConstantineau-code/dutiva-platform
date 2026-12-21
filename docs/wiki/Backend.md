@@ -78,10 +78,11 @@ synthetic evidence, not a Supabase project or deployment proof.
 The contract also rejects statements that cannot run inside the runner's
 transaction, such as concurrent indexes, `VACUUM` and database-level role or
 system operations. These static deployment-auth and migration contracts run in
-`tool/gates.sh` and in the shared-runner `backend-static-contracts` branch and
+`tool/gates.sh` and in the untagged `backend-static-contracts` branch and
 merge-request job; `tool/ci_static_contracts_test.py` pins that executable
-coverage. The job does not prove a pipeline ran: GitLab runner quota and the
-optional local gates runner remain separate release-readiness evidence gaps.
+coverage. A configured job is not pipeline evidence: shared-runner quota,
+temporary project-runner validation and the optional local full-gates runner
+remain separate release-readiness evidence concerns.
 
 Each product's people live only in its own project. There is no shared
 account, and nothing queries, replicates or keys across projects

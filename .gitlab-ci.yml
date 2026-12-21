@@ -17,8 +17,9 @@ secret_detection:
 
 # AGENTS.md's gates. Two kinds of job:
 #
-# - The light checks below run on GitLab's shared runners: seconds to a few
-#   minutes. They run in branch and merge-request pipelines; the browser-vault
+# - The light checks below are untagged jobs for shared or project runners:
+#   seconds to a few minutes. They run in branch and merge-request pipelines;
+#   the browser-vault
 #   and own-transport jobs run only when their regression inputs change. Jobs
 #   need the explicit
 #   rules below: without them GitLab silently excludes no-rule jobs from
@@ -464,6 +465,8 @@ backend-static-contracts:
   - python3 tool/cross_product_isolation_test.py
   - python3 tool/check_backend_project_isolation.py
   - python3 tool/backend_project_isolation_test.py
+  - python3 tool/check_copyable_text.py
+  - python3 tool/check_copyable_text_test.py
   - python3 tool/ci_static_contracts_test.py
 
 # These products and the Press newsroom have source-owned Deno tasks

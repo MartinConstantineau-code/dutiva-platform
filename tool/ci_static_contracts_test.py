@@ -59,6 +59,8 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('image: python:3.13.5', job)
         for contract in BACKEND_CONTRACTS:
             self.assertIn(f'- python3 {contract}\n', job)
+        self.assertIn('- python3 tool/check_copyable_text.py\n', job)
+        self.assertIn('- python3 tool/check_copyable_text_test.py\n', job)
         self.assertIn('- python3 tool/ci_static_contracts_test.py\n', job)
 
     def test_shared_runner_job_executes_acceptance_index_contracts(self):

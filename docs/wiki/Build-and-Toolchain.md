@@ -15,7 +15,7 @@ table, not this page, when a version moves.
 | Linux desktop build | WSL Ubuntu | Needs GTK and libsecret. |
 | The core for the web (`wasm32-unknown-unknown`) | WSL Ubuntu | The check runs on stable; SQLCipher compiles from C with the system clang (ADR-0008). |
 | Invest browser-vault regression | GitLab CI's pinned Playwright image, or Linux locally | Uses a virtual WebAuthn authenticator; the manual rollout matrix still needs real browsers and authenticators. |
-| Acceptance-index and pure Dart static/generated-file checks | GitLab CI's shared runner, or Linux locally | They are seconds-long merge contracts and do not wait for the optional full-gates runner; Flutter-dependent generation checks remain in the full gates. |
+| Acceptance-index and pure Dart static/generated-file checks | GitLab CI's untagged shared or project runner capacity, or Linux locally | They are seconds-long merge contracts and do not wait for the optional full-gates runner; Flutter-dependent generation checks remain in the full gates. |
 | Browser voice/player regression | Linux with Chrome, through the full gates | Runs `packages/dutiva_voice/test/browser_speech_test.dart` in real Chrome; the normal VM package suite does not execute it. |
 | Browser own-endpoint transport regression | GitLab CI's pinned Playwright image, or Linux with Playwright browsers locally | Runs the exact embedded worker against synthetic loopback fixtures in Chromium and WebKit, plus the Node lifecycle harness in its own shared-runner job. |
 | Library browser runtime/accessibility matrix | Linux with a release-WASM Library build and Playwright browsers locally | Covers Chromium, Firefox and WebKit persistent profiles, cross-origin-isolation failure behavior, OPFS ciphertext, keyboard activation, localization and text-viewer semantics. It is validated locally but is not yet wired into CI or the full gates. |
@@ -357,11 +357,21 @@ The binding and Wear commands are in [Bindings](Bindings.md) and
 
 ## CI
 
-`.gitlab-ci.yml` (out of minutes today) runs `voice-builds`
-(`check_voice_builds`) and `build-tool` (`dart pub get`, `dart analyze`,
-`dart test` on `dart:stable` — the standalone SDK; `ANDROID_SDK_ROOT`
-gets an `ndk/` stub since `envFor` only reads the version dir's name)
-on the default `test` stage, and keeps the heavy local-voice matrix —
+`.gitlab-ci.yml` separates untagged light merge contracts from the optional
+`dutiva-local` full-gates shell runner. Untagged jobs can use GitLab shared
+runner capacity or a project-owned Docker executor. Shared quota exhaustion is
+therefore an infrastructure failure, not a passing-product result: when it
+happens, restore controlled runner capacity and rerun the exact pipeline
+before treating CI as evidence. A temporary project runner used for validation
+must be non-production, locked to this project, explicit about untagged jobs,
+and paused or deleted after its controlled evidence run; it is not the durable
+`dutiva-local` full-gates runner.
+
+The pipeline runs `voice-builds` (`check_voice_builds`) and `build-tool`
+(`dart pub get`, `dart analyze`, `dart test` on `dart:stable` — the standalone
+SDK; `ANDROID_SDK_ROOT` gets an `ndk/` stub since `envFor` only reads the
+version dir's name) on the default `test` stage, and keeps the heavy
+local-voice matrix —
 clippy and tests for `dutiva-speech`, `dutiva-uniffi` and
 `dutiva_bridge` in their Wellness composition with `local-voice` and with
 `voice-tuning` — manual in the `voice` stage, with `allow_failure` on both:
