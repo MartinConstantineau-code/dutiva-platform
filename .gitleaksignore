@@ -29,3 +29,15 @@ b8188b3365ff797541633e73096321d1bc48418e:core/dutiva-speech/src/approved.rs:gene
 51bbab7bc3c0d6033c458db4cfbcae3a2d868a5c:core/dutiva-core/src/hr_work.rs:generic-api-key:3014
 040b86030fa5a2eccde8889cb3cac82f004c0e0b:backends/press/supabase/functions/_shared/feeds.test.ts:Password in URL:39
 040b86030fa5a2eccde8889cb3cac82f004c0e0b:core/dutiva-core/src/press.rs:Password in URL:3342
+# Reviewed synthetic loopback fixtures removed at the branch tip in validation 0154.
+# These exact historical fingerprints are not credentials and do not suppress future introductions.
+af97b135123661fcf92798812814d1eea5c363d4:backends/invest/supabase/tests/internal_tier_postgrest.py:Password in URL:221
+f6f63c31fb33170db1780009522ce9226b3722a3:backends/invest/supabase/tests/row_sync_postgrest.py:Password in URL:271
+e51880e560df58c76ce2bf4e4a39b69dc9cee910:tool/backend_hr_advisor_live_test.py:Password in URL:488
+246a7ee0a36cf7169e3071048afa4ba869852221:backends/sentinel/supabase/tests/sentinel_live_postgrest.py:Password in URL:199
+6c1a7e91f29d8872a4089db70eb4cbc5a4cbf5c5:backends/wellness/supabase/tests/member_row_sync_postgrest.py:Password in URL:306
+5569740c03c9398fdcb096f43e731d8fb3416f9d:backends/invest/supabase/tests/realized_export_postgrest_auth.py:Password in URL:165
+1fe6d156d4559766eebb1f0aef5dcab5e2b0c987:backends/library/supabase/tests/library_live_postgrest.py:Password in URL:328
+c96b0fa80f2407017cd15a9d22060b6d3b6f5b0e:core/dutiva-core/src/own_voice.rs:Password in URL:450
+c96b0fa80f2407017cd15a9d22060b6d3b6f5b0e:docs/validation/0008-browser-own-transport.md:Password in URL:138
+c96b0fa80f2407017cd15a9d22060b6d3b6f5b0e:docs/validation/0008-browser-own-transport.md:Password in URL:141
