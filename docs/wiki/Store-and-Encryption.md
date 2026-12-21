@@ -204,9 +204,15 @@ over-quota write fail as `QuotaExceededError`, verifies the prior vault bytes
 remain intact, verifies a small replacement still writes under the same quota,
 resets the override and verifies a later write succeeds. Browser-shaped smoke
 also saves and reloads vault bytes and the wrapped key in Chromium, Firefox and
-WebKit persistent profiles, then verifies erasure and key replacement. A
-separate stricter one-origin fixture proves Invest, hosted Wellness and
-own-server Wellness vault namespaces keep distinct bytes and wrapping keys in
+WebKit persistent profiles, then verifies erasure and key replacement. The
+same matrix now kills each disposable browser process with `SIGKILL` after at
+least two real OPFS chunk writes of an eight-megabyte replacement have been
+accepted but before the writable closes. On reopen, the prior vault bytes and
+wrapped key must be exact, with no partial replacement visible, and a normal
+later save must still replace them. The instrumentation controls write
+granularity and timing only; the bytes still pass through the browser's real
+`FileSystemWritableFileStream.write`. A separate stricter one-origin
+fixture proves Invest, hosted Wellness and own-server Wellness vault namespaces keep distinct bytes and wrapping keys in
 Chromium, Firefox and WebKit across reload and targeted erasure; a shared-file
 mutation breaks that probe. The Chromium browser-vault regressions and the
 Chromium/Firefox/WebKit storage matrix run in non-quick full gates, so this
