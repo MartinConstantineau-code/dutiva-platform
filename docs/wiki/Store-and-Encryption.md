@@ -206,7 +206,11 @@ and WebKit. Firefox runs in French and Chromium/WebKit in English. In every
 product/browser pair cancellation must preserve the exact unreadable bytes and
 wrapping-key record, while explicit confirmation must replace both, return the
 compiled shell to its fresh product screen, and leave ciphertext rather than a
-plaintext SQLite header.
+plaintext SQLite header. The same compiled-shell matrix serves each product
+without cross-origin isolation and requires the bilingual unsupported-setup
+explanation instead: the browser is told that nothing was erased, and no
+destructive start-fresh action may appear.
+
 Real Chromium regression overrides the origin's storage quota, observes the
 over-quota write fail as `QuotaExceededError`, verifies the prior vault bytes
 remain intact, verifies a small replacement still writes under the same quota,

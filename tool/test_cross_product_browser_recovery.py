@@ -24,6 +24,10 @@ EN = {
     "start": "Start fresh on this browser",
     "body": "Starting fresh erases only this browser’s encrypted copy.",
     "cancel": "Cancel",
+    "unsupported": (
+        "This browser can’t run the app in this setup. Nothing was erased. "
+        "Try reloading, or use a current browser."
+    ),
     "ready": {
         "careers": "Candidate account",
         "hr": "Sign in to Dutiva HR",
@@ -40,6 +44,10 @@ FR = {
     "start": "Repartir à neuf sur ce navigateur",
     "body": "Repartir à neuf efface seulement la copie chiffrée de ce navigateur.",
     "cancel": "Annuler",
+    "unsupported": (
+        "Ce navigateur ne peut pas exécuter l’application dans cette configuration. "
+        "Rien n’a été effacé. Rechargez ou essayez un navigateur actuel."
+    ),
     "ready": {
         "careers": "Compte candidat",
         "hr": "Connectez-vous à Dutiva RH",
@@ -58,9 +66,10 @@ INVALID_BYTES = [1, 2, 3, 4]
 
 class Handler(SimpleHTTPRequestHandler):
     def end_headers(self):
-        self.send_header("Cross-Origin-Opener-Policy", "same-origin")
-        self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
-        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+        if self.server.isolated:
+            self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+            self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
+            self.send_header("Cross-Origin-Resource-Policy", "same-origin")
         super().end_headers()
 
     def do_GET(self):
@@ -97,7 +106,7 @@ window.seedDone = dutivaVault({product})
         pass
 
 
-def serve(product):
+def serve(product, isolated=True):
     web = ROOT / "apps" / product / "build" / "web"
     if not (web / "index.html").is_file() or not (web / "vault_store.js").is_file():
         raise RuntimeError(f"{product}: release web build is missing; run the matrix build script")
@@ -106,6 +115,7 @@ def serve(product):
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=web_root.name))
     server.web_root = web_root
     server.product = product
+    server.isolated = isolated
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
     return server
@@ -182,6 +192,39 @@ class CrossProductBrowserRecoveryTests(unittest.TestCase):
     def setUpClass(cls):
         cls.playwright = sync_playwright().start()
         cls.addClassCleanup(cls.playwright.stop)
+
+    def test_missing_isolation_never_offers_vault_recovery(self):
+        covered = []
+        for browser_name in ("chromium", "firefox", "webkit"):
+            copy = BROWSER_COPY[browser_name]
+            with self.subTest(browser=browser_name):
+                profile = tempfile.TemporaryDirectory()
+                self.addCleanup(profile.cleanup)
+                context = getattr(self.playwright, browser_name).launch_persistent_context(
+                    profile.name,
+                    locale=BROWSER_LOCALE[browser_name],
+                )
+                self.addCleanup(context.close)
+                page = context.pages[0] if context.pages else context.new_page()
+                for product in PRODUCTS:
+                    with self.subTest(browser=browser_name, product=product):
+                        server = serve(product, isolated=False)
+                        try:
+                            base = f"http://127.0.0.1:{server.server_port}"
+                            page.goto(base + "/app/", wait_until="domcontentloaded")
+                            self.assertNotEqual(page.evaluate("window.crossOriginIsolated"), True)
+                            page.get_by_text(copy["unsupported"], exact=True).wait_for(timeout=45000)
+                            self.assertEqual(
+                                page.get_by_role("button", name=copy["start"], exact=True).count(),
+                                0,
+                                "unsupported browser setup must not offer destructive vault recovery",
+                            )
+                            covered.append((browser_name, product))
+                            print(f"browser unsupported setup covered: {browser_name}/{product}")
+                        finally:
+                            stop_server(server)
+        self.assertEqual(len(covered), 3 * len(PRODUCTS))
+        print(f"browser unsupported setup coverage count: {len(covered)}")
 
     def test_confirmed_recovery_replaces_unreadable_vault(self):
         covered = []

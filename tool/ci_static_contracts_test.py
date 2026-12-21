@@ -216,6 +216,12 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('"careers": "Candidate account"', matrix)
         self.assertIn('"wellness": "Connexion membre"', matrix)
         self.assertIn('copy["ready"][product]', matrix)
+        self.assertIn('test_missing_isolation_never_offers_vault_recovery', matrix)
+        self.assertIn('serve(product, isolated=False)', matrix)
+        self.assertIn('unsupported browser setup must not offer destructive vault recovery', matrix)
+        self.assertIn('browser unsupported setup coverage count', matrix)
+        self.assertIn('This browser can’t run the app in this setup. Nothing was erased.', matrix)
+        self.assertIn('Ce navigateur ne peut pas exécuter l’application dans cette configuration.', matrix)
 
     def test_invest_postgrest_entrypoint_executes_export_authentication_contract(self):
         backend = (ROOT / 'tool' / 'backend_checks_local.sh').read_text()
