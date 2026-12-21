@@ -206,10 +206,17 @@ and WebKit. Firefox runs in French and Chromium/WebKit in English. In every
 product/browser pair cancellation must preserve the exact unreadable bytes and
 wrapping-key record, while explicit confirmation must replace both, return the
 compiled shell to its fresh product screen, and leave ciphertext rather than a
-plaintext SQLite header. The same compiled-shell matrix serves each product
-without cross-origin isolation and requires the bilingual unsupported-setup
-explanation instead: the browser is told that nothing was erased, and no
-destructive start-fresh action may appear.
+plaintext SQLite header. Before that successful replacement, the matrix
+forces the browser's OPFS removal operation to fail once: the localized
+failure explanation must appear in persistent browser semantics, the unreadable
+bytes and wrapping key must remain exact, and an unforced retry must then
+complete recovery. A separate partial-erasure drill lets vault-file removal
+succeed, forces IndexedDB key deletion to fail, requires the same truthful
+failure with the key record preserved, and proves an unforced retry completes
+recovery. The same compiled-shell matrix serves each product without
+cross-origin isolation and requires the bilingual unsupported-setup explanation
+instead: the browser is told that nothing was erased, and no destructive
+start-fresh action may appear.
 
 Real Chromium regression overrides the origin's storage quota, observes the
 over-quota write fail as `QuotaExceededError`, verifies the prior vault bytes

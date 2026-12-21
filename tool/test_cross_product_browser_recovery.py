@@ -28,6 +28,10 @@ EN = {
         "This browser can’t run the app in this setup. Nothing was erased. "
         "Try reloading, or use a current browser."
     ),
+    "failure": (
+        "Starting fresh did not finish. Try again. If it still does not work, "
+        "use another browser or device and keep anything you cannot lose."
+    ),
     "ready": {
         "careers": "Candidate account",
         "hr": "Sign in to Dutiva HR",
@@ -47,6 +51,10 @@ FR = {
     "unsupported": (
         "Ce navigateur ne peut pas exécuter l’application dans cette configuration. "
         "Rien n’a été effacé. Rechargez ou essayez un navigateur actuel."
+    ),
+    "failure": (
+        "Repartir à neuf n’a pas abouti. Réessayez. Si cela ne fonctionne toujours pas, "
+        "utilisez un autre navigateur ou appareil et conservez ce que vous ne pouvez pas perdre."
     ),
     "ready": {
         "careers": "Compte candidat",
@@ -172,6 +180,56 @@ def vault_summary(page, product):
     )
 
 
+def install_remove_failure(page):
+    page.evaluate(
+        """(() => {
+            const proto = FileSystemDirectoryHandle.prototype;
+            window.__dutivaOriginalRemoveEntry = proto.removeEntry;
+            proto.removeEntry = function() {
+                return Promise.reject(new DOMException(
+                    'synthetic vault removal failure',
+                    'NoModificationAllowedError'
+                ));
+            };
+        })()"""
+    )
+
+
+def restore_remove_entry(page):
+    page.evaluate(
+        """Object.defineProperty(FileSystemDirectoryHandle.prototype, 'removeEntry', {
+            value: window.__dutivaOriginalRemoveEntry,
+            writable: true,
+            configurable: true
+        })"""
+    )
+
+
+def install_key_delete_failure(page):
+    page.evaluate(
+        """(() => {
+            const proto = IDBObjectStore.prototype;
+            window.__dutivaOriginalKeyDelete = proto.delete;
+            proto.delete = function() {
+                throw new DOMException(
+                    'synthetic vault key deletion failure',
+                    'NoModificationAllowedError'
+                );
+            };
+        })()"""
+    )
+
+
+def restore_key_delete(page):
+    page.evaluate(
+        """Object.defineProperty(IDBObjectStore.prototype, 'delete', {
+            value: window.__dutivaOriginalKeyDelete,
+            writable: true,
+            configurable: true
+        })"""
+    )
+
+
 def wait_for_replacement_vault(page, product, timeout=45):
     deadline = time.monotonic() + timeout
     last = None
@@ -192,6 +250,70 @@ class CrossProductBrowserRecoveryTests(unittest.TestCase):
     def setUpClass(cls):
         cls.playwright = sync_playwright().start()
         cls.addClassCleanup(cls.playwright.stop)
+
+
+    def test_partial_erasure_retry_recovers(self):
+        product = "library"
+        covered = []
+        for browser_name in ("chromium", "firefox", "webkit"):
+            copy = BROWSER_COPY[browser_name]
+            with self.subTest(browser=browser_name, product=product):
+                profile = tempfile.TemporaryDirectory()
+                self.addCleanup(profile.cleanup)
+                context = getattr(self.playwright, browser_name).launch_persistent_context(
+                    profile.name,
+                    locale=BROWSER_LOCALE[browser_name],
+                )
+                self.addCleanup(context.close)
+                page = context.pages[0] if context.pages else context.new_page()
+                server = serve(product)
+                try:
+                    base = f"http://127.0.0.1:{server.server_port}"
+                    page.goto(base + "/fixture")
+                    self.assertTrue(page.evaluate("window.seedDone"))
+                    self.assertEqual(vault_bytes(page, product), INVALID_BYTES)
+
+                    page.goto(base + "/app/", wait_until="domcontentloaded")
+                    page.get_by_text(copy["error"]).wait_for(timeout=45000)
+                    original_key = key_fingerprint(page, product)
+                    self.assertIsNotNone(original_key)
+
+                    page.get_by_role("button", name=copy["start"], exact=True).click()
+                    page.get_by_text(copy["body"]).wait_for(timeout=10000)
+                    install_key_delete_failure(page)
+                    page.get_by_role("button", name=copy["start"], exact=True).last.click()
+                    page.locator("flt-semantics").get_by_text(
+                        copy["failure"], exact=True
+                    ).wait_for(timeout=10000)
+                    self.assertIsNone(
+                        vault_bytes(page, product),
+                        "the partial-erasure drill must first remove the vault file",
+                    )
+                    self.assertEqual(
+                        key_fingerprint(page, product),
+                        original_key,
+                        "a failed key deletion must preserve the wrapping-key record",
+                    )
+                    restore_key_delete(page)
+
+                    page.get_by_role("button", name=copy["start"], exact=True).click()
+                    page.get_by_text(copy["body"]).wait_for(timeout=10000)
+                    page.get_by_role("button", name=copy["start"], exact=True).last.click()
+                    replacement = wait_for_replacement_vault(page, product)
+                    self.assertGreater(replacement["length"], 100)
+                    self.assertNotEqual(
+                        bytes(replacement["prefix"]), b"SQLite format 3\x00",
+                        "the retried recovery vault must be SQLCipher ciphertext, not plaintext SQLite",
+                    )
+                    self.assertNotEqual(key_fingerprint(page, product), original_key)
+                    self.assertEqual(page.get_by_text(copy["error"]).count(), 0)
+                    page.get_by_text(copy["ready"][product]).wait_for(timeout=45000)
+                    covered.append((browser_name, product))
+                    print(f"browser partial erasure covered: {browser_name}/{product}")
+                finally:
+                    stop_server(server)
+        self.assertEqual(len(covered), 3)
+        print(f"browser partial erasure coverage count: {len(covered)}")
 
     def test_missing_isolation_never_offers_vault_recovery(self):
         covered = []
@@ -267,6 +389,25 @@ class CrossProductBrowserRecoveryTests(unittest.TestCase):
                                 original_key,
                                 "cancelling recovery must preserve the wrapping-key record",
                             )
+
+                            page.get_by_role("button", name=copy["start"], exact=True).click()
+                            page.get_by_text(copy["body"]).wait_for(timeout=10000)
+                            install_remove_failure(page)
+                            page.get_by_role("button", name=copy["start"], exact=True).last.click()
+                            page.locator("flt-semantics").get_by_text(
+                                copy["failure"], exact=True
+                            ).wait_for(timeout=10000)
+                            self.assertEqual(
+                                vault_bytes(page, product),
+                                INVALID_BYTES,
+                                "a failed erasure must preserve the unreadable bytes",
+                            )
+                            self.assertEqual(
+                                key_fingerprint(page, product),
+                                original_key,
+                                "a failed erasure must preserve the wrapping-key record",
+                            )
+                            restore_remove_entry(page)
 
                             page.get_by_role("button", name=copy["start"], exact=True).click()
                             page.get_by_text(copy["body"]).wait_for(timeout=10000)
