@@ -185,13 +185,24 @@ block a later retry. Native snapshot export uses SQLite's online backup API
 so committed transactions stay atomic while WAL readers and writers continue;
 browser snapshot export still refuses an incomplete checkpoint. A failed
 browser save is retried and shown as a persistent bilingual warning until a
-write succeeds. The shared frame keeps application content behind a semantics
-boundary so a route modal barrier cannot drop that browser-level warning or
-the testing notice from the web accessibility tree. Library's browser matrix
-injects a page-local OPFS write failure for `library.vault`, requires the
-persistent warning in browser semantics (and Chromium's accessibility tree),
-requires a later retry to clear it, and verifies after close/reopen that the
-retried vault write survived. The same matrix corrupts a synthetic saved vault,
+write succeeds. When a vault opens from bytes already durable, the keeper's
+first pass compares the memory snapshot with those bytes and does not rewrite
+an identical copy; a fresh, missing or changed vault still writes immediately.
+Once any write has failed, even an unchanged snapshot is written again because
+the durable copy's state is uncertain. Rewriting an unchanged vault on every
+open would widen the interruption window without changing the durable state. The shared frame keeps application content
+behind a semantics boundary so a route modal barrier cannot drop that
+browser-level warning or the testing notice from the web accessibility tree.
+Library's browser matrix injects a page-local OPFS write failure for
+`library.vault`, requires the persistent warning in browser semantics (and
+Chromium's accessibility tree), requires a later retry to clear it, and
+verifies after close/reopen that the retried vault write survived. The
+cross-product release-WASM matrix applies the same forced OPFS write failure
+to every product in Chromium, Firefox and WebKit: the localized warning must
+be persistent and browser-accessible, the failed write must leave no partial
+vault, an unforced retry must clear the warning and write ciphertext, and a
+later tab close/reopen must preserve the exact bytes without any unnecessary
+rewrite. The same matrix corrupts a synthetic saved vault,
 reopens the persistent profile, requires the exact shared recovery explanation
 and destructive action in browser semantics (and Chromium's accessibility
 tree), proves cancellation preserves the unreadable bytes, then proves explicit

@@ -246,6 +246,16 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('a missing vault file must not rotate or erase the surviving key', matrix)
         self.assertIn('a valid vault whose key record is malformed must be preserved byte-for-byte', matrix)
         self.assertIn('browser historical partial coverage count', matrix)
+        self.assertIn('test_save_failure_warning_retries_in_every_product', matrix)
+        self.assertRegex(matrix, r'(?m)^[ \t]+install_vault_write_failure\(context\)$')
+        self.assertIn("localStorage.setItem('__dutivaVaultWriteFailures', '0')", matrix)
+        self.assertIn('copy["save"]', matrix)
+        self.assertRegex(matrix, r'(?m)^[ \t]+assert_chromium_accessibility_text\($')
+        self.assertIn('the forced write failure must not leave a partial vault', matrix)
+        self.assertIn('the retried vault bytes must survive browser tab reopen byte-for-byte', matrix)
+        self.assertIn('no unnecessary vault rewrite after tab reopen', matrix)
+        self.assertIn('a successful retry must clear the durable-save warning', matrix)
+        self.assertIn('browser save retry coverage count', matrix)
 
     def test_invest_postgrest_entrypoint_executes_export_authentication_contract(self):
         backend = (ROOT / 'tool' / 'backend_checks_local.sh').read_text()

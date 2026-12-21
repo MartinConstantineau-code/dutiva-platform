@@ -7,7 +7,11 @@
 //   opens with the key, as a file does on a device.
 // - Keeping: whenever the core's change count moves (checked every
 //   second) and whenever the tab is hidden, the bytes are saved again.
-//   They are still encrypted; nothing here reads them.
+//   They are still encrypted; nothing here reads them. Opening does not
+//   rewrite bytes identical to the copy just restored: a redundant write
+//   would only widen the interruption window without changing the vault.
+//   After a write failure even unchanged bytes are written again, because
+//   the durable copy's state is uncertain.
 // - A saved vault the key doesn't open is always preserved; only an
 //   explicit confirmed reset may remove it.
 // - One window at a time (a Web Lock, `claim`): a second tab would keep
@@ -90,7 +94,13 @@ Future<T> openProductWebVault<T>({
     }
     final core = await open(dbPath, key);
     unawaited(store.persist().toDart);
-    _Keeper(core, store, snapshot, changes).start();
+    _Keeper(
+      core,
+      store,
+      snapshot,
+      changes,
+      saved != null && saved.isNotEmpty ? saved : null,
+    ).start();
     return core;
   } on VaultOpenElsewhere {
     rethrow;
@@ -135,12 +145,14 @@ Future<void> replaceWebVaultKey(String name, Uint8List bytes) async {
 
 /// Saves the vault's bytes whenever they change.
 class _Keeper<T> {
-  _Keeper(this.core, this.store, this.snapshot, this.changes);
+  _Keeper(this.core, this.store, this.snapshot, this.changes, this._restoredBytes);
   final T core;
   final _Store store;
   final VaultSnapshot<T> snapshot;
   final VaultChanges<T> changes;
+  final Uint8List? _restoredBytes;
   Object? _saved;
+  bool _writeFailed = false;
   Future<void> _pending = Future<void>.value();
 
   void start() {
@@ -169,13 +181,25 @@ class _Keeper<T> {
       final changes = await this.changes(core);
       if (changes == _saved) return;
       final bytes = await snapshot(core);
+      if (!_writeFailed &&
+          _saved == null &&
+          _restoredBytes != null &&
+          listEquals(bytes, _restoredBytes)) {
+        _saved = changes;
+        webVaultSaveFailed.value = false;
+        return;
+      }
       // Handed over as it came, without another copy on the page's thread.
       await store.save(bytes.toJS).toDart;
       _saved = changes;
+      _writeFailed = false;
       webVaultSaveFailed.value = false;
     } on Object catch (e) {
       // Kept again on the next tick; the vault in memory is whole. The
-      // member sees the warning until a write succeeds.
+      // member sees the warning until a write succeeds. Even an unchanged
+      // restored snapshot is written after that: the failed write leaves the
+      // durable copy's state uncertain.
+      _writeFailed = true;
       webVaultSaveFailed.value = true;
       debugPrint('dutiva_web: vault not kept yet: ${e.runtimeType}');
     }

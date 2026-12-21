@@ -32,6 +32,10 @@ EN = {
         "Starting fresh did not finish. Try again. If it still does not work, "
         "use another browser or device and keep anything you cannot lose."
     ),
+    "save": (
+        "This browser couldn’t save the latest copy. Your changes are still available in this open tab. "
+        "The app keeps trying; keep it open, and export or copy anything you can’t lose before closing."
+    ),
     "ready": {
         "careers": "Candidate account",
         "hr": "Sign in to Dutiva HR",
@@ -55,6 +59,11 @@ FR = {
     "failure": (
         "Repartir à neuf n’a pas abouti. Réessayez. Si cela ne fonctionne toujours pas, "
         "utilisez un autre navigateur ou appareil et conservez ce que vous ne pouvez pas perdre."
+    ),
+    "save": (
+        "Ce navigateur n’a pas pu enregistrer la dernière copie. Vos changements restent disponibles "
+        "dans cet onglet ouvert. L’application continue d’essayer; gardez-le ouvert, puis exportez "
+        "ou copiez ce que vous ne pouvez pas perdre avant de le fermer."
     ),
     "ready": {
         "careers": "Compte candidat",
@@ -329,6 +338,52 @@ def restore_key_delete(page):
     )
 
 
+def install_vault_write_failure(context):
+    context.add_init_script(
+        """
+(() => {
+    if (!localStorage.getItem('__dutivaVaultWriteFailures')) {
+        localStorage.setItem('__dutivaVaultWriteFailures', '1');
+    }
+    const proto = FileSystemFileHandle.prototype;
+    const original = proto.createWritable;
+    window.__dutivaVaultWriteAttempts = [];
+    proto.createWritable = function(...args) {
+        window.__dutivaVaultWriteAttempts.push(String(this.name));
+        if (
+            localStorage.getItem('__dutivaVaultWriteFailures') === '1'
+            && String(this.name).endsWith('.vault')
+        ) {
+            return Promise.reject(new DOMException(
+                'synthetic vault write failure',
+                'NoModificationAllowedError'
+            ));
+        }
+        return original.apply(this, args);
+    };
+})()
+"""
+    )
+
+
+def assert_chromium_accessibility_text(case, page, text):
+    session = page.context.new_cdp_session(page)
+    try:
+        session.send("Accessibility.enable")
+        nodes = session.send("Accessibility.getFullAXTree")["nodes"]
+    finally:
+        session.detach()
+    names = [
+        str(node.get("name", {}).get("value", ""))
+        for node in nodes
+        if not node.get("ignored", False)
+    ]
+    case.assertTrue(
+        any(text in name for name in names),
+        [name[:160] for name in names if name][:20],
+    )
+
+
 def wait_for_replacement_vault(page, product, timeout=45):
     deadline = time.monotonic() + timeout
     last = None
@@ -374,6 +429,87 @@ class CrossProductBrowserRecoveryTests(unittest.TestCase):
     def setUpClass(cls):
         cls.playwright = sync_playwright().start()
         cls.addClassCleanup(cls.playwright.stop)
+
+    def test_save_failure_warning_retries_in_every_product(self):
+        covered = []
+        for browser_name in ("chromium", "firefox", "webkit"):
+            copy = BROWSER_COPY[browser_name]
+            with self.subTest(browser=browser_name):
+                profile = tempfile.TemporaryDirectory()
+                self.addCleanup(profile.cleanup)
+                context = getattr(self.playwright, browser_name).launch_persistent_context(
+                    profile.name,
+                    locale=BROWSER_LOCALE[browser_name],
+                )
+                self.addCleanup(context.close)
+                install_vault_write_failure(context)
+                page = context.pages[0] if context.pages else context.new_page()
+                for product in PRODUCTS:
+                    with self.subTest(browser=browser_name, product=product):
+                        server = serve(product)
+                        try:
+                            base = f"http://127.0.0.1:{server.server_port}"
+                            page.goto(base + "/app/", wait_until="domcontentloaded")
+                            warning = page.locator("flt-semantics").get_by_text(
+                                copy["save"], exact=True
+                            ).first
+                            warning.wait_for(timeout=45000)
+                            if browser_name == "chromium":
+                                assert_chromium_accessibility_text(
+                                    self,
+                                    page,
+                                    "This browser couldn’t save the latest copy.",
+                                )
+                            attempts = page.evaluate("window.__dutivaVaultWriteAttempts")
+                            self.assertIn(f"{product}.vault", attempts)
+                            interrupted = vault_summary(page, product)
+                            self.assertTrue(
+                                interrupted is None or interrupted["length"] == 0,
+                                f"the forced write failure must not leave a partial vault: {interrupted!r}",
+                            )
+
+                            page.evaluate(
+                                "localStorage.setItem('__dutivaVaultWriteFailures', '0')"
+                            )
+                            warning.wait_for(state="hidden", timeout=10000)
+                            saved = wait_for_replacement_vault(page, product)
+                            self.assertGreater(saved["length"], 100)
+                            self.assertNotEqual(
+                                bytes(saved["prefix"]), b"SQLite format 3\x00",
+                                "the retried durable vault must be SQLCipher ciphertext, not plaintext SQLite",
+                            )
+                            saved_hash = vault_hash(page, product)
+
+                            reopened = context.new_page()
+                            page.close()
+                            page = reopened
+                            page.goto(base + "/app/", wait_until="domcontentloaded")
+                            page.get_by_text(copy["ready"][product]).wait_for(timeout=45000)
+                            self.assertEqual(
+                                vault_hash(page, product),
+                                saved_hash,
+                                "the retried vault bytes must survive browser tab reopen byte-for-byte",
+                            )
+                            page.wait_for_timeout(1200)
+                            self.assertEqual(
+                                page.evaluate("window.__dutivaVaultWriteAttempts || []"),
+                                [],
+                                "no unnecessary vault rewrite after tab reopen",
+                            )
+                            self.assertEqual(
+                                page.locator("flt-semantics").get_by_text(
+                                    copy["save"], exact=True
+                                ).count(),
+                                0,
+                                "a successful retry must clear the durable-save warning",
+                            )
+                            self.assertEqual(page.get_by_text(copy["error"]).count(), 0)
+                            covered.append((browser_name, product))
+                            print(f"browser save retry covered: {browser_name}/{product}")
+                        finally:
+                            stop_server(server)
+        self.assertEqual(len(covered), 3 * len(PRODUCTS))
+        print(f"browser save retry coverage count: {len(covered)}")
 
     def test_historical_partial_vault_states_fail_closed(self):
         # Wellness uses exactly the shared vault key named after the product.
