@@ -198,6 +198,7 @@ dart run tool/fr_review.dart --check  # the French review list (docs/review/fren
 dart run tool/check_pwa.dart   # each app's web/ stays an installable, offline web app (ADR-0008); every staged PNG starts with the PNG signature
 dart run tool/check_voice_builds.dart   # nothing of June's engine in a release/Wear/Invest build (ADR-0004)
 dart run tool/frb_pool.dart --check   # the web's worker pool starts small, after every frb codegen (ADR-0008)
+bash tool/library_browser_matrix.sh   # production-shaped release-WASM Library in Chromium, Firefox and WebKit (ADR-0008)
 ```
 
 ## Two binding surfaces

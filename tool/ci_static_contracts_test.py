@@ -151,6 +151,26 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('flutter test --platform chrome test/browser_speech_test.dart', gates)
         self.assertIn('python3 tool/test_cross_product_browser_isolation.py', gates)
 
+    def test_local_full_gates_execute_library_browser_matrix(self):
+        gates = (ROOT / 'tool' / 'gates.sh').read_text()
+        script = (ROOT / 'tool' / 'library_browser_matrix.sh').read_text()
+        agents = (ROOT / 'AGENTS.md').read_text()
+        self.assertIn('run bash tool/library_browser_matrix.sh', gates)
+        self.assertIn('bash tool/library_browser_matrix.sh', agents)
+        self.assertIn('bash tool/build_web_core.sh library', script)
+        self.assertIn('flutter build web --release --wasm --no-web-resources-cdn --base-href /app/', script)
+        self.assertIn('python3 apps/library/test/browser_app_matrix.py', script)
+        self.assertLess(gates.index('if ! $quick; then'), gates.index('run bash tool/library_browser_matrix.sh'))
+        ci = (ROOT / '.gitlab-ci.yml').read_text()
+        local = ci_job(ci, '.local-gates')
+        self.assertIsNotNone(local)
+        self.assertIn('tags: [dutiva-local]', local)
+        self.assertIn('- if: $DUTIVA_LOCAL_RUNNER == "1"', local)
+        job = ci_job(ci, 'gates-dart')
+        self.assertIsNotNone(job)
+        self.assertIn('extends: .local-gates', job)
+        self.assertIn('- tool/gates.sh --dart\n', job)
+
     def test_dependency_security_gate_cannot_be_skipped(self):
         gates = (ROOT / 'tool' / 'gates.sh').read_text()
         self.assertNotIn('skipped: cargo deny', gates)
