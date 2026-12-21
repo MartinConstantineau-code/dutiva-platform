@@ -1091,6 +1091,8 @@ async function executeOrder(
       "account_not_found",
       "order_not_found",
       "invalid_settlement",
+      "invalid_quantity",
+      "invalid_price",
       "invalid_kind",
       "backdated_before_ledger",
       "fill_currency_mismatch",

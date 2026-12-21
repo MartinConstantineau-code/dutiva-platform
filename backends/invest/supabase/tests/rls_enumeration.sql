@@ -117,6 +117,20 @@ values ('aaaaaaaa-5555-4555-8555-555555555555',
         '11111111-1111-4111-8111-111111111111', 'Atomic probe', 'paper', 'CAD', 1000)
 on conflict (id) do nothing;
 
+insert into public.invest_accounts (id, user_id, name, kind, base_currency, cash_balance)
+values ('aaaaaaaa-8888-4888-8888-888888888888',
+        '11111111-1111-4111-8111-111111111111', 'Boundary probe', 'paper', 'CAD', 1000000000002)
+on conflict (id) do nothing;
+
+insert into public.invest_orders (id, user_id, account_id, asset_class, symbol, side, quantity, mode, status)
+values ('cccccccc-8888-4888-8888-888888888888',
+        '11111111-1111-4111-8111-111111111111',
+        'aaaaaaaa-8888-4888-8888-888888888888', 'etf', 'BOUND.TO', 'buy', 1000000000000, 'paper', 'draft'),
+       ('cccccccc-9999-4999-8999-999999999999',
+        '11111111-1111-4111-8111-111111111111',
+        'aaaaaaaa-8888-4888-8888-888888888888', 'etf', 'SCALE.TO', 'buy', 1.0000000000000000000000000001, 'paper', 'draft')
+on conflict (id) do nothing;
+
 insert into public.invest_orders (id, user_id, account_id, asset_class, symbol, side, quantity, mode, status)
 values ('cccccccc-5555-4555-8555-555555555555',
         '11111111-1111-4111-8111-111111111111',
@@ -350,6 +364,28 @@ begin
       and note = 'fill:cccccccc-5555-4555-8555-555555555555';
   perform rlstest.expect('atomic fill writes one cash row', n = 1, n::text);
 
+  select f.balance_after into bal
+    from public.invest_execute_fill(
+      '11111111-1111-4111-8111-111111111111',
+      'cccccccc-8888-4888-8888-888888888888',
+      1000000000000, 1, '2026-12-01T12:00:00Z',
+      'withdrawal', 1000000000000,
+      null, null, null,
+      1000000000000, 1, 1, 'CAD') f;
+  perform rlstest.expect('settlement accepts the exact member magnitude boundary',
+    bal = '2', bal);
+
+  select f.balance_after into bal
+    from public.invest_execute_fill(
+      '11111111-1111-4111-8111-111111111111',
+      'cccccccc-9999-4999-8999-999999999999',
+      1.0000000000000000000000000001, 1, '2026-12-01T12:00:01Z',
+      'withdrawal', 1.0000000000000000000000000001,
+      null, null, null,
+      1.0000000000000000000000000001, 1, 1, 'CAD') f;
+  perform rlstest.expect('settlement accepts exactly 28 fractional digits',
+    bal = '0.9999999999999999999999999999', bal);
+
   perform rlstest.expect_err('settlement requires the execution currency',
     $t$select * from public.invest_execute_fill(
       '11111111-1111-4111-8111-111111111111',
@@ -359,6 +395,76 @@ begin
       null, null, null,
       2, 1000, 0, null)$t$,
     'invalid_settlement');
+
+  perform rlstest.expect_err('settlement refuses a nonfinite cash amount',
+    $t$select * from public.invest_execute_fill(
+      '11111111-1111-4111-8111-111111111111',
+      'cccccccc-6666-4666-8666-666666666666',
+      2, 1000, '2026-12-01T12:00:00Z',
+      'withdrawal', 'Infinity',
+      null, null, null,
+      2, 1000, 0, 'CAD')$t$,
+    'invalid_settlement');
+
+  perform rlstest.expect_err('settlement refuses a not-a-number position quantity',
+    $t$select * from public.invest_execute_fill(
+      '11111111-1111-4111-8111-111111111111',
+      'cccccccc-6666-4666-8666-666666666666',
+      2, 1000, '2026-12-01T12:00:00Z',
+      'withdrawal', 2000,
+      null, null, null,
+      'NaN', 1000, 0, 'CAD')$t$,
+    'invalid_settlement');
+
+  perform rlstest.expect_err('settlement refuses quantity above the member boundary',
+    $t$select * from public.invest_execute_fill(
+      '11111111-1111-4111-8111-111111111111',
+      'cccccccc-6666-4666-8666-666666666666',
+      1000000000000.01, 1000, '2026-12-01T12:00:00Z',
+      'withdrawal', 2000,
+      null, null, null,
+      2, 1000, 0, 'CAD')$t$,
+    'invalid_quantity');
+
+  perform rlstest.expect_err('settlement refuses fractional text past 28 digits even with trailing zeros',
+    $t$select * from public.invest_execute_fill(
+      '11111111-1111-4111-8111-111111111111',
+      'cccccccc-6666-4666-8666-666666666666',
+      1.00000000000000000000000000000, 1000, '2026-12-01T12:00:00Z',
+      'withdrawal', 2000,
+      null, null, null,
+      2, 1000, 0, 'CAD')$t$,
+    'invalid_quantity');
+
+  perform rlstest.expect_err('settlement refuses quantity outside fixed precision',
+    $t$select * from public.invest_execute_fill(
+      '11111111-1111-4111-8111-111111111111',
+      'cccccccc-6666-4666-8666-666666666666',
+      1.00000000000000000000000000001, 1000, '2026-12-01T12:00:00Z',
+      'withdrawal', 2000,
+      null, null, null,
+      2, 1000, 0, 'CAD')$t$,
+    'invalid_quantity');
+
+  perform rlstest.expect_err('settlement refuses price above the member boundary',
+    $t$select * from public.invest_execute_fill(
+      '11111111-1111-4111-8111-111111111111',
+      'cccccccc-6666-4666-8666-666666666666',
+      2, 1000000000000.01, '2026-12-01T12:00:00Z',
+      'withdrawal', 2000,
+      null, null, null,
+      2, 1000, 0, 'CAD')$t$,
+    'invalid_price');
+
+  perform rlstest.expect_err('settlement refuses price outside fixed precision',
+    $t$select * from public.invest_execute_fill(
+      '11111111-1111-4111-8111-111111111111',
+      'cccccccc-6666-4666-8666-666666666666',
+      2, 1.00000000000000000000000000001, '2026-12-01T12:00:00Z',
+      'withdrawal', 2000,
+      null, null, null,
+      2, 1000, 0, 'CAD')$t$,
+    'invalid_price');
 
   perform rlstest.expect_err('settlement failure rolls the whole fill back',
     $t$select * from public.invest_execute_fill(

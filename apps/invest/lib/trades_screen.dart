@@ -1081,6 +1081,7 @@ class _DraftFormState extends State<_DraftForm> {
             _price,
             context.t(_type == 'limit' ? InvestTrades.limitPrice : InvestTrades.priceAsked),
             number: true,
+            fieldKey: const ValueKey('draft-price'),
           ),
           _choice<String>(
             context,

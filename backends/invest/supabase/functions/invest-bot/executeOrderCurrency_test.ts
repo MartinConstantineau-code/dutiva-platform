@@ -9,6 +9,7 @@ interface Fixture {
   positionCurrency: string;
   snapshotCurrency: string | null;
   fxRows: Record<string, unknown>[];
+  positionQuantity?: string;
   rpcError?: { message: string } | null;
 }
 
@@ -90,7 +91,7 @@ class FixtureQuery implements PromiseLike<{ data: unknown; error: unknown }> {
           account_id: ACCOUNT,
           asset_class: "etf",
           symbol: "VTI",
-          quantity: "10",
+          quantity: this.fixture.positionQuantity ?? "10",
           avg_cost: "240.00",
           currency: this.fixture.positionCurrency,
         };
@@ -141,7 +142,7 @@ function client(fixture: Fixture, rpcCalls: Record<string, unknown>[]) {
   };
 }
 
-function request() {
+function request(quantity = "2", price = "255.10") {
   return new Request("https://functions.example/invest-bot", {
     method: "POST",
     headers: {
@@ -151,8 +152,8 @@ function request() {
     body: JSON.stringify({
       action: "import-fill",
       orderId: ORDER,
-      price: "255.10",
-      quantity: "2",
+      price,
+      quantity,
       filledAt: "2026-03-01T10:00:00Z",
     }),
   });
@@ -252,4 +253,83 @@ Deno.test("execute-order surfaces a settlement-time currency race with its stabl
   assertEquals(res.status, 400);
   assertEquals((await res.json()).error, "fill_currency_mismatch");
   assertEquals(rpcCalls.length, 1);
+});
+
+Deno.test("execute-order accepts the exact member-input magnitude and precision boundaries", async () => {
+  const rpcCalls: Record<string, unknown>[] = [];
+  const boundaryQuantity = await investBotHandler(
+    request("1.0000000000000000000000000001", "255.10"),
+    {
+      client: client({
+        positionCurrency: "USD",
+        snapshotCurrency: "USD",
+        fxRows: [{ from_ccy: "USD", to_ccy: "CAD", rate_text: "1.36" }],
+      }, rpcCalls) as never,
+      fetchQuote: () => Promise.resolve(null),
+    },
+  );
+  assertEquals(boundaryQuantity.status, 200);
+
+  rpcCalls.length = 0;
+  const boundaryMagnitude = await investBotHandler(
+    request("1000000000000", "255.10"),
+    {
+      client: client({
+        positionCurrency: "USD",
+        snapshotCurrency: "USD",
+        fxRows: [{ from_ccy: "USD", to_ccy: "CAD", rate_text: "1.36" }],
+        positionQuantity: "1000000000000",
+      }, rpcCalls) as never,
+      fetchQuote: () => Promise.resolve(null),
+    },
+  );
+  assertEquals(boundaryMagnitude.status, 200);
+  assertEquals(rpcCalls.length, 1);
+});
+
+Deno.test("execute-order refuses member numbers outside the fixed input boundary", async () => {
+  const cases: [string, string, string][] = [
+    ["1000000000000.01", "255.10", "invalid_quantity"],
+    ["1.00000000000000000000000000001", "255.10", "invalid_quantity"],
+    ["1.00000000000000000000000000000", "255.10", "invalid_quantity"],
+    ["1 234,5", "255.10", "invalid_quantity"],
+    ["0", "255.10", "invalid_quantity"],
+    ["2", "1000000000000.01", "invalid_price"],
+    ["2", "1.00000000000000000000000000001", "invalid_price"],
+    ["2", "abc", "invalid_price"],
+    ["2", "0", "invalid_price"],
+  ];
+  for (const [quantity, price, error] of cases) {
+    const rpcCalls: Record<string, unknown>[] = [];
+    const res = await investBotHandler(request(quantity, price), {
+      client: client({
+        positionCurrency: "USD",
+        snapshotCurrency: "USD",
+        fxRows: [{ from_ccy: "USD", to_ccy: "CAD", rate_text: "1.36" }],
+        positionQuantity: "2000000000000",
+      }, rpcCalls) as never,
+      fetchQuote: () => Promise.resolve(null),
+    });
+    assertEquals(res.status, 400, `${quantity}@${price}`);
+    assertEquals((await res.json()).error, error, `${quantity}@${price}`);
+    assertEquals(rpcCalls, [], `${quantity}@${price}`);
+  }
+});
+
+Deno.test("execute-order surfaces database numeric-boundary races with stable refusals", async () => {
+  for (const error of ["invalid_quantity", "invalid_price"]) {
+    const rpcCalls: Record<string, unknown>[] = [];
+    const res = await investBotHandler(request(), {
+      client: client({
+        positionCurrency: "USD",
+        snapshotCurrency: "USD",
+        fxRows: [{ from_ccy: "USD", to_ccy: "CAD", rate_text: "1.36" }],
+        rpcError: { message: error },
+      }, rpcCalls) as never,
+      fetchQuote: () => Promise.resolve(null),
+    });
+    assertEquals(res.status, 400);
+    assertEquals((await res.json()).error, error);
+    assertEquals(rpcCalls.length, 1);
+  }
 });

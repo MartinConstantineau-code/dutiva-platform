@@ -12,6 +12,7 @@ import {
   decRound,
   decSub,
   fxRateAsOf,
+  positiveMemberDecimalText,
   type FxRates,
 } from "./fx.ts";
 import { markCurrency, positionMark } from "./rules.ts";
@@ -190,10 +191,15 @@ export function planFillSettlement(
 ):
   | { ok: true; kind: "deposit" | "withdrawal"; amount: string }
   | { ok: false; error: string; detail: string } {
-  if (decCmp(quantity, "0") <= 0 || decCmp(price, "0") <= 0) {
-    return { ok: false, error: "quantity_nonpositive", detail: `${quantity}@${price}` };
+  const quantityText = positiveMemberDecimalText(quantity);
+  if (quantityText === null) {
+    return { ok: false, error: "invalid_quantity", detail: quantity };
   }
-  const notional = decMul(quantity, price);
+  const priceText = positiveMemberDecimalText(price);
+  if (priceText === null) {
+    return { ok: false, error: "invalid_price", detail: price };
+  }
+  const notional = decMul(quantityText, priceText);
   const settle = convert(notional, quoteCcy, baseCcy, fxRates);
   if (settle === null) {
     return { ok: false, error: "fx_unavailable", detail: `${quoteCcy}:${baseCcy}` };
@@ -214,15 +220,17 @@ export function applySplit(
   ratio: string,
 ): { ok: true; quantity: string; avgCost: string } | { ok: false; error: string } {
   /* A split ratio is a positive decimal ("2" for 2-for-1, "0.1" for a
-     1-for-10 reverse split). Zero wiped the position; negatives inverted
-     quantity and cost. */
-  if (!/^\d+(\.\d+)?$/.test(ratio) || decCmp(ratio, "0") <= 0) {
+     1-for-10 reverse split) inside the same member-input boundary as a
+     quantity or price. Zero wiped the position; negatives inverted quantity
+     and cost, and over-precision must never throw past the refusal layer. */
+  const ratioText = positiveMemberDecimalText(ratio);
+  if (ratioText === null) {
     return { ok: false, error: "invalid_ratio" };
   }
   return {
     ok: true,
-    quantity: decMul(position.quantity, ratio),
-    avgCost: decDiv(position.avgCost, ratio),
+    quantity: decMul(position.quantity, ratioText),
+    avgCost: decDiv(position.avgCost, ratioText),
   };
 }
 
@@ -247,20 +255,23 @@ export function applyFill(
       avgCostAtFill: string;
     }
   | { ok: false; error: string } {
-  // A zero/negative quantity would turn a buy into a sell (or a no-op fill).
-  if (!/^\d+(\.\d+)?$/.test(qty) || decCmp(qty, "0") <= 0) {
-    return { ok: false, error: "quantity_nonpositive" };
+  // Only the fixed positive decimal contract may reach ledger math. Raw
+  // localized text belongs to the core/client conversion layer; here it is
+  // invalid, never reinterpreted.
+  const qtyText = positiveMemberDecimalText(qty);
+  if (qtyText === null) {
+    return { ok: false, error: "invalid_quantity" };
   }
-  if (!/^-?\d+(\.\d+)?$/.test(price)) return { ok: false, error: "price_invalid" };
-  if (decCmp(price, "0") < 0) return { ok: false, error: "price_negative" };
+  const priceText = positiveMemberDecimalText(price);
+  if (priceText === null) return { ok: false, error: "invalid_price" };
   const prevQty = position?.quantity ?? "0";
-  const prevCost = position?.avgCost ?? price;
+  const prevCost = position?.avgCost ?? priceText;
   if (side === "buy") {
-    const newQty = decAdd(prevQty, qty);
+    const newQty = decAdd(prevQty, qtyText);
     const newCost =
       decCmp(newQty, "0") === 0
         ? "0"
-        : decDiv(decAdd(decMul(prevQty, prevCost), decMul(qty, price)), newQty);
+        : decDiv(decAdd(decMul(prevQty, prevCost), decMul(qtyText, priceText)), newQty);
     return {
       ok: true,
       quantity: newQty,
@@ -270,9 +281,9 @@ export function applyFill(
     };
   }
   if (position === null) return { ok: false, error: "sell_nothing_held" };
-  if (decCmp(qty, prevQty) > 0) return { ok: false, error: "oversell" };
-  const newQty = decSub(prevQty, qty);
-  const realized = decMul(decSub(price, prevCost), qty);
+  if (decCmp(qtyText, prevQty) > 0) return { ok: false, error: "oversell" };
+  const newQty = decSub(prevQty, qtyText);
+  const realized = decMul(decSub(priceText, prevCost), qtyText);
   return {
     ok: true,
     quantity: newQty,

@@ -98,6 +98,28 @@ export function decimalText(value: unknown): string | null {
   }
 }
 
+/** Largest positive quantity, price or ratio accepted from a member/device. */
+export const MEMBER_DECIMAL_MAX = "1000000000000";
+
+/**
+ * Canonical positive decimal text at the member-input boundary. The core
+ * applies the same anti-typo ceiling and 28-fractional-digit representation;
+ * the server repeats it because callers can reach the edge directly. Raw
+ * localized text, exponent text, zero/negatives, fractional text longer
+ * than 28 digits (even when its last digits are zeros), and values above
+ * the ceiling are rejected rather than rounded or coerced.
+ */
+export function positiveMemberDecimalText(value: string): string | null {
+  const raw = value.trim();
+  if (!/^\d+(\.\d+)?$/.test(raw)) return null;
+  const fraction = raw.split(".")[1] ?? "";
+  if (fraction.length > 28) return null;
+  const exact = decimalText(raw);
+  if (exact === null) return null;
+  if (decCmp(exact, "0") <= 0 || decCmp(exact, MEMBER_DECIMAL_MAX) > 0) return null;
+  return exact;
+}
+
 export function decAdd(a: string, b: string): string {
   return fromScaled(toScaled(a) + toScaled(b));
 }

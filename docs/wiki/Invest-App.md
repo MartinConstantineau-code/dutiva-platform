@@ -678,8 +678,11 @@ queued: offline, a calm line says so and nothing moves.
   reason the same way, and **Go ahead anyway**.
 - **Draft a trade** (the button at the bottom): account, buy or sell,
   the ticker and its kind, how many, market or limit with its price,
-  real or practice, a note. **Record something done:** a past trade,
-  a dividend or a split on a holding.
+  real or practice, a note. The form passes the typed quantity and price
+  text unchanged to the core: English grouping such as `1,234.50` and
+  French grouping such as `1 234,50` are parsed there under the core's
+  strict locale rules, never reinterpreted by the thin screen. **Record
+  something done:** a past trade, a dividend or a split on a holding.
 - **The watchlist** with last prices (swipe or the cross to stop
   watching), **recurring contributions** (an adaptive switch pauses
   one; tap to change or stop it), **What if prices moved?** (everything

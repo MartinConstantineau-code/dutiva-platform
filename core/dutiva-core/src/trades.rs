@@ -2593,6 +2593,7 @@ mod tests {
         assert!(typed_number("1000000000000").is_some());
         assert_eq!(typed_number("1000000000000.01"), None);
         assert_eq!(typed_number("0.12345678901234567890123456789"), None);
+        assert_eq!(typed_number("0.12345678901234567890123456780"), None);
         assert_eq!(
             typed_number("0.1234567890123456789012345678").map(|v| v.to_string()),
             Some("0.1234567890123456789012345678".into())

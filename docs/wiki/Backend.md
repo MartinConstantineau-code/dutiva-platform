@@ -1056,6 +1056,22 @@ repo owns only the client contract. The feed-specific rules are:
   for those legacy rows, and the client refuses unknown or blank currency
   rather than sharing an unlabeled or partial CSV. Currency conversion or
   re-denomination of existing cost basis is not implemented.
+  Quantities, prices and split ratios typed by a member are normalized in
+  the core from its strict locale rules: grouping separators are accepted
+  only in their proper places, and ambiguous fractional text is refused
+  rather than guessed. The edge repeats the canonical positive fixed-input
+  boundary (never zero or negative, at most 1,000,000,000,000, and at most
+  28 fractional digits, including trailing zeros past that width) for
+  quantities, prices and split ratios because the
+  edge is not the trust boundary. Migration `0068_fill_numeric_bounds`
+  repeats magnitude and precision validation for fill quantity/price and
+  exact fixed-precision/nonnegative/finite validation for settlement
+  numerics
+  inside `invest_execute_fill`, so direct callers cannot turn an
+  over-precision input into a generic internal error or write rows the
+  fixed-precision client cannot represent. Refusals stay stable as
+  `invalid_quantity`, `invalid_price`, `invalid_ratio` or
+  `invalid_settlement`.
 - **Refusals carry a stable code** in `error` (edge functions) or
   `error_code` (GoTrue). The app turns codes into sentences
   ([Invest app](Invest-App.md#failures-into-words)).
