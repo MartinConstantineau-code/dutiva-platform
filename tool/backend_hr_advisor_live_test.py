@@ -659,6 +659,8 @@ def main():
         before_posts, before_accepted, _ = ProviderState.counts()
         ProviderState.drop_next_initial = False
         ProviderState.response_delay = 20.0
+        ProviderState.request_started.clear()
+        ProviderState.release_response.clear()
         first_results = []
         second_results = []
 
