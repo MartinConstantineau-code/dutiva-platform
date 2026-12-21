@@ -100,6 +100,13 @@ Future<void> tap(WidgetTester tester, String key) => tapFound(tester, find.byKey
 
 List<int> text(String s) => utf8.encode(s);
 
+void expectStaticSelectable(WidgetTester tester, String text) {
+  final finder = find.text(text);
+  expect(finder, findsOneWidget);
+  expect(tester.widget(finder), isA<Text>());
+  expect(find.ancestor(of: finder, matching: find.byType(SelectionArea)), findsWidgets);
+}
+
 /// Back, as the app bar's button does, in either language.
 Future<void> back(WidgetTester tester) async {
   await tester.tap(find.byType(BackButton).last);
@@ -184,7 +191,7 @@ void main() {
           final kept = find.text(w(LibraryShelf.keptDevice, french: french));
           await tester.scrollUntilVisible(kept, 200, scrollable: screenScrollable());
           expect(kept, findsOneWidget);
-          expect(find.text(formatBytes(32, french: french)), findsOneWidget);
+          expectStaticSelectable(tester, formatBytes(32, french: french));
           await tap(tester, 'open');
           expect(find.byKey(const ValueKey('text-view')), findsOneWidget);
           // Flutter web exposes a read-only editable-text control as an empty
@@ -232,7 +239,7 @@ void main() {
     await tap(tester, 'key-agree');
     expect(p.prefs.keyNoticeRead, isTrue);
     expect(find.byKey(const ValueKey('key-notice')), findsNothing);
-    expect(find.text(FakeCore.fakeRecoveryCode), findsOneWidget);
+    expectStaticSelectable(tester, FakeCore.fakeRecoveryCode);
     await tester.tap(find.text(LibraryCommon.close.en));
     await tester.pumpAndSettle();
     expect(find.text(FakeCore.fakeRecoveryCode), findsNothing);
@@ -256,7 +263,7 @@ void main() {
     await tapFound(tester, find.text(LibraryCommon.receiveTransfer.en).last);
     await tester.pumpAndSettle();
     await tap(tester, 'start-transfer');
-    expect(find.text(FakeCore.fakeInvitation), findsOneWidget);
+    expectStaticSelectable(tester, FakeCore.fakeInvitation);
     await tester.enterText(find.byKey(const ValueKey('offer-input')), FakeCore.fakeOffer);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('offer-verified')), findsOneWidget);
@@ -275,7 +282,7 @@ void main() {
     expect(find.byKey(const ValueKey('invitation-verified')), findsOneWidget);
     await tap(tester, 'invitation-verified');
     await tap(tester, 'make-transfer');
-    expect(find.text(FakeCore.fakeOffer), findsWidgets);
+    expectStaticSelectable(tester, FakeCore.fakeOffer);
     expect(tester.takeException(), isNull);
   });
 

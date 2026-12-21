@@ -1,10 +1,13 @@
 """Library browser runtime, localization and accessibility matrix.
 
 Run with Python Playwright and its browser binaries installed after
+`tool/build_web_core.sh library` and then
 `flutter build web --release --wasm --no-web-resources-cdn --base-href /app/`
 in `apps/library` (the production web build shape), with Python
-Playwright 1.66.1 or newer. 1.65.x Firefox automation fires a spurious file
-chooser cancel before change; that harness defect is not product evidence:
+Playwright 1.66.1 or newer. The web core is not a checked-in artifact: a stale
+one is a harness/build mismatch, not product evidence. 1.65.x Firefox automation
+fires a spurious file chooser cancel before change; that harness defect is not
+product evidence:
   python3 apps/library/test/browser_app_matrix.py
 
 The isolated server carries the same cross-origin isolation headers as the
@@ -185,6 +188,19 @@ class LibraryBrowserMatrixTests(unittest.TestCase):
         require_playwright()
         if not (WEB / "index.html").exists():
             raise unittest.SkipTest("build apps/library for the web first")
+        source_wasm = ROOT / "web" / "pkg" / "dutiva_bridge_bg.wasm"
+        built_wasm = WEB / "pkg" / "dutiva_bridge_bg.wasm"
+        if not source_wasm.exists() or not built_wasm.exists():
+            raise unittest.SkipTest("run tool/build_web_core.sh library, then the web build")
+        if source_wasm.read_bytes() != built_wasm.read_bytes():
+            raise RuntimeError("build/web has a stale web core; rerun the Library web build")
+        bridge_sources = [
+            *list((ROOT.parent.parent / "core" / "dutiva-core" / "src").rglob("*.rs")),
+            *list((ROOT.parent.parent / "packages" / "dutiva_bridge" / "rust" / "src").rglob("*.rs")),
+        ]
+        newest_source = max(path.stat().st_mtime for path in bridge_sources)
+        if source_wasm.stat().st_mtime < newest_source:
+            raise RuntimeError("web/pkg has a stale web core; rerun tool/build_web_core.sh library")
         cls.plain_server = serve(False)
         cls.isolated_server = serve(True)
         cls.addClassCleanup(stop_server, cls.plain_server)
@@ -246,7 +262,14 @@ class LibraryBrowserMatrixTests(unittest.TestCase):
                 page.keyboard.press("Enter")
 
                 page.get_by_text("Recovery code", exact=True).wait_for(timeout=10000)
-                self.assertEqual(semantic_button(page, "Copy").count(), 1)
+                copy = semantic_button(page, "Copy")
+                self.assertEqual(copy.count(), 1)
+                if browser_name == "chromium":
+                    copy.click()
+                    recovery_code = page.evaluate("navigator.clipboard.readText()")
+                    self.assertTrue(recovery_code.startswith("DLR1-"), recovery_code)
+                    page.get_by_text(recovery_code, exact=True).wait_for(timeout=5000)
+                    assert_chromium_accessibility_text(self, page, recovery_code)
                 close = semantic_button(page, "Close")
                 self.assertEqual(close.get_attribute("tabindex"), "0")
                 close.click()
@@ -277,6 +300,12 @@ class LibraryBrowserMatrixTests(unittest.TestCase):
                 page.get_by_role(
                     "button", name=re.compile(f"^{re.escape(FIXTURE_TITLE)},")
                 ).click()
+                # Flutter merges each fact row into one semantic text group
+                # (`Size` + its value); requiring a standalone exact node would
+                # test the harness's DOM shape, not whether the value is exposed.
+                page.get_by_text("Size 31 B").wait_for(timeout=10000)
+                if browser_name == "chromium":
+                    assert_chromium_accessibility_text(self, page, "31 B")
                 open_button = wait_for_button(page, "Open")
                 open_button.click()
                 # Wait for the details route's semantics to leave before using

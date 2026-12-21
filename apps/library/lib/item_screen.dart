@@ -137,7 +137,7 @@ class _ItemScreenState extends State<ItemScreen> {
             width: 120,
             child: Text(context.t(label), style: text.bodyMedium?.copyWith(color: t.text2)),
           ),
-          Expanded(child: SelectableText(value)),
+          Expanded(child: Text(value)),
         ],
       ),
     );

@@ -325,7 +325,11 @@ On a computer each place has an address and a tab title
   (`ms:N`, kept on pause and close). Plain text uses a static `Text` inside
   `SelectionArea`, rather than a read-only editable-text control: on Flutter
   web the editable form reaches the browser accessibility tree as an empty
-  node, while the static form is exposed and still selectable. In a browser
+  node, while the static form is exposed and still selectable. The recovery
+  code, device-transfer codes and item facts follow the same static-text
+  shape: screens sit in the frame's selection surface, and the recovery
+  dialog gives its code a local one because dialogs are outside that surface.
+  In a browser
   an MP4 the core can
   stream plays as a stream (`stream.dart`): the app walks the decrypted
   file's top-level boxes to its index (a few chunks opened, wherever the
@@ -450,9 +454,11 @@ keep it.
 
 Automated browser-shaped evidence now covers Chromium, Firefox and WebKit
 release-WASM profiles: first-party-only resources, the key flow with keyboard
-activation, importing a text file, opening it with plaintext exposed in
-browser semantic text in every engine and in Chromium's accessibility tree,
-Chromium keyboard copy of that plaintext, ciphertext-only
+activation, the exact recovery code exposed in browser semantic text and
+Chromium's accessibility tree after the explicit Copy action, importing a
+text file, its detail facts exposed the same way, opening it with plaintext
+exposed in browser semantic text in every engine and in Chromium's
+accessibility tree, Chromium keyboard copy of that plaintext, ciphertext-only
 OPFS bytes before/after opening, close-and-reopen persistence in the same
 profile, missing-isolation fail-closed recovery copy in all three engines,
 and the French first render/key flow in Chromium. These are automated engine
