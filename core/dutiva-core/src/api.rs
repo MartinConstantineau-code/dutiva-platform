@@ -968,7 +968,9 @@ mod tests {
         journal_drop_response: Mutex<bool>,
         /// Durable journal operation receipts and delete-final tombstones.
         #[cfg(feature = "journal")]
-        journal_ops: Mutex<std::collections::BTreeSet<String>>,
+        journal_ops: Mutex<std::collections::BTreeMap<String, i64>>,
+        #[cfg(feature = "journal")]
+        journal_revisions: Mutex<std::collections::BTreeMap<String, i64>>,
         #[cfg(feature = "journal")]
         journal_tombs: Mutex<std::collections::BTreeSet<String>>,
         /// Apply the next record write, then drop its response.
@@ -2210,39 +2212,52 @@ mod tests {
         }
 
         #[cfg(feature = "journal")]
-        fn push_journal_entry(&self, _: &str, e: &crate::journal::JournalPush) -> Result<()> {
+        fn push_journal_entry(&self, _: &str, e: &crate::journal::JournalPush) -> Result<i64> {
             let mut rows = self.0.journal.lock().unwrap();
+            let mut revisions = self.0.journal_revisions.lock().unwrap();
+            let mut tombs = self.0.journal_tombs.lock().unwrap();
+            let mut ops = self.0.journal_ops.lock().unwrap();
             let drop_response =
                 std::mem::replace(&mut *self.0.journal_drop_response.lock().unwrap(), false);
             let applied =
                 (|rows: &mut std::collections::BTreeMap<String, crate::journal::JournalPush>| {
-                    if self.0.journal_ops.lock().unwrap().contains(&e.operation_id) {
-                        return Ok(());
+                    if let Some(revision) = ops.get(&e.operation_id) {
+                        return Ok(*revision);
                     }
+                    let current = revisions.get(&e.id).copied();
                     if e.deleted {
+                        if current.is_some() && e.base_revision != current {
+                            return Err(CoreError::Rejected("sync_conflict".into()));
+                        }
+                        if current.is_none() && e.base_revision.is_some() && !tombs.contains(&e.id)
+                        {
+                            return Err(CoreError::Rejected("sync_conflict".into()));
+                        }
                         self.0
                             .embeds
                             .lock()
                             .unwrap()
                             .push(("revoke".into(), e.id.clone()));
                         rows.remove(&e.id);
-                        self.0.journal_tombs.lock().unwrap().insert(e.id.clone());
-                        self.0
-                            .journal_ops
-                            .lock()
-                            .unwrap()
-                            .insert(e.operation_id.clone());
-                        return Ok(());
+                        tombs.insert(e.id.clone());
+                        let revision = current.unwrap_or(0) + 1;
+                        revisions.insert(e.id.clone(), revision);
+                        ops.insert(e.operation_id.clone(), revision);
+                        return Ok(revision);
                     }
-                    if self.0.journal_tombs.lock().unwrap().contains(&e.id) {
+                    if tombs.contains(&e.id) {
                         return Err(CoreError::Rejected("journal_entry_deleted".into()));
                     }
+                    if current.is_some() && e.base_revision != current {
+                        return Err(CoreError::Rejected("sync_conflict".into()));
+                    }
+                    if current.is_none() && e.base_revision.is_some() {
+                        return Err(CoreError::Rejected("sync_conflict".into()));
+                    }
                     rows.insert(e.id.clone(), e.clone());
-                    self.0
-                        .journal_ops
-                        .lock()
-                        .unwrap()
-                        .insert(e.operation_id.clone());
+                    let revision = current.unwrap_or(0) + 1;
+                    revisions.insert(e.id.clone(), revision);
+                    ops.insert(e.operation_id.clone(), revision);
                     if e.embed {
                         let action = if e.mira_may_read { "index" } else { "revoke" };
                         self.0
@@ -2251,7 +2266,7 @@ mod tests {
                             .unwrap()
                             .push((action.into(), e.id.clone()));
                     }
-                    Ok(())
+                    Ok(revision)
                 })(&mut rows);
             if applied.is_ok() && drop_response {
                 return Err(CoreError::Offline);
@@ -2274,6 +2289,14 @@ mod tests {
                     created_at: e.created_at.clone(),
                     local_day: e.local_day.clone(),
                     updated_at: e.updated_at.clone(),
+                    sync_revision: self
+                        .0
+                        .journal_revisions
+                        .lock()
+                        .unwrap()
+                        .get(&e.id)
+                        .copied()
+                        .unwrap_or(0),
                 })
                 .collect())
         }
@@ -5352,6 +5375,113 @@ mod tests {
             "the retried original admission must not apply again after the delete"
         );
         assert_eq!(phone.wellness().journal_entries().unwrap(), Vec::new());
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_stale_journal_edit_is_refused_without_losing_the_local_words() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let page = phone
+            .wellness()
+            .add_journal_entry("The shared first words")
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        phone
+            .wellness()
+            .edit_journal_entry(&page, "Phone offline words")
+            .unwrap();
+        laptop
+            .wellness()
+            .edit_journal_entry(&page, "Laptop offline words")
+            .unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+
+        assert_eq!(
+            fake.journal.lock().unwrap()[&page].body,
+            "Laptop offline words"
+        );
+        let phone_row = phone
+            .wellness()
+            .journal_entries()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == page)
+            .unwrap();
+        assert_eq!(phone_row.body, "Phone offline words");
+        assert!(phone_row.pending_sync);
+        let (error, base): (Option<String>, Option<i64>) = {
+            let store = phone.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT error, server_revision FROM journal_entries WHERE id = ?1",
+                    [&page],
+                    |row| Ok((row.get(0)?, row.get(1)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(error.as_deref(), Some("sync_conflict"));
+        assert_eq!(base, Some(1));
+        assert_eq!(fake.journal_ops.lock().unwrap().len(), 2);
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_clean_legacy_journal_row_reconciles_its_server_revision_on_pull() {
+        let fake = Fake::new();
+        let device = wellness_device(&fake);
+        let page = device
+            .wellness()
+            .add_journal_entry("Written before server revisions")
+            .unwrap();
+        device.sync().unwrap();
+        {
+            let store = device.store.lock().unwrap();
+            store
+                .conn
+                .execute(
+                    "UPDATE journal_entries SET server_revision = NULL WHERE id = ?1",
+                    [&page],
+                )
+                .unwrap();
+        }
+
+        device.sync().unwrap();
+        let base: Option<i64> = {
+            let store = device.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT server_revision FROM journal_entries WHERE id = ?1",
+                    [&page],
+                    |row| row.get(0),
+                )
+                .unwrap()
+        };
+        assert_eq!(base, Some(1));
+
+        device
+            .wellness()
+            .edit_journal_entry(&page, "Edited after the upgrade")
+            .unwrap();
+        device.sync().unwrap();
+        assert_eq!(
+            fake.journal.lock().unwrap()[&page].body,
+            "Edited after the upgrade"
+        );
+        let row = device
+            .wellness()
+            .journal_entries()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == page)
+            .unwrap();
+        assert!(!row.pending_sync);
     }
 
     #[cfg(feature = "journal")]

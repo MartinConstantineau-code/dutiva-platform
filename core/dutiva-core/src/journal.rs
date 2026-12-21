@@ -53,6 +53,10 @@ pub struct JournalPush {
     pub updated_at: String,
     /// Durable idempotence identity for this exact revision.
     pub operation_id: String,
+    /// The authoritative server revision this write is based on. `None`
+    /// means no server base is known: either a genuinely new row or a row
+    /// written before this metadata existed.
+    pub base_revision: Option<i64>,
     /// Deleted: the server drops it.
     pub deleted: bool,
     /// Whether Mira may read it now: the member's choice, and the
@@ -81,6 +85,8 @@ pub struct ServerJournalEntry {
     pub local_day: Option<String>,
     /// RFC 3339.
     pub updated_at: String,
+    /// The server-issued admission revision.
+    pub sync_revision: i64,
 }
 
 /// One row of the server's `portal_mira_letters`, as read.
@@ -173,7 +179,8 @@ impl Store {
         let may_read = self.journey_allowed("journal")?;
         self.conn
             .prepare(
-                "SELECT revision, id, body, shared_at, created_at, local_day, updated_at, sync_op_id, deleted, embed
+                "SELECT revision, id, body, shared_at, created_at, local_day, updated_at,
+                        sync_op_id, deleted, embed, server_revision
                  FROM journal_entries WHERE revision > sent AND error IS NULL
                  ORDER BY created_at, id",
             )?
@@ -189,6 +196,7 @@ impl Store {
                         local_day: r.get(5)?,
                         updated_at: r.get(6)?,
                         operation_id: r.get(7)?,
+                        base_revision: r.get(10)?,
                         deleted: r.get(8)?,
                         mira_may_read: shared_at.is_some() && may_read,
                         embed: r.get(9)?,
@@ -199,13 +207,20 @@ impl Store {
             .map_err(Into::into)
     }
 
-    fn entry_sent(&self, id: &str, revision: i64, error: Option<&str>) -> Result<()> {
+    fn entry_sent(
+        &self,
+        id: &str,
+        revision: i64,
+        error: Option<&str>,
+        server_revision: Option<i64>,
+    ) -> Result<()> {
         self.conn.execute(
             "UPDATE journal_entries SET sent = max(sent, ?2),
                error = CASE WHEN revision = ?2 THEN ?3 ELSE error END,
+               server_revision = CASE WHEN ?4 IS NOT NULL THEN ?4 ELSE server_revision END,
                embed = CASE WHEN revision = ?2 AND ?3 IS NULL THEN 0 ELSE embed END
              WHERE id = ?1",
-            params![id, revision, error],
+            params![id, revision, error, server_revision],
         )?;
         // A delete the server has: nothing left to keep.
         self.conn.execute(
@@ -225,15 +240,17 @@ impl Store {
                 continue;
             }
             tx.execute(
-                "INSERT INTO journal_entries (id, body, shared_at, created_at, local_day, updated_at)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT (id) DO NOTHING",
+                "INSERT INTO journal_entries
+                   (id, body, shared_at, created_at, local_day, updated_at, server_revision)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ON CONFLICT (id) DO NOTHING",
                 params![
                     e.id,
                     e.body,
                     e.shared_with_mira_at,
                     e.created_at,
                     e.local_day,
-                    e.updated_at
+                    e.updated_at,
+                    e.sync_revision
                 ],
             )?;
         }
@@ -428,10 +445,28 @@ impl WellnessCoreRef<'_> {
         // Bound first: the store's lock is released before each push.
         let entries = self.db().queued_entries()?;
         for q in entries {
-            let sent =
-                self.with_renewal(session, |t| self.remote.push_journal_entry(t, &q.item))?;
-            self.db()
-                .entry_sent(&q.item.id, q.revision, sent.as_deref())?;
+            let sent = match self
+                .remote
+                .push_journal_entry(&session.access_token, &q.item)
+            {
+                Err(CoreError::SignedOut) => {
+                    *session = self.renew(session)?;
+                    self.remote
+                        .push_journal_entry(&session.access_token, &q.item)
+                }
+                other => other,
+            };
+            match sent {
+                Ok(server_revision) => {
+                    self.db()
+                        .entry_sent(&q.item.id, q.revision, None, Some(server_revision))?;
+                }
+                Err(CoreError::Rejected(code)) => {
+                    self.db()
+                        .entry_sent(&q.item.id, q.revision, Some(&code), None)?;
+                }
+                Err(error) => return Err(error),
+            }
         }
         let entries = match self.remote.fetch_journal(&session.access_token) {
             Err(CoreError::SignedOut) => {

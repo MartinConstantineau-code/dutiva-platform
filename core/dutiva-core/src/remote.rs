@@ -1013,7 +1013,7 @@ pub trait Remote: Send + Sync {
         &self,
         access_token: &str,
         entry: &crate::journal::JournalPush,
-    ) -> Result<()> {
+    ) -> Result<i64> {
         let _ = (access_token, entry);
         Err(crate::CoreError::Offline)
     }

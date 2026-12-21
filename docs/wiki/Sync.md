@@ -751,10 +751,24 @@ After the guide, a Wellness sync sends and pulls, in order
 - **Journal pages:** `portal_journal_sync_write` admits the page's words,
   `shared_with_mira_at` and immutable `local_day` with a durable operation
   UUID. The server assigns `updated_at` and `sync_revision`; device clocks
-  are never compared. A delete is final: the same admission writes the
-  server tombstone, and a later upsert is refused. If the first response is
-  lost, retrying the operation returns its durable receipt instead of
-  applying the write a second time. When sharing changed (or a shared page
+  are never compared. The conditional form carries the authoritative
+  `sync_revision` the local write was based on: creating a genuinely new
+  row has no base, while changing or deleting a row the server already
+  holds must match its current revision. A stale base is `sync_conflict`;
+  it writes nothing and the device keeps its local words pending as conflict
+  evidence instead of silently overwriting the first admitted write or
+  presenting them as synced.
+  Successful admission returns the new server revision, and the encrypted
+  local vault stores it beside the row. A delete is final: the same
+  admission writes the server tombstone, and a later upsert is refused. If
+  the first response is lost, retrying the operation returns its durable
+  receipt instead of applying the write a second time. New receipt
+  fingerprints include the base revision, so exact retry is reconciliation
+  and altered reuse is `key_conflict`. A receipt already written by the
+  seven-argument legacy RPC cannot contain that base; an upgraded client's
+  otherwise identical retry may replay that legacy receipt, while changing
+  only the base on a new conditional receipt remains `key_conflict`. When
+  sharing changed (or a shared page
   was edited) the push then calls `portal-embed` to index or revoke it. A
   delete revokes before admission. Pull: every page. Rows written before
   `local_day` existed keep it null rather than inventing a date. Journal
@@ -774,7 +788,21 @@ After the guide, a Wellness sync sends and pulls, in order
   both devices to converge to both rows, then deletes one row while the other
   device holds an offline write: the delete propagates without resurrecting
   the row, the offline write survives, and PostgreSQL retains the exact
-  tombstone and four operation receipts.
+  tombstone and four operation receipts. The same drill then has two devices
+  edit one already-synced row offline: the first admitted write remains
+  authoritative, the second device's stale write is rejected as
+  `sync_conflict` while its local words remain pending rather than falsely
+  synced, and PostgreSQL holds exactly the first body plus the two
+  successful mutation receipts. The drill also carries a correct-base write
+  with a 1970 device timestamp before a stale-base write with a 2999 device
+  timestamp: the past-clock write stays authoritative and the future-clock
+  write is refused, proving admission order does not come from device clocks.
+
+  During the client cutover the seven-argument legacy journal RPC remains
+  admitted with its historic unconditional behavior. That compatibility
+  window cannot itself provide same-row conflict safety; retiring it or
+  otherwise hardening old-client/direct-write admission is a rollout
+  decision still outside this validation, not a policy invented here.
 - **Record items:** `portal_record_sync_write` admits the kind, name, note
   (stored as `detail.note`), optional date and Mira switch with a durable
   operation UUID. The server assigns `updated_at` and `sync_revision`; a

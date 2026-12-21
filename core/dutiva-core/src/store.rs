@@ -36,7 +36,7 @@ pub(crate) const SQLITE_NEW_UUID: &str = "lower(
 )";
 
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 68;
+const SCHEMA_VERSION: i64 = 69;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -220,6 +220,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0067_library_clean_upload_sessions.sql"),
     // 68 — Invest fills keep the execution-time currency the server preserved
     include_str!("migrations/0068_invest_fill_currency.sql"),
+    // 69 — authoritative journal server revisions for conditional writes
+    include_str!("migrations/0069_journal_server_revisions.sql"),
 ];
 
 /// An open, unlocked database.

@@ -50,7 +50,7 @@ impl crate::store::Store {
         self.conn
             .prepare(
                 "SELECT id, body, shared_at IS NOT NULL, created_at,
-                        revision > sent AND error IS NULL
+                        revision > sent OR error IS NOT NULL
                  FROM journal_entries WHERE deleted = 0 ORDER BY created_at DESC, id",
             )?
             .query_map([], |r| {
@@ -199,7 +199,7 @@ impl WellnessCoreRef<'_> {
             .conn
             .prepare(
                 "SELECT id, body, shared_at IS NOT NULL, created_at,
-                        revision > sent AND error IS NULL, local_day
+                        revision > sent OR error IS NOT NULL, local_day
                  FROM journal_entries WHERE deleted = 0 ORDER BY created_at DESC, id",
             )?
             .query_map([], |r| {

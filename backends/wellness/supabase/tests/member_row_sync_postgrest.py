@@ -47,6 +47,20 @@ ROW_RECORD = "00000000-0000-4000-8000-000000000413"
 OP_NEW_DELETE = "10000000-0000-4000-8000-0000000003e3"
 OP_NEW_CREATE = "10000000-0000-4000-8000-0000000003f3"
 ROW_NEW = "00000000-0000-4000-8000-000000000513"
+OP_COND_CREATE = "10000000-0000-4000-8000-0000000003a4"
+OP_COND_UPDATE = "10000000-0000-4000-8000-0000000003b4"
+OP_COND_STALE_UPDATE = "10000000-0000-4000-8000-0000000003c4"
+OP_COND_UNKNOWN_BASE = "10000000-0000-4000-8000-0000000003a6"
+OP_COND_STALE_DELETE = "10000000-0000-4000-8000-0000000003d4"
+OP_COND_DELETE = "10000000-0000-4000-8000-0000000003e4"
+ROW_COND = "00000000-0000-4000-8000-000000000314"
+OP_CROSS_CREATE = "10000000-0000-4000-8000-0000000003f4"
+OP_CROSS_UPDATE = "10000000-0000-4000-8000-0000000003a5"
+ROW_CROSS = "00000000-0000-4000-8000-000000000315"
+OP_SKEW_CREATE = "10000000-0000-4000-8000-0000000003b6"
+OP_SKEW_PAST = "10000000-0000-4000-8000-0000000003c6"
+OP_SKEW_FUTURE = "10000000-0000-4000-8000-0000000003d6"
+ROW_SKEW = "00000000-0000-4000-8000-000000000316"
 ROW_LEGACY = "00000000-0000-4000-8000-000000000613"
 CORE_USER_ID = "00000000-0000-4000-8000-0000000000c2"
 CORE_EMAIL = "wellness-core-sync@test.dev"
@@ -203,6 +217,14 @@ def write_payload(operation: str, row: str, body: str, created: str, local_day: 
         "p_local_day": local_day,
         "p_deleted": deleted,
     }
+
+
+def conditional_payload(operation: str, row: str, body: str, base_revision, deleted=False):
+    payload = write_payload(
+        operation, row, body, "2002-02-02T00:00:00Z", "2002-02-02", deleted
+    )
+    payload["p_base_revision"] = base_revision
+    return payload
 
 
 def record_payload(operation: str, row: str, title: str, deleted=False):
@@ -405,15 +427,14 @@ def core_gateway(postgrest_port: int):
     return server
 
 
-def run_core_example(db_path: Path, mode: str, gateway_port: int, argument: str | None = None):
+def run_core_example(db_path: Path, mode: str, gateway_port: int, *arguments: str):
     args = [
         "cargo", "run", "-q", "--manifest-path", ROOT / "Cargo.toml",
         "-p", "dutiva-core", "--example", "wellness-row-sync-probe",
         "--features", "wellness", "--",
         db_path, f"http://127.0.0.1:{gateway_port}", CORE_EMAIL, mode,
     ]
-    if argument is not None:
-        args.append(argument)
+    args.extend(arguments)
     probe = run(args)
     lines = [line for line in probe.stdout.splitlines() if line.strip()]
     try:
@@ -441,6 +462,14 @@ def require_exact_core_entries(rows, expected_ids: set[str], context: str):
     pending = sorted(row_id for row_id, row in rows.items() if row.get("pending_sync"))
     if pending:
         raise RuntimeError(f"{context} rows still pending after sync: {pending}")
+
+
+def require_core_row(rows, row_id: str, body: str, context: str):
+    row = rows.get(row_id)
+    if row is None:
+        raise RuntimeError(f"{context} row {row_id} missing: {sorted(rows)}")
+    if row.get("body") != body or row.get("pending_sync"):
+        raise RuntimeError(f"{context} row state diverged: {row!r}")
 
 
 def main():
@@ -544,6 +573,165 @@ insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) value
                     "exact replay after altered-operation conflict failed: "
                     f"{exact_after_conflict!r} / {same_a[1]!r}"
                 )
+
+            conditional_create = conditional_payload(
+                OP_COND_CREATE, ROW_COND, "conditional-create", None
+            )
+            create_result = rpc(rest_port, token, "portal_journal_sync_write", conditional_create)
+            if create_result[0] != 200:
+                raise RuntimeError(f"conditional create failed: {create_result!r}")
+            create_revision = int(create_result[1]["revision"])
+            altered_conditional = conditional_payload(
+                OP_COND_CREATE, ROW_COND, "altered-conditional-create", None
+            )
+            altered_conditional_result = rpc(
+                rest_port, token, "portal_journal_sync_write", altered_conditional
+            )
+            if not deleted_refusal(altered_conditional_result, "key_conflict"):
+                raise RuntimeError(
+                    f"altered conditional operation was not refused: {altered_conditional_result!r}"
+                )
+            exact_conditional = rpc(rest_port, token, "portal_journal_sync_write", conditional_create)
+            if exact_conditional[0] != 200 or exact_conditional[1] != create_result[1]:
+                raise RuntimeError(
+                    f"exact conditional replay failed: {exact_conditional!r} / {create_result!r}"
+                )
+
+            correct_update = conditional_payload(
+                OP_COND_UPDATE, ROW_COND, "conditional-update", create_revision
+            )
+            update_result = rpc(rest_port, token, "portal_journal_sync_write", correct_update)
+            if update_result[0] != 200:
+                raise RuntimeError(f"conditional correct-base update failed: {update_result!r}")
+            update_revision = int(update_result[1]["revision"])
+            if update_revision <= create_revision:
+                raise RuntimeError(
+                    f"conditional update did not advance the server revision: {update_result!r}"
+                )
+            stale_update = conditional_payload(
+                OP_COND_STALE_UPDATE, ROW_COND, "stale-update", create_revision
+            )
+            stale_update_result = rpc(rest_port, token, "portal_journal_sync_write", stale_update)
+            if not deleted_refusal(stale_update_result, "sync_conflict"):
+                raise RuntimeError(f"stale update was not refused: {stale_update_result!r}")
+            unknown_base = conditional_payload(
+                OP_COND_UNKNOWN_BASE, ROW_COND, "unknown-base-update", None
+            )
+            unknown_base_result = rpc(rest_port, token, "portal_journal_sync_write", unknown_base)
+            if not deleted_refusal(unknown_base_result, "sync_conflict"):
+                raise RuntimeError(f"unknown-base update was not refused: {unknown_base_result!r}")
+            stale_delete = conditional_payload(
+                OP_COND_STALE_DELETE, ROW_COND, "stale-delete", create_revision, deleted=True
+            )
+            stale_delete_result = rpc(rest_port, token, "portal_journal_sync_write", stale_delete)
+            if not deleted_refusal(stale_delete_result, "sync_conflict"):
+                raise RuntimeError(f"stale delete was not refused: {stale_delete_result!r}")
+            correct_delete = conditional_payload(
+                OP_COND_DELETE, ROW_COND, "conditional-delete", update_revision, deleted=True
+            )
+            delete_result = rpc(rest_port, token, "portal_journal_sync_write", correct_delete)
+            if delete_result[0] != 200:
+                raise RuntimeError(f"conditional correct-base delete failed: {delete_result!r}")
+            conditional_state = psql_scalar(
+                pg_port,
+                "select (select count(*) from public.portal_journal_entries "
+                f"where id = '{ROW_COND}') || '|' || "
+                "(select count(*) from public.portal_sync_tombstones "
+                f"where user_id = '{USER_ID}' and row_id = '{ROW_COND}') || '|' || "
+                "(select count(*) from public.portal_member_sync_operations "
+                f"where user_id = '{USER_ID}' and row_id = '{ROW_COND}') || '|' || "
+                f"(select coalesce((select body from public.portal_journal_entries where id = '{ROW_COND}'), ''))",
+            )
+            if conditional_state != "0|1|3|":
+                raise RuntimeError(f"conditional write exact state failed: {conditional_state}")
+
+            altered_base_only = dict(correct_update)
+            altered_base_only["p_base_revision"] = update_revision + 999
+            altered_base_result = rpc(
+                rest_port, token, "portal_journal_sync_write", altered_base_only
+            )
+            if not deleted_refusal(altered_base_result, "key_conflict"):
+                raise RuntimeError(
+                    f"altered conditional base was not refused: {altered_base_result!r}"
+                )
+
+            cross_upgrade_create = write_payload(
+                OP_CROSS_CREATE, ROW_CROSS, "legacy-write-upgraded-retry",
+                "2003-03-03T00:00:00Z", "2003-03-03",
+            )
+            legacy_cross_result = rpc(
+                rest_port, token, "portal_journal_sync_write", cross_upgrade_create
+            )
+            if legacy_cross_result[0] != 200:
+                raise RuntimeError(f"legacy compatibility create failed: {legacy_cross_result!r}")
+            upgraded_cross_retry = dict(cross_upgrade_create)
+            upgraded_cross_retry["p_base_revision"] = None
+            upgraded_cross_result = rpc(
+                rest_port, token, "portal_journal_sync_write", upgraded_cross_retry
+            )
+            if upgraded_cross_result[0] != 200 or upgraded_cross_result[1] != legacy_cross_result[1]:
+                raise RuntimeError(
+                    "upgraded retry did not replay the legacy receipt: "
+                    f"{upgraded_cross_result!r} / {legacy_cross_result!r}"
+                )
+            cross_update = write_payload(
+                OP_CROSS_UPDATE, ROW_CROSS, "legacy-update-upgraded-retry",
+                "2003-03-03T00:00:00Z", "2003-03-03",
+            )
+            legacy_update_result = rpc(
+                rest_port, token, "portal_journal_sync_write", cross_update
+            )
+            if legacy_update_result[0] != 200:
+                raise RuntimeError(f"legacy compatibility update failed: {legacy_update_result!r}")
+            upgraded_update_retry = dict(cross_update)
+            upgraded_update_retry["p_base_revision"] = int(legacy_cross_result[1]["revision"])
+            upgraded_update_result = rpc(
+                rest_port, token, "portal_journal_sync_write", upgraded_update_retry
+            )
+            if upgraded_update_result[0] != 200 or upgraded_update_result[1] != legacy_update_result[1]:
+                raise RuntimeError(
+                    "upgraded retry did not replay the legacy update receipt: "
+                    f"{upgraded_update_result!r} / {legacy_update_result!r}"
+                )
+
+            skew_create = conditional_payload(
+                OP_SKEW_CREATE, ROW_SKEW, "clock-skew-base", None
+            )
+            skew_create_result = rpc(rest_port, token, "portal_journal_sync_write", skew_create)
+            if skew_create_result[0] != 200:
+                raise RuntimeError(f"clock-skew create failed: {skew_create_result!r}")
+            skew_revision = int(skew_create_result[1]["revision"])
+            past_clock = conditional_payload(
+                OP_SKEW_PAST, ROW_SKEW, "past clock admitted first", skew_revision
+            )
+            past_clock["p_created_at"] = "1970-01-01T00:00:00Z"
+            past_clock["p_local_day"] = "1970-01-01"
+            past_clock_result = rpc(rest_port, token, "portal_journal_sync_write", past_clock)
+            if past_clock_result[0] != 200:
+                raise RuntimeError(f"past-clock conditional write failed: {past_clock_result!r}")
+            future_clock = conditional_payload(
+                OP_SKEW_FUTURE, ROW_SKEW, "future clock stale write", skew_revision
+            )
+            future_clock["p_created_at"] = "2999-01-01T00:00:00Z"
+            future_clock["p_local_day"] = "2999-01-01"
+            future_clock_result = rpc(rest_port, token, "portal_journal_sync_write", future_clock)
+            if not deleted_refusal(future_clock_result, "sync_conflict"):
+                raise RuntimeError(
+                    f"future-clock stale write was not refused: {future_clock_result!r}"
+                )
+            skew_state = psql_scalar(
+                pg_port,
+                "select (select count(*) from public.portal_journal_entries "
+                f"where user_id = '{USER_ID}' and id = '{ROW_SKEW}' "
+                "and body = 'past clock admitted first') || '|' || "
+                "(select count(*) from public.portal_member_sync_operations "
+                f"where user_id = '{USER_ID}' and row_id = '{ROW_SKEW}') || '|' || "
+                "(select count(*) from public.portal_sync_tombstones "
+                f"where user_id = '{USER_ID}' and row_id = '{ROW_SKEW}')",
+            )
+            if skew_state != "1|2|0":
+                raise RuntimeError(f"clock-skew admission state failed: {skew_state}")
+            print(f"wellness conditional clock-skew probe: state={skew_state}")
 
             edit_a = write_payload(
                 OP_A, ROW_DISTINCT, "race-device-a",
@@ -968,6 +1156,85 @@ create trigger test_tombstone_sync_pause
                         )
                         + f" state={multi_state}"
                     )
+
+                    gamma_db = Path(core_dir) / "gamma-device.db"
+                    delta_db = Path(core_dir) / "delta-device.db"
+                    shared_base_body = "shared base journal"
+                    gamma_edit_body = "gamma offline edit"
+                    delta_edit_body = "delta offline edit"
+                    shared = run_core_example(
+                        gamma_db, "stage", gateway_port, shared_base_body
+                    )
+                    shared_id = shared.get("entry_id")
+                    if not shared_id:
+                        raise RuntimeError(f"shared-row staging failed: {shared!r}")
+                    gamma_created = pull_core_entries(gamma_db, gateway_port)
+                    require_core_row(
+                        gamma_created, shared_id, shared_base_body, "shared-row create convergence"
+                    )
+                    delta_created = pull_core_entries(delta_db, gateway_port)
+                    require_core_row(
+                        delta_created, shared_id, shared_base_body, "shared-row second-device read"
+                    )
+
+                    gamma_edit = run_core_example(
+                        gamma_db, "stage-edit", gateway_port, shared_id, gamma_edit_body
+                    )
+                    delta_edit = run_core_example(
+                        delta_db, "stage-edit", gateway_port, shared_id, delta_edit_body
+                    )
+                    if (
+                        gamma_edit.get("staged_body") != gamma_edit_body
+                        or delta_edit.get("staged_body") != delta_edit_body
+                    ):
+                        raise RuntimeError(
+                            f"same-row offline edit staging failed: {gamma_edit!r} {delta_edit!r}"
+                        )
+                    gamma_after_edit = pull_core_entries(gamma_db, gateway_port)
+                    delta_after_edit = pull_core_entries(delta_db, gateway_port)
+                    gamma_final = pull_core_entries(gamma_db, gateway_port)
+                    if (
+                        gamma_after_edit.get(shared_id, {}).get("body") != gamma_edit_body
+                        or gamma_final.get(shared_id, {}).get("body") != gamma_edit_body
+                    ):
+                        raise RuntimeError(
+                            "the first admitted same-row edit did not remain authoritative: "
+                            f"{gamma_after_edit!r} {gamma_final!r}"
+                        )
+                    delta_conflict_row = delta_after_edit.get(shared_id, {})
+                    if (
+                        delta_conflict_row.get("body") != delta_edit_body
+                        or not delta_conflict_row.get("pending_sync")
+                    ):
+                        raise RuntimeError(
+                            "the conflicting offline edit was not preserved pending on its device: "
+                            f"{delta_after_edit!r}"
+                        )
+                    conflict_state = psql_scalar(
+                        pg_port,
+                        "select (select count(*) from public.portal_journal_entries "
+                        f"where user_id = '{CORE_USER_ID}' and id = '{shared_id}' "
+                        f"and body = '{gamma_edit_body}') || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and row_id = '{shared_id}')",
+                    )
+                    if conflict_state != "1|2":
+                        raise RuntimeError(
+                            "same-row stale offline edit was not rejected as a conflict: "
+                            f"{conflict_state}"
+                        )
+                    print(
+                        "wellness core same-row conflict probe: "
+                        + json.dumps(
+                            {
+                                "entry_id": shared_id,
+                                "authoritative_body": gamma_edit_body,
+                                "conflicting_body_preserved": delta_edit_body,
+                            },
+                            sort_keys=True,
+                        )
+                        + f" state={conflict_state}"
+                    )
             finally:
                 gateway.shutdown()
                 gateway.server_close()
@@ -976,8 +1243,9 @@ create trigger test_tombstone_sync_pause
                 "member-row sync PostgREST concurrency passed: "
                 "journal retry/key-conflict/device/delete races, legacy direct "
                 "delete ordering, never-present delete ordering, record delete "
-                "race, the real public Wellness core upsert/delete round trip, "
-                "and multi-device convergence"
+                "race, conditional journal write/delete/clock-skew evidence, "
+                "the real public Wellness core upsert/delete round trip, "
+                "and multi-device convergence. It also proves same-row conflict preservation"
             )
         finally:
             docker("rm", "-f", rest_name, check=False)

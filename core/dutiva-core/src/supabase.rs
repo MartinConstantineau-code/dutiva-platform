@@ -2479,7 +2479,7 @@ impl Remote for Supabase {
         &self,
         access_token: &str,
         e: &crate::journal::JournalPush,
-    ) -> Result<()> {
+    ) -> Result<i64> {
         let embed = |action: &str| {
             // Best effort, as the web: the entry is saved either way, and
             // `portal-embed` checks the consent again before it indexes.
@@ -2507,28 +2507,29 @@ impl Remote for Supabase {
                 "p_created_at": e.created_at,
                 "p_local_day": e.local_day,
                 "p_deleted": e.deleted,
+                "p_base_revision": e.base_revision,
             }),
             None,
         )?;
         write_status_any(status, &body)?;
-        if e.deleted {
-            return Ok(());
-        }
-        if e.embed {
+        let server_revision = body["revision"]
+            .as_i64()
+            .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+        if !e.deleted && e.embed {
             // The page keeps when it was shared (`shared_at`); the action
             // follows what Mira may read now (the choice, and the
             // journal's journey switch), so closing the journal withdraws
             // the page without rewriting when it was shared.
             embed(if e.mira_may_read { "index" } else { "revoke" });
         }
-        Ok(())
+        Ok(server_revision)
     }
 
     #[cfg(feature = "journal")]
     fn fetch_journal(&self, access_token: &str) -> Result<Vec<crate::journal::ServerJournalEntry>> {
         self.get(
             "/rest/v1/portal_journal_entries?select=id,body,shared_with_mira_at,created_at,\
-             local_day,updated_at&order=created_at.desc",
+             local_day,updated_at,sync_revision&order=created_at.desc",
             access_token,
         )
     }
