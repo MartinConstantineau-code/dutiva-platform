@@ -9,6 +9,7 @@ interface Fixture {
   positionCurrency: string;
   snapshotCurrency: string | null;
   fxRows: Record<string, unknown>[];
+  rpcError?: { message: string } | null;
 }
 
 class FixtureQuery implements PromiseLike<{ data: unknown; error: unknown }> {
@@ -101,9 +102,7 @@ class FixtureQuery implements PromiseLike<{ data: unknown; error: unknown }> {
           cash_balance: "0",
         };
       case "invest_market_snapshots":
-        return this.fixture.snapshotCurrency === null
-          ? null
-          : { fundamentals: { currency: this.fixture.snapshotCurrency } };
+        return { fundamentals: { currency: this.fixture.snapshotCurrency } };
       default:
         return null;
     }
@@ -134,7 +133,10 @@ function client(fixture: Fixture, rpcCalls: Record<string, unknown>[]) {
     from: (table: string) => new FixtureQuery(table, fixture),
     rpc: (name: string, params: Record<string, unknown>) => {
       rpcCalls.push({ name, ...params });
-      return Promise.resolve({ data: [{ balance_after: "693.872" }], error: null });
+      return Promise.resolve({
+        data: fixture.rpcError ? null : [{ balance_after: "693.872" }],
+        error: fixture.rpcError ?? null,
+      });
     },
   };
 }
@@ -174,6 +176,20 @@ Deno.test("execute-order settles a foreign-currency sale exactly and keeps cost 
   assertEquals(rpcCalls[0].p_quote_currency, "USD");
 });
 
+Deno.test("execute-order canonicalizes the quote currency before settlement", async () => {
+  const rpcCalls: Record<string, unknown>[] = [];
+  const res = await investBotHandler(request(), {
+    client: client({
+      positionCurrency: "USD",
+      snapshotCurrency: " usd ",
+      fxRows: [{ from_ccy: "USD", to_ccy: "CAD", rate_text: "1.36" }],
+    }, rpcCalls) as never,
+    fetchQuote: () => Promise.resolve(null),
+  });
+  assertEquals(res.status, 200);
+  assertEquals(rpcCalls[0].p_quote_currency, "USD");
+});
+
 Deno.test("execute-order refuses settlement when foreign-currency conversion is unavailable", async () => {
   const rpcCalls: Record<string, unknown>[] = [];
   const res = await investBotHandler(request(), {
@@ -186,6 +202,21 @@ Deno.test("execute-order refuses settlement when foreign-currency conversion is 
   });
   assertEquals(res.status, 400);
   assertEquals((await res.json()).error, "fx_unavailable");
+  assertEquals(rpcCalls, []);
+});
+
+Deno.test("execute-order refuses an unknown quote currency instead of assuming one", async () => {
+  const rpcCalls: Record<string, unknown>[] = [];
+  const res = await investBotHandler(request(), {
+    client: client({
+      positionCurrency: "USD",
+      snapshotCurrency: null,
+      fxRows: [{ from_ccy: "USD", to_ccy: "CAD", rate_text: "1.36" }],
+    }, rpcCalls) as never,
+    fetchQuote: () => Promise.resolve(null),
+  });
+  assertEquals(res.status, 400);
+  assertEquals((await res.json()).error, "fill_currency_unknown");
   assertEquals(rpcCalls, []);
 });
 
@@ -205,4 +236,20 @@ Deno.test("execute-order refuses a fill whose quote currency no longer matches i
   assertEquals(res.status, 400);
   assertEquals((await res.json()).error, "fill_currency_mismatch");
   assertEquals(rpcCalls, []);
+});
+
+Deno.test("execute-order surfaces a settlement-time currency race with its stable refusal", async () => {
+  const rpcCalls: Record<string, unknown>[] = [];
+  const res = await investBotHandler(request(), {
+    client: client({
+      positionCurrency: "USD",
+      snapshotCurrency: "USD",
+      fxRows: [{ from_ccy: "USD", to_ccy: "CAD", rate_text: "1.36" }],
+      rpcError: { message: "fill_currency_mismatch" },
+    }, rpcCalls) as never,
+    fetchQuote: () => Promise.resolve(null),
+  });
+  assertEquals(res.status, 400);
+  assertEquals((await res.json()).error, "fill_currency_mismatch");
+  assertEquals(rpcCalls.length, 1);
 });

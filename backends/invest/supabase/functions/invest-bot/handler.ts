@@ -965,18 +965,22 @@ async function executeOrder(
     snap?.fundamentals && typeof snap.fundamentals === "object"
       ? (snap.fundamentals as Record<string, unknown>).currency
       : null;
-  const quoteCcy =
-    typeof snapCcy === "string" && snapCcy
-      ? snapCcy
-      : pos?.currency
-        ? String(pos.currency)
-        : String(acct.base_currency);
+  const snapQuoteCcy = typeof snapCcy === "string" ? snapCcy.trim().toUpperCase() : "";
+  if (!snapQuoteCcy) {
+    /* The UI shows a feed price without currency as unknown, never guessed.
+       The same rule applies to settlement: neither the position nor account
+       currency may be substituted for a quote currency the feed did not
+       provide. */
+    return json({ error: "fill_currency_unknown" }, 400);
+  }
+  const quoteCcy = snapQuoteCcy;
   const positionCcy = pos?.currency ? String(pos.currency) : null;
   if (positionCcy !== null && positionCcy !== quoteCcy) {
-    /* Price and stored average cost are not tagged per fill. Re-denominating
-       them after a symbol changes quote currency would silently mix two
-       currencies in one cost basis, so refuse until that product decision is
-       made explicitly. Cash settlement can still convert the fill itself. */
+    /* A position's stored average cost is in one currency, and fills written
+       before migration 0067 have no execution-currency fact. Re-denominating
+       after a symbol changes quote currency would silently mix currencies in
+       that basis, so refuse until that product decision is made explicitly.
+       Cash settlement can still convert the fill itself. */
     return json(
       { error: "fill_currency_mismatch", detail: `${positionCcy}:${quoteCcy}` },
       400,
@@ -1089,6 +1093,7 @@ async function executeOrder(
       "invalid_settlement",
       "invalid_kind",
       "backdated_before_ledger",
+      "fill_currency_mismatch",
     ].find((code) => msg.includes(code));
     if (known === "order_not_open" || known === "concurrent_fill") {
       return json({ error: known }, 409);

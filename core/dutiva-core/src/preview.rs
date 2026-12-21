@@ -336,6 +336,7 @@ fn preview_trades() -> crate::trades::ServerTrades {
             side: Some("sell".into()),
             quantity: "2".into(),
             price: "255.10".into(),
+            currency: Some("USD".into()),
             avg_cost_at_fill: Some("240.00".into()),
             filled_at: "2026-12-31T10:30:00Z".into(),
         }],

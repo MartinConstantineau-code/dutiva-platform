@@ -206,9 +206,11 @@ export interface OrderFill {
   side: "buy" | "sell" | null;
   quantity: string;
   price: string;
+  /** Execution-time quote currency; null only on rows written before it was preserved. */
+  currency: string | null;
   avgCostAtFill: string | null;
   filledAt: string;
-  /** The instrument the fill traded — resolves its currency for P&L. */
+  /** The instrument the fill traded. */
   accountId?: string | null;
   assetClass?: AssetClass | null;
   symbol?: string | null;

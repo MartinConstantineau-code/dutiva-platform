@@ -23,7 +23,7 @@ const EVENTS_SELECT: &str = "select=id,account_id,kind,amount::text,currency,bal
 #[cfg(feature = "trades")]
 const ORDERS_SELECT: &str = "select=id,account_id,asset_class,symbol,side,quantity::text,mode,order_type,limit_price::text,status,signal_id,strategy_id,requested_price::text,executed_price::text,executed_at,note,error,cooling_until,override_reason,created_at";
 #[cfg(feature = "trades")]
-const FILLS_SELECT: &str = "select=id,order_id,account_id,asset_class,symbol,side,quantity::text,price::text,avg_cost_at_fill::text,filled_at";
+const FILLS_SELECT: &str = "select=id,order_id,account_id,asset_class,symbol,side,quantity::text,price::text,currency,avg_cost_at_fill::text,filled_at";
 #[cfg(feature = "trades")]
 const WATCHLIST_SELECT: &str = "select=id,asset_class,symbol,created_at";
 #[cfg(feature = "trades")]
@@ -3874,6 +3874,7 @@ mod tests {
             "side": "sell",
             "quantity": "2.50000000",
             "price": "40.125",
+            "currency": "USD",
             "avg_cost_at_fill": "30.00",
             "filled_at": "2026-03-01T10:00:00.000000Z"
         }]);
@@ -3888,6 +3889,7 @@ mod tests {
         .unwrap();
         assert_eq!(fills[0].quantity, "2.50000000");
         assert_eq!(fills[0].price, "40.125");
+        assert_eq!(fills[0].currency.as_deref(), Some("USD"));
         let (request, body) = rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
         assert!(
             request.starts_with("POST /rest/v1/rpc/invest_realized_fills_export HTTP/1.1"),

@@ -191,6 +191,11 @@ const investErrors = <String, Msg>{
     'This trade can’t be recorded because the price currency no longer matches the currency of the recorded cost.',
     'Cette opération ne peut pas être enregistrée parce que la devise du cours ne correspond plus à celle du coût inscrit.',
   ),
+  // [FR self-authored] Native-only unknown-currency refusal.
+  'fill_currency_unknown': Msg(
+    'This trade can’t be recorded because the price currency isn’t known.',
+    'Cette opération ne peut pas être enregistrée parce que la devise du cours n’est pas connue.',
+  ),
   'account_not_found': Msg('That account no longer exists.', 'Ce compte n’existe plus.'),
   'no_account': Msg('No account to record this in.', 'Aucun compte où l’inscrire.'),
   'no_paper_account': Msg('Add a paper account first.', 'Ajoutez d’abord un compte papier.'),

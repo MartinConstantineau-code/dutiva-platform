@@ -140,13 +140,27 @@ def main():
     )
     try:
         deadline = time.time() + 30
+        first_success = None
         while True:
             ready = docker("exec", pg_name, "pg_isready", "-U", "postgres", check=False)
             if ready.returncode == 0:
-                break
+                try:
+                    probe = psql(pg_port, "-tAc", "select 1").stdout.strip()
+                except RuntimeError:
+                    probe = ""
+                if probe == "1":
+                    if first_success is None:
+                        first_success = time.time()
+                    elif time.time() - first_success >= 2:
+                        break
+                else:
+                    first_success = None
             if time.time() >= deadline:
                 raise RuntimeError("disposable PostgreSQL did not become ready")
-            time.sleep(0.5)
+            # The image first listens on a temporary initialization server,
+            # stops it, then starts the durable one; require readiness to
+            # survive that restart interval.
+            time.sleep(0.2)
 
         psql(pg_port, "-f", TESTS / "local_shims.sql")
         for migration in sorted(MIGRATIONS.glob("*.sql")):
@@ -157,8 +171,8 @@ def main():
             "grant anon, authenticated to authenticator;",
             f"insert into auth.users (id, email, email_confirmed_at) values ('{USER_ID}', 'export-auth@test.dev', now());",
             f"insert into public.invest_access (user_id, role, granted_by) values ('{USER_ID}', 'client', 'test');",
-            "insert into public.invest_order_fills (user_id, side, quantity, price, avg_cost_at_fill, filled_at) values "
-            f"('{USER_ID}', 'sell', 1, 25, 20, '2026-03-01T00:00:00Z');",
+            "insert into public.invest_order_fills (user_id, side, quantity, price, currency, avg_cost_at_fill, filled_at) values "
+            f"('{USER_ID}', 'sell', 1, 25, 'USD', 20, '2026-03-01T00:00:00Z');",
         ]))
 
         rest_uri = (
@@ -182,13 +196,16 @@ def main():
             expired_status, expired_body = rpc(rest_port, jwt(USER_ID, now - 60))
             if valid_status != 200 or not isinstance(valid_body, list) or len(valid_body) != 1:
                 raise RuntimeError(f"valid bearer export failed: {valid_status} {valid_body!r}")
+            if valid_body[0].get("currency") != "USD":
+                raise RuntimeError(f"valid bearer export lost the fill currency: {valid_body[0]!r}")
             if expired_status != 401 or expired_body.get("message") != "JWT expired":
                 raise RuntimeError(f"expired bearer was not refused as JWT expired: {expired_status} {expired_body!r}")
             if isinstance(expired_body, list):
                 raise RuntimeError("expired bearer returned export rows")
             print(
                 "realized export PostgREST auth passed: "
-                f"valid=200 rows=1 expired=401 message={expired_body.get('message')!r}"
+                f"valid=200 rows=1 currency={valid_body[0].get('currency')!r} "
+                f"expired=401 message={expired_body.get('message')!r}"
             )
         finally:
             docker("rm", "-f", rest_name, check=False)

@@ -192,9 +192,15 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('clean python3 backends/invest/supabase/tests/row_sync_postgrest.py', mode)
         self.assertIn('clean python3 backends/invest/supabase/tests/internal_tier_postgrest.py', mode)
         self.assertIn('clean python3 backends/invest/supabase/tests/realized_export_postgrest_auth.py', mode)
-        row_sync = (ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'row_sync_postgrest.py').read_text()
-        self.assertIn('first_success = None', row_sync)
-        self.assertIn('time.time() - first_success >= 2', row_sync)
+        for harness in (
+            ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'row_sync_postgrest.py',
+            ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'internal_tier_postgrest.py',
+            ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'realized_export_postgrest_auth.py',
+            ROOT / 'apps' / 'invest' / 'test' / 'browser_signed_export.py',
+        ):
+            text = harness.read_text()
+            self.assertIn('first_success = None', text, harness)
+            self.assertIn('time.time() - first_success >= 2', text, harness)
 
     def test_invest_signed_browser_export_uses_the_integration_entrypoint(self):
         backend = (ROOT / 'tool' / 'backend_checks_local.sh').read_text()

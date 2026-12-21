@@ -311,22 +311,27 @@ def start_backend():
     rest_started = False
     try:
         deadline = time.time() + 30
-        stable_reads = 0
+        first_success = None
         while True:
             ready = fixture.docker("exec", pg_name, "pg_isready", "-U", "postgres", check=False)
             if ready.returncode == 0:
                 try:
-                    if fixture.psql_scalar(pg_port, "select 1") == "1":
-                        stable_reads += 1
-                    else:
-                        stable_reads = 0
+                    probe = fixture.psql_scalar(pg_port, "select 1")
                 except RuntimeError:
-                    stable_reads = 0
-                if stable_reads >= 2:
-                    break
+                    probe = ""
+                if probe == "1":
+                    if first_success is None:
+                        first_success = time.time()
+                    elif time.time() - first_success >= 2:
+                        break
+                else:
+                    first_success = None
             if time.time() >= deadline:
                 raise RuntimeError("disposable PostgreSQL did not become ready")
-            time.sleep(0.5)
+            # The image first listens on a temporary initialization server,
+            # stops it, then starts the durable one; require readiness to
+            # survive that restart interval.
+            time.sleep(0.2)
 
         fixture.psql(pg_port, "-f", BACKEND_TESTS / "local_shims.sql")
         migrations = REPO / "backends" / "invest" / "supabase" / "migrations"
@@ -389,10 +394,10 @@ insert into public.invest_orders (
 );
 insert into public.invest_order_fills (
   id, order_id, user_id, account_id, asset_class, symbol, side, quantity,
-  price, avg_cost_at_fill, filled_at
+  price, currency, avg_cost_at_fill, filled_at
 ) values (
   '{FILL_ID}', '{ORDER_ID}', '{fixture.USER_ID}', '{ACCOUNT_ID}', 'etf', 'VTI',
-  'sell', 2, 255.10, 240.00, '{sql_instant}'
+  'sell', 2, 255.10, 'USD', 240.00, '{sql_instant}'
 );
 """)
     return f"{instant[:-1]}.000000Z"
@@ -517,7 +522,7 @@ class SignedExportBrowserTests(unittest.TestCase):
                     page, filled_at, export_requests_before = self.open_signed_export(
                         browser_name, timezone
                     )
-                    expected_row = f"{ORDER_ID},2,255.10,240.00,30.20,{filled_at}"
+                    expected_row = f"{ORDER_ID},2,255.10,240.00,30.20,{filled_at},USD"
                     if included:
                         deadline = page.evaluate("performance.now()") + 10000
                         while page.evaluate("performance.now()") < deadline:
@@ -528,7 +533,7 @@ class SignedExportBrowserTests(unittest.TestCase):
                         self.assertEqual(len(shares), 1)
                         self.assertEqual(
                             shares[0]["text"],
-                            "order_id,quantity,price,avg_cost_at_fill,realized_pnl,filled_at\r\n"
+                            "order_id,quantity,price,avg_cost_at_fill,realized_pnl,filled_at,currency\r\n"
                             + expected_row
                             + "\r\n",
                         )

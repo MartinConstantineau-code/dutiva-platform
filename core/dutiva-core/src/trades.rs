@@ -137,6 +137,9 @@ pub struct ServerFill {
     pub quantity: String,
     /// The price per unit.
     pub price: String,
+    /// The execution-time quote currency for `price` and `avg_cost_at_fill`;
+    /// none only on rows written before the server preserved it.
+    pub currency: Option<String>,
     /// What each unit had cost before this fill (a sale's gain counts
     /// against it).
     pub avg_cost_at_fill: Option<String>,
@@ -619,8 +622,9 @@ fn export_instant(s: &str) -> Option<OffsetDateTime> {
 /// (`PortfolioTools.tsx`, `exportCsv`): sells only, each against what a
 /// unit had cost before it, in the holder's IANA calendar year.
 fn realized_csv(fills: &[ServerFill], year: i32, zone: &jiff::tz::TimeZone) -> Result<String> {
-    let mut rows =
-        vec!["order_id,quantity,price,avg_cost_at_fill,realized_pnl,filled_at".to_string()];
+    let mut rows = vec![
+        "order_id,quantity,price,avg_cost_at_fill,realized_pnl,filled_at,currency".to_string(),
+    ];
     let mut sells: Vec<&ServerFill> = fills
         .iter()
         .filter(|f| f.side.as_deref() == Some("sell") && f.avg_cost_at_fill.is_some())
@@ -634,6 +638,12 @@ fn realized_csv(fills: &[ServerFill], year: i32, zone: &jiff::tz::TimeZone) -> R
             continue;
         }
         let avg_text = f.avg_cost_at_fill.as_deref().unwrap_or_default();
+        let currency = f
+            .currency
+            .as_deref()
+            .map(str::trim)
+            .filter(|c| !c.is_empty())
+            .ok_or_else(|| CoreError::Server("bad_realized_fill".into()))?;
         let quantity =
             dec(&f.quantity).ok_or_else(|| CoreError::Server("bad_realized_fill".into()))?;
         let price = dec(&f.price).ok_or_else(|| CoreError::Server("bad_realized_fill".into()))?;
@@ -654,6 +664,7 @@ fn realized_csv(fills: &[ServerFill], year: i32, zone: &jiff::tz::TimeZone) -> R
                 avg_text.trim(),
                 &pnl,
                 &f.filled_at,
+                currency,
             ]
             .map(csv_field)
             .join(","),
@@ -800,8 +811,8 @@ impl Store {
         {
             let mut ins = tx.prepare(
                 "INSERT OR REPLACE INTO order_fills (id, order_id, account_id, asset_class, symbol,
-                   side, quantity, price, avg_cost_at_fill, filled_at)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
+                   side, quantity, price, currency, avg_cost_at_fill, filled_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
             )?;
             for f in s.fills.iter().take(FILLS_KEPT as usize) {
                 ins.execute(params![
@@ -813,6 +824,7 @@ impl Store {
                     f.side,
                     f.quantity,
                     f.price,
+                    f.currency,
                     f.avg_cost_at_fill,
                     f.filled_at
                 ])?;
@@ -940,7 +952,7 @@ impl Store {
     fn fills(&self) -> Result<Vec<ServerFill>> {
         let mut stmt = self.conn.prepare(
             "SELECT id, order_id, account_id, asset_class, symbol, side, quantity, price,
-               avg_cost_at_fill, filled_at FROM order_fills ORDER BY filled_at, id",
+               currency, avg_cost_at_fill, filled_at FROM order_fills ORDER BY filled_at, id",
         )?;
         let rows = stmt
             .query_map([], |r| {
@@ -953,8 +965,9 @@ impl Store {
                     side: r.get(5)?,
                     quantity: r.get(6)?,
                     price: r.get(7)?,
-                    avg_cost_at_fill: r.get(8)?,
-                    filled_at: r.get(9)?,
+                    currency: r.get(8)?,
+                    avg_cost_at_fill: r.get(9)?,
+                    filled_at: r.get(10)?,
                 })
             })?
             .collect::<std::result::Result<Vec<_>, _>>()?;
@@ -1936,6 +1949,10 @@ impl InvestCoreRef<'_> {
                 || dec(&f.quantity).is_none()
                 || dec(&f.price).is_none()
                 || f.avg_cost_at_fill.as_deref().and_then(dec).is_none()
+                || f.currency
+                    .as_deref()
+                    .map(str::trim)
+                    .is_none_or(str::is_empty)
                 || export_instant(&f.filled_at).is_none()
             {
                 return Err(CoreError::Server("bad_realized_fill".into()));
@@ -2214,6 +2231,7 @@ mod tests {
             side: Some(side.into()),
             quantity: qty.into(),
             price: price.into(),
+            currency: Some("CAD".into()),
             avg_cost_at_fill: Some(avg.into()),
             filled_at: at.into(),
         }
@@ -2332,9 +2350,9 @@ mod tests {
         let csv = realized_csv(&fills, 2026, &zone).unwrap();
         assert_eq!(
             csv,
-            "order_id,quantity,price,avg_cost_at_fill,realized_pnl,filled_at\r\n\
-             o1,2,40,30,20.00,2026-03-01T10:00:00Z\r\n\
-             o3,1,10,12.5,-2.50,2027-01-01T03:00:00Z\r\n"
+            "order_id,quantity,price,avg_cost_at_fill,realized_pnl,filled_at,currency\r\n\
+             o1,2,40,30,20.00,2026-03-01T10:00:00Z,CAD\r\n\
+             o3,1,10,12.5,-2.50,2027-01-01T03:00:00Z,CAD\r\n"
         );
     }
 
@@ -3042,6 +3060,7 @@ mod row_sync_tests {
             side: Some("sell".into()),
             quantity: "1".into(),
             price: "3".into(),
+            currency: Some("USD".into()),
             avg_cost_at_fill: Some("1".into()),
             filled_at: "2026-03-01T10:00:00Z".into(),
         }
@@ -3061,8 +3080,8 @@ mod row_sync_tests {
         *fake.realized_fills.lock().unwrap() = vec![export_fill()];
         let csv = core.invest().realized_csv("2026-06-01T12:00:00Z").unwrap();
         assert!(
-            csv.lines()
-                .any(|row| row.starts_with("10000000-0000-4000-8000-000000000002,")),
+            csv.lines().any(|row| row
+                == "10000000-0000-4000-8000-000000000002,1,3,1,2.00,2026-03-01T10:00:00Z,USD"),
             "{csv}"
         );
         assert_eq!(*fake.refreshes.lock().unwrap(), 1);
@@ -3107,13 +3126,20 @@ mod row_sync_tests {
             side: Some("sell".into()),
             quantity: quantity.into(),
             price: "3".into(),
+            currency: Some("USD".into()),
             avg_cost_at_fill: Some("1".into()),
             filled_at: at.into(),
         };
+        let mut missing_currency = fill("1", "2026-03-01T10:00:00Z");
+        missing_currency.currency = None;
+        let mut blank_currency = fill("1", "2026-03-01T10:00:00Z");
+        blank_currency.currency = Some("  ".into());
         for bad in [
             fill("79228162514264337593543950335", "2026-03-01T10:00:00Z"),
             fill("1", "2026-03-01"),
             fill("-1", "2026-03-01T10:00:00Z"),
+            missing_currency,
+            blank_currency,
         ] {
             *fake.realized_fills.lock().unwrap() = vec![bad];
             let error = core

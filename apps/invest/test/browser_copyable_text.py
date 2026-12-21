@@ -221,7 +221,7 @@ class InvestCopyableTextBrowserTests(unittest.TestCase):
         return page
 
     def test_preview_export_follows_the_browser_iana_zone(self):
-        expected_row = "preview-o3,2,255.10,240.00,30.20,2026-12-31T10:30:00Z"
+        expected_row = "preview-o3,2,255.10,240.00,30.20,2026-12-31T10:30:00Z,USD"
         for browser_name in BROWSERS:
             for timezone, included in (
                 ("Pacific/Kiritimati", True),
@@ -240,7 +240,7 @@ class InvestCopyableTextBrowserTests(unittest.TestCase):
                         csv = shares[0]["text"]
                         self.assertEqual(
                             csv,
-                            "order_id,quantity,price,avg_cost_at_fill,realized_pnl,filled_at\r\n"
+                            "order_id,quantity,price,avg_cost_at_fill,realized_pnl,filled_at,currency\r\n"
                             + expected_row
                             + "\r\n",
                         )

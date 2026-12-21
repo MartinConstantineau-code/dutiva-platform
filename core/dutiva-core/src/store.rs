@@ -36,7 +36,7 @@ pub(crate) const SQLITE_NEW_UUID: &str = "lower(
 )";
 
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 67;
+const SCHEMA_VERSION: i64 = 68;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -218,6 +218,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0066_library_hosted_rewrites.sql"),
     // 67 — retire clean pulled items' uncommitted duplicate upload sessions
     include_str!("migrations/0067_library_clean_upload_sessions.sql"),
+    // 68 — Invest fills keep the execution-time currency the server preserved
+    include_str!("migrations/0068_invest_fill_currency.sql"),
 ];
 
 /// An open, unlocked database.
@@ -1097,6 +1099,24 @@ mod tests {
             .collect::<rusqlite::Result<Vec<_>>>()
             .unwrap();
         assert_eq!(chunk_rows, vec!["dirty", "done", "intent"]);
+    }
+
+    #[test]
+    fn migration_68_preserves_legacy_fill_currency_as_unknown() {
+        let s = migrated_from(
+            67,
+            "INSERT INTO order_fills (id, quantity, price, filled_at) VALUES
+             ('legacy-fill', '1', '25.10', '2026-03-01T10:00:00Z')",
+        );
+        let currency: Option<String> = s
+            .conn
+            .query_row(
+                "SELECT currency FROM order_fills WHERE id = 'legacy-fill'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(currency, None);
     }
 
     #[test]

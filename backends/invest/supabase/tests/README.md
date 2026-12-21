@@ -15,15 +15,17 @@ usage RPCs staying service-only.
 
 The same run validates the annual realized-fill export as one exact JSON
 array at 0, 1, 500, 1,000 and 2,002 rows; enforces the 100,000/100,001
-server ceiling; and races a committed concurrent write against an active
-100,000-row export so both internal passes prove they share the calling
-query's stable snapshot.
+server ceiling; proves a settlement-RPC-written fill exports the same
+execution-time currency while pre-0067 rows expose explicit null rather than
+an omitted key; and races a committed concurrent write against an active
+100,000-row export so
+both internal passes prove they share the calling query's stable snapshot.
 
 `realized_export_postgrest_auth.py` is a loopback-only live transport
 check included in `invest-postgrest` in `tool/backend_checks_local.sh`. It
 starts disposable PostgreSQL/PostgREST containers, proves a valid bearer
-exports one synthetic row, and proves an expired bearer is refused as
-`401 JWT expired` before any row is returned.
+exports one synthetic row with its execution currency, and proves an
+expired bearer is refused as `401 JWT expired` before any row is returned.
 
 `apps/invest/test/browser_signed_export.py` extends that transport proof into
 the real signed-in release-WASM browser. Run it through

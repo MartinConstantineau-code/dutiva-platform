@@ -1024,9 +1024,16 @@ there is nothing to export instead of opening the share sheet. The seeded
 preview remains local-only. CSV fields are escaped. Every server row must keep
 its contracted shape before export: exact fixed-precision decimal text, a
 positive quantity, nonnegative price/basis, a UTC RFC 3339 timestamp and a
-realized gain representable exactly in the core's decimal type. Malformed or
-unrepresentable rows fail closed as `bad_realized_fill` rather than producing
-a blank or silently wrong money cell.
+realized gain representable exactly in the core's decimal type. Every row
+must also carry a known execution-time `currency`; rows written before the
+server preserved that fact export it as explicit null, and null or blank
+currency fails closed as `bad_realized_fill` rather than sharing an
+unlabeled or partial CSV. The CSV appends `currency` after `filled_at`;
+`price`, `avg_cost_at_fill` and `realized_pnl` are in that fill currency,
+while cash settlement conversion into the account currency is a separate
+ledger concern. Malformed or unrepresentable rows fail closed as
+`bad_realized_fill` rather than producing a blank or silently wrong money
+cell.
 
 The seeded preview includes one deterministic sale at
 `2026-12-31T10:30:00Z`, the first half-hour of 2027 in Pacific/Kiritimati and

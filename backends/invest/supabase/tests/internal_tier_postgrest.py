@@ -199,13 +199,27 @@ def main():
     )
     try:
         deadline = time.time() + 30
+        first_success = None
         while True:
             ready = docker("exec", pg_name, "pg_isready", "-U", "postgres", check=False)
             if ready.returncode == 0:
-                break
+                try:
+                    probe = psql(pg_port, "-tAc", "select 1").stdout.strip()
+                except RuntimeError:
+                    probe = ""
+                if probe == "1":
+                    if first_success is None:
+                        first_success = time.time()
+                    elif time.time() - first_success >= 2:
+                        break
+                else:
+                    first_success = None
             if time.time() >= deadline:
                 raise RuntimeError("disposable PostgreSQL did not become ready")
-            time.sleep(0.5)
+            # The image first listens on a temporary initialization server,
+            # stops it, then starts the durable one; require readiness to
+            # survive that restart interval.
+            time.sleep(0.2)
 
         psql(pg_port, "-f", TESTS / "local_shims.sql")
         for migration in sorted(MIGRATIONS.glob("*.sql")):

@@ -317,6 +317,7 @@ declare
   cash numeric;
   cash_text text;
   cash_type text;
+  fill_currency text;
   patch_result text;
 begin
   select f.balance_after into bal
@@ -340,10 +341,24 @@ begin
   select count(*) into n from public.invest_order_fills
     where order_id = 'cccccccc-5555-4555-8555-555555555555';
   perform rlstest.expect('atomic fill writes one fill row', n = 1, n::text);
+  select currency into fill_currency from public.invest_order_fills
+    where order_id = 'cccccccc-5555-4555-8555-555555555555';
+  perform rlstest.expect('atomic fill preserves its execution currency',
+    fill_currency = 'CAD', coalesce(fill_currency, '<null>'));
   select count(*) into n from public.invest_cash_events
     where account_id = 'aaaaaaaa-5555-4555-8555-555555555555'
       and note = 'fill:cccccccc-5555-4555-8555-555555555555';
   perform rlstest.expect('atomic fill writes one cash row', n = 1, n::text);
+
+  perform rlstest.expect_err('settlement requires the execution currency',
+    $t$select * from public.invest_execute_fill(
+      '11111111-1111-4111-8111-111111111111',
+      'cccccccc-6666-4666-8666-666666666666',
+      2, 1000, '2026-12-01T12:00:00Z',
+      'withdrawal', 2000,
+      null, null, null,
+      2, 1000, 0, null)$t$,
+    'invalid_settlement');
 
   perform rlstest.expect_err('settlement failure rolls the whole fill back',
     $t$select * from public.invest_execute_fill(
@@ -366,6 +381,18 @@ begin
     where id = 'aaaaaaaa-5555-4555-8555-555555555555';
   perform rlstest.expect('failed settlement writes no cash movement',
     cash = 979.753086421975308644, cash::text);
+
+  perform rlstest.expect_err('mixed position cost currency refuses the fill',
+    $t$select * from public.invest_execute_fill(
+      '11111111-1111-4111-8111-111111111111',
+      'cccccccc-7777-4777-8777-777777777777',
+      1, 9, '2026-12-02T12:00:00Z',
+      'withdrawal', 9,
+      (select id from public.invest_positions
+        where account_id = 'aaaaaaaa-5555-4555-8555-555555555555' and symbol = 'ATOM.TO'),
+      2, 10.123456789012345678,
+      3, 10.123456789012345678, 9, 'USD')$t$,
+    'fill_currency_mismatch');
 
   perform rlstest.expect_err('backdated import cannot precede the position ledger',
     $t$select * from public.invest_execute_fill(

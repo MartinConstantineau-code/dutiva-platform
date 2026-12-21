@@ -738,7 +738,7 @@ existing 4,000-UTF-16-unit product cap. Oversize input is 413
 | Accept a proposal | `POST /functions/v1/invest-bot` | `{ action: "accept-suggestion", suggestionId }` |
 | Dismiss a proposal | `PATCH /rest/v1/agent_suggestions?id=eq.…&status=eq.pending` | `{ status: "dismissed", resolved_at }` |
 | Orders | `GET /rest/v1/invest_orders` | `id, account_id, asset_class, symbol, side, quantity::text, mode, order_type, limit_price::text, status, signal_id, strategy_id, requested_price::text, executed_price::text, executed_at, note, error, cooling_until, override_reason, created_at`, newest first, limit 500 |
-| Fills | `GET /rest/v1/invest_order_fills` | `id, order_id, account_id, asset_class, symbol, side, quantity::text, price::text, avg_cost_at_fill::text, filled_at`, newest first, limit 2000 |
+| Fills | `GET /rest/v1/invest_order_fills` | `id, order_id, account_id, asset_class, symbol, side, quantity::text, price::text, currency, avg_cost_at_fill::text, filled_at`, newest first, limit 2000 |
 | Watchlist | `GET /rest/v1/invest_watchlist` | `id, asset_class, symbol, created_at`, oldest first |
 | Recurring | `GET /rest/v1/invest_recurring_contributions` | `id, account_id, amount::text, cadence, next_run_on, enabled`, oldest first |
 | Scenarios | `GET /rest/v1/invest_stress_scenarios` | `id, name, shocks`, oldest first |
@@ -1043,7 +1043,18 @@ repo owns only the client contract. The feed-specific rules are:
   differs from the account currency. Price and stored cost basis must remain
   in one currency: if the symbol's current quote currency no longer matches
   the position's stored cost-basis currency, execution fails closed as
-  `fill_currency_mismatch` rather than mixing them. Currency conversion or
+  `fill_currency_mismatch` rather than mixing them. If the quote has no
+  currency fact, execution fails closed as `fill_currency_unknown`; the
+  position or account currency is never substituted for an unknown quote
+  currency. A usable snapshot currency is trimmed and uppercased before
+  settlement. Every new fill stores that execution-time currency with its
+  price and cost basis; the settlement RPC requires it and rejects a
+  mismatched position currency at the database boundary too. Rows written
+  before migration 0067 keep `currency` null:
+  their execution-time currency was never stored and is not backfilled by
+  inference. The annual export carries the key explicitly, including null
+  for those legacy rows, and the client refuses unknown or blank currency
+  rather than sharing an unlabeled or partial CSV. Currency conversion or
   re-denomination of existing cost basis is not implemented.
 - **Refusals carry a stable code** in `error` (edge functions) or
   `error_code` (GoTrue). The app turns codes into sentences

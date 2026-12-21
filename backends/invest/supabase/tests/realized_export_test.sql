@@ -19,13 +19,14 @@ on conflict (user_id) do nothing;
 -- account are generated UUID/null values exactly as production rows may be
 -- after an order is deleted; the export contract does not depend on them.
 insert into public.invest_order_fills (
-  user_id, side, quantity, price, avg_cost_at_fill, filled_at
+  user_id, side, quantity, price, currency, avg_cost_at_fill, filled_at
 )
 select
   '55555555-5555-4555-8555-555555555551',
   'sell',
   1.5,
   25.125,
+  'USD',
   20.00,
   '2026-01-01T00:00:00Z'::timestamptz + (g || ' minutes')::interval
 from generate_series(1, 2001) as g
@@ -35,58 +36,102 @@ insert into auth.users (id, email, email_confirmed_at) values
   ('55555555-5555-4555-8555-555555555561', 'export-matrix-zero@test.dev', now()),
   ('55555555-5555-4555-8555-555555555562', 'export-matrix-one@test.dev', now()),
   ('55555555-5555-4555-8555-555555555563', 'export-matrix-five-hundred@test.dev', now()),
-  ('55555555-5555-4555-8555-555555555564', 'export-matrix-thousand@test.dev', now())
+  ('55555555-5555-4555-8555-555555555564', 'export-matrix-thousand@test.dev', now()),
+  ('55555555-5555-4555-8555-555555555565', 'export-legacy-null-currency@test.dev', now()),
+  ('55555555-5555-4555-8555-555555555566', 'export-rpc-currency@test.dev', now())
 on conflict (id) do nothing;
 
 insert into public.invest_access (user_id, role, granted_by)
 values ('55555555-5555-4555-8555-555555555561', 'client', 'test'),
        ('55555555-5555-4555-8555-555555555562', 'client', 'test'),
        ('55555555-5555-4555-8555-555555555563', 'client', 'test'),
-       ('55555555-5555-4555-8555-555555555564', 'client', 'test')
+       ('55555555-5555-4555-8555-555555555564', 'client', 'test'),
+       ('55555555-5555-4555-8555-555555555565', 'client', 'test'),
+       ('55555555-5555-4555-8555-555555555566', 'client', 'test')
 on conflict (user_id) do nothing;
 
 insert into public.invest_order_fills (
-  user_id, side, quantity, price, avg_cost_at_fill, filled_at
+  user_id, side, quantity, price, currency, avg_cost_at_fill, filled_at
 ) values
-  ('55555555-5555-4555-8555-555555555562', 'sell', 1, 25, 20, '2026-03-01T00:00:00Z');
+  ('55555555-5555-4555-8555-555555555562', 'sell', 1, 25, 'CAD', 20, '2026-03-01T00:00:00Z');
 
 insert into public.invest_order_fills (
-  user_id, side, quantity, price, avg_cost_at_fill, filled_at
+  user_id, side, quantity, price, currency, avg_cost_at_fill, filled_at
 )
 select
   '55555555-5555-4555-8555-555555555563',
   'sell',
   1,
   25,
+  'CAD',
   20,
   '2026-01-01T00:00:00Z'::timestamptz + g * interval '1 microsecond'
 from generate_series(1, 500) as g;
 
 insert into public.invest_order_fills (
-  user_id, side, quantity, price, avg_cost_at_fill, filled_at
+  user_id, side, quantity, price, currency, avg_cost_at_fill, filled_at
 )
 select
   '55555555-5555-4555-8555-555555555564',
   'sell',
   1,
   25,
+  'CAD',
   20,
   '2026-01-01T00:00:00Z'::timestamptz + g * interval '1 microsecond'
 from generate_series(1, 1000) as g;
 
+-- A pre-0067-shaped row keeps unknown currency unknown. The export must
+-- carry the key explicitly as null rather than inventing a label or omitting
+-- the fact.
 insert into public.invest_order_fills (
   user_id, side, quantity, price, avg_cost_at_fill, filled_at
 ) values
+  ('55555555-5555-4555-8555-555555555565', 'sell', 1, 25, 20, '2026-03-01T00:00:00Z');
+
+-- A fill written by the atomic settlement RPC must be the same currency fact
+-- the member export returns. This joins the write and read contracts rather
+-- than proving them only against separate direct-insert fixtures.
+insert into public.invest_accounts (id, user_id, name, kind, base_currency, cash_balance)
+values ('aaaaaaaa-5555-4555-8555-555555555566',
+        '55555555-5555-4555-8555-555555555566', 'RPC export', 'paper', 'CAD', 0);
+
+insert into public.invest_positions (id, user_id, account_id, asset_class, symbol, quantity, avg_cost, currency)
+values ('dddddddd-5555-4555-8555-555555555566',
+        '55555555-5555-4555-8555-555555555566',
+        'aaaaaaaa-5555-4555-8555-555555555566', 'etf', 'RPCX.TO', 2, 20, 'USD');
+
+insert into public.invest_orders (id, user_id, account_id, asset_class, symbol, side, quantity, mode, status)
+values ('cccccccc-5555-4555-8555-555555555566',
+        '55555555-5555-4555-8555-555555555566',
+        'aaaaaaaa-5555-4555-8555-555555555566', 'etf', 'RPCX.TO', 'sell', 1, 'paper', 'draft');
+
+set role service_role;
+do $$
+begin
+  perform * from public.invest_execute_fill(
+    '55555555-5555-4555-8555-555555555566',
+    'cccccccc-5555-4555-8555-555555555566',
+    1, 25, '2026-04-01T00:00:00Z',
+    'deposit', 25,
+    'dddddddd-5555-4555-8555-555555555566', 2, 20,
+    1, 20, 20, 'USD');
+end $$;
+reset role;
+
+insert into public.invest_order_fills (
+  user_id, side, quantity, price, currency, avg_cost_at_fill, filled_at
+) values
   -- A buy is not a realized sale even when it carries a basis.
-  ('55555555-5555-4555-8555-555555555551', 'buy', 2, 30, 20, '2026-02-01T00:00:00Z'),
+  ('55555555-5555-4555-8555-555555555551', 'buy', 2, 30, 'USD', 20, '2026-02-01T00:00:00Z'),
   -- Outside the requested year.
-  ('55555555-5555-4555-8555-555555555551', 'sell', 2, 30, 20, '2025-12-31T23:59:59Z'),
+  ('55555555-5555-4555-8555-555555555551', 'sell', 2, 30, 'USD', 20, '2025-12-31T23:59:59Z'),
   -- Included exactly at the inclusive lower bound.
-  ('55555555-5555-4555-8555-555555555551', 'sell', 1.5, 25.125, 20.00, '2026-01-01T00:00:00Z'),
+  ('55555555-5555-4555-8555-555555555551', 'sell', 1.5, 25.125, 'USD', 20.00, '2026-01-01T00:00:00Z'),
   -- Excluded exactly at the exclusive upper bound.
-  ('55555555-5555-4555-8555-555555555551', 'sell', 2, 30, 20, '2027-01-01T00:00:00Z'),
+  ('55555555-5555-4555-8555-555555555551', 'sell', 2, 30, 'USD', 20, '2027-01-01T00:00:00Z'),
   -- Another member's row must never be returned.
-  ('55555555-5555-4555-8555-555555555552', 'sell', 9, 30, 20, '2026-02-01T00:00:00Z')
+  ('55555555-5555-4555-8555-555555555552', 'sell', 9, 30, 'USD', 20, '2026-02-01T00:00:00Z')
 on conflict do nothing;
 
 set role authenticated;
@@ -117,10 +162,11 @@ begin
     from json_array_elements(export)
     order by value->>'filled_at', value->>'id'
     limit 1;
-  if first_row->>'quantity' <> '1.5'
-     or first_row->>'price' <> '25.125'
-     or first_row->>'avg_cost_at_fill' <> '20.00' then
-    raise exception 'realized export did not preserve exact decimal text: %', first_row;
+  if first_row->>'quantity' is distinct from '1.5'
+     or first_row->>'price' is distinct from '25.125'
+     or first_row->>'currency' is distinct from 'USD'
+     or first_row->>'avg_cost_at_fill' is distinct from '20.00' then
+    raise exception 'realized export did not preserve exact decimal text and currency: %', first_row;
   end if;
   if first_row->>'filled_at' !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{6}Z$' then
     raise exception 'realized export timestamp is not RFC 3339 UTC text: %', first_row->>'filled_at';
@@ -232,6 +278,52 @@ begin
       raise exception 'realized export count for % expected %, got %', member, expected, actual;
     end if;
   end loop;
+end $$;
+
+-- Unknown pre-migration currency is explicit null, never omitted or guessed.
+select set_config('request.jwt.claims',
+  '{"role":"authenticated","sub":"55555555-5555-4555-8555-555555555565","email":"export-legacy-null-currency@test.dev"}', false);
+do $$
+declare
+  export json;
+begin
+  export := public.invest_realized_fills_export(
+    '2026-01-01T00:00:00Z'::timestamptz,
+    '2027-01-01T00:00:00Z'::timestamptz
+  );
+  if json_array_length(export) <> 1 then
+    raise exception 'legacy-null currency export expected one row, got %', json_array_length(export);
+  end if;
+  if not (((export -> 0)::jsonb) ? 'currency') then
+    raise exception 'legacy-null currency export omitted the currency key: %', export -> 0;
+  end if;
+  if export -> 0 ->> 'currency' is not null then
+    raise exception 'legacy-null currency was invented as %', export -> 0 ->> 'currency';
+  end if;
+end $$;
+
+-- The RPC-written row reaches the member export with the execution currency
+-- the settlement received, proving the write/read integration end to end in
+-- this disposable database.
+select set_config('request.jwt.claims',
+  '{"role":"authenticated","sub":"55555555-5555-4555-8555-555555555566","email":"export-rpc-currency@test.dev"}', false);
+do $$
+declare
+  export json;
+  row0 json;
+begin
+  export := public.invest_realized_fills_export(
+    '2026-01-01T00:00:00Z'::timestamptz,
+    '2027-01-01T00:00:00Z'::timestamptz
+  );
+  if json_array_length(export) <> 1 then
+    raise exception 'RPC currency export expected one row, got %', json_array_length(export);
+  end if;
+  row0 := export -> 0;
+  if row0 ->> 'order_id' is distinct from 'cccccccc-5555-4555-8555-555555555566'
+     or row0 ->> 'currency' is distinct from 'USD' then
+    raise exception 'RPC-written fill currency was not exported exactly: %', row0;
+  end if;
 end $$;
 reset role;
 

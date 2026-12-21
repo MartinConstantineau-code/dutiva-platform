@@ -256,6 +256,7 @@ export function mapFill(r: Row): OrderFill {
     side: r.side === "buy" || r.side === "sell" ? r.side : null,
     quantity: dec(r, "quantity"),
     price: dec(r, "price"),
+    currency: s(r.currency),
     avgCostAtFill: decCol(r, "avg_cost_at_fill"),
     filledAt: String(r.filled_at),
     accountId: s(r.account_id),
