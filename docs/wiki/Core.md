@@ -2100,8 +2100,9 @@ daily values ending at 11,628.00, the index over the same days and two
 overnight insights), sample check-ups (one on track, one waiting for
 its first answer, the bond fund without one; a goal, a topic, a rule
 and an alert), sample trades (a draft from an alert, an approved
-rebalance, one done with its fill, a watched fund and a monthly
-contribution), and a `Remote` whose every call returns `Offline`. Every local rule runs for
+rebalance, one done sale at the Kiritimati/Pago Pago date-line boundary with
+its fill, a watched fund and a monthly contribution), and a `Remote` whose
+every call returns `Offline`. Every local rule runs for
 real: recording, overdraft, pending, cancelling, totals. Nothing reaches
 a network, and nothing persists after the process ends.
 

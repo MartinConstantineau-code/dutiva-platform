@@ -201,6 +201,7 @@ dart run tool/check_pwa.dart   # each app's web/ stays an installable, offline w
 dart run tool/check_voice_builds.dart   # nothing of June's engine in a release/Wear/Invest build (ADR-0004)
 dart run tool/frb_pool.dart --check   # the web's worker pool starts small, after every frb codegen (ADR-0008)
 bash tool/library_browser_matrix.sh   # production-shaped release-WASM Library in Chromium, Firefox and WebKit (ADR-0008)
+bash tool/invest_browser_preview_matrix.sh   # debug-only Invest preview in Chromium, Firefox and WebKit, including browser-zone export evidence
 ```
 
 ## Two binding surfaces

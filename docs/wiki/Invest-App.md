@@ -978,6 +978,13 @@ cd apps/invest && flutter build web --debug --wasm --no-web-resources-cdn --dart
 dart run tool/web_shell.dart invest      # stamps the offline shell; from the repo root
 ```
 
+`tool/invest_browser_preview_matrix.sh` is the automated browser-evidence
+build instead of a manual demo build. It adds the explicit
+`DUTIVA_PREVIEW_NOW=2027-01-15T12:00:00` preview clock, rebuilds the current
+web core and application, and runs the Chromium/Firefox/WebKit preview matrix.
+The fixed clock exists only for that deliberate debug evidence build; normal
+preview and production-shaped builds read the device clock.
+
 Serve `build/web` with `Cross-Origin-Opener-Policy: same-origin` and
 `Cross-Origin-Embedder-Policy: require-corp`. Seen (2026-11-21, the
 preview, the desktop app's browser pane): Today on the real core in
@@ -1020,3 +1027,13 @@ positive quantity, nonnegative price/basis, a UTC RFC 3339 timestamp and a
 realized gain representable exactly in the core's decimal type. Malformed or
 unrepresentable rows fail closed as `bad_realized_fill` rather than producing
 a blank or silently wrong money cell.
+
+The seeded preview includes one deterministic sale at
+`2026-12-31T10:30:00Z`, the first half-hour of 2027 in Pacific/Kiritimati and
+still 2026 in Pacific/Pago_Pago. The non-quick full-gates browser matrix opens
+the real debug-only preview in Chromium, Firefox and WebKit under both IANA
+zones with the explicit preview clock in January 2027. In each engine the
+Kiritimati run shares exactly one CSV row and the Pago Pago run instead says
+there are no sales and does not share. That is automated browser-engine proof
+of the browser `Intl` zone path, not release-WASM, signed-in, physical-browser
+or production evidence.

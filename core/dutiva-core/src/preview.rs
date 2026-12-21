@@ -318,13 +318,13 @@ fn preview_trades() -> crate::trades::ServerTrades {
     let mut done = order(
         "preview-o3",
         "VTI",
-        "buy",
+        "sell",
         "2",
         "executed",
-        "2026-11-02T14:00:00Z",
+        "2026-12-30T14:00:00Z",
     );
     done.executed_price = Some("255.10".into());
-    done.executed_at = Some("2026-11-02T15:30:00Z".into());
+    done.executed_at = Some("2026-12-31T10:30:00Z".into());
     ServerTrades {
         orders: vec![alert, queued, done],
         fills: vec![ServerFill {
@@ -333,11 +333,11 @@ fn preview_trades() -> crate::trades::ServerTrades {
             account_id: Some("preview-tfsa".into()),
             asset_class: Some("etf".into()),
             symbol: Some("VTI".into()),
-            side: Some("buy".into()),
+            side: Some("sell".into()),
             quantity: "2".into(),
             price: "255.10".into(),
             avg_cost_at_fill: Some("240.00".into()),
-            filled_at: "2026-11-02T15:30:00Z".into(),
+            filled_at: "2026-12-31T10:30:00Z".into(),
         }],
         watchlist: vec![ServerWatch {
             id: "preview-w1".into(),

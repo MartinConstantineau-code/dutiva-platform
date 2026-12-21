@@ -59,6 +59,12 @@ const _keyName = 'dutiva.invest.db_key.v1';
 /// checks; the build says so on screen.
 const _preview = bool.fromEnvironment('DUTIVA_PREVIEW');
 
+/// Fixed local time for browser-engine evidence in a deliberate debug preview
+/// build (`--dart-define=DUTIVA_PREVIEW_NOW=2027-01-15T12:00:00`). It is empty
+/// in normal demos and every production-shaped build; the preview-only branch
+/// below is the only reader.
+const _previewNow = String.fromEnvironment('DUTIVA_PREVIEW_NOW');
+
 /// An address that serves Gemma's files instead of Hugging Face
 /// (ADR-0015); empty: Hugging Face.
 const _gemmaMirror = String.fromEnvironment('GEMMA_MIRROR');
@@ -182,9 +188,11 @@ void _installMemoryEmbeddings() {
 /// libsecret); losing it means a fresh sync, never lost server data.
 Future<Book> _boot(String? link, {required bool preserveDeviceCopy}) async {
   if (_preview) {
+    final fixedNow = _previewNow.isEmpty ? null : DateTime.parse(_previewNow);
     final book = Book(
       RustCore(await InvestCore.preview()),
       preview: true,
+      clock: fixedNow == null ? null : () => fixedNow,
       deviceAi: const PlatformDeviceAi(),
     );
     await book.load();

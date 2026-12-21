@@ -171,6 +171,21 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('extends: .local-gates', job)
         self.assertIn('- tool/gates.sh --dart\n', job)
 
+    def test_local_full_gates_execute_invest_browser_preview_matrix(self):
+        gates = (ROOT / 'tool' / 'gates.sh').read_text()
+        script = (ROOT / 'tool' / 'invest_browser_preview_matrix.sh').read_text()
+        agents = (ROOT / 'AGENTS.md').read_text()
+        self.assertIn('run bash tool/invest_browser_preview_matrix.sh', gates)
+        self.assertIn('bash tool/invest_browser_preview_matrix.sh', agents)
+        self.assertIn('bash tool/build_web_core.sh invest --dev', script)
+        self.assertIn('--dart-define=DUTIVA_PREVIEW=true', script)
+        self.assertIn('--dart-define=DUTIVA_PREVIEW_NOW=2027-01-15T12:00:00', script)
+        self.assertIn('python3 apps/invest/test/browser_copyable_text.py', script)
+        self.assertLess(
+            gates.index('if ! $quick; then'),
+            gates.index('run bash tool/invest_browser_preview_matrix.sh'),
+        )
+
     def test_dependency_security_gate_cannot_be_skipped(self):
         gates = (ROOT / 'tool' / 'gates.sh').read_text()
         self.assertNotIn('skipped: cargo deny', gates)

@@ -1,10 +1,11 @@
-"""Invest browser evidence for the shared copyable-text component.
+"""Invest browser evidence for preview-accessible behavior.
 
 Build the disposable debug preview shape first (the preview core feature is
 compiled into debug web-core builds only):
   tool/build_web_core.sh invest --dev
   cd apps/invest && flutter build web --debug --wasm --no-web-resources-cdn \
-    --dart-define=DUTIVA_PREVIEW=true --base-href /app/
+    --dart-define=DUTIVA_PREVIEW=true \
+    --dart-define=DUTIVA_PREVIEW_NOW=2027-01-15T12:00:00 --base-href /app/
 
 Then run:
   python3 apps/invest/test/browser_copyable_text.py
@@ -12,7 +13,8 @@ Then run:
 The preview book is synthetic, offline sample data. This is automated
 debug-build browser-engine evidence, not release-WASM, physical-browser,
 physical-assistive-technology, pointer-drag, production-deployment or
-signed-in synchronization evidence.
+signed-in synchronization evidence. It covers the shared copyable-text
+component and the realized-export browser-zone integration.
 """
 
 from functools import partial
@@ -32,6 +34,34 @@ WEB = ROOT / "build" / "web"
 USER_TEXT = "How much of my portfolio is XEQT?"
 ASSISTANT_TEXT = "XEQT is about 32% of your portfolio"
 BROWSERS = ("chromium", "firefox", "webkit")
+
+SHARE_CAPTURE_INIT = """
+window.__shares = [];
+Object.defineProperty(Navigator.prototype, 'canShare', {
+  value: function () { return true; }, configurable: true
+});
+Object.defineProperty(Navigator.prototype, 'share', {
+  value: function (data) {
+    window.__shares.push({ text: data.text, title: data.title, url: data.url });
+    return Promise.resolve();
+  }, configurable: true
+});
+"""
+
+
+def scroll_semantics(page, amount=700):
+    page.mouse.move(250, 500)
+    page.mouse.wheel(0, amount)
+    page.wait_for_timeout(250)
+
+
+def scroll_until_text(page, text, *, exact=False):
+    locator = page.get_by_text(text, exact=exact).first
+    for _ in range(14):
+        if locator.count():
+            return locator
+        scroll_semantics(page)
+    raise AssertionError(f"browser semantics never exposed: {text}")
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -165,6 +195,61 @@ class InvestCopyableTextBrowserTests(unittest.TestCase):
                 if browser_name == "chromium":
                     assert_chromium_accessibility_exact_text(self, page, USER_TEXT)
                     assert_chromium_keyboard_copy_text(self, page, USER_TEXT)
+
+    def open_export_page(self, browser_name, timezone):
+        profile = tempfile.TemporaryDirectory()
+        self.addCleanup(profile.cleanup)
+        context = getattr(self.playwright, browser_name).launch_persistent_context(
+            profile.name,
+            headless=True,
+            locale="en-CA",
+            viewport={"width": 500, "height": 900},
+            timezone_id=timezone,
+        )
+        self.addCleanup(context.close)
+        context.add_init_script(script=SHARE_CAPTURE_INIT)
+        page = context.pages[0] if context.pages else context.new_page()
+        page.goto(f"{self.url}portfolio", wait_until="domcontentloaded", timeout=60000)
+        page.get_by_text("Preview: sample accounts", exact=False).first.wait_for(timeout=45000)
+        return page
+
+    def open_preview_trades_export(self, browser_name, timezone):
+        page = self.open_export_page(browser_name, timezone)
+        scroll_until_text(page, "Trades 1 trade").click(timeout=10000)
+        page.get_by_text("Trades waiting for you", exact=False).first.wait_for(timeout=15000)
+        scroll_until_text(page, "Share the CSV", exact=True).click(timeout=10000)
+        return page
+
+    def test_preview_export_follows_the_browser_iana_zone(self):
+        expected_row = "preview-o3,2,255.10,240.00,30.20,2026-12-31T10:30:00Z"
+        for browser_name in BROWSERS:
+            for timezone, included in (
+                ("Pacific/Kiritimati", True),
+                ("Pacific/Pago_Pago", False),
+            ):
+                with self.subTest(browser=browser_name, timezone=timezone):
+                    page = self.open_preview_trades_export(browser_name, timezone)
+                    if included:
+                        deadline = page.evaluate("performance.now()") + 10000
+                        while page.evaluate("performance.now()") < deadline:
+                            if page.evaluate("window.__shares.length"):
+                                break
+                            page.wait_for_timeout(100)
+                        shares = page.evaluate("window.__shares")
+                        self.assertEqual(len(shares), 1)
+                        csv = shares[0]["text"]
+                        self.assertEqual(
+                            csv,
+                            "order_id,quantity,price,avg_cost_at_fill,realized_pnl,filled_at\r\n"
+                            + expected_row
+                            + "\r\n",
+                        )
+                    else:
+                        page.get_by_text("No sales recorded this year.", exact=True).first.wait_for(
+                            timeout=10000
+                        )
+                        page.wait_for_timeout(500)
+                        self.assertEqual(page.evaluate("window.__shares"), [])
 
 
 if __name__ == "__main__":
