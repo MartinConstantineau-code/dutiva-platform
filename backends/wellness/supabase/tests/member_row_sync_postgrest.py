@@ -54,6 +54,27 @@ ROW_RECORD_COND = "00000000-0000-4000-8000-000000000414"
 OP_RECORD_CROSS_CREATE = "10000000-0000-4000-8000-0000000003a8"
 OP_RECORD_CROSS_UPDATE = "10000000-0000-4000-8000-0000000003b8"
 ROW_RECORD_CROSS = "00000000-0000-4000-8000-000000000415"
+OP_GUIDE_COND_CREATE = "10000000-0000-4000-8000-0000000003a9"
+OP_GUIDE_COND_UPDATE = "10000000-0000-4000-8000-0000000003b9"
+OP_GUIDE_COND_STALE = "10000000-0000-4000-8000-0000000003c9"
+OP_GUIDE_COND_ARCHIVE = "10000000-0000-4000-8000-0000000003d9"
+OP_GUIDE_CROSS_CREATE = "10000000-0000-4000-8000-0000000003e9"
+OP_GUIDE_CROSS_UPDATE = "10000000-0000-4000-8000-0000000003f9"
+ROW_GUIDE_COND = "00000000-0000-4000-8000-000000000416"
+ROW_GUIDE_CROSS = "00000000-0000-4000-8000-000000000417"
+OP_GUIDE_SECTION_CREATE = "10000000-0000-4000-8000-0000000003aa"
+OP_GUIDE_SECTION_UPDATE = "10000000-0000-4000-8000-0000000003ba"
+OP_GUIDE_SECTION_STALE = "10000000-0000-4000-8000-0000000003ca"
+OP_GUIDE_SECTION_CROSS_CREATE = "10000000-0000-4000-8000-0000000003da"
+OP_GUIDE_SECTION_CROSS_UPDATE = "10000000-0000-4000-8000-0000000003ea"
+OP_GUIDE_COND_UNKNOWN = "10000000-0000-4000-8000-0000000003fa"
+OP_GUIDE_SECTION_UNKNOWN = "10000000-0000-4000-8000-0000000003ab"
+OP_GUIDE_LEGACY_CONFLICT_CREATE = "10000000-0000-4000-8000-0000000003bb"
+OP_GUIDE_LEGACY_CONFLICT_FIRST = "10000000-0000-4000-8000-0000000003cb"
+OP_GUIDE_LEGACY_CONFLICT_STALE = "10000000-0000-4000-8000-0000000003db"
+OP_GUIDE_RACE_A = "10000000-0000-4000-8000-0000000003eb"
+OP_GUIDE_RACE_B = "10000000-0000-4000-8000-0000000003fb"
+ROW_GUIDE_LEGACY_CONFLICT = "00000000-0000-4000-8000-000000000418"
 OP_NEW_DELETE = "10000000-0000-4000-8000-0000000003e3"
 OP_NEW_CREATE = "10000000-0000-4000-8000-0000000003f3"
 ROW_NEW = "00000000-0000-4000-8000-000000000513"
@@ -253,6 +274,47 @@ def record_payload(operation: str, row: str, title: str, deleted=False):
 
 def conditional_record_payload(operation: str, row: str, title: str, base_revision, deleted=False):
     payload = record_payload(operation, row, title, deleted)
+    payload["p_base_revision"] = base_revision
+    return payload
+
+
+
+def guide_line_payload(operation: str, row: str, body: str, archived=False):
+    return {
+        "p_operation_id": operation,
+        "p_line_id": row,
+        "p_section": "s1",
+        "p_kind": "note",
+        "p_body": body,
+        "p_mode": None,
+        "p_sort_order": 0,
+        "p_source": "member",
+        "p_affirmed_at": "2026-01-01T00:00:00Z",
+        "p_created_at": "2026-01-01T00:00:00Z",
+        "p_archived_at": "2026-01-02T00:00:00Z" if archived else None,
+        "p_link_type": None,
+        "p_link_ref": None,
+        "p_pair_id": None,
+        "p_provider_include": False,
+    }
+
+
+def conditional_guide_line_payload(operation: str, row: str, body: str, base_revision, archived=False):
+    payload = guide_line_payload(operation, row, body, archived)
+    payload["p_base_revision"] = base_revision
+    return payload
+
+
+def guide_section_payload(operation: str, shared, section="s1"):
+    return {
+        "p_operation_id": operation,
+        "p_section": section,
+        "p_mira_shared_at": "2026-01-01T00:00:00Z" if shared else None,
+    }
+
+
+def conditional_guide_section_payload(operation: str, shared, base_revision):
+    payload = guide_section_payload(operation, shared)
     payload["p_base_revision"] = base_revision
     return payload
 
@@ -463,16 +525,26 @@ def pull_core_result(db_path: Path, gateway_port: int):
     result = run_core_example(db_path, "pull", gateway_port)
     rows = result.get("entries")
     records = result.get("record_items")
-    if not isinstance(rows, list) or not isinstance(records, list):
+    guide_lines = result.get("guide_lines")
+    guide_shared = result.get("guide_shared")
+    if (
+        not isinstance(rows, list)
+        or not isinstance(records, list)
+        or not isinstance(guide_lines, list)
+        or not isinstance(guide_shared, list)
+    ):
         raise RuntimeError(f"Wellness core pull probe result failed: {result!r}")
     try:
         return (
             {row["id"]: row for row in rows},
             {row["id"]: row for row in records},
+            {row["id"]: row for row in guide_lines},
+            set(guide_shared),
         )
     except (TypeError, KeyError) as error:
         raise RuntimeError(
-            f"Wellness core pull rows were malformed: {rows!r} {records!r}"
+            "Wellness core pull rows were malformed: "
+            f"{rows!r} {records!r} {guide_lines!r} {guide_shared!r}"
         ) from error
 
 
@@ -482,6 +554,12 @@ def pull_core_entries(db_path: Path, gateway_port: int):
 
 def pull_core_records(db_path: Path, gateway_port: int):
     return pull_core_result(db_path, gateway_port)[1]
+
+
+
+def pull_core_guide(db_path: Path, gateway_port: int):
+    result = pull_core_result(db_path, gateway_port)
+    return result[2], result[3]
 
 
 def require_exact_core_entries(rows, expected_ids: set[str], context: str):
@@ -1072,6 +1150,380 @@ create trigger test_health_sync_pause
                 f"wellness conditional record write/delete evidence: state={record_conditional_state}"
             )
 
+            legacy_conflict_create = guide_line_payload(
+                OP_GUIDE_LEGACY_CONFLICT_CREATE,
+                ROW_GUIDE_LEGACY_CONFLICT,
+                "legacy base guide line",
+            )
+            legacy_conflict_create_result = rpc(
+                rest_port, token, "portal_guide_line_write", legacy_conflict_create
+            )
+            if legacy_conflict_create_result[0] != 200:
+                raise RuntimeError(
+                    "legacy guide conflict fixture create failed: "
+                    f"{legacy_conflict_create_result!r}"
+                )
+            legacy_conflict_first = guide_line_payload(
+                OP_GUIDE_LEGACY_CONFLICT_FIRST,
+                ROW_GUIDE_LEGACY_CONFLICT,
+                "first admitted legacy edit",
+            )
+            legacy_conflict_first_result = rpc(
+                rest_port, token, "portal_guide_line_write", legacy_conflict_first
+            )
+            legacy_conflict_stale = guide_line_payload(
+                OP_GUIDE_LEGACY_CONFLICT_STALE,
+                ROW_GUIDE_LEGACY_CONFLICT,
+                "stale legacy overwrite",
+            )
+            legacy_conflict_stale_result = rpc(
+                rest_port, token, "portal_guide_line_write", legacy_conflict_stale
+            )
+            if (
+                legacy_conflict_first_result[0] != 200
+                or legacy_conflict_stale_result[0] != 200
+            ):
+                raise RuntimeError(
+                    "legacy guide conflict fixture writes failed: "
+                    f"{legacy_conflict_first_result!r} {legacy_conflict_stale_result!r}"
+                )
+            legacy_conflict_state = psql_scalar(
+                pg_port,
+                "select (select count(*) from public.portal_guide_lines "
+                f"where user_id = '{USER_ID}' and id = '{ROW_GUIDE_LEGACY_CONFLICT}' "
+                "and body = 'stale legacy overwrite') || '|' || "
+                "(select count(*) from public.portal_member_sync_operations "
+                f"where user_id = '{USER_ID}' and coll = 'portal_guide_lines' "
+                f"and row_id = '{ROW_GUIDE_LEGACY_CONFLICT}')",
+            )
+            if legacy_conflict_state != "1|3":
+                raise RuntimeError(
+                    "legacy guide last-writer-wins reproduction did not converge to "
+                    f"the stale write: {legacy_conflict_state}"
+                )
+            print(
+                "wellness legacy guide last-writer-wins reproduction: "
+                f"state={legacy_conflict_state}"
+            )
+
+            guide_create = conditional_guide_line_payload(
+                OP_GUIDE_COND_CREATE, ROW_GUIDE_COND, "conditional guide line", None
+            )
+            guide_create_result = rpc(
+                rest_port, token, "portal_guide_line_write", guide_create
+            )
+            if guide_create_result[0] != 200:
+                raise RuntimeError(f"conditional guide line create failed: {guide_create_result!r}")
+            guide_create_revision = int(guide_create_result[1]["revision"])
+            exact_guide_create = rpc(
+                rest_port, token, "portal_guide_line_write", guide_create
+            )
+            if exact_guide_create[0] != 200 or exact_guide_create[1] != guide_create_result[1]:
+                raise RuntimeError(
+                    "exact conditional guide line replay failed: "
+                    f"{exact_guide_create!r} / {guide_create_result!r}"
+                )
+            altered_guide_create = conditional_guide_line_payload(
+                OP_GUIDE_COND_CREATE, ROW_GUIDE_COND, "altered guide line", None
+            )
+            altered_guide_result = rpc(
+                rest_port, token, "portal_guide_line_write", altered_guide_create
+            )
+            if not deleted_refusal(altered_guide_result, "key_conflict"):
+                raise RuntimeError(
+                    "altered conditional guide operation was not refused: "
+                    f"{altered_guide_result!r}"
+                )
+
+            guide_race_a = conditional_guide_line_payload(
+                OP_GUIDE_RACE_A,
+                ROW_GUIDE_COND,
+                "race guide one",
+                guide_create_revision,
+            )
+            guide_race_b = conditional_guide_line_payload(
+                OP_GUIDE_RACE_B,
+                ROW_GUIDE_COND,
+                "race guide two",
+                guide_create_revision,
+            )
+            guide_race_a_result, guide_race_b_result = race_two(
+                rest_port, token, "portal_guide_line_write", guide_race_a, guide_race_b
+            )
+            guide_race_successes = [
+                result for result in (guide_race_a_result, guide_race_b_result) if result[0] == 200
+            ]
+            guide_race_conflicts = [
+                result
+                for result in (guide_race_a_result, guide_race_b_result)
+                if deleted_refusal(result, "sync_conflict")
+            ]
+            if len(guide_race_successes) != 1 or len(guide_race_conflicts) != 1:
+                raise RuntimeError(
+                    "conditional guide same-base race did not admit exactly one write: "
+                    f"{guide_race_a_result!r} / {guide_race_b_result!r}"
+                )
+            guide_race_state = psql_scalar(
+                pg_port,
+                "select row.sync_revision || '|' || row.body || '|' || "
+                "(select count(*) from public.portal_member_sync_operations "
+                f"where user_id = '{USER_ID}' and coll = 'portal_guide_lines' "
+                f"and row_id = '{ROW_GUIDE_COND}') "
+                "from public.portal_guide_lines row "
+                f"where row.user_id = '{USER_ID}' and row.id = '{ROW_GUIDE_COND}'",
+            )
+            guide_race_revision = int(guide_race_successes[0][1]["revision"])
+            if guide_race_revision <= guide_create_revision or not re.fullmatch(
+                rf"{guide_race_revision}\|race guide (one|two)\|2", guide_race_state
+            ):
+                raise RuntimeError(
+                    "conditional guide same-base race left invalid server state: "
+                    f"{guide_race_state}"
+                )
+            print(
+                "wellness conditional guide same-base race evidence: "
+                f"state={guide_race_state}"
+            )
+
+            guide_update = conditional_guide_line_payload(
+                OP_GUIDE_COND_UPDATE,
+                ROW_GUIDE_COND,
+                "conditional guide update",
+                guide_race_revision,
+            )
+            guide_update_result = rpc(
+                rest_port, token, "portal_guide_line_write", guide_update
+            )
+            if guide_update_result[0] != 200:
+                raise RuntimeError(
+                    f"correct-base conditional guide update failed: {guide_update_result!r}"
+                )
+            guide_update_revision = int(guide_update_result[1]["revision"])
+            if guide_update_revision <= guide_create_revision:
+                raise RuntimeError(
+                    "conditional guide update did not advance the server revision: "
+                    f"{guide_update_result!r}"
+                )
+            guide_altered_base = dict(guide_update)
+            guide_altered_base["p_base_revision"] = guide_update_revision
+            guide_altered_base_result = rpc(
+                rest_port, token, "portal_guide_line_write", guide_altered_base
+            )
+            if not deleted_refusal(guide_altered_base_result, "key_conflict"):
+                raise RuntimeError(
+                    "base-only altered guide operation reuse was not refused: "
+                    f"{guide_altered_base_result!r}"
+                )
+            guide_stale = conditional_guide_line_payload(
+                OP_GUIDE_COND_STALE,
+                ROW_GUIDE_COND,
+                "stale guide overwrite",
+                guide_create_revision,
+            )
+            guide_stale_result = rpc(
+                rest_port, token, "portal_guide_line_write", guide_stale
+            )
+            if not deleted_refusal(guide_stale_result, "sync_conflict"):
+                raise RuntimeError(
+                    f"stale guide line update was not refused: {guide_stale_result!r}"
+                )
+            guide_unknown_base = conditional_guide_line_payload(
+                OP_GUIDE_COND_UNKNOWN,
+                ROW_GUIDE_COND,
+                "unknown-base guide overwrite",
+                None,
+            )
+            guide_unknown_base_result = rpc(
+                rest_port, token, "portal_guide_line_write", guide_unknown_base
+            )
+            if not deleted_refusal(guide_unknown_base_result, "sync_conflict"):
+                raise RuntimeError(
+                    "unknown-base update of an existing guide line was not refused: "
+                    f"{guide_unknown_base_result!r}"
+                )
+            guide_archive = conditional_guide_line_payload(
+                OP_GUIDE_COND_ARCHIVE,
+                ROW_GUIDE_COND,
+                "conditional guide update",
+                guide_update_revision,
+                archived=True,
+            )
+            guide_archive_result = rpc(
+                rest_port, token, "portal_guide_line_write", guide_archive
+            )
+            if guide_archive_result[0] != 200:
+                raise RuntimeError(
+                    f"correct-base conditional guide archive failed: {guide_archive_result!r}"
+                )
+            guide_state = psql_scalar(
+                pg_port,
+                "select (select count(*) from public.portal_guide_lines "
+                f"where user_id = '{USER_ID}' and id = '{ROW_GUIDE_COND}' "
+                "and body = 'conditional guide update' and archived_at is not null) || '|' || "
+                "(select count(*) from public.portal_member_sync_operations "
+                f"where user_id = '{USER_ID}' and coll = 'portal_guide_lines' "
+                f"and row_id = '{ROW_GUIDE_COND}')",
+            )
+            if guide_state != "1|4":
+                raise RuntimeError(
+                    f"conditional guide row/receipt state failed: {guide_state}"
+                )
+
+            guide_cross_create = guide_line_payload(
+                OP_GUIDE_CROSS_CREATE, ROW_GUIDE_CROSS, "legacy guide create"
+            )
+            guide_cross_create_result = rpc(
+                rest_port, token, "portal_guide_line_write", guide_cross_create
+            )
+            if guide_cross_create_result[0] != 200:
+                raise RuntimeError(f"legacy guide create failed: {guide_cross_create_result!r}")
+            upgraded_guide_create_retry = dict(guide_cross_create)
+            upgraded_guide_create_retry["p_base_revision"] = None
+            upgraded_guide_create_result = rpc(
+                rest_port, token, "portal_guide_line_write", upgraded_guide_create_retry
+            )
+            if (
+                upgraded_guide_create_result[0] != 200
+                or upgraded_guide_create_result[1] != guide_cross_create_result[1]
+            ):
+                raise RuntimeError(
+                    "upgraded exact retry did not replay the legacy guide create receipt: "
+                    f"{upgraded_guide_create_result!r} / {guide_cross_create_result!r}"
+                )
+            guide_cross_update = guide_line_payload(
+                OP_GUIDE_CROSS_UPDATE, ROW_GUIDE_CROSS, "legacy guide update"
+            )
+            guide_cross_update_result = rpc(
+                rest_port, token, "portal_guide_line_write", guide_cross_update
+            )
+            if guide_cross_update_result[0] != 200:
+                raise RuntimeError(f"legacy guide update failed: {guide_cross_update_result!r}")
+            upgraded_guide_update_retry = dict(guide_cross_update)
+            upgraded_guide_update_retry["p_base_revision"] = int(
+                guide_cross_create_result[1]["revision"]
+            )
+            upgraded_guide_update_result = rpc(
+                rest_port, token, "portal_guide_line_write", upgraded_guide_update_retry
+            )
+            if (
+                upgraded_guide_update_result[0] != 200
+                or upgraded_guide_update_result[1] != guide_cross_update_result[1]
+            ):
+                raise RuntimeError(
+                    "upgraded exact retry did not replay the legacy guide update receipt: "
+                    f"{upgraded_guide_update_result!r} / {guide_cross_update_result!r}"
+                )
+
+            section_create = conditional_guide_section_payload(
+                OP_GUIDE_SECTION_CREATE, True, None
+            )
+            section_create_result = rpc(
+                rest_port, token, "portal_guide_section_write", section_create
+            )
+            if section_create_result[0] != 200:
+                raise RuntimeError(
+                    f"conditional guide section create failed: {section_create_result!r}"
+                )
+            section_create_revision = int(section_create_result[1]["revision"])
+            exact_section_create = rpc(
+                rest_port, token, "portal_guide_section_write", section_create
+            )
+            if exact_section_create[0] != 200 or exact_section_create[1] != section_create_result[1]:
+                raise RuntimeError(
+                    "exact conditional guide section replay failed: "
+                    f"{exact_section_create!r} / {section_create_result!r}"
+                )
+            altered_section_create = conditional_guide_section_payload(
+                OP_GUIDE_SECTION_CREATE, False, None
+            )
+            altered_section_result = rpc(
+                rest_port, token, "portal_guide_section_write", altered_section_create
+            )
+            if not deleted_refusal(altered_section_result, "key_conflict"):
+                raise RuntimeError(
+                    "altered conditional guide section operation was not refused: "
+                    f"{altered_section_result!r}"
+                )
+            section_update = conditional_guide_section_payload(
+                OP_GUIDE_SECTION_UPDATE, False, section_create_revision
+            )
+            section_update_result = rpc(
+                rest_port, token, "portal_guide_section_write", section_update
+            )
+            if section_update_result[0] != 200:
+                raise RuntimeError(
+                    f"correct-base conditional guide section update failed: {section_update_result!r}"
+                )
+            section_altered_base = dict(section_update)
+            section_altered_base["p_base_revision"] = int(section_update_result[1]["revision"])
+            section_altered_base_result = rpc(
+                rest_port, token, "portal_guide_section_write", section_altered_base
+            )
+            if not deleted_refusal(section_altered_base_result, "key_conflict"):
+                raise RuntimeError(
+                    "base-only altered guide section operation reuse was not refused: "
+                    f"{section_altered_base_result!r}"
+                )
+            section_unknown_base = conditional_guide_section_payload(
+                OP_GUIDE_SECTION_UNKNOWN, True, None
+            )
+            section_unknown_base_result = rpc(
+                rest_port, token, "portal_guide_section_write", section_unknown_base
+            )
+            if not deleted_refusal(section_unknown_base_result, "sync_conflict"):
+                raise RuntimeError(
+                    "unknown-base update of an existing guide section was not refused: "
+                    f"{section_unknown_base_result!r}"
+                )
+            section_stale = conditional_guide_section_payload(
+                OP_GUIDE_SECTION_STALE, True, section_create_revision
+            )
+            section_stale_result = rpc(
+                rest_port, token, "portal_guide_section_write", section_stale
+            )
+            if not deleted_refusal(section_stale_result, "sync_conflict"):
+                raise RuntimeError(
+                    f"stale guide section update was not refused: {section_stale_result!r}"
+                )
+            section_state = psql_scalar(
+                pg_port,
+                "select (select count(*) from public.portal_guide_sections "
+                f"where user_id = '{USER_ID}' and section = 's1' and mira_shared_at is null) || '|' || "
+                "(select count(*) from public.portal_member_sync_operations "
+                f"where user_id = '{USER_ID}' and coll = 'portal_guide_sections' "
+                "and row_id = 's1')",
+            )
+            if section_state != "1|2":
+                raise RuntimeError(
+                    f"conditional guide section row/receipt state failed: {section_state}"
+                )
+
+            section_cross_create = guide_section_payload(OP_GUIDE_SECTION_CROSS_CREATE, True, "s2")
+            section_cross_create_result = rpc(
+                rest_port, token, "portal_guide_section_write", section_cross_create
+            )
+            if section_cross_create_result[0] != 200:
+                raise RuntimeError(
+                    f"legacy guide section create failed: {section_cross_create_result!r}"
+                )
+            upgraded_section_create_retry = dict(section_cross_create)
+            upgraded_section_create_retry["p_base_revision"] = None
+            upgraded_section_create_result = rpc(
+                rest_port, token, "portal_guide_section_write", upgraded_section_create_retry
+            )
+            if (
+                upgraded_section_create_result[0] != 200
+                or upgraded_section_create_result[1] != section_cross_create_result[1]
+            ):
+                raise RuntimeError(
+                    "upgraded exact retry did not replay the legacy guide section create receipt: "
+                    f"{upgraded_section_create_result!r} / {section_cross_create_result!r}"
+                )
+            print(
+                "wellness conditional guide write evidence: "
+                f"line={guide_state} section={section_state}"
+            )
+
             # Legacy clients can still write the table directly during cutover.
             # They do not take the RPC admission lock, so race a real PostgREST
             # merge-upsert against a real table DELETE. The table AFTER trigger
@@ -1525,6 +1977,132 @@ create trigger test_tombstone_sync_pause
                         )
                         + f" state={record_conflict_state}"
                     )
+
+                    guide_base_body = "shared base guide line"
+                    guide_created = run_core_example(
+                        gamma_db, "guide-add", gateway_port, guide_base_body
+                    )
+                    guide_id = guide_created.get("guide_line_id")
+                    if not guide_id or guide_created.get("pending_after_sync"):
+                        raise RuntimeError(f"shared guide line create failed: {guide_created!r}")
+                    delta_guide_created, _ = pull_core_guide(delta_db, gateway_port)
+                    delta_guide = delta_guide_created.get(guide_id)
+                    if (
+                        delta_guide is None
+                        or delta_guide.get("body") != guide_base_body
+                        or delta_guide.get("pending_sync")
+                    ):
+                        raise RuntimeError(
+                            "shared guide line did not converge to the second device: "
+                            f"{delta_guide_created!r}"
+                        )
+
+                    gamma_guide_body = "gamma offline guide edit"
+                    gamma_guide_edit = run_core_example(
+                        gamma_db, "guide-edit", gateway_port, guide_id, gamma_guide_body
+                    )
+                    delta_guide_remove = run_core_example(
+                        delta_db, "guide-remove", gateway_port, guide_id
+                    )
+                    if (
+                        gamma_guide_edit.get("edited_guide_line_id") != guide_id
+                        or delta_guide_remove.get("removed_guide_line_id") != guide_id
+                    ):
+                        raise RuntimeError(
+                            "same-row guide mutation staging failed: "
+                            f"{gamma_guide_edit!r} {delta_guide_remove!r}"
+                        )
+                    gamma_after_guide_edit, _ = pull_core_guide(gamma_db, gateway_port)
+                    delta_after_guide_remove, _ = pull_core_guide(delta_db, gateway_port)
+                    gamma_guide_final, _ = pull_core_guide(gamma_db, gateway_port)
+                    gamma_guide = gamma_after_guide_edit.get(guide_id, {})
+                    gamma_final_guide = gamma_guide_final.get(guide_id, {})
+                    if (
+                        gamma_guide.get("body") != gamma_guide_body
+                        or gamma_guide.get("pending_sync")
+                        or gamma_final_guide.get("body") != gamma_guide_body
+                        or gamma_final_guide.get("pending_sync")
+                    ):
+                        raise RuntimeError(
+                            "the first admitted same-row guide edit did not remain authoritative: "
+                            f"{gamma_after_guide_edit!r} {gamma_guide_final!r}"
+                        )
+                    guide_conflict_state = psql_scalar(
+                        pg_port,
+                        "select (select count(*) from public.portal_guide_lines "
+                        f"where user_id = '{CORE_USER_ID}' and id = '{guide_id}' "
+                        f"and body = '{gamma_guide_body}' and archived_at is null) || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and coll = 'portal_guide_lines' "
+                        f"and row_id = '{guide_id}')",
+                    )
+                    if guide_conflict_state != "1|2":
+                        raise RuntimeError(
+                            "same-row stale guide removal was not rejected as a conflict: "
+                            f"{guide_conflict_state}; delta rows {delta_after_guide_remove!r}"
+                        )
+                    print(
+                        "wellness core same-row guide conflict probe: "
+                        + json.dumps(
+                            {
+                                "line_id": guide_id,
+                                "authoritative_body": gamma_guide_body,
+                                "stale_remove_rejected": True,
+                            },
+                            sort_keys=True,
+                        )
+                        + f" state={guide_conflict_state}"
+                    )
+
+                    run_core_example(gamma_db, "guide-share", gateway_port, "s1")
+                    gamma_guide_rows, gamma_guide_shared = pull_core_guide(gamma_db, gateway_port)
+                    if "s1" not in gamma_guide_shared:
+                        raise RuntimeError(
+                            "initial guide section share did not synchronize: "
+                            f"{gamma_guide_shared!r} {gamma_guide_rows!r}"
+                        )
+                    _, delta_guide_shared = pull_core_guide(delta_db, gateway_port)
+                    if "s1" not in delta_guide_shared:
+                        raise RuntimeError(
+                            "initial guide section share did not converge: "
+                            f"{delta_guide_shared!r}"
+                        )
+                    run_core_example(gamma_db, "guide-unshare", gateway_port, "s1")
+                    run_core_example(delta_db, "guide-share", gateway_port, "s1")
+                    _, gamma_section_shared = pull_core_guide(gamma_db, gateway_port)
+                    _, delta_section_shared = pull_core_guide(delta_db, gateway_port)
+                    _, gamma_section_final = pull_core_guide(gamma_db, gateway_port)
+                    if "s1" in gamma_section_shared or "s1" in gamma_section_final:
+                        raise RuntimeError(
+                            "the first admitted guide section unshare did not remain authoritative: "
+                            f"{gamma_section_shared!r} {gamma_section_final!r}"
+                        )
+                    section_conflict_state = psql_scalar(
+                        pg_port,
+                        "select (select count(*) from public.portal_guide_sections "
+                        f"where user_id = '{CORE_USER_ID}' and section = 's1' "
+                        "and mira_shared_at is null) || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and coll = 'portal_guide_sections' "
+                        "and row_id = 's1')",
+                    )
+                    if section_conflict_state != "1|2":
+                        raise RuntimeError(
+                            "same-row stale guide section share was not rejected as a conflict: "
+                            f"{section_conflict_state}; delta shared {delta_section_shared!r}"
+                        )
+                    print(
+                        "wellness core same-row guide section conflict probe: "
+                        + json.dumps(
+                            {
+                                "section": "s1",
+                                "authoritative_shared": False,
+                                "stale_share_rejected": True,
+                            },
+                            sort_keys=True,
+                        )
+                        + f" state={section_conflict_state}"
+                    )
             finally:
                 gateway.shutdown()
                 gateway.server_close()
@@ -1533,9 +2111,9 @@ create trigger test_tombstone_sync_pause
                 "member-row sync PostgREST concurrency passed: "
                 "journal retry/key-conflict/device/delete races, legacy direct "
                 "delete ordering, never-present delete ordering, record delete "
-                "race, conditional journal and record write evidence, "
+                "race, conditional journal, record and guide write evidence, "
                 "clock-skew evidence, the real public Wellness core upsert/delete round trip, "
-                "and multi-device convergence. It also proves same-row conflict preservation for journal and record rows"
+                "and multi-device convergence. It also proves same-row conflict preservation for journal, record and guide rows"
             )
         finally:
             docker("rm", "-f", rest_name, check=False)

@@ -723,14 +723,40 @@ field guide's lines and section switches, then pulls the guide
 - **Lines:** `portal_guide_line_write` admits the line's editable columns
   and `archived_at` with a durable operation UUID. The server assigns
   `updated_at` and `sync_revision`; device clocks are never compared.
-  Removing a line archives it; a deliberate version restore may bring it
-  back as a new operation. A retry after a lost response returns its receipt
-  rather than applying that old revision again.
+  The conditional form carries the authoritative `sync_revision` the local
+  write was based on: creating a genuinely new row has no base, while
+  changing or archiving a row the server already holds must match its
+  current revision. A stale base is `sync_conflict` and writes nothing.
+  Successful admission returns the new server revision, and the encrypted
+  local vault stores it beside the row. Removing a line archives it; a
+  deliberate version restore may bring it back as a new operation. A retry
+  after a lost response returns its receipt rather than applying that old
+  revision again. New receipt fingerprints include the base revision; an
+  otherwise identical upgraded retry may replay a pre-conditional legacy
+  receipt, while changing only the base on a new conditional receipt remains
+  `key_conflict`. Live disposable evidence has two encrypted device vaults
+  change one already-synced line offline in different ways: the first
+  admitted edit remains authoritative, the stale archive is rejected, and
+  PostgreSQL keeps exactly the edited live row plus the two successful
+  mutation receipts.
 - **Sections:** `portal_guide_section_write` admits `section` and
   `mira_shared_at` with the consent switch's own durable operation UUID.
-  A retry after a lost response cannot reverse a later revocation or
-  sharing decision. The hard-day section can never be shared.
-- **Pull:** every live line and every switch, in two reads.
+  Its conditional form uses the same server-revision base rule as a guide
+  line. A stale switch is `sync_conflict` and writes nothing; successful
+  admission returns and locally stores the new server revision. A retry
+  after a lost response cannot reverse a later revocation or sharing
+  decision. Live disposable evidence proves a first admitted unshare stays
+  authoritative while another device's stale share is rejected. The
+  hard-day section can never be shared.
+- **Pull:** every live line and every switch, in two reads, including the
+  server revisions needed for later conditional writes.
+
+  During the client cutover the fifteen-argument legacy line RPC and
+  three-argument legacy section RPC remain admitted with their historic
+  unconditional behavior. That compatibility window cannot itself provide
+  same-row conflict safety; retiring it or otherwise hardening
+  old-client/direct-write admission is a rollout decision still outside
+  this validation, not a policy invented here.
 
 ## Habits, the journal and Your record
 

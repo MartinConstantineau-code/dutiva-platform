@@ -944,9 +944,15 @@ mod tests {
         /// Apply the next guide write, then drop its response.
         #[cfg(feature = "guide")]
         guide_drop_response: Mutex<bool>,
-        /// Operations whose durable result was stored before their response.
+        /// Durable guide line/section operation receipts and server revisions.
         #[cfg(feature = "guide")]
-        guide_ops: Mutex<Vec<String>>,
+        guide_line_ops: Mutex<std::collections::BTreeMap<String, i64>>,
+        #[cfg(feature = "guide")]
+        guide_line_revisions: Mutex<std::collections::BTreeMap<String, i64>>,
+        #[cfg(feature = "guide")]
+        guide_section_ops: Mutex<std::collections::BTreeMap<String, i64>>,
+        #[cfg(feature = "guide")]
+        guide_section_revisions: Mutex<std::collections::BTreeMap<String, i64>>,
         /// The server's habits (archived ones kept) and ticks (habit, day).
         #[cfg(feature = "habits")]
         habits: Mutex<std::collections::BTreeMap<String, crate::habits::HabitPush>>,
@@ -2511,34 +2517,34 @@ mod tests {
             Ok((habits, ticks))
         }
 
-        fn push_guide_line(&self, _: &str, line: &crate::guide::GuideLinePush) -> Result<()> {
+        fn push_guide_line(&self, _: &str, line: &crate::guide::GuideLinePush) -> Result<i64> {
             // The table's checks.
             if line.section == "s6" && line.source == "mira_proposed" {
                 return Err(CoreError::Rejected("check_violation".into()));
             }
-            if self
-                .0
-                .guide_ops
-                .lock()
-                .unwrap()
-                .contains(&line.operation_id)
-            {
-                return Ok(());
+            let mut rows = self.0.guide_lines.lock().unwrap();
+            let mut revisions = self.0.guide_line_revisions.lock().unwrap();
+            let mut ops = self.0.guide_line_ops.lock().unwrap();
+            let drop_response =
+                std::mem::replace(&mut *self.0.guide_drop_response.lock().unwrap(), false);
+            if let Some(revision) = ops.get(&line.operation_id) {
+                return Ok(*revision);
             }
-            self.0
-                .guide_lines
-                .lock()
-                .unwrap()
-                .insert(line.id.clone(), line.clone());
-            self.0
-                .guide_ops
-                .lock()
-                .unwrap()
-                .push(line.operation_id.clone());
-            if std::mem::replace(&mut *self.0.guide_drop_response.lock().unwrap(), false) {
+            let current = revisions.get(&line.id).copied();
+            if current.is_some() && line.base_revision != current {
+                return Err(CoreError::Rejected("sync_conflict".into()));
+            }
+            if current.is_none() && line.base_revision.is_some() {
+                return Err(CoreError::Rejected("sync_conflict".into()));
+            }
+            rows.insert(line.id.clone(), line.clone());
+            let revision = current.unwrap_or(0) + 1;
+            revisions.insert(line.id.clone(), revision);
+            ops.insert(line.operation_id.clone(), revision);
+            if drop_response {
                 return Err(CoreError::Offline);
             }
-            Ok(())
+            Ok(revision)
         }
 
         #[cfg(feature = "guide")]
@@ -2546,33 +2552,33 @@ mod tests {
             &self,
             _: &str,
             section: &crate::guide::GuideSectionPush,
-        ) -> Result<()> {
+        ) -> Result<i64> {
             if section.section == "s6" && section.mira_shared_at.is_some() {
                 return Err(CoreError::Rejected("check_violation".into()));
             }
-            if self
-                .0
-                .guide_ops
-                .lock()
-                .unwrap()
-                .contains(&section.operation_id)
-            {
-                return Ok(());
+            let mut rows = self.0.guide_shared.lock().unwrap();
+            let mut revisions = self.0.guide_section_revisions.lock().unwrap();
+            let mut ops = self.0.guide_section_ops.lock().unwrap();
+            let drop_response =
+                std::mem::replace(&mut *self.0.guide_drop_response.lock().unwrap(), false);
+            if let Some(revision) = ops.get(&section.operation_id) {
+                return Ok(*revision);
             }
-            self.0
-                .guide_shared
-                .lock()
-                .unwrap()
-                .insert(section.section.clone(), section.mira_shared_at.clone());
-            self.0
-                .guide_ops
-                .lock()
-                .unwrap()
-                .push(section.operation_id.clone());
-            if std::mem::replace(&mut *self.0.guide_drop_response.lock().unwrap(), false) {
+            let current = revisions.get(&section.section).copied();
+            if current.is_some() && section.base_revision != current {
+                return Err(CoreError::Rejected("sync_conflict".into()));
+            }
+            if current.is_none() && section.base_revision.is_some() {
+                return Err(CoreError::Rejected("sync_conflict".into()));
+            }
+            rows.insert(section.section.clone(), section.mira_shared_at.clone());
+            let revision = current.unwrap_or(0) + 1;
+            revisions.insert(section.section.clone(), revision);
+            ops.insert(section.operation_id.clone(), revision);
+            if drop_response {
                 return Err(CoreError::Offline);
             }
-            Ok(())
+            Ok(revision)
         }
 
         #[cfg(feature = "guide")]
@@ -2605,6 +2611,14 @@ mod tests {
                     link_ref: l.link_ref.clone(),
                     pair_id: l.pair_id.clone(),
                     provider_include: l.provider_include,
+                    sync_revision: self
+                        .0
+                        .guide_line_revisions
+                        .lock()
+                        .unwrap()
+                        .get(&l.id)
+                        .copied()
+                        .unwrap_or(0),
                 })
                 .collect();
             let sections = self
@@ -2616,6 +2630,14 @@ mod tests {
                 .map(|(s, at)| crate::guide::ServerGuideSection {
                     section: s.clone(),
                     mira_shared_at: at.clone(),
+                    sync_revision: self
+                        .0
+                        .guide_section_revisions
+                        .lock()
+                        .unwrap()
+                        .get(s)
+                        .copied()
+                        .unwrap_or(0),
                 })
                 .collect();
             Ok((lines, sections))
@@ -4380,6 +4402,204 @@ mod tests {
         assert!(
             fake.guide_shared.lock().unwrap()["s1"].is_none(),
             "the retried original section share must not overwrite the revocation"
+        );
+    }
+
+    #[cfg(feature = "guide")]
+    #[test]
+    fn a_stale_guide_removal_is_refused_without_overwriting_the_edit() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let line = phone
+            .wellness()
+            .add_guide_line("s1", None, "Base guide words", None)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        phone
+            .wellness()
+            .edit_guide_line(&line, "First admitted guide edit", "note")
+            .unwrap();
+        laptop.wellness().remove_guide_line(&line).unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        let server = fake.guide_lines.lock().unwrap()[&line].clone();
+        assert_eq!(server.body, "First admitted guide edit");
+        assert!(server.archived_at.is_none());
+        assert_eq!(fake.guide_line_ops.lock().unwrap().len(), 2);
+        let (error, base, archived): (Option<String>, Option<i64>, Option<String>) = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT error, server_revision, archived_at FROM guide_lines WHERE id = ?1",
+                    [&line],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(error.as_deref(), Some("sync_conflict"));
+        assert_eq!(base, Some(1));
+        assert!(archived.is_some());
+
+        phone.sync().unwrap();
+        let row = phone
+            .wellness()
+            .guide()
+            .unwrap()
+            .lines
+            .into_iter()
+            .find(|row| row.id == line)
+            .unwrap();
+        assert_eq!(row.body, "First admitted guide edit");
+        assert!(!row.pending_sync);
+    }
+
+    #[cfg(feature = "guide")]
+    #[test]
+    fn a_stale_guide_section_share_is_refused_without_overwriting_the_unshare() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        phone
+            .wellness()
+            .set_guide_section_shared("s1", true)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        phone
+            .wellness()
+            .set_guide_section_shared("s1", false)
+            .unwrap();
+        laptop
+            .wellness()
+            .set_guide_section_shared("s1", true)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        assert!(fake.guide_shared.lock().unwrap()["s1"].is_none());
+        assert_eq!(fake.guide_section_ops.lock().unwrap().len(), 2);
+        let (error, base): (Option<String>, Option<i64>) = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT error, server_revision FROM guide_sections WHERE section = 's1'",
+                    [],
+                    |row| Ok((row.get(0)?, row.get(1)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(error.as_deref(), Some("sync_conflict"));
+        assert_eq!(base, Some(1));
+
+        phone.sync().unwrap();
+        assert!(
+            !phone
+                .wellness()
+                .guide()
+                .unwrap()
+                .shared
+                .iter()
+                .any(|s| s == "s1")
+        );
+    }
+
+    #[cfg(feature = "guide")]
+    #[test]
+    fn a_refused_guide_edit_remains_visibly_pending() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let line = phone
+            .wellness()
+            .add_guide_line("s1", None, "Base guide words", None)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        phone
+            .wellness()
+            .edit_guide_line(&line, "First admitted guide edit", "note")
+            .unwrap();
+        laptop
+            .wellness()
+            .edit_guide_line(&line, "Conflicting laptop guide edit", "note")
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        let row = laptop
+            .wellness()
+            .guide()
+            .unwrap()
+            .lines
+            .into_iter()
+            .find(|row| row.id == line)
+            .unwrap();
+        assert_eq!(row.body, "Conflicting laptop guide edit");
+        assert!(row.pending_sync);
+        let error: Option<String> = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT error FROM guide_lines WHERE id = ?1",
+                    [&line],
+                    |row| row.get(0),
+                )
+                .unwrap()
+        };
+        assert_eq!(error.as_deref(), Some("sync_conflict"));
+    }
+
+    #[cfg(feature = "guide")]
+    #[test]
+    fn a_clean_legacy_guide_line_reconciles_its_server_revision_on_pull() {
+        let fake = Fake::new();
+        let device = wellness_device(&fake);
+        let line = device
+            .wellness()
+            .add_guide_line("s1", None, "Legacy guide words", None)
+            .unwrap();
+        device.sync().unwrap();
+        {
+            let store = device.store.lock().unwrap();
+            store
+                .conn
+                .execute(
+                    "UPDATE guide_lines SET server_revision = NULL WHERE id = ?1",
+                    [&line],
+                )
+                .unwrap();
+        }
+        device.sync().unwrap();
+        let base: Option<i64> = {
+            let store = device.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT server_revision FROM guide_lines WHERE id = ?1",
+                    [&line],
+                    |row| row.get(0),
+                )
+                .unwrap()
+        };
+        assert_eq!(base, Some(1));
+
+        device
+            .wellness()
+            .edit_guide_line(&line, "Rebased guide edit", "note")
+            .unwrap();
+        device.sync().unwrap();
+        assert_eq!(
+            fake.guide_lines.lock().unwrap()[&line].body,
+            "Rebased guide edit"
         );
     }
 

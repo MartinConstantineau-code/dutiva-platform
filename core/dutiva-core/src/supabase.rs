@@ -2215,7 +2215,7 @@ impl Remote for Supabase {
     }
 
     #[cfg(feature = "guide")]
-    fn push_guide_line(&self, access_token: &str, l: &crate::guide::GuideLinePush) -> Result<()> {
+    fn push_guide_line(&self, access_token: &str, l: &crate::guide::GuideLinePush) -> Result<i64> {
         let (status, body) = self.write(
             false,
             "/rest/v1/rpc/portal_guide_line_write",
@@ -2236,10 +2236,14 @@ impl Remote for Supabase {
                 "p_link_ref": l.link_ref,
                 "p_pair_id": l.pair_id,
                 "p_provider_include": l.provider_include,
+                "p_base_revision": l.base_revision,
             }),
             None,
         )?;
-        write_status(status, &body)
+        write_status(status, &body)?;
+        body["revision"]
+            .as_i64()
+            .ok_or_else(|| CoreError::Server("bad_response".into()))
     }
 
     #[cfg(feature = "habits")]
@@ -2624,7 +2628,7 @@ impl Remote for Supabase {
         &self,
         access_token: &str,
         section: &crate::guide::GuideSectionPush,
-    ) -> Result<()> {
+    ) -> Result<i64> {
         let (status, body) = self.write(
             false,
             "/rest/v1/rpc/portal_guide_section_write",
@@ -2633,10 +2637,14 @@ impl Remote for Supabase {
                 "p_operation_id": section.operation_id,
                 "p_section": section.section,
                 "p_mira_shared_at": section.mira_shared_at,
+                "p_base_revision": section.base_revision,
             }),
             None,
         )?;
-        write_status(status, &body)
+        write_status(status, &body)?;
+        body["revision"]
+            .as_i64()
+            .ok_or_else(|| CoreError::Server("bad_response".into()))
     }
 
     #[cfg(feature = "guide")]
@@ -2649,12 +2657,12 @@ impl Remote for Supabase {
     )> {
         let lines = self.get(
             "/rest/v1/portal_guide_lines?select=id,section,kind,body,mode,sort_order,source,\
-             affirmed_at,created_at,updated_at,link_type,link_ref,pair_id,provider_include\
+             affirmed_at,created_at,updated_at,link_type,link_ref,pair_id,provider_include,sync_revision\
              &archived_at=is.null&order=sort_order,created_at",
             access_token,
         )?;
         let sections = self.get(
-            "/rest/v1/portal_guide_sections?select=section,mira_shared_at",
+            "/rest/v1/portal_guide_sections?select=section,mira_shared_at,sync_revision",
             access_token,
         )?;
         Ok((lines, sections))

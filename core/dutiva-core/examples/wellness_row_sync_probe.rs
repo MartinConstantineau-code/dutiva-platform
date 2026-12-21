@@ -32,6 +32,18 @@ fn record_state(core: &WellnessCore, item_id: &str) -> Result<(bool, bool), Box<
     })
 }
 
+fn guide_line_state(
+    core: &WellnessCore,
+    line_id: &str,
+) -> Result<Option<(String, bool)>, Box<dyn Error>> {
+    Ok(core
+        .guide()?
+        .lines
+        .into_iter()
+        .find(|row| row.id == line_id)
+        .map(|row| (row.body, row.pending_sync)))
+}
+
 fn write_mode(core: &WellnessCore, email: &str) -> Result<(), Box<dyn Error>> {
     core.verify_code(email, "123456")?;
     let body = "real public core journal round trip";
@@ -118,6 +130,90 @@ fn record_delete_mode(core: &WellnessCore, item_id: &str) -> Result<(), Box<dyn 
     Ok(())
 }
 
+fn guide_add_mode(core: &WellnessCore, email: &str, body: &str) -> Result<(), Box<dyn Error>> {
+    core.verify_code(email, "123456")?;
+    let line_id = core.add_guide_line("s1", None, body, None)?;
+    core.sync()?;
+    let Some((row_body, pending)) = guide_line_state(core, &line_id)? else {
+        return Err("synced guide line missing".into());
+    };
+    if row_body != body || pending {
+        return Err(format!(
+            "synced guide line state was wrong: body={row_body:?} pending={pending}"
+        )
+        .into());
+    }
+    println!(
+        "{}",
+        serde_json::json!({
+            "guide_line_id": line_id,
+            "synced_body": row_body,
+            "pending_after_sync": pending,
+        })
+    );
+    Ok(())
+}
+
+fn guide_edit_mode(core: &WellnessCore, line_id: &str, body: &str) -> Result<(), Box<dyn Error>> {
+    core.edit_guide_line(line_id, body, "note")?;
+    let Some((row_body, pending)) = guide_line_state(core, line_id)? else {
+        return Err("edited guide line missing".into());
+    };
+    if row_body != body || !pending {
+        return Err(format!(
+            "edited guide line state was wrong: body={row_body:?} pending={pending}"
+        )
+        .into());
+    }
+    println!(
+        "{}",
+        serde_json::json!({
+            "edited_guide_line_id": line_id,
+            "staged_body": row_body,
+            "pending_after_edit": pending,
+        })
+    );
+    Ok(())
+}
+
+fn guide_remove_mode(core: &WellnessCore, line_id: &str) -> Result<(), Box<dyn Error>> {
+    core.remove_guide_line(line_id)?;
+    if guide_line_state(core, line_id)?.is_some() {
+        return Err("staged guide removal remained visible before sync".into());
+    }
+    println!(
+        "{}",
+        serde_json::json!({
+            "removed_guide_line_id": line_id,
+            "hidden_after_local_remove": true,
+        })
+    );
+    Ok(())
+}
+
+fn guide_section_mode(
+    core: &WellnessCore,
+    section: &str,
+    shared: bool,
+) -> Result<(), Box<dyn Error>> {
+    core.set_guide_section_shared(section, shared)?;
+    let is_shared = core.guide()?.shared.iter().any(|row| row == section);
+    if is_shared != shared {
+        return Err(format!(
+            "staged guide section state was wrong: section={section} shared={is_shared}"
+        )
+        .into());
+    }
+    println!(
+        "{}",
+        serde_json::json!({
+            "guide_section": section,
+            "shared": shared,
+        })
+    );
+    Ok(())
+}
+
 fn pull_mode(core: &WellnessCore, email: &str) -> Result<(), Box<dyn Error>> {
     if core.signed_in_email()?.is_none() {
         core.verify_code(email, "123456")?;
@@ -145,9 +241,26 @@ fn pull_mode(core: &WellnessCore, email: &str) -> Result<(), Box<dyn Error>> {
             })
         })
         .collect::<Vec<_>>();
+    let guide = core.guide()?;
+    let guide_lines = guide
+        .lines
+        .iter()
+        .map(|row| {
+            serde_json::json!({
+                "id": row.id.clone(),
+                "body": row.body.clone(),
+                "pending_sync": row.pending_sync,
+            })
+        })
+        .collect::<Vec<_>>();
     println!(
         "{}",
-        serde_json::json!({ "entries": entries, "record_items": record_items })
+        serde_json::json!({
+            "entries": entries,
+            "record_items": record_items,
+            "guide_lines": guide_lines,
+            "guide_shared": guide.shared,
+        })
     );
     Ok(())
 }
@@ -227,6 +340,27 @@ fn main() -> Result<(), Box<dyn Error>> {
         "record-delete" => {
             let item_id = args.next().ok_or("record item id missing")?;
             record_delete_mode(&core, &item_id)?;
+        }
+        "guide-add" => {
+            let body = args.next().ok_or("guide body missing")?;
+            guide_add_mode(&core, &email, &body)?;
+        }
+        "guide-edit" => {
+            let line_id = args.next().ok_or("guide line id missing")?;
+            let body = args.next().ok_or("guide body missing")?;
+            guide_edit_mode(&core, &line_id, &body)?;
+        }
+        "guide-remove" => {
+            let line_id = args.next().ok_or("guide line id missing")?;
+            guide_remove_mode(&core, &line_id)?;
+        }
+        "guide-share" => {
+            let section = args.next().ok_or("guide section missing")?;
+            guide_section_mode(&core, &section, true)?;
+        }
+        "guide-unshare" => {
+            let section = args.next().ok_or("guide section missing")?;
+            guide_section_mode(&core, &section, false)?;
         }
         "pull" => pull_mode(&core, &email)?,
         other => return Err(format!("unknown probe mode {other}").into()),

@@ -439,6 +439,10 @@ pub struct GuideLinePush {
     pub provider_include: bool,
     /// Durable idempotence identity for this exact revision.
     pub operation_id: String,
+    /// The authoritative server revision this write is based on. `None`
+    /// means no server base is known: either a genuinely new row or a row
+    /// written before this metadata existed.
+    pub base_revision: Option<i64>,
 }
 
 /// One row of the server's `portal_guide_lines`, as read.
@@ -476,6 +480,8 @@ pub struct ServerGuideLine {
     /// In the provider notes.
     #[serde(default)]
     pub provider_include: bool,
+    /// The server-issued admission revision.
+    pub sync_revision: i64,
 }
 
 /// One row of the server's `portal_guide_sections`, as read.
@@ -485,6 +491,8 @@ pub struct ServerGuideSection {
     pub section: String,
     /// Set while Mira may read it.
     pub mira_shared_at: Option<String>,
+    /// The server-issued admission revision.
+    pub sync_revision: i64,
 }
 
 /// A section's switch, as queued.
@@ -496,6 +504,10 @@ pub struct GuideSectionPush {
     pub mira_shared_at: Option<String>,
     /// Durable idempotence identity for this exact revision.
     pub operation_id: String,
+    /// The authoritative server revision this write is based on. `None`
+    /// means no server base is known: either a genuinely new row or a row
+    /// written before this metadata existed.
+    pub base_revision: Option<i64>,
 }
 
 /// A queued change and the revision being sent.
@@ -518,7 +530,7 @@ impl Store {
             .join(" ");
         let mut stmt = self.conn.prepare(&format!(
             "SELECT id, section, kind, body, mode, source, affirmed_at < ?1,
-                    revision > sent AND error IS NULL, link_type, link_ref, pair_id,
+                    revision > sent OR error IS NOT NULL, link_type, link_ref, pair_id,
                     provider_include
              FROM guide_lines WHERE archived_at IS NULL
              ORDER BY CASE section {order} END, sort_order, created_at, id"
@@ -664,7 +676,8 @@ impl Store {
             .prepare(
                 "SELECT revision, id, section, kind, body, mode, sort_order, source,
                         affirmed_at, created_at, updated_at, archived_at,
-                        link_type, link_ref, pair_id, provider_include, sync_op_id
+                        link_type, link_ref, pair_id, provider_include, sync_op_id,
+                        server_revision
                  FROM guide_lines WHERE revision > sent AND error IS NULL
                  ORDER BY created_at, id",
             )?
@@ -688,6 +701,7 @@ impl Store {
                         pair_id: r.get(14)?,
                         provider_include: r.get(15)?,
                         operation_id: r.get(16)?,
+                        base_revision: r.get(17)?,
                     },
                 })
             })?
@@ -705,7 +719,8 @@ impl Store {
         )?;
         self.conn
             .prepare(
-                "SELECT revision, section, mira_shared_at, sync_op_id FROM guide_sections
+                "SELECT revision, section, mira_shared_at, sync_op_id, server_revision
+                 FROM guide_sections
                  WHERE revision > sent AND error IS NULL ORDER BY section",
             )?
             .query_map([], |r| {
@@ -715,6 +730,7 @@ impl Store {
                         section: r.get(1)?,
                         mira_shared_at: r.get(2)?,
                         operation_id: r.get(3)?,
+                        base_revision: r.get(4)?,
                     },
                 })
             })?
@@ -729,14 +745,16 @@ impl Store {
         id: &str,
         revision: i64,
         error: Option<&str>,
+        server_revision: Option<i64>,
     ) -> Result<()> {
         self.conn.execute(
             &format!(
                 "UPDATE {table} SET sent = max(sent, ?2),
-                   error = CASE WHEN revision = ?2 THEN ?3 ELSE error END
+                   error = CASE WHEN revision = ?2 THEN ?3 ELSE error END,
+                   server_revision = CASE WHEN ?4 IS NOT NULL THEN ?4 ELSE server_revision END
                  WHERE {key} = ?1"
             ),
-            params![id, revision, error],
+            params![id, revision, error, server_revision],
         )?;
         Ok(())
     }
@@ -878,8 +896,8 @@ impl Store {
             tx.execute(
                 "INSERT INTO guide_lines (id, section, kind, body, mode, sort_order, source,
                    affirmed_at, created_at, updated_at, link_type, link_ref, pair_id,
-                   provider_include)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)
+                   provider_include, server_revision)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)
                  ON CONFLICT (id) DO NOTHING",
                 params![
                     l.id,
@@ -895,7 +913,8 @@ impl Store {
                     link_type,
                     link_ref,
                     pair,
-                    provider
+                    provider,
+                    l.sync_revision
                 ],
             )?;
         }
@@ -905,9 +924,9 @@ impl Store {
                 continue;
             }
             tx.execute(
-                "INSERT INTO guide_sections (section, mira_shared_at) VALUES (?1, ?2)
-                 ON CONFLICT (section) DO NOTHING",
-                params![s.section, s.mira_shared_at],
+                "INSERT INTO guide_sections (section, mira_shared_at, server_revision)
+                 VALUES (?1, ?2, ?3) ON CONFLICT (section) DO NOTHING",
+                params![s.section, s.mira_shared_at, s.sync_revision],
             )?;
         }
         tx.commit()?;
@@ -1287,23 +1306,75 @@ impl WellnessCoreRef<'_> {
     pub(crate) fn sync_guide(&self, session: &mut crate::remote::Session) -> Result<()> {
         let lines = self.db().queued_lines()?;
         for q in lines {
-            let sent = self.with_renewal(session, |t| self.remote.push_guide_line(t, &q.item))?;
+            let sent = match self.remote.push_guide_line(&session.access_token, &q.item) {
+                Err(CoreError::SignedOut) => {
+                    *session = self.renew(session)?;
+                    self.remote.push_guide_line(&session.access_token, &q.item)
+                }
+                other => other,
+            };
             let id = q.item.id.clone();
-            self.db()
-                .guide_sent("guide_lines", "id", &id, q.revision, sent.as_deref())?;
+            match sent {
+                Ok(server_revision) => {
+                    self.db().guide_sent(
+                        "guide_lines",
+                        "id",
+                        &id,
+                        q.revision,
+                        None,
+                        Some(server_revision),
+                    )?;
+                }
+                Err(CoreError::Rejected(code)) => {
+                    self.db().guide_sent(
+                        "guide_lines",
+                        "id",
+                        &id,
+                        q.revision,
+                        Some(&code),
+                        None,
+                    )?;
+                }
+                Err(error) => return Err(error),
+            }
         }
         let sections = self.db().queued_sections()?;
         for q in sections {
+            let sent = match self
+                .remote
+                .push_guide_section(&session.access_token, &q.item)
+            {
+                Err(CoreError::SignedOut) => {
+                    *session = self.renew(session)?;
+                    self.remote
+                        .push_guide_section(&session.access_token, &q.item)
+                }
+                other => other,
+            };
             let section = q.item.section.clone();
-            let sent =
-                self.with_renewal(session, |t| self.remote.push_guide_section(t, &q.item))?;
-            self.db().guide_sent(
-                "guide_sections",
-                "section",
-                &section,
-                q.revision,
-                sent.as_deref(),
-            )?;
+            match sent {
+                Ok(server_revision) => {
+                    self.db().guide_sent(
+                        "guide_sections",
+                        "section",
+                        &section,
+                        q.revision,
+                        None,
+                        Some(server_revision),
+                    )?;
+                }
+                Err(CoreError::Rejected(code)) => {
+                    self.db().guide_sent(
+                        "guide_sections",
+                        "section",
+                        &section,
+                        q.revision,
+                        Some(&code),
+                        None,
+                    )?;
+                }
+                Err(error) => return Err(error),
+            }
         }
         let (lines, sections) = match self.remote.fetch_guide(&session.access_token) {
             Err(CoreError::SignedOut) => {
@@ -1365,6 +1436,7 @@ mod tests {
             link_ref: Some("breathe".into()),
             pair_id: None,
             provider_include: false,
+            sync_revision: 1,
         };
         let mut paired = row("m", "s5", "move");
         paired.pair_id = Some("sg".into());
@@ -1420,6 +1492,7 @@ mod tests {
             link_ref: None,
             pair_id: None,
             provider_include: false,
+            sync_revision: 1,
         }])
         .unwrap();
         let restored: String = db
@@ -1534,6 +1607,7 @@ mod tests {
             link_ref: None,
             pair_id: None,
             provider_include: false,
+            sync_revision: 1,
         };
         db.apply_guide(
             &[
@@ -1547,10 +1621,12 @@ mod tests {
                 ServerGuideSection {
                     section: "s1".into(),
                     mira_shared_at: Some("2026-11-01T00:00:00Z".into()),
+                    sync_revision: 1,
                 },
                 ServerGuideSection {
                     section: "s6".into(),
                     mira_shared_at: Some("2026-11-01T00:00:00Z".into()),
+                    sync_revision: 1,
                 },
             ],
         )

@@ -1233,7 +1233,7 @@ pub trait Remote: Send + Sync {
         &self,
         access_token: &str,
         line: &crate::guide::GuideLinePush,
-    ) -> Result<()> {
+    ) -> Result<i64> {
         let _ = (access_token, line);
         Err(crate::CoreError::Offline)
     }
@@ -1247,7 +1247,7 @@ pub trait Remote: Send + Sync {
         &self,
         access_token: &str,
         section: &crate::guide::GuideSectionPush,
-    ) -> Result<()> {
+    ) -> Result<i64> {
         let _ = (access_token, section);
         Err(crate::CoreError::Offline)
     }
