@@ -6,6 +6,7 @@
 // candidate's alone. The match score is the server's signal (rule 3): this
 // screen shows it and says that a person decides.
 
+import 'package:dutiva_design/copy_text.dart';
 import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -238,7 +239,7 @@ class _ApplicationScreenState extends State<ApplicationScreen> {
 
   Widget _text(Msg title, String body, Key key) => HrCard(
     title: context.t(title),
-    children: [SelectableText(body, key: key)],
+    children: [CopyableText(body, textKey: key)],
   );
 
   @override
@@ -267,7 +268,7 @@ class _ApplicationScreenState extends State<ApplicationScreen> {
                     if (line != null)
                       Padding(
                         padding: const EdgeInsets.only(bottom: Space.xs),
-                        child: SelectableText(line, style: TextStyle(color: t.text2)),
+                        child: CopyableText(line, style: TextStyle(color: t.text2)),
                       ),
                   const SizedBox(height: Space.sm),
                   SyncLine(

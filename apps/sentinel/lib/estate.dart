@@ -6,6 +6,7 @@
 
 import 'dart:typed_data';
 
+import 'package:dutiva_design/copy_text.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/sentinel.dart';
@@ -791,9 +792,9 @@ class _AssetScreenState extends State<AssetScreen> {
           ],
           if (state != 'withdrawn') const SizedBox(height: Space.xs),
           Text(context.t(SentinelEstate.managedPlanId)),
-          SelectableText(row.planId, style: Theme.of(context).textTheme.bodySmall),
+          CopyableText(row.planId, style: Theme.of(context).textTheme.bodySmall),
           Text(context.t(SentinelEstate.managedPlanDigest)),
-          SelectableText(row.parametersDigest, style: Theme.of(context).textTheme.bodySmall),
+          CopyableText(row.parametersDigest, style: Theme.of(context).textTheme.bodySmall),
         ],
       ),
     );
@@ -877,7 +878,7 @@ class _AssetScreenState extends State<AssetScreen> {
     key: ValueKey(key),
     contentPadding: EdgeInsets.zero,
     title: Text(context.t(label)),
-    subtitle: SelectableText(value),
+    subtitle: CopyableText(value),
     trailing: IconButton(
       key: ValueKey('$key-copy'),
       icon: const Icon(LucideIcons.copy),

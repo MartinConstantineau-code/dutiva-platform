@@ -9,6 +9,7 @@
 // provider notes, and markers (off on the web too).
 
 import 'package:dutiva_bridge/wellness.dart';
+import 'package:dutiva_design/copy_text.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';
@@ -1039,9 +1040,9 @@ class _ProviderNoteScreenState extends State<ProviderNoteScreen> {
             : ListView(
                 padding: const EdgeInsets.all(WellnessSpace.lg),
                 children: [
-                  SelectableText(
+                  CopyableText(
                     doc,
-                    key: const ValueKey('provider-doc'),
+                    textKey: const ValueKey('provider-doc'),
                     style: TextStyle(color: t.text1, height: 1.6),
                   ),
                 ],

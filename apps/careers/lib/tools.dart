@@ -4,6 +4,7 @@
 // one applied to, or one pasted. Each answer is a draft to read and change;
 // the match score is a working signal, never a hiring decision.
 
+import 'package:dutiva_design/copy_text.dart';
 import 'package:dutiva_l10n/careers.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:material_ui/material_ui.dart';
@@ -185,7 +186,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
             if (r.text case final t?)
               CareersCard(
                 children: [
-                  SelectableText(t, key: const ValueKey('tool-text')),
+                  CopyableText(t, textKey: const ValueKey('tool-text')),
                   if (r.tool == 'cover-letter' && p != null) ...[
                     const SizedBox(height: 8),
                     Align(

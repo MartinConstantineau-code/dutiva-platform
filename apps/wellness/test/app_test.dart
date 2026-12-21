@@ -7,6 +7,7 @@ import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_carry/dutiva_carry.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart' show CarryText, FrameText;
 import 'package:dutiva_l10n/wellness.dart';
+import 'package:dutiva_design/copy_text.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_mira/dutiva_mira.dart';
 import 'package:dutiva_wellness/carry_screens.dart';
@@ -1428,14 +1429,14 @@ void main() {
       Actions.invoke(tester.element(find.text('Sleep well')), const ActivateIntent());
       await tester.pumpAndSettle();
       expect(find.byType(LibraryScreen), findsOneWidget);
-      expect(find.byType(SelectableText), findsOneWidget);
+      expect(find.byType(CopyableText), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Sleep well'));
       await tester.pumpAndSettle();
       expect(find.byType(LibraryScreen), findsOneWidget);
-      expect(find.byType(SelectableText), findsOneWidget);
+      expect(find.byType(CopyableText), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
 
@@ -1509,7 +1510,7 @@ void main() {
       await tester.tap(find.text('Bien dormir'));
       await tester.pumpAndSettle();
       expect(find.byType(LibraryScreen), findsOneWidget);
-      expect(find.byType(SelectableText), findsOneWidget);
+      expect(find.byType(CopyableText), findsOneWidget);
       expect(find.text('Une lecture du soir.'), findsOneWidget);
     });
 
@@ -1558,7 +1559,7 @@ void main() {
       // The shelf shows — its ask and the theme chips — but no read is
       // open on it.
       expect(find.text(WellnessLibrary.needTitle.en), findsOneWidget);
-      expect(find.byType(SelectableText), findsNothing);
+      expect(find.byType(CopyableText), findsNothing);
       // ...and the read it does hold is still there to be found.
       await tester.tap(find.byKey(const ValueKey('theme-other')));
       await tester.pumpAndSettle();
@@ -1687,7 +1688,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
       expect(find.byType(LibraryScreen), findsOneWidget);
-      expect(find.byType(SelectableText), findsOneWidget);
+      expect(find.byType(CopyableText), findsOneWidget);
     });
 
     testWidgets('a mouse hover sets the link hot: solid underline, one step darker', (
@@ -2548,7 +2549,7 @@ void main() {
       expect(core.guideLines.single.providerInclude, isTrue);
       await tester.tap(find.byKey(const ValueKey('provider-note')));
       await tester.pumpAndSettle();
-      final doc = tester.widget<SelectableText>(find.byKey(const ValueKey('provider-doc'))).data!;
+      final doc = tester.widget<Text>(find.byKey(const ValueKey('provider-doc'))).data!;
       expect(doc, contains('humeur moyenne 3,5/5'));
       expect(doc, contains('  - Ask about sleep'));
       expect(doc, contains('  2026-11-09 — "Tired"'));

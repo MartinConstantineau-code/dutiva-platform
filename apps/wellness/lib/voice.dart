@@ -16,6 +16,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:dutiva_bridge/wellness.dart';
+import 'package:dutiva_design/copy_text.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';
@@ -679,9 +680,9 @@ class _MicButtonState extends State<MicButton> {
             children: [
               Text(c.t(WellnessVoice.detailsBody)),
               const SizedBox(height: WellnessSpace.md),
-              SelectableText(
+              CopyableText(
                 text,
-                key: const ValueKey('mic-detail-text'),
+                textKey: const ValueKey('mic-detail-text'),
                 style: const TextStyle(fontFamily: 'monospace', fontSize: WellnessTypeScale.label),
               ),
             ],

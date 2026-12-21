@@ -4,6 +4,7 @@
 import 'dart:convert';
 
 import 'package:dutiva_access/dutiva_access.dart';
+import 'package:dutiva_design/copy_text.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_files/dutiva_files.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -705,7 +706,7 @@ class _NewsroomCardState extends State<NewsroomCard> {
         Quiet(context.t(PressNewsroom.intro)),
         if (url != null) ...[
           const SizedBox(height: Space.sm),
-          SelectableText(url, key: const ValueKey('newsroom-url')),
+          CopyableText(url, textKey: const ValueKey('newsroom-url')),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton(

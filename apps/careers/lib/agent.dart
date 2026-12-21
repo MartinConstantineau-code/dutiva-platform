@@ -16,6 +16,7 @@ import 'core_port.dart';
 import 'ui.dart';
 import 'workspace.dart';
 
+import 'package:dutiva_design/copy_text.dart';
 import 'package:dutiva_design/motion.dart';
 
 class AgentScreen extends StatefulWidget {
@@ -356,12 +357,12 @@ class _AgentScreenState extends State<AgentScreen> {
                   if (a.tailoredResume.isNotEmpty)
                     CareersCard(
                       title: context.t(CareersAgent.tailored),
-                      children: [SelectableText(a.tailoredResume)],
+                      children: [CopyableText(a.tailoredResume)],
                     ),
                   if (a.coverLetter.isNotEmpty)
                     CareersCard(
                       title: context.t(CareersAgent.letter),
-                      children: [SelectableText(a.coverLetter)],
+                      children: [CopyableText(a.coverLetter)],
                     ),
                   Wrap(
                     spacing: 8,

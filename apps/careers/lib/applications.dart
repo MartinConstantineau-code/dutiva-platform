@@ -3,6 +3,7 @@
 // was sent; it can be withdrawn while it is not closed (the core's rule),
 // after a question, since a withdrawal cannot be undone.
 
+import 'package:dutiva_design/copy_text.dart';
 import 'package:dutiva_l10n/careers.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:material_ui/material_ui.dart';
@@ -140,10 +141,10 @@ class ApplicationScreen extends StatelessWidget {
               ),
             ),
           if (a.coverLetter case final l?)
-            CareersCard(title: context.t(CareersBoard.coverLetter), children: [SelectableText(l)]),
+            CareersCard(title: context.t(CareersBoard.coverLetter), children: [CopyableText(l)]),
           CareersCard(
             title: context.t(CareersBoard.sentResume),
-            children: [SelectableText(a.resume)],
+            children: [CopyableText(a.resume)],
           ),
           if (a.mayWithdraw)
             Align(

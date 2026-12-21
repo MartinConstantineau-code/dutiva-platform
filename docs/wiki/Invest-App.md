@@ -973,8 +973,8 @@ Until then it is built and checked, not served.
   git's own conversion.
 
 ```bash
-tool/build_web_core.sh invest            # in WSL
-cd apps/invest && flutter build web --wasm --no-web-resources-cdn --dart-define=DUTIVA_PREVIEW=true
+tool/build_web_core.sh invest --dev      # in WSL; preview is a debug-only core feature
+cd apps/invest && flutter build web --debug --wasm --no-web-resources-cdn --dart-define=DUTIVA_PREVIEW=true
 dart run tool/web_shell.dart invest      # stamps the offline shell; from the repo root
 ```
 

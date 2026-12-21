@@ -7,6 +7,7 @@
 
 import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_carry/dutiva_carry.dart';
+import 'package:dutiva_design/copy_text.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/invest.dart' show InvestCommon;
@@ -81,7 +82,7 @@ class _SendSheet extends StatelessWidget {
                   borderRadius: BorderRadius.circular(Radii.panel),
                 ),
                 child: SingleChildScrollView(
-                  child: SelectableText(text, key: const ValueKey('carry-out-text')),
+                  child: CopyableText(text, textKey: const ValueKey('carry-out-text')),
                 ),
               ),
             ),

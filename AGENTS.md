@@ -187,6 +187,8 @@ python3 backends/hr/scripts/check_legacy_boundary.py   # no new legacy cross-pro
 python3 backends/hr/scripts/check_legacy_boundary_test.py   # mutation-sensitive HR legacy-boundary guard regression
 python3 tool/ci_static_contracts_test.py   # static contracts are executable local and shared-runner merge gates
 dart run tool/check_assistant.dart
+python3 tool/check_copyable_text.py   # copyable read-only text uses the browser-accessible shared component
+python3 tool/check_copyable_text_test.py
 dart run tool/gen_tokens.dart --check
 dart run tool/gen_mira.dart --check   # Mira's generated art (packages/dutiva_mira)
 dart run tool/gen_strings.dart --check

@@ -870,7 +870,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('memory-send-m1')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('carry-out-text')), findsOneWidget);
+      final carryText = find.byKey(const ValueKey('carry-out-text'));
+      expect(carryText, findsOneWidget);
+      expect(tester.widget(carryText), isA<Text>());
+      expect(find.ancestor(of: carryText, matching: find.byType(SelectionArea)), findsOneWidget);
       expect(find.textContaining('choose Dutiva Wellness next'), findsOneWidget);
       await tester.tap(find.text(CarryText.sendGo.en));
       await tester.pumpAndSettle();

@@ -96,6 +96,8 @@ if $dart; then
   run python3 backends/hr/scripts/check_legacy_boundary_test.py
   run python3 tool/ci_static_contracts_test.py
   run dart run tool/check_assistant.dart
+  run python3 tool/check_copyable_text.py
+  run python3 tool/check_copyable_text_test.py
   run dart run tool/check_wording.dart
   run dart run tool/gen_tokens.dart --check
   run dart run tool/gen_mira.dart --check
