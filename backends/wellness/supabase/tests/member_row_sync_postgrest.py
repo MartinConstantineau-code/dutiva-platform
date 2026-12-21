@@ -296,14 +296,20 @@ def main():
                 psql(pg_port, "-f", target)
 
         psql(pg_port, "-f", TESTS / "journal_sync_race_setup.sql")
+        rest_password = secrets.token_urlsafe(18)
         psql(pg_port, "-c", "\n".join([
-            "create role authenticator login password 'postgrest' noinherit;",
+            f"create role authenticator login password '{rest_password}' noinherit;",
             "grant anon, authenticated to authenticator;",
         ]))
 
+        rest_uri = (
+            "postgresql://authenticator"
+            f":{rest_password}@127.0.0.1:{pg_port}/postgres"
+        )
+
         docker(
             "run", "--rm", "-d", "--name", rest_name, "--network", "host",
-            "-e", f"PGRST_DB_URI=postgresql://authenticator:postgrest@127.0.0.1:{pg_port}/postgres",
+            "-e", f"PGRST_DB_URI={rest_uri}",
             "-e", "PGRST_DB_SCHEMAS=public",
             "-e", "PGRST_DB_ANON_ROLE=anon",
             "-e", f"PGRST_JWT_SECRET={JWT_SECRET}",

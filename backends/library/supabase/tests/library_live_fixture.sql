@@ -22,9 +22,9 @@
 \ir ../migrations/20261219020000_library_upload_quota_reservation.sql
 
 do $$ begin
-  create role authenticator login password 'postgrest-local' noinherit;
+  create role authenticator noinherit;
 exception when duplicate_object then
-  alter role authenticator login password 'postgrest-local' noinherit;
+  alter role authenticator nologin noinherit;
 end $$;
 grant anon, authenticated, service_role to authenticator;
 

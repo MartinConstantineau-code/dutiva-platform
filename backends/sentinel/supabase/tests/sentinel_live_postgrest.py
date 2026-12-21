@@ -11,6 +11,7 @@ import hmac
 import json
 import os
 from pathlib import Path
+import secrets
 import shutil
 import socket
 import subprocess
@@ -432,9 +433,17 @@ def main():
             "-U", "postgres", "-d", "postgres", "-f", str(TESTS / "sentinel_live_fixture.sql"),
         ], cwd=TESTS, env=env, stdout=subprocess.DEVNULL)
 
+        rest_password = secrets.token_urlsafe(18)
+        psql(pg_port, f"alter role authenticator login password '{rest_password}' noinherit;")
+
+        rest_uri = (
+            "postgres://authenticator"
+            f":{rest_password}@127.0.0.1:{pg_port}/postgres"
+        )
+
         docker(
             "run", "--rm", "-d", "--name", REST, "--network", "host",
-            "-e", f"PGRST_DB_URI=postgres://authenticator:postgrest-local@127.0.0.1:{pg_port}/postgres",
+            "-e", f"PGRST_DB_URI={rest_uri}",
             "-e", "PGRST_DB_SCHEMAS=public",
             "-e", "PGRST_DB_ANON_ROLE=anon",
             "-e", f"PGRST_JWT_SECRET={JWT_SECRET}",

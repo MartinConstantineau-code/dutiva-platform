@@ -13,6 +13,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import secrets
 import shutil
 import socket
 import subprocess
@@ -309,13 +310,14 @@ def apply_migrations(pg_port):
     finally:
         os.environ.clear()
         os.environ.update(original)
-    psql(pg_port, """
+    rest_password = secrets.token_urlsafe(18)
+    psql(pg_port, f"""
       do $$
       begin
         if not exists (select 1 from pg_roles where rolname = 'authenticator') then
-          create role authenticator login password 'postgrest-local' noinherit;
+          create role authenticator login password '{rest_password}' noinherit;
         else
-          alter role authenticator login password 'postgrest-local' noinherit;
+          alter role authenticator login password '{rest_password}' noinherit;
         end if;
       end $$;
       grant anon, authenticated, service_role to authenticator;
@@ -326,6 +328,7 @@ def apply_migrations(pg_port):
       grant usage, select on all sequences in schema public to service_role;
       grant execute on all functions in schema public to service_role;
     """)
+    return rest_password
 
 
 def copy_functions(tmpdir):
@@ -481,11 +484,16 @@ def main():
         pg_port = int(subprocess.check_output(["docker", "port", PG, "5432/tcp"], text=True)
                       .strip().splitlines()[0].rsplit(":", 1)[1])
         print("applying disposable HR migrations", flush=True)
-        apply_migrations(pg_port)
+        rest_password = apply_migrations(pg_port)
+
+        rest_uri = (
+            "postgres://authenticator"
+            f":{rest_password}@127.0.0.1:{pg_port}/postgres"
+        )
 
         docker(
             "run", "--rm", "-d", "--name", REST, "--network", "host",
-            "-e", f"PGRST_DB_URI=postgres://authenticator:postgrest-local@127.0.0.1:{pg_port}/postgres",
+            "-e", f"PGRST_DB_URI={rest_uri}",
             "-e", "PGRST_DB_SCHEMAS=public",
             "-e", "PGRST_DB_ANON_ROLE=anon",
             "-e", f"PGRST_JWT_SECRET={JWT_SECRET}",

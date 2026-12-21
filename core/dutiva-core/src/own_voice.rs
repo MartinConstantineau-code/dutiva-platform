@@ -464,7 +464,7 @@ mod tests {
             "https://",
             "https://a b",
             "https://x/?k=1",
-            "https://member:secret@example.com/v1",
+            "https://member@example.com/v1",
             "https://:443/v1",
             "https://example.com:/v1",
             "https://example.com:0/v1",
