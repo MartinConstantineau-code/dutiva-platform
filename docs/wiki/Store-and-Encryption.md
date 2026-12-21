@@ -192,11 +192,13 @@ injects a page-local OPFS write failure for `library.vault`, requires the
 persistent warning in browser semantics (and Chromium's accessibility tree),
 requires a later retry to clear it, and verifies after close/reopen that the
 retried vault write survived. The same matrix corrupts a synthetic saved vault,
-reopens the persistent profile, requires the exact bilingual-component recovery
-explanation and destructive action in browser semantics (and Chromium's
-accessibility tree), proves cancellation preserves the unreadable bytes, then
-proves explicit confirmation replaces them and returns Library to a usable
-fresh state.
+reopens the persistent profile, requires the exact shared recovery explanation
+and destructive action in browser semantics (and Chromium's accessibility
+tree), proves cancellation preserves the unreadable bytes, then proves explicit
+confirmation replaces them and returns Library to a usable fresh state. Every
+product app's widget suite covers its unreadable-browser-copy recovery action
+in English and French, and covers the unsupported-browser-setup explanation in
+English and French with no destructive action.
 Real Chromium regression overrides the origin's storage quota, observes the
 over-quota write fail as `QuotaExceededError`, verifies the prior vault bytes
 remain intact, verifies a small replacement still writes under the same quota,

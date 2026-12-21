@@ -1271,6 +1271,23 @@ void main() {
     expect(find.byKey(const ValueKey('start-fresh')), findsOneWidget);
   });
 
+  testWidgets('an unreadable browser copy offers a confirmed fresh start in French', (
+    tester,
+  ) async {
+    final boot = Future<Workspace>.error(
+      WebVaultOpenFailure(vaultName: 'library', cause: 'unreadable'),
+    )..ignore();
+    await tester.pumpWidget(
+      LibraryApp(
+        boot: boot,
+        prefs: Prefs(locale: supportedLocales.last),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyNotOpened.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsOneWidget);
+  });
+
   testWidgets('an unsupported browser setup never offers a fresh start', (tester) async {
     final boot = Future<Workspace>.error(const WebVaultUnsupportedFailure())..ignore();
     await tester.pumpWidget(LibraryApp(boot: boot, prefs: Prefs()));

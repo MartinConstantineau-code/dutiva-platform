@@ -15,7 +15,7 @@ import 'package:dutiva_invest/settings.dart';
 import 'package:dutiva_invest/plan_screen.dart';
 import 'package:dutiva_invest/today_screen.dart';
 import 'package:dutiva_invest/strings.dart';
-import 'package:dutiva_web/web_vault.dart' show WebVaultOpenFailure;
+import 'package:dutiva_web/web_vault.dart' show WebVaultOpenFailure, WebVaultUnsupportedFailure;
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -1246,6 +1246,49 @@ void main() {
     await tester.tap(find.text('Start fresh on this browser').last);
     await tester.pumpAndSettle();
     expect(resets, 1);
+  });
+
+  testWidgets('an unopened browser copy offers a confirmed fresh start in French', (tester) async {
+    final boot = Future<Book>.error(
+      WebVaultOpenFailure(vaultName: 'invest', cause: 'store did not open'),
+    )..ignore();
+    await tester.pumpWidget(
+      InvestApp(
+        boot: boot,
+        prefs: Prefs(themeMode: ThemeMode.light, language: 'fr', write: (_, _) async {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyNotOpened.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsOneWidget);
+  });
+
+  testWidgets('an unsupported browser setup never offers browser vault erasure', (tester) async {
+    final boot = Future<Book>.error(const WebVaultUnsupportedFailure())..ignore();
+    await tester.pumpWidget(
+      InvestApp(
+        boot: boot,
+        prefs: Prefs(themeMode: ThemeMode.light, language: 'en', write: (_, _) async {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyUnsupported.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+  });
+
+  testWidgets('an unsupported browser setup never offers browser vault erasure in French', (
+    tester,
+  ) async {
+    final boot = Future<Book>.error(const WebVaultUnsupportedFailure())..ignore();
+    await tester.pumpWidget(
+      InvestApp(
+        boot: boot,
+        prefs: Prefs(themeMode: ThemeMode.light, language: 'fr', write: (_, _) async {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyUnsupported.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
   });
 
   testWidgets('an unrelated startup failure never offers browser vault erasure', (tester) async {

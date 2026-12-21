@@ -8,7 +8,8 @@ import 'package:dutiva_ops/app.dart';
 import 'package:dutiva_ops/core_port.dart';
 import 'package:dutiva_ops/ui.dart' as ui;
 import 'package:dutiva_ops/workspace.dart';
-import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere, WebVaultOpenFailure;
+import 'package:dutiva_web/web_vault.dart'
+    show VaultOpenElsewhere, WebVaultOpenFailure, WebVaultUnsupportedFailure;
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -261,6 +262,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(FrameText.browserCopyNotOpened.en), findsOneWidget);
     expect(find.byKey(const ValueKey('start-fresh')), findsOneWidget);
+  });
+
+  testWidgets('an unreadable browser copy offers a confirmed fresh start in French', (
+    tester,
+  ) async {
+    final boot = Future<Workspace>.error(WebVaultOpenFailure(vaultName: 'ops', cause: 'unreadable'))
+      ..ignore();
+    await tester.pumpWidget(
+      OpsApp(
+        boot: boot,
+        prefs: Prefs(locale: supportedLocales.last),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyNotOpened.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsOneWidget);
+  });
+
+  testWidgets('an unsupported browser setup never offers a fresh start', (tester) async {
+    final boot = Future<Workspace>.error(const WebVaultUnsupportedFailure())..ignore();
+    await tester.pumpWidget(OpsApp(boot: boot, prefs: Prefs()));
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyUnsupported.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+  });
+
+  testWidgets('an unsupported browser setup never offers a fresh start in French', (tester) async {
+    final boot = Future<Workspace>.error(const WebVaultUnsupportedFailure())..ignore();
+    await tester.pumpWidget(
+      OpsApp(
+        boot: boot,
+        prefs: Prefs(locale: supportedLocales.last),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyUnsupported.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
   });
 
   group('signing in and the door', () {
