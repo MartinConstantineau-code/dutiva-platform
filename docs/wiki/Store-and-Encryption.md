@@ -198,7 +198,15 @@ tree), proves cancellation preserves the unreadable bytes, then proves explicit
 confirmation replaces them and returns Library to a usable fresh state. Every
 product app's widget suite covers its unreadable-browser-copy recovery action
 in English and French, and covers the unsupported-browser-setup explanation in
-English and French with no destructive action.
+English and French with no destructive action. The cross-product release-WASM
+matrix then rebuilds all eight product shells from current source, seeds an
+unreadable product vault behind synthetic unreachable loopback server
+configuration, and runs the real browser recovery flow in Chromium, Firefox
+and WebKit. Firefox runs in French and Chromium/WebKit in English. In every
+product/browser pair cancellation must preserve the exact unreadable bytes and
+wrapping-key record, while explicit confirmation must replace both, return the
+compiled shell to its fresh product screen, and leave ciphertext rather than a
+plaintext SQLite header.
 Real Chromium regression overrides the origin's storage quota, observes the
 over-quota write fail as `QuotaExceededError`, verifies the prior vault bytes
 remain intact, verifies a small replacement still writes under the same quota,

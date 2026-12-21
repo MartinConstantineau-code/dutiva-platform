@@ -144,6 +144,7 @@ if $dart; then
     run env CHROME_BIN="$chrome" python3 tool/test_cross_product_browser_isolation.py
     run bash tool/library_browser_matrix.sh
     run bash tool/invest_browser_preview_matrix.sh
+    run bash tool/cross_product_browser_recovery_matrix.sh
   fi
 fi
 

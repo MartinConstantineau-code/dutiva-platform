@@ -1,0 +1,249 @@
+"""Cross-product browser-vault recovery matrix in real compiled web shells.
+
+Run after `tool/build_web_core.sh <product>` and a release-WASM Flutter build
+for every product. `tool/cross_product_browser_recovery_matrix.sh` performs
+both steps. Chromium and WebKit run in English; Firefox runs in French so the
+compiled-shell matrix covers both catalogue languages without doubling it.
+"""
+
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from threading import Thread
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+PRODUCTS = ("careers", "hr", "invest", "library", "ops", "press", "sentinel", "wellness")
+EN = {
+    "error": "This browser’s encrypted copy couldn’t be opened.",
+    "start": "Start fresh on this browser",
+    "body": "Starting fresh erases only this browser’s encrypted copy.",
+    "cancel": "Cancel",
+    "ready": {
+        "careers": "Candidate account",
+        "hr": "Sign in to Dutiva HR",
+        "invest": "Dutiva Invest",
+        "library": "Before you add anything",
+        "ops": "Sign in to Dutiva Ops",
+        "press": "Sign in to Dutiva Press",
+        "sentinel": "Sign in to Dutiva Sentinel",
+        "wellness": "Member sign-in",
+    },
+}
+FR = {
+    "error": "La copie chiffrée de ce navigateur n’a pas pu être ouverte.",
+    "start": "Repartir à neuf sur ce navigateur",
+    "body": "Repartir à neuf efface seulement la copie chiffrée de ce navigateur.",
+    "cancel": "Annuler",
+    "ready": {
+        "careers": "Compte candidat",
+        "hr": "Connectez-vous à Dutiva RH",
+        "invest": "Dutiva Placements",
+        "library": "Avant d’ajouter quoi que ce soit",
+        "ops": "Connexion à Dutiva Opérations",
+        "press": "Connexion à Dutiva Presse",
+        "sentinel": "Connexion à Dutiva Sentinel",
+        "wellness": "Connexion membre",
+    },
+}
+BROWSER_COPY = {"chromium": EN, "firefox": FR, "webkit": EN}
+BROWSER_LOCALE = {"chromium": "en-CA", "firefox": "fr-CA", "webkit": "en-CA"}
+INVALID_BYTES = [1, 2, 3, 4]
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def end_headers(self):
+        self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+        self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
+        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+        super().end_headers()
+
+    def do_GET(self):
+        if self.path == "/fixture":
+            product = json.dumps(self.server.product)
+            body = f"""<!doctype html>
+<script src="/app/vault_store.js"></script>
+<script>
+window.seedDone = dutivaVault({product})
+  .save(new Uint8Array({json.dumps(INVALID_BYTES)}))
+  .then(() => true);
+</script>
+""".encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        super().do_GET()
+
+    def send_error(self, code, message=None, explain=None):
+        if code == 404:
+            body = (Path(self.server.web_root.name) / "app" / "index.html").read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        super().send_error(code, message, explain)
+
+    def log_message(self, *_args):
+        pass
+
+
+def serve(product):
+    web = ROOT / "apps" / product / "build" / "web"
+    if not (web / "index.html").is_file() or not (web / "vault_store.js").is_file():
+        raise RuntimeError(f"{product}: release web build is missing; run the matrix build script")
+    web_root = tempfile.TemporaryDirectory()
+    (Path(web_root.name) / "app").symlink_to(web, target_is_directory=True)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=web_root.name))
+    server.web_root = web_root
+    server.product = product
+    thread = Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    return server
+
+
+def stop_server(server):
+    server.shutdown()
+    server.server_close()
+    server.web_root.cleanup()
+
+
+def key_fingerprint(page, product):
+    return page.evaluate(
+        """async (name) => {
+            const db = await new Promise((resolve, reject) => {
+                const open = indexedDB.open('dutiva-' + name, 1);
+                open.onupgradeneeded = () => open.result.createObjectStore('keys');
+                open.onsuccess = () => resolve(open.result);
+                open.onerror = () => reject(open.error);
+            });
+            try {
+                const kept = await new Promise((resolve, reject) => {
+                    const tx = db.transaction('keys', 'readonly');
+                    const read = tx.objectStore('keys').get('db');
+                    read.onsuccess = () => resolve(read.result);
+                    read.onerror = () => reject(read.error);
+                });
+                if (!kept) return null;
+                const iv = kept.iv instanceof ArrayBuffer ? new Uint8Array(kept.iv) : kept.iv;
+                const data = new Uint8Array(kept.data);
+                return [...iv, ...data].map(byte => byte.toString(16).padStart(2, '0')).join('');
+            } finally {
+                db.close();
+            }
+        }""",
+        product,
+    )
+
+
+def vault_bytes(page, product):
+    return page.evaluate(
+        "async (name) => { const bytes = await dutivaVault(name).load(); return bytes ? [...bytes] : null; }",
+        product,
+    )
+
+
+def vault_summary(page, product):
+    return page.evaluate(
+        """async (name) => {
+            const bytes = await dutivaVault(name).load();
+            return bytes ? { length: bytes.length, prefix: [...bytes.slice(0, 16)] } : null;
+        }""",
+        product,
+    )
+
+
+def wait_for_replacement_vault(page, product, timeout=45):
+    deadline = time.monotonic() + timeout
+    last = None
+    while time.monotonic() < deadline:
+        try:
+            last = vault_summary(page, product)
+            if last is not None and last["length"] > 100:
+                return last
+        except Exception:
+            # The reset reload can replace the execution context while polling.
+            pass
+        time.sleep(0.2)
+    raise AssertionError(f"{product}: no valid replacement vault after confirmed reset; last={last!r}")
+
+
+class CrossProductBrowserRecoveryTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.playwright = sync_playwright().start()
+        cls.addClassCleanup(cls.playwright.stop)
+
+    def test_confirmed_recovery_replaces_unreadable_vault(self):
+        covered = []
+        for browser_name in ("chromium", "firefox", "webkit"):
+            copy = BROWSER_COPY[browser_name]
+            with self.subTest(browser=browser_name):
+                profile = tempfile.TemporaryDirectory()
+                self.addCleanup(profile.cleanup)
+                context = getattr(self.playwright, browser_name).launch_persistent_context(
+                    profile.name,
+                    locale=BROWSER_LOCALE[browser_name],
+                )
+                self.addCleanup(context.close)
+                page = context.pages[0] if context.pages else context.new_page()
+                for product in PRODUCTS:
+                    with self.subTest(browser=browser_name, product=product):
+                        server = serve(product)
+                        try:
+                            base = f"http://127.0.0.1:{server.server_port}"
+                            page.goto(base + "/fixture")
+                            self.assertTrue(page.evaluate("window.seedDone"))
+                            self.assertEqual(vault_bytes(page, product), INVALID_BYTES)
+
+                            page.goto(base + "/app/", wait_until="domcontentloaded")
+                            page.get_by_text(copy["error"]).wait_for(timeout=45000)
+                            original_key = key_fingerprint(page, product)
+                            self.assertIsNotNone(original_key)
+
+                            page.get_by_role("button", name=copy["start"], exact=True).click()
+                            page.get_by_text(copy["body"]).wait_for(timeout=10000)
+                            page.get_by_role("button", name=copy["cancel"], exact=True).click()
+                            page.wait_for_timeout(300)
+                            self.assertEqual(
+                                vault_bytes(page, product),
+                                INVALID_BYTES,
+                                "cancelling recovery must preserve the unreadable bytes",
+                            )
+                            self.assertEqual(
+                                key_fingerprint(page, product),
+                                original_key,
+                                "cancelling recovery must preserve the wrapping-key record",
+                            )
+
+                            page.get_by_role("button", name=copy["start"], exact=True).click()
+                            page.get_by_text(copy["body"]).wait_for(timeout=10000)
+                            page.get_by_role("button", name=copy["start"], exact=True).last.click()
+                            replacement = wait_for_replacement_vault(page, product)
+                            self.assertGreater(replacement["length"], 100)
+                            self.assertNotEqual(
+                                bytes(replacement["prefix"]), b"SQLite format 3\x00",
+                                "the replacement vault must be SQLCipher ciphertext, not plaintext SQLite",
+                            )
+                            self.assertNotEqual(key_fingerprint(page, product), original_key)
+                            self.assertEqual(page.get_by_text(copy["error"]).count(), 0)
+                            page.get_by_text(copy["ready"][product]).wait_for(timeout=45000)
+                            covered.append((browser_name, product))
+                            print(f"browser recovery covered: {browser_name}/{product}")
+                        finally:
+                            stop_server(server)
+        self.assertEqual(len(covered), 3 * len(PRODUCTS))
+        print(f"browser recovery coverage count: {len(covered)}")
+
+
+if __name__ == "__main__":
+    unittest.main()

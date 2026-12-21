@@ -186,6 +186,37 @@ class CiStaticContractsTest(unittest.TestCase):
             gates.index('run bash tool/invest_browser_preview_matrix.sh'),
         )
 
+    def test_local_full_gates_execute_cross_product_browser_recovery_matrix(self):
+        gates = (ROOT / 'tool' / 'gates.sh').read_text()
+        script = (ROOT / 'tool' / 'cross_product_browser_recovery_matrix.sh').read_text()
+        matrix = (ROOT / 'tool' / 'test_cross_product_browser_recovery.py').read_text()
+        agents = (ROOT / 'AGENTS.md').read_text()
+        self.assertIn('run bash tool/cross_product_browser_recovery_matrix.sh', gates)
+        self.assertIn('bash tool/cross_product_browser_recovery_matrix.sh', agents)
+        self.assertLess(
+            gates.index('if ! $quick; then'),
+            gates.index('run bash tool/cross_product_browser_recovery_matrix.sh'),
+        )
+        self.assertIn('for app in careers hr invest library ops press sentinel wellness; do', script)
+        self.assertIn(
+            'PRODUCTS = ("careers", "hr", "invest", "library", "ops", "press", "sentinel", "wellness")',
+            matrix,
+        )
+        self.assertIn('bash tool/build_web_core.sh "$app"', script)
+        self.assertIn('flutter build web --release --wasm --no-web-resources-cdn --base-href /app/', script)
+        self.assertIn('--dart-define=SUPABASE_URL=http://127.0.0.1:1', script)
+        self.assertIn('--dart-define=SUPABASE_ANON_KEY=browser-matrix-anon-key', script)
+        self.assertNotIn('DUTIVA_PREVIEW=true', script)
+        self.assertIn('python3 tool/test_cross_product_browser_recovery.py', script)
+        self.assertIn('BROWSER_LOCALE = {"chromium": "en-CA", "firefox": "fr-CA", "webkit": "en-CA"}', matrix)
+        self.assertIn('cancelling recovery must preserve', matrix)
+        self.assertIn('SQLite format 3', matrix)
+        self.assertIn('wait_for_replacement_vault', matrix)
+        self.assertIn('browser recovery coverage count', matrix)
+        self.assertIn('"careers": "Candidate account"', matrix)
+        self.assertIn('"wellness": "Connexion membre"', matrix)
+        self.assertIn('copy["ready"][product]', matrix)
+
     def test_invest_postgrest_entrypoint_executes_export_authentication_contract(self):
         backend = (ROOT / 'tool' / 'backend_checks_local.sh').read_text()
         mode = backend[backend.index('  invest-postgrest)'):backend.index('  wellness-postgrest)')]
