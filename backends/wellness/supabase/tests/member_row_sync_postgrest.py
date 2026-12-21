@@ -11,6 +11,7 @@ import base64
 import concurrent.futures
 import hashlib
 import hmac
+import http.server
 import json
 import os
 from pathlib import Path
@@ -47,6 +48,8 @@ OP_NEW_DELETE = "10000000-0000-4000-8000-0000000003e3"
 OP_NEW_CREATE = "10000000-0000-4000-8000-0000000003f3"
 ROW_NEW = "00000000-0000-4000-8000-000000000513"
 ROW_LEGACY = "00000000-0000-4000-8000-000000000613"
+CORE_USER_ID = "00000000-0000-4000-8000-0000000000c2"
+CORE_EMAIL = "wellness-core-sync@test.dev"
 
 
 def free_port() -> int:
@@ -107,7 +110,7 @@ def local_rewrite(body: str) -> str:
     return re.sub(r"\bvector\b", "float8[]", body)
 
 
-def jwt(sub: str, expires_at: int) -> str:
+def jwt(sub: str, expires_at: int, email: str = "sync-race@test.dev") -> str:
     def part(value) -> str:
         raw = json.dumps(value, separators=(",", ":")).encode()
         return base64.urlsafe_b64encode(raw).decode().rstrip("=")
@@ -117,7 +120,7 @@ def jwt(sub: str, expires_at: int) -> str:
         "iss": "supabase-demo",
         "role": "authenticated",
         "sub": sub,
-        "email": "sync-race@test.dev",
+        "email": email,
         "iat": expires_at - 7200,
         "exp": expires_at,
     })
@@ -248,6 +251,177 @@ def race_actions(first, second):
         return a.result(), b.result()
 
 
+class CoreGateway(http.server.BaseHTTPRequestHandler):
+    """Supabase-shaped loopback gateway in front of bare PostgREST.
+
+    The public Wellness core correctly speaks Supabase's `/rest/v1` and
+    `/auth/v1` shapes. The disposable fixture exposes bare PostgREST, so this
+    adapter strips the REST prefix and answers only the synthetic sign-in and
+    renewal calls needed by the probe. Bearer-token authorization itself is
+    still enforced by PostgREST's real JWT verification.
+    """
+
+    postgrest_port = 0
+    drop_first_journal_sync = True
+    dropped_journal_sync = 0
+    user_id = CORE_USER_ID
+    email = CORE_EMAIL
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, _format, *args):
+        return
+
+    def do_GET(self):
+        self.handle_any()
+
+    def do_POST(self):
+        self.handle_any()
+
+    def do_PATCH(self):
+        self.handle_any()
+
+    def do_DELETE(self):
+        self.handle_any()
+
+    def answer_json(self, status: int, value):
+        raw = json.dumps(value, separators=(",", ":")).encode()
+        self.send_response(status)
+        self.send_header("content-type", "application/json")
+        self.send_header("content-length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def session_payload(self):
+        now = int(time.time())
+        return {
+            "access_token": jwt(self.user_id, now + 3600, self.email),
+            "refresh_token": "fixture-refresh",
+            "token_type": "bearer",
+            "expires_in": 3600,
+            "user": {"id": self.user_id, "email": self.email},
+        }
+
+    def handle_auth(self) -> bool:
+        def request_body() -> bytes:
+            length = int(self.headers.get("content-length") or 0)
+            return self.rfile.read(length) if length else b"{}"
+
+        if self.path.startswith("/auth/v1/verify") and self.command == "POST":
+            try:
+                payload = json.loads(request_body())
+            except json.JSONDecodeError:
+                payload = {}
+            if payload.get("email") != self.email or payload.get("token") != "123456":
+                self.answer_json(400, {"code": "otp_invalid", "message": "invalid code"})
+            else:
+                self.answer_json(200, self.session_payload())
+            return True
+        if self.path.startswith("/auth/v1/token") and self.command == "POST":
+            try:
+                payload = json.loads(request_body())
+            except json.JSONDecodeError:
+                payload = {}
+            if payload.get("refresh_token") != "fixture-refresh":
+                self.answer_json(400, {"code": "refresh_token_not_found", "message": "missing refresh token"})
+            else:
+                self.answer_json(200, self.session_payload())
+            return True
+        if self.path.startswith("/auth/v1/user") and self.command == "GET":
+            if not self.headers.get("authorization", "").startswith("Bearer "):
+                self.answer_json(401, {"code": "no_authorization", "message": "missing bearer token"})
+            else:
+                self.answer_json(200, {"id": self.user_id, "email": self.email})
+            return True
+        if self.path.startswith("/auth/v1/otp") and self.command == "POST":
+            self.answer_json(200, {})
+            return True
+        return False
+
+    def handle_any(self):
+        if self.handle_auth():
+            return
+        if self.path.startswith("/functions/v1/portal-embed") and self.command == "POST":
+            length = int(self.headers.get("content-length") or 0)
+            if length:
+                self.rfile.read(length)
+            self.answer_json(200, {})
+            return
+        prefix = "/rest/v1"
+        if not self.path.startswith(prefix + "/"):
+            self.answer_json(404, {"message": "not found"})
+            return
+        length = int(self.headers.get("content-length") or 0)
+        body = self.rfile.read(length) if length else None
+        target_path = self.path[len(prefix):]
+        headers = {}
+        for name in ("authorization", "content-type", "accept", "prefer"):
+            value = self.headers.get(name)
+            if value:
+                headers[name] = value
+        upstream = urllib.request.Request(
+            f"http://127.0.0.1:{self.postgrest_port}{target_path}",
+            data=body,
+            method=self.command,
+            headers=headers,
+        )
+        try:
+            with urllib.request.urlopen(upstream, timeout=20) as response:
+                raw = response.read()
+                status = response.status
+        except urllib.error.HTTPError as error:
+            raw = error.read()
+            status = error.code
+        except OSError as error:
+            self.answer_json(502, {"message": f"fixture upstream failure: {error}"})
+            return
+        if (
+            self.command == "POST"
+            and target_path.startswith("/rpc/portal_journal_sync_write")
+            and status == 200
+            and CoreGateway.drop_first_journal_sync
+        ):
+            # The server committed the write, but the caller never receives
+            # the response: the uncertainty a durable operation id exists for.
+            CoreGateway.drop_first_journal_sync = False
+            CoreGateway.dropped_journal_sync += 1
+            self.close_connection = True
+            return
+        self.send_response(status)
+        self.send_header("content-type", "application/json")
+        self.send_header("content-length", str(len(raw)))
+        self.end_headers()
+        try:
+            if raw:
+                self.wfile.write(raw)
+        except BrokenPipeError:
+            pass
+
+
+def core_gateway(postgrest_port: int):
+    CoreGateway.postgrest_port = postgrest_port
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), CoreGateway)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    return server
+
+
+def run_core_example(db_path: Path, mode: str, gateway_port: int, entry_id: str | None = None):
+    args = [
+        "cargo", "run", "-q", "--manifest-path", ROOT / "Cargo.toml",
+        "-p", "dutiva-core", "--example", "wellness-row-sync-probe",
+        "--features", "wellness", "--",
+        db_path, f"http://127.0.0.1:{gateway_port}", CORE_EMAIL, mode,
+    ]
+    if entry_id is not None:
+        args.append(entry_id)
+    probe = run(args)
+    lines = [line for line in probe.stdout.splitlines() if line.strip()]
+    try:
+        return json.loads(lines[-1])
+    except (IndexError, json.JSONDecodeError) as error:
+        raise RuntimeError(f"Wellness core probe gave no result object\n{probe.stdout}") from error
+
+
 def main():
     if not shutil.which("docker"):
         raise RuntimeError("docker is required for the disposable PostgreSQL/PostgREST containers")
@@ -290,6 +464,11 @@ def main():
                 psql(pg_port, "-f", target)
 
         psql(pg_port, "-f", TESTS / "journal_sync_race_setup.sql")
+        psql(pg_port, "-c", f"""
+insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values
+  ('{CORE_USER_ID}', '{CORE_EMAIL}', now(),
+   '{{"adult_declared":true,"adult_declaration_version":"2026-12-10"}}'::jsonb);
+""")
         rest_password = secrets.token_urlsafe(18)
         psql(pg_port, "-c", "\n".join([
             f"create role authenticator login password '{rest_password}' noinherit;",
@@ -589,11 +768,70 @@ create trigger test_tombstone_sync_pause
             ):
                 raise RuntimeError(f"never-present delete/create PostgREST ordering failed: {new_state}")
 
+            gateway = core_gateway(rest_port)
+            try:
+                gateway_port = gateway.server_address[1]
+                with tempfile.TemporaryDirectory(prefix="wellness-core-probe-") as core_dir:
+                    db_path = Path(core_dir) / "wellness.db"
+                    CoreGateway.drop_first_journal_sync = True
+                    CoreGateway.dropped_journal_sync = 0
+                    written = run_core_example(db_path, "write", gateway_port)
+                    if CoreGateway.dropped_journal_sync != 1:
+                        raise RuntimeError(
+                            "the committed first journal response was not dropped exactly once: "
+                            f"{CoreGateway.dropped_journal_sync}"
+                        )
+                    entry_id = written.get("entry_id")
+                    if not entry_id or written.get("synced_body") != "real public core journal round trip":
+                        raise RuntimeError(f"Wellness core write probe result failed: {written!r}")
+                    write_state = psql_scalar(
+                        pg_port,
+                        "select (select count(*) from public.portal_journal_entries "
+                        f"where id = '{entry_id}' and user_id = '{CORE_USER_ID}' "
+                        "and body = 'real public core journal round trip' and local_day is not null) || '|' || "
+                        "(select count(*) from public.portal_sync_tombstones "
+                        f"where user_id = '{CORE_USER_ID}' and row_id = '{entry_id}') || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and row_id = '{entry_id}')",
+                    )
+                    if write_state != "1|0|1":
+                        raise RuntimeError(f"Wellness core exact-retry write state failed: {write_state}")
+                    print(
+                        "wellness core write probe: "
+                        f"{json.dumps(written, sort_keys=True)} state={write_state}"
+                    )
+
+                    deleted = run_core_example(db_path, "delete", gateway_port, entry_id)
+                    if deleted.get("deleted_entry_id") != entry_id:
+                        raise RuntimeError(f"Wellness core delete probe result failed: {deleted!r}")
+                    delete_state = psql_scalar(
+                        pg_port,
+                        "select (select count(*) from public.portal_journal_entries "
+                        f"where id = '{entry_id}') || '|' || "
+                        "(select count(*) from public.portal_sync_tombstones "
+                        f"where user_id = '{CORE_USER_ID}' and coll = 'portal_journal_entries' and row_id = '{entry_id}') || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and row_id = '{entry_id}') || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and row_id = '{entry_id}' and result->>'deleted' = 'false') || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and row_id = '{entry_id}' and result->>'deleted' = 'true')",
+                    )
+                    if delete_state != "0|1|2|1|1":
+                        raise RuntimeError(f"Wellness core delete tombstone state failed: {delete_state}")
+                    print(
+                        "wellness core delete probe: "
+                        f"{json.dumps(deleted, sort_keys=True)} state={delete_state}"
+                    )
+            finally:
+                gateway.shutdown()
+                gateway.server_close()
+
             print(
                 "member-row sync PostgREST concurrency passed: "
                 "journal retry/key-conflict/device/delete races, legacy direct "
-                "delete ordering, never-present delete ordering, and record delete "
-                "race all server-ordered"
+                "delete ordering, never-present delete ordering, record delete "
+                "race, and the real public Wellness core upsert/delete round trip"
             )
         finally:
             docker("rm", "-f", rest_name, check=False)

@@ -764,7 +764,12 @@ After the guide, a Wellness sync sends and pulls, in order
   row back inside its own transaction. The server-ordered RPCs also
   serialize independent operations for the same member row before writing,
   covering the case where a delete reaches the server before that row is
-  present there at all.
+  present there at all. Live disposable PostgREST evidence also drives the
+  real public Wellness core itself: authenticated sign-in, a committed first
+  journal response lost before the client receives it, exact retry without a
+  second operation receipt, a non-null captured `local_day`, deletion after
+  reopening the encrypted local vault, and the final row/tombstone/receipt
+  state in PostgreSQL.
 - **Record items:** `portal_record_sync_write` admits the kind, name, note
   (stored as `detail.note`), optional date and Mira switch with a durable
   operation UUID. The server assigns `updated_at` and `sync_revision`; a

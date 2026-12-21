@@ -264,6 +264,24 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('clean python3 backends/invest/supabase/tests/internal_tier_postgrest.py', mode)
         self.assertIn('clean python3 backends/invest/supabase/tests/realized_export_postgrest_auth.py', mode)
 
+    def test_wellness_postgrest_entrypoint_executes_real_core_contract(self):
+        backend = (ROOT / 'tool' / 'backend_checks_local.sh').read_text()
+        harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'member_row_sync_postgrest.py').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_row_sync_probe.rs').read_text()
+        self.assertIn('clean python3 backends/wellness/supabase/tests/member_row_sync_postgrest.py', backend)
+        self.assertIn('class CoreGateway', harness)
+        self.assertIn('drop_first_journal_sync', harness)
+        self.assertIn('dropped_journal_sync != 1', harness)
+        self.assertIn('wellness-row-sync-probe', harness)
+        self.assertIn('"--features", "wellness"', harness)
+        self.assertIn('write_state != "1|0|1"', harness)
+        self.assertIn('delete_state != "0|1|2|1|1"', harness)
+        self.assertIn('real public Wellness core upsert/delete round trip', harness)
+        self.assertIn('wellness core write probe: ', harness)
+        self.assertIn('wellness core delete probe: ', harness)
+        self.assertIn('first sync after the dropped committed response', probe)
+        self.assertIn('deleted journal row survived resync', probe)
+
     def test_docker_postgres_readiness_requires_durable_sql(self):
         backend = (ROOT / 'tool' / 'backend_checks_local.sh').read_text()
         helper = (ROOT / 'tool' / 'wait_postgres.sh').read_text()
