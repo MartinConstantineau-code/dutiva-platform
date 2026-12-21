@@ -44,6 +44,16 @@ ROW_DELETE = "00000000-0000-4000-8000-000000000313"
 OP_RECORD_DELETE = "10000000-0000-4000-8000-0000000003c3"
 OP_RECORD_UPDATE = "10000000-0000-4000-8000-0000000003d3"
 ROW_RECORD = "00000000-0000-4000-8000-000000000413"
+OP_RECORD_COND_CREATE = "10000000-0000-4000-8000-0000000003a7"
+OP_RECORD_COND_UPDATE = "10000000-0000-4000-8000-0000000003b7"
+OP_RECORD_COND_STALE_UPDATE = "10000000-0000-4000-8000-0000000003c7"
+OP_RECORD_COND_UNKNOWN_BASE = "10000000-0000-4000-8000-0000000003d7"
+OP_RECORD_COND_STALE_DELETE = "10000000-0000-4000-8000-0000000003e7"
+OP_RECORD_COND_DELETE = "10000000-0000-4000-8000-0000000003f7"
+ROW_RECORD_COND = "00000000-0000-4000-8000-000000000414"
+OP_RECORD_CROSS_CREATE = "10000000-0000-4000-8000-0000000003a8"
+OP_RECORD_CROSS_UPDATE = "10000000-0000-4000-8000-0000000003b8"
+ROW_RECORD_CROSS = "00000000-0000-4000-8000-000000000415"
 OP_NEW_DELETE = "10000000-0000-4000-8000-0000000003e3"
 OP_NEW_CREATE = "10000000-0000-4000-8000-0000000003f3"
 ROW_NEW = "00000000-0000-4000-8000-000000000513"
@@ -239,6 +249,12 @@ def record_payload(operation: str, row: str, title: str, deleted=False):
         "p_created_at": "2026-01-01T00:00:00Z",
         "p_deleted": deleted,
     }
+
+
+def conditional_record_payload(operation: str, row: str, title: str, base_revision, deleted=False):
+    payload = record_payload(operation, row, title, deleted)
+    payload["p_base_revision"] = base_revision
+    return payload
 
 
 def deleted_refusal(result, expected: str) -> bool:
@@ -443,15 +459,29 @@ def run_core_example(db_path: Path, mode: str, gateway_port: int, *arguments: st
         raise RuntimeError(f"Wellness core probe gave no result object\n{probe.stdout}") from error
 
 
-def pull_core_entries(db_path: Path, gateway_port: int):
+def pull_core_result(db_path: Path, gateway_port: int):
     result = run_core_example(db_path, "pull", gateway_port)
     rows = result.get("entries")
-    if not isinstance(rows, list):
+    records = result.get("record_items")
+    if not isinstance(rows, list) or not isinstance(records, list):
         raise RuntimeError(f"Wellness core pull probe result failed: {result!r}")
     try:
-        return {row["id"]: row for row in rows}
+        return (
+            {row["id"]: row for row in rows},
+            {row["id"]: row for row in records},
+        )
     except (TypeError, KeyError) as error:
-        raise RuntimeError(f"Wellness core pull rows were malformed: {rows!r}") from error
+        raise RuntimeError(
+            f"Wellness core pull rows were malformed: {rows!r} {records!r}"
+        ) from error
+
+
+def pull_core_entries(db_path: Path, gateway_port: int):
+    return pull_core_result(db_path, gateway_port)[0]
+
+
+def pull_core_records(db_path: Path, gateway_port: int):
+    return pull_core_result(db_path, gateway_port)[1]
 
 
 def require_exact_core_entries(rows, expected_ids: set[str], context: str):
@@ -860,6 +890,188 @@ create trigger test_health_sync_pause
             ):
                 raise RuntimeError(f"record delete/update PostgREST atomicity failed: {record_state}")
 
+            record_cond_create = conditional_record_payload(
+                OP_RECORD_COND_CREATE, ROW_RECORD_COND, "conditional-record", None
+            )
+            record_create_result = rpc(
+                rest_port, token, "portal_record_sync_write", record_cond_create
+            )
+            if record_create_result[0] != 200:
+                raise RuntimeError(f"conditional record create failed: {record_create_result!r}")
+            record_create_revision = int(record_create_result[1]["revision"])
+            altered_record_conditional = conditional_record_payload(
+                OP_RECORD_COND_CREATE, ROW_RECORD_COND, "altered-conditional-record", None
+            )
+            altered_record_result = rpc(
+                rest_port, token, "portal_record_sync_write", altered_record_conditional
+            )
+            if not deleted_refusal(altered_record_result, "key_conflict"):
+                raise RuntimeError(
+                    "altered conditional record operation was not refused: "
+                    f"{altered_record_result!r}"
+                )
+            exact_record_conditional = rpc(
+                rest_port, token, "portal_record_sync_write", record_cond_create
+            )
+            if (
+                exact_record_conditional[0] != 200
+                or exact_record_conditional[1] != record_create_result[1]
+            ):
+                raise RuntimeError(
+                    "exact conditional record replay failed: "
+                    f"{exact_record_conditional!r} / {record_create_result!r}"
+                )
+
+            record_correct_update = conditional_record_payload(
+                OP_RECORD_COND_UPDATE,
+                ROW_RECORD_COND,
+                "conditional-record-update",
+                record_create_revision,
+            )
+            record_correct_update["p_mira_shared"] = True
+            record_update_result = rpc(
+                rest_port, token, "portal_record_sync_write", record_correct_update
+            )
+            if record_update_result[0] != 200:
+                raise RuntimeError(
+                    f"conditional correct-base record update failed: {record_update_result!r}"
+                )
+            record_update_revision = int(record_update_result[1]["revision"])
+            if record_update_revision <= record_create_revision:
+                raise RuntimeError(
+                    "conditional record update did not advance the server revision: "
+                    f"{record_update_result!r}"
+                )
+            record_stale_update = conditional_record_payload(
+                OP_RECORD_COND_STALE_UPDATE,
+                ROW_RECORD_COND,
+                "stale-record-update",
+                record_create_revision,
+            )
+            record_stale_update_result = rpc(
+                rest_port, token, "portal_record_sync_write", record_stale_update
+            )
+            if not deleted_refusal(record_stale_update_result, "sync_conflict"):
+                raise RuntimeError(
+                    f"stale record update was not refused: {record_stale_update_result!r}"
+                )
+            record_unknown_base = conditional_record_payload(
+                OP_RECORD_COND_UNKNOWN_BASE,
+                ROW_RECORD_COND,
+                "unknown-base-record-update",
+                record_update_revision + 100,
+            )
+            record_unknown_base_result = rpc(
+                rest_port, token, "portal_record_sync_write", record_unknown_base
+            )
+            if not deleted_refusal(record_unknown_base_result, "sync_conflict"):
+                raise RuntimeError(
+                    "unknown-base record update was not refused: "
+                    f"{record_unknown_base_result!r}"
+                )
+            record_stale_delete = conditional_record_payload(
+                OP_RECORD_COND_STALE_DELETE,
+                ROW_RECORD_COND,
+                "conditional-record-update",
+                record_create_revision,
+                deleted=True,
+            )
+            record_stale_delete_result = rpc(
+                rest_port, token, "portal_record_sync_write", record_stale_delete
+            )
+            if not deleted_refusal(record_stale_delete_result, "sync_conflict"):
+                raise RuntimeError(
+                    f"stale record delete was not refused: {record_stale_delete_result!r}"
+                )
+            record_altered_base_only = dict(record_correct_update)
+            record_altered_base_only["p_base_revision"] = record_update_revision
+            record_altered_base_result = rpc(
+                rest_port, token, "portal_record_sync_write", record_altered_base_only
+            )
+            if not deleted_refusal(record_altered_base_result, "key_conflict"):
+                raise RuntimeError(
+                    "base-only altered record operation reuse was not refused: "
+                    f"{record_altered_base_result!r}"
+                )
+            record_correct_delete = conditional_record_payload(
+                OP_RECORD_COND_DELETE,
+                ROW_RECORD_COND,
+                "conditional-record-update",
+                record_update_revision,
+                deleted=True,
+            )
+            record_delete_result = rpc(
+                rest_port, token, "portal_record_sync_write", record_correct_delete
+            )
+            if record_delete_result[0] != 200:
+                raise RuntimeError(
+                    f"conditional correct-base record delete failed: {record_delete_result!r}"
+                )
+            record_conditional_state = psql_scalar(
+                pg_port,
+                "select (select count(*) from public.portal_health_items "
+                f"where user_id = '{USER_ID}' and id = '{ROW_RECORD_COND}') || '|' || "
+                "(select count(*) from public.portal_sync_tombstones "
+                f"where user_id = '{USER_ID}' and coll = 'portal_health_items' "
+                f"and row_id = '{ROW_RECORD_COND}') || '|' || "
+                "(select count(*) from public.portal_member_sync_operations "
+                f"where user_id = '{USER_ID}' and coll = 'portal_health_items' "
+                f"and row_id = '{ROW_RECORD_COND}')",
+            )
+            if record_conditional_state != "0|1|3":
+                raise RuntimeError(
+                    "conditional record row/tombstone/receipt state failed: "
+                    f"{record_conditional_state}"
+                )
+
+            record_cross_create = record_payload(
+                OP_RECORD_CROSS_CREATE, ROW_RECORD_CROSS, "legacy-record-create"
+            )
+            record_cross_create_result = rpc(
+                rest_port, token, "portal_record_sync_write", record_cross_create
+            )
+            if record_cross_create_result[0] != 200:
+                raise RuntimeError(f"legacy record create failed: {record_cross_create_result!r}")
+            upgraded_record_create_retry = dict(record_cross_create)
+            upgraded_record_create_retry["p_base_revision"] = None
+            upgraded_record_create_result = rpc(
+                rest_port, token, "portal_record_sync_write", upgraded_record_create_retry
+            )
+            if (
+                upgraded_record_create_result[0] != 200
+                or upgraded_record_create_result[1] != record_cross_create_result[1]
+            ):
+                raise RuntimeError(
+                    "upgraded exact retry did not replay the legacy record create receipt: "
+                    f"{upgraded_record_create_result!r} / {record_cross_create_result!r}"
+                )
+            record_cross_update = record_payload(
+                OP_RECORD_CROSS_UPDATE, ROW_RECORD_CROSS, "legacy-record-update"
+            )
+            record_cross_update_result = rpc(
+                rest_port, token, "portal_record_sync_write", record_cross_update
+            )
+            if record_cross_update_result[0] != 200:
+                raise RuntimeError(f"legacy record update failed: {record_cross_update_result!r}")
+            upgraded_record_update_retry = dict(record_cross_update)
+            upgraded_record_update_retry["p_base_revision"] = int(
+                record_cross_create_result[1]["revision"]
+            )
+            upgraded_record_update_result = rpc(
+                rest_port, token, "portal_record_sync_write", upgraded_record_update_retry
+            )
+            if (
+                upgraded_record_update_result[0] != 200
+                or upgraded_record_update_result[1] != record_cross_update_result[1]
+            ):
+                raise RuntimeError(
+                    "upgraded exact retry did not replay the legacy record update receipt: "
+                    f"{upgraded_record_update_result!r} / {record_cross_update_result!r}"
+                )
+            print(
+                f"wellness conditional record write/delete evidence: state={record_conditional_state}"
+            )
+
             # Legacy clients can still write the table directly during cutover.
             # They do not take the RPC admission lock, so race a real PostgREST
             # merge-upsert against a real table DELETE. The table AFTER trigger
@@ -1235,6 +1447,84 @@ create trigger test_tombstone_sync_pause
                         )
                         + f" state={conflict_state}"
                     )
+
+                    record_base_title = "shared base record"
+                    record_created = run_core_example(
+                        gamma_db, "record-add", gateway_port, record_base_title
+                    )
+                    record_id = record_created.get("record_item_id")
+                    if not record_id or record_created.get("pending_after_sync"):
+                        raise RuntimeError(f"shared record create failed: {record_created!r}")
+                    delta_record_created = pull_core_records(delta_db, gateway_port)
+                    delta_record = delta_record_created.get(record_id)
+                    if (
+                        delta_record is None
+                        or delta_record.get("mira_shared")
+                        or delta_record.get("pending_sync")
+                    ):
+                        raise RuntimeError(
+                            "shared record did not converge to the second device: "
+                            f"{delta_record_created!r}"
+                        )
+
+                    gamma_share = run_core_example(
+                        gamma_db, "record-share", gateway_port, record_id
+                    )
+                    delta_delete = run_core_example(
+                        delta_db, "record-delete", gateway_port, record_id
+                    )
+                    if (
+                        gamma_share.get("shared_record_item_id") != record_id
+                        or delta_delete.get("deleted_record_item_id") != record_id
+                    ):
+                        raise RuntimeError(
+                            "same-row record mutation staging failed: "
+                            f"{gamma_share!r} {delta_delete!r}"
+                        )
+                    gamma_after_share = pull_core_records(gamma_db, gateway_port)
+                    delta_after_delete = pull_core_records(delta_db, gateway_port)
+                    gamma_record_final = pull_core_records(gamma_db, gateway_port)
+                    gamma_shared = gamma_after_share.get(record_id, {})
+                    gamma_final_row = gamma_record_final.get(record_id, {})
+                    if (
+                        gamma_shared.get("mira_shared") is not True
+                        or gamma_shared.get("pending_sync")
+                        or gamma_final_row.get("mira_shared") is not True
+                        or gamma_final_row.get("pending_sync")
+                    ):
+                        raise RuntimeError(
+                            "the first admitted same-row record share did not remain authoritative: "
+                            f"{gamma_after_share!r} {gamma_record_final!r}"
+                        )
+                    record_conflict_state = psql_scalar(
+                        pg_port,
+                        "select (select count(*) from public.portal_health_items "
+                        f"where user_id = '{CORE_USER_ID}' and id = '{record_id}' "
+                        "and mira_shared) || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and coll = 'portal_health_items' "
+                        f"and row_id = '{record_id}') || '|' || "
+                        "(select count(*) from public.portal_sync_tombstones "
+                        f"where user_id = '{CORE_USER_ID}' and coll = 'portal_health_items' "
+                        f"and row_id = '{record_id}')",
+                    )
+                    if record_conflict_state != "1|2|0":
+                        raise RuntimeError(
+                            "same-row stale record delete was not rejected as a conflict: "
+                            f"{record_conflict_state}; delta rows {delta_after_delete!r}"
+                        )
+                    print(
+                        "wellness core same-row record conflict probe: "
+                        + json.dumps(
+                            {
+                                "item_id": record_id,
+                                "authoritative_shared": True,
+                                "stale_delete_rejected": True,
+                            },
+                            sort_keys=True,
+                        )
+                        + f" state={record_conflict_state}"
+                    )
             finally:
                 gateway.shutdown()
                 gateway.server_close()
@@ -1243,9 +1533,9 @@ create trigger test_tombstone_sync_pause
                 "member-row sync PostgREST concurrency passed: "
                 "journal retry/key-conflict/device/delete races, legacy direct "
                 "delete ordering, never-present delete ordering, record delete "
-                "race, conditional journal write/delete/clock-skew evidence, "
-                "the real public Wellness core upsert/delete round trip, "
-                "and multi-device convergence. It also proves same-row conflict preservation"
+                "race, conditional journal and record write evidence, "
+                "clock-skew evidence, the real public Wellness core upsert/delete round trip, "
+                "and multi-device convergence. It also proves same-row conflict preservation for journal and record rows"
             )
         finally:
             docker("rm", "-f", rest_name, check=False)

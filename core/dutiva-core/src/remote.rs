@@ -1033,7 +1033,11 @@ pub trait Remote: Send + Sync {
     /// # Errors
     /// See the trait's error contract.
     #[cfg(feature = "journal")]
-    fn push_record_item(&self, access_token: &str, item: &crate::record::RecordPush) -> Result<()> {
+    fn push_record_item(
+        &self,
+        access_token: &str,
+        item: &crate::record::RecordPush,
+    ) -> Result<i64> {
         let _ = (access_token, item);
         Err(crate::CoreError::Offline)
     }

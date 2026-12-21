@@ -978,7 +978,9 @@ mod tests {
         record_drop_response: Mutex<bool>,
         /// Durable record operation receipts and delete-final tombstones.
         #[cfg(feature = "journal")]
-        record_ops: Mutex<std::collections::BTreeSet<String>>,
+        record_ops: Mutex<std::collections::BTreeMap<String, i64>>,
+        #[cfg(feature = "journal")]
+        record_revisions: Mutex<std::collections::BTreeMap<String, i64>>,
         #[cfg(feature = "journal")]
         record_tombs: Mutex<std::collections::BTreeSet<String>>,
         #[cfg(feature = "journal")]
@@ -2302,30 +2304,48 @@ mod tests {
         }
 
         #[cfg(feature = "journal")]
-        fn push_record_item(&self, _: &str, i: &crate::record::RecordPush) -> Result<()> {
+        fn push_record_item(&self, _: &str, i: &crate::record::RecordPush) -> Result<i64> {
             let mut rows = self.0.record.lock().unwrap();
+            let mut revisions = self.0.record_revisions.lock().unwrap();
+            let mut tombs = self.0.record_tombs.lock().unwrap();
+            let mut ops = self.0.record_ops.lock().unwrap();
             let drop_response =
                 std::mem::replace(&mut *self.0.record_drop_response.lock().unwrap(), false);
             let applied =
                 (|rows: &mut std::collections::BTreeMap<String, crate::record::RecordPush>| {
-                    if self.0.record_ops.lock().unwrap().contains(&i.operation_id) {
-                        return Ok(());
+                    if let Some(revision) = ops.get(&i.operation_id) {
+                        return Ok(*revision);
                     }
+                    let current = revisions.get(&i.id).copied();
                     if i.deleted {
-                        rows.remove(&i.id);
-                        self.0.record_tombs.lock().unwrap().insert(i.id.clone());
-                    } else {
-                        if self.0.record_tombs.lock().unwrap().contains(&i.id) {
-                            return Err(CoreError::Rejected("member_row_deleted".into()));
+                        if current.is_some() && i.base_revision != current {
+                            return Err(CoreError::Rejected("sync_conflict".into()));
                         }
-                        rows.insert(i.id.clone(), i.clone());
+                        if current.is_none() && i.base_revision.is_some() && !tombs.contains(&i.id)
+                        {
+                            return Err(CoreError::Rejected("sync_conflict".into()));
+                        }
+                        rows.remove(&i.id);
+                        tombs.insert(i.id.clone());
+                        let revision = current.unwrap_or(0) + 1;
+                        revisions.insert(i.id.clone(), revision);
+                        ops.insert(i.operation_id.clone(), revision);
+                        return Ok(revision);
                     }
-                    self.0
-                        .record_ops
-                        .lock()
-                        .unwrap()
-                        .insert(i.operation_id.clone());
-                    Ok(())
+                    if tombs.contains(&i.id) {
+                        return Err(CoreError::Rejected("member_row_deleted".into()));
+                    }
+                    if current.is_some() && i.base_revision != current {
+                        return Err(CoreError::Rejected("sync_conflict".into()));
+                    }
+                    if current.is_none() && i.base_revision.is_some() {
+                        return Err(CoreError::Rejected("sync_conflict".into()));
+                    }
+                    rows.insert(i.id.clone(), i.clone());
+                    let revision = current.unwrap_or(0) + 1;
+                    revisions.insert(i.id.clone(), revision);
+                    ops.insert(i.operation_id.clone(), revision);
+                    Ok(revision)
                 })(&mut rows);
             if applied.is_ok() && drop_response {
                 return Err(CoreError::Offline);
@@ -2349,6 +2369,14 @@ mod tests {
                     occurred_on: i.occurred_on.clone(),
                     mira_shared: i.mira_shared,
                     created_at: i.created_at.clone(),
+                    sync_revision: self
+                        .0
+                        .record_revisions
+                        .lock()
+                        .unwrap()
+                        .get(&i.id)
+                        .copied()
+                        .unwrap_or(0),
                 })
                 .collect())
         }
@@ -5511,6 +5539,195 @@ mod tests {
             "the retried original record admission must not apply again after the delete"
         );
         assert_eq!(phone.wellness().record_items().unwrap(), Vec::new());
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_stale_record_delete_is_refused_without_overwriting_the_shared_row() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let item = phone
+            .wellness()
+            .add_record_item("medication", "Vitamin D", None, None)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        phone.wellness().share_record_item(&item, true).unwrap();
+        laptop.wellness().remove_record_item(&item).unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        assert!(fake.record.lock().unwrap()[&item].mira_shared);
+        assert!(!fake.record_tombs.lock().unwrap().contains(&item));
+        assert_eq!(fake.record_ops.lock().unwrap().len(), 2);
+        let (error, base, deleted): (Option<String>, Option<i64>, bool) = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT error, server_revision, deleted FROM record_items WHERE id = ?1",
+                    [&item],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(error.as_deref(), Some("sync_conflict"));
+        assert_eq!(base, Some(1));
+        assert!(deleted);
+        assert!(
+            !laptop
+                .wellness()
+                .record_items()
+                .unwrap()
+                .iter()
+                .any(|row| row.id == item)
+        );
+
+        phone.sync().unwrap();
+        let row = phone
+            .wellness()
+            .record_items()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == item)
+            .unwrap();
+        assert!(row.mira_shared);
+        assert!(!row.pending_sync);
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_refused_record_share_remains_visibly_pending() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let item = phone
+            .wellness()
+            .add_record_item("medication", "Vitamin D", None, None)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        laptop.wellness().share_record_item(&item, true).unwrap();
+        laptop.sync().unwrap();
+        phone.wellness().share_record_item(&item, true).unwrap();
+        phone.sync().unwrap();
+
+        let row = phone
+            .wellness()
+            .record_items()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == item)
+            .unwrap();
+        assert!(row.mira_shared);
+        assert!(row.pending_sync);
+        let error: Option<String> = {
+            let store = phone.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT error FROM record_items WHERE id = ?1",
+                    [&item],
+                    |row| row.get(0),
+                )
+                .unwrap()
+        };
+        assert_eq!(error.as_deref(), Some("sync_conflict"));
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_held_record_event_keeps_its_base_when_milestones_are_closed() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let event = phone
+            .wellness()
+            .add_record_item("event", "Surgery", None, None)
+            .unwrap();
+        phone.wellness().share_record_item(&event, true).unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        phone.set_journey_privacy("milestones", false).unwrap();
+        laptop.wellness().share_record_item(&event, false).unwrap();
+        laptop.sync().unwrap();
+        phone.wellness().share_record_item(&event, true).unwrap();
+        phone.sync().unwrap();
+
+        let row = phone
+            .wellness()
+            .record_items()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == event)
+            .unwrap();
+        assert!(row.mira_shared);
+        assert!(row.pending_sync);
+        let (error, base): (Option<String>, Option<i64>) = {
+            let store = phone.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT error, server_revision FROM record_items WHERE id = ?1",
+                    [&event],
+                    |row| Ok((row.get(0)?, row.get(1)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(error.as_deref(), Some("sync_conflict"));
+        assert_eq!(base, Some(1));
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_clean_legacy_record_row_reconciles_its_server_revision_on_pull() {
+        let fake = Fake::new();
+        let device = wellness_device(&fake);
+        let item = device
+            .wellness()
+            .add_record_item("medication", "Vitamin D", None, None)
+            .unwrap();
+        device.sync().unwrap();
+        {
+            let store = device.store.lock().unwrap();
+            store
+                .conn
+                .execute(
+                    "UPDATE record_items SET server_revision = NULL WHERE id = ?1",
+                    [&item],
+                )
+                .unwrap();
+        }
+        device.sync().unwrap();
+        let base: Option<i64> = {
+            let store = device.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT server_revision FROM record_items WHERE id = ?1",
+                    [&item],
+                    |row| row.get(0),
+                )
+                .unwrap()
+        };
+        assert_eq!(base, Some(1));
+
+        device.wellness().share_record_item(&item, true).unwrap();
+        device.sync().unwrap();
+        assert!(fake.record.lock().unwrap()[&item].mira_shared);
+        let row = device
+            .wellness()
+            .record_items()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == item)
+            .unwrap();
+        assert!(row.mira_shared);
+        assert!(!row.pending_sync);
     }
 
     #[cfg(feature = "journal")]

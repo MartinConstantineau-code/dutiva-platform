@@ -2535,7 +2535,7 @@ impl Remote for Supabase {
     }
 
     #[cfg(feature = "journal")]
-    fn push_record_item(&self, access_token: &str, i: &crate::record::RecordPush) -> Result<()> {
+    fn push_record_item(&self, access_token: &str, i: &crate::record::RecordPush) -> Result<i64> {
         let (status, body) = self.write(
             false,
             "/rest/v1/rpc/portal_record_sync_write",
@@ -2550,17 +2550,21 @@ impl Remote for Supabase {
                 "p_mira_shared": i.mira_shared,
                 "p_created_at": i.created_at,
                 "p_deleted": i.deleted,
+                "p_base_revision": i.base_revision,
             }),
             None,
         )?;
-        write_status_any(status, &body)
+        write_status_any(status, &body)?;
+        body["revision"]
+            .as_i64()
+            .ok_or_else(|| CoreError::Server("bad_response".into()))
     }
 
     #[cfg(feature = "journal")]
     fn fetch_record(&self, access_token: &str) -> Result<Vec<crate::record::ServerRecordItem>> {
         self.get(
             "/rest/v1/portal_health_items?select=id,kind,title,detail,occurred_on,mira_shared,\
-             created_at&order=created_at.desc",
+             created_at,sync_revision&order=created_at.desc",
             access_token,
         )
     }

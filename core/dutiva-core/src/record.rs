@@ -51,6 +51,10 @@ pub struct RecordPush {
     pub created_at: String,
     /// Durable idempotence identity for this exact revision.
     pub operation_id: String,
+    /// The authoritative server revision this write is based on. `None`
+    /// means no server base is known: either a genuinely new row or a row
+    /// written before this metadata existed.
+    pub base_revision: Option<i64>,
     /// Removed: the server drops it.
     pub deleted: bool,
 }
@@ -75,6 +79,8 @@ pub struct ServerRecordItem {
     pub mira_shared: bool,
     /// RFC 3339.
     pub created_at: String,
+    /// The server-issued admission revision.
+    pub sync_revision: i64,
 }
 
 struct Queued<T> {
@@ -98,7 +104,7 @@ impl Store {
         self.conn
             .prepare(
                 "SELECT id, kind, title, note, occurred_on, mira_shared, created_at,
-                        revision > sent AND error IS NULL
+                        revision > sent OR error IS NOT NULL
                  FROM record_items WHERE deleted = 0 ORDER BY created_at DESC, id",
             )?
             .query_map([], |r| {
@@ -150,7 +156,7 @@ impl Store {
         self.conn
             .prepare(
                 "SELECT revision, id, kind, title, note, occurred_on, mira_shared, created_at,
-                        sync_op_id, deleted
+                        sync_op_id, deleted, server_revision
                  FROM record_items WHERE revision > sent AND error IS NULL
                  ORDER BY created_at, id",
             )?
@@ -168,6 +174,7 @@ impl Store {
                         mira_shared: shared && (kind != "event" || milestones),
                         created_at: r.get(7)?,
                         operation_id: r.get(8)?,
+                        base_revision: r.get(10)?,
                         deleted: r.get(9)?,
                     },
                 })
@@ -176,12 +183,19 @@ impl Store {
             .map_err(Into::into)
     }
 
-    fn item_sent(&self, id: &str, revision: i64, error: Option<&str>) -> Result<()> {
+    fn item_sent(
+        &self,
+        id: &str,
+        revision: i64,
+        error: Option<&str>,
+        server_revision: Option<i64>,
+    ) -> Result<()> {
         self.conn.execute(
             "UPDATE record_items SET sent = max(sent, ?2),
-               error = CASE WHEN revision = ?2 THEN ?3 ELSE error END
+               error = CASE WHEN revision = ?2 THEN ?3 ELSE error END,
+               server_revision = CASE WHEN ?4 IS NOT NULL THEN ?4 ELSE server_revision END
              WHERE id = ?1",
-            params![id, revision, error],
+            params![id, revision, error, server_revision],
         )?;
         self.conn.execute(
             "DELETE FROM record_items WHERE id = ?1 AND deleted = 1
@@ -224,19 +238,45 @@ impl Store {
             if !milestones && i.kind == "event" {
                 tx.execute(
                     "INSERT INTO record_items
-                       (id, kind, title, note, occurred_on, mira_shared, created_at)
-                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
-                     ON CONFLICT (id) DO UPDATE SET title = excluded.title,
-                       note = excluded.note, occurred_on = excluded.occurred_on,
-                       created_at = excluded.created_at",
-                    params![i.id, i.kind, title, note, day, i.mira_shared, i.created_at],
+                       (id, kind, title, note, occurred_on, mira_shared, created_at, server_revision)
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+                     ON CONFLICT (id) DO UPDATE SET
+                       title = CASE WHEN revision > sent OR error IS NOT NULL THEN title
+                                    ELSE excluded.title END,
+                       note = CASE WHEN revision > sent OR error IS NOT NULL THEN note
+                                   ELSE excluded.note END,
+                       occurred_on = CASE WHEN revision > sent OR error IS NOT NULL THEN occurred_on
+                                          ELSE excluded.occurred_on END,
+                       created_at = CASE WHEN revision > sent OR error IS NOT NULL THEN created_at
+                                         ELSE excluded.created_at END,
+                       server_revision = CASE WHEN revision > sent OR error IS NOT NULL THEN server_revision
+                                              ELSE excluded.server_revision END",
+                    params![
+                        i.id,
+                        i.kind,
+                        title,
+                        note,
+                        day,
+                        i.mira_shared,
+                        i.created_at,
+                        i.sync_revision
+                    ],
                 )?;
             } else {
                 tx.execute(
                     "INSERT INTO record_items
-                       (id, kind, title, note, occurred_on, mira_shared, created_at)
-                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ON CONFLICT (id) DO NOTHING",
-                    params![i.id, i.kind, title, note, day, i.mira_shared, i.created_at],
+                       (id, kind, title, note, occurred_on, mira_shared, created_at, server_revision)
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) ON CONFLICT (id) DO NOTHING",
+                    params![
+                        i.id,
+                        i.kind,
+                        title,
+                        note,
+                        day,
+                        i.mira_shared,
+                        i.created_at,
+                        i.sync_revision
+                    ],
                 )?;
             }
         }
@@ -342,9 +382,24 @@ impl WellnessCoreRef<'_> {
         // Bound first: the store's lock is released before each push.
         let items = self.db().queued_items()?;
         for q in items {
-            let sent = self.with_renewal(session, |t| self.remote.push_record_item(t, &q.item))?;
-            self.db()
-                .item_sent(&q.item.id, q.revision, sent.as_deref())?;
+            let sent = match self.remote.push_record_item(&session.access_token, &q.item) {
+                Err(CoreError::SignedOut) => {
+                    *session = self.renew(session)?;
+                    self.remote.push_record_item(&session.access_token, &q.item)
+                }
+                other => other,
+            };
+            match sent {
+                Ok(server_revision) => {
+                    self.db()
+                        .item_sent(&q.item.id, q.revision, None, Some(server_revision))?;
+                }
+                Err(CoreError::Rejected(code)) => {
+                    self.db()
+                        .item_sent(&q.item.id, q.revision, Some(&code), None)?;
+                }
+                Err(error) => return Err(error),
+            }
         }
         let items = match self.remote.fetch_record(&session.access_token) {
             Err(CoreError::SignedOut) => {

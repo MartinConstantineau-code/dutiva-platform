@@ -21,6 +21,17 @@ fn row_state(
     Ok((row.body, row.pending_sync))
 }
 
+fn record_state(core: &WellnessCore, item_id: &str) -> Result<(bool, bool), Box<dyn Error>> {
+    let row = core
+        .record_items()?
+        .into_iter()
+        .find(|row| row.id == item_id);
+    Ok(match row {
+        Some(row) => (row.mira_shared, row.pending_sync),
+        None => (false, false),
+    })
+}
+
 fn write_mode(core: &WellnessCore, email: &str) -> Result<(), Box<dyn Error>> {
     core.verify_code(email, "123456")?;
     let body = "real public core journal round trip";
@@ -48,6 +59,95 @@ fn write_mode(core: &WellnessCore, email: &str) -> Result<(), Box<dyn Error>> {
             "synced_body": row_body,
             "pending_after_retry": pending_sync,
         })
+    );
+    Ok(())
+}
+
+fn record_add_mode(core: &WellnessCore, email: &str, title: &str) -> Result<(), Box<dyn Error>> {
+    core.verify_code(email, "123456")?;
+    let item_id = core.add_record_item("medication", title, None, None)?;
+    core.sync()?;
+    let (shared, pending) = record_state(core, &item_id)?;
+    if shared || pending {
+        return Err(
+            format!("synced record state was wrong: shared={shared} pending={pending}").into(),
+        );
+    }
+    println!(
+        "{}",
+        serde_json::json!({
+            "record_item_id": item_id,
+            "synced_shared": shared,
+            "pending_after_sync": pending,
+        })
+    );
+    Ok(())
+}
+
+fn record_share_mode(core: &WellnessCore, item_id: &str) -> Result<(), Box<dyn Error>> {
+    core.share_record_item(item_id, true)?;
+    let (shared, pending) = record_state(core, item_id)?;
+    if !shared || !pending {
+        return Err(format!(
+            "staged record share state was wrong: shared={shared} pending={pending}"
+        )
+        .into());
+    }
+    println!(
+        "{}",
+        serde_json::json!({
+            "shared_record_item_id": item_id,
+            "pending_after_share": pending,
+        })
+    );
+    Ok(())
+}
+
+fn record_delete_mode(core: &WellnessCore, item_id: &str) -> Result<(), Box<dyn Error>> {
+    core.remove_record_item(item_id)?;
+    if core.record_items()?.iter().any(|row| row.id == item_id) {
+        return Err("staged record delete remained visible before sync".into());
+    }
+    println!(
+        "{}",
+        serde_json::json!({
+            "deleted_record_item_id": item_id,
+            "hidden_after_local_delete": true,
+        })
+    );
+    Ok(())
+}
+
+fn pull_mode(core: &WellnessCore, email: &str) -> Result<(), Box<dyn Error>> {
+    if core.signed_in_email()?.is_none() {
+        core.verify_code(email, "123456")?;
+    }
+    core.sync()?;
+    let entries = core
+        .journal_entries()?
+        .iter()
+        .map(|row| {
+            serde_json::json!({
+                "id": row.id.clone(),
+                "body": row.body.clone(),
+                "pending_sync": row.pending_sync,
+            })
+        })
+        .collect::<Vec<_>>();
+    let record_items = core
+        .record_items()?
+        .iter()
+        .map(|row| {
+            serde_json::json!({
+                "id": row.id.clone(),
+                "mira_shared": row.mira_shared,
+                "pending_sync": row.pending_sync,
+            })
+        })
+        .collect::<Vec<_>>();
+    println!(
+        "{}",
+        serde_json::json!({ "entries": entries, "record_items": record_items })
     );
     Ok(())
 }
@@ -115,24 +215,20 @@ fn main() -> Result<(), Box<dyn Error>> {
                 })
             );
         }
-        "pull" => {
-            if core.signed_in_email()?.is_none() {
-                core.verify_code(&email, "123456")?;
-            }
-            core.sync()?;
-            let entries = core
-                .journal_entries()?
-                .iter()
-                .map(|row| {
-                    serde_json::json!({
-                        "id": row.id.clone(),
-                        "body": row.body.clone(),
-                        "pending_sync": row.pending_sync,
-                    })
-                })
-                .collect::<Vec<_>>();
-            println!("{}", serde_json::json!({ "entries": entries }));
+
+        "record-add" => {
+            let title = args.next().ok_or("record title missing")?;
+            record_add_mode(&core, &email, &title)?;
         }
+        "record-share" => {
+            let item_id = args.next().ok_or("record item id missing")?;
+            record_share_mode(&core, &item_id)?;
+        }
+        "record-delete" => {
+            let item_id = args.next().ok_or("record item id missing")?;
+            record_delete_mode(&core, &item_id)?;
+        }
+        "pull" => pull_mode(&core, &email)?,
         other => return Err(format!("unknown probe mode {other}").into()),
     }
     Ok(())

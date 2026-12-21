@@ -805,9 +805,30 @@ After the guide, a Wellness sync sends and pulls, in order
   decision still outside this validation, not a policy invented here.
 - **Record items:** `portal_record_sync_write` admits the kind, name, note
   (stored as `detail.note`), optional date and Mira switch with a durable
-  operation UUID. The server assigns `updated_at` and `sync_revision`; a
-  delete is final and late retries return only their original receipt.
-  Pull: every item.
+  operation UUID. The server assigns `updated_at` and `sync_revision`; device
+  clocks are never compared. The conditional form carries the authoritative
+  `sync_revision` the local write was based on: creating a genuinely new row
+  has no base, while changing or deleting a row the server already holds must
+  match its current revision. A stale base is `sync_conflict` and writes
+  nothing; the device keeps its local mutation held rather than silently
+  overwriting the first admitted write or presenting it as synced.
+  Successful admission returns the new server revision, and the encrypted
+  local vault stores it beside the row. A delete is final: the same
+  admission writes the server tombstone, and late retries return only their
+  original receipt. New receipt fingerprints include the base revision;
+  an otherwise identical upgraded retry may replay a pre-conditional legacy
+  receipt, while changing only the base on a new conditional receipt remains
+  `key_conflict`. Live disposable evidence has two encrypted device vaults
+  change one already-synced record offline in different ways: the first
+  admitted share remains authoritative, the stale delete is rejected, and
+  PostgreSQL keeps exactly the shared row plus the two successful mutation
+  receipts. Pull: every item.
+
+  During the client cutover the nine-argument legacy record RPC remains
+  admitted with its historic unconditional behavior. That compatibility
+  window cannot itself provide same-row conflict safety; retiring it or
+  otherwise hardening old-client/direct-write admission is a rollout
+  decision still outside this validation, not a policy invented here.
 
 Each is queued by revision; a refusal is kept on the device, and what the
 device still holds is never overwritten by the pull. Journal pages, record
