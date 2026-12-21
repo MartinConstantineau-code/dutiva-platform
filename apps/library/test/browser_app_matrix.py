@@ -180,6 +180,41 @@ def assert_chromium_keyboard_copy_text(case, page, text):
     case.assertEqual(page.evaluate("navigator.clipboard.readText()"), text + "\n")
 
 
+def assert_chromium_pointer_copy_text(case, page, text):
+    locator = page.get_by_text(text)
+    previous = None
+    box = None
+    for _ in range(20):
+        box = locator.bounding_box()
+        case.assertIsNotNone(box)
+        if previous is not None and all(
+            abs(box[key] - previous[key]) < 0.25 for key in ("x", "y", "width", "height")
+        ):
+            break
+        previous = box
+        page.wait_for_timeout(100)
+    else:
+        case.fail("plaintext semantics box did not settle before the pointer-copy drill")
+
+    page.evaluate("navigator.clipboard.writeText('')")
+    # Flutter's browser semantics box is vertically taller than the painted
+    # glyph line. Aim at the glyph line itself: starting in the box's padded
+    # centre can focus the selection surface without selecting text.
+    y = box["y"] + min(12, box["height"] / 2)
+    start_x = box["x"] + 1
+    end_x = box["x"] + box["width"] - 1
+    page.mouse.move(start_x, y)
+    page.mouse.down()
+    for step in range(1, 17):
+        page.mouse.move(start_x + (end_x - start_x) * step / 16, y)
+        page.wait_for_timeout(20)
+    page.mouse.up()
+    page.wait_for_timeout(300)
+    page.keyboard.press("Control+c")
+    page.wait_for_timeout(250)
+    case.assertEqual(page.evaluate("navigator.clipboard.readText()"), text)
+
+
 def assert_chromium_accessibility_text(case, page, text):
     session = page.context.new_cdp_session(page)
     try:
@@ -376,6 +411,7 @@ class LibraryBrowserMatrixTests(unittest.TestCase):
                 if browser_name == "chromium":
                     assert_chromium_accessibility_text(self, page, PLAINTEXT)
                     assert_chromium_keyboard_copy_text(self, page, PLAINTEXT)
+                    assert_chromium_pointer_copy_text(self, page, PLAINTEXT)
                 entries = opfs_scan(page)
                 self.assertFalse(any(row["plaintext"] for row in entries), entries)
 

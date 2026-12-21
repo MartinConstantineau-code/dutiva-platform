@@ -461,7 +461,8 @@ activation, the exact recovery code exposed in browser semantic text and
 Chromium's accessibility tree after the explicit Copy action, importing a
 text file, its detail facts exposed the same way, opening it with plaintext
 exposed in browser semantic text in every engine and in Chromium's
-accessibility tree, Chromium keyboard copy of that plaintext, ciphertext-only
+accessibility tree, Chromium keyboard copy of that plaintext, Chromium
+pointer-drag selection/copy of the exact same plaintext, ciphertext-only
 OPFS bytes before/after opening, a synthetic `library.vault` OPFS write failure
 showing the persistent save warning in browser semantics (and Chromium's
 accessibility tree) then clearing after retry, close-and-reopen persistence in
