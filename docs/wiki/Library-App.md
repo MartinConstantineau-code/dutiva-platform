@@ -462,11 +462,13 @@ Chromium's accessibility tree after the explicit Copy action, importing a
 text file, its detail facts exposed the same way, opening it with plaintext
 exposed in browser semantic text in every engine and in Chromium's
 accessibility tree, Chromium keyboard copy of that plaintext, ciphertext-only
-OPFS bytes before/after opening, close-and-reopen persistence in the same
-profile, missing-isolation fail-closed recovery copy in all three engines,
-and the French first render/key flow in Chromium. These are automated engine
-profiles, not physical Safari/Firefox installs or browser-distribution release
-evidence.
+OPFS bytes before/after opening, a synthetic `library.vault` OPFS write failure
+showing the persistent save warning in browser semantics (and Chromium's
+accessibility tree) then clearing after retry, close-and-reopen persistence in
+the same profile including the retried write, missing-isolation fail-closed
+recovery copy in all three engines, and the French first render/key flow in
+Chromium. These are automated engine profiles, not physical Safari/Firefox
+installs or browser-distribution release evidence.
 
 Not yet seen: physical hardware, the system share sheet (Android's
 intent filter, iOS's share extension, and the web's share target are

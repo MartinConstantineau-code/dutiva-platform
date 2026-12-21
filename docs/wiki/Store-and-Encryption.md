@@ -185,7 +185,13 @@ block a later retry. Native snapshot export uses SQLite's online backup API
 so committed transactions stay atomic while WAL readers and writers continue;
 browser snapshot export still refuses an incomplete checkpoint. A failed
 browser save is retried and shown as a persistent bilingual warning until a
-write succeeds.
+write succeeds. The shared frame keeps application content behind a semantics
+boundary so a route modal barrier cannot drop that browser-level warning or
+the testing notice from the web accessibility tree. Library's browser matrix
+injects a page-local OPFS write failure for `library.vault`, requires the
+persistent warning in browser semantics (and Chromium's accessibility tree),
+requires a later retry to clear it, and verifies after close/reopen that the
+retried vault write survived.
 Real Chromium regression overrides the origin's storage quota, observes the
 over-quota write fail as `QuotaExceededError`, verifies the prior vault bytes
 remain intact, verifies a small replacement still writes under the same quota,

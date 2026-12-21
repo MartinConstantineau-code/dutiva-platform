@@ -44,6 +44,11 @@ WEB = ROOT / "build" / "web"
 PLAINTEXT = "library plaintext probe marker"
 FIXTURE_NAME = "library-fixture.txt"
 FIXTURE_TITLE = "library-fixture"
+VAULT_SAVE_WARNING = (
+    "This browser couldn’t save the latest copy. Your changes are still available in this "
+    "open tab. The app keeps trying; keep it open, and export or copy anything you can’t "
+    "lose before closing."
+)
 BROWSERS = ("chromium", "firefox", "webkit")
 
 
@@ -281,11 +286,55 @@ class LibraryBrowserMatrixTests(unittest.TestCase):
                 chooser_info.value.set_files(str(fixture_path))
                 page.get_by_text(FIXTURE_TITLE).wait_for(timeout=45000)
 
-                # The first assistant question is consent, not a bypass: choose
-                # the fully manual mode before the close/reopen check.
+                # The first assistant question is consent, not a bypass. Its
+                # answer is also a small vault write, so use it to prove the
+                # durable-save failure path: make only library.vault's OPFS
+                # write fail, require the persistent warning in browser
+                # semantics, then restore writes and require the retry to
+                # clear it. After reload, the question must stay answered;
+                # otherwise the visible recovery would not have been durable.
                 manual = page.get_by_role("button", name=re.compile("^Just let me work"))
-                if manual.count():
-                    manual.first.click()
+                manual.first.wait_for(timeout=10000)
+                page.wait_for_timeout(2500)
+                page.evaluate(
+                    """(() => {
+                        const proto = FileSystemFileHandle.prototype;
+                        window.__dutivaOriginalCreateWritable = proto.createWritable;
+                        window.__vaultWriteAttempts = [];
+                        proto.createWritable = function() {
+                            window.__vaultWriteAttempts.push(String(this.name));
+                            if (this.name === 'library.vault') {
+                                return Promise.reject(new DOMException(
+                                    'synthetic vault write failure',
+                                    'NoModificationAllowedError'
+                                ));
+                            }
+                            return window.__dutivaOriginalCreateWritable.call(this);
+                        };
+                    })()"""
+                )
+                manual.first.click()
+                # Flutter also mirrors a live-region announcement outside the
+                # persistent semantics tree. Scope the locator so this proves
+                # the persistent strip, not only the one-time announcement.
+                warning = page.locator("flt-semantics").get_by_text(VAULT_SAVE_WARNING, exact=True)
+                warning.wait_for(timeout=10000)
+                self.assertIn(
+                    "library.vault",
+                    page.evaluate("window.__vaultWriteAttempts"),
+                )
+                if browser_name == "chromium":
+                    assert_chromium_accessibility_text(
+                        self, page, "This browser couldn’t save the latest copy."
+                    )
+                page.evaluate(
+                    """Object.defineProperty(FileSystemFileHandle.prototype, 'createWritable', {
+                        value: window.__dutivaOriginalCreateWritable,
+                        writable: true,
+                        configurable: true
+                    })"""
+                )
+                warning.wait_for(state="hidden", timeout=10000)
 
                 entries = opfs_scan(page)
                 self.assertTrue(any(row["path"] == "/library.vault" for row in entries))
@@ -330,6 +379,11 @@ class LibraryBrowserMatrixTests(unittest.TestCase):
                 )
                 page.get_by_text(FIXTURE_TITLE).wait_for(timeout=45000)
                 self.assertEqual(semantic_button(page, "I understand").count(), 0)
+                self.assertEqual(
+                    page.get_by_role("button", name=re.compile("^Just let me work")).count(),
+                    0,
+                    "the retried vault write must durably keep the assistant choice",
+                )
                 entries = opfs_scan(page)
                 self.assertFalse(any(row["plaintext"] for row in entries), entries)
                 context.close()

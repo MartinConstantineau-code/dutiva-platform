@@ -20,7 +20,12 @@ class VaultSaveWarning extends StatelessWidget {
     return ValueListenableBuilder<bool>(
       valueListenable: webVaultSaveFailed,
       builder: (context, failed, child) {
-        if (!failed) return child!;
+        // A route's ModalBarrier blocks semantics painted before it. Without
+        // this boundary that escape reaches the browser strips above the
+        // navigator on Flutter web, leaving these warnings visible but absent
+        // from the accessibility tree.
+        final boundedChild = Semantics(container: true, child: child!);
+        if (!failed) return boundedChild;
         final scheme = Theme.of(context).colorScheme;
         return Column(
           children: [
@@ -55,7 +60,7 @@ class VaultSaveWarning extends StatelessWidget {
                 ),
               ),
             ),
-            Expanded(child: child!),
+            Expanded(child: boundedChild),
           ],
         );
       },
