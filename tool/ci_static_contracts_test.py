@@ -279,8 +279,15 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('real public Wellness core upsert/delete round trip', harness)
         self.assertIn('wellness core write probe: ', harness)
         self.assertIn('wellness core delete probe: ', harness)
+        self.assertIn('wellness core multi-device probe: ', harness)
+        self.assertIn('pull_core_entries', harness)
+        self.assertIn('require_exact_core_entries', harness)
+        self.assertIn('multi_state != "0|1|2|2|4|3|1"', harness)
+        self.assertIn('and multi-device convergence', harness)
         self.assertIn('first sync after the dropped committed response', probe)
         self.assertIn('deleted journal row survived resync', probe)
+        self.assertIn('staged journal row was already synced', probe)
+        self.assertIn('"pull" =>', probe)
 
     def test_docker_postgres_readiness_requires_durable_sql(self):
         backend = (ROOT / 'tool' / 'backend_checks_local.sh').read_text()

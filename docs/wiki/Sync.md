@@ -769,7 +769,12 @@ After the guide, a Wellness sync sends and pulls, in order
   journal response lost before the client receives it, exact retry without a
   second operation receipt, a non-null captured `local_day`, deletion after
   reopening the encrypted local vault, and the final row/tombstone/receipt
-  state in PostgreSQL.
+  state in PostgreSQL. The same live drill opens two encrypted device vaults
+  for one member, pushes independent journal writes concurrently, requires
+  both devices to converge to both rows, then deletes one row while the other
+  device holds an offline write: the delete propagates without resurrecting
+  the row, the offline write survives, and PostgreSQL retains the exact
+  tombstone and four operation receipts.
 - **Record items:** `portal_record_sync_write` admits the kind, name, note
   (stored as `detail.note`), optional date and Mira switch with a durable
   operation UUID. The server assigns `updated_at` and `sync_revision`; a

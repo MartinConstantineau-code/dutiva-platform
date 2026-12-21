@@ -65,6 +65,42 @@ fn main() -> Result<(), Box<dyn Error>> {
                 })
             );
         }
+        "stage" => {
+            core.verify_code(&email, "123456")?;
+            let body = args.next().ok_or("journal body missing")?;
+            let entry_id = core.add_journal_entry(&body)?;
+            let row = core
+                .journal_entries()?
+                .into_iter()
+                .find(|row| row.id == entry_id)
+                .ok_or("staged journal row missing")?;
+            if !row.pending_sync {
+                return Err("staged journal row was already synced".into());
+            }
+            println!(
+                "{}",
+                serde_json::json!({
+                    "entry_id": entry_id,
+                    "staged_body": row.body.clone(),
+                    "pending_after_stage": row.pending_sync,
+                })
+            );
+        }
+        "pull" => {
+            core.sync()?;
+            let entries = core
+                .journal_entries()?
+                .iter()
+                .map(|row| {
+                    serde_json::json!({
+                        "id": row.id.clone(),
+                        "body": row.body.clone(),
+                        "pending_sync": row.pending_sync,
+                    })
+                })
+                .collect::<Vec<_>>();
+            println!("{}", serde_json::json!({ "entries": entries }));
+        }
         other => return Err(format!("unknown probe mode {other}").into()),
     }
     Ok(())

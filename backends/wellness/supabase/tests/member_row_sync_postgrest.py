@@ -405,21 +405,42 @@ def core_gateway(postgrest_port: int):
     return server
 
 
-def run_core_example(db_path: Path, mode: str, gateway_port: int, entry_id: str | None = None):
+def run_core_example(db_path: Path, mode: str, gateway_port: int, argument: str | None = None):
     args = [
         "cargo", "run", "-q", "--manifest-path", ROOT / "Cargo.toml",
         "-p", "dutiva-core", "--example", "wellness-row-sync-probe",
         "--features", "wellness", "--",
         db_path, f"http://127.0.0.1:{gateway_port}", CORE_EMAIL, mode,
     ]
-    if entry_id is not None:
-        args.append(entry_id)
+    if argument is not None:
+        args.append(argument)
     probe = run(args)
     lines = [line for line in probe.stdout.splitlines() if line.strip()]
     try:
         return json.loads(lines[-1])
     except (IndexError, json.JSONDecodeError) as error:
         raise RuntimeError(f"Wellness core probe gave no result object\n{probe.stdout}") from error
+
+
+def pull_core_entries(db_path: Path, gateway_port: int):
+    result = run_core_example(db_path, "pull", gateway_port)
+    rows = result.get("entries")
+    if not isinstance(rows, list):
+        raise RuntimeError(f"Wellness core pull probe result failed: {result!r}")
+    try:
+        return {row["id"]: row for row in rows}
+    except (TypeError, KeyError) as error:
+        raise RuntimeError(f"Wellness core pull rows were malformed: {rows!r}") from error
+
+
+def require_exact_core_entries(rows, expected_ids: set[str], context: str):
+    if set(rows) != expected_ids:
+        raise RuntimeError(
+            f"{context} rows diverged: got {sorted(rows)} expected {sorted(expected_ids)}"
+        )
+    pending = sorted(row_id for row_id, row in rows.items() if row.get("pending_sync"))
+    if pending:
+        raise RuntimeError(f"{context} rows still pending after sync: {pending}")
 
 
 def main():
@@ -823,6 +844,130 @@ create trigger test_tombstone_sync_pause
                         "wellness core delete probe: "
                         f"{json.dumps(deleted, sort_keys=True)} state={delete_state}"
                     )
+
+                    alpha_db = Path(core_dir) / "alpha-device.db"
+                    beta_db = Path(core_dir) / "beta-device.db"
+                    alpha_body = "alpha device journal"
+                    beta_body = "beta device journal"
+                    beta_second_body = "beta offline journal"
+                    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+                        alpha_future = pool.submit(
+                            run_core_example, alpha_db, "stage", gateway_port, alpha_body
+                        )
+                        beta_future = pool.submit(
+                            run_core_example, beta_db, "stage", gateway_port, beta_body
+                        )
+                        alpha_staged = alpha_future.result()
+                        beta_staged = beta_future.result()
+                    alpha_id = alpha_staged.get("entry_id")
+                    beta_id = beta_staged.get("entry_id")
+                    if (
+                        alpha_staged.get("staged_body") != alpha_body
+                        or beta_staged.get("staged_body") != beta_body
+                        or not alpha_id
+                        or not beta_id
+                        or alpha_id == beta_id
+                    ):
+                        raise RuntimeError(
+                            f"multi-device staging failed: {alpha_staged!r} {beta_staged!r}"
+                        )
+
+                    # Both devices first push concurrently. Depending on the
+                    # overlap, either first pull may happen before the other
+                    # device's commit; the second pull is the convergence point.
+                    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+                        first_alpha = pool.submit(pull_core_entries, alpha_db, gateway_port)
+                        first_beta = pool.submit(pull_core_entries, beta_db, gateway_port)
+                        first_alpha.result()
+                        first_beta.result()
+                    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+                        alpha_converged_future = pool.submit(
+                            pull_core_entries, alpha_db, gateway_port
+                        )
+                        beta_converged_future = pool.submit(
+                            pull_core_entries, beta_db, gateway_port
+                        )
+                        alpha_converged = alpha_converged_future.result()
+                        beta_converged = beta_converged_future.result()
+                    converged_ids = {alpha_id, beta_id}
+                    require_exact_core_entries(alpha_converged, converged_ids, "alpha convergence")
+                    require_exact_core_entries(beta_converged, converged_ids, "beta convergence")
+                    if (
+                        alpha_converged[alpha_id].get("body") != alpha_body
+                        or alpha_converged[beta_id].get("body") != beta_body
+                        or beta_converged[alpha_id].get("body") != alpha_body
+                        or beta_converged[beta_id].get("body") != beta_body
+                    ):
+                        raise RuntimeError(
+                            "multi-device converged journal bodies diverged: "
+                            f"{alpha_converged!r} {beta_converged!r}"
+                        )
+
+                    beta_second = run_core_example(
+                        beta_db, "stage", gateway_port, beta_second_body
+                    )
+                    beta_second_id = beta_second.get("entry_id")
+                    if (
+                        beta_second.get("staged_body") != beta_second_body
+                        or not beta_second_id
+                        or beta_second_id in converged_ids
+                    ):
+                        raise RuntimeError(f"offline beta staging failed: {beta_second!r}")
+                    run_core_example(alpha_db, "delete", gateway_port, alpha_id)
+
+                    beta_after_delete = pull_core_entries(beta_db, gateway_port)
+                    alpha_after_delete = pull_core_entries(alpha_db, gateway_port)
+                    surviving_ids = {beta_id, beta_second_id}
+                    require_exact_core_entries(
+                        beta_after_delete, surviving_ids, "beta post-delete convergence"
+                    )
+                    require_exact_core_entries(
+                        alpha_after_delete, surviving_ids, "alpha post-delete convergence"
+                    )
+                    if (
+                        beta_after_delete[beta_id].get("body") != beta_body
+                        or beta_after_delete[beta_second_id].get("body") != beta_second_body
+                        or alpha_after_delete[beta_id].get("body") != beta_body
+                        or alpha_after_delete[beta_second_id].get("body") != beta_second_body
+                    ):
+                        raise RuntimeError(
+                            "post-delete multi-device journal bodies diverged: "
+                            f"{beta_after_delete!r} {alpha_after_delete!r}"
+                        )
+
+                    multi_state = psql_scalar(
+                        pg_port,
+                        "select (select count(*) from public.portal_journal_entries "
+                        f"where user_id = '{CORE_USER_ID}' and id = '{alpha_id}') || '|' || "
+                        "(select count(*) from public.portal_sync_tombstones "
+                        f"where user_id = '{CORE_USER_ID}' and coll = 'portal_journal_entries' and row_id = '{alpha_id}') || '|' || "
+                        "(select count(*) from public.portal_journal_entries "
+                        f"where user_id = '{CORE_USER_ID}' and id in ('{beta_id}', '{beta_second_id}')) || '|' || "
+                        "(select count(*) from public.portal_journal_entries "
+                        f"where user_id = '{CORE_USER_ID}' and id in ('{beta_id}', '{beta_second_id}') and local_day is not null) || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and row_id in ('{alpha_id}', '{beta_id}', '{beta_second_id}')) || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and row_id in ('{alpha_id}', '{beta_id}', '{beta_second_id}') and result->>'deleted' = 'false') || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and row_id in ('{alpha_id}', '{beta_id}', '{beta_second_id}') and result->>'deleted' = 'true')",
+                    )
+                    if multi_state != "0|1|2|2|4|3|1":
+                        raise RuntimeError(
+                            f"multi-device server row/tombstone/receipt state failed: {multi_state}"
+                        )
+                    print(
+                        "wellness core multi-device probe: "
+                        + json.dumps(
+                            {
+                                "alpha_deleted": alpha_id,
+                                "beta_survived": beta_id,
+                                "beta_offline_survived": beta_second_id,
+                            },
+                            sort_keys=True,
+                        )
+                        + f" state={multi_state}"
+                    )
             finally:
                 gateway.shutdown()
                 gateway.server_close()
@@ -831,7 +976,8 @@ create trigger test_tombstone_sync_pause
                 "member-row sync PostgREST concurrency passed: "
                 "journal retry/key-conflict/device/delete races, legacy direct "
                 "delete ordering, never-present delete ordering, record delete "
-                "race, and the real public Wellness core upsert/delete round trip"
+                "race, the real public Wellness core upsert/delete round trip, "
+                "and multi-device convergence"
             )
         finally:
             docker("rm", "-f", rest_name, check=False)
