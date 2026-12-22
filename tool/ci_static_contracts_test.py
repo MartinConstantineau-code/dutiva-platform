@@ -1154,6 +1154,7 @@ class CiStaticContractsTest(unittest.TestCase):
             'os.killpg(process.pid, signal.SIGTERM)',
             'path.exists() and path.stat().st_size > 0',
             'Secret.SchemaFlags.DONT_MATCH_NAME',
+            'if shutil.which("xdotool") is None:',
         ):
             self.assertIn(needle, harness)
 
@@ -1202,9 +1203,11 @@ class CiStaticContractsTest(unittest.TestCase):
         for command in (
             'python3 apps/invest/test/browser_vault.py',
             'python3 apps/invest/test/browser_vault_matrix.py',
+            'bash tool/linux_native_runtime.sh',
         ):
             self.assertIn(command, agents)
             self.assertLess(gates.index('if ! $quick; then'), gates.index(command))
+        self.assertIn('run bash tool/linux_native_runtime.sh', gates)
 
     def test_shared_runner_browser_vault_contract_inputs(self):
         ci = (ROOT / '.gitlab-ci.yml').read_text()

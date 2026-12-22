@@ -416,6 +416,8 @@ def wait_for_text(predicate, timeout: float = 20) -> tuple[set[str], list[str]]:
 
 
 def xdotool_window(pid: int) -> str | None:
+    if shutil.which("xdotool") is None:
+        return None
     result = run(["xdotool", "search", "--pid", str(pid)], timeout=4)
     ids = [line.strip() for line in result.stdout.splitlines() if line.strip()]
     return ids[-1] if result.returncode == 0 and ids else None

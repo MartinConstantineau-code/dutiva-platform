@@ -207,6 +207,7 @@ dart run tool/frb_pool.dart --check   # the web's worker pool starts small, afte
 bash tool/library_browser_matrix.sh   # production-shaped release-WASM Library in Chromium, Firefox and WebKit (ADR-0008)
 bash tool/invest_browser_preview_matrix.sh   # debug-only Invest preview in Chromium, Firefox and WebKit, including browser-zone export evidence
 bash tool/cross_product_browser_recovery_matrix.sh   # production-shaped release-WASM confirmed browser-vault recovery, erasure-failure recovery, durable-save retry and unsupported-setup fail-closed behavior in all eight products, plus historical partial-vault handling, in Chromium, Firefox and WebKit
+bash tool/linux_native_runtime.sh   # real compiled Linux Invest/Wellness vault-key acquisition, malformed-key fail-closed behavior and missing-Secret-Service non-destructive recovery
 ```
 
 ## Two binding surfaces
