@@ -459,6 +459,10 @@ as the change that needs it:
 The manual production deployment also requires `DUTIVA_LOCAL_RUNNER=1`
 so the Rust and Dart gates run before deployment. Set protected
 `DUTIVA_DEPLOY_HR_SHA`, `DUTIVA_DEPLOY_WELLNESS_SHA` and
-`DUTIVA_DEPLOY_INVEST_SHA` to reviewed full commit hashes for the release;
-missing or mismatched pins refuse deployment. No moving sibling branch is
-used. Confirm the runner and merge-success project setting separately.
+`DUTIVA_DEPLOY_INVEST_SHA` to reviewed full commit object IDs for the
+release; the current sibling repositories use Git's SHA-256 object format,
+so those pins are 64 lowercase hex characters, while a SHA-1 input remains
+40. `tool/checkout_pinned_source.sh` initializes the matching object format,
+fetches exactly that commit, and refuses a missing, malformed, mismatched or
+reused input. No moving sibling branch is used. Confirm the runner and
+merge-success project setting separately.

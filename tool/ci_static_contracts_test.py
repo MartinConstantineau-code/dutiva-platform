@@ -144,6 +144,27 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('run python3 backends/hr/scripts/check_legacy_boundary.py', gates)
         self.assertIn('run python3 backends/hr/scripts/check_legacy_boundary_test.py', gates)
 
+    def test_deployment_immutability_is_a_local_and_shared_runner_contract(self):
+        ci = (ROOT / '.gitlab-ci.yml').read_text()
+        job = ci_job(ci, 'deploy-immutability')
+        self.assertIsNotNone(job)
+        self.assertIn('- python3 tool/test_deploy_immutability.py\n', job)
+        self.assertIn('- python3 -m unittest tool/test_vercel_deploy.py\n', job)
+        gates = (ROOT / 'tool' / 'gates.sh').read_text()
+        agents = (ROOT / 'AGENTS.md').read_text()
+        self.assertIn('run python3 tool/test_deploy_immutability.py', gates)
+        self.assertIn('run python3 -m unittest tool/test_vercel_deploy.py', gates)
+        self.assertIn('python3 tool/test_deploy_immutability.py', agents)
+        self.assertIn('python3 -m unittest tool/test_vercel_deploy.py', agents)
+        helper = (ROOT / 'tool' / 'verify_source_revision.sh').read_text()
+        checkout = (ROOT / 'tool' / 'checkout_pinned_source.sh').read_text()
+        self.assertIn('^([0-9a-f]{40}|[0-9a-f]{64})$', helper)
+        self.assertIn('^([0-9a-f]{40}|[0-9a-f]{64})$', checkout)
+        self.assertIn('format=sha256', checkout)
+        self.assertIn('--object-format="$format"', checkout)
+        self.assertIn('cat-file -t "$sha")" != commit', checkout)
+        self.assertEqual(ci.count('bash tool/checkout_pinned_source.sh'), 3)
+
     def test_source_owned_deno_contract_is_not_duplicated(self):
         ci = (ROOT / '.gitlab-ci.yml').read_text()
         self.assertIn('PRODUCT: [ops, press, sentinel, library]', ci)

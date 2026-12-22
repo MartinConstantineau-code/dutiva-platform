@@ -10,6 +10,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 HELPER = ROOT / "tool" / "verify_source_revision.sh"
+CHECKOUT = ROOT / "tool" / "checkout_pinned_source.sh"
 
 
 def run(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
@@ -222,6 +223,47 @@ def main() -> None:
         assert unversioned.returncode != 0
         assert "not a git worktree" in unversioned.stderr
 
+        # The sibling deployment repositories use Git's SHA-256 object format.
+        # A pin is still exact and immutable; only its object-ID length and the
+        # repository format used for the fetch differ.
+        repo256 = Path(td) / "input-sha256"
+        repo256.mkdir()
+        git(repo256, "init", "-q", "--object-format=sha256")
+        git(repo256, "config", "user.email", "test@example.invalid")
+        git(repo256, "config", "user.name", "Deployment test")
+        (repo256 / "source.txt").write_text("committed sha256 input\n")
+        git(repo256, "add", "source.txt")
+        git(repo256, "commit", "-q", "-m", "sha256 input")
+        head256 = git_head(repo256)
+        assert len(head256) == 64
+
+        clean256 = run(str(HELPER), "fixture", str(repo256))
+        assert clean256.returncode == 0, clean256.stderr
+        assert clean256.stdout.strip() == head256
+
+        checkout1 = Path(td) / "checkout-sha1"
+        fetched1 = run(str(CHECKOUT), "fixture", head, str(repo), str(checkout1))
+        assert fetched1.returncode == 0, fetched1.stderr
+        assert fetched1.stdout.strip() == head
+        assert git_head(checkout1) == head
+
+        checkout256 = Path(td) / "checkout-sha256"
+        fetched256 = run(str(CHECKOUT), "fixture", head256, str(repo256), str(checkout256))
+        assert fetched256.returncode == 0, fetched256.stderr
+        assert fetched256.stdout.strip() == head256
+        assert git_head(checkout256) == head256
+        object_format = run("git", "-C", str(checkout256), "rev-parse", "--show-object-format")
+        assert object_format.returncode == 0, object_format.stderr
+        assert object_format.stdout.strip() == "sha256"
+
+        malformed = run(str(CHECKOUT), "fixture", head256[:-1], str(repo256), str(Path(td) / "bad"))
+        assert malformed.returncode != 0
+        assert "missing or invalid pinned commit" in malformed.stderr
+
+        reused = run(str(CHECKOUT), "fixture", head256, str(repo256), str(checkout256))
+        assert reused.returncode != 0
+        assert "refusing reused deployment input state" in reused.stderr
+
     deploy = (ROOT / "tool" / "deploy_web.sh").read_text()
     ci = (ROOT / ".gitlab-ci.yml").read_text()
     for needle in (
@@ -233,6 +275,19 @@ def main() -> None:
     ):
         assert needle in deploy, needle
     assert "resource_group: production-web" in ci
+    assert ci.count("bash tool/checkout_pinned_source.sh") == 3
+    assert "checkout_pinned()" not in ci
+    assert os.access(CHECKOUT, os.X_OK)
+    checkout_text = CHECKOUT.read_text()
+    for needle in (
+        '^([0-9a-f]{40}|[0-9a-f]{64})$',
+        'format=sha256',
+        '--object-format="$format"',
+        'if [[ "$actual" != "$sha" ]]; then',
+        'cat-file -t "$sha")" != commit',
+        'refusing reused deployment input state',
+    ):
+        assert needle in checkout_text, needle
 
     with tempfile.TemporaryDirectory() as td:
         root, sibling, fakebin = deploy_fixture(Path(td))
@@ -275,7 +330,7 @@ exit 9
         assert mutated_deploy.returncode != 0
         assert f"wellness-site changed from {before}" in mutated_deploy.stderr
 
-    print("deploy immutability: clean accepted; dirty, unversioned and mutable inputs rejected")
+    print("deploy immutability: clean SHA-1/SHA-256 inputs accepted; dirty, unversioned and mutable inputs rejected")
 
 
 def git_head(repo: Path) -> str:

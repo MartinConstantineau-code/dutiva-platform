@@ -17,7 +17,7 @@ if [[ ! -d "$path" ]] || ! git -C "$path" rev-parse --is-inside-work-tree >/dev/
 fi
 
 head="$(git -C "$path" rev-parse HEAD)"
-if ! [[ "$head" =~ ^[0-9a-f]{40}$ ]]; then
+if ! [[ "$head" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]]; then
   echo "verify_source_revision: $name has no immutable commit revision" >&2
   exit 1
 fi
