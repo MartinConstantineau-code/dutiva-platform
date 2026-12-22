@@ -23,7 +23,6 @@ import { ruleNum, ruleSentence } from "../../../src/i18n/verdict.ts";
 import {
   advanceRecurring,
   applyFill,
-  applySplit,
   markBook,
   planFillSettlement,
 } from "../../../src/data/bookkeeping.ts";
@@ -33,6 +32,7 @@ import {
   type FxRates,
   fxRatesFromRows,
   positiveCashAmountText,
+  positiveMemberDecimalText,
 } from "../../../src/data/fx.ts";
 import { connectScan, evaluateGoals } from "../../../src/data/evaluateGoals.ts";
 import { cadenceDue, THESIS_HEAL_EVALS } from "../../../src/data/freshness.ts";
@@ -3238,51 +3238,53 @@ export async function investBotHandler(
       }
       case "record-split": {
         const splitSymbol = String(body.symbol ?? "").trim().toUpperCase();
-        let posQ = sb
-          .from("invest_positions")
-          .select(exactSelect("invest_positions"))
-          .eq("user_id", me.id)
-          .eq("account_id", String(body.accountId ?? ""))
-          .eq("symbol", splitSymbol);
-        if (body.assetClass !== undefined) {
-          posQ = posQ.eq("asset_class", String(body.assetClass));
-        }
-        const { data: posData } = await posQ.maybeSingle();
-        if (!posData) return json({ error: "position_not_found" }, 404);
-        const pos = posData as unknown as Record<string, unknown>;
+        const ratioText = positiveMemberDecimalText(String(body.ratio ?? ""));
+        if (ratioText === null) return json({ error: "invalid_ratio" }, 400);
         const opId = body.opId === undefined
           ? await semanticOpId("invest-split", [
             String(body.accountId ?? ""),
             String(body.assetClass ?? ""),
             splitSymbol,
-            String(body.ratio ?? ""),
+            ratioText,
           ])
           : parseOpId(body.opId);
         if (!opId) return json({ error: "invalid_op_id" }, 400);
-        const splitQuantity = decCol(pos, "quantity") ?? String(pos.quantity);
-        const splitAvgCost = decCol(pos, "avg_cost") ?? String(pos.avg_cost);
-        if (pos.last_split_op_id === opId) {
-          return json({ ok: true, quantity: splitQuantity, avgCost: splitAvgCost, replayed: true });
+        /* The database transaction owns the row lock, ratio validation,
+           fixed-decimal split arithmetic, operation key and position write.
+           The edge only translates the member action and stable refusal;
+           direct table writes are never the ledger boundary. */
+        const { data: splitRows, error: splitErr } = await sb.rpc("invest_apply_split", {
+          p_user: me.id,
+          p_account: String(body.accountId ?? ""),
+          p_asset_class: body.assetClass === undefined ? null : String(body.assetClass),
+          p_symbol: splitSymbol,
+          p_ratio: ratioText,
+          p_op: opId,
+        });
+        if (splitErr) {
+          const msg = splitErr.message ?? "";
+          const known = [
+            "invalid_ratio",
+            "invalid_op_id",
+            "invalid_symbol",
+            "position_not_found",
+            "account_not_found",
+            "invalid_settlement",
+          ].find((code) => msg.includes(code));
+          if (known === "position_not_found" || known === "account_not_found") {
+            return json({ error: known }, 404);
+          }
+          if (known) return json({ error: known }, 400);
+          return json({ error: "write_failed" }, 500);
         }
-        const s = applySplit(
-          { quantity: splitQuantity, avgCost: splitAvgCost },
-          String(body.ratio ?? ""),
-        );
-        if (!s.ok) return json({ error: s.error }, 400);
-        /* Guarded on the row this split was computed from — a fill or
-           another split in between fails loudly instead of being
-           overwritten. The operation key on the row makes the retry after
-           a lost response a receipt rather than a second split. */
-        const { data: splitMoved, error: splitErr } = await sb
-          .from("invest_positions")
-          .update({ quantity: s.quantity, avg_cost: s.avgCost, last_split_op_id: opId })
-          .eq("id", pos.id)
-          .eq("quantity", splitQuantity)
-          .eq("avg_cost", splitAvgCost)
-          .select("id");
-        if (splitErr) return json({ error: "write_failed" }, 500);
-        if (!splitMoved?.length) return json({ error: "concurrent_position" }, 409);
-        return json({ ok: true, quantity: s.quantity, avgCost: s.avgCost });
+        const splitRow = (splitRows as Record<string, unknown>[] | null)?.[0];
+        if (!splitRow) return json({ error: "write_failed" }, 500);
+        return json({
+          ok: true,
+          quantity: String(splitRow.split_quantity ?? ""),
+          avgCost: String(splitRow.split_avg_cost ?? ""),
+          ...(splitRow.replayed === true ? { replayed: true } : {}),
+        });
       }
       case "accept-suggestion":
         return await acceptSuggestion(sb, me.id, body, internal);

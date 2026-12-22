@@ -179,9 +179,15 @@ try {
     }
     const cashFixture = join(testsDir, "cash_amount_cutover_fixture.sql");
     const cashVerify = join(testsDir, "cash_amount_cutover_verify.sql");
+    const positionFixture = join(testsDir, "position_numeric_cutover_fixture.sql");
+    const positionVerify = join(testsDir, "position_numeric_cutover_verify.sql");
     if (f === "0069_member_cash_amount_bounds.sql" && existsSync(cashFixture)) {
       process.stdout.write("loading cash amount cutover fixture\n");
       psql(cashFixture);
+    }
+    if (f === "0070_split_position_bounds.sql" && existsSync(positionFixture)) {
+      process.stdout.write("loading position numeric cutover fixture\n");
+      psql(positionFixture);
     }
     process.stdout.write(`applying ${f}\n`);
     psql(join(migrationsDir, f));
@@ -192,6 +198,10 @@ try {
     if (f === "0069_member_cash_amount_bounds.sql" && existsSync(cashVerify)) {
       process.stdout.write("running cash amount cutover verification\n");
       psql(cashVerify);
+    }
+    if (f === "0070_split_position_bounds.sql" && existsSync(positionVerify)) {
+      process.stdout.write("running position numeric cutover verification\n");
+      psql(positionVerify);
     }
   }
 
@@ -306,6 +316,39 @@ try {
   await Promise.all([legacyDelete, legacyUpsert]);
   psql(join(testsDir, "row_sync_delete_upsert_race_verify.sql"));
   process.stdout.write("row sync delete/upsert concurrency passed\n");
+
+  // Concurrent exact split retries serialize on the server-owned account/
+  // position locks. The first commit's operation key makes the second a
+  // receipt; it never applies the ratio a second time. The test trigger only
+  // stretches the committed update's critical section.
+  psql(join(testsDir, "split_retry_race_setup.sql"));
+  const splitFirst = psqlFileAsync(join(testsDir, "split_retry_race_first.sql"));
+  let splitPaused = "0";
+  for (let attempt = 0; attempt < 100 && splitPaused !== "1"; attempt++) {
+    splitPaused = psqlQuiet(
+      "select case when count(*) > 0 then 1 else 0 end from pg_stat_activity " +
+        "where pid <> pg_backend_pid() and wait_event_type = 'Timeout' " +
+        "and query like '%abababab-0000-4000-8000-000000000060%'",
+    );
+    if (splitPaused !== "1") await wait(10);
+  }
+  if (splitPaused !== "1") {
+    throw new Error("split retry race first write did not reach its timed overlap");
+  }
+  const splitSecond = psqlFileAsync(join(testsDir, "split_retry_race_second.sql"));
+  const [splitFirstResult, splitSecondResult] = await Promise.all([splitFirst, splitSecond]);
+  const splitOutputs = [splitFirstResult.stdout.trim(), splitSecondResult.stdout.trim()].sort();
+  if (splitOutputs.join(",") !== "20|50|f,20|50|t") {
+    throw new Error(`split concurrent exact retry was not one write plus one receipt: ${splitOutputs}`);
+  }
+  const splitRaceQuantity = psqlQuiet(
+    "select quantity::text from public.invest_positions " +
+      "where account_id = 'aaaaaaaa-7777-4777-8777-777777777777' and symbol = 'SPLITRACE.TO'",
+  );
+  if (splitRaceQuantity !== "20.0000000000000000000000000000") {
+    throw new Error(`split concurrent exact retry changed quantity twice: ${splitRaceQuantity}`);
+  }
+  process.stdout.write("split retry concurrency passed\n");
 
   // 7a. A lost answer-check response can be retried without duplicating the
   // answer or its audit event; changed answers and later readings remain.

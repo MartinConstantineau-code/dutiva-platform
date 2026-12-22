@@ -943,6 +943,36 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('DeviceVaultRecoveryScope<Book>', invest_main)
         self.assertIn('resetNativeDeviceCopy: kIsWeb ? null : resetNativeDeviceCopy', invest_main)
 
+    def test_invest_split_execution_uses_atomic_fixed_precision_database_rpc(self):
+        handler = (ROOT / 'backends/invest/supabase/functions/invest-bot/handler.ts').read_text()
+        migration = (ROOT / 'backends/invest/supabase/migrations/0070_split_position_bounds.sql').read_text()
+        rls = (ROOT / 'backends/invest/supabase/tests/rls_enumeration.sql').read_text()
+        runner = (ROOT / 'backends/invest/scripts/test-rls.mjs').read_text()
+        backend = (ROOT / 'tool/backend_checks_local.sh').read_text()
+        postgrest = (ROOT / 'backends/invest/supabase/tests/split_postgrest.py').read_text()
+
+        split_case = handler[handler.index('case "record-split"'):handler.index('case "accept-suggestion"')]
+        self.assertIn('if (ratioText === null) return json({ error: "invalid_ratio" }, 400);', split_case)
+        self.assertIn('sb.rpc("invest_apply_split", {', split_case)
+        self.assertNotIn('.from("invest_positions")', split_case)
+        self.assertNotIn('applySplit(', split_case)
+
+        self.assertIn('create or replace function public.invest_apply_split(', migration)
+        self.assertIn('div(2 * v_quantity_scaled * v_ratio_scaled + v_scale, 2 * v_scale)', migration)
+        self.assertIn('div(2 * v_cost_scaled * v_scale + v_ratio_scaled, 2 * v_ratio_scaled)', migration)
+        self.assertIn('add constraint invest_positions_quantity_fixed_bounds', migration)
+        self.assertIn('add constraint invest_positions_avg_cost_fixed_bounds', migration)
+        self.assertIn('grant execute on function public.invest_apply_split(uuid, uuid, text, text, numeric, uuid)', migration)
+
+        self.assertIn("'TINYHALF.TO'", rls)
+        self.assertIn('split retry leaves quantity unchanged', rls)
+        self.assertIn('member cannot call the atomic split RPC', rls)
+        self.assertIn('split concurrent exact retry was not one write plus one receipt', runner)
+        self.assertIn('split_retry_race_setup.sql', runner)
+        self.assertIn('clean python3 backends/invest/supabase/tests/split_postgrest.py', backend)
+        self.assertIn('authenticated refusal', postgrest)
+        self.assertIn('service exact arithmetic/replay', postgrest)
+
     def test_dependency_security_gate_cannot_be_skipped(self):
         gates = (ROOT / 'tool' / 'gates.sh').read_text()
         self.assertNotIn('skipped: cargo deny', gates)

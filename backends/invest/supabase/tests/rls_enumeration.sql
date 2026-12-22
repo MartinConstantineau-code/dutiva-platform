@@ -338,6 +338,8 @@ declare
   cash_type text;
   fill_currency text;
   patch_result text;
+  split_q text;
+  split_c text;
 begin
   select f.balance_after into bal
     from public.invest_execute_fill(
@@ -653,6 +655,126 @@ begin
       'aaaaaaaa-7777-4777-8777-777777777777', 'NaN', 'monthly', '2026-12-01')$t$,
     '23514');
 
+  perform rlstest.expect_err('position rejects negative quantity',
+    $t$insert into public.invest_positions (user_id, account_id, asset_class, symbol, quantity, avg_cost, currency)
+      values ('11111111-1111-4111-8111-111111111111',
+        'aaaaaaaa-7777-4777-8777-777777777777', 'etf', 'NEGQ.TO', -1, 1, 'CAD')$t$,
+    '23514');
+  perform rlstest.expect_err('position rejects quantity outside fixed precision',
+    $t$insert into public.invest_positions (user_id, account_id, asset_class, symbol, quantity, avg_cost, currency)
+      values ('11111111-1111-4111-8111-111111111111',
+        'aaaaaaaa-7777-4777-8777-777777777777', 'etf', 'Q29.TO', 1.00000000000000000000000000001, 1, 'CAD')$t$,
+    '23514');
+  perform rlstest.expect_err('position rejects excess fractional zeros in quantity text',
+    $t$insert into public.invest_positions (user_id, account_id, asset_class, symbol, quantity, avg_cost, currency)
+      values ('11111111-1111-4111-8111-111111111111',
+        'aaaaaaaa-7777-4777-8777-777777777777', 'etf', 'QZ29.TO', 1.00000000000000000000000000000, 1, 'CAD')$t$,
+    '23514');
+  perform rlstest.expect_err('position rejects not-a-number quantity',
+    $t$insert into public.invest_positions (user_id, account_id, asset_class, symbol, quantity, avg_cost, currency)
+      values ('11111111-1111-4111-8111-111111111111',
+        'aaaaaaaa-7777-4777-8777-777777777777', 'etf', 'QNAN.TO', 'NaN', 1, 'CAD')$t$,
+    '23514');
+  perform rlstest.expect_err('position rejects infinite quantity',
+    $t$insert into public.invest_positions (user_id, account_id, asset_class, symbol, quantity, avg_cost, currency)
+      values ('11111111-1111-4111-8111-111111111111',
+        'aaaaaaaa-7777-4777-8777-777777777777', 'etf', 'QINF.TO', 'Infinity', 1, 'CAD')$t$,
+    '23514');
+  perform rlstest.expect_err('position rejects negative average cost',
+    $t$insert into public.invest_positions (user_id, account_id, asset_class, symbol, quantity, avg_cost, currency)
+      values ('11111111-1111-4111-8111-111111111111',
+        'aaaaaaaa-7777-4777-8777-777777777777', 'etf', 'NEGCOST.TO', 1, -1, 'CAD')$t$,
+    '23514');
+  perform rlstest.expect_err('position rejects average cost outside fixed precision',
+    $t$insert into public.invest_positions (user_id, account_id, asset_class, symbol, quantity, avg_cost, currency)
+      values ('11111111-1111-4111-8111-111111111111',
+        'aaaaaaaa-7777-4777-8777-777777777777', 'etf', 'C29.TO', 1, 1.00000000000000000000000000001, 'CAD')$t$,
+    '23514');
+
+  insert into public.invest_positions (user_id, account_id, asset_class, symbol, quantity, avg_cost, currency)
+  values ('11111111-1111-4111-8111-111111111111',
+    'aaaaaaaa-7777-4777-8777-777777777777', 'etf', 'SPLIT3.TO', 10, 100, 'CAD'),
+         ('11111111-1111-4111-8111-111111111111',
+    'aaaaaaaa-7777-4777-8777-777777777777', 'etf', 'TINYHALF.TO',
+    0.0000000000000000000000000001, 0.01, 'CAD');
+  select f.split_quantity, f.split_avg_cost, f.replayed into split_q, split_c, replay
+    from public.invest_apply_split(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', null, 'SPLIT3.TO', 3,
+      'abababab-0000-4000-8000-000000000051') f;
+  perform rlstest.expect('atomic split applies exact scale28 arithmetic',
+    split_q = '30' and split_c = '33.3333333333333333333333333333' and not replay,
+    format('quantity=%s cost=%s replay=%s', split_q, split_c, replay));
+  select f.split_quantity, f.split_avg_cost, f.replayed into split_q, split_c, replay
+    from public.invest_apply_split(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', null, 'SPLIT3.TO', 3,
+      'abababab-0000-4000-8000-000000000051') f;
+  perform rlstest.expect('exact split retry is a receipt not a second split',
+    split_q = '30' and split_c = '33.3333333333333333333333333333' and replay,
+    format('quantity=%s cost=%s replay=%s', split_q, split_c, replay));
+  select quantity into q from public.invest_positions
+   where account_id = 'aaaaaaaa-7777-4777-8777-777777777777' and symbol = 'SPLIT3.TO';
+  perform rlstest.expect('split retry leaves quantity unchanged', q = 30, q::text);
+
+  select f.split_quantity, f.split_avg_cost, f.replayed into split_q, split_c, replay
+    from public.invest_apply_split(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', null, 'TINYHALF.TO', 0.5,
+      'abababab-0000-4000-8000-000000000052') f;
+  perform rlstest.expect('atomic split rounds exact half away from zero at scale28',
+    split_q = '0.0000000000000000000000000001' and split_c = '0.02' and not replay,
+    format('quantity=%s cost=%s replay=%s', split_q, split_c, replay));
+
+  perform rlstest.expect_err('split rpc refuses zero ratio',
+    $t$select * from public.invest_apply_split(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', null, 'SPLIT3.TO', 0,
+      'abababab-0000-4000-8000-000000000053')$t$,
+    'invalid_ratio');
+  perform rlstest.expect_err('split rpc refuses ratio above member boundary',
+    $t$select * from public.invest_apply_split(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', null, 'SPLIT3.TO', 1000000000000.01,
+      'abababab-0000-4000-8000-000000000053')$t$,
+    'invalid_ratio');
+  perform rlstest.expect_err('split rpc refuses ratio outside fixed precision',
+    $t$select * from public.invest_apply_split(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', null, 'SPLIT3.TO', 1.00000000000000000000000000001,
+      'abababab-0000-4000-8000-000000000053')$t$,
+    'invalid_ratio');
+  perform rlstest.expect_err('split rpc refuses not-a-number ratio',
+    $t$select * from public.invest_apply_split(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', null, 'SPLIT3.TO', 'NaN',
+      'abababab-0000-4000-8000-000000000053')$t$,
+    'invalid_ratio');
+  perform rlstest.expect_err('split rpc refuses a missing operation key',
+    $t$select * from public.invest_apply_split(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', null, 'SPLIT3.TO', 2,
+      null)$t$,
+    'invalid_op_id');
+  perform rlstest.expect_err('split rpc fails closed for a missing position',
+    $t$select * from public.invest_apply_split(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', null, 'ABSENT.TO', 2,
+      'abababab-0000-4000-8000-000000000054')$t$,
+    'position_not_found');
+
+  insert into public.invest_positions (user_id, account_id, asset_class, symbol, quantity, avg_cost, currency)
+  values ('11111111-1111-4111-8111-111111111111',
+    'aaaaaaaa-7777-4777-8777-777777777777', 'etf', 'AMBIG.TO', 1, 1, 'CAD'),
+         ('11111111-1111-4111-8111-111111111111',
+    'aaaaaaaa-7777-4777-8777-777777777777', 'crypto', 'AMBIG.TO', 1, 1, 'CAD');
+  perform rlstest.expect_err('split rpc fails closed when account and symbol are ambiguous',
+    $t$select * from public.invest_apply_split(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', null, 'AMBIG.TO', 2,
+      'abababab-0000-4000-8000-000000000055')$t$,
+    'position_not_found');
+
   perform public.invest_mark_book(
     '11111111-1111-4111-8111-111111111111', 12.34, 'CAD', '2026-12-02');
   perform public.invest_mark_book(
@@ -931,6 +1053,12 @@ begin
   perform rlstest.expect_err('client cannot delete a position',
     $t$delete from public.invest_positions
       where user_id = '11111111-1111-4111-8111-111111111111'$t$);
+  perform rlstest.expect_err('member cannot call the atomic split RPC',
+    $t$select * from public.invest_apply_split(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', null, 'SPLIT3.TO', 2,
+      'abababab-0000-4000-8000-000000000056')$t$,
+    '42501');
   perform rlstest.expect_err('client cannot write book history',
     $t$insert into public.invest_book_snapshots (user_id, mark_date, value, currency)
       values ('11111111-1111-4111-8111-111111111111', '2026-11-02', 999999, 'CAD')$t$);

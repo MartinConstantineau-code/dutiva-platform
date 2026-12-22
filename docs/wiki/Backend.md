@@ -1037,8 +1037,9 @@ repo owns only the client contract. The feed-specific rules are:
   kind, amount or note is 409 `op_id_conflict`. A dividend's key is always
   derived from the entry's account, symbol, amount, note and recording day,
   so older clients' fresh random keys cannot duplicate it. A split without
-  a key derives one the same way from its ratio, and the position remembers
-  the key that last moved it. Accepting a suggestion carries the
+  a key derives one the same way from its canonical ratio text, and the
+  database-owned position write remembers the key that last moved it.
+  Accepting a suggestion carries the
   suggestion's own id the same way, so a retry cannot duplicate its cash,
   order, schedule or other single-row write.
 - **A fill settles in one database transaction.** `execute-order` hands
@@ -1080,6 +1081,18 @@ repo owns only the client contract. The feed-specific rules are:
   fixed-precision client cannot represent. Refusals stay stable as
   `invalid_quantity`, `invalid_price`, `invalid_ratio` or
   `invalid_settlement`.
+  Migration `0070_split_position_bounds` moves split execution into the
+  service-only `invest_apply_split` transaction. The RPC locks the account
+  and position in settlement order, requires exactly one matching position
+  (an asset-class ambiguity fails closed), repeats the positive member-ratio
+  boundary, calculates scale-28 quantity multiplication and average-cost
+  division with exact integer-scaled half-away arithmetic, writes the
+  operation key, and returns replay evidence for an exact retry. Position
+  rows carry nonnegative finite scale-28 quantity/average-cost constraints,
+  so a direct service write cannot store numerics the fixed-decimal client
+  cannot represent. Existing rows whose extra fractional digits are only
+  zeros are canonicalized; truly invalid rows fail migration validation
+  closed.
   Member cash entries have the narrower cash contract: positive, at most
   1,000,000,000 and at most two fractional digits, including trailing zeros
   past cents. `record-cash` and assistant-created recurring contributions
