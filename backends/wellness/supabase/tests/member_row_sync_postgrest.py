@@ -125,6 +125,14 @@ CHECKIN_COND_DAY = "2026-11-11"
 CHECKIN_MODE_ONLY_DAY = "2026-11-12"
 CHECKIN_UPGRADED_DAY = "2026-11-13"
 CHECKIN_DIRECT_DAY = "2026-11-14"
+OP_JOURNEY_LEGACY_OPEN = "10000000-0000-4000-8000-0000000007a1"
+OP_JOURNEY_LEGACY_CLOSE = "10000000-0000-4000-8000-0000000007b1"
+OP_JOURNEY_LEGACY_UPGRADED = "10000000-0000-4000-8000-0000000007c1"
+OP_JOURNEY_COND_CLOSE = "10000000-0000-4000-8000-0000000007a2"
+OP_JOURNEY_COND_REOPEN = "10000000-0000-4000-8000-0000000007b2"
+OP_JOURNEY_COND_STALE = "10000000-0000-4000-8000-0000000007c2"
+OP_JOURNEY_COND_UNKNOWN = "10000000-0000-4000-8000-0000000007d2"
+OP_JOURNEY_COND_JOURNAL = "10000000-0000-4000-8000-0000000007e2"
 TICK_LEGACY_DAY = "2026-01-02"
 TICK_COND_DAY = "2026-01-03"
 TICK_UPGRADED_DAY = "2026-01-04"
@@ -440,6 +448,21 @@ def conditional_day_mode_payload(operation: str, day: str, mode, base_revision):
     return payload
 
 
+
+def journey_payload(operation_id: str, part: str, allowed: bool):
+    return {
+        "p_operation_id": operation_id,
+        "p_part": part,
+        "p_allowed": allowed,
+    }
+
+
+def conditional_journey_payload(operation_id: str, part: str, allowed: bool, base_revision):
+    payload = journey_payload(operation_id, part, allowed)
+    payload["p_base_revision"] = base_revision
+    return payload
+
+
 def tick_receipt_count_sql(user: str, habit: str, day: str):
     return (
         "select count(*) from public.portal_member_sync_operations "
@@ -658,6 +681,7 @@ def pull_core_result(db_path: Path, gateway_port: int):
     guide_lines = result.get("guide_lines")
     guide_shared = result.get("guide_shared")
     checkins = result.get("checkins")
+    journey = result.get("journey")
     if (
         not isinstance(rows, list)
         or not isinstance(records, list)
@@ -665,6 +689,7 @@ def pull_core_result(db_path: Path, gateway_port: int):
         or not isinstance(guide_lines, list)
         or not isinstance(guide_shared, list)
         or not isinstance(checkins, list)
+        or not isinstance(journey, dict)
     ):
         raise RuntimeError(f"Wellness core pull probe result failed: {result!r}")
     try:
@@ -675,11 +700,12 @@ def pull_core_result(db_path: Path, gateway_port: int):
             {row["id"]: row for row in guide_lines},
             set(guide_shared),
             {row["day"]: row for row in checkins},
+            journey,
         )
     except (TypeError, KeyError) as error:
         raise RuntimeError(
             "Wellness core pull rows were malformed: "
-            f"{rows!r} {records!r} {habits!r} {guide_lines!r} {guide_shared!r} {checkins!r}"
+            f"{rows!r} {records!r} {habits!r} {guide_lines!r} {guide_shared!r} {checkins!r} {journey!r}"
         ) from error
 
 
@@ -703,6 +729,11 @@ def pull_core_guide(db_path: Path, gateway_port: int):
 
 def pull_core_checkins(db_path: Path, gateway_port: int):
     return pull_core_result(db_path, gateway_port)[5]
+
+
+
+def pull_core_journey(db_path: Path, gateway_port: int):
+    return pull_core_result(db_path, gateway_port)[6]
 
 
 def require_exact_core_entries(rows, expected_ids: set[str], context: str):
@@ -2531,6 +2562,207 @@ create trigger test_health_sync_pause
                 f"groups={checkin_group_state} absent={mode_only_state}"
             )
 
+            legacy_journey_results = race_actions(
+                lambda: rpc(
+                    rest_port,
+                    token,
+                    "portal_journey_privacy_write",
+                    journey_payload(OP_JOURNEY_LEGACY_OPEN, "patterns", True),
+                ),
+                lambda: rpc(
+                    rest_port,
+                    token,
+                    "portal_journey_privacy_write",
+                    journey_payload(OP_JOURNEY_LEGACY_CLOSE, "patterns", False),
+                ),
+            )
+            if any(result[0] != 200 for result in legacy_journey_results):
+                raise RuntimeError(
+                    "legacy journey compatibility race did not preserve unconditional behavior: "
+                    f"{legacy_journey_results!r}"
+                )
+            legacy_journey_receipts = psql_scalar(
+                pg_port,
+                "select count(*) from public.portal_member_sync_operations "
+                f"where user_id = '{USER_ID}' and coll = 'portal_members' "
+                "and row_id = 'journey:patterns'",
+            )
+            if legacy_journey_receipts != "2":
+                raise RuntimeError(
+                    "legacy journey last-writer-wins reproduction failed: "
+                    f"receipts={legacy_journey_receipts}"
+                )
+            print(
+                "wellness legacy journey last-writer-wins reproduction: "
+                f"receipts={legacy_journey_receipts}"
+            )
+
+            legacy_journey = journey_payload(
+                OP_JOURNEY_LEGACY_UPGRADED, "milestones", False
+            )
+            legacy_journey_result = rpc(
+                rest_port, token, "portal_journey_privacy_write", legacy_journey
+            )
+            if legacy_journey_result[0] != 200:
+                raise RuntimeError(f"legacy journey fixture failed: {legacy_journey_result!r}")
+            upgraded_journey_retry = dict(legacy_journey)
+            upgraded_journey_retry["p_base_revision"] = None
+            upgraded_journey_result = rpc(
+                rest_port, token, "portal_journey_privacy_write", upgraded_journey_retry
+            )
+            if (
+                upgraded_journey_result[0] != 200
+                or upgraded_journey_result[1] != legacy_journey_result[1]
+            ):
+                raise RuntimeError(
+                    "upgraded exact retry did not replay the legacy journey receipt: "
+                    f"{upgraded_journey_result!r} / {legacy_journey_result!r}"
+                )
+
+            journey_base = int(
+                psql_scalar(
+                    pg_port,
+                    "select sync_revision from public.portal_journey_privacy_states "
+                    f"where user_id = '{USER_ID}' and part = 'mood_chart'",
+                )
+            )
+            journey_unknown = conditional_journey_payload(
+                OP_JOURNEY_COND_UNKNOWN, "mood_chart", False, None
+            )
+            journey_unknown_result = rpc(
+                rest_port, token, "portal_journey_privacy_write", journey_unknown
+            )
+            if not deleted_refusal(journey_unknown_result, "sync_conflict"):
+                raise RuntimeError(
+                    "unknown-base update of existing journey consent was not refused: "
+                    f"{journey_unknown_result!r}"
+                )
+            journey_close = conditional_journey_payload(
+                OP_JOURNEY_COND_CLOSE, "mood_chart", False, journey_base
+            )
+            journey_close_result = rpc(
+                rest_port, token, "portal_journey_privacy_write", journey_close
+            )
+            if journey_close_result[0] != 200:
+                raise RuntimeError(
+                    f"conditional journey close failed: {journey_close_result!r}"
+                )
+            journey_close_revision = int(journey_close_result[1]["revision"])
+            exact_journey_close = rpc(
+                rest_port, token, "portal_journey_privacy_write", journey_close
+            )
+            if (
+                exact_journey_close[0] != 200
+                or exact_journey_close[1] != journey_close_result[1]
+            ):
+                raise RuntimeError(
+                    "exact conditional journey replay failed: "
+                    f"{exact_journey_close!r} / {journey_close_result!r}"
+                )
+            journey_altered_base = dict(journey_close)
+            journey_altered_base["p_base_revision"] = journey_close_revision
+            journey_altered_base_result = rpc(
+                rest_port, token, "portal_journey_privacy_write", journey_altered_base
+            )
+            if not deleted_refusal(journey_altered_base_result, "key_conflict"):
+                raise RuntimeError(
+                    "base-only altered journey operation reuse was not refused: "
+                    f"{journey_altered_base_result!r}"
+                )
+
+            journal_base = int(
+                psql_scalar(
+                    pg_port,
+                    "select sync_revision from public.portal_journey_privacy_states "
+                    f"where user_id = '{USER_ID}' and part = 'journal'",
+                )
+            )
+            journal_close = conditional_journey_payload(
+                OP_JOURNEY_COND_JOURNAL, "journal", False, journal_base
+            )
+            journal_close_result = rpc(
+                rest_port, token, "portal_journey_privacy_write", journal_close
+            )
+            if journal_close_result[0] != 200:
+                raise RuntimeError(
+                    "correct-base independent journal consent write failed: "
+                    f"{journal_close_result!r}"
+                )
+            journey_stale = conditional_journey_payload(
+                OP_JOURNEY_COND_STALE, "mood_chart", True, journey_base
+            )
+            journey_stale_result = rpc(
+                rest_port, token, "portal_journey_privacy_write", journey_stale
+            )
+            if not deleted_refusal(journey_stale_result, "sync_conflict"):
+                raise RuntimeError(
+                    f"stale journey consent write was not refused: {journey_stale_result!r}"
+                )
+            journey_reopen = conditional_journey_payload(
+                OP_JOURNEY_COND_REOPEN, "mood_chart", True, journey_close_revision
+            )
+            journey_reopen_result = rpc(
+                rest_port, token, "portal_journey_privacy_write", journey_reopen
+            )
+            if journey_reopen_result[0] != 200:
+                raise RuntimeError(
+                    f"correct-base journey reopen failed: {journey_reopen_result!r}"
+                )
+            journey_group_state = psql_scalar(
+                pg_port,
+                "select (select journey_mood_chart::int from public.portal_members "
+                f"where user_id = '{USER_ID}') || '|' || "
+                "(select journey_journal::int from public.portal_members "
+                f"where user_id = '{USER_ID}') || '|' || "
+                "(select count(*) from public.portal_member_sync_operations "
+                f"where user_id = '{USER_ID}' and row_id = 'journey:mood_chart') || '|' || "
+                "(select count(*) from public.portal_member_sync_operations "
+                f"where user_id = '{USER_ID}' and row_id = 'journey:journal')",
+            )
+            if journey_group_state != "1|0|2|1":
+                raise RuntimeError(
+                    f"independent journey consent state failed: {journey_group_state}"
+                )
+
+            direct_journey_before = int(
+                psql_scalar(
+                    pg_port,
+                    "select sync_revision from public.portal_journey_privacy_states "
+                    f"where user_id = '{USER_ID}' and part = 'patterns'",
+                )
+            )
+            direct_journey_value = psql_scalar(
+                pg_port,
+                f"select journey_patterns::int from public.portal_members where user_id = '{USER_ID}'",
+            )
+            direct_journey_update = rest_write(
+                rest_port,
+                token,
+                "PATCH",
+                f"portal_members?user_id=eq.{USER_ID}",
+                {"journey_patterns": direct_journey_value != "1"},
+            )
+            if direct_journey_update[0] not in (200, 204):
+                raise RuntimeError(
+                    f"direct legacy journey update failed: {direct_journey_update!r}"
+                )
+            direct_journey_after = int(
+                psql_scalar(
+                    pg_port,
+                    "select sync_revision from public.portal_journey_privacy_states "
+                    f"where user_id = '{USER_ID}' and part = 'patterns'",
+                )
+            )
+            if direct_journey_after <= direct_journey_before:
+                raise RuntimeError(
+                    "direct legacy journey update did not maintain consent state: "
+                    f"{direct_journey_before}->{direct_journey_after}"
+                )
+            print(
+                "wellness conditional journey write evidence: "
+                f"state={journey_group_state} direct={direct_journey_before}->{direct_journey_after}"
+            )
+
             # Legacy clients can still write the table directly during cutover.
             # They do not take the RPC admission lock, so race a real PostgREST
             # merge-upsert against a real table DELETE. The table AFTER trigger
@@ -3456,6 +3688,79 @@ create trigger test_tombstone_sync_pause
                         )
                         + f" state={mode_conflict_state}"
                     )
+
+                    pull_core_journey(gamma_db, gateway_port)
+                    pull_core_journey(delta_db, gateway_port)
+                    run_core_example(
+                        gamma_db, "journey-sync-set", gateway_port, "mood_chart", "false"
+                    )
+                    run_core_example(
+                        gamma_db, "journey-sync-set", gateway_port, "mood_chart", "true"
+                    )
+                    delta_journey_base = pull_core_journey(delta_db, gateway_port)
+                    if delta_journey_base.get("mood_chart") is not True:
+                        raise RuntimeError(
+                            "initial real-core journey consent did not synchronize: "
+                            f"{delta_journey_base!r}"
+                        )
+                    run_core_example(
+                        gamma_db, "journey-sync-set", gateway_port, "mood_chart", "false"
+                    )
+                    run_core_example(
+                        gamma_db, "journey-sync-set", gateway_port, "mood_chart", "true"
+                    )
+                    run_core_example(
+                        delta_db, "journey-set", gateway_port, "mood_chart", "false"
+                    )
+                    run_core_example(
+                        delta_db, "journey-set", gateway_port, "journal", "false"
+                    )
+                    gamma_journey_after = pull_core_journey(gamma_db, gateway_port)
+                    delta_journey_after = pull_core_journey(delta_db, gateway_port)
+                    gamma_journey_final = pull_core_journey(gamma_db, gateway_port)
+                    if gamma_journey_final.get("mood_chart") is not True:
+                        raise RuntimeError(
+                            "the first admitted journey consent sequence did not remain authoritative: "
+                            f"{gamma_journey_after!r} {gamma_journey_final!r}"
+                        )
+                    if delta_journey_after.get("mood_chart") is not False:
+                        raise RuntimeError(
+                            "the conflicting stale journey consent choice was not preserved on its device: "
+                            f"{delta_journey_after!r}"
+                        )
+                    if delta_journey_after.get("journal") is not False:
+                        raise RuntimeError(
+                            "the independent real-core journal consent choice did not synchronize: "
+                            f"{delta_journey_after!r}"
+                        )
+                    journey_conflict_state = psql_scalar(
+                        pg_port,
+                        "select (select journey_mood_chart::int from public.portal_members "
+                        f"where user_id = '{CORE_USER_ID}') || '|' || "
+                        "(select journey_journal::int from public.portal_members "
+                        f"where user_id = '{CORE_USER_ID}') || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and row_id = 'journey:mood_chart') || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and row_id = 'journey:journal')",
+                    )
+                    if journey_conflict_state != "1|0|4|1":
+                        raise RuntimeError(
+                            "same-row stale journey consent edit was not rejected as a conflict: "
+                            f"{journey_conflict_state}"
+                        )
+                    print(
+                        "wellness core journey consent conflict probe: "
+                        + json.dumps(
+                            {
+                                "authoritative_mood_chart": True,
+                                "independent_journal": False,
+                                "stale_close_rejected": True,
+                            },
+                            sort_keys=True,
+                        )
+                        + f" state={journey_conflict_state}"
+                    )
             finally:
                 gateway.shutdown()
                 gateway.server_close()
@@ -3464,9 +3769,9 @@ create trigger test_tombstone_sync_pause
                 "member-row sync PostgREST concurrency passed: "
                 "journal retry/key-conflict/device/delete races, legacy direct "
                 "delete ordering, never-present delete ordering, record delete "
-                "race, conditional journal, record, guide, habit, habit-tick and check-in write evidence, "
+                "race, conditional journal, record, guide, habit, habit-tick, check-in and journey-consent write evidence, "
                 "clock-skew evidence, the real public Wellness core upsert/delete round trip, "
-                "and multi-device convergence. It also proves same-row conflict preservation for journal, record, guide, habit, habit-tick and check-in rows"
+                "and multi-device convergence. It also proves same-row conflict preservation for journal, record, guide, habit, habit-tick, check-in and journey-consent rows"
             )
         finally:
             docker("rm", "-f", rest_name, check=False)

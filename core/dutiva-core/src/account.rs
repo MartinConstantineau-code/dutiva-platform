@@ -192,6 +192,60 @@ pub struct JourneyPrivacy {
     pub patterns: bool,
 }
 
+/// Authoritative server revisions for the four independent journey switches.
+#[cfg(feature = "journal")]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct JourneyPrivacyRevisions {
+    /// Mood-chart synchronization revision.
+    pub mood_chart: Option<i64>,
+    /// Milestones synchronization revision.
+    pub milestones: Option<i64>,
+    /// Journal synchronization revision.
+    pub journal: Option<i64>,
+    /// Patterns synchronization revision.
+    pub patterns: Option<i64>,
+}
+
+#[cfg(feature = "journal")]
+impl JourneyPrivacyRevisions {
+    fn for_part(&self, part: &str) -> Option<i64> {
+        match part {
+            "mood_chart" => self.mood_chart,
+            "milestones" => self.milestones,
+            "journal" => self.journal,
+            "patterns" => self.patterns,
+            _ => None,
+        }
+    }
+}
+
+/// The server's journey-consent state plus its per-part synchronization authority.
+#[cfg(feature = "journal")]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ServerJourneyPrivacy {
+    /// The four member-visible switch states.
+    pub privacy: JourneyPrivacy,
+    /// The independent server revision for each switch.
+    pub revisions: JourneyPrivacyRevisions,
+}
+
+#[cfg(feature = "journal")]
+impl ServerJourneyPrivacy {
+    pub(crate) fn allowed(&self, part: &str) -> bool {
+        match part {
+            "mood_chart" => self.privacy.mood_chart,
+            "milestones" => self.privacy.milestones,
+            "journal" => self.privacy.journal,
+            "patterns" => self.privacy.patterns,
+            _ => true,
+        }
+    }
+
+    pub(crate) fn revision(&self, part: &str) -> Option<i64> {
+        self.revisions.for_part(part)
+    }
+}
+
 /// One queued journey-consent admission.
 #[cfg(feature = "journal")]
 pub(crate) struct QueuedJourneyPrivacy {
@@ -203,6 +257,8 @@ pub(crate) struct QueuedJourneyPrivacy {
     pub revision: i64,
     /// Durable idempotence identity for this exact revision.
     pub operation_id: String,
+    /// The authoritative server revision this mutation compares against.
+    pub base_revision: Option<i64>,
 }
 
 impl JourneyPrivacy {
@@ -251,28 +307,9 @@ impl Store {
             "INSERT INTO journey_privacy (part, allowed, synced, revision, sync_op_id)
              VALUES (?1, ?2, 0, 1, ?3)
              ON CONFLICT (part) DO UPDATE SET allowed = excluded.allowed, synced = 0,
-               revision = revision + 1, sync_op_id = excluded.sync_op_id",
+               revision = revision + 1, error = NULL, sync_op_id = excluded.sync_op_id",
             params![part, i64::from(allowed), operation_id],
         )?;
-        Ok(())
-    }
-
-    /// Whether any switch waits to reach the server. Rows written before
-    /// sync existed start dirty, so an upgrade does not leave a closed
-    /// part open in Mira's server-side context.
-    pub(crate) fn journey_privacy_dirty(&self) -> Result<bool> {
-        let n: i64 = self.conn.query_row(
-            "SELECT count(*) FROM journey_privacy WHERE synced = 0",
-            [],
-            |r| r.get(0),
-        )?;
-        Ok(n > 0)
-    }
-
-    /// The server now carries the switches as this device has them.
-    pub(crate) fn mark_journey_privacy_synced(&self) -> Result<()> {
-        self.conn
-            .execute("UPDATE journey_privacy SET synced = 1", [])?;
         Ok(())
     }
 
@@ -281,14 +318,14 @@ impl Store {
         self.conn.execute(
             &format!(
                 "UPDATE journey_privacy SET sync_op_id = {SQLITE_NEW_UUID}
-                 WHERE synced = 0 AND sync_op_id IS NULL"
+                 WHERE synced = 0 AND error IS NULL AND sync_op_id IS NULL"
             ),
             [],
         )?;
         self.conn
             .prepare(
-                "SELECT part, allowed, revision, sync_op_id FROM journey_privacy
-                 WHERE synced = 0 ORDER BY part",
+                "SELECT part, allowed, revision, sync_op_id, server_revision FROM journey_privacy
+                 WHERE synced = 0 AND error IS NULL ORDER BY part",
             )?
             .query_map([], |r| {
                 Ok(QueuedJourneyPrivacy {
@@ -296,18 +333,70 @@ impl Store {
                     allowed: r.get::<_, i64>(1)? == 1,
                     revision: r.get(2)?,
                     operation_id: r.get(3)?,
+                    base_revision: r.get(4)?,
                 })
             })?
             .collect::<std::result::Result<_, _>>()
             .map_err(Into::into)
     }
 
-    /// Marks one revision admitted unless the member changed it again while
-    /// its network call was in flight.
-    pub(crate) fn journey_part_synced(&self, part: &str, revision: i64) -> Result<()> {
+    /// Whether this part has no held local mutation or refusal.
+    pub(crate) fn journey_part_clean(&self, part: &str) -> Result<bool> {
+        let state: Option<(i64, Option<String>)> = self
+            .conn
+            .query_row(
+                "SELECT synced, error FROM journey_privacy WHERE part = ?1",
+                [part],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()?;
+        Ok(state.is_none_or(|(synced, error)| synced == 1 && error.is_none()))
+    }
+
+    /// Marks one revision admitted, or keeps its server refusal without
+    /// presenting it as success. A later member choice stays held instead.
+    pub(crate) fn journey_part_result(
+        &self,
+        part: &str,
+        revision: i64,
+        error: Option<&str>,
+        server_revision: Option<i64>,
+    ) -> Result<()> {
         self.conn.execute(
-            "UPDATE journey_privacy SET synced = 1 WHERE part = ?1 AND revision = ?2",
-            params![part, revision],
+            "UPDATE journey_privacy SET
+               synced = CASE WHEN ?3 IS NULL AND revision = ?2 THEN 1 ELSE synced END,
+               error = CASE WHEN revision = ?2 THEN ?3 ELSE error END
+             WHERE part = ?1",
+            params![part, revision, error],
+        )?;
+        if let Some(server_revision) = server_revision {
+            // Even when the member changed the part again while this network
+            // call was in flight, the admitted earlier revision is in that
+            // newer mutation's causal history. Never move the base backward
+            // if a pull already knows something newer.
+            self.conn.execute(
+                "UPDATE journey_privacy SET server_revision = max(coalesce(server_revision, 0), ?2)
+                 WHERE part = ?1",
+                params![part, server_revision],
+            )?;
+        }
+        Ok(())
+    }
+
+    /// Applies authoritative server state to a clean part without turning the
+    /// pull into a new outgoing mutation.
+    pub(crate) fn journey_part_applied(
+        &self,
+        part: &str,
+        allowed: bool,
+        server_revision: Option<i64>,
+    ) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO journey_privacy (part, allowed, synced, revision, server_revision)
+             VALUES (?1, ?2, 1, 0, ?3)
+             ON CONFLICT (part) DO UPDATE SET allowed = excluded.allowed,
+               synced = 1, error = NULL, server_revision = excluded.server_revision",
+            params![part, i64::from(allowed), server_revision],
         )?;
         Ok(())
     }
@@ -416,40 +505,52 @@ fn export_path(table: &str, owners: &[&str], columns: &str, me: &str) -> String 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl Core {
     /// Carries the journey switches between this device and the server.
-    /// A local change wins and is pushed whole; otherwise the server's
-    /// state is applied through the same withdrawal path as a local tap,
-    /// so closing a part on another device revokes embeddings here too.
-    /// The server needs this state because its context assembly reads
-    /// the raw rows the per-entry choices still mark as shared.
+    /// Each switch compares independently against the server revision its
+    /// mutation was based on. A refused or still-held local choice is never
+    /// overwritten or silently rebased; clean parts apply the server's state
+    /// through the same withdrawal path as a local tap, so closing a part on
+    /// another device revokes embeddings here too.
     #[cfg(feature = "journal")]
     pub(crate) fn sync_journey_privacy(&self, session: &mut Session) -> Result<()> {
         wellness(self)?;
-        let dirty = self.db().journey_privacy_dirty()?;
-        if dirty {
-            let queued = self.db().queued_journey_privacy()?;
-            for queued_part in queued {
-                let pushed = self.remote.push_journey_privacy(
-                    &session.access_token,
-                    &queued_part.part,
-                    queued_part.allowed,
-                    &queued_part.operation_id,
-                );
-                match pushed {
-                    Err(CoreError::SignedOut) => {
-                        *session = self.renew(session)?;
-                        self.remote.push_journey_privacy(
-                            &session.access_token,
-                            &queued_part.part,
-                            queued_part.allowed,
-                            &queued_part.operation_id,
-                        )?;
-                    }
-                    other => other?,
+        // Bound first: a guard in the `for` header would hold the store's
+        // lock through the loop and deadlock on the first writeback.
+        let queued = self.db().queued_journey_privacy()?;
+        for queued_part in queued {
+            let pushed = match self.remote.push_journey_privacy(
+                &session.access_token,
+                &queued_part.part,
+                queued_part.allowed,
+                &queued_part.operation_id,
+                queued_part.base_revision,
+            ) {
+                Err(CoreError::SignedOut) => {
+                    *session = self.renew(session)?;
+                    self.remote.push_journey_privacy(
+                        &session.access_token,
+                        &queued_part.part,
+                        queued_part.allowed,
+                        &queued_part.operation_id,
+                        queued_part.base_revision,
+                    )
                 }
-                self.db()
-                    .journey_part_synced(&queued_part.part, queued_part.revision)?;
+                other => other,
+            };
+            match pushed {
+                Ok(server_revision) => self.db().journey_part_result(
+                    &queued_part.part,
+                    queued_part.revision,
+                    None,
+                    Some(server_revision),
+                )?,
+                Err(CoreError::Rejected(code)) => self.db().journey_part_result(
+                    &queued_part.part,
+                    queued_part.revision,
+                    Some(&code),
+                    None,
+                )?,
+                Err(e) => return Err(e),
             }
-            return Ok(());
         }
 
         let fetched = self.remote.fetch_journey_privacy(&session.access_token);
@@ -461,33 +562,25 @@ impl Core {
             other => other?,
         };
         if let Some(server) = server {
-            // A tap while the read was in flight wins over what the
-            // server said before it; the next sync carries that tap.
-            if self.db().journey_privacy_dirty()? {
-                return Ok(());
-            }
-            let changes = {
-                let db = self.db();
-                let mut changes = Vec::new();
-                for (part, allowed) in [
-                    ("mood_chart", server.mood_chart),
-                    ("milestones", server.milestones),
-                    ("journal", server.journal),
-                    ("patterns", server.patterns),
-                ] {
-                    if db.journey_allowed(part)? != allowed {
-                        changes.push((part, allowed));
-                    }
+            for part in JOURNEY_PARTS {
+                let (clean, current, server_allowed, server_revision) = {
+                    let db = self.db();
+                    (
+                        db.journey_part_clean(part)?,
+                        db.journey_allowed(part)?,
+                        server.allowed(part),
+                        server.revision(part),
+                    )
+                };
+                if !clean {
+                    continue;
                 }
-                changes
-            };
-            for (part, allowed) in changes {
-                self.set_journey_privacy(part, allowed)?;
+                if current != server_allowed {
+                    self.set_journey_privacy(part, server_allowed)?;
+                }
+                self.db()
+                    .journey_part_applied(part, server_allowed, server_revision)?;
             }
-            // What arrived is already the server's state; applying it
-            // locally dirties the rows through the ordinary change path,
-            // but there is nothing to send back.
-            self.db().mark_journey_privacy_synced()?;
         }
         Ok(())
     }

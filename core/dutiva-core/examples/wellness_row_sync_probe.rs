@@ -474,6 +474,7 @@ fn pull_mode(core: &WellnessCore, email: &str) -> Result<(), Box<dyn Error>> {
             })
         })
         .collect::<Vec<_>>();
+    let journey = core.journey_privacy()?;
     println!(
         "{}",
         serde_json::json!({
@@ -483,6 +484,12 @@ fn pull_mode(core: &WellnessCore, email: &str) -> Result<(), Box<dyn Error>> {
             "guide_lines": guide_lines,
             "guide_shared": guide.shared,
             "checkins": checkins,
+            "journey": {
+                "mood_chart": journey.mood_chart,
+                "milestones": journey.milestones,
+                "journal": journey.journal,
+                "patterns": journey.patterns,
+            },
         })
     );
     Ok(())
@@ -563,6 +570,40 @@ fn tick_mode(
     };
     tick_write_mode(core, email, &habit, &day, done)?;
     Ok(true)
+}
+
+fn journey_write_mode(
+    core: &WellnessCore,
+    email: &str,
+    part: &str,
+    allowed: bool,
+    sync: bool,
+) -> Result<(), Box<dyn Error>> {
+    core.verify_code(email, "123456")?;
+    core.set_journey_privacy(part, allowed)?;
+    if sync {
+        core.sync()?;
+    }
+    let journey = core.journey_privacy()?;
+    let current = match part {
+        "mood_chart" => journey.mood_chart,
+        "milestones" => journey.milestones,
+        "journal" => journey.journal,
+        "patterns" => journey.patterns,
+        _ => return Err(format!("unknown journey part {part}").into()),
+    };
+    if current != allowed {
+        return Err(format!("journey part {part} was {current}, not {allowed}").into());
+    }
+    println!(
+        "{}",
+        serde_json::json!({
+            "journey_part": part,
+            "allowed": allowed,
+            "synced": sync,
+        })
+    );
+    Ok(())
 }
 
 fn habit_mode(
@@ -669,6 +710,16 @@ fn main() -> Result<(), Box<dyn Error>> {
         "mode-clear" => {
             let day = args.next().ok_or("mode day missing")?;
             checkin_mode_write(&core, &day, None)?;
+        }
+        "journey-set" => {
+            let part = args.next().ok_or("journey part missing")?;
+            let allowed = args.next().ok_or("journey value missing")? == "true";
+            journey_write_mode(&core, &email, &part, allowed, false)?;
+        }
+        "journey-sync-set" => {
+            let part = args.next().ok_or("journey part missing")?;
+            let allowed = args.next().ok_or("journey value missing")? == "true";
+            journey_write_mode(&core, &email, &part, allowed, true)?;
         }
         "pull" => pull_mode(&core, &email)?,
         other => return Err(format!("unknown probe mode {other}").into()),

@@ -863,6 +863,10 @@ mod tests {
     /// sensory load, note, lang).
     type ReflectionCall = (Option<u8>, Option<u8>, Option<u8>, String, String);
 
+    #[cfg(feature = "journal")]
+    type JourneyOperationReceipts =
+        std::collections::BTreeMap<String, (String, bool, Option<i64>, i64)>;
+
     /// A server that keeps a real balance, applies each op id once, and
     /// can be told to fail the next calls in scripted ways.
     #[derive(Default)]
@@ -906,9 +910,13 @@ mod tests {
         /// Apply the next journey-consent write, then drop its response.
         #[cfg(feature = "journal")]
         journey_drop_response: Mutex<bool>,
-        /// Durable journey-consent operation receipts.
+        /// Durable journey-consent operation receipts:
+        /// operation id, exact mutation facts, and admitted revision.
         #[cfg(feature = "journal")]
-        journey_ops: Mutex<std::collections::BTreeSet<String>>,
+        journey_ops: Mutex<JourneyOperationReceipts>,
+        /// Authoritative independent journey-consent revisions by part.
+        #[cfg(feature = "journal")]
+        journey_revisions: Mutex<std::collections::BTreeMap<String, i64>>,
         /// The server's `portal_checkins`, by day.
         #[cfg(feature = "checkin")]
         checkins: Mutex<std::collections::BTreeMap<String, crate::checkin::ServerCheckin>>,
@@ -2929,18 +2937,28 @@ mod tests {
         fn fetch_journey_privacy(
             &self,
             token: &str,
-        ) -> Result<Option<crate::account::JourneyPrivacy>> {
+        ) -> Result<Option<crate::account::ServerJourneyPrivacy>> {
             if token != *self.0.token.lock().unwrap() {
                 return Err(CoreError::SignedOut);
             }
-            Ok(Some(
-                self.0
-                    .journey_privacy
-                    .lock()
-                    .unwrap()
-                    .clone()
-                    .unwrap_or_else(crate::account::JourneyPrivacy::all_allowed),
-            ))
+            let privacy = self
+                .0
+                .journey_privacy
+                .lock()
+                .unwrap()
+                .clone()
+                .unwrap_or_else(crate::account::JourneyPrivacy::all_allowed);
+            let held = self.0.journey_revisions.lock().unwrap();
+            let revisions = crate::account::JourneyPrivacyRevisions {
+                mood_chart: held.get("mood_chart").copied(),
+                milestones: held.get("milestones").copied(),
+                journal: held.get("journal").copied(),
+                patterns: held.get("patterns").copied(),
+            };
+            Ok(Some(crate::account::ServerJourneyPrivacy {
+                privacy,
+                revisions,
+            }))
         }
 
         #[cfg(feature = "journal")]
@@ -2950,22 +2968,37 @@ mod tests {
             part: &str,
             allowed: bool,
             operation_id: &str,
-        ) -> Result<()> {
+            base_revision: Option<i64>,
+        ) -> Result<i64> {
             if token != *self.0.token.lock().unwrap() {
                 return Err(CoreError::SignedOut);
             }
             if !matches!(part, "mood_chart" | "milestones" | "journal" | "patterns") {
                 return Err(CoreError::InvalidCheckin);
             }
-            if !self
+            if let Some((receipt_part, receipt_allowed, receipt_base, revision)) = self
                 .0
                 .journey_ops
                 .lock()
                 .unwrap()
-                .insert(operation_id.to_owned())
+                .get(operation_id)
+                .cloned()
             {
-                return Ok(());
+                if receipt_part == part
+                    && receipt_allowed == allowed
+                    && receipt_base == base_revision
+                {
+                    return Ok(revision);
+                }
+                return Err(CoreError::Rejected("key_conflict".into()));
             }
+
+            let current = self.0.journey_revisions.lock().unwrap().get(part).copied();
+            if current != base_revision {
+                return Err(CoreError::Rejected("sync_conflict".into()));
+            }
+            let revision = current.unwrap_or(0) + 1;
+
             let mut privacy = self.0.journey_privacy.lock().unwrap();
             let mut state = privacy
                 .clone()
@@ -2978,10 +3011,19 @@ mod tests {
                 _ => return Err(CoreError::InvalidCheckin),
             }
             *privacy = Some(state);
+            self.0
+                .journey_revisions
+                .lock()
+                .unwrap()
+                .insert(part.to_owned(), revision);
+            self.0.journey_ops.lock().unwrap().insert(
+                operation_id.to_owned(),
+                (part.to_owned(), allowed, base_revision, revision),
+            );
             if std::mem::replace(&mut *self.0.journey_drop_response.lock().unwrap(), false) {
                 return Err(CoreError::Offline);
             }
-            Ok(())
+            Ok(revision)
         }
 
         #[cfg(feature = "checkin")]
@@ -9575,6 +9617,74 @@ mod tests {
                 .mood_chart,
             "the retried original withdrawal must not reverse the later consent choice"
         );
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_stale_journey_switch_is_refused_and_another_part_still_syncs() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+
+        // Establish a server-ordered true base both devices have seen.
+        phone.set_journey_privacy("mood_chart", false).unwrap();
+        phone.sync().unwrap();
+        phone.set_journey_privacy("mood_chart", true).unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        assert_eq!(
+            fake.journey_revisions.lock().unwrap().get("mood_chart"),
+            Some(&2)
+        );
+
+        // From that base, phone closes and reopens before laptop's stale close
+        // reaches the server. The final admitted state is open.
+        phone.set_journey_privacy("mood_chart", false).unwrap();
+        phone.sync().unwrap();
+        phone.set_journey_privacy("mood_chart", true).unwrap();
+        phone.sync().unwrap();
+        assert_eq!(
+            fake.journey_revisions.lock().unwrap().get("mood_chart"),
+            Some(&4)
+        );
+
+        laptop.set_journey_privacy("mood_chart", false).unwrap();
+        laptop.set_journey_privacy("journal", false).unwrap();
+        laptop.sync().unwrap();
+
+        let privacy = fake.journey_privacy.lock().unwrap().clone().unwrap();
+        assert!(
+            privacy.mood_chart,
+            "the stale close must not overwrite the reopened switch"
+        );
+        assert!(
+            !privacy.journal,
+            "the independent journal close still syncs"
+        );
+        assert!(!laptop.journey_privacy().unwrap().mood_chart);
+        assert!(!laptop.journey_privacy().unwrap().journal);
+        assert_eq!(
+            fake.journey_revisions.lock().unwrap().get("mood_chart"),
+            Some(&4),
+            "a refused write must not advance the authoritative revision"
+        );
+        assert_eq!(
+            fake.journey_revisions.lock().unwrap().get("journal"),
+            Some(&1)
+        );
+
+        let (synced, error, base): (i64, Option<String>, Option<i64>) = laptop
+            .db()
+            .conn
+            .query_row(
+                "SELECT synced, error, server_revision FROM journey_privacy WHERE part = 'mood_chart'",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+            )
+            .unwrap();
+        assert_eq!(synced, 0);
+        assert_eq!(error.as_deref(), Some("sync_conflict"));
+        assert_eq!(base, Some(2), "the held close is not silently rebased");
     }
 
     #[cfg(feature = "journal")]

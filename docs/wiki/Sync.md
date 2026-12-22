@@ -677,12 +677,24 @@ memory changes after refreshing the cash ledger
 
 For Wellness, `Core::sync` first reconciles the four journey-privacy
 switches on `portal_members`. Each changed switch is admitted on its own
-through `portal_journey_privacy_write` with a durable operation UUID;
-the server assigns `journey_updated_at` and `journey_sync_revision`, so
-device clocks are never compared. If the response is lost, retrying the
+through `portal_journey_privacy_write` with a durable operation UUID.
+The conditional form carries the authoritative per-part server revision
+the local choice was based on; a stale or unknown base is
+`sync_conflict` and writes nothing. The four parts compare independently
+even though they share one member row, so closing the journal does not
+conflict with an unrelated mood-chart write. Successful admission
+returns the new part revision, stored in the encrypted vault. Device
+clocks are never compared. If the response is lost, retrying the
 operation returns its receipt rather than reversing a later consent
-choice. Otherwise the server's state is applied locally so every device
-and Mira's server-side context enforce the same consent.
+choice; an otherwise identical upgraded retry may replay a
+pre-conditional legacy receipt, while changing only the base on a new
+conditional receipt remains `key_conflict`. A refused choice stays held
+locally and is not overwritten or silently rebased. Clean parts apply
+the server's state locally so every device and Mira's server-side
+context enforce the same consent. Legacy direct member-row writes still
+maintain the per-part synchronization state during client cutover, but
+they cannot supply bases and therefore cannot provide compare-write
+safety.
 
 ## Check-ins
 

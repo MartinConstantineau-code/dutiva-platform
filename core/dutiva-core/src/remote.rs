@@ -917,7 +917,7 @@ pub trait Remote: Send + Sync {
     fn fetch_journey_privacy(
         &self,
         access_token: &str,
-    ) -> Result<Option<crate::account::JourneyPrivacy>> {
+    ) -> Result<Option<crate::account::ServerJourneyPrivacy>> {
         let _ = access_token;
         Ok(None)
     }
@@ -934,9 +934,10 @@ pub trait Remote: Send + Sync {
         part: &str,
         allowed: bool,
         operation_id: &str,
-    ) -> Result<()> {
-        let _ = (access_token, part, allowed, operation_id);
-        Ok(())
+        base_revision: Option<i64>,
+    ) -> Result<i64> {
+        let _ = (access_token, part, allowed, operation_id, base_revision);
+        Ok(0)
     }
 
     /// Saves one day's check-in (Wellness), replacing its mood, energy,

@@ -2080,15 +2080,15 @@ impl Remote for Supabase {
         }
     }
 
-    // The journey switches: consent state on the member row. They are
-    // written together so no partial state can reopen a part a member
-    // closed on a device whose sync is behind.
+    // The journey switches: consent state on the member row. They are read
+    // together, but each switch is written under its own server revision so
+    // an unrelated consent decision cannot overwrite a newer one.
 
     #[cfg(feature = "journal")]
     fn fetch_journey_privacy(
         &self,
         access_token: &str,
-    ) -> Result<Option<crate::account::JourneyPrivacy>> {
+    ) -> Result<Option<crate::account::ServerJourneyPrivacy>> {
         #[derive(Deserialize)]
         #[allow(clippy::struct_excessive_bools)] // four independent consent switches
         struct Row {
@@ -2097,18 +2097,40 @@ impl Remote for Supabase {
             journey_journal: bool,
             journey_patterns: bool,
         }
+        #[derive(Deserialize)]
+        struct StateRow {
+            part: String,
+            sync_revision: i64,
+        }
         let rows: Vec<Row> = self.get(
             "/rest/v1/portal_members?select=journey_mood_chart,journey_milestones,journey_journal,journey_patterns&limit=1",
             access_token,
         )?;
+        let states: Vec<StateRow> = self.get(
+            "/rest/v1/portal_journey_privacy_states?select=part,sync_revision",
+            access_token,
+        )?;
+        let mut revisions = crate::account::JourneyPrivacyRevisions::default();
+        for state in states {
+            match state.part.as_str() {
+                "mood_chart" => revisions.mood_chart = Some(state.sync_revision),
+                "milestones" => revisions.milestones = Some(state.sync_revision),
+                "journal" => revisions.journal = Some(state.sync_revision),
+                "patterns" => revisions.patterns = Some(state.sync_revision),
+                _ => {}
+            }
+        }
         Ok(rows
             .into_iter()
             .next()
-            .map(|r| crate::account::JourneyPrivacy {
-                mood_chart: r.journey_mood_chart,
-                milestones: r.journey_milestones,
-                journal: r.journey_journal,
-                patterns: r.journey_patterns,
+            .map(|r| crate::account::ServerJourneyPrivacy {
+                privacy: crate::account::JourneyPrivacy {
+                    mood_chart: r.journey_mood_chart,
+                    milestones: r.journey_milestones,
+                    journal: r.journey_journal,
+                    patterns: r.journey_patterns,
+                },
+                revisions,
             }))
     }
 
@@ -2119,7 +2141,8 @@ impl Remote for Supabase {
         part: &str,
         allowed: bool,
         operation_id: &str,
-    ) -> Result<()> {
+        base_revision: Option<i64>,
+    ) -> Result<i64> {
         let (status, body) = self.write(
             false,
             "/rest/v1/rpc/portal_journey_privacy_write",
@@ -2128,10 +2151,14 @@ impl Remote for Supabase {
                 "p_operation_id": operation_id,
                 "p_part": part,
                 "p_allowed": allowed,
+                "p_base_revision": base_revision,
             }),
             None,
         )?;
-        write_status(status, &body)
+        write_status(status, &body)?;
+        body["revision"]
+            .as_i64()
+            .ok_or_else(|| CoreError::Server("bad_response".into()))
     }
 
     // Check-ins: Wellness's `portal_checkins`, unique on (user_id, day);
