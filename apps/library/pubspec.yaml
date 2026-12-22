@@ -39,7 +39,6 @@ dependencies:
   flutter:
     sdk: flutter
   # The store's and the library's keys live in the platform's secure store.
-  flutter_secure_storage: ^11.2.0
   lucide_icons_flutter: ^4.0.2
   material_ui: ^1.11.1
   # Where the store and the sealed files live on a device.

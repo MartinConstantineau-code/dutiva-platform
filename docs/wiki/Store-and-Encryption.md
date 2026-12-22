@@ -46,14 +46,27 @@ The store test `the_cipher_is_sqlcipher_with_libtomcrypt` checks
 
 - **32 random bytes per install, held by the platform's secure store:**
   Keychain on iOS and macOS, Android Keystore, libsecret on Linux. The
-  core receives the key on `open` and never writes it anywhere. Library is
-  the deliberate exception after its key-recovery implementation: its
-  database key is `BLAKE3.derive_key("dutiva library store v1", library
-  key)`, so the library recovery code opens both metadata and items; a
-  platform-held random Library store key is read only to migrate a vault
-  written before that change, then `Store::rekey` moves the file to the
-  derived key. Losing that migration key before it has migrated still
-  cannot be repaired.
+  core receives the key on `open` and never writes it anywhere. Native apps
+  use the shared key helper in `packages/dutiva_vault`: the stored value is
+  exactly 32 bytes as 64 hexadecimal characters, malformed existing material
+  is never overwritten or silently regenerated, and a read/write failure is
+  a key-store failure rather than evidence that the encrypted copy is
+  corrupt. On Linux the helper first checks the session bus for
+  `org.freedesktop.secrets`, because calling the libsecret plugin with no
+  Secret Service can terminate the process before Dart can classify the
+  failure; explicit `SECRET_BACKEND=file` and the Flatpak/Snap portal-file
+  cases are left to the plugin's own backend rules. Library is the deliberate
+  exception after its key-recovery implementation: its database key is
+  `BLAKE3.derive_key("dutiva library store v1", library key)`, so the
+  library recovery code opens both metadata and items; a platform-held
+  random Library store key is read only to migrate a vault written before
+  that change, then `Store::rekey` moves the file to the derived key.
+  Malformed legacy migration material is left untouched because a migrated
+  vault does not need it, while a genuine key-store failure still fails
+  closed. Library's foreground and background open paths share
+  `apps/library/lib/device_keys.dart` for that migration-key rule; neither may
+  require an absent legacy key after migration. Losing that migration key
+  before it has migrated still cannot be repaired.
 - **Raw key, no passphrase step.** The store sets `PRAGMA key =
   "x'…'"`, which skips SQLCipher's passphrase key derivation because the
   key is already 256 random bits.
@@ -158,10 +171,20 @@ into it.
 
 ### Native unreadable-copy recovery
 
-A native vault whose key cannot open its file (`StoreLocked`) is never reset
-automatically and is never silently deleted. Every one of the eight product
-apps shows the shared bilingual device-copy explanation instead of a generic
-store error, with a separately confirmed "Start fresh on this device" action.
+A native key-store failure is not an unreadable-vault failure. When the
+platform key store is unavailable, locked, unwritable, or holds malformed key
+material, every one of the eight product apps shows the shared bilingual
+key-store explanation. It says that the encrypted copy was not touched and
+asks the member to unlock or start the key store and reopen the app; it has
+no "Start fresh" action because erasing the vault cannot repair the key
+store. The Linux runtime drill proves this distinction in the real Invest
+and Wellness bundles.
+
+A native vault whose valid key cannot open its file (`StoreLocked`) is never
+reset automatically and is never silently deleted. Every one of the eight
+product apps shows the shared bilingual device-copy explanation instead of a
+generic store error, with a separately confirmed "Start fresh on this device"
+action.
 Cancellation changes nothing. Confirmation quarantines the database and its
 SQLite `-wal`, `-shm` and `-journal` sidecars into a freshly created sibling
 `.quarantined-…` directory. That directory is created exclusively and
@@ -174,8 +197,8 @@ shared `DeviceVaultRecoveryScope`; Library uses its existing boot-future
 replacement for key recovery; Wellness uses its existing restart host so the
 server-specific vault path is the one currently configured. This is startup
 recovery for an unreadable local copy, not account erasure and not deletion of
-server data. Physical-device and OS-keychain evidence remains release-required
-separately from the widget/file regression evidence.
+server data. Linux desktop key-store/runtime evidence is separate from, and
+does not replace, the remaining physical-device/mobile OS-keychain evidence.
 
 ### Snapshot and recovery safeguards
 

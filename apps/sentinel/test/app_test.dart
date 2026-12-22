@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:dutiva_vault/dutiva_vault.dart';
+
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTabBar;
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/sentinel.dart';
@@ -404,6 +406,34 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(FrameText.deviceCopyNotOpened.fr), findsOneWidget);
     expect(find.byKey(const ValueKey('start-fresh-device')), findsOneWidget);
+  });
+
+  testWidgets('a key-store failure never offers a fresh start', (tester) async {
+    final boot = Future<Workspace>.error(
+      const NativeKeyStoreFailure('read', 'secret_service_unavailable'),
+    )..ignore();
+    await tester.pumpWidget(SentinelApp(boot: boot, prefs: Prefs(), resetDeviceCopy: () async {}));
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.keyStoreNotUsed.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsNothing);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+  });
+
+  testWidgets('a key-store failure never offers a fresh start in French', (tester) async {
+    final boot = Future<Workspace>.error(
+      const NativeKeyStoreFailure('read', 'secret_service_unavailable'),
+    )..ignore();
+    await tester.pumpWidget(
+      SentinelApp(
+        boot: boot,
+        prefs: Prefs(locale: supportedLocales.last),
+        resetDeviceCopy: () async {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.keyStoreNotUsed.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsNothing);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
   });
 
   testWidgets('an unsupported browser setup never offers a fresh start', (tester) async {

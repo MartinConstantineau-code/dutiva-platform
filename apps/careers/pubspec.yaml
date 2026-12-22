@@ -44,7 +44,6 @@ dependencies:
   # Reading a résumé from a file, and saving the export.
   file_selector: ^1.1.0
   # The copy's key lives in the platform's secure store.
-  flutter_secure_storage: ^11.2.0
   lucide_icons_flutter: ^4.0.2
   material_ui: ^1.11.1
   # Where the encrypted copy lives on a device.

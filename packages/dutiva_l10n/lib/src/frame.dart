@@ -67,6 +67,15 @@ abstract final class FrameText {
     'La copie chiffrée de cet appareil n’a pas pu être ouverte. Si le redémarrage de l’application ne l’ouvre pas, vous pouvez repartir à neuf. Tout ce qui n’a pas encore été envoyé au serveur, ou qui est conservé seulement sur cet appareil, ne sera pas dans la nouvelle copie.',
   );
 
+  /// The platform key store could not be read or written, or its key
+  /// material is malformed. This is not proof that the encrypted copy is
+  /// corrupt, so the words never pair it with destructive vault recovery.
+  // [FR self-authored]
+  static const keyStoreNotUsed = Msg(
+    'This device’s key store couldn’t be used. The encrypted copy was not touched. Unlock or start the key store, then reopen the app; starting fresh cannot repair the key store.',
+    'Le trousseau de cet appareil n’a pas pu être utilisé. La copie chiffrée n’a pas été touchée. Déverrouillez ou démarrez le trousseau, puis rouvrez l’application; repartir à neuf ne répare pas le trousseau.',
+  );
+
   /// Confirmed recovery when the device's encrypted copy cannot open.
   // [FR self-authored]
   static const startFreshDevice = Msg(

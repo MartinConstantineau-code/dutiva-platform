@@ -13,8 +13,6 @@ import 'package:dutiva_web/browser_bar.dart';
 import 'package:dutiva_web/web_vault.dart'
     show VaultRecoveryButton, VaultSaveWarning, WebVaultOpenFailure, WebVaultUnsupportedFailure;
 
-import 'dart:math';
-
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_bridge/wellness.dart';
@@ -27,7 +25,6 @@ import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -242,16 +239,7 @@ Future<Vault> _open(OwnServer? own) async {
     await vault.load();
     return vault;
   }
-  const storage = FlutterSecureStorage();
-  var hex = await storage.read(key: _keyName);
-  if (hex == null || hex.length != 64) {
-    final rng = Random.secure();
-    hex = List.generate(32, (_) => rng.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
-    await storage.write(key: _keyName, value: hex);
-  }
-  final key = Uint8List.fromList(
-    List.generate(32, (i) => int.parse(hex!.substring(i * 2, i * 2 + 2), radix: 16)),
-  );
+  final key = await nativeVaultKey(keyName: _keyName);
   final dir = await getApplicationSupportDirectory();
   final core = await WellnessCore.openWellness(
     dbPath: '${dir.path}/${vaultFileName(server.own)}',
@@ -640,6 +628,7 @@ class _BootError extends StatelessWidget {
       VaultOpenElsewhere() => S.errOpenElsewhere,
       WebVaultUnsupportedFailure() => FrameText.browserCopyUnsupported,
       WebVaultOpenFailure() => FrameText.browserCopyNotOpened,
+      NativeKeyStoreFailure() => FrameText.keyStoreNotUsed,
       Failure(kind: FailureKind.storeLocked) when quarantineDeviceCopy != null =>
         FrameText.deviceCopyNotOpened,
       Failure f => failureMessage(f),

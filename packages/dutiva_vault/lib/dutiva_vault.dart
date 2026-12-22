@@ -5,3 +5,4 @@
 export 'src/device_vault_stub.dart' if (dart.library.io) 'src/device_vault_io.dart';
 export 'src/device_vault_recovery.dart';
 export 'src/device_vault_scope.dart';
+export 'src/native_key_stub.dart' if (dart.library.io) 'src/native_key_io.dart';

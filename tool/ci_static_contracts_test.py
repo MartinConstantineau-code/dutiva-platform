@@ -1009,6 +1009,85 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('DeviceVaultRecoveryScope<Book>', invest_main)
         self.assertIn('resetNativeDeviceCopy: kIsWeb ? null : resetNativeDeviceCopy', invest_main)
 
+    def test_native_key_store_failures_fail_closed_without_vault_erasure(self):
+        vault_pubspec = (ROOT / 'packages' / 'dutiva_vault' / 'pubspec.yaml').read_text()
+        self.assertIn('  dbus: ^0.8.1\n', vault_pubspec)
+        self.assertIn('  flutter_secure_storage: ^11.2.0\n', vault_pubspec)
+        vault_export = (ROOT / 'packages' / 'dutiva_vault' / 'lib' / 'dutiva_vault.dart').read_text()
+        self.assertIn(
+            "export 'src/native_key_stub.dart' if (dart.library.io) 'src/native_key_io.dart';",
+            vault_export,
+        )
+        common = (ROOT / 'packages' / 'dutiva_vault' / 'lib' / 'src' / 'native_key_common.dart').read_text()
+        io = (ROOT / 'packages' / 'dutiva_vault' / 'lib' / 'src' / 'native_key_io.dart').read_text()
+        self.assertIn('class NativeKeyStoreFailure implements Exception', common)
+        self.assertIn("'malformed_key'", common)
+        self.assertIn("nameHasOwner('org.freedesktop.secrets')", io)
+        self.assertIn("'secret_service_unavailable'", io)
+        self.assertIn('if (existing != null) return existing;', io)
+        self.assertLess(io.index('if (existing != null) return existing;'), io.index('await writeNativeVaultKey('))
+        vault_test = (ROOT / 'packages' / 'dutiva_vault' / 'test' / 'native_key_test.dart').read_text()
+        self.assertIn('malformed vault key material is never overwritten', vault_test)
+        self.assertIn('an unavailable Linux secret service fails before the platform plugin', vault_test)
+
+        notice = (ROOT / 'packages' / 'dutiva_notice' / 'lib' / 'background.dart').read_text()
+        notice_pubspec = (ROOT / 'packages' / 'dutiva_notice' / 'pubspec.yaml').read_text()
+        self.assertIn('readNativeVaultKey(keyName: name)', notice)
+        self.assertIn('  dutiva_vault:\n', notice_pubspec)
+        self.assertNotIn('flutter_secure_storage:', notice_pubspec)
+
+        frame = (ROOT / 'packages' / 'dutiva_l10n' / 'lib' / 'src' / 'frame.dart').read_text()
+        self.assertIn('keyStoreNotUsed', frame)
+        self.assertIn('starting fresh cannot repair the key store', frame)
+        self.assertIn('repartir à neuf ne répare pas le trousseau', frame)
+
+        for app in ('careers', 'hr', 'press', 'ops', 'sentinel', 'invest', 'wellness'):
+            pubspec = (ROOT / 'apps' / app / 'pubspec.yaml').read_text()
+            main = (ROOT / 'apps' / app / 'lib' / 'main.dart').read_text()
+            test = (ROOT / 'apps' / app / 'test' / 'app_test.dart').read_text()
+            self.assertIn('nativeVaultKey(keyName: _keyName)', main)
+            self.assertNotIn('FlutterSecureStorage', main)
+            self.assertNotIn('flutter_secure_storage:', pubspec)
+            self.assertIn('a key-store failure never offers a fresh start', test)
+            error_surface = main if app in {'invest', 'wellness'} else (ROOT / 'apps' / app / 'lib' / 'app.dart').read_text()
+            self.assertIn('NativeKeyStoreFailure()', error_surface)
+            self.assertIn('FrameText.keyStoreNotUsed', error_surface)
+
+        library_main = (ROOT / 'apps' / 'library' / 'lib' / 'main.dart').read_text()
+        library_app = (ROOT / 'apps' / 'library' / 'lib' / 'app.dart').read_text()
+        library_test = (ROOT / 'apps' / 'library' / 'test' / 'app_test.dart').read_text()
+        library_keys = (ROOT / 'apps' / 'library' / 'lib' / 'device_keys.dart').read_text()
+        library_keys_test = (ROOT / 'apps' / 'library' / 'test' / 'device_keys_test.dart').read_text()
+        library_background = (ROOT / 'apps' / 'library' / 'lib' / 'background_look.dart').read_text()
+        self.assertIn('nativeVaultKey(keyName: libraryItemsKeyName)', library_main)
+        self.assertIn('writeNativeVaultKey(keyName: name, key: bytes)', library_main)
+        self.assertIn('legacyLibraryStoreKey()', library_main)
+        self.assertIn('readNativeVaultKey(', library_keys)
+        self.assertIn("failure.code != 'malformed_key'", library_keys)
+        self.assertIn('legacyLibraryStoreKey()', library_background)
+        self.assertIn('storedKey(libraryItemsKeyName)', library_background)
+        self.assertNotIn("storedKey('dutiva.library.db_key.v1')", library_background)
+        self.assertIn('a genuine key-store failure still fails closed', library_keys_test)
+        self.assertNotIn('FlutterSecureStorage', library_main)
+        self.assertNotIn('flutter_secure_storage:', (ROOT / 'apps' / 'library' / 'pubspec.yaml').read_text())
+        self.assertIn('NativeKeyStoreFailure()', library_app)
+        self.assertIn('FrameText.keyStoreNotUsed', library_app)
+        self.assertIn('a key-store failure never offers a fresh start', library_test)
+
+        harness = (ROOT / 'tool' / 'linux_native_runtime.py').read_text()
+        for needle in (
+            'run_missing_service_check',
+            'run_malformed_key_check',
+            'secret_service',
+            'malformed_preserved',
+            'offered destructive vault recovery for malformed key material',
+            'rewrote malformed vault-key material instead of failing closed',
+            'os.killpg(process.pid, signal.SIGTERM)',
+            'path.exists() and path.stat().st_size > 0',
+            'Secret.SchemaFlags.DONT_MATCH_NAME',
+        ):
+            self.assertIn(needle, harness)
+
     def test_invest_split_execution_uses_atomic_fixed_precision_database_rpc(self):
         handler = (ROOT / 'backends/invest/supabase/functions/invest-bot/handler.ts').read_text()
         migration = (ROOT / 'backends/invest/supabase/migrations/0070_split_position_bounds.sql').read_text()

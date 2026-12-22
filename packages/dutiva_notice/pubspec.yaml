@@ -14,10 +14,11 @@ dependencies:
     path: ../dutiva_bridge
   dutiva_l10n:
     path: ../dutiva_l10n
+  dutiva_vault:
+    path: ../dutiva_vault
   flutter:
     sdk: flutter
   flutter_local_notifications: ^23.0.4
-  flutter_secure_storage: ^11.2.0
   material_ui: ^1.11.1
   path_provider: ^2.1.6
   shared_preferences: ^2.5.6

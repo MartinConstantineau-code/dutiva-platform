@@ -46,7 +46,6 @@ dependencies:
     path: ../../packages/dutiva_voice
   flutter:
     sdk: flutter
-  flutter_secure_storage: ^11.2.0
   # Android's native FCM registration (iOS uses Runner's direct APNs
   # channel); Firebase project details arrive as build dart-defines, while
   # all delivery credentials stay on the server.

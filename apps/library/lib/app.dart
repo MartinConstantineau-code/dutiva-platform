@@ -281,6 +281,7 @@ class _LibraryAppState extends State<LibraryApp> {
               FrameText.browserCopyNotOpened,
               recovery: VaultRecoveryButton(vaultName: vaultName),
             ),
+            NativeKeyStoreFailure() => const _Message(FrameText.keyStoreNotUsed),
             Failure(kind: FailureKind.storeLocked)
                 when widget.quarantineDeviceCopy != null && widget.reboot != null =>
               _Message(

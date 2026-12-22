@@ -7,8 +7,6 @@ import 'package:dutiva_notice/background.dart' show initBackgroundLook;
 
 import 'background_sync.dart';
 
-import 'dart:math';
-
 import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_device_ai/dutiva_device_ai.dart'
@@ -33,7 +31,6 @@ import 'package:dutiva_web/web_vault.dart'
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -239,16 +236,7 @@ Future<Book> _boot(String? link, {required bool preserveDeviceCopy}) async {
     await book.load();
     return book;
   }
-  const storage = FlutterSecureStorage();
-  var hex = await storage.read(key: _keyName);
-  if (hex == null || hex.length != 64) {
-    final rng = Random.secure();
-    hex = List.generate(32, (_) => rng.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
-    await storage.write(key: _keyName, value: hex);
-  }
-  final key = Uint8List.fromList(
-    List.generate(32, (i) => int.parse(hex!.substring(i * 2, i * 2 + 2), radix: 16)),
-  );
+  final key = await nativeVaultKey(keyName: _keyName);
   final dir = await getApplicationSupportDirectory();
   final core = await InvestCore.openInvest(
     dbPath: '${dir.path}/invest.db',
@@ -635,6 +623,7 @@ class _BootError extends StatelessWidget {
       VaultOpenElsewhere() => S.errOpenElsewhere,
       WebVaultUnsupportedFailure() => FrameText.browserCopyUnsupported,
       WebVaultOpenFailure() => FrameText.browserCopyNotOpened,
+      NativeKeyStoreFailure() => FrameText.keyStoreNotUsed,
       Failure(kind: FailureKind.storeLocked) when resetNativeDeviceCopy != null =>
         FrameText.deviceCopyNotOpened,
       Failure f => failureMessage(f),

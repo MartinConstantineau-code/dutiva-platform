@@ -243,6 +243,7 @@ class _PressAppState extends State<PressApp> {
             FrameText.browserCopyNotOpened,
             recovery: VaultRecoveryButton(vaultName: vaultName),
           ),
+          NativeKeyStoreFailure() => const _Message(FrameText.keyStoreNotUsed),
           Failure(kind: FailureKind.storeLocked) when widget.resetDeviceCopy != null => _Message(
             FrameText.deviceCopyNotOpened,
             recovery: DeviceVaultRecoveryButton(reset: widget.resetDeviceCopy!),
