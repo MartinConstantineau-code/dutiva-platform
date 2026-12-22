@@ -160,7 +160,7 @@ impl Store {
         self.conn
             .prepare(
                 "SELECT id, kind, title, note, occurred_on, mira_shared, created_at,
-                        revision > sent OR error IS NOT NULL
+                        revision > sent OR error IS NOT NULL, error
                  FROM record_items WHERE deleted = 0 ORDER BY created_at DESC, id",
             )?
             .query_map([], |r| {
@@ -173,6 +173,7 @@ impl Store {
                     mira_shared: r.get(5)?,
                     created_at: r.get(6)?,
                     pending_sync: r.get(7)?,
+                    sync_error: r.get(8)?,
                 })
             })?
             .collect::<std::result::Result<_, _>>()

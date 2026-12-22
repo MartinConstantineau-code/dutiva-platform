@@ -399,6 +399,7 @@ class CiStaticContractsTest(unittest.TestCase):
         uniffi = (ROOT / 'bindings' / 'uniffi' / 'src' / 'lib.rs').read_text()
         bridge = (ROOT / 'packages' / 'dutiva_bridge' / 'lib' / 'src' / 'rust_wellness' / 'api' / 'wellness.dart').read_text()
         cards = (ROOT / 'apps' / 'wellness' / 'lib' / 'days_cards.dart').read_text()
+        shared_line = (ROOT / 'apps' / 'wellness' / 'lib' / 'sync_state_line.dart').read_text()
         app_test = (ROOT / 'apps' / 'wellness' / 'test' / 'app_test.dart').read_text()
         today = (ROOT / 'packages' / 'dutiva_l10n' / 'lib' / 'src' / 'wellness' / 'today.dart').read_text()
         self.assertIn('pub sync_error: Option<String>', types)
@@ -413,9 +414,16 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('var `syncError`: kotlin.String?', kotlin_journal)
         self.assertIn('public var syncError: String?', swift_journal)
         self.assertIn('phone_row.sync_error.as_deref(), Some("sync_conflict")', api)
-        self.assertIn("'sync_conflict' => WellnessToday.syncConflict", cards)
-        self.assertIn('entry.syncError', cards)
-        self.assertIn('WellnessToday.syncPending', cards)
+        self.assertIn("'sync_conflict' => conflictMessage", shared_line)
+        self.assertIn('this.conflictMessage = WellnessToday.syncConflict', shared_line)
+        self.assertIn('this.pendingMessage = WellnessToday.syncPending', shared_line)
+        self.assertIn(
+            "stateKey: ValueKey('entry-sync-state-${e.id}'),\n"
+            '              pendingSync: e.pendingSync,\n'
+            '              syncError: e.syncError,\n'
+            '            ),',
+            cards,
+        )
         self.assertIn('static const syncConflict', today)
         self.assertIn('static const syncRefused', today)
         self.assertIn('a conflicted journal page says so without exposing the server code', app_test)
@@ -441,7 +449,13 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('same-row conflict preservation', harness)
         self.assertIn('"stage-edit" =>', probe)
         self.assertIn('edited journal row state was wrong', probe)
-        self.assertIn('"sync_error": row.sync_error.clone()', probe)
+        self.assertIn(
+            '"id": row.id.clone(),\n'
+            '                "body": row.body.clone(),\n'
+            '                "pending_sync": row.pending_sync,\n'
+            '                "sync_error": row.sync_error.clone(),',
+            probe,
+        )
         self.assertIn('delta_conflict_row.get("sync_error") != "sync_conflict"', harness)
         self.assertIn('"conflict_error_exposed"', harness)
 
@@ -529,6 +543,62 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('keeping the local record delete did not preserve the hidden row', harness)
         self.assertIn('record keep-local row/receipt/tombstone state failed', harness)
         self.assertIn('wellness core record conflict-resolution probe: ', harness)
+
+    def test_wellness_record_conflict_visibility_is_end_to_end(self):
+        types = (ROOT / 'core' / 'dutiva-types' / 'src' / 'wellness.rs').read_text()
+        record = (ROOT / 'core' / 'dutiva-core' / 'src' / 'record.rs').read_text()
+        api = (ROOT / 'core' / 'dutiva-core' / 'src' / 'api.rs').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_row_sync_probe.rs').read_text()
+        bridge_mirror = (ROOT / 'packages' / 'dutiva_bridge' / 'rust' / 'src' / 'api' / 'wellness.rs').read_text()
+        bridge = (ROOT / 'packages' / 'dutiva_bridge' / 'lib' / 'src' / 'rust_wellness' / 'api' / 'wellness.dart').read_text()
+        uniffi = (ROOT / 'bindings' / 'uniffi' / 'src' / 'lib.rs').read_text()
+        kotlin = (ROOT / 'bindings' / 'uniffi' / 'kotlin' / 'ca' / 'dutiva' / 'core' / 'dutiva_uniffi.kt').read_text()
+        swift = (ROOT / 'bindings' / 'uniffi' / 'swift' / 'DutivaCore.swift').read_text()
+        shared_line = (ROOT / 'apps' / 'wellness' / 'lib' / 'sync_state_line.dart').read_text()
+        days = (ROOT / 'apps' / 'wellness' / 'lib' / 'days_cards.dart').read_text()
+        screen = (ROOT / 'apps' / 'wellness' / 'lib' / 'record_screen.dart').read_text()
+        app_test = (ROOT / 'apps' / 'wellness' / 'test' / 'app_test.dart').read_text()
+        fake = (ROOT / 'apps' / 'wellness' / 'test' / 'fake_core.dart').read_text()
+        harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'member_row_sync_postgrest.py').read_text()
+
+        def rust_struct(source, name):
+            start = source.index(f'pub struct {name}')
+            return source[start:source.index('\n}\n', start)]
+
+        types_record = rust_struct(types, 'RecordItem')
+        mirror_record = rust_struct(bridge_mirror, '_RecordItem')
+        uniffi_record = rust_struct(uniffi, 'RecordItem')
+        bridge_record = bridge[bridge.index('class RecordItem'):bridge.index('class RecordLine')]
+        kotlin_record = kotlin[kotlin.index('data class RecordItem'):]
+        kotlin_record = kotlin_record[:kotlin_record.index('public object FfiConverterTypeRecordItem')]
+        swift_record = swift[swift.index('public struct RecordItem'):]
+        swift_record = swift_record[:swift_record.index('public struct FfiConverterTypeRecordItem')]
+
+        self.assertIn('pub sync_error: Option<String>', types_record)
+        self.assertIn('sync_error: r.get(8)?', record)
+        self.assertIn('row.sync_error.as_deref(), Some("sync_conflict")', api)
+        self.assertIn(
+            '"mira_shared": row.mira_shared,\n'
+            '                "pending_sync": row.pending_sync,\n'
+            '                "sync_error": row.sync_error.clone(),',
+            probe,
+        )
+        self.assertIn('pub sync_error: Option<String>', mirror_record)
+        self.assertIn('final String? syncError;', bridge_record)
+        self.assertIn('pub sync_error: Option<String>', uniffi_record)
+        self.assertIn('var `syncError`: kotlin.String?', kotlin_record)
+        self.assertIn('public var syncError: String?', swift_record)
+        self.assertIn('class SyncStateLine', shared_line)
+        self.assertIn("'sync_conflict' => conflictMessage", shared_line)
+        self.assertIn('record-sync-state-${item.id}', days)
+        self.assertIn('conflictMessage: WellnessRecord.syncConflict', days)
+        self.assertIn('record-sync-state-${r.id}', screen)
+        self.assertIn('conflictMessage: WellnessRecord.syncConflict', screen)
+        self.assertIn('markRecordConflict', fake)
+        self.assertIn('a conflicted record item says so in Your days without exposing the server code', app_test)
+        self.assertIn('a conflicted record item says so in Your record in French', app_test)
+        self.assertIn('record visibility conflict was not exposed exactly', harness)
+        self.assertIn('visible record conflict state failed', harness)
 
     def test_journal_legacy_days_use_historical_iana_rules(self):
         member_zone = (ROOT / 'core' / 'dutiva-core' / 'src' / 'member_zone.rs').read_text()

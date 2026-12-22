@@ -126,6 +126,25 @@ fn record_share_mode(core: &WellnessCore, item_id: &str) -> Result<(), Box<dyn E
     Ok(())
 }
 
+fn record_unshare_mode(core: &WellnessCore, item_id: &str) -> Result<(), Box<dyn Error>> {
+    core.share_record_item(item_id, false)?;
+    let (shared, pending) = record_state(core, item_id)?;
+    if shared || !pending {
+        return Err(format!(
+            "staged record unshare state was wrong: shared={shared} pending={pending}"
+        )
+        .into());
+    }
+    println!(
+        "{}",
+        serde_json::json!({
+            "unshared_record_item_id": item_id,
+            "pending_after_unshare": pending,
+        })
+    );
+    Ok(())
+}
+
 fn record_delete_mode(core: &WellnessCore, item_id: &str) -> Result<(), Box<dyn Error>> {
     core.remove_record_item(item_id)?;
     if core.record_items()?.iter().any(|row| row.id == item_id) {
@@ -433,6 +452,7 @@ fn pull_mode(core: &WellnessCore, email: &str) -> Result<(), Box<dyn Error>> {
                 "id": row.id.clone(),
                 "mira_shared": row.mira_shared,
                 "pending_sync": row.pending_sync,
+                "sync_error": row.sync_error.clone(),
             })
         })
         .collect::<Vec<_>>();
@@ -665,6 +685,37 @@ fn journey_write_mode(
     Ok(())
 }
 
+fn record_mode(
+    core: &WellnessCore,
+    email: &str,
+    mode: &str,
+    args: &mut impl Iterator<Item = String>,
+) -> Result<bool, Box<dyn Error>> {
+    match mode {
+        "record-add" => {
+            let title = args.next().ok_or("record title missing")?;
+            record_add_mode(core, email, &title)?;
+        }
+        "record-share" => {
+            let item_id = args.next().ok_or("record item id missing")?;
+            record_share_mode(core, &item_id)?;
+        }
+        "record-unshare" => {
+            let item_id = args.next().ok_or("record item id missing")?;
+            record_unshare_mode(core, &item_id)?;
+        }
+        "record-delete" => {
+            let item_id = args.next().ok_or("record item id missing")?;
+            record_delete_mode(core, &item_id)?;
+        }
+        "record-use-server" | "record-keep-local" => {
+            record_resolution_mode(core, mode, args)?;
+        }
+        _ => return Ok(false),
+    }
+    Ok(true)
+}
+
 fn habit_mode(
     core: &WellnessCore,
     email: &str,
@@ -717,18 +768,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         "stage" => stage_mode(&core, &email, &mut args)?,
         "stage-edit" => stage_edit_mode(&core, &mut args)?,
 
-        "record-add" => {
-            let title = args.next().ok_or("record title missing")?;
-            record_add_mode(&core, &email, &title)?;
-        }
-        "record-share" => {
-            let item_id = args.next().ok_or("record item id missing")?;
-            record_share_mode(&core, &item_id)?;
-        }
-        "record-delete" => {
-            let item_id = args.next().ok_or("record item id missing")?;
-            record_delete_mode(&core, &item_id)?;
-        }
+        mode if record_mode(&core, &email, mode, &mut args)? => {}
         mode if habit_mode(&core, &email, mode, &mut args)? => {}
         mode if tick_mode(&core, &email, mode, &mut args)? => {}
         "guide-add" => {
@@ -782,9 +822,6 @@ fn main() -> Result<(), Box<dyn Error>> {
         }
         "journal-use-server" | "journal-keep-local" => {
             journal_resolution_mode(&core, &mode, &mut args)?;
-        }
-        "record-use-server" | "record-keep-local" => {
-            record_resolution_mode(&core, &mode, &mut args)?;
         }
         "pull" => pull_mode(&core, &email)?,
         other => return Err(format!("unknown probe mode {other}").into()),

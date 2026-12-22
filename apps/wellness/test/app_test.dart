@@ -4644,6 +4644,55 @@ void main() {
       expect(find.textContaining('sync_conflict'), findsNothing);
     });
 
+    testWidgets('a conflicted record item says so in Your days without exposing the server code', (
+      tester,
+    ) async {
+      final core = FakeCore()
+        ..dayCards = const [
+          DayCard(day: '2026-11-09', mood: 3, note: 'Long day.', kept: [], entries: []),
+        ];
+      final item = await core.addRecordItem(
+        'medication',
+        'Sertraline 50 mg',
+        note: 'Mornings',
+        occurredOn: '2026-11-09',
+      );
+      core.markRecordConflict(item);
+      await pumpApp(tester, core: core);
+      await goTo(tester, S.placeStory);
+      await scrollTo(tester, find.byKey(const ValueKey('day-2026-11-09')));
+      expect(find.text(WellnessRecord.syncConflict.en), findsOneWidget);
+      expect(find.byKey(ValueKey('record-sync-state-$item')), findsOneWidget);
+      expect(find.textContaining('sync_conflict'), findsNothing);
+      expect(find.text(WellnessToday.syncPending.en), findsNothing);
+    });
+
+    testWidgets('a conflicted record item says so in Your record in French', (tester) async {
+      final core = FakeCore();
+      final item = await core.addRecordItem('medication', 'Sertraline 50 mg', note: 'Mornings');
+      core.markRecordConflict(item);
+      await pumpApp(tester, core: core, language: 'fr');
+      await goTo(tester, S.placeStory, french: true);
+      final record = find.byKey(const ValueKey('shelf-record'));
+      await tester.scrollUntilVisible(record, -200);
+      await tester.ensureVisible(record);
+      await tester.pumpAndSettle();
+      await tester.tap(record);
+      await tester.pumpAndSettle();
+      final list = find
+          .descendant(of: find.byType(RecordScreen), matching: find.byType(Scrollable))
+          .first;
+      await tester.scrollUntilVisible(
+        find.byKey(ValueKey('record-sync-state-$item')),
+        200,
+        scrollable: list,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(WellnessRecord.syncConflict.fr), findsOneWidget);
+      expect(find.byKey(ValueKey('record-sync-state-$item')), findsOneWidget);
+      expect(find.textContaining('sync_conflict'), findsNothing);
+    });
+
     testWidgets('another refused journal page says the version was not erased without the code', (
       tester,
     ) async {

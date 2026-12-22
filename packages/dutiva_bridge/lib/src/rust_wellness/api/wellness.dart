@@ -3419,6 +3419,9 @@ class RecordItem {
   /// Saved here; the server does not have this version yet.
   final bool pendingSync;
 
+  /// The server's durable refusal code for this version, when one exists.
+  final String? syncError;
+
   const RecordItem({
     required this.id,
     required this.kind,
@@ -3428,6 +3431,7 @@ class RecordItem {
     required this.miraShared,
     required this.createdAt,
     required this.pendingSync,
+    this.syncError,
   });
 
   @override
@@ -3439,7 +3443,8 @@ class RecordItem {
       occurredOn.hashCode ^
       miraShared.hashCode ^
       createdAt.hashCode ^
-      pendingSync.hashCode;
+      pendingSync.hashCode ^
+      syncError.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -3453,7 +3458,8 @@ class RecordItem {
           occurredOn == other.occurredOn &&
           miraShared == other.miraShared &&
           createdAt == other.createdAt &&
-          pendingSync == other.pendingSync;
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
 }
 
 /// One item of Your record, as the provider notes list it.

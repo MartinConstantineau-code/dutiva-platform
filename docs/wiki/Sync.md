@@ -926,7 +926,11 @@ After the guide, a Wellness sync sends and pulls, in order
   has no base, while changing or deleting a row the server already holds must
   match its current revision. A stale base is `sync_conflict` and writes
   nothing; the device keeps its local mutation held rather than silently
-  overwriting the first admitted write or presenting it as synced.
+  overwriting the first admitted write or presenting it as synced. The public
+  record item carries the durable refusal code through both binding surfaces so
+  the thin client can tell the truth: the compiled app says in English or
+  French that Dutiva has a newer version of the item and that the version here
+  was not erased. It does not show the raw code.
   Successful admission returns the new server revision, and the encrypted
   local vault stores it beside the row. A delete is final: the same
   admission writes the server tombstone, and late retries return only their
@@ -937,7 +941,11 @@ After the guide, a Wellness sync sends and pulls, in order
   change one already-synced record offline in different ways: the first
   admitted share remains authoritative, the stale delete is rejected, and
   PostgreSQL keeps exactly the shared row plus the two successful mutation
-  receipts. Pull: every item.
+  receipts. Pull: every item. The pull keeps the authoritative row beside a
+  conflicted local copy on the device only, and the core exposes explicit
+  use-server/keep-local resolution primitives through both binding surfaces;
+  the compiled app still does not invent a member-facing resolution action
+  while that product choice remains undecided.
 
   During the client cutover the nine-argument legacy record RPC remains
   admitted with its historic unconditional behavior. That compatibility

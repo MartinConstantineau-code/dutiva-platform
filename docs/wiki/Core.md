@@ -369,7 +369,7 @@ Every app and both adapters hold one core object per product per device. Library
 | `share_journal_entry(id, shared)` | Lets Mira read a page, or takes that back (`shared_with_mira_at`); the next push asks `portal-embed` to index or withdraw it. | `InvalidCheckin` |
 | `delete_journal_entry(id)` | Deletes a page: gone here at once, withdrawn and dropped on the server with the next sync. | `InvalidCheckin` |
 | `sunday_letter(today, lang, write)` | This week's letter (the ISO week of the last Sunday): the one kept, or on a Sunday with `write`, one Mira writes now. `None` when there is none, and quietly when the server cannot be reached. | `InvalidCheckin` (a malformed day, an unknown language) |
-| `record_items()` | Your record, newest first. | `Store` |
+| `record_items()` | Your record, newest first. Each row carries whether its local version is waiting and the server’s durable refusal code when one exists; the raw code is transport evidence for the thin client, never member-facing copy. | `Store` |
 | `add_record_item(kind, title, note, occurred_on)` | Adds a fact (`condition`, `medication`, `provider`, `treatment`, `event`): a name of 300 characters at most, a note of 2,000, a date; Mira cannot read it until the member says so. | `InvalidCheckin` |
 | `share_record_item(id, shared)` | Lets Mira read an item, or takes that back. | `InvalidCheckin` |
 | `remove_record_item(id)` | Removes an item, here at once and on the server with the next sync. | `InvalidCheckin` |

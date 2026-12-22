@@ -1054,6 +1054,7 @@ class FakeCore implements CorePort {
         miraShared: false,
         createdAt: '2026-11-10T12:00:00Z',
         pendingSync: false,
+        syncError: null,
       ),
     );
     return id;
@@ -1072,6 +1073,24 @@ class FakeCore implements CorePort {
       miraShared: shared,
       createdAt: r.createdAt,
       pendingSync: true,
+      syncError: r.syncError,
+    );
+  }
+
+  /// Marks a record item as refused because the server admitted a newer version.
+  void markRecordConflict(String id) {
+    final i = record.indexWhere((r) => r.id == id);
+    final r = record[i];
+    record[i] = RecordItem(
+      id: r.id,
+      kind: r.kind,
+      title: r.title,
+      note: r.note,
+      occurredOn: r.occurredOn,
+      miraShared: r.miraShared,
+      createdAt: r.createdAt,
+      pendingSync: true,
+      syncError: 'sync_conflict',
     );
   }
 

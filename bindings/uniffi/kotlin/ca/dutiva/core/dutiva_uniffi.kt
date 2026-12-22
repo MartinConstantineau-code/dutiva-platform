@@ -67251,6 +67251,11 @@ data class RecordItem (
      * Saved here; the server does not have this version yet.
      */
     var `pendingSync`: kotlin.Boolean
+    ,
+    /**
+     * The server's durable refusal code for this version, when one exists.
+     */
+    var `syncError`: kotlin.String?
     
 ){
     
@@ -67275,6 +67280,7 @@ public object FfiConverterTypeRecordItem: FfiConverterRustBuffer<RecordItem> {
             FfiConverterBoolean.read(buf),
             FfiConverterString.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
         )
     }
 
@@ -67286,7 +67292,8 @@ public object FfiConverterTypeRecordItem: FfiConverterRustBuffer<RecordItem> {
             FfiConverterOptionalString.allocationSize(value.`occurredOn`) +
             FfiConverterBoolean.allocationSize(value.`miraShared`) +
             FfiConverterString.allocationSize(value.`createdAt`) +
-            FfiConverterBoolean.allocationSize(value.`pendingSync`)
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
     )
 
     override fun write(value: RecordItem, buf: ByteBuffer) {
@@ -67298,6 +67305,7 @@ public object FfiConverterTypeRecordItem: FfiConverterRustBuffer<RecordItem> {
             FfiConverterBoolean.write(value.`miraShared`, buf)
             FfiConverterString.write(value.`createdAt`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
     }
 }
 

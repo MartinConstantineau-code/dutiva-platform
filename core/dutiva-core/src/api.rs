@@ -6522,6 +6522,7 @@ mod tests {
             .unwrap();
         assert!(row.mira_shared);
         assert!(row.pending_sync);
+        assert_eq!(row.sync_error.as_deref(), Some("sync_conflict"));
         let error: Option<String> = {
             let store = phone.store.lock().unwrap();
             store

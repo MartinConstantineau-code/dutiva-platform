@@ -3613,6 +3613,61 @@ create trigger test_tombstone_sync_pause
                         + f" use={record_use_state} keep={record_keep_state}"
                     )
 
+                    # A visible record mutation exposes the exact conflict state
+                    # through the public core row. The server code itself remains
+                    # transport evidence only; the UI proves its member-facing
+                    # wording in the widget tests.
+                    visible_record_title = "visible conflict record"
+                    visible_created = run_core_example(
+                        gamma_db, "record-add", gateway_port, visible_record_title
+                    )
+                    visible_record_id = visible_created.get("record_item_id")
+                    if not visible_record_id or visible_created.get("pending_after_sync"):
+                        raise RuntimeError(
+                            f"visible-conflict record create failed: {visible_created!r}"
+                        )
+                    pull_core_records(delta_db, gateway_port)
+                    run_core_example(gamma_db, "record-share", gateway_port, visible_record_id)
+                    run_core_example(delta_db, "record-unshare", gateway_port, visible_record_id)
+                    pull_core_records(gamma_db, gateway_port)
+                    visible_conflict_rows = pull_core_records(delta_db, gateway_port)
+                    visible_conflict = visible_conflict_rows.get(visible_record_id, {})
+                    if (
+                        visible_conflict.get("mira_shared") is not False
+                        or visible_conflict.get("pending_sync") is not True
+                        or visible_conflict.get("sync_error") != "sync_conflict"
+                    ):
+                        raise RuntimeError(
+                            "record visibility conflict was not exposed exactly: "
+                            f"{visible_conflict_rows!r}"
+                        )
+                    visible_conflict_state = psql_scalar(
+                        pg_port,
+                        "select (select count(*) from public.portal_health_items "
+                        f"where user_id = '{CORE_USER_ID}' and id = '{visible_record_id}' "
+                        "and mira_shared) || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and coll = 'portal_health_items' "
+                        f"and row_id = '{visible_record_id}')",
+                    )
+                    if visible_conflict_state != "1|2":
+                        raise RuntimeError(
+                            "visible record conflict state failed: "
+                            f"{visible_conflict_state}"
+                        )
+                    print(
+                        "wellness core record conflict-visibility probe: "
+                        + json.dumps(
+                            {
+                                "item_id": visible_record_id,
+                                "local_shared": False,
+                                "sync_error": visible_conflict.get("sync_error"),
+                            },
+                            sort_keys=True,
+                        )
+                        + f" state={visible_conflict_state}"
+                    )
+
                     guide_base_body = "shared base guide line"
                     guide_created = run_core_example(
                         gamma_db, "guide-add", gateway_port, guide_base_body
@@ -4168,7 +4223,8 @@ create trigger test_tombstone_sync_pause
                 "race, conditional journal, record, guide, habit, habit-tick, check-in and journey-consent write evidence, "
                 "clock-skew evidence, the real public Wellness core upsert/delete round trip, "
                 "and multi-device convergence. It also proves same-row conflict preservation for journal, record, guide, habit, habit-tick, check-in and journey-consent rows, "
-                "plus explicit journal and record conflict-resolution reconciliation"
+                "plus explicit journal and record conflict-resolution reconciliation "
+                "and exact public record conflict visibility"
             )
         finally:
             docker("rm", "-f", rest_name, check=False)

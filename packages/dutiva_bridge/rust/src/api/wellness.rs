@@ -529,6 +529,8 @@ pub struct _RecordItem {
     pub created_at: String,
     /// Saved here; the server does not have this version yet.
     pub pending_sync: bool,
+    /// The server's durable refusal code for this version, when one exists.
+    pub sync_error: Option<String>,
 }
 
 /// A milestone the member marked in Story.

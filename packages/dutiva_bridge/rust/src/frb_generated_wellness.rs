@@ -15318,6 +15318,7 @@ const _: fn() = || {
         let _: bool = RecordItem.mira_shared;
         let _: String = RecordItem.created_at;
         let _: bool = RecordItem.pending_sync;
+        let _: Option<String> = RecordItem.sync_error;
     }
     {
         let RecordLine = None::<crate::api::wellness::RecordLine>.unwrap();
@@ -18108,6 +18109,7 @@ impl SseDecode for crate::api::wellness::RecordItem {
         let mut var_miraShared = <bool>::sse_decode(deserializer);
         let mut var_createdAt = <String>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
+        let mut var_syncError = <Option<String>>::sse_decode(deserializer);
         return crate::api::wellness::RecordItem {
             id: var_id,
             kind: var_kind,
@@ -18117,6 +18119,7 @@ impl SseDecode for crate::api::wellness::RecordItem {
             mira_shared: var_miraShared,
             created_at: var_createdAt,
             pending_sync: var_pendingSync,
+            sync_error: var_syncError,
         };
     }
 }
@@ -22107,6 +22110,7 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::wellness::RecordIt
             self.0.mira_shared.into_into_dart().into_dart(),
             self.0.created_at.into_into_dart().into_dart(),
             self.0.pending_sync.into_into_dart().into_dart(),
+            self.0.sync_error.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -24477,6 +24481,7 @@ impl SseEncode for crate::api::wellness::RecordItem {
         <bool>::sse_encode(self.mira_shared, serializer);
         <String>::sse_encode(self.created_at, serializer);
         <bool>::sse_encode(self.pending_sync, serializer);
+        <Option<String>>::sse_encode(self.sync_error, serializer);
     }
 }
 
