@@ -18046,6 +18046,22 @@ impl WellnessCore {
         Ok(self.0.delete_journal_entry(&id)?)
     }
 
+    /// Accepts the authoritative journal copy last read for a conflicted entry.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` when the row is missing, not conflicted, or unread since refusal.
+    pub fn journal_use_server_row(&self, id: String) -> Result<()> {
+        Ok(self.0.journal_use_server_row(&id)?)
+    }
+
+    /// Reapplies the conflicting local journal mutation over the read server revision.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` when the row is missing, not conflicted, or unread since refusal.
+    pub fn journal_keep_local_row(&self, id: String) -> Result<()> {
+        Ok(self.0.journal_keep_local_row(&id)?)
+    }
+
     /// This week's Sunday letter; on a Sunday with `write`, Mira writes it.
     ///
     /// # Errors

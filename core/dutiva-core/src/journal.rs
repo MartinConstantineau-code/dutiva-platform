@@ -152,8 +152,9 @@ impl Store {
         let operation_id = Uuid::new_v4().to_string();
         let n = self.conn.execute(
             &format!(
-                "UPDATE journal_entries SET {set}, revision = revision + 1, error = NULL,
-                   sync_op_id = ?3
+                "UPDATE journal_entries SET {set}, revision = revision + 1,
+                   error = CASE WHEN error IN ('sync_conflict', 'key_conflict') THEN error ELSE NULL END,
+                   sync_op_id = CASE WHEN error IN ('sync_conflict', 'key_conflict') THEN sync_op_id ELSE ?3 END
                  WHERE id = ?1 AND deleted = 0"
             ),
             params![id, value, operation_id],
@@ -218,7 +219,14 @@ impl Store {
             "UPDATE journal_entries SET sent = max(sent, ?2),
                error = CASE WHEN revision = ?2 THEN ?3 ELSE error END,
                server_revision = CASE WHEN ?4 IS NOT NULL THEN ?4 ELSE server_revision END,
-               embed = CASE WHEN revision = ?2 AND ?3 IS NULL THEN 0 ELSE embed END
+               embed = CASE WHEN revision = ?2 AND ?3 IS NULL THEN 0 ELSE embed END,
+               server_copy_read = CASE WHEN revision = ?2 AND ?3 IS NULL THEN 0 ELSE server_copy_read END,
+               server_copy_body = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_body END,
+               server_copy_shared_at = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_shared_at END,
+               server_copy_created_at = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_created_at END,
+               server_copy_local_day = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_local_day END,
+               server_copy_updated_at = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_updated_at END,
+               server_copy_revision = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_revision END
              WHERE id = ?1",
             params![id, revision, error, server_revision],
         )?;
@@ -254,8 +262,169 @@ impl Store {
                 ],
             )?;
         }
+
+        // A refused compare-write keeps the member's local row as the visible
+        // copy. Keep the authoritative row beside it, device-local only, so an
+        // explicit resolution can either rebase the local words or accept the
+        // server's row without another network read. The read marker matters:
+        // an absent copy is proof of server deletion only after this pull.
+        let conflicted: Vec<String> = tx
+            .prepare(
+                "SELECT id FROM journal_entries
+                 WHERE error IN ('sync_conflict', 'key_conflict')",
+            )?
+            .query_map([], |r| r.get(0))?
+            .collect::<std::result::Result<_, _>>()?;
+        for id in conflicted {
+            let server = entries.iter().find(|row| row.id == id);
+            if let Some(server) = server {
+                tx.execute(
+                    "UPDATE journal_entries SET server_copy_read = 1,
+                       server_copy_body = ?2, server_copy_shared_at = ?3,
+                       server_copy_created_at = ?4, server_copy_local_day = ?5,
+                       server_copy_updated_at = ?6, server_copy_revision = ?7
+                     WHERE id = ?1",
+                    params![
+                        id,
+                        server.body,
+                        server.shared_with_mira_at,
+                        server.created_at,
+                        server.local_day,
+                        server.updated_at,
+                        server.sync_revision
+                    ],
+                )?;
+            } else {
+                tx.execute(
+                    "UPDATE journal_entries SET server_copy_read = 1,
+                       server_copy_body = NULL, server_copy_shared_at = NULL,
+                       server_copy_created_at = NULL, server_copy_local_day = NULL,
+                       server_copy_updated_at = NULL, server_copy_revision = NULL
+                     WHERE id = ?1",
+                    [id],
+                )?;
+            }
+        }
         tx.commit()?;
         Ok(())
+    }
+
+    /// Replaces one conflicted local journal row with the authoritative copy
+    /// last read, or removes it when the server no longer has it. Returns
+    /// false when the row is missing, not conflicted, or no post-refusal pull
+    /// has read the server state.
+    pub(crate) fn journal_use_server_row(&self, id: &str) -> Result<bool> {
+        let tx = self.conn.unchecked_transaction()?;
+        let current = tx
+            .query_row(
+                "SELECT error, server_copy_read, server_copy_body, server_copy_shared_at,
+                        server_copy_created_at, server_copy_local_day, server_copy_updated_at,
+                        server_copy_revision
+                 FROM journal_entries WHERE id = ?1",
+                [id],
+                |r| {
+                    Ok((
+                        r.get::<_, Option<String>>(0)?,
+                        r.get::<_, i64>(1)?,
+                        r.get::<_, Option<String>>(2)?,
+                        r.get::<_, Option<String>>(3)?,
+                        r.get::<_, Option<String>>(4)?,
+                        r.get::<_, Option<String>>(5)?,
+                        r.get::<_, Option<String>>(6)?,
+                        r.get::<_, Option<i64>>(7)?,
+                    ))
+                },
+            )
+            .optional()?;
+        let Some((error, copy_read, body, shared_at, created_at, local_day, updated_at, revision)) =
+            current
+        else {
+            return Ok(false);
+        };
+        if !matches!(error.as_deref(), Some("sync_conflict" | "key_conflict")) || copy_read != 1 {
+            return Ok(false);
+        }
+        if body.is_none() {
+            tx.execute("DELETE FROM journal_entries WHERE id = ?1", [id])?;
+        } else {
+            let (Some(body), Some(created_at), Some(updated_at), Some(revision)) =
+                (body, created_at, updated_at, revision)
+            else {
+                return Ok(false);
+            };
+            tx.execute(
+                "UPDATE journal_entries SET body = ?2, shared_at = ?3, created_at = ?4,
+                   local_day = ?5, updated_at = ?6, deleted = 0, embed = 0,
+                   revision = 0, sent = 0, error = NULL, sync_op_id = NULL,
+                   server_revision = ?7, server_copy_read = 0,
+                   server_copy_body = NULL, server_copy_shared_at = NULL,
+                   server_copy_created_at = NULL, server_copy_local_day = NULL,
+                   server_copy_updated_at = NULL, server_copy_revision = NULL
+                 WHERE id = ?1",
+                params![
+                    id, body, shared_at, created_at, local_day, updated_at, revision
+                ],
+            )?;
+        }
+        tx.commit()?;
+        Ok(true)
+    }
+
+    /// Requeues the conflicted local journal mutation as a new deliberate
+    /// mutation on top of the authoritative revision last read. Returns false
+    /// under the same conditions as [`Store::journal_use_server_row`].
+    pub(crate) fn journal_keep_local_row(&self, id: &str) -> Result<bool> {
+        let tx = self.conn.unchecked_transaction()?;
+        let current = tx
+            .query_row(
+                "SELECT error, server_copy_read, server_copy_body, server_copy_revision,
+                        revision, deleted
+                 FROM journal_entries WHERE id = ?1",
+                [id],
+                |r| {
+                    Ok((
+                        r.get::<_, Option<String>>(0)?,
+                        r.get::<_, i64>(1)?,
+                        r.get::<_, Option<String>>(2)?,
+                        r.get::<_, Option<i64>>(3)?,
+                        r.get::<_, i64>(4)?,
+                        r.get::<_, i64>(5)?,
+                    ))
+                },
+            )
+            .optional()?;
+        let Some((error, copy_read, server_body, server_revision, revision, deleted)) = current
+        else {
+            return Ok(false);
+        };
+        if !matches!(error.as_deref(), Some("sync_conflict" | "key_conflict")) || copy_read != 1 {
+            return Ok(false);
+        }
+        if deleted == 1 && server_body.is_none() {
+            // The server already reached the same end state. Keeping this
+            // device's deletion therefore resolves rather than retrying a
+            // delete that can never compare-write again.
+            tx.execute("DELETE FROM journal_entries WHERE id = ?1", [id])?;
+            tx.commit()?;
+            return Ok(true);
+        }
+        tx.execute(
+            "UPDATE journal_entries SET revision = ?2, error = NULL,
+               server_revision = ?3, sync_op_id = ?4,
+               server_copy_read = 0, server_copy_body = NULL,
+               server_copy_shared_at = NULL, server_copy_created_at = NULL,
+               server_copy_local_day = NULL, server_copy_updated_at = NULL,
+               server_copy_revision = NULL
+             WHERE id = ?1",
+            params![
+                id,
+                revision + 1,
+                server_revision,
+                Uuid::new_v4().to_string()
+            ],
+        )?;
+        tx.commit()?;
+        Ok(true)
     }
 
     fn letter(&self, week_key: &str) -> Result<Option<Letter>> {
@@ -351,6 +520,36 @@ impl WellnessCoreRef<'_> {
     /// [`CoreError::InvalidCheckin`] for an entry that is gone.
     pub(crate) fn delete_journal_entry(&self, id: &str) -> Result<()> {
         self.db().change_entry(id, "deleted = ?2", &true)
+    }
+
+    /// Accepts the authoritative journal copy last read for one conflicted
+    /// entry, or the server's deletion of it.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] when the row is missing, not conflicted,
+    /// or the server state has not been read since the refusal.
+    pub(crate) fn journal_use_server_row(&self, id: &str) -> Result<()> {
+        self.journal_product()?;
+        if self.db().journal_use_server_row(id)? {
+            Ok(())
+        } else {
+            Err(CoreError::InvalidCheckin)
+        }
+    }
+
+    /// Reapplies this device's conflicting journal mutation over the server
+    /// revision read with the conflict, as a new operation.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] when the row is missing, not conflicted,
+    /// or the server state has not been read since the refusal.
+    pub(crate) fn journal_keep_local_row(&self, id: &str) -> Result<()> {
+        self.journal_product()?;
+        if self.db().journal_keep_local_row(id)? {
+            Ok(())
+        } else {
+            Err(CoreError::InvalidCheckin)
+        }
     }
 
     /// This week's Sunday letter: the one kept, or, on a Sunday with

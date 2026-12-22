@@ -6200,6 +6200,164 @@ mod tests {
 
     #[cfg(feature = "journal")]
     #[test]
+    fn a_conflicted_journal_row_keeps_the_authoritative_copy_for_resolution() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let page = phone
+            .wellness()
+            .add_journal_entry("The shared first words")
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        phone
+            .wellness()
+            .edit_journal_entry(&page, "Phone offline words")
+            .unwrap();
+        laptop
+            .wellness()
+            .edit_journal_entry(&page, "Laptop offline words")
+            .unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+        phone.sync().unwrap();
+
+        let (copy_read, copy_body, copy_revision): (i64, Option<String>, Option<i64>) = {
+            let store = phone.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT server_copy_read, server_copy_body, server_copy_revision
+                     FROM journal_entries WHERE id = ?1",
+                    [&page],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(copy_read, 1);
+        assert_eq!(copy_body.as_deref(), Some("Laptop offline words"));
+        assert_eq!(copy_revision, Some(2));
+
+        phone.wellness().journal_use_server_row(&page).unwrap();
+        let row = phone
+            .wellness()
+            .journal_entries()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == page)
+            .unwrap();
+        assert_eq!(row.body, "Laptop offline words");
+        assert!(!row.pending_sync);
+        assert_eq!(row.sync_error, None);
+        let (cleared, base): (i64, Option<i64>) = {
+            let store = phone.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT server_copy_read, server_revision FROM journal_entries WHERE id = ?1",
+                    [&page],
+                    |row| Ok((row.get(0)?, row.get(1)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(cleared, 0);
+        assert_eq!(base, Some(2));
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_conflicted_journal_edit_stays_marked_until_keep_local_rebases_it() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let page = phone
+            .wellness()
+            .add_journal_entry("The shared first words")
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        phone
+            .wellness()
+            .edit_journal_entry(&page, "Phone offline words")
+            .unwrap();
+        laptop
+            .wellness()
+            .edit_journal_entry(&page, "Laptop offline words")
+            .unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+        phone.sync().unwrap();
+
+        phone
+            .wellness()
+            .edit_journal_entry(&page, "Phone revised words")
+            .unwrap();
+        let conflicted = phone
+            .wellness()
+            .journal_entries()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == page)
+            .unwrap();
+        assert_eq!(conflicted.body, "Phone revised words");
+        assert!(conflicted.pending_sync);
+        assert_eq!(conflicted.sync_error.as_deref(), Some("sync_conflict"));
+
+        let old_operation: String = {
+            let store = phone.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT sync_op_id FROM journal_entries WHERE id = ?1",
+                    [&page],
+                    |row| row.get(0),
+                )
+                .unwrap()
+        };
+        phone.wellness().journal_keep_local_row(&page).unwrap();
+        let (operation, base, local_revision): (String, Option<i64>, i64) = {
+            let store = phone.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT sync_op_id, server_revision, revision FROM journal_entries WHERE id = ?1",
+                    [&page],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .unwrap()
+        };
+        assert_ne!(operation, old_operation);
+        assert_eq!(base, Some(2));
+        assert_eq!(local_revision, 3);
+        let pending = phone
+            .wellness()
+            .journal_entries()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == page)
+            .unwrap();
+        assert!(pending.pending_sync);
+        assert_eq!(pending.sync_error, None);
+
+        phone.sync().unwrap();
+        assert_eq!(
+            fake.journal.lock().unwrap()[&page].body,
+            "Phone revised words"
+        );
+        let row = phone
+            .wellness()
+            .journal_entries()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == page)
+            .unwrap();
+        assert_eq!(row.body, "Phone revised words");
+        assert!(!row.pending_sync);
+        assert_eq!(row.sync_error, None);
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
     fn a_clean_legacy_journal_row_reconciles_its_server_revision_on_pull() {
         let fake = Fake::new();
         let device = wellness_device(&fake);

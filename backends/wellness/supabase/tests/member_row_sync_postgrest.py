@@ -3291,6 +3291,131 @@ create trigger test_tombstone_sync_pause
                         + f" state={conflict_state}"
                     )
 
+                    # The post-refusal pull carries the authoritative row beside
+                    # the visible local copy. Accepting that copy is local-only
+                    # reconciliation: no network mutation is needed or allowed.
+                    pull_core_entries(delta_db, gateway_port)
+                    use_server = run_core_example(
+                        delta_db, "journal-use-server", gateway_port, shared_id
+                    )
+                    if (
+                        use_server.get("resolved_entry_id") != shared_id
+                        or use_server.get("body") != gamma_edit_body
+                        or use_server.get("pending_sync")
+                        or use_server.get("sync_error") is not None
+                    ):
+                        raise RuntimeError(
+                            "accepting the authoritative journal copy did not reconcile the row: "
+                            f"{use_server!r}"
+                        )
+                    delta_after_use = pull_core_entries(delta_db, gateway_port)
+                    require_core_row(
+                        delta_after_use,
+                        shared_id,
+                        gamma_edit_body,
+                        "journal use-server reconciliation",
+                    )
+
+                    # Rebuild the same conflict shape from a clean base, then
+                    # deliberately keep this device's newer words. The core must
+                    # rebase them on the authoritative revision and mint a new
+                    # operation rather than retrying the refused one.
+                    gamma_resolution_body = "gamma resolution edit"
+                    delta_resolution_body = "delta resolution edit"
+                    gamma_resolution_stage = run_core_example(
+                        gamma_db,
+                        "stage-edit",
+                        gateway_port,
+                        shared_id,
+                        gamma_resolution_body,
+                    )
+                    delta_resolution_stage = run_core_example(
+                        delta_db,
+                        "stage-edit",
+                        gateway_port,
+                        shared_id,
+                        delta_resolution_body,
+                    )
+                    if (
+                        gamma_resolution_stage.get("staged_body") != gamma_resolution_body
+                        or delta_resolution_stage.get("staged_body") != delta_resolution_body
+                    ):
+                        raise RuntimeError(
+                            "resolution conflict staging failed: "
+                            f"{gamma_resolution_stage!r} {delta_resolution_stage!r}"
+                        )
+                    gamma_resolution = pull_core_entries(gamma_db, gateway_port)
+                    require_core_row(
+                        gamma_resolution,
+                        shared_id,
+                        gamma_resolution_body,
+                        "gamma resolution write",
+                    )
+                    delta_resolution_conflict = pull_core_entries(delta_db, gateway_port)
+                    delta_resolution_row = delta_resolution_conflict.get(shared_id, {})
+                    if (
+                        delta_resolution_row.get("body") != delta_resolution_body
+                        or not delta_resolution_row.get("pending_sync")
+                        or delta_resolution_row.get("sync_error") != "sync_conflict"
+                    ):
+                        raise RuntimeError(
+                            "the second conflicting journal edit was not preserved pending: "
+                            f"{delta_resolution_conflict!r}"
+                        )
+                    keep_local = run_core_example(
+                        delta_db, "journal-keep-local", gateway_port, shared_id
+                    )
+                    if (
+                        keep_local.get("resolved_entry_id") != shared_id
+                        or keep_local.get("body") != delta_resolution_body
+                        or not keep_local.get("pending_sync")
+                        or keep_local.get("sync_error") is not None
+                    ):
+                        raise RuntimeError(
+                            "keeping the local journal copy did not rebase it pending: "
+                            f"{keep_local!r}"
+                        )
+                    delta_after_keep = pull_core_entries(delta_db, gateway_port)
+                    require_core_row(
+                        delta_after_keep,
+                        shared_id,
+                        delta_resolution_body,
+                        "journal keep-local reconciliation",
+                    )
+                    gamma_after_keep = pull_core_entries(gamma_db, gateway_port)
+                    require_core_row(
+                        gamma_after_keep,
+                        shared_id,
+                        delta_resolution_body,
+                        "journal keep-local convergence",
+                    )
+                    resolution_state = psql_scalar(
+                        pg_port,
+                        "select (select count(*) from public.portal_journal_entries "
+                        f"where user_id = '{CORE_USER_ID}' and id = '{shared_id}' "
+                        f"and body = '{delta_resolution_body}') || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and row_id = '{shared_id}')",
+                    )
+                    if resolution_state != "1|4":
+                        raise RuntimeError(
+                            "journal conflict-resolution receipt state failed: "
+                            f"{resolution_state}"
+                        )
+                    print(
+                        "wellness core journal conflict-resolution probe: "
+                        + json.dumps(
+                            {
+                                "entry_id": shared_id,
+                                "use_server_body": gamma_edit_body,
+                                "keep_local_body": delta_resolution_body,
+                                "final_body": delta_resolution_body,
+                            },
+                            sort_keys=True,
+                        )
+                        + f" state={resolution_state}"
+                    )
+
                     record_base_title = "shared base record"
                     record_created = run_core_example(
                         gamma_db, "record-add", gateway_port, record_base_title

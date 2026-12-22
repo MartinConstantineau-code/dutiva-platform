@@ -2630,6 +2630,16 @@ impl WellnessCore {
     pub fn delete_journal_entry(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.delete_journal_entry(&id)?)
     }
+    /// Accepts the authoritative journal copy last read for a conflicted entry.
+    #[cfg(feature = "wellness")]
+    pub fn journal_use_server_row(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.journal_use_server_row(&id)?)
+    }
+    /// Reapplies the conflicting local journal mutation over the read server revision.
+    #[cfg(feature = "wellness")]
+    pub fn journal_keep_local_row(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.journal_keep_local_row(&id)?)
+    }
     /// This week's Sunday letter; on a Sunday with `write`, Mira writes it.
     #[cfg(feature = "wellness")]
     pub fn sunday_letter(

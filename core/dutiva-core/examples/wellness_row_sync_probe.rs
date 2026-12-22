@@ -496,6 +496,34 @@ fn pull_mode(core: &WellnessCore, email: &str) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
+fn journal_resolution_mode(
+    core: &WellnessCore,
+    mode: &str,
+    args: &mut impl Iterator<Item = String>,
+) -> Result<(), Box<dyn Error>> {
+    let entry_id = args.next().ok_or("journal entry id missing")?;
+    match mode {
+        "journal-use-server" => core.journal_use_server_row(&entry_id)?,
+        "journal-keep-local" => core.journal_keep_local_row(&entry_id)?,
+        _ => return Err(format!("unknown journal resolution mode {mode}").into()),
+    }
+    let row = core
+        .journal_entries()?
+        .into_iter()
+        .find(|row| row.id == entry_id)
+        .ok_or("resolved journal row missing")?;
+    println!(
+        "{}",
+        serde_json::json!({
+            "resolved_entry_id": entry_id,
+            "body": row.body,
+            "pending_sync": row.pending_sync,
+            "sync_error": row.sync_error,
+        })
+    );
+    Ok(())
+}
+
 fn tick_state(
     core: &WellnessCore,
     _email: &str,
@@ -721,6 +749,9 @@ fn main() -> Result<(), Box<dyn Error>> {
             let part = args.next().ok_or("journey part missing")?;
             let allowed = args.next().ok_or("journey value missing")? == "true";
             journey_write_mode(&core, &email, &part, allowed, true)?;
+        }
+        "journal-use-server" | "journal-keep-local" => {
+            journal_resolution_mode(&core, &mode, &mut args)?;
         }
         "pull" => pull_mode(&core, &email)?,
         other => return Err(format!("unknown probe mode {other}").into()),

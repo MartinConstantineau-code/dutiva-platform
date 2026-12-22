@@ -1013,6 +1013,20 @@ delegate! {
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for an entry that is gone.
     pub fn delete_journal_entry(&self, id: &str) -> Result<()>;
+    /// Accepts the authoritative journal copy last read for one conflicted
+    /// entry, or the server's deletion of it.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] when the row is missing, not conflicted,
+    /// or the server state has not been read since the refusal.
+    pub fn journal_use_server_row(&self, id: &str) -> Result<()>;
+    /// Reapplies this device's conflicting journal mutation over the server
+    /// revision read with the conflict, as a new operation.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] when the row is missing, not conflicted,
+    /// or the server state has not been read since the refusal.
+    pub fn journal_keep_local_row(&self, id: &str) -> Result<()>;
     /// This week's Sunday letter: the one kept, or, on a Sunday with
     /// `write`, a new one Mira writes now (in `lang`). `None` when there is
     /// none, and quietly when the server cannot be reached.

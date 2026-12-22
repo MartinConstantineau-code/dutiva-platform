@@ -330,6 +330,12 @@ abstract class WellnessCore implements RustOpaqueInterface {
   /// The journal, newest first.
   Future<List<JournalEntry>> journalEntries();
 
+  /// Reapplies the conflicting local journal mutation over the read server revision.
+  Future<void> journalKeepLocalRow({required String id});
+
+  /// Accepts the authoritative journal copy last read for a conflicted entry.
+  Future<void> journalUseServerRow({required String id});
+
   /// Which parts of the journey Mira may read (S7).
   Future<JourneyPrivacy> journeyPrivacy();
 

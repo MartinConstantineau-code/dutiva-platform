@@ -19403,6 +19403,22 @@ public protocol WellnessCoreProtocol: AnyObject, Sendable {
     func journalEntries() throws  -> [JournalEntry]
     
     /**
+     * Reapplies the conflicting local journal mutation over the read server revision.
+     *
+     * # Errors
+     * `InvalidCheckin` when the row is missing, not conflicted, or unread since refusal.
+     */
+    func journalKeepLocalRow(id: String) throws
+
+    /**
+     * Accepts the authoritative journal copy last read for a conflicted entry.
+     *
+     * # Errors
+     * `InvalidCheckin` when the row is missing, not conflicted, or unread since refusal.
+     */
+    func journalUseServerRow(id: String) throws
+
+    /**
      * Which parts of the journey Mira may read (S7).
      *
      * # Errors
@@ -21674,6 +21690,36 @@ open func journalEntries()throws  -> [JournalEntry]  {
 })
 }
     
+    /**
+     * Reapplies the conflicting local journal mutation over the read server revision.
+     *
+     * # Errors
+     * `InvalidCheckin` when the row is missing, not conflicted, or unread since refusal.
+     */
+open func journalKeepLocalRow(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_wellnesscore_journal_keep_local_row(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Accepts the authoritative journal copy last read for a conflicted entry.
+     *
+     * # Errors
+     * `InvalidCheckin` when the row is missing, not conflicted, or unread since refusal.
+     */
+open func journalUseServerRow(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_wellnesscore_journal_use_server_row(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+
     /**
      * Which parts of the journey Mira may read (S7).
      *
@@ -84301,6 +84347,12 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_journal_entries() != 26426) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_journal_keep_local_row() != 34481) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_journal_use_server_row() != 23127) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_journey_privacy() != 57162) {
