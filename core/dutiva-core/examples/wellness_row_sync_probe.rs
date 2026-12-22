@@ -524,6 +524,36 @@ fn journal_resolution_mode(
     Ok(())
 }
 
+fn record_resolution_mode(
+    core: &WellnessCore,
+    mode: &str,
+    args: &mut impl Iterator<Item = String>,
+) -> Result<(), Box<dyn Error>> {
+    let item_id = args.next().ok_or("record item id missing")?;
+    match mode {
+        "record-use-server" => core.record_use_server_row(&item_id)?,
+        "record-keep-local" => core.record_keep_local_row(&item_id)?,
+        _ => return Err(format!("unknown record resolution mode {mode}").into()),
+    }
+    let row = core
+        .record_items()?
+        .into_iter()
+        .find(|row| row.id == item_id);
+    if mode == "record-use-server" && row.is_none() {
+        return Err("authoritative record row missing after use-server".into());
+    }
+    println!(
+        "{}",
+        serde_json::json!({
+            "resolved_record_id": item_id,
+            "visible": row.is_some(),
+            "mira_shared": row.as_ref().map(|row| row.mira_shared),
+            "pending_sync": row.as_ref().map(|row| row.pending_sync),
+        })
+    );
+    Ok(())
+}
+
 fn tick_state(
     core: &WellnessCore,
     _email: &str,
@@ -752,6 +782,9 @@ fn main() -> Result<(), Box<dyn Error>> {
         }
         "journal-use-server" | "journal-keep-local" => {
             journal_resolution_mode(&core, &mode, &mut args)?;
+        }
+        "record-use-server" | "record-keep-local" => {
+            record_resolution_mode(&core, &mode, &mut args)?;
         }
         "pull" => pull_mode(&core, &email)?,
         other => return Err(format!("unknown probe mode {other}").into()),

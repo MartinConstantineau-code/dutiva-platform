@@ -6582,6 +6582,134 @@ mod tests {
 
     #[cfg(feature = "journal")]
     #[test]
+    fn a_conflicted_record_row_keeps_the_authoritative_copy_for_resolution() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let item = phone
+            .wellness()
+            .add_record_item("medication", "Vitamin D", Some("morning"), None)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        laptop.wellness().share_record_item(&item, true).unwrap();
+        phone.wellness().share_record_item(&item, false).unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+
+        let shadow: (i64, Option<String>, Option<bool>, Option<i64>) = {
+            let store = phone.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT server_copy_read, server_copy_title,
+                            server_copy_mira_shared, server_copy_revision
+                     FROM record_items WHERE id = ?1",
+                    [&item],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(
+            shadow,
+            (1, Some("Vitamin D".to_string()), Some(true), Some(2))
+        );
+
+        phone.wellness().record_use_server_row(&item).unwrap();
+        let row = phone
+            .wellness()
+            .record_items()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == item)
+            .unwrap();
+        assert!(row.mira_shared);
+        assert!(!row.pending_sync);
+        let remainder: (Option<String>, i64) = {
+            let store = phone.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT error, server_copy_read FROM record_items WHERE id = ?1",
+                    [&item],
+                    |row| Ok((row.get(0)?, row.get(1)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(remainder, (None, 0));
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_conflicted_record_choice_stays_marked_until_keep_local_rebases_it() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let item = phone
+            .wellness()
+            .add_record_item("medication", "Vitamin D", None, None)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        laptop.wellness().share_record_item(&item, true).unwrap();
+        phone.wellness().share_record_item(&item, false).unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+
+        let row = phone
+            .wellness()
+            .record_items()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == item)
+            .unwrap();
+        assert!(!row.mira_shared);
+        assert!(row.pending_sync);
+
+        let old_operation: String = {
+            let store = phone.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT sync_op_id FROM record_items WHERE id = ?1",
+                    [&item],
+                    |row| row.get(0),
+                )
+                .unwrap()
+        };
+        phone.wellness().record_keep_local_row(&item).unwrap();
+        let (operation, base, local_revision): (String, Option<i64>, i64) = {
+            let store = phone.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT sync_op_id, server_revision, revision FROM record_items WHERE id = ?1",
+                    [&item],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .unwrap()
+        };
+        assert_ne!(operation, old_operation);
+        assert_eq!(base, Some(2));
+        assert_eq!(local_revision, 2);
+
+        phone.sync().unwrap();
+        assert!(!fake.record.lock().unwrap()[&item].mira_shared);
+        let row = phone
+            .wellness()
+            .record_items()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == item)
+            .unwrap();
+        assert!(!row.mira_shared);
+        assert!(!row.pending_sync);
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
     fn a_clean_legacy_record_row_reconciles_its_server_revision_on_pull() {
         let fake = Fake::new();
         let device = wellness_device(&fake);

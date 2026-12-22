@@ -18116,6 +18116,24 @@ impl WellnessCore {
         Ok(self.0.remove_record_item(&id)?)
     }
 
+    /// Accepts the authoritative record row last read after a compare-write conflict.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` when the row is missing, not conflicted, or no
+    /// post-refusal pull has read the server state.
+    pub fn record_use_server_row(&self, id: String) -> Result<()> {
+        Ok(self.0.record_use_server_row(&id)?)
+    }
+
+    /// Reapplies the visible local record mutation over the authoritative revision last read.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` when the row is missing, not conflicted, or no
+    /// post-refusal pull has read the server state.
+    pub fn record_keep_local_row(&self, id: String) -> Result<()> {
+        Ok(self.0.record_keep_local_row(&id)?)
+    }
+
     /// The name on the member's account, if they gave one.
     ///
     /// # Errors

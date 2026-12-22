@@ -71,7 +71,7 @@ class RustLibWellness
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 13765130;
+  int get rustContentHash => -954155176;
 
   static const kDefaultExternalLibraryLoaderConfig = ExternalLibraryLoaderConfig(
     stem: 'dutiva_bridge',
@@ -896,6 +896,16 @@ abstract class RustLibWellnessApi extends BaseApi {
   Future<List<Checkin>> crateApiWellnessWellnessCoreRecentCheckins({required WellnessCore that});
 
   Future<List<RecordItem>> crateApiWellnessWellnessCoreRecordItems({required WellnessCore that});
+
+  Future<void> crateApiWellnessWellnessCoreRecordKeepLocalRow({
+    required WellnessCore that,
+    required String id,
+  });
+
+  Future<void> crateApiWellnessWellnessCoreRecordUseServerRow({
+    required WellnessCore that,
+    required String id,
+  });
 
   Future<String> crateApiWellnessWellnessCoreRemember({
     required WellnessCore that,
@@ -6586,6 +6596,64 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
       const TaskConstMeta(debugName: "WellnessCore_record_items", argNames: ["that"]);
 
   @override
+  Future<void> crateApiWellnessWellnessCoreRecordKeepLocalRow({
+    required WellnessCore that,
+    required String id,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWellnessCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(id, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 178, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        constMeta: kCrateApiWellnessWellnessCoreRecordKeepLocalRowConstMeta,
+        argValues: [that, id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiWellnessWellnessCoreRecordKeepLocalRowConstMeta => const TaskConstMeta(
+    debugName: "WellnessCore_record_keep_local_row",
+    argNames: ["that", "id"],
+  );
+
+  @override
+  Future<void> crateApiWellnessWellnessCoreRecordUseServerRow({
+    required WellnessCore that,
+    required String id,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWellnessCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(id, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 179, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        constMeta: kCrateApiWellnessWellnessCoreRecordUseServerRowConstMeta,
+        argValues: [that, id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiWellnessWellnessCoreRecordUseServerRowConstMeta => const TaskConstMeta(
+    debugName: "WellnessCore_record_use_server_row",
+    argNames: ["that", "id"],
+  );
+
+  @override
   Future<String> crateApiWellnessWellnessCoreRemember({
     required WellnessCore that,
     required NewMemory new_,
@@ -6599,7 +6667,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_new_memory(new_, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 178, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 180, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreRememberConstMeta,
@@ -6622,7 +6690,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 179, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 181, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_reminder_prefs,
@@ -6652,7 +6720,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(id, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 180, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 182, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreRemoveGuideLineConstMeta,
@@ -6679,7 +6747,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(id, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 181, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 183, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreRemoveHabitConstMeta,
@@ -6706,7 +6774,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(id, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 182, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 184, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreRemoveRecordItemConstMeta,
@@ -6733,7 +6801,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(key, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 183, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 185, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreRemoveTopicConstMeta,
@@ -6762,7 +6830,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           );
           sse_encode_String(threadId, serializer);
           sse_encode_String(title, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 184, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 186, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreRenameMiraThreadConstMeta,
@@ -6795,7 +6863,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           sse_encode_String(messageId, serializer);
           sse_encode_String(reason, serializer);
           sse_encode_opt_String(note, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 185, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 187, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreReportNoteConstMeta,
@@ -6828,7 +6896,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           sse_encode_String(postId, serializer);
           sse_encode_String(reason, serializer);
           sse_encode_opt_String(note, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 186, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 188, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreReportPostConstMeta,
@@ -6857,7 +6925,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(email, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 187, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 189, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreRequestCodeConstMeta,
@@ -6888,7 +6956,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           sse_encode_String(postId, serializer);
           sse_encode_String(body, serializer);
           sse_encode_opt_String(mediaPath, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 188, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 190, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_note_request_outcome,
@@ -6924,7 +6992,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           sse_encode_String(handle, serializer);
           sse_encode_String(body, serializer);
           sse_encode_opt_String(mediaPath, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 189, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 191, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_note_request_outcome,
@@ -6959,7 +7027,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           );
           sse_encode_String(requestId, serializer);
           sse_encode_bool(accept, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 190, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 192, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_String,
@@ -6991,7 +7059,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(versionId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 191, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 193, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreRestoreGuideVersionConstMeta,
@@ -7018,7 +7086,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(dbPath, serializer);
           sse_encode_list_prim_u_8_loose(bytes, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 192, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 194, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreRestoreVaultSnapshotConstMeta,
@@ -7048,7 +7116,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(id, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 193, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 195, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreRetryMemorySyncConstMeta,
@@ -7081,7 +7149,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           sse_encode_String(key, serializer);
           sse_encode_String(action, serializer);
           sse_encode_opt_String(note, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 194, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 196, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreReviewKnowledgeItemConstMeta,
@@ -7107,7 +7175,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 195, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 197, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreRevokeAllMemoryConsentConstMeta,
@@ -7144,7 +7212,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           sse_encode_opt_String(note, serializer);
           sse_encode_opt_box_autoadd_u_8(sensoryLoad, serializer);
           sse_encode_bool(miraReads, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 196, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 198, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_checkin, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSaveCheckinConstMeta,
@@ -7175,7 +7243,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           );
           sse_encode_String(platform, serializer);
           sse_encode_String(token, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 197, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 199, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSaveDeviceTokenConstMeta,
@@ -7200,7 +7268,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 198, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 200, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSaveGuideVersionConstMeta,
@@ -7231,7 +7299,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           sse_encode_String(endpoint, serializer);
           sse_encode_String(p256Dh, serializer);
           sse_encode_String(auth, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 199, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 201, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSavePushEndpointConstMeta,
@@ -7260,7 +7328,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_reminder_prefs(prefs, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 200, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 202, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSaveReminderPrefsConstMeta,
@@ -7285,7 +7353,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 201, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 203, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_community_post,
@@ -7317,7 +7385,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           );
           sse_encode_String(spaceId, serializer);
           sse_encode_String(query, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 202, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 204, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_community_post,
@@ -7353,7 +7421,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           sse_encode_String(threadId, serializer);
           sse_encode_String(body, serializer);
           sse_encode_opt_String(mediaPath, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 203, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 205, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_post_outcome,
@@ -7385,7 +7453,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(about, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 204, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 206, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_post_outcome,
@@ -7415,7 +7483,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(brain, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 205, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 207, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSetAssistantBrainConstMeta,
@@ -7446,7 +7514,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           );
           sse_encode_String(checkinId, serializer);
           sse_encode_bool(held, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 206, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 208, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSetCheckinHeldConstMeta,
@@ -7475,7 +7543,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             serializer,
           );
           sse_encode_bool(allow, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 207, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 209, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSetCloudAiConsentConstMeta,
@@ -7506,7 +7574,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           );
           sse_encode_String(day, serializer);
           sse_encode_opt_String(mode, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 208, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 210, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_checkin, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSetDayModeConstMeta,
@@ -7539,7 +7607,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           sse_encode_String(id, serializer);
           sse_encode_opt_String(linkType, serializer);
           sse_encode_opt_String(linkRef, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 209, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 211, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSetGuideLineLinkConstMeta,
@@ -7570,7 +7638,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           );
           sse_encode_String(id, serializer);
           sse_encode_bool(include, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 210, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 212, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSetGuideLineProviderConstMeta,
@@ -7602,7 +7670,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           );
           sse_encode_String(section, serializer);
           sse_encode_bool(shared, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 211, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 213, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSetGuideSectionSharedConstMeta,
@@ -7636,7 +7704,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           sse_encode_String(id, serializer);
           sse_encode_String(day, serializer);
           sse_encode_bool(done, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 212, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 214, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSetHabitDoneConstMeta,
@@ -7667,7 +7735,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           );
           sse_encode_String(id, serializer);
           sse_encode_String(text, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 213, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 215, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSetHabitSmallVersionConstMeta,
@@ -7699,7 +7767,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           );
           sse_encode_String(handle, serializer);
           sse_encode_bool(blocked, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 214, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 216, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSetHandleBlockedConstMeta,
@@ -7730,7 +7798,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           );
           sse_encode_String(handle, serializer);
           sse_encode_bool(following, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 215, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 217, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSetHandleFollowingConstMeta,
@@ -7761,7 +7829,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           );
           sse_encode_String(handle, serializer);
           sse_encode_bool(muted, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 216, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 218, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSetHandleMutedConstMeta,
@@ -7790,7 +7858,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             serializer,
           );
           sse_encode_bool(hidden, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 217, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 219, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSetHideBotsConstMeta,
@@ -7819,7 +7887,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           );
           sse_encode_String(part_, serializer);
           sse_encode_bool(allowed, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 218, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 220, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSetJourneyPrivacyConstMeta,
@@ -7850,7 +7918,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           );
           sse_encode_String(id, serializer);
           sse_encode_bool(allow, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 219, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 221, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSetMemoryConsentConstMeta,
@@ -7881,7 +7949,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           );
           sse_encode_String(id, serializer);
           sse_encode_bool(deviceOnly, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 220, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 222, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSetMemoryDeviceOnlyConstMeta,
@@ -7915,7 +7983,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           sse_encode_String(url, serializer);
           sse_encode_String(model, serializer);
           sse_encode_opt_String(key, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 221, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 223, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSetOwnModelConstMeta,
@@ -7952,7 +8020,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           sse_encode_String(ttsModel, serializer);
           sse_encode_String(voice, serializer);
           sse_encode_String(sttModel, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 222, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 224, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSetOwnVoiceConstMeta,
@@ -7983,7 +8051,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           );
           sse_encode_bool(speak, serializer);
           sse_encode_bool(listen, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 223, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 225, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSetOwnVoiceUseConstMeta,
@@ -8016,7 +8084,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           sse_encode_String(enrollmentId, serializer);
           sse_encode_u_32(position, serializer);
           sse_encode_bool(done, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 224, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 226, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSetPathStepConstMeta,
@@ -8047,7 +8115,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           );
           sse_encode_String(postId, serializer);
           sse_encode_bool(held, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 225, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 227, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSetPostHeldConstMeta,
@@ -8078,7 +8146,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           );
           sse_encode_String(postId, serializer);
           sse_encode_bool(saved, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 226, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 228, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSetPostSavedConstMeta,
@@ -8107,7 +8175,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             serializer,
           );
           sse_encode_bool(on_, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 227, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 229, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSetPrivateMomentsOnConstMeta,
@@ -8139,7 +8207,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           );
           sse_encode_String(spaceId, serializer);
           sse_encode_bool(joined, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 228, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 230, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSetSpaceJoinedConstMeta,
@@ -8168,7 +8236,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(mode, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 229, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 231, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSetStorageModeConstMeta,
@@ -8199,7 +8267,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           sse_encode_String(mood, serializer);
           sse_encode_opt_String(line, serializer);
           sse_encode_String(lang, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 230, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 232, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_post_outcome,
@@ -8233,7 +8301,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           );
           sse_encode_String(id, serializer);
           sse_encode_bool(shared, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 231, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 233, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreShareJournalEntryConstMeta,
@@ -8266,7 +8334,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           sse_encode_String(spaceId, serializer);
           sse_encode_String(milestoneId, serializer);
           sse_encode_String(audience, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 232, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 234, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_post_outcome,
@@ -8300,7 +8368,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           );
           sse_encode_String(id, serializer);
           sse_encode_bool(shared, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 233, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 235, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreShareRecordItemConstMeta,
@@ -8329,7 +8397,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(note, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 234, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 236, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_post_outcome,
@@ -8357,7 +8425,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 235, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 237, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_shared_checkin,
@@ -8383,7 +8451,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 236, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 238, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_u_32, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSharedWithMiraCountConstMeta,
@@ -8406,7 +8474,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 237, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 239, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreSignOutConstMeta,
@@ -8429,7 +8497,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 238, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 240, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_String,
@@ -8455,7 +8523,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 239, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 241, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_community_space,
@@ -8487,7 +8555,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           );
           sse_encode_String(exerciseId, serializer);
           sse_encode_bool(proposedByMira, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 240, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 242, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreStartExerciseConstMeta,
@@ -8516,7 +8584,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(pathId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 241, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 243, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreStartPathConstMeta,
@@ -8539,7 +8607,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 242, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 244, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_u_32, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreStopSharingEverythingConstMeta,
@@ -8562,7 +8630,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 243, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 245, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreStorageModeConstMeta,
@@ -8593,7 +8661,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           sse_encode_String(today, serializer);
           sse_encode_String(lang, serializer);
           sse_encode_bool(write, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 244, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 246, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_box_autoadd_letter,
@@ -8621,7 +8689,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 245, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 247, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_sync_result,
@@ -8653,7 +8721,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           );
           sse_encode_String(text, serializer);
           sse_encode_String(lang, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 246, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 248, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_prim_u_8_strict,
@@ -8687,7 +8755,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           sse_encode_String(text, serializer);
           sse_encode_String(lang, serializer);
           sse_encode_box_autoadd_voice_permit(permit, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 247, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 249, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_prim_u_8_strict,
@@ -8730,7 +8798,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             sse_encode_box_autoadd_voice_permit(permit, serializer);
             sse_encode_StreamSink_list_prim_u_8_strict_Sse(sink, serializer);
             sse_encode_opt_String(cancelToken, serializer);
-            pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 248, port: port_);
+            pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 250, port: port_);
           },
           codec: SseCodec(decodeSuccessData: sse_decode_bool, decodeErrorData: sse_decode_failure),
           constMeta: kCrateApiWellnessWellnessCoreSynthesizeWithPermitStreamConstMeta,
@@ -8762,7 +8830,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(checkinId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 249, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 251, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreTakeDownCheckinConstMeta,
@@ -8791,7 +8859,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(postId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 250, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 252, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_community_thread,
@@ -8823,7 +8891,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           );
           sse_encode_String(spaceId, serializer);
           sse_encode_opt_String(before, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 251, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 253, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_community_post,
@@ -8851,7 +8919,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 252, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 254, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_String,
@@ -8877,7 +8945,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 253, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 255, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_community_topic,
@@ -8903,7 +8971,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 254, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 256, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_topic_view,
@@ -8937,7 +9005,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           sse_encode_list_prim_u_8_loose(pcm, serializer);
           sse_encode_u_32(sampleRate, serializer);
           sse_encode_String(lang, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 255, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 257, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreTranscribeConstMeta,
@@ -8966,7 +9034,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(key, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 256, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 258, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreUnblockConstMeta,
@@ -8993,7 +9061,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(key, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 257, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 259, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreUnblockTopicConstMeta,
@@ -9020,7 +9088,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(id, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 258, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 260, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreUnmarkMilestoneConstMeta,
@@ -9047,7 +9115,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             serializer,
           );
           sse_encode_list_prim_u_8_loose(bytes, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 259, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 261, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreUploadPhotoConstMeta,
@@ -9070,7 +9138,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 260, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 262, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_u_64, decodeErrorData: null),
         constMeta: kCrateApiWellnessWellnessCoreVaultChangesConstMeta,
@@ -9093,7 +9161,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 261, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 263, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_prim_u_8_strict,
@@ -9125,7 +9193,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           );
           sse_encode_String(email, serializer);
           sse_encode_String(code, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 262, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 264, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreVerifyCodeConstMeta,
@@ -9150,7 +9218,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 263, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 265, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_voice_caps,
@@ -9184,7 +9252,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           sse_encode_String(trustedTextId, serializer);
           sse_encode_String(route, serializer);
           sse_encode_String(lang, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 264, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 266, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_voice_permit,
@@ -9216,7 +9284,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(lang, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 265, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 267, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessWellnessCoreVoiceServerVoiceConstMeta,
@@ -9235,7 +9303,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 266, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 268, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData:
@@ -9270,7 +9338,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           sse_encode_String(today, serializer);
           sse_encode_u_32(count, serializer);
           sse_encode_i_32(offsetMinutes, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 267, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 269, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_day_card,
@@ -9295,7 +9363,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(raw, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 268)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 270)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_opt_String, decodeErrorData: null),
         constMeta: kCrateApiWellnessVoiceCarriedTextConstMeta,
@@ -9314,7 +9382,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 269)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 271)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: null),
         constMeta: kCrateApiWellnessCoreVersionConstMeta,
@@ -9334,7 +9402,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(text, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 270)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 272)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_crisis_signal, decodeErrorData: null),
         constMeta: kCrateApiWellnessVoiceCrisisSignalConstMeta,
@@ -9353,7 +9421,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 271)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 273)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_u_32, decodeErrorData: null),
         constMeta: kCrateApiWellnessVoiceCrisisWindowConstMeta,
@@ -9377,7 +9445,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(body, serializer);
           sse_encode_String(kind, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 272)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 274)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_gentle_checks, decodeErrorData: null),
         constMeta: kCrateApiWellnessVoiceGuideGentleChecksConstMeta,
@@ -9397,7 +9465,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(section, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 273)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 275)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_list_String, decodeErrorData: null),
         constMeta: kCrateApiWellnessVoiceGuideSectionKindsConstMeta,
@@ -9427,7 +9495,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           sse_encode_list_String(habitNames, serializer);
           sse_encode_list_String(exerciseSlugs, serializer);
           sse_encode_list_String(exerciseTitles, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 274)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 276)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_box_autoadd_link_candidate,
@@ -9458,7 +9526,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           sse_encode_list_prim_u_8_loose(tokenizerBytes, serializer);
           sse_encode_list_prim_u_8_loose(modelBytes, serializer);
           sse_encode_list_prim_u_8_loose(configBytes, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 275, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 277, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessInstallMemoryEmbeddingModelConstMeta,
@@ -9480,7 +9548,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(text, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 276)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 278)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: null),
         constMeta: kCrateApiWellnessVoiceLipsyncLineKeyConstMeta,
@@ -9501,7 +9569,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(caption, serializer);
           sse_encode_String(lang, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 277)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 279)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: null),
         constMeta: kCrateApiWellnessVoiceLipsyncSpokenFormConstMeta,
@@ -9520,7 +9588,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 278)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 280)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_bool, decodeErrorData: null),
         constMeta: kCrateApiWellnessMemoryEmbeddingModelReadyConstMeta,
@@ -9540,7 +9608,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(url, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 279)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 281)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiWellnessOwnModelAddressConstMeta,
@@ -9560,7 +9628,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(url, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 280)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 282)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_bool, decodeErrorData: null),
         constMeta: kCrateApiWellnessOwnModelIsCloudConstMeta,
@@ -9579,7 +9647,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 281)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 283)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_list_String, decodeErrorData: null),
         constMeta: kCrateApiWellnessOwnModelSuggestionsConstMeta,
@@ -9605,7 +9673,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           sse_encode_box_autoadd_crisis_signal(signal, serializer);
           sse_encode_bool(deviceOk, serializer);
           sse_encode_bool(online, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 282)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 284)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_think_source, decodeErrorData: null),
         constMeta: kCrateApiWellnessVoiceThinkSourceConstMeta,
@@ -9625,7 +9693,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_list_String(recent, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 283)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 285)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_bool, decodeErrorData: null),
         constMeta: kCrateApiWellnessVoiceThreadCrisisConstMeta,
@@ -9653,7 +9721,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           sse_encode_String(caption, serializer);
           sse_encode_list_String(packKeys, serializer);
           sse_encode_bool(isSafety, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 284)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 286)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_speak_source, decodeErrorData: null),
         constMeta: kCrateApiWellnessVoiceVoiceLineSourceConstMeta,
@@ -9683,7 +9751,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           sse_encode_bool(server, serializer);
           sse_encode_bool(platform, serializer);
           sse_encode_bool(consent, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 285)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 287)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_opt_String, decodeErrorData: null),
         constMeta: kCrateApiWellnessVoiceVoiceListenRouteConstMeta,
@@ -9705,7 +9773,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_box_autoadd_local_facts(facts, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 286)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 288)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_bool, decodeErrorData: null),
         constMeta: kCrateApiWellnessVoiceVoiceLocalOkConstMeta,
@@ -9726,7 +9794,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(voice, serializer);
           sse_encode_opt_String(recipe, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 287)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 289)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: null),
         constMeta: kCrateApiWellnessVoiceVoicePackVoiceConstMeta,
@@ -9747,7 +9815,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_opt_String(recipe, serializer);
           sse_encode_String(voice, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 288)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 290)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_list_String, decodeErrorData: null),
         constMeta: kCrateApiWellnessVoiceVoiceRecipeProblemsConstMeta,
@@ -9767,7 +9835,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_box_autoadd_speak_facts(facts, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 289)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 291)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_speak_plan, decodeErrorData: null),
         constMeta: kCrateApiWellnessVoiceVoiceSpeakPlanConstMeta,
@@ -9787,7 +9855,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(markdown, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 290)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 292)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: null),
         constMeta: kCrateApiWellnessVoiceVoiceSpokenTextConstMeta,
@@ -9808,7 +9876,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(a, serializer);
           sse_encode_String(b, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 291)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 293)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_bool, decodeErrorData: null),
         constMeta: kCrateApiWellnessVoiceVoicesMatchConstMeta,
@@ -18319,6 +18387,14 @@ class WellnessCoreImpl extends RustOpaque implements WellnessCore {
   /// Your record, newest first.
   Future<List<RecordItem>> recordItems() =>
       RustLibWellness.instance.api.crateApiWellnessWellnessCoreRecordItems(that: this);
+
+  /// Reapplies the visible local record mutation over the authoritative revision last read.
+  Future<void> recordKeepLocalRow({required String id}) => RustLibWellness.instance.api
+      .crateApiWellnessWellnessCoreRecordKeepLocalRow(that: this, id: id);
+
+  /// Accepts the authoritative record row last read after a compare-write conflict.
+  Future<void> recordUseServerRow({required String id}) => RustLibWellness.instance.api
+      .crateApiWellnessWellnessCoreRecordUseServerRow(that: this, id: id);
 
   Future<String> remember({required NewMemory new_}) =>
       RustLibWellness.instance.api.crateApiWellnessWellnessCoreRemember(that: this, new_: new_);

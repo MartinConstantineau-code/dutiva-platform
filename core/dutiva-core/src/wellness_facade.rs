@@ -1062,6 +1062,18 @@ delegate! {
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for an item that is gone.
     pub fn remove_record_item(&self, id: &str) -> Result<()>;
+    /// Accepts the authoritative record row last read after a compare-write conflict.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] when the row is missing, not conflicted,
+    /// or no post-refusal pull has read the server state.
+    pub fn record_use_server_row(&self, id: &str) -> Result<()>;
+    /// Reapplies the visible local record mutation over the authoritative revision last read.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] when the row is missing, not conflicted,
+    /// or no post-refusal pull has read the server state.
+    pub fn record_keep_local_row(&self, id: &str) -> Result<()>;
     /// The name the member gave their account, for the provider notes.
     /// `None` when they gave none.
     ///

@@ -3494,6 +3494,125 @@ create trigger test_tombstone_sync_pause
                         + f" state={record_conflict_state}"
                     )
 
+                    # The post-refusal record pull carries the authoritative row
+                    # beside the hidden local delete. Accepting that copy is
+                    # device-local reconciliation: the row becomes visible again
+                    # without another network mutation.
+                    use_server_record = run_core_example(
+                        delta_db, "record-use-server", gateway_port, record_id
+                    )
+                    if (
+                        use_server_record.get("resolved_record_id") != record_id
+                        or use_server_record.get("visible") is not True
+                        or use_server_record.get("mira_shared") is not True
+                        or use_server_record.get("pending_sync") is not False
+                    ):
+                        raise RuntimeError(
+                            "accepting the authoritative record copy did not reconcile the row: "
+                            f"{use_server_record!r}"
+                        )
+                    delta_record_after_use = pull_core_records(delta_db, gateway_port)
+                    used_record = delta_record_after_use.get(record_id, {})
+                    if (
+                        used_record.get("mira_shared") is not True
+                        or used_record.get("pending_sync")
+                    ):
+                        raise RuntimeError(
+                            "record use-server reconciliation did not survive resync: "
+                            f"{delta_record_after_use!r}"
+                        )
+                    record_use_state = psql_scalar(
+                        pg_port,
+                        "select (select count(*) from public.portal_health_items "
+                        f"where user_id = '{CORE_USER_ID}' and id = '{record_id}' "
+                        "and mira_shared) || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and coll = 'portal_health_items' "
+                        f"and row_id = '{record_id}') || '|' || "
+                        "(select count(*) from public.portal_sync_tombstones "
+                        f"where user_id = '{CORE_USER_ID}' and coll = 'portal_health_items' "
+                        f"and row_id = '{record_id}')",
+                    )
+                    if record_use_state != "1|2|0":
+                        raise RuntimeError(
+                            "record use-server mutated the authoritative row or receipts: "
+                            f"{record_use_state}"
+                        )
+
+                    # Rebuild the same shape on a fresh row, then deliberately
+                    # keep this device's deletion. The core must rebase it on the
+                    # authoritative revision and mint a new operation; the next
+                    # sync admits exactly one delete and converges both devices.
+                    record_keep_title = "shared keep-local record"
+                    record_keep_created = run_core_example(
+                        gamma_db, "record-add", gateway_port, record_keep_title
+                    )
+                    record_keep_id = record_keep_created.get("record_item_id")
+                    if not record_keep_id or record_keep_created.get("pending_after_sync"):
+                        raise RuntimeError(
+                            f"keep-local record create failed: {record_keep_created!r}"
+                        )
+                    pull_core_records(delta_db, gateway_port)
+                    run_core_example(gamma_db, "record-share", gateway_port, record_keep_id)
+                    run_core_example(delta_db, "record-delete", gateway_port, record_keep_id)
+                    pull_core_records(gamma_db, gateway_port)
+                    delta_keep_conflict = pull_core_records(delta_db, gateway_port)
+                    if record_keep_id in delta_keep_conflict:
+                        raise RuntimeError(
+                            "conflicted local record delete became visible before resolution: "
+                            f"{delta_keep_conflict!r}"
+                        )
+                    keep_local_record = run_core_example(
+                        delta_db, "record-keep-local", gateway_port, record_keep_id
+                    )
+                    if (
+                        keep_local_record.get("resolved_record_id") != record_keep_id
+                        or keep_local_record.get("visible") is not False
+                    ):
+                        raise RuntimeError(
+                            "keeping the local record delete did not preserve the hidden row: "
+                            f"{keep_local_record!r}"
+                        )
+                    delta_records_after_keep = pull_core_records(delta_db, gateway_port)
+                    gamma_records_after_keep = pull_core_records(gamma_db, gateway_port)
+                    if (
+                        record_keep_id in delta_records_after_keep
+                        or record_keep_id in gamma_records_after_keep
+                    ):
+                        raise RuntimeError(
+                            "kept local record delete did not converge as absent: "
+                            f"{delta_records_after_keep!r} {gamma_records_after_keep!r}"
+                        )
+                    record_keep_state = psql_scalar(
+                        pg_port,
+                        "select (select count(*) from public.portal_health_items "
+                        f"where user_id = '{CORE_USER_ID}' and id = '{record_keep_id}') || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and coll = 'portal_health_items' "
+                        f"and row_id = '{record_keep_id}') || '|' || "
+                        "(select count(*) from public.portal_sync_tombstones "
+                        f"where user_id = '{CORE_USER_ID}' and coll = 'portal_health_items' "
+                        f"and row_id = '{record_keep_id}')",
+                    )
+                    if record_keep_state != "0|3|1":
+                        raise RuntimeError(
+                            "record keep-local row/receipt/tombstone state failed: "
+                            f"{record_keep_state}"
+                        )
+                    print(
+                        "wellness core record conflict-resolution probe: "
+                        + json.dumps(
+                            {
+                                "use_server_item_id": record_id,
+                                "keep_local_item_id": record_keep_id,
+                                "use_server_shared": True,
+                                "keep_local_deleted": True,
+                            },
+                            sort_keys=True,
+                        )
+                        + f" use={record_use_state} keep={record_keep_state}"
+                    )
+
                     guide_base_body = "shared base guide line"
                     guide_created = run_core_example(
                         gamma_db, "guide-add", gateway_port, guide_base_body
@@ -4048,7 +4167,8 @@ create trigger test_tombstone_sync_pause
                 "delete ordering, never-present delete ordering, record delete "
                 "race, conditional journal, record, guide, habit, habit-tick, check-in and journey-consent write evidence, "
                 "clock-skew evidence, the real public Wellness core upsert/delete round trip, "
-                "and multi-device convergence. It also proves same-row conflict preservation for journal, record, guide, habit, habit-tick, check-in and journey-consent rows"
+                "and multi-device convergence. It also proves same-row conflict preservation for journal, record, guide, habit, habit-tick, check-in and journey-consent rows, "
+                "plus explicit journal and record conflict-resolution reconciliation"
             )
         finally:
             docker("rm", "-f", rest_name, check=False)

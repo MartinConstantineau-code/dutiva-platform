@@ -2787,6 +2787,10 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_record_items(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_record_keep_local_row(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_record_use_server_row(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_remember(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_reminder_prefs(
@@ -4949,9 +4953,9 @@ internal object UniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_journal_entries(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_journal_keep_local_row(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_journal_keep_local_row(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_journal_use_server_row(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_journal_use_server_row(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_journey_privacy(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -5059,6 +5063,10 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_record_items(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_record_keep_local_row(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_record_use_server_row(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_remember(`ptr`: Long,`new`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_reminder_prefs(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -8472,6 +8480,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_record_items() and 0xFFFF) != 50884) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_record_keep_local_row() and 0xFFFF) != 64137) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_record_use_server_row() and 0xFFFF) != 55619) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_remember() and 0xFFFF) != 50594) {
@@ -34155,7 +34169,7 @@ public interface WellnessCoreInterface {
      * `InvalidCheckin` when the row is missing, not conflicted, or unread since refusal.
      */
     fun `journalKeepLocalRow`(`id`: kotlin.String)
-
+    
     /**
      * Accepts the authoritative journal copy last read for a conflicted entry.
      *
@@ -34163,7 +34177,7 @@ public interface WellnessCoreInterface {
      * `InvalidCheckin` when the row is missing, not conflicted, or unread since refusal.
      */
     fun `journalUseServerRow`(`id`: kotlin.String)
-
+    
     /**
      * Which parts of the journey Mira may read (S7).
      *
@@ -34576,6 +34590,24 @@ public interface WellnessCoreInterface {
      * A store failure.
      */
     fun `recordItems`(): List<RecordItem>
+    
+    /**
+     * Reapplies the visible local record mutation over the authoritative revision last read.
+     *
+     * # Errors
+     * `InvalidCheckin` when the row is missing, not conflicted, or no
+     * post-refusal pull has read the server state.
+     */
+    fun `recordKeepLocalRow`(`id`: kotlin.String)
+    
+    /**
+     * Accepts the authoritative record row last read after a compare-write conflict.
+     *
+     * # Errors
+     * `InvalidCheckin` when the row is missing, not conflicted, or no
+     * post-refusal pull has read the server state.
+     */
+    fun `recordUseServerRow`(`id`: kotlin.String)
     
     /**
      * Writes a memory the member typed or carried in; returns its id.
@@ -36827,19 +36859,19 @@ open class WellnessCore: Disposable, AutoCloseable, WellnessCoreInterface
      * `InvalidCheckin` when the row is missing, not conflicted, or unread since refusal.
      */
     @Throws(DutivaException::class)override fun `journalKeepLocalRow`(`id`: kotlin.String)
-        =
+        = 
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_wellnesscore_journal_keep_local_row(
         it,
-
+        
         FfiConverterString.lower(`id`),_status)
 }
     }
+    
+    
 
-
-
-
+    
     /**
      * Accepts the authoritative journal copy last read for a conflicted entry.
      *
@@ -36847,19 +36879,19 @@ open class WellnessCore: Disposable, AutoCloseable, WellnessCoreInterface
      * `InvalidCheckin` when the row is missing, not conflicted, or unread since refusal.
      */
     @Throws(DutivaException::class)override fun `journalUseServerRow`(`id`: kotlin.String)
-        =
+        = 
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_wellnesscore_journal_use_server_row(
         it,
-
+        
         FfiConverterString.lower(`id`),_status)
 }
     }
+    
+    
 
-
-
-
+    
     /**
      * Which parts of the journey Mira may read (S7).
      *
@@ -37972,6 +38004,48 @@ open class WellnessCore: Disposable, AutoCloseable, WellnessCoreInterface
     }
     )
     }
+    
+
+    
+    /**
+     * Reapplies the visible local record mutation over the authoritative revision last read.
+     *
+     * # Errors
+     * `InvalidCheckin` when the row is missing, not conflicted, or no
+     * post-refusal pull has read the server state.
+     */
+    @Throws(DutivaException::class)override fun `recordKeepLocalRow`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_wellnesscore_record_keep_local_row(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Accepts the authoritative record row last read after a compare-write conflict.
+     *
+     * # Errors
+     * `InvalidCheckin` when the row is missing, not conflicted, or no
+     * post-refusal pull has read the server state.
+     */
+    @Throws(DutivaException::class)override fun `recordUseServerRow`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_wellnesscore_record_use_server_row(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
     
 
     
@@ -54497,7 +54571,7 @@ data class JournalEntry (
      * Saved here; the server does not have this version yet.
      */
     var `pendingSync`: kotlin.Boolean
-    ,
+    , 
     /**
      * The server's durable refusal code for this version, when one exists.
      */

@@ -19408,16 +19408,16 @@ public protocol WellnessCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `InvalidCheckin` when the row is missing, not conflicted, or unread since refusal.
      */
-    func journalKeepLocalRow(id: String) throws
-
+    func journalKeepLocalRow(id: String) throws 
+    
     /**
      * Accepts the authoritative journal copy last read for a conflicted entry.
      *
      * # Errors
      * `InvalidCheckin` when the row is missing, not conflicted, or unread since refusal.
      */
-    func journalUseServerRow(id: String) throws
-
+    func journalUseServerRow(id: String) throws 
+    
     /**
      * Which parts of the journey Mira may read (S7).
      *
@@ -19830,6 +19830,24 @@ public protocol WellnessCoreProtocol: AnyObject, Sendable {
      * A store failure.
      */
     func recordItems() throws  -> [RecordItem]
+    
+    /**
+     * Reapplies the visible local record mutation over the authoritative revision last read.
+     *
+     * # Errors
+     * `InvalidCheckin` when the row is missing, not conflicted, or no
+     * post-refusal pull has read the server state.
+     */
+    func recordKeepLocalRow(id: String) throws 
+    
+    /**
+     * Accepts the authoritative record row last read after a compare-write conflict.
+     *
+     * # Errors
+     * `InvalidCheckin` when the row is missing, not conflicted, or no
+     * post-refusal pull has read the server state.
+     */
+    func recordUseServerRow(id: String) throws 
     
     /**
      * Writes a memory the member typed or carried in; returns its id.
@@ -21704,7 +21722,7 @@ open func journalKeepLocalRow(id: String)throws   {try rustCallWithError(FfiConv
     )
 }
 }
-
+    
     /**
      * Accepts the authoritative journal copy last read for a conflicted entry.
      *
@@ -21719,7 +21737,7 @@ open func journalUseServerRow(id: String)throws   {try rustCallWithError(FfiConv
     )
 }
 }
-
+    
     /**
      * Which parts of the journey Mira may read (S7).
      *
@@ -22568,6 +22586,38 @@ open func recordItems()throws  -> [RecordItem]  {
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
+}
+    
+    /**
+     * Reapplies the visible local record mutation over the authoritative revision last read.
+     *
+     * # Errors
+     * `InvalidCheckin` when the row is missing, not conflicted, or no
+     * post-refusal pull has read the server state.
+     */
+open func recordKeepLocalRow(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_wellnesscore_record_keep_local_row(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Accepts the authoritative record row last read after a compare-write conflict.
+     *
+     * # Errors
+     * `InvalidCheckin` when the row is missing, not conflicted, or no
+     * post-refusal pull has read the server state.
+     */
+open func recordUseServerRow(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_wellnesscore_record_use_server_row(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
 }
     
     /**
@@ -43351,7 +43401,7 @@ public struct JournalEntry: Equatable, Hashable {
          */createdAt: String, 
         /**
          * Saved here; the server does not have this version yet.
-         */pendingSync: Bool,
+         */pendingSync: Bool, 
         /**
          * The server's durable refusal code for this version, when one exists.
          */syncError: String?) {
@@ -43383,7 +43433,7 @@ public struct FfiConverterTypeJournalEntry: FfiConverterRustBuffer {
                 body: FfiConverterString.read(from: &buf), 
                 sharedWithMira: FfiConverterBool.read(from: &buf), 
                 createdAt: FfiConverterString.read(from: &buf), 
-                pendingSync: FfiConverterBool.read(from: &buf),
+                pendingSync: FfiConverterBool.read(from: &buf), 
                 syncError: FfiConverterOptionString.read(from: &buf)
         )
     }
@@ -84512,6 +84562,12 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_record_items() != 50884) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_record_keep_local_row() != 64137) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_record_use_server_row() != 55619) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_remember() != 50594) {

@@ -568,6 +568,12 @@ abstract class WellnessCore implements RustOpaqueInterface {
   /// Your record, newest first.
   Future<List<RecordItem>> recordItems();
 
+  /// Reapplies the visible local record mutation over the authoritative revision last read.
+  Future<void> recordKeepLocalRow({required String id});
+
+  /// Accepts the authoritative record row last read after a compare-write conflict.
+  Future<void> recordUseServerRow({required String id});
+
   Future<String> remember({required NewMemory new_});
 
   /// The member's reminder settings, or the web's defaults.

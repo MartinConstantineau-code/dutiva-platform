@@ -41,7 +41,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 13765130;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -954155176;
 
 // Section: executor
 
@@ -9269,6 +9269,112 @@ fn wire__crate__api__wellness__WellnessCore_record_items_impl(
                     let api_that_guard = api_that_guard.unwrap();
                     let output_ok =
                         crate::api::wellness::WellnessCore::record_items(&*api_that_guard)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__wellness__WellnessCore_record_keep_local_row_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "WellnessCore_record_keep_local_row",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<WellnessCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::wellness::WellnessCore::record_keep_local_row(
+                        &*api_that_guard,
+                        api_id,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__wellness__WellnessCore_record_use_server_row_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "WellnessCore_record_use_server_row",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<WellnessCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::wellness::WellnessCore::record_use_server_row(
+                        &*api_that_guard,
+                        api_id,
+                    )?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -19172,529 +19278,541 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        178 => wire__crate__api__wellness__WellnessCore_remember_impl(
+        178 => wire__crate__api__wellness__WellnessCore_record_keep_local_row_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        179 => wire__crate__api__wellness__WellnessCore_reminder_prefs_impl(
+        179 => wire__crate__api__wellness__WellnessCore_record_use_server_row_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        180 => wire__crate__api__wellness__WellnessCore_remove_guide_line_impl(
+        180 => wire__crate__api__wellness__WellnessCore_remember_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        181 => wire__crate__api__wellness__WellnessCore_remove_habit_impl(
+        181 => wire__crate__api__wellness__WellnessCore_reminder_prefs_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        182 => wire__crate__api__wellness__WellnessCore_remove_record_item_impl(
+        182 => wire__crate__api__wellness__WellnessCore_remove_guide_line_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        183 => wire__crate__api__wellness__WellnessCore_remove_topic_impl(
+        183 => wire__crate__api__wellness__WellnessCore_remove_habit_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        184 => wire__crate__api__wellness__WellnessCore_rename_mira_thread_impl(
+        184 => wire__crate__api__wellness__WellnessCore_remove_record_item_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        185 => wire__crate__api__wellness__WellnessCore_report_note_impl(
+        185 => wire__crate__api__wellness__WellnessCore_remove_topic_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        186 => wire__crate__api__wellness__WellnessCore_report_post_impl(
+        186 => wire__crate__api__wellness__WellnessCore_rename_mira_thread_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        187 => wire__crate__api__wellness__WellnessCore_request_code_impl(
+        187 => wire__crate__api__wellness__WellnessCore_report_note_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        188 => wire__crate__api__wellness__WellnessCore_request_note_impl(
+        188 => wire__crate__api__wellness__WellnessCore_report_post_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        189 => wire__crate__api__wellness__WellnessCore_request_note_to_handle_impl(
+        189 => wire__crate__api__wellness__WellnessCore_request_code_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        190 => wire__crate__api__wellness__WellnessCore_respond_note_impl(
+        190 => wire__crate__api__wellness__WellnessCore_request_note_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        191 => wire__crate__api__wellness__WellnessCore_restore_guide_version_impl(
+        191 => wire__crate__api__wellness__WellnessCore_request_note_to_handle_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        192 => wire__crate__api__wellness__WellnessCore_restore_vault_snapshot_impl(
+        192 => wire__crate__api__wellness__WellnessCore_respond_note_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        193 => wire__crate__api__wellness__WellnessCore_retry_memory_sync_impl(
+        193 => wire__crate__api__wellness__WellnessCore_restore_guide_version_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        194 => wire__crate__api__wellness__WellnessCore_review_knowledge_item_impl(
+        194 => wire__crate__api__wellness__WellnessCore_restore_vault_snapshot_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        195 => wire__crate__api__wellness__WellnessCore_revoke_all_memory_consent_impl(
+        195 => wire__crate__api__wellness__WellnessCore_retry_memory_sync_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        196 => wire__crate__api__wellness__WellnessCore_save_checkin_impl(
+        196 => wire__crate__api__wellness__WellnessCore_review_knowledge_item_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        197 => wire__crate__api__wellness__WellnessCore_save_device_token_impl(
+        197 => wire__crate__api__wellness__WellnessCore_revoke_all_memory_consent_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        198 => wire__crate__api__wellness__WellnessCore_save_guide_version_impl(
+        198 => wire__crate__api__wellness__WellnessCore_save_checkin_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        199 => wire__crate__api__wellness__WellnessCore_save_push_endpoint_impl(
+        199 => wire__crate__api__wellness__WellnessCore_save_device_token_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        200 => wire__crate__api__wellness__WellnessCore_save_reminder_prefs_impl(
+        200 => wire__crate__api__wellness__WellnessCore_save_guide_version_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        201 => wire__crate__api__wellness__WellnessCore_saved_posts_impl(
+        201 => wire__crate__api__wellness__WellnessCore_save_push_endpoint_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        202 => wire__crate__api__wellness__WellnessCore_search_room_impl(
+        202 => wire__crate__api__wellness__WellnessCore_save_reminder_prefs_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        203 => wire__crate__api__wellness__WellnessCore_send_note_impl(
+        203 => wire__crate__api__wellness__WellnessCore_saved_posts_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        204 => wire__crate__api__wellness__WellnessCore_set_about_impl(
+        204 => wire__crate__api__wellness__WellnessCore_search_room_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        205 => wire__crate__api__wellness__WellnessCore_set_assistant_brain_impl(
+        205 => wire__crate__api__wellness__WellnessCore_send_note_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        206 => wire__crate__api__wellness__WellnessCore_set_checkin_held_impl(
+        206 => wire__crate__api__wellness__WellnessCore_set_about_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        207 => wire__crate__api__wellness__WellnessCore_set_cloud_ai_consent_impl(
+        207 => wire__crate__api__wellness__WellnessCore_set_assistant_brain_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        208 => wire__crate__api__wellness__WellnessCore_set_day_mode_impl(
+        208 => wire__crate__api__wellness__WellnessCore_set_checkin_held_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        209 => wire__crate__api__wellness__WellnessCore_set_guide_line_link_impl(
+        209 => wire__crate__api__wellness__WellnessCore_set_cloud_ai_consent_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        210 => wire__crate__api__wellness__WellnessCore_set_guide_line_provider_impl(
+        210 => wire__crate__api__wellness__WellnessCore_set_day_mode_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        211 => wire__crate__api__wellness__WellnessCore_set_guide_section_shared_impl(
+        211 => wire__crate__api__wellness__WellnessCore_set_guide_line_link_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        212 => wire__crate__api__wellness__WellnessCore_set_habit_done_impl(
+        212 => wire__crate__api__wellness__WellnessCore_set_guide_line_provider_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        213 => wire__crate__api__wellness__WellnessCore_set_habit_small_version_impl(
+        213 => wire__crate__api__wellness__WellnessCore_set_guide_section_shared_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        214 => wire__crate__api__wellness__WellnessCore_set_handle_blocked_impl(
+        214 => wire__crate__api__wellness__WellnessCore_set_habit_done_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        215 => wire__crate__api__wellness__WellnessCore_set_handle_following_impl(
+        215 => wire__crate__api__wellness__WellnessCore_set_habit_small_version_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        216 => wire__crate__api__wellness__WellnessCore_set_handle_muted_impl(
+        216 => wire__crate__api__wellness__WellnessCore_set_handle_blocked_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        217 => wire__crate__api__wellness__WellnessCore_set_hide_bots_impl(
+        217 => wire__crate__api__wellness__WellnessCore_set_handle_following_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        218 => wire__crate__api__wellness__WellnessCore_set_journey_privacy_impl(
+        218 => wire__crate__api__wellness__WellnessCore_set_handle_muted_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        219 => wire__crate__api__wellness__WellnessCore_set_memory_consent_impl(
+        219 => wire__crate__api__wellness__WellnessCore_set_hide_bots_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        220 => wire__crate__api__wellness__WellnessCore_set_memory_device_only_impl(
+        220 => wire__crate__api__wellness__WellnessCore_set_journey_privacy_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        221 => wire__crate__api__wellness__WellnessCore_set_own_model_impl(
+        221 => wire__crate__api__wellness__WellnessCore_set_memory_consent_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        222 => wire__crate__api__wellness__WellnessCore_set_own_voice_impl(
+        222 => wire__crate__api__wellness__WellnessCore_set_memory_device_only_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        223 => wire__crate__api__wellness__WellnessCore_set_own_voice_use_impl(
+        223 => wire__crate__api__wellness__WellnessCore_set_own_model_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        224 => wire__crate__api__wellness__WellnessCore_set_path_step_impl(
+        224 => wire__crate__api__wellness__WellnessCore_set_own_voice_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        225 => wire__crate__api__wellness__WellnessCore_set_post_held_impl(
+        225 => wire__crate__api__wellness__WellnessCore_set_own_voice_use_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        226 => wire__crate__api__wellness__WellnessCore_set_post_saved_impl(
+        226 => wire__crate__api__wellness__WellnessCore_set_path_step_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        227 => wire__crate__api__wellness__WellnessCore_set_private_moments_on_impl(
+        227 => wire__crate__api__wellness__WellnessCore_set_post_held_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        228 => wire__crate__api__wellness__WellnessCore_set_space_joined_impl(
+        228 => wire__crate__api__wellness__WellnessCore_set_post_saved_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        229 => wire__crate__api__wellness__WellnessCore_set_storage_mode_impl(
+        229 => wire__crate__api__wellness__WellnessCore_set_private_moments_on_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        230 => wire__crate__api__wellness__WellnessCore_share_checkin_impl(
+        230 => wire__crate__api__wellness__WellnessCore_set_space_joined_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        231 => wire__crate__api__wellness__WellnessCore_share_journal_entry_impl(
+        231 => wire__crate__api__wellness__WellnessCore_set_storage_mode_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        232 => wire__crate__api__wellness__WellnessCore_share_milestone_impl(
+        232 => wire__crate__api__wellness__WellnessCore_share_checkin_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        233 => wire__crate__api__wellness__WellnessCore_share_record_item_impl(
+        233 => wire__crate__api__wellness__WellnessCore_share_journal_entry_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        234 => wire__crate__api__wellness__WellnessCore_share_to_square_impl(
+        234 => wire__crate__api__wellness__WellnessCore_share_milestone_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        235 => wire__crate__api__wellness__WellnessCore_shared_checkins_impl(
+        235 => wire__crate__api__wellness__WellnessCore_share_record_item_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        236 => wire__crate__api__wellness__WellnessCore_shared_with_mira_count_impl(
+        236 => wire__crate__api__wellness__WellnessCore_share_to_square_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        237 => wire__crate__api__wellness__WellnessCore_sign_out_impl(
+        237 => wire__crate__api__wellness__WellnessCore_shared_checkins_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        238 => wire__crate__api__wellness__WellnessCore_signed_in_email_impl(
+        238 => wire__crate__api__wellness__WellnessCore_shared_with_mira_count_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        239 => {
+        239 => wire__crate__api__wellness__WellnessCore_sign_out_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        240 => wire__crate__api__wellness__WellnessCore_signed_in_email_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        241 => {
             wire__crate__api__wellness__WellnessCore_spaces_impl(port, ptr, rust_vec_len, data_len)
         }
-        240 => wire__crate__api__wellness__WellnessCore_start_exercise_impl(
+        242 => wire__crate__api__wellness__WellnessCore_start_exercise_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        241 => wire__crate__api__wellness__WellnessCore_start_path_impl(
+        243 => wire__crate__api__wellness__WellnessCore_start_path_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        242 => wire__crate__api__wellness__WellnessCore_stop_sharing_everything_impl(
+        244 => wire__crate__api__wellness__WellnessCore_stop_sharing_everything_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        243 => wire__crate__api__wellness__WellnessCore_storage_mode_impl(
+        245 => wire__crate__api__wellness__WellnessCore_storage_mode_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        244 => wire__crate__api__wellness__WellnessCore_sunday_letter_impl(
+        246 => wire__crate__api__wellness__WellnessCore_sunday_letter_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        245 => {
+        247 => {
             wire__crate__api__wellness__WellnessCore_sync_impl(port, ptr, rust_vec_len, data_len)
         }
-        246 => wire__crate__api__wellness__WellnessCore_synthesize_impl(
+        248 => wire__crate__api__wellness__WellnessCore_synthesize_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        247 => wire__crate__api__wellness__WellnessCore_synthesize_with_permit_impl(
+        249 => wire__crate__api__wellness__WellnessCore_synthesize_with_permit_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        248 => wire__crate__api__wellness__WellnessCore_synthesize_with_permit_stream_impl(
+        250 => wire__crate__api__wellness__WellnessCore_synthesize_with_permit_stream_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        249 => wire__crate__api__wellness__WellnessCore_take_down_checkin_impl(
+        251 => wire__crate__api__wellness__WellnessCore_take_down_checkin_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        250 => {
+        252 => {
             wire__crate__api__wellness__WellnessCore_thread_impl(port, ptr, rust_vec_len, data_len)
         }
-        251 => {
+        253 => {
             wire__crate__api__wellness__WellnessCore_threads_impl(port, ptr, rust_vec_len, data_len)
         }
-        252 => wire__crate__api__wellness__WellnessCore_topic_blocks_impl(
+        254 => wire__crate__api__wellness__WellnessCore_topic_blocks_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        253 => wire__crate__api__wellness__WellnessCore_topic_list_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        254 => {
-            wire__crate__api__wellness__WellnessCore_topics_impl(port, ptr, rust_vec_len, data_len)
-        }
-        255 => wire__crate__api__wellness__WellnessCore_transcribe_impl(
+        255 => wire__crate__api__wellness__WellnessCore_topic_list_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
         256 => {
+            wire__crate__api__wellness__WellnessCore_topics_impl(port, ptr, rust_vec_len, data_len)
+        }
+        257 => wire__crate__api__wellness__WellnessCore_transcribe_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        258 => {
             wire__crate__api__wellness__WellnessCore_unblock_impl(port, ptr, rust_vec_len, data_len)
         }
-        257 => wire__crate__api__wellness__WellnessCore_unblock_topic_impl(
+        259 => wire__crate__api__wellness__WellnessCore_unblock_topic_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        258 => wire__crate__api__wellness__WellnessCore_unmark_milestone_impl(
+        260 => wire__crate__api__wellness__WellnessCore_unmark_milestone_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        259 => wire__crate__api__wellness__WellnessCore_upload_photo_impl(
+        261 => wire__crate__api__wellness__WellnessCore_upload_photo_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        260 => wire__crate__api__wellness__WellnessCore_vault_changes_impl(
+        262 => wire__crate__api__wellness__WellnessCore_vault_changes_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        261 => wire__crate__api__wellness__WellnessCore_vault_snapshot_impl(
+        263 => wire__crate__api__wellness__WellnessCore_vault_snapshot_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        262 => wire__crate__api__wellness__WellnessCore_verify_code_impl(
+        264 => wire__crate__api__wellness__WellnessCore_verify_code_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        263 => wire__crate__api__wellness__WellnessCore_voice_caps_impl(
+        265 => wire__crate__api__wellness__WellnessCore_voice_caps_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        264 => wire__crate__api__wellness__WellnessCore_voice_permit_impl(
+        266 => wire__crate__api__wellness__WellnessCore_voice_permit_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        265 => wire__crate__api__wellness__WellnessCore_voice_server_voice_impl(
+        267 => wire__crate__api__wellness__WellnessCore_voice_server_voice_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        266 => wire__crate__api__wellness__WellnessCore_wellness_preview_impl(
+        268 => wire__crate__api__wellness__WellnessCore_wellness_preview_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        267 => wire__crate__api__wellness__WellnessCore_your_days_impl(
+        269 => wire__crate__api__wellness__WellnessCore_your_days_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        275 => wire__crate__api__wellness__install_memory_embedding_model_impl(
+        277 => wire__crate__api__wellness__install_memory_embedding_model_impl(
             port,
             ptr,
             rust_vec_len,
@@ -19831,51 +19949,51 @@ fn pde_ffi_dispatcher_sync_impl(
             data_len,
         ),
         48 => wire__crate__api__wellness_voice__VoiceCall_view_impl(ptr, rust_vec_len, data_len),
-        268 => wire__crate__api__wellness_voice__carried_text_impl(ptr, rust_vec_len, data_len),
-        269 => wire__crate__api__wellness__core_version_impl(ptr, rust_vec_len, data_len),
-        270 => wire__crate__api__wellness_voice__crisis_signal_impl(ptr, rust_vec_len, data_len),
-        271 => wire__crate__api__wellness_voice__crisis_window_impl(ptr, rust_vec_len, data_len),
-        272 => {
+        270 => wire__crate__api__wellness_voice__carried_text_impl(ptr, rust_vec_len, data_len),
+        271 => wire__crate__api__wellness__core_version_impl(ptr, rust_vec_len, data_len),
+        272 => wire__crate__api__wellness_voice__crisis_signal_impl(ptr, rust_vec_len, data_len),
+        273 => wire__crate__api__wellness_voice__crisis_window_impl(ptr, rust_vec_len, data_len),
+        274 => {
             wire__crate__api__wellness_voice__guide_gentle_checks_impl(ptr, rust_vec_len, data_len)
         }
-        273 => {
+        275 => {
             wire__crate__api__wellness_voice__guide_section_kinds_impl(ptr, rust_vec_len, data_len)
         }
-        274 => {
+        276 => {
             wire__crate__api__wellness_voice__guide_suggest_link_impl(ptr, rust_vec_len, data_len)
         }
-        276 => wire__crate__api__wellness_voice__lipsync_line_key_impl(ptr, rust_vec_len, data_len),
-        277 => {
+        278 => wire__crate__api__wellness_voice__lipsync_line_key_impl(ptr, rust_vec_len, data_len),
+        279 => {
             wire__crate__api__wellness_voice__lipsync_spoken_form_impl(ptr, rust_vec_len, data_len)
         }
-        278 => wire__crate__api__wellness__memory_embedding_model_ready_impl(
+        280 => wire__crate__api__wellness__memory_embedding_model_ready_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        279 => wire__crate__api__wellness__own_model_address_impl(ptr, rust_vec_len, data_len),
-        280 => wire__crate__api__wellness__own_model_is_cloud_impl(ptr, rust_vec_len, data_len),
-        281 => wire__crate__api__wellness__own_model_suggestions_impl(ptr, rust_vec_len, data_len),
-        282 => wire__crate__api__wellness_voice__think_source_impl(ptr, rust_vec_len, data_len),
-        283 => wire__crate__api__wellness_voice__thread_crisis_impl(ptr, rust_vec_len, data_len),
-        284 => {
+        281 => wire__crate__api__wellness__own_model_address_impl(ptr, rust_vec_len, data_len),
+        282 => wire__crate__api__wellness__own_model_is_cloud_impl(ptr, rust_vec_len, data_len),
+        283 => wire__crate__api__wellness__own_model_suggestions_impl(ptr, rust_vec_len, data_len),
+        284 => wire__crate__api__wellness_voice__think_source_impl(ptr, rust_vec_len, data_len),
+        285 => wire__crate__api__wellness_voice__thread_crisis_impl(ptr, rust_vec_len, data_len),
+        286 => {
             wire__crate__api__wellness_voice__voice_line_source_impl(ptr, rust_vec_len, data_len)
         }
-        285 => {
+        287 => {
             wire__crate__api__wellness_voice__voice_listen_route_impl(ptr, rust_vec_len, data_len)
         }
-        286 => wire__crate__api__wellness_voice__voice_local_ok_impl(ptr, rust_vec_len, data_len),
-        287 => wire__crate__api__wellness_voice__voice_pack_voice_impl(ptr, rust_vec_len, data_len),
-        288 => wire__crate__api__wellness_voice__voice_recipe_problems_impl(
+        288 => wire__crate__api__wellness_voice__voice_local_ok_impl(ptr, rust_vec_len, data_len),
+        289 => wire__crate__api__wellness_voice__voice_pack_voice_impl(ptr, rust_vec_len, data_len),
+        290 => wire__crate__api__wellness_voice__voice_recipe_problems_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        289 => wire__crate__api__wellness_voice__voice_speak_plan_impl(ptr, rust_vec_len, data_len),
-        290 => {
+        291 => wire__crate__api__wellness_voice__voice_speak_plan_impl(ptr, rust_vec_len, data_len),
+        292 => {
             wire__crate__api__wellness_voice__voice_spoken_text_impl(ptr, rust_vec_len, data_len)
         }
-        291 => wire__crate__api__wellness_voice__voices_match_impl(ptr, rust_vec_len, data_len),
+        293 => wire__crate__api__wellness_voice__voices_match_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
