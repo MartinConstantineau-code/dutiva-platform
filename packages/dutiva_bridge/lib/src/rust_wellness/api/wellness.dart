@@ -1990,12 +1990,16 @@ class JournalEntry {
   /// Saved here; the server does not have this version yet.
   final bool pendingSync;
 
+  /// The server's durable refusal code for this version, when one exists.
+  final String? syncError;
+
   const JournalEntry({
     required this.id,
     required this.body,
     required this.sharedWithMira,
     required this.createdAt,
     required this.pendingSync,
+    this.syncError,
   });
 
   @override
@@ -2004,7 +2008,8 @@ class JournalEntry {
       body.hashCode ^
       sharedWithMira.hashCode ^
       createdAt.hashCode ^
-      pendingSync.hashCode;
+      pendingSync.hashCode ^
+      syncError.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -2015,7 +2020,8 @@ class JournalEntry {
           body == other.body &&
           sharedWithMira == other.sharedWithMira &&
           createdAt == other.createdAt &&
-          pendingSync == other.pendingSync;
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
 }
 
 /// Which parts of the journey Mira may read (S7): one switch per part.

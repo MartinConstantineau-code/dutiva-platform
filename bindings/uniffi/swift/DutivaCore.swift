@@ -43283,6 +43283,10 @@ public struct JournalEntry: Equatable, Hashable {
      * Saved here; the server does not have this version yet.
      */
     public var pendingSync: Bool
+    /**
+     * The server's durable refusal code for this version, when one exists.
+     */
+    public var syncError: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -43301,12 +43305,16 @@ public struct JournalEntry: Equatable, Hashable {
          */createdAt: String, 
         /**
          * Saved here; the server does not have this version yet.
-         */pendingSync: Bool) {
+         */pendingSync: Bool,
+        /**
+         * The server's durable refusal code for this version, when one exists.
+         */syncError: String?) {
         self.id = id
         self.body = body
         self.sharedWithMira = sharedWithMira
         self.createdAt = createdAt
         self.pendingSync = pendingSync
+        self.syncError = syncError
     }
 
     
@@ -43329,7 +43337,8 @@ public struct FfiConverterTypeJournalEntry: FfiConverterRustBuffer {
                 body: FfiConverterString.read(from: &buf), 
                 sharedWithMira: FfiConverterBool.read(from: &buf), 
                 createdAt: FfiConverterString.read(from: &buf), 
-                pendingSync: FfiConverterBool.read(from: &buf)
+                pendingSync: FfiConverterBool.read(from: &buf),
+                syncError: FfiConverterOptionString.read(from: &buf)
         )
     }
 
@@ -43339,6 +43348,7 @@ public struct FfiConverterTypeJournalEntry: FfiConverterRustBuffer {
         FfiConverterBool.write(value.sharedWithMira, into: &buf)
         FfiConverterString.write(value.createdAt, into: &buf)
         FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
     }
 }
 

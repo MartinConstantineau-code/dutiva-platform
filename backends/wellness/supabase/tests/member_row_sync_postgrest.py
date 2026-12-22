@@ -3258,6 +3258,7 @@ create trigger test_tombstone_sync_pause
                     if (
                         delta_conflict_row.get("body") != delta_edit_body
                         or not delta_conflict_row.get("pending_sync")
+                        or delta_conflict_row.get("sync_error") != "sync_conflict"
                     ):
                         raise RuntimeError(
                             "the conflicting offline edit was not preserved pending on its device: "
@@ -3283,6 +3284,7 @@ create trigger test_tombstone_sync_pause
                                 "entry_id": shared_id,
                                 "authoritative_body": gamma_edit_body,
                                 "conflicting_body_preserved": delta_edit_body,
+                                "conflict_error_exposed": delta_conflict_row.get("sync_error"),
                             },
                             sort_keys=True,
                         )

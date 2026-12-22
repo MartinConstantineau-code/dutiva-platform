@@ -860,7 +860,12 @@ After the guide, a Wellness sync sends and pulls, in order
   holds must match its current revision. A stale base is `sync_conflict`;
   it writes nothing and the device keeps its local words pending as conflict
   evidence instead of silently overwriting the first admitted write or
-  presenting them as synced.
+  presenting them as synced. The public journal entry carries the durable
+  refusal code through both binding surfaces so the thin client can tell the
+  truth: the compiled app says in English or French that Dutiva has a newer
+  version and that the version here was not erased. It does not show the raw
+  code, and it does not invent a resolution action while the member-facing
+  resolution choice remains undecided.
   Successful admission returns the new server revision, and the encrypted
   local vault stores it beside the row. A delete is final: the same
   admission writes the server tombstone, and a later upsert is refused. If

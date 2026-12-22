@@ -4611,6 +4611,72 @@ void main() {
       expect(find.byKey(const ValueKey('discuss-2026-11-01')), findsOneWidget);
     });
 
+    testWidgets('a conflicted journal page says so without exposing the server code', (
+      tester,
+    ) async {
+      final core = FakeCore()
+        ..dayCards = const [
+          DayCard(day: '2026-11-09', mood: 3, note: 'Long day.', kept: [], entries: []),
+        ]
+        ..entryDay = '2026-11-09';
+      final page = await core.addJournalEntry('A worry about Friday.');
+      core.markJournalConflict(page);
+      await pumpApp(tester, core: core);
+      await goTo(tester, S.placeStory);
+      await scrollTo(tester, find.byKey(const ValueKey('day-2026-11-09')));
+      expect(find.text(WellnessToday.syncConflict.en), findsOneWidget);
+      expect(find.textContaining('sync_conflict'), findsNothing);
+      expect(find.text(WellnessToday.syncPending.en), findsNothing);
+    });
+
+    testWidgets('a conflicted journal page says so in French', (tester) async {
+      final core = FakeCore()
+        ..dayCards = const [
+          DayCard(day: '2026-11-09', mood: 3, note: 'Long day.', kept: [], entries: []),
+        ]
+        ..entryDay = '2026-11-09';
+      final page = await core.addJournalEntry('A worry about Friday.');
+      core.markJournalConflict(page);
+      await pumpApp(tester, core: core, language: 'fr');
+      await goTo(tester, S.placeStory, french: true);
+      await scrollTo(tester, find.byKey(const ValueKey('day-2026-11-09')));
+      expect(find.text(WellnessToday.syncConflict.fr), findsOneWidget);
+      expect(find.textContaining('sync_conflict'), findsNothing);
+    });
+
+    testWidgets('another refused journal page says the version was not erased without the code', (
+      tester,
+    ) async {
+      final core = FakeCore()
+        ..dayCards = const [
+          DayCard(day: '2026-11-09', mood: 3, note: 'Long day.', kept: [], entries: []),
+        ]
+        ..entryDay = '2026-11-09';
+      final page = await core.addJournalEntry('A worry about Friday.');
+      core.markJournalRefused(page);
+      await pumpApp(tester, core: core);
+      await goTo(tester, S.placeStory);
+      await scrollTo(tester, find.byKey(const ValueKey('day-2026-11-09')));
+      expect(find.text(WellnessToday.syncRefused.en), findsOneWidget);
+      expect(find.text(WellnessToday.syncConflict.en), findsNothing);
+      expect(find.textContaining('key_conflict'), findsNothing);
+    });
+
+    testWidgets('an unadmitted journal page says it is waiting to sync', (tester) async {
+      final core = FakeCore()
+        ..dayCards = const [
+          DayCard(day: '2026-11-09', mood: 3, note: 'Long day.', kept: [], entries: []),
+        ]
+        ..entryDay = '2026-11-09';
+      final page = await core.addJournalEntry('A worry about Friday.');
+      core.markJournalPending(page);
+      await pumpApp(tester, core: core);
+      await goTo(tester, S.placeStory);
+      await scrollTo(tester, find.byKey(const ValueKey('day-2026-11-09')));
+      expect(find.text(WellnessToday.syncPending.en), findsOneWidget);
+      expect(find.text(WellnessToday.syncConflict.en), findsNothing);
+    });
+
     testWidgets('a day row groups in French, on a laptop, in the dark', (tester) async {
       final core = FakeCore()
         ..dayCards = const [

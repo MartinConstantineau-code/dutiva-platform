@@ -421,6 +421,7 @@ fn pull_mode(core: &WellnessCore, email: &str) -> Result<(), Box<dyn Error>> {
                 "id": row.id.clone(),
                 "body": row.body.clone(),
                 "pending_sync": row.pending_sync,
+                "sync_error": row.sync_error.clone(),
             })
         })
         .collect::<Vec<_>>();

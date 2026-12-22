@@ -968,13 +968,36 @@ class FakeCore implements CorePort {
   final List<(String, JournalEntry)> journal = [];
   String entryDay = '2026-11-10';
 
-  JournalEntry _entry(String id, String body, bool shared) => JournalEntry(
+  JournalEntry _entry(
+    String id,
+    String body,
+    bool shared, {
+    bool pending = false,
+    String? syncError,
+  }) => JournalEntry(
     id: id,
     body: body,
     sharedWithMira: shared,
     createdAt: '${entryDay}T12:00:00Z',
-    pendingSync: false,
+    pendingSync: pending,
+    syncError: syncError,
   );
+
+  /// Marks an entry as the server-conflicted state the real core exposes.
+  void markJournalConflict(String id) => _replace(
+    id,
+    (e) => _entry(id, e.body, e.sharedWithMira, pending: true, syncError: 'sync_conflict'),
+  );
+
+  /// Marks an entry as refused for a reason other than a newer server version.
+  void markJournalRefused(String id) => _replace(
+    id,
+    (e) => _entry(id, e.body, e.sharedWithMira, pending: true, syncError: 'key_conflict'),
+  );
+
+  /// Marks an entry as locally written and not yet server-admitted.
+  void markJournalPending(String id) =>
+      _replace(id, (e) => _entry(id, e.body, e.sharedWithMira, pending: true));
 
   void _replace(String id, JournalEntry Function(JournalEntry) f) {
     final i = journal.indexWhere((p) => p.$2.id == id);

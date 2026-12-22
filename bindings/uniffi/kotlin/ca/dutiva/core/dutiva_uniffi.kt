@@ -54427,6 +54427,11 @@ data class JournalEntry (
      * Saved here; the server does not have this version yet.
      */
     var `pendingSync`: kotlin.Boolean
+    ,
+    /**
+     * The server's durable refusal code for this version, when one exists.
+     */
+    var `syncError`: kotlin.String?
     
 ){
     
@@ -54448,6 +54453,7 @@ public object FfiConverterTypeJournalEntry: FfiConverterRustBuffer<JournalEntry>
             FfiConverterBoolean.read(buf),
             FfiConverterString.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
         )
     }
 
@@ -54456,7 +54462,8 @@ public object FfiConverterTypeJournalEntry: FfiConverterRustBuffer<JournalEntry>
             FfiConverterString.allocationSize(value.`body`) +
             FfiConverterBoolean.allocationSize(value.`sharedWithMira`) +
             FfiConverterString.allocationSize(value.`createdAt`) +
-            FfiConverterBoolean.allocationSize(value.`pendingSync`)
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
     )
 
     override fun write(value: JournalEntry, buf: ByteBuffer) {
@@ -54465,6 +54472,7 @@ public object FfiConverterTypeJournalEntry: FfiConverterRustBuffer<JournalEntry>
             FfiConverterBoolean.write(value.`sharedWithMira`, buf)
             FfiConverterString.write(value.`createdAt`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
     }
 }
 

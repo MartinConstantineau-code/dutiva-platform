@@ -129,6 +129,22 @@ abstract final class WellnessToday {
     'Personne d’autre ne peut lire la note du jour.',
   );
 
+  /// Sync state under a journal page. A conflict is stated without a
+  /// resolution action: the resolution choice is a separate product decision.
+  /// [FR self-authored]
+  static const syncPending = Msg(
+    'Waiting to sync',
+    'En attente de synchronisation',
+  ); // [FR self-authored]
+  static const syncConflict = Msg(
+    'Dutiva has a newer version of this page. The version here was not erased.',
+    'Dutiva a une version plus récente de cette page. La version présente ici n’a pas été effacée.',
+  ); // [FR self-authored]
+  static const syncRefused = Msg(
+    'Dutiva didn’t accept this version. The version here was not erased.',
+    'Dutiva n’a pas accepté cette version. La version présente ici n’a pas été effacée.',
+  ); // [FR self-authored]
+
   static const save = Msg('Save today', 'Enregistrer la journée'); // today_save
   static const update = Msg('Update', 'Mettre à jour'); // today_update
   static const saving = Msg('Saving…', 'Enregistrement…'); // today_saving

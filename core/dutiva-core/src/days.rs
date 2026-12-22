@@ -52,7 +52,7 @@ impl crate::store::Store {
         self.conn
             .prepare(
                 "SELECT id, body, shared_at IS NOT NULL, created_at,
-                        revision > sent OR error IS NOT NULL
+                        revision > sent OR error IS NOT NULL, error
                  FROM journal_entries WHERE deleted = 0 ORDER BY created_at DESC, id",
             )?
             .query_map([], |r| {
@@ -62,6 +62,7 @@ impl crate::store::Store {
                     shared_with_mira: r.get(2)?,
                     created_at: r.get(3)?,
                     pending_sync: r.get(4)?,
+                    sync_error: r.get(5)?,
                 })
             })?
             .collect::<std::result::Result<_, _>>()
@@ -231,7 +232,7 @@ impl WellnessCoreRef<'_> {
             .conn
             .prepare(
                 "SELECT id, body, shared_at IS NOT NULL, created_at,
-                        revision > sent OR error IS NOT NULL, local_day
+                        revision > sent OR error IS NOT NULL, local_day, error
                  FROM journal_entries WHERE deleted = 0 ORDER BY created_at DESC, id",
             )?
             .query_map([], |r| {
@@ -245,6 +246,7 @@ impl WellnessCoreRef<'_> {
                         shared_with_mira: r.get(2)?,
                         created_at,
                         pending_sync: r.get(4)?,
+                        sync_error: r.get(6)?,
                     },
                 ))
             })?

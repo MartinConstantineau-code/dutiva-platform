@@ -14931,6 +14931,7 @@ const _: fn() = || {
         let _: bool = JournalEntry.shared_with_mira;
         let _: String = JournalEntry.created_at;
         let _: bool = JournalEntry.pending_sync;
+        let _: Option<String> = JournalEntry.sync_error;
     }
     {
         let Letter = None::<crate::api::wellness::Letter>.unwrap();
@@ -16110,12 +16111,14 @@ impl SseDecode for crate::api::wellness::JournalEntry {
         let mut var_sharedWithMira = <bool>::sse_decode(deserializer);
         let mut var_createdAt = <String>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
+        let mut var_syncError = <Option<String>>::sse_decode(deserializer);
         return crate::api::wellness::JournalEntry {
             id: var_id,
             body: var_body,
             shared_with_mira: var_sharedWithMira,
             created_at: var_createdAt,
             pending_sync: var_pendingSync,
+            sync_error: var_syncError,
         };
     }
 }
@@ -20825,6 +20828,7 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::wellness::JournalE
             self.0.shared_with_mira.into_into_dart().into_dart(),
             self.0.created_at.into_into_dart().into_dart(),
             self.0.pending_sync.into_into_dart().into_dart(),
+            self.0.sync_error.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -22958,6 +22962,7 @@ impl SseEncode for crate::api::wellness::JournalEntry {
         <bool>::sse_encode(self.shared_with_mira, serializer);
         <String>::sse_encode(self.created_at, serializer);
         <bool>::sse_encode(self.pending_sync, serializer);
+        <Option<String>>::sse_encode(self.sync_error, serializer);
     }
 }
 

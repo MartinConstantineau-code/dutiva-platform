@@ -6172,6 +6172,16 @@ mod tests {
             .unwrap();
         assert_eq!(phone_row.body, "Phone offline words");
         assert!(phone_row.pending_sync);
+        assert_eq!(phone_row.sync_error.as_deref(), Some("sync_conflict"));
+        let day_row = phone
+            .wellness()
+            .your_days("2099-01-01", 7, 0)
+            .unwrap()
+            .into_iter()
+            .flat_map(|day| day.entries)
+            .find(|row| row.id == page)
+            .unwrap();
+        assert_eq!(day_row.sync_error.as_deref(), Some("sync_conflict"));
         let (error, base): (Option<String>, Option<i64>) = {
             let store = phone.store.lock().unwrap();
             store

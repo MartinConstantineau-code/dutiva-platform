@@ -777,6 +777,43 @@ class _LetterCard extends StatelessWidget {
   }
 }
 
+/// The page's sync state in member-facing words. The durable server code
+/// stays inside the core/binding boundary; it never appears as a raw code.
+class _EntrySyncLine extends StatelessWidget {
+  const _EntrySyncLine({required this.entry});
+  final JournalEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final error = entry.syncError;
+    final Msg? message;
+    final Color color;
+    if (error != null) {
+      message = switch (error) {
+        'sync_conflict' => WellnessToday.syncConflict,
+        _ => WellnessToday.syncRefused,
+      };
+      color = t.neg;
+    } else if (entry.pendingSync) {
+      message = WellnessToday.syncPending;
+      color = t.text3;
+    } else {
+      message = null;
+      color = t.text3;
+    }
+    if (message == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: WellnessSpace.xs),
+      child: Text(
+        context.t(message),
+        key: ValueKey('entry-sync-state-${entry.id}'),
+        style: TextStyle(color: color, fontSize: WellnessTypeScale.label, height: 1.5),
+      ),
+    );
+  }
+}
+
 /// One private page: its words, and whether Mira may read it; edit and
 /// delete (asked once, in the platform's dialog).
 class _EntryCard extends StatefulWidget {
@@ -891,6 +928,7 @@ class _EntryCardState extends State<_EntryCard> {
               ),
             ],
             const SizedBox(height: WellnessSpace.sm),
+            _EntrySyncLine(entry: e),
             VisibilityChoice(
               miraReads: e.sharedWithMira,
               keyPrefix: 'entry-visibility-${e.id}',

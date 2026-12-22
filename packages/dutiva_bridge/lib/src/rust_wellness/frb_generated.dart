@@ -10655,13 +10655,14 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
   JournalEntry dco_decode_journal_entry(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 5) throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    if (arr.length != 6) throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
     return JournalEntry(
       id: dco_decode_String(arr[0]),
       body: dco_decode_String(arr[1]),
       sharedWithMira: dco_decode_bool(arr[2]),
       createdAt: dco_decode_String(arr[3]),
       pendingSync: dco_decode_bool(arr[4]),
+      syncError: dco_decode_opt_String(arr[5]),
     );
   }
 
@@ -13021,12 +13022,14 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
     var var_sharedWithMira = sse_decode_bool(deserializer);
     var var_createdAt = sse_decode_String(deserializer);
     var var_pendingSync = sse_decode_bool(deserializer);
+    var var_syncError = sse_decode_opt_String(deserializer);
     return JournalEntry(
       id: var_id,
       body: var_body,
       sharedWithMira: var_sharedWithMira,
       createdAt: var_createdAt,
       pendingSync: var_pendingSync,
+      syncError: var_syncError,
     );
   }
 
@@ -15757,6 +15760,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
     sse_encode_bool(self.sharedWithMira, serializer);
     sse_encode_String(self.createdAt, serializer);
     sse_encode_bool(self.pendingSync, serializer);
+    sse_encode_opt_String(self.syncError, serializer);
   }
 
   @protected
