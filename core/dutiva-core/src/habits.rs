@@ -51,6 +51,10 @@ pub struct HabitPush {
     pub archived_at: Option<String>,
     /// Durable idempotence identity for this exact revision.
     pub operation_id: String,
+    /// The authoritative server revision this write is based on. `None`
+    /// means no server base is known: either a genuinely new row or a row
+    /// written before this metadata existed.
+    pub base_revision: Option<i64>,
 }
 
 /// What the server receives for one tick revision.
@@ -86,6 +90,8 @@ pub struct ServerHabit {
     /// lose the habit's name.
     #[serde(default)]
     pub archived_at: Option<String>,
+    /// The server-issued admission revision.
+    pub sync_revision: i64,
 }
 
 /// One day's tick, as the server has it.
@@ -136,7 +142,7 @@ impl Store {
             "SELECT h.id, h.name, h.small_version,
                     EXISTS (SELECT 1 FROM habit_logs l
                             WHERE l.habit_id = h.id AND l.day = ?1 AND l.done = 1),
-                    h.revision > h.sent AND h.error IS NULL
+                    h.revision > h.sent OR h.error IS NOT NULL
                       OR EXISTS (SELECT 1 FROM habit_logs l
                                  WHERE l.habit_id = h.id AND l.day = ?1
                                    AND l.revision > l.sent AND l.error IS NULL)
@@ -232,7 +238,7 @@ impl Store {
         self.conn
             .prepare(
                 "SELECT revision, id, name, small_version, sort_order, created_at, archived_at,
-                        sync_op_id
+                        sync_op_id, server_revision
                  FROM habits WHERE revision > sent AND error IS NULL ORDER BY created_at, id",
             )?
             .query_map([], |r| {
@@ -246,6 +252,7 @@ impl Store {
                         created_at: r.get(5)?,
                         archived_at: r.get(6)?,
                         operation_id: r.get(7)?,
+                        base_revision: r.get(8)?,
                     },
                 })
             })?
@@ -281,12 +288,19 @@ impl Store {
             .map_err(Into::into)
     }
 
-    fn habit_sent(&self, id: &str, revision: i64, error: Option<&str>) -> Result<()> {
+    fn habit_sent(
+        &self,
+        id: &str,
+        revision: i64,
+        error: Option<&str>,
+        server_revision: Option<i64>,
+    ) -> Result<()> {
         self.conn.execute(
             "UPDATE habits SET sent = max(sent, ?2),
-               error = CASE WHEN revision = ?2 THEN ?3 ELSE error END
+               error = CASE WHEN revision = ?2 THEN ?3 ELSE error END,
+               server_revision = CASE WHEN ?4 IS NOT NULL THEN ?4 ELSE server_revision END
              WHERE id = ?1",
-            params![id, revision, error],
+            params![id, revision, error, server_revision],
         )?;
         Ok(())
     }
@@ -322,9 +336,18 @@ impl Store {
                 .map(str::trim)
                 .filter(|s| !s.is_empty() && s.chars().count() <= MAX_SMALL);
             tx.execute(
-                "INSERT INTO habits (id, name, small_version, sort_order, created_at, archived_at)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT (id) DO NOTHING",
-                params![h.id, name, small, h.sort_order, h.created_at, h.archived_at],
+                "INSERT INTO habits (id, name, small_version, sort_order, created_at, archived_at,
+                   server_revision)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ON CONFLICT (id) DO NOTHING",
+                params![
+                    h.id,
+                    name,
+                    small,
+                    h.sort_order,
+                    h.created_at,
+                    h.archived_at,
+                    h.sync_revision
+                ],
             )?;
         }
         tx.execute(
@@ -418,9 +441,24 @@ impl WellnessCoreRef<'_> {
         // Bound first: the store's lock is released before each push.
         let habits = self.db().queued_habits()?;
         for q in habits {
-            let sent = self.with_renewal(session, |t| self.remote.push_habit(t, &q.item))?;
-            self.db()
-                .habit_sent(&q.item.id, q.revision, sent.as_deref())?;
+            let sent = match self.remote.push_habit(&session.access_token, &q.item) {
+                Err(CoreError::SignedOut) => {
+                    *session = self.renew(session)?;
+                    self.remote.push_habit(&session.access_token, &q.item)
+                }
+                other => other,
+            };
+            match sent {
+                Ok(server_revision) => {
+                    self.db()
+                        .habit_sent(&q.item.id, q.revision, None, Some(server_revision))?;
+                }
+                Err(CoreError::Rejected(code)) => {
+                    self.db()
+                        .habit_sent(&q.item.id, q.revision, Some(&code), None)?;
+                }
+                Err(error) => return Err(error),
+            }
         }
         let ticks = self.db().queued_ticks()?;
         for q in ticks {
@@ -455,6 +493,7 @@ mod tests {
             sort_order: 0,
             created_at: "2026-01-01T00:00:00Z".into(),
             archived_at,
+            sync_revision: 1,
         }
     }
 

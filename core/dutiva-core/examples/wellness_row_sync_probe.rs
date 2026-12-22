@@ -32,6 +32,16 @@ fn record_state(core: &WellnessCore, item_id: &str) -> Result<(bool, bool), Box<
     })
 }
 
+type HabitState = (String, Option<String>, bool);
+
+fn habit_state(core: &WellnessCore, habit_id: &str) -> Result<Option<HabitState>, Box<dyn Error>> {
+    Ok(core
+        .habits("2026-01-01")?
+        .into_iter()
+        .find(|row| row.id == habit_id)
+        .map(|row| (row.name, row.small_version, row.pending_sync)))
+}
+
 fn guide_line_state(
     core: &WellnessCore,
     line_id: &str,
@@ -125,6 +135,65 @@ fn record_delete_mode(core: &WellnessCore, item_id: &str) -> Result<(), Box<dyn 
         serde_json::json!({
             "deleted_record_item_id": item_id,
             "hidden_after_local_delete": true,
+        })
+    );
+    Ok(())
+}
+
+fn habit_add_mode(core: &WellnessCore, email: &str, name: &str) -> Result<(), Box<dyn Error>> {
+    core.verify_code(email, "123456")?;
+    let habit_id = core.add_habit(name)?;
+    core.sync()?;
+    let Some((row_name, _, pending)) = habit_state(core, &habit_id)? else {
+        return Err("synced habit missing".into());
+    };
+    if row_name != name || pending {
+        return Err(
+            format!("synced habit state was wrong: name={row_name:?} pending={pending}").into(),
+        );
+    }
+    println!(
+        "{}",
+        serde_json::json!({
+            "habit_id": habit_id,
+            "synced_name": row_name,
+            "pending_after_sync": pending,
+        })
+    );
+    Ok(())
+}
+
+fn habit_small_mode(core: &WellnessCore, habit_id: &str, text: &str) -> Result<(), Box<dyn Error>> {
+    core.set_habit_small_version(habit_id, text)?;
+    let Some((_, small, pending)) = habit_state(core, habit_id)? else {
+        return Err("edited habit missing".into());
+    };
+    if small.as_deref() != Some(text) || !pending {
+        return Err(
+            format!("edited habit state was wrong: small={small:?} pending={pending}").into(),
+        );
+    }
+    println!(
+        "{}",
+        serde_json::json!({
+            "edited_habit_id": habit_id,
+            "staged_small_version": text,
+            "pending_after_edit": pending,
+        })
+    );
+    Ok(())
+}
+
+fn habit_remove_mode(core: &WellnessCore, habit_id: &str) -> Result<(), Box<dyn Error>> {
+    core.remove_habit(habit_id)?;
+    if habit_state(core, habit_id)?.is_some() {
+        return Err("staged habit removal remained visible before sync".into());
+    }
+    println!(
+        "{}",
+        serde_json::json!({
+            "removed_habit_id": habit_id,
+            "hidden_after_local_remove": true,
         })
     );
     Ok(())
@@ -241,6 +310,18 @@ fn pull_mode(core: &WellnessCore, email: &str) -> Result<(), Box<dyn Error>> {
             })
         })
         .collect::<Vec<_>>();
+    let habits = core
+        .habits("2026-01-01")?
+        .iter()
+        .map(|row| {
+            serde_json::json!({
+                "id": row.id.clone(),
+                "name": row.name.clone(),
+                "small_version": row.small_version.clone(),
+                "pending_sync": row.pending_sync,
+            })
+        })
+        .collect::<Vec<_>>();
     let guide = core.guide()?;
     let guide_lines = guide
         .lines
@@ -258,11 +339,37 @@ fn pull_mode(core: &WellnessCore, email: &str) -> Result<(), Box<dyn Error>> {
         serde_json::json!({
             "entries": entries,
             "record_items": record_items,
+            "habits": habits,
             "guide_lines": guide_lines,
             "guide_shared": guide.shared,
         })
     );
     Ok(())
+}
+
+fn habit_mode(
+    core: &WellnessCore,
+    email: &str,
+    mode: &str,
+    args: &mut impl Iterator<Item = String>,
+) -> Result<bool, Box<dyn Error>> {
+    match mode {
+        "habit-add" => {
+            let name = args.next().ok_or("habit name missing")?;
+            habit_add_mode(core, email, &name)?;
+        }
+        "habit-small" => {
+            let habit_id = args.next().ok_or("habit id missing")?;
+            let text = args.next().ok_or("habit small version missing")?;
+            habit_small_mode(core, &habit_id, &text)?;
+        }
+        "habit-remove" => {
+            let habit_id = args.next().ok_or("habit id missing")?;
+            habit_remove_mode(core, &habit_id)?;
+        }
+        _ => return Ok(false),
+    }
+    Ok(true)
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -341,6 +448,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             let item_id = args.next().ok_or("record item id missing")?;
             record_delete_mode(&core, &item_id)?;
         }
+        mode if habit_mode(&core, &email, mode, &mut args)? => {}
         "guide-add" => {
             let body = args.next().ok_or("guide body missing")?;
             guide_add_mode(&core, &email, &body)?;

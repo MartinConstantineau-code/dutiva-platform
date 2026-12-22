@@ -766,14 +766,37 @@ After the guide, a Wellness sync sends and pulls, in order
 
 - **Habits, then ticks:** `portal_habit_sync_write` admits a habit's
   name, low-battery version, place and `archived_at` with a durable
-  operation UUID; `portal_habit_tick_write` admits one day tick or untick
-  the same way. The server assigns `updated_at` and `sync_revision`; device
-  clocks are never compared. A retry after a lost response returns its
-  receipt rather than undoing a later archive or untick. Archive is not
-  silently reversible, while a genuinely new tick after an untick remains
-  possible. Pull: every habit, archived ones included — another device
-  needs the archived row to keep a past day's habit name — and the last
-  14 days of ticks.
+  operation UUID. The server assigns `updated_at` and `sync_revision`;
+  device clocks are never compared. The conditional form carries the
+  authoritative `sync_revision` the local write was based on: creating a
+  genuinely new row has no base, while changing or archiving a row the
+  server already holds must match its current revision. A stale base is
+  `sync_conflict`; it writes nothing rather than silently overwriting the
+  first admitted write. Successful admission returns the new server
+  revision, and the encrypted local vault stores it beside the row. A retry
+  after a lost response returns its durable receipt instead of applying
+  the write a second time. New receipt fingerprints include the base
+  revision, so exact retry is reconciliation and altered reuse is
+  `key_conflict`; a receipt written by the seven-argument legacy RPC can
+  replay for an upgraded client's otherwise identical retry, while
+  changing only the base on a new conditional receipt remains
+  `key_conflict`. During client cutover that seven-argument legacy RPC
+  remains admitted with historic unconditional behavior, so it cannot
+  itself provide same-row conflict safety; retiring or hardening it is a
+  rollout decision outside this validation. Live disposable PostgREST
+  evidence also drives the real public Wellness core: one device admits a
+  habit low-battery edit while a second device holds a stale archive, the
+  archive is rejected without overwriting the edit, and the first edit
+  remains the sole authoritative row revision.
+  `portal_habit_tick_write` still admits one day tick or untick only by
+  durable operation identity; its same-row conditional-write remediation is
+  not part of this slice. Archive is not silently reversible, while a
+  genuinely new tick after an untick remains possible. Pull: every habit,
+  archived ones included — another device needs the archived row to keep a
+  past day's habit name — and the last 14 days of ticks. The pull also
+  carries each habit's authoritative server revision, so a clean row
+  written before this metadata existed reconciles its base instead of
+  silently overwriting an existing server row.
 - **Journal pages:** `portal_journal_sync_write` admits the page's words,
   `shared_with_mira_at` and immutable `local_day` with a durable operation
   UUID. The server assigns `updated_at` and `sync_revision`; device clocks

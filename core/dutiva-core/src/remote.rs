@@ -965,7 +965,7 @@ pub trait Remote: Send + Sync {
     /// # Errors
     /// See the trait's error contract.
     #[cfg(feature = "habits")]
-    fn push_habit(&self, access_token: &str, habit: &crate::habits::HabitPush) -> Result<()> {
+    fn push_habit(&self, access_token: &str, habit: &crate::habits::HabitPush) -> Result<i64> {
         let _ = (access_token, habit);
         Err(crate::CoreError::Offline)
     }

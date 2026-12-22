@@ -75,6 +75,21 @@ OP_GUIDE_LEGACY_CONFLICT_STALE = "10000000-0000-4000-8000-0000000003db"
 OP_GUIDE_RACE_A = "10000000-0000-4000-8000-0000000003eb"
 OP_GUIDE_RACE_B = "10000000-0000-4000-8000-0000000003fb"
 ROW_GUIDE_LEGACY_CONFLICT = "00000000-0000-4000-8000-000000000418"
+OP_HABIT_COND_CREATE = "10000000-0000-4000-8000-0000000004a9"
+OP_HABIT_COND_UPDATE = "10000000-0000-4000-8000-0000000004b9"
+OP_HABIT_COND_STALE = "10000000-0000-4000-8000-0000000004c9"
+OP_HABIT_COND_ARCHIVE = "10000000-0000-4000-8000-0000000004d9"
+OP_HABIT_COND_UNKNOWN = "10000000-0000-4000-8000-0000000004e9"
+OP_HABIT_RACE_A = "10000000-0000-4000-8000-0000000004f9"
+OP_HABIT_RACE_B = "10000000-0000-4000-8000-0000000004aa"
+OP_HABIT_CROSS_CREATE = "10000000-0000-4000-8000-0000000004ba"
+OP_HABIT_CROSS_UPDATE = "10000000-0000-4000-8000-0000000004ca"
+OP_HABIT_LEGACY_CONFLICT_CREATE = "10000000-0000-4000-8000-0000000004da"
+OP_HABIT_LEGACY_CONFLICT_FIRST = "10000000-0000-4000-8000-0000000004ea"
+OP_HABIT_LEGACY_CONFLICT_STALE = "10000000-0000-4000-8000-0000000004fa"
+ROW_HABIT_COND = "00000000-0000-4000-8000-000000000419"
+ROW_HABIT_CROSS = "00000000-0000-4000-8000-000000000420"
+ROW_HABIT_LEGACY_CONFLICT = "00000000-0000-4000-8000-000000000421"
 OP_NEW_DELETE = "10000000-0000-4000-8000-0000000003e3"
 OP_NEW_CREATE = "10000000-0000-4000-8000-0000000003f3"
 ROW_NEW = "00000000-0000-4000-8000-000000000513"
@@ -319,6 +334,25 @@ def conditional_guide_section_payload(operation: str, shared, base_revision):
     return payload
 
 
+
+def habit_payload(operation: str, row: str, name: str, small=None, archived=False):
+    return {
+        "p_operation_id": operation,
+        "p_habit_id": row,
+        "p_name": name,
+        "p_small_version": small,
+        "p_sort_order": 0,
+        "p_created_at": "2026-01-01T00:00:00Z",
+        "p_archived_at": "2026-01-02T00:00:00Z" if archived else None,
+    }
+
+
+def conditional_habit_payload(operation: str, row: str, name: str, base_revision, small=None, archived=False):
+    payload = habit_payload(operation, row, name, small, archived)
+    payload["p_base_revision"] = base_revision
+    return payload
+
+
 def deleted_refusal(result, expected: str) -> bool:
     return result[0] == 400 and isinstance(result[1], dict) and result[1].get("message") == expected
 
@@ -525,11 +559,13 @@ def pull_core_result(db_path: Path, gateway_port: int):
     result = run_core_example(db_path, "pull", gateway_port)
     rows = result.get("entries")
     records = result.get("record_items")
+    habits = result.get("habits")
     guide_lines = result.get("guide_lines")
     guide_shared = result.get("guide_shared")
     if (
         not isinstance(rows, list)
         or not isinstance(records, list)
+        or not isinstance(habits, list)
         or not isinstance(guide_lines, list)
         or not isinstance(guide_shared, list)
     ):
@@ -538,13 +574,14 @@ def pull_core_result(db_path: Path, gateway_port: int):
         return (
             {row["id"]: row for row in rows},
             {row["id"]: row for row in records},
+            {row["id"]: row for row in habits},
             {row["id"]: row for row in guide_lines},
             set(guide_shared),
         )
     except (TypeError, KeyError) as error:
         raise RuntimeError(
             "Wellness core pull rows were malformed: "
-            f"{rows!r} {records!r} {guide_lines!r} {guide_shared!r}"
+            f"{rows!r} {records!r} {habits!r} {guide_lines!r} {guide_shared!r}"
         ) from error
 
 
@@ -557,9 +594,13 @@ def pull_core_records(db_path: Path, gateway_port: int):
 
 
 
+def pull_core_habits(db_path: Path, gateway_port: int):
+    return pull_core_result(db_path, gateway_port)[2]
+
+
 def pull_core_guide(db_path: Path, gateway_port: int):
     result = pull_core_result(db_path, gateway_port)
-    return result[2], result[3]
+    return result[3], result[4]
 
 
 def require_exact_core_entries(rows, expected_ids: set[str], context: str):
@@ -1524,6 +1565,261 @@ create trigger test_health_sync_pause
                 f"line={guide_state} section={section_state}"
             )
 
+            habit_legacy_create = habit_payload(
+                OP_HABIT_LEGACY_CONFLICT_CREATE,
+                ROW_HABIT_LEGACY_CONFLICT,
+                "legacy conflict habit",
+            )
+            habit_legacy_create_result = rpc(
+                rest_port, token, "portal_habit_sync_write", habit_legacy_create
+            )
+            if habit_legacy_create_result[0] != 200:
+                raise RuntimeError(
+                    f"legacy habit conflict fixture create failed: {habit_legacy_create_result!r}"
+                )
+            habit_legacy_first = habit_payload(
+                OP_HABIT_LEGACY_CONFLICT_FIRST,
+                ROW_HABIT_LEGACY_CONFLICT,
+                "legacy conflict habit",
+                small="first admitted habit edit",
+            )
+            habit_legacy_first_result = rpc(
+                rest_port, token, "portal_habit_sync_write", habit_legacy_first
+            )
+            habit_legacy_stale = habit_payload(
+                OP_HABIT_LEGACY_CONFLICT_STALE,
+                ROW_HABIT_LEGACY_CONFLICT,
+                "legacy conflict habit",
+                small="stale habit overwrite",
+            )
+            habit_legacy_stale_result = rpc(
+                rest_port, token, "portal_habit_sync_write", habit_legacy_stale
+            )
+            if habit_legacy_first_result[0] != 200 or habit_legacy_stale_result[0] != 200:
+                raise RuntimeError(
+                    "legacy habit conflict fixture writes failed: "
+                    f"{habit_legacy_first_result!r} {habit_legacy_stale_result!r}"
+                )
+            habit_legacy_state = psql_scalar(
+                pg_port,
+                "select (select count(*) from public.portal_habits "
+                f"where user_id = '{USER_ID}' and id = '{ROW_HABIT_LEGACY_CONFLICT}' "
+                "and small_version = 'stale habit overwrite') || '|' || "
+                "(select count(*) from public.portal_member_sync_operations "
+                f"where user_id = '{USER_ID}' and coll = 'portal_habits' "
+                f"and row_id = '{ROW_HABIT_LEGACY_CONFLICT}')",
+            )
+            if habit_legacy_state != "1|3":
+                raise RuntimeError(
+                    "legacy habit last-writer-wins reproduction did not converge to "
+                    f"the stale write: {habit_legacy_state}"
+                )
+            print(
+                "wellness legacy habit last-writer-wins reproduction: "
+                f"state={habit_legacy_state}"
+            )
+
+            habit_create = conditional_habit_payload(
+                OP_HABIT_COND_CREATE, ROW_HABIT_COND, "conditional habit", None
+            )
+            habit_create_result = rpc(rest_port, token, "portal_habit_sync_write", habit_create)
+            if habit_create_result[0] != 200:
+                raise RuntimeError(f"conditional habit create failed: {habit_create_result!r}")
+            habit_create_revision = int(habit_create_result[1]["revision"])
+            exact_habit_create = rpc(rest_port, token, "portal_habit_sync_write", habit_create)
+            if exact_habit_create[0] != 200 or exact_habit_create[1] != habit_create_result[1]:
+                raise RuntimeError(
+                    "exact conditional habit replay failed: "
+                    f"{exact_habit_create!r} / {habit_create_result!r}"
+                )
+            altered_habit_create = conditional_habit_payload(
+                OP_HABIT_COND_CREATE, ROW_HABIT_COND, "altered habit", None
+            )
+            altered_habit_result = rpc(
+                rest_port, token, "portal_habit_sync_write", altered_habit_create
+            )
+            if not deleted_refusal(altered_habit_result, "key_conflict"):
+                raise RuntimeError(
+                    f"altered conditional habit operation was not refused: {altered_habit_result!r}"
+                )
+
+            habit_race_a = conditional_habit_payload(
+                OP_HABIT_RACE_A,
+                ROW_HABIT_COND,
+                "conditional habit",
+                habit_create_revision,
+                small="race habit one",
+            )
+            habit_race_b = conditional_habit_payload(
+                OP_HABIT_RACE_B,
+                ROW_HABIT_COND,
+                "conditional habit",
+                habit_create_revision,
+                small="race habit two",
+            )
+            habit_race_a_result, habit_race_b_result = race_two(
+                rest_port, token, "portal_habit_sync_write", habit_race_a, habit_race_b
+            )
+            habit_race_successes = [
+                result for result in (habit_race_a_result, habit_race_b_result) if result[0] == 200
+            ]
+            habit_race_conflicts = [
+                result
+                for result in (habit_race_a_result, habit_race_b_result)
+                if deleted_refusal(result, "sync_conflict")
+            ]
+            if len(habit_race_successes) != 1 or len(habit_race_conflicts) != 1:
+                raise RuntimeError(
+                    "conditional habit same-base race did not admit exactly one write: "
+                    f"{habit_race_a_result!r} / {habit_race_b_result!r}"
+                )
+            habit_race_revision = int(habit_race_successes[0][1]["revision"])
+            habit_race_state = psql_scalar(
+                pg_port,
+                "select row.sync_revision || '|' || row.small_version || '|' || "
+                "(select count(*) from public.portal_member_sync_operations "
+                f"where user_id = '{USER_ID}' and coll = 'portal_habits' "
+                f"and row_id = '{ROW_HABIT_COND}') "
+                "from public.portal_habits row "
+                f"where row.user_id = '{USER_ID}' and row.id = '{ROW_HABIT_COND}'",
+            )
+            if habit_race_revision <= habit_create_revision or not re.fullmatch(
+                rf"{habit_race_revision}\|race habit (one|two)\|2", habit_race_state
+            ):
+                raise RuntimeError(
+                    "conditional habit same-base race left invalid server state: "
+                    f"{habit_race_state}"
+                )
+            print(
+                "wellness conditional habit same-base race evidence: "
+                f"state={habit_race_state}"
+            )
+
+            habit_update = conditional_habit_payload(
+                OP_HABIT_COND_UPDATE,
+                ROW_HABIT_COND,
+                "conditional habit",
+                habit_race_revision,
+                small="conditional small version",
+            )
+            habit_update_result = rpc(rest_port, token, "portal_habit_sync_write", habit_update)
+            if habit_update_result[0] != 200:
+                raise RuntimeError(
+                    f"correct-base conditional habit update failed: {habit_update_result!r}"
+                )
+            habit_update_revision = int(habit_update_result[1]["revision"])
+            if habit_update_revision <= habit_race_revision:
+                raise RuntimeError(
+                    "conditional habit update did not advance the server revision: "
+                    f"{habit_update_result!r}"
+                )
+            habit_altered_base = dict(habit_update)
+            habit_altered_base["p_base_revision"] = habit_update_revision
+            habit_altered_base_result = rpc(
+                rest_port, token, "portal_habit_sync_write", habit_altered_base
+            )
+            if not deleted_refusal(habit_altered_base_result, "key_conflict"):
+                raise RuntimeError(
+                    "base-only altered habit operation reuse was not refused: "
+                    f"{habit_altered_base_result!r}"
+                )
+            habit_stale = conditional_habit_payload(
+                OP_HABIT_COND_STALE,
+                ROW_HABIT_COND,
+                "conditional habit",
+                habit_create_revision,
+                small="stale habit overwrite",
+            )
+            habit_stale_result = rpc(rest_port, token, "portal_habit_sync_write", habit_stale)
+            if not deleted_refusal(habit_stale_result, "sync_conflict"):
+                raise RuntimeError(f"stale habit update was not refused: {habit_stale_result!r}")
+            habit_unknown = conditional_habit_payload(
+                OP_HABIT_COND_UNKNOWN,
+                ROW_HABIT_COND,
+                "conditional habit",
+                None,
+                small="unknown-base habit overwrite",
+            )
+            habit_unknown_result = rpc(rest_port, token, "portal_habit_sync_write", habit_unknown)
+            if not deleted_refusal(habit_unknown_result, "sync_conflict"):
+                raise RuntimeError(
+                    "unknown-base update of an existing habit was not refused: "
+                    f"{habit_unknown_result!r}"
+                )
+            habit_archive = conditional_habit_payload(
+                OP_HABIT_COND_ARCHIVE,
+                ROW_HABIT_COND,
+                "conditional habit",
+                habit_update_revision,
+                small="conditional small version",
+                archived=True,
+            )
+            habit_archive_result = rpc(rest_port, token, "portal_habit_sync_write", habit_archive)
+            if habit_archive_result[0] != 200:
+                raise RuntimeError(
+                    f"correct-base conditional habit archive failed: {habit_archive_result!r}"
+                )
+            habit_state = psql_scalar(
+                pg_port,
+                "select (select count(*) from public.portal_habits "
+                f"where user_id = '{USER_ID}' and id = '{ROW_HABIT_COND}' "
+                "and small_version = 'conditional small version' and archived_at is not null) || '|' || "
+                "(select count(*) from public.portal_member_sync_operations "
+                f"where user_id = '{USER_ID}' and coll = 'portal_habits' "
+                f"and row_id = '{ROW_HABIT_COND}')",
+            )
+            if habit_state != "1|4":
+                raise RuntimeError(f"conditional habit row/receipt state failed: {habit_state}")
+
+            habit_cross_create = habit_payload(
+                OP_HABIT_CROSS_CREATE, ROW_HABIT_CROSS, "legacy habit"
+            )
+            habit_cross_create_result = rpc(
+                rest_port, token, "portal_habit_sync_write", habit_cross_create
+            )
+            if habit_cross_create_result[0] != 200:
+                raise RuntimeError(f"legacy habit create failed: {habit_cross_create_result!r}")
+            upgraded_habit_create_retry = dict(habit_cross_create)
+            upgraded_habit_create_retry["p_base_revision"] = None
+            upgraded_habit_create_result = rpc(
+                rest_port, token, "portal_habit_sync_write", upgraded_habit_create_retry
+            )
+            if (
+                upgraded_habit_create_result[0] != 200
+                or upgraded_habit_create_result[1] != habit_cross_create_result[1]
+            ):
+                raise RuntimeError(
+                    "upgraded exact retry did not replay the legacy habit create receipt: "
+                    f"{upgraded_habit_create_result!r} / {habit_cross_create_result!r}"
+                )
+            habit_cross_update = habit_payload(
+                OP_HABIT_CROSS_UPDATE,
+                ROW_HABIT_CROSS,
+                "legacy habit",
+                small="legacy small version",
+            )
+            habit_cross_update_result = rpc(
+                rest_port, token, "portal_habit_sync_write", habit_cross_update
+            )
+            if habit_cross_update_result[0] != 200:
+                raise RuntimeError(f"legacy habit update failed: {habit_cross_update_result!r}")
+            upgraded_habit_update_retry = dict(habit_cross_update)
+            upgraded_habit_update_retry["p_base_revision"] = int(
+                habit_cross_create_result[1]["revision"]
+            )
+            upgraded_habit_update_result = rpc(
+                rest_port, token, "portal_habit_sync_write", upgraded_habit_update_retry
+            )
+            if (
+                upgraded_habit_update_result[0] != 200
+                or upgraded_habit_update_result[1] != habit_cross_update_result[1]
+            ):
+                raise RuntimeError(
+                    "upgraded exact retry did not replay the legacy habit update receipt: "
+                    f"{upgraded_habit_update_result!r} / {habit_cross_update_result!r}"
+                )
+            print(f"wellness conditional habit write evidence: state={habit_state}")
+
             # Legacy clients can still write the table directly during cutover.
             # They do not take the RPC admission lock, so race a real PostgREST
             # merge-upsert against a real table DELETE. The table AFTER trigger
@@ -2103,6 +2399,81 @@ create trigger test_tombstone_sync_pause
                         )
                         + f" state={section_conflict_state}"
                     )
+
+                    habit_created = run_core_example(
+                        gamma_db, "habit-add", gateway_port, "shared habit"
+                    )
+                    habit_id = habit_created.get("habit_id")
+                    if not habit_id or habit_created.get("pending_after_sync"):
+                        raise RuntimeError(f"shared habit create failed: {habit_created!r}")
+                    delta_habits = pull_core_habits(delta_db, gateway_port)
+                    delta_habit = delta_habits.get(habit_id)
+                    if (
+                        delta_habit is None
+                        or delta_habit.get("name") != "shared habit"
+                        or delta_habit.get("pending_sync")
+                    ):
+                        raise RuntimeError(
+                            "shared habit did not converge to the second device: "
+                            f"{delta_habits!r}"
+                        )
+
+                    habit_small = "gamma offline habit edit"
+                    gamma_habit_edit = run_core_example(
+                        gamma_db, "habit-small", gateway_port, habit_id, habit_small
+                    )
+                    delta_habit_remove = run_core_example(
+                        delta_db, "habit-remove", gateway_port, habit_id
+                    )
+                    if (
+                        gamma_habit_edit.get("edited_habit_id") != habit_id
+                        or delta_habit_remove.get("removed_habit_id") != habit_id
+                    ):
+                        raise RuntimeError(
+                            "same-row habit mutation staging failed: "
+                            f"{gamma_habit_edit!r} {delta_habit_remove!r}"
+                        )
+                    gamma_after_habit_edit = pull_core_habits(gamma_db, gateway_port)
+                    delta_after_habit_remove = pull_core_habits(delta_db, gateway_port)
+                    gamma_habit_final = pull_core_habits(gamma_db, gateway_port)
+                    gamma_habit = gamma_after_habit_edit.get(habit_id, {})
+                    gamma_final_habit = gamma_habit_final.get(habit_id, {})
+                    if (
+                        gamma_habit.get("small_version") != habit_small
+                        or gamma_habit.get("pending_sync")
+                        or gamma_final_habit.get("small_version") != habit_small
+                        or gamma_final_habit.get("pending_sync")
+                    ):
+                        raise RuntimeError(
+                            "the first admitted same-row habit edit did not remain authoritative: "
+                            f"{gamma_after_habit_edit!r} {gamma_habit_final!r}"
+                        )
+                    habit_conflict_state = psql_scalar(
+                        pg_port,
+                        "select (select count(*) from public.portal_habits "
+                        f"where user_id = '{CORE_USER_ID}' and id = '{habit_id}' "
+                        f"and small_version = '{habit_small}' and archived_at is null) || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and coll = 'portal_habits' "
+                        f"and row_id = '{habit_id}')",
+                    )
+                    if habit_conflict_state != "1|2":
+                        raise RuntimeError(
+                            "same-row stale habit removal was not rejected as a conflict: "
+                            f"{habit_conflict_state}; delta rows {delta_after_habit_remove!r}"
+                        )
+                    print(
+                        "wellness core same-row habit conflict probe: "
+                        + json.dumps(
+                            {
+                                "habit_id": habit_id,
+                                "authoritative_small_version": habit_small,
+                                "stale_remove_rejected": True,
+                            },
+                            sort_keys=True,
+                        )
+                        + f" state={habit_conflict_state}"
+                    )
             finally:
                 gateway.shutdown()
                 gateway.server_close()
@@ -2111,9 +2482,9 @@ create trigger test_tombstone_sync_pause
                 "member-row sync PostgREST concurrency passed: "
                 "journal retry/key-conflict/device/delete races, legacy direct "
                 "delete ordering, never-present delete ordering, record delete "
-                "race, conditional journal, record and guide write evidence, "
+                "race, conditional journal, record, guide and habit write evidence, "
                 "clock-skew evidence, the real public Wellness core upsert/delete round trip, "
-                "and multi-device convergence. It also proves same-row conflict preservation for journal, record and guide rows"
+                "and multi-device convergence. It also proves same-row conflict preservation for journal, record, guide and habit rows"
             )
         finally:
             docker("rm", "-f", rest_name, check=False)

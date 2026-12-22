@@ -963,7 +963,9 @@ mod tests {
         habit_drop_response: Mutex<bool>,
         /// Durable habit/tick operation receipts.
         #[cfg(feature = "habits")]
-        habit_ops: Mutex<std::collections::BTreeSet<String>>,
+        habit_ops: Mutex<std::collections::BTreeMap<String, i64>>,
+        #[cfg(feature = "habits")]
+        habit_revisions: Mutex<std::collections::BTreeMap<String, i64>>,
         /// The server's journal and record, by id; the letters by week;
         /// what `portal-embed` was asked (action, id); the letter Mira
         /// writes next.
@@ -2411,31 +2413,37 @@ mod tests {
         }
 
         #[cfg(feature = "habits")]
-        fn push_habit(&self, _: &str, h: &crate::habits::HabitPush) -> Result<()> {
+        fn push_habit(&self, _: &str, h: &crate::habits::HabitPush) -> Result<i64> {
             let drop_response =
                 std::mem::replace(&mut *self.0.habit_drop_response.lock().unwrap(), false);
             let mut rows = self.0.habits.lock().unwrap();
-            let applied =
-                (|rows: &mut std::collections::BTreeMap<String, crate::habits::HabitPush>| {
-                    if self.0.habit_ops.lock().unwrap().contains(&h.operation_id) {
-                        return Ok(());
-                    }
-                    if rows
-                        .get(&h.id)
-                        .and_then(|old| old.archived_at.as_ref())
-                        .is_some()
-                        && h.archived_at.is_none()
-                    {
-                        return Err(CoreError::Rejected("habit_archived".into()));
-                    }
-                    rows.insert(h.id.clone(), h.clone());
-                    self.0
-                        .habit_ops
-                        .lock()
-                        .unwrap()
-                        .insert(h.operation_id.clone());
-                    Ok(())
-                })(&mut rows);
+            let mut revisions = self.0.habit_revisions.lock().unwrap();
+            let mut ops = self.0.habit_ops.lock().unwrap();
+            let applied = (|| {
+                if let Some(revision) = ops.get(&h.operation_id) {
+                    return Ok(*revision);
+                }
+                let current = revisions.get(&h.id).copied();
+                if current.is_some() && h.base_revision != current {
+                    return Err(CoreError::Rejected("sync_conflict".into()));
+                }
+                if current.is_none() && h.base_revision.is_some() {
+                    return Err(CoreError::Rejected("sync_conflict".into()));
+                }
+                if rows
+                    .get(&h.id)
+                    .and_then(|old| old.archived_at.as_ref())
+                    .is_some()
+                    && h.archived_at.is_none()
+                {
+                    return Err(CoreError::Rejected("habit_archived".into()));
+                }
+                rows.insert(h.id.clone(), h.clone());
+                let revision = current.unwrap_or(0) + 1;
+                revisions.insert(h.id.clone(), revision);
+                ops.insert(h.operation_id.clone(), revision);
+                Ok(revision)
+            })();
             if applied.is_ok() && drop_response {
                 return Err(CoreError::Offline);
             }
@@ -2453,7 +2461,7 @@ mod tests {
                     .habit_ops
                     .lock()
                     .unwrap()
-                    .contains(&tick.operation_id)
+                    .contains_key(&tick.operation_id)
                 {
                     return Ok(());
                 }
@@ -2469,7 +2477,7 @@ mod tests {
                     .habit_ops
                     .lock()
                     .unwrap()
-                    .insert(tick.operation_id.clone());
+                    .insert(tick.operation_id.clone(), 0);
                 Ok(())
             })(&mut ticks);
             if applied.is_ok() && drop_response {
@@ -2500,6 +2508,14 @@ mod tests {
                     sort_order: h.sort_order,
                     created_at: h.created_at.clone(),
                     archived_at: h.archived_at.clone(),
+                    sync_revision: self
+                        .0
+                        .habit_revisions
+                        .lock()
+                        .unwrap()
+                        .get(&h.id)
+                        .copied()
+                        .unwrap_or(0),
                 })
                 .collect();
             let ticks = self
@@ -5347,6 +5363,139 @@ mod tests {
         assert!(
             fake.habits.lock().unwrap()[&habit].archived_at.is_some(),
             "the retried original habit write must not reopen the archived habit"
+        );
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn a_stale_habit_removal_is_refused_without_overwriting_the_small_version() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let habit = phone.wellness().add_habit("Stretch").unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        phone
+            .wellness()
+            .set_habit_small_version(&habit, "One breath")
+            .unwrap();
+        laptop.wellness().remove_habit(&habit).unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        let server = fake.habits.lock().unwrap()[&habit].clone();
+        assert_eq!(server.small_version.as_deref(), Some("One breath"));
+        assert!(server.archived_at.is_none());
+        assert_eq!(fake.habit_ops.lock().unwrap().len(), 2);
+        let (error, base, archived): (Option<String>, Option<i64>, Option<String>) = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT error, server_revision, archived_at FROM habits WHERE id = ?1",
+                    [&habit],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(error.as_deref(), Some("sync_conflict"));
+        assert_eq!(base, Some(1));
+        assert!(archived.is_some());
+
+        phone.sync().unwrap();
+        let row = phone
+            .wellness()
+            .habits("2026-01-01")
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == habit)
+            .unwrap();
+        assert_eq!(row.small_version.as_deref(), Some("One breath"));
+        assert!(!row.pending_sync);
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn a_refused_habit_edit_remains_visibly_pending() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let habit = phone.wellness().add_habit("Stretch").unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        phone
+            .wellness()
+            .set_habit_small_version(&habit, "One breath")
+            .unwrap();
+        laptop
+            .wellness()
+            .set_habit_small_version(&habit, "Stand up")
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        let row = laptop
+            .wellness()
+            .habits("2026-01-01")
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == habit)
+            .unwrap();
+        assert_eq!(row.small_version.as_deref(), Some("Stand up"));
+        assert!(row.pending_sync);
+        let error: Option<String> = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row("SELECT error FROM habits WHERE id = ?1", [&habit], |row| {
+                    row.get(0)
+                })
+                .unwrap()
+        };
+        assert_eq!(error.as_deref(), Some("sync_conflict"));
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn a_clean_legacy_habit_reconciles_its_server_revision_on_pull() {
+        let fake = Fake::new();
+        let device = wellness_device(&fake);
+        let habit = device.wellness().add_habit("Stretch").unwrap();
+        device.sync().unwrap();
+        {
+            let store = device.store.lock().unwrap();
+            store
+                .conn
+                .execute(
+                    "UPDATE habits SET server_revision = NULL WHERE id = ?1",
+                    [&habit],
+                )
+                .unwrap();
+        }
+        device.sync().unwrap();
+        let base: Option<i64> = {
+            let store = device.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT server_revision FROM habits WHERE id = ?1",
+                    [&habit],
+                    |row| row.get(0),
+                )
+                .unwrap()
+        };
+        assert_eq!(base, Some(1));
+
+        device
+            .wellness()
+            .set_habit_small_version(&habit, "One breath")
+            .unwrap();
+        device.sync().unwrap();
+        assert_eq!(
+            fake.habits.lock().unwrap()[&habit].small_version.as_deref(),
+            Some("One breath")
         );
     }
 

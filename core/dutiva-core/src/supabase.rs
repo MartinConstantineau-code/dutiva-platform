@@ -2247,7 +2247,7 @@ impl Remote for Supabase {
     }
 
     #[cfg(feature = "habits")]
-    fn push_habit(&self, access_token: &str, h: &crate::habits::HabitPush) -> Result<()> {
+    fn push_habit(&self, access_token: &str, h: &crate::habits::HabitPush) -> Result<i64> {
         let (status, body) = self.write(
             false,
             "/rest/v1/rpc/portal_habit_sync_write",
@@ -2260,10 +2260,14 @@ impl Remote for Supabase {
                 "p_sort_order": h.sort_order,
                 "p_created_at": h.created_at,
                 "p_archived_at": h.archived_at,
+                "p_base_revision": h.base_revision,
             }),
             None,
         )?;
-        write_status(status, &body)
+        write_status(status, &body)?;
+        body["revision"]
+            .as_i64()
+            .ok_or_else(|| CoreError::Server("bad_response".into()))
     }
 
     #[cfg(feature = "habits")]
@@ -2297,7 +2301,7 @@ impl Remote for Supabase {
         Vec<crate::habits::ServerHabitLog>,
     )> {
         let habits = self.get(
-            "/rest/v1/portal_habits?select=id,name,small_version,sort_order,created_at,archived_at\
+            "/rest/v1/portal_habits?select=id,name,small_version,sort_order,created_at,archived_at,sync_revision\
              &order=sort_order,created_at",
             access_token,
         )?;
