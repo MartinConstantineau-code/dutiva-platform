@@ -2575,6 +2575,16 @@ impl WellnessCore {
     pub fn pair_guide_line(&self, id: String, sign_id: Option<String>) -> Result<(), Failure> {
         Ok(self.0.pair_guide_line(&id, sign_id.as_deref())?)
     }
+    /// Accepts the authoritative guide copy last read after a compare-write conflict.
+    #[cfg(feature = "wellness")]
+    pub fn guide_use_server_line(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.guide_use_server_line(&id)?)
+    }
+    /// Reapplies the conflicted local guide mutation over the authoritative revision last read.
+    #[cfg(feature = "wellness")]
+    pub fn guide_keep_local_line(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.guide_keep_local_line(&id)?)
+    }
     /// The glance for the seven days ending `today`.
     #[cfg(feature = "wellness")]
     pub fn glance(&self, today: String) -> Result<Glance, Failure> {

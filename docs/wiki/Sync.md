@@ -777,7 +777,16 @@ field guide's lines and section switches, then pulls the guide
   mutation receipts. The same live drill also keeps a visible stale edit
   on the refusing device: the public row keeps that device’s words pending
   with exact `sync_conflict` transport state while PostgreSQL keeps the
-  first admitted edit plus the two successful mutation receipts.
+  first admitted edit plus the two successful mutation receipts. A refused
+  line keeps the authoritative copy last read beside it inside the encrypted
+  vault, including an archived authoritative row fetched only for a conflicted
+  id. `guide_use_server_line` accepts that copy without a network mutation;
+  `guide_keep_local_line` deliberately rebases the conflicted local mutation as a
+  new operation. Until one of those explicit resolutions runs, a further local
+  edit remains marked with the same conflict instead of silently overwriting
+  the server. The live drill proves server acceptance without a new receipt,
+  local reapplication as a third successful receipt, and reapplication over an
+  archived authoritative row through its exact archived server revision.
 - **Sections:** `portal_guide_section_write` admits `section` and
   `mira_shared_at` with the consent switch's own durable operation UUID.
   Its conditional form uses the same server-revision base rule as a guide
@@ -788,7 +797,10 @@ field guide's lines and section switches, then pulls the guide
   authoritative while another device's stale share is rejected. The
   hard-day section can never be shared.
 - **Pull:** every live line and every switch, in two reads, including the
-  server revisions needed for later conditional writes.
+  server revisions needed for later conditional writes. The line read also
+  asks for archived rows only for locally conflicted ids, so resolution can
+  use the exact server revision without turning the pull into an unbounded
+  archive scan.
 
   During the client cutover the seven-argument legacy check-in content
   RPC and three-argument legacy mode RPC remain admitted with their

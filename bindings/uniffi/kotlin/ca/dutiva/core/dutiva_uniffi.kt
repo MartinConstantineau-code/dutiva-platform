@@ -2667,6 +2667,10 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_guide(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_guide_keep_local_line(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_guide_use_server_line(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_guide_versions(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_habits(
@@ -4943,6 +4947,10 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_guide(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_guide_keep_local_line(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_guide_use_server_line(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_guide_versions(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_habits(`ptr`: Long,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -8300,6 +8308,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_guide() and 0xFFFF) != 9224) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_guide_keep_local_line() and 0xFFFF) != 60725) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_guide_use_server_line() and 0xFFFF) != 15725) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_guide_versions() and 0xFFFF) != 46829) {
@@ -34123,6 +34137,24 @@ public interface WellnessCoreInterface {
     fun `guide`(): Guide
     
     /**
+     * Reapplies the conflicted local guide mutation over the authoritative revision last read.
+     *
+     * # Errors
+     * `InvalidGuide` when the line is missing, not conflicted, or no
+     * post-refusal pull has read the server state.
+     */
+    fun `guideKeepLocalLine`(`id`: kotlin.String)
+
+    /**
+     * Accepts the authoritative guide copy last read after a compare-write conflict.
+     *
+     * # Errors
+     * `InvalidGuide` when the line is missing, not conflicted, or no
+     * post-refusal pull has read the server state.
+     */
+    fun `guideUseServerLine`(`id`: kotlin.String)
+
+    /**
      * The guide's earlier versions, newest first.
      *
      * # Errors
@@ -36751,6 +36783,48 @@ open class WellnessCore: Disposable, AutoCloseable, WellnessCoreInterface
     
 
     
+    /**
+     * Reapplies the conflicted local guide mutation over the authoritative revision last read.
+     *
+     * # Errors
+     * `InvalidGuide` when the line is missing, not conflicted, or no
+     * post-refusal pull has read the server state.
+     */
+    @Throws(DutivaException::class)override fun `guideKeepLocalLine`(`id`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_wellnesscore_guide_keep_local_line(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Accepts the authoritative guide copy last read after a compare-write conflict.
+     *
+     * # Errors
+     * `InvalidGuide` when the line is missing, not conflicted, or no
+     * post-refusal pull has read the server state.
+     */
+    @Throws(DutivaException::class)override fun `guideUseServerLine`(`id`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_wellnesscore_guide_use_server_line(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+
+
+
+
     /**
      * The guide's earlier versions, newest first.
      *

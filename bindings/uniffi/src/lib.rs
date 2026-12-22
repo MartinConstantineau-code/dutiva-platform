@@ -17970,6 +17970,24 @@ impl WellnessCore {
         Ok(self.0.pair_guide_line(&id, sign_id.as_deref())?)
     }
 
+    /// Accepts the authoritative guide copy last read after a compare-write conflict.
+    ///
+    /// # Errors
+    /// `InvalidGuide` when the line is missing, not conflicted, or no
+    /// post-refusal pull has read the server state.
+    pub fn guide_use_server_line(&self, id: String) -> Result<()> {
+        Ok(self.0.guide_use_server_line(&id)?)
+    }
+
+    /// Reapplies the conflicted local guide mutation over the authoritative revision last read.
+    ///
+    /// # Errors
+    /// `InvalidGuide` when the line is missing, not conflicted, or no
+    /// post-refusal pull has read the server state.
+    pub fn guide_keep_local_line(&self, id: String) -> Result<()> {
+        Ok(self.0.guide_keep_local_line(&id)?)
+    }
+
     /// The glance for the seven days ending `today`.
     ///
     /// # Errors

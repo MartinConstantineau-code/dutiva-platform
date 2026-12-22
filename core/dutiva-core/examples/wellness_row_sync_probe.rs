@@ -576,6 +576,35 @@ fn record_resolution_mode(
     Ok(())
 }
 
+fn guide_resolution_mode(
+    core: &WellnessCore,
+    mode: &str,
+    args: &mut impl Iterator<Item = String>,
+) -> Result<(), Box<dyn Error>> {
+    let line_id = args.next().ok_or("guide line id missing")?;
+    match mode {
+        "guide-use-server" => core.guide_use_server_line(&line_id)?,
+        "guide-keep-local" => core.guide_keep_local_line(&line_id)?,
+        _ => return Err(format!("unknown guide resolution mode {mode}").into()),
+    }
+    let row = core
+        .guide()?
+        .lines
+        .into_iter()
+        .find(|row| row.id == line_id);
+    println!(
+        "{}",
+        serde_json::json!({
+            "resolved_guide_id": line_id,
+            "visible": row.is_some(),
+            "body": row.as_ref().map(|row| row.body.clone()),
+            "pending_sync": row.as_ref().map(|row| row.pending_sync),
+            "sync_error": row.as_ref().map(|row| row.sync_error.clone()),
+        })
+    );
+    Ok(())
+}
+
 fn tick_state(
     core: &WellnessCore,
     _email: &str,
@@ -824,6 +853,9 @@ fn main() -> Result<(), Box<dyn Error>> {
         }
         "journal-use-server" | "journal-keep-local" => {
             journal_resolution_mode(&core, &mode, &mut args)?;
+        }
+        "guide-use-server" | "guide-keep-local" => {
+            guide_resolution_mode(&core, &mode, &mut args)?;
         }
         "pull" => pull_mode(&core, &email)?,
         other => return Err(format!("unknown probe mode {other}").into()),

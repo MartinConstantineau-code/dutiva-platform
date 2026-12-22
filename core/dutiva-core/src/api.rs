@@ -2636,6 +2636,7 @@ mod tests {
         fn fetch_guide(
             &self,
             _: &str,
+            archived_ids: &[String],
         ) -> Result<(
             Vec<crate::guide::ServerGuideLine>,
             Vec<crate::guide::ServerGuideSection>,
@@ -2646,7 +2647,7 @@ mod tests {
                 .lock()
                 .unwrap()
                 .values()
-                .filter(|l| l.archived_at.is_none())
+                .filter(|l| l.archived_at.is_none() || archived_ids.contains(&l.id))
                 .map(|l| crate::guide::ServerGuideLine {
                     id: l.id.clone(),
                     section: l.section.clone(),
@@ -2658,6 +2659,7 @@ mod tests {
                     affirmed_at: l.affirmed_at.clone(),
                     created_at: l.created_at.clone(),
                     updated_at: l.updated_at.clone(),
+                    archived_at: l.archived_at.clone(),
                     link_type: l.link_type.clone(),
                     link_ref: l.link_ref.clone(),
                     pair_id: l.pair_id.clone(),
@@ -4790,6 +4792,386 @@ mod tests {
                 .unwrap()
         };
         assert_eq!(error.as_deref(), Some("sync_conflict"));
+    }
+
+    #[cfg(feature = "guide")]
+    #[test]
+    fn a_conflicted_guide_line_keeps_the_authoritative_copy_for_resolution() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let line = phone
+            .wellness()
+            .add_guide_line("s1", None, "Base guide words", None)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        phone
+            .wellness()
+            .edit_guide_line(&line, "First admitted guide edit", "note")
+            .unwrap();
+        laptop
+            .wellness()
+            .edit_guide_line(&line, "Conflicting laptop guide edit", "note")
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        let (copy_read, copy_body, copy_revision): (i64, Option<String>, Option<i64>) = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT server_copy_read, server_copy_body, server_copy_revision
+                     FROM guide_lines WHERE id = ?1",
+                    [&line],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(copy_read, 1);
+        assert_eq!(copy_body.as_deref(), Some("First admitted guide edit"));
+        assert_eq!(copy_revision, Some(2));
+
+        laptop.wellness().guide_use_server_line(&line).unwrap();
+        let row = laptop
+            .wellness()
+            .guide()
+            .unwrap()
+            .lines
+            .into_iter()
+            .find(|row| row.id == line)
+            .unwrap();
+        assert_eq!(row.body, "First admitted guide edit");
+        assert!(!row.pending_sync);
+        assert_eq!(row.sync_error, None);
+        let (cleared, base): (i64, Option<i64>) = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT server_copy_read, server_revision FROM guide_lines WHERE id = ?1",
+                    [&line],
+                    |row| Ok((row.get(0)?, row.get(1)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(cleared, 0);
+        assert_eq!(base, Some(2));
+    }
+
+    #[cfg(feature = "guide")]
+    #[test]
+    fn a_conflicted_guide_edit_stays_marked_until_keep_local_rebases_it() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let line = phone
+            .wellness()
+            .add_guide_line("s1", None, "Base guide words", None)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        phone
+            .wellness()
+            .edit_guide_line(&line, "First admitted guide edit", "note")
+            .unwrap();
+        laptop
+            .wellness()
+            .edit_guide_line(&line, "Conflicting laptop guide edit", "note")
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        laptop
+            .wellness()
+            .edit_guide_line(&line, "Deliberate laptop guide edit", "note")
+            .unwrap();
+        let conflicted = laptop
+            .wellness()
+            .guide()
+            .unwrap()
+            .lines
+            .into_iter()
+            .find(|row| row.id == line)
+            .unwrap();
+        assert_eq!(conflicted.body, "Deliberate laptop guide edit");
+        assert!(conflicted.pending_sync);
+        assert_eq!(conflicted.sync_error.as_deref(), Some("sync_conflict"));
+
+        let old_operation: String = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT sync_op_id FROM guide_lines WHERE id = ?1",
+                    [&line],
+                    |row| row.get(0),
+                )
+                .unwrap()
+        };
+        laptop.wellness().guide_keep_local_line(&line).unwrap();
+        let (operation, base, local_revision): (String, Option<i64>, i64) = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT sync_op_id, server_revision, revision FROM guide_lines WHERE id = ?1",
+                    [&line],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .unwrap()
+        };
+        assert_ne!(operation, old_operation);
+        assert_eq!(base, Some(2));
+        assert_eq!(local_revision, 3);
+        let pending = laptop
+            .wellness()
+            .guide()
+            .unwrap()
+            .lines
+            .into_iter()
+            .find(|row| row.id == line)
+            .unwrap();
+        assert!(pending.pending_sync);
+        assert_eq!(pending.sync_error, None);
+
+        laptop.sync().unwrap();
+        assert_eq!(
+            fake.guide_lines.lock().unwrap()[&line].body,
+            "Deliberate laptop guide edit"
+        );
+        let row = laptop
+            .wellness()
+            .guide()
+            .unwrap()
+            .lines
+            .into_iter()
+            .find(|row| row.id == line)
+            .unwrap();
+        assert_eq!(row.body, "Deliberate laptop guide edit");
+        assert!(!row.pending_sync);
+        assert_eq!(row.sync_error, None);
+    }
+
+    #[cfg(feature = "guide")]
+    #[test]
+    fn a_conflicted_guide_archive_can_be_kept_as_a_deliberate_new_operation() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let line = phone
+            .wellness()
+            .add_guide_line("s1", None, "Base guide words", None)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        phone
+            .wellness()
+            .edit_guide_line(&line, "First admitted guide edit", "note")
+            .unwrap();
+        laptop.wellness().remove_guide_line(&line).unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        assert!(
+            laptop
+                .wellness()
+                .guide()
+                .unwrap()
+                .lines
+                .iter()
+                .all(|row| row.id != line)
+        );
+        let (local_archived, error, copy_body, copy_revision, local_revision_before): (
+            Option<String>,
+            Option<String>,
+            Option<String>,
+            Option<i64>,
+            i64,
+        ) =
+            {
+                let store = laptop.store.lock().unwrap();
+                store
+                .conn
+                .query_row(
+                    "SELECT archived_at, error, server_copy_body, server_copy_revision, revision
+                     FROM guide_lines WHERE id = ?1",
+                    [&line],
+                    |row| {
+                        Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?, row.get(4)?))
+                    },
+                )
+                .unwrap()
+            };
+        assert!(local_archived.is_some());
+        assert_eq!(error.as_deref(), Some("sync_conflict"));
+        assert_eq!(copy_body.as_deref(), Some("First admitted guide edit"));
+        assert_eq!(copy_revision, Some(2));
+        assert_eq!(local_revision_before, 1);
+
+        laptop.wellness().guide_keep_local_line(&line).unwrap();
+        let (revision, server_revision, error, copy_read): (i64, Option<i64>, Option<String>, i64) = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT revision, server_revision, error, server_copy_read
+                     FROM guide_lines WHERE id = ?1",
+                    [&line],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(
+            (revision, server_revision, error.as_deref(), copy_read),
+            (2, Some(2), None, 0)
+        );
+
+        laptop.sync().unwrap();
+        let server = fake.guide_lines.lock().unwrap()[&line].clone();
+        assert!(server.archived_at.is_some());
+        assert_eq!(server.body, "Base guide words");
+        assert_eq!(fake.guide_line_revisions.lock().unwrap()[&line], 3);
+        let local_rows: i64 = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT count(*) FROM guide_lines WHERE id = ?1",
+                    [&line],
+                    |row| row.get(0),
+                )
+                .unwrap()
+        };
+        assert_eq!(local_rows, 0);
+    }
+
+    #[cfg(feature = "guide")]
+    #[test]
+    fn an_archived_authoritative_guide_line_is_resolution_evidence() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let line = phone
+            .wellness()
+            .add_guide_line("s1", None, "Base guide words", None)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        phone.wellness().remove_guide_line(&line).unwrap();
+        laptop
+            .wellness()
+            .edit_guide_line(&line, "Edited while the server archived it", "note")
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        let (copy_read, copy_body, copy_archived, copy_revision): (
+            i64,
+            Option<String>,
+            Option<String>,
+            Option<i64>,
+        ) = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT server_copy_read, server_copy_body, server_copy_archived_at,
+                            server_copy_revision
+                     FROM guide_lines WHERE id = ?1",
+                    [&line],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(copy_read, 1);
+        assert_eq!(copy_body.as_deref(), Some("Base guide words"));
+        assert!(copy_archived.is_some());
+        assert_eq!(copy_revision, Some(2));
+
+        laptop.wellness().guide_keep_local_line(&line).unwrap();
+        laptop.sync().unwrap();
+        let server = fake.guide_lines.lock().unwrap()[&line].clone();
+        assert_eq!(server.body, "Edited while the server archived it");
+        assert!(server.archived_at.is_none());
+        let row = laptop
+            .wellness()
+            .guide()
+            .unwrap()
+            .lines
+            .into_iter()
+            .find(|row| row.id == line)
+            .unwrap();
+        assert_eq!(row.body, "Edited while the server archived it");
+        assert!(!row.pending_sync);
+        assert_eq!(row.sync_error, None);
+    }
+
+    #[cfg(feature = "guide")]
+    #[test]
+    fn matching_archived_guide_conflicts_resolve_without_a_network_mutation() {
+        for use_server in [true, false] {
+            let fake = Fake::new();
+            let phone = wellness_device(&fake);
+            let laptop = wellness_device(&fake);
+            let line = phone
+                .wellness()
+                .add_guide_line("s1", None, "Guide words both sides archived", None)
+                .unwrap();
+            phone.sync().unwrap();
+            laptop.sync().unwrap();
+            phone.wellness().remove_guide_line(&line).unwrap();
+            laptop.wellness().remove_guide_line(&line).unwrap();
+            phone.sync().unwrap();
+            laptop.sync().unwrap();
+
+            let (error, copy_archived, copy_revision): (
+                Option<String>,
+                Option<String>,
+                Option<i64>,
+            ) = {
+                let store = laptop.store.lock().unwrap();
+                store
+                    .conn
+                    .query_row(
+                        "SELECT error, server_copy_archived_at, server_copy_revision
+                         FROM guide_lines WHERE id = ?1",
+                        [&line],
+                        |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                    )
+                    .unwrap()
+            };
+            assert_eq!(error.as_deref(), Some("sync_conflict"));
+            assert!(copy_archived.is_some());
+            assert_eq!(copy_revision, Some(2));
+            assert_eq!(fake.guide_line_ops.lock().unwrap().len(), 2);
+
+            if use_server {
+                laptop.wellness().guide_use_server_line(&line).unwrap();
+            } else {
+                laptop.wellness().guide_keep_local_line(&line).unwrap();
+            }
+            let local_rows: i64 = {
+                let store = laptop.store.lock().unwrap();
+                store
+                    .conn
+                    .query_row(
+                        "SELECT count(*) FROM guide_lines WHERE id = ?1",
+                        [&line],
+                        |row| row.get(0),
+                    )
+                    .unwrap()
+            };
+            assert_eq!(local_rows, 0);
+            assert_eq!(fake.guide_line_ops.lock().unwrap().len(), 2);
+            assert!(
+                fake.guide_lines.lock().unwrap()[&line]
+                    .archived_at
+                    .is_some()
+            );
+            assert_eq!(fake.guide_line_revisions.lock().unwrap()[&line], 2);
+        }
     }
 
     #[cfg(feature = "guide")]

@@ -19363,6 +19363,24 @@ public protocol WellnessCoreProtocol: AnyObject, Sendable {
     func guide() throws  -> Guide
     
     /**
+     * Reapplies the conflicted local guide mutation over the authoritative revision last read.
+     *
+     * # Errors
+     * `InvalidGuide` when the line is missing, not conflicted, or no
+     * post-refusal pull has read the server state.
+     */
+    func guideKeepLocalLine(id: String) throws
+
+    /**
+     * Accepts the authoritative guide copy last read after a compare-write conflict.
+     *
+     * # Errors
+     * `InvalidGuide` when the line is missing, not conflicted, or no
+     * post-refusal pull has read the server state.
+     */
+    func guideUseServerLine(id: String) throws
+
+    /**
      * The guide's earlier versions, newest first.
      *
      * # Errors
@@ -21632,6 +21650,38 @@ open func guide()throws  -> Guide  {
 })
 }
     
+    /**
+     * Reapplies the conflicted local guide mutation over the authoritative revision last read.
+     *
+     * # Errors
+     * `InvalidGuide` when the line is missing, not conflicted, or no
+     * post-refusal pull has read the server state.
+     */
+open func guideKeepLocalLine(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_wellnesscore_guide_keep_local_line(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Accepts the authoritative guide copy last read after a compare-write conflict.
+     *
+     * # Errors
+     * `InvalidGuide` when the line is missing, not conflicted, or no
+     * post-refusal pull has read the server state.
+     */
+open func guideUseServerLine(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_wellnesscore_guide_use_server_line(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+
     /**
      * The guide's earlier versions, newest first.
      *
@@ -84402,6 +84452,12 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_guide() != 9224) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_guide_keep_local_line() != 60725) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_guide_use_server_line() != 15725) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_guide_versions() != 46829) {

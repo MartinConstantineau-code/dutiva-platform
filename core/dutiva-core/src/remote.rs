@@ -1268,11 +1268,12 @@ pub trait Remote: Send + Sync {
     fn fetch_guide(
         &self,
         access_token: &str,
+        archived_ids: &[String],
     ) -> Result<(
         Vec<crate::guide::ServerGuideLine>,
         Vec<crate::guide::ServerGuideSection>,
     )> {
-        let _ = access_token;
+        let _ = (access_token, archived_ids);
         Err(crate::CoreError::Offline)
     }
 

@@ -970,6 +970,18 @@ delegate! {
     /// [`CoreError::InvalidGuide`] unless the line is a live move in s5 and
     /// the sign a live sign in s5.
     pub fn pair_guide_line(&self, id: &str, sign_id: Option<&str>) -> Result<()>;
+    /// Accepts the authoritative guide copy last read after a compare-write conflict.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidGuide`] when the line is missing, not conflicted,
+    /// or no post-refusal pull has read the server state.
+    pub fn guide_use_server_line(&self, id: &str) -> Result<()>;
+    /// Reapplies the conflicted local guide mutation over the authoritative revision last read.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidGuide`] when the line is missing, not conflicted,
+    /// or no post-refusal pull has read the server state.
+    pub fn guide_keep_local_line(&self, id: &str) -> Result<()>;
     /// The glance for the seven days ending `today` (the member's own day).
     ///
     /// # Errors

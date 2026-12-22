@@ -2694,16 +2694,32 @@ impl Remote for Supabase {
     fn fetch_guide(
         &self,
         access_token: &str,
+        archived_ids: &[String],
     ) -> Result<(
         Vec<crate::guide::ServerGuideLine>,
         Vec<crate::guide::ServerGuideSection>,
     )> {
-        let lines = self.get(
+        let ids = archived_ids
+            .iter()
+            .filter(|id| {
+                id.len() == 36
+                    && id
+                        .bytes()
+                        .all(|byte| byte.is_ascii_hexdigit() || byte == b'-')
+            })
+            .map(String::as_str)
+            .collect::<Vec<_>>();
+        let visibility = if ids.is_empty() {
+            "archived_at=is.null".to_owned()
+        } else {
+            format!("or=(archived_at.is.null,id.in.({}))", ids.join(","))
+        };
+        let path = format!(
             "/rest/v1/portal_guide_lines?select=id,section,kind,body,mode,sort_order,source,\
-             affirmed_at,created_at,updated_at,link_type,link_ref,pair_id,provider_include,sync_revision\
-             &archived_at=is.null&order=sort_order,created_at",
-            access_token,
-        )?;
+             affirmed_at,created_at,updated_at,archived_at,link_type,link_ref,pair_id,provider_include,sync_revision\
+             &{visibility}&order=sort_order,created_at"
+        );
+        let lines = self.get(&path, access_token)?;
         let sections = self.get(
             "/rest/v1/portal_guide_sections?select=section,mira_shared_at,sync_revision",
             access_token,

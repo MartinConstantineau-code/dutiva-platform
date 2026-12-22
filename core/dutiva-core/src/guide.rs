@@ -15,7 +15,10 @@
 //!
 //! Lines are queued by revision, as check-ins are, and sent as upserts by
 //! id that write only the columns the app edits, so a link or a pair the
-//! member set on the web stays.
+//! member set on the web stays. A refused compare-write keeps the member's
+//! visible line pending; the post-refusal pull keeps the authoritative server
+//! line in device-local shadow columns so use-server or keep-local resolution
+//! does not invent or implicitly overwrite either version.
 
 use rusqlite::{OptionalExtension, params};
 use serde::Deserialize;
@@ -468,6 +471,9 @@ pub struct ServerGuideLine {
     pub created_at: String,
     /// RFC 3339.
     pub updated_at: String,
+    /// RFC 3339 while archived; live rows have none.
+    #[serde(default)]
+    pub archived_at: Option<String>,
     /// Its link's kind, if any.
     #[serde(default)]
     pub link_type: Option<String>,
@@ -508,6 +514,139 @@ pub struct GuideSectionPush {
     /// means no server base is known: either a genuinely new row or a row
     /// written before this metadata existed.
     pub base_revision: Option<i64>,
+}
+
+// A refused compare-write keeps the member's local line as the visible copy.
+// Keep the authoritative row beside it, device-local only, so explicit
+// resolution does not require another network mutation. Archived server rows
+// are resolution evidence too: ordinary pulls drop them from the live guide.
+fn capture_server_copies(tx: &rusqlite::Transaction<'_>, lines: &[ServerGuideLine]) -> Result<()> {
+    let conflicted: Vec<String> = tx
+        .prepare(
+            "SELECT id FROM guide_lines
+             WHERE error IN ('sync_conflict', 'key_conflict')",
+        )?
+        .query_map([], |r| r.get(0))?
+        .collect::<std::result::Result<_, _>>()?;
+    for id in conflicted {
+        let server = lines.iter().find(|row| row.id == id);
+        if let Some(server) = server {
+            tx.execute(
+                "UPDATE guide_lines SET server_copy_read = 1,
+                   server_copy_section = ?2, server_copy_kind = ?3,
+                   server_copy_body = ?4, server_copy_mode = ?5,
+                   server_copy_sort_order = ?6, server_copy_source = ?7,
+                   server_copy_affirmed_at = ?8, server_copy_created_at = ?9,
+                   server_copy_updated_at = ?10, server_copy_archived_at = ?11,
+                   server_copy_link_type = ?12, server_copy_link_ref = ?13,
+                   server_copy_pair_id = ?14, server_copy_provider_include = ?15,
+                   server_copy_revision = ?16
+                 WHERE id = ?1",
+                params![
+                    id,
+                    server.section,
+                    server.kind,
+                    server.body,
+                    server.mode,
+                    server.sort_order,
+                    server.source,
+                    server.affirmed_at,
+                    server.created_at,
+                    server.updated_at,
+                    server.archived_at,
+                    server.link_type,
+                    server.link_ref,
+                    server.pair_id,
+                    server.provider_include,
+                    server.sync_revision
+                ],
+            )?;
+        } else {
+            tx.execute(
+                "UPDATE guide_lines SET server_copy_read = 1,
+                   server_copy_section = NULL, server_copy_kind = NULL,
+                   server_copy_body = NULL, server_copy_mode = NULL,
+                   server_copy_sort_order = NULL, server_copy_source = NULL,
+                   server_copy_affirmed_at = NULL, server_copy_created_at = NULL,
+                   server_copy_updated_at = NULL, server_copy_archived_at = NULL,
+                   server_copy_link_type = NULL, server_copy_link_ref = NULL,
+                   server_copy_pair_id = NULL, server_copy_provider_include = NULL,
+                   server_copy_revision = NULL
+                 WHERE id = ?1",
+                [id],
+            )?;
+        }
+    }
+    Ok(())
+}
+
+const CLEAR_GUIDE_SERVER_COPY: &str = "server_copy_read = 0, server_copy_section = NULL,
+  server_copy_kind = NULL, server_copy_body = NULL, server_copy_mode = NULL,
+  server_copy_sort_order = NULL, server_copy_source = NULL,
+  server_copy_affirmed_at = NULL, server_copy_created_at = NULL,
+  server_copy_updated_at = NULL, server_copy_archived_at = NULL,
+  server_copy_link_type = NULL, server_copy_link_ref = NULL,
+  server_copy_pair_id = NULL, server_copy_provider_include = NULL,
+  server_copy_revision = NULL";
+
+struct GuideCopyState {
+    error: Option<String>,
+    copy_read: i64,
+    section: Option<String>,
+    kind: Option<String>,
+    body: Option<String>,
+    mode: Option<String>,
+    sort_order: Option<i64>,
+    source: Option<String>,
+    affirmed_at: Option<String>,
+    created_at: Option<String>,
+    updated_at: Option<String>,
+    archived_at: Option<String>,
+    link_type: Option<String>,
+    link_ref: Option<String>,
+    pair_id: Option<String>,
+    provider_include: Option<bool>,
+    server_revision: Option<i64>,
+    local_revision: i64,
+    local_archived_at: Option<String>,
+}
+
+fn guide_copy_state(tx: &rusqlite::Transaction<'_>, id: &str) -> Result<Option<GuideCopyState>> {
+    tx.query_row(
+        "SELECT error, server_copy_read, server_copy_section, server_copy_kind,
+                server_copy_body, server_copy_mode, server_copy_sort_order,
+                server_copy_source, server_copy_affirmed_at, server_copy_created_at,
+                server_copy_updated_at, server_copy_archived_at, server_copy_link_type,
+                server_copy_link_ref, server_copy_pair_id, server_copy_provider_include,
+                server_copy_revision, revision, archived_at
+         FROM guide_lines WHERE id = ?1",
+        [id],
+        |r| {
+            Ok(GuideCopyState {
+                error: r.get(0)?,
+                copy_read: r.get(1)?,
+                section: r.get(2)?,
+                kind: r.get(3)?,
+                body: r.get(4)?,
+                mode: r.get(5)?,
+                sort_order: r.get(6)?,
+                source: r.get(7)?,
+                affirmed_at: r.get(8)?,
+                created_at: r.get(9)?,
+                updated_at: r.get(10)?,
+                archived_at: r.get(11)?,
+                link_type: r.get(12)?,
+                link_ref: r.get(13)?,
+                pair_id: r.get(14)?,
+                provider_include: r.get(15)?,
+                server_revision: r.get(16)?,
+                local_revision: r.get(17)?,
+                local_archived_at: r.get(18)?,
+            })
+        },
+    )
+    .optional()
+    .map_err(Into::into)
 }
 
 /// A queued change and the revision being sent.
@@ -639,7 +778,8 @@ impl Store {
         let n = self.conn.execute(
             &format!(
                 "UPDATE guide_lines SET {set}, updated_at = ?2, revision = revision + 1,
-                   error = NULL, sync_op_id = ?3
+                   error = CASE WHEN error IN ('sync_conflict', 'key_conflict') THEN error ELSE NULL END,
+                   sync_op_id = CASE WHEN error IN ('sync_conflict', 'key_conflict') THEN sync_op_id ELSE ?3 END
                  WHERE id = ?1 AND archived_at IS NULL"
             ),
             all.as_slice(),
@@ -737,6 +877,47 @@ impl Store {
             })?
             .collect::<std::result::Result<_, _>>()
             .map_err(Into::into)
+    }
+
+    fn conflicted_guide_line_ids(&self) -> Result<Vec<String>> {
+        self.conn
+            .prepare("SELECT id FROM guide_lines WHERE error IN ('sync_conflict', 'key_conflict')")?
+            .query_map([], |r| r.get(0))?
+            .collect::<std::result::Result<_, _>>()
+            .map_err(Into::into)
+    }
+
+    fn line_sent(
+        &self,
+        id: &str,
+        revision: i64,
+        error: Option<&str>,
+        server_revision: Option<i64>,
+    ) -> Result<()> {
+        self.conn.execute(
+            "UPDATE guide_lines SET sent = max(sent, ?2),
+               error = CASE WHEN revision = ?2 THEN ?3 ELSE error END,
+               server_revision = CASE WHEN ?4 IS NOT NULL THEN ?4 ELSE server_revision END,
+               server_copy_read = CASE WHEN revision = ?2 AND ?3 IS NULL THEN 0 ELSE server_copy_read END,
+               server_copy_section = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_section END,
+               server_copy_kind = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_kind END,
+               server_copy_body = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_body END,
+               server_copy_mode = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_mode END,
+               server_copy_sort_order = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_sort_order END,
+               server_copy_source = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_source END,
+               server_copy_affirmed_at = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_affirmed_at END,
+               server_copy_created_at = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_created_at END,
+               server_copy_updated_at = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_updated_at END,
+               server_copy_archived_at = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_archived_at END,
+               server_copy_link_type = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_link_type END,
+               server_copy_link_ref = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_link_ref END,
+               server_copy_pair_id = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_pair_id END,
+               server_copy_provider_include = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_provider_include END,
+               server_copy_revision = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_revision END
+             WHERE id = ?1",
+            params![id, revision, error, server_revision],
+        )?;
+        Ok(())
     }
 
     fn guide_sent(
@@ -930,8 +1111,135 @@ impl Store {
                 params![s.section, s.mira_shared_at, s.sync_revision],
             )?;
         }
+        capture_server_copies(&tx, lines)?;
         tx.commit()?;
         Ok(())
+    }
+
+    /// Replaces one conflicted local guide line with the authoritative copy
+    /// last read, or drops it when the authoritative row is archived or gone.
+    /// Returns false when the row is missing, not conflicted, or no
+    /// post-refusal pull has read the server state.
+    pub(crate) fn guide_use_server_line(&self, id: &str) -> Result<bool> {
+        let tx = self.conn.unchecked_transaction()?;
+        let Some(copy) = guide_copy_state(&tx, id)? else {
+            return Ok(false);
+        };
+        if !matches!(
+            copy.error.as_deref(),
+            Some("sync_conflict" | "key_conflict")
+        ) || copy.copy_read != 1
+        {
+            return Ok(false);
+        }
+        if copy.kind.is_none() || copy.archived_at.is_some() {
+            tx.execute("DELETE FROM guide_lines WHERE id = ?1", [id])?;
+        } else {
+            let (
+                Some(section),
+                Some(kind),
+                Some(body),
+                Some(sort_order),
+                Some(source),
+                Some(affirmed_at),
+                Some(created_at),
+                Some(updated_at),
+                Some(provider_include),
+                Some(server_revision),
+            ) = (
+                copy.section,
+                copy.kind,
+                copy.body,
+                copy.sort_order,
+                copy.source,
+                copy.affirmed_at,
+                copy.created_at,
+                copy.updated_at,
+                copy.provider_include,
+                copy.server_revision,
+            )
+            else {
+                return Ok(false);
+            };
+            tx.execute(
+                &format!(
+                    "UPDATE guide_lines SET section = ?2, kind = ?3, body = ?4,
+                       mode = ?5, sort_order = ?6, source = ?7, affirmed_at = ?8,
+                       created_at = ?9, updated_at = ?10, archived_at = NULL,
+                       link_type = ?11, link_ref = ?12, pair_id = ?13,
+                       provider_include = ?14, revision = 0, sent = 0, error = NULL,
+                       sync_op_id = NULL, server_revision = ?15,
+                       {CLEAR_GUIDE_SERVER_COPY}
+                     WHERE id = ?1"
+                ),
+                params![
+                    id,
+                    section,
+                    kind,
+                    body,
+                    copy.mode,
+                    sort_order,
+                    source,
+                    affirmed_at,
+                    created_at,
+                    updated_at,
+                    copy.link_type,
+                    copy.link_ref,
+                    copy.pair_id,
+                    provider_include,
+                    server_revision
+                ],
+            )?;
+        }
+        tx.commit()?;
+        Ok(true)
+    }
+
+    /// Requeues the conflicted local guide mutation as a new deliberate
+    /// mutation on top of the authoritative revision last read. When both
+    /// sides already end archived or gone, the local row resolves without a
+    /// network mutation. Returns false under the same conditions as
+    /// [`Store::guide_use_server_line`], or when no exact server base exists.
+    pub(crate) fn guide_keep_local_line(&self, id: &str) -> Result<bool> {
+        let tx = self.conn.unchecked_transaction()?;
+        let Some(copy) = guide_copy_state(&tx, id)? else {
+            return Ok(false);
+        };
+        if !matches!(
+            copy.error.as_deref(),
+            Some("sync_conflict" | "key_conflict")
+        ) || copy.copy_read != 1
+        {
+            return Ok(false);
+        }
+        let server_hidden = copy.kind.is_none() || copy.archived_at.is_some();
+        if copy.local_archived_at.is_some() && server_hidden {
+            tx.execute("DELETE FROM guide_lines WHERE id = ?1", [id])?;
+            tx.commit()?;
+            return Ok(true);
+        }
+        if copy.kind.is_none() {
+            return Ok(false);
+        }
+        let Some(server_revision) = copy.server_revision else {
+            return Ok(false);
+        };
+        tx.execute(
+            &format!(
+                "UPDATE guide_lines SET revision = ?2, error = NULL,
+                   server_revision = ?3, sync_op_id = ?4,
+                   {CLEAR_GUIDE_SERVER_COPY}
+                 WHERE id = ?1"
+            ),
+            params![
+                id,
+                copy.local_revision + 1,
+                server_revision,
+                Uuid::new_v4().to_string()
+            ],
+        )?;
+        tx.commit()?;
+        Ok(true)
     }
 }
 
@@ -1267,6 +1575,36 @@ impl WellnessCoreRef<'_> {
         self.db().change_line(id, "archived_at = ?2", &[])
     }
 
+    /// Accepts the authoritative guide copy last read after a compare-write
+    /// conflict. This is device-local reconciliation, not a network mutation.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidGuide`] when the line is missing, not conflicted,
+    /// or no post-refusal pull has read the server state.
+    pub(crate) fn guide_use_server_line(&self, id: &str) -> Result<()> {
+        self.guide_product()?;
+        if self.db().guide_use_server_line(id)? {
+            Ok(())
+        } else {
+            Err(CoreError::InvalidGuide)
+        }
+    }
+
+    /// Deliberately reapplies the conflicted local guide mutation over the
+    /// authoritative revision last read, as a new operation.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidGuide`] under the same conditions as
+    /// [`WellnessCoreRef::guide_use_server_line`].
+    pub(crate) fn guide_keep_local_line(&self, id: &str) -> Result<()> {
+        self.guide_product()?;
+        if self.db().guide_keep_local_line(id)? {
+            Ok(())
+        } else {
+            Err(CoreError::InvalidGuide)
+        }
+    }
+
     /// Lets Mira read a section, or stops her. Never the hard-day card.
     ///
     /// # Errors
@@ -1317,24 +1655,11 @@ impl WellnessCoreRef<'_> {
             let id = q.item.id.clone();
             match sent {
                 Ok(server_revision) => {
-                    self.db().guide_sent(
-                        "guide_lines",
-                        "id",
-                        &id,
-                        q.revision,
-                        None,
-                        Some(server_revision),
-                    )?;
+                    self.db()
+                        .line_sent(&id, q.revision, None, Some(server_revision))?;
                 }
                 Err(CoreError::Rejected(code)) => {
-                    self.db().guide_sent(
-                        "guide_lines",
-                        "id",
-                        &id,
-                        q.revision,
-                        Some(&code),
-                        None,
-                    )?;
+                    self.db().line_sent(&id, q.revision, Some(&code), None)?;
                 }
                 Err(error) => return Err(error),
             }
@@ -1377,10 +1702,15 @@ impl WellnessCoreRef<'_> {
                 Err(error) => return Err(error),
             }
         }
-        let (lines, sections) = match self.remote.fetch_guide(&session.access_token) {
+        let archived_ids = self.db().conflicted_guide_line_ids()?;
+        let (lines, sections) = match self
+            .remote
+            .fetch_guide(&session.access_token, &archived_ids)
+        {
             Err(CoreError::SignedOut) => {
                 *session = self.renew(session)?;
-                self.remote.fetch_guide(&session.access_token)
+                self.remote
+                    .fetch_guide(&session.access_token, &archived_ids)
             }
             other => other,
         }?;
@@ -1433,6 +1763,7 @@ mod tests {
             affirmed_at: "2026-11-01T00:00:00Z".into(),
             created_at: "2026-11-01T00:00:00Z".into(),
             updated_at: "2026-11-01T00:00:00Z".into(),
+            archived_at: None,
             link_type: Some("practice".into()),
             link_ref: Some("breathe".into()),
             pair_id: None,
@@ -1489,6 +1820,7 @@ mod tests {
             affirmed_at: "2026-11-01T00:00:00Z".into(),
             created_at: "2026-11-01T00:00:00Z".into(),
             updated_at: "2026-11-01T00:00:00Z".into(),
+            archived_at: None,
             link_type: None,
             link_ref: None,
             pair_id: None,
@@ -1604,6 +1936,7 @@ mod tests {
             affirmed_at: "2026-11-01T00:00:00Z".into(),
             created_at: "2026-11-01T00:00:00Z".into(),
             updated_at: "2026-11-01T00:00:00Z".into(),
+            archived_at: None,
             link_type: None,
             link_ref: None,
             pair_id: None,

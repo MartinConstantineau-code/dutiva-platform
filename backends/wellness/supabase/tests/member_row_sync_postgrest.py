@@ -3804,6 +3804,270 @@ create trigger test_tombstone_sync_pause
                         + f" state={visible_guide_state}"
                     )
 
+                    # Guide conflict resolution is explicit reconciliation: using
+                    # the server never mutates the network; keeping local mints a
+                    # new operation on top of the authoritative revision.
+                    use_server_result = run_core_example(
+                        delta_db, "guide-use-server", gateway_port, visible_guide_id
+                    )
+                    if (
+                        use_server_result.get("visible") is not True
+                        or use_server_result.get("body") != visible_gamma_body
+                        or use_server_result.get("pending_sync") is not False
+                        or use_server_result.get("sync_error") is not None
+                    ):
+                        raise RuntimeError(
+                            "guide use-server reconciliation failed: "
+                            f"{use_server_result!r}"
+                        )
+                    use_server_state = psql_scalar(
+                        pg_port,
+                        "select (select count(*) from public.portal_guide_lines "
+                        f"where user_id = '{CORE_USER_ID}' and id = '{visible_guide_id}' "
+                        f"and body = '{visible_gamma_body}' and archived_at is null) || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and coll = 'portal_guide_lines' "
+                        f"and row_id = '{visible_guide_id}')",
+                    )
+                    if use_server_state != "1|2":
+                        raise RuntimeError(
+                            "guide use-server mutated or lost authoritative state: "
+                            f"{use_server_state}"
+                        )
+
+                    keep_guide_base = "resolution base guide line"
+                    keep_created = run_core_example(
+                        gamma_db, "guide-add", gateway_port, keep_guide_base
+                    )
+                    keep_guide_id = keep_created.get("guide_line_id")
+                    if not keep_guide_id or keep_created.get("pending_after_sync"):
+                        raise RuntimeError(
+                            f"resolution guide create failed: {keep_created!r}"
+                        )
+                    pull_core_guide(delta_db, gateway_port)
+                    keep_gamma_body = "gamma admitted resolution guide edit"
+                    keep_delta_body = "delta kept resolution guide edit"
+                    run_core_example(
+                        gamma_db, "guide-edit", gateway_port, keep_guide_id, keep_gamma_body
+                    )
+                    run_core_example(
+                        delta_db, "guide-edit", gateway_port, keep_guide_id, keep_delta_body
+                    )
+                    pull_core_guide(gamma_db, gateway_port)
+                    pull_core_guide(delta_db, gateway_port)
+                    keep_resolution = run_core_example(
+                        delta_db, "guide-keep-local", gateway_port, keep_guide_id
+                    )
+                    if (
+                        keep_resolution.get("visible") is not True
+                        or keep_resolution.get("body") != keep_delta_body
+                        or keep_resolution.get("pending_sync") is not True
+                        or keep_resolution.get("sync_error") is not None
+                    ):
+                        raise RuntimeError(
+                            "guide keep-local reconciliation staging failed: "
+                            f"{keep_resolution!r}"
+                        )
+                    keep_rows, _ = pull_core_guide(delta_db, gateway_port)
+                    keep_row = keep_rows.get(keep_guide_id, {})
+                    if (
+                        keep_row.get("body") != keep_delta_body
+                        or keep_row.get("pending_sync") is not False
+                        or keep_row.get("sync_error") is not None
+                    ):
+                        raise RuntimeError(
+                            "guide keep-local reconciliation did not synchronize exactly: "
+                            f"{keep_rows!r}"
+                        )
+                    keep_guide_state = psql_scalar(
+                        pg_port,
+                        "select (select count(*) from public.portal_guide_lines "
+                        f"where user_id = '{CORE_USER_ID}' and id = '{keep_guide_id}' "
+                        f"and body = '{keep_delta_body}' and archived_at is null) || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and coll = 'portal_guide_lines' "
+                        f"and row_id = '{keep_guide_id}')",
+                    )
+                    if keep_guide_state != "1|3":
+                        raise RuntimeError(
+                            "guide keep-local authoritative state failed: "
+                            f"{keep_guide_state}"
+                        )
+
+                    archived_guide_base = "archived resolution base line"
+                    archived_created = run_core_example(
+                        gamma_db, "guide-add", gateway_port, archived_guide_base
+                    )
+                    archived_guide_id = archived_created.get("guide_line_id")
+                    if not archived_guide_id or archived_created.get("pending_after_sync"):
+                        raise RuntimeError(
+                            f"archived-resolution guide create failed: {archived_created!r}"
+                        )
+                    pull_core_guide(delta_db, gateway_port)
+                    archived_delta_body = "delta kept over archived guide line"
+                    run_core_example(gamma_db, "guide-remove", gateway_port, archived_guide_id)
+                    pull_core_guide(gamma_db, gateway_port)
+                    run_core_example(
+                        delta_db,
+                        "guide-edit",
+                        gateway_port,
+                        archived_guide_id,
+                        archived_delta_body,
+                    )
+                    archived_conflict_rows, _ = pull_core_guide(delta_db, gateway_port)
+                    archived_conflict = archived_conflict_rows.get(archived_guide_id, {})
+                    if archived_conflict.get("sync_error") != "sync_conflict":
+                        raise RuntimeError(
+                            "archived guide conflict staging failed: "
+                            f"{archived_conflict_rows!r}"
+                        )
+                    archived_resolution = run_core_example(
+                        delta_db, "guide-keep-local", gateway_port, archived_guide_id
+                    )
+                    if (
+                        archived_resolution.get("visible") is not True
+                        or archived_resolution.get("body") != archived_delta_body
+                        or archived_resolution.get("pending_sync") is not True
+                        or archived_resolution.get("sync_error") is not None
+                    ):
+                        raise RuntimeError(
+                            "archived guide keep-local reconciliation failed: "
+                            f"{archived_resolution!r}"
+                        )
+                    archived_rows, _ = pull_core_guide(delta_db, gateway_port)
+                    archived_row = archived_rows.get(archived_guide_id, {})
+                    if (
+                        archived_row.get("body") != archived_delta_body
+                        or archived_row.get("pending_sync") is not False
+                        or archived_row.get("sync_error") is not None
+                    ):
+                        raise RuntimeError(
+                            "archived guide keep-local did not synchronize exactly: "
+                            f"{archived_rows!r}"
+                        )
+                    archived_guide_state = psql_scalar(
+                        pg_port,
+                        "select (select count(*) from public.portal_guide_lines "
+                        f"where user_id = '{CORE_USER_ID}' and id = '{archived_guide_id}' "
+                        f"and body = '{archived_delta_body}' and archived_at is null) || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and coll = 'portal_guide_lines' "
+                        f"and row_id = '{archived_guide_id}')",
+                    )
+                    if archived_guide_state != "1|3":
+                        raise RuntimeError(
+                            "archived guide resolution authoritative state failed: "
+                            f"{archived_guide_state}"
+                        )
+                    archived_local_base = "local archive resolution base"
+                    archived_local_created = run_core_example(
+                        gamma_db, "guide-add", gateway_port, archived_local_base
+                    )
+                    archived_local_id = archived_local_created.get("guide_line_id")
+                    if not archived_local_id or archived_local_created.get("pending_after_sync"):
+                        raise RuntimeError(
+                            f"local-archive resolution guide create failed: {archived_local_created!r}"
+                        )
+                    pull_core_guide(delta_db, gateway_port)
+                    archived_local_gamma_body = "gamma admitted over local archive"
+                    run_core_example(
+                        gamma_db,
+                        "guide-edit",
+                        gateway_port,
+                        archived_local_id,
+                        archived_local_gamma_body,
+                    )
+                    run_core_example(delta_db, "guide-remove", gateway_port, archived_local_id)
+                    pull_core_guide(gamma_db, gateway_port)
+                    pull_core_guide(delta_db, gateway_port)
+                    archived_local_resolution = run_core_example(
+                        delta_db, "guide-keep-local", gateway_port, archived_local_id
+                    )
+                    if archived_local_resolution.get("visible") is not False:
+                        raise RuntimeError(
+                            "local-archive guide keep-local reconciliation failed: "
+                            f"{archived_local_resolution!r}"
+                        )
+                    archived_local_rows, _ = pull_core_guide(delta_db, gateway_port)
+                    if archived_local_id in archived_local_rows:
+                        raise RuntimeError(
+                            "kept local guide archive became visible after sync: "
+                            f"{archived_local_rows!r}"
+                        )
+                    archived_local_state = psql_scalar(
+                        pg_port,
+                        "select (select count(*) from public.portal_guide_lines "
+                        f"where user_id = '{CORE_USER_ID}' and id = '{archived_local_id}' "
+                        f"and body = '{archived_local_base}' and archived_at is not null) || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and coll = 'portal_guide_lines' "
+                        f"and row_id = '{archived_local_id}')",
+                    )
+                    if archived_local_state != "1|3":
+                        raise RuntimeError(
+                            "local-archive guide resolution authoritative state failed: "
+                            f"{archived_local_state}"
+                        )
+
+                    matching_archive_base = "matching archive resolution base"
+                    matching_created = run_core_example(
+                        gamma_db, "guide-add", gateway_port, matching_archive_base
+                    )
+                    matching_guide_id = matching_created.get("guide_line_id")
+                    if not matching_guide_id or matching_created.get("pending_after_sync"):
+                        raise RuntimeError(
+                            f"matching-archive guide create failed: {matching_created!r}"
+                        )
+                    pull_core_guide(delta_db, gateway_port)
+                    run_core_example(gamma_db, "guide-remove", gateway_port, matching_guide_id)
+                    run_core_example(delta_db, "guide-remove", gateway_port, matching_guide_id)
+                    pull_core_guide(gamma_db, gateway_port)
+                    pull_core_guide(delta_db, gateway_port)
+                    matching_resolution = run_core_example(
+                        delta_db, "guide-use-server", gateway_port, matching_guide_id
+                    )
+                    if matching_resolution.get("visible") is not False:
+                        raise RuntimeError(
+                            "matching-archive guide use-server reconciliation failed: "
+                            f"{matching_resolution!r}"
+                        )
+                    pull_core_guide(delta_db, gateway_port)
+                    matching_archive_state = psql_scalar(
+                        pg_port,
+                        "select (select count(*) from public.portal_guide_lines "
+                        f"where user_id = '{CORE_USER_ID}' and id = '{matching_guide_id}' "
+                        f"and body = '{matching_archive_base}' and archived_at is not null) || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and coll = 'portal_guide_lines' "
+                        f"and row_id = '{matching_guide_id}')",
+                    )
+                    if matching_archive_state != "1|2":
+                        raise RuntimeError(
+                            "matching-archive guide resolution mutated or lost authoritative state: "
+                            f"{matching_archive_state}"
+                        )
+
+                    print(
+                        "wellness core guide conflict-resolution probe: "
+                        + json.dumps(
+                            {
+                                "use_server_line_id": visible_guide_id,
+                                "use_server_body": visible_gamma_body,
+                                "keep_local_line_id": keep_guide_id,
+                                "keep_local_body": keep_delta_body,
+                                "archived_keep_local_line_id": archived_guide_id,
+                                "archived_keep_local_body": archived_delta_body,
+                                "local_archive_keep_line_id": archived_local_id,
+                                "local_archive_kept": True,
+                                "matching_archive_use_server_line_id": matching_guide_id,
+                                "matching_archive_without_network_mutation": True,
+                            },
+                            sort_keys=True,
+                        )
+                        + " state="
+                        + f"{use_server_state}|{keep_guide_state}|{archived_guide_state}|{archived_local_state}|{matching_archive_state}"
+                    )
+
                     run_core_example(gamma_db, "guide-share", gateway_port, "s1")
                     gamma_guide_rows, gamma_guide_shared = pull_core_guide(gamma_db, gateway_port)
                     if "s1" not in gamma_guide_shared:
@@ -4283,7 +4547,7 @@ create trigger test_tombstone_sync_pause
                 "race, conditional journal, record, guide, habit, habit-tick, check-in and journey-consent write evidence, "
                 "clock-skew evidence, the real public Wellness core upsert/delete round trip, "
                 "and multi-device convergence. It also proves same-row conflict preservation for journal, record, guide, habit, habit-tick, check-in and journey-consent rows, "
-                "plus explicit journal and record conflict-resolution reconciliation "
+                "plus explicit journal, record and guide conflict-resolution reconciliation "
                 "and exact public record and guide conflict visibility"
             )
         finally:

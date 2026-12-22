@@ -315,6 +315,12 @@ abstract class WellnessCore implements RustOpaqueInterface {
   /// The member's field guide.
   Future<Guide> guide();
 
+  /// Reapplies the conflicted local guide mutation over the authoritative revision last read.
+  Future<void> guideKeepLocalLine({required String id});
+
+  /// Accepts the authoritative guide copy last read after a compare-write conflict.
+  Future<void> guideUseServerLine({required String id});
+
   /// The guide's earlier versions, newest first.
   Future<List<GuideVersion>> guideVersions();
 
