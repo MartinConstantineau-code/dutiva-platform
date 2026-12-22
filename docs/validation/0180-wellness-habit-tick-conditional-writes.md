@@ -231,6 +231,28 @@ seconds: 24/24 confirmed recovery pairs, 9/9 historical partial states,
 pairs (`/home/ubuntu/browser-recovery-stabilized-0180.log`, SHA-256
 `87a5d02a8b18264a52b281180fdd96b38234c06fdea6ab95bb88b19e07e7b203`).
 
+## Erasure-boundary defect found by controlled CI
+
+Controlled pipeline 3231167905 reproduced a real erasure-boundary defect that
+the local canonical gates had not covered: `backend-scratch-sql: [wellness]`
+failed in `erasure_atomic.test.sql` with
+`erasure_schema_gap:portal_habit_log_states`. The root cause was that the new
+member-keyed synchronization table was admitted to the schema without being
+added to `erase_member`'s known-table boundary, lock set, purge and post-delete
+verification. The schema-drift guard correctly failed closed, but member
+erasure was therefore unavailable on the migrated schema.
+
+The same migration now redefines `erase_member` so
+`portal_habit_log_states` is inside the atomic erasure boundary in the same
+change that introduces the table. `erasure_atomic.test.sql` now seeds a real
+habit tick, proves its synchronization state exists before erasure, and proves
+the state is gone afterward. The disposable PostgreSQL scratch migration and
+SQL suite passed against the validation-0180 migration chain
+(`/home/ubuntu/wellness-sql-erasure-0180isolated.log`, SHA-256
+`dc59cd60d822299561b448c0ef48ac41550217ea1208cddf62f0d8259aa9a2c1`). This is
+implementation evidence only; production migration and production erasure
+verification remain forbidden and outstanding.
+
 ## Final tree checks
 
 Canonical `tool/gates.sh` passed (`/home/ubuntu/gates-0180-third.log`, SHA-256

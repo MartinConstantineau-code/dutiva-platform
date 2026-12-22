@@ -35,6 +35,17 @@ insert into auth.users (id, email, raw_user_meta_data) values
 
 insert into public.portal_journal_entries (user_id, body, local_day)
 values ('00000000-0000-4000-8000-00000000e701', 'erase me', '2026-12-13');
+insert into public.portal_habits (id, user_id, name)
+values ('00000000-0000-4000-8000-00000000e711',
+        '00000000-0000-4000-8000-00000000e701', 'erase habit');
+insert into public.portal_habit_logs (habit_id, user_id, day)
+values ('00000000-0000-4000-8000-00000000e711',
+        '00000000-0000-4000-8000-00000000e701', '2026-12-13');
+
+select pg_temp.ok(
+  (select count(*) = 1 from public.portal_habit_log_states
+    where user_id = '00000000-0000-4000-8000-00000000e701'),
+  'habit-tick synchronization state exists before erasure');
 
 select public.erase_member(
   '00000000-0000-4000-8000-00000000e701',
@@ -49,6 +60,10 @@ select pg_temp.ok(
   (select count(*) = 0 from public.portal_journal_entries
     where user_id = '00000000-0000-4000-8000-00000000e701'),
   'erase_member deletes member journal rows');
+select pg_temp.ok(
+  (select count(*) = 0 from public.portal_habit_log_states
+    where user_id = '00000000-0000-4000-8000-00000000e701'),
+  'erase_member deletes habit-tick synchronization state');
 select pg_temp.ok(
   (select count(*) = 1 from public.portal_erasure_cleanups
     where erased_user_id = '00000000-0000-4000-8000-00000000e701'
