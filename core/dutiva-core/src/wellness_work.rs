@@ -42,20 +42,6 @@ impl<'a> WellnessCoreRef<'a> {
         self.core.renew(session)
     }
 
-    #[cfg(any(
-        feature = "guide",
-        feature = "habits",
-        feature = "journal",
-        feature = "hr_workspace"
-    ))]
-    pub(crate) fn with_renewal(
-        &self,
-        session: &mut Session,
-        push: impl Fn(&str) -> Result<()>,
-    ) -> Result<Option<String>> {
-        self.core.with_renewal(session, push)
-    }
-
     #[cfg(any(feature = "mira", feature = "tally"))]
     pub(crate) fn thinks_here(&self) -> bool {
         self.core.thinks_here()

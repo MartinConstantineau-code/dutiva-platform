@@ -957,7 +957,9 @@ mod tests {
         #[cfg(feature = "habits")]
         habits: Mutex<std::collections::BTreeMap<String, crate::habits::HabitPush>>,
         #[cfg(feature = "habits")]
-        habit_ticks: Mutex<std::collections::BTreeSet<(String, String)>>,
+        habit_ticks: Mutex<std::collections::BTreeMap<(String, String), bool>>,
+        #[cfg(feature = "habits")]
+        habit_tick_revisions: Mutex<std::collections::BTreeMap<(String, String), i64>>,
         /// Apply the next habit or tick write, then drop its response.
         #[cfg(feature = "habits")]
         habit_drop_response: Mutex<bool>,
@@ -2451,35 +2453,38 @@ mod tests {
         }
 
         #[cfg(feature = "habits")]
-        fn push_habit_tick(&self, _: &str, tick: &crate::habits::HabitTickPush) -> Result<()> {
+        fn push_habit_tick(&self, _: &str, tick: &crate::habits::HabitTickPush) -> Result<i64> {
             let drop_response =
                 std::mem::replace(&mut *self.0.habit_drop_response.lock().unwrap(), false);
             let mut ticks = self.0.habit_ticks.lock().unwrap();
-            let applied = (|ticks: &mut std::collections::BTreeSet<(String, String)>| {
-                if self
-                    .0
-                    .habit_ops
-                    .lock()
-                    .unwrap()
-                    .contains_key(&tick.operation_id)
-                {
-                    return Ok(());
+            let mut revisions = self.0.habit_tick_revisions.lock().unwrap();
+            let mut ops = self.0.habit_ops.lock().unwrap();
+            let applied = (|| {
+                if let Some(revision) = ops.get(&tick.operation_id) {
+                    return Ok(*revision);
                 }
                 if !self.0.habits.lock().unwrap().contains_key(&tick.habit_id) {
                     return Err(CoreError::Rejected("habit_not_found".into()));
                 }
-                if tick.done {
-                    ticks.insert((tick.habit_id.clone(), tick.day.clone()));
-                } else {
-                    ticks.remove(&(tick.habit_id.clone(), tick.day.clone()));
+                let key = (tick.habit_id.clone(), tick.day.clone());
+                let current = revisions.get(&key).copied();
+                if current.is_some() && tick.base_revision != current {
+                    return Err(CoreError::Rejected("sync_conflict".into()));
                 }
-                self.0
-                    .habit_ops
-                    .lock()
-                    .unwrap()
-                    .insert(tick.operation_id.clone(), 0);
-                Ok(())
-            })(&mut ticks);
+                if current.is_none() && tick.base_revision.is_some() {
+                    return Err(CoreError::Rejected("sync_conflict".into()));
+                }
+                let present = ticks.get(&key).copied().unwrap_or(false);
+                let revision = if current.is_none() || present != tick.done {
+                    current.unwrap_or(0) + 1
+                } else {
+                    current.unwrap_or(0)
+                };
+                ticks.insert(key.clone(), tick.done);
+                revisions.insert(key, revision);
+                ops.insert(tick.operation_id.clone(), revision);
+                Ok(revision)
+            })();
             if applied.is_ok() && drop_response {
                 return Err(CoreError::Offline);
             }
@@ -2524,10 +2529,19 @@ mod tests {
                 .lock()
                 .unwrap()
                 .iter()
-                .filter(|(_, d)| d.as_str() >= since)
-                .map(|(h, d)| crate::habits::ServerHabitLog {
+                .filter(|((_, d), _)| d.as_str() >= since)
+                .map(|((h, d), present)| crate::habits::ServerHabitLog {
                     habit_id: h.clone(),
                     day: d.clone(),
+                    present: *present,
+                    sync_revision: self
+                        .0
+                        .habit_tick_revisions
+                        .lock()
+                        .unwrap()
+                        .get(&(h.clone(), d.clone()))
+                        .copied()
+                        .unwrap_or(0),
                 })
                 .collect();
             Ok((habits, ticks))
@@ -5284,6 +5298,149 @@ mod tests {
 
     #[cfg(feature = "habits")]
     #[test]
+    fn a_stale_tick_retick_is_refused_without_overwriting_the_untick() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let habit = phone.wellness().add_habit("Stretch").unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        let today = time::OffsetDateTime::now_utc().date().to_string();
+
+        phone
+            .wellness()
+            .set_habit_done(&habit, &today, true)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        phone
+            .wellness()
+            .set_habit_done(&habit, &today, false)
+            .unwrap();
+        laptop
+            .wellness()
+            .set_habit_done(&habit, &today, true)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        let key = (habit.clone(), today.clone());
+        assert_eq!(fake.habit_ticks.lock().unwrap().get(&key), Some(&false));
+        assert_eq!(
+            fake.habit_tick_revisions.lock().unwrap().get(&key),
+            Some(&2)
+        );
+        assert_eq!(fake.habit_ops.lock().unwrap().len(), 3);
+        let (error, base, done): (Option<String>, Option<i64>, bool) = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT error, server_revision, done FROM habit_logs WHERE habit_id = ?1 AND day = ?2",
+                    [&habit, &today],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(error.as_deref(), Some("sync_conflict"));
+        assert_eq!(base, Some(1));
+        assert!(done);
+        let row = laptop
+            .wellness()
+            .habits(&today)
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == habit)
+            .unwrap();
+        assert!(row.done);
+        assert!(row.pending_sync);
+
+        phone.sync().unwrap();
+        let row = phone
+            .wellness()
+            .habits(&today)
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == habit)
+            .unwrap();
+        assert!(!row.done);
+        assert!(!row.pending_sync);
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn clean_legacy_tick_states_reconcile_their_server_revisions_on_pull() {
+        let fake = Fake::new();
+        let device = wellness_device(&fake);
+        let habit = device.wellness().add_habit("Stretch").unwrap();
+        device.sync().unwrap();
+        let today = time::OffsetDateTime::now_utc().date().to_string();
+        device
+            .wellness()
+            .set_habit_done(&habit, &today, true)
+            .unwrap();
+        device.sync().unwrap();
+
+        let base = |expected| {
+            let base: Option<i64> = {
+                let store = device.store.lock().unwrap();
+                store
+                    .conn
+                    .query_row(
+                        "SELECT server_revision FROM habit_logs WHERE habit_id = ?1 AND day = ?2",
+                        [&habit, &today],
+                        |row| row.get(0),
+                    )
+                    .unwrap()
+            };
+            assert_eq!(base, expected);
+        };
+        let clear_base = || {
+            let store = device.store.lock().unwrap();
+            store
+                .conn
+                .execute(
+                    "UPDATE habit_logs SET server_revision = NULL WHERE habit_id = ?1 AND day = ?2",
+                    [&habit, &today],
+                )
+                .unwrap();
+        };
+
+        clear_base();
+        device.sync().unwrap();
+        base(Some(1));
+        device
+            .wellness()
+            .set_habit_done(&habit, &today, false)
+            .unwrap();
+        device.sync().unwrap();
+        assert_eq!(
+            fake.habit_ticks
+                .lock()
+                .unwrap()
+                .get(&(habit.clone(), today.clone())),
+            Some(&false)
+        );
+
+        clear_base();
+        device.sync().unwrap();
+        base(Some(2));
+        device
+            .wellness()
+            .set_habit_done(&habit, &today, true)
+            .unwrap();
+        device.sync().unwrap();
+        assert_eq!(
+            fake.habit_ticks
+                .lock()
+                .unwrap()
+                .get(&(habit.clone(), today.clone())),
+            Some(&true)
+        );
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
     fn a_lost_tick_response_does_not_resurrect_after_an_untick() {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
@@ -5299,11 +5456,12 @@ mod tests {
             .unwrap();
         *fake.habit_drop_response.lock().unwrap() = true;
         assert!(matches!(phone.sync(), Err(CoreError::Offline)));
-        assert!(
+        assert_eq!(
             fake.habit_ticks
                 .lock()
                 .unwrap()
-                .contains(&(habit.clone(), today.clone()))
+                .get(&(habit.clone(), today.clone())),
+            Some(&true)
         );
         *fake.habit_drop_response.lock().unwrap() = false;
 
@@ -5313,21 +5471,21 @@ mod tests {
             .set_habit_done(&habit, &today, false)
             .unwrap();
         laptop.sync().unwrap();
-        assert!(
-            !fake
-                .habit_ticks
+        assert_eq!(
+            fake.habit_ticks
                 .lock()
                 .unwrap()
-                .contains(&(habit.clone(), today.clone()))
+                .get(&(habit.clone(), today.clone())),
+            Some(&false)
         );
 
         phone.sync().unwrap();
-        assert!(
-            !fake
-                .habit_ticks
+        assert_eq!(
+            fake.habit_ticks
                 .lock()
                 .unwrap()
-                .contains(&(habit.clone(), today.clone())),
+                .get(&(habit.clone(), today.clone())),
+            Some(&false),
             "the retried original tick must not apply again after the untick"
         );
     }

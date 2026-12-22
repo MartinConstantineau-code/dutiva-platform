@@ -79,6 +79,33 @@ FR = {
 BROWSER_COPY = {"chromium": EN, "firefox": FR, "webkit": EN}
 BROWSER_LOCALE = {"chromium": "en-CA", "firefox": "fr-CA", "webkit": "en-CA"}
 INVALID_BYTES = [1, 2, 3, 4]
+# Browser startup and Flutter semantics rendering vary widely in WebKit under
+# the full compiled-shell matrix. These bounds classify slow infrastructure as
+# a failure only after the same order of time already allowed elsewhere in the
+# matrix; they never weaken the exact vault-state assertions.
+BROWSER_UI_TIMEOUT = 45000
+BROWSER_NAVIGATION_TIMEOUT = 60000
+
+
+def launch_browser_context(playwright, browser_name, profile, locale):
+    browser_type = getattr(playwright, browser_name)
+    try:
+        return browser_type.launch_persistent_context(profile, locale=locale)
+    except Exception as exc:
+        # A browser that segfaults before opening its first page has not run
+        # any product code. Retry that startup failure once on the same profile;
+        # behavioral failures inside the page still fail immediately.
+        if "Failed to launch the browser process" not in str(exc):
+            raise
+        print(f"browser startup retried after process launch failure: {browser_name}")
+        return browser_type.launch_persistent_context(profile, locale=locale)
+
+
+def goto_page(page, url, wait_until=None):
+    options = {"timeout": BROWSER_NAVIGATION_TIMEOUT}
+    if wait_until is not None:
+        options["wait_until"] = wait_until
+    return page.goto(url, **options)
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -289,18 +316,25 @@ def wait_for_key(page, product, timeout=45):
 
 
 def install_remove_failure(page):
-    page.evaluate(
+    patched = page.evaluate(
         """(() => {
             const proto = FileSystemDirectoryHandle.prototype;
             window.__dutivaOriginalRemoveEntry = proto.removeEntry;
-            proto.removeEntry = function() {
-                return Promise.reject(new DOMException(
-                    'synthetic vault removal failure',
-                    'NoModificationAllowedError'
-                ));
-            };
+            Object.defineProperty(proto, 'removeEntry', {
+                value: function() {
+                    return Promise.reject(new DOMException(
+                        'synthetic vault removal failure',
+                        'NoModificationAllowedError'
+                    ));
+                },
+                writable: true,
+                configurable: true
+            });
+            return String(proto.removeEntry).includes('synthetic vault removal failure');
         })()"""
     )
+    if not patched:
+        raise AssertionError("removeEntry failure injection did not install")
 
 
 def restore_remove_entry(page):
@@ -314,18 +348,25 @@ def restore_remove_entry(page):
 
 
 def install_key_delete_failure(page):
-    page.evaluate(
+    patched = page.evaluate(
         """(() => {
             const proto = IDBObjectStore.prototype;
             window.__dutivaOriginalKeyDelete = proto.delete;
-            proto.delete = function() {
-                throw new DOMException(
-                    'synthetic vault key deletion failure',
-                    'NoModificationAllowedError'
-                );
-            };
+            Object.defineProperty(proto, 'delete', {
+                value: function() {
+                    throw new DOMException(
+                        'synthetic vault key deletion failure',
+                        'NoModificationAllowedError'
+                    );
+                },
+                writable: true,
+                configurable: true
+            });
+            return String(proto.delete).includes('synthetic vault key deletion failure');
         })()"""
     )
+    if not patched:
+        raise AssertionError("IndexedDB key-delete failure injection did not install")
 
 
 def restore_key_delete(page):
@@ -420,7 +461,7 @@ def wait_for_changed_vault(page, product, previous_hash, timeout=45):
 
 def confirm_start_fresh(page, copy):
     page.get_by_role("button", name=copy["start"], exact=True).click()
-    page.get_by_text(copy["body"]).wait_for(timeout=10000)
+    page.get_by_text(copy["body"]).wait_for(timeout=BROWSER_UI_TIMEOUT)
     page.get_by_role("button", name=copy["start"], exact=True).last.click()
 
 
@@ -437,9 +478,11 @@ class CrossProductBrowserRecoveryTests(unittest.TestCase):
             with self.subTest(browser=browser_name):
                 profile = tempfile.TemporaryDirectory()
                 self.addCleanup(profile.cleanup)
-                context = getattr(self.playwright, browser_name).launch_persistent_context(
+                context = launch_browser_context(
+                    self.playwright,
+                    browser_name,
                     profile.name,
-                    locale=BROWSER_LOCALE[browser_name],
+                    BROWSER_LOCALE[browser_name],
                 )
                 self.addCleanup(context.close)
                 install_vault_write_failure(context)
@@ -449,11 +492,11 @@ class CrossProductBrowserRecoveryTests(unittest.TestCase):
                         server = serve(product)
                         try:
                             base = f"http://127.0.0.1:{server.server_port}"
-                            page.goto(base + "/app/", wait_until="domcontentloaded")
+                            goto_page(page, base + "/app/", wait_until="domcontentloaded")
                             warning = page.locator("flt-semantics").get_by_text(
                                 copy["save"], exact=True
                             ).first
-                            warning.wait_for(timeout=45000)
+                            warning.wait_for(timeout=BROWSER_UI_TIMEOUT)
                             if browser_name == "chromium":
                                 assert_chromium_accessibility_text(
                                     self,
@@ -471,7 +514,7 @@ class CrossProductBrowserRecoveryTests(unittest.TestCase):
                             page.evaluate(
                                 "localStorage.setItem('__dutivaVaultWriteFailures', '0')"
                             )
-                            warning.wait_for(state="hidden", timeout=10000)
+                            warning.wait_for(state="hidden", timeout=BROWSER_UI_TIMEOUT)
                             saved = wait_for_replacement_vault(page, product)
                             self.assertGreater(saved["length"], 100)
                             self.assertNotEqual(
@@ -483,8 +526,8 @@ class CrossProductBrowserRecoveryTests(unittest.TestCase):
                             reopened = context.new_page()
                             page.close()
                             page = reopened
-                            page.goto(base + "/app/", wait_until="domcontentloaded")
-                            page.get_by_text(copy["ready"][product]).wait_for(timeout=45000)
+                            goto_page(page, base + "/app/", wait_until="domcontentloaded")
+                            page.get_by_text(copy["ready"][product]).wait_for(timeout=BROWSER_UI_TIMEOUT)
                             self.assertEqual(
                                 vault_hash(page, product),
                                 saved_hash,
@@ -540,9 +583,11 @@ class CrossProductBrowserRecoveryTests(unittest.TestCase):
                             contexts[-1].close()
                         except Exception:
                             pass
-                    context = getattr(self.playwright, browser_name).launch_persistent_context(
+                    context = launch_browser_context(
+                        self.playwright,
+                        browser_name,
                         profile.name,
-                        locale=BROWSER_LOCALE[browser_name],
+                        BROWSER_LOCALE[browser_name],
                     )
                     contexts.append(context)
                     return context.pages[0] if context.pages else context.new_page()
@@ -551,8 +596,8 @@ class CrossProductBrowserRecoveryTests(unittest.TestCase):
                 server = serve(product)
                 try:
                     base = f"http://127.0.0.1:{server.server_port}"
-                    page.goto(base + "/app/", wait_until="domcontentloaded")
-                    page.get_by_text(copy["ready"][product]).wait_for(timeout=45000)
+                    goto_page(page, base + "/app/", wait_until="domcontentloaded")
+                    page.get_by_text(copy["ready"][product]).wait_for(timeout=BROWSER_UI_TIMEOUT)
                     initial = wait_for_replacement_vault(page, product)
                     initial_hash = vault_hash(page, product)
                     initial_key = wait_for_key(page, product)
@@ -566,12 +611,12 @@ class CrossProductBrowserRecoveryTests(unittest.TestCase):
                     # Key loss is a browser-restart shape; closing the context also keeps
                     # the drill independent of the open window's Web Lock and workers.
                     page = reopen_context()
-                    page.goto(base + "/blank", wait_until="domcontentloaded")
+                    goto_page(page, base + "/blank", wait_until="domcontentloaded")
                     self.assertTrue(page.evaluate("window.blankReady"))
                     delete_key_record(page, product)
                     self.assertIsNone(key_fingerprint(page, product))
-                    page.goto(base + "/app/", wait_until="domcontentloaded")
-                    page.get_by_text(copy["error"]).wait_for(timeout=45000)
+                    goto_page(page, base + "/app/", wait_until="domcontentloaded")
+                    page.get_by_text(copy["error"]).wait_for(timeout=BROWSER_UI_TIMEOUT)
                     self.assertEqual(
                         vault_hash(page, product),
                         initial_hash,
@@ -583,19 +628,19 @@ class CrossProductBrowserRecoveryTests(unittest.TestCase):
                     confirm_start_fresh(page, copy)
                     replacement = wait_for_changed_vault(page, product, initial_hash)
                     self.assertGreater(replacement["length"], 100)
-                    page.get_by_text(copy["ready"][product]).wait_for(timeout=45000)
+                    page.get_by_text(copy["ready"][product]).wait_for(timeout=BROWSER_UI_TIMEOUT)
                     covered.append((browser_name, "missing-key"))
                     print(f"browser historical partial covered: {browser_name}/missing-key")
 
                     # Historical shape: a valid key remains, but the vault file is gone.
                     retained_key = wait_for_key(page, product)
                     page = reopen_context()
-                    page.goto(base + "/blank", wait_until="domcontentloaded")
+                    goto_page(page, base + "/blank", wait_until="domcontentloaded")
                     self.assertTrue(page.evaluate("window.blankReady"))
                     remove_vault_file(page, product)
                     self.assertIsNone(vault_bytes(page, product))
-                    page.goto(base + "/app/", wait_until="domcontentloaded")
-                    page.get_by_text(copy["ready"][product]).wait_for(timeout=45000)
+                    goto_page(page, base + "/app/", wait_until="domcontentloaded")
+                    page.get_by_text(copy["ready"][product]).wait_for(timeout=BROWSER_UI_TIMEOUT)
                     # Whether this shape also needs a non-destructive missing-copy
                     # warning is a product/UX decision outside this drill. It must
                     # never become destructive vault recovery.
@@ -616,11 +661,11 @@ class CrossProductBrowserRecoveryTests(unittest.TestCase):
                     # Historical shape: valid ciphertext remains with a malformed key record.
                     valid_hash = vault_hash(page, product)
                     page = reopen_context()
-                    page.goto(base + "/blank", wait_until="domcontentloaded")
+                    goto_page(page, base + "/blank", wait_until="domcontentloaded")
                     self.assertTrue(page.evaluate("window.blankReady"))
                     write_malformed_key_record(page, product)
-                    page.goto(base + "/app/", wait_until="domcontentloaded")
-                    page.get_by_text(copy["error"]).wait_for(timeout=45000)
+                    goto_page(page, base + "/app/", wait_until="domcontentloaded")
+                    page.get_by_text(copy["error"]).wait_for(timeout=BROWSER_UI_TIMEOUT)
                     self.assertEqual(
                         vault_hash(page, product),
                         valid_hash,
@@ -629,7 +674,7 @@ class CrossProductBrowserRecoveryTests(unittest.TestCase):
                     confirm_start_fresh(page, copy)
                     replacement = wait_for_changed_vault(page, product, valid_hash)
                     self.assertGreater(replacement["length"], 100)
-                    page.get_by_text(copy["ready"][product]).wait_for(timeout=45000)
+                    page.get_by_text(copy["ready"][product]).wait_for(timeout=BROWSER_UI_TIMEOUT)
                     covered.append((browser_name, "malformed-key"))
                     print(f"browser historical partial covered: {browser_name}/malformed-key")
                 finally:
@@ -645,31 +690,33 @@ class CrossProductBrowserRecoveryTests(unittest.TestCase):
             with self.subTest(browser=browser_name, product=product):
                 profile = tempfile.TemporaryDirectory()
                 self.addCleanup(profile.cleanup)
-                context = getattr(self.playwright, browser_name).launch_persistent_context(
+                context = launch_browser_context(
+                    self.playwright,
+                    browser_name,
                     profile.name,
-                    locale=BROWSER_LOCALE[browser_name],
+                    BROWSER_LOCALE[browser_name],
                 )
                 self.addCleanup(context.close)
                 page = context.pages[0] if context.pages else context.new_page()
                 server = serve(product)
                 try:
                     base = f"http://127.0.0.1:{server.server_port}"
-                    page.goto(base + "/fixture")
+                    goto_page(page, base + "/fixture")
                     self.assertTrue(page.evaluate("window.seedDone"))
                     self.assertEqual(vault_bytes(page, product), INVALID_BYTES)
 
-                    page.goto(base + "/app/", wait_until="domcontentloaded")
-                    page.get_by_text(copy["error"]).wait_for(timeout=45000)
+                    goto_page(page, base + "/app/", wait_until="domcontentloaded")
+                    page.get_by_text(copy["error"]).wait_for(timeout=BROWSER_UI_TIMEOUT)
                     original_key = key_fingerprint(page, product)
                     self.assertIsNotNone(original_key)
 
                     page.get_by_role("button", name=copy["start"], exact=True).click()
-                    page.get_by_text(copy["body"]).wait_for(timeout=10000)
+                    page.get_by_text(copy["body"]).wait_for(timeout=BROWSER_UI_TIMEOUT)
                     install_key_delete_failure(page)
                     page.get_by_role("button", name=copy["start"], exact=True).last.click()
                     page.locator("flt-semantics").get_by_text(
                         copy["failure"], exact=True
-                    ).wait_for(timeout=10000)
+                    ).wait_for(timeout=BROWSER_UI_TIMEOUT)
                     self.assertIsNone(
                         vault_bytes(page, product),
                         "the partial-erasure drill must first remove the vault file",
@@ -682,7 +729,7 @@ class CrossProductBrowserRecoveryTests(unittest.TestCase):
                     restore_key_delete(page)
 
                     page.get_by_role("button", name=copy["start"], exact=True).click()
-                    page.get_by_text(copy["body"]).wait_for(timeout=10000)
+                    page.get_by_text(copy["body"]).wait_for(timeout=BROWSER_UI_TIMEOUT)
                     page.get_by_role("button", name=copy["start"], exact=True).last.click()
                     replacement = wait_for_replacement_vault(page, product)
                     self.assertGreater(replacement["length"], 100)
@@ -692,7 +739,7 @@ class CrossProductBrowserRecoveryTests(unittest.TestCase):
                     )
                     self.assertNotEqual(key_fingerprint(page, product), original_key)
                     self.assertEqual(page.get_by_text(copy["error"]).count(), 0)
-                    page.get_by_text(copy["ready"][product]).wait_for(timeout=45000)
+                    page.get_by_text(copy["ready"][product]).wait_for(timeout=BROWSER_UI_TIMEOUT)
                     covered.append((browser_name, product))
                     print(f"browser partial erasure covered: {browser_name}/{product}")
                 finally:
@@ -707,9 +754,11 @@ class CrossProductBrowserRecoveryTests(unittest.TestCase):
             with self.subTest(browser=browser_name):
                 profile = tempfile.TemporaryDirectory()
                 self.addCleanup(profile.cleanup)
-                context = getattr(self.playwright, browser_name).launch_persistent_context(
+                context = launch_browser_context(
+                    self.playwright,
+                    browser_name,
                     profile.name,
-                    locale=BROWSER_LOCALE[browser_name],
+                    BROWSER_LOCALE[browser_name],
                 )
                 self.addCleanup(context.close)
                 page = context.pages[0] if context.pages else context.new_page()
@@ -718,9 +767,9 @@ class CrossProductBrowserRecoveryTests(unittest.TestCase):
                         server = serve(product, isolated=False)
                         try:
                             base = f"http://127.0.0.1:{server.server_port}"
-                            page.goto(base + "/app/", wait_until="domcontentloaded")
+                            goto_page(page, base + "/app/", wait_until="domcontentloaded")
                             self.assertNotEqual(page.evaluate("window.crossOriginIsolated"), True)
-                            page.get_by_text(copy["unsupported"], exact=True).wait_for(timeout=45000)
+                            page.get_by_text(copy["unsupported"], exact=True).wait_for(timeout=BROWSER_UI_TIMEOUT)
                             self.assertEqual(
                                 page.get_by_role("button", name=copy["start"], exact=True).count(),
                                 0,
@@ -740,9 +789,11 @@ class CrossProductBrowserRecoveryTests(unittest.TestCase):
             with self.subTest(browser=browser_name):
                 profile = tempfile.TemporaryDirectory()
                 self.addCleanup(profile.cleanup)
-                context = getattr(self.playwright, browser_name).launch_persistent_context(
+                context = launch_browser_context(
+                    self.playwright,
+                    browser_name,
                     profile.name,
-                    locale=BROWSER_LOCALE[browser_name],
+                    BROWSER_LOCALE[browser_name],
                 )
                 self.addCleanup(context.close)
                 page = context.pages[0] if context.pages else context.new_page()
@@ -751,17 +802,17 @@ class CrossProductBrowserRecoveryTests(unittest.TestCase):
                         server = serve(product)
                         try:
                             base = f"http://127.0.0.1:{server.server_port}"
-                            page.goto(base + "/fixture")
+                            goto_page(page, base + "/fixture")
                             self.assertTrue(page.evaluate("window.seedDone"))
                             self.assertEqual(vault_bytes(page, product), INVALID_BYTES)
 
-                            page.goto(base + "/app/", wait_until="domcontentloaded")
-                            page.get_by_text(copy["error"]).wait_for(timeout=45000)
+                            goto_page(page, base + "/app/", wait_until="domcontentloaded")
+                            page.get_by_text(copy["error"]).wait_for(timeout=BROWSER_UI_TIMEOUT)
                             original_key = key_fingerprint(page, product)
                             self.assertIsNotNone(original_key)
 
                             page.get_by_role("button", name=copy["start"], exact=True).click()
-                            page.get_by_text(copy["body"]).wait_for(timeout=10000)
+                            page.get_by_text(copy["body"]).wait_for(timeout=BROWSER_UI_TIMEOUT)
                             page.get_by_role("button", name=copy["cancel"], exact=True).click()
                             page.wait_for_timeout(300)
                             self.assertEqual(
@@ -776,12 +827,12 @@ class CrossProductBrowserRecoveryTests(unittest.TestCase):
                             )
 
                             page.get_by_role("button", name=copy["start"], exact=True).click()
-                            page.get_by_text(copy["body"]).wait_for(timeout=10000)
+                            page.get_by_text(copy["body"]).wait_for(timeout=BROWSER_UI_TIMEOUT)
                             install_remove_failure(page)
                             page.get_by_role("button", name=copy["start"], exact=True).last.click()
                             page.locator("flt-semantics").get_by_text(
                                 copy["failure"], exact=True
-                            ).wait_for(timeout=10000)
+                            ).wait_for(timeout=BROWSER_UI_TIMEOUT)
                             self.assertEqual(
                                 vault_bytes(page, product),
                                 INVALID_BYTES,
@@ -795,7 +846,7 @@ class CrossProductBrowserRecoveryTests(unittest.TestCase):
                             restore_remove_entry(page)
 
                             page.get_by_role("button", name=copy["start"], exact=True).click()
-                            page.get_by_text(copy["body"]).wait_for(timeout=10000)
+                            page.get_by_text(copy["body"]).wait_for(timeout=BROWSER_UI_TIMEOUT)
                             page.get_by_role("button", name=copy["start"], exact=True).last.click()
                             replacement = wait_for_replacement_vault(page, product)
                             self.assertGreater(replacement["length"], 100)
@@ -805,7 +856,7 @@ class CrossProductBrowserRecoveryTests(unittest.TestCase):
                             )
                             self.assertNotEqual(key_fingerprint(page, product), original_key)
                             self.assertEqual(page.get_by_text(copy["error"]).count(), 0)
-                            page.get_by_text(copy["ready"][product]).wait_for(timeout=45000)
+                            page.get_by_text(copy["ready"][product]).wait_for(timeout=BROWSER_UI_TIMEOUT)
                             covered.append((browser_name, product))
                             print(f"browser recovery covered: {browser_name}/{product}")
                         finally:

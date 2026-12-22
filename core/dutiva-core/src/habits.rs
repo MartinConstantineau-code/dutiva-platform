@@ -68,6 +68,10 @@ pub struct HabitTickPush {
     pub done: bool,
     /// Durable idempotence identity for this exact revision.
     pub operation_id: String,
+    /// The authoritative server revision of the tick state this write is
+    /// based on, including a durably absent tick. `None` means no server
+    /// state is known.
+    pub base_revision: Option<i64>,
 }
 
 /// One row of the server's `portal_habits`, as read.
@@ -101,6 +105,11 @@ pub struct ServerHabitLog {
     pub habit_id: String,
     /// `YYYY-MM-DD`.
     pub day: String,
+    /// Whether the tick is present. `false` is authoritative absent-state
+    /// metadata, not a missing row.
+    pub present: bool,
+    /// The server-issued admission revision for this present/absent state.
+    pub sync_revision: i64,
 }
 
 struct Queued<T> {
@@ -145,7 +154,7 @@ impl Store {
                     h.revision > h.sent OR h.error IS NOT NULL
                       OR EXISTS (SELECT 1 FROM habit_logs l
                                  WHERE l.habit_id = h.id AND l.day = ?1
-                                   AND l.revision > l.sent AND l.error IS NULL)
+                                   AND (l.revision > l.sent OR l.error IS NOT NULL))
              FROM habits h WHERE h.archived_at IS NULL
              ORDER BY h.sort_order, h.created_at, h.id",
         )?;
@@ -270,7 +279,7 @@ impl Store {
         )?;
         self.conn
             .prepare(
-                "SELECT revision, habit_id, day, done, sync_op_id FROM habit_logs
+                "SELECT revision, habit_id, day, done, sync_op_id, server_revision FROM habit_logs
                  WHERE revision > sent AND error IS NULL ORDER BY day, habit_id",
             )?
             .query_map([], |r| {
@@ -281,6 +290,7 @@ impl Store {
                         day: r.get(2)?,
                         done: r.get(3)?,
                         operation_id: r.get(4)?,
+                        base_revision: r.get(5)?,
                     },
                 })
             })?
@@ -305,12 +315,20 @@ impl Store {
         Ok(())
     }
 
-    fn tick_sent(&self, id: &str, day: &str, revision: i64, error: Option<&str>) -> Result<()> {
+    fn tick_sent(
+        &self,
+        id: &str,
+        day: &str,
+        revision: i64,
+        error: Option<&str>,
+        server_revision: Option<i64>,
+    ) -> Result<()> {
         self.conn.execute(
             "UPDATE habit_logs SET sent = max(sent, ?3),
-               error = CASE WHEN revision = ?3 THEN ?4 ELSE error END
+               error = CASE WHEN revision = ?3 THEN ?4 ELSE error END,
+               server_revision = CASE WHEN ?5 IS NOT NULL THEN ?5 ELSE server_revision END
              WHERE habit_id = ?1 AND day = ?2",
-            params![id, day, revision, error],
+            params![id, day, revision, error, server_revision],
         )?;
         Ok(())
     }
@@ -359,9 +377,10 @@ impl Store {
                 continue;
             }
             tx.execute(
-                "INSERT INTO habit_logs (habit_id, day, done) VALUES (?1, ?2, 1)
+                "INSERT INTO habit_logs (habit_id, day, done, server_revision)
+                 VALUES (?1, ?2, ?3, ?4)
                  ON CONFLICT (habit_id, day) DO NOTHING",
-                params![t.habit_id, t.day],
+                params![t.habit_id, t.day, t.present, t.sync_revision],
             )?;
         }
         tx.commit()?;
@@ -462,9 +481,34 @@ impl WellnessCoreRef<'_> {
         }
         let ticks = self.db().queued_ticks()?;
         for q in ticks {
-            let sent = self.with_renewal(session, |t| self.remote.push_habit_tick(t, &q.item))?;
-            self.db()
-                .tick_sent(&q.item.habit_id, &q.item.day, q.revision, sent.as_deref())?;
+            let sent = match self.remote.push_habit_tick(&session.access_token, &q.item) {
+                Err(CoreError::SignedOut) => {
+                    *session = self.renew(session)?;
+                    self.remote.push_habit_tick(&session.access_token, &q.item)
+                }
+                other => other,
+            };
+            match sent {
+                Ok(server_revision) => {
+                    self.db().tick_sent(
+                        &q.item.habit_id,
+                        &q.item.day,
+                        q.revision,
+                        None,
+                        Some(server_revision),
+                    )?;
+                }
+                Err(CoreError::Rejected(code)) => {
+                    self.db().tick_sent(
+                        &q.item.habit_id,
+                        &q.item.day,
+                        q.revision,
+                        Some(&code),
+                        None,
+                    )?;
+                }
+                Err(error) => return Err(error),
+            }
         }
         let since = (OffsetDateTime::now_utc() - time::Duration::days(i64::from(DAYS_PULLED)))
             .date()
@@ -505,6 +549,8 @@ mod tests {
             &[ServerHabitLog {
                 habit_id: "h1".into(),
                 day: "2026-01-01".into(),
+                present: true,
+                sync_revision: 1,
             }],
             "2026-01-01",
         )

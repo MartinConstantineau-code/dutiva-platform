@@ -90,6 +90,25 @@ OP_HABIT_LEGACY_CONFLICT_STALE = "10000000-0000-4000-8000-0000000004fa"
 ROW_HABIT_COND = "00000000-0000-4000-8000-000000000419"
 ROW_HABIT_CROSS = "00000000-0000-4000-8000-000000000420"
 ROW_HABIT_LEGACY_CONFLICT = "00000000-0000-4000-8000-000000000421"
+OP_TICK_HABIT_CREATE = "10000000-0000-4000-8000-0000000005a9"
+OP_TICK_LEGACY_FIRST = "10000000-0000-4000-8000-0000000005b9"
+OP_TICK_LEGACY_UNTICK = "10000000-0000-4000-8000-0000000005c9"
+OP_TICK_LEGACY_STALE = "10000000-0000-4000-8000-0000000005d9"
+OP_TICK_COND_CREATE = "10000000-0000-4000-8000-0000000005e9"
+OP_TICK_COND_RACE_A = "10000000-0000-4000-8000-0000000005f9"
+OP_TICK_COND_RACE_B = "10000000-0000-4000-8000-0000000005aa"
+OP_TICK_COND_RETICK = "10000000-0000-4000-8000-0000000005ba"
+OP_TICK_COND_STALE = "10000000-0000-4000-8000-0000000005ca"
+OP_TICK_COND_UNKNOWN = "10000000-0000-4000-8000-0000000005da"
+OP_TICK_COND_FINAL = "10000000-0000-4000-8000-0000000005ab"
+OP_TICK_LEGACY_UPGRADED = "10000000-0000-4000-8000-0000000005ea"
+OP_TICK_NEVER_PRESENT = "10000000-0000-4000-8000-0000000005fa"
+ROW_TICK_HABIT = "00000000-0000-4000-8000-000000000422"
+TICK_LEGACY_DAY = "2026-01-02"
+TICK_COND_DAY = "2026-01-03"
+TICK_UPGRADED_DAY = "2026-01-04"
+TICK_NEVER_DAY = "2026-01-05"
+TICK_DIRECT_DAY = "2026-01-06"
 OP_NEW_DELETE = "10000000-0000-4000-8000-0000000003e3"
 OP_NEW_CREATE = "10000000-0000-4000-8000-0000000003f3"
 ROW_NEW = "00000000-0000-4000-8000-000000000513"
@@ -351,6 +370,29 @@ def conditional_habit_payload(operation: str, row: str, name: str, base_revision
     payload = habit_payload(operation, row, name, small, archived)
     payload["p_base_revision"] = base_revision
     return payload
+
+
+def habit_tick_payload(operation: str, habit: str, day: str, done: bool):
+    return {
+        "p_operation_id": operation,
+        "p_habit_id": habit,
+        "p_day": day,
+        "p_done": done,
+    }
+
+
+def conditional_habit_tick_payload(operation: str, habit: str, day: str, done: bool, base_revision):
+    payload = habit_tick_payload(operation, habit, day, done)
+    payload["p_base_revision"] = base_revision
+    return payload
+
+
+def tick_receipt_count_sql(user: str, habit: str, day: str):
+    return (
+        "select count(*) from public.portal_member_sync_operations "
+        f"where user_id = '{user}' and coll = 'portal_habit_logs' "
+        f"and row_id = '{habit}:{day}'"
+    )
 
 
 def deleted_refusal(result, expected: str) -> bool:
@@ -1820,6 +1862,300 @@ create trigger test_health_sync_pause
                 )
             print(f"wellness conditional habit write evidence: state={habit_state}")
 
+            tick_habit_create = habit_payload(
+                OP_TICK_HABIT_CREATE, ROW_TICK_HABIT, "tick fixture habit"
+            )
+            tick_habit_create_result = rpc(
+                rest_port, token, "portal_habit_sync_write", tick_habit_create
+            )
+            if tick_habit_create_result[0] != 200:
+                raise RuntimeError(
+                    f"tick fixture habit create failed: {tick_habit_create_result!r}"
+                )
+
+            tick_legacy_first = habit_tick_payload(
+                OP_TICK_LEGACY_FIRST, ROW_TICK_HABIT, TICK_LEGACY_DAY, True
+            )
+            tick_legacy_first_result = rpc(
+                rest_port, token, "portal_habit_tick_write", tick_legacy_first
+            )
+            tick_legacy_untick = habit_tick_payload(
+                OP_TICK_LEGACY_UNTICK, ROW_TICK_HABIT, TICK_LEGACY_DAY, False
+            )
+            tick_legacy_untick_result = rpc(
+                rest_port, token, "portal_habit_tick_write", tick_legacy_untick
+            )
+            tick_legacy_stale = habit_tick_payload(
+                OP_TICK_LEGACY_STALE, ROW_TICK_HABIT, TICK_LEGACY_DAY, True
+            )
+            tick_legacy_stale_result = rpc(
+                rest_port, token, "portal_habit_tick_write", tick_legacy_stale
+            )
+            if (
+                tick_legacy_first_result[0] != 200
+                or tick_legacy_untick_result[0] != 200
+                or tick_legacy_stale_result[0] != 200
+            ):
+                raise RuntimeError(
+                    "legacy tick conflict fixture writes failed: "
+                    f"{tick_legacy_first_result!r} {tick_legacy_untick_result!r} "
+                    f"{tick_legacy_stale_result!r}"
+                )
+            tick_legacy_state = psql_scalar(
+                pg_port,
+                "select (select count(*) from public.portal_habit_logs "
+                f"where user_id = '{USER_ID}' and habit_id = '{ROW_TICK_HABIT}' "
+                f"and day = '{TICK_LEGACY_DAY}') || '|' || "
+                "(select present::int from public.portal_habit_log_states "
+                f"where user_id = '{USER_ID}' and habit_id = '{ROW_TICK_HABIT}' "
+                f"and day = '{TICK_LEGACY_DAY}') || '|' || "
+                f"({tick_receipt_count_sql(USER_ID, ROW_TICK_HABIT, TICK_LEGACY_DAY)})",
+            )
+            if tick_legacy_state != "1|1|3":
+                raise RuntimeError(
+                    "legacy tick last-writer-wins reproduction did not converge to "
+                    f"the stale retick: {tick_legacy_state}"
+                )
+            print(
+                "wellness legacy habit-tick last-writer-wins reproduction: "
+                f"state={tick_legacy_state}"
+            )
+
+            tick_create = conditional_habit_tick_payload(
+                OP_TICK_COND_CREATE, ROW_TICK_HABIT, TICK_COND_DAY, True, None
+            )
+            tick_create_result = rpc(
+                rest_port, token, "portal_habit_tick_write", tick_create
+            )
+            if tick_create_result[0] != 200:
+                raise RuntimeError(f"conditional habit tick create failed: {tick_create_result!r}")
+            tick_create_revision = int(tick_create_result[1]["revision"])
+            exact_tick_create = rpc(rest_port, token, "portal_habit_tick_write", tick_create)
+            if exact_tick_create[0] != 200 or exact_tick_create[1] != tick_create_result[1]:
+                raise RuntimeError(
+                    "exact conditional habit-tick replay failed: "
+                    f"{exact_tick_create!r} / {tick_create_result!r}"
+                )
+            altered_tick_create = conditional_habit_tick_payload(
+                OP_TICK_COND_CREATE, ROW_TICK_HABIT, TICK_COND_DAY, False, None
+            )
+            altered_tick_result = rpc(
+                rest_port, token, "portal_habit_tick_write", altered_tick_create
+            )
+            if not deleted_refusal(altered_tick_result, "key_conflict"):
+                raise RuntimeError(
+                    "altered conditional habit-tick operation was not refused: "
+                    f"{altered_tick_result!r}"
+                )
+
+            tick_race_a = conditional_habit_tick_payload(
+                OP_TICK_COND_RACE_A,
+                ROW_TICK_HABIT,
+                TICK_COND_DAY,
+                False,
+                tick_create_revision,
+            )
+            tick_race_b = conditional_habit_tick_payload(
+                OP_TICK_COND_RACE_B,
+                ROW_TICK_HABIT,
+                TICK_COND_DAY,
+                False,
+                tick_create_revision,
+            )
+            tick_race_a_result, tick_race_b_result = race_two(
+                rest_port, token, "portal_habit_tick_write", tick_race_a, tick_race_b
+            )
+            tick_race_successes = [
+                result for result in (tick_race_a_result, tick_race_b_result) if result[0] == 200
+            ]
+            tick_race_conflicts = [
+                result
+                for result in (tick_race_a_result, tick_race_b_result)
+                if deleted_refusal(result, "sync_conflict")
+            ]
+            if len(tick_race_successes) != 1 or len(tick_race_conflicts) != 1:
+                raise RuntimeError(
+                    "conditional habit-tick same-base race did not admit exactly one write: "
+                    f"{tick_race_a_result!r} / {tick_race_b_result!r}"
+                )
+            tick_race_revision = int(tick_race_successes[0][1]["revision"])
+            if tick_race_revision <= tick_create_revision:
+                raise RuntimeError(
+                    "conditional habit-tick race did not advance the state revision: "
+                    f"{tick_race_successes[0]!r}"
+                )
+            print(
+                "wellness conditional habit-tick same-base race evidence: "
+                f"revision={tick_race_revision}"
+            )
+
+            tick_retick = conditional_habit_tick_payload(
+                OP_TICK_COND_RETICK,
+                ROW_TICK_HABIT,
+                TICK_COND_DAY,
+                True,
+                tick_race_revision,
+            )
+            tick_retick_result = rpc(rest_port, token, "portal_habit_tick_write", tick_retick)
+            if tick_retick_result[0] != 200:
+                raise RuntimeError(
+                    f"correct-base conditional habit retick failed: {tick_retick_result!r}"
+                )
+            tick_retick_revision = int(tick_retick_result[1]["revision"])
+            exact_tick_retick = rpc(rest_port, token, "portal_habit_tick_write", tick_retick)
+            if exact_tick_retick[0] != 200 or exact_tick_retick[1] != tick_retick_result[1]:
+                raise RuntimeError(
+                    "exact conditional habit retick replay failed: "
+                    f"{exact_tick_retick!r} / {tick_retick_result!r}"
+                )
+            tick_altered_base = dict(tick_retick)
+            tick_altered_base["p_base_revision"] = tick_retick_revision
+            tick_altered_base_result = rpc(
+                rest_port, token, "portal_habit_tick_write", tick_altered_base
+            )
+            if not deleted_refusal(tick_altered_base_result, "key_conflict"):
+                raise RuntimeError(
+                    "base-only altered habit-tick operation reuse was not refused: "
+                    f"{tick_altered_base_result!r}"
+                )
+            tick_stale = conditional_habit_tick_payload(
+                OP_TICK_COND_STALE,
+                ROW_TICK_HABIT,
+                TICK_COND_DAY,
+                False,
+                tick_create_revision,
+            )
+            tick_stale_result = rpc(rest_port, token, "portal_habit_tick_write", tick_stale)
+            if not deleted_refusal(tick_stale_result, "sync_conflict"):
+                raise RuntimeError(
+                    f"stale habit untick was not refused: {tick_stale_result!r}"
+                )
+            tick_unknown = conditional_habit_tick_payload(
+                OP_TICK_COND_UNKNOWN,
+                ROW_TICK_HABIT,
+                TICK_COND_DAY,
+                False,
+                None,
+            )
+            tick_unknown_result = rpc(rest_port, token, "portal_habit_tick_write", tick_unknown)
+            if not deleted_refusal(tick_unknown_result, "sync_conflict"):
+                raise RuntimeError(
+                    "unknown-base update of an existing habit-tick state was not refused: "
+                    f"{tick_unknown_result!r}"
+                )
+            tick_final_untick = conditional_habit_tick_payload(
+                OP_TICK_COND_STALE,
+                ROW_TICK_HABIT,
+                TICK_COND_DAY,
+                False,
+                tick_retick_revision,
+            )
+            # The corrected final untick is a new operation identity, not a
+            # base-altered reuse of either refused attempt.
+            tick_final_untick["p_operation_id"] = OP_TICK_COND_FINAL
+            tick_final_untick_result = rpc(
+                rest_port, token, "portal_habit_tick_write", tick_final_untick
+            )
+            if tick_final_untick_result[0] != 200:
+                raise RuntimeError(
+                    "correct-base final habit untick failed: "
+                    f"{tick_final_untick_result!r}"
+                )
+            tick_state = psql_scalar(
+                pg_port,
+                "select (select present::int from public.portal_habit_log_states "
+                f"where user_id = '{USER_ID}' and habit_id = '{ROW_TICK_HABIT}' "
+                f"and day = '{TICK_COND_DAY}') || '|' || "
+                f"({tick_receipt_count_sql(USER_ID, ROW_TICK_HABIT, TICK_COND_DAY)})",
+            )
+            if tick_state != "0|4":
+                raise RuntimeError(f"conditional habit-tick state/receipt state failed: {tick_state}")
+
+            tick_never = conditional_habit_tick_payload(
+                OP_TICK_NEVER_PRESENT, ROW_TICK_HABIT, TICK_NEVER_DAY, False, None
+            )
+            tick_never_result = rpc(rest_port, token, "portal_habit_tick_write", tick_never)
+            if tick_never_result[0] != 200:
+                raise RuntimeError(
+                    f"never-present conditional habit untick failed: {tick_never_result!r}"
+                )
+            tick_never_state = psql_scalar(
+                pg_port,
+                "select (select count(*) from public.portal_habit_logs "
+                f"where user_id = '{USER_ID}' and habit_id = '{ROW_TICK_HABIT}' "
+                f"and day = '{TICK_NEVER_DAY}') || '|' || "
+                "(select present::int from public.portal_habit_log_states "
+                f"where user_id = '{USER_ID}' and habit_id = '{ROW_TICK_HABIT}' "
+                f"and day = '{TICK_NEVER_DAY}')",
+            )
+            if tick_never_state != "0|0":
+                raise RuntimeError(
+                    f"never-present habit untick did not retain absent authority: {tick_never_state}"
+                )
+
+            tick_legacy_upgrade = habit_tick_payload(
+                OP_TICK_LEGACY_UPGRADED, ROW_TICK_HABIT, TICK_UPGRADED_DAY, True
+            )
+            tick_legacy_upgrade_result = rpc(
+                rest_port, token, "portal_habit_tick_write", tick_legacy_upgrade
+            )
+            if tick_legacy_upgrade_result[0] != 200:
+                raise RuntimeError(
+                    f"legacy habit-tick upgraded-retry fixture failed: {tick_legacy_upgrade_result!r}"
+                )
+            tick_upgraded_retry = dict(tick_legacy_upgrade)
+            tick_upgraded_retry["p_base_revision"] = None
+            tick_upgraded_result = rpc(
+                rest_port, token, "portal_habit_tick_write", tick_upgraded_retry
+            )
+            if (
+                tick_upgraded_result[0] != 200
+                or tick_upgraded_result[1] != tick_legacy_upgrade_result[1]
+            ):
+                raise RuntimeError(
+                    "upgraded exact retry did not replay the legacy habit-tick receipt: "
+                    f"{tick_upgraded_result!r} / {tick_legacy_upgrade_result!r}"
+                )
+
+            direct_tick_insert = rest_write(
+                rest_port,
+                token,
+                "POST",
+                "portal_habit_logs",
+                {"habit_id": ROW_TICK_HABIT, "day": TICK_DIRECT_DAY},
+            )
+            if direct_tick_insert[0] not in (200, 201):
+                raise RuntimeError(f"direct legacy habit tick insert failed: {direct_tick_insert!r}")
+            direct_tick_present = psql_scalar(
+                pg_port,
+                "select present::int from public.portal_habit_log_states "
+                f"where user_id = '{USER_ID}' and habit_id = '{ROW_TICK_HABIT}' "
+                f"and day = '{TICK_DIRECT_DAY}'",
+            )
+            if direct_tick_present != "1":
+                raise RuntimeError(
+                    f"direct legacy habit tick insert did not maintain state: {direct_tick_present}"
+                )
+            direct_tick_delete = rest_write(
+                rest_port,
+                token,
+                "DELETE",
+                f"portal_habit_logs?habit_id=eq.{ROW_TICK_HABIT}&day=eq.{TICK_DIRECT_DAY}",
+            )
+            if direct_tick_delete[0] not in (200, 204):
+                raise RuntimeError(f"direct legacy habit untick delete failed: {direct_tick_delete!r}")
+            direct_tick_absent = psql_scalar(
+                pg_port,
+                "select present::int from public.portal_habit_log_states "
+                f"where user_id = '{USER_ID}' and habit_id = '{ROW_TICK_HABIT}' "
+                f"and day = '{TICK_DIRECT_DAY}'",
+            )
+            if direct_tick_absent != "0":
+                raise RuntimeError(
+                    f"direct legacy habit untick did not maintain absent state: {direct_tick_absent}"
+                )
+            print(f"wellness conditional habit-tick write evidence: state={tick_state}")
+
             # Legacy clients can still write the table directly during cutover.
             # They do not take the RPC admission lock, so race a real PostgREST
             # merge-upsert against a real table DELETE. The table AFTER trigger
@@ -2474,6 +2810,97 @@ create trigger test_tombstone_sync_pause
                         )
                         + f" state={habit_conflict_state}"
                     )
+
+                    tick_habit_created = run_core_example(
+                        gamma_db, "habit-add", gateway_port, "tick shared habit"
+                    )
+                    tick_habit_id = tick_habit_created.get("habit_id")
+                    if not tick_habit_id or tick_habit_created.get("pending_after_sync"):
+                        raise RuntimeError(
+                            f"shared tick habit create failed: {tick_habit_created!r}"
+                        )
+                    pull_core_habits(gamma_db, gateway_port)
+                    delta_tick_habits = pull_core_habits(delta_db, gateway_port)
+                    if tick_habit_id not in delta_tick_habits:
+                        raise RuntimeError(
+                            "shared tick habit did not converge to the second device: "
+                            f"{delta_tick_habits!r}"
+                        )
+                    tick_day = time.strftime("%Y-%m-%d", time.gmtime())
+                    run_core_example(
+                        gamma_db, "tick-tick", gateway_port, tick_habit_id, tick_day
+                    )
+                    gamma_tick_created = pull_core_habits(gamma_db, gateway_port)
+                    gamma_tick = gamma_tick_created.get(tick_habit_id, {})
+                    if not gamma_tick.get("done") or gamma_tick.get("pending_sync"):
+                        raise RuntimeError(
+                            f"initial real-core tick did not synchronize cleanly: {gamma_tick!r}"
+                        )
+                    delta_tick_created = pull_core_habits(delta_db, gateway_port)
+                    delta_tick = delta_tick_created.get(tick_habit_id, {})
+                    if not delta_tick.get("done") or delta_tick.get("pending_sync"):
+                        raise RuntimeError(
+                            f"initial real-core tick did not converge cleanly: {delta_tick!r}"
+                        )
+
+                    run_core_example(
+                        gamma_db, "tick-untick", gateway_port, tick_habit_id, tick_day
+                    )
+                    run_core_example(
+                        delta_db, "tick-tick", gateway_port, tick_habit_id, tick_day
+                    )
+                    gamma_after_tick_untick = pull_core_habits(gamma_db, gateway_port)
+                    delta_after_tick_retick = pull_core_habits(delta_db, gateway_port)
+                    gamma_tick_final = pull_core_habits(gamma_db, gateway_port)
+                    gamma_untick = gamma_after_tick_untick.get(tick_habit_id, {})
+                    gamma_final_tick = gamma_tick_final.get(tick_habit_id, {})
+                    if (
+                        gamma_untick.get("done")
+                        or gamma_untick.get("pending_sync")
+                        or gamma_final_tick.get("done")
+                        or gamma_final_tick.get("pending_sync")
+                    ):
+                        raise RuntimeError(
+                            "the first admitted same-row untick did not remain authoritative: "
+                            f"{gamma_after_tick_untick!r} {gamma_tick_final!r}"
+                        )
+                    delta_conflict_tick = delta_after_tick_retick.get(tick_habit_id, {})
+                    if (
+                        not delta_conflict_tick.get("done")
+                        or not delta_conflict_tick.get("pending_sync")
+                    ):
+                        raise RuntimeError(
+                            "the conflicting stale retick was not preserved pending on its device: "
+                            f"{delta_after_tick_retick!r}"
+                        )
+                    tick_conflict_state = psql_scalar(
+                        pg_port,
+                        "select (select count(*) from public.portal_habit_logs "
+                        f"where user_id = '{CORE_USER_ID}' and habit_id = '{tick_habit_id}' "
+                        f"and day = '{tick_day}') || '|' || "
+                        "(select present::int from public.portal_habit_log_states "
+                        f"where user_id = '{CORE_USER_ID}' and habit_id = '{tick_habit_id}' "
+                        f"and day = '{tick_day}') || '|' || "
+                        f"({tick_receipt_count_sql(CORE_USER_ID, tick_habit_id, tick_day)})",
+                    )
+                    if tick_conflict_state != "0|0|2":
+                        raise RuntimeError(
+                            "same-row stale retick was not rejected as a conflict: "
+                            f"{tick_conflict_state}"
+                        )
+                    print(
+                        "wellness core same-row habit-tick conflict probe: "
+                        + json.dumps(
+                            {
+                                "habit_id": tick_habit_id,
+                                "day": tick_day,
+                                "authoritative_done": False,
+                                "stale_retick_rejected": True,
+                            },
+                            sort_keys=True,
+                        )
+                        + f" state={tick_conflict_state}"
+                    )
             finally:
                 gateway.shutdown()
                 gateway.server_close()
@@ -2482,9 +2909,9 @@ create trigger test_tombstone_sync_pause
                 "member-row sync PostgREST concurrency passed: "
                 "journal retry/key-conflict/device/delete races, legacy direct "
                 "delete ordering, never-present delete ordering, record delete "
-                "race, conditional journal, record, guide and habit write evidence, "
+                "race, conditional journal, record, guide, habit and habit-tick write evidence, "
                 "clock-skew evidence, the real public Wellness core upsert/delete round trip, "
-                "and multi-device convergence. It also proves same-row conflict preservation for journal, record, guide and habit rows"
+                "and multi-device convergence. It also proves same-row conflict preservation for journal, record, guide, habit and habit-tick rows"
             )
         finally:
             docker("rm", "-f", rest_name, check=False)

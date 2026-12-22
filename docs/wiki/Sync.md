@@ -788,15 +788,30 @@ After the guide, a Wellness sync sends and pulls, in order
   habit low-battery edit while a second device holds a stale archive, the
   archive is rejected without overwriting the edit, and the first edit
   remains the sole authoritative row revision.
-  `portal_habit_tick_write` still admits one day tick or untick only by
-  durable operation identity; its same-row conditional-write remediation is
-  not part of this slice. Archive is not silently reversible, while a
-  genuinely new tick after an untick remains possible. Pull: every habit,
-  archived ones included — another device needs the archived row to keep a
-  past day's habit name — and the last 14 days of ticks. The pull also
-  carries each habit's authoritative server revision, so a clean row
-  written before this metadata existed reconciles its base instead of
-  silently overwriting an existing server row.
+  `portal_habit_tick_write` admits one day tick or untick with a durable
+  operation UUID. A tick's member-visible fact is physical presence in
+  `portal_habit_logs`, so presence alone cannot represent an intentionally
+  absent tick. The server therefore keeps
+  `portal_habit_log_states` keyed by habit/day as synchronization
+  authority for both present and absent states; it is metadata, not a second
+  member-editable copy. The conditional form carries the authoritative state
+  `sync_revision` the local write was based on: writing a state the server
+  has never known has no base, while changing a known present or absent
+  state must match its current revision. A stale base is `sync_conflict` and
+  writes nothing. Successful admission returns the state revision, and the
+  encrypted local vault stores it beside the tick. Exact receipts include
+  the base in their fingerprint; an otherwise identical upgraded retry may
+  replay a pre-conditional legacy receipt, while changing only the base on a
+  new conditional receipt is `key_conflict`. The legacy four-argument RPC
+  remains admitted during client cutover with historic unconditional
+  behavior, and legacy direct physical inserts/deletes are maintained in
+  the same state table by trigger; that compatibility window still cannot
+  itself provide same-row conflict safety. Pull: every habit, archived ones
+  included — another device needs the archived row to keep a past day's
+  habit name — and the last 14 days of tick states. The pull carries each
+  habit's and tick state's authoritative server revision, so clean rows
+  written before this metadata existed reconcile their bases instead of
+  silently overwriting an existing server state.
 - **Journal pages:** `portal_journal_sync_write` admits the page's words,
   `shared_with_mira_at` and immutable `local_day` with a durable operation
   UUID. The server assigns `updated_at` and `sync_revision`; device clocks

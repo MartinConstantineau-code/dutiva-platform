@@ -980,7 +980,7 @@ pub trait Remote: Send + Sync {
         &self,
         access_token: &str,
         tick: &crate::habits::HabitTickPush,
-    ) -> Result<()> {
+    ) -> Result<i64> {
         let _ = (access_token, tick);
         Err(crate::CoreError::Offline)
     }

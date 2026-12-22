@@ -2275,7 +2275,7 @@ impl Remote for Supabase {
         &self,
         access_token: &str,
         tick: &crate::habits::HabitTickPush,
-    ) -> Result<()> {
+    ) -> Result<i64> {
         let (status, body) = self.write(
             false,
             "/rest/v1/rpc/portal_habit_tick_write",
@@ -2285,10 +2285,14 @@ impl Remote for Supabase {
                 "p_habit_id": tick.habit_id,
                 "p_day": tick.day,
                 "p_done": tick.done,
+                "p_base_revision": tick.base_revision,
             }),
             None,
         )?;
-        write_status(status, &body)
+        write_status(status, &body)?;
+        body["revision"]
+            .as_i64()
+            .ok_or_else(|| CoreError::Server("bad_response".into()))
     }
 
     #[cfg(feature = "habits")]
@@ -2307,7 +2311,7 @@ impl Remote for Supabase {
         )?;
         let ticks = self.get(
             &format!(
-                "/rest/v1/portal_habit_logs?select=habit_id,day&day=gte.{}",
+                "/rest/v1/portal_habit_log_states?select=habit_id,day,present,sync_revision&day=gte.{}",
                 query_value(since)
             ),
             access_token,

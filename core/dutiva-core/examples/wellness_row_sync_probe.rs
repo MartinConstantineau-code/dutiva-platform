@@ -33,6 +33,7 @@ fn record_state(core: &WellnessCore, item_id: &str) -> Result<(bool, bool), Box<
 }
 
 type HabitState = (String, Option<String>, bool);
+type TickState = (bool, bool);
 
 fn habit_state(core: &WellnessCore, habit_id: &str) -> Result<Option<HabitState>, Box<dyn Error>> {
     Ok(core
@@ -135,6 +136,54 @@ fn record_delete_mode(core: &WellnessCore, item_id: &str) -> Result<(), Box<dyn 
         serde_json::json!({
             "deleted_record_item_id": item_id,
             "hidden_after_local_delete": true,
+        })
+    );
+    Ok(())
+}
+
+fn stage_mode(
+    core: &WellnessCore,
+    email: &str,
+    args: &mut impl Iterator<Item = String>,
+) -> Result<(), Box<dyn Error>> {
+    core.verify_code(email, "123456")?;
+    let body = args.next().ok_or("journal body missing")?;
+    let entry_id = core.add_journal_entry(&body)?;
+    let (row_body, pending_sync) = row_state(core, &entry_id, "staged journal row missing")?;
+    if !pending_sync {
+        return Err("staged journal row was already synced".into());
+    }
+    println!(
+        "{}",
+        serde_json::json!({
+            "entry_id": entry_id,
+            "staged_body": row_body,
+            "pending_after_stage": pending_sync,
+        })
+    );
+    Ok(())
+}
+
+fn stage_edit_mode(
+    core: &WellnessCore,
+    args: &mut impl Iterator<Item = String>,
+) -> Result<(), Box<dyn Error>> {
+    let entry_id = args.next().ok_or("entry id missing")?;
+    let body = args.next().ok_or("journal body missing")?;
+    core.edit_journal_entry(&entry_id, &body)?;
+    let (row_body, pending_sync) = row_state(core, &entry_id, "edited journal row missing")?;
+    if row_body != body || !pending_sync {
+        return Err(format!(
+            "edited journal row state was wrong: body={row_body:?} pending={pending_sync}"
+        )
+        .into());
+    }
+    println!(
+        "{}",
+        serde_json::json!({
+            "edited_entry_id": entry_id,
+            "staged_body": row_body,
+            "pending_after_edit": pending_sync,
         })
     );
     Ok(())
@@ -310,14 +359,16 @@ fn pull_mode(core: &WellnessCore, email: &str) -> Result<(), Box<dyn Error>> {
             })
         })
         .collect::<Vec<_>>();
+    let today = time::OffsetDateTime::now_utc().date().to_string();
     let habits = core
-        .habits("2026-01-01")?
+        .habits(&today)?
         .iter()
         .map(|row| {
             serde_json::json!({
                 "id": row.id.clone(),
                 "name": row.name.clone(),
                 "small_version": row.small_version.clone(),
+                "done": row.done,
                 "pending_sync": row.pending_sync,
             })
         })
@@ -345,6 +396,83 @@ fn pull_mode(core: &WellnessCore, email: &str) -> Result<(), Box<dyn Error>> {
         })
     );
     Ok(())
+}
+
+fn tick_state(
+    core: &WellnessCore,
+    _email: &str,
+    habit: &str,
+    day: &str,
+) -> Result<TickState, Box<dyn Error>> {
+    core.sync()?;
+    let row = core.habits(day)?.into_iter().find(|row| row.id == habit);
+    let Some(row) = row else {
+        return Err("tick row is missing".into());
+    };
+    Ok((row.done, row.pending_sync))
+}
+
+fn tick_write_mode(
+    core: &WellnessCore,
+    _email: &str,
+    habit: &str,
+    day: &str,
+    done: bool,
+) -> Result<(), Box<dyn Error>> {
+    core.set_habit_done(habit, day, done)?;
+    let row = core
+        .habits(day)?
+        .into_iter()
+        .find(|row| row.id == habit)
+        .ok_or("tick row is missing")?;
+    if row.done != done {
+        return Err(format!(
+            "staged tick state was wrong: habit={habit} day={day} done={}",
+            row.done
+        )
+        .into());
+    }
+    println!(
+        "{}",
+        serde_json::json!({
+            "tick_habit": habit,
+            "tick_day": day,
+            "done": done,
+        })
+    );
+    Ok(())
+}
+
+fn tick_mode(
+    core: &WellnessCore,
+    email: &str,
+    mode: &str,
+    args: &mut impl Iterator<Item = String>,
+) -> Result<bool, Box<dyn Error>> {
+    if mode == "tick-state" {
+        let (Some(habit), Some(day)) = (args.next(), args.next()) else {
+            return Err("tick-state needs habit and day".into());
+        };
+        let (done, pending) = tick_state(core, email, &habit, &day)?;
+        println!(
+            "{}",
+            serde_json::json!({
+                "done": done,
+                "pending": pending,
+            })
+        );
+        return Ok(true);
+    }
+    let done = match mode {
+        "tick-tick" => true,
+        "tick-untick" => false,
+        _ => return Ok(false),
+    };
+    let (Some(habit), Some(day)) = (args.next(), args.next()) else {
+        return Err(format!("{mode} needs habit and day").into());
+    };
+    tick_write_mode(core, email, &habit, &day, done)?;
+    Ok(true)
 }
 
 fn habit_mode(
@@ -396,45 +524,8 @@ fn main() -> Result<(), Box<dyn Error>> {
                 })
             );
         }
-        "stage" => {
-            core.verify_code(&email, "123456")?;
-            let body = args.next().ok_or("journal body missing")?;
-            let entry_id = core.add_journal_entry(&body)?;
-            let (row_body, pending_sync) =
-                row_state(&core, &entry_id, "staged journal row missing")?;
-            if !pending_sync {
-                return Err("staged journal row was already synced".into());
-            }
-            println!(
-                "{}",
-                serde_json::json!({
-                    "entry_id": entry_id,
-                    "staged_body": row_body,
-                    "pending_after_stage": pending_sync,
-                })
-            );
-        }
-        "stage-edit" => {
-            let entry_id = args.next().ok_or("entry id missing")?;
-            let body = args.next().ok_or("journal body missing")?;
-            core.edit_journal_entry(&entry_id, &body)?;
-            let (row_body, pending_sync) =
-                row_state(&core, &entry_id, "edited journal row missing")?;
-            if row_body != body || !pending_sync {
-                return Err(format!(
-                    "edited journal row state was wrong: body={row_body:?} pending={pending_sync}"
-                )
-                .into());
-            }
-            println!(
-                "{}",
-                serde_json::json!({
-                    "edited_entry_id": entry_id,
-                    "staged_body": row_body,
-                    "pending_after_edit": pending_sync,
-                })
-            );
-        }
+        "stage" => stage_mode(&core, &email, &mut args)?,
+        "stage-edit" => stage_edit_mode(&core, &mut args)?,
 
         "record-add" => {
             let title = args.next().ok_or("record title missing")?;
@@ -449,6 +540,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             record_delete_mode(&core, &item_id)?;
         }
         mode if habit_mode(&core, &email, mode, &mut args)? => {}
+        mode if tick_mode(&core, &email, mode, &mut args)? => {}
         "guide-add" => {
             let body = args.next().ok_or("guide body missing")?;
             guide_add_mode(&core, &email, &body)?;
