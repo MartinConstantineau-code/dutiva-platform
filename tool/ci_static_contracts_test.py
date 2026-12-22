@@ -745,6 +745,67 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('"journey-sync-set" =>', probe)
         self.assertIn('"journey": {', probe)
 
+    def test_wellness_legacy_cutover_controls_are_measured_and_dormant(self):
+        controls = (
+            ROOT / 'backends' / 'wellness' / 'supabase' / 'migrations'
+            / '20261221070000_legacy_cutover_controls.sql'
+        ).read_text()
+        harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'member_row_sync_postgrest.py').read_text()
+
+        self.assertIn('Earlier conditional-write migrations are already pushed and remain unchanged', controls)
+        self.assertIn('add column if not exists admission_contract text', controls)
+        self.assertIn("admission_contract in ('legacy', 'conditional')", controls)
+        self.assertIn('null for receipts written before contract measurement existed', controls)
+        self.assertIn('create table if not exists public.portal_member_sync_direct_write_counts', controls)
+        self.assertIn("write_kind text not null check (write_kind in ('insert', 'update', 'delete'))", controls)
+        self.assertIn('Server-only aggregate measurement of admitted legacy direct member-row writes', controls)
+        self.assertIn('create or replace function public.portal_member_sync_measure_direct_write', controls)
+        self.assertIn('direct_write_measurement_forbidden', controls)
+        self.assertIn("values ('member_sync_legacy_writes_allowed', 'true'::jsonb)", controls)
+        self.assertIn('on conflict (key) do nothing', controls)
+        self.assertIn('public.portal_member_sync_legacy_writes_allowed()', controls)
+        self.assertIn('return false;', controls)
+        self.assertIn('portal_member_sync_legacy_writes_allowed', controls)
+        self.assertIn('portal.member_row_rpc_admission', controls)
+        self.assertIn("set_config('portal.member_row_rpc_admission', 'on', true)", controls)
+        self.assertIn('create or replace function public.portal_member_sync_begin_admission', controls)
+        self.assertIn('create or replace function public.portal_member_sync_finish_admission', controls)
+        self.assertIn('sync_admission_measurement_failed', controls)
+        self.assertEqual(controls.count('v_preexisting := public.portal_member_sync_begin_admission'), 18)
+        self.assertEqual(controls.count("'legacy', v_preexisting"), 9)
+        self.assertEqual(controls.count("'conditional', v_preexisting"), 9)
+        self.assertEqual(controls.count("set_config('portal.member_row_direct_measurement', 'on', true)"), 5)
+        self.assertEqual(controls.count('portal_member_sync_measure_direct_write(TG_TABLE_NAME, lower(TG_OP))'), 5)
+        self.assertIn('create or replace function public.portal_member_row_sync_stamp', controls)
+        self.assertIn('create or replace function public.portal_member_row_order_stamp', controls)
+        self.assertIn('create or replace function public.portal_members_journey_order_stamp', controls)
+        self.assertIn('create or replace function public.portal_member_row_mark_deleted', controls)
+        self.assertIn('create trigger portal_habit_logs_cutover_delete_gate', controls)
+        self.assertIn('Exact receipts remain stronger', controls)
+        for name in (
+            'portal_journal_sync_write',
+            'portal_record_sync_write',
+            'portal_guide_line_write',
+            'portal_guide_section_write',
+            'portal_habit_sync_write',
+            'portal_habit_tick_write',
+            'portal_checkin_sync_write',
+            'portal_checkin_mode_write',
+            'portal_journey_privacy_write',
+        ):
+            self.assertIn(f'create or replace function public.{name}', controls)
+        self.assertEqual(controls.count("raise exception 'sync_upgrade_required'"), 6)
+
+        self.assertIn('cutover legacy receipt fixture failed', harness)
+        self.assertIn('first-use legacy RPC write was not refused by the cutover control', harness)
+        self.assertIn('cutover control did not preserve exact legacy receipt reconciliation', harness)
+        self.assertIn('conditional write did not remain admitted while the cutover control was enabled', harness)
+        self.assertIn('direct member-row write was not refused by the cutover control', harness)
+        self.assertIn('legacy/conditional admission-contract measurement failed', harness)
+        self.assertIn('legacy direct member-row writes were not measured before cutover enforcement', harness)
+        self.assertIn('blocked or RPC member-row writes were miscounted as direct legacy writes', harness)
+        self.assertIn('wellness legacy cutover control evidence: ', harness)
+
     def test_docker_postgres_readiness_requires_durable_sql(self):
         backend = (ROOT / 'tool' / 'backend_checks_local.sh').read_text()
         helper = (ROOT / 'tool' / 'wait_postgres.sh').read_text()

@@ -56,6 +56,13 @@ select pg_temp.ok(
   (select count(*) = 4 from public.portal_journey_privacy_states
     where user_id = '00000000-0000-4000-8000-00000000e701'),
   'journey synchronization state exists before erasure');
+insert into public.portal_member_sync_direct_write_counts
+  (user_id, coll, write_kind, write_count)
+values ('00000000-0000-4000-8000-00000000e701', 'portal_members', 'update', 1);
+select pg_temp.ok(
+  (select count(*) = 1 from public.portal_member_sync_direct_write_counts
+    where user_id = '00000000-0000-4000-8000-00000000e701'),
+  'direct-write measurement exists before erasure');
 
 select public.erase_member(
   '00000000-0000-4000-8000-00000000e701',
@@ -82,6 +89,10 @@ select pg_temp.ok(
   (select count(*) = 0 from public.portal_journey_privacy_states
     where user_id = '00000000-0000-4000-8000-00000000e701'),
   'erase_member deletes journey synchronization state');
+select pg_temp.ok(
+  (select count(*) = 0 from public.portal_member_sync_direct_write_counts
+    where user_id = '00000000-0000-4000-8000-00000000e701'),
+  'erase_member deletes direct-write measurement');
 select pg_temp.ok(
   (select count(*) = 1 from public.portal_erasure_cleanups
     where erased_user_id = '00000000-0000-4000-8000-00000000e701'

@@ -133,6 +133,9 @@ OP_JOURNEY_COND_REOPEN = "10000000-0000-4000-8000-0000000007b2"
 OP_JOURNEY_COND_STALE = "10000000-0000-4000-8000-0000000007c2"
 OP_JOURNEY_COND_UNKNOWN = "10000000-0000-4000-8000-0000000007d2"
 OP_JOURNEY_COND_JOURNAL = "10000000-0000-4000-8000-0000000007e2"
+OP_CUTOVER_LEGACY_RETRY = "10000000-0000-4000-8000-0000000007f2"
+OP_CUTOVER_LEGACY_BLOCKED = "10000000-0000-4000-8000-0000000007a3"
+OP_CUTOVER_CONDITIONAL = "10000000-0000-4000-8000-0000000007b3"
 TICK_LEGACY_DAY = "2026-01-02"
 TICK_COND_DAY = "2026-01-03"
 TICK_UPGRADED_DAY = "2026-01-04"
@@ -2761,6 +2764,153 @@ create trigger test_health_sync_pause
             print(
                 "wellness conditional journey write evidence: "
                 f"state={journey_group_state} direct={direct_journey_before}->{direct_journey_after}"
+            )
+
+            direct_member_updates_before = int(
+                psql_scalar(
+                    pg_port,
+                    "select coalesce(sum(write_count), 0) "
+                    "from public.portal_member_sync_direct_write_counts "
+                    f"where user_id = '{USER_ID}' and coll = 'portal_members' "
+                    "and write_kind = 'update'",
+                )
+            )
+            if direct_member_updates_before < 1:
+                raise RuntimeError(
+                    "legacy direct member-row writes were not measured before cutover enforcement"
+                )
+            cutover_legacy = journey_payload(
+                OP_CUTOVER_LEGACY_RETRY, "milestones", True
+            )
+            cutover_legacy_result = rpc(
+                rest_port, token, "portal_journey_privacy_write", cutover_legacy
+            )
+            if cutover_legacy_result[0] != 200:
+                raise RuntimeError(
+                    f"cutover legacy receipt fixture failed: {cutover_legacy_result!r}"
+                )
+            psql(
+                pg_port,
+                "-c",
+                "update public.portal_settings set value = 'false'::jsonb "
+                "where key = 'member_sync_legacy_writes_allowed'",
+            )
+            try:
+                blocked_legacy = rpc(
+                    rest_port,
+                    token,
+                    "portal_journey_privacy_write",
+                    journey_payload(OP_CUTOVER_LEGACY_BLOCKED, "milestones", False),
+                )
+                if not deleted_refusal(blocked_legacy, "sync_upgrade_required"):
+                    raise RuntimeError(
+                        "first-use legacy RPC write was not refused by the cutover control: "
+                        f"{blocked_legacy!r}"
+                    )
+                exact_cutover_retry = rpc(
+                    rest_port, token, "portal_journey_privacy_write", cutover_legacy
+                )
+                if (
+                    exact_cutover_retry[0] != 200
+                    or exact_cutover_retry[1] != cutover_legacy_result[1]
+                ):
+                    raise RuntimeError(
+                        "cutover control did not preserve exact legacy receipt reconciliation: "
+                        f"{exact_cutover_retry!r} / {cutover_legacy_result!r}"
+                    )
+                milestones_base = int(
+                    psql_scalar(
+                        pg_port,
+                        "select sync_revision from public.portal_journey_privacy_states "
+                        f"where user_id = '{USER_ID}' and part = 'milestones'",
+                    )
+                )
+                conditional_cutover = conditional_journey_payload(
+                    OP_CUTOVER_CONDITIONAL, "milestones", False, milestones_base
+                )
+                conditional_cutover_result = rpc(
+                    rest_port, token, "portal_journey_privacy_write", conditional_cutover
+                )
+                if conditional_cutover_result[0] != 200:
+                    raise RuntimeError(
+                        "conditional write did not remain admitted while the cutover control was enabled: "
+                        f"{conditional_cutover_result!r}"
+                    )
+                direct_cutover = rest_write(
+                    rest_port,
+                    token,
+                    "PATCH",
+                    f"portal_members?user_id=eq.{USER_ID}",
+                    {"journey_milestones": True},
+                )
+                if not deleted_refusal(direct_cutover, "sync_upgrade_required"):
+                    raise RuntimeError(
+                        "direct member-row write was not refused by the cutover control: "
+                        f"{direct_cutover!r}"
+                    )
+                direct_member_updates_after = int(
+                    psql_scalar(
+                        pg_port,
+                        "select coalesce(sum(write_count), 0) "
+                        "from public.portal_member_sync_direct_write_counts "
+                        f"where user_id = '{USER_ID}' and coll = 'portal_members' "
+                        "and write_kind = 'update'",
+                    )
+                )
+                if direct_member_updates_after != direct_member_updates_before:
+                    raise RuntimeError(
+                        "blocked or RPC member-row writes were miscounted as direct legacy writes: "
+                        f"{direct_member_updates_before}->{direct_member_updates_after}"
+                    )
+            finally:
+                psql(
+                    pg_port,
+                    "-c",
+                    "update public.portal_settings set value = 'true'::jsonb "
+                    "where key = 'member_sync_legacy_writes_allowed'",
+                )
+
+            contract_counts = psql_scalar(
+                pg_port,
+                "select count(*) filter (where admission_contract = 'legacy') || '|' || "
+                "count(*) filter (where admission_contract = 'conditional') || '|' || "
+                "count(*) filter (where admission_contract is null) "
+                f"from public.portal_member_sync_operations where user_id = '{USER_ID}'",
+            ).split("|")
+            legacy_contract = psql_scalar(
+                pg_port,
+                "select admission_contract from public.portal_member_sync_operations "
+                f"where user_id = '{USER_ID}' and operation_id = '{OP_CUTOVER_LEGACY_RETRY}'",
+            )
+            conditional_contract = psql_scalar(
+                pg_port,
+                "select admission_contract from public.portal_member_sync_operations "
+                f"where user_id = '{USER_ID}' and operation_id = '{OP_CUTOVER_CONDITIONAL}'",
+            )
+            blocked_contract_receipts = psql_scalar(
+                pg_port,
+                "select count(*) from public.portal_member_sync_operations "
+                f"where user_id = '{USER_ID}' and operation_id = '{OP_CUTOVER_LEGACY_BLOCKED}'",
+            )
+            if (
+                len(contract_counts) != 3
+                or int(contract_counts[0]) < 1
+                or int(contract_counts[1]) < 1
+                or int(contract_counts[2]) != 0
+                or legacy_contract != "legacy"
+                or conditional_contract != "conditional"
+                or blocked_contract_receipts != "0"
+            ):
+                raise RuntimeError(
+                    "legacy/conditional admission-contract measurement failed: "
+                    f"counts={contract_counts!r} legacy={legacy_contract} "
+                    f"conditional={conditional_contract} blocked={blocked_contract_receipts}"
+                )
+            print(
+                "wellness legacy cutover control evidence: "
+                f"contracts={contract_counts[0]}/{contract_counts[1]}/{contract_counts[2]} "
+                f"blocked={blocked_contract_receipts} "
+                f"direct={direct_member_updates_before}/{direct_member_updates_after}"
             )
 
             # Legacy clients can still write the table directly during cutover.

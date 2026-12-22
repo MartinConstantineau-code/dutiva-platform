@@ -945,11 +945,26 @@ receipt, and reusing the operation id for different facts is
 `key_conflict`. Receipts written before that migration do not contain
 enough facts for the comparison; during migration compatibility they
 remain replayable only for the same collection and row, never another
-row. During the client cutover, legacy
-direct PostgREST writes remain possible; server-side triggers replace
-caller-supplied stamps/revisions, write journal/record delete tombstones,
-and refuse direct hard deletes of habit/check-in/guide rows, but older
-clients do not
+row. Admission receipts written after contract measurement distinguish
+`legacy` from `conditional`; receipts written before measurement keep a
+null contract because the server must not guess history. Direct table writes
+have no operation UUID, so they are not fake receipts: admitted direct
+authenticated member-row writes are instead counted in the server-only
+`portal_member_sync_direct_write_counts` aggregate by collection and write
+kind. RPC admission is marked inside its transaction so conditional and
+legacy RPC writes are never miscounted as direct writes, and a refused write
+rolls its count back with the refused mutation. During the client cutover,
+legacy direct PostgREST writes remain possible because the server-side
+`member_sync_legacy_writes_allowed` control is still true. The dormant
+control is not a cutoff: when an authorized rollout change sets it false,
+first-use legacy RPCs and direct authenticated member-row writes are refused
+with `sync_upgrade_required`, malformed control state fails closed,
+conditional writes remain admitted, and an exact retry of a receipt that
+already exists still reconciles rather than executing again. Whether and
+when to set that control false remains a rollout decision.
+Even while it is true, server-side triggers replace caller-supplied
+stamps/revisions, write journal/record delete tombstones, and refuse
+direct hard deletes of habit/check-in/guide rows, but older clients do not
 provide the lost-response guarantee until they run the release containing
 the server-ordered operations. The Sunday letter is not
 queued: it is read, and on a Sunday written, online
