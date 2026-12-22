@@ -164,8 +164,10 @@ cargo deny --workspace check advisories bans sources   # required dependency-sec
 cargo clippy -p dutiva-core --target wasm32-unknown-unknown --features preview -- -D warnings   # the core in the browser (ADR-0008)
 cargo clippy -p dutiva-jxl -p dutiva-core --features dutiva-core/shelf_jxl --all-targets -- -D warnings && cargo test -p dutiva-jxl -p dutiva-core --features dutiva-core/shelf_jxl   # Library's JPEG XL (ADR-0029), on Linux after tool/fetch_libjxl.sh; never skip when shelf or dutiva-jxl moved
 cargo clippy -p dutiva-speech --features local-voice,dutiva-core/wellness --all-targets -- -D warnings && cargo test -p dutiva-speech --features local-voice,dutiva-core/wellness   # the on-device engine in its Wellness composition — never skip when local-voice code moved
+python3 tool/vault_snapshot_blockdevice_test.py   # disposable loop-mounted native-vault restore filesystem, disk-full and interruption regressions
 dart format --set-exit-if-changed lib test   # per app/package; width 100, set in analysis_options.yaml
 flutter analyze && flutter test   # per app/package
+python3 packages/dutiva_files/tool/filesystem_test.py   # disposable loop-mounted owner-file publication, race, durability and disk-full regressions
 flutter test --platform chrome test/browser_speech_test.dart   # the browser voice/player in real Chrome, from packages/dutiva_voice
 python3 apps/invest/test/browser_vault.py   # browser-vault WebAuthn/locking/quota/erasure regressions in real Chrome
 python3 apps/invest/test/browser_vault_matrix.py   # browser-vault OPFS/key persistence and erasure in Chromium/Firefox/WebKit

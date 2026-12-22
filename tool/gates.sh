@@ -44,6 +44,9 @@ if $rust; then
   run cargo fmt --all --check
   run cargo clippy --all-targets -- -D warnings
   run cargo test
+  if ! $quick; then
+    run python3 tool/vault_snapshot_blockdevice_test.py
+  fi
   run tool/check_product_features.sh
   # Known vulnerabilities, banned crates and where crates come from (deny.toml).
   # Dependency security is a required gate: a missing checker is a failed
@@ -121,6 +124,7 @@ if $dart; then
         if [[ -d test ]]; then flutter test; fi
       )
     done
+    run python3 packages/dutiva_files/tool/filesystem_test.py
     chrome="${CHROME_EXECUTABLE:-}"
     if [[ -z "$chrome" ]]; then
       for candidate in google-chrome chromium chromium-browser; do

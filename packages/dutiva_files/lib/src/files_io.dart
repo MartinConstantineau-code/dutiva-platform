@@ -106,6 +106,18 @@ typedef _NativeOpen = ffi.Int32 Function(ffi.Pointer<Utf8>, ffi.Int32, ffi.VarAr
 typedef _DartOpen = int Function(ffi.Pointer<Utf8>, int, int);
 typedef _NativeClose = ffi.Int32 Function(ffi.Int32);
 typedef _DartClose = int Function(int);
+typedef _NativeLink = ffi.Int32 Function(ffi.Pointer<Utf8>, ffi.Pointer<Utf8>);
+typedef _DartLink = int Function(ffi.Pointer<Utf8>, ffi.Pointer<Utf8>);
+typedef _NativeRenameAt2 = ffi.Int32 Function(
+  ffi.Int32,
+  ffi.Pointer<Utf8>,
+  ffi.Int32,
+  ffi.Pointer<Utf8>,
+  ffi.Uint32,
+);
+typedef _DartRenameAt2 = int Function(int, ffi.Pointer<Utf8>, int, ffi.Pointer<Utf8>, int);
+typedef _NativeErrnoLocation = ffi.Pointer<ffi.Int32> Function();
+typedef _DartErrnoLocation = ffi.Pointer<ffi.Int32> Function();
 typedef _NativeModeCall32 = ffi.Int32 Function(ffi.Pointer<Utf8>, ffi.Uint32);
 typedef _NativeModeCall16 = ffi.Int32 Function(ffi.Pointer<Utf8>, ffi.Uint16);
 typedef _DartModeCall = int Function(ffi.Pointer<Utf8>, int);
@@ -118,6 +130,20 @@ final _close = _libc
     .lookup('close')
     .cast<ffi.NativeFunction<_NativeClose>>()
     .asFunction<_DartClose>();
+final _fsync = _libc
+    .lookup('fsync')
+    .cast<ffi.NativeFunction<_NativeClose>>()
+    .asFunction<_DartClose>();
+final _link = _libc.lookup('link').cast<ffi.NativeFunction<_NativeLink>>().asFunction<_DartLink>();
+final _errnoLocation = Platform.isMacOS
+    ? _libc
+          .lookup('__error')
+          .cast<ffi.NativeFunction<_NativeErrnoLocation>>()
+          .asFunction<_DartErrnoLocation>()
+    : _libc
+          .lookup('__errno_location')
+          .cast<ffi.NativeFunction<_NativeErrnoLocation>>()
+          .asFunction<_DartErrnoLocation>();
 final _chmodPosix = Platform.isMacOS
     ? _libc
           .lookup('chmod')
@@ -162,6 +188,77 @@ void _createOwnerOnly(String path) {
   if (_close(fd) != 0) throw const OwnerOnlyFileFailure();
 }
 
+/// Synchronously flushes one already openable file or directory on POSIX.
+/// The explicit open keeps this independent of the write API's flush flag:
+/// a caller can stream sensitive bytes and still receive the same durability
+/// boundary before publication is reported as successful.
+void _syncPath(String path, {required bool writable}) {
+  if (!_posixDesktop) return;
+  final native = path.toNativeUtf8();
+  int fd;
+  try {
+    // O_RDWR is needed because the temporary file itself was originally
+    // created write-only; O_RDONLY is enough for a directory. Both values
+    // are the same on Linux and macOS.
+    fd = _open(native, writable ? 0x0002 : 0x0000, 0);
+  } finally {
+    calloc.free(native);
+  }
+  if (fd < 0) throw const OwnerOnlyFileFailure();
+  final syncResult = _fsync(fd);
+  final closeResult = _close(fd);
+  if (syncResult != 0 || closeResult != 0) throw const OwnerOnlyFileFailure();
+}
+
+void _syncParentDirectory(String path) {
+  _syncPath(File(path).parent.path, writable: false);
+}
+
+/// Publishes [part] at [path] without replacing an existing name. Returns
+/// true when the operation consumed the temporary name. Linux first uses
+/// renameat2(RENAME_NOREPLACE), where the kernel makes the no-replace
+/// decision and publication in one atomic operation. Systems without that
+/// operation fall back to the POSIX hard-link publication pattern; the link
+/// either appears atomically or fails with EEXIST, and the temporary name is
+/// then unlinked before the directory is synchronized.
+bool _publishNoReplace(String part, String path) {
+  final source = part.toNativeUtf8();
+  final target = path.toNativeUtf8();
+  try {
+    if (Platform.isLinux) {
+      _DartRenameAt2? renameAt2;
+      try {
+        renameAt2 = _libc
+            .lookup('renameat2')
+            .cast<ffi.NativeFunction<_NativeRenameAt2>>()
+            .asFunction<_DartRenameAt2>();
+      } on ArgumentError {
+        renameAt2 = null;
+      }
+      if (renameAt2 != null) {
+        _errnoLocation().value = 0;
+        final result = renameAt2(-100, source, -100, target, 1);
+        final error = _errnoLocation().value;
+        if (result == 0) return true;
+        if (error == 17) throw FileSystemException('file already exists', path);
+        // ENOSYS means no such syscall; EINVAL also covers kernels or
+        // filesystems without flag support. Hard-link publication preserves
+        // the same no-replace boundary there.
+        if (error != 38 && error != 22) throw const OwnerOnlyFileFailure();
+      }
+    }
+    _errnoLocation().value = 0;
+    final result = _link(source, target);
+    final error = _errnoLocation().value;
+    if (result == 0) return false;
+    if (error == 17) throw FileSystemException('file already exists', path);
+    throw const OwnerOnlyFileFailure();
+  } finally {
+    calloc.free(source);
+    calloc.free(target);
+  }
+}
+
 Future<String> _writeOwnerOnly(
   String path,
   bool replace,
@@ -175,6 +272,7 @@ Future<String> _writeOwnerOnly(
   final nonce = Random.secure().nextInt(0xffffffff).toRadixString(16);
   final part = File('$path.dutiva-$pid-$nonce.part');
   var created = false;
+  var published = false;
   try {
     _createOwnerOnly(part.path);
     created = true;
@@ -183,6 +281,7 @@ Future<String> _writeOwnerOnly(
     // other platforms the sandbox or profile ACL is the boundary.
     await makeFileOwnerOnly(part.path);
     await write(part);
+    _syncPath(part.path, writable: true);
     if (Platform.isWindows &&
         replace &&
         await FileSystemEntity.type(path, followLinks: false) != FileSystemEntityType.notFound) {
@@ -192,9 +291,24 @@ Future<String> _writeOwnerOnly(
         await FileSystemEntity.type(path, followLinks: false) != FileSystemEntityType.notFound) {
       throw FileSystemException('file already exists', path);
     }
-    await part.rename(path);
+    var consumedTemporary = true;
+    if (!replace && _posixDesktop) {
+      consumedTemporary = _publishNoReplace(part.path, path);
+    } else {
+      await part.rename(path);
+    }
+    published = true;
+    if (!consumedTemporary) await part.delete();
+    _syncParentDirectory(path);
     return path;
   } on Object {
+    if (published && !replace) {
+      try {
+        await target.delete();
+      } on Object {
+        // The original publication/durability failure is the useful one.
+      }
+    }
     if (created) {
       try {
         if (await FileSystemEntity.type(part.path, followLinks: false) !=
@@ -211,7 +325,9 @@ Future<String> _writeOwnerOnly(
 
 /// Writes [bytes] through an owner-only sibling temporary file at [path].
 /// With [replace], POSIX rename atomically supersedes an existing final name;
-/// otherwise an existing name fails instead of being overwritten.
+/// otherwise an existing name fails instead of being overwritten. On POSIX
+/// desktops the file contents are synchronized before publication and the
+/// containing directory is synchronized before success.
 Future<String> writeOwnerOnlyBytes(
   String path,
   Uint8List bytes, {

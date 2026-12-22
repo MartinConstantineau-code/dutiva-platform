@@ -170,17 +170,43 @@ def assert_first_party_resources(case, page, url):
     case.assertEqual(external, [], "browser runtime must not fetch third-party resources")
 
 
+def wait_for_browser_frames(page, count):
+    page.evaluate(
+        """(frames) => new Promise((resolve) => {
+            let remaining = frames;
+            const step = () => {
+                remaining -= 1;
+                if (remaining <= 0) {
+                    resolve();
+                } else {
+                    requestAnimationFrame(step);
+                }
+            };
+            requestAnimationFrame(step);
+        })""",
+        count,
+    )
+
+
 def assert_chromium_keyboard_copy_text(case, page, text):
     locator = page.get_by_text(text)
     box = locator.bounding_box()
     case.assertIsNotNone(box)
+    page.evaluate("navigator.clipboard.writeText('')")
     page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    # Focus and selection are Flutter input/frame work. Wait for committed
+    # browser frames rather than a fixed wall-clock burst, then copy once;
+    # the clipboard poll below only observes the asynchronously published
+    # clipboard write. It is not a retry of the user's keyboard action.
+    wait_for_browser_frames(page, 2)
     page.keyboard.press("Control+a")
-    # Selection is a Flutter frame update; copying in the same input burst can
-    # reach the browser before that frame commits.
-    page.wait_for_timeout(300)
+    wait_for_browser_frames(page, 3)
     page.keyboard.press("Control+c")
-    page.wait_for_timeout(250)
+    page.wait_for_function(
+        "expected => navigator.clipboard.readText().then((copied) => copied === expected)",
+        arg=text + "\n",
+        timeout=5000,
+    )
     case.assertEqual(page.evaluate("navigator.clipboard.readText()"), text + "\n")
 
 

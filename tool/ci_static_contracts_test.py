@@ -149,6 +149,25 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('PRODUCT: [ops, press, sentinel, library]', ci)
         self.assertNotIn('backend-sentinel-deno:', ci)
 
+    def test_local_full_gates_execute_owner_only_filesystem_contracts(self):
+        gates = (ROOT / 'tool' / 'gates.sh').read_text()
+        agents = (ROOT / 'AGENTS.md').read_text()
+        files = (ROOT / 'packages/dutiva_files/lib/src/files_io.dart').read_text()
+        harness = (ROOT / 'packages/dutiva_files/tool/filesystem_test.py').read_text()
+        for command in (
+            'run python3 tool/vault_snapshot_blockdevice_test.py',
+            'run python3 packages/dutiva_files/tool/filesystem_test.py',
+        ):
+            self.assertIn(command, gates)
+            self.assertLess(gates.index('if ! $quick; then'), gates.index(command))
+        self.assertIn('python3 tool/vault_snapshot_blockdevice_test.py', agents)
+        self.assertIn('python3 packages/dutiva_files/tool/filesystem_test.py', agents)
+        self.assertIn('final result = renameAt2(-100, source, -100, target, 1);', files)
+        self.assertIn('final syncResult = _fsync(fd);', files)
+        self.assertIn('_syncParentDirectory(path);', files)
+        self.assertIn('RENAME_NOREPLACE', harness)
+        self.assertIn('type:notFound', harness)
+
     def test_local_full_gates_execute_the_real_browser_voice_contract(self):
         gates = (ROOT / 'tool' / 'gates.sh').read_text()
         self.assertIn('CHROME_EXECUTABLE="$chrome"', gates)
