@@ -693,20 +693,35 @@ project, and a memory failure must not hold a check-in back.
 
 - **Push:** `portal_checkin_sync_write` admits one day's `mood`,
   `energy`, `sensory_load`, `mira_reads` and `note` with a durable
-  operation UUID. The server assigns `updated_at` and `sync_revision`;
-  device clocks are never compared. The day's mode stays as the member
-  picked it. If the response is lost, retrying the operation returns its
-  receipt rather than overwriting a later admission for the same day.
-  The queue stops at the first day that cannot be delivered; a refusal
-  is kept and the queue moves on.
+  operation UUID. The server assigns `updated_at`; device clocks are
+  never compared. Content and day mode are independent synchronization
+  column groups even though they share one legacy physical row, so the
+  conditional form carries the authoritative content revision the local
+  write was based on. Creating content the server has never admitted has
+  no base; changing admitted content must match its current content
+  revision. A stale or unknown base is `sync_conflict` and writes
+  nothing. Successful admission returns the new content revision, stored
+  in the encrypted vault's separate synchronization-state row. The day's
+  mode stays as the member picked it. If the response is lost, retrying
+  the operation returns its receipt rather than overwriting a later
+  admission for the same day. New receipt fingerprints include the base;
+  an otherwise identical upgraded retry may replay a pre-conditional
+  legacy receipt, while changing only the base on a new conditional
+  receipt remains `key_conflict`. The queue stops at the first day that
+  cannot be delivered; a refusal is kept visibly pending and the queue
+  moves on.
 - **Mira's index:** after a save the core asks `portal-embed` to index
   the row, as the web does, so Mira can find the note (an empty note
   withdraws it) — or to withdraw it when the check-in is "Just me", as
   an unshared journal page is withdrawn. Best effort: the check-in is saved either way.
-- **Pull:** the 84 newest days (twelve weeks), in one read.
-- **Against a real project:** `portal_checkins` is in Wellness's applied
-  migrations, as the memory vault is since 2026-11-20, but the native
-  path has not run against it yet.
+- **Pull:** the 84 newest physical days (twelve weeks), plus their
+  independent content/mode synchronization states. A state row can
+  survive the narrow mode-only physical-row cleanup, so a later mode
+  write can still name the server's absent-state authority.
+- **Against a real project:** the native path is exercised against the
+  disposable PostgreSQL/PostgREST fixture in
+  `backends/wellness/supabase/tests/member_row_sync_postgrest.py`;
+  that is loopback evidence, not hosted Supabase or production evidence.
 
 ## The field guide and the day's mode
 
@@ -716,10 +731,15 @@ field guide's lines and section switches, then pulls the guide
 
 - **Day modes:** `portal_checkin_mode_write` admits only `day`,
   `day_mode` and the mode queue's own durable operation UUID, so the
-  day's words are never resent with it. Clearing a mode on a day that
-  has content preserves the content; clearing a mode-only day removes
-  that otherwise empty row, and retrying the clear cannot remove a later
-  content row. Other member hard deletes of check-ins are refused.
+  day's words are never resent with it. Its conditional form carries the
+  authoritative mode revision, independent of the content revision. A
+  stale or unknown base is `sync_conflict` and writes nothing; a
+  successful admission returns the new mode revision. Clearing a mode on
+  a day that has content preserves the content; clearing a mode-only day
+  removes that otherwise empty physical row while retaining the
+  synchronization state's absent-mode authority, and retrying the clear
+  cannot remove a later content row. Other member hard deletes of
+  check-ins are refused.
 - **Lines:** `portal_guide_line_write` admits the line's editable columns
   and `archived_at` with a durable operation UUID. The server assigns
   `updated_at` and `sync_revision`; device clocks are never compared.
@@ -750,6 +770,13 @@ field guide's lines and section switches, then pulls the guide
   hard-day section can never be shared.
 - **Pull:** every live line and every switch, in two reads, including the
   server revisions needed for later conditional writes.
+
+  During the client cutover the seven-argument legacy check-in content
+  RPC and three-argument legacy mode RPC remain admitted with their
+  historic unconditional behavior. That compatibility window cannot
+  itself provide same-row conflict safety; retiring it or otherwise
+  hardening old-client/direct-write admission is a rollout decision still
+  outside this validation, not a policy invented here.
 
   During the client cutover the fifteen-argument legacy line RPC and
   three-argument legacy section RPC remain admitted with their historic

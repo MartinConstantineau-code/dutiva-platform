@@ -2950,13 +2950,20 @@ mod row_sync_tests {
         }
 
         #[cfg(feature = "checkin")]
-        fn push_checkin(&self, _: &str, _: &crate::checkin::CheckinPush) -> Result<()> {
-            Ok(())
+        fn push_checkin(&self, _: &str, _: &crate::checkin::CheckinPush) -> Result<i64> {
+            Ok(0)
         }
 
         #[cfg(feature = "checkin")]
-        fn fetch_checkins(&self, _: &str, _: u32) -> Result<Vec<crate::checkin::ServerCheckin>> {
-            Ok(Vec::new())
+        fn fetch_checkins(
+            &self,
+            _: &str,
+            _: u32,
+        ) -> Result<(
+            Vec<crate::checkin::ServerCheckin>,
+            Vec<crate::checkin::ServerCheckinState>,
+        )> {
+            Ok((Vec::new(), Vec::new()))
         }
 
         fn fetch_realized_fills(&self, token: &str, _: &str, _: &str) -> Result<Vec<ServerFill>> {

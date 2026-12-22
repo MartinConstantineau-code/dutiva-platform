@@ -302,10 +302,17 @@ mod tests {
         ) -> Result<crate::memory::MemoryPull> {
             Err(CoreError::Offline)
         }
-        fn push_checkin(&self, _: &str, _: &crate::checkin::CheckinPush) -> Result<()> {
+        fn push_checkin(&self, _: &str, _: &crate::checkin::CheckinPush) -> Result<i64> {
             Err(CoreError::Offline)
         }
-        fn fetch_checkins(&self, _: &str, _: u32) -> Result<Vec<crate::checkin::ServerCheckin>> {
+        fn fetch_checkins(
+            &self,
+            _: &str,
+            _: u32,
+        ) -> Result<(
+            Vec<crate::checkin::ServerCheckin>,
+            Vec<crate::checkin::ServerCheckinState>,
+        )> {
             Err(CoreError::Offline)
         }
         fn get_rows(&self, _: &str, path: &str) -> Result<Value> {

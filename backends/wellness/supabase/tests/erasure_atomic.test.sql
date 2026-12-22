@@ -41,11 +41,17 @@ values ('00000000-0000-4000-8000-00000000e711',
 insert into public.portal_habit_logs (habit_id, user_id, day)
 values ('00000000-0000-4000-8000-00000000e711',
         '00000000-0000-4000-8000-00000000e701', '2026-12-13');
+insert into public.portal_checkins (user_id, day, mood)
+values ('00000000-0000-4000-8000-00000000e701', '2026-12-13', 3);
 
 select pg_temp.ok(
   (select count(*) = 1 from public.portal_habit_log_states
     where user_id = '00000000-0000-4000-8000-00000000e701'),
   'habit-tick synchronization state exists before erasure');
+select pg_temp.ok(
+  (select count(*) = 1 from public.portal_checkin_sync_states
+    where user_id = '00000000-0000-4000-8000-00000000e701'),
+  'check-in synchronization state exists before erasure');
 
 select public.erase_member(
   '00000000-0000-4000-8000-00000000e701',
@@ -64,6 +70,10 @@ select pg_temp.ok(
   (select count(*) = 0 from public.portal_habit_log_states
     where user_id = '00000000-0000-4000-8000-00000000e701'),
   'erase_member deletes habit-tick synchronization state');
+select pg_temp.ok(
+  (select count(*) = 0 from public.portal_checkin_sync_states
+    where user_id = '00000000-0000-4000-8000-00000000e701'),
+  'erase_member deletes check-in synchronization state');
 select pg_temp.ok(
   (select count(*) = 1 from public.portal_erasure_cleanups
     where erased_user_id = '00000000-0000-4000-8000-00000000e701'

@@ -18,8 +18,12 @@ import signal
 from threading import Thread
 import time
 import unittest
+import sys
 
 from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tool"))
+from browser_test_support import launch_persistent_context
 
 WEB = Path(__file__).resolve().parents[1] / "web"
 SHELL = b"""<!doctype html>
@@ -95,7 +99,7 @@ class BrowserVaultMatrixTests(unittest.TestCase):
         cls.addClassCleanup(cls.playwright.stop)
 
     def launch_page(self, browser_name, profile):
-        context = getattr(self.playwright, browser_name).launch_persistent_context(profile)
+        context = launch_persistent_context(self.playwright, browser_name, profile)
         page = context.pages[0] if context.pages else context.new_page()
         page.goto(self.url)
         return context, page

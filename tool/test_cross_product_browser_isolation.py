@@ -19,6 +19,8 @@ import unittest
 
 from playwright.sync_api import sync_playwright
 
+from browser_test_support import launch_persistent_context
+
 WEB = Path(__file__).resolve().parents[1] / 'apps' / 'invest' / 'web'
 PRODUCTS = ('invest', 'wellness', 'wellness-deadbeef')
 BYTES = {
@@ -141,8 +143,8 @@ class CrossProductBrowserIsolationTest(unittest.TestCase):
         launch = {}
         if browser_name == 'chromium' and self.executable:
             launch['executable_path'] = self.executable
-        context = getattr(self.playwright, browser_name).launch_persistent_context(
-            profile.name, **launch)
+        context = launch_persistent_context(
+            self.playwright, browser_name, profile.name, **launch)
         self.addCleanup(context.close)
         page = context.pages[0] if context.pages else context.new_page()
         return page, f'http://localhost:{server.server_port}/'

@@ -2837,11 +2837,18 @@ mod tests {
             panic!("Press has no personal memory vault")
         }
         #[cfg(feature = "checkin")]
-        fn push_checkin(&self, _: &str, _: &crate::checkin::CheckinPush) -> Result<()> {
+        fn push_checkin(&self, _: &str, _: &crate::checkin::CheckinPush) -> Result<i64> {
             panic!("Press has no check-ins")
         }
         #[cfg(feature = "checkin")]
-        fn fetch_checkins(&self, _: &str, _: u32) -> Result<Vec<crate::checkin::ServerCheckin>> {
+        fn fetch_checkins(
+            &self,
+            _: &str,
+            _: u32,
+        ) -> Result<(
+            Vec<crate::checkin::ServerCheckin>,
+            Vec<crate::checkin::ServerCheckinState>,
+        )> {
             panic!("Press has no check-ins")
         }
         #[allow(clippy::too_many_lines)] // the fake server mirrors each RPC explicitly

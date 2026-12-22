@@ -388,11 +388,18 @@ impl Remote for Fake {
         panic!("Sentinel has no personal memory vault")
     }
     #[cfg(feature = "checkin")]
-    fn push_checkin(&self, _: &str, _: &crate::checkin::CheckinPush) -> Result<()> {
+    fn push_checkin(&self, _: &str, _: &crate::checkin::CheckinPush) -> Result<i64> {
         panic!("Sentinel has no check-ins")
     }
     #[cfg(feature = "checkin")]
-    fn fetch_checkins(&self, _: &str, _: u32) -> Result<Vec<crate::checkin::ServerCheckin>> {
+    fn fetch_checkins(
+        &self,
+        _: &str,
+        _: u32,
+    ) -> Result<(
+        Vec<crate::checkin::ServerCheckin>,
+        Vec<crate::checkin::ServerCheckinState>,
+    )> {
         panic!("Sentinel has no check-ins")
     }
     fn rpc(&self, _: &str, name: &str, args: &Value) -> Result<Value> {

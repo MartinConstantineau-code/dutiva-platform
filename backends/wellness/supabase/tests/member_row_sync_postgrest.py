@@ -104,6 +104,27 @@ OP_TICK_COND_FINAL = "10000000-0000-4000-8000-0000000005ab"
 OP_TICK_LEGACY_UPGRADED = "10000000-0000-4000-8000-0000000005ea"
 OP_TICK_NEVER_PRESENT = "10000000-0000-4000-8000-0000000005fa"
 ROW_TICK_HABIT = "00000000-0000-4000-8000-000000000422"
+OP_CHECKIN_COND_CREATE = "10000000-0000-4000-8000-0000000006a1"
+OP_CHECKIN_COND_UPDATE = "10000000-0000-4000-8000-0000000006b1"
+OP_CHECKIN_COND_STALE = "10000000-0000-4000-8000-0000000006c1"
+OP_CHECKIN_COND_UNKNOWN = "10000000-0000-4000-8000-0000000006d1"
+OP_CHECKIN_LEGACY_UPGRADED = "10000000-0000-4000-8000-0000000006e1"
+OP_MODE_COND_CREATE = "10000000-0000-4000-8000-0000000006a2"
+OP_MODE_COND_UPDATE = "10000000-0000-4000-8000-0000000006b2"
+OP_MODE_COND_STALE = "10000000-0000-4000-8000-0000000006c2"
+OP_MODE_COND_CLEAR = "10000000-0000-4000-8000-0000000006d2"
+OP_MODE_ONLY_CREATE = "10000000-0000-4000-8000-0000000006a3"
+OP_MODE_ONLY_CLEAR = "10000000-0000-4000-8000-0000000006b3"
+OP_MODE_ONLY_UNKNOWN_RESET = "10000000-0000-4000-8000-0000000006c3"
+OP_MODE_LEGACY_UPGRADED = "10000000-0000-4000-8000-0000000006d3"
+OP_CHECKIN_LEGACY_CONFLICT_CREATE = "10000000-0000-4000-8000-0000000006a4"
+OP_CHECKIN_LEGACY_CONFLICT_FIRST = "10000000-0000-4000-8000-0000000006b4"
+OP_CHECKIN_LEGACY_CONFLICT_STALE = "10000000-0000-4000-8000-0000000006c4"
+CHECKIN_LEGACY_CONFLICT_DAY = "2026-11-18"
+CHECKIN_COND_DAY = "2026-11-11"
+CHECKIN_MODE_ONLY_DAY = "2026-11-12"
+CHECKIN_UPGRADED_DAY = "2026-11-13"
+CHECKIN_DIRECT_DAY = "2026-11-14"
 TICK_LEGACY_DAY = "2026-01-02"
 TICK_COND_DAY = "2026-01-03"
 TICK_UPGRADED_DAY = "2026-01-04"
@@ -387,6 +408,38 @@ def conditional_habit_tick_payload(operation: str, habit: str, day: str, done: b
     return payload
 
 
+def checkin_payload(operation: str, day: str, mood: int, note: str):
+    return {
+        "p_operation_id": operation,
+        "p_day": day,
+        "p_mood": mood,
+        "p_energy": 3,
+        "p_sensory_load": 4,
+        "p_mira_reads": True,
+        "p_note": note,
+    }
+
+
+def conditional_checkin_payload(operation: str, day: str, mood: int, note: str, base_revision):
+    payload = checkin_payload(operation, day, mood, note)
+    payload["p_base_revision"] = base_revision
+    return payload
+
+
+def day_mode_payload(operation: str, day: str, mode):
+    return {
+        "p_operation_id": operation,
+        "p_day": day,
+        "p_mode": mode,
+    }
+
+
+def conditional_day_mode_payload(operation: str, day: str, mode, base_revision):
+    payload = day_mode_payload(operation, day, mode)
+    payload["p_base_revision"] = base_revision
+    return payload
+
+
 def tick_receipt_count_sql(user: str, habit: str, day: str):
     return (
         "select count(*) from public.portal_member_sync_operations "
@@ -604,12 +657,14 @@ def pull_core_result(db_path: Path, gateway_port: int):
     habits = result.get("habits")
     guide_lines = result.get("guide_lines")
     guide_shared = result.get("guide_shared")
+    checkins = result.get("checkins")
     if (
         not isinstance(rows, list)
         or not isinstance(records, list)
         or not isinstance(habits, list)
         or not isinstance(guide_lines, list)
         or not isinstance(guide_shared, list)
+        or not isinstance(checkins, list)
     ):
         raise RuntimeError(f"Wellness core pull probe result failed: {result!r}")
     try:
@@ -619,11 +674,12 @@ def pull_core_result(db_path: Path, gateway_port: int):
             {row["id"]: row for row in habits},
             {row["id"]: row for row in guide_lines},
             set(guide_shared),
+            {row["day"]: row for row in checkins},
         )
     except (TypeError, KeyError) as error:
         raise RuntimeError(
             "Wellness core pull rows were malformed: "
-            f"{rows!r} {records!r} {habits!r} {guide_lines!r} {guide_shared!r}"
+            f"{rows!r} {records!r} {habits!r} {guide_lines!r} {guide_shared!r} {checkins!r}"
         ) from error
 
 
@@ -643,6 +699,10 @@ def pull_core_habits(db_path: Path, gateway_port: int):
 def pull_core_guide(db_path: Path, gateway_port: int):
     result = pull_core_result(db_path, gateway_port)
     return result[3], result[4]
+
+
+def pull_core_checkins(db_path: Path, gateway_port: int):
+    return pull_core_result(db_path, gateway_port)[5]
 
 
 def require_exact_core_entries(rows, expected_ids: set[str], context: str):
@@ -2156,6 +2216,321 @@ create trigger test_health_sync_pause
                 )
             print(f"wellness conditional habit-tick write evidence: state={tick_state}")
 
+            legacy_checkin_create = checkin_payload(
+                OP_CHECKIN_LEGACY_CONFLICT_CREATE,
+                CHECKIN_LEGACY_CONFLICT_DAY,
+                2,
+                "legacy initial content",
+            )
+            legacy_checkin_create_result = rpc(
+                rest_port, token, "portal_checkin_sync_write", legacy_checkin_create
+            )
+            if legacy_checkin_create_result[0] != 200:
+                raise RuntimeError(
+                    f"legacy check-in conflict fixture create failed: {legacy_checkin_create_result!r}"
+                )
+            legacy_checkin_first = checkin_payload(
+                OP_CHECKIN_LEGACY_CONFLICT_FIRST,
+                CHECKIN_LEGACY_CONFLICT_DAY,
+                3,
+                "legacy first overwrite",
+            )
+            legacy_checkin_stale = checkin_payload(
+                OP_CHECKIN_LEGACY_CONFLICT_STALE,
+                CHECKIN_LEGACY_CONFLICT_DAY,
+                5,
+                "legacy stale overwrite",
+            )
+            legacy_checkin_results = race_actions(
+                lambda: rpc(rest_port, token, "portal_checkin_sync_write", legacy_checkin_first),
+                lambda: rpc(rest_port, token, "portal_checkin_sync_write", legacy_checkin_stale),
+            )
+            if any(result[0] != 200 for result in legacy_checkin_results):
+                raise RuntimeError(
+                    "legacy check-in compatibility race did not preserve unconditional behavior: "
+                    f"{legacy_checkin_results!r}"
+                )
+            legacy_checkin_state = psql_scalar(
+                pg_port,
+                "select (select count(*) from public.portal_checkins "
+                f"where user_id = '{USER_ID}' and day = '{CHECKIN_LEGACY_CONFLICT_DAY}') || '|' || "
+                "(select count(*) from public.portal_member_sync_operations "
+                f"where user_id = '{USER_ID}' and coll = 'portal_checkins' "
+                f"and row_id = '{CHECKIN_LEGACY_CONFLICT_DAY}')",
+            )
+            if legacy_checkin_state != "1|3":
+                raise RuntimeError(
+                    f"legacy check-in last-writer-wins reproduction failed: {legacy_checkin_state}"
+                )
+            print(f"wellness legacy check-in last-writer-wins reproduction: state={legacy_checkin_state}")
+
+            checkin_create = conditional_checkin_payload(
+                OP_CHECKIN_COND_CREATE,
+                CHECKIN_COND_DAY,
+                2,
+                "conditional content create",
+                None,
+            )
+            checkin_create_result = rpc(
+                rest_port, token, "portal_checkin_sync_write", checkin_create
+            )
+            if checkin_create_result[0] != 200:
+                raise RuntimeError(
+                    f"conditional check-in content create failed: {checkin_create_result!r}"
+                )
+            checkin_create_revision = int(checkin_create_result[1]["revision"])
+            exact_checkin_create = rpc(
+                rest_port, token, "portal_checkin_sync_write", checkin_create
+            )
+            if (
+                exact_checkin_create[0] != 200
+                or exact_checkin_create[1] != checkin_create_result[1]
+            ):
+                raise RuntimeError(
+                    "exact conditional check-in replay failed: "
+                    f"{exact_checkin_create!r} / {checkin_create_result!r}"
+                )
+            checkin_altered_base = dict(checkin_create)
+            checkin_altered_base["p_base_revision"] = checkin_create_revision
+            checkin_altered_base_result = rpc(
+                rest_port, token, "portal_checkin_sync_write", checkin_altered_base
+            )
+            if not deleted_refusal(checkin_altered_base_result, "key_conflict"):
+                raise RuntimeError(
+                    "base-only altered check-in operation reuse was not refused: "
+                    f"{checkin_altered_base_result!r}"
+                )
+
+            mode_create = conditional_day_mode_payload(
+                OP_MODE_COND_CREATE, CHECKIN_COND_DAY, "low", None
+            )
+            mode_create_result = rpc(rest_port, token, "portal_checkin_mode_write", mode_create)
+            if mode_create_result[0] != 200:
+                raise RuntimeError(f"conditional day-mode create failed: {mode_create_result!r}")
+            mode_create_revision = int(mode_create_result[1]["revision"])
+
+            # The independent mode revision must not invalidate the content
+            # base even though both queues share one physical row.
+            checkin_update = conditional_checkin_payload(
+                OP_CHECKIN_COND_UPDATE,
+                CHECKIN_COND_DAY,
+                3,
+                "conditional content update",
+                checkin_create_revision,
+            )
+            checkin_update_result = rpc(
+                rest_port, token, "portal_checkin_sync_write", checkin_update
+            )
+            if checkin_update_result[0] != 200:
+                raise RuntimeError(
+                    "correct-base check-in update after an independent mode write failed: "
+                    f"{checkin_update_result!r}"
+                )
+            checkin_update_revision = int(checkin_update_result[1]["revision"])
+            if checkin_update_revision <= checkin_create_revision:
+                raise RuntimeError(
+                    f"check-in update did not advance the content revision: {checkin_update_result!r}"
+                )
+            checkin_stale = conditional_checkin_payload(
+                OP_CHECKIN_COND_STALE,
+                CHECKIN_COND_DAY,
+                5,
+                "stale content overwrite",
+                checkin_create_revision,
+            )
+            checkin_stale_result = rpc(
+                rest_port, token, "portal_checkin_sync_write", checkin_stale
+            )
+            if not deleted_refusal(checkin_stale_result, "sync_conflict"):
+                raise RuntimeError(
+                    f"stale check-in content write was not refused: {checkin_stale_result!r}"
+                )
+            checkin_unknown = conditional_checkin_payload(
+                OP_CHECKIN_COND_UNKNOWN,
+                CHECKIN_COND_DAY,
+                5,
+                "unknown content overwrite",
+                None,
+            )
+            checkin_unknown_result = rpc(
+                rest_port, token, "portal_checkin_sync_write", checkin_unknown
+            )
+            if not deleted_refusal(checkin_unknown_result, "sync_conflict"):
+                raise RuntimeError(
+                    "unknown-base update of existing check-in content was not refused: "
+                    f"{checkin_unknown_result!r}"
+                )
+
+            mode_update = conditional_day_mode_payload(
+                OP_MODE_COND_UPDATE,
+                CHECKIN_COND_DAY,
+                "steady",
+                mode_create_revision,
+            )
+            mode_update_result = rpc(rest_port, token, "portal_checkin_mode_write", mode_update)
+            if mode_update_result[0] != 200:
+                raise RuntimeError(f"correct-base day-mode update failed: {mode_update_result!r}")
+            mode_update_revision = int(mode_update_result[1]["revision"])
+            mode_stale = conditional_day_mode_payload(
+                OP_MODE_COND_STALE,
+                CHECKIN_COND_DAY,
+                "full",
+                mode_create_revision,
+            )
+            mode_stale_result = rpc(rest_port, token, "portal_checkin_mode_write", mode_stale)
+            if not deleted_refusal(mode_stale_result, "sync_conflict"):
+                raise RuntimeError(f"stale day-mode write was not refused: {mode_stale_result!r}")
+            checkin_group_state = psql_scalar(
+                pg_port,
+                "select (select mood from public.portal_checkins "
+                f"where user_id = '{USER_ID}' and day = '{CHECKIN_COND_DAY}') || '|' || "
+                "(select coalesce(day_mode, '') from public.portal_checkins "
+                f"where user_id = '{USER_ID}' and day = '{CHECKIN_COND_DAY}') || '|' || "
+                "(select (content_revision is not null)::int from public.portal_checkin_sync_states "
+                f"where user_id = '{USER_ID}' and day = '{CHECKIN_COND_DAY}') || '|' || "
+                "(select (mode_revision is not null)::int from public.portal_checkin_sync_states "
+                f"where user_id = '{USER_ID}' and day = '{CHECKIN_COND_DAY}')",
+            )
+            if checkin_group_state != "3|steady|1|1":
+                raise RuntimeError(
+                    f"independent check-in column-group state failed: {checkin_group_state}"
+                )
+
+            mode_only_create = conditional_day_mode_payload(
+                OP_MODE_ONLY_CREATE, CHECKIN_MODE_ONLY_DAY, "low", None
+            )
+            mode_only_create_result = rpc(
+                rest_port, token, "portal_checkin_mode_write", mode_only_create
+            )
+            if mode_only_create_result[0] != 200:
+                raise RuntimeError(
+                    f"mode-only check-in create failed: {mode_only_create_result!r}"
+                )
+            mode_only_revision = int(mode_only_create_result[1]["revision"])
+            mode_only_clear = conditional_day_mode_payload(
+                OP_MODE_ONLY_CLEAR,
+                CHECKIN_MODE_ONLY_DAY,
+                None,
+                mode_only_revision,
+            )
+            mode_only_clear_result = rpc(
+                rest_port, token, "portal_checkin_mode_write", mode_only_clear
+            )
+            if mode_only_clear_result[0] != 200:
+                raise RuntimeError(
+                    f"correct-base mode-only clear failed: {mode_only_clear_result!r}"
+                )
+            mode_only_unknown_reset = conditional_day_mode_payload(
+                OP_MODE_ONLY_UNKNOWN_RESET,
+                CHECKIN_MODE_ONLY_DAY,
+                "full",
+                None,
+            )
+            mode_only_unknown_reset_result = rpc(
+                rest_port, token, "portal_checkin_mode_write", mode_only_unknown_reset
+            )
+            if not deleted_refusal(mode_only_unknown_reset_result, "sync_conflict"):
+                raise RuntimeError(
+                    "unknown-base reset after a mode-only clear was not refused: "
+                    f"{mode_only_unknown_reset_result!r}"
+                )
+            mode_only_state = psql_scalar(
+                pg_port,
+                "select (select count(*) from public.portal_checkins "
+                f"where user_id = '{USER_ID}' and day = '{CHECKIN_MODE_ONLY_DAY}') || '|' || "
+                "(select (mode_revision is not null)::int from public.portal_checkin_sync_states "
+                f"where user_id = '{USER_ID}' and day = '{CHECKIN_MODE_ONLY_DAY}')",
+            )
+            if mode_only_state != "0|1":
+                raise RuntimeError(
+                    f"cleared mode-only absent authority was not retained: {mode_only_state}"
+                )
+
+            legacy_checkin = checkin_payload(
+                OP_CHECKIN_LEGACY_UPGRADED,
+                CHECKIN_UPGRADED_DAY,
+                2,
+                "legacy check-in retry",
+            )
+            legacy_checkin_result = rpc(
+                rest_port, token, "portal_checkin_sync_write", legacy_checkin
+            )
+            if legacy_checkin_result[0] != 200:
+                raise RuntimeError(f"legacy check-in fixture failed: {legacy_checkin_result!r}")
+            upgraded_checkin_retry = dict(legacy_checkin)
+            upgraded_checkin_retry["p_base_revision"] = None
+            upgraded_checkin_result = rpc(
+                rest_port, token, "portal_checkin_sync_write", upgraded_checkin_retry
+            )
+            if (
+                upgraded_checkin_result[0] != 200
+                or upgraded_checkin_result[1] != legacy_checkin_result[1]
+            ):
+                raise RuntimeError(
+                    "upgraded exact retry did not replay the legacy check-in receipt: "
+                    f"{upgraded_checkin_result!r} / {legacy_checkin_result!r}"
+                )
+            legacy_mode = day_mode_payload(
+                OP_MODE_LEGACY_UPGRADED, CHECKIN_UPGRADED_DAY, "low"
+            )
+            legacy_mode_result = rpc(rest_port, token, "portal_checkin_mode_write", legacy_mode)
+            if legacy_mode_result[0] != 200:
+                raise RuntimeError(f"legacy day-mode fixture failed: {legacy_mode_result!r}")
+            upgraded_mode_retry = dict(legacy_mode)
+            upgraded_mode_retry["p_base_revision"] = None
+            upgraded_mode_result = rpc(
+                rest_port, token, "portal_checkin_mode_write", upgraded_mode_retry
+            )
+            if upgraded_mode_result[0] != 200 or upgraded_mode_result[1] != legacy_mode_result[1]:
+                raise RuntimeError(
+                    "upgraded exact retry did not replay the legacy day-mode receipt: "
+                    f"{upgraded_mode_result!r} / {legacy_mode_result!r}"
+                )
+
+            direct_checkin_insert = rest_write(
+                rest_port,
+                token,
+                "POST",
+                "portal_checkins",
+                {"day": CHECKIN_DIRECT_DAY, "mood": 2, "mira_reads": True},
+            )
+            if direct_checkin_insert[0] not in (200, 201):
+                raise RuntimeError(
+                    f"direct legacy check-in insert failed: {direct_checkin_insert!r}"
+                )
+            direct_content_state = psql_scalar(
+                pg_port,
+                "select (content_revision is not null)::int from public.portal_checkin_sync_states "
+                f"where user_id = '{USER_ID}' and day = '{CHECKIN_DIRECT_DAY}'",
+            )
+            if direct_content_state != "1":
+                raise RuntimeError(
+                    "direct legacy check-in insert did not maintain content state: "
+                    f"{direct_content_state}"
+                )
+            direct_mode_update = rest_write(
+                rest_port,
+                token,
+                "PATCH",
+                f"portal_checkins?day=eq.{CHECKIN_DIRECT_DAY}",
+                {"day_mode": "low"},
+            )
+            if direct_mode_update[0] not in (200, 204):
+                raise RuntimeError(f"direct legacy day-mode update failed: {direct_mode_update!r}")
+            direct_mode_state = psql_scalar(
+                pg_port,
+                "select (mode_revision is not null)::int from public.portal_checkin_sync_states "
+                f"where user_id = '{USER_ID}' and day = '{CHECKIN_DIRECT_DAY}'",
+            )
+            if direct_mode_state != "1":
+                raise RuntimeError(
+                    f"direct legacy day-mode update did not maintain mode state: {direct_mode_state}"
+                )
+            print(
+                "wellness conditional check-in write evidence: "
+                f"groups={checkin_group_state} absent={mode_only_state}"
+            )
+
             # Legacy clients can still write the table directly during cutover.
             # They do not take the RPC admission lock, so race a real PostgREST
             # merge-upsert against a real table DELETE. The table AFTER trigger
@@ -2901,6 +3276,186 @@ create trigger test_tombstone_sync_pause
                         )
                         + f" state={tick_conflict_state}"
                     )
+
+                    independent_checkin_day = "2026-11-15"
+                    independent_created = run_core_example(
+                        gamma_db, "checkin-add", gateway_port, independent_checkin_day
+                    )
+                    if independent_created.get("pending_after_sync"):
+                        raise RuntimeError(
+                            f"shared independent check-in create failed: {independent_created!r}"
+                        )
+                    delta_independent = pull_core_checkins(delta_db, gateway_port)
+                    if independent_checkin_day not in delta_independent:
+                        raise RuntimeError(
+                            "shared check-in did not converge before the independent-group drill: "
+                            f"{delta_independent!r}"
+                        )
+                    run_core_example(
+                        gamma_db, "mode-set", gateway_port, independent_checkin_day, "low"
+                    )
+                    run_core_example(
+                        delta_db, "checkin-edit", gateway_port, independent_checkin_day, "5"
+                    )
+                    gamma_independent = pull_core_checkins(gamma_db, gateway_port)
+                    delta_independent_after = pull_core_checkins(delta_db, gateway_port)
+                    gamma_independent_final = pull_core_checkins(gamma_db, gateway_port)
+                    independent_row = gamma_independent_final.get(independent_checkin_day, {})
+                    if (
+                        independent_row.get("mood") != 5
+                        or independent_row.get("day_mode") != "low"
+                        or independent_row.get("pending_sync")
+                    ):
+                        raise RuntimeError(
+                            "real-core independent check-in content/mode writes conflicted or diverged: "
+                            f"{gamma_independent!r} {delta_independent_after!r} {gamma_independent_final!r}"
+                        )
+                    independent_state = psql_scalar(
+                        pg_port,
+                        "select (select mood from public.portal_checkins "
+                        f"where user_id = '{CORE_USER_ID}' and day = '{independent_checkin_day}') || '|' || "
+                        "(select day_mode from public.portal_checkins "
+                        f"where user_id = '{CORE_USER_ID}' and day = '{independent_checkin_day}')",
+                    )
+                    if independent_state != "5|low":
+                        raise RuntimeError(
+                            f"server independent check-in column-group state failed: {independent_state}"
+                        )
+                    print(
+                        "wellness core independent check-in group probe: "
+                        + json.dumps(
+                            {
+                                "day": independent_checkin_day,
+                                "mood": 5,
+                                "day_mode": "low",
+                            },
+                            sort_keys=True,
+                        )
+                        + f" state={independent_state}"
+                    )
+
+                    conflict_checkin_day = "2026-11-16"
+                    conflict_created = run_core_example(
+                        gamma_db, "checkin-add", gateway_port, conflict_checkin_day
+                    )
+                    if conflict_created.get("pending_after_sync"):
+                        raise RuntimeError(
+                            f"shared conflict check-in create failed: {conflict_created!r}"
+                        )
+                    pull_core_checkins(delta_db, gateway_port)
+                    run_core_example(
+                        gamma_db, "checkin-edit", gateway_port, conflict_checkin_day, "4"
+                    )
+                    run_core_example(
+                        delta_db, "checkin-edit", gateway_port, conflict_checkin_day, "3"
+                    )
+                    gamma_checkin_after = pull_core_checkins(gamma_db, gateway_port)
+                    delta_checkin_after = pull_core_checkins(delta_db, gateway_port)
+                    gamma_checkin_final = pull_core_checkins(gamma_db, gateway_port)
+                    gamma_checkin = gamma_checkin_final.get(conflict_checkin_day, {})
+                    if (
+                        gamma_checkin.get("mood") != 4
+                        or gamma_checkin.get("pending_sync")
+                    ):
+                        raise RuntimeError(
+                            "the first admitted same-row check-in edit did not remain authoritative: "
+                            f"{gamma_checkin_after!r} {gamma_checkin_final!r}"
+                        )
+                    delta_checkin = delta_checkin_after.get(conflict_checkin_day, {})
+                    if (
+                        delta_checkin.get("mood") != 3
+                        or not delta_checkin.get("pending_sync")
+                        or delta_checkin.get("refused") != "sync_conflict"
+                    ):
+                        raise RuntimeError(
+                            "the conflicting stale check-in edit was not preserved pending on its device: "
+                            f"{delta_checkin_after!r}"
+                        )
+                    checkin_conflict_state = psql_scalar(
+                        pg_port,
+                        "select (select mood from public.portal_checkins "
+                        f"where user_id = '{CORE_USER_ID}' and day = '{conflict_checkin_day}') || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and coll = 'portal_checkins' "
+                        f"and row_id = '{conflict_checkin_day}')",
+                    )
+                    if checkin_conflict_state != "4|2":
+                        raise RuntimeError(
+                            "same-row stale check-in edit was not rejected as a conflict: "
+                            f"{checkin_conflict_state}"
+                        )
+                    print(
+                        "wellness core same-row check-in conflict probe: "
+                        + json.dumps(
+                            {
+                                "day": conflict_checkin_day,
+                                "authoritative_mood": 4,
+                                "stale_edit_rejected": True,
+                            },
+                            sort_keys=True,
+                        )
+                        + f" state={checkin_conflict_state}"
+                    )
+
+                    conflict_mode_day = "2026-11-17"
+                    run_core_example(
+                        gamma_db, "checkin-add", gateway_port, conflict_mode_day
+                    )
+                    run_core_example(
+                        gamma_db, "mode-set", gateway_port, conflict_mode_day, "low"
+                    )
+                    gamma_mode_initial = pull_core_checkins(gamma_db, gateway_port)
+                    if gamma_mode_initial.get(conflict_mode_day, {}).get("day_mode") != "low":
+                        raise RuntimeError(
+                            f"initial real-core day mode did not synchronize: {gamma_mode_initial!r}"
+                        )
+                    pull_core_checkins(delta_db, gateway_port)
+                    run_core_example(
+                        gamma_db, "mode-set", gateway_port, conflict_mode_day, "steady"
+                    )
+                    run_core_example(
+                        delta_db, "mode-set", gateway_port, conflict_mode_day, "full"
+                    )
+                    gamma_mode_after = pull_core_checkins(gamma_db, gateway_port)
+                    delta_mode_after = pull_core_checkins(delta_db, gateway_port)
+                    gamma_mode_final = pull_core_checkins(gamma_db, gateway_port)
+                    gamma_mode = gamma_mode_final.get(conflict_mode_day, {})
+                    if gamma_mode.get("day_mode") != "steady" or gamma_mode.get("pending_sync"):
+                        raise RuntimeError(
+                            "the first admitted same-row day-mode edit did not remain authoritative: "
+                            f"{gamma_mode_after!r} {gamma_mode_final!r}"
+                        )
+                    delta_mode = delta_mode_after.get(conflict_mode_day, {})
+                    if delta_mode.get("day_mode") != "full" or not delta_mode.get("pending_sync"):
+                        raise RuntimeError(
+                            "the conflicting stale day-mode edit was not preserved pending on its device: "
+                            f"{delta_mode_after!r}"
+                        )
+                    mode_conflict_state = psql_scalar(
+                        pg_port,
+                        "select (select day_mode from public.portal_checkins "
+                        f"where user_id = '{CORE_USER_ID}' and day = '{conflict_mode_day}') || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and coll = 'portal_checkins' "
+                        f"and row_id = '{conflict_mode_day}:mode')",
+                    )
+                    if mode_conflict_state != "steady|2":
+                        raise RuntimeError(
+                            "same-row stale day-mode edit was not rejected as a conflict: "
+                            f"{mode_conflict_state}"
+                        )
+                    print(
+                        "wellness core same-row day-mode conflict probe: "
+                        + json.dumps(
+                            {
+                                "day": conflict_mode_day,
+                                "authoritative_mode": "steady",
+                                "stale_mode_rejected": True,
+                            },
+                            sort_keys=True,
+                        )
+                        + f" state={mode_conflict_state}"
+                    )
             finally:
                 gateway.shutdown()
                 gateway.server_close()
@@ -2909,9 +3464,9 @@ create trigger test_tombstone_sync_pause
                 "member-row sync PostgREST concurrency passed: "
                 "journal retry/key-conflict/device/delete races, legacy direct "
                 "delete ordering, never-present delete ordering, record delete "
-                "race, conditional journal, record, guide, habit and habit-tick write evidence, "
+                "race, conditional journal, record, guide, habit, habit-tick and check-in write evidence, "
                 "clock-skew evidence, the real public Wellness core upsert/delete round trip, "
-                "and multi-device convergence. It also proves same-row conflict preservation for journal, record, guide, habit and habit-tick rows"
+                "and multi-device convergence. It also proves same-row conflict preservation for journal, record, guide, habit, habit-tick and check-in rows"
             )
         finally:
             docker("rm", "-f", rest_name, check=False)

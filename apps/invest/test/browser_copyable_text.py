@@ -25,8 +25,12 @@ import re
 import tempfile
 from threading import Thread
 import unittest
+import sys
 
 from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tool"))
+from browser_test_support import launch_persistent_context
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -168,7 +172,9 @@ class InvestCopyableTextBrowserTests(unittest.TestCase):
         permissions = (
             ["clipboard-read", "clipboard-write"] if browser_name == "chromium" else []
         )
-        context = getattr(self.playwright, browser_name).launch_persistent_context(
+        context = launch_persistent_context(
+            self.playwright,
+            browser_name,
             profile.name,
             headless=True,
             locale="en-CA",
@@ -199,7 +205,9 @@ class InvestCopyableTextBrowserTests(unittest.TestCase):
     def open_export_page(self, browser_name, timezone):
         profile = tempfile.TemporaryDirectory()
         self.addCleanup(profile.cleanup)
-        context = getattr(self.playwright, browser_name).launch_persistent_context(
+        context = launch_persistent_context(
+            self.playwright,
+            browser_name,
             profile.name,
             headless=True,
             locale="en-CA",

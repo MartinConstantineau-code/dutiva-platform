@@ -17,6 +17,8 @@ from threading import Thread
 
 from playwright.sync_api import sync_playwright
 
+from browser_test_support import launch_persistent_context
+
 ROOT = Path(__file__).resolve().parents[1]
 PRODUCTS = ("careers", "hr", "invest", "library", "ops", "press", "sentinel", "wellness")
 EN = {
@@ -88,17 +90,7 @@ BROWSER_NAVIGATION_TIMEOUT = 60000
 
 
 def launch_browser_context(playwright, browser_name, profile, locale):
-    browser_type = getattr(playwright, browser_name)
-    try:
-        return browser_type.launch_persistent_context(profile, locale=locale)
-    except Exception as exc:
-        # A browser that segfaults before opening its first page has not run
-        # any product code. Retry that startup failure once on the same profile;
-        # behavioral failures inside the page still fail immediately.
-        if "Failed to launch the browser process" not in str(exc):
-            raise
-        print(f"browser startup retried after process launch failure: {browser_name}")
-        return browser_type.launch_persistent_context(profile, locale=locale)
+    return launch_persistent_context(playwright, browser_name, profile, locale=locale)
 
 
 def goto_page(page, url, wait_until=None):
@@ -473,21 +465,40 @@ class CrossProductBrowserRecoveryTests(unittest.TestCase):
 
     def test_save_failure_warning_retries_in_every_product(self):
         covered = []
+        context = None
+        profile = None
+
+        def close_current_context():
+            if context is not None:
+                try:
+                    context.close()
+                except Exception:
+                    pass
+            if profile is not None:
+                profile.cleanup()
+
+        self.addCleanup(close_current_context)
         for browser_name in ("chromium", "firefox", "webkit"):
             copy = BROWSER_COPY[browser_name]
             with self.subTest(browser=browser_name):
-                profile = tempfile.TemporaryDirectory()
-                self.addCleanup(profile.cleanup)
-                context = launch_browser_context(
-                    self.playwright,
-                    browser_name,
-                    profile.name,
-                    BROWSER_LOCALE[browser_name],
-                )
-                self.addCleanup(context.close)
-                install_vault_write_failure(context)
-                page = context.pages[0] if context.pages else context.new_page()
                 for product in PRODUCTS:
+                    # Products are independent browser namespaces. Reusing one
+                    # long-lived WebKit process across eight heavy compiled
+                    # shells is harness state that real product use does not
+                    # have, and it intermittently stopped even the first HTML
+                    # navigation. Give each product its own process/profile;
+                    # the reopen inside one product still uses that product's
+                    # profile, so durable persistence evidence is unchanged.
+                    close_current_context()
+                    profile = tempfile.TemporaryDirectory()
+                    context = launch_browser_context(
+                        self.playwright,
+                        browser_name,
+                        profile.name,
+                        BROWSER_LOCALE[browser_name],
+                    )
+                    install_vault_write_failure(context)
+                    page = context.pages[0] if context.pages else context.new_page()
                     with self.subTest(browser=browser_name, product=product):
                         server = serve(product)
                         try:

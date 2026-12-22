@@ -920,7 +920,12 @@ mod tests {
         checkin_drop_response: Mutex<bool>,
         /// Durable check-in content/mode operation receipts.
         #[cfg(feature = "checkin")]
-        checkin_ops: Mutex<std::collections::BTreeSet<String>>,
+        checkin_ops: Mutex<std::collections::BTreeMap<String, i64>>,
+        /// Authoritative independent check-in content and day-mode revisions.
+        #[cfg(feature = "checkin")]
+        checkin_content_revisions: Mutex<std::collections::BTreeMap<String, i64>>,
+        #[cfg(feature = "checkin")]
+        checkin_mode_revisions: Mutex<std::collections::BTreeMap<String, i64>>,
         /// Mira's side: the stored messages (id, role, content, meta), and
         /// what the next reply streams (raw SSE text) or how it fails.
         #[cfg(feature = "mira")]
@@ -1943,12 +1948,18 @@ mod tests {
             day: &str,
             mode: Option<&str>,
             operation_id: &str,
-        ) -> Result<()> {
-            if self.0.checkin_ops.lock().unwrap().contains(operation_id) {
-                return Ok(());
+            base_revision: Option<i64>,
+        ) -> Result<i64> {
+            if let Some(revision) = self.0.checkin_ops.lock().unwrap().get(operation_id) {
+                return Ok(*revision);
             }
             let at = self.0.tick();
             let mut rows = self.0.checkins.lock().unwrap();
+            let mut revisions = self.0.checkin_mode_revisions.lock().unwrap();
+            let current = revisions.get(day).copied();
+            if base_revision != current {
+                return Err(CoreError::Rejected("sync_conflict".into()));
+            }
             if mode.is_none() {
                 if let Some(row) = rows.get_mut(day) {
                     let has_content = row.mood.is_some()
@@ -1978,12 +1989,14 @@ mod tests {
                 row.day_mode = mode.map(Into::into);
                 row.updated_at = at;
             }
+            let revision = current.unwrap_or(0) + 1;
+            revisions.insert(day.into(), revision);
             self.0
                 .checkin_ops
                 .lock()
                 .unwrap()
-                .insert(operation_id.to_owned());
-            Ok(())
+                .insert(operation_id.to_owned(), revision);
+            Ok(revision)
         }
 
         #[cfg(all(feature = "journal", feature = "practice"))]
@@ -2972,7 +2985,7 @@ mod tests {
         }
 
         #[cfg(feature = "checkin")]
-        fn push_checkin(&self, token: &str, c: &crate::checkin::CheckinPush) -> Result<()> {
+        fn push_checkin(&self, token: &str, c: &crate::checkin::CheckinPush) -> Result<i64> {
             if token != *self.0.token.lock().unwrap() {
                 return Err(CoreError::SignedOut);
             }
@@ -2985,8 +2998,19 @@ mod tests {
             let mut rows = self.0.checkins.lock().unwrap();
             let applied =
                 (|rows: &mut std::collections::BTreeMap<String, crate::checkin::ServerCheckin>| {
-                    if self.0.checkin_ops.lock().unwrap().contains(&c.operation_id) {
-                        return Ok(());
+                    if let Some(revision) = self.0.checkin_ops.lock().unwrap().get(&c.operation_id)
+                    {
+                        return Ok(*revision);
+                    }
+                    let current = self
+                        .0
+                        .checkin_content_revisions
+                        .lock()
+                        .unwrap()
+                        .get(&c.day)
+                        .copied();
+                    if c.base_revision != current {
+                        return Err(CoreError::Rejected("sync_conflict".into()));
                     }
                     let mode = rows.get(&c.day).and_then(|r| r.day_mode.clone());
                     // The table's check: something must be logged.
@@ -3011,12 +3035,18 @@ mod tests {
                             updated_at: at,
                         },
                     );
+                    let revision = current.unwrap_or(0) + 1;
+                    self.0
+                        .checkin_content_revisions
+                        .lock()
+                        .unwrap()
+                        .insert(c.day.clone(), revision);
                     self.0
                         .checkin_ops
                         .lock()
                         .unwrap()
-                        .insert(c.operation_id.clone());
-                    Ok(())
+                        .insert(c.operation_id.clone(), revision);
+                    Ok(revision)
                 })(&mut rows);
             if applied.is_ok() {
                 // As the real push: the row keeps the member's choice, and
@@ -3043,11 +3073,14 @@ mod tests {
             &self,
             token: &str,
             limit: u32,
-        ) -> Result<Vec<crate::checkin::ServerCheckin>> {
+        ) -> Result<(
+            Vec<crate::checkin::ServerCheckin>,
+            Vec<crate::checkin::ServerCheckinState>,
+        )> {
             if token != *self.0.token.lock().unwrap() {
                 return Err(CoreError::SignedOut);
             }
-            Ok(self
+            let rows: Vec<_> = self
                 .0
                 .checkins
                 .lock()
@@ -3056,7 +3089,46 @@ mod tests {
                 .rev()
                 .take(limit as usize)
                 .cloned()
-                .collect())
+                .collect();
+            let mut days: std::collections::BTreeSet<String> = self
+                .0
+                .checkin_content_revisions
+                .lock()
+                .unwrap()
+                .keys()
+                .cloned()
+                .collect();
+            days.extend(
+                self.0
+                    .checkin_mode_revisions
+                    .lock()
+                    .unwrap()
+                    .keys()
+                    .cloned(),
+            );
+            let states = days
+                .into_iter()
+                .rev()
+                .take(limit as usize)
+                .map(|day| crate::checkin::ServerCheckinState {
+                    content_revision: self
+                        .0
+                        .checkin_content_revisions
+                        .lock()
+                        .unwrap()
+                        .get(&day)
+                        .copied(),
+                    mode_revision: self
+                        .0
+                        .checkin_mode_revisions
+                        .lock()
+                        .unwrap()
+                        .get(&day)
+                        .copied(),
+                    day,
+                })
+                .collect();
+            Ok((rows, states))
         }
 
         #[cfg(feature = "memory")]
@@ -4056,6 +4128,95 @@ mod tests {
             .unwrap();
     }
 
+    #[cfg(all(feature = "checkin", feature = "guide"))]
+    #[test]
+    fn independent_checkin_content_and_day_mode_writes_do_not_conflict() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        phone
+            .wellness()
+            .save_checkin("2026-11-11", Some(2), None, Some("words"), None, true)
+            .unwrap();
+        laptop
+            .wellness()
+            .set_day_mode("2026-11-11", Some("low"))
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+        let server = fake.checkins.lock().unwrap()["2026-11-11"].clone();
+        assert_eq!(server.mood, Some(2));
+        assert_eq!(server.day_mode.as_deref(), Some("low"));
+        let seen = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(seen.day_mode.as_deref(), Some("low"));
+        assert!(!seen.pending_sync);
+    }
+
+    #[cfg(feature = "checkin")]
+    #[test]
+    fn a_stale_checkin_content_edit_is_refused_without_overwriting_the_server() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        phone
+            .wellness()
+            .save_checkin("2026-11-11", Some(2), None, Some("first"), None, true)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        laptop
+            .wellness()
+            .save_checkin("2026-11-11", Some(3), None, Some("laptop"), None, true)
+            .unwrap();
+        phone
+            .wellness()
+            .save_checkin("2026-11-11", Some(4), None, Some("phone"), None, true)
+            .unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+        assert_eq!(fake.checkins.lock().unwrap()["2026-11-11"].mood, Some(3));
+        let held = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(held.mood, Some(4));
+        assert_eq!(held.refused.as_deref(), Some("sync_conflict"));
+        assert!(held.pending_sync);
+        phone.sync().unwrap();
+        assert_eq!(fake.checkins.lock().unwrap()["2026-11-11"].mood, Some(3));
+    }
+
+    #[cfg(all(feature = "checkin", feature = "guide"))]
+    #[test]
+    fn a_stale_day_mode_edit_is_refused_without_false_success() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        phone
+            .wellness()
+            .set_day_mode("2026-11-11", Some("steady"))
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        laptop
+            .wellness()
+            .set_day_mode("2026-11-11", Some("low"))
+            .unwrap();
+        phone
+            .wellness()
+            .set_day_mode("2026-11-11", Some("full"))
+            .unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+        assert_eq!(
+            fake.checkins.lock().unwrap()["2026-11-11"]
+                .day_mode
+                .as_deref(),
+            Some("low")
+        );
+        let held = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(held.day_mode.as_deref(), Some("full"));
+        assert!(held.pending_sync);
+    }
+
     #[cfg(feature = "checkin")]
     #[test]
     fn a_checkin_refused_only_for_a_missing_column_goes_back_in_the_queue() {
@@ -4069,7 +4230,7 @@ mod tests {
         {
             let db = phone.db();
             let q = db.queued_checkins().unwrap().remove(0);
-            db.checkin_sent(&q.push.day, q.revision, Some("PGRST204"))
+            db.checkin_sent(&q.push.day, q.revision, Some("PGRST204"), None)
                 .unwrap();
         }
         assert_eq!(

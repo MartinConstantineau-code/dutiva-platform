@@ -33,6 +33,9 @@ import tempfile
 import threading
 import time
 import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tool"))
+from browser_test_support import launch_persistent_context
 import urllib.error
 import urllib.request
 
@@ -474,7 +477,9 @@ class SignedExportBrowserTests(unittest.TestCase):
     def open_signed_export(self, browser_name, timezone):
         profile = tempfile.TemporaryDirectory()
         self.addCleanup(profile.cleanup)
-        context = getattr(self.playwright, browser_name).launch_persistent_context(
+        context = launch_persistent_context(
+            self.playwright,
+            browser_name,
             profile.name,
             headless=True,
             locale="en-CA",

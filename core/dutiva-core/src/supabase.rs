@@ -2143,7 +2143,7 @@ impl Remote for Supabase {
         &self,
         access_token: &str,
         checkin: &crate::checkin::CheckinPush,
-    ) -> Result<()> {
+    ) -> Result<i64> {
         let (status, body) = self.write(
             false,
             "/rest/v1/rpc/portal_checkin_sync_write",
@@ -2156,6 +2156,7 @@ impl Remote for Supabase {
                 "p_sensory_load": checkin.sensory_load,
                 "p_mira_reads": checkin.mira_reads,
                 "p_note": checkin.note,
+                "p_base_revision": checkin.base_revision,
             }),
             None,
         )?;
@@ -2180,7 +2181,9 @@ impl Remote for Supabase {
                         None,
                     );
                 }
-                Ok(())
+                body["revision"]
+                    .as_i64()
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))
             }
             401 => Err(CoreError::SignedOut),
             400..=499 => Err(refusal(error_code(&body))),
@@ -2199,7 +2202,8 @@ impl Remote for Supabase {
         day: &str,
         mode: Option<&str>,
         operation_id: &str,
-    ) -> Result<()> {
+        base_revision: Option<i64>,
+    ) -> Result<i64> {
         let (status, body) = self.write(
             false,
             "/rest/v1/rpc/portal_checkin_mode_write",
@@ -2208,10 +2212,14 @@ impl Remote for Supabase {
                 "p_operation_id": operation_id,
                 "p_day": day,
                 "p_mode": mode,
+                "p_base_revision": base_revision,
             }),
             None,
         )?;
-        write_status(status, &body)
+        write_status(status, &body)?;
+        body["revision"]
+            .as_i64()
+            .ok_or_else(|| CoreError::Server("bad_response".into()))
     }
 
     #[cfg(feature = "guide")]
@@ -3422,13 +3430,23 @@ impl Remote for Supabase {
         &self,
         access_token: &str,
         limit: u32,
-    ) -> Result<Vec<crate::checkin::ServerCheckin>> {
-        self.get(
+    ) -> Result<(
+        Vec<crate::checkin::ServerCheckin>,
+        Vec<crate::checkin::ServerCheckinState>,
+    )> {
+        let rows: Vec<crate::checkin::ServerCheckin> = self.get(
             &format!(
                 "/rest/v1/portal_checkins?select=day,mood,energy,sensory_load,mira_reads,note,day_mode,updated_at&order=day.desc&limit={limit}"
             ),
             access_token,
-        )
+        )?;
+        let states: Vec<crate::checkin::ServerCheckinState> = self.get(
+            &format!(
+                "/rest/v1/portal_checkin_sync_states?select=day,content_revision,mode_revision&order=day.desc&limit={limit}"
+            ),
+            access_token,
+        )?;
+        Ok((rows, states))
     }
 }
 

@@ -332,6 +332,82 @@ fn guide_section_mode(
     Ok(())
 }
 
+fn checkin_add_mode(core: &WellnessCore, email: &str, day: &str) -> Result<(), Box<dyn Error>> {
+    core.verify_code(email, "123456")?;
+    core.save_checkin(
+        day,
+        Some(2),
+        Some(3),
+        Some("shared check-in"),
+        Some(4),
+        true,
+    )?;
+    core.sync()?;
+    let row = core.checkin(day)?.ok_or("synced check-in missing")?;
+    if row.mood != Some(2) || row.pending_sync {
+        return Err(format!(
+            "synced check-in state was wrong: mood={:?} pending={}",
+            row.mood, row.pending_sync
+        )
+        .into());
+    }
+    println!(
+        "{}",
+        serde_json::json!({
+            "checkin_day": day,
+            "synced_mood": row.mood,
+            "pending_after_sync": row.pending_sync,
+        })
+    );
+    Ok(())
+}
+
+fn checkin_edit_mode(core: &WellnessCore, day: &str, mood: u8) -> Result<(), Box<dyn Error>> {
+    core.save_checkin(day, Some(mood), None, Some("edited check-in"), None, true)?;
+    let row = core.checkin(day)?.ok_or("edited check-in missing")?;
+    if row.mood != Some(mood) || !row.pending_sync {
+        return Err(format!(
+            "edited check-in state was wrong: mood={:?} pending={}",
+            row.mood, row.pending_sync
+        )
+        .into());
+    }
+    println!(
+        "{}",
+        serde_json::json!({
+            "edited_checkin_day": day,
+            "staged_mood": row.mood,
+            "pending_after_edit": row.pending_sync,
+        })
+    );
+    Ok(())
+}
+
+fn checkin_mode_write(
+    core: &WellnessCore,
+    day: &str,
+    mode: Option<&str>,
+) -> Result<(), Box<dyn Error>> {
+    core.set_day_mode(day, mode)?;
+    let row = core.checkin(day)?.ok_or("day-mode check-in missing")?;
+    if row.day_mode.as_deref() != mode || !row.pending_sync {
+        return Err(format!(
+            "staged day mode was wrong: mode={:?} pending={}",
+            row.day_mode, row.pending_sync
+        )
+        .into());
+    }
+    println!(
+        "{}",
+        serde_json::json!({
+            "mode_checkin_day": day,
+            "staged_mode": row.day_mode,
+            "pending_after_mode": row.pending_sync,
+        })
+    );
+    Ok(())
+}
+
 fn pull_mode(core: &WellnessCore, email: &str) -> Result<(), Box<dyn Error>> {
     if core.signed_in_email()?.is_none() {
         core.verify_code(email, "123456")?;
@@ -385,6 +461,19 @@ fn pull_mode(core: &WellnessCore, email: &str) -> Result<(), Box<dyn Error>> {
             })
         })
         .collect::<Vec<_>>();
+    let checkins = core
+        .recent_checkins()?
+        .iter()
+        .map(|row| {
+            serde_json::json!({
+                "day": row.day.clone(),
+                "mood": row.mood,
+                "day_mode": row.day_mode.clone(),
+                "pending_sync": row.pending_sync,
+                "refused": row.refused.clone(),
+            })
+        })
+        .collect::<Vec<_>>();
     println!(
         "{}",
         serde_json::json!({
@@ -393,6 +482,7 @@ fn pull_mode(core: &WellnessCore, email: &str) -> Result<(), Box<dyn Error>> {
             "habits": habits,
             "guide_lines": guide_lines,
             "guide_shared": guide.shared,
+            "checkins": checkins,
         })
     );
     Ok(())
@@ -561,6 +651,24 @@ fn main() -> Result<(), Box<dyn Error>> {
         "guide-unshare" => {
             let section = args.next().ok_or("guide section missing")?;
             guide_section_mode(&core, &section, false)?;
+        }
+        "checkin-add" => {
+            let day = args.next().ok_or("check-in day missing")?;
+            checkin_add_mode(&core, &email, &day)?;
+        }
+        "checkin-edit" => {
+            let day = args.next().ok_or("check-in day missing")?;
+            let mood = args.next().ok_or("check-in mood missing")?.parse()?;
+            checkin_edit_mode(&core, &day, mood)?;
+        }
+        "mode-set" => {
+            let day = args.next().ok_or("mode day missing")?;
+            let mode = args.next().ok_or("day mode missing")?;
+            checkin_mode_write(&core, &day, Some(&mode))?;
+        }
+        "mode-clear" => {
+            let day = args.next().ok_or("mode day missing")?;
+            checkin_mode_write(&core, &day, None)?;
         }
         "pull" => pull_mode(&core, &email)?,
         other => return Err(format!("unknown probe mode {other}").into()),

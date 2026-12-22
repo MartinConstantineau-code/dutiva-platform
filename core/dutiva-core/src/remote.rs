@@ -946,8 +946,11 @@ pub trait Remote: Send + Sync {
     /// # Errors
     /// See the trait's error contract.
     #[cfg(feature = "checkin")]
-    fn push_checkin(&self, access_token: &str, checkin: &crate::checkin::CheckinPush)
-    -> Result<()>;
+    fn push_checkin(
+        &self,
+        access_token: &str,
+        checkin: &crate::checkin::CheckinPush,
+    ) -> Result<i64>;
 
     /// The caller's latest check-ins, newest day first, at most `limit`.
     ///
@@ -958,7 +961,10 @@ pub trait Remote: Send + Sync {
         &self,
         access_token: &str,
         limit: u32,
-    ) -> Result<Vec<crate::checkin::ServerCheckin>>;
+    ) -> Result<(
+        Vec<crate::checkin::ServerCheckin>,
+        Vec<crate::checkin::ServerCheckinState>,
+    )>;
 
     /// Saves one habit (Wellness), as the device has it.
     ///
@@ -1218,8 +1224,9 @@ pub trait Remote: Send + Sync {
         day: &str,
         mode: Option<&str>,
         operation_id: &str,
-    ) -> Result<()> {
-        let _ = (access_token, day, mode, operation_id);
+        base_revision: Option<i64>,
+    ) -> Result<i64> {
+        let _ = (access_token, day, mode, operation_id, base_revision);
         Err(crate::CoreError::Offline)
     }
 

@@ -151,6 +151,25 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('flutter test --platform chrome test/browser_speech_test.dart', gates)
         self.assertIn('python3 tool/test_cross_product_browser_isolation.py', gates)
 
+    def test_browser_harnesses_retry_only_process_startup_crashes(self):
+        support = (ROOT / 'tool' / 'browser_test_support.py').read_text()
+        self.assertIn('browser startup retried after process launch failure', support)
+        self.assertIn('Failed to launch the browser process', support)
+        self.assertIn('return browser_type.launch_persistent_context(profile, **kwargs)', support)
+        self.assertNotIn('wait_for_timeout', support)
+        harnesses = (
+            ROOT / 'apps' / 'invest' / 'test' / 'browser_copyable_text.py',
+            ROOT / 'apps' / 'invest' / 'test' / 'browser_signed_export.py',
+            ROOT / 'apps' / 'invest' / 'test' / 'browser_vault_matrix.py',
+            ROOT / 'apps' / 'library' / 'test' / 'browser_app_matrix.py',
+            ROOT / 'tool' / 'test_cross_product_browser_isolation.py',
+            ROOT / 'tool' / 'test_cross_product_browser_recovery.py',
+        )
+        for harness in harnesses:
+            text = harness.read_text()
+            self.assertIn('from browser_test_support import launch_persistent_context', text, harness)
+            self.assertNotIn('getattr(self.playwright, browser_name).launch_persistent_context', text, harness)
+
     def test_local_full_gates_execute_library_browser_matrix(self):
         gates = (ROOT / 'tool' / 'gates.sh').read_text()
         script = (ROOT / 'tool' / 'library_browser_matrix.sh').read_text()
@@ -260,8 +279,11 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('BROWSER_NAVIGATION_TIMEOUT = 60000', matrix)
         self.assertIn('timeout=BROWSER_UI_TIMEOUT', matrix)
         self.assertIn('goto_page(page, base + "/app/", wait_until="domcontentloaded")', matrix)
-        self.assertIn('browser startup retried after process launch failure', matrix)
+        self.assertIn('launch_persistent_context(playwright, browser_name, profile, locale=locale)', matrix)
         self.assertIn('launch_browser_context(', matrix)
+        self.assertIn('Products are independent browser namespaces.', matrix)
+        self.assertIn('Give each product its own process/profile', matrix)
+        self.assertIn('close_current_context()', matrix)
         self.assertIn('removeEntry failure injection did not install', matrix)
         self.assertIn('IndexedDB key-delete failure injection did not install', matrix)
         self.assertNotIn('timeout=10000', matrix)
@@ -483,7 +505,7 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertGreaterEqual(migration.count("raise exception 'sync_conflict'"), 3)
         self.assertIn('historic unconditional behavior', migration)
         self.assertIn('ALTER TABLE habits ADD COLUMN server_revision INTEGER;', schema)
-        self.assertIn('const SCHEMA_VERSION: i64 = 73;', store)
+        self.assertIn('const SCHEMA_VERSION: i64 = 74;', store)
         self.assertIn('0072_habit_server_revisions.sql', store)
         self.assertIn('pub base_revision: Option<i64>', core)
         self.assertIn('pub sync_revision: i64', core)
@@ -543,7 +565,7 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('pg_advisory_xact_lock', migration)
         self.assertGreaterEqual(migration.count("raise exception 'sync_conflict'"), 2)
         self.assertIn('ALTER TABLE habit_logs ADD COLUMN server_revision INTEGER;', schema)
-        self.assertIn('const SCHEMA_VERSION: i64 = 73;', store)
+        self.assertIn('const SCHEMA_VERSION: i64 = 74;', store)
         self.assertIn('0073_habit_tick_server_revisions.sql', store)
         self.assertGreaterEqual(core.count('pub base_revision: Option<i64>'), 2)
         self.assertGreaterEqual(core.count('pub sync_revision: i64'), 2)
@@ -568,6 +590,97 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('"tick-tick" => true,', probe)
         self.assertIn('"tick-untick" => false,', probe)
         self.assertIn('"tick-state"', probe)
+
+    def test_wellness_checkin_conditional_writes_are_end_to_end(self):
+        migration = (
+            ROOT / 'backends' / 'wellness' / 'supabase' / 'migrations'
+            / '20261221050000_checkin_conditional_writes.sql'
+        ).read_text()
+        harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'member_row_sync_postgrest.py').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_row_sync_probe.rs').read_text()
+        core = (ROOT / 'core' / 'dutiva-core' / 'src' / 'checkin.rs').read_text()
+        store = (ROOT / 'core' / 'dutiva-core' / 'src' / 'store.rs').read_text()
+        supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
+        api = (ROOT / 'core' / 'dutiva-core' / 'src' / 'api.rs').read_text()
+        schema = (ROOT / 'core' / 'dutiva-core' / 'src' / 'migrations' / '0074_checkin_server_revisions.sql').read_text()
+        erasure = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'erasure_atomic.test.sql').read_text()
+        remote_impls = {
+            name: (ROOT / 'core' / 'dutiva-core' / 'src' / name).read_text()
+            for name in (
+                'offline.rs', 'careers.rs', 'hr_work.rs', 'ops.rs', 'press.rs',
+                'sentinel_tests.rs', 'trades.rs', 'shelf.rs'
+            )
+        }
+
+        self.assertIn('create table public.portal_checkin_sync_states', migration)
+        self.assertIn('content_revision bigint', migration)
+        self.assertIn('mode_revision bigint', migration)
+        self.assertIn('portal_checkin_sync_write_impl', migration)
+        self.assertIn('create or replace function public.portal_checkin_content_state_write', migration)
+        self.assertIn('create or replace function public.portal_checkin_mode_state_write', migration)
+        self.assertIn('portal_checkin_mode_write_impl', migration)
+        self.assertGreaterEqual(migration.count('p_base_revision bigint'), 2)
+        self.assertIn('p_enforce_base boolean', migration)
+        self.assertIn('upgraded retry', migration)
+        self.assertIn('historic unconditional behavior', migration)
+        self.assertGreaterEqual(migration.count("'base_revision', p_base_revision"), 2)
+        self.assertGreaterEqual(migration.count('case when p_enforce_base then v_legacy_fingerprint end'), 2)
+        self.assertIn("current_setting('portal.skip_checkin_state_trigger', true)", migration)
+        self.assertIn('pg_advisory_xact_lock', migration)
+        self.assertGreaterEqual(migration.count("raise exception 'sync_conflict'"), 4)
+        self.assertIn('create or replace function public.erase_member(uid uuid, p_operation_id uuid default null)', migration)
+        self.assertEqual(migration.count("'portal_checkin_sync_states',"), 2)
+        self.assertEqual(migration.count("'portal_habit_log_states',"), 2)
+        self.assertIn('delete from public.portal_checkin_sync_states where user_id = uid;', migration)
+        self.assertIn('delete from public.portal_habit_log_states where user_id = uid;', migration)
+        self.assertIn('erase_member deletes check-in synchronization state', erasure)
+        self.assertIn('check-in synchronization state exists before erasure', erasure)
+        self.assertIn('CREATE TABLE checkin_sync_states', schema)
+        self.assertIn('ALTER TABLE checkins ADD COLUMN mode_error TEXT;', schema)
+        self.assertIn('const SCHEMA_VERSION: i64 = 74;', store)
+        self.assertIn('0074_checkin_server_revisions.sql', store)
+        for name, text in remote_impls.items():
+            self.assertIn(
+                'fn push_checkin(&self, _: &str, _: &crate::checkin::CheckinPush) -> Result<i64>',
+                text,
+                name,
+            )
+            self.assertIn('Vec<crate::checkin::ServerCheckinState>', text, name)
+            self.assertNotIn(
+                'fn push_checkin(&self, _: &str, _: &crate::checkin::CheckinPush) -> Result<()>',
+                text,
+                name,
+            )
+        self.assertIn('pub base_revision: Option<i64>', core)
+        self.assertIn('pub struct ServerCheckinState', core)
+        self.assertEqual(core.count('mode_error IS NOT NULL'), 3)
+        self.assertIn('checkin_sync_states', core)
+        self.assertIn('INSERT INTO checkin_sync_states (day, server_revision)', core)
+        self.assertIn('INSERT INTO checkin_sync_states (day, mode_server_revision)', core)
+        self.assertIn('"p_base_revision": checkin.base_revision', supabase)
+        self.assertIn('"p_base_revision": base_revision', supabase)
+        self.assertIn('portal_checkin_sync_states?select=day,content_revision,mode_revision', supabase)
+        self.assertIn('a_stale_checkin_content_edit_is_refused_without_overwriting_the_server', api)
+        self.assertIn('a_stale_day_mode_edit_is_refused_without_false_success', api)
+        self.assertIn('independent_checkin_content_and_day_mode_writes_do_not_conflict', api)
+        self.assertIn('legacy check-in last-writer-wins reproduction: ', harness)
+        self.assertIn('conditional check-in content create failed', harness)
+        self.assertIn('correct-base check-in update after an independent mode write failed', harness)
+        self.assertIn('stale check-in content write was not refused', harness)
+        self.assertIn('base-only altered check-in operation reuse was not refused', harness)
+        self.assertIn('unknown-base reset after a mode-only clear was not refused', harness)
+        self.assertIn('cleared mode-only absent authority was not retained', harness)
+        self.assertIn('upgraded exact retry did not replay the legacy check-in receipt', harness)
+        self.assertIn('upgraded exact retry did not replay the legacy day-mode receipt', harness)
+        self.assertIn('direct legacy check-in insert did not maintain content state', harness)
+        self.assertIn('real-core independent check-in content/mode writes conflicted or diverged', harness)
+        self.assertIn('same-row stale check-in edit was not rejected as a conflict', harness)
+        self.assertIn('same-row stale day-mode edit was not rejected as a conflict', harness)
+        self.assertIn('wellness conditional check-in write evidence: ', harness)
+        self.assertIn('"checkin-add" =>', probe)
+        self.assertIn('"checkin-edit" =>', probe)
+        self.assertIn('"mode-set" =>', probe)
+        self.assertIn('"mode-clear" =>', probe)
 
     def test_docker_postgres_readiness_requires_durable_sql(self):
         backend = (ROOT / 'tool' / 'backend_checks_local.sh').read_text()

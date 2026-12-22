@@ -89,6 +89,9 @@ pub struct CheckinPush {
     pub note: Option<String>,
     /// Durable idempotence identity for this exact content revision.
     pub operation_id: String,
+    /// The content revision the server last issued for this day; none means
+    /// the server is not yet known to have admitted content there.
+    pub base_revision: Option<i64>,
 }
 
 /// One row of the server's `portal_checkins`, as read.
@@ -114,6 +117,18 @@ pub struct ServerCheckin {
     pub updated_at: String,
 }
 
+/// The server's synchronization authority for one check-in day. A state
+/// row can survive the physical check-in when a mode-only day is cleared.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct ServerCheckinState {
+    /// `YYYY-MM-DD`.
+    pub day: String,
+    /// Authoritative content revision, when content was ever admitted.
+    pub content_revision: Option<i64>,
+    /// Authoritative day-mode revision, when a mode operation was ever admitted.
+    pub mode_revision: Option<i64>,
+}
+
 /// A queued save: the day and the revision being sent.
 pub(crate) struct Queued {
     pub(crate) revision: i64,
@@ -126,6 +141,7 @@ struct QueuedMode {
     revision: i64,
     mode: Option<String>,
     operation_id: String,
+    base_revision: Option<i64>,
 }
 
 /// `YYYY-MM-DD`, and a real date.
@@ -165,7 +181,8 @@ impl Store {
             .conn
             .query_row(
                 "SELECT day, mood, energy, sensory_load, mira_reads, note, day_mode,
-                        (revision > sent AND error IS NULL) OR mode_revision > mode_sent, error
+                        (revision > sent OR error IS NOT NULL)
+                        OR (mode_revision > mode_sent OR mode_error IS NOT NULL), error
                  FROM checkins WHERE day = ?1",
                 [day],
                 |r| {
@@ -235,8 +252,10 @@ impl Store {
         )?;
         self.conn
             .prepare(
-                "SELECT revision, day, mood, energy, sensory_load, mira_reads, note, sync_op_id FROM checkins
-                 WHERE revision > sent AND error IS NULL ORDER BY day",
+                "SELECT c.revision, c.day, c.mood, c.energy, c.sensory_load, c.mira_reads, c.note,
+                        c.sync_op_id, ss.server_revision
+                 FROM checkins c LEFT JOIN checkin_sync_states ss ON ss.day = c.day
+                 WHERE c.revision > c.sent AND c.error IS NULL ORDER BY c.day",
             )?
             .query_map([], |r| {
                 let reads: bool = r.get(5)?;
@@ -251,6 +270,7 @@ impl Store {
                         mira_may_read: reads && may_read,
                         note: r.get(6)?,
                         operation_id: r.get(7)?,
+                        base_revision: r.get(8)?,
                     },
                 })
             })?
@@ -272,13 +292,27 @@ impl Store {
         Ok(())
     }
 
-    pub(crate) fn checkin_sent(&self, day: &str, revision: i64, error: Option<&str>) -> Result<()> {
+    pub(crate) fn checkin_sent(
+        &self,
+        day: &str,
+        revision: i64,
+        error: Option<&str>,
+        server_revision: Option<i64>,
+    ) -> Result<()> {
         self.conn.execute(
             "UPDATE checkins SET sent = max(sent, ?2),
                error = CASE WHEN revision = ?2 THEN ?3 ELSE error END
              WHERE day = ?1",
             params![day, revision, error],
         )?;
+        if let Some(server_revision) = server_revision {
+            self.conn.execute(
+                "INSERT INTO checkin_sync_states (day, server_revision)
+                 VALUES (?1, ?2)
+                 ON CONFLICT (day) DO UPDATE SET server_revision = excluded.server_revision",
+                params![day, server_revision],
+            )?;
+        }
         Ok(())
     }
 
@@ -289,7 +323,8 @@ impl Store {
             "INSERT INTO checkins (day, day_mode, updated_at, mode_revision, mode_sync_op_id)
              VALUES (?1, ?2, ?3, 1, ?4)
              ON CONFLICT (day) DO UPDATE SET day_mode = excluded.day_mode,
-               mode_revision = mode_revision + 1, mode_sync_op_id = excluded.mode_sync_op_id",
+               mode_revision = mode_revision + 1, mode_error = NULL,
+               mode_sync_op_id = excluded.mode_sync_op_id",
             params![day, mode, now(), operation_id],
         )?;
         Ok(())
@@ -300,14 +335,15 @@ impl Store {
         self.conn.execute(
             &format!(
                 "UPDATE checkins SET mode_sync_op_id = {SQLITE_NEW_UUID}
-                 WHERE mode_revision > mode_sent AND mode_sync_op_id IS NULL"
+                 WHERE mode_revision > mode_sent AND mode_error IS NULL AND mode_sync_op_id IS NULL"
             ),
             [],
         )?;
         self.conn
             .prepare(
-                "SELECT day, mode_revision, day_mode, mode_sync_op_id FROM checkins
-                 WHERE mode_revision > mode_sent ORDER BY day",
+                "SELECT c.day, c.mode_revision, c.day_mode, c.mode_sync_op_id, ss.mode_server_revision
+                 FROM checkins c LEFT JOIN checkin_sync_states ss ON ss.day = c.day
+                 WHERE c.mode_revision > c.mode_sent AND c.mode_error IS NULL ORDER BY c.day",
             )?
             .query_map([], |r| {
                 Ok(QueuedMode {
@@ -315,6 +351,7 @@ impl Store {
                     revision: r.get(1)?,
                     mode: r.get(2)?,
                     operation_id: r.get(3)?,
+                    base_revision: r.get(4)?,
                 })
             })?
             .collect::<std::result::Result<_, _>>()
@@ -324,11 +361,27 @@ impl Store {
     /// The server has the mode (or refused it: the pull then brings back
     /// what it holds).
     #[cfg(feature = "guide")]
-    fn mode_sent(&self, day: &str, revision: i64) -> Result<()> {
+    fn mode_sent(
+        &self,
+        day: &str,
+        revision: i64,
+        error: Option<&str>,
+        server_revision: Option<i64>,
+    ) -> Result<()> {
         self.conn.execute(
-            "UPDATE checkins SET mode_sent = max(mode_sent, ?2) WHERE day = ?1",
-            params![day, revision],
+            "UPDATE checkins SET mode_sent = max(mode_sent, ?2),
+               mode_error = CASE WHEN mode_revision = ?2 THEN ?3 ELSE mode_error END
+             WHERE day = ?1",
+            params![day, revision, error],
         )?;
+        if let Some(server_revision) = server_revision {
+            self.conn.execute(
+                "INSERT INTO checkin_sync_states (day, mode_server_revision)
+                 VALUES (?1, ?2)
+                 ON CONFLICT (day) DO UPDATE SET mode_server_revision = excluded.mode_server_revision",
+                params![day, server_revision],
+            )?;
+        }
         Ok(())
     }
 
@@ -337,20 +390,45 @@ impl Store {
     /// refused (kept, with the refusal, until the member saves again), or
     /// a mode not sent yet. Days the server no longer holds go, unless the
     /// device holds them.
-    fn apply_checkins(&self, rows: &[ServerCheckin]) -> Result<()> {
+    fn apply_checkins(&self, rows: &[ServerCheckin], states: &[ServerCheckinState]) -> Result<()> {
         let tx = self.conn.unchecked_transaction()?;
         tx.execute(
             "DELETE FROM checkins
-             WHERE revision <= sent AND error IS NULL AND mode_revision <= mode_sent",
+             WHERE revision <= sent AND error IS NULL
+               AND mode_revision <= mode_sent AND mode_error IS NULL",
             [],
         )?;
+        for state in states.iter().filter(|s| valid_day(&s.day)) {
+            tx.execute(
+                "INSERT INTO checkin_sync_states (day, server_revision, mode_server_revision)
+                 VALUES (?1, ?2, ?3)
+                 ON CONFLICT (day) DO UPDATE SET
+                   server_revision = CASE
+                     WHEN excluded.server_revision IS NULL THEN checkin_sync_states.server_revision
+                     WHEN EXISTS (
+                       SELECT 1 FROM checkins c WHERE c.day = excluded.day
+                         AND (c.revision > c.sent OR c.error IS NOT NULL)
+                     ) THEN checkin_sync_states.server_revision
+                     ELSE excluded.server_revision
+                   END,
+                   mode_server_revision = CASE
+                     WHEN excluded.mode_server_revision IS NULL THEN checkin_sync_states.mode_server_revision
+                     WHEN EXISTS (
+                       SELECT 1 FROM checkins c WHERE c.day = excluded.day
+                         AND (c.mode_revision > c.mode_sent OR c.mode_error IS NOT NULL)
+                     ) THEN checkin_sync_states.mode_server_revision
+                     ELSE excluded.mode_server_revision
+                   END",
+                params![state.day, state.content_revision, state.mode_revision],
+            )?;
+        }
         for row in rows.iter().filter(|r| valid_day(&r.day)) {
             let mode = row.day_mode.as_deref().filter(|m| DAY_MODES.contains(m));
             tx.execute(
                 "INSERT INTO checkins (day, mood, energy, sensory_load, mira_reads, note, day_mode, updated_at)
                  VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
                  ON CONFLICT (day) DO UPDATE SET
-                   day_mode = CASE WHEN mode_revision > mode_sent THEN day_mode
+                   day_mode = CASE WHEN mode_revision > mode_sent OR mode_error IS NOT NULL THEN day_mode
                                    ELSE excluded.day_mode END,
                    mood = CASE WHEN revision > sent OR error IS NOT NULL THEN mood
                                ELSE excluded.mood END,
@@ -374,11 +452,14 @@ impl Store {
                 ],
             )?;
         }
-        // Keep the newest days only.
+        // Keep the newest content rows only. Synchronization state rows are
+        // small metadata and survive this pruning: without one, a later new
+        // edit could not name the server's authoritative base.
         tx.execute(
             "DELETE FROM checkins WHERE day NOT IN
                (SELECT day FROM checkins ORDER BY day DESC LIMIT ?1)
-             AND revision <= sent AND error IS NULL AND mode_revision <= mode_sent",
+             AND revision <= sent AND error IS NULL
+             AND mode_revision <= mode_sent AND mode_error IS NULL",
             [KEPT],
         )?;
         tx.commit()?;
@@ -454,6 +535,8 @@ impl WellnessCoreRef<'_> {
             note: note.map(str::to_owned),
             // The store assigns the durable identity with the revision.
             operation_id: String::new(),
+            // The queue reads the authoritative base at send time.
+            base_revision: None,
         })?;
         db.checkin(day)?
             .ok_or_else(|| CoreError::Store("checkin_missing".into()))
@@ -494,10 +577,13 @@ impl WellnessCoreRef<'_> {
                 other => other,
             };
             match sent {
-                Ok(()) => self.db().checkin_sent(&q.push.day, q.revision, None)?,
+                Ok(server_revision) => {
+                    self.db()
+                        .checkin_sent(&q.push.day, q.revision, None, Some(server_revision))?;
+                }
                 Err(CoreError::Rejected(code)) => {
                     self.db()
-                        .checkin_sent(&q.push.day, q.revision, Some(&code))?;
+                        .checkin_sent(&q.push.day, q.revision, Some(&code), None)?;
                 }
                 Err(e) => return Err(e),
             }
@@ -513,6 +599,7 @@ impl WellnessCoreRef<'_> {
                 &q.day,
                 q.mode.as_deref(),
                 &q.operation_id,
+                q.base_revision,
             ) {
                 Err(CoreError::SignedOut) => {
                     *session = self.renew(session)?;
@@ -521,24 +608,31 @@ impl WellnessCoreRef<'_> {
                         &q.day,
                         q.mode.as_deref(),
                         &q.operation_id,
+                        q.base_revision,
                     )
                 }
                 other => other,
             };
             match sent {
-                Ok(()) | Err(CoreError::Rejected(_)) => self.db().mode_sent(&q.day, q.revision)?,
+                Ok(server_revision) => {
+                    self.db()
+                        .mode_sent(&q.day, q.revision, None, Some(server_revision))?;
+                }
+                Err(CoreError::Rejected(code)) => {
+                    self.db().mode_sent(&q.day, q.revision, Some(&code), None)?;
+                }
                 Err(e) => return Err(e),
             }
         }
         let fetch = |token: &str| self.remote.fetch_checkins(token, KEPT);
-        let rows = match fetch(&session.access_token) {
+        let (rows, states) = match fetch(&session.access_token) {
             Err(CoreError::SignedOut) => {
                 *session = self.renew(session)?;
                 fetch(&session.access_token)
             }
             other => other,
         }?;
-        self.db().apply_checkins(&rows)
+        self.db().apply_checkins(&rows, &states)
     }
 }
 
@@ -560,6 +654,7 @@ mod tests {
             mira_may_read: true,
             note: note.map(Into::into),
             operation_id: "test-operation".into(),
+            base_revision: None,
         }
     }
 
@@ -598,7 +693,7 @@ mod tests {
         row.sensory_load = Some(4);
         let mut wild = server("2026-11-10", Some(3), None);
         wild.sensory_load = Some(9);
-        db.apply_checkins(&[row, wild]).unwrap();
+        db.apply_checkins(&[row, wild], &[]).unwrap();
         assert_eq!(
             db.checkin("2026-11-11").unwrap().unwrap().sensory_load,
             Some(4)
@@ -616,7 +711,7 @@ mod tests {
         let sending = db.queued_checkins().unwrap().remove(0);
         // The member changes their mind while the first version is out.
         db.save_checkin(&push("2026-11-11", Some(4), None)).unwrap();
-        db.checkin_sent("2026-11-11", sending.revision, None)
+        db.checkin_sent("2026-11-11", sending.revision, None, None)
             .unwrap();
         let queued = db.queued_checkins().unwrap();
         assert_eq!(queued.len(), 1);
@@ -628,11 +723,11 @@ mod tests {
     fn a_refusal_is_kept_with_its_code_and_a_new_save_retries() {
         let db = store();
         db.save_checkin(&push("2026-11-11", Some(2), None)).unwrap();
-        db.checkin_sent("2026-11-11", 1, Some("check_violation"))
+        db.checkin_sent("2026-11-11", 1, Some("check_violation"), None)
             .unwrap();
         let c = db.checkin("2026-11-11").unwrap().unwrap();
         assert_eq!(c.refused.as_deref(), Some("check_violation"));
-        assert!(!c.pending_sync);
+        assert!(c.pending_sync);
         assert!(db.queued_checkins().unwrap().is_empty());
         db.save_checkin(&push("2026-11-11", Some(3), None)).unwrap();
         let c = db.checkin("2026-11-11").unwrap().unwrap();
@@ -652,6 +747,7 @@ mod tests {
             mira_may_read: true,
             note: None,
             operation_id: String::new(),
+            base_revision: None,
         })
         .unwrap();
         db.save_checkin(&push("2026-11-10", Some(2), None)).unwrap();
@@ -672,6 +768,7 @@ mod tests {
             mira_may_read: true,
             note: None,
             operation_id: String::new(),
+            base_revision: None,
         })
         .unwrap();
         assert_eq!(
@@ -702,6 +799,7 @@ mod tests {
             mira_may_read: true,
             note: None,
             operation_id: String::new(),
+            base_revision: None,
         })
         .unwrap();
         let queued = db.queued_checkins().unwrap();
@@ -723,6 +821,7 @@ mod tests {
             mira_may_read: false,
             note: Some("mine only".into()),
             operation_id: String::new(),
+            base_revision: None,
         })
         .unwrap();
         let c = db.checkin("2026-11-11").unwrap().unwrap();
@@ -739,6 +838,7 @@ mod tests {
             mira_may_read: true,
             note: Some("mine only".into()),
             operation_id: String::new(),
+            base_revision: None,
         })
         .unwrap();
         let c = db.checkin("2026-11-11").unwrap().unwrap();
@@ -757,7 +857,7 @@ mod tests {
         just_me.note = Some("mine only".into());
         let old = server("2026-11-10", Some(3), None);
         assert_eq!(old.mira_reads, None);
-        db.apply_checkins(&[just_me, old]).unwrap();
+        db.apply_checkins(&[just_me, old], &[]).unwrap();
         let c = db.checkin("2026-11-11").unwrap().unwrap();
         assert!(!c.mira_reads);
         assert_eq!(c.note.as_deref(), Some("mine only"));
@@ -773,11 +873,12 @@ mod tests {
             mira_may_read: false,
             note: None,
             operation_id: String::new(),
+            base_revision: None,
         })
         .unwrap();
         let mut again = server("2026-11-10", Some(3), None);
         again.mira_reads = Some(true);
-        db.apply_checkins(&[again]).unwrap();
+        db.apply_checkins(&[again], &[]).unwrap();
         assert!(!db.checkin("2026-11-10").unwrap().unwrap().mira_reads);
     }
 
@@ -803,7 +904,7 @@ mod tests {
     fn the_server_replaces_synced_days_but_never_a_queued_one() {
         let db = store();
         db.save_checkin(&push("2026-11-10", Some(1), None)).unwrap();
-        db.checkin_sent("2026-11-10", 1, None).unwrap();
+        db.checkin_sent("2026-11-10", 1, None, None).unwrap();
         db.save_checkin(&CheckinPush {
             day: "2026-11-11".into(),
             mood: Some(5),
@@ -813,11 +914,12 @@ mod tests {
             mira_may_read: true,
             note: Some("mine".into()),
             operation_id: String::new(),
+            base_revision: None,
         })
         .unwrap();
         let mut server_today = server("2026-11-11", Some(2), Some("low"));
         server_today.sensory_load = Some(2);
-        db.apply_checkins(&[server_today, server("2026-11-10", Some(4), None)])
+        db.apply_checkins(&[server_today, server("2026-11-10", Some(4), None)], &[])
             .unwrap();
         // The synced day takes the server's words.
         assert_eq!(db.checkin("2026-11-10").unwrap().unwrap().mood, Some(4));
@@ -838,9 +940,9 @@ mod tests {
     #[test]
     fn the_device_keeps_twelve_weeks_and_a_refetch_repopulates_older_days() {
         let db = store();
-        db.apply_checkins(&[server("2026-10-01", Some(3), None)])
+        db.apply_checkins(&[server("2026-10-01", Some(3), None)], &[])
             .unwrap();
-        db.apply_checkins(&[]).unwrap();
+        db.apply_checkins(&[], &[]).unwrap();
         assert!(db.checkin("2026-10-01").unwrap().is_none());
 
         // A hundred days ending 2026-11-18: the window holds the
@@ -855,7 +957,7 @@ mod tests {
                 )
             })
             .collect();
-        db.apply_checkins(&rows).unwrap();
+        db.apply_checkins(&rows, &[]).unwrap();
         let kept = db.recent_checkins().unwrap();
         assert_eq!(kept.len(), KEPT as usize);
         assert_eq!(kept[0].day, "2026-11-18");
@@ -867,10 +969,67 @@ mod tests {
         // the next pull of the full window brings them back: the pull
         // replaces the store with the fetched window, so days the old
         // 14-day window had pruned return on the next sync.
-        db.apply_checkins(&rows[86..]).unwrap();
+        db.apply_checkins(&rows[86..], &[]).unwrap();
         assert!(db.checkin("2026-09-19").unwrap().is_none());
-        db.apply_checkins(&rows).unwrap();
+        db.apply_checkins(&rows, &[]).unwrap();
         assert!(db.checkin("2026-09-19").unwrap().is_some());
+    }
+
+    #[test]
+    fn a_refused_mode_stays_visibly_pending_until_the_member_picks_again() {
+        let db = store();
+        db.set_day_mode("2026-11-11", Some("low")).unwrap();
+        db.mode_sent("2026-11-11", 1, Some("sync_conflict"), None)
+            .unwrap();
+        let c = db.checkin("2026-11-11").unwrap().unwrap();
+        assert!(c.pending_sync);
+        assert!(db.queued_modes().unwrap().is_empty());
+        db.set_day_mode("2026-11-11", Some("steady")).unwrap();
+        let queued = db.queued_modes().unwrap();
+        assert_eq!(queued.len(), 1);
+        assert_eq!(queued[0].mode.as_deref(), Some("steady"));
+    }
+
+    #[test]
+    fn state_only_pull_keeps_the_authoritative_mode_base() {
+        let db = store();
+        db.apply_checkins(
+            &[],
+            &[ServerCheckinState {
+                day: "2026-11-11".into(),
+                content_revision: None,
+                mode_revision: Some(9),
+            }],
+        )
+        .unwrap();
+        assert!(db.checkin("2026-11-11").unwrap().is_none());
+        db.set_day_mode("2026-11-11", Some("low")).unwrap();
+        let queued = db.queued_modes().unwrap();
+        assert_eq!(queued[0].base_revision, Some(9));
+    }
+
+    #[test]
+    fn a_held_checkin_content_edit_is_not_rebased_or_overwritten() {
+        let db = store();
+        db.save_checkin(&push("2026-11-11", Some(2), None)).unwrap();
+        let first = db.queued_checkins().unwrap().remove(0);
+        db.checkin_sent("2026-11-11", first.revision, None, Some(7))
+            .unwrap();
+        db.save_checkin(&push("2026-11-11", Some(4), None)).unwrap();
+        db.apply_checkins(
+            &[server("2026-11-11", Some(5), None)],
+            &[ServerCheckinState {
+                day: "2026-11-11".into(),
+                content_revision: Some(8),
+                mode_revision: None,
+            }],
+        )
+        .unwrap();
+        let c = db.checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(c.mood, Some(4));
+        assert!(c.pending_sync);
+        let queued = db.queued_checkins().unwrap();
+        assert_eq!(queued[0].push.base_revision, Some(7));
     }
 
     #[test]
@@ -878,7 +1037,7 @@ mod tests {
         let db = store();
         let mut row = server("2026-11-11", Some(9), Some("manic"));
         row.energy = Some(0);
-        db.apply_checkins(&[row, server("not-a-day", Some(3), None)])
+        db.apply_checkins(&[row, server("not-a-day", Some(3), None)], &[])
             .unwrap();
         let c = db.checkin("2026-11-11").unwrap().unwrap();
         assert_eq!((c.mood, c.energy, c.day_mode), (None, None, None));

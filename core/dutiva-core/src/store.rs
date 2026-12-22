@@ -36,7 +36,7 @@ pub(crate) const SQLITE_NEW_UUID: &str = "lower(
 )";
 
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 73;
+const SCHEMA_VERSION: i64 = 74;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -230,6 +230,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0072_habit_server_revisions.sql"),
     // 73 — authoritative habit-tick state server revisions for conditional writes
     include_str!("migrations/0073_habit_tick_server_revisions.sql"),
+    // 74 — independent server authority for check-in content and day modes
+    include_str!("migrations/0074_checkin_server_revisions.sql"),
 ];
 
 /// An open, unlocked database.
@@ -241,6 +243,7 @@ pub struct Store {
 const WIPE_BATCH: &str =
     "DELETE FROM accounts; DELETE FROM cash_events; DELETE FROM outbox; DELETE FROM meta;
 DELETE FROM memories; DELETE FROM memory_outbox; DELETE FROM checkins;
+DELETE FROM checkin_sync_states;
 DELETE FROM guide_lines; DELETE FROM guide_sections;
 DELETE FROM habits; DELETE FROM habit_logs;
 DELETE FROM journal_entries; DELETE FROM record_items; DELETE FROM letters;

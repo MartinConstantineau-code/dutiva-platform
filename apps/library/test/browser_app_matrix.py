@@ -26,8 +26,12 @@ from pathlib import Path
 from threading import Thread
 import unittest
 from urllib.parse import urlparse
+import sys
 
 from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tool"))
+from browser_test_support import launch_persistent_context
 
 
 def require_playwright():
@@ -266,7 +270,9 @@ class LibraryBrowserMatrixTests(unittest.TestCase):
         permissions = (
             ["clipboard-read", "clipboard-write"] if browser_name == "chromium" else []
         )
-        context = getattr(self.playwright, browser_name).launch_persistent_context(
+        context = launch_persistent_context(
+            self.playwright,
+            browser_name,
             profile.name,
             headless=True,
             locale=locale,
