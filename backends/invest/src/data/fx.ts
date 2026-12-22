@@ -120,6 +120,24 @@ export function positiveMemberDecimalText(value: string): string | null {
   return exact;
 }
 
+/** Largest positive cash entry accepted from a member/device. */
+export const MEMBER_CASH_MAX = "1000000000";
+
+/** Canonical positive cash text at the member-input boundary. Unlike a
+    fill's exact settlement decimal, one member cash entry carries at most
+    two fractional digits; the server repeats the core's anti-typo ceiling
+    rather than trusting PostgreSQL's broader numeric domain. */
+export function positiveCashAmountText(value: string): string | null {
+  const raw = value.trim();
+  if (!/^\d+(\.\d+)?$/.test(raw)) return null;
+  const fraction = raw.split(".")[1] ?? "";
+  if (fraction.length > 2) return null;
+  const exact = decimalText(raw);
+  if (exact === null) return null;
+  if (decCmp(exact, "0") <= 0 || decCmp(exact, MEMBER_CASH_MAX) > 0) return null;
+  return exact;
+}
+
 export function decAdd(a: string, b: string): string {
   return fromScaled(toScaled(a) + toScaled(b));
 }

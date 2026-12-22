@@ -177,11 +177,21 @@ try {
       process.stdout.write("loading memory consent cutover fixture\n");
       psql(cutoverFixture);
     }
+    const cashFixture = join(testsDir, "cash_amount_cutover_fixture.sql");
+    const cashVerify = join(testsDir, "cash_amount_cutover_verify.sql");
+    if (f === "0069_member_cash_amount_bounds.sql" && existsSync(cashFixture)) {
+      process.stdout.write("loading cash amount cutover fixture\n");
+      psql(cashFixture);
+    }
     process.stdout.write(`applying ${f}\n`);
     psql(join(migrationsDir, f));
     if (f === "0041_memory_consent_v2.sql" && existsSync(cutoverVerify)) {
       process.stdout.write("running memory consent cutover verification\n");
       psql(cutoverVerify);
+    }
+    if (f === "0069_member_cash_amount_bounds.sql" && existsSync(cashVerify)) {
+      process.stdout.write("running cash amount cutover verification\n");
+      psql(cashVerify);
     }
   }
 

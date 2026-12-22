@@ -2887,7 +2887,7 @@ async function reverseApplied(
         const msg = error.message ?? "";
         return {
           ok: false,
-          reason: ["invalid_kind", "amount_nonpositive", "account_not_found", "overdraft"].includes(msg)
+          reason: ["invalid_kind", "amount_nonpositive", "invalid_amount", "account_not_found", "overdraft"].includes(msg)
             ? msg
             : "ledger_write_failed",
         };

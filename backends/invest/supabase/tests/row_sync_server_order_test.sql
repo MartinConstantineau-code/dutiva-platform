@@ -277,7 +277,7 @@ begin
     'upsert',
     jsonb_build_object(
       'account_id', '66666666-aaaa-4666-8666-666666666661',
-      'amount', '100.2500',
+      'amount', '100.20',
       'cadence', 'monthly',
       'next_run_on', '2026-12-15',
       'enabled', false,
@@ -289,7 +289,7 @@ begin
    where id = '77777777-7777-4777-8777-777777777705';
   perform rlstest.expect(
     'row sync recurring preserves its exact member data',
-    amount_text = '100.2500' and enabled_flag = false,
+    amount_text = '100.20' and enabled_flag = false,
     format('%s enabled %s', amount_text, enabled_flag)
   );
 

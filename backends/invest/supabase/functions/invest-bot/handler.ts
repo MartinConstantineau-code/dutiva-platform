@@ -27,7 +27,13 @@ import {
   markBook,
   planFillSettlement,
 } from "../../../src/data/bookkeeping.ts";
-import { decCmp, decimalText, type FxRates, fxRatesFromRows } from "../../../src/data/fx.ts";
+import {
+  decCmp,
+  decimalText,
+  type FxRates,
+  fxRatesFromRows,
+  positiveCashAmountText,
+} from "../../../src/data/fx.ts";
 import { connectScan, evaluateGoals } from "../../../src/data/evaluateGoals.ts";
 import { cadenceDue, THESIS_HEAL_EVALS } from "../../../src/data/freshness.ts";
 import {
@@ -1120,6 +1126,7 @@ async function executeOrder(
 const CASH_ERRORS = new Set([
   "invalid_kind",
   "amount_nonpositive",
+  "invalid_amount",
   "account_not_found",
   "overdraft",
   "invalid_op_id",
@@ -1134,6 +1141,8 @@ async function postCashEvent(
   amount: string,
   note: string | null,
 ): Promise<{ ok: boolean; error?: string; balanceAfter?: string }> {
+  const cashAmount = positiveCashAmountText(amount);
+  if (cashAmount === null) return { ok: false, error: "invalid_amount" };
   /* Balance delta and ledger row land in one statement under the account
      row lock — no read-modify-write, so concurrent posts can't clobber
      each other and the ledger can't diverge from the balance. */
@@ -1141,7 +1150,7 @@ async function postCashEvent(
     p_user: userId,
     p_account: accountId,
     p_kind: kind,
-    p_amount: amount,
+    p_amount: cashAmount,
     p_note: note,
   });
   if (error) {
@@ -1162,11 +1171,13 @@ async function postCashEventOnce(
   body: Record<string, unknown>,
   opId: string,
 ): Promise<Response> {
+  const cashAmount = positiveCashAmountText(String(body.amount ?? ""));
+  if (cashAmount === null) return json({ error: "invalid_amount" }, 400);
   const { data, error } = await sb.rpc("invest_post_cash_once_exact", {
     p_user: userId,
     p_account: String(body.accountId ?? ""),
     p_kind: String(body.kind ?? "deposit"),
-    p_amount: String(body.amount ?? ""),
+    p_amount: cashAmount,
     p_note: (body.note as string | undefined) ?? null,
     p_op: opId,
   });
@@ -2197,10 +2208,12 @@ export async function applySuggestion(
       if (!accountId || !amount || !["weekly", "monthly"].includes(cadence)) {
         return { ok: false, error: "incomplete_recurring" };
       }
+      const cashAmount = positiveCashAmountText(amount);
+      if (cashAmount === null) return { ok: false, error: "invalid_amount" };
       const { error } = await sb.from("invest_recurring_contributions").insert({
         user_id: userId,
         account_id: accountId,
-        amount,
+        amount: cashAmount,
         cadence,
         next_run_on: String(payload.nextRunOn ?? new Date().toISOString().slice(0, 10)),
         anchor_day: Number(

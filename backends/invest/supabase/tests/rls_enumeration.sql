@@ -204,6 +204,11 @@ values ('aaaaaaaa-9999-4999-8999-999999999999',
         '11111111-1111-4111-8111-111111111111', 'Delete probe', 'paper', 'CAD', 0)
 on conflict (id) do nothing;
 
+insert into public.invest_accounts (id, user_id, name, kind, base_currency, cash_balance)
+values ('aaaaaaaa-7777-4777-8777-777777777777',
+        '11111111-1111-4111-8111-111111111111', 'Cash boundary probe', 'paper', 'CAD', 0)
+on conflict (id) do nothing;
+
 insert into public.invest_recurring_contributions (id, user_id, account_id, amount, cadence, next_run_on)
 values ('12121212-1111-4111-8111-111111111111',
         '11111111-1111-4111-8111-111111111111',
@@ -537,6 +542,117 @@ begin
       'aaaaaaaa-9999-4999-8999-999999999999',
       'deposit', 11, 'idempotent', 'abababab-1111-4111-8111-111111111111')$t$);
 
+  select public.invest_post_cash(
+    '11111111-1111-4111-8111-111111111111',
+    'aaaaaaaa-7777-4777-8777-777777777777',
+    'deposit', 1000000000, 'cash-boundary') into cash;
+  perform rlstest.expect('cash rpc accepts the exact member cash ceiling',
+    cash = 1000000000, cash::text);
+  select public.invest_post_cash(
+    '11111111-1111-4111-8111-111111111111',
+    'aaaaaaaa-7777-4777-8777-777777777777',
+    'deposit', 0.01, 'cash-precision-boundary') into cash;
+  perform rlstest.expect('cash rpc accepts the exact cent precision boundary',
+    cash = 1000000000.01, cash::text);
+
+  perform rlstest.expect_err('cash rpc refuses amount above the member boundary',
+    $t$select public.invest_post_cash(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777',
+      'deposit', 1000000000.01, 'cash-over-max')$t$,
+    'invalid_amount');
+  perform rlstest.expect_err('cash rpc refuses fractional cash past cents',
+    $t$select public.invest_post_cash(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777',
+      'deposit', 1.001, 'cash-over-precision')$t$,
+    'invalid_amount');
+  perform rlstest.expect_err('cash rpc refuses excess fractional text even when zero',
+    $t$select public.invest_post_cash(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777',
+      'deposit', 1.230, 'cash-trailing-precision')$t$,
+    'invalid_amount');
+  perform rlstest.expect_err('cash rpc refuses infinite cash',
+    $t$select public.invest_post_cash(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777',
+      'deposit', 'Infinity', 'cash-infinite')$t$,
+    'invalid_amount');
+  perform rlstest.expect_err('cash rpc refuses not-a-number cash',
+    $t$select public.invest_post_cash(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777',
+      'deposit', 'NaN', 'cash-nan')$t$,
+    'invalid_amount');
+  perform rlstest.expect_err('cash rpc keeps zero cash on its stable refusal',
+    $t$select public.invest_post_cash(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777',
+      'deposit', 0, 'cash-zero')$t$,
+    'amount_nonpositive');
+  perform rlstest.expect_err('cash exact retry repeats the member boundary',
+    $t$select * from public.invest_post_cash_once_exact(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777',
+      'deposit', 1000000000.01, 'cash-once-over-max',
+      'abababab-7777-4777-8777-777777777777')$t$,
+    'invalid_amount');
+  select cash_balance into cash from public.invest_accounts
+    where id = 'aaaaaaaa-7777-4777-8777-777777777777';
+  perform rlstest.expect('refused cash probes write no balance movement',
+    cash = 1000000000.01, cash::text);
+
+  insert into public.invest_recurring_contributions
+    (id, user_id, account_id, amount, cadence, next_run_on)
+  values
+    ('12121212-7777-4777-8777-777777777777',
+     '11111111-1111-4111-8111-111111111111',
+     'aaaaaaaa-7777-4777-8777-777777777777', 1000000000, 'monthly', '2026-12-01'),
+    ('12121212-7778-4778-8778-777777777778',
+     '11111111-1111-4111-8111-111111111111',
+     'aaaaaaaa-7777-4777-8777-777777777777', 0.01, 'weekly', '2026-12-01');
+  select count(*) into n from public.invest_recurring_contributions
+    where id in ('12121212-7777-4777-8777-777777777777',
+                 '12121212-7778-4778-8778-777777777778');
+  perform rlstest.expect('recurring accepts exact magnitude and cent boundaries', n = 2, n::text);
+  perform rlstest.expect_err('recurring refuses amount above the member boundary',
+    $t$insert into public.invest_recurring_contributions
+      (user_id, account_id, amount, cadence, next_run_on)
+    values ('11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', 1000000000.01, 'monthly', '2026-12-01')$t$,
+    '23514');
+  perform rlstest.expect_err('recurring refuses fractional cash past cents',
+    $t$insert into public.invest_recurring_contributions
+      (user_id, account_id, amount, cadence, next_run_on)
+    values ('11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', 1.001, 'monthly', '2026-12-01')$t$,
+    '23514');
+  perform rlstest.expect_err('recurring refuses excess fractional text even when zero',
+    $t$insert into public.invest_recurring_contributions
+      (user_id, account_id, amount, cadence, next_run_on)
+    values ('11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', 1.230, 'monthly', '2026-12-01')$t$,
+    '23514');
+  perform rlstest.expect_err('recurring refuses zero cash',
+    $t$insert into public.invest_recurring_contributions
+      (user_id, account_id, amount, cadence, next_run_on)
+    values ('11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', 0, 'monthly', '2026-12-01')$t$,
+    '23514');
+  perform rlstest.expect_err('recurring refuses infinite cash',
+    $t$insert into public.invest_recurring_contributions
+      (user_id, account_id, amount, cadence, next_run_on)
+    values ('11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', 'Infinity', 'monthly', '2026-12-01')$t$,
+    '23514');
+  perform rlstest.expect_err('recurring refuses not-a-number cash',
+    $t$insert into public.invest_recurring_contributions
+      (user_id, account_id, amount, cadence, next_run_on)
+    values ('11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', 'NaN', 'monthly', '2026-12-01')$t$,
+    '23514');
+
   perform public.invest_mark_book(
     '11111111-1111-4111-8111-111111111111', 12.34, 'CAD', '2026-12-02');
   perform public.invest_mark_book(
@@ -767,6 +883,17 @@ begin
   get diagnostics n = row_count;
   perform rlstest.expect('member delete touches only own rows', n = 0, format('%s rows', n));
 end $$;
+reset role;
+
+set role authenticated;
+select set_config('request.jwt.claims',
+  '{"role":"authenticated","sub":"11111111-1111-4111-8111-111111111111"}', false);
+select rlstest.expect_err('member direct recurring write repeats the cash precision boundary',
+  $t$insert into public.invest_recurring_contributions
+    (user_id, account_id, amount, cadence, next_run_on)
+  values ('11111111-1111-4111-8111-111111111111',
+    'aaaaaaaa-7777-4777-8777-777777777777', 1.001, 'monthly', '2026-12-01')$t$,
+  '23514');
 reset role;
 
 -- ---------- 6. ledger tables are read-only to clients --------------------------

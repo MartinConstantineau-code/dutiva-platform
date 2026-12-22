@@ -1080,6 +1080,17 @@ repo owns only the client contract. The feed-specific rules are:
   fixed-precision client cannot represent. Refusals stay stable as
   `invalid_quantity`, `invalid_price`, `invalid_ratio` or
   `invalid_settlement`.
+  Member cash entries have the narrower cash contract: positive, at most
+  1,000,000,000 and at most two fractional digits, including trailing zeros
+  past cents. `record-cash` and assistant-created recurring contributions
+  repeat that boundary before ledger arithmetic or row insertion. Migration
+  `0069_member_cash_amount_bounds` repeats it inside `invest_post_cash` and
+  `invest_post_cash_once`, and constrains direct recurring-contribution row
+  writes. Existing rows whose extra fractional digits are only zeros are
+  canonicalized without changing value; truly invalid rows fail validation
+  closed rather than being repaired by inference. Refusals stay stable as
+  `invalid_amount`, while zero and negative postings keep their existing
+  `amount_nonpositive` code.
 - **Refusals carry a stable code** in `error` (edge functions) or
   `error_code` (GoTrue). The app turns codes into sentences
   ([Invest app](Invest-App.md#failures-into-words)).
