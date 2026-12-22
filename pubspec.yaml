@@ -21,6 +21,7 @@ workspace:
   - packages/dutiva_carry
   - packages/dutiva_device_ai
   - packages/dutiva_files
+  - packages/dutiva_vault
   - packages/dutiva_voice
   - packages/dutiva_mira
   - packages/dutiva_web

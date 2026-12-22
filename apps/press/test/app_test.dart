@@ -187,6 +187,48 @@ void main() {
     expect(find.byKey(const ValueKey('start-fresh')), findsOneWidget);
   });
 
+  testWidgets('an unreadable device copy offers a confirmed fresh start', (tester) async {
+    var resets = 0;
+    final boot = Future<Workspace>.error(
+      const Failure(kind: FailureKind.storeLocked, code: 'wrong_key'),
+    )..ignore();
+    await tester.pumpWidget(
+      PressApp(boot: boot, prefs: Prefs(), resetDeviceCopy: () async => resets++),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.deviceCopyNotOpened.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('start-fresh-device')));
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.startFreshDeviceBody.en), findsOneWidget);
+    await tester.tap(find.text(FrameText.cancel.en));
+    await tester.pumpAndSettle();
+    expect(resets, 0);
+
+    await tester.tap(find.byKey(const ValueKey('start-fresh-device')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(FrameText.startFreshDevice.en).last);
+    await tester.pumpAndSettle();
+    expect(resets, 1);
+  });
+
+  testWidgets('an unreadable device copy offers a fresh start in French', (tester) async {
+    final boot = Future<Workspace>.error(
+      const Failure(kind: FailureKind.storeLocked, code: 'wrong_key'),
+    )..ignore();
+    await tester.pumpWidget(
+      PressApp(
+        boot: boot,
+        prefs: Prefs(locale: supportedLocales.last),
+        resetDeviceCopy: () async {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.deviceCopyNotOpened.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsOneWidget);
+  });
+
   testWidgets('an unsupported browser setup never offers a fresh start', (tester) async {
     final boot = Future<Workspace>.error(const WebVaultUnsupportedFailure())..ignore();
     await tester.pumpWidget(PressApp(boot: boot, prefs: Prefs()));

@@ -33,6 +33,8 @@ dependencies:
     path: ../../packages/dutiva_files
   dutiva_l10n:
     path: ../../packages/dutiva_l10n
+  dutiva_vault:
+    path: ../../packages/dutiva_vault
   # The browser's copy of the candidate's records (ADR-0008): window lock,
   # OPFS bytes, WebCrypto-wrapped key, shared with the other apps.
   dutiva_web:

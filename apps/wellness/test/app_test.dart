@@ -20,6 +20,7 @@ import 'package:dutiva_wellness/main.dart';
 import 'package:dutiva_web/web_vault.dart' show WebVaultOpenFailure, WebVaultUnsupportedFailure;
 import 'package:dutiva_wellness/mira_screen.dart';
 import 'package:dutiva_wellness/record_screen.dart';
+import 'package:dutiva_wellness/restart.dart';
 import 'package:dutiva_wellness/review_desk.dart';
 import 'package:dutiva_wellness/settings.dart';
 import 'package:dutiva_wellness/strings.dart';
@@ -243,6 +244,84 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(FrameText.browserCopyNotOpened.fr), findsOneWidget);
     expect(find.byKey(const ValueKey('start-fresh')), findsOneWidget);
+  });
+
+  testWidgets('an unreadable device copy offers a confirmed fresh start', (tester) async {
+    var quarantines = 0;
+    final boot = Future<Vault>.error(
+      const Failure(kind: FailureKind.storeLocked, code: 'wrong_key'),
+    )..ignore();
+    await tester.pumpWidget(
+      WellnessApp(
+        boot: boot,
+        prefs: Prefs(themeMode: ThemeMode.light, language: 'en', write: (_, _) async {}),
+        quarantineDeviceCopy: () async => quarantines++,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.deviceCopyNotOpened.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('start-fresh-device')));
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.startFreshDeviceBody.en), findsOneWidget);
+    await tester.tap(find.text(FrameText.cancel.en));
+    await tester.pumpAndSettle();
+    expect(quarantines, 0);
+
+    await tester.tap(find.byKey(const ValueKey('start-fresh-device')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(FrameText.startFreshDevice.en).last);
+    await tester.pumpAndSettle();
+    expect(quarantines, 1);
+  });
+
+  testWidgets('confirmed native recovery restarts the Wellness boot', (tester) async {
+    var boots = 0;
+    var quarantines = 0;
+    Future<Vault> boot() {
+      boots += 1;
+      if (boots == 1) {
+        return Future<Vault>.error(const Failure(kind: FailureKind.storeLocked, code: 'wrong_key'))
+          ..ignore();
+      }
+      return Future<Vault>.error(StateError('reboot reached'))..ignore();
+    }
+
+    await tester.pumpWidget(
+      RestartHost(
+        builder: () => WellnessApp(
+          boot: boot(),
+          prefs: Prefs(themeMode: ThemeMode.light, language: 'en', write: (_, _) async {}),
+          quarantineDeviceCopy: () async => quarantines++,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('start-fresh-device')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(FrameText.startFreshDevice.en).last);
+    await tester.pumpAndSettle();
+    expect((quarantines, boots), (1, 2));
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsNothing);
+  });
+
+  testWidgets('an unreadable device copy offers a fresh start in French', (tester) async {
+    final boot = Future<Vault>.error(
+      const Failure(kind: FailureKind.storeLocked, code: 'wrong_key'),
+    )..ignore();
+    await tester.pumpWidget(
+      WellnessApp(
+        boot: boot,
+        prefs: Prefs(themeMode: ThemeMode.light, language: 'fr', write: (_, _) async {}),
+        quarantineDeviceCopy: () async {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.deviceCopyNotOpened.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsOneWidget);
   });
 
   testWidgets('an unsupported browser setup never offers a fresh start', (tester) async {

@@ -29,6 +29,10 @@ ACCEPTANCE_CONTRACTS = (
     'python3 tool/test_acceptance_index.py',
 )
 
+def without_comment_lines(source: str) -> str:
+    return '\n'.join(line for line in source.splitlines() if not line.strip().startswith('//'))
+
+
 DART_CONTRACTS = (
     'dart tool/check_docs.dart',
     'dart tool/gen_tokens.dart --check',
@@ -852,6 +856,73 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('("Pacific/Pago_Pago", False)', harness)
         self.assertIn('/rest/v1/rpc/invest_realized_fills_export', harness)
         self.assertIn('does not carry the fixture port compiled into this harness', harness)
+
+    def test_native_device_vault_recovery_is_wired_in_every_product(self):
+        root_pubspec = (ROOT / 'pubspec.yaml').read_text()
+        self.assertIn('  - packages/dutiva_vault\n', root_pubspec)
+        vault_io = (ROOT / 'packages' / 'dutiva_vault' / 'lib' / 'src' / 'device_vault_io.dart').read_text()
+        self.assertIn('createOwnerOnlyDirectoryExclusive(targetDir)', vault_io)
+        self.assertIn("'$path-wal', '$path-shm', '$path-journal'", vault_io)
+        self.assertIn('.rename(', vault_io)
+        self.assertNotIn('.delete(', vault_io)
+        scope = without_comment_lines((ROOT / 'packages' / 'dutiva_vault' / 'lib' / 'src' / 'device_vault_scope.dart').read_text())
+        reset = scope[scope.index('Future<void> _reset() async {'):]
+        self.assertLess(reset.index('await widget.quarantine();'), reset.index('_boot = widget.boot();'))
+        frame = (ROOT / 'packages' / 'dutiva_l10n' / 'lib' / 'src' / 'frame.dart').read_text()
+        for symbol in (
+            'deviceCopyNotOpened',
+            'startFreshDevice',
+            'startFreshDeviceBody',
+            'startFreshDeviceFailed',
+        ):
+            self.assertIn(symbol, frame)
+
+        simple = {
+            'careers': 'careers.db',
+            'hr': 'hr.db',
+            'press': 'press.db',
+            'ops': 'ops.db',
+            'sentinel': 'sentinel.db',
+        }
+        for app, db in simple.items():
+            pubspec = (ROOT / 'apps' / app / 'pubspec.yaml').read_text()
+            main = (ROOT / 'apps' / app / 'lib' / 'main.dart').read_text()
+            app_dart = (ROOT / 'apps' / app / 'lib' / 'app.dart').read_text()
+            test = (ROOT / 'apps' / app / 'test' / 'app_test.dart').read_text()
+            self.assertIn('dutiva_vault:', pubspec)
+            self.assertIn('DeviceVaultRecoveryScope<Workspace>', main)
+            self.assertIn(f"deviceVaultPath('{db}')", main)
+            self.assertIn('resetDeviceCopy: kIsWeb ? null : resetDeviceCopy', main)
+            self.assertIn(
+                'Failure(kind: FailureKind.storeLocked) when widget.resetDeviceCopy != null',
+                app_dart,
+            )
+            self.assertIn('DeviceVaultRecoveryButton(reset: widget.resetDeviceCopy!)', app_dart)
+            self.assertIn('an unreadable device copy offers a confirmed fresh start', test)
+            self.assertIn('an unreadable device copy offers a fresh start in French', test)
+
+        for app in ('library', 'wellness', 'invest'):
+            pubspec = (ROOT / 'apps' / app / 'pubspec.yaml').read_text()
+            main = (ROOT / 'apps' / app / 'lib' / 'main.dart').read_text()
+            test = (ROOT / 'apps' / app / 'test' / 'app_test.dart').read_text()
+            self.assertIn('dutiva_vault:', pubspec)
+            self.assertIn('quarantineNativeVault(', main)
+            self.assertIn('an unreadable device copy offers a confirmed fresh start', test)
+            self.assertIn('an unreadable device copy offers a fresh start in French', test)
+
+        library_app = (ROOT / 'apps' / 'library' / 'lib' / 'app.dart').read_text()
+        self.assertIn(
+            'when widget.quarantineDeviceCopy != null && widget.reboot != null',
+            library_app,
+        )
+        self.assertIn('DeviceVaultRecoveryButton(reset: _resetDeviceCopy)', library_app)
+        self.assertIn('_bootFuture.value = reboot();', library_app)
+        wellness_main = without_comment_lines((ROOT / 'apps' / 'wellness' / 'lib' / 'main.dart').read_text())
+        self.assertIn('AppRestart.maybeOf(context)?.call();', wellness_main)
+        self.assertIn('vaultFileName(server.own)', wellness_main)
+        invest_main = (ROOT / 'apps' / 'invest' / 'lib' / 'main.dart').read_text()
+        self.assertIn('DeviceVaultRecoveryScope<Book>', invest_main)
+        self.assertIn('resetNativeDeviceCopy: kIsWeb ? null : resetNativeDeviceCopy', invest_main)
 
     def test_dependency_security_gate_cannot_be_skipped(self):
         gates = (ROOT / 'tool' / 'gates.sh').read_text()

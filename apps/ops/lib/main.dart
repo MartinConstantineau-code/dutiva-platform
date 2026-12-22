@@ -8,6 +8,7 @@ import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_design/wheel_glide.dart';
 import 'package:dutiva_bridge/ops.dart';
 import 'package:dutiva_design/hr.dart' show registerHrFontLicenses;
+import 'package:dutiva_vault/dutiva_vault.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -70,7 +71,14 @@ Future<void> main() async {
   // The look while the app is closed, scheduled where the member turned it on.
   await initBackgroundLook(backgroundLookDispatcher, looks: true, app: 'ops', task: 'ops.look');
   GlideBinding.appReducedMotion = () => prefs.access.reduceMotion;
-  runApp(OpsApp(boot: _boot(link), prefs: prefs));
+  runApp(
+    DeviceVaultRecoveryScope<Workspace>(
+      boot: () => _boot(link),
+      quarantine: () async => quarantineNativeVault(await deviceVaultPath('ops.db')),
+      builder: (boot, resetDeviceCopy) =>
+          OpsApp(boot: boot, prefs: prefs, resetDeviceCopy: kIsWeb ? null : resetDeviceCopy),
+    ),
+  );
 }
 
 /// Opens the encrypted copy of the records. The 32-byte key is made once per

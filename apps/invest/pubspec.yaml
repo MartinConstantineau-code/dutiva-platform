@@ -33,6 +33,8 @@ dependencies:
     path: ../../packages/dutiva_device_ai
   dutiva_l10n:
     path: ../../packages/dutiva_l10n
+  dutiva_vault:
+    path: ../../packages/dutiva_vault
   dutiva_web:
     path: ../../packages/dutiva_web
   flutter:

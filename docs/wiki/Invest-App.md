@@ -90,7 +90,9 @@ unsupported-setup explanation and has no destructive action. A browser vault
 opening failure instead uses the shared browser-specific explanation and
 offers "Start fresh on this browser", behind a destructive confirmation; it
 forgets the browser vault and reloads, so entries not yet synced never reach
-the server.
+the server. A native `StoreLocked` open failure instead offers the confirmed
+"Start fresh on this device" quarantine/reboot recovery documented in
+[Store and encryption](Store-and-Encryption.md#native-unreadable-copy-recovery).
 
 ## `CorePort` and `Book`
 

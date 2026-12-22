@@ -73,6 +73,24 @@ void main() {
     expect(await File(path).readAsString(), 'original');
   });
 
+  test('exclusive directory creation reports an existing directory without replacing it', () async {
+    final dir = await Directory.systemTemp.createTemp('dutiva-files-');
+    addTearDown(() => dir.delete(recursive: true));
+    final path = '${dir.path}/exclusive';
+
+    expect(await createOwnerOnlyDirectoryExclusive(path), isTrue);
+    expect(await createOwnerOnlyDirectoryExclusive(path), isFalse);
+    if (posixMode(path) case final mode?) expect(mode, 0x1c0);
+
+    final file = File('${dir.path}/occupied');
+    await file.writeAsBytes([1]);
+    await expectLater(
+      createOwnerOnlyDirectoryExclusive(file.path),
+      throwsA(isA<OwnerOnlyFileFailure>()),
+    );
+    expect(await file.readAsBytes(), [1]);
+  });
+
   test('directory creation is owner-only and a final link fails closed', () async {
     if (!Platform.isLinux && !Platform.isMacOS) return;
     final dir = await Directory.systemTemp.createTemp('dutiva-files-');

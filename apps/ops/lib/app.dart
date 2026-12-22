@@ -14,6 +14,7 @@ import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/ops.dart';
 import 'package:flutter/services.dart';
+import 'package:dutiva_vault/dutiva_vault.dart';
 import 'package:dutiva_web/browser_bar.dart';
 import 'package:dutiva_web/web_vault.dart'
     show
@@ -25,6 +26,7 @@ import 'package:dutiva_web/web_vault.dart'
         takeOverVault;
 import 'package:material_ui/material_ui.dart';
 
+import 'core_port.dart' show Failure, FailureKind;
 import 'shell.dart';
 import 'sign_in.dart';
 import 'ui.dart';
@@ -102,7 +104,13 @@ class NotConfigured implements Exception {
 }
 
 class OpsApp extends StatefulWidget {
-  const OpsApp({super.key, required this.boot, required this.prefs, this.places});
+  const OpsApp({
+    super.key,
+    required this.boot,
+    required this.prefs,
+    this.places,
+    this.resetDeviceCopy,
+  });
 
   /// The records, once the core is open.
   final Future<Workspace> boot;
@@ -111,6 +119,10 @@ class OpsApp extends StatefulWidget {
   /// Where the person is, in the browser's address bar and tab title; a
   /// test may hand in its own.
   final Places? places;
+
+  /// Complete confirmed recovery for this device's unreadable encrypted copy.
+  /// Null in the browser and in tests that do not exercise native recovery.
+  final Future<void> Function()? resetDeviceCopy;
 
   @override
   State<OpsApp> createState() => _OpsAppState();
@@ -230,6 +242,10 @@ class _OpsAppState extends State<OpsApp> {
           WebVaultOpenFailure(:final vaultName) => _Message(
             FrameText.browserCopyNotOpened,
             recovery: VaultRecoveryButton(vaultName: vaultName),
+          ),
+          Failure(kind: FailureKind.storeLocked) when widget.resetDeviceCopy != null => _Message(
+            FrameText.deviceCopyNotOpened,
+            recovery: DeviceVaultRecoveryButton(reset: widget.resetDeviceCopy!),
           ),
           _ => const _Message(OpsCommon.storeError),
         };

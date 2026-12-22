@@ -13,6 +13,7 @@ import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/library.dart';
+import 'package:dutiva_vault/dutiva_vault.dart';
 import 'package:dutiva_web/browser_bar.dart';
 import 'package:dutiva_web/web_vault.dart'
     show
@@ -116,6 +117,7 @@ class LibraryApp extends StatefulWidget {
     required this.prefs,
     this.reboot,
     this.writeLibraryKey,
+    this.quarantineDeviceCopy,
     this.web = false,
     this.hosted = false,
     this.places,
@@ -129,6 +131,10 @@ class LibraryApp extends StatefulWidget {
 
   /// Writes a recovered library key to the platform's key store.
   final Future<void> Function(Uint8List key)? writeLibraryKey;
+
+  /// Moves this device's unreadable encrypted shelf copy aside, without
+  /// deleting it. Null in the browser and in tests outside native recovery.
+  final Future<void> Function()? quarantineDeviceCopy;
   final Prefs prefs;
 
   /// In a browser: the key's notice adds the browser's limits.
@@ -153,6 +159,15 @@ class _LibraryAppState extends State<LibraryApp> {
   Prefs get prefs => widget.prefs;
   bool get web => widget.web;
   bool get hosted => widget.hosted;
+
+  Future<void> _resetDeviceCopy() async {
+    final quarantine = widget.quarantineDeviceCopy;
+    final reboot = widget.reboot;
+    if (quarantine == null || reboot == null) return;
+    await quarantine();
+    if (!mounted) return;
+    _bootFuture.value = reboot();
+  }
 
   Future<void> _recoverKey(BuildContext context) async {
     final write = widget.writeLibraryKey;
@@ -266,6 +281,12 @@ class _LibraryAppState extends State<LibraryApp> {
               FrameText.browserCopyNotOpened,
               recovery: VaultRecoveryButton(vaultName: vaultName),
             ),
+            Failure(kind: FailureKind.storeLocked)
+                when widget.quarantineDeviceCopy != null && widget.reboot != null =>
+              _Message(
+                FrameText.deviceCopyNotOpened,
+                recovery: DeviceVaultRecoveryButton(reset: _resetDeviceCopy),
+              ),
             _ => const _Message(LibraryCommon.storeError),
           };
         }

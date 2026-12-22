@@ -46,6 +46,30 @@ Future<void> makeFileOwnerOnly(String path) async {
   if ((tightened.mode & 0x1ff) != 0x180) throw const OwnerOnlyFileFailure();
 }
 
+/// Creates [path] as an owner-only directory only when no filesystem object
+/// already holds that exact name. Returns false when a directory was already
+/// there; a non-directory occupant or creation failure fails closed. The
+/// creation itself is the atomic race boundary.
+Future<bool> createOwnerOnlyDirectoryExclusive(String path) async {
+  if (_posixDesktop) {
+    if (_modeCall(_mkdirPosix, path, 0x1c0) == 0) {
+      await makeDirectoryOwnerOnly(path);
+      return true;
+    }
+    final type = await FileSystemEntity.type(path, followLinks: false);
+    if (type == FileSystemEntityType.directory) return false;
+    throw const OwnerOnlyFileFailure();
+  }
+  try {
+    await Directory(path).create();
+    return true;
+  } on FileSystemException {
+    final type = await FileSystemEntity.type(path, followLinks: false);
+    if (type == FileSystemEntityType.directory) return false;
+    throw const OwnerOnlyFileFailure();
+  }
+}
+
 /// Creates a directory owner-only where the platform supports it, or verifies
 /// and tightens one already there. A final-component link or non-directory
 /// fails closed: it must never redirect plaintext into another directory.

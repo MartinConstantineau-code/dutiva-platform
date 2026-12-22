@@ -59,6 +59,30 @@ abstract final class FrameText {
     'Starting fresh did not finish. Try again. If it still does not work, use another browser or device and keep anything you cannot lose.',
     'Repartir à neuf n’a pas abouti. Réessayez. Si cela ne fonctionne toujours pas, utilisez un autre navigateur ou appareil et conservez ce que vous ne pouvez pas perdre.',
   );
+
+  /// The device's encrypted copy could not open; recovery is a choice.
+  // [FR self-authored]
+  static const deviceCopyNotOpened = Msg(
+    'This device’s encrypted copy couldn’t be opened. If restarting the app doesn’t open it, you can start fresh. Anything not yet sent to the server, or kept only on this device, will not be in the new copy.',
+    'La copie chiffrée de cet appareil n’a pas pu être ouverte. Si le redémarrage de l’application ne l’ouvre pas, vous pouvez repartir à neuf. Tout ce qui n’a pas encore été envoyé au serveur, ou qui est conservé seulement sur cet appareil, ne sera pas dans la nouvelle copie.',
+  );
+
+  /// Confirmed recovery when the device's encrypted copy cannot open.
+  // [FR self-authored]
+  static const startFreshDevice = Msg(
+    'Start fresh on this device',
+    'Repartir à neuf sur cet appareil',
+  );
+  // [FR self-authored]
+  static const startFreshDeviceBody = Msg(
+    'Starting fresh moves aside only this device’s unreadable encrypted copy and opens a new empty copy. Anything that has not reached the product’s server, or is kept only on this device, will not be in the new copy. The moved copy stays on this device; the app does not open it again.',
+    'Repartir à neuf met de côté seulement la copie chiffrée illisible de cet appareil et ouvre une nouvelle copie vide. Tout ce qui n’a pas atteint le serveur du produit, ou qui est conservé seulement sur cet appareil, ne sera pas dans la nouvelle copie. La copie mise de côté reste sur cet appareil; l’application ne l’ouvre plus.',
+  );
+  // [FR self-authored]
+  static const startFreshDeviceFailed = Msg(
+    'Starting fresh did not finish. Try again. If it still does not work, do not remove the app or its data if anything on this device cannot be lost.',
+    'Repartir à neuf n’a pas abouti. Réessayez. Si cela ne fonctionne toujours pas, ne supprimez ni l’application ni ses données si vous ne pouvez pas perdre ce qui se trouve sur cet appareil.',
+  );
   // [FR self-authored]
   static const cancel = Msg('Cancel', 'Annuler');
 

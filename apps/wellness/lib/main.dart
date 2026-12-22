@@ -8,6 +8,7 @@ import 'background_sync.dart';
 import 'bubble_view.dart';
 
 import 'package:dutiva_device_ai/dutiva_device_ai.dart' show PlatformDeviceAi, embeddingModels;
+import 'package:dutiva_vault/dutiva_vault.dart';
 import 'package:dutiva_web/browser_bar.dart';
 import 'package:dutiva_web/web_vault.dart'
     show VaultRecoveryButton, VaultSaveWarning, WebVaultOpenFailure, WebVaultUnsupportedFailure;
@@ -130,6 +131,16 @@ Future<void> main() async {
   );
   // The look while the app is closed, scheduled where the member turned it on.
   await initBackgroundLook(backgroundSyncDispatcher);
+  Future<void> quarantineDeviceCopy() async {
+    final server = serverFor(
+      savedUrl: prefs.ownServer?.url,
+      savedKey: prefs.ownServer?.key,
+      defaultUrl: _supabaseUrl,
+      defaultKey: _anonKey,
+    );
+    await quarantineNativeVault(await deviceVaultPath(vaultFileName(server.own)));
+  }
+
   // Switching servers (ADR-0012) opens the app again from a new boot. The
   // vault on the old server is closed first: nothing of it (a held turn's
   // retry, a sync, Mira's timers) runs on against the server left behind.
@@ -142,6 +153,7 @@ Future<void> main() async {
         boot: current = _boot(prefs),
         prefs: prefs,
         address: kIsWeb ? Uri.base : null,
+        quarantineDeviceCopy: kIsWeb ? null : quarantineDeviceCopy,
       ),
     ),
   );
@@ -277,6 +289,7 @@ class WellnessApp extends StatefulWidget {
     this.unlock = deviceUnlock,
     this.address,
     this.places,
+    this.quarantineDeviceCopy,
   });
 
   /// Where the member is, in the browser's address bar and tab title; a
@@ -291,6 +304,10 @@ class WellnessApp extends StatefulWidget {
 
   /// How the app lock asks the device (a fake in tests).
   final Unlocker unlock;
+
+  /// Moves this device's unreadable encrypted copy aside, without deleting
+  /// it. Null in the browser and in tests outside native recovery.
+  final Future<void> Function()? quarantineDeviceCopy;
 
   /// The clock, for tests.
   final DateTime Function()? now;
@@ -385,7 +402,7 @@ class _WellnessAppState extends State<WellnessApp> {
       if (snap.hasError) {
         // The failure's type and message only: never keys or memories.
         debugPrint('wellness: startup failed: ${snap.error.runtimeType}: ${snap.error}');
-        return _BootError(error: snap.error!);
+        return _BootError(error: snap.error!, quarantineDeviceCopy: widget.quarantineDeviceCopy);
       }
       if (!snap.hasData) return const _Opening();
       return _Root(vault: snap.data!, now: widget.now, address: widget.address, places: _places);
@@ -601,8 +618,15 @@ class _OpeningState extends State<_Opening> {
 }
 
 class _BootError extends StatelessWidget {
-  const _BootError({required this.error});
+  const _BootError({required this.error, this.quarantineDeviceCopy});
   final Object error;
+  final Future<void> Function()? quarantineDeviceCopy;
+
+  Future<void> _resetDeviceCopy(BuildContext context) async {
+    await quarantineDeviceCopy!();
+    if (!context.mounted) return;
+    AppRestart.maybeOf(context)?.call();
+  }
 
   String? get vaultName => switch (error) {
     WebVaultOpenFailure(:final vaultName) => vaultName,
@@ -616,6 +640,8 @@ class _BootError extends StatelessWidget {
       VaultOpenElsewhere() => S.errOpenElsewhere,
       WebVaultUnsupportedFailure() => FrameText.browserCopyUnsupported,
       WebVaultOpenFailure() => FrameText.browserCopyNotOpened,
+      Failure(kind: FailureKind.storeLocked) when quarantineDeviceCopy != null =>
+        FrameText.deviceCopyNotOpened,
       Failure f => failureMessage(f),
       _ => S.errStore,
     };
@@ -634,6 +660,11 @@ class _BootError extends StatelessWidget {
                     error is! VaultOpenElsewhere) ...[
                   const SizedBox(height: WellnessSpace.xl),
                   VaultRecoveryButton(vaultName: vaultName!),
+                ],
+                if (error case Failure(kind: FailureKind.storeLocked)
+                    when quarantineDeviceCopy != null) ...[
+                  const SizedBox(height: WellnessSpace.xl),
+                  DeviceVaultRecoveryButton(reset: () => _resetDeviceCopy(context)),
                 ],
               ],
             ),

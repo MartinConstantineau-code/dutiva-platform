@@ -38,6 +38,8 @@ dependencies:
   # Mira's figure: drawn and animated in code (C1 of docs/plans/mira-avatar.md).
   dutiva_mira:
     path: ../../packages/dutiva_mira
+  dutiva_vault:
+    path: ../../packages/dutiva_vault
   dutiva_web:
     path: ../../packages/dutiva_web
   dutiva_voice:

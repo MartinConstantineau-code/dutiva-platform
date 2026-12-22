@@ -13,6 +13,8 @@ Never _unavailable() => throw UnsupportedError('files are unavailable in this br
 
 Future<void> makeFileOwnerOnly(String path) async => _unavailable();
 
+Future<bool> createOwnerOnlyDirectoryExclusive(String path) async => _unavailable();
+
 Future<void> createOwnerOnlyDirectory(String path) async => _unavailable();
 
 Future<void> makeDirectoryOwnerOnly(String path) async => _unavailable();

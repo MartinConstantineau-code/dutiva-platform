@@ -1288,6 +1288,51 @@ void main() {
     expect(find.byKey(const ValueKey('start-fresh')), findsOneWidget);
   });
 
+  testWidgets('an unreadable device copy offers a confirmed fresh start', (tester) async {
+    var quarantines = 0;
+    var reboots = 0;
+    final boot = Future<Workspace>.error(
+      const Failure(kind: FailureKind.storeLocked, code: 'wrong_key'),
+    )..ignore();
+    await tester.pumpWidget(
+      LibraryApp(
+        boot: boot,
+        prefs: Prefs(),
+        reboot: () {
+          reboots++;
+          return Future<Workspace>.error(StateError('test reboot stops here'))..ignore();
+        },
+        quarantineDeviceCopy: () async => quarantines++,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.deviceCopyNotOpened.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('start-fresh-device')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(FrameText.startFreshDevice.en).last);
+    await tester.pumpAndSettle();
+    expect((quarantines, reboots), (1, 1));
+  });
+
+  testWidgets('an unreadable device copy offers a fresh start in French', (tester) async {
+    final boot = Future<Workspace>.error(
+      const Failure(kind: FailureKind.storeLocked, code: 'wrong_key'),
+    )..ignore();
+    await tester.pumpWidget(
+      LibraryApp(
+        boot: boot,
+        prefs: Prefs(locale: supportedLocales.last),
+        reboot: () => Future<Workspace>.error(StateError('test reboot stops here'))..ignore(),
+        quarantineDeviceCopy: () async {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.deviceCopyNotOpened.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsOneWidget);
+  });
+
   testWidgets('an unsupported browser setup never offers a fresh start', (tester) async {
     final boot = Future<Workspace>.error(const WebVaultUnsupportedFailure())..ignore();
     await tester.pumpWidget(LibraryApp(boot: boot, prefs: Prefs()));

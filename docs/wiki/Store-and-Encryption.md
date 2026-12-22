@@ -156,6 +156,27 @@ reaches the disk: the store test `a_wrong_key_does_not_open_the_file` checks
 the file has no `SQLite format 3` header and does not contain a value written
 into it.
 
+### Native unreadable-copy recovery
+
+A native vault whose key cannot open its file (`StoreLocked`) is never reset
+automatically and is never silently deleted. Every one of the eight product
+apps shows the shared bilingual device-copy explanation instead of a generic
+store error, with a separately confirmed "Start fresh on this device" action.
+Cancellation changes nothing. Confirmation quarantines the database and its
+SQLite `-wal`, `-shm` and `-journal` sidecars into a freshly created sibling
+`.quarantined-…` directory. That directory is created exclusively and
+owner-only before anything moves, which is the no-replace race boundary; the
+bytes stay on the device for recovery or inspection. Only after quarantine
+succeeds does the app boot again and open a new empty copy with the install's
+key. A quarantine failure is shown beside the action, does not reboot, and can
+be retried. Careers, HR, Press, Ops, Sentinel and Invest reboot through the
+shared `DeviceVaultRecoveryScope`; Library uses its existing boot-future
+replacement for key recovery; Wellness uses its existing restart host so the
+server-specific vault path is the one currently configured. This is startup
+recovery for an unreadable local copy, not account erasure and not deletion of
+server data. Physical-device and OS-keychain evidence remains release-required
+separately from the widget/file regression evidence.
+
 ### Snapshot and recovery safeguards
 
 The shared browser opener first checks `crossOriginIsolated`: the WebAssembly

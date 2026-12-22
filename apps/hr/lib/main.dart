@@ -7,6 +7,7 @@ import 'package:dutiva_bridge/hr.dart';
 import 'package:dutiva_design/frame.dart' show keepSemanticsOn;
 import 'package:dutiva_design/hr.dart' show registerHrFontLicenses;
 import 'package:dutiva_design/places.dart' show useAppPathUrls;
+import 'package:dutiva_vault/dutiva_vault.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -76,11 +77,16 @@ Future<void> main() async {
   await initBackgroundLook(backgroundLookDispatcher);
   GlideBinding.appReducedMotion = () => prefs.access.reduceMotion;
   runApp(
-    HrApp(
-      boot: _boot(),
-      prefs: prefs,
-      signToken: link?.token,
-      signingFrench: link?.french ?? false,
+    DeviceVaultRecoveryScope<Workspace>(
+      boot: _boot,
+      quarantine: () async => quarantineNativeVault(await deviceVaultPath('hr.db')),
+      builder: (boot, resetDeviceCopy) => HrApp(
+        boot: boot,
+        prefs: prefs,
+        signToken: link?.token,
+        signingFrench: link?.french ?? false,
+        resetDeviceCopy: kIsWeb ? null : resetDeviceCopy,
+      ),
     ),
   );
 }

@@ -19,6 +19,7 @@ import 'package:dutiva_design/frame.dart' show FocusRingLayer, keepSemanticsOn;
 import 'package:dutiva_design/places.dart';
 import 'package:dutiva_design/wheel_glide.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:dutiva_vault/dutiva_vault.dart';
 import 'package:dutiva_web/browser_bar.dart';
 import 'package:dutiva_web/web_vault.dart'
     show
@@ -142,22 +143,29 @@ Future<void> main() async {
     beforeReload: () => prefs.setLock(false),
   );
   final bootReady = protectedBrowserVault && prefs.lock ? Completer<void>() : null;
+  Future<Book> startBoot() => bootReady == null ? boot() : bootReady.future.then((_) => boot());
   GlideBinding.appReducedMotion = () => prefs.access.reduceMotion;
+  final links = deviceLinks();
   runApp(
-    InvestApp(
-      boot: bootReady == null ? boot() : bootReady.future.then((_) => boot()),
-      prefs: prefs,
-      links: deviceLinks(),
-      unlock: protectedBrowserVault ? (_) => unlockWithVaultPasskey() : deviceUnlock,
-      unlockBeforeBoot: bootReady == null
-          ? null
-          : () async {
-              if (!await unlockWithVaultPasskey(opening: true)) return false;
-              bootReady.complete();
-              return true;
-            },
-      resetDeviceCopy: bootReady == null ? null : reset,
-      resetLockedDeviceCopy: bootReady == null ? null : () => reset(requireClosed: true),
+    DeviceVaultRecoveryScope<Book>(
+      boot: startBoot,
+      quarantine: () async => quarantineNativeVault(await deviceVaultPath('invest.db')),
+      builder: (boot, resetNativeDeviceCopy) => InvestApp(
+        boot: boot,
+        prefs: prefs,
+        links: links,
+        unlock: protectedBrowserVault ? (_) => unlockWithVaultPasskey() : deviceUnlock,
+        unlockBeforeBoot: bootReady == null
+            ? null
+            : () async {
+                if (!await unlockWithVaultPasskey(opening: true)) return false;
+                bootReady.complete();
+                return true;
+              },
+        resetDeviceCopy: bootReady == null ? null : reset,
+        resetLockedDeviceCopy: bootReady == null ? null : () => reset(requireClosed: true),
+        resetNativeDeviceCopy: kIsWeb ? null : resetNativeDeviceCopy,
+      ),
     ),
   );
 }
@@ -267,6 +275,7 @@ class InvestApp extends StatefulWidget {
     this.places,
     this.resetDeviceCopy,
     this.resetLockedDeviceCopy,
+    this.resetNativeDeviceCopy,
     this.unlockBeforeBoot,
   });
 
@@ -286,6 +295,10 @@ class InvestApp extends StatefulWidget {
 
   /// Recovery before boot, while another tab may still own the vault.
   final Future<void> Function()? resetLockedDeviceCopy;
+
+  /// Complete confirmed recovery for this device's unreadable encrypted copy.
+  /// Null in the browser and in tests that do not exercise native recovery.
+  final Future<void> Function()? resetNativeDeviceCopy;
 
   /// The browser vault needs a passkey before its core can open.
   final Future<bool> Function()? unlockBeforeBoot;
@@ -390,9 +403,14 @@ class _InvestAppState extends State<InvestApp> {
               widget.resetDeviceCopy ?? () => resetWebVault(vaultName),
             _ => null,
           };
+          final nativeRecovery = switch (snap.error) {
+            Failure(kind: FailureKind.storeLocked) => widget.resetNativeDeviceCopy,
+            _ => null,
+          };
           return _BootError(
             error: snap.error!,
             resetDeviceCopy: recovery,
+            resetNativeDeviceCopy: nativeRecovery,
             vaultName: recovery == null ? null : recoveryVault ?? webVaultName,
           );
         }
@@ -599,9 +617,15 @@ class _OpeningState extends State<_Opening> {
 }
 
 class _BootError extends StatelessWidget {
-  const _BootError({required this.error, this.resetDeviceCopy, this.vaultName});
+  const _BootError({
+    required this.error,
+    this.resetDeviceCopy,
+    this.resetNativeDeviceCopy,
+    this.vaultName,
+  });
   final Object error;
   final Future<void> Function()? resetDeviceCopy;
+  final Future<void> Function()? resetNativeDeviceCopy;
   final String? vaultName;
 
   @override
@@ -611,6 +635,8 @@ class _BootError extends StatelessWidget {
       VaultOpenElsewhere() => S.errOpenElsewhere,
       WebVaultUnsupportedFailure() => FrameText.browserCopyUnsupported,
       WebVaultOpenFailure() => FrameText.browserCopyNotOpened,
+      Failure(kind: FailureKind.storeLocked) when resetNativeDeviceCopy != null =>
+        FrameText.deviceCopyNotOpened,
       Failure f => failureMessage(f),
       _ => S.errStore,
     };
@@ -636,6 +662,10 @@ class _BootError extends StatelessWidget {
                   error is! VaultOpenElsewhere) ...[
                 const SizedBox(height: Space.lg),
                 VaultRecoveryButton(vaultName: vaultName!, reset: (_) => resetDeviceCopy!()),
+              ],
+              if (resetNativeDeviceCopy != null) ...[
+                const SizedBox(height: Space.lg),
+                DeviceVaultRecoveryButton(reset: resetNativeDeviceCopy!),
               ],
             ],
           ),

@@ -8,6 +8,7 @@ import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_design/wheel_glide.dart';
 import 'package:dutiva_bridge/press.dart';
 import 'package:dutiva_design/hr.dart' show registerHrFontLicenses;
+import 'package:dutiva_vault/dutiva_vault.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -66,7 +67,14 @@ Future<void> main() async {
   // The look while the app is closed, scheduled where the member turned it on.
   await initBackgroundLook(backgroundLookDispatcher, looks: true, app: 'press', task: 'press.look');
   GlideBinding.appReducedMotion = () => prefs.access.reduceMotion;
-  runApp(PressApp(boot: _boot(), prefs: prefs));
+  runApp(
+    DeviceVaultRecoveryScope<Workspace>(
+      boot: _boot,
+      quarantine: () async => quarantineNativeVault(await deviceVaultPath('press.db')),
+      builder: (boot, resetDeviceCopy) =>
+          PressApp(boot: boot, prefs: prefs, resetDeviceCopy: kIsWeb ? null : resetDeviceCopy),
+    ),
+  );
 }
 
 /// Opens the encrypted copy of the desk. The 32-byte key is made once per

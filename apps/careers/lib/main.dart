@@ -8,6 +8,7 @@ import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_design/wheel_glide.dart';
 import 'package:dutiva_bridge/careers.dart';
 import 'package:dutiva_design/wellness.dart' show registerWellnessFontLicenses;
+import 'package:dutiva_vault/dutiva_vault.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -71,7 +72,19 @@ Future<void> main() async {
   // The look while the app is closed, scheduled where the member turned it on.
   await initBackgroundLook(backgroundLookDispatcher);
   GlideBinding.appReducedMotion = () => prefs.access.reduceMotion;
-  runApp(CareersApp(boot: _boot(), prefs: prefs, links: deviceLinks()));
+  final links = deviceLinks();
+  runApp(
+    DeviceVaultRecoveryScope<Workspace>(
+      boot: _boot,
+      quarantine: () async => quarantineNativeVault(await deviceVaultPath('careers.db')),
+      builder: (boot, resetDeviceCopy) => CareersApp(
+        boot: boot,
+        prefs: prefs,
+        links: links,
+        resetDeviceCopy: kIsWeb ? null : resetDeviceCopy,
+      ),
+    ),
+  );
 }
 
 /// Opens the encrypted copy of the candidate's records. The 32-byte key is

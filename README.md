@@ -10,6 +10,8 @@ core/dutiva-sqlcipher/       Builds SQLCipher with libtomcrypt (no OpenSSL) for 
 packages/dutiva_bridge/      Flutter plugin over the core: rust/ (flutter_rust_bridge adapter),
                              lib/src/rust/ (generated Dart), cargokit/ (builds Rust per platform)
 packages/dutiva_carry/       Carrying one memory between Dutiva apps through the share sheet (ADR-0002)
+packages/dutiva_files/       Owner-only exact file and directory primitives for sensitive native artifacts
+packages/dutiva_vault/       Confirmed native encrypted-vault recovery: fail-closed quarantine and reboot
 packages/dutiva_design/      Tokens from one JSON source (tokens/), generated for Flutter,
                              Kotlin and Swift; the two designed themes
 packages/dutiva_web/         What an app needs only in the browser: the vault, the browser bar, the install offer (ADR-0008)

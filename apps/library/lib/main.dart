@@ -6,6 +6,7 @@ import 'dart:math';
 
 import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_design/wheel_glide.dart';
+import 'package:dutiva_vault/dutiva_vault.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -75,6 +76,9 @@ Future<void> main() async {
     LibraryApp(
       boot: _boot(),
       reboot: _boot,
+      quarantineDeviceCopy: kIsWeb
+          ? null
+          : () async => quarantineNativeVault(await deviceVaultPath('library.db')),
       writeLibraryKey: kIsWeb
           ? (bytes) async {
               await replaceWebVaultKey('library-items', bytes);
