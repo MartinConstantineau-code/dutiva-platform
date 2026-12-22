@@ -15116,6 +15116,7 @@ const _: fn() = || {
         let _: String = GuideLine.source;
         let _: bool = GuideLine.still_true_due;
         let _: bool = GuideLine.pending_sync;
+        let _: Option<String> = GuideLine.sync_error;
         let _: Option<String> = GuideLine.link_type;
         let _: Option<String> = GuideLine.link_ref;
         let _: Option<String> = GuideLine.pair_id;
@@ -16221,6 +16222,7 @@ impl SseDecode for crate::api::wellness::GuideLine {
         let mut var_source = <String>::sse_decode(deserializer);
         let mut var_stillTrueDue = <bool>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
+        let mut var_syncError = <Option<String>>::sse_decode(deserializer);
         let mut var_linkType = <Option<String>>::sse_decode(deserializer);
         let mut var_linkRef = <Option<String>>::sse_decode(deserializer);
         let mut var_pairId = <Option<String>>::sse_decode(deserializer);
@@ -16234,6 +16236,7 @@ impl SseDecode for crate::api::wellness::GuideLine {
             source: var_source,
             still_true_due: var_stillTrueDue,
             pending_sync: var_pendingSync,
+            sync_error: var_syncError,
             link_type: var_linkType,
             link_ref: var_linkRef,
             pair_id: var_pairId,
@@ -20949,6 +20952,7 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::wellness::GuideLin
             self.0.source.into_into_dart().into_dart(),
             self.0.still_true_due.into_into_dart().into_dart(),
             self.0.pending_sync.into_into_dart().into_dart(),
+            self.0.sync_error.into_into_dart().into_dart(),
             self.0.link_type.into_into_dart().into_dart(),
             self.0.link_ref.into_into_dart().into_dart(),
             self.0.pair_id.into_into_dart().into_dart(),
@@ -23135,6 +23139,7 @@ impl SseEncode for crate::api::wellness::GuideLine {
         <String>::sse_encode(self.source, serializer);
         <bool>::sse_encode(self.still_true_due, serializer);
         <bool>::sse_encode(self.pending_sync, serializer);
+        <Option<String>>::sse_encode(self.sync_error, serializer);
         <Option<String>>::sse_encode(self.link_type, serializer);
         <Option<String>>::sse_encode(self.link_ref, serializer);
         <Option<String>>::sse_encode(self.pair_id, serializer);

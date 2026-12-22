@@ -1689,6 +1689,7 @@ class FakeCore implements CorePort {
       source: l.source,
       stillTrueDue: l.stillTrueDue,
       pendingSync: true,
+      syncError: l.syncError,
       linkType: l.linkType,
       linkRef: l.linkRef,
       pairId: l.pairId,
@@ -1744,8 +1745,30 @@ class FakeCore implements CorePort {
       source: l.source,
       stillTrueDue: l.stillTrueDue,
       pendingSync: true,
+      syncError: l.syncError,
       linkType: linkType,
       linkRef: linkRef,
+      pairId: l.pairId,
+      providerInclude: l.providerInclude,
+    );
+  }
+
+  /// Marks a guide line as refused because the server admitted a newer version.
+  void markGuideConflict(String id) {
+    final i = guideLines.indexWhere((l) => l.id == id);
+    final l = guideLines[i];
+    guideLines[i] = GuideLine(
+      id: l.id,
+      section: l.section,
+      kind: l.kind,
+      body: l.body,
+      mode: l.mode,
+      source: l.source,
+      stillTrueDue: l.stillTrueDue,
+      pendingSync: true,
+      syncError: 'sync_conflict',
+      linkType: l.linkType,
+      linkRef: l.linkRef,
       pairId: l.pairId,
       providerInclude: l.providerInclude,
     );
@@ -1764,6 +1787,7 @@ class FakeCore implements CorePort {
       source: l.source,
       stillTrueDue: l.stillTrueDue,
       pendingSync: true,
+      syncError: l.syncError,
       linkType: l.linkType,
       linkRef: l.linkRef,
       pairId: signId,

@@ -26,6 +26,7 @@ import 'habits_card.dart';
 import 'sections.dart';
 import 'settings.dart';
 import 'strings.dart';
+import 'sync_state_line.dart';
 import 'vault.dart';
 
 /// "3 lines across 2 sections", as the web counts them. With counts
@@ -708,6 +709,14 @@ class _LineItem extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(line.body, style: TextStyle(color: t.text1, height: 1.55)),
+          SyncStateLine(
+            stateKey: ValueKey('guide-sync-state-${line.id}'),
+            pendingSync: line.pendingSync,
+            syncError: line.syncError,
+            pendingMessage: WellnessGuide.syncPending,
+            conflictMessage: WellnessGuide.syncConflict,
+            refusedMessage: WellnessGuide.syncRefused,
+          ),
           if ((line.linkType, line.linkRef) case (final type?, final ref?))
             if (linkLabel(context, cat, type, ref, vault: vault) case final label?)
               TextButton.icon(

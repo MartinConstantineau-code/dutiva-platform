@@ -2575,6 +2575,31 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    testWidgets('a conflicted guide line says so without exposing the server code', (tester) async {
+      final core = FakeCore();
+      final line = await core.addGuideLine('s1', 'Base guide words');
+      core.markGuideConflict(line);
+      await pumpApp(tester, core: core);
+      await openGuide(tester);
+      expect(find.text(WellnessGuide.syncConflict.en), findsOneWidget);
+      expect(find.byKey(ValueKey('guide-sync-state-$line')), findsOneWidget);
+      expect(find.textContaining('sync_conflict'), findsNothing);
+      expect(find.text(WellnessGuide.syncPending.en), findsNothing);
+    });
+
+    testWidgets('a conflicted guide line says so in French', (tester) async {
+      final core = FakeCore();
+      final line = await core.addGuideLine('s1', 'Base guide words');
+      core.markGuideConflict(line);
+      await pumpApp(tester, core: core, language: 'fr');
+      await goTo(tester, S.placeStory, french: true);
+      await tester.tap(find.byKey(const ValueKey('shelf-guide')));
+      await tester.pumpAndSettle();
+      expect(find.text(WellnessGuide.syncConflict.fr), findsOneWidget);
+      expect(find.byKey(ValueKey('guide-sync-state-$line')), findsOneWidget);
+      expect(find.textContaining('sync_conflict'), findsNothing);
+    });
+
     testWidgets('a line links to a pause and opens it in one tap', (tester) async {
       final core = FakeCore();
       await pumpApp(tester, core: core);

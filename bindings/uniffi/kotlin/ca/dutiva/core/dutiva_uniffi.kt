@@ -46462,6 +46462,11 @@ data class GuideLine (
     var `pendingSync`: kotlin.Boolean
     , 
     /**
+     * The server's durable refusal code for this version, when one exists.
+     */
+    var `syncError`: kotlin.String?
+    ,
+    /**
      * What it points at: `practice`, `exercise`, `path`, `read`, `habit`
      * or `record`, with [`GuideLine::link_ref`].
      */
@@ -46508,6 +46513,7 @@ public object FfiConverterTypeGuideLine: FfiConverterRustBuffer<GuideLine> {
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
             FfiConverterBoolean.read(buf),
         )
     }
@@ -46521,6 +46527,7 @@ public object FfiConverterTypeGuideLine: FfiConverterRustBuffer<GuideLine> {
             FfiConverterString.allocationSize(value.`source`) +
             FfiConverterBoolean.allocationSize(value.`stillTrueDue`) +
             FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`) +
             FfiConverterOptionalString.allocationSize(value.`linkType`) +
             FfiConverterOptionalString.allocationSize(value.`linkRef`) +
             FfiConverterOptionalString.allocationSize(value.`pairId`) +
@@ -46536,6 +46543,7 @@ public object FfiConverterTypeGuideLine: FfiConverterRustBuffer<GuideLine> {
             FfiConverterString.write(value.`source`, buf)
             FfiConverterBoolean.write(value.`stillTrueDue`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
             FfiConverterOptionalString.write(value.`linkType`, buf)
             FfiConverterOptionalString.write(value.`linkRef`, buf)
             FfiConverterOptionalString.write(value.`pairId`, buf)

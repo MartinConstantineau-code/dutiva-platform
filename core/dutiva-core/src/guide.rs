@@ -531,7 +531,7 @@ impl Store {
         let mut stmt = self.conn.prepare(&format!(
             "SELECT id, section, kind, body, mode, source, affirmed_at < ?1,
                     revision > sent OR error IS NOT NULL, link_type, link_ref, pair_id,
-                    provider_include
+                    provider_include, error
              FROM guide_lines WHERE archived_at IS NULL
              ORDER BY CASE section {order} END, sort_order, created_at, id"
         ))?;
@@ -550,6 +550,7 @@ impl Store {
                     link_ref: r.get(9)?,
                     pair_id: r.get(10)?,
                     provider_include: r.get(11)?,
+                    sync_error: r.get(12)?,
                 })
             })?
             .collect::<std::result::Result<Vec<GuideLine>, _>>()?;

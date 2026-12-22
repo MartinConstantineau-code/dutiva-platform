@@ -3744,6 +3744,66 @@ create trigger test_tombstone_sync_pause
                         + f" state={guide_conflict_state}"
                     )
 
+                    # A visible guide-line edit exposes the exact conflict state
+                    # through the public core row. The raw server code remains
+                    # transport evidence only; the widget tests prove the words.
+                    visible_guide_base = "visible base guide line"
+                    visible_created = run_core_example(
+                        gamma_db, "guide-add", gateway_port, visible_guide_base
+                    )
+                    visible_guide_id = visible_created.get("guide_line_id")
+                    if not visible_guide_id or visible_created.get("pending_after_sync"):
+                        raise RuntimeError(
+                            f"visible-conflict guide create failed: {visible_created!r}"
+                        )
+                    pull_core_guide(delta_db, gateway_port)
+                    visible_gamma_body = "gamma admitted visible guide edit"
+                    visible_delta_body = "delta refused visible guide edit"
+                    run_core_example(
+                        gamma_db, "guide-edit", gateway_port, visible_guide_id, visible_gamma_body
+                    )
+                    run_core_example(
+                        delta_db, "guide-edit", gateway_port, visible_guide_id, visible_delta_body
+                    )
+                    pull_core_guide(gamma_db, gateway_port)
+                    visible_guide_rows, _ = pull_core_guide(delta_db, gateway_port)
+                    visible_guide = visible_guide_rows.get(visible_guide_id, {})
+                    if (
+                        visible_guide.get("body") != visible_delta_body
+                        or visible_guide.get("pending_sync") is not True
+                        or visible_guide.get("sync_error") != "sync_conflict"
+                    ):
+                        raise RuntimeError(
+                            "guide visibility conflict was not exposed exactly: "
+                            f"{visible_guide_rows!r}"
+                        )
+                    visible_guide_state = psql_scalar(
+                        pg_port,
+                        "select (select count(*) from public.portal_guide_lines "
+                        f"where user_id = '{CORE_USER_ID}' and id = '{visible_guide_id}' "
+                        f"and body = '{visible_gamma_body}' and archived_at is null) || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and coll = 'portal_guide_lines' "
+                        f"and row_id = '{visible_guide_id}')",
+                    )
+                    if visible_guide_state != "1|2":
+                        raise RuntimeError(
+                            "visible guide conflict state failed: "
+                            f"{visible_guide_state}"
+                        )
+                    print(
+                        "wellness core guide conflict-visibility probe: "
+                        + json.dumps(
+                            {
+                                "line_id": visible_guide_id,
+                                "local_body": visible_delta_body,
+                                "sync_error": visible_guide.get("sync_error"),
+                            },
+                            sort_keys=True,
+                        )
+                        + f" state={visible_guide_state}"
+                    )
+
                     run_core_example(gamma_db, "guide-share", gateway_port, "s1")
                     gamma_guide_rows, gamma_guide_shared = pull_core_guide(gamma_db, gateway_port)
                     if "s1" not in gamma_guide_shared:
@@ -4224,7 +4284,7 @@ create trigger test_tombstone_sync_pause
                 "clock-skew evidence, the real public Wellness core upsert/delete round trip, "
                 "and multi-device convergence. It also proves same-row conflict preservation for journal, record, guide, habit, habit-tick, check-in and journey-consent rows, "
                 "plus explicit journal and record conflict-resolution reconciliation "
-                "and exact public record conflict visibility"
+                "and exact public record and guide conflict visibility"
             )
         finally:
             docker("rm", "-f", rest_name, check=False)

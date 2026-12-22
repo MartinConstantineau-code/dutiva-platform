@@ -632,7 +632,10 @@ from You:
   (`guide_section_kinds`); day modes take a mode. Starters fill the
   field and never save; they are open by default in an empty section.
 - A line from Mira says "with Mira". A line not affirmed for 120 days
-  asks "Still true?".
+  asks "Still true?". A locally pending or refused version is named in
+  member-facing English or French on the line; a conflict says Dutiva has
+  a newer version and that the version here was not erased, never the
+  server’s raw `sync_conflict` code.
 - **Day modes on Today:** once s4 has a line, the check-in asks "What
   kind of day is it?" (unset by default; tapping again clears it) and
   shows the member's own notes for the mode picked.

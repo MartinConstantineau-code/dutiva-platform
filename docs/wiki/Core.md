@@ -196,7 +196,7 @@ Every app and both adapters hold one core object per product per device. Library
 | `checkin(day)` | The check-in for `day` (`YYYY-MM-DD`), if there is one (Wellness). | `InvalidCheckin` |
 | `recent_checkins()` | The device's recent check-ins (up to 84 — twelve weeks), newest day first. | `Store` |
 | `set_day_mode(day, mode)` | Picks the day's mode (`full`, `steady`, `low`) or clears it (feature `guide`). Goes out on its own queue, without the day's words. | `InvalidCheckin` |
-| `guide()` | The field guide: every live line by section and order, and the sections Mira may read. | `Store` |
+| `guide()` | The field guide: every live line by section and order, and the sections Mira may read. Each line carries whether its local version is waiting and the server’s durable refusal code when one exists; the raw code is transport evidence for the thin client, never member-facing copy. | `Store` |
 | `add_guide_line(section, kind, body, mode)` | Adds a line; `kind` defaults to the section's first, `mode` (s4 only) to steady. Returns its id. | `InvalidGuide` |
 | `edit_guide_line(id, body, kind)` | Changes the words and kind; new words re-affirm the line. | `InvalidGuide` |
 | `affirm_guide_line(id)` | "Still true?": yes. | `InvalidGuide` |

@@ -1807,6 +1807,9 @@ class GuideLine {
   /// Saved here; the server does not have this version yet.
   final bool pendingSync;
 
+  /// The server's durable refusal code for this version, when one exists.
+  final String? syncError;
+
   /// What it points at: `practice`, `exercise`, `path`, `read`, `habit`
   /// or `record`, with [`GuideLine::link_ref`].
   final String? linkType;
@@ -1829,6 +1832,7 @@ class GuideLine {
     required this.source,
     required this.stillTrueDue,
     required this.pendingSync,
+    this.syncError,
     this.linkType,
     this.linkRef,
     this.pairId,
@@ -1845,6 +1849,7 @@ class GuideLine {
       source.hashCode ^
       stillTrueDue.hashCode ^
       pendingSync.hashCode ^
+      syncError.hashCode ^
       linkType.hashCode ^
       linkRef.hashCode ^
       pairId.hashCode ^
@@ -1863,6 +1868,7 @@ class GuideLine {
           source == other.source &&
           stillTrueDue == other.stillTrueDue &&
           pendingSync == other.pendingSync &&
+          syncError == other.syncError &&
           linkType == other.linkType &&
           linkRef == other.linkRef &&
           pairId == other.pairId &&

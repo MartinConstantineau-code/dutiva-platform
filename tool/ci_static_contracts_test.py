@@ -600,6 +600,67 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('record visibility conflict was not exposed exactly', harness)
         self.assertIn('visible record conflict state failed', harness)
 
+    def test_wellness_guide_conflict_visibility_is_end_to_end(self):
+        types = (ROOT / 'core' / 'dutiva-types' / 'src' / 'wellness.rs').read_text()
+        guide = (ROOT / 'core' / 'dutiva-core' / 'src' / 'guide.rs').read_text()
+        api = (ROOT / 'core' / 'dutiva-core' / 'src' / 'api.rs').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_row_sync_probe.rs').read_text()
+        bridge_mirror = (ROOT / 'packages' / 'dutiva_bridge' / 'rust' / 'src' / 'api' / 'wellness.rs').read_text()
+        bridge = (ROOT / 'packages' / 'dutiva_bridge' / 'lib' / 'src' / 'rust_wellness' / 'api' / 'wellness.dart').read_text()
+        uniffi = (ROOT / 'bindings' / 'uniffi' / 'src' / 'lib.rs').read_text()
+        kotlin = (ROOT / 'bindings' / 'uniffi' / 'kotlin' / 'ca' / 'dutiva' / 'core' / 'dutiva_uniffi.kt').read_text()
+        swift = (ROOT / 'bindings' / 'uniffi' / 'swift' / 'DutivaCore.swift').read_text()
+        screen = (ROOT / 'apps' / 'wellness' / 'lib' / 'guide_screen.dart').read_text()
+        app_test = (ROOT / 'apps' / 'wellness' / 'test' / 'app_test.dart').read_text()
+        fake = (ROOT / 'apps' / 'wellness' / 'test' / 'fake_core.dart').read_text()
+        catalogue = (ROOT / 'packages' / 'dutiva_l10n' / 'lib' / 'src' / 'wellness' / 'guide.dart').read_text()
+        harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'member_row_sync_postgrest.py').read_text()
+
+        def rust_struct(source, name):
+            start = source.index(f'pub struct {name}')
+            return source[start:source.index('\n}\n', start)]
+
+        types_guide = rust_struct(types, 'GuideLine')
+        mirror_guide = rust_struct(bridge_mirror, '_GuideLine')
+        uniffi_guide = rust_struct(uniffi, 'GuideLine')
+        bridge_guide = bridge[bridge.index('class GuideLine'):bridge.index('class GuideVersion')]
+        kotlin_guide = kotlin[kotlin.index('data class GuideLine'):]
+        kotlin_guide = kotlin_guide[:kotlin_guide.index('public object FfiConverterTypeGuideLine')]
+        swift_guide = swift[swift.index('public struct GuideLine'):]
+        swift_guide = swift_guide[:swift_guide.index('public struct FfiConverterTypeGuideLine')]
+
+        self.assertIn('pub sync_error: Option<String>', types_guide)
+        self.assertIn('provider_include, error', guide)
+        self.assertIn('sync_error: r.get(12)?', guide)
+        self.assertIn(
+            'assert_eq!(row.body, "Conflicting laptop guide edit");\n'
+            '        assert!(row.pending_sync);\n'
+            '        assert_eq!(row.sync_error.as_deref(), Some("sync_conflict"));',
+            api,
+        )
+        self.assertIn(
+            '"id": row.id.clone(),\n'
+            '                "section": row.section.clone(),\n'
+            '                "body": row.body.clone(),\n'
+            '                "pending_sync": row.pending_sync,\n'
+            '                "sync_error": row.sync_error.clone(),',
+            probe,
+        )
+        self.assertIn('pub sync_error: Option<String>', mirror_guide)
+        self.assertIn('final String? syncError;', bridge_guide)
+        self.assertIn('pub sync_error: Option<String>', uniffi_guide)
+        self.assertIn('var `syncError`: kotlin.String?', kotlin_guide)
+        self.assertIn('public var syncError: String?', swift_guide)
+        self.assertIn('guide-sync-state-${line.id}', screen)
+        self.assertIn('conflictMessage: WellnessGuide.syncConflict', screen)
+        self.assertIn('static const syncConflict', catalogue)
+        self.assertIn('static const syncRefused', catalogue)
+        self.assertIn('markGuideConflict', fake)
+        self.assertIn('a conflicted guide line says so without exposing the server code', app_test)
+        self.assertIn('a conflicted guide line says so in French', app_test)
+        self.assertIn('guide visibility conflict was not exposed exactly', harness)
+        self.assertIn('visible guide conflict state failed', harness)
+
     def test_journal_legacy_days_use_historical_iana_rules(self):
         member_zone = (ROOT / 'core' / 'dutiva-core' / 'src' / 'member_zone.rs').read_text()
         days = (ROOT / 'core' / 'dutiva-core' / 'src' / 'days.rs').read_text()

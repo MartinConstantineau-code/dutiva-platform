@@ -61,7 +61,7 @@ void main() {
     expect(files['memories'], hasLength(25));
     expect(files['today'], hasLength(101)); // portal.ts, the check-in on Today; S2a adds the Not sure yet affordance and the sensory-load words; S2c adds Mira's reflection label; S2d adds the per-entry visibility choice; S5 adds the glance's worded forms; journal sync states add the pending, refused and conflict explanations
     expect(files['mira'], hasLength(66)); // portal.ts, Mira's conversation; the crisis turn's words (ADR-0005); S3d adds the Discuss-with-Mira seeds; S4 adds the reflection's seed; S5 adds the photo line's worded form; the header's More menu; Android's bubble
-    expect(files['guide'], hasLength(148)); // guide.ts (starters included) and footer_care
+    expect(files['guide'], hasLength(151)); // guide.ts (starters included) and footer_care; guide sync states add the pending, refused and conflict explanations
     expect(files['practice'], hasLength(166)); // portal.ts: arrival, pauses, exercises, paths, library, knowledge; S5 adds the paths card's worded forms; S6 adds box breathing
     expect(files['community'], hasLength(148)); // community.ts (the rules, one literal since 2026-12-01; ADR-0007 adds the adult declaration)
     expect(files['record'], hasLength(50)); // portal.ts, Your record; S5 adds the shared line's worded form; S7 adds who can see your journey; record sync states add the pending, refused and conflict explanations

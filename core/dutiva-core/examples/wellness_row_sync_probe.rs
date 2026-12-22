@@ -477,8 +477,10 @@ fn pull_mode(core: &WellnessCore, email: &str) -> Result<(), Box<dyn Error>> {
         .map(|row| {
             serde_json::json!({
                 "id": row.id.clone(),
+                "section": row.section.clone(),
                 "body": row.body.clone(),
                 "pending_sync": row.pending_sync,
+                "sync_error": row.sync_error.clone(),
             })
         })
         .collect::<Vec<_>>();

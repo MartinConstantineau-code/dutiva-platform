@@ -32358,6 +32358,10 @@ public struct GuideLine: Equatable, Hashable {
      */
     public var pendingSync: Bool
     /**
+     * The server's durable refusal code for this version, when one exists.
+     */
+    public var syncError: String?
+    /**
      * What it points at: `practice`, `exercise`, `path`, `read`, `habit`
      * or `record`, with [`GuideLine::link_ref`].
      */
@@ -32403,6 +32407,9 @@ public struct GuideLine: Equatable, Hashable {
          * Saved here; the server does not have this version yet.
          */pendingSync: Bool, 
         /**
+         * The server's durable refusal code for this version, when one exists.
+         */syncError: String?,
+        /**
          * What it points at: `practice`, `exercise`, `path`, `read`, `habit`
          * or `record`, with [`GuideLine::link_ref`].
          */linkType: String?, 
@@ -32423,6 +32430,7 @@ public struct GuideLine: Equatable, Hashable {
         self.source = source
         self.stillTrueDue = stillTrueDue
         self.pendingSync = pendingSync
+        self.syncError = syncError
         self.linkType = linkType
         self.linkRef = linkRef
         self.pairId = pairId
@@ -32453,6 +32461,7 @@ public struct FfiConverterTypeGuideLine: FfiConverterRustBuffer {
                 source: FfiConverterString.read(from: &buf), 
                 stillTrueDue: FfiConverterBool.read(from: &buf), 
                 pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf),
                 linkType: FfiConverterOptionString.read(from: &buf), 
                 linkRef: FfiConverterOptionString.read(from: &buf), 
                 pairId: FfiConverterOptionString.read(from: &buf), 
@@ -32469,6 +32478,7 @@ public struct FfiConverterTypeGuideLine: FfiConverterRustBuffer {
         FfiConverterString.write(value.source, into: &buf)
         FfiConverterBool.write(value.stillTrueDue, into: &buf)
         FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
         FfiConverterOptionString.write(value.linkType, into: &buf)
         FfiConverterOptionString.write(value.linkRef, into: &buf)
         FfiConverterOptionString.write(value.pairId, into: &buf)

@@ -175,6 +175,10 @@ pub struct GuideLine {
     pub still_true_due: bool,
     /// Saved here; the server does not have this version yet.
     pub pending_sync: bool,
+    /// The server's durable refusal code for this version, when one exists.
+    /// `sync_conflict` means Dutiva already admitted a newer version; the UI
+    /// must explain that state in member-facing words, never show this code.
+    pub sync_error: Option<String>,
     /// What it points at: `practice`, `exercise`, `path`, `read`, `habit`
     /// or `record`, with [`GuideLine::link_ref`].
     pub link_type: Option<String>,

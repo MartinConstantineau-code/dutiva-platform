@@ -10713,7 +10713,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
   GuideLine dco_decode_guide_line(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 12) throw Exception('unexpected arr length: expect 12 but see ${arr.length}');
+    if (arr.length != 13) throw Exception('unexpected arr length: expect 13 but see ${arr.length}');
     return GuideLine(
       id: dco_decode_String(arr[0]),
       section: dco_decode_String(arr[1]),
@@ -10723,10 +10723,11 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
       source: dco_decode_String(arr[5]),
       stillTrueDue: dco_decode_bool(arr[6]),
       pendingSync: dco_decode_bool(arr[7]),
-      linkType: dco_decode_opt_String(arr[8]),
-      linkRef: dco_decode_opt_String(arr[9]),
-      pairId: dco_decode_opt_String(arr[10]),
-      providerInclude: dco_decode_bool(arr[11]),
+      syncError: dco_decode_opt_String(arr[8]),
+      linkType: dco_decode_opt_String(arr[9]),
+      linkRef: dco_decode_opt_String(arr[10]),
+      pairId: dco_decode_opt_String(arr[11]),
+      providerInclude: dco_decode_bool(arr[12]),
     );
   }
 
@@ -13072,6 +13073,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
     var var_source = sse_decode_String(deserializer);
     var var_stillTrueDue = sse_decode_bool(deserializer);
     var var_pendingSync = sse_decode_bool(deserializer);
+    var var_syncError = sse_decode_opt_String(deserializer);
     var var_linkType = sse_decode_opt_String(deserializer);
     var var_linkRef = sse_decode_opt_String(deserializer);
     var var_pairId = sse_decode_opt_String(deserializer);
@@ -13085,6 +13087,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
       source: var_source,
       stillTrueDue: var_stillTrueDue,
       pendingSync: var_pendingSync,
+      syncError: var_syncError,
       linkType: var_linkType,
       linkRef: var_linkRef,
       pairId: var_pairId,
@@ -15841,6 +15844,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
     sse_encode_String(self.source, serializer);
     sse_encode_bool(self.stillTrueDue, serializer);
     sse_encode_bool(self.pendingSync, serializer);
+    sse_encode_opt_String(self.syncError, serializer);
     sse_encode_opt_String(self.linkType, serializer);
     sse_encode_opt_String(self.linkRef, serializer);
     sse_encode_opt_String(self.pairId, serializer);
