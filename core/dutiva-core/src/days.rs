@@ -14,6 +14,8 @@
 //!   saved here, so older days appear only if this device saved them;
 //!   journal entries are all on the device, so their days always appear.
 
+#[cfg(feature = "journal")]
+use jiff::tz::TimeZone;
 use time::{Date, Duration};
 
 use crate::error::{CoreError, Result};
@@ -67,11 +69,34 @@ impl crate::store::Store {
     }
 }
 
-/// The member's own day of a moment (RFC 3339), at their offset from UTC.
-fn local_day(at: &str, offset_minutes: i32) -> Option<String> {
+/// The fixed-offset portable fallback for the member's own day of a moment
+/// (RFC 3339). A fixed offset is not a calendar rule; journal compositions
+/// use the device's IANA zone before this fallback.
+fn fixed_offset_local_day(at: &str, offset_minutes: i32) -> Option<String> {
     let t = time::OffsetDateTime::parse(at, &time::format_description::well_known::Rfc3339).ok()?;
     let local = t.to_offset(time::UtcOffset::from_whole_seconds(offset_minutes * 60).ok()?);
     Some(local.date().to_string())
+}
+
+/// The member's own day of a moment (RFC 3339). When the platform exposes
+/// an IANA zone, that zone's historical rules decide the date; today's fixed
+/// offset is not a rule and can move an old instant across midnight. The
+/// supplied offset remains the portable fallback where no IANA zone exists.
+#[cfg(feature = "journal")]
+fn local_day(at: &str, offset_minutes: i32, zone: Option<&TimeZone>) -> Option<String> {
+    if let Some(zone) = zone
+        && let Some(day) = crate::member_zone::rfc3339_day_in_zone(at, zone)
+    {
+        return Some(day);
+    }
+    fixed_offset_local_day(at, offset_minutes)
+}
+
+/// The fixed-offset form used by compositions without the journal's IANA
+/// calendar support.
+#[cfg(not(feature = "journal"))]
+fn local_day(at: &str, offset_minutes: i32, _zone: Option<&()>) -> Option<String> {
+    fixed_offset_local_day(at, offset_minutes)
 }
 
 /// A check-in as the glance reads it: day, mood, energy, day mode.
@@ -179,7 +204,10 @@ impl WellnessCoreRef<'_> {
     /// "Your days": the days before `today` that have a check-in, a habit
     /// kept or a journal entry, and today when it has an entry (today's
     /// check-in has its own card above), newest first, at most `count`.
-    /// An entry's day is the member's own: `offset_minutes` east of UTC.
+    /// An entry's captured member-local day is immutable history. Only a
+    /// legacy row without one is converted; the device's IANA rules decide
+    /// that conversion where available, with `offset_minutes` east of UTC as
+    /// the portable fallback.
     ///
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for a malformed day or offset; any
@@ -195,6 +223,10 @@ impl WellnessCoreRef<'_> {
             return Err(CoreError::InvalidCheckin);
         }
         let db = self.db();
+        #[cfg(feature = "journal")]
+        let zone = crate::member_zone::system_zone();
+        #[cfg(not(feature = "journal"))]
+        let zone: Option<()> = None;
         let mut entries: Vec<(String, JournalEntry)> = db
             .conn
             .prepare(
@@ -206,7 +238,7 @@ impl WellnessCoreRef<'_> {
                 let created_at: String = r.get(3)?;
                 let captured: Option<String> = r.get(5)?;
                 Ok((
-                    captured.or_else(|| local_day(&created_at, offset_minutes)),
+                    captured.or_else(|| local_day(&created_at, offset_minutes, zone.as_ref())),
                     JournalEntry {
                         id: r.get(0)?,
                         body: r.get(1)?,
@@ -279,6 +311,49 @@ impl WellnessCoreRef<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn legacy_journal_days_follow_historical_iana_rules() {
+        let toronto = TimeZone::get("America/Toronto").unwrap();
+        // At 04:30Z on 1 June Toronto is in EDT (UTC-4), so the instant is
+        // already 1 June there. Applying a winter fixed offset (UTC-5)
+        // rewrites it to 31 May.
+        assert_eq!(
+            local_day("2026-06-01T04:30:00Z", -5 * 60, Some(&toronto)),
+            Some("2026-06-01".to_owned())
+        );
+        assert_eq!(
+            local_day("2026-06-01T04:30:00Z", -5 * 60, None),
+            Some("2026-05-31".to_owned())
+        );
+        // Before the spring-forward transition the historical rule is EST;
+        // applying a summer fixed offset would invent 8 March.
+        assert_eq!(
+            local_day("2026-03-08T04:30:00Z", -4 * 60, Some(&toronto)),
+            Some("2026-03-07".to_owned())
+        );
+        assert_eq!(
+            local_day("2026-03-08T04:30:00Z", -4 * 60, None),
+            Some("2026-03-08".to_owned())
+        );
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn legacy_journal_days_follow_date_line_zones() {
+        let kiritimati = TimeZone::get("Pacific/Kiritimati").unwrap();
+        let pago_pago = TimeZone::get("Pacific/Pago_Pago").unwrap();
+        let at = "2026-01-01T12:30:00Z";
+        assert_eq!(
+            local_day(at, 0, Some(&kiritimati)),
+            Some("2026-01-02".to_owned())
+        );
+        assert_eq!(
+            local_day(at, 0, Some(&pago_pago)),
+            Some("2026-01-01".to_owned())
+        );
+    }
 
     #[test]
     fn averages_are_tenths_rounded_half_up() {

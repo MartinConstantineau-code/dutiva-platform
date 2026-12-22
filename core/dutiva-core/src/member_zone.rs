@@ -32,6 +32,17 @@ pub(crate) fn local_day_now() -> Option<String> {
     )
 }
 
+/// The member-local calendar date of an RFC 3339 instant in `zone`.
+///
+/// This is deliberately zone-based rather than offset-based: the zone's
+/// historical daylight-saving and date-line rules decide the instant's date.
+#[cfg(feature = "journal")]
+pub(crate) fn rfc3339_day_in_zone(at: &str, zone: &TimeZone) -> Option<String> {
+    let t = time::OffsetDateTime::parse(at, &time::format_description::well_known::Rfc3339).ok()?;
+    let at = Timestamp::from_nanosecond(t.unix_timestamp_nanos()).ok()?;
+    Some(at.to_zoned_datetime(zone.clone()).date().to_string())
+}
+
 /// Midnight at the start of `year` and of the next year, in `zone`, as
 /// RFC 3339 timestamps. The zone's own rules decide the UTC instant; DST
 /// gaps do not occur at midnight in current IANA data, and compatible

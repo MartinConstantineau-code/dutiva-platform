@@ -38,7 +38,7 @@ Deno.test('member context dates shared journal pages by their captured local day
       return new Query(table === 'portal_journal_entries' ? journalRows : [])
     },
   }
-  const built = await buildContext(db as never, '00000000-0000-4000-8000-000000000001')
+  const built = await buildContext(db as never, '00000000-0000-4000-8000-000000000001', undefined, 'America/Toronto')
 
   assertEquals(
     built.text.includes('"A late-night page" (2026-11-09)'),
@@ -51,7 +51,7 @@ Deno.test('member context dates shared journal pages by their captured local day
     built.text,
   )
   assertEquals(
-    built.text.includes('"A legacy page" (2026-11-10)'),
+    built.text.includes('"A legacy page" (2026-11-09)'),
     true,
     built.text,
   )

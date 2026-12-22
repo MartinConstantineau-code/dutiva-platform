@@ -978,7 +978,9 @@ delegate! {
     /// "Your days": the days before `today` that have a check-in, a habit
     /// kept or a journal entry, and today when it has an entry (today's
     /// check-in has its own card above), newest first, at most `count`.
-    /// An entry's day is the member's own: `offset_minutes` east of UTC.
+    /// An entry's captured member-local day is immutable history. Legacy rows
+    /// without one use the device's IANA calendar rules where available;
+    /// `offset_minutes` east of UTC is only the portable fallback.
     ///
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for a malformed day or offset; any

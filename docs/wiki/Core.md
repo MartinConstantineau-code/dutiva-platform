@@ -143,7 +143,7 @@ the crate carries no domain rules and no binding-generator dependency.
 | `checkin.rs` | `checkin` (with `sync`) | Wellness's daily check-in: one per day, its rules, saves and day modes queued independently with durable operation UUIDs, and the merge of the server's recent days. Store migrations 3, 10, 11 and 54. See [Check-ins](#check-ins). |
 | `habits.rs` | `habits` (with `sync`) | Its exact-shape habit record is re-exported from `dutiva-types`. Wellness's habits, "small kindnesses": added, ticked on a day, each with a low-battery version, archived on remove; saved on the device, queued by revision with durable operation UUIDs, synced (habits before ticks) and pulled for the last fortnight. Store migrations 6 and 53. See [Habits and your days](#habits-and-your-days). |
 | `days.rs` | `habits` (with `sync`) | Today's glance (the last seven days: check-ins, habits kept, mood and energy averages in tenths, this month's low-battery days) and "Your days" (earlier days with a check-in, a habit kept or a journal entry, and today for its entries, each entry on its captured member-local day), from the device. |
-| `member_zone.rs` | `journal`, `trades` or `mira` | The device's IANA time zone and calendar conversions through `jiff`: today's member-local day for a new journal page, the zone Wellness carries with Mira context calls, and correct DST-aware year boundaries and fill years for Invest's realized-gains export. |
+| `member_zone.rs` | `journal`, `trades` or `mira` | The device's IANA time zone and calendar conversions through `jiff`: today's member-local day for a new journal page, historical conversion of a legacy journal instant when no captured day exists, the zone Wellness carries with Mira context calls, and correct DST-aware year boundaries and fill years for Invest's realized-gains export. |
 | `journal.rs` | `journal` (with `habits`, `mira`) | Its exact-shape Sunday-letter record is re-exported from `dutiva-types`. Wellness's journal (private pages, each shared with Mira only when the member says, indexed or withdrawn through `portal-embed` with the next push; every waiting revision carries a durable sync-operation UUID for server admission) and the Sunday letter (one per ISO week, written by Mira on the server on a Sunday). Store migrations 8 and 51. See [The journal, the letter and Your record](#the-journal-the-letter-and-your-record). |
 | `account.rs` | `journal` | Your data: how many pages and record items Mira may read and stopping it all at once (on the device, withdrawn with the next sync), the journey master-consent switches synced under durable operation UUIDs, consent to services outside Canada (`cloud_ai_consent_at`, online), a copy of everything the member owns (the web's export plan, filtered by owner and read page by page past the server's 1,000-row ceiling, plus device-only memories, the device's own copy of their records, `on_this_device`, and whether the last sync went through), and erasing the account through `portal-account`. See [Your data](#your-data). |
 | `record.rs` | `journal` | Your record: conditions, medications, providers, treatments and events, each with its own switch for Mira; saved on the device, synced with a durable operation UUID, listed whole in the provider notes. Store migrations 8 and 52. |
@@ -362,7 +362,7 @@ Every app and both adapters hold one core object per product per device. Library
 | `set_habit_small_version(id, text)` | Its low-battery version (200 at most); empty clears it. | `InvalidCheckin` |
 | `remove_habit(id)` | Archives it; its past days stay. | `InvalidCheckin` |
 | `glance(today)` | The seven days ending `today`: the week's moods, check-ins and habits kept, averages in tenths, this month's low-battery days and how many had something kept. | `InvalidCheckin` |
-| `your_days(today, count, offset_minutes)` | "Your days", newest first: earlier days with a check-in, a habit kept or a journal entry, and today for its entries (today's check-in and habits have their own cards). An entry uses the member-local day captured when it was written; only a legacy row without one falls back to `offset_minutes` east of UTC (at most 18 hours). | `InvalidCheckin` |
+| `your_days(today, count, offset_minutes)` | "Your days", newest first: earlier days with a check-in, a habit kept or a journal entry, and today for its entries (today's check-in and habits have their own cards). An entry uses the member-local day captured when it was written. A legacy row without one is converted through the device's historical IANA calendar rules where available; `offset_minutes` east of UTC (at most 18 hours) is only the portable fallback, never a substitute for those rules. | `InvalidCheckin` |
 | `journal_entries()` | The journal, newest first. | `Store` |
 | `add_journal_entry(body)` | Writes a private page (trimmed, never empty, 20,000 characters at most); its id. | `InvalidCheckin` |
 | `edit_journal_entry(id, body)` | Replaces its words; a shared page is indexed again. | `InvalidCheckin` |
@@ -738,8 +738,9 @@ Delete is final, as on the web. A sync sends what is queued, then pulls
 every page; what the device still holds stays. "Your days" places a page on the
 member-local calendar day captured when it was written (`local_day`, in
 the device's IANA zone). Rows written before that contract keep `null`:
-backfilling them from UTC would invent dates, so only they use the
-current-offset compatibility fallback.
+backfilling them from UTC would invent dates, so only they use historical
+conversion through the device's IANA calendar rules where available; the
+explicit fixed offset is only a portable fallback when no zone is available.
 
 The Sunday letter (`portal_mira_letters`) is one per ISO week of the last
 Sunday (`journal::letter_week_key`). With the letter on (a preference on
@@ -749,7 +750,12 @@ it; the week after shows it on every device. A Sunday missed is not
 caught up, and any failure is quiet. Whether the week is assembled on the
 device for a local/own-model letter or in `mira-chat`'s server context, a
 shared page is dated by its immutable captured `local_day`; only a legacy
-`null` falls back to the UTC `created_at` compatibility date.
+`null` is converted through the applicable member IANA zone's historical
+rules. The device's letter assembly keeps the SQL scan bounded: captured
+days are compared directly, while legacy rows use a two-day-widened UTC
+prefilter before exact conversion in Rust because no real zone offset moves
+an instant by more than one calendar day. If no zone is available, the old
+UTC prefix remains the non-throwing compatibility fallback.
 
 `record.rs` keeps Your record (`portal_health_items`): five kinds, a
 name, an optional note (the web's `detail.note`) and date. Its switch is

@@ -822,6 +822,15 @@ toward one 1 MiB decoded-output ceiling and fails closed beyond it.
 SDK-managed event/frame decoding before the adapter can inspect it, and
 InvokeModel embedding body buffering, remain separate boundaries.
 
+Journal excerpts in Mira's consent-scoped context use the member-local day
+captured when a page was written. A legacy row without that capture is
+converted from its stored instant with the request/stored member IANA zone's
+historical daylight-saving and date-line rules; it is not dated by the UTC
+prefix. Travel before the capture contract cannot be reconstructed, so the
+current zone is only the best available legacy interpretation. Lookback
+windows subtract calendar days after the member's current day is known, not
+fixed 24-hour intervals across a daylight-saving boundary.
+
 `portal-account`, `portal-embed`, `community-submit` and
 `community-review` read at most 64 KiB of request JSON. Their legitimate
 bodies are operation/source ids, actions, short member or staff text and

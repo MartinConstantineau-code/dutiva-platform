@@ -185,7 +185,7 @@ pub mod moments;
 pub mod news;
 #[cfg(feature = "community")]
 pub mod notes;
-#[cfg(any(feature = "preview", feature = "shelf"))]
+#[cfg(any(test, feature = "preview", feature = "shelf"))]
 mod offline;
 #[cfg(feature = "ops_workspace")]
 pub mod ops;

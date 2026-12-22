@@ -5,7 +5,7 @@
  * Nothing else exists for her.
  */
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2'
-import { dayKeyIn, daysAgoLabel } from './day.ts'
+import { dayKeyAt, dayKeyIn, daysAgoLabel } from './day.ts'
 import { knowledgeBlock, knowledgeEntries, knowledgeSources } from './knowledge.ts'
 import type { KnowledgeHit, KnowledgeSource } from './knowledge.ts'
 import { embed } from './providers.ts'
@@ -103,7 +103,7 @@ export async function buildContext(
   if (habitLines.length) blocks.push(`HABITS:\n${habitLines.join('\n')}`)
 
   const shared = readableEntries.map(
-    (e) => `- "${e.body.slice(0, 500)}" (${typeof e.local_day === 'string' && e.local_day ? e.local_day : e.created_at.slice(0, 10)})`,
+    (e) => `- "${e.body.slice(0, 500)}" (${typeof e.local_day === 'string' && e.local_day ? e.local_day : dayKeyAt(String(e.created_at ?? ''), timeZone)})`,
   )
   if (shared.length) blocks.push(`JOURNAL EXCERPTS THE MEMBER EXPLICITLY SHARED:\n${shared.join('\n')}`)
 

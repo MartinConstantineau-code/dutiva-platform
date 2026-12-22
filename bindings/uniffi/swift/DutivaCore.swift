@@ -20455,8 +20455,10 @@ public protocol WellnessCoreProtocol: AnyObject, Sendable {
     
     /**
      * "Your days": earlier days with a check-in, a habit kept or a journal
-     * entry, and today for its entries; newest first. `offset_minutes` is
-     * the member's offset east of UTC.
+     * entry, and today for its entries; newest first. Captured member-local
+     * days are immutable history. Legacy rows use the device's IANA calendar
+     * rules where available; `offset_minutes` is only the portable fallback
+     * east of UTC.
      *
      * # Errors
      * `InvalidCheckin` for a malformed day or offset.
@@ -23851,8 +23853,10 @@ open func voiceServerVoice(lang: String)throws  -> String  {
     
     /**
      * "Your days": earlier days with a check-in, a habit kept or a journal
-     * entry, and today for its entries; newest first. `offset_minutes` is
-     * the member's offset east of UTC.
+     * entry, and today for its entries; newest first. Captured member-local
+     * days are immutable history. Legacy rows use the device's IANA calendar
+     * rules where available; `offset_minutes` is only the portable fallback
+     * east of UTC.
      *
      * # Errors
      * `InvalidCheckin` for a malformed day or offset.
@@ -84703,7 +84707,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_voice_server_voice() != 51092) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_your_days() != 23283) {
+    if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_your_days() != 53103) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_constructor_careerscore_open() != 52628) {

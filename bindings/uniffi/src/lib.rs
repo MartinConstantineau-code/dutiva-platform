@@ -17988,8 +17988,10 @@ impl WellnessCore {
     }
 
     /// "Your days": earlier days with a check-in, a habit kept or a journal
-    /// entry, and today for its entries; newest first. `offset_minutes` is
-    /// the member's offset east of UTC.
+    /// entry, and today for its entries; newest first. Captured member-local
+    /// days are immutable history. Legacy rows use the device's IANA calendar
+    /// rules where available; `offset_minutes` is only the portable fallback
+    /// east of UTC.
     ///
     /// # Errors
     /// `InvalidCheckin` for a malformed day or offset.

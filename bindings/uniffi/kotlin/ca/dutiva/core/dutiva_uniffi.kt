@@ -8715,7 +8715,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_voice_server_voice() and 0xFFFF) != 51092) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_your_days() and 0xFFFF) != 23283) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_your_days() and 0xFFFF) != 53103) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_careerscore_open() and 0xFFFF) != 52628) {
@@ -35187,8 +35187,10 @@ public interface WellnessCoreInterface {
     
     /**
      * "Your days": earlier days with a check-in, a habit kept or a journal
-     * entry, and today for its entries; newest first. `offset_minutes` is
-     * the member's offset east of UTC.
+     * entry, and today for its entries; newest first. Captured member-local
+     * days are immutable history. Legacy rows use the device's IANA calendar
+     * rules where available; `offset_minutes` is only the portable fallback
+     * east of UTC.
      *
      * # Errors
      * `InvalidCheckin` for a malformed day or offset.
@@ -39657,8 +39659,10 @@ open class WellnessCore: Disposable, AutoCloseable, WellnessCoreInterface
     
     /**
      * "Your days": earlier days with a check-in, a habit kept or a journal
-     * entry, and today for its entries; newest first. `offset_minutes` is
-     * the member's offset east of UTC.
+     * entry, and today for its entries; newest first. Captured member-local
+     * days are immutable history. Legacy rows use the device's IANA calendar
+     * rules where available; `offset_minutes` is only the portable fallback
+     * east of UTC.
      *
      * # Errors
      * `InvalidCheckin` for a malformed day or offset.

@@ -22,7 +22,7 @@
 
 use rusqlite::{OptionalExtension, params};
 use serde::Deserialize;
-use time::{Date, OffsetDateTime, Weekday};
+use time::{Date, Duration, OffsetDateTime, Weekday};
 use uuid::Uuid;
 
 use crate::days::JournalEntry;
@@ -542,8 +542,89 @@ Write Mira's weekly letter: three short paragraphs — what the week held (name 
         Ok(Some(body.to_owned()))
     }
 
+    /// Shared journal rows with each row's effective member-local day. Captured
+    /// days are immutable history; only legacy rows use the explicit calendar
+    /// zone, with the old UTC prefix retained for a malformed/unconvertible
+    /// instant.
+    fn journal_rows_in_member_days(
+        rows: Vec<(Option<String>, String, String)>,
+        from: &str,
+        to: &str,
+        zone: Option<&jiff::tz::TimeZone>,
+    ) -> Vec<(String, String, String)> {
+        let mut out = Vec::new();
+        for (captured, created_at, body) in rows {
+            let day = captured
+                .or_else(|| {
+                    zone.and_then(|zone| crate::member_zone::rfc3339_day_in_zone(&created_at, zone))
+                })
+                .unwrap_or_else(|| {
+                    created_at
+                        .get(..10)
+                        .unwrap_or(created_at.as_str())
+                        .to_owned()
+                });
+            if day.as_str() >= from && day.as_str() <= to {
+                out.push((day, created_at, body));
+            }
+        }
+        out.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+        out
+    }
+
+    /// Shared journal rows in one calendar window. SQL cannot apply the
+    /// zone's historical rules, but the member-local day of a real instant is
+    /// never more than a day away from its UTC date. A two-day widened UTC
+    /// scan keeps the weekly read bounded; exact conversion still decides
+    /// inclusion and ordering.
+    fn shared_journal_rows_in_member_days(
+        conn: &rusqlite::Connection,
+        from: &str,
+        to: &str,
+        zone: Option<&jiff::tz::TimeZone>,
+    ) -> Result<Vec<(String, String, String)>> {
+        let scan_from = shift_day(from, -2)?;
+        let scan_to = shift_day(to, 2)?;
+        let mut stmt = conn.prepare(
+            "SELECT local_day, created_at, body
+             FROM journal_entries
+             WHERE deleted = 0 AND shared_at IS NOT NULL
+               AND (
+                 (local_day IS NOT NULL AND local_day BETWEEN ?1 AND ?2)
+                 OR (local_day IS NULL AND substr(created_at, 1, 10) BETWEEN ?3 AND ?4)
+               )",
+        )?;
+        let rows = stmt.query_map(params![from, to, scan_from, scan_to], |r| {
+            Ok((
+                r.get::<_, Option<String>>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+            ))
+        })?;
+        let mut raw_rows = Vec::new();
+        for row in rows {
+            raw_rows.push(row?);
+        }
+        Ok(Self::journal_rows_in_member_days(raw_rows, from, to, zone))
+    }
+
     /// The week's lines as the letter is told them (see [`Core::letter_ask`]).
     fn week_lines(&self, from: &str, to: &str, fr: bool) -> Result<Vec<String>> {
+        let zone = crate::member_zone::system_zone();
+        self.week_lines_in_zone(from, to, fr, zone.as_ref())
+    }
+
+    /// The week's lines with the device calendar zone explicit in tests.
+    /// Captured journal days are immutable history; only legacy rows without
+    /// one need conversion, and that conversion uses the zone's historical
+    /// rules rather than a UTC prefix or today's fixed offset.
+    fn week_lines_in_zone(
+        &self,
+        from: &str,
+        to: &str,
+        fr: bool,
+        zone: Option<&jiff::tz::TimeZone>,
+    ) -> Result<Vec<String>> {
         let words = |scale: [&'static str; 5], n: i64| {
             usize::try_from(n - 1)
                 .ok()
@@ -612,18 +693,9 @@ Write Mira's weekly letter: three short paragraphs — what the week held (name 
                 }
             }
             if open("journal")? {
-                let mut stmt = db.conn.prepare(
-                    "SELECT coalesce(local_day, substr(created_at, 1, 10)), body
-                     FROM journal_entries
-                     WHERE deleted = 0 AND shared_at IS NOT NULL
-                       AND coalesce(local_day, substr(created_at, 1, 10)) BETWEEN ?1 AND ?2
-                     ORDER BY coalesce(local_day, substr(created_at, 1, 10)), created_at",
-                )?;
-                let rows = stmt.query_map(params![from, to], |r| {
-                    Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
-                })?;
-                for row in rows {
-                    let (d, body) = row?;
+                let journal_rows =
+                    Self::shared_journal_rows_in_member_days(&db.conn, from, to, zone)?;
+                for (d, _, body) in journal_rows {
                     let body: String = body.chars().take(600).collect();
                     lines.push(if fr {
                         format!("{d} — page du journal : « {body} »")
@@ -643,6 +715,18 @@ fn parse_day(today: &str) -> Result<Date> {
         time::macros::format_description!("[year]-[month]-[day]"),
     )
     .map_err(|_| CoreError::InvalidCheckin)
+}
+
+fn shift_day(day: &str, days: i64) -> Result<String> {
+    let day = parse_day(day)?;
+    let shifted = if days >= 0 {
+        day.checked_add(Duration::days(days))
+    } else {
+        day.checked_sub(Duration::days(-days))
+    };
+    shifted
+        .map(|day| day.to_string())
+        .ok_or(CoreError::InvalidCheckin)
 }
 
 // ── Mira's suggestions (ADR-0034) ────────────────────────────────────
@@ -811,6 +895,82 @@ mod tests {
         assert_eq!(clean_body("  A page.  ").unwrap(), "A page.");
         assert!(clean_body("   ").is_err());
         assert!(clean_body(&"x".repeat(MAX_BODY + 1)).is_err());
+    }
+
+    use crate::Core;
+
+    fn wellness_core() -> Core {
+        Core::with_store(
+            Store::open_in_memory(&[3; 32]).unwrap(),
+            Box::new(crate::offline::Offline("wellness")),
+        )
+    }
+
+    #[test]
+    fn legacy_journal_week_lines_follow_historical_iana_rules() {
+        let core = wellness_core();
+        let page = core.wellness().add_journal_entry("A summer night").unwrap();
+        core.wellness().share_journal_entry(&page, true).unwrap();
+        {
+            let store = core.db();
+            store
+                .conn
+                .execute(
+                    "UPDATE journal_entries SET created_at = '2026-03-08T04:30:00Z',
+                       local_day = NULL WHERE id = ?1",
+                    [&page],
+                )
+                .unwrap();
+        }
+        let toronto = jiff::tz::TimeZone::get("America/Toronto").unwrap();
+        let lines = core
+            .wellness()
+            .week_lines_in_zone("2026-03-07", "2026-03-13", false, Some(&toronto))
+            .unwrap();
+        assert!(
+            lines
+                .iter()
+                .any(|line| line.starts_with("2026-03-07 — journal page")),
+            "{lines:?}"
+        );
+        assert!(
+            !lines
+                .iter()
+                .any(|line| line.starts_with("2026-03-08 — journal page")),
+            "{lines:?}"
+        );
+    }
+
+    #[test]
+    fn captured_journal_days_stay_immutable_in_week_lines() {
+        let core = wellness_core();
+        let page = core
+            .wellness()
+            .add_journal_entry("A captured night")
+            .unwrap();
+        core.wellness().share_journal_entry(&page, true).unwrap();
+        {
+            let store = core.db();
+            store
+                .conn
+                .execute(
+                    "UPDATE journal_entries SET created_at = '2026-06-01T04:30:00Z',
+                       local_day = '2026-05-30' WHERE id = ?1",
+                    [&page],
+                )
+                .unwrap();
+        }
+        let toronto = jiff::tz::TimeZone::get("America/Toronto").unwrap();
+        let lines = core
+            .wellness()
+            .week_lines_in_zone("2026-05-30", "2026-06-06", false, Some(&toronto))
+            .unwrap();
+        assert!(
+            lines
+                .iter()
+                .any(|line| line.starts_with("2026-05-30 — journal page")),
+            "{lines:?}"
+        );
     }
 
     #[cfg(all(

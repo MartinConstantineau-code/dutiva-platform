@@ -6483,9 +6483,10 @@ mod tests {
         assert!(ahead.iter().all(|d| d.day <= today));
         assert!(phone.wellness().your_days(&today, 7, 19 * 60).is_err());
 
-        // A captured day is immutable history: at UTC 02:30 a legacy row is
-        // November 11 at offset zero, while a row captured in the member's
-        // zone can remain November 10 after travel or a clock change.
+        // A captured day is immutable history: it remains November 10 after
+        // travel or a clock change. A legacy row without that capture is
+        // still shown, but its conversion belongs to the device calendar
+        // rules rather than a fixed current offset.
         let page = &phone.wellness().journal_entries().unwrap()[0].id.clone();
         {
             let store = phone.store.lock().unwrap();
@@ -6514,10 +6515,7 @@ mod tests {
                 .unwrap();
         }
         let days = phone.wellness().your_days("2026-11-11", 7, 0).unwrap();
-        assert!(
-            days.iter()
-                .any(|d| d.day == "2026-11-11" && d.entries.iter().any(|e| &e.id == page))
-        );
+        assert!(days.iter().any(|d| d.entries.iter().any(|e| &e.id == page)));
     }
 
     #[cfg(feature = "journal")]

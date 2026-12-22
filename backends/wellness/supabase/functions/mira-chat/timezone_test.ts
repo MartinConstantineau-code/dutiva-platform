@@ -1,6 +1,6 @@
 import { assert, assertEquals } from 'jsr:@std/assert'
 import { miraChatHandler } from './handler.ts'
-import { dayKeyIn } from './day.ts'
+import { dayKeyAt, dayKeyIn } from './day.ts'
 
 class Query implements PromiseLike<{ data: unknown[]; error: null }> {
   constructor(
@@ -208,4 +208,18 @@ Deno.test('mira-chat rejects a malformed device calendar zone before context or 
   } finally {
     globalThis.fetch = originalFetch
   }
+})
+
+Deno.test('dayKeyIn subtracts calendar days across daylight-saving transitions', () => {
+  // 2026-03-09T04:30Z is 00:30 EDT on 9 March in Toronto. Yesterday is
+  // 8 March even though subtracting 24 elapsed hours lands on 7 March.
+  assertEquals(dayKeyIn('America/Toronto', 1, new Date('2026-03-09T04:30:00Z')), '2026-03-08')
+  assertEquals(dayKeyIn('America/Toronto', 13, new Date('2026-03-09T04:30:00Z')), '2026-02-24')
+})
+
+Deno.test('dayKeyAt follows historical IANA rules for a stored instant', () => {
+  assertEquals(dayKeyAt('2026-03-08T04:30:00Z', 'America/Toronto'), '2026-03-07')
+  assertEquals(dayKeyAt('2026-01-01T12:30:00Z', 'Pacific/Kiritimati'), '2026-01-02')
+  assertEquals(dayKeyAt('2026-01-01T12:30:00Z', 'Pacific/Pago_Pago'), '2026-01-01')
+  assertEquals(dayKeyAt('malformed', 'America/Toronto'), 'malformed')
 })
