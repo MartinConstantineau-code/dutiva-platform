@@ -727,9 +727,12 @@ than presenting a partial catalogue.
   empty page, because PostgREST can cap one response; a malformed or
   duplicated page row fails closed rather than presenting partial history.
   A step is checked when
-  it happens; checking the last finishes the path ("yours to revisit");
+  it happens through the server's atomic transition: the enrolment row is
+  locked, the step validated, and the toggle merged into the server's
+  current progress, so concurrent checks on two devices cannot overwrite
+  one another. Checking the last finishes the path ("yours to revisit");
   only an active path changes. Progress only accumulates, and leaving is
-  never a failure (`step_change`). The finish is dated by its finish: the
+  never a failure. The finish is dated by its finish: the
   read brings `finished_at` back (the finish write carries it when the
   last step is checked), so Story can name the moment; a finished path
   with no finish date names no moment.

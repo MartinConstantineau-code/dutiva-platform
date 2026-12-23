@@ -1094,7 +1094,9 @@ single capped answer complete: path-enrolment history is read in keyset
 pages ordered by newest start and enrolment id until an empty page, and
 the exercise/path catalogues are read completely the same way. Path steps
 are a separate keyset-read collection because an embedded resource can be
-capped independently of its parent page.
+capped independently of its parent page. Checking a path step is likewise
+an online server transition through `portal_path_step_write`, not a
+device-computed replacement of the enrolment's progress array.
 
 ## Not built yet
 

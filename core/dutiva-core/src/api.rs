@@ -2802,6 +2802,51 @@ mod tests {
         }
 
         #[cfg(feature = "practice")]
+        fn write_path_step(
+            &self,
+            _: &str,
+            enrollment_id: &str,
+            position: u32,
+            done: bool,
+        ) -> Result<()> {
+            let mut rows = self.0.rows.lock().unwrap();
+            let row = rows
+                .iter_mut()
+                .find(|r| r.0 == enrollment_id && r.1 == "portal_path_enrollments")
+                .ok_or(CoreError::InvalidPractice)?;
+            if row
+                .2
+                .get("status")
+                .and_then(serde_json::Value::as_str)
+                .unwrap_or("active")
+                != "active"
+                || !(1..=2).contains(&position)
+            {
+                return Err(CoreError::InvalidPractice);
+            }
+            let current: Vec<u32> = row
+                .2
+                .get("done_positions")
+                .and_then(serde_json::Value::as_array)
+                .map_or_default(|positions| {
+                    positions
+                        .iter()
+                        .filter_map(serde_json::Value::as_u64)
+                        .filter_map(|position| u32::try_from(position).ok())
+                        .collect()
+                });
+            let (next, finished) = crate::practice::step_change(&current, position, done, 2);
+            row.2["done_positions"] = serde_json::json!(next);
+            row.2["status"] = serde_json::json!(if finished { "finished" } else { "active" });
+            row.2["finished_at"] = if finished {
+                serde_json::json!("2026-11-11T10:00:00Z")
+            } else {
+                serde_json::Value::Null
+            };
+            Ok(())
+        }
+
+        #[cfg(feature = "practice")]
         fn update_row(
             &self,
             _: &str,

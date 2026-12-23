@@ -203,6 +203,58 @@ def psql_scalar(port: int, sql: str) -> str:
     ], env=env).stdout.strip()
 
 
+def open_row_locker(pg_port: int, table: str, row_id: str):
+    env = os.environ.copy()
+    env["PGPASSWORD"] = "postgres"
+    process = subprocess.Popen(
+        [
+            "psql", "-h", "127.0.0.1", "-p", str(pg_port),
+            "-U", "postgres", "-qX", "-v", "ON_ERROR_STOP=1",
+        ],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        text=True,
+        env=env,
+    )
+    process.stdin.write("begin;\n")
+    process.stdin.write(
+        f"select id from public.{table} where id = '{row_id}' for update;\n"
+    )
+    process.stdin.flush()
+    return process
+
+
+def close_row_locker(process):
+    try:
+        process.stdin.write("commit;\n")
+        process.stdin.flush()
+        process.stdin.close()
+    except (BrokenPipeError, OSError):
+        pass
+    try:
+        process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait()
+
+
+def wait_for_two_blocked_path_writes(pg_port: int) -> bool:
+    deadline = time.time() + 10
+    while time.time() < deadline:
+        if CoreGateway.path_step_write_arrived >= 2:
+            waiting = psql_scalar(
+                pg_port,
+                "select count(*) from pg_stat_activity "
+                "where datname = 'postgres' and usename = 'authenticator' "
+                "and wait_event_type = 'Lock'",
+            )
+            if waiting == "2":
+                return True
+        time.sleep(0.05)
+    return False
+
+
 def local_rewrite(body: str) -> str:
     body = re.sub(
         r"create extension if not exists (vector|pg_cron|pg_net)\s*;",
@@ -527,6 +579,9 @@ class CoreGateway(http.server.BaseHTTPRequestHandler):
     postgrest_port = 0
     drop_first_journal_sync = True
     dropped_journal_sync = 0
+    path_step_write_barrier = False
+    path_step_write_arrived = 0
+    path_step_write_condition = threading.Condition()
     user_id = CORE_USER_ID
     email = CORE_EMAIL
     protocol_version = "HTTP/1.1"
@@ -600,6 +655,29 @@ class CoreGateway(http.server.BaseHTTPRequestHandler):
             return True
         return False
 
+    def hold_for_path_step_write_race(self, target_path: str) -> bool:
+        if not CoreGateway.path_step_write_barrier:
+            return False
+        is_write = (
+            self.command == "PATCH"
+            and target_path.startswith("/portal_path_enrollments?")
+        ) or (
+            self.command == "POST"
+            and target_path.startswith("/rpc/portal_path_step_write")
+        )
+        if not is_write:
+            return False
+        condition = CoreGateway.path_step_write_condition
+        with condition:
+            CoreGateway.path_step_write_arrived += 1
+            if CoreGateway.path_step_write_arrived >= 2:
+                condition.notify_all()
+                return False
+            if not condition.wait_for(lambda: CoreGateway.path_step_write_arrived >= 2, timeout=10):
+                self.answer_json(500, {"message": "path-step write race counterpart missing"})
+                return True
+        return False
+
     def handle_any(self):
         if self.handle_auth():
             return
@@ -621,6 +699,8 @@ class CoreGateway(http.server.BaseHTTPRequestHandler):
             value = self.headers.get(name)
             if value:
                 headers[name] = value
+        if self.hold_for_path_step_write_race(target_path):
+            return
         upstream = urllib.request.Request(
             f"http://127.0.0.1:{self.postgrest_port}{target_path}",
             data=body,
@@ -6159,6 +6239,130 @@ where user_id = '{CORE_USER_ID}' and name like 'ordinary-page filler %';
                                 "exactly_one_active_after_race": True,
                                 "second_active_refused": True,
                                 "sequential_active_rows": 1,
+                            },
+                            sort_keys=True,
+                        )
+                    )
+
+                    path_step_enrollment = restarted_active[1][0]["id"]
+                    CoreGateway.path_step_write_barrier = True
+                    CoreGateway.path_step_write_arrived = 0
+                    locker = open_row_locker(pg_port, "portal_path_enrollments", path_step_enrollment)
+                    blocked_before_release = False
+                    try:
+                        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+                            step_one = pool.submit(
+                                run_core_example,
+                                Path(core_dir) / "path-step-one-device.db",
+                                "path-step-write",
+                                gateway_port,
+                                path_step_enrollment,
+                                "1",
+                            )
+                            step_two = pool.submit(
+                                run_core_example,
+                                Path(core_dir) / "path-step-two-device.db",
+                                "path-step-write",
+                                gateway_port,
+                                path_step_enrollment,
+                                "2",
+                            )
+                            blocked_before_release = wait_for_two_blocked_path_writes(pg_port)
+                            close_row_locker(locker)
+                            step_results = [step_one.result(), step_two.result()]
+                    finally:
+                        if locker.poll() is None:
+                            close_row_locker(locker)
+                        CoreGateway.path_step_write_barrier = False
+                        CoreGateway.path_step_write_arrived = 0
+                    if any(result.get("write_ok") is not True for result in step_results):
+                        raise RuntimeError(f"concurrent path-step writes failed: {step_results!r}")
+                    path_step_state = psql_scalar(
+                        pg_port,
+                        "select coalesce(array_to_string(done_positions, ','), '') || '|' || status "
+                        f"from public.portal_path_enrollments where id = '{path_step_enrollment}'",
+                    )
+                    if not blocked_before_release:
+                        raise RuntimeError("path-step race fixture did not block both writes before release")
+                    if path_step_state != "1,2|active":
+                        raise RuntimeError(
+                            "concurrent path-step writes lost one server transition: "
+                            f"state={path_step_state!r} results={step_results!r}"
+                        )
+                    uncheck_step = rpc(
+                        rest_port,
+                        active_path_token,
+                        "portal_path_step_write",
+                        {
+                            "p_enrollment_id": path_step_enrollment,
+                            "p_position": 2,
+                            "p_done": False,
+                        },
+                    )
+                    if uncheck_step[0] != 200:
+                        raise RuntimeError(f"path step uncheck failed: {uncheck_step!r}")
+                    unchecked_state = psql_scalar(
+                        pg_port,
+                        "select coalesce(array_to_string(done_positions, ','), '') || '|' || status "
+                        f"from public.portal_path_enrollments where id = '{path_step_enrollment}'",
+                    )
+                    if unchecked_state != "1|active":
+                        raise RuntimeError(f"path step uncheck diverged: {unchecked_state!r}")
+                    recheck_step = rpc(
+                        rest_port,
+                        active_path_token,
+                        "portal_path_step_write",
+                        {
+                            "p_enrollment_id": path_step_enrollment,
+                            "p_position": 2,
+                            "p_done": True,
+                        },
+                    )
+                    if recheck_step[0] != 200:
+                        raise RuntimeError(f"path step recheck failed: {recheck_step!r}")
+                    bad_step = rpc(
+                        rest_port,
+                        active_path_token,
+                        "portal_path_step_write",
+                        {
+                            "p_enrollment_id": path_step_enrollment,
+                            "p_position": 99,
+                            "p_done": True,
+                        },
+                    )
+                    if bad_step[0] != 400 or bad_step[1].get("message") != "invalid_practice":
+                        raise RuntimeError(f"invalid path step was not refused: {bad_step!r}")
+                    for position in (3, 4):
+                        finish_step = rpc(
+                            rest_port,
+                            active_path_token,
+                            "portal_path_step_write",
+                            {
+                                "p_enrollment_id": path_step_enrollment,
+                                "p_position": position,
+                                "p_done": True,
+                            },
+                        )
+                        if finish_step[0] != 200:
+                            raise RuntimeError(f"path step {position} write failed: {finish_step!r}")
+                    path_finish_state = psql_scalar(
+                        pg_port,
+                        "select coalesce(array_to_string(done_positions, ','), '') || '|' || status || '|' || "
+                        "case when finished_at is null then 'missing' else 'dated' end "
+                        f"from public.portal_path_enrollments where id = '{path_step_enrollment}'",
+                    )
+                    if path_finish_state != "1,2,3,4|finished|dated":
+                        raise RuntimeError(f"atomic path finish diverged: {path_finish_state!r}")
+                    print(
+                        "wellness path-step atomic-write probe: "
+                        + json.dumps(
+                            {
+                                "concurrent_positions": [1, 2],
+                                "done_positions": [1, 2, 3, 4],
+                                "finish_dated": True,
+                                "invalid_step_refused": True,
+                                "uncheck_rechecked": True,
+                                "status": "finished",
                             },
                             sort_keys=True,
                         )

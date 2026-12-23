@@ -2026,6 +2026,46 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('complete ascending `(created_at, id)` keyset pages', core_doc)
         self.assertIn('complete `(created_at, id)` keyset read for the same `PostgREST`', sync_doc)
 
+    def test_wellness_path_steps_write_atomically_on_the_server(self):
+        practice = (ROOT / 'core' / 'dutiva-core' / 'src' / 'practice.rs').read_text()
+        supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_row_sync_probe.rs').read_text()
+        harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'member_row_sync_postgrest.py').read_text()
+        migration = (ROOT / 'backends' / 'wellness' / 'supabase' / 'migrations' / '20261223020000_path_step_atomic_writes.sql').read_text()
+        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+
+        self.assertIn('.write_path_step(t, enrollment_id, position, done)', practice)
+        set_step = practice[practice.index('pub(crate) fn set_path_step'):practice.index('pub(crate) fn leave_path')]
+        self.assertNotIn('done_positions', set_step)
+        self.assertNotIn('update_row(t, "portal_path_enrollments"', set_step)
+        self.assertIn('/rest/v1/rpc/portal_path_step_write', supabase)
+        self.assertIn('path_step_write_uses_the_atomic_server_transition', supabase)
+        self.assertIn('"path-step-write"', probe)
+        for needle in (
+            'for update',
+            'invalid_practice',
+            'array_remove(v_enrollment.done_positions, p_position)',
+            "status = case when v_finished then 'finished' else 'active' end",
+            'grant execute on function public.portal_path_step_write',
+        ):
+            self.assertIn(needle, migration)
+        for needle in (
+            'wellness path-step atomic-write probe',
+            'concurrent path-step writes lost one server transition',
+            'path_step_state != "1,2|active"',
+            'path_finish_state != "1,2,3,4|finished|dated"',
+            'blocked_before_release',
+            'wait_for_two_blocked_path_writes',
+            'unchecked_state != "1|active"',
+            'invalid_step_refused',
+            '"finish_dated": True',
+            '"uncheck_rechecked": True',
+        ):
+            self.assertIn(needle, harness)
+        self.assertIn('concurrent checks on two devices cannot overwrite', core_doc)
+        self.assertIn('device-computed replacement of the enrolment', sync_doc)
+
     def test_dependency_security_gate_cannot_be_skipped(self):
         gates = (ROOT / 'tool' / 'gates.sh').read_text()
         self.assertNotIn('skipped: cargo deny', gates)

@@ -1329,6 +1329,23 @@ pub trait Remote: Send + Sync {
         Err(crate::CoreError::Offline)
     }
 
+    /// Atomically checks or unchecks one step of an active growth path on
+    /// the server.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "practice")]
+    fn write_path_step(
+        &self,
+        access_token: &str,
+        enrollment_id: &str,
+        position: u32,
+        done: bool,
+    ) -> Result<()> {
+        let _ = (access_token, enrollment_id, position, done);
+        Err(crate::CoreError::Offline)
+    }
+
     /// Updates one of the member's rows by id.
     ///
     /// # Errors

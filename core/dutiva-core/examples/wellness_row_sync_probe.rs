@@ -1028,6 +1028,26 @@ fn practice_catalog_mode(
     Ok(())
 }
 
+fn path_step_write_mode(
+    core: &WellnessCore,
+    email: &str,
+    args: &mut impl Iterator<Item = String>,
+) -> Result<(), Box<dyn Error>> {
+    core.verify_code(email, "123456")?;
+    let enrollment_id = args.next().ok_or("path enrollment id missing")?;
+    let position: u32 = args.next().ok_or("path step position missing")?.parse()?;
+    core.set_path_step(&enrollment_id, position, true)?;
+    println!(
+        "{}",
+        serde_json::json!({
+            "enrollment_id": enrollment_id,
+            "position": position,
+            "write_ok": true,
+        })
+    );
+    Ok(())
+}
+
 fn practice_probe_mode(
     core: &WellnessCore,
     email: &str,
@@ -1037,6 +1057,7 @@ fn practice_probe_mode(
     match mode {
         "paths" => paths_mode(core, email, args)?,
         "practice-catalog" => practice_catalog_mode(core, email, args)?,
+        "path-step-write" => path_step_write_mode(core, email, args)?,
         _ => return Ok(false),
     }
     Ok(true)

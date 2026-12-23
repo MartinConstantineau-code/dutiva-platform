@@ -3122,6 +3122,28 @@ impl Remote for Supabase {
     }
 
     #[cfg(feature = "practice")]
+    fn write_path_step(
+        &self,
+        access_token: &str,
+        enrollment_id: &str,
+        position: u32,
+        done: bool,
+    ) -> Result<()> {
+        let (status, body) = self.write(
+            false,
+            "/rest/v1/rpc/portal_path_step_write",
+            access_token,
+            &json!({
+                "p_enrollment_id": enrollment_id,
+                "p_position": position,
+                "p_done": done,
+            }),
+            None,
+        )?;
+        write_status_any(status, &body)
+    }
+
+    #[cfg(feature = "practice")]
     fn update_row(&self, access_token: &str, table: &str, id: &str, fields: &Value) -> Result<()> {
         let (status, body) = self.write(
             true,
@@ -4021,6 +4043,7 @@ mod tests {
         feature = "voice",
         feature = "shelf",
         feature = "journal",
+        feature = "practice",
         feature = "mira"
     ))]
     fn serve_raw_once(
@@ -4078,6 +4101,7 @@ mod tests {
         feature = "voice",
         feature = "shelf",
         feature = "journal",
+        feature = "practice",
         feature = "mira"
     ))]
     fn serve_once(
@@ -4582,6 +4606,34 @@ mod tests {
             requests[6].contains("portal_path_enrollments"),
             "{}",
             requests[6]
+        );
+    }
+
+    #[cfg(feature = "practice")]
+    #[test]
+    fn path_step_write_uses_the_atomic_server_transition() {
+        let enrollment = "00000000-0000-4000-8000-0000000000d1";
+        let (url, rx) = serve_once(200, &json!({"id": enrollment}));
+        let remote = Supabase::wellness(&url, "anon");
+        remote
+            .write_path_step("token", enrollment, 2, true)
+            .unwrap();
+        let (request, body) = rx.recv_timeout(Duration::from_secs(2)).unwrap();
+        assert!(
+            request.starts_with("POST /rest/v1/rpc/portal_path_step_write"),
+            "{request}"
+        );
+        assert!(
+            !request.contains("/portal_path_enrollments?id=eq."),
+            "{request}"
+        );
+        assert_eq!(
+            body,
+            json!({
+                "p_enrollment_id": enrollment,
+                "p_position": 2,
+                "p_done": true,
+            })
         );
     }
 
