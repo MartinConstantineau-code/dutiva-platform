@@ -31,7 +31,7 @@ needs editing. Plans and bundles not on sale yet carry **Early preview**
 
 **What's new** (`/whats-new`, `lib/pages/changes.dart`) is every app's dated log for people: add each change a person can see or use at the top, in plain words, with the apps it touches, and never rewrite a published entry. The security and trust page says only what is so; each app's band links to it.
 
-**Screen drawings** (`lib/pages/mocks.dart`) open each product page: simplified, inline SVG in the site's colours, never a screenshot or real data, every word in both languages and checked to fit (the build fails if one doesn't). The home page and the two sides open with two of them side by side (`mockPair`), on wide windows only. The stylesheet's budget is 36 KB (`test/site_test.dart`; raised for the 2026-11-30 audit's fixes).
+**Editorial product previews** (`lib/pages/product_previews.dart`) open all eight product pages and the corporate home features HR. Use static semantic HTML with bilingual, fictional example data; never misrepresent an illustration as live app output. The two audience pages may retain inline SVG drawings (`mockPair`). One cached stylesheet has a 53 KB budget (`test/site_test.dart`), increased for the distinct responsive previews. Preserve the complete plan and feature comparison matrices in both languages.
 
 ## Structure
 
@@ -134,7 +134,7 @@ commit it with the change that caused it.
 
 ## Held since the 2026-11-30 audit
 
-- **The home portal** stays one screen on a laptop, with the company's links in one row above the legal lines (`foot-row`), so it is never a dead end.
+- **The corporate home** presents the Dutiva parent brand, an illustrative HR flagship, all eight distinct product routes and the full company footer.
 - **One way into an app:** every product's button reads **Open the app**, never "testing build", so nothing needs rewording when an app launches.
 - **A standing notice once per page:** a product's disclaimer sits at its opening, not again in "where it stands".
 - **Titles read as lines:** a one-sentence page title has no closing period (`headline()` in `lib/site.dart`, applied to HR's carried titles too); a two-sentence title keeps its stops.

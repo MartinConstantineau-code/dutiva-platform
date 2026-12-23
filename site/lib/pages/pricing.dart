@@ -55,7 +55,11 @@ Msg _per(String en, String fr) => Msg('$en / month', '$fr / mois');
 final _groups = [
   _Group(const Msg('Access', 'Accès'), [
     const _Row(Msg('Workspace users', 'Utilisateurs de l’espace'), [
-      Msg.same('1'), Msg.same('2'), Msg.same('5'), Msg.same('10'), Msg.same('25'), //
+      Msg.same('1'),
+      Msg.same('2'),
+      Msg.same('5'),
+      Msg.same('10'),
+      Msg.same('25'), //
     ]),
     const _Row(Msg('Active employees', 'Employés actifs'), [
       Msg.same('5'),
@@ -508,7 +512,7 @@ const _howPlansWork = [
 String _appPlans(Lang l, Ladder ladder) {
   final p = ladder.product;
   final head =
-      '<h3 class="group">${esc(navLabel(p).of(l))} '
+      '<span class="plan-anchor" id="plan-${p.id}"></span><h3 class="group">${esc(navLabel(p).of(l))} '
       '${productChips(l, p)}</h3>';
   if (!priceShown(p)) {
     final later = p.notOpenYet
@@ -649,6 +653,9 @@ final plansPage = Page(
       ),
       // Said once for every app's plans below (the 2026-11-30 audit).
       '<div class="wrap">${notice(l, previewNote)}</div>',
+      '<nav class="wrap plans-jump" aria-label="${esc(const Msg('Find a product’s plans', 'Trouver les forfaits d’un produit').of(l))}">'
+          '${ladders.map((x) => '<a href="#plan-${x.product.id}">${esc(navLabel(x.product).of(l))}</a>').join()}'
+          '</nav>',
       section(
         l,
         const Msg(

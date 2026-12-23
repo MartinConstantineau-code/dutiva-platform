@@ -128,8 +128,8 @@ const hr = Product(
 
 const invest = Product(
   id: 'invest',
-  name: Msg('Dutiva Invest', 'Dutiva Placements'),
-  path: Msg('/invest', '/fr/invest'),
+  name: Msg.same('Dutiva Novera'),
+  path: Msg('/novera', '/fr/novera'),
   area: Msg('Your portfolio', 'Votre portefeuille'), // [FR self-authored]
   oneLine: Msg(
     'Write down why you own each investment, and see in plain words whether that reason '

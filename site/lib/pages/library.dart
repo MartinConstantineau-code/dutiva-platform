@@ -54,8 +54,8 @@ final libraryPage = Page(
       aside: mockSvg(l, libraryMock),
       eyebrow: sideAndStatus(library),
       title: const Msg(
-        'Your own files, in one private library.',
-        'Vos propres fichiers, dans une bibliothèque privée.', // [FR self-authored]
+        'Your collection. Your private space.',
+        'Votre collection. Votre espace privé.', // [FR self-authored]
       ),
       lead: const [
         Msg(
@@ -68,6 +68,7 @@ final libraryPage = Page(
       ],
       actions:
           _try(l) +
+          productPlansLink(l, library) +
           button(
             'mailto:support@dutiva.ca?subject=${Uri.encodeComponent(library.name.of(l))}',
             const Msg('Write to us', 'Nous écrire').of(l), // [FR self-authored]

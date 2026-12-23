@@ -1,6 +1,8 @@
 [
-  { "source": "/investors", "destination": "/invest", "permanent": true },
-  { "source": "/fr/investisseurs", "destination": "/fr/invest", "permanent": true },
+  { "source": "/invest", "destination": "/novera", "permanent": true },
+  { "source": "/fr/invest", "destination": "/fr/novera", "permanent": true },
+  { "source": "/investors", "destination": "/novera", "permanent": true },
+  { "source": "/fr/investisseurs", "destination": "/fr/novera", "permanent": true },
   { "source": "/wellbeing", "destination": "/wellness", "permanent": true },
   { "source": "/fr/bien-etre", "destination": "/fr/mieux-etre", "permanent": true },
   { "source": "/public-relations", "destination": "/press", "permanent": true },

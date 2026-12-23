@@ -7,6 +7,7 @@
 
 import '../products.dart';
 import '../site.dart';
+import 'product_previews.dart';
 
 /// One piece of a screen, top to bottom.
 sealed class MockPart {
@@ -118,13 +119,7 @@ void _fits(String s, double room, {bool bold = false}) {
   }
 }
 
-String mockSvg(Lang l, Mock m) =>
-    '<figure class="mock-fig">${_svg(l, m)}<figcaption class="fine">${esc(_caption.of(l))}</figcaption></figure>';
-
-const _caption = Msg(
-  'A simplified drawing, not a screenshot.',
-  'Un dessin simplifié, pas une capture d’écran.',
-); // [FR self-authored]
+String mockSvg(Lang l, Mock m) => productPreview(l, m.product);
 
 /// Two apps' drawings side by side, the second set lower, under one
 /// caption: the opening of the home page and the two sides (the 2026-11-30

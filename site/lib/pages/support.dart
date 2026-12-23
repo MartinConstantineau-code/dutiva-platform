@@ -420,7 +420,10 @@ final careersPage = Page(
       l: l,
       aside: mockSvg(l, careersMock),
       eyebrow: sideAndStatus(careers),
-      title: const Msg('Find your next role', 'Trouvez votre prochain poste'),
+      title: const Msg(
+        'Find the next chapter of your career',
+        'Trouvez le prochain chapitre de votre carrière',
+      ),
       lead: const [
         Msg(
           'Browse open positions from Canadian employers hiring through Dutiva.',
@@ -437,6 +440,7 @@ final careersPage = Page(
           '#hiring',
           const Msg('Hiring? Post a role', 'Vous embauchez ? Publiez une offre').of(l),
         ),
+        productPlansLink(l, careers),
       ].join(),
     ),
     section(

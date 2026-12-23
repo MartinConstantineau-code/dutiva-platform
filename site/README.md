@@ -32,11 +32,13 @@ test/site_test.dart    Links, hreflang, money, emoji, size, each product's claim
 | For you | `/for-you` | `/fr/pour-vous` |
 | For organizations | `/for-organizations` | `/fr/pour-les-organisations` |
 | Dutiva (HR) | `/hr` | `/fr/rh` |
-| Dutiva Invest | `/invest` | `/fr/invest` |
+| Dutiva Novera (formerly Invest) | `/novera` | `/fr/novera` |
 | Dutiva Wellness | `/wellness` | `/fr/mieux-etre` |
 | Dutiva Press | `/press` | `/fr/presse` |
 | Dutiva Ops | `/ops` | `/fr/ops` |
 | Dutiva Sentinel | `/sentinel` | `/fr/sentinel` |
+| Dutiva Careers | `/careers` | `/fr/carrieres` |
+| Dutiva Library | `/library` | `/fr/bibliotheque` |
 | Pricing (HR) | `/pricing` | `/fr/tarifs` |
 | Plans for every app | `/plans` | `/fr/forfaits` |
 | Privacy on this site | `/privacy` | `/fr/confidentialite` |

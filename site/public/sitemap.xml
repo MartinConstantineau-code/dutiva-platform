@@ -56,13 +56,13 @@
 <xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/hr"/>
 <xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/rh"/>
 </url>
-<url><loc>https://dutiva.ca/invest</loc>
-<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/invest"/>
-<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/invest"/>
+<url><loc>https://dutiva.ca/novera</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/novera"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/novera"/>
 </url>
-<url><loc>https://dutiva.ca/fr/invest</loc>
-<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/invest"/>
-<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/invest"/>
+<url><loc>https://dutiva.ca/fr/novera</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/novera"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/novera"/>
 </url>
 <url><loc>https://dutiva.ca/wellness</loc>
 <xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/wellness"/>
