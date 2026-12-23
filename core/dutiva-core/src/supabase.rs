@@ -56,6 +56,18 @@ fn exactly_one<T>(rows: Vec<T>) -> Result<T> {
     }
 }
 
+#[cfg(any(feature = "guide", feature = "habits", feature = "journal"))]
+fn uuid_cursor(value: &str) -> bool {
+    value.len() == 36
+        && value.bytes().enumerate().all(|(index, byte)| {
+            if matches!(index, 8 | 13 | 18 | 23) {
+                byte == b'-'
+            } else {
+                byte.is_ascii_hexdigit()
+            }
+        })
+}
+
 /// `PostgREST`'s and Postgres's codes for schema the project lacks: no such
 /// function (`PGRST202`), column (`PGRST204`, `42703`) or table
 /// (`PGRST205`, `42P01`). The server is behind the client, so the member's
@@ -221,6 +233,112 @@ impl Supabase {
             403 => Err(forbidden(&resp.json_value())),
             s => Err(CoreError::Server(format!("http_{s}"))),
         }
+    }
+
+    /// Reads every page of a UUID-keyed `PostgREST` collection. `PostgREST` can
+    /// cap one response independently of the client's requested limit, so the
+    /// end of the collection is only an empty keyset page. A duplicated or
+    /// malformed row fails closed rather than replacing the device's cache
+    /// with a partial answer.
+    #[cfg(any(feature = "guide", feature = "habits", feature = "journal"))]
+    fn get_uuid_pages<T>(&self, base_path: &str, token: &str) -> Result<Vec<T>>
+    where
+        T: for<'de> Deserialize<'de>,
+    {
+        let mut rows = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut after: Option<String> = None;
+        loop {
+            let mut path = format!("{base_path}&order=id.asc");
+            if let Some(cursor) = after.as_deref() {
+                if !uuid_cursor(cursor) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                path.push_str("&id=gt.");
+                path.push_str(&query_value(cursor));
+            }
+            let page: Vec<Value> = self.get(&path, token)?;
+            if page.is_empty() {
+                break;
+            }
+            let mut last = None;
+            for value in page {
+                let id = value
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+                if !uuid_cursor(id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                if !seen.insert(id.to_owned()) {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                last = Some(id.to_owned());
+                rows.push(
+                    serde_json::from_value(value)
+                        .map_err(|_| CoreError::Server("bad_response".into()))?,
+                );
+            }
+            after = last;
+        }
+        Ok(rows)
+    }
+
+    /// Reads every page of the recent habit-tick collection. Its primary key
+    /// is the pair `(habit_id, day)`, so keyset paging has to advance both
+    /// parts together rather than inventing a synthetic row id.
+    #[cfg(feature = "habits")]
+    fn get_habit_tick_pages(
+        &self,
+        base_path: &str,
+        token: &str,
+    ) -> Result<Vec<crate::habits::ServerHabitLog>> {
+        let mut rows = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut after: Option<(String, String)> = None;
+        loop {
+            let mut path = format!("{base_path}&order=habit_id.asc,day.asc");
+            if let Some((habit_id, day)) = after.as_ref() {
+                if !uuid_cursor(habit_id) || !crate::habits::valid_day(day) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                path.push_str("&or=(habit_id.gt.");
+                path.push_str(&query_value(habit_id));
+                path.push_str(",and(habit_id.eq.");
+                path.push_str(&query_value(habit_id));
+                path.push_str(",day.gt.");
+                path.push_str(&query_value(day));
+                path.push_str("))");
+            }
+            let page: Vec<Value> = self.get(&path, token)?;
+            if page.is_empty() {
+                break;
+            }
+            let mut last = None;
+            for value in page {
+                let habit_id = value
+                    .get("habit_id")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+                let day = value
+                    .get("day")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+                if !uuid_cursor(habit_id) || !crate::habits::valid_day(day) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                if !seen.insert((habit_id.to_owned(), day.to_owned())) {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                last = Some((habit_id.to_owned(), day.to_owned()));
+                rows.push(
+                    serde_json::from_value(value)
+                        .map_err(|_| CoreError::Server("bad_response".into()))?,
+                );
+            }
+            after = last;
+        }
+        Ok(rows)
     }
 
     /// A member-authenticated write: POST or PATCH, with an optional
@@ -2341,9 +2459,8 @@ impl Remote for Supabase {
         Vec<crate::habits::ServerHabit>,
         Vec<crate::habits::ServerHabitLog>,
     )> {
-        let mut habits: Vec<crate::habits::ServerHabit> = self.get(
-            "/rest/v1/portal_habits?select=id,name,small_version,sort_order,created_at,archived_at,sync_revision\
-             &order=sort_order,created_at",
+        let mut habits: Vec<crate::habits::ServerHabit> = self.get_uuid_pages(
+            "/rest/v1/portal_habits?select=id,name,small_version,sort_order,created_at,archived_at,sync_revision",
             access_token,
         )?;
         for id in conflicted_habits {
@@ -2359,7 +2476,7 @@ impl Remote for Supabase {
             )?;
             habits.append(&mut targeted);
         }
-        let mut ticks: Vec<crate::habits::ServerHabitLog> = self.get(
+        let mut ticks: Vec<crate::habits::ServerHabitLog> = self.get_habit_tick_pages(
             &format!(
                 "/rest/v1/portal_habit_log_states?select=habit_id,day,present,sync_revision&day=gte.{}",
                 query_value(since)
@@ -2607,9 +2724,9 @@ impl Remote for Supabase {
 
     #[cfg(feature = "journal")]
     fn fetch_journal(&self, access_token: &str) -> Result<Vec<crate::journal::ServerJournalEntry>> {
-        self.get(
+        self.get_uuid_pages(
             "/rest/v1/portal_journal_entries?select=id,body,shared_with_mira_at,created_at,\
-             local_day,updated_at,sync_revision&order=created_at.desc",
+             local_day,updated_at,sync_revision",
             access_token,
         )
     }
@@ -2642,9 +2759,9 @@ impl Remote for Supabase {
 
     #[cfg(feature = "journal")]
     fn fetch_record(&self, access_token: &str) -> Result<Vec<crate::record::ServerRecordItem>> {
-        self.get(
+        self.get_uuid_pages(
             "/rest/v1/portal_health_items?select=id,kind,title,detail,occurred_on,mira_shared,\
-             created_at,sync_revision&order=created_at.desc",
+             created_at,sync_revision",
             access_token,
         )
     }
@@ -2750,9 +2867,9 @@ impl Remote for Supabase {
         let path = format!(
             "/rest/v1/portal_guide_lines?select=id,section,kind,body,mode,sort_order,source,\
              affirmed_at,created_at,updated_at,archived_at,link_type,link_ref,pair_id,provider_include,sync_revision\
-             &{visibility}&order=sort_order,created_at"
+             &{visibility}"
         );
-        let lines = self.get(&path, access_token)?;
+        let lines = self.get_uuid_pages(&path, access_token)?;
         let sections = self.get(
             "/rest/v1/portal_guide_sections?select=section,mira_shared_at,sync_revision",
             access_token,
@@ -3775,6 +3892,130 @@ mod tests {
         response: &Value,
     ) -> (String, std::sync::mpsc::Receiver<(String, Value)>) {
         serve_raw_once(status, response.to_string(), "application/json")
+    }
+
+    #[cfg(any(feature = "habits", feature = "journal"))]
+    fn serve_pages(pages: Vec<Value>) -> (String, std::sync::mpsc::Receiver<(String, Value)>) {
+        use std::io::Write as _;
+
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            for response in pages {
+                let (mut stream, _) = listener.accept().unwrap();
+                let mut bytes = Vec::new();
+                let mut buf = [0; 4096];
+                let headers_end = loop {
+                    let n = std::io::Read::read(&mut stream, &mut buf).unwrap();
+                    bytes.extend_from_slice(&buf[..n]);
+                    if let Some(end) = bytes.windows(4).position(|w| w == b"\r\n\r\n") {
+                        break end + 4;
+                    }
+                };
+                let request = String::from_utf8_lossy(&bytes[..headers_end]).into_owned();
+                let raw = response.to_string();
+                write!(
+                    stream,
+                    "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{}",
+                    raw.len(),
+                    raw
+                )
+                .unwrap();
+                tx.send((request, Value::Null)).unwrap();
+            }
+        });
+        (url, rx)
+    }
+
+    #[cfg(feature = "journal")]
+    fn journal_page_row(id: &str, body: &str) -> Value {
+        json!({
+            "id": id,
+            "body": body,
+            "shared_with_mira_at": null,
+            "created_at": "2026-01-01T00:00:00Z",
+            "local_day": "2026-01-01",
+            "updated_at": "2026-01-01T00:00:00Z",
+            "sync_revision": 1,
+        })
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_uuid_member_collection_keyset_reads_until_an_empty_page() {
+        let first = "00000000-0000-4000-8000-000000000001";
+        let second = "00000000-0000-4000-8000-000000000002";
+        let (url, rx) = serve_pages(vec![
+            json!([journal_page_row(first, "first")]),
+            json!([journal_page_row(second, "second")]),
+            json!([]),
+        ]);
+        let remote = Supabase::wellness(&url, "anon");
+        let rows = crate::remote::Remote::fetch_journal(&remote, "token").unwrap();
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[0].id, first);
+        assert_eq!(rows[1].id, second);
+        let (first_request, _) = rx.recv_timeout(Duration::from_secs(2)).unwrap();
+        let (second_request, _) = rx.recv_timeout(Duration::from_secs(2)).unwrap();
+        let (third_request, _) = rx.recv_timeout(Duration::from_secs(2)).unwrap();
+        assert!(first_request.contains("&order=id.asc"), "{first_request}");
+        assert!(!first_request.contains("&id=gt."), "{first_request}");
+        let second_cursor = format!("&id=gt.{first}");
+        let third_cursor = format!("&id=gt.{second}");
+        assert!(second_request.contains(&second_cursor), "{second_request}");
+        assert!(third_request.contains(&third_cursor), "{third_request}");
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_uuid_member_collection_fails_closed_on_a_duplicate_page_row() {
+        let first = "00000000-0000-4000-8000-000000000001";
+        let (url, _rx) = serve_pages(vec![
+            json!([journal_page_row(first, "first")]),
+            json!([journal_page_row(first, "duplicate")]),
+        ]);
+        let remote = Supabase::wellness(&url, "anon");
+        let error = crate::remote::Remote::fetch_journal(&remote, "token").unwrap_err();
+        assert!(matches!(error, CoreError::Server(code) if code == "bad_pagination"));
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn habit_tick_keyset_pages_advance_the_composite_key() {
+        let habit = "00000000-0000-4000-8000-000000000001";
+        let tick = |day: &str| {
+            json!({
+                "habit_id": habit,
+                "day": day,
+                "present": true,
+                "sync_revision": 1,
+            })
+        };
+        let (url, rx) = serve_pages(vec![
+            json!([tick("2026-01-01")]),
+            json!([tick("2026-01-02")]),
+            json!([]),
+        ]);
+        let remote = Supabase::wellness(&url, "anon");
+        let rows = remote
+            .get_habit_tick_pages(
+                "/rest/v1/portal_habit_log_states?select=habit_id,day,present,sync_revision",
+                "token",
+            )
+            .unwrap();
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[1].day, "2026-01-02");
+        let (_first_request, _) = rx.recv_timeout(Duration::from_secs(2)).unwrap();
+        let (second_request, _) = rx.recv_timeout(Duration::from_secs(2)).unwrap();
+        let (third_request, _) = rx.recv_timeout(Duration::from_secs(2)).unwrap();
+        let expected =
+            format!("&or=(habit_id.gt.{habit},and(habit_id.eq.{habit},day.gt.2026-01-01))");
+        assert!(second_request.contains(&expected), "{second_request}");
+        assert!(
+            third_request.contains("day.gt.2026-01-02"),
+            "{third_request}"
+        );
     }
 
     #[cfg(feature = "shelf")]

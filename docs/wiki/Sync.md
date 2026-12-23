@@ -833,11 +833,13 @@ field guide's lines and section switches, then pulls the guide
   decision. Live disposable evidence proves a first admitted unshare stays
   authoritative while another device's stale share is rejected. The
   hard-day section can never be shared.
-- **Pull:** every live line and every switch, in two reads, including the
-  server revisions needed for later conditional writes. The line read also
-  asks for archived rows only for locally conflicted ids, so resolution can
-  use the exact server revision without turning the pull into an unbounded
-  archive scan.
+- **Pull:** every live line and every switch, including the server revisions
+  needed for later conditional writes. Because PostgREST can cap one response,
+  the unbounded line collection is read in keyset pages ordered by id until an
+  empty page proves the end; the fixed nine-section switch collection is read
+  directly. The line read also asks for archived rows only for locally
+  conflicted ids, so resolution can use the exact server revision without
+  turning the pull into an unbounded archive scan.
 
   During the client cutover the seven-argument legacy check-in content
   RPC and three-argument legacy mode RPC remain admitted with their
@@ -910,12 +912,16 @@ After the guide, a Wellness sync sends and pulls, in order
   the same state table by trigger; that compatibility window still cannot
   itself provide same-row conflict safety. Pull requests every habit,
   archived ones included — another device needs the archived row to keep a
-  past day's habit name — and the last 14 days of tick states. PostgREST can
-  cap that ordinary collection answer, so absence there is never enough
-  evidence for a conflicted row: the conflicted habit is read again by exact
-  id, and a conflicted tick outside the ordinary window by exact habit/day.
-  Those targeted reads are resolution evidence only and do not replace
-  complete ordinary collection paging. The pull carries each habit's and
+  past day's habit name — and the last 14 days of tick states. Because
+  PostgREST can cap one response, the habit collection is read in keyset pages
+  ordered by id and the tick collection in keyset pages ordered by its
+  composite habit/day key; only an empty page proves the end. Even with
+  complete ordinary paging, absence in that answer is not by itself enough
+  evidence for a conflicted row while resolution must distinguish the exact
+  read state: the conflicted habit is read again by exact id, and a conflicted
+  tick outside the ordinary window by exact habit/day. Those targeted reads
+  are resolution evidence only and do not widen ordinary retention. The pull
+  carries each habit's and
   tick state's authoritative server revision, so clean rows written before
   this metadata existed reconcile their bases instead of silently
   overwriting an existing server state. After a compare-write refusal, that
@@ -968,7 +974,9 @@ After the guide, a Wellness sync sends and pulls, in order
   only the base on a new conditional receipt remains `key_conflict`. When
   sharing changed (or a shared page
   was edited) the push then calls `portal-embed` to index or revoke it. A
-  delete revokes before admission. Pull: every page. Rows written before
+  delete revokes before admission. Pull: every journal row, read in keyset
+  pages ordered by id until an empty page proves PostgREST's response cap did
+  not truncate the collection. Rows written before
   `local_day` existed keep it null rather than inventing a date. Journal
   and record tombstones are checked before and after an insert/update:
   PostgreSQL can perform the pre-insert check before waiting behind a

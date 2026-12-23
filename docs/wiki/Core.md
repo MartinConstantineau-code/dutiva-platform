@@ -366,7 +366,7 @@ Every app and both adapters hold one core object per product per device. Library
 | `set_habit_small_version(id, text)` | Its low-battery version (200 at most); empty clears it. | `InvalidCheckin` |
 | `remove_habit(id)` | Archives it; its past days stay. | `InvalidCheckin` |
 | `habit_use_server_row(id)` / `habit_keep_local_row(id)` | Reconciles one conflicted habit row from the authoritative copy last read: accept the server copy device-locally, or rebase the exact local mutation as a new operation. Accepting an authoritative archive keeps the row archived; keeping local never reopens a server-archived habit. These are technical primitives only, not member-facing resolution UX. | `InvalidCheckin` (missing, not conflicted, server state unread, or a forbidden reopen) |
-| `habit_tick_use_server(id, day)` / `habit_tick_keep_local(id, day)` | Reconciles one conflicted day tick the same way, independently from the habit row. Targeted conflict-row/state reads supply evidence when the bounded ordinary collection or 14-day tick pull cannot prove the authoritative fact, without widening ordinary retention. | `InvalidCheckin` (missing, malformed day, not conflicted, or server state unread) |
+| `habit_tick_use_server(id, day)` / `habit_tick_keep_local(id, day)` | Reconciles one conflicted day tick the same way, independently from the habit row. Ordinary rows/states are completely keyset-paged; targeted conflict-row/state reads supply exact evidence outside the 14-day tick pull without widening ordinary retention. | `InvalidCheckin` (missing, malformed day, not conflicted, or server state unread) |
 | `glance(today)` | The seven days ending `today`: the week's moods, check-ins and habits kept, averages in tenths, this month's low-battery days and how many had something kept. | `InvalidCheckin` |
 | `your_days(today, count, offset_minutes)` | "Your days", newest first: earlier days with a check-in, a habit kept or a journal entry, and today for its entries (today's check-in and habits have their own cards). An entry uses the member-local day captured when it was written. A legacy row without one is converted through the device's historical IANA calendar rules where available; `offset_minutes` east of UTC (at most 18 hours) is only the portable fallback, never a substitute for those rules. | `InvalidCheckin` |
 | `journal_entries()` | The journal, newest first. | `Store` |
@@ -741,12 +741,13 @@ use `InvalidCheckin` for their refusals, as the day's other entries do.
 After a compare-write refusal, the next pull stores the authoritative habit
 row or tick state in encrypted device-local copy fields. Those copies are
 resolution evidence only: they are never extra habits or answers and are
-never written back implicitly. PostgREST can cap the ordinary habit
-collection, so absence there is never enough evidence for a conflicted row:
-the conflicted habit is read again by exact id, just as a conflicted tick
+never written back implicitly. Ordinary habit rows are read in keyset pages
+ordered by id, and ordinary recent tick states in keyset pages ordered by
+their composite habit/day key, because PostgREST can cap one response. The
+conflicted habit is still read again by exact id, just as a conflicted tick
 outside the ordinary fortnight is read by exact habit/day. Those targeted
-reads do not widen ordinary retention or replace complete ordinary collection
-paging. `habit_use_server_row` and `habit_tick_use_server` reconcile to that
+reads do not widen ordinary retention. `habit_use_server_row` and
+`habit_tick_use_server` reconcile to that
 copy on the device without a network mutation; `habit_keep_local_row` and
 `habit_tick_keep_local` either reconcile device-locally when the server
 already has the same facts or mint a new operation over the authoritative

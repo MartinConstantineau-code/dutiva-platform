@@ -434,7 +434,7 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('another refused journal page says the version was not erased without the code', app_test)
         self.assertIn('an unadmitted journal page says it is waiting to sync', app_test)
         self.assertIn('"p_base_revision": e.base_revision', supabase)
-        self.assertIn('sync_revision&order=created_at.desc', supabase)
+        self.assertIn('local_day,updated_at,sync_revision', supabase)
         self.assertIn('a_stale_journal_edit_is_refused_without_losing_the_local_words', api)
         self.assertIn('a_clean_legacy_journal_row_reconciles_its_server_revision_on_pull', api)
         self.assertIn('conditional write exact state failed', harness)
@@ -1094,7 +1094,7 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('revision > sent OR error IS NOT NULL', core)
         self.assertIn('"p_base_revision": i.base_revision', supabase)
         self.assertIn('portal_health_items?select=id,kind,title', supabase)
-        self.assertIn('created_at,sync_revision&order=created_at.desc', supabase)
+        self.assertIn('created_at,sync_revision', supabase)
         self.assertIn('a_stale_record_delete_is_refused_without_overwriting_the_shared_row', api)
         self.assertIn('a_refused_record_share_remains_visibly_pending', api)
         self.assertIn('a_held_record_event_keeps_its_base_when_milestones_are_closed', api)
@@ -1792,11 +1792,54 @@ class CiStaticContractsTest(unittest.TestCase):
         ):
             self.assertIn(needle, tests)
         self.assertIn('targeted_read_outside_window', harness)
-        self.assertIn('ordinary_collection_omitted', harness)
-        self.assertIn('targeted_read_exact', harness)
+        self.assertIn('ordinary_first_page_omitted', harness)
         self.assertIn('PGRST_DB_MAX_ROWS=1000', harness)
         self.assertIn('use_server_new_operations', harness)
         self.assertIn('keep_local_new_operations', harness)
+
+    def test_wellness_member_collections_page_completely_before_cache_replacement(self):
+        supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
+        harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'member_row_sync_postgrest.py').read_text()
+
+        for needle in (
+            'fn get_uuid_pages',
+            'fn get_habit_tick_pages',
+            'if page.is_empty()',
+            'bad_pagination',
+            '&order=id.asc',
+            '&order=habit_id.asc,day.asc',
+            'habit_id.gt.',
+            'habit_id.eq.',
+            'day.gt.',
+        ):
+            self.assertIn(needle, supabase)
+        for needle in (
+            'a_uuid_member_collection_keyset_reads_until_an_empty_page',
+            'a_uuid_member_collection_fails_closed_on_a_duplicate_page_row',
+            'habit_tick_keyset_pages_advance_the_composite_key',
+        ):
+            self.assertIn(needle, supabase)
+        for needle in (
+            'portal_journal_entries?select=id,body,shared_with_mira_at,created_at',
+            'portal_health_items?select=id,kind,title,detail,occurred_on,mira_shared',
+            'portal_guide_lines?select=id,section,kind,body,mode,sort_order,source',
+            'portal_habits?select=id,name,small_version,sort_order,created_at,archived_at,sync_revision',
+            'portal_habit_log_states?select=habit_id,day,present,sync_revision',
+        ):
+            self.assertIn(needle, supabase)
+        for needle in (
+            'wellness core collection-pagination probe',
+            'ordinary_first_page_rows',
+            'page_filler_uuid',
+            'paged_journal_count != 1000',
+            'paged_record_count != 1000',
+            'paged_guide_count != 1000',
+            'paged_habit_count != 1000',
+            'paged_tick_count != 1000',
+            'ffffffff-ffff-ffff-ffff-ffffffffff01',
+            'PGRST_DB_MAX_ROWS=1000',
+        ):
+            self.assertIn(needle, harness)
 
     def test_dependency_security_gate_cannot_be_skipped(self):
         gates = (ROOT / 'tool' / 'gates.sh').read_text()

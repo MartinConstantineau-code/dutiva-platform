@@ -757,6 +757,10 @@ def require_exact_core_entries(rows, expected_ids: set[str], context: str):
         raise RuntimeError(f"{context} rows still pending after sync: {pending}")
 
 
+def page_filler_uuid(prefix: str, index: int) -> str:
+    return f"{prefix}-0000-4000-8000-{index:012x}"
+
+
 def require_core_row(rows, row_id: str, body: str, context: str):
     row = rows.get(row_id)
     if row is None:
@@ -5737,9 +5741,248 @@ from generate_series(0, 999) as g;
                             {
                                 "habit_id": capped_habit_id,
                                 "ordinary_collection_rows": len(ordinary_rows),
-                                "ordinary_collection_omitted": True,
-                                "targeted_read_exact": True,
+                                "ordinary_first_page_omitted": True,
                                 "use_server_new_operations": capped_use_after - capped_use_before,
+                            },
+                            sort_keys=True,
+                        )
+                    )
+
+                    # Once the conflict is resolved the row is an ordinary clean
+                    # cache row, so targeted conflict evidence no longer protects
+                    # it. A second pull over the same capped collection must keep
+                    # both it and every filler row: omission here is cache loss,
+                    # not server deletion.
+                    paged_habit_rows = pull_core_habits(delta_db, gateway_port)
+                    filler_habit_rows = sum(
+                        1
+                        for row in paged_habit_rows.values()
+                        if row.get("name", "").startswith("ordinary-page filler ")
+                    )
+                    if capped_habit_id not in paged_habit_rows or filler_habit_rows != 1000:
+                        raise RuntimeError(
+                            "a capped ordinary habit collection replaced the cache with an incomplete page: "
+                            f"target_present={capped_habit_id in paged_habit_rows} "
+                            f"filler_rows={filler_habit_rows}"
+                        )
+
+                    # The same replacement rule governs the other member-row
+                    # collections. Stage one clean row at the end of each keyset
+                    # ordering, cache it before the collection overflows one
+                    # PostgREST page, then insert 1,000 rows sorted before it.
+                    page_habit_id = "ffffffff-ffff-ffff-ffff-ffffffffff01"
+                    page_journal_id = "ffffffff-ffff-ffff-ffff-ffffffffff02"
+                    page_record_id = "ffffffff-ffff-ffff-ffff-ffffffffff03"
+                    page_guide_id = "ffffffff-ffff-ffff-ffff-ffffffffff04"
+                    page_tick_day = time.strftime("%Y-%m-%d", time.gmtime())
+                    psql(pg_port, "-c", f"""
+set request.jwt.claim.sub = '{CORE_USER_ID}';
+insert into public.portal_habits
+  (id, user_id, name, sort_order, created_at, sync_revision)
+values
+  ('{page_habit_id}', '{CORE_USER_ID}', 'paged habit target', 9999,
+   '2026-01-02T00:00:00Z'::timestamptz, 1);
+insert into public.portal_habit_log_states
+  (habit_id, user_id, day, present, updated_at, sync_revision)
+values
+  ('{page_habit_id}', '{CORE_USER_ID}', '{page_tick_day}'::date, true, now(), 1);
+insert into public.portal_journal_entries
+  (id, user_id, body, created_at, updated_at, local_day, sync_revision)
+values
+  ('{page_journal_id}', '{CORE_USER_ID}', 'paged journal target',
+   '2026-01-02T00:00:00Z'::timestamptz, '2026-01-02T00:00:00Z'::timestamptz,
+   '2026-01-02'::date, 1);
+insert into public.portal_health_items
+  (id, user_id, kind, title, detail, occurred_on, mira_shared, created_at, sync_revision)
+values
+  ('{page_record_id}', '{CORE_USER_ID}', 'event', 'paged record target', null,
+   '2026-01-02'::date, false, '2026-01-02T00:00:00Z'::timestamptz, 1);
+insert into public.portal_guide_lines
+  (id, user_id, section, kind, body, mode, sort_order, source, affirmed_at,
+   created_at, updated_at, archived_at, link_type, link_ref, pair_id,
+   provider_include, sync_revision)
+values
+  ('{page_guide_id}', '{CORE_USER_ID}', 's1', 'note', 'paged guide target', null,
+   9999, 'member', '2026-01-02T00:00:00Z'::timestamptz,
+   '2026-01-02T00:00:00Z'::timestamptz, '2026-01-02T00:00:00Z'::timestamptz,
+   null, null, null, null, false, 1);
+""")
+                    (
+                        initial_page_entries,
+                        initial_page_records,
+                        initial_page_habits,
+                        initial_page_guide,
+                        _initial_page_shared,
+                        _initial_page_checkins,
+                        _initial_page_journey,
+                    ) = pull_core_result(delta_db, gateway_port)
+                    if (
+                        page_journal_id not in initial_page_entries
+                        or page_record_id not in initial_page_records
+                        or page_habit_id not in initial_page_habits
+                        or page_guide_id not in initial_page_guide
+                        or initial_page_habits.get(page_habit_id, {}).get("done") is not True
+                    ):
+                        raise RuntimeError(
+                            "clean pagination target fixture did not cache before the overflow: "
+                            f"journal={page_journal_id in initial_page_entries} "
+                            f"record={page_record_id in initial_page_records} "
+                            f"habit={page_habit_id in initial_page_habits} "
+                            f"guide={page_guide_id in initial_page_guide} "
+                            f"tick={initial_page_habits.get(page_habit_id, {})!r}"
+                        )
+
+                    journal_prefix = "e1000000"
+                    record_prefix = "e2000000"
+                    guide_prefix = "e3000000"
+                    psql(pg_port, "-c", f"""
+set request.jwt.claim.sub = '{CORE_USER_ID}';
+insert into public.portal_journal_entries
+  (id, user_id, body, created_at, updated_at, local_day, sync_revision)
+select ('{journal_prefix}-0000-4000-8000-' || lpad(to_hex(g), 12, '0'))::uuid,
+       '{CORE_USER_ID}', 'paged journal filler ' || g,
+       '2026-06-01T00:00:00Z'::timestamptz + g * interval '1 microsecond',
+       '2026-06-01T00:00:00Z'::timestamptz + g * interval '1 microsecond',
+       '2026-06-01'::date, 1
+from generate_series(0, 999) as g;
+insert into public.portal_health_items
+  (id, user_id, kind, title, detail, occurred_on, mira_shared, created_at, sync_revision)
+select ('{record_prefix}-0000-4000-8000-' || lpad(to_hex(g), 12, '0'))::uuid,
+       '{CORE_USER_ID}', 'event', 'paged record filler ' || g, null,
+       '2026-06-01'::date, false,
+       '2026-06-01T00:00:00Z'::timestamptz + g * interval '1 microsecond', 1
+from generate_series(0, 999) as g;
+insert into public.portal_guide_lines
+  (id, user_id, section, kind, body, mode, sort_order, source, affirmed_at,
+   created_at, updated_at, archived_at, link_type, link_ref, pair_id,
+   provider_include, sync_revision)
+select ('{guide_prefix}-0000-4000-8000-' || lpad(to_hex(g), 12, '0'))::uuid,
+       '{CORE_USER_ID}', 's1', 'note', 'paged guide filler ' || g, null,
+       -1000 + g, 'member',
+       '2026-06-01T00:00:00Z'::timestamptz + g * interval '1 microsecond',
+       '2026-06-01T00:00:00Z'::timestamptz + g * interval '1 microsecond',
+       '2026-06-01T00:00:00Z'::timestamptz + g * interval '1 microsecond',
+       null, null, null, null, false, 1
+from generate_series(0, 999) as g;
+insert into public.portal_habit_log_states
+  (habit_id, user_id, day, present, updated_at, sync_revision)
+select id, user_id, '{page_tick_day}'::date, true, now(), 1
+from public.portal_habits
+where user_id = '{CORE_USER_ID}' and name like 'ordinary-page filler %';
+""")
+
+                    first_page_checks = [
+                        (
+                            "journal",
+                            "portal_journal_entries?select=id&order=id.asc",
+                            page_journal_id,
+                        ),
+                        (
+                            "record",
+                            "portal_health_items?select=id&order=id.asc",
+                            page_record_id,
+                        ),
+                        (
+                            "guide",
+                            "portal_guide_lines?select=id&archived_at=is.null&order=id.asc",
+                            page_guide_id,
+                        ),
+                        (
+                            "habit",
+                            "portal_habits?select=id&order=id.asc",
+                            page_habit_id,
+                        ),
+                        (
+                            "habit_tick",
+                            "portal_habit_log_states?select=habit_id,day"
+                            f"&day=gte.{page_tick_day}&order=habit_id.asc,day.asc",
+                            page_habit_id,
+                        ),
+                    ]
+                    for label, query, target_id in first_page_checks:
+                        page_status, page_rows = rest_write(
+                            rest_port,
+                            jwt(CORE_USER_ID, int(time.time()) + 3600, CORE_EMAIL),
+                            "GET",
+                            query,
+                        )
+                        key = "habit_id" if label == "habit_tick" else "id"
+                        if (
+                            page_status != 200
+                            or not isinstance(page_rows, list)
+                            or len(page_rows) != 1000
+                            or any(row.get(key) == target_id for row in page_rows)
+                        ):
+                            raise RuntimeError(
+                                f"the capped {label} first-page fixture did not omit its target: "
+                                f"status={page_status} rows={len(page_rows or [])} target={target_id}"
+                            )
+
+                    (
+                        paged_entries,
+                        paged_records,
+                        paged_habits,
+                        paged_guide,
+                        _paged_shared,
+                        _paged_checkins,
+                        _paged_journey,
+                    ) = pull_core_result(delta_db, gateway_port)
+                    filler_journal_ids = {
+                        page_filler_uuid(journal_prefix, index) for index in range(1000)
+                    }
+                    filler_record_ids = {
+                        page_filler_uuid(record_prefix, index) for index in range(1000)
+                    }
+                    filler_guide_ids = {
+                        page_filler_uuid(guide_prefix, index) for index in range(1000)
+                    }
+                    paged_journal_count = len(filler_journal_ids & set(paged_entries))
+                    paged_record_count = len(filler_record_ids & set(paged_records))
+                    paged_guide_count = len(filler_guide_ids & set(paged_guide))
+                    paged_habit_count = sum(
+                        1
+                        for row in paged_habits.values()
+                        if row.get("name", "").startswith("ordinary-page filler ")
+                    )
+                    paged_tick_count = sum(
+                        1
+                        for row in paged_habits.values()
+                        if row.get("name", "").startswith("ordinary-page filler ")
+                        and row.get("done") is True
+                    )
+                    if (
+                        page_journal_id not in paged_entries
+                        or page_record_id not in paged_records
+                        or page_habit_id not in paged_habits
+                        or page_guide_id not in paged_guide
+                        or paged_habits.get(page_habit_id, {}).get("done") is not True
+                        or paged_journal_count != 1000
+                        or paged_record_count != 1000
+                        or paged_guide_count != 1000
+                        or paged_habit_count != 1000
+                        or paged_tick_count != 1000
+                    ):
+                        raise RuntimeError(
+                            "complete member-row collection paging did not preserve every cached row: "
+                            f"targets={[page_journal_id in paged_entries, page_record_id in paged_records, page_habit_id in paged_habits, page_guide_id in paged_guide]!r} "
+                            f"target_tick={paged_habits.get(page_habit_id, {})!r} "
+                            f"counts={paged_journal_count}/{paged_record_count}/{paged_guide_count}/{paged_habit_count}/{paged_tick_count}"
+                        )
+                    print(
+                        "wellness core collection-pagination probe: "
+                        + json.dumps(
+                            {
+                                "guide_filler_rows": paged_guide_count,
+                                "guide_target_present": True,
+                                "habit_filler_rows": paged_habit_count,
+                                "habit_target_present": True,
+                                "journal_filler_rows": paged_journal_count,
+                                "journal_target_present": True,
+                                "ordinary_first_page_rows": 1000,
+                                "record_filler_rows": paged_record_count,
+                                "record_target_present": True,
+                                "tick_filler_rows": paged_tick_count,
+                                "tick_target_present": True,
                             },
                             sort_keys=True,
                         )
