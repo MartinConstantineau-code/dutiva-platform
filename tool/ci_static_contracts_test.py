@@ -2067,6 +2067,33 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('complete ascending `(created_at, id)` keyset', core_doc)
         self.assertIn('Check-ups, goals, scan topics and alert rules use the same complete', sync_doc)
 
+    def test_invest_market_prices_read_in_bounded_chunks(self):
+        supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'invest_row_sync_probe.rs').read_text()
+        harness = (ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'row_sync_postgrest.py').read_text()
+        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+
+        for needle in (
+            'PRICE_SYMBOLS_PER_REQUEST: usize = 32',
+            'fn get_market_price_chunks',
+            'symbols.chunks(PRICE_SYMBOLS_PER_REQUEST)',
+            'market_price_marks_read_in_bounded_symbol_chunks',
+        ):
+            self.assertIn(needle, supabase)
+        self.assertNotIn('let prices = if symbols.is_empty()', supabase)
+        for needle in ('"prices-cap"', 'snapshot_priced_rows', 'target_unpriced'):
+            self.assertIn(needle, probe)
+        for needle in (
+            'invest core market-price chunking probe',
+            'the capped Invest market-price first-page fixture diverged',
+            'capped Invest market-price reads omitted server-held rows',
+            'price_symbols = [f"P{index:04d}" for index in range(1000)]',
+        ):
+            self.assertIn(needle, harness)
+        self.assertIn('bounded 32-symbol chunks', core_doc)
+        self.assertIn('bounded 32-symbol chunks', sync_doc)
+
     def test_wellness_path_steps_write_atomically_on_the_server(self):
         practice = (ROOT / 'core' / 'dutiva-core' / 'src' / 'practice.rs').read_text()
         supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()

@@ -8,71 +8,97 @@ use dutiva_core::{CoreError, InvestCore};
 use std::error::Error;
 use std::path::Path;
 
-fn main() -> Result<(), Box<dyn Error>> {
-    let mut args = std::env::args().skip(1);
-    let db = args.next().ok_or("database path missing")?;
-    let base = args.next().ok_or("base URL missing")?;
-    let email = args.next().ok_or("email missing")?;
-    let mode = args.next().unwrap_or_else(|| "row-sync".into());
-    let core = InvestCore::open(Path::new(&db), &[9u8; 32], &base, "anon-test-key")?;
-    core.verify_code(&email, "123456")?;
-    if mode == "trades-cap" {
-        let watch_target = args.next().ok_or("watch target missing")?;
-        let recurring_target = args.next().ok_or("recurring target missing")?;
-        let scenario_target = args.next().ok_or("scenario target missing")?;
-        core.sync()?;
-        let view = core.trades("")?;
-        println!(
-            "{}",
-            serde_json::json!({
-                "watchlist_rows": view.watchlist.len(),
-                "watch_target_present": view.watchlist.iter().any(|row| row.id == watch_target),
-                "recurring_rows": view.recurring.len(),
-                "recurring_target_present": view.recurring.iter().any(|row| row.id == recurring_target),
-                "scenario_rows": view.scenarios.len(),
-                "scenario_target_present": view.scenarios.iter().any(|row| row.id == scenario_target),
-            })
-        );
-        return Ok(());
-    }
-    if mode == "checkups-cap" {
-        let checkup_target = args.next().ok_or("checkup target missing")?;
-        let goal_target = args.next().ok_or("goal target missing")?;
-        let topic_target = args.next().ok_or("topic target missing")?;
-        let rule_target = args.next().ok_or("rule target missing")?;
-        core.sync()?;
-        let view = core.checkups("en", "")?;
-        println!(
-            "{}",
-            serde_json::json!({
-                "checkup_rows": view.checkups.len(),
-                "checkup_target_present": view.checkups.iter().any(|row| row.id == checkup_target),
-                "goal_rows": view.goals.len(),
-                "goal_target_present": view.goals.iter().any(|row| row.id == goal_target),
-                "topic_rows": view.topics.len(),
-                "topic_target_present": view.topics.iter().any(|row| row.id == topic_target),
-                "rule_rows": view.rules.len(),
-                "rule_target_present": view.rules.iter().any(|row| row.id == rule_target),
-            })
-        );
-        return Ok(());
-    }
-    if mode == "positions-cap" {
-        let target = args.next().ok_or("position target missing")?;
-        core.sync()?;
-        let view = core.portfolio()?;
-        println!(
-            "{}",
-            serde_json::json!({
-                "position_rows": view.holdings.len(),
-                "target_present": view.holdings.iter().any(|row| row.id == target),
-            })
-        );
-        return Ok(());
-    }
-    if mode != "row-sync" {
-        return Err(format!("unknown probe mode {mode}").into());
-    }
+fn trades_cap(
+    core: &InvestCore,
+    mut args: impl Iterator<Item = String>,
+) -> Result<(), Box<dyn Error>> {
+    let watch_target = args.next().ok_or("watch target missing")?;
+    let recurring_target = args.next().ok_or("recurring target missing")?;
+    let scenario_target = args.next().ok_or("scenario target missing")?;
+    core.sync()?;
+    let view = core.trades("")?;
+    println!(
+        "{}",
+        serde_json::json!({
+            "watchlist_rows": view.watchlist.len(),
+            "watch_target_present": view.watchlist.iter().any(|row| row.id == watch_target),
+            "recurring_rows": view.recurring.len(),
+            "recurring_target_present": view.recurring.iter().any(|row| row.id == recurring_target),
+            "scenario_rows": view.scenarios.len(),
+            "scenario_target_present": view.scenarios.iter().any(|row| row.id == scenario_target),
+        })
+    );
+    Ok(())
+}
+
+fn checkups_cap(
+    core: &InvestCore,
+    mut args: impl Iterator<Item = String>,
+) -> Result<(), Box<dyn Error>> {
+    let checkup_target = args.next().ok_or("checkup target missing")?;
+    let goal_target = args.next().ok_or("goal target missing")?;
+    let topic_target = args.next().ok_or("topic target missing")?;
+    let rule_target = args.next().ok_or("rule target missing")?;
+    core.sync()?;
+    let view = core.checkups("en", "")?;
+    println!(
+        "{}",
+        serde_json::json!({
+            "checkup_rows": view.checkups.len(),
+            "checkup_target_present": view.checkups.iter().any(|row| row.id == checkup_target),
+            "goal_rows": view.goals.len(),
+            "goal_target_present": view.goals.iter().any(|row| row.id == goal_target),
+            "topic_rows": view.topics.len(),
+            "topic_target_present": view.topics.iter().any(|row| row.id == topic_target),
+            "rule_rows": view.rules.len(),
+            "rule_target_present": view.rules.iter().any(|row| row.id == rule_target),
+        })
+    );
+    Ok(())
+}
+
+fn prices_cap(
+    core: &InvestCore,
+    mut args: impl Iterator<Item = String>,
+) -> Result<(), Box<dyn Error>> {
+    let target = args.next().ok_or("price target symbol missing")?;
+    core.sync()?;
+    let view = core.portfolio()?;
+    let holding = view
+        .holdings
+        .iter()
+        .find(|row| row.symbol == target)
+        .ok_or("price target holding missing")?;
+    println!(
+        "{}",
+        serde_json::json!({
+            "snapshot_priced_rows": view.holdings.iter().filter(|row| row.price_source == "snapshot").count(),
+            "unpriced_rows": view.unpriced.len(),
+            "target_unpriced": view.unpriced.iter().any(|symbol| symbol == &target),
+            "target_price_source": holding.price_source,
+        })
+    );
+    Ok(())
+}
+
+fn positions_cap(
+    core: &InvestCore,
+    mut args: impl Iterator<Item = String>,
+) -> Result<(), Box<dyn Error>> {
+    let target = args.next().ok_or("position target missing")?;
+    core.sync()?;
+    let view = core.portfolio()?;
+    println!(
+        "{}",
+        serde_json::json!({
+            "position_rows": view.holdings.len(),
+            "target_present": view.holdings.iter().any(|row| row.id == target),
+        })
+    );
+    Ok(())
+}
+
+fn row_sync(core: &InvestCore) -> Result<(), Box<dyn Error>> {
     core.watch("VFV.TO", "etf")?;
     let first = core.sync();
     if !matches!(first, Err(CoreError::Offline)) {
@@ -107,4 +133,22 @@ fn main() -> Result<(), Box<dyn Error>> {
         })
     );
     Ok(())
+}
+
+fn main() -> Result<(), Box<dyn Error>> {
+    let mut args = std::env::args().skip(1);
+    let db = args.next().ok_or("database path missing")?;
+    let base = args.next().ok_or("base URL missing")?;
+    let email = args.next().ok_or("email missing")?;
+    let mode = args.next().unwrap_or_else(|| "row-sync".into());
+    let core = InvestCore::open(Path::new(&db), &[9u8; 32], &base, "anon-test-key")?;
+    core.verify_code(&email, "123456")?;
+    match mode.as_str() {
+        "trades-cap" => trades_cap(&core, args),
+        "checkups-cap" => checkups_cap(&core, args),
+        "prices-cap" => prices_cap(&core, args),
+        "positions-cap" => positions_cap(&core, args),
+        "row-sync" => row_sync(&core),
+        _ => Err(format!("unknown probe mode {mode}").into()),
+    }
 }

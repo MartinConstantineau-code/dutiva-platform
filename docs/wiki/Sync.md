@@ -44,7 +44,9 @@ product's Supabase project: `api.rs`, `ledger.rs`, `remote.rs` and
    cash events, then (Invest) the portfolio and check-ups, read whole and
    replaced in one transaction ([Core](Core.md#the-portfolio)). Positions
    are a complete `(created_at, id)` keyset read for the same `PostgREST`
-   cap reason as the trades collections. Invest's
+   cap reason as the trades collections. Prices for held symbols are read
+   in bounded 32-symbol chunks so one filtered `PostgREST` response cannot
+   hit the 1,000-row answer ceiling below the held set. Invest's
    member-owned row queue is pushed next ([below](#member-owned-row-replication)),
    then the trades are read whole and replaced before the time is recorded
    as `last_sync_at`. The watchlist, recurring contributions and saved

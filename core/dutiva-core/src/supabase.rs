@@ -31,6 +31,11 @@ const RECURRING_SELECT: &str =
     "select=id,account_id,amount::text,cadence,next_run_on,enabled,created_at";
 #[cfg(feature = "portfolio")]
 const MARKET_PRICE_SELECT: &str = "select=asset_class,symbol,source,price::text,currency:fundamentals-%3E%3Ecurrency,quote_name,as_of";
+/// One symbol can have a manual and a feed mark in each asset class. Small
+/// chunks keep the filtered answer below a server response cap and the URL
+/// bounded.
+#[cfg(feature = "portfolio")]
+const PRICE_SYMBOLS_PER_REQUEST: usize = 32;
 /// Server error codes that mean "try again later", not "this entry is wrong".
 const RETRYABLE: &[&str] = &["ledger_write_failed", "rate_limited"];
 
@@ -246,6 +251,34 @@ impl Supabase {
             403 => Err(forbidden(&resp.json_value())),
             s => Err(CoreError::Server(format!("http_{s}"))),
         }
+    }
+
+    /// Reads held price marks in bounded symbol chunks. A chunk stays below a
+    /// `PostgREST` response cap even when a symbol has manual and feed marks
+    /// across asset classes, so no held mark is silently absent from the
+    /// replacement cache.
+    #[cfg(feature = "portfolio")]
+    fn get_market_price_chunks(
+        &self,
+        symbols: &[&str],
+        token: &str,
+    ) -> Result<Vec<crate::portfolio::ServerPriceMark>> {
+        let mut prices = Vec::new();
+        for chunk in symbols.chunks(PRICE_SYMBOLS_PER_REQUEST) {
+            let list = chunk
+                .iter()
+                .map(|s| format!("%22{}%22", query_value(s)))
+                .collect::<Vec<_>>()
+                .join(",");
+            let mut page: Vec<crate::portfolio::ServerPriceMark> = self.get(
+                &format!(
+                    "/rest/v1/invest_market_snapshots?{MARKET_PRICE_SELECT}&symbol=in.({list})"
+                ),
+                token,
+            )?;
+            prices.append(&mut page);
+        }
+        Ok(prices)
     }
 
     /// Reads every page of a UUID-keyed `PostgREST` collection. `PostgREST` can
@@ -1530,21 +1563,7 @@ impl Remote for Supabase {
         let mut symbols: Vec<&str> = positions.iter().map(|p| p.symbol.as_str()).collect();
         symbols.sort_unstable();
         symbols.dedup();
-        let prices = if symbols.is_empty() {
-            Vec::new()
-        } else {
-            let list = symbols
-                .iter()
-                .map(|s| format!("%22{}%22", query_value(s)))
-                .collect::<Vec<_>>()
-                .join(",");
-            self.get(
-                &format!(
-                    "/rest/v1/invest_market_snapshots?{MARKET_PRICE_SELECT}&symbol=in.({list})"
-                ),
-                access_token,
-            )?
-        };
+        let prices = self.get_market_price_chunks(&symbols, access_token)?;
         let fx = self.get(
             "/rest/v1/fx_rates?select=from_ccy,to_ccy,rate::text,as_of",
             access_token,
@@ -4328,6 +4347,53 @@ mod tests {
             "last_price": null,
             "created_at": created_at,
         })
+    }
+
+    #[cfg(feature = "portfolio")]
+    fn price_mark_row(symbol: &str) -> Value {
+        json!({
+            "asset_class": "equity",
+            "symbol": symbol,
+            "source": "feed",
+            "price": "20",
+            "currency": "CAD",
+            "quote_name": null,
+            "as_of": "2026-01-01T00:00:00+00:00",
+        })
+    }
+
+    #[cfg(feature = "portfolio")]
+    #[test]
+    fn market_price_marks_read_in_bounded_symbol_chunks() {
+        let symbols: Vec<String> = (0..=(PRICE_SYMBOLS_PER_REQUEST * 2))
+            .map(|index| format!("P{index:04}"))
+            .collect();
+        let refs: Vec<&str> = symbols.iter().map(String::as_str).collect();
+        let (url, rx) = serve_pages(vec![
+            json!([price_mark_row(&symbols[0])]),
+            json!([price_mark_row(&symbols[PRICE_SYMBOLS_PER_REQUEST])]),
+            json!([price_mark_row(&symbols[PRICE_SYMBOLS_PER_REQUEST * 2])]),
+        ]);
+        let remote = Supabase::new(&url, "anon");
+        let rows = remote.get_market_price_chunks(&refs, "token").unwrap();
+        assert_eq!(rows.len(), 3);
+        let requests: Vec<String> = (0..3)
+            .map(|_| rx.recv_timeout(Duration::from_secs(2)).unwrap().0)
+            .collect();
+        for (index, request) in requests.iter().enumerate() {
+            let chunk = &symbols[index * PRICE_SYMBOLS_PER_REQUEST
+                ..((index + 1) * PRICE_SYMBOLS_PER_REQUEST).min(symbols.len())];
+            assert!(request.contains("symbol=in.("), "{request}");
+            assert!(
+                request.contains(&format!("%22{}%22", chunk[0])),
+                "{request}"
+            );
+            assert!(
+                request.contains(&format!("%22{}%22", chunk[chunk.len() - 1])),
+                "{request}"
+            );
+            assert_eq!(request.matches("%22").count(), chunk.len() * 2, "{request}");
+        }
     }
 
     #[cfg(feature = "portfolio")]

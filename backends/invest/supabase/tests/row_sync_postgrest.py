@@ -1257,6 +1257,94 @@ create trigger test_invest_postgrest_insert_pause
                         sort_keys=True,
                     )
                 )
+                price_user = "79797979-0000-4000-8000-0000000000d1"
+                price_email = "prices-cap@test.dev"
+                price_account = "79797979-0000-4000-8000-00000000d101"
+                price_target = "PZZTARGET"
+                psql(
+                    pg_port,
+                    "-c",
+                    "\n".join([
+                        f"insert into auth.users (id, email, email_confirmed_at) values ('{price_user}', '{price_email}', now());",
+                        f"insert into public.invest_access (user_id, role, granted_by) values ('{price_user}', 'client', 'test');",
+                        "insert into public.invest_accounts (id, user_id, name, kind, base_currency, cash_balance, status) values "
+                        f"('{price_account}', '{price_user}', 'cap account', 'paper', 'CAD', 0, 'active');",
+                    ]),
+                )
+                price_symbols = [f"P{index:04d}" for index in range(1000)] + [price_target]
+                position_rows = []
+                market_rows = []
+                for index, symbol in enumerate(price_symbols):
+                    position_rows.append(
+                        f"('{cap_uuid('60000000', index)}', '{price_user}', '{price_account}', 'equity', '{symbol}', 1, 10, 'CAD', "
+                        f"'2020-01-01T00:00:00+00:00'::timestamptz + interval '{index} minute')"
+                    )
+                    market_rows.append(
+                        f"('equity', '{symbol}', null, {20 + index}, '2026-01-01T00:00:00+00:00', 'feed')"
+                    )
+                position_columns = "(id, user_id, account_id, asset_class, symbol, quantity, avg_cost, currency, created_at)"
+                market_columns = "(asset_class, symbol, user_id, price, as_of, source)"
+                for start in range(0, len(position_rows), 100):
+                    psql(
+                        pg_port,
+                        "-c",
+                        f"insert into public.invest_positions {position_columns} values\n"
+                        + ",\n".join(position_rows[start:start + 100]),
+                    )
+                for start in range(0, len(market_rows), 100):
+                    psql(
+                        pg_port,
+                        "-c",
+                        f"insert into public.invest_market_snapshots {market_columns} values\n"
+                        + ",\n".join(market_rows[start:start + 100]),
+                    )
+                quoted_symbols = ",".join(f"%22{symbol}%22" for symbol in sorted(price_symbols))
+                price_status, price_first_page = request(
+                    rest_port,
+                    jwt(price_user, int(time.time()) + 3600, price_email),
+                    "GET",
+                    f"invest_market_snapshots?select=symbol&symbol=in.({quoted_symbols})",
+                )
+                price_target_first = isinstance(price_first_page, list) and any(
+                    row.get("symbol") == price_target for row in price_first_page
+                )
+                if (
+                    price_status != 200
+                    or len(price_first_page) != 1000
+                    or price_target_first
+                ):
+                    raise RuntimeError(
+                        "the capped Invest market-price first-page fixture diverged: "
+                        f"status={price_status} rows={len(price_first_page) if isinstance(price_first_page, list) else price_first_page!r}"
+                    )
+                price_probe = run_core_example(
+                    "invest-row-sync-probe",
+                    gateway_port,
+                    price_user,
+                    price_email,
+                    "prices-cap core",
+                    extra_args=("prices-cap", price_target),
+                )
+                if (
+                    price_probe.get("snapshot_priced_rows") != 1001
+                    or price_probe.get("target_unpriced") is not False
+                ):
+                    raise RuntimeError(
+                        "capped Invest market-price reads omitted server-held rows: "
+                        f"rows={price_probe.get('snapshot_priced_rows')} "
+                        f"target_unpriced={price_probe.get('target_unpriced')} result={price_probe!r}"
+                    )
+                print(
+                    "invest core market-price chunking probe: "
+                    + json.dumps(
+                        {
+                            "direct_rows": len(price_first_page),
+                            "direct_target_present": price_target_first,
+                            **price_probe,
+                        },
+                        sort_keys=True,
+                    )
+                )
             finally:
                 gateway.shutdown()
                 gateway.server_close()

@@ -625,7 +625,10 @@ holding, the prices for the symbols held, every exchange rate, the last
 and up to five new insights from the daily check. Holdings are read in
 complete ascending `(created_at, id)` keyset pages because one `PostgREST`
 response can be capped; only an empty page ends the read, and malformed
-or duplicated rows fail closed.
+or duplicated rows fail closed. Prices for the symbols held are read in
+bounded 32-symbol chunks; a chunk stays below the 1,000-row answer ceiling even when
+manual and feed marks exist across asset classes, so no held mark is
+silently absent.
 
 The book is marked by the web app's rules (`markBook`, Invest repo
 `src/data/bookkeeping.ts`), ported so every client agrees:
