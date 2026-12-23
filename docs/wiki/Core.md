@@ -1138,9 +1138,12 @@ the apps only listen and speak.
 portfolio, reads the check-ups whole through `Remote::fetch_checkups`
 and replaces the device's copy in one transaction (migration 16): every
 check-up (`invest_theses`, with its structure since migration 36), up
-to 2,000 answers, goals, topics, up to 50 alerts not dismissed, the
-alert rules and their last 100 runs, and the last 500 entries of the
-check-ups' history (`invest_thesis_events`). A
+to 2,000 answers, every goal, every topic, up to 50 alerts not dismissed,
+every alert rule and their last 100 runs, and the last 500 entries of the
+check-ups' history (`invest_thesis_events`). Check-ups, goals, topics
+and alert rules are read in complete ascending `(created_at, id)` keyset
+pages because one `PostgREST` response can be capped; only an empty page
+ends the read, and malformed or duplicated rows fail closed. A
 failed read keeps the last copy; sign-out wipes it. Wellness never asks.
 
 Every verdict is the server's: a check-up's status, a goal's, an

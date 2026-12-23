@@ -35,6 +35,28 @@ fn main() -> Result<(), Box<dyn Error>> {
         );
         return Ok(());
     }
+    if mode == "checkups-cap" {
+        let checkup_target = args.next().ok_or("checkup target missing")?;
+        let goal_target = args.next().ok_or("goal target missing")?;
+        let topic_target = args.next().ok_or("topic target missing")?;
+        let rule_target = args.next().ok_or("rule target missing")?;
+        core.sync()?;
+        let view = core.checkups("en", "")?;
+        println!(
+            "{}",
+            serde_json::json!({
+                "checkup_rows": view.checkups.len(),
+                "checkup_target_present": view.checkups.iter().any(|row| row.id == checkup_target),
+                "goal_rows": view.goals.len(),
+                "goal_target_present": view.goals.iter().any(|row| row.id == goal_target),
+                "topic_rows": view.topics.len(),
+                "topic_target_present": view.topics.iter().any(|row| row.id == topic_target),
+                "rule_rows": view.rules.len(),
+                "rule_target_present": view.rules.iter().any(|row| row.id == rule_target),
+            })
+        );
+        return Ok(());
+    }
     if mode == "positions-cap" {
         let target = args.next().ok_or("position target missing")?;
         core.sync()?;

@@ -307,7 +307,7 @@ impl Supabase {
     /// one response, so completion is only an empty keyset page. A duplicated
     /// or malformed row fails closed rather than replacing the device's cache
     /// with a partial answer.
-    #[cfg(any(feature = "trades", feature = "portfolio"))]
+    #[cfg(any(feature = "trades", feature = "portfolio", feature = "checkups"))]
     fn get_created_uuid_pages<T>(&self, base_path: &str, token: &str) -> Result<Vec<T>>
     where
         T: for<'de> Deserialize<'de>,
@@ -1593,8 +1593,8 @@ impl Remote for Supabase {
             RUNS_KEPT, ServerCheckups, TOPIC_SELECT,
         };
         Ok(ServerCheckups {
-            checkups: self.get(
-                &format!("/rest/v1/invest_theses?{CHECKUP_SELECT}&order=created_at.asc"),
+            checkups: self.get_created_uuid_pages(
+                &format!("/rest/v1/invest_theses?{CHECKUP_SELECT},created_at"),
                 access_token,
             )?,
             answers: self.get(
@@ -1604,15 +1604,15 @@ impl Remote for Supabase {
                 ),
                 access_token,
             )?,
-            goals: self.get(
+            goals: self.get_created_uuid_pages(
                 &format!(
-                    "/rest/v1/invest_goals?{}&order=created_at.asc",
+                    "/rest/v1/invest_goals?{},created_at",
                     crate::checkups::GOAL_SELECT
                 ),
                 access_token,
             )?,
-            topics: self.get(
-                &format!("/rest/v1/invest_scan_items?{TOPIC_SELECT}&order=created_at.asc"),
+            topics: self.get_created_uuid_pages(
+                &format!("/rest/v1/invest_scan_items?{TOPIC_SELECT},created_at"),
                 access_token,
             )?,
             alerts: self.get(
@@ -1623,8 +1623,8 @@ impl Remote for Supabase {
                 ),
                 access_token,
             )?,
-            rules: self.get(
-                &format!("/rest/v1/invest_strategies?{RULE_SELECT}&order=created_at.asc"),
+            rules: self.get_created_uuid_pages(
+                &format!("/rest/v1/invest_strategies?{RULE_SELECT},created_at"),
                 access_token,
             )?,
             runs: self.get(
@@ -4115,7 +4115,8 @@ mod tests {
         feature = "habits",
         feature = "journal",
         feature = "practice",
-        feature = "trades"
+        feature = "trades",
+        feature = "checkups"
     ))]
     fn serve_pages(pages: Vec<Value>) -> (String, std::sync::mpsc::Receiver<(String, Value)>) {
         use std::io::Write as _;
@@ -4367,6 +4368,133 @@ mod tests {
         let expected =
             format!("&or=(created_at.gt.{cursor},and(created_at.eq.{cursor},id.gt.{first}))");
         assert!(requests[1].contains(&expected), "{}", requests[1]);
+    }
+
+    #[cfg(feature = "checkups")]
+    fn checkup_page_row(id: &str, created_at: &str) -> Value {
+        json!({
+            "id": id,
+            "asset_class": "etf",
+            "symbol": "CAP",
+            "thesis": "cap thesis",
+            "intent": "core",
+            "status": "healthy",
+            "created_at": created_at,
+        })
+    }
+
+    #[cfg(feature = "checkups")]
+    fn goal_page_row(id: &str, created_at: &str) -> Value {
+        json!({
+            "id": id,
+            "title": "cap goal",
+            "metric": "position_count",
+            "op": "gte",
+            "target": "1",
+            "status": "on_track",
+            "created_at": created_at,
+        })
+    }
+
+    #[cfg(feature = "checkups")]
+    fn topic_page_row(id: &str, created_at: &str) -> Value {
+        json!({
+            "id": id,
+            "theme": "economy",
+            "direction": "monitor",
+            "symbols": [],
+            "created_at": created_at,
+        })
+    }
+
+    #[cfg(feature = "checkups")]
+    fn rule_page_row(id: &str, created_at: &str) -> Value {
+        json!({
+            "id": id,
+            "name": "cap rule",
+            "enabled": false,
+            "cadence": "manual",
+            "rules": [],
+            "scope": {"watchlist": true, "symbols": []},
+            "created_at": created_at,
+        })
+    }
+
+    #[cfg(feature = "checkups")]
+    #[test]
+    fn checkup_collections_keyset_read_complete_in_creation_order() {
+        let first = "00000000-0000-4000-8000-0000000000e1";
+        let second = "00000000-0000-4000-8000-0000000000e2";
+        let first_at = "2026-01-01T00:00:00+00:00";
+        let second_at = "2026-01-02T00:00:00+00:00";
+        let (url, rx) = serve_pages(vec![
+            json!([checkup_page_row(first, first_at)]),
+            json!([checkup_page_row(second, second_at)]),
+            json!([]),
+            json!([]),
+            json!([goal_page_row(first, first_at)]),
+            json!([goal_page_row(second, second_at)]),
+            json!([]),
+            json!([topic_page_row(first, first_at)]),
+            json!([topic_page_row(second, second_at)]),
+            json!([]),
+            json!([]),
+            json!([rule_page_row(first, first_at)]),
+            json!([rule_page_row(second, second_at)]),
+            json!([]),
+            json!([]),
+            json!([]),
+        ]);
+        let remote = Supabase::new(&url, "anon");
+        let rows = crate::remote::Remote::fetch_checkups(&remote, "token").unwrap();
+        assert_eq!(
+            rows.checkups
+                .iter()
+                .map(|row| row.id.as_str())
+                .collect::<Vec<_>>(),
+            [first, second]
+        );
+        assert_eq!(
+            rows.goals
+                .iter()
+                .map(|row| row.id.as_str())
+                .collect::<Vec<_>>(),
+            [first, second]
+        );
+        assert_eq!(
+            rows.topics
+                .iter()
+                .map(|row| row.id.as_str())
+                .collect::<Vec<_>>(),
+            [first, second]
+        );
+        assert_eq!(
+            rows.rules
+                .iter()
+                .map(|row| row.id.as_str())
+                .collect::<Vec<_>>(),
+            [first, second]
+        );
+        let requests: Vec<String> = (0..16)
+            .map(|_| rx.recv_timeout(Duration::from_secs(2)).unwrap().0)
+            .collect();
+        let cursor = query_value(first_at);
+        let expected =
+            format!("&or=(created_at.gt.{cursor},and(created_at.eq.{cursor},id.gt.{first}))");
+        for first_request in [0, 4, 7, 11] {
+            assert!(
+                requests[first_request].contains("&order=created_at.asc,id.asc"),
+                "{}",
+                requests[first_request]
+            );
+        }
+        for cursor_request in [1, 5, 8, 12] {
+            assert!(
+                requests[cursor_request].contains(&expected),
+                "{}",
+                requests[cursor_request]
+            );
+        }
     }
 
     #[cfg(feature = "trades")]

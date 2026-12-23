@@ -51,7 +51,10 @@ product's Supabase project: `api.rs`, `ledger.rs`, `remote.rs` and
    scenarios are complete `(created_at, id)` keyset reads because `PostgREST`
    can cap one response independently of the client's requested limit; an
    empty page is the only end, and malformed or duplicated rows fail closed.
-   A failed portfolio or trades read fails the sync and keeps the last copy.
+   Check-ups, goals, scan topics and alert rules use the same complete
+   `(created_at, id)` keyset reads before their replacement cache is written.
+   A failed portfolio, check-up or trades read fails the sync and keeps the
+   last copy.
 
 It returns `SyncReport { pushed, rejected, accounts, events }`.
 

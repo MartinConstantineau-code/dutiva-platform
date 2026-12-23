@@ -2026,6 +2026,47 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('complete ascending `(created_at, id)` keyset pages', core_doc)
         self.assertIn('complete `(created_at, id)` keyset read for the same `PostgREST`', sync_doc)
 
+    def test_invest_checkup_collections_page_completely(self):
+        supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'invest_row_sync_probe.rs').read_text()
+        harness = (ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'row_sync_postgrest.py').read_text()
+        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+
+        for needle in (
+            'feature = "checkups"',
+            'invest_theses?{CHECKUP_SELECT},created_at',
+            'invest_goals?{},created_at',
+            'invest_scan_items?{TOPIC_SELECT},created_at',
+            'invest_strategies?{RULE_SELECT},created_at',
+            'checkup_collections_keyset_read_complete_in_creation_order',
+        ):
+            self.assertIn(needle, supabase)
+        self.assertNotIn('invest_theses?{CHECKUP_SELECT}&order=created_at.asc', supabase)
+        self.assertNotIn('invest_scan_items?{TOPIC_SELECT}&order=created_at.asc', supabase)
+        self.assertNotIn('invest_strategies?{RULE_SELECT}&order=created_at.asc', supabase)
+        for needle in (
+            '"checkups-cap"',
+            'checkup_target_present',
+            'goal_target_present',
+            'topic_target_present',
+            'rule_target_present',
+        ):
+            self.assertIn(needle, probe)
+        for needle in (
+            'invest core check-ups pagination probe',
+            'the capped Invest {collection} first-page fixture diverged',
+            'complete Invest check-up collection paging omitted server-held rows',
+            '"checkup_rows": 1001',
+            '"goal_rows": 1001',
+            '"topic_rows": 1001',
+            '"rule_rows": 1001',
+        ):
+            self.assertIn(needle, harness)
+        self.assertIn('Check-ups, goals, topics', core_doc)
+        self.assertIn('complete ascending `(created_at, id)` keyset', core_doc)
+        self.assertIn('Check-ups, goals, scan topics and alert rules use the same complete', sync_doc)
+
     def test_wellness_path_steps_write_atomically_on_the_server(self):
         practice = (ROOT / 'core' / 'dutiva-core' / 'src' / 'practice.rs').read_text()
         supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()

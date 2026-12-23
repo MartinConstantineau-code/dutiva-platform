@@ -1113,6 +1113,150 @@ create trigger test_invest_postgrest_insert_pause
                         sort_keys=True,
                     )
                 )
+                checkup_user = "79797979-0000-4000-8000-0000000000c2"
+                checkup_email = "checkups-cap@test.dev"
+                psql(
+                    pg_port,
+                    "-c",
+                    "\n".join([
+                        f"insert into auth.users (id, email, email_confirmed_at) values ('{checkup_user}', '{checkup_email}', now());",
+                        f"insert into public.invest_access (user_id, role, granted_by) values ('{checkup_user}', 'client', 'test');",
+                    ]),
+                )
+                checkup_targets = {
+                    "checkups": "ffffffff-0000-4000-8000-0000000000c1",
+                    "goals": "ffffffff-0000-4000-8000-0000000000c2",
+                    "topics": "ffffffff-0000-4000-8000-0000000000c3",
+                    "rules": "ffffffff-0000-4000-8000-0000000000c4",
+                }
+                checkup_specs = {
+                    "checkups": (
+                        "invest_theses",
+                        "(id, user_id, asset_class, symbol, thesis, created_at)",
+                        "50000000",
+                        lambda row_id, index: (
+                            f"('{row_id}', '{checkup_user}', 'etf', 'CCAP{index}', 'cap thesis {index}', "
+                            f"'2020-01-01T00:00:00+00:00'::timestamptz + interval '{index} minute')"
+                        ),
+                        lambda target: (
+                            f"('{target}', '{checkup_user}', 'etf', 'CCAPTARGET', 'cap target thesis', "
+                            "'2028-01-01T00:00:00+00:00')"
+                        ),
+                    ),
+                    "goals": (
+                        "invest_goals",
+                        "(id, user_id, title, metric, op, target, created_at)",
+                        "51000000",
+                        lambda row_id, index: (
+                            f"('{row_id}', '{checkup_user}', 'cap goal {index}', 'position_count', 'gte', {index + 1}, "
+                            f"'2020-01-01T00:00:00+00:00'::timestamptz + interval '{index} minute')"
+                        ),
+                        lambda target: (
+                            f"('{target}', '{checkup_user}', 'cap target goal', 'position_count', 'gte', 1001, "
+                            "'2028-01-01T00:00:00+00:00')"
+                        ),
+                    ),
+                    "topics": (
+                        "invest_scan_items",
+                        "(id, user_id, theme, direction, created_at)",
+                        "52000000",
+                        lambda row_id, index: (
+                            f"('{row_id}', '{checkup_user}', 'economy', 'monitor', "
+                            f"'2020-01-01T00:00:00+00:00'::timestamptz + interval '{index} minute')"
+                        ),
+                        lambda target: (
+                            f"('{target}', '{checkup_user}', 'economy', 'monitor', "
+                            "'2028-01-01T00:00:00+00:00')"
+                        ),
+                    ),
+                    "rules": (
+                        "invest_strategies",
+                        "(id, user_id, name, created_at)",
+                        "53000000",
+                        lambda row_id, index: (
+                            f"('{row_id}', '{checkup_user}', 'cap rule {index}', "
+                            f"'2020-01-01T00:00:00+00:00'::timestamptz + interval '{index} minute')"
+                        ),
+                        lambda target: (
+                            f"('{target}', '{checkup_user}', 'cap target rule', "
+                            "'2028-01-01T00:00:00+00:00')"
+                        ),
+                    ),
+                }
+                direct_checkup_rows = {}
+                for collection, (table, columns, prefix, filler_sql, target_sql) in checkup_specs.items():
+                    rows = []
+                    for index in range(1000):
+                        row_id = cap_uuid(prefix, index)
+                        rows.append(filler_sql(row_id, index))
+                    for start in range(0, len(rows), 100):
+                        psql(
+                            pg_port,
+                            "-c",
+                            f"insert into public.{table} {columns} values\n"
+                            + ",\n".join(rows[start:start + 100]),
+                        )
+                    psql(
+                        pg_port,
+                        "-c",
+                        f"insert into public.{table} {columns} values " + target_sql(checkup_targets[collection]),
+                    )
+                    status, first_page = request(
+                        rest_port,
+                        jwt(checkup_user, int(time.time()) + 3600, checkup_email),
+                        "GET",
+                        f"{table}?select=id&order=created_at.asc",
+                    )
+                    if (
+                        status != 200
+                        or len(first_page) != 1000
+                        or any(row.get("id") == checkup_targets[collection] for row in first_page)
+                    ):
+                        raise RuntimeError(
+                            f"the capped Invest {collection} first-page fixture diverged: "
+                            f"status={status} rows={len(first_page) if isinstance(first_page, list) else first_page!r}"
+                        )
+                    direct_checkup_rows[collection] = len(first_page)
+                checkup_probe = run_core_example(
+                    "invest-row-sync-probe",
+                    gateway_port,
+                    checkup_user,
+                    checkup_email,
+                    "checkups-cap core",
+                    extra_args=(
+                        "checkups-cap",
+                        checkup_targets["checkups"],
+                        checkup_targets["goals"],
+                        checkup_targets["topics"],
+                        checkup_targets["rules"],
+                    ),
+                )
+                checkup_expected = {
+                    "checkup_rows": 1001,
+                    "checkup_target_present": True,
+                    "goal_rows": 1001,
+                    "goal_target_present": True,
+                    "topic_rows": 1001,
+                    "topic_target_present": True,
+                    "rule_rows": 1001,
+                    "rule_target_present": True,
+                }
+                for key, want in checkup_expected.items():
+                    if checkup_probe.get(key) != want:
+                        raise RuntimeError(
+                            "complete Invest check-up collection paging omitted server-held rows: "
+                            f"{key}={checkup_probe.get(key)!r} want={want!r} result={checkup_probe!r}"
+                        )
+                print(
+                    "invest core check-ups pagination probe: "
+                    + json.dumps(
+                        {
+                            "direct_rows": direct_checkup_rows,
+                            **checkup_probe,
+                        },
+                        sort_keys=True,
+                    )
+                )
             finally:
                 gateway.shutdown()
                 gateway.server_close()
