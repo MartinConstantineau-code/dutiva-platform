@@ -1001,6 +1001,47 @@ fn paths_mode(
     Ok(())
 }
 
+fn practice_catalog_mode(
+    core: &WellnessCore,
+    email: &str,
+    args: &mut impl Iterator<Item = String>,
+) -> Result<(), Box<dyn Error>> {
+    core.verify_code(email, "123456")?;
+    let target_exercise = args.next().ok_or("exercise id missing")?;
+    let target_path = args.next().ok_or("path id missing")?;
+    let step_path = args.next().ok_or("step path id missing")?;
+    let target_step_position: u32 = args.next().ok_or("path step position missing")?.parse()?;
+    let exercises = core.exercises()?;
+    let view = core.paths()?;
+    let path = view.paths.iter().find(|row| row.id == step_path);
+    println!(
+        "{}",
+        serde_json::json!({
+            "exercise_rows": exercises.len(),
+            "target_exercise_present": exercises.iter().any(|row| row.id == target_exercise),
+            "path_rows": view.paths.len(),
+            "target_path_present": view.paths.iter().any(|row| row.id == target_path),
+            "target_path_step_rows": path.map_or(0, |row| row.steps.len()),
+            "target_step_present": path.is_some_and(|row| row.steps.iter().any(|step| step.position == target_step_position)),
+        })
+    );
+    Ok(())
+}
+
+fn practice_probe_mode(
+    core: &WellnessCore,
+    email: &str,
+    mode: &str,
+    args: &mut impl Iterator<Item = String>,
+) -> Result<bool, Box<dyn Error>> {
+    match mode {
+        "paths" => paths_mode(core, email, args)?,
+        "practice-catalog" => practice_catalog_mode(core, email, args)?,
+        _ => return Ok(false),
+    }
+    Ok(true)
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
     let mut args = std::env::args().skip(1);
     let db = args.next().ok_or("database path missing")?;
@@ -1088,7 +1129,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         "guide-use-server" | "guide-keep-local" => {
             guide_resolution_mode(&core, &mode, &mut args)?;
         }
-        "paths" => paths_mode(&core, &email, &mut args)?,
+        mode if practice_probe_mode(&core, &email, mode, &mut args)? => {}
         "pull" => pull_mode(&core, &email)?,
         other => return Err(format!("unknown probe mode {other}").into()),
     }

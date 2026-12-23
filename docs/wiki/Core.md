@@ -702,7 +702,13 @@ they work (Wellness `docs/FIELD_GUIDE.md`). The server's tables are
 
 `practice.rs` reads Wellness's catalogues (`portal_exercises`,
 `portal_paths`, `portal_path_steps`) and writes the member's own rows
-(`portal_exercise_runs`, `portal_path_enrollments`, owner RLS).
+(`portal_exercise_runs`, `portal_path_enrollments`, owner RLS). Every
+catalogue read is complete before use: exercises and paths are read in
+UUID keyset pages, then sorted locally in catalogue order (category/id
+for exercises, created-at/id for paths). Path steps are read as their own
+UUID-keyset collection and attached by path, never through a capped
+embedded resource; a malformed or duplicated page row fails closed rather
+than presenting a partial catalogue.
 
 - **Exercises:** the member chooses one, or keeps one Mira suggested. A
   run starts `accepted` and ends `done` with what they wrote: each

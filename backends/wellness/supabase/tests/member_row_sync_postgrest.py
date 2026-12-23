@@ -6163,6 +6163,156 @@ where user_id = '{CORE_USER_ID}' and name like 'ordinary-page filler %';
                             sort_keys=True,
                         )
                     )
+
+                    practice_exercise_target = "ffffffff-0000-4000-8000-0000000000e1"
+                    practice_path_target = "ffffffff-0000-4000-8000-0000000000e2"
+                    practice_step_high = 10000 + 996
+
+                    def practice_msg(text: str) -> str:
+                        return "'{\"en\":\"" + text + "\",\"fr\":\"" + text + "\"}'::jsonb"
+
+                    existing_exercises = int(psql_scalar(pg_port, "select count(*) from public.portal_exercises"))
+                    exercise_fillers = []
+                    for index in range(1000 - existing_exercises):
+                        exercise_id = page_filler_uuid("30000000", index)
+                        exercise_fillers.append(
+                            f"('{exercise_id}', 'validation-exercise-{index}', {practice_msg('Exercise ' + str(index))}, "
+                            f"{practice_msg('Summary ' + str(index))}, "
+                            "'{\"en\":[\"step\"],\"fr\":[\"step\"]}'::jsonb, 'behavioral')"
+                        )
+                    for start in range(0, len(exercise_fillers), 100):
+                        psql(
+                            pg_port,
+                            "-c",
+                            "insert into public.portal_exercises (id, slug, title, summary, steps, category) values\n"
+                            + ",\n".join(exercise_fillers[start:start + 100]),
+                        )
+                    psql(
+                        pg_port,
+                        "-c",
+                        "insert into public.portal_exercises (id, slug, title, summary, steps, category) values "
+                        f"('{practice_exercise_target}', 'zz-validation-target', {practice_msg('Target exercise')}, "
+                        f"{practice_msg('Target summary')}, "
+                        "'{\"en\":[\"target\"],\"fr\":[\"target\"]}'::jsonb, 'zz_validation')",
+                    )
+
+                    existing_paths = int(psql_scalar(pg_port, "select count(*) from public.portal_paths"))
+                    path_fillers = []
+                    for index in range(1000 - existing_paths):
+                        path_id = page_filler_uuid("40000000", index)
+                        path_fillers.append(
+                            f"('{path_id}', 'validation-path-{index}', {practice_msg('Path ' + str(index))}, "
+                            f"{practice_msg('Summary ' + str(index))}, 'sleep', "
+                            f"'2020-01-01T00:00:00+00:00'::timestamptz + interval '{index} minute')"
+                        )
+                    for start in range(0, len(path_fillers), 100):
+                        psql(
+                            pg_port,
+                            "-c",
+                            "insert into public.portal_paths (id, slug, title, summary, theme, created_at) values\n"
+                            + ",\n".join(path_fillers[start:start + 100]),
+                        )
+                    psql(
+                        pg_port,
+                        "-c",
+                        "insert into public.portal_paths (id, slug, title, summary, theme, created_at) values "
+                        f"('{practice_path_target}', 'zz-validation-path', {practice_msg('Target path')}, "
+                        f"{practice_msg('Target summary')}, 'sleep', '2028-01-01T00:00:00+00:00')",
+                    )
+
+                    practice_step_path = psql_scalar(
+                        pg_port,
+                        "select id from public.portal_paths where slug = 'gentle-evenings'",
+                    )
+                    step_values = []
+                    for index in range(997):
+                        position = 10000 + index
+                        step_values.append(
+                            f"('{practice_step_path}', {position}, {practice_msg('Step ' + str(position))}, "
+                            f"{practice_msg('Body ' + str(position))})"
+                        )
+                    for start in range(0, len(step_values), 100):
+                        psql(
+                            pg_port,
+                            "-c",
+                            "insert into public.portal_path_steps (path_id, position, title, body) values\n"
+                            + ",\n".join(step_values[start:start + 100]),
+                        )
+
+                    practice_token = jwt(CORE_USER_ID, int(time.time()) + 3600, CORE_EMAIL)
+                    exercise_page_status, exercise_first_page = rest_write(
+                        rest_port,
+                        practice_token,
+                        "GET",
+                        "portal_exercises?select=id,slug,title,summary,steps,category&order=category",
+                    )
+                    path_page_status, path_first_page = rest_write(
+                        rest_port,
+                        practice_token,
+                        "GET",
+                        "portal_paths?select=id,slug,title,summary,theme,"
+                        "steps:portal_path_steps(position,title,body,exercise_slug)&order=created_at",
+                    )
+                    direct_step_row = next(
+                        (row for row in path_first_page if row.get("id") == practice_step_path),
+                        None,
+                    )
+                    direct_step_rows = len(direct_step_row.get("steps", [])) if direct_step_row else 0
+                    if (
+                        exercise_page_status != 200
+                        or len(exercise_first_page) != 1000
+                        or any(row.get("id") == practice_exercise_target for row in exercise_first_page)
+                        or path_page_status != 200
+                        or len(path_first_page) != 1000
+                        or any(row.get("id") == practice_path_target for row in path_first_page)
+                        or direct_step_rows != 1000
+                    ):
+                        raise RuntimeError(
+                            "the capped practice-catalogue first-page fixture diverged: "
+                            f"exercise={exercise_page_status}/{len(exercise_first_page or [])} "
+                            f"path={path_page_status}/{len(path_first_page or [])} steps={direct_step_rows}"
+                        )
+                    practice_probe = run_core_example(
+                        Path(core_dir) / "practice-catalogue-device.db",
+                        "practice-catalog",
+                        gateway_port,
+                        practice_exercise_target,
+                        practice_path_target,
+                        practice_step_path,
+                        str(practice_step_high),
+                    )
+                    practice_expected = {
+                        "exercise_rows": 1001,
+                        "target_exercise_present": True,
+                        "path_rows": 1001,
+                        "target_path_present": True,
+                        "target_path_step_rows": 1001,
+                        "target_step_present": True,
+                    }
+                    for key, want in practice_expected.items():
+                        if practice_probe.get(key) != want:
+                            raise RuntimeError(
+                                "complete practice-catalogue paging omitted server-held rows: "
+                                f"{key}={practice_probe.get(key)!r} want={want!r} result={practice_probe!r}"
+                            )
+                    print(
+                        "wellness core practice-catalogue pagination probe: "
+                        + json.dumps(
+                            {
+                                "direct_embedded_step_rows": direct_step_rows,
+                                "direct_exercise_rows": len(exercise_first_page),
+                                "direct_path_rows": len(path_first_page),
+                                "exercise_rows": practice_probe.get("exercise_rows"),
+                                "path_rows": practice_probe.get("path_rows"),
+                                "target_exercise_present": practice_probe.get("target_exercise_present"),
+                                "target_path_present": practice_probe.get("target_path_present"),
+                                "target_path_step_rows": practice_probe.get("target_path_step_rows"),
+                                "target_step_present": practice_probe.get("target_step_present"),
+                            },
+                            sort_keys=True,
+                        )
+                    )
+
             finally:
                 gateway.shutdown()
                 gateway.server_close()

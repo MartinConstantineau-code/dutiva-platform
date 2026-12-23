@@ -250,7 +250,12 @@ impl Supabase {
     /// end of the collection is only an empty keyset page. A duplicated or
     /// malformed row fails closed rather than replacing the device's cache
     /// with a partial answer.
-    #[cfg(any(feature = "guide", feature = "habits", feature = "journal"))]
+    #[cfg(any(
+        feature = "guide",
+        feature = "habits",
+        feature = "journal",
+        feature = "practice"
+    ))]
     fn get_uuid_pages<T>(&self, base_path: &str, token: &str) -> Result<Vec<T>>
     where
         T: for<'de> Deserialize<'de>,
@@ -2953,10 +2958,12 @@ impl Remote for Supabase {
 
     #[cfg(feature = "practice")]
     fn fetch_exercises(&self, access_token: &str) -> Result<Vec<crate::practice::Exercise>> {
-        self.get(
-            "/rest/v1/portal_exercises?select=id,slug,title,summary,steps,category&order=category",
+        let mut exercises: Vec<crate::practice::Exercise> = self.get_uuid_pages(
+            "/rest/v1/portal_exercises?select=id,slug,title,summary,steps,category",
             access_token,
-        )
+        )?;
+        exercises.sort_by(|a, b| a.category.cmp(&b.category).then_with(|| a.id.cmp(&b.id)));
+        Ok(exercises)
     }
 
     #[cfg(feature = "practice")]
@@ -2967,11 +2974,70 @@ impl Remote for Supabase {
         Vec<crate::practice::GrowthPath>,
         Vec<crate::practice::PathEnrollment>,
     )> {
-        let paths = self.get(
-            "/rest/v1/portal_paths?select=id,slug,title,summary,theme,\
-             steps:portal_path_steps(position,title,body,exercise_slug)&order=created_at",
+        #[derive(Deserialize)]
+        struct PathStepRow {
+            path_id: String,
+            position: u32,
+            title: crate::practice::Bilingual,
+            body: crate::practice::Bilingual,
+            #[serde(default)]
+            exercise_slug: Option<String>,
+        }
+
+        let path_values: Vec<Value> = self.get_uuid_pages(
+            "/rest/v1/portal_paths?select=id,slug,title,summary,theme,created_at",
             access_token,
         )?;
+        let mut keyed_paths = Vec::new();
+        for value in path_values {
+            let id = value
+                .get("id")
+                .and_then(Value::as_str)
+                .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+            let created_at = value
+                .get("created_at")
+                .and_then(Value::as_str)
+                .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+            if !rfc3339_cursor(created_at) {
+                return Err(CoreError::Server("bad_response".into()));
+            }
+            keyed_paths.push((created_at.to_owned(), id.to_owned(), value));
+        }
+        keyed_paths.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+        let mut paths = Vec::new();
+        for (_, _, value) in keyed_paths {
+            paths.push(
+                serde_json::from_value::<crate::practice::GrowthPath>(value)
+                    .map_err(|_| CoreError::Server("bad_response".into()))?,
+            );
+        }
+
+        let step_rows: Vec<PathStepRow> = self.get_uuid_pages(
+            "/rest/v1/portal_path_steps?select=id,path_id,position,title,body,exercise_slug",
+            access_token,
+        )?;
+        let mut steps_by_path: std::collections::HashMap<String, Vec<crate::practice::PathStep>> =
+            std::collections::HashMap::new();
+        for row in step_rows {
+            if !uuid_cursor(&row.path_id) {
+                return Err(CoreError::Server("bad_response".into()));
+            }
+            steps_by_path
+                .entry(row.path_id)
+                .or_default()
+                .push(crate::practice::PathStep {
+                    position: row.position,
+                    title: row.title,
+                    body: row.body,
+                    exercise_slug: row.exercise_slug,
+                });
+        }
+        for path in &mut paths {
+            if let Some(steps) = steps_by_path.remove(&path.id) {
+                path.steps = steps;
+            }
+        }
+
         let enrollments = self.get_path_enrollment_pages(
             "/rest/v1/portal_path_enrollments?select=id,path_id,status,done_positions,started_at,finished_at",
             access_token,
@@ -4156,6 +4222,153 @@ mod tests {
             )
             .unwrap_err();
         assert!(matches!(error, CoreError::Server(code) if code == "bad_pagination"));
+    }
+
+    #[cfg(feature = "practice")]
+    fn practice_exercise_row(id: &str, slug: &str, category: &str) -> Value {
+        json!({
+            "id": id,
+            "slug": slug,
+            "title": {"en": "Exercise", "fr": "Exercice"},
+            "summary": {"en": "Summary", "fr": "Résumé"},
+            "steps": {"en": ["Step"], "fr": ["Pas"]},
+            "category": category,
+        })
+    }
+
+    #[cfg(feature = "practice")]
+    fn practice_path_row(id: &str, slug: &str, created_at: &str) -> Value {
+        json!({
+            "id": id,
+            "slug": slug,
+            "title": {"en": "Path", "fr": "Parcours"},
+            "summary": {"en": "Summary", "fr": "Résumé"},
+            "theme": "sleep",
+            "created_at": created_at,
+        })
+    }
+
+    #[cfg(feature = "practice")]
+    fn practice_step_row(id: &str, path_id: &str, position: u32) -> Value {
+        json!({
+            "id": id,
+            "path_id": path_id,
+            "position": position,
+            "title": {"en": "Step", "fr": "Pas"},
+            "body": {"en": "Body", "fr": "Corps"},
+            "exercise_slug": null,
+        })
+    }
+
+    #[cfg(feature = "practice")]
+    #[test]
+    fn exercise_catalogue_pages_complete_then_sort_by_category() {
+        let first = "00000000-0000-4000-8000-0000000000e1";
+        let second = "00000000-0000-4000-8000-0000000000e2";
+        let (url, rx) = serve_pages(vec![
+            json!([practice_exercise_row(first, "z-first", "z-last")]),
+            json!([practice_exercise_row(second, "a-second", "a-first")]),
+            json!([]),
+        ]);
+        let remote = Supabase::wellness(&url, "anon");
+        let rows = crate::remote::Remote::fetch_exercises(&remote, "token").unwrap();
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[0].id, second);
+        assert_eq!(rows[1].id, first);
+        let (first_request, _) = rx.recv_timeout(Duration::from_secs(2)).unwrap();
+        let (second_request, _) = rx.recv_timeout(Duration::from_secs(2)).unwrap();
+        let (third_request, _) = rx.recv_timeout(Duration::from_secs(2)).unwrap();
+        assert!(first_request.contains("&order=id.asc"), "{first_request}");
+        assert!(
+            second_request.contains(&format!("&id=gt.{first}")),
+            "{second_request}"
+        );
+        assert!(
+            third_request.contains(&format!("&id=gt.{second}")),
+            "{third_request}"
+        );
+    }
+
+    #[cfg(feature = "practice")]
+    #[test]
+    fn path_catalogue_pages_complete_and_steps_are_not_embedded() {
+        let early_path = "00000000-0000-4000-8000-0000000000e3";
+        let late_path = "00000000-0000-4000-8000-0000000000e4";
+        let first_step = "00000000-0000-4000-8000-0000000000e5";
+        let second_step = "00000000-0000-4000-8000-0000000000e6";
+        let (url, rx) = serve_pages(vec![
+            json!([practice_path_row(
+                late_path,
+                "late",
+                "2026-01-02T00:00:00+00:00"
+            )]),
+            json!([practice_path_row(
+                early_path,
+                "early",
+                "2026-01-01T00:00:00+00:00"
+            )]),
+            json!([]),
+            json!([practice_step_row(first_step, late_path, 1)]),
+            json!([practice_step_row(second_step, early_path, 1)]),
+            json!([]),
+            json!([]),
+        ]);
+        let remote = Supabase::wellness(&url, "anon");
+        let (paths, enrollments) = crate::remote::Remote::fetch_paths(&remote, "token").unwrap();
+        assert_eq!(enrollments, Vec::<crate::practice::PathEnrollment>::new());
+        assert_eq!(paths.len(), 2);
+        assert_eq!(paths[0].id, early_path);
+        assert_eq!(paths[1].id, late_path);
+        assert_eq!(paths[0].steps.len(), 1);
+        assert_eq!(paths[0].steps[0].position, 1);
+        assert_eq!(paths[1].steps.len(), 1);
+        let requests: Vec<String> = (0..7)
+            .map(|_| rx.recv_timeout(Duration::from_secs(2)).unwrap().0)
+            .collect();
+        assert!(requests[0].contains("portal_paths"), "{}", requests[0]);
+        assert!(requests[0].contains("created_at"), "{}", requests[0]);
+        assert!(
+            !requests[0].contains("portal_path_steps"),
+            "{}",
+            requests[0]
+        );
+        assert!(requests[3].contains("portal_path_steps"), "{}", requests[3]);
+        assert!(requests[3].contains("&order=id.asc"), "{}", requests[3]);
+        assert!(
+            requests[6].contains("portal_path_enrollments"),
+            "{}",
+            requests[6]
+        );
+    }
+
+    #[cfg(feature = "practice")]
+    #[test]
+    fn path_step_catalogue_fails_closed_on_a_duplicate_row() {
+        let path = "00000000-0000-4000-8000-0000000000e3";
+        let step = "00000000-0000-4000-8000-0000000000e5";
+        let row = practice_step_row(step, path, 1);
+        let (url, _rx) = serve_pages(vec![
+            json!([practice_path_row(path, "path", "2026-01-01T00:00:00+00:00")]),
+            json!([]),
+            json!([row.clone()]),
+            json!([row]),
+        ]);
+        let remote = Supabase::wellness(&url, "anon");
+        let error = crate::remote::Remote::fetch_paths(&remote, "token").unwrap_err();
+        assert!(matches!(error, CoreError::Server(code) if code == "bad_pagination"));
+    }
+
+    #[cfg(feature = "practice")]
+    #[test]
+    fn path_catalogue_fails_closed_on_a_bad_created_at() {
+        let path = "00000000-0000-4000-8000-0000000000e3";
+        let (url, _rx) = serve_pages(vec![
+            json!([practice_path_row(path, "path", "not-a-time")]),
+            json!([]),
+        ]);
+        let remote = Supabase::wellness(&url, "anon");
+        let error = crate::remote::Remote::fetch_paths(&remote, "token").unwrap_err();
+        assert!(matches!(error, CoreError::Server(code) if code == "bad_response"));
     }
 
     #[cfg(feature = "shelf")]

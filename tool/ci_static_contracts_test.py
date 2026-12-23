@@ -1911,6 +1911,47 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('path-enrolment history is read in keyset', sync_doc)
         self.assertIn('pages ordered by newest start and enrolment id', sync_doc)
 
+
+    def test_wellness_practice_catalogues_page_completely(self):
+        supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_row_sync_probe.rs').read_text()
+        harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'member_row_sync_postgrest.py').read_text()
+        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+
+        for needle in (
+            'portal_exercises?select=id,slug,title,summary,steps,category',
+            'portal_paths?select=id,slug,title,summary,theme,created_at',
+            'portal_path_steps?select=id,path_id,position,title,body,exercise_slug',
+            'steps_by_path.remove(&path.id)',
+            'exercise_catalogue_pages_complete_then_sort_by_category',
+            'path_catalogue_pages_complete_and_steps_are_not_embedded',
+            'path_step_catalogue_fails_closed_on_a_duplicate_row',
+            'path_catalogue_fails_closed_on_a_bad_created_at',
+        ):
+            self.assertIn(needle, supabase)
+        self.assertNotIn('steps:portal_path_steps(position,title,body,exercise_slug)', supabase)
+        for needle in (
+            '"practice-catalog"',
+            'target_exercise_present',
+            'target_path_step_rows',
+            'target_step_present',
+        ):
+            self.assertIn(needle, probe)
+        for needle in (
+            'wellness core practice-catalogue pagination probe',
+            'the capped practice-catalogue first-page fixture diverged',
+            'complete practice-catalogue paging omitted server-held rows',
+            '"exercise_rows": 1001',
+            '"path_rows": 1001',
+            '"target_path_step_rows": 1001',
+        ):
+            self.assertIn(needle, harness)
+        self.assertIn('Path steps are read as their own', core_doc)
+        self.assertIn('UUID-keyset collection and attached by path', core_doc)
+        self.assertIn('embedded resource can be', sync_doc)
+        self.assertIn('capped independently of its parent page', sync_doc)
+
     def test_dependency_security_gate_cannot_be_skipped(self):
         gates = (ROOT / 'tool' / 'gates.sh').read_text()
         self.assertNotIn('skipped: cargo deny', gates)

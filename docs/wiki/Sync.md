@@ -1086,7 +1086,10 @@ part of the sync: they are online only, held by the server
 ([Core](Core.md#mira), [Practices](Core.md#practices),
 [The community](Core.md#the-community)). Being online-only does not make a
 single capped answer complete: path-enrolment history is read in keyset
-pages ordered by newest start and enrolment id until an empty page.
+pages ordered by newest start and enrolment id until an empty page, and
+the exercise/path catalogues are read completely the same way. Path steps
+are a separate keyset-read collection because an embedded resource can be
+capped independently of its parent page.
 
 ## Not built yet
 
