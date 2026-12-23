@@ -62,10 +62,7 @@ final wellnessPage = Page(
           'Ouvert aux adultes de 18 ans et plus', // [FR self-authored]
         ),
       ),
-      title: const Msg(
-        'A private space to keep track of how you’re doing',
-        'Un espace privé pour suivre comment vous allez',
-      ),
+      title: const Msg('A little space for yourself', 'Un peu d’espace pour soi'),
       lead: const [
         Msg(
           'Dutiva Wellness is a non-clinical self-tracking space: daily check-ins, habits, a '
@@ -79,6 +76,7 @@ final wellnessPage = Page(
       actions: [
         button(_app.of(l), const Msg('Sign up', 'S’inscrire').of(l), primary: true),
         button(_app.of(l), const Msg('Members sign in', 'Espace membres').of(l)),
+        productPlansLink(l, wellness),
       ].join(),
     ),
     '<div class="wrap">${notice(l, wellnessCrisis, role: 'note')}</div>',

@@ -18,7 +18,6 @@ import 'package:dutiva_website/pages/coming.dart';
 import 'package:dutiva_website/pages/hr.dart';
 import 'package:dutiva_website/pages/invest.dart';
 import 'package:dutiva_website/pages/library.dart';
-import 'package:dutiva_website/pages/mocks.dart';
 import 'package:dutiva_website/pages/plan_tables.dart';
 import 'package:dutiva_website/pages/pricing.dart';
 import 'package:dutiva_website/pages/security.dart';
@@ -137,27 +136,20 @@ void main() {
     }
   });
 
-  test('the home page opens with two plain-language doors', () {
-    for (final file in ['index.html', 'fr/index.html']) {
-      final h = html[file]!;
-      expect(h, contains('<body class="serif page-fill">'), reason: file);
-      expect(h, contains('<ul class="home-doors">'), reason: file);
-      expect(RegExp('<li class="home-door').allMatches(h).length, 2, reason: file);
-      expect(h, isNot(contains('foot-grid')), reason: '$file keeps only the legal lines');
-      final lang = file.startsWith('fr/') ? Lang.fr : Lang.en;
-      expect(
-        h,
-        contains('<a href="${Chrome.privacyPath.of(lang)}">'),
-        reason:
-            '$file links to the site'
-            's privacy notice',
-      );
-      expect(h, contains(Chrome.copyright.of(file.startsWith('fr/') ? Lang.fr : Lang.en)));
+  test('the home presents the company and all eight standalone products', () {
+    for (final l in Lang.values) {
+      final h = html[fileFor(l.french ? '/fr' : '/')]!;
+      expect(h, contains('id="products"'));
+      expect(h, contains('data-product="hr"'));
+      expect(h, contains('foot-grid'));
+      final portfolio = h.split('id="products"').last.split('</section>').first;
+      expect(RegExp('<li class="portfolio-row"').allMatches(portfolio).length, 8);
+      for (final p in [...products, careers, library]) {
+        expect(portfolio, contains('href="${p.path.of(l)}"'), reason: p.id);
+      }
+      expect(h, contains('<a href="${Chrome.privacyPath.of(l)}">'));
+      expect(h, contains(Chrome.copyright.of(l)));
     }
-    expect(html['index.html']!, contains('href="/for-organizations"'));
-    expect(html['index.html']!, contains('href="/for-you"'));
-    expect(html['fr/index.html']!, contains('href="/fr/pour-les-organisations"'));
-    expect(html['fr/index.html']!, contains('href="/fr/pour-vous"'));
   });
 
   test('every link goes somewhere real', () {
@@ -168,8 +160,12 @@ void main() {
         } else if (href.startsWith('/assets/')) {
           expect(site.containsKey(href.substring(1)), isTrue, reason: '$file → $href');
         } else if (href.startsWith('/')) {
-          final path = href.split('?').first;
+          final parts = href.split('#');
+          final path = parts.first.split('?').first;
           expect(pagePaths.containsKey(path), isTrue, reason: '$file → $href');
+          if (parts.length > 1) {
+            expect(html[pagePaths[path]], contains('id="${parts[1]}"'), reason: '$file → $href');
+          }
         } else {
           expect(
             allowedExternal.any((r) => r.hasMatch(href)),
@@ -242,11 +238,9 @@ void main() {
           expect(src, matches(RegExp(r'^/assets/theme\.[0-9a-f]+\.js$')), reason: e.key);
         }
       }
-      // The one stylesheet, cached for every page: 32 KB since the plan
-      // comparisons gained their ⓘ boxes and the apps' quick views; 36 KB
-      // since the 2026-11-30 audit (the openings' drawings, HR's sticky
-      // comparison, one fold style, rows without gaps).
-      if (e.key.endsWith('.css')) expect(e.value.length, lessThan(36 * 1024));
+      // One cached stylesheet, with the editorial portfolio and eight
+      // distinct, responsive HTML preview scenes (December 2026 redesign).
+      if (e.key.endsWith('.css')) expect(e.value.length, lessThan(53 * 1024));
       if (e.key.endsWith('.js')) expect(e.value.length, lessThan(2 * 1024));
     }
   });
@@ -274,7 +268,12 @@ void main() {
     }
 
     const everywhere = [
-      'leverage', 'robust', 'seamless', 'empower', 'unlock', 'AI operating system', //
+      'leverage',
+      'robust',
+      'seamless',
+      'empower',
+      'unlock',
+      'AI operating system', //
       'everything you need', 'revolutionary', 'cutting-edge',
     ];
 
@@ -290,8 +289,14 @@ void main() {
         expect(body(hr, l), contains(hrDisclaimer.of(l)));
       }
       banned(body(hr, Lang.en), [
-        'legally compliant', 'guaranteed compliant', 'PIPEDA-compliant', 'will notify', //
-        'everything your business needs', 'certified', 'Alberta', 'British Columbia',
+        'legally compliant',
+        'guaranteed compliant',
+        'PIPEDA-compliant',
+        'will notify', //
+        'everything your business needs',
+        'certified',
+        'Alberta',
+        'British Columbia',
       ], 'HR');
     });
 
@@ -302,13 +307,27 @@ void main() {
       }
       for (final must in [
         'informational and educational', 'not investment advice', //
-        'not a registered dealer or adviser', 'invite-only', 'Asking doesn’t guarantee a spot',
+        'not a registered dealer or adviser',
+        'invite-only',
+        'Asking doesn’t guarantee a spot',
       ]) {
         expect(en.toLowerCase(), contains(must.toLowerCase()), reason: 'Invest must say "$must"');
       }
       banned(en, [
-        'book', 'thesis', 'verdict', 'sweep', 'strategy', 'P&L', 'unrealized', 'cost basis', //
-        'healthy', 'drifting', 'broken', 'guaranteed returns', 'risk-free', 'financial advice',
+        'book',
+        'thesis',
+        'verdict',
+        'sweep',
+        'strategy',
+        'P&L',
+        'unrealized',
+        'cost basis', //
+        'healthy',
+        'drifting',
+        'broken',
+        'guaranteed returns',
+        'risk-free',
+        'financial advice',
         'engine', 'pipeline',
       ], 'Invest');
       banned(body(invest, Lang.fr), [
@@ -322,9 +341,25 @@ void main() {
         expect(body(wellness, l), contains('9-8-8'));
       }
       banned(body(wellness, Lang.en, [wellnessDisclaimer, wellnessCrisis]), [
-        'therapist', 'therapy', 'counsellor', 'clinician', 'treatment', 'streaks?', //
-        'listeners', 'dashboard', 'suite', 'detects?', 'screens? for', 'monitors?',
-        'ADHD', 'autism', 'autistic', 'anxiety', 'depression', 'bipolar', 'neurodivergent',
+        'therapist',
+        'therapy',
+        'counsellor',
+        'clinician',
+        'treatment',
+        'streaks?', //
+        'listeners',
+        'dashboard',
+        'suite',
+        'detects?',
+        'screens? for',
+        'monitors?',
+        'ADHD',
+        'autism',
+        'autistic',
+        'anxiety',
+        'depression',
+        'bipolar',
+        'neurodivergent',
         'members love', 'testimonial',
       ], 'Wellness');
     });
@@ -334,8 +369,17 @@ void main() {
         expect(body(press, l), contains(pressDisclaimer.of(l)));
       }
       banned(body(press, Lang.en, [pressDisclaimer]), [
-        'get featured', 'guaranteed', 'placement', 'reach', 'impressions', 'audience', //
-        'monitoring', 'recommended', 'newswire', 'distribution', 'will be published',
+        'get featured',
+        'guaranteed',
+        'placement',
+        'reach',
+        'impressions',
+        'audience', //
+        'monitoring',
+        'recommended',
+        'newswire',
+        'distribution',
+        'will be published',
         'achieved', 'ChatGPT',
       ], 'Press');
     });
@@ -345,8 +389,19 @@ void main() {
         expect(body(ops, l), contains(opsDisclaimer.of(l)));
       }
       banned(body(ops, Lang.en, [opsDisclaimer]), [
-        'accounting', 'bookkeeping', 'general ledger', 'compliant', 'certified', 'filed', //
-        'sends? email', 'syncs?', 'automates?', 'AI-powered', 'unlimited', 'free', 'engine',
+        'accounting',
+        'bookkeeping',
+        'general ledger',
+        'compliant',
+        'certified',
+        'filed', //
+        'sends? email',
+        'syncs?',
+        'automates?',
+        'AI-powered',
+        'unlimited',
+        'free',
+        'engine',
         'pipeline', 'structured output',
       ], 'Ops');
     });
@@ -360,9 +415,19 @@ void main() {
         contains('A clean board means nothing detected within the checks that ran.'),
       );
       banned(body(sentinel, Lang.en, [sentinelDisclaimer]), [
-        'you are safe', 'safe', 'secure', 'secured', 'protected', 'protects?', //
+        'you are safe',
+        'safe',
+        'secure',
+        'secured',
+        'protected',
+        'protects?', //
         'no vulnerabilities', 'compliant', 'certified', 'audit-ready', '24/7',
-        'managed security', 'SOC(?! 2)', 'blocks?', 'fix(es)?', 'patch(es)?', 'remediates?',
+        'managed security',
+        'SOC(?! 2)',
+        'blocks?',
+        'fix(es)?',
+        'patch(es)?',
+        'remediates?',
         'breached', 'under attack', 'monitors?',
       ], 'Sentinel');
     });
@@ -464,7 +529,12 @@ void main() {
       }
       for (final id in [
         'faq', 'templates', 'guides', 'templateUsage', 'blog', //
-        'knownLimitations', 'legal', 'help', 'changelog', 'vsHrdownloads', 'vsSixfifty',
+        'knownLimitations',
+        'legal',
+        'help',
+        'changelog',
+        'vsHrdownloads',
+        'vsSixfifty',
       ]) {
         expect(carried.any((p) => p.id == id), isTrue, reason: id);
       }
@@ -481,10 +551,22 @@ void main() {
       };
       for (final path in [
         '/legal', '/fr/juridique', //
-        '/legal/terms', '/fr/juridique/conditions-utilisation', '/help', '/fr/aide',
-        '/guides/template-usage', '/fr/guides/utilisation-des-modeles', '/blog', '/fr/blogue',
-        '/vs/hrdownloads', '/fr/vs/hrdownloads', '/known-limitations', '/fr/limites-connues',
-        '/changelog', '/fr/journal-des-modifications', '/templates', '/fr/modeles',
+        '/legal/terms',
+        '/fr/juridique/conditions-utilisation',
+        '/help',
+        '/fr/aide',
+        '/guides/template-usage',
+        '/fr/guides/utilisation-des-modeles',
+        '/blog',
+        '/fr/blogue',
+        '/vs/hrdownloads',
+        '/fr/vs/hrdownloads',
+        '/known-limitations',
+        '/fr/limites-connues',
+        '/changelog',
+        '/fr/journal-des-modifications',
+        '/templates',
+        '/fr/modeles',
       ]) {
         expect(paths, contains(path));
       }
@@ -492,7 +574,12 @@ void main() {
 
     test('the pages HR\'s React build served are built here (ADR-0027, Amended)', () {
       for (final path in [
-        '/contact', '/fr/contact', '/status', '/fr/etat', '/careers', '/fr/carrieres', //
+        '/contact',
+        '/fr/contact',
+        '/status',
+        '/fr/etat',
+        '/careers',
+        '/fr/carrieres', //
         '/tools/jurisdiction-check', '/fr/outils/verification-juridiction',
       ]) {
         expect(pagePaths.containsKey(path), isTrue, reason: path);
@@ -553,8 +640,18 @@ void main() {
           .cast<Map<String, dynamic>>();
       final sources = redirects.map((r) => r['source']).toSet();
       for (final source in [
-        '/investors', '/fr/investisseurs', '/wellbeing', '/fr/bien-etre', '/public-relations', //
-        '/fr/relations-publiques', '/employer', '/fr/employeur', '/app', '/app/:path*',
+        '/invest',
+        '/fr/invest',
+        '/investors',
+        '/fr/investisseurs',
+        '/wellbeing',
+        '/fr/bien-etre',
+        '/public-relations', //
+        '/fr/relations-publiques',
+        '/employer',
+        '/fr/employeur',
+        '/app',
+        '/app/:path*',
         '/careers/portal', '/careers/portal/:path*',
       ]) {
         expect(sources, contains(source));
@@ -585,7 +682,11 @@ void main() {
       }
       final en = mainText(fileFor(securityPage.path.en)).replaceAll(securityHonesty.en, ' ');
       for (final w in [
-        'guarantee[sd]?', 'bank-grade', 'military-grade', 'unhackable', 'unbreakable', //
+        'guarantee[sd]?',
+        'bank-grade',
+        'military-grade',
+        'unhackable',
+        'unbreakable', //
         '100%', 'fully secure', 'completely secure', 'impossible to', 'SOC 2',
         'ISO 27001', 'compliant',
       ]) {
@@ -601,7 +702,7 @@ void main() {
       }
     });
 
-    test('every page except the home portal links to it from the footer', () {
+    test('every full-footer page links to security', () {
       for (final p in pages(const {}).where((p) => !p.minimalFooter)) {
         for (final l in Lang.values) {
           expect(
@@ -673,9 +774,9 @@ void main() {
         for (final c in cards) {
           expect(c, contains(earlyPreview.of(l)), reason: c.substring(0, 80));
         }
-        final rows = RegExp(r'<tr class="bundle-row"><th scope="row">([\s\S]*?)</th>')
-            .allMatches(h)
-            .toList();
+        final rows = RegExp(
+          r'<tr class="bundle-row"><th scope="row">([\s\S]*?)</th>',
+        ).allMatches(h).toList();
         expect(rows.length, shownBundles.length);
         for (final r in rows) {
           expect(r[1], contains(earlyPreview.of(l)));
@@ -816,10 +917,9 @@ void main() {
             expect(r[1], contains('class="about-btn"'), reason: '$file: ${r[1]!.split('<').first}');
             expect(r[1], contains(const Msg('What it is.', 'Ce que c’est.').of(l)), reason: file);
           }
-          final targets = RegExp(r'popovertarget="([^"]+)" aria-label')
-              .allMatches(h)
-              .map((m) => m[1]!)
-              .toList();
+          final targets = RegExp(
+            r'popovertarget="([^"]+)" aria-label',
+          ).allMatches(h).map((m) => m[1]!).toList();
           expect(targets.length, rows.length, reason: file);
           expect(targets.toSet().length, targets.length, reason: '$file: ids are unique');
           for (final id in targets) {
@@ -994,7 +1094,7 @@ void main() {
       }
     });
 
-    test('the home portal stays one screen, with the company a click away', () {
+    test('the corporate home keeps the company a click away', () {
       for (final l in Lang.values) {
         final h = html[fileFor(l.french ? '/fr' : '/')]!;
         for (final to in [
@@ -1004,7 +1104,7 @@ void main() {
         ]) {
           expect(h, contains('href="${to.of(l)}"'), reason: to.of(l));
         }
-        expect(h, contains('class="mock-pair"'));
+        expect(h, contains('class="featured-preview"'));
         expect(h, isNot(contains('home-door featured')));
       }
     });
@@ -1083,17 +1183,20 @@ void main() {
     });
   });
 
-  group('screen drawings (2026-11-29)', () {
-    test('every app page opens with its drawing, labelled and in both languages', () {
+  group('editorial product previews (2026-12-23)', () {
+    test('every app has a unique bilingual preview and a pricing link', () {
       for (final p in [...products, careers, library]) {
-        expect(mocks[p.id], isNotNull, reason: p.id);
         for (final l in Lang.values) {
-          final h = html[fileFor(p.path.of(l))];
-          if (h == null) continue;
-          expect(RegExp('<svg class="mock"').allMatches(h).length, 1, reason: p.id);
-          expect(h, contains(l.french ? 'Un dessin simplifié de' : 'A simplified drawing of'));
-          for (final w in mocks[p.id]!.words) {
-            expect(h, contains(esc(w.of(l))), reason: '${p.id}: ${w.of(l)}');
+          final h = html[fileFor(p.path.of(l))]!;
+          expect(RegExp('data-product="${p.id}"').allMatches(h).length, 1, reason: p.id);
+          expect(h, contains('<figure class="product-preview preview-${p.id}"'));
+          if (p.id == 'hr') {
+            expect(h, contains(l.french ? '3 semaines' : '3 weeks'));
+            expect(h, contains(l.french ? '/fr/lois/loi/00e41' : '/laws/statute/00e41'));
+            expect(h, contains('href="${l.french ? '/fr/tarifs' : '/pricing'}"'));
+          } else {
+            expect(h, contains(l.french ? 'données fictives' : 'fictional data'));
+            expect(h, contains('href="${l.french ? '/fr/forfaits' : '/plans'}#plan-${p.id}"'));
           }
         }
       }
@@ -1125,8 +1228,9 @@ void main() {
       for (final p in pages(const {})) {
         for (final l in Lang.values) {
           final h = html[fileFor(p.path.of(l))]!;
-          final m = RegExp(r'<meta property="og:image" content="https://dutiva\.ca/([^"]+)">')
-              .firstMatch(h);
+          final m = RegExp(
+            r'<meta property="og:image" content="https://dutiva\.ca/([^"]+)">',
+          ).firstMatch(h);
           expect(m, isNotNull, reason: p.path.of(l));
           expect(site.containsKey(m![1]), isTrue, reason: m[1]);
           expect(h, contains('<meta property="og:image:alt" content="'));

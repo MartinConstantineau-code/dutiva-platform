@@ -48,3 +48,12 @@ String moreFrom(Lang l, Product self) {
     tint: true,
   );
 }
+
+/// Jump to this product's full proposed plans and comparisons. The plans
+/// are not sold on these pages; the existing pricing data remains canonical.
+String productPlansLink(Lang l, Product p) => button(
+  p.id == 'hr'
+      ? const Msg('/pricing', '/fr/tarifs').of(l)
+      : '${const Msg('/plans', '/fr/forfaits').of(l)}#plan-${p.id}',
+  const Msg('See plans', 'Voir les forfaits').of(l),
+); // [FR self-authored]

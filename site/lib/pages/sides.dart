@@ -18,10 +18,10 @@ final youPage = Page(
     'Dutiva pour vous — mieux-être, portefeuille, fichiers et prochain emploi',
   ), // [FR self-authored]
   description: const Msg(
-    'Canadian apps for people, in English and French: Dutiva Wellness, Dutiva Invest for your '
+    'Canadian apps for people, in English and French: Dutiva Wellness, Dutiva Novera for your '
         'portfolio, Dutiva Careers for open roles and Dutiva Library for your own files.',
     // [FR self-authored]
-    'Des applications canadiennes pour les personnes : Dutiva Mieux-être, Dutiva Placements, '
+    'Des applications canadiennes pour les personnes : Dutiva Mieux-être, Dutiva Novera, '
         'Dutiva Carrières et Dutiva Bibliothèque pour vos propres fichiers.',
   ),
   body: (l) => [
