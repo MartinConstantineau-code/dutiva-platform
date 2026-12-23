@@ -42,8 +42,10 @@ product's Supabase project: `api.rs`, `ledger.rs`, `remote.rs` and
       server in the order the member made them.
 4. **Refreshes the device's copy** of accounts and the 500 most recent
    cash events, then (Invest) the portfolio and check-ups, read whole and
-   replaced in one transaction ([Core](Core.md#the-portfolio)). Positions
-   are a complete `(created_at, id)` keyset read for the same `PostgREST`
+   replaced in one transaction ([Core](Core.md#the-portfolio)). Accounts
+   are a complete `(created_at, id)` keyset read because `PostgREST` can
+   cap one response independently of the client's requested limit.
+   Positions are a complete `(created_at, id)` keyset read for the same `PostgREST`
    cap reason as the trades collections. Prices for held symbols are read
    in bounded 32-symbol chunks so one filtered `PostgREST` response cannot
    hit the 1,000-row answer ceiling below the held set. Invest's
@@ -55,8 +57,10 @@ product's Supabase project: `api.rs`, `ledger.rs`, `remote.rs` and
    empty page is the only end, and malformed or duplicated rows fail closed.
    Check-ups, goals, scan topics and alert rules use the same complete
    `(created_at, id)` keyset reads before their replacement cache is written.
-   A failed portfolio, check-up or trades read fails the sync and keeps the
-   last copy.
+   Charter versions use that `(created_at, id)` keyset read and are then
+   restored to version-descending order; muted news sources use complete
+   `(created_at, source)` keyset pages. A failed portfolio, check-up or
+   trades read fails the sync and keeps the last copy.
 
 It returns `SyncReport { pushed, rejected, accounts, events }`.
 

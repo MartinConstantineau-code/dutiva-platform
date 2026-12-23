@@ -54,13 +54,16 @@ theme and idea card for a confirmed owner. The same harness caps PostgREST at
 1,000 rows and proves the public core still reads all 1,001 synthetic
 watchlist, recurring-contribution, scenario and position rows through keyset
 pages, then repeats that proof for 1,001 synthetic check-up, goal, scan-topic
-and alert-rule rows. It finally holds 1,001 synthetic positions whose symbols
-have matching market-price rows, proves one unchunked filtered price response
-is capped at 1,000 without the target, and proves the public core prices all
+and alert-rule rows. It holds 1,001 synthetic positions whose symbols have
+matching market-price rows, proves one unchunked filtered price response is
+capped at 1,000 without the target, and proves the public core prices all
 1,001 holdings through bounded symbol chunks. It then stages a 1,001-message
 Tally conversation, proves the direct ascending transcript response is capped
 at 1,000 without the target, and proves the public core's thread reread keeps
-every message through keyset pages.
+every message through keyset pages. It finally stages 1,001 synthetic
+accounts, Charter versions and muted news sources, proves each direct first
+response is capped at 1,000 without its target (including the Charter draft),
+and proves the public core keeps every row through keyset pages.
 
 Run it with `npm run test:rls`:
 

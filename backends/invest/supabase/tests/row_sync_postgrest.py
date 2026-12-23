@@ -1425,6 +1425,104 @@ create trigger test_invest_postgrest_insert_pause
                         sort_keys=True,
                     )
                 )
+                account_user = "79797979-0000-4000-8000-0000000000f1"
+                account_email = "accounts-cap@test.dev"
+                account_target = "ffffffff-0000-4000-8000-0000000000f1"
+                charter_target = "ffffffff-0000-4000-8000-0000000000f2"
+                mute_target = "ZZZTARGET"
+                psql(
+                    pg_port,
+                    "-c",
+                    "\n".join([
+                        f"insert into auth.users (id, email, email_confirmed_at) values ('{account_user}', '{account_email}', now());",
+                        f"insert into public.invest_access (user_id, role, granted_by) values ('{account_user}', 'client', 'test');",
+                    ]),
+                )
+                account_rows = []
+                charter_rows = []
+                mute_rows = []
+                for index in range(1000):
+                    created = f"'2020-01-01T00:00:00+00:00'::timestamptz + interval '{index} minute'"
+                    account_rows.append(
+                        f"('{cap_uuid('70000000', index)}', '{account_user}', 'cap account {index}', 'paper', 'CAD', 0, 'active', {created})"
+                    )
+                    version = index + 1
+                    charter_status = "signed" if version == 1000 else "superseded"
+                    charter_rows.append(
+                        f"('{cap_uuid('71000000', index)}', '{account_user}', {version}, '{charter_status}', '{{}}'::jsonb, {created})"
+                    )
+                    mute_rows.append(
+                        f"('{account_user}', 'MUTE{index:04d}', {created})"
+                    )
+                account_rows.append(
+                    f"('{account_target}', '{account_user}', 'cap target account', 'paper', 'CAD', 0, 'active', '2028-01-01T00:00:00+00:00')"
+                )
+                charter_rows.append(
+                    f"('{charter_target}', '{account_user}', 0, 'draft', '{{}}'::jsonb, '2028-01-01T00:00:00+00:00')"
+                )
+                mute_rows.append(
+                    f"('{account_user}', '{mute_target}', '2028-01-01T00:00:00+00:00')"
+                )
+                for table, columns, rows in (
+                    ("invest_accounts", "(id, user_id, name, kind, base_currency, cash_balance, status, created_at)", account_rows),
+                    ("invest_charters", "(id, user_id, version, status, body, created_at)", charter_rows),
+                    ("invest_news_source_mutes", "(user_id, source, created_at)", mute_rows),
+                ):
+                    for start in range(0, len(rows), 100):
+                        psql(
+                            pg_port,
+                            "-c",
+                            f"insert into public.{table} {columns} values\n"
+                            + ",\n".join(rows[start:start + 100]),
+                        )
+                account_token = jwt(account_user, int(time.time()) + 3600, account_email)
+                direct_account_rows = {}
+                for name, path, target, key in (
+                    ("accounts", "invest_accounts?select=id&order=created_at.asc", account_target, "id"),
+                    ("charters", "invest_charters?select=id,version,status&order=version.desc", charter_target, "id"),
+                    ("mutes", "invest_news_source_mutes?select=source", mute_target, "source"),
+                ):
+                    status, first_page = request(rest_port, account_token, "GET", path)
+                    rows_in_page = len(first_page) if isinstance(first_page, list) else None
+                    target_first = isinstance(first_page, list) and any(row.get(key) == target for row in first_page)
+                    if status != 200 or rows_in_page != 1000 or target_first:
+                        raise RuntimeError(
+                            f"the capped Invest {name} first-page fixture diverged: "
+                            f"status={status} rows={rows_in_page} target={target_first}"
+                        )
+                    direct_account_rows[f"{name}_rows"] = rows_in_page
+                    direct_account_rows[f"{name}_target_present"] = target_first
+                account_probe = run_core_example(
+                    "invest-row-sync-probe",
+                    gateway_port,
+                    account_user,
+                    account_email,
+                    "accounts-cap core",
+                    extra_args=("accounts-cap", account_target, charter_target, mute_target),
+                )
+                account_expected = {
+                    "account_rows": 1001,
+                    "account_target_present": True,
+                    "charter_target_present": True,
+                    "mute_rows": 1001,
+                    "mute_target_present": True,
+                }
+                for key, want in account_expected.items():
+                    if account_probe.get(key) != want:
+                        raise RuntimeError(
+                            "capped Invest account/Charter/mute reads omitted server-held rows: "
+                            f"{key}={account_probe.get(key)!r} want={want!r} result={account_probe!r}"
+                        )
+                print(
+                    "invest core account/Charter/mute pagination probe: "
+                    + json.dumps(
+                        {
+                            "direct_rows": direct_account_rows,
+                            **account_probe,
+                        },
+                        sort_keys=True,
+                    )
+                )
             finally:
                 gateway.shutdown()
                 gateway.server_close()

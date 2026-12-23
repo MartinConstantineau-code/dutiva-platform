@@ -57,6 +57,31 @@ fn checkups_cap(
     Ok(())
 }
 
+fn accounts_cap(
+    core: &InvestCore,
+    mut args: impl Iterator<Item = String>,
+) -> Result<(), Box<dyn Error>> {
+    let account_target = args.next().ok_or("account target missing")?;
+    let charter_target = args.next().ok_or("charter target missing")?;
+    let mute_target = args.next().ok_or("mute target missing")?;
+    core.sync()?;
+    let accounts = core.accounts()?;
+    let charter = core.charter("")?;
+    let news = core.news("", "", true)?;
+    println!(
+        "{}",
+        serde_json::json!({
+            "account_rows": accounts.len(),
+            "account_target_present": accounts.iter().any(|row| row.id == account_target),
+            "charter_target_present": charter.draft_id.as_deref() == Some(charter_target.as_str()),
+            "charter_draft_id": charter.draft_id,
+            "mute_rows": news.muted.len(),
+            "mute_target_present": news.muted.iter().any(|source| source == &mute_target),
+        })
+    );
+    Ok(())
+}
+
 fn thread_cap(
     core: &InvestCore,
     mut args: impl Iterator<Item = String>,
@@ -164,6 +189,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     match mode.as_str() {
         "trades-cap" => trades_cap(&core, args),
         "checkups-cap" => checkups_cap(&core, args),
+        "accounts-cap" => accounts_cap(&core, args),
         "thread-cap" => thread_cap(&core, args),
         "prices-cap" => prices_cap(&core, args),
         "positions-cap" => positions_cap(&core, args),

@@ -18,7 +18,7 @@ use crate::ledger::{PendingCash, ServerAccount, ServerCashEvent};
 use crate::remote::{Remote, Session};
 
 const ACCOUNTS_SELECT: &str =
-    "select=id,name,kind,base_currency,cash_balance::text,status&order=created_at.asc";
+    "select=id,name,kind,base_currency,cash_balance::text,status,created_at";
 const EVENTS_SELECT: &str = "select=id,account_id,kind,amount::text,currency,balance_after::text,note,created_at&order=created_at.desc";
 #[cfg(feature = "trades")]
 const ORDERS_SELECT: &str = "select=id,account_id,asset_class,symbol,side,quantity::text,mode,order_type,limit_price::text,status,signal_id,strategy_id,requested_price::text,executed_price::text,executed_at,note,error,cooling_until,override_reason,created_at";
@@ -62,14 +62,6 @@ fn exactly_one<T>(rows: Vec<T>) -> Result<T> {
     }
 }
 
-#[cfg(any(
-    feature = "guide",
-    feature = "habits",
-    feature = "journal",
-    feature = "practice",
-    feature = "trades",
-    feature = "portfolio"
-))]
 fn uuid_cursor(value: &str) -> bool {
     value.len() == 36
         && value.bytes().enumerate().all(|(index, byte)| {
@@ -81,7 +73,6 @@ fn uuid_cursor(value: &str) -> bool {
         })
 }
 
-#[cfg(any(feature = "practice", feature = "trades", feature = "portfolio"))]
 fn rfc3339_cursor(value: &str) -> bool {
     time::OffsetDateTime::parse(value, &time::format_description::well_known::Rfc3339).is_ok()
 }
@@ -335,13 +326,17 @@ impl Supabase {
         Ok(rows)
     }
 
-    /// Reads every page of a UUID-keyed collection in ascending creation
-    /// order, with the id as the deterministic tie-break. `PostgREST` can cap
-    /// one response, so completion is only an empty keyset page. A duplicated
-    /// or malformed row fails closed rather than replacing the device's cache
-    /// with a partial answer.
-    #[cfg(any(feature = "trades", feature = "portfolio", feature = "checkups"))]
-    fn get_created_uuid_pages<T>(&self, base_path: &str, token: &str) -> Result<Vec<T>>
+    /// Reads every page of a creation-ordered collection, with a deterministic
+    /// tie-break key. `PostgREST` can cap one response, so completion is only
+    /// an empty keyset page. A duplicated or malformed row fails closed rather
+    /// than replacing the device's cache with a partial answer.
+    fn get_created_key_pages<T>(
+        &self,
+        base_path: &str,
+        token: &str,
+        tie_key: &str,
+        valid_tie: fn(&str) -> bool,
+    ) -> Result<Vec<T>>
     where
         T: for<'de> Deserialize<'de>,
     {
@@ -349,17 +344,19 @@ impl Supabase {
         let mut seen = std::collections::HashSet::new();
         let mut after: Option<(String, String)> = None;
         loop {
-            let mut path = format!("{base_path}&order=created_at.asc,id.asc");
-            if let Some((created_at, id)) = after.as_ref() {
-                if !rfc3339_cursor(created_at) || !uuid_cursor(id) {
+            let mut path = format!("{base_path}&order=created_at.asc,{tie_key}.asc");
+            if let Some((created_at, tie)) = after.as_ref() {
+                if !rfc3339_cursor(created_at) || !valid_tie(tie) {
                     return Err(CoreError::Server("bad_response".into()));
                 }
                 path.push_str("&or=(created_at.gt.");
                 path.push_str(&query_value(created_at));
                 path.push_str(",and(created_at.eq.");
                 path.push_str(&query_value(created_at));
-                path.push_str(",id.gt.");
-                path.push_str(&query_value(id));
+                path.push(',');
+                path.push_str(tie_key);
+                path.push_str(".gt.");
+                path.push_str(&query_value(tie));
                 path.push_str("))");
             }
             let page: Vec<Value> = self.get(&path, token)?;
@@ -368,21 +365,21 @@ impl Supabase {
             }
             let mut last = None;
             for value in page {
-                let id = value
-                    .get("id")
+                let tie = value
+                    .get(tie_key)
                     .and_then(Value::as_str)
                     .ok_or_else(|| CoreError::Server("bad_response".into()))?;
                 let created_at = value
                     .get("created_at")
                     .and_then(Value::as_str)
                     .ok_or_else(|| CoreError::Server("bad_response".into()))?;
-                if !uuid_cursor(id) || !rfc3339_cursor(created_at) {
+                if !valid_tie(tie) || !rfc3339_cursor(created_at) {
                     return Err(CoreError::Server("bad_response".into()));
                 }
-                if !seen.insert(id.to_owned()) {
+                if !seen.insert(tie.to_owned()) {
                     return Err(CoreError::Server("bad_pagination".into()));
                 }
-                last = Some((created_at.to_owned(), id.to_owned()));
+                last = Some((created_at.to_owned(), tie.to_owned()));
                 rows.push(
                     serde_json::from_value(value)
                         .map_err(|_| CoreError::Server("bad_response".into()))?,
@@ -391,6 +388,21 @@ impl Supabase {
             after = last;
         }
         Ok(rows)
+    }
+
+    /// Reads every page of a UUID-keyed collection in ascending creation order.
+    #[cfg(any(
+        feature = "trades",
+        feature = "portfolio",
+        feature = "checkups",
+        feature = "tally",
+        feature = "charter"
+    ))]
+    fn get_created_uuid_pages<T>(&self, base_path: &str, token: &str) -> Result<Vec<T>>
+    where
+        T: for<'de> Deserialize<'de>,
+    {
+        self.get_created_key_pages(base_path, token, "id", uuid_cursor)
     }
 
     /// Reads every page of a member's path-enrolment history in the same
@@ -1531,9 +1543,11 @@ impl Remote for Supabase {
     }
 
     fn fetch_accounts(&self, access_token: &str) -> Result<Vec<ServerAccount>> {
-        self.get(
+        self.get_created_key_pages(
             &format!("/rest/v1/invest_accounts?{ACCOUNTS_SELECT}"),
             access_token,
+            "id",
+            uuid_cursor,
         )
     }
 
@@ -2055,12 +2069,16 @@ impl Remote for Supabase {
     fn fetch_charters(&self, access_token: &str) -> Result<crate::charter::ServerCharters> {
         use crate::charter::{DECISIONS_KEPT, ServerCharters};
         Ok(ServerCharters {
-            charters: self.get(
-                "/rest/v1/invest_charters?select=id,version,status,body,change_reason,signed_at,\
-                 signed_name,stress_edit,effective_at,confirmed_at,eval_state,eval_detail,\
-                 last_evaluated_at,sync_revision&order=version.desc",
-                access_token,
-            )?,
+            charters: {
+                let mut rows: Vec<crate::charter::ServerCharter> = self.get_created_uuid_pages(
+                    "/rest/v1/invest_charters?select=id,version,status,body,change_reason,signed_at,\
+                     signed_name,stress_edit,effective_at,confirmed_at,eval_state,eval_detail,\
+                     last_evaluated_at,sync_revision,created_at",
+                    access_token,
+                )?;
+                rows.sort_by(|a, b| b.version.cmp(&a.version).then_with(|| b.id.cmp(&a.id)));
+                rows
+            },
             decisions: self.get(
                 &format!(
                     "/rest/v1/invest_decisions?select=id,kind,what,why,expected,check_at,outcome,\
@@ -2099,9 +2117,11 @@ impl Remote for Supabase {
                 ),
                 access_token,
             )?,
-            mutes: self.get(
-                "/rest/v1/invest_news_source_mutes?select=source",
+            mutes: self.get_created_key_pages(
+                "/rest/v1/invest_news_source_mutes?select=source,created_at",
                 access_token,
+                "source",
+                |_| true,
             )?,
         })
     }
@@ -4030,16 +4050,9 @@ fn write_status_any(status: u16, body: &Value) -> Result<()> {
     }
 }
 
-/// A value placed in a `PostgREST` query string: ids and timestamps only,
-/// never member text. Percent-encodes everything but unreserved
-/// characters, so a `+` in a time zone offset survives.
-#[cfg(any(
-    feature = "mira",
-    feature = "community",
-    feature = "practice",
-    feature = "portfolio",
-    feature = "habits"
-))]
+/// A value placed in a `PostgREST` query string. Percent-encodes everything
+/// but unreserved characters, so a `+` in a time zone offset or punctuation
+/// in a pagination tie-break survives.
 fn query_value(v: &str) -> String {
     v.bytes()
         .map(|b| match b {
@@ -4413,6 +4426,46 @@ mod tests {
             format!("&or=(created_at.gt.{cursor},and(created_at.eq.{cursor},id.gt.{second}))");
         assert!(requests[2].contains(&first_cursor), "{}", requests[2]);
         assert!(requests[3].contains(&second_cursor), "{}", requests[3]);
+    }
+
+    #[cfg(feature = "news")]
+    #[test]
+    fn created_key_pages_read_every_text_keyed_row_in_creation_order() {
+        let created_at = "2026-01-01T00:00:00+00:00";
+        let first = json!({"source": "A source", "created_at": created_at});
+        let second = json!({"source": "B/source", "created_at": created_at});
+        let (url, rx) = serve_pages(vec![
+            json!([first.clone()]),
+            json!([second.clone()]),
+            json!([]),
+        ]);
+        let remote = Supabase::new(&url, "anon");
+        let rows: Vec<Value> = remote
+            .get_created_key_pages(
+                "/rest/v1/invest_news_source_mutes?select=source,created_at",
+                "token",
+                "source",
+                |_| true,
+            )
+            .unwrap();
+        assert_eq!(rows, vec![first, second]);
+        let requests: Vec<String> = (0..3)
+            .map(|_| rx.recv_timeout(Duration::from_secs(2)).unwrap().0)
+            .collect();
+        assert!(
+            requests[0].contains("&order=created_at.asc,source.asc"),
+            "{}",
+            requests[0]
+        );
+        let cursor = query_value(created_at);
+        let first_cursor = format!(
+            "&or=(created_at.gt.{cursor},and(created_at.eq.{cursor},source.gt.A%20source))"
+        );
+        let second_cursor = format!(
+            "&or=(created_at.gt.{cursor},and(created_at.eq.{cursor},source.gt.B%2Fsource))"
+        );
+        assert!(requests[1].contains(&first_cursor), "{}", requests[1]);
+        assert!(requests[2].contains(&second_cursor), "{}", requests[2]);
     }
 
     #[cfg(feature = "portfolio")]

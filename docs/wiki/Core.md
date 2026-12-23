@@ -410,7 +410,9 @@ Both adapters expose exactly this list ([Bindings](Bindings.md)).
 ## Ledger views
 
 The device never computes a server balance. It shows what the server
-last confirmed and, separately, what is waiting.
+last confirmed and, separately, what is waiting. Accounts are read in complete ascending `(created_at, id)` keyset pages because one
+`PostgREST` response can be capped; only an empty page ends the read,
+and malformed or duplicated rows fail closed.
 
 - **`AccountView`**: `id`, `name`, `kind` (`paper`, `live` or
   `external`), `currency`, `synced_balance` (the server's figure),
@@ -1261,7 +1263,10 @@ and the row the server kept is what lands on the device:
 `charter.rs` is phase 5 of the native Invest plan
 ([plan](../plans/invest-native.md)). Each Invest sync reads every
 Charter version and up to 200 decisions whole through
-`Remote::fetch_charters` (migration 19). The server's sweep writes
+`Remote::fetch_charters` (migration 19). Charter versions are read in
+complete ascending `(created_at, id)` keyset pages because one response
+can be capped, then restored to the API's version-descending order before
+the replacement cache is written. The server's sweep writes
 each signed Charter's state (`eval_state`) and its detail; the core
 reads it as it is. Drop mode is that verdict: `stress` once the
 portfolio has fallen past a drop line the holder set, with the fired
@@ -1396,7 +1401,7 @@ from the shared `invest_market_news` for the symbols held and watched
 plus the general rows (`symbol = ''`, asked as `or(eq,in)` because
 PostgREST drops an empty member from `in()`), newest first, and the
 holder's muted sources, through `Remote::fetch_news` (migration 21).
-Sign-out wipes them.
+Muted sources are read in complete ascending `(created_at, source)` keyset pages because one response can be capped. Sign-out wipes them.
 
 Every rule that shapes a list is the web's, ported from the Invest
 repo's `src/data/newsDedupe.ts` and `listNews`, and lives here: a

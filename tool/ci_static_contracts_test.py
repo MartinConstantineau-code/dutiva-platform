@@ -2121,6 +2121,42 @@ class CiStaticContractsTest(unittest.TestCase):
             self.assertIn(needle, harness)
         self.assertIn('thread is read again in complete ascending `(created_at, id)` keyset', core_doc)
 
+    def test_invest_account_charter_mute_collections_page_completely(self):
+        supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'invest_row_sync_probe.rs').read_text()
+        harness = (ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'row_sync_postgrest.py').read_text()
+        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+
+        for needle in (
+            'fn get_created_key_pages',
+            'created_key_pages_read_every_text_keyed_row_in_creation_order',
+            'invest_accounts?{ACCOUNTS_SELECT}',
+            'last_evaluated_at,sync_revision,created_at',
+            'invest_news_source_mutes?select=source,created_at',
+            '"source"',
+        ):
+            self.assertIn(needle, supabase)
+        self.assertNotIn('invest_news_source_mutes?select=source",', supabase)
+        self.assertNotIn('sync_revision&order=version.desc', supabase)
+        for needle in (
+            '"accounts-cap"',
+            'account_target_present',
+            'charter_target_present',
+            'mute_target_present',
+        ):
+            self.assertIn(needle, probe)
+        for needle in (
+            'invest core account/Charter/mute pagination probe',
+            'the capped Invest {name} first-page fixture diverged',
+            'capped Invest account/Charter/mute reads omitted server-held rows',
+            'account_rows = []',
+        ):
+            self.assertIn(needle, harness)
+        self.assertIn('Accounts are read in complete ascending `(created_at, id)` keyset', core_doc)
+        self.assertIn('muted sources are read in complete ascending `(created_at, source)` keyset', core_doc.lower())
+        self.assertIn('muted news sources use complete', sync_doc)
+
     def test_wellness_path_steps_write_atomically_on_the_server(self):
         practice = (ROOT / 'core' / 'dutiva-core' / 'src' / 'practice.rs').read_text()
         supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
