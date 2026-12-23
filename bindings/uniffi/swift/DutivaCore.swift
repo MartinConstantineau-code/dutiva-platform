@@ -19421,6 +19421,39 @@ public protocol WellnessCoreProtocol: AnyObject, Sendable {
     func guideVersions() throws  -> [GuideVersion]
     
     /**
+     * Reapplies the conflicting local habit mutation over the read server revision.
+     *
+     * # Errors
+     * `InvalidCheckin` when the row is missing, not conflicted, unread since refusal,
+     * or would reopen an archived server habit.
+     */
+    func habitKeepLocalRow(id: String) throws
+
+    /**
+     * Reapplies the conflicting local tick over the read server state revision.
+     *
+     * # Errors
+     * `InvalidCheckin` when the state is missing, not conflicted, or unread since refusal.
+     */
+    func habitTickKeepLocal(id: String, day: String) throws
+
+    /**
+     * Accepts the authoritative tick state last read for a conflicted habit/day.
+     *
+     * # Errors
+     * `InvalidCheckin` when the state is missing, not conflicted, or unread since refusal.
+     */
+    func habitTickUseServer(id: String, day: String) throws
+
+    /**
+     * Accepts the authoritative habit copy last read for a conflicted row.
+     *
+     * # Errors
+     * `InvalidCheckin` when the row is missing, not conflicted, or unread since refusal.
+     */
+    func habitUseServerRow(id: String) throws
+
+    /**
      * The member's habits, each ticked or not on `day`.
      *
      * # Errors
@@ -21811,6 +21844,69 @@ open func guideVersions()throws  -> [GuideVersion]  {
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
+}
+
+    /**
+     * Reapplies the conflicting local habit mutation over the read server revision.
+     *
+     * # Errors
+     * `InvalidCheckin` when the row is missing, not conflicted, unread since refusal,
+     * or would reopen an archived server habit.
+     */
+open func habitKeepLocalRow(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_wellnesscore_habit_keep_local_row(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Reapplies the conflicting local tick over the read server state revision.
+     *
+     * # Errors
+     * `InvalidCheckin` when the state is missing, not conflicted, or unread since refusal.
+     */
+open func habitTickKeepLocal(id: String, day: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_wellnesscore_habit_tick_keep_local(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(day),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Accepts the authoritative tick state last read for a conflicted habit/day.
+     *
+     * # Errors
+     * `InvalidCheckin` when the state is missing, not conflicted, or unread since refusal.
+     */
+open func habitTickUseServer(id: String, day: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_wellnesscore_habit_tick_use_server(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(day),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Accepts the authoritative habit copy last read for a conflicted row.
+     *
+     * # Errors
+     * `InvalidCheckin` when the row is missing, not conflicted, or unread since refusal.
+     */
+open func habitUseServerRow(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_wellnesscore_habit_use_server_row(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
 }
     
     /**
@@ -84687,6 +84783,18 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_guide_versions() != 46829) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_habit_keep_local_row() != 20493) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_habit_tick_keep_local() != 27951) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_habit_tick_use_server() != 24119) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_habit_use_server_row() != 34674) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_habits() != 35033) {

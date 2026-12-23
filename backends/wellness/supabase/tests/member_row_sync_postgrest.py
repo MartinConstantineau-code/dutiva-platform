@@ -474,6 +474,14 @@ def tick_receipt_count_sql(user: str, habit: str, day: str):
     )
 
 
+def habit_receipt_count_sql(user: str, habit: str):
+    return (
+        "select count(*) from public.portal_member_sync_operations "
+        f"where user_id = '{user}' and coll = 'portal_habits' "
+        f"and row_id = '{habit}'"
+    )
+
+
 def deleted_refusal(result, expected: str) -> bool:
     return result[0] == 400 and isinstance(result[1], dict) and result[1].get("message") == expected
 
@@ -822,6 +830,9 @@ insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) value
             "-e", "PGRST_DB_ANON_ROLE=anon",
             "-e", f"PGRST_JWT_SECRET={JWT_SECRET}",
             "-e", f"PGRST_SERVER_PORT={rest_port}",
+            # Match Supabase/PostgREST's bounded collection page explicitly so
+            # conflict evidence can never depend on an unpaginated answer.
+            "-e", "PGRST_DB_MAX_ROWS=1000",
             POSTGREST_IMAGE,
         )
         try:
@@ -4250,6 +4261,262 @@ create trigger test_tombstone_sync_pause
                         )
                     )
 
+                    visible_use_before = int(
+                        psql_scalar(pg_port, habit_receipt_count_sql(CORE_USER_ID, visible_habit_id))
+                    )
+                    visible_use_resolution = run_core_example(
+                        delta_db, "habit-use-server", gateway_port, visible_habit_id
+                    )
+                    if (
+                        visible_use_resolution.get("visible") is not True
+                        or visible_use_resolution.get("small_version") != "gamma visible small"
+                        or visible_use_resolution.get("pending_sync") is not False
+                        or visible_use_resolution.get("habit_pending_sync") is not False
+                        or visible_use_resolution.get("habit_sync_error") is not None
+                    ):
+                        raise RuntimeError(
+                            "habit use-server reconciliation failed: "
+                            f"{visible_use_resolution!r}"
+                        )
+                    visible_use_rows = pull_core_habits(delta_db, gateway_port)
+                    visible_use_after = int(
+                        psql_scalar(pg_port, habit_receipt_count_sql(CORE_USER_ID, visible_habit_id))
+                    )
+                    visible_use_server_state = psql_scalar(
+                        pg_port,
+                        "select (select count(*) from public.portal_habits "
+                        f"where user_id = '{CORE_USER_ID}' and id = '{visible_habit_id}' "
+                        "and small_version = 'gamma visible small' and archived_at is null)",
+                    )
+                    if (
+                        visible_use_after != visible_use_before
+                        or visible_use_server_state != "1"
+                        or visible_use_rows.get(visible_habit_id, {}).get("small_version")
+                        != "gamma visible small"
+                    ):
+                        raise RuntimeError(
+                            "habit use-server reconciliation mutated or diverged: "
+                            f"before={visible_use_before} after={visible_use_after} "
+                            f"server={visible_use_server_state} rows={visible_use_rows!r}"
+                        )
+
+                    keep_habit_created = run_core_example(
+                        gamma_db, "habit-add", gateway_port, "keep-local conflict habit"
+                    )
+                    keep_habit_id = keep_habit_created.get("habit_id")
+                    if not keep_habit_id or keep_habit_created.get("pending_after_sync"):
+                        raise RuntimeError(
+                            f"keep-local habit setup create failed: {keep_habit_created!r}"
+                        )
+                    pull_core_habits(delta_db, gateway_port)
+                    run_core_example(
+                        gamma_db, "habit-small", gateway_port, keep_habit_id, "gamma keep small"
+                    )
+                    run_core_example(
+                        delta_db, "habit-small", gateway_port, keep_habit_id, "delta keep small"
+                    )
+                    pull_core_habits(gamma_db, gateway_port)
+                    keep_conflict_rows = pull_core_habits(delta_db, gateway_port)
+                    if keep_conflict_rows.get(keep_habit_id, {}).get("habit_sync_error") != "sync_conflict":
+                        raise RuntimeError(
+                            f"keep-local habit conflict staging failed: {keep_conflict_rows!r}"
+                        )
+                    keep_before = int(
+                        psql_scalar(pg_port, habit_receipt_count_sql(CORE_USER_ID, keep_habit_id))
+                    )
+                    keep_resolution = run_core_example(
+                        delta_db, "habit-keep-local", gateway_port, keep_habit_id
+                    )
+                    if (
+                        keep_resolution.get("visible") is not True
+                        or keep_resolution.get("small_version") != "delta keep small"
+                        or keep_resolution.get("pending_sync") is not True
+                        or keep_resolution.get("habit_pending_sync") is not True
+                        or keep_resolution.get("habit_sync_error") is not None
+                    ):
+                        raise RuntimeError(
+                            f"habit keep-local reconciliation staging failed: {keep_resolution!r}"
+                        )
+                    keep_rows = pull_core_habits(delta_db, gateway_port)
+                    keep_after = int(
+                        psql_scalar(pg_port, habit_receipt_count_sql(CORE_USER_ID, keep_habit_id))
+                    )
+                    keep_server_state = psql_scalar(
+                        pg_port,
+                        "select (select count(*) from public.portal_habits "
+                        f"where user_id = '{CORE_USER_ID}' and id = '{keep_habit_id}' "
+                        "and small_version = 'delta keep small' and archived_at is null)",
+                    )
+                    if (
+                        keep_after != keep_before + 1
+                        or keep_server_state != "1"
+                        or keep_rows.get(keep_habit_id, {}).get("habit_pending_sync") is not False
+                    ):
+                        raise RuntimeError(
+                            "habit keep-local did not synchronize as one new operation: "
+                            f"before={keep_before} after={keep_after} "
+                            f"server={keep_server_state} rows={keep_rows!r}"
+                        )
+                    print(
+                        "wellness core habit-row resolution probe: "
+                        + json.dumps(
+                            {
+                                "keep_local_habit_id": keep_habit_id,
+                                "keep_local_new_operations": 1,
+                                "use_server_habit_id": visible_habit_id,
+                                "use_server_new_operations": 0,
+                            },
+                            sort_keys=True,
+                        )
+                    )
+
+                    remove_before = int(
+                        psql_scalar(pg_port, habit_receipt_count_sql(CORE_USER_ID, habit_id))
+                    )
+                    remove_resolution = run_core_example(
+                        delta_db, "habit-keep-local", gateway_port, habit_id
+                    )
+                    if remove_resolution.get("visible") is not False:
+                        raise RuntimeError(
+                            "conflicted habit removal keep-local did not stay hidden before sync: "
+                            f"{remove_resolution!r}"
+                        )
+                    pull_core_habits(delta_db, gateway_port)
+                    remove_after = int(
+                        psql_scalar(pg_port, habit_receipt_count_sql(CORE_USER_ID, habit_id))
+                    )
+                    remove_server_state = psql_scalar(
+                        pg_port,
+                        "select count(*) from public.portal_habits "
+                        f"where user_id = '{CORE_USER_ID}' and id = '{habit_id}' "
+                        "and archived_at is not null",
+                    )
+                    gamma_removed_rows = pull_core_habits(gamma_db, gateway_port)
+                    if (
+                        remove_after != remove_before + 1
+                        or remove_server_state != "1"
+                        or habit_id in gamma_removed_rows
+                    ):
+                        raise RuntimeError(
+                            "conflicted habit removal did not synchronize as one new operation: "
+                            f"before={remove_before} after={remove_after} "
+                            f"server={remove_server_state} rows={gamma_removed_rows!r}"
+                        )
+
+                    restore_created = run_core_example(
+                        gamma_db, "habit-add", gateway_port, "restore conflict habit"
+                    )
+                    restore_habit_id = restore_created.get("habit_id")
+                    if not restore_habit_id or restore_created.get("pending_after_sync"):
+                        raise RuntimeError(
+                            f"restore habit setup create failed: {restore_created!r}"
+                        )
+                    pull_core_habits(delta_db, gateway_port)
+                    run_core_example(
+                        gamma_db, "habit-small", gateway_port, restore_habit_id, "restore server small"
+                    )
+                    run_core_example(delta_db, "habit-remove", gateway_port, restore_habit_id)
+                    pull_core_habits(gamma_db, gateway_port)
+                    restore_conflict_rows = pull_core_habits(delta_db, gateway_port)
+                    if restore_habit_id in restore_conflict_rows:
+                        raise RuntimeError(
+                            "conflicted local habit removal should stay hidden before resolution: "
+                            f"{restore_conflict_rows!r}"
+                        )
+                    restore_before = int(
+                        psql_scalar(pg_port, habit_receipt_count_sql(CORE_USER_ID, restore_habit_id))
+                    )
+                    restore_resolution = run_core_example(
+                        delta_db, "habit-use-server", gateway_port, restore_habit_id
+                    )
+                    if (
+                        restore_resolution.get("visible") is not True
+                        or restore_resolution.get("small_version") != "restore server small"
+                        or restore_resolution.get("habit_pending_sync") is not False
+                    ):
+                        raise RuntimeError(
+                            f"habit use-server restoration failed: {restore_resolution!r}"
+                        )
+                    restore_rows = pull_core_habits(delta_db, gateway_port)
+                    restore_after = int(
+                        psql_scalar(pg_port, habit_receipt_count_sql(CORE_USER_ID, restore_habit_id))
+                    )
+                    if (
+                        restore_after != restore_before
+                        or restore_rows.get(restore_habit_id, {}).get("small_version")
+                        != "restore server small"
+                    ):
+                        raise RuntimeError(
+                            "habit use-server restoration mutated or diverged: "
+                            f"before={restore_before} after={restore_after} rows={restore_rows!r}"
+                        )
+
+                    archived_created = run_core_example(
+                        gamma_db, "habit-add", gateway_port, "authoritative archived habit"
+                    )
+                    archived_habit_id = archived_created.get("habit_id")
+                    if not archived_habit_id or archived_created.get("pending_after_sync"):
+                        raise RuntimeError(
+                            f"archived habit setup create failed: {archived_created!r}"
+                        )
+                    pull_core_habits(delta_db, gateway_port)
+                    run_core_example(gamma_db, "habit-remove", gateway_port, archived_habit_id)
+                    run_core_example(
+                        delta_db, "habit-small", gateway_port, archived_habit_id, "local active edit"
+                    )
+                    pull_core_habits(gamma_db, gateway_port)
+                    archived_conflict_rows = pull_core_habits(delta_db, gateway_port)
+                    if archived_conflict_rows.get(archived_habit_id, {}).get("habit_sync_error") != "sync_conflict":
+                        raise RuntimeError(
+                            "server-archived habit conflict staging failed: "
+                            f"{archived_conflict_rows!r}"
+                        )
+                    archived_before = int(
+                        psql_scalar(pg_port, habit_receipt_count_sql(CORE_USER_ID, archived_habit_id))
+                    )
+                    archived_resolution = run_core_example(
+                        delta_db, "habit-use-server", gateway_port, archived_habit_id
+                    )
+                    if archived_resolution.get("visible") is not False:
+                        raise RuntimeError(
+                            "authoritative habit archive was not accepted as hidden: "
+                            f"{archived_resolution!r}"
+                        )
+                    archived_rows = pull_core_habits(delta_db, gateway_port)
+                    archived_after = int(
+                        psql_scalar(pg_port, habit_receipt_count_sql(CORE_USER_ID, archived_habit_id))
+                    )
+                    archived_server_state = psql_scalar(
+                        pg_port,
+                        "select count(*) from public.portal_habits "
+                        f"where user_id = '{CORE_USER_ID}' and id = '{archived_habit_id}' "
+                        "and archived_at is not null",
+                    )
+                    if (
+                        archived_after != archived_before
+                        or archived_server_state != "1"
+                        or archived_habit_id in archived_rows
+                    ):
+                        raise RuntimeError(
+                            "authoritative habit archive resolution mutated or reappeared: "
+                            f"before={archived_before} after={archived_after} "
+                            f"server={archived_server_state} rows={archived_rows!r}"
+                        )
+                    print(
+                        "wellness core habit-archive resolution probe: "
+                        + json.dumps(
+                            {
+                                "accepted_archive_habit_id": archived_habit_id,
+                                "accepted_archive_new_operations": 0,
+                                "kept_removal_habit_id": habit_id,
+                                "kept_removal_new_operations": 1,
+                                "restored_habit_id": restore_habit_id,
+                                "restored_new_operations": 0,
+                            },
+                            sort_keys=True,
+                        )
+                    )
+
                     tick_habit_created = run_core_example(
                         gamma_db, "habit-add", gateway_port, "tick shared habit"
                     )
@@ -4366,6 +4633,208 @@ create trigger test_tombstone_sync_pause
                                 "local_done": True,
                                 "tick_pending_sync": delta_conflict_tick.get("tick_pending_sync"),
                                 "tick_sync_error": delta_conflict_tick.get("tick_sync_error"),
+                            },
+                            sort_keys=True,
+                        )
+                    )
+
+                    tick_use_before = int(
+                        psql_scalar(
+                            pg_port,
+                            tick_receipt_count_sql(CORE_USER_ID, tick_habit_id, tick_day),
+                        )
+                    )
+                    tick_use_resolution = run_core_example(
+                        delta_db,
+                        "habit-tick-use-server",
+                        gateway_port,
+                        tick_habit_id,
+                        tick_day,
+                    )
+                    if (
+                        tick_use_resolution.get("done") is not False
+                        or tick_use_resolution.get("tick_pending_sync") is not False
+                        or tick_use_resolution.get("tick_sync_error") is not None
+                    ):
+                        raise RuntimeError(
+                            f"habit tick use-server reconciliation failed: {tick_use_resolution!r}"
+                        )
+                    tick_use_rows = pull_core_habits(delta_db, gateway_port)
+                    tick_use_after = int(
+                        psql_scalar(
+                            pg_port,
+                            tick_receipt_count_sql(CORE_USER_ID, tick_habit_id, tick_day),
+                        )
+                    )
+                    if (
+                        tick_use_after != tick_use_before
+                        or tick_use_rows.get(tick_habit_id, {}).get("done") is not False
+                        or tick_use_rows.get(tick_habit_id, {}).get("tick_pending_sync") is not False
+                    ):
+                        raise RuntimeError(
+                            "habit tick use-server reconciliation mutated or diverged: "
+                            f"before={tick_use_before} after={tick_use_after} rows={tick_use_rows!r}"
+                        )
+
+                    keep_tick_created = run_core_example(
+                        gamma_db, "habit-add", gateway_port, "keep-local tick habit"
+                    )
+                    keep_tick_habit_id = keep_tick_created.get("habit_id")
+                    if not keep_tick_habit_id or keep_tick_created.get("pending_after_sync"):
+                        raise RuntimeError(
+                            f"keep-local tick habit create failed: {keep_tick_created!r}"
+                        )
+                    pull_core_habits(delta_db, gateway_port)
+                    run_core_example(
+                        gamma_db, "tick-tick", gateway_port, keep_tick_habit_id, tick_day
+                    )
+                    pull_core_habits(gamma_db, gateway_port)
+                    pull_core_habits(delta_db, gateway_port)
+                    run_core_example(
+                        gamma_db, "tick-untick", gateway_port, keep_tick_habit_id, tick_day
+                    )
+                    run_core_example(
+                        delta_db, "tick-tick", gateway_port, keep_tick_habit_id, tick_day
+                    )
+                    pull_core_habits(gamma_db, gateway_port)
+                    keep_tick_conflict_rows = pull_core_habits(delta_db, gateway_port)
+                    keep_tick_conflict = keep_tick_conflict_rows.get(keep_tick_habit_id, {})
+                    if keep_tick_conflict.get("tick_sync_error") != "sync_conflict":
+                        raise RuntimeError(
+                            "keep-local tick conflict staging failed: "
+                            f"{keep_tick_conflict_rows!r}"
+                        )
+                    keep_tick_before = int(
+                        psql_scalar(
+                            pg_port,
+                            tick_receipt_count_sql(CORE_USER_ID, keep_tick_habit_id, tick_day),
+                        )
+                    )
+                    keep_tick_resolution = run_core_example(
+                        delta_db,
+                        "habit-tick-keep-local",
+                        gateway_port,
+                        keep_tick_habit_id,
+                        tick_day,
+                    )
+                    if (
+                        keep_tick_resolution.get("done") is not True
+                        or keep_tick_resolution.get("tick_pending_sync") is not True
+                        or keep_tick_resolution.get("tick_sync_error") is not None
+                    ):
+                        raise RuntimeError(
+                            "habit tick keep-local reconciliation staging failed: "
+                            f"{keep_tick_resolution!r}"
+                        )
+                    keep_tick_rows = pull_core_habits(delta_db, gateway_port)
+                    keep_tick_after = int(
+                        psql_scalar(
+                            pg_port,
+                            tick_receipt_count_sql(CORE_USER_ID, keep_tick_habit_id, tick_day),
+                        )
+                    )
+                    keep_tick_server_state = psql_scalar(
+                        pg_port,
+                        "select (select count(*) from public.portal_habit_logs "
+                        f"where user_id = '{CORE_USER_ID}' and habit_id = '{keep_tick_habit_id}' "
+                        f"and day = '{tick_day}') || '|' || "
+                        "(select present::int from public.portal_habit_log_states "
+                        f"where user_id = '{CORE_USER_ID}' and habit_id = '{keep_tick_habit_id}' "
+                        f"and day = '{tick_day}')",
+                    )
+                    if (
+                        keep_tick_after != keep_tick_before + 1
+                        or keep_tick_server_state != "1|1"
+                        or keep_tick_rows.get(keep_tick_habit_id, {}).get("done") is not True
+                        or keep_tick_rows.get(keep_tick_habit_id, {}).get("tick_pending_sync")
+                        is not False
+                    ):
+                        raise RuntimeError(
+                            "habit tick keep-local did not synchronize as one new operation: "
+                            f"before={keep_tick_before} after={keep_tick_after} "
+                            f"server={keep_tick_server_state} rows={keep_tick_rows!r}"
+                        )
+
+                    old_tick_day = time.strftime(
+                        "%Y-%m-%d", time.gmtime(time.time() - 30 * 24 * 60 * 60)
+                    )
+                    old_tick_created = run_core_example(
+                        gamma_db, "habit-add", gateway_port, "out-of-window tick habit"
+                    )
+                    old_tick_habit_id = old_tick_created.get("habit_id")
+                    if not old_tick_habit_id or old_tick_created.get("pending_after_sync"):
+                        raise RuntimeError(
+                            f"out-of-window tick habit create failed: {old_tick_created!r}"
+                        )
+                    pull_core_habits(delta_db, gateway_port)
+                    run_core_example(
+                        gamma_db, "tick-tick", gateway_port, old_tick_habit_id, old_tick_day
+                    )
+                    pull_core_habits(gamma_db, gateway_port)
+                    run_core_example(
+                        gamma_db, "tick-untick", gateway_port, old_tick_habit_id, old_tick_day
+                    )
+                    pull_core_habits(gamma_db, gateway_port)
+                    run_core_example(
+                        delta_db, "tick-tick", gateway_port, old_tick_habit_id, old_tick_day
+                    )
+                    pull_core_habits(delta_db, gateway_port)
+                    old_tick_state = run_core_example(
+                        delta_db, "tick-state", gateway_port, old_tick_habit_id, old_tick_day
+                    )
+                    if old_tick_state.get("done") is not True or old_tick_state.get("pending") is not True:
+                        raise RuntimeError(
+                            "out-of-window tick conflict staging failed: "
+                            f"{old_tick_state!r}"
+                        )
+                    old_tick_before = int(
+                        psql_scalar(
+                            pg_port,
+                            tick_receipt_count_sql(CORE_USER_ID, old_tick_habit_id, old_tick_day),
+                        )
+                    )
+                    old_tick_resolution = run_core_example(
+                        delta_db,
+                        "habit-tick-use-server",
+                        gateway_port,
+                        old_tick_habit_id,
+                        old_tick_day,
+                    )
+                    if (
+                        old_tick_resolution.get("done") is not False
+                        or old_tick_resolution.get("tick_pending_sync") is not False
+                        or old_tick_resolution.get("tick_sync_error") is not None
+                    ):
+                        raise RuntimeError(
+                            "out-of-window habit tick use-server reconciliation failed: "
+                            f"{old_tick_resolution!r}"
+                        )
+                    pull_core_habits(delta_db, gateway_port)
+                    old_tick_after = int(
+                        psql_scalar(
+                            pg_port,
+                            tick_receipt_count_sql(CORE_USER_ID, old_tick_habit_id, old_tick_day),
+                        )
+                    )
+                    if old_tick_after != old_tick_before:
+                        raise RuntimeError(
+                            "out-of-window habit tick use-server mutated the server: "
+                            f"before={old_tick_before} after={old_tick_after}"
+                        )
+                    print(
+                        "wellness core habit-tick resolution probe: "
+                        + json.dumps(
+                            {
+                                "keep_local_day": tick_day,
+                                "keep_local_habit_id": keep_tick_habit_id,
+                                "keep_local_new_operations": 1,
+                                "out_of_window_day": old_tick_day,
+                                "out_of_window_habit_id": old_tick_habit_id,
+                                "out_of_window_new_operations": 0,
+                                "targeted_read_outside_window": True,
+                                "use_server_day": tick_day,
+                                "use_server_habit_id": tick_habit_id,
+                                "use_server_new_operations": 0,
                             },
                             sort_keys=True,
                         )
@@ -5191,6 +5660,90 @@ create trigger test_tombstone_sync_pause
                         )
                         + f" state={journey_resolution_state}"
                     )
+                    capped_habit_created = run_core_example(
+                        gamma_db, "habit-add", gateway_port, "capped conflict habit"
+                    )
+                    capped_habit_id = capped_habit_created.get("habit_id")
+                    if not capped_habit_id or capped_habit_created.get("pending_after_sync"):
+                        raise RuntimeError(
+                            f"capped habit conflict setup create failed: {capped_habit_created!r}"
+                        )
+                    pull_core_habits(delta_db, gateway_port)
+                    run_core_example(
+                        gamma_db, "habit-small", gateway_port, capped_habit_id, "gamma capped small"
+                    )
+                    run_core_example(
+                        delta_db, "habit-small", gateway_port, capped_habit_id, "delta capped small"
+                    )
+                    pull_core_habits(gamma_db, gateway_port)
+
+                    # The server's ordinary collection page is bounded at 1,000 rows.
+                    # These synthetic rows sort before the conflicted row, so the ordinary
+                    # collection response omits that row even though it exists.
+                    psql(pg_port, "-c", f"""
+insert into public.portal_habits (id, user_id, name, sort_order, created_at)
+select gen_random_uuid(), '{CORE_USER_ID}', 'ordinary-page filler ' || g,
+       -1000 + g, '2026-01-01T00:00:00Z'::timestamptz + g * interval '1 microsecond'
+from generate_series(0, 999) as g;
+""")
+                    ordinary_status, ordinary_rows = rest_write(
+                        rest_port,
+                        jwt(CORE_USER_ID, int(time.time()) + 3600, CORE_EMAIL),
+                        "GET",
+                        "portal_habits?select=id,name,small_version,sort_order,created_at,archived_at,sync_revision&order=sort_order,created_at",
+                    )
+                    if (
+                        ordinary_status != 200
+                        or not isinstance(ordinary_rows, list)
+                        or len(ordinary_rows) != 1000
+                        or any(row.get("id") == capped_habit_id for row in ordinary_rows)
+                    ):
+                        raise RuntimeError(
+                            "the capped ordinary habit collection fixture did not omit the conflicted row: "
+                            f"status={ordinary_status} rows={len(ordinary_rows or [])} target={capped_habit_id}"
+                        )
+
+                    capped_conflict_rows = pull_core_habits(delta_db, gateway_port)
+                    if capped_conflict_rows.get(capped_habit_id, {}).get("habit_sync_error") != "sync_conflict":
+                        raise RuntimeError(
+                            "capped habit conflict staging failed: "
+                            f"{capped_conflict_rows!r}"
+                        )
+                    capped_use_before = int(
+                        psql_scalar(pg_port, habit_receipt_count_sql(CORE_USER_ID, capped_habit_id))
+                    )
+                    capped_use_resolution = run_core_example(
+                        delta_db, "habit-use-server", gateway_port, capped_habit_id
+                    )
+                    capped_use_after = int(
+                        psql_scalar(pg_port, habit_receipt_count_sql(CORE_USER_ID, capped_habit_id))
+                    )
+                    if (
+                        capped_use_resolution.get("visible") is not True
+                        or capped_use_resolution.get("small_version") != "gamma capped small"
+                        or capped_use_resolution.get("pending_sync") is not False
+                        or capped_use_resolution.get("habit_pending_sync") is not False
+                        or capped_use_resolution.get("habit_sync_error") is not None
+                        or capped_use_after != capped_use_before
+                    ):
+                        raise RuntimeError(
+                            "habit use-server reconciliation did not use exact targeted evidence "
+                            "when the ordinary collection omitted the row: "
+                            f"{capped_use_resolution!r} before={capped_use_before} after={capped_use_after}"
+                        )
+                    print(
+                        "wellness core habit targeted-resolution probe: "
+                        + json.dumps(
+                            {
+                                "habit_id": capped_habit_id,
+                                "ordinary_collection_rows": len(ordinary_rows),
+                                "ordinary_collection_omitted": True,
+                                "targeted_read_exact": True,
+                                "use_server_new_operations": capped_use_after - capped_use_before,
+                            },
+                            sort_keys=True,
+                        )
+                    )
             finally:
                 gateway.shutdown()
                 gateway.server_close()
@@ -5202,7 +5755,7 @@ create trigger test_tombstone_sync_pause
                 "race, conditional journal, record, guide, habit, habit-tick, check-in and journey-consent write evidence, "
                 "clock-skew evidence, the real public Wellness core upsert/delete round trip, "
                 "and multi-device convergence. It also proves same-row conflict preservation for journal, record, guide, habit, habit-tick, check-in and journey-consent rows, "
-                "plus explicit journal, record, guide, journey-consent and check-in/day-mode conflict-resolution reconciliation, including a conflict outside the recent pull window "
+                "plus explicit journal, record, guide, habit-row, habit-tick, journey-consent and check-in/day-mode conflict-resolution reconciliation, including a conflict outside the recent pull window "
                 "and exact public record, guide, habit-row, habit-tick, journey-consent and check-in/day-mode conflict visibility"
             )
         finally:

@@ -707,6 +707,69 @@ fn guide_resolution_mode(
     Ok(())
 }
 
+fn habit_resolution_mode(
+    core: &WellnessCore,
+    mode: &str,
+    args: &mut impl Iterator<Item = String>,
+) -> Result<(), Box<dyn Error>> {
+    let habit_id = args.next().ok_or("habit id missing")?;
+    match mode {
+        "habit-use-server" => core.habit_use_server_row(&habit_id)?,
+        "habit-keep-local" => core.habit_keep_local_row(&habit_id)?,
+        _ => return Err(format!("unknown habit resolution mode {mode}").into()),
+    }
+    let row = core
+        .habits("2026-01-01")?
+        .into_iter()
+        .find(|row| row.id == habit_id);
+    println!(
+        "{}",
+        serde_json::json!({
+            "resolved_habit_id": habit_id,
+            "resolution": mode,
+            "visible": row.is_some(),
+            "name": row.as_ref().map(|row| row.name.clone()),
+            "small_version": row.as_ref().and_then(|row| row.small_version.clone()),
+            "pending_sync": row.as_ref().map(|row| row.pending_sync),
+            "habit_pending_sync": row.as_ref().map(|row| row.habit_pending_sync),
+            "habit_sync_error": row.as_ref().and_then(|row| row.habit_sync_error.clone()),
+        })
+    );
+    Ok(())
+}
+
+fn habit_tick_resolution_mode(
+    core: &WellnessCore,
+    mode: &str,
+    args: &mut impl Iterator<Item = String>,
+) -> Result<(), Box<dyn Error>> {
+    let habit_id = args.next().ok_or("habit id missing")?;
+    let day = args.next().ok_or("habit tick day missing")?;
+    match mode {
+        "habit-tick-use-server" => core.habit_tick_use_server(&habit_id, &day)?,
+        "habit-tick-keep-local" => core.habit_tick_keep_local(&habit_id, &day)?,
+        _ => return Err(format!("unknown habit tick resolution mode {mode}").into()),
+    }
+    let row = core
+        .habits(&day)?
+        .into_iter()
+        .find(|row| row.id == habit_id)
+        .ok_or("resolved habit missing")?;
+    println!(
+        "{}",
+        serde_json::json!({
+            "resolved_habit_id": habit_id,
+            "resolved_day": day,
+            "resolution": mode,
+            "done": row.done,
+            "pending_sync": row.pending_sync,
+            "tick_pending_sync": row.tick_pending_sync,
+            "tick_sync_error": row.tick_sync_error,
+        })
+    );
+    Ok(())
+}
+
 fn tick_state(
     core: &WellnessCore,
     _email: &str,
@@ -907,6 +970,12 @@ fn habit_mode(
         "habit-remove" => {
             let habit_id = args.next().ok_or("habit id missing")?;
             habit_remove_mode(core, &habit_id)?;
+        }
+        "habit-use-server" | "habit-keep-local" => {
+            habit_resolution_mode(core, mode, args)?;
+        }
+        "habit-tick-use-server" | "habit-tick-keep-local" => {
+            habit_tick_resolution_mode(core, mode, args)?;
         }
         _ => return Ok(false),
     }

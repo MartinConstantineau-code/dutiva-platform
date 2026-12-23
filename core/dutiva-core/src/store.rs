@@ -245,6 +245,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0079_journey_conflict_copies.sql"),
     // 80 — conflicted check-in content and day modes keep resolution evidence
     include_str!("migrations/0080_checkin_conflict_copies.sql"),
+    // 81 — conflicted habit rows and tick rows keep resolution evidence
+    include_str!("migrations/0081_habit_conflict_copies.sql"),
 ];
 
 /// An open, unlocked database.

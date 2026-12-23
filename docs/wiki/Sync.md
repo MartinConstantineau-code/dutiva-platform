@@ -908,12 +908,32 @@ After the guide, a Wellness sync sends and pulls, in order
   remains admitted during client cutover with historic unconditional
   behavior, and legacy direct physical inserts/deletes are maintained in
   the same state table by trigger; that compatibility window still cannot
-  itself provide same-row conflict safety. Pull: every habit, archived ones
-  included — another device needs the archived row to keep a past day's
-  habit name — and the last 14 days of tick states. The pull carries each
-  habit's and tick state's authoritative server revision, so clean rows
-  written before this metadata existed reconcile their bases instead of
-  silently overwriting an existing server state.
+  itself provide same-row conflict safety. Pull requests every habit,
+  archived ones included — another device needs the archived row to keep a
+  past day's habit name — and the last 14 days of tick states. PostgREST can
+  cap that ordinary collection answer, so absence there is never enough
+  evidence for a conflicted row: the conflicted habit is read again by exact
+  id, and a conflicted tick outside the ordinary window by exact habit/day.
+  Those targeted reads are resolution evidence only and do not replace
+  complete ordinary collection paging. The pull carries each habit's and
+  tick state's authoritative server revision, so clean rows written before
+  this metadata existed reconcile their bases instead of silently
+  overwriting an existing server state. After a compare-write refusal, that
+  pull also stores the authoritative habit row or tick state in encrypted
+  device-local copy fields. Those copies are resolution evidence only, never
+  extra visible habits or answers and never written back implicitly. `habit_use_server_row` / `habit_tick_use_server` accept
+  the authoritative copy device-locally without another network mutation;
+  `habit_keep_local_row` / `habit_tick_keep_local` either reconcile
+  device-locally when the facts already match or deliberately mint a new
+  operation over the authoritative revision last read. A conflicted habit
+  archive can be kept as an archive, and a conflicted active server row can
+  be restored by accepting it, but keeping an active local habit never
+  reopens a server-archived row because the server forbids reopening.
+  Conflicted tick states outside the ordinary 14-day pull are read by exact
+  habit/day as resolution evidence; this targeted read does not widen
+  ordinary tick retention. These are technical prerequisites only: the
+  member-facing resolution presentation, including where a conflicted
+  archive should appear, remains an unresolved product decision.
 - **Journal pages:** `portal_journal_sync_write` admits the page's words,
   `shared_with_mira_at` and immutable `local_day` with a durable operation
   UUID. The server assigns `updated_at` and `sync_revision`; device clocks

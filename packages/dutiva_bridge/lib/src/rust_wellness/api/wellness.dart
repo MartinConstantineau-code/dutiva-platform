@@ -336,6 +336,18 @@ abstract class WellnessCore implements RustOpaqueInterface {
   /// The guide's earlier versions, newest first.
   Future<List<GuideVersion>> guideVersions();
 
+  /// Reapplies the conflicting local habit mutation over the read server revision.
+  Future<void> habitKeepLocalRow({required String id});
+
+  /// Reapplies the conflicting local tick over the read server state revision.
+  Future<void> habitTickKeepLocal({required String id, required String day});
+
+  /// Accepts the authoritative tick state last read for a conflicted habit/day.
+  Future<void> habitTickUseServer({required String id, required String day});
+
+  /// Accepts the authoritative habit copy last read for a conflicted row.
+  Future<void> habitUseServerRow({required String id});
+
   /// The member's habits, each ticked or not on `day`.
   Future<List<Habit>> habits({required String day});
 

@@ -1264,6 +1264,34 @@ delegate! {
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for a habit that is gone.
     pub fn remove_habit(&self, id: &str) -> Result<()>;
+    /// Accepts the authoritative habit copy last read for one conflicted row,
+    /// or the server's removal of it.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] when the row is missing, not conflicted,
+    /// or the server state has not been read since the refusal.
+    pub fn habit_use_server_row(&self, id: &str) -> Result<()>;
+    /// Reapplies this device's conflicting habit mutation over the server
+    /// revision read with the conflict, as a new operation.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] when the row is missing, not conflicted,
+    /// unread since the refusal, or would reopen an archived server habit.
+    pub fn habit_keep_local_row(&self, id: &str) -> Result<()>;
+    /// Accepts the authoritative tick state last read for one conflicted
+    /// habit/day, including an intentionally absent tick.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] when the state is missing, not conflicted,
+    /// or the server state has not been read since the refusal.
+    pub fn habit_tick_use_server(&self, id: &str, day: &str) -> Result<()>;
+    /// Reapplies this device's conflicting tick over the server state revision
+    /// read with the conflict, as a new operation.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] when the state is missing, not conflicted,
+    /// or the server state has not been read since the refusal.
+    pub fn habit_tick_keep_local(&self, id: &str, day: &str) -> Result<()>;
     /// Puts a line in the provider notes, or takes it out (s9, s5, s8).
     ///
     /// # Errors

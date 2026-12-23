@@ -2335,22 +2335,55 @@ impl Remote for Supabase {
         &self,
         access_token: &str,
         since: &str,
+        conflicted_habits: &[String],
+        conflicted_ticks: &[(String, String)],
     ) -> Result<(
         Vec<crate::habits::ServerHabit>,
         Vec<crate::habits::ServerHabitLog>,
     )> {
-        let habits = self.get(
+        let mut habits: Vec<crate::habits::ServerHabit> = self.get(
             "/rest/v1/portal_habits?select=id,name,small_version,sort_order,created_at,archived_at,sync_revision\
              &order=sort_order,created_at",
             access_token,
         )?;
-        let ticks = self.get(
+        for id in conflicted_habits {
+            if habits.iter().any(|row| row.id == *id) {
+                continue;
+            }
+            let mut targeted: Vec<crate::habits::ServerHabit> = self.get(
+                &format!(
+                    "/rest/v1/portal_habits?select=id,name,small_version,sort_order,created_at,archived_at,sync_revision&id=eq.{}",
+                    query_value(id)
+                ),
+                access_token,
+            )?;
+            habits.append(&mut targeted);
+        }
+        let mut ticks: Vec<crate::habits::ServerHabitLog> = self.get(
             &format!(
                 "/rest/v1/portal_habit_log_states?select=habit_id,day,present,sync_revision&day=gte.{}",
                 query_value(since)
             ),
             access_token,
         )?;
+        for (habit_id, day) in conflicted_ticks {
+            if !crate::habits::valid_day(day)
+                || ticks
+                    .iter()
+                    .any(|row| row.habit_id == *habit_id && row.day == *day)
+            {
+                continue;
+            }
+            let mut targeted: Vec<crate::habits::ServerHabitLog> = self.get(
+                &format!(
+                    "/rest/v1/portal_habit_log_states?select=habit_id,day,present,sync_revision&habit_id=eq.{}&day=eq.{}",
+                    query_value(habit_id),
+                    query_value(day)
+                ),
+                access_token,
+            )?;
+            ticks.append(&mut targeted);
+        }
         Ok((habits, ticks))
     }
 
@@ -3653,7 +3686,8 @@ fn write_status_any(status: u16, body: &Value) -> Result<()> {
     feature = "mira",
     feature = "community",
     feature = "practice",
-    feature = "portfolio"
+    feature = "portfolio",
+    feature = "habits"
 ))]
 fn query_value(v: &str) -> String {
     v.bytes()

@@ -996,7 +996,12 @@ pub trait Remote: Send + Sync {
         Err(crate::CoreError::Offline)
     }
 
-    /// The member's live habits, and their ticks since `since`.
+    /// The member's live habits, their ticks since `since`, every conflicted
+    /// habit row named by the caller, and every conflicted tick named by the
+    /// caller even when outside that window. The targeted rows/states are
+    /// synchronization evidence for explicit conflict resolution, never a
+    /// widening of ordinary retention or a substitute for complete ordinary
+    /// collection paging.
     ///
     /// # Errors
     /// See the trait's error contract.
@@ -1005,11 +1010,13 @@ pub trait Remote: Send + Sync {
         &self,
         access_token: &str,
         since: &str,
+        conflicted_habits: &[String],
+        conflicted_ticks: &[(String, String)],
     ) -> Result<(
         Vec<crate::habits::ServerHabit>,
         Vec<crate::habits::ServerHabitLog>,
     )> {
-        let _ = (access_token, since);
+        let _ = (access_token, since, conflicted_habits, conflicted_ticks);
         Err(crate::CoreError::Offline)
     }
 

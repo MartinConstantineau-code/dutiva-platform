@@ -317,6 +317,8 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('the forced write failure must not leave a partial vault', matrix)
         self.assertIn('the retried vault bytes must survive browser tab reopen byte-for-byte', matrix)
         self.assertIn('no unnecessary vault rewrite after tab reopen', matrix)
+        self.assertIn('sessionStorage.getItem(attemptsKey)', matrix)
+        self.assertIn('def vault_write_attempts(page):', matrix)
         self.assertIn('a successful retry must clear the durable-save warning', matrix)
         self.assertIn('browser save retry coverage count', matrix)
         self.assertIn('BROWSER_UI_TIMEOUT = 45000', matrix)
@@ -1263,6 +1265,7 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('server_revision = CASE WHEN ?5 IS NOT NULL THEN ?5 ELSE server_revision END', core)
         self.assertIn('AND (l.revision > l.sent OR l.error IS NOT NULL)', core)
         self.assertIn('"p_base_revision": tick.base_revision', supabase)
+        self.assertIn('portal_habits?select=id,name,small_version,sort_order,created_at,archived_at,sync_revision&id=eq.{}', supabase)
         self.assertIn('portal_habit_log_states?select=habit_id,day,present,sync_revision', supabase)
         self.assertIn('a_stale_tick_retick_is_refused_without_overwriting_the_untick', api)
         self.assertIn('clean_legacy_tick_states_reconcile_their_server_revisions_on_pull', api)
@@ -1719,6 +1722,81 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('clean python3 backends/invest/supabase/tests/split_postgrest.py', backend)
         self.assertIn('authenticated refusal', postgrest)
         self.assertIn('service exact arithmetic/replay', postgrest)
+
+    def test_habit_conflict_resolution_copies_and_targeted_reads_are_wired(self):
+        migration = (ROOT / 'core' / 'dutiva-core' / 'src' / 'migrations' / '0081_habit_conflict_copies.sql').read_text()
+        habits = (ROOT / 'core' / 'dutiva-core' / 'src' / 'habits.rs').read_text()
+        remote = (ROOT / 'core' / 'dutiva-core' / 'src' / 'remote.rs').read_text()
+        supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_row_sync_probe.rs').read_text()
+        harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'member_row_sync_postgrest.py').read_text()
+        tests = (ROOT / 'core' / 'dutiva-core' / 'src' / 'api.rs').read_text()
+        bridge = (ROOT / 'packages' / 'dutiva_bridge' / 'rust' / 'src' / 'api' / 'wellness.rs').read_text()
+        uniffi = (ROOT / 'bindings' / 'uniffi' / 'src' / 'lib.rs').read_text()
+
+        for needle in (
+            'ALTER TABLE habits ADD COLUMN habit_copy_read',
+            'ALTER TABLE habits ADD COLUMN habit_copy_revision',
+            'ALTER TABLE habit_logs ADD COLUMN tick_copy_read',
+            'ALTER TABLE habit_logs ADD COLUMN tick_copy_present',
+            'ALTER TABLE habit_logs ADD COLUMN tick_copy_revision',
+        ):
+            self.assertIn(needle, migration)
+        for needle in (
+            'fn write_habit_copies',
+            'fn write_tick_copies',
+            'pub(crate) fn habit_use_server_row',
+            'pub(crate) fn habit_keep_local_row',
+            'pub(crate) fn habit_tick_use_server',
+            'pub(crate) fn habit_tick_keep_local',
+            'fn conflicted_habit_ids',
+            'fn conflicted_tick_keys',
+            'if copy_archived.is_some() && archived.is_none()',
+        ):
+            self.assertIn(needle, habits)
+        self.assertIn('conflicted_habits: &[String]', remote)
+        self.assertIn('conflicted_ticks: &[(String, String)]', remote)
+        self.assertIn('portal_habits?select=id,name,small_version,sort_order,created_at,archived_at,sync_revision&id=eq.{}', supabase)
+        self.assertIn('portal_habit_log_states?select=habit_id,day,present,sync_revision', supabase)
+        self.assertIn('habit_id=eq.{}&day=eq.{}', supabase)
+        for needle in (
+            'habit-use-server',
+            'habit-keep-local',
+            'habit-tick-use-server',
+            'habit-tick-keep-local',
+        ):
+            self.assertIn(needle, probe)
+            self.assertIn(needle, harness)
+        for needle in (
+            'pub fn habit_use_server_row(&self, id: String)',
+            'pub fn habit_keep_local_row(&self, id: String)',
+            'pub fn habit_tick_use_server(&self, id: String, day: String)',
+            'pub fn habit_tick_keep_local(&self, id: String, day: String)',
+        ):
+            self.assertIn(needle, bridge)
+        for needle in (
+            'habit_use_server_row(&self, id: String)',
+            'habit_keep_local_row(&self, id: String)',
+            'habit_tick_use_server(&self, id: String, day: String)',
+            'habit_tick_keep_local(&self, id: String, day: String)',
+        ):
+            self.assertIn(needle, uniffi)
+        for needle in (
+            'habit_resolution_accepts_server_or_rebases_a_local_edit',
+            'habit_resolution_restores_or_rebases_a_conflicted_removal',
+            'habit_resolution_reads_a_conflicted_row_missing_from_the_ordinary_collection',
+            'habit_keep_local_cannot_reopen_a_server_archived_habit',
+            'habit_keep_local_fails_closed_when_no_exact_server_base_was_read',
+            'habit_tick_resolution_accepts_server_or_rebases_a_local_answer',
+            'habit_tick_resolution_reads_a_conflict_outside_the_recent_window',
+        ):
+            self.assertIn(needle, tests)
+        self.assertIn('targeted_read_outside_window', harness)
+        self.assertIn('ordinary_collection_omitted', harness)
+        self.assertIn('targeted_read_exact', harness)
+        self.assertIn('PGRST_DB_MAX_ROWS=1000', harness)
+        self.assertIn('use_server_new_operations', harness)
+        self.assertIn('keep_local_new_operations', harness)
 
     def test_dependency_security_gate_cannot_be_skipped(self):
         gates = (ROOT / 'tool' / 'gates.sh').read_text()

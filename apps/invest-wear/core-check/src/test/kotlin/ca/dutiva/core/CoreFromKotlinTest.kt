@@ -212,6 +212,10 @@ class CoreFromKotlinTest {
             assertEquals(null, habitRow.habitSyncError)
             assertTrue(habitRow.tickPendingSync)
             assertEquals(null, habitRow.tickSyncError)
+            assertFailsWith<DutivaException.InvalidCheckin> { core.habitUseServerRow(walk) }
+            assertFailsWith<DutivaException.InvalidCheckin> { core.habitKeepLocalRow(walk) }
+            assertFailsWith<DutivaException.InvalidCheckin> { core.habitTickUseServer(walk, "2026-11-11") }
+            assertFailsWith<DutivaException.InvalidCheckin> { core.habitTickKeepLocal(walk, "2026-11-11") }
             assertEquals(1u, core.glance("2026-11-11").keeps)
             assertEquals(1u, core.providerNote("2026-11-11", 30u).habits.single().days)
             val page = core.addJournalEntry("  A page  ")

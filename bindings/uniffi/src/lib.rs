@@ -18488,6 +18488,39 @@ impl WellnessCore {
         Ok(self.0.remove_habit(&id)?)
     }
 
+    /// Accepts the authoritative habit copy last read for a conflicted row.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` when the row is missing, not conflicted, or unread since refusal.
+    pub fn habit_use_server_row(&self, id: String) -> Result<()> {
+        Ok(self.0.habit_use_server_row(&id)?)
+    }
+
+    /// Reapplies the conflicting local habit mutation over the read server revision.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` when the row is missing, not conflicted, unread since refusal,
+    /// or would reopen an archived server habit.
+    pub fn habit_keep_local_row(&self, id: String) -> Result<()> {
+        Ok(self.0.habit_keep_local_row(&id)?)
+    }
+
+    /// Accepts the authoritative tick state last read for a conflicted habit/day.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` when the state is missing, not conflicted, or unread since refusal.
+    pub fn habit_tick_use_server(&self, id: String, day: String) -> Result<()> {
+        Ok(self.0.habit_tick_use_server(&id, &day)?)
+    }
+
+    /// Reapplies the conflicting local tick over the read server state revision.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` when the state is missing, not conflicted, or unread since refusal.
+    pub fn habit_tick_keep_local(&self, id: String, day: String) -> Result<()> {
+        Ok(self.0.habit_tick_keep_local(&id, &day)?)
+    }
+
     /// Puts a line in the provider notes, or takes it out (s9, s5, s8).
     ///
     /// # Errors

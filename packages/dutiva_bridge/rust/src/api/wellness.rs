@@ -2944,6 +2944,26 @@ impl WellnessCore {
     pub fn remove_habit(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.remove_habit(&id)?)
     }
+    /// Accepts the authoritative habit copy last read for a conflicted row.
+    #[cfg(feature = "wellness")]
+    pub fn habit_use_server_row(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.habit_use_server_row(&id)?)
+    }
+    /// Reapplies the conflicting local habit mutation over the read server revision.
+    #[cfg(feature = "wellness")]
+    pub fn habit_keep_local_row(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.habit_keep_local_row(&id)?)
+    }
+    /// Accepts the authoritative tick state last read for a conflicted habit/day.
+    #[cfg(feature = "wellness")]
+    pub fn habit_tick_use_server(&self, id: String, day: String) -> Result<(), Failure> {
+        Ok(self.0.habit_tick_use_server(&id, &day)?)
+    }
+    /// Reapplies the conflicting local tick over the read server state revision.
+    #[cfg(feature = "wellness")]
+    pub fn habit_tick_keep_local(&self, id: String, day: String) -> Result<(), Failure> {
+        Ok(self.0.habit_tick_keep_local(&id, &day)?)
+    }
     /// Puts a line in the provider notes, or takes it out (s9, s5, s8).
     #[cfg(feature = "wellness")]
     pub fn set_guide_line_provider(&self, id: String, include: bool) -> Result<(), Failure> {

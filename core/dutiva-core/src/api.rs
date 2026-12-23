@@ -976,6 +976,13 @@ mod tests {
         /// Apply the next habit or tick write, then drop its response.
         #[cfg(feature = "habits")]
         habit_drop_response: Mutex<bool>,
+        /// Test-only ordinary habit collection truncation, as a capped server
+        /// page can produce. Exact conflict evidence must not depend on it.
+        #[cfg(feature = "habits")]
+        habit_fetch_cap: Mutex<Option<usize>>,
+        /// Exact habit ids the remote read as conflict-resolution evidence.
+        #[cfg(feature = "habits")]
+        targeted_habit_reads: Mutex<Vec<String>>,
         /// Durable habit/tick operation receipts.
         #[cfg(feature = "habits")]
         habit_ops: Mutex<std::collections::BTreeMap<String, i64>>,
@@ -2517,11 +2524,13 @@ mod tests {
             &self,
             _: &str,
             since: &str,
+            conflicted_habits: &[String],
+            conflicted_ticks: &[(String, String)],
         ) -> Result<(
             Vec<crate::habits::ServerHabit>,
             Vec<crate::habits::ServerHabitLog>,
         )> {
-            let habits = self
+            let mut habits: Vec<_> = self
                 .0
                 .habits
                 .lock()
@@ -2544,13 +2553,45 @@ mod tests {
                         .unwrap_or(0),
                 })
                 .collect();
+            if let Some(cap) = *self.0.habit_fetch_cap.lock().unwrap() {
+                habits.truncate(cap);
+            }
+            for id in conflicted_habits {
+                if habits.iter().any(|row| row.id == *id) {
+                    continue;
+                }
+                self.0.targeted_habit_reads.lock().unwrap().push(id.clone());
+                if let Some(h) = self.0.habits.lock().unwrap().get(id) {
+                    habits.push(crate::habits::ServerHabit {
+                        id: h.id.clone(),
+                        name: h.name.clone(),
+                        small_version: h.small_version.clone(),
+                        sort_order: h.sort_order,
+                        created_at: h.created_at.clone(),
+                        archived_at: h.archived_at.clone(),
+                        sync_revision: self
+                            .0
+                            .habit_revisions
+                            .lock()
+                            .unwrap()
+                            .get(&h.id)
+                            .copied()
+                            .unwrap_or(0),
+                    });
+                }
+            }
             let ticks = self
                 .0
                 .habit_ticks
                 .lock()
                 .unwrap()
                 .iter()
-                .filter(|((_, d), _)| d.as_str() >= since)
+                .filter(|((h, d), _)| {
+                    d.as_str() >= since
+                        || conflicted_ticks
+                            .iter()
+                            .any(|(habit, day)| habit == h && day == d)
+                })
                 .map(|((h, d), present)| crate::habits::ServerHabitLog {
                     habit_id: h.clone(),
                     day: d.clone(),
@@ -6350,6 +6391,234 @@ mod tests {
 
     #[cfg(feature = "habits")]
     #[test]
+    fn habit_tick_resolution_accepts_server_or_rebases_a_local_answer() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let use_habit = phone.wellness().add_habit("Use server tick").unwrap();
+        let keep_habit = phone.wellness().add_habit("Keep local tick").unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        let today = time::OffsetDateTime::now_utc().date().to_string();
+        let tomorrow =
+            (time::OffsetDateTime::now_utc().date() + time::Duration::days(1)).to_string();
+        for (habit, day) in [(&use_habit, &today), (&keep_habit, &tomorrow)] {
+            phone.wellness().set_habit_done(habit, day, true).unwrap();
+            phone.sync().unwrap();
+            laptop.sync().unwrap();
+            phone.wellness().set_habit_done(habit, day, false).unwrap();
+            laptop.wellness().set_habit_done(habit, day, true).unwrap();
+            phone.sync().unwrap();
+            laptop.sync().unwrap();
+        }
+
+        let use_before = fake.habit_ops.lock().unwrap().len();
+        let copy: (i64, Option<bool>, Option<i64>) = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT tick_copy_read, tick_copy_present, tick_copy_revision
+                     FROM habit_logs WHERE habit_id = ?1 AND day = ?2",
+                    [&use_habit, &today],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(copy, (1, Some(false), Some(2)));
+        laptop
+            .wellness()
+            .habit_tick_use_server(&use_habit, &today)
+            .unwrap();
+        assert_eq!(fake.habit_ops.lock().unwrap().len(), use_before);
+        let row = laptop
+            .wellness()
+            .habits(&today)
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == use_habit)
+            .unwrap();
+        assert!(!row.done);
+        assert!(!row.tick_pending_sync);
+        assert_eq!(row.tick_sync_error, None);
+        laptop.sync().unwrap();
+        assert_eq!(fake.habit_ops.lock().unwrap().len(), use_before);
+
+        let keep_before = fake.habit_ops.lock().unwrap().len();
+        laptop
+            .wellness()
+            .habit_tick_keep_local(&keep_habit, &tomorrow)
+            .unwrap();
+        laptop.sync().unwrap();
+        assert_eq!(fake.habit_ops.lock().unwrap().len(), keep_before + 1);
+        assert_eq!(
+            fake.habit_ticks
+                .lock()
+                .unwrap()
+                .get(&(keep_habit.clone(), tomorrow.clone())),
+            Some(&true)
+        );
+        let row = laptop
+            .wellness()
+            .habits(&tomorrow)
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == keep_habit)
+            .unwrap();
+        assert!(row.done);
+        assert!(!row.tick_pending_sync);
+        assert_eq!(row.tick_sync_error, None);
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn habit_tick_resolution_reads_a_conflict_outside_the_recent_window() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let habit = phone.wellness().add_habit("Old tick").unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        let old_day = "2025-01-01".to_owned();
+        let since = (time::OffsetDateTime::now_utc() - time::Duration::days(14))
+            .date()
+            .to_string();
+        assert!(old_day < since);
+
+        phone
+            .wellness()
+            .set_habit_done(&habit, &old_day, true)
+            .unwrap();
+        phone.sync().unwrap();
+        {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .execute(
+                    "INSERT INTO habit_logs (habit_id, day, done, revision, sent, server_revision)
+                     VALUES (?1, ?2, 1, 1, 1, 1)",
+                    [&habit, &old_day],
+                )
+                .unwrap();
+        }
+        phone
+            .wellness()
+            .set_habit_done(&habit, &old_day, false)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop
+            .wellness()
+            .set_habit_done(&habit, &old_day, true)
+            .unwrap();
+        laptop.sync().unwrap();
+
+        let copy: (i64, Option<bool>, Option<i64>) = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT tick_copy_read, tick_copy_present, tick_copy_revision
+                     FROM habit_logs WHERE habit_id = ?1 AND day = ?2",
+                    [&habit, &old_day],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(copy, (1, Some(false), Some(2)));
+        let before = fake.habit_ops.lock().unwrap().len();
+        laptop
+            .wellness()
+            .habit_tick_use_server(&habit, &old_day)
+            .unwrap();
+        assert_eq!(fake.habit_ops.lock().unwrap().len(), before);
+        let row = laptop
+            .wellness()
+            .habits(&old_day)
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == habit)
+            .unwrap();
+        assert!(!row.done);
+        assert!(!row.tick_pending_sync);
+        assert_eq!(row.tick_sync_error, None);
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn habit_resolution_matching_server_state_reconciles_without_network_mutation() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let habit = phone.wellness().add_habit("Matching walk").unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        phone
+            .wellness()
+            .set_habit_small_version(&habit, "intermediate small")
+            .unwrap();
+        phone.sync().unwrap();
+        phone
+            .wellness()
+            .set_habit_small_version(&habit, "same small")
+            .unwrap();
+        laptop
+            .wellness()
+            .set_habit_small_version(&habit, "same small")
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        let before = fake.habit_ops.lock().unwrap().len();
+        laptop.wellness().habit_keep_local_row(&habit).unwrap();
+        laptop.sync().unwrap();
+        assert_eq!(fake.habit_ops.lock().unwrap().len(), before);
+        let row = laptop
+            .wellness()
+            .habits("2026-01-01")
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == habit)
+            .unwrap();
+        assert_eq!(row.small_version.as_deref(), Some("same small"));
+        assert!(!row.pending_sync);
+
+        let day = time::OffsetDateTime::now_utc().date().to_string();
+        phone.wellness().set_habit_done(&habit, &day, true).unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        phone
+            .wellness()
+            .set_habit_done(&habit, &day, false)
+            .unwrap();
+        phone.sync().unwrap();
+        phone.wellness().set_habit_done(&habit, &day, true).unwrap();
+        laptop
+            .wellness()
+            .set_habit_done(&habit, &day, true)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        let before = fake.habit_ops.lock().unwrap().len();
+        laptop
+            .wellness()
+            .habit_tick_keep_local(&habit, &day)
+            .unwrap();
+        laptop.sync().unwrap();
+        assert_eq!(fake.habit_ops.lock().unwrap().len(), before);
+        let row = laptop
+            .wellness()
+            .habits(&day)
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == habit)
+            .unwrap();
+        assert!(row.done);
+        assert!(!row.tick_pending_sync);
+        assert_eq!(row.tick_sync_error, None);
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
     fn clean_legacy_tick_states_reconcile_their_server_revisions_on_pull() {
         let fake = Fake::new();
         let device = wellness_device(&fake);
@@ -6598,6 +6867,276 @@ mod tests {
                 .unwrap()
         };
         assert_eq!(error.as_deref(), Some("sync_conflict"));
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn habit_keep_local_fails_closed_when_no_exact_server_base_was_read() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let habit = phone
+            .wellness()
+            .add_habit("Missing authoritative habit")
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        phone
+            .wellness()
+            .set_habit_small_version(&habit, "server before disappearance")
+            .unwrap();
+        laptop.wellness().remove_habit(&habit).unwrap();
+        phone.sync().unwrap();
+        fake.habits.lock().unwrap().remove(&habit);
+        laptop.sync().unwrap();
+        assert!(matches!(
+            laptop.wellness().habit_keep_local_row(&habit),
+            Err(CoreError::InvalidCheckin)
+        ));
+        laptop.wellness().habit_use_server_row(&habit).unwrap();
+        assert!(
+            laptop
+                .wellness()
+                .habits("2026-01-01")
+                .unwrap()
+                .iter()
+                .all(|row| row.id != habit),
+            "accepting authoritative absence removes the local habit projection"
+        );
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn habit_resolution_accepts_server_or_rebases_a_local_edit() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let use_habit = phone.wellness().add_habit("Use server walk").unwrap();
+        let keep_habit = phone.wellness().add_habit("Keep local walk").unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        for (habit, server_small, local_small) in [
+            (&use_habit, "server small", "device small"),
+            (&keep_habit, "server keep small", "device keep small"),
+        ] {
+            phone
+                .wellness()
+                .set_habit_small_version(habit, server_small)
+                .unwrap();
+            laptop
+                .wellness()
+                .set_habit_small_version(habit, local_small)
+                .unwrap();
+            phone.sync().unwrap();
+            laptop.sync().unwrap();
+        }
+
+        let use_before = fake.habit_ops.lock().unwrap().len();
+        let copy: (i64, Option<String>, Option<i64>) = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT habit_copy_read, habit_copy_small_version, habit_copy_revision
+                     FROM habits WHERE id = ?1",
+                    [&use_habit],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(copy, (1, Some("server small".into()), Some(2)));
+        laptop.wellness().habit_use_server_row(&use_habit).unwrap();
+        assert_eq!(fake.habit_ops.lock().unwrap().len(), use_before);
+        let row = laptop
+            .wellness()
+            .habits("2026-01-01")
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == use_habit)
+            .unwrap();
+        assert_eq!(row.small_version.as_deref(), Some("server small"));
+        assert!(!row.pending_sync);
+        assert_eq!(row.habit_sync_error, None);
+        laptop.sync().unwrap();
+        assert_eq!(fake.habit_ops.lock().unwrap().len(), use_before);
+
+        let keep_before = fake.habit_ops.lock().unwrap().len();
+        laptop.wellness().habit_keep_local_row(&keep_habit).unwrap();
+        laptop.sync().unwrap();
+        assert_eq!(fake.habit_ops.lock().unwrap().len(), keep_before + 1);
+        assert_eq!(
+            fake.habits.lock().unwrap()[&keep_habit]
+                .small_version
+                .as_deref(),
+            Some("device keep small")
+        );
+        let row = laptop
+            .wellness()
+            .habits("2026-01-01")
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == keep_habit)
+            .unwrap();
+        assert_eq!(row.small_version.as_deref(), Some("device keep small"));
+        assert!(!row.pending_sync);
+        assert_eq!(row.habit_sync_error, None);
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn habit_resolution_reads_a_conflicted_row_missing_from_the_ordinary_collection() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let habit = phone.wellness().add_habit("Paged walk").unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        phone
+            .wellness()
+            .set_habit_small_version(&habit, "server small")
+            .unwrap();
+        laptop
+            .wellness()
+            .set_habit_small_version(&habit, "device small")
+            .unwrap();
+        phone.sync().unwrap();
+        *fake.habit_fetch_cap.lock().unwrap() = Some(0);
+        laptop.sync().unwrap();
+
+        let copy: (i64, Option<String>, Option<i64>) = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT habit_copy_read, habit_copy_small_version, habit_copy_revision
+                     FROM habits WHERE id = ?1",
+                    [&habit],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(copy, (1, Some("server small".into()), Some(2)));
+        assert_eq!(
+            fake.targeted_habit_reads.lock().unwrap().as_slice(),
+            std::slice::from_ref(&habit)
+        );
+        let before = fake.habit_ops.lock().unwrap().len();
+        laptop.wellness().habit_use_server_row(&habit).unwrap();
+        assert_eq!(fake.habit_ops.lock().unwrap().len(), before);
+        let row = laptop
+            .wellness()
+            .habits("2026-01-01")
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == habit)
+            .unwrap();
+        assert_eq!(row.small_version.as_deref(), Some("server small"));
+        assert!(!row.pending_sync);
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn habit_resolution_restores_or_rebases_a_conflicted_removal() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let use_habit = phone.wellness().add_habit("Restore removed walk").unwrap();
+        let keep_habit = phone.wellness().add_habit("Keep removed walk").unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        for (habit, small) in [
+            (&use_habit, "server breath"),
+            (&keep_habit, "server stretch"),
+        ] {
+            phone
+                .wellness()
+                .set_habit_small_version(habit, small)
+                .unwrap();
+            laptop.wellness().remove_habit(habit).unwrap();
+            phone.sync().unwrap();
+            laptop.sync().unwrap();
+        }
+
+        let use_before = fake.habit_ops.lock().unwrap().len();
+        laptop.wellness().habit_use_server_row(&use_habit).unwrap();
+        assert_eq!(fake.habit_ops.lock().unwrap().len(), use_before);
+        let row = laptop
+            .wellness()
+            .habits("2026-01-01")
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == use_habit)
+            .unwrap();
+        assert_eq!(row.small_version.as_deref(), Some("server breath"));
+        assert!(!row.pending_sync);
+
+        let keep_before = fake.habit_ops.lock().unwrap().len();
+        laptop.wellness().habit_keep_local_row(&keep_habit).unwrap();
+        laptop.sync().unwrap();
+        assert_eq!(fake.habit_ops.lock().unwrap().len(), keep_before + 1);
+        assert!(
+            fake.habits.lock().unwrap()[&keep_habit]
+                .archived_at
+                .is_some()
+        );
+        assert!(
+            laptop
+                .wellness()
+                .habits("2026-01-01")
+                .unwrap()
+                .iter()
+                .all(|row| row.id != keep_habit),
+            "the kept local removal remains archived after reconciliation"
+        );
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn habit_keep_local_cannot_reopen_a_server_archived_habit() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let habit = phone.wellness().add_habit("Archived walk").unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        phone.wellness().remove_habit(&habit).unwrap();
+        laptop
+            .wellness()
+            .set_habit_small_version(&habit, "still active")
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        let copy_archived: Option<String> = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT habit_copy_archived_at FROM habits WHERE id = ?1",
+                    [&habit],
+                    |row| row.get(0),
+                )
+                .unwrap()
+        };
+        assert!(copy_archived.is_some());
+        assert!(matches!(
+            laptop.wellness().habit_keep_local_row(&habit),
+            Err(CoreError::InvalidCheckin)
+        ));
+        let before = fake.habit_ops.lock().unwrap().len();
+        laptop.wellness().habit_use_server_row(&habit).unwrap();
+        assert_eq!(fake.habit_ops.lock().unwrap().len(), before);
+        assert!(
+            laptop
+                .wellness()
+                .habits("2026-01-01")
+                .unwrap()
+                .iter()
+                .all(|row| row.id != habit),
+            "accepting the authoritative archive keeps the habit out of the active list"
+        );
     }
 
     #[cfg(feature = "habits")]

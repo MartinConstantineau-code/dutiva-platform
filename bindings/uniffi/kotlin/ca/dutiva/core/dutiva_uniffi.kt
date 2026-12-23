@@ -2681,6 +2681,14 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_guide_versions(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_habit_keep_local_row(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_habit_tick_keep_local(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_habit_tick_use_server(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_habit_use_server_row(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_habits(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_hide_bots(
@@ -4975,6 +4983,14 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_guide_versions(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_habit_keep_local_row(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_habit_tick_keep_local(`ptr`: Long,`id`: RustBuffer.ByValue,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_habit_tick_use_server(`ptr`: Long,`id`: RustBuffer.ByValue,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_habit_use_server_row(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_habits(`ptr`: Long,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_hide_bots(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -8357,6 +8373,18 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_guide_versions() and 0xFFFF) != 46829) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_habit_keep_local_row() and 0xFFFF) != 20493) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_habit_tick_keep_local() and 0xFFFF) != 27951) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_habit_tick_use_server() and 0xFFFF) != 24119) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_habit_use_server_row() and 0xFFFF) != 34674) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_habits() and 0xFFFF) != 35033) {
@@ -34244,6 +34272,39 @@ public interface WellnessCoreInterface {
     fun `guideVersions`(): List<GuideVersion>
     
     /**
+     * Reapplies the conflicting local habit mutation over the read server revision.
+     *
+     * # Errors
+     * `InvalidCheckin` when the row is missing, not conflicted, unread since refusal,
+     * or would reopen an archived server habit.
+     */
+    fun `habitKeepLocalRow`(`id`: kotlin.String)
+
+    /**
+     * Reapplies the conflicting local tick over the read server state revision.
+     *
+     * # Errors
+     * `InvalidCheckin` when the state is missing, not conflicted, or unread since refusal.
+     */
+    fun `habitTickKeepLocal`(`id`: kotlin.String, `day`: kotlin.String)
+
+    /**
+     * Accepts the authoritative tick state last read for a conflicted habit/day.
+     *
+     * # Errors
+     * `InvalidCheckin` when the state is missing, not conflicted, or unread since refusal.
+     */
+    fun `habitTickUseServer`(`id`: kotlin.String, `day`: kotlin.String)
+
+    /**
+     * Accepts the authoritative habit copy last read for a conflicted row.
+     *
+     * # Errors
+     * `InvalidCheckin` when the row is missing, not conflicted, or unread since refusal.
+     */
+    fun `habitUseServerRow`(`id`: kotlin.String)
+
+    /**
      * The member's habits, each ticked or not on `day`.
      *
      * # Errors
@@ -37030,6 +37091,89 @@ open class WellnessCore: Disposable, AutoCloseable, WellnessCoreInterface
     
 
     
+    /**
+     * Reapplies the conflicting local habit mutation over the read server revision.
+     *
+     * # Errors
+     * `InvalidCheckin` when the row is missing, not conflicted, unread since refusal,
+     * or would reopen an archived server habit.
+     */
+    @Throws(DutivaException::class)override fun `habitKeepLocalRow`(`id`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_wellnesscore_habit_keep_local_row(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Reapplies the conflicting local tick over the read server state revision.
+     *
+     * # Errors
+     * `InvalidCheckin` when the state is missing, not conflicted, or unread since refusal.
+     */
+    @Throws(DutivaException::class)override fun `habitTickKeepLocal`(`id`: kotlin.String, `day`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_wellnesscore_habit_tick_keep_local(
+        it,
+
+        FfiConverterString.lower(`id`),
+        FfiConverterString.lower(`day`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Accepts the authoritative tick state last read for a conflicted habit/day.
+     *
+     * # Errors
+     * `InvalidCheckin` when the state is missing, not conflicted, or unread since refusal.
+     */
+    @Throws(DutivaException::class)override fun `habitTickUseServer`(`id`: kotlin.String, `day`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_wellnesscore_habit_tick_use_server(
+        it,
+
+        FfiConverterString.lower(`id`),
+        FfiConverterString.lower(`day`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Accepts the authoritative habit copy last read for a conflicted row.
+     *
+     * # Errors
+     * `InvalidCheckin` when the row is missing, not conflicted, or unread since refusal.
+     */
+    @Throws(DutivaException::class)override fun `habitUseServerRow`(`id`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_wellnesscore_habit_use_server_row(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+
+
+
+
     /**
      * The member's habits, each ticked or not on `day`.
      *

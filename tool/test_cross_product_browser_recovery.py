@@ -371,6 +371,12 @@ def restore_key_delete(page):
     )
 
 
+def vault_write_attempts(page):
+    return page.evaluate(
+        "JSON.parse(sessionStorage.getItem('__dutivaVaultWriteAttempts') || '[]')"
+    )
+
+
 def install_vault_write_failure(context):
     context.add_init_script(
         """
@@ -380,9 +386,16 @@ def install_vault_write_failure(context):
     }
     const proto = FileSystemFileHandle.prototype;
     const original = proto.createWritable;
-    window.__dutivaVaultWriteAttempts = [];
+    // WebKit can replace the document while the first forced failure is
+    // still being retried. A window array would be empty in the fresh
+    // document even though the write happened; session storage is scoped
+    // to this tab, so it survives those reloads but starts empty in the
+    // reopened tab whose lack of redundant writes the drill asserts.
+    const attemptsKey = '__dutivaVaultWriteAttempts';
     proto.createWritable = function(...args) {
-        window.__dutivaVaultWriteAttempts.push(String(this.name));
+        const attempts = JSON.parse(sessionStorage.getItem(attemptsKey) || '[]');
+        attempts.push(String(this.name));
+        sessionStorage.setItem(attemptsKey, JSON.stringify(attempts));
         if (
             localStorage.getItem('__dutivaVaultWriteFailures') === '1'
             && String(this.name).endsWith('.vault')
@@ -514,7 +527,7 @@ class CrossProductBrowserRecoveryTests(unittest.TestCase):
                                     page,
                                     "This browser couldn’t save the latest copy.",
                                 )
-                            attempts = page.evaluate("window.__dutivaVaultWriteAttempts")
+                            attempts = vault_write_attempts(page)
                             self.assertIn(f"{product}.vault", attempts)
                             interrupted = vault_summary(page, product)
                             self.assertTrue(
@@ -546,7 +559,7 @@ class CrossProductBrowserRecoveryTests(unittest.TestCase):
                             )
                             page.wait_for_timeout(1200)
                             self.assertEqual(
-                                page.evaluate("window.__dutivaVaultWriteAttempts || []"),
+                                vault_write_attempts(page),
                                 [],
                                 "no unnecessary vault rewrite after tab reopen",
                             )

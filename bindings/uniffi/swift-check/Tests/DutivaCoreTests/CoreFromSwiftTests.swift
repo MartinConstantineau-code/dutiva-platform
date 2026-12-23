@@ -199,6 +199,10 @@ import Testing
         #expect(habitRow?.habitSyncError == nil)
         #expect(habitRow?.tickPendingSync == true)
         #expect(habitRow?.tickSyncError == nil)
+        #expect(throws: DutivaError.InvalidCheckin) { try wellness.habitUseServerRow(id: walk) }
+        #expect(throws: DutivaError.InvalidCheckin) { try wellness.habitKeepLocalRow(id: walk) }
+        #expect(throws: DutivaError.InvalidCheckin) { try wellness.habitTickUseServer(id: walk, day: "2026-11-11") }
+        #expect(throws: DutivaError.InvalidCheckin) { try wellness.habitTickKeepLocal(id: walk, day: "2026-11-11") }
         #expect(try wellness.glance(today: "2026-11-11").keeps == 1)
         #expect(try wellness.providerNote(today: "2026-11-11", days: 30).habits.first?.days == 1)
         let page = try wellness.addJournalEntry(body: "  A page  ")

@@ -141,7 +141,7 @@ the crate carries no domain rules and no binding-generator dependency.
 | `portfolio.rs` | `portfolio` | Its exact-shape trend/overnight records are re-exported from `dutiva-types`. Invest's portfolio: holdings, prices, exchange rates, the whole book's daily values, the market index's closes and the overnight insights, read whole on every sync and kept for offline reading; the book marked the web app's way (`markBook`), the trend and its changes in words. Store migration 15. See [The portfolio](#the-portfolio). |
 | `calls.rs` | `portfolio` + `tally` | Invest's calls ([ADR-0036](../adr/0036-invest-calls.md)): the server's live stances, reasons, entry and exit levels, sizing and placement, benchmark marks, scorecard rows and research themes, read through `invest-ai` on every sync and kept for offline reading. The core stores and renders them; it never computes one. Store migration 37. Ideas remain in Tally's review inbox; asking for ideas and editing themes go through `invest-ai`. |
 | `checkin.rs` | `checkin` (with `sync`) | Wellness's daily check-in: one per day, its rules, saves and day modes queued independently with durable operation UUIDs, and the merge of the server's recent days. Store migrations 3, 10, 11 and 54. See [Check-ins](#check-ins). |
-| `habits.rs` | `habits` (with `sync`) | Its exact-shape habit record is re-exported from `dutiva-types`. Wellness's habits, "small kindnesses": added, ticked on a day, each with a low-battery version, archived on remove; saved on the device, queued by revision with durable operation UUIDs, synced (habits before ticks) and pulled for the last fortnight. Store migrations 6 and 53. See [Habits and your days](#habits-and-your-days). |
+| `habits.rs` | `habits` (with `sync`) | Its exact-shape habit record is re-exported from `dutiva-types`. Wellness's habits, "small kindnesses": added, ticked on a day, each with a low-battery version, archived on remove; saved on the device, queued by revision with durable operation UUIDs, synced (habits before ticks) and pulled for the last fortnight. Store migrations 6, 53, 72, 73 and 81. See [Habits and your days](#habits-and-your-days). |
 | `days.rs` | `habits` (with `sync`) | Today's glance (the last seven days: check-ins, habits kept, mood and energy averages in tenths, this month's low-battery days) and "Your days" (earlier days with a check-in, a habit kept or a journal entry, and today for its entries, each entry on its captured member-local day), from the device. |
 | `member_zone.rs` | `journal`, `trades` or `mira` | The device's IANA time zone and calendar conversions through `jiff`: today's member-local day for a new journal page, historical conversion of a legacy journal instant when no captured day exists, the zone Wellness carries with Mira context calls, and correct DST-aware year boundaries and fill years for Invest's realized-gains export. |
 | `journal.rs` | `journal` (with `habits`, `mira`) | Its exact-shape Sunday-letter record is re-exported from `dutiva-types`. Wellness's journal (private pages, each shared with Mira only when the member says, indexed or withdrawn through `portal-embed` with the next push; every waiting revision carries a durable sync-operation UUID for server admission) and the Sunday letter (one per ISO week, written by Mira on the server on a Sunday). Store migrations 8 and 51. See [The journal, the letter and Your record](#the-journal-the-letter-and-your-record). |
@@ -365,6 +365,8 @@ Every app and both adapters hold one core object per product per device. Library
 | `set_habit_done(id, day, done)` | Ticks a habit on a day, or unticks it. | `InvalidCheckin` |
 | `set_habit_small_version(id, text)` | Its low-battery version (200 at most); empty clears it. | `InvalidCheckin` |
 | `remove_habit(id)` | Archives it; its past days stay. | `InvalidCheckin` |
+| `habit_use_server_row(id)` / `habit_keep_local_row(id)` | Reconciles one conflicted habit row from the authoritative copy last read: accept the server copy device-locally, or rebase the exact local mutation as a new operation. Accepting an authoritative archive keeps the row archived; keeping local never reopens a server-archived habit. These are technical primitives only, not member-facing resolution UX. | `InvalidCheckin` (missing, not conflicted, server state unread, or a forbidden reopen) |
+| `habit_tick_use_server(id, day)` / `habit_tick_keep_local(id, day)` | Reconciles one conflicted day tick the same way, independently from the habit row. Targeted conflict-row/state reads supply evidence when the bounded ordinary collection or 14-day tick pull cannot prove the authoritative fact, without widening ordinary retention. | `InvalidCheckin` (missing, malformed day, not conflicted, or server state unread) |
 | `glance(today)` | The seven days ending `today`: the week's moods, check-ins and habits kept, averages in tenths, this month's low-battery days and how many had something kept. | `InvalidCheckin` |
 | `your_days(today, count, offset_minutes)` | "Your days", newest first: earlier days with a check-in, a habit kept or a journal entry, and today for its entries (today's check-in and habits have their own cards). An entry uses the member-local day captured when it was written. A legacy row without one is converted through the device's historical IANA calendar rules where available; `offset_minutes` east of UTC (at most 18 hours) is only the portable fallback, never a substitute for those rules. | `InvalidCheckin` |
 | `journal_entries()` | The journal, newest first. | `Store` |
@@ -735,6 +737,22 @@ transport metadata, while the combined `pending_sync` remains their union.
 A completed habit whose tick is waiting or refused therefore stays visible
 instead of disappearing with the completed-habits moment. Habits and ticks
 use `InvalidCheckin` for their refusals, as the day's other entries do.
+
+After a compare-write refusal, the next pull stores the authoritative habit
+row or tick state in encrypted device-local copy fields. Those copies are
+resolution evidence only: they are never extra habits or answers and are
+never written back implicitly. PostgREST can cap the ordinary habit
+collection, so absence there is never enough evidence for a conflicted row:
+the conflicted habit is read again by exact id, just as a conflicted tick
+outside the ordinary fortnight is read by exact habit/day. Those targeted
+reads do not widen ordinary retention or replace complete ordinary collection
+paging. `habit_use_server_row` and `habit_tick_use_server` reconcile to that
+copy on the device without a network mutation; `habit_keep_local_row` and
+`habit_tick_keep_local` either reconcile device-locally when the server
+already has the same facts or mint a new operation over the authoritative
+revision last read. Keeping an active local habit never reopens an
+authoritative server archive. These methods are technical prerequisites only
+and decide no member-facing resolution presentation.
 
 `days.rs` reads the device for Today's glance and "Your days". It counts
 only what was done; averages are tenths (34 is 3.4) and are shown behind
