@@ -10584,7 +10584,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
   Checkin dco_decode_checkin(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 9) throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
+    if (arr.length != 10) throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
     return Checkin(
       day: dco_decode_String(arr[0]),
       mood: dco_decode_opt_box_autoadd_u_8(arr[1]),
@@ -10595,6 +10595,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
       dayMode: dco_decode_opt_String(arr[6]),
       pendingSync: dco_decode_bool(arr[7]),
       refused: dco_decode_opt_String(arr[8]),
+      modeRefused: dco_decode_opt_String(arr[9]),
     );
   }
 
@@ -12876,6 +12877,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
     var var_dayMode = sse_decode_opt_String(deserializer);
     var var_pendingSync = sse_decode_bool(deserializer);
     var var_refused = sse_decode_opt_String(deserializer);
+    var var_modeRefused = sse_decode_opt_String(deserializer);
     return Checkin(
       day: var_day,
       mood: var_mood,
@@ -12886,6 +12888,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
       dayMode: var_dayMode,
       pendingSync: var_pendingSync,
       refused: var_refused,
+      modeRefused: var_modeRefused,
     );
   }
 
@@ -15782,6 +15785,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
     sse_encode_opt_String(self.dayMode, serializer);
     sse_encode_bool(self.pendingSync, serializer);
     sse_encode_opt_String(self.refused, serializer);
+    sse_encode_opt_String(self.modeRefused, serializer);
   }
 
   @protected

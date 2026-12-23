@@ -29450,9 +29450,14 @@ public struct Checkin: Equatable, Hashable {
      */
     public var pendingSync: Bool
     /**
-     * The server refused this version, with its code; saving again retries.
+     * The server refused this content version, with its code; saving again retries.
      */
     public var refused: String?
+    /**
+     * The server refused the day-mode version, with its code. Transport state,
+     * never member-facing copy.
+     */
+    public var modeRefused: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -29473,8 +29478,12 @@ public struct Checkin: Equatable, Hashable {
          * Saved here; the server does not have this version yet.
          */pendingSync: Bool, 
         /**
-         * The server refused this version, with its code; saving again retries.
-         */refused: String?) {
+         * The server refused this content version, with its code; saving again retries.
+         */refused: String?,
+        /**
+         * The server refused the day-mode version, with its code. Transport state,
+         * never member-facing copy.
+         */modeRefused: String?) {
         self.day = day
         self.mood = mood
         self.energy = energy
@@ -29484,6 +29493,7 @@ public struct Checkin: Equatable, Hashable {
         self.dayMode = dayMode
         self.pendingSync = pendingSync
         self.refused = refused
+        self.modeRefused = modeRefused
     }
 
     
@@ -29510,7 +29520,8 @@ public struct FfiConverterTypeCheckin: FfiConverterRustBuffer {
                 note: FfiConverterOptionString.read(from: &buf), 
                 dayMode: FfiConverterOptionString.read(from: &buf), 
                 pendingSync: FfiConverterBool.read(from: &buf), 
-                refused: FfiConverterOptionString.read(from: &buf)
+                refused: FfiConverterOptionString.read(from: &buf),
+                modeRefused: FfiConverterOptionString.read(from: &buf)
         )
     }
 
@@ -29524,6 +29535,7 @@ public struct FfiConverterTypeCheckin: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.dayMode, into: &buf)
         FfiConverterBool.write(value.pendingSync, into: &buf)
         FfiConverterOptionString.write(value.refused, into: &buf)
+        FfiConverterOptionString.write(value.modeRefused, into: &buf)
     }
 }
 

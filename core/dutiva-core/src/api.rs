@@ -4223,6 +4223,7 @@ mod tests {
         let held = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
         assert_eq!(held.mood, Some(4));
         assert_eq!(held.refused.as_deref(), Some("sync_conflict"));
+        assert_eq!(held.mode_refused, None);
         assert!(held.pending_sync);
         phone.sync().unwrap();
         assert_eq!(fake.checkins.lock().unwrap()["2026-11-11"].mood, Some(3));
@@ -4258,6 +4259,8 @@ mod tests {
         );
         let held = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
         assert_eq!(held.day_mode.as_deref(), Some("full"));
+        assert_eq!(held.refused, None);
+        assert_eq!(held.mode_refused.as_deref(), Some("sync_conflict"));
         assert!(held.pending_sync);
     }
 

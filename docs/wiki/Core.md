@@ -193,7 +193,7 @@ Every app and both adapters hold one core object per product per device. Library
 | `memories_due_for_review()` | Confirmed memories whose review date has passed. | `Store` |
 | `answer_memory_review(id, still_true)` | Yes asks again in 90 days; no deletes it. | `MemoryNotFound` |
 | `assistant_context(limit)` | What the assistant may read: confirmed, consented, synced, not lapsed or due for review; the newest `limit`. | `Store` |
-| `checkin(day)` | The check-in for `day` (`YYYY-MM-DD`), if there is one (Wellness). | `InvalidCheckin` |
+| `checkin(day)` | The check-in for `day` (`YYYY-MM-DD`), if there is one (Wellness), including the independent content and day-mode refusal codes as transport state. Member-facing copy never shows the codes themselves. | `InvalidCheckin` |
 | `recent_checkins()` | The device's recent check-ins (up to 84 — twelve weeks), newest day first. | `Store` |
 | `set_day_mode(day, mode)` | Picks the day's mode (`full`, `steady`, `low`) or clears it (feature `guide`). Goes out on its own queue, without the day's words. | `InvalidCheckin` |
 | `guide()` | The field guide: every live line by section and order, and the sections Mira may read. Each line carries whether its local version is waiting and the server’s durable refusal code when one exists; the raw code is transport evidence for the thin client, never member-facing copy. | `Store` |
@@ -563,8 +563,8 @@ in Wellness's project, one row per member per day.
   or a day mode already picked for the day.
 - **Saving replaces** mood, energy, sensory load, note and who may read
   it, as the web's Save does, so clearing a scale clears it on the
-  server too. The day's mode (picked in the field guide, not native
-  yet) is never touched.
+  server too. The day's mode has its own synchronization queue and is
+  never touched.
 - **Visibility governs Mira's access, not storage.** The note still
   syncs to `portal_checkins` either way; "Just me" means Mira sees none
   of that check-in — no reflection is requested for it, its embedding
@@ -576,8 +576,10 @@ in Wellness's project, one row per member per day.
   the revision the server confirmed. A save made while one is in flight
   stays queued, so the member's last words always reach the server, and
   a retried lost response cannot overwrite them.
-- **A refusal** keeps the day on the device with the server's code
-  (`refused`) and stops resending it; saving again retries.
+- **A refusal** keeps the day on the device with the server's content
+  code (`refused`) or independent day-mode code (`mode_refused`) and
+  stops resending that version; saving again retries. Both codes are
+  transport state, never member-facing copy.
 - **The pull** takes the server's 84 newest days (twelve weeks, what the
   mood chart reads). A day the device holds
   (queued or refused) keeps the member's words and takes only the

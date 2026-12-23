@@ -43,6 +43,8 @@ import Testing
         #expect(saved.miraReads == false)
         #expect(saved.note == "A slow start.")
         #expect(saved.pendingSync)
+        #expect(saved.refused == nil)
+        #expect(saved.modeRefused == nil)
         #expect(try core.checkin(day: "2026-11-11")?.mood == 2)
         #expect(try core.recentCheckins().count == 1)
         #expect(throws: DutivaError.InvalidCheckin) {

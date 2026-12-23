@@ -44235,9 +44235,15 @@ data class Checkin (
     var `pendingSync`: kotlin.Boolean
     , 
     /**
-     * The server refused this version, with its code; saving again retries.
+     * The server refused this content version, with its code; saving again retries.
      */
     var `refused`: kotlin.String?
+    ,
+    /**
+     * The server refused the day-mode version, with its code. Transport state,
+     * never member-facing copy.
+     */
+    var `modeRefused`: kotlin.String?
     
 ){
     
@@ -44263,6 +44269,7 @@ public object FfiConverterTypeCheckin: FfiConverterRustBuffer<Checkin> {
             FfiConverterOptionalString.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
         )
     }
 
@@ -44275,7 +44282,8 @@ public object FfiConverterTypeCheckin: FfiConverterRustBuffer<Checkin> {
             FfiConverterOptionalString.allocationSize(value.`note`) +
             FfiConverterOptionalString.allocationSize(value.`dayMode`) +
             FfiConverterBoolean.allocationSize(value.`pendingSync`) +
-            FfiConverterOptionalString.allocationSize(value.`refused`)
+            FfiConverterOptionalString.allocationSize(value.`refused`) +
+            FfiConverterOptionalString.allocationSize(value.`modeRefused`)
     )
 
     override fun write(value: Checkin, buf: ByteBuffer) {
@@ -44288,6 +44296,7 @@ public object FfiConverterTypeCheckin: FfiConverterRustBuffer<Checkin> {
             FfiConverterOptionalString.write(value.`dayMode`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)
             FfiConverterOptionalString.write(value.`refused`, buf)
+            FfiConverterOptionalString.write(value.`modeRefused`, buf)
     }
 }
 

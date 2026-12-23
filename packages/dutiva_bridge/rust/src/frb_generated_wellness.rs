@@ -16030,6 +16030,7 @@ impl SseDecode for crate::api::wellness::Checkin {
         let mut var_dayMode = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_refused = <Option<String>>::sse_decode(deserializer);
+        let mut var_modeRefused = <Option<String>>::sse_decode(deserializer);
         return crate::api::wellness::Checkin {
             day: var_day,
             mood: var_mood,
@@ -16040,6 +16041,7 @@ impl SseDecode for crate::api::wellness::Checkin {
             day_mode: var_dayMode,
             pending_sync: var_pendingSync,
             refused: var_refused,
+            mode_refused: var_modeRefused,
         };
     }
 }
@@ -20699,6 +20701,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::wellness::Checkin {
             self.day_mode.into_into_dart().into_dart(),
             self.pending_sync.into_into_dart().into_dart(),
             self.refused.into_into_dart().into_dart(),
+            self.mode_refused.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -23140,6 +23143,7 @@ impl SseEncode for crate::api::wellness::Checkin {
         <Option<String>>::sse_encode(self.day_mode, serializer);
         <bool>::sse_encode(self.pending_sync, serializer);
         <Option<String>>::sse_encode(self.refused, serializer);
+        <Option<String>>::sse_encode(self.mode_refused, serializer);
     }
 }
 

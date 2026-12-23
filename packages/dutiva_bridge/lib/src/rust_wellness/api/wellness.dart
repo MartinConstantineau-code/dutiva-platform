@@ -1002,8 +1002,12 @@ class Checkin {
   /// Saved here; the server does not have this version yet.
   final bool pendingSync;
 
-  /// The server refused this version, with its code; saving again retries.
+  /// The server refused this content version, with its code; saving again retries.
   final String? refused;
+
+  /// The server refused the day-mode version, with its code. Transport state,
+  /// never member-facing copy.
+  final String? modeRefused;
 
   const Checkin({
     required this.day,
@@ -1015,6 +1019,7 @@ class Checkin {
     this.dayMode,
     required this.pendingSync,
     this.refused,
+    this.modeRefused,
   });
 
   @override
@@ -1027,7 +1032,8 @@ class Checkin {
       note.hashCode ^
       dayMode.hashCode ^
       pendingSync.hashCode ^
-      refused.hashCode;
+      refused.hashCode ^
+      modeRefused.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1042,7 +1048,8 @@ class Checkin {
           note == other.note &&
           dayMode == other.dayMode &&
           pendingSync == other.pendingSync &&
-          refused == other.refused;
+          refused == other.refused &&
+          modeRefused == other.modeRefused;
 }
 
 /// The member's place in the community.

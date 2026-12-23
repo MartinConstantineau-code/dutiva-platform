@@ -494,6 +494,7 @@ fn pull_mode(core: &WellnessCore, email: &str) -> Result<(), Box<dyn Error>> {
                 "day_mode": row.day_mode.clone(),
                 "pending_sync": row.pending_sync,
                 "refused": row.refused.clone(),
+                "mode_refused": row.mode_refused.clone(),
             })
         })
         .collect::<Vec<_>>();

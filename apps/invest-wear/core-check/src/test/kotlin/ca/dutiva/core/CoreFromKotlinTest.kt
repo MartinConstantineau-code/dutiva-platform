@@ -62,6 +62,8 @@ class CoreFromKotlinTest {
             assertFalse(saved.miraReads)
             assertEquals("A slow start.", saved.note)
             assertTrue(saved.pendingSync)
+            assertNull(saved.refused)
+            assertNull(saved.modeRefused)
             assertEquals(2u.toUByte(), core.checkin("2026-11-11")?.mood)
             assertEquals(1, core.recentCheckins().size)
             assertFailsWith<DutivaException.InvalidCheckin> {

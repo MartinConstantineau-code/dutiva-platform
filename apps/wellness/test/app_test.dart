@@ -708,6 +708,59 @@ void main() {
       expect(find.text('Still here.'), findsOneWidget);
       expect(core.checkins, isEmpty);
     });
+
+    testWidgets('a conflicted check-in is visible without erasing the local version', (
+      tester,
+    ) async {
+      final core = FakeCore()
+        ..checkins['2026-11-10'] = const Checkin(
+          day: '2026-11-10',
+          mood: 2,
+          miraReads: true,
+          note: 'The words here.',
+          pendingSync: true,
+          refused: 'sync_conflict',
+        );
+      final (vault, _) = await pumpApp(tester, core: core, size: laptop);
+      expect(vault.today?.refused, 'sync_conflict');
+      expect(find.byKey(const ValueKey('checkin-content-sync')), findsOneWidget);
+      expect(find.text(WellnessToday.checkinSyncConflict.en), findsOneWidget);
+      expect(find.text(WellnessToday.saveFailed.en), findsNothing);
+      expect(vault.today?.note, 'The words here.');
+      await tap(tester, find.byKey(const ValueKey('checkin-done')));
+      expect(find.byKey(const ValueKey('checkin-content-sync')), findsOneWidget);
+      expect(
+        tester.widget<TextField>(find.byKey(const ValueKey('checkin-note'))).controller!.text,
+        'The words here.',
+      );
+    });
+
+    testWidgets('a conflicted day mode is visible in French without erasing the local choice', (
+      tester,
+    ) async {
+      final core = FakeCore()
+        ..guideLines.add(FakeCore.line('g1', 's4', 'move', 'Un pas dehors.', mode: 'full'))
+        ..checkins['2026-11-10'] = const Checkin(
+          day: '2026-11-10',
+          mood: 3,
+          miraReads: true,
+          dayMode: 'full',
+          pendingSync: true,
+          modeRefused: 'sync_conflict',
+        );
+      final (vault, _) = await pumpApp(tester, core: core, size: laptop, language: 'fr');
+      expect(vault.today?.modeRefused, 'sync_conflict');
+      expect(find.byKey(const ValueKey('checkin-mode-sync')), findsOneWidget);
+      expect(find.text(WellnessToday.dayModeSyncConflict.fr), findsOneWidget);
+      expect(find.text(WellnessToday.saveFailed.fr), findsNothing);
+      expect(vault.today?.dayMode, 'full');
+      await tap(tester, find.byKey(const ValueKey('checkin-done')));
+      expect(find.byKey(const ValueKey('checkin-mode-sync')), findsOneWidget);
+      final chosen = tester.widget<ChoiceChip>(
+        find.widgetWithText(ChoiceChip, WellnessGuide.modes['full']!.fr),
+      );
+      expect(chosen.selected, isTrue);
+    });
   });
 
   group('Mira', () {

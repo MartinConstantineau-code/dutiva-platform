@@ -1466,8 +1466,11 @@ pub struct Checkin {
     pub day_mode: Option<String>,
     /// Saved here; the server does not have this version yet.
     pub pending_sync: bool,
-    /// The server refused this version, with its code; saving again retries.
+    /// The server refused this content version, with its code; saving again retries.
     pub refused: Option<String>,
+    /// The server refused the day-mode version, with its code. Transport state,
+    /// never member-facing copy.
+    pub mode_refused: Option<String>,
 }
 
 #[cfg(feature = "wellness")]
@@ -1482,6 +1485,7 @@ pub(crate) fn checkin(c: dutiva_core::CheckinView) -> Checkin {
         day_mode: c.day_mode,
         pending_sync: c.pending_sync,
         refused: c.refused,
+        mode_refused: c.mode_refused,
     }
 }
 

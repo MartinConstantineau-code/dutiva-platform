@@ -732,7 +732,9 @@ project, and a memory failure must not hold a check-in back.
   legacy receipt, while changing only the base on a new conditional
   receipt remains `key_conflict`. The queue stops at the first day that
   cannot be delivered; a refusal is kept visibly pending and the queue
-  moves on.
+  moves on. The public check-in carries that content refusal as
+  transport state so the thin client can state a conflict bilingually
+  without inventing the member-facing resolution UX.
 - **Mira's index:** after a save the core asks `portal-embed` to index
   the row, as the web does, so Mira can find the note (an empty note
   withdraws it) — or to withdraw it when the check-in is "Just me", as
@@ -762,7 +764,10 @@ field guide's lines and section switches, then pulls the guide
   removes that otherwise empty physical row while retaining the
   synchronization state's absent-mode authority, and retrying the clear
   cannot remove a later content row. Other member hard deletes of
-  check-ins are refused.
+  check-ins are refused. The public check-in carries the independent
+  day-mode refusal as transport state separately from the content
+  refusal, so one column group's conflict is never misreported as the
+  other's.
 - **Lines:** `portal_guide_line_write` admits the line's editable columns
   and `archived_at` with a durable operation UUID. The server assigns
   `updated_at` and `sync_revision`; device clocks are never compared.

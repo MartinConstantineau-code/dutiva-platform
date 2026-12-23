@@ -1206,6 +1206,7 @@ mod tests {
                 day_mode: None,
                 pending_sync: false,
                 refused: None,
+                mode_refused: None,
             }
         }
 

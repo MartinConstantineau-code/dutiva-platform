@@ -62,8 +62,11 @@ pub struct CheckinView {
     pub day_mode: Option<String>,
     /// Saved here; the server does not have this version yet.
     pub pending_sync: bool,
-    /// The server refused this version, with its code. Saving again retries.
+    /// The server refused this content version, with its code. Saving again retries.
     pub refused: Option<String>,
+    /// The server refused the day-mode version, with its code. This is transport
+    /// state, never member-facing copy.
+    pub mode_refused: Option<String>,
 }
 
 /// What the server receives for one day.
@@ -182,7 +185,7 @@ impl Store {
             .query_row(
                 "SELECT day, mood, energy, sensory_load, mira_reads, note, day_mode,
                         (revision > sent OR error IS NOT NULL)
-                        OR (mode_revision > mode_sent OR mode_error IS NOT NULL), error
+                        OR (mode_revision > mode_sent OR mode_error IS NOT NULL), error, mode_error
                  FROM checkins WHERE day = ?1",
                 [day],
                 |r| {
@@ -196,6 +199,7 @@ impl Store {
                         day_mode: r.get(6)?,
                         pending_sync: r.get(7)?,
                         refused: r.get(8)?,
+                        mode_refused: r.get(9)?,
                     })
                 },
             )

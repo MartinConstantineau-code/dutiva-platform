@@ -25,6 +25,7 @@ import 'profile_screen.dart';
 import 'sections.dart';
 import 'settings.dart';
 import 'strings.dart';
+import 'sync_state_line.dart';
 import 'vault.dart';
 
 class WellnessFeed extends StatefulWidget {
@@ -1131,6 +1132,24 @@ class _CheckinDoneState extends State<_CheckinDone> {
             ),
           ),
         ),
+        if (widget.vault.today?.refused != null)
+          SyncStateLine(
+            stateKey: const ValueKey('checkin-content-sync'),
+            pendingSync: false,
+            syncError: widget.vault.today?.refused,
+            pendingMessage: WellnessToday.syncPending,
+            conflictMessage: WellnessToday.checkinSyncConflict,
+            refusedMessage: WellnessToday.checkinSyncRefused,
+          ),
+        if (widget.vault.today?.modeRefused != null)
+          SyncStateLine(
+            stateKey: const ValueKey('checkin-mode-sync'),
+            pendingSync: false,
+            syncError: widget.vault.today?.modeRefused,
+            pendingMessage: WellnessToday.syncPending,
+            conflictMessage: WellnessToday.dayModeSyncConflict,
+            refusedMessage: WellnessToday.dayModeSyncRefused,
+          ),
         Align(
           alignment: AlignmentDirectional.centerEnd,
           child: TextButton(

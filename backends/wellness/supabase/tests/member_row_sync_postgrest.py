@@ -4398,6 +4398,7 @@ create trigger test_tombstone_sync_pause
                                 "day": conflict_checkin_day,
                                 "authoritative_mood": 4,
                                 "stale_edit_rejected": True,
+                                "stale_refused_visible": True,
                             },
                             sort_keys=True,
                         )
@@ -4433,9 +4434,18 @@ create trigger test_tombstone_sync_pause
                             f"{gamma_mode_after!r} {gamma_mode_final!r}"
                         )
                     delta_mode = delta_mode_after.get(conflict_mode_day, {})
-                    if delta_mode.get("day_mode") != "full" or not delta_mode.get("pending_sync"):
+                    if (
+                        delta_mode.get("day_mode") != "full"
+                        or not delta_mode.get("pending_sync")
+                        or delta_mode.get("mode_refused") != "sync_conflict"
+                    ):
                         raise RuntimeError(
-                            "the conflicting stale day-mode edit was not preserved pending on its device: "
+                            "the conflicting stale day-mode edit was not preserved pending with its transport state on its device: "
+                            f"{delta_mode_after!r}"
+                        )
+                    if delta_mode.get("refused") is not None:
+                        raise RuntimeError(
+                            "an independent day-mode conflict was misreported as a check-in content refusal: "
                             f"{delta_mode_after!r}"
                         )
                     mode_conflict_state = psql_scalar(
@@ -4458,6 +4468,7 @@ create trigger test_tombstone_sync_pause
                                 "day": conflict_mode_day,
                                 "authoritative_mode": "steady",
                                 "stale_mode_rejected": True,
+                                "stale_mode_refused_visible": True,
                             },
                             sort_keys=True,
                         )
@@ -4644,7 +4655,7 @@ create trigger test_tombstone_sync_pause
                 "clock-skew evidence, the real public Wellness core upsert/delete round trip, "
                 "and multi-device convergence. It also proves same-row conflict preservation for journal, record, guide, habit, habit-tick, check-in and journey-consent rows, "
                 "plus explicit journal, record, guide and journey-consent conflict-resolution reconciliation "
-                "and exact public record, guide and journey-consent conflict visibility"
+                "and exact public record, guide, journey-consent and check-in/day-mode conflict visibility"
             )
         finally:
             docker("rm", "-f", rest_name, check=False)

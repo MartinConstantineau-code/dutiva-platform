@@ -607,6 +607,7 @@ class FakeCore implements CorePort {
         (mood == null && energy == null && sensoryLoad == null && text == null)) {
       throw const Failure(kind: FailureKind.invalidCheckin, code: '');
     }
+    final existing = checkins[day];
     return checkins[day] = Checkin(
       day: day,
       mood: mood,
@@ -614,7 +615,9 @@ class FakeCore implements CorePort {
       sensoryLoad: sensoryLoad,
       miraReads: miraReads,
       note: text,
+      dayMode: existing?.dayMode,
       pendingSync: true,
+      modeRefused: existing?.modeRefused,
     );
   }
 
@@ -925,6 +928,7 @@ class FakeCore implements CorePort {
       note: c?.note,
       dayMode: mode,
       pendingSync: true,
+      refused: c?.refused,
     );
   }
 
