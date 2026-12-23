@@ -57,6 +57,24 @@ fn checkups_cap(
     Ok(())
 }
 
+fn thread_cap(
+    core: &InvestCore,
+    mut args: impl Iterator<Item = String>,
+) -> Result<(), Box<dyn Error>> {
+    let thread_id = args.next().ok_or("thread id missing")?;
+    let target = args.next().ok_or("message target missing")?;
+    core.tally_send(Some(&thread_id), "ping", "en")?;
+    let messages = core.tally_messages(&thread_id, "en")?;
+    println!(
+        "{}",
+        serde_json::json!({
+            "message_rows": messages.len(),
+            "target_present": messages.iter().any(|row| row.id == target),
+        })
+    );
+    Ok(())
+}
+
 fn prices_cap(
     core: &InvestCore,
     mut args: impl Iterator<Item = String>,
@@ -146,6 +164,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     match mode.as_str() {
         "trades-cap" => trades_cap(&core, args),
         "checkups-cap" => checkups_cap(&core, args),
+        "thread-cap" => thread_cap(&core, args),
         "prices-cap" => prices_cap(&core, args),
         "positions-cap" => positions_cap(&core, args),
         "row-sync" => row_sync(&core),

@@ -2094,6 +2094,33 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('bounded 32-symbol chunks', core_doc)
         self.assertIn('bounded 32-symbol chunks', sync_doc)
 
+    def test_invest_tally_thread_messages_page_completely(self):
+        supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'invest_row_sync_probe.rs').read_text()
+        harness = (ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'row_sync_postgrest.py').read_text()
+        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+
+        for needle in (
+            'fn fetch_thread',
+            'let messages = self.get_created_uuid_pages(',
+            'invest_chat_messages?select=id,thread_id,role,content,action',
+            'a_tally_thread_keyset_reads_every_message_in_creation_order',
+        ):
+            self.assertIn(needle, supabase)
+        self.assertNotIn('invest_chat_messages?select=id,thread_id,role,content,action,\
+                 action_undone,sources,feedback,created_at&thread_id=eq.{id}&order=created_at.asc', supabase)
+        for needle in ('"thread-cap"', 'message_rows', 'target_present'):
+            self.assertIn(needle, probe)
+        for needle in (
+            'payload.get("action") == "chat"',
+            'invest core Tally transcript pagination probe',
+            'the capped Tally transcript first-page fixture diverged',
+            'capped Tally transcript reads omitted server-held rows',
+            'message_rows = []',
+        ):
+            self.assertIn(needle, harness)
+        self.assertIn('thread is read again in complete ascending `(created_at, id)` keyset', core_doc)
+
     def test_wellness_path_steps_write_atomically_on_the_server(self):
         practice = (ROOT / 'core' / 'dutiva-core' / 'src' / 'practice.rs').read_text()
         supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()

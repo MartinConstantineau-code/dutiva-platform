@@ -2014,10 +2014,10 @@ impl Remote for Supabase {
             ),
             access_token,
         )?;
-        let messages = self.get(
+        let messages = self.get_created_uuid_pages(
             &format!(
                 "/rest/v1/invest_chat_messages?select=id,thread_id,role,content,action,\
-                 action_undone,sources,feedback,created_at&thread_id=eq.{id}&order=created_at.asc"
+                 action_undone,sources,feedback,created_at&thread_id=eq.{id}"
             ),
             access_token,
         )?;
@@ -4347,6 +4347,72 @@ mod tests {
             "last_price": null,
             "created_at": created_at,
         })
+    }
+
+    #[cfg(feature = "tally")]
+    fn tally_message_row(id: &str, thread_id: &str, created_at: &str) -> Value {
+        json!({
+            "id": id,
+            "thread_id": thread_id,
+            "role": "user",
+            "content": "message",
+            "action": null,
+            "action_undone": false,
+            "sources": null,
+            "feedback": null,
+            "created_at": created_at,
+        })
+    }
+
+    #[cfg(feature = "tally")]
+    #[test]
+    fn a_tally_thread_keyset_reads_every_message_in_creation_order() {
+        let thread = "00000000-0000-4000-8000-0000000000a1";
+        let first = "00000000-0000-4000-8000-0000000000c1";
+        let second = "00000000-0000-4000-8000-0000000000c2";
+        let created_at = "2026-01-01T00:00:00+00:00";
+        let (url, rx) = serve_pages(vec![
+            json!([{
+                "id": thread,
+                "title": "thread",
+                "closed_at": null,
+                "updated_at": created_at,
+            }]),
+            json!([tally_message_row(first, thread, created_at)]),
+            json!([tally_message_row(second, thread, created_at)]),
+            json!([]),
+        ]);
+        let remote = Supabase::new(&url, "anon");
+        let (thread_row, messages) =
+            crate::remote::Remote::fetch_thread(&remote, "token", thread).unwrap();
+        assert_eq!(thread_row.map(|row| row.id).as_deref(), Some(thread));
+        assert_eq!(
+            messages
+                .iter()
+                .map(|row| row.id.as_str())
+                .collect::<Vec<_>>(),
+            [first, second]
+        );
+        let requests: Vec<String> = (0..4)
+            .map(|_| rx.recv_timeout(Duration::from_secs(2)).unwrap().0)
+            .collect();
+        assert!(
+            requests[1].contains("&order=created_at.asc,id.asc"),
+            "{}",
+            requests[1]
+        );
+        assert!(
+            !requests[1].contains("&or=(created_at.gt."),
+            "{}",
+            requests[1]
+        );
+        let cursor = query_value(created_at);
+        let first_cursor =
+            format!("&or=(created_at.gt.{cursor},and(created_at.eq.{cursor},id.gt.{first}))");
+        let second_cursor =
+            format!("&or=(created_at.gt.{cursor},and(created_at.eq.{cursor},id.gt.{second}))");
+        assert!(requests[2].contains(&first_cursor), "{}", requests[2]);
+        assert!(requests[3].contains(&second_cursor), "{}", requests[3]);
     }
 
     #[cfg(feature = "portfolio")]

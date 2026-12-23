@@ -343,7 +343,12 @@ class CoreGateway(http.server.BaseHTTPRequestHandler):
                 payload = json.loads(body)
             except json.JSONDecodeError:
                 payload = {}
-            if payload.get("action") != "calls":
+            if payload.get("action") == "chat" and isinstance(payload.get("threadId"), str):
+                # The turn itself is outside this row-sync fixture. Returning
+                # the existing thread id makes the real public core reread the
+                # transcript through the disposable PostgREST transport.
+                self.answer_json(200, {"threadId": payload["threadId"], "crisis": False})
+            elif payload.get("action") != "calls":
                 self.answer_json(400, {"error": "unsupported_action"})
             else:
                 call_status, calls = self.read_authorized_rows("/invest_calls?select=*")
@@ -1341,6 +1346,81 @@ create trigger test_invest_postgrest_insert_pause
                             "direct_rows": len(price_first_page),
                             "direct_target_present": price_target_first,
                             **price_probe,
+                        },
+                        sort_keys=True,
+                    )
+                )
+                thread_user = "79797979-0000-4000-8000-0000000000e1"
+                thread_email = "thread-cap@test.dev"
+                tally_thread = "79797979-0000-4000-8000-00000000e101"
+                message_target = "ffffffff-0000-4000-8000-0000000000e1"
+                psql(
+                    pg_port,
+                    "-c",
+                    "\n".join([
+                        f"insert into auth.users (id, email, email_confirmed_at) values ('{thread_user}', '{thread_email}', now());",
+                        f"insert into public.invest_access (user_id, role, granted_by) values ('{thread_user}', 'client', 'test');",
+                        "insert into public.invest_chat_threads (id, user_id, title, created_at, updated_at) values "
+                        f"('{tally_thread}', '{thread_user}', 'cap thread', '2020-01-01T00:00:00+00:00', '2020-01-01T00:00:00+00:00');",
+                    ]),
+                )
+                message_rows = []
+                for index in range(1000):
+                    message_rows.append(
+                        f"('{cap_uuid('61000000', index)}', '{tally_thread}', '{thread_user}', 'user', 'cap message {index}', "
+                        f"'2020-01-01T00:00:00+00:00'::timestamptz + interval '{index} minute')"
+                    )
+                message_rows.append(
+                    f"('{message_target}', '{tally_thread}', '{thread_user}', 'user', 'cap target message', "
+                    "'2028-01-01T00:00:00+00:00')"
+                )
+                message_columns = "(id, thread_id, user_id, role, content, created_at)"
+                for start in range(0, len(message_rows), 100):
+                    psql(
+                        pg_port,
+                        "-c",
+                        f"insert into public.invest_chat_messages {message_columns} values\n"
+                        + ",\n".join(message_rows[start:start + 100]),
+                    )
+                message_status, message_first_page = request(
+                    rest_port,
+                    jwt(thread_user, int(time.time()) + 3600, thread_email),
+                    "GET",
+                    f"invest_chat_messages?select=id&thread_id=eq.{tally_thread}&order=created_at.asc",
+                )
+                message_target_first = isinstance(message_first_page, list) and any(
+                    row.get("id") == message_target for row in message_first_page
+                )
+                if (
+                    message_status != 200
+                    or len(message_first_page) != 1000
+                    or message_target_first
+                ):
+                    raise RuntimeError(
+                        "the capped Tally transcript first-page fixture diverged: "
+                        f"status={message_status} rows={len(message_first_page) if isinstance(message_first_page, list) else message_first_page!r}"
+                    )
+                thread_probe = run_core_example(
+                    "invest-row-sync-probe",
+                    gateway_port,
+                    thread_user,
+                    thread_email,
+                    "thread-cap core",
+                    extra_args=("thread-cap", tally_thread, message_target),
+                )
+                if thread_probe.get("message_rows") != 1001 or thread_probe.get("target_present") is not True:
+                    raise RuntimeError(
+                        "capped Tally transcript reads omitted server-held rows: "
+                        f"rows={thread_probe.get('message_rows')} target={thread_probe.get('target_present')} "
+                        f"result={thread_probe!r}"
+                    )
+                print(
+                    "invest core Tally transcript pagination probe: "
+                    + json.dumps(
+                        {
+                            "direct_rows": len(message_first_page),
+                            "direct_target_present": message_target_first,
+                            **thread_probe,
                         },
                         sort_keys=True,
                     )

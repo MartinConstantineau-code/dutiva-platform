@@ -1451,7 +1451,9 @@ crisis turn that reaches it with the same words, filed with
 
 Any other turn goes to `invest-ai` `chat` (a two-minute client, the
 server allows a turn 100 s) and lands once the server answers: its
-thread is read again, so the device shows what was filed. A failed
+thread is read again in complete ascending `(created_at, id)` keyset
+pages — one `PostgREST` response can be capped — so the device shows what
+was filed. A failed
 turn is never posted again on its own (it may have arrived); the
 holder sends it again if the next sync doesn't show it. Proposals
 never apply themselves: accepting goes through `invest-bot`

@@ -57,7 +57,10 @@ pages, then repeats that proof for 1,001 synthetic check-up, goal, scan-topic
 and alert-rule rows. It finally holds 1,001 synthetic positions whose symbols
 have matching market-price rows, proves one unchunked filtered price response
 is capped at 1,000 without the target, and proves the public core prices all
-1,001 holdings through bounded symbol chunks.
+1,001 holdings through bounded symbol chunks. It then stages a 1,001-message
+Tally conversation, proves the direct ascending transcript response is capped
+at 1,000 without the target, and proves the public core's thread reread keeps
+every message through keyset pages.
 
 Run it with `npm run test:rls`:
 
