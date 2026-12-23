@@ -713,7 +713,11 @@ they work (Wellness `docs/FIELD_GUIDE.md`). The server's tables are
   `writing_en`/`writing_fr`).
 - **Paths:** one active at a time. The client’s fresh read is only the
   polite pre-check: a partial unique server index on the member’s active
-  enrolments is the verdict when two devices race. A step is checked when
+  enrolments is the verdict when two devices race. Enrolment history is
+  read in keyset pages ordered by newest start and enrolment id until an
+  empty page, because PostgREST can cap one response; a malformed or
+  duplicated page row fails closed rather than presenting partial history.
+  A step is checked when
   it happens; checking the last finishes the path ("yours to revisit");
   only an active path changes. Progress only accumulates, and leaving is
   never a failure (`step_change`). The finish is dated by its finish: the

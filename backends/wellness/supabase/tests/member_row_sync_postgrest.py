@@ -5988,6 +5988,78 @@ where user_id = '{CORE_USER_ID}' and name like 'ordinary-page filler %';
                         )
                     )
 
+                    path_enrollment_target = "ffffffff-0000-4000-8000-0000000000f1"
+                    path_for_paging = psql_scalar(
+                        pg_port,
+                        "select id from public.portal_paths order by slug limit 1",
+                    )
+                    enrollment_filler_values = []
+                    for index in range(1000):
+                        enrollment_id = page_filler_uuid("20000000", index)
+                        enrollment_filler_values.append(
+                            f"('{enrollment_id}', '{CORE_USER_ID}', '{path_for_paging}', 'finished', '{{}}', "
+                            f"'2021-01-01T00:00:00+00:00'::timestamptz + interval '{index} minute')"
+                        )
+                    for start in range(0, len(enrollment_filler_values), 100):
+                        psql(
+                            pg_port,
+                            "-c",
+                            "insert into public.portal_path_enrollments "
+                            "(id, user_id, path_id, status, done_positions, started_at) values\n"
+                            + ",\n".join(enrollment_filler_values[start:start + 100]),
+                        )
+                    psql(
+                        pg_port,
+                        "-c",
+                        "insert into public.portal_path_enrollments "
+                        "(id, user_id, path_id, status, done_positions, started_at) values "
+                        f"('{path_enrollment_target}', '{CORE_USER_ID}', '{path_for_paging}', 'finished', '{{}}', "
+                        "'2020-01-01T00:00:00+00:00')",
+                    )
+                    enrollment_page_status, enrollment_first_page = rest_write(
+                        rest_port,
+                        jwt(CORE_USER_ID, int(time.time()) + 3600, CORE_EMAIL),
+                        "GET",
+                        "portal_path_enrollments?select=id,path_id,status,done_positions,started_at,finished_at&order=started_at.desc",
+                    )
+                    if (
+                        enrollment_page_status != 200
+                        or not isinstance(enrollment_first_page, list)
+                        or len(enrollment_first_page) != 1000
+                        or any(row.get("id") == path_enrollment_target for row in enrollment_first_page)
+                    ):
+                        raise RuntimeError(
+                            "the capped path-enrolment first-page fixture did not omit its target: "
+                            f"status={enrollment_page_status} rows={len(enrollment_first_page or [])}"
+                        )
+                    enrollment_probe = run_core_example(
+                        Path(core_dir) / "path-enrollment-device.db",
+                        "paths",
+                        gateway_port,
+                        path_enrollment_target,
+                    )
+                    if (
+                        enrollment_probe.get("enrollment_rows") != 1001
+                        or enrollment_probe.get("target_position") != 1000
+                        or enrollment_probe.get("target_present") is not True
+                    ):
+                        raise RuntimeError(
+                            "complete path-enrolment paging omitted server-held history: "
+                            f"{enrollment_probe!r}"
+                        )
+                    print(
+                        "wellness core path-enrolment pagination probe: "
+                        + json.dumps(
+                            {
+                                "enrollment_rows": enrollment_probe.get("enrollment_rows"),
+                                "ordinary_first_page_rows": len(enrollment_first_page),
+                                "target_position": enrollment_probe.get("target_position"),
+                                "target_present": enrollment_probe.get("target_present"),
+                            },
+                            sort_keys=True,
+                        )
+                    )
+
                     active_paths = psql_scalar(
                         pg_port,
                         "select string_agg(id::text, ',' order by slug) "

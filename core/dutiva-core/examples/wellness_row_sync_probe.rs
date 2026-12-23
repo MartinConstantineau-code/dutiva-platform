@@ -982,6 +982,25 @@ fn habit_mode(
     Ok(true)
 }
 
+fn paths_mode(
+    core: &WellnessCore,
+    email: &str,
+    args: &mut impl Iterator<Item = String>,
+) -> Result<(), Box<dyn Error>> {
+    core.verify_code(email, "123456")?;
+    let target_id = args.next().ok_or("path enrollment id missing")?;
+    let view = core.paths()?;
+    println!(
+        "{}",
+        serde_json::json!({
+            "enrollment_rows": view.enrollments.len(),
+            "target_position": view.enrollments.iter().position(|row| row.id == target_id),
+            "target_present": view.enrollments.iter().any(|row| row.id == target_id),
+        })
+    );
+    Ok(())
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
     let mut args = std::env::args().skip(1);
     let db = args.next().ok_or("database path missing")?;
@@ -1069,6 +1088,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         "guide-use-server" | "guide-keep-local" => {
             guide_resolution_mode(&core, &mode, &mut args)?;
         }
+        "paths" => paths_mode(&core, &email, &mut args)?,
         "pull" => pull_mode(&core, &email)?,
         other => return Err(format!("unknown probe mode {other}").into()),
     }

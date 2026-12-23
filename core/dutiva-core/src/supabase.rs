@@ -56,7 +56,12 @@ fn exactly_one<T>(rows: Vec<T>) -> Result<T> {
     }
 }
 
-#[cfg(any(feature = "guide", feature = "habits", feature = "journal"))]
+#[cfg(any(
+    feature = "guide",
+    feature = "habits",
+    feature = "journal",
+    feature = "practice"
+))]
 fn uuid_cursor(value: &str) -> bool {
     value.len() == 36
         && value.bytes().enumerate().all(|(index, byte)| {
@@ -66,6 +71,11 @@ fn uuid_cursor(value: &str) -> bool {
                 byte.is_ascii_hexdigit()
             }
         })
+}
+
+#[cfg(feature = "practice")]
+fn rfc3339_cursor(value: &str) -> bool {
+    time::OffsetDateTime::parse(value, &time::format_description::well_known::Rfc3339).is_ok()
 }
 
 /// `PostgREST`'s and Postgres's codes for schema the project lacks: no such
@@ -274,6 +284,64 @@ impl Supabase {
                     return Err(CoreError::Server("bad_pagination".into()));
                 }
                 last = Some(id.to_owned());
+                rows.push(
+                    serde_json::from_value(value)
+                        .map_err(|_| CoreError::Server("bad_response".into()))?,
+                );
+            }
+            after = last;
+        }
+        Ok(rows)
+    }
+
+    /// Reads every page of a member's path-enrolment history in the same
+    /// order the API has always presented it: newest start first, with the
+    /// enrolment id as the deterministic tie-break. `PostgREST` can cap one
+    /// response, so completion is only an empty keyset page.
+    #[cfg(feature = "practice")]
+    fn get_path_enrollment_pages(
+        &self,
+        base_path: &str,
+        token: &str,
+    ) -> Result<Vec<crate::practice::PathEnrollment>> {
+        let mut rows = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut after: Option<(String, String)> = None;
+        loop {
+            let mut path = format!("{base_path}&order=started_at.desc,id.desc");
+            if let Some((started_at, id)) = after.as_ref() {
+                if !rfc3339_cursor(started_at) || !uuid_cursor(id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                path.push_str("&or=(started_at.lt.");
+                path.push_str(&query_value(started_at));
+                path.push_str(",and(started_at.eq.");
+                path.push_str(&query_value(started_at));
+                path.push_str(",id.lt.");
+                path.push_str(&query_value(id));
+                path.push_str("))");
+            }
+            let page: Vec<Value> = self.get(&path, token)?;
+            if page.is_empty() {
+                break;
+            }
+            let mut last = None;
+            for value in page {
+                let id = value
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+                let started_at = value
+                    .get("started_at")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+                if !uuid_cursor(id) || !rfc3339_cursor(started_at) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                if !seen.insert(id.to_owned()) {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                last = Some((started_at.to_owned(), id.to_owned()));
                 rows.push(
                     serde_json::from_value(value)
                         .map_err(|_| CoreError::Server("bad_response".into()))?,
@@ -2904,9 +2972,8 @@ impl Remote for Supabase {
              steps:portal_path_steps(position,title,body,exercise_slug)&order=created_at",
             access_token,
         )?;
-        let enrollments = self.get(
-            "/rest/v1/portal_path_enrollments?select=id,path_id,status,done_positions,started_at,finished_at\
-             &order=started_at.desc",
+        let enrollments = self.get_path_enrollment_pages(
+            "/rest/v1/portal_path_enrollments?select=id,path_id,status,done_positions,started_at,finished_at",
             access_token,
         )?;
         Ok((paths, enrollments))
@@ -3894,7 +3961,7 @@ mod tests {
         serve_raw_once(status, response.to_string(), "application/json")
     }
 
-    #[cfg(any(feature = "habits", feature = "journal"))]
+    #[cfg(any(feature = "habits", feature = "journal", feature = "practice"))]
     fn serve_pages(pages: Vec<Value>) -> (String, std::sync::mpsc::Receiver<(String, Value)>) {
         use std::io::Write as _;
 
@@ -4016,6 +4083,79 @@ mod tests {
             third_request.contains("day.gt.2026-01-02"),
             "{third_request}"
         );
+    }
+
+    #[cfg(feature = "practice")]
+    #[test]
+    fn path_enrollment_keyset_pages_advance_the_composite_key() {
+        let first = "00000000-0000-4000-8000-0000000000f1";
+        let second = "00000000-0000-4000-8000-0000000000f2";
+        let row = |id: &str, started_at: &str| {
+            json!({
+                "id": id,
+                "path_id": "00000000-0000-4000-8000-0000000000a1",
+                "status": "finished",
+                "done_positions": [],
+                "started_at": started_at,
+                "finished_at": "2026-01-02T00:00:00+00:00",
+            })
+        };
+        let first_started = "2026-01-02T00:00:00+00:00";
+        let second_started = "2026-01-01T00:00:00+00:00";
+        let (url, rx) = serve_pages(vec![
+            json!([row(first, first_started)]),
+            json!([row(second, second_started)]),
+            json!([]),
+        ]);
+        let remote = Supabase::wellness(&url, "anon");
+        let rows = remote
+            .get_path_enrollment_pages(
+                "/rest/v1/portal_path_enrollments?select=id,path_id,status,done_positions,started_at,finished_at",
+                "token",
+            )
+            .unwrap();
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[0].id, first);
+        assert_eq!(rows[1].id, second);
+        let (first_request, _) = rx.recv_timeout(Duration::from_secs(2)).unwrap();
+        let (second_request, _) = rx.recv_timeout(Duration::from_secs(2)).unwrap();
+        let (third_request, _) = rx.recv_timeout(Duration::from_secs(2)).unwrap();
+        assert!(
+            first_request.contains("&order=started_at.desc,id.desc"),
+            "{first_request}"
+        );
+        assert!(!first_request.contains("started_at.lt."), "{first_request}");
+        let cursor = query_value(first_started);
+        let expected =
+            format!("&or=(started_at.lt.{cursor},and(started_at.eq.{cursor},id.lt.{first}))");
+        assert!(second_request.contains(&expected), "{second_request}");
+        assert!(
+            third_request.contains(&format!("id.lt.{second}")),
+            "{third_request}"
+        );
+    }
+
+    #[cfg(feature = "practice")]
+    #[test]
+    fn path_enrollment_keyset_pages_fail_closed_on_a_duplicate_row() {
+        let id = "00000000-0000-4000-8000-0000000000f1";
+        let row = json!({
+            "id": id,
+            "path_id": "00000000-0000-4000-8000-0000000000a1",
+            "status": "finished",
+            "done_positions": [],
+            "started_at": "2026-01-01T00:00:00+00:00",
+            "finished_at": "2026-01-02T00:00:00+00:00",
+        });
+        let (url, _rx) = serve_pages(vec![json!([row.clone()]), json!([row])]);
+        let remote = Supabase::wellness(&url, "anon");
+        let error = remote
+            .get_path_enrollment_pages(
+                "/rest/v1/portal_path_enrollments?select=id,path_id,status,done_positions,started_at,finished_at",
+                "token",
+            )
+            .unwrap_err();
+        assert!(matches!(error, CoreError::Server(code) if code == "bad_pagination"));
     }
 
     #[cfg(feature = "shelf")]

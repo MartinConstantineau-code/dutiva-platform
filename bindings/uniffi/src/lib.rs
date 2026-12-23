@@ -535,10 +535,9 @@ pub struct PathEnrollment {
     /// RFC 3339.
     pub started_at: String,
     /// RFC 3339, when the last step was checked; `None` while the path
-    /// is active. The server writes it when a path finishes (and clears
-    /// it when one reopens), and the read brings it back, so a finished
-    /// path can be dated by its finish, never its start. A finished
-    /// path with no finish date names no moment.
+    /// is active. The finish write carries it, and the read brings it
+    /// back, so a finished path can be dated by its finish, never its
+    /// start. A finished path with no finish date names no moment.
     pub finished_at: Option<String>,
 }
 

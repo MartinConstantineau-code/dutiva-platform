@@ -1084,7 +1084,9 @@ queued: it is read, and on a Sunday written, online
 Mira's conversation, the exercises and paths, and the community are not
 part of the sync: they are online only, held by the server
 ([Core](Core.md#mira), [Practices](Core.md#practices),
-[The community](Core.md#the-community)).
+[The community](Core.md#the-community)). Being online-only does not make a
+single capped answer complete: path-enrolment history is read in keyset
+pages ordered by newest start and enrolment id until an empty page.
 
 ## Not built yet
 

@@ -1871,6 +1871,46 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('partial unique server index', core_doc)
         self.assertIn('the finish write carries it when the', core_doc)
 
+    def test_wellness_path_enrollments_page_completely(self):
+        supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_row_sync_probe.rs').read_text()
+        harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'member_row_sync_postgrest.py').read_text()
+        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+
+        for needle in (
+            'fn get_path_enrollment_pages',
+            '&order=started_at.desc,id.desc',
+            'started_at.lt.',
+            'started_at.eq.',
+            'id.lt.',
+            'bad_pagination',
+            'path_enrollment_keyset_pages_advance_the_composite_key',
+            'path_enrollment_keyset_pages_fail_closed_on_a_duplicate_row',
+        ):
+            self.assertIn(needle, supabase)
+        self.assertIn('get_path_enrollment_pages(', supabase)
+        self.assertNotIn('portal_path_enrollments?select=id,path_id,status,done_positions,started_at,finished_at\
+             &order=started_at.desc', supabase)
+        for needle in (
+            '"paths" =>',
+            'target_position',
+            'target_present',
+        ):
+            self.assertIn(needle, probe)
+        for needle in (
+            'wellness core path-enrolment pagination probe',
+            'the capped path-enrolment first-page fixture did not omit its target',
+            'complete path-enrolment paging omitted server-held history',
+            '"enrollment_rows") != 1001',
+            '"target_position") != 1000',
+        ):
+            self.assertIn(needle, harness)
+        self.assertIn('Enrolment history is', core_doc)
+        self.assertIn('keyset pages ordered by newest start and enrolment id', core_doc)
+        self.assertIn('path-enrolment history is read in keyset', sync_doc)
+        self.assertIn('pages ordered by newest start and enrolment id', sync_doc)
+
     def test_dependency_security_gate_cannot_be_skipped(self):
         gates = (ROOT / 'tool' / 'gates.sh').read_text()
         self.assertNotIn('skipped: cargo deny', gates)
