@@ -47,10 +47,10 @@ const changes = [
   _Change(
     '2026-12-23',
     [],
-    Msg('One platform, clearer pricing', 'Une plateforme, des tarifs plus clairs'),
+    Msg('A new tagline, clearer pricing', 'Une nouvelle accroche, des tarifs plus clairs'),
     Msg(
-      'A new home puts every view on equal footing. Personal remains easy to find. Each product has a pricing page, with plan differences and the full comparison.',
-      'La nouvelle page d’accueil met chaque vue sur un pied d’égalité. L’espace personnel reste facile à trouver. Chaque produit a une page de tarifs, avec les différences et la comparaison complète.',
+      'The home has new words — Everything that matters, in good order — and presents the products side by side, with personal uses easy to find. Each product now has its own pricing page, with plan differences and the full comparison.',
+      'L’accueil a de nouveaux mots — L’essentiel, en bon ordre — et présente les produits côte à côte, les usages personnels bien en évidence. Chaque produit a maintenant sa propre page de tarifs, avec les différences et la comparaison complète.',
     ),
   ),
   // [FR self-authored]

@@ -408,7 +408,7 @@ final sentinelPage = Page(
     '<div class="wrap">${notice(l, sentinelDisclaimer)}</div>',
     section(
       l,
-      const Msg('What it does', 'Ce qu’il fait'), // [FR self-authored]
+      const Msg('What it does', 'Ce que ça fait'), // [FR self-authored]
       cards(l, _sentinelCards.take(3).toList()),
     ),
     section(

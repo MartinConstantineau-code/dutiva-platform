@@ -28,17 +28,17 @@ final youPage = Page(
     hero(
       l: l,
       title: const Msg(
-        'Apps for your wellbeing, your money, your files and your next job.',
-        'Des applications pour votre mieux-être, votre argent, vos fichiers et votre prochain '
+        'Apps for your wellbeing, your investments, your files and your next job.',
+        'Des applications pour votre mieux-être, vos placements, vos fichiers et votre prochain '
             'emploi.',
       ), // [FR self-authored]
       lead: [
         const Msg(
-          'Each one works in English and French, has its own account and keeps what you put '
-              'in it to itself.',
+          'Each one works in English and French, with its own account and its own records — '
+              'nothing passes from one to another unless you send it.',
           // [FR self-authored]
-          'Chacune est en français et en anglais, a son propre compte et garde pour elle ce '
-              'que vous y mettez.',
+          'Chacune est en français et en anglais, avec son propre compte et ses propres '
+              'dossiers : rien ne passe de l’une à l’autre sans que vous l’envoyiez.',
         ),
         // Each app's card carries its stage, so the opening doesn't say it
         // again (the 2026-11-30 audit: status shown once, quietly).
@@ -84,10 +84,10 @@ final youPage = Page(
         Card(
           Msg('You make the decisions', 'C’est vous qui décidez'),
           Msg(
-            'Mira in Wellness and Tally in Invest can write drafts and point things out, but '
+            'Mira in Wellness and Tally in Novera can write drafts and point things out, but '
                 'what you do with them is up to you.',
             // [FR self-authored]
-            'Mira dans Mieux-être et Tally dans Placements peuvent rédiger et vous signaler des '
+            'Mira dans Mieux-être et Tally dans Novera peuvent rédiger et vous signaler des '
                 'choses, mais ce que vous en faites ne dépend que de vous.',
           ),
         ),
@@ -98,7 +98,7 @@ final youPage = Page(
       l,
       const Msg(
         'Run an organization too?',
-        'Vous dirigez aussi une organisation?',
+        'Vous dirigez aussi une organisation ?',
       ), // [FR self-authored]
       Side.organizations,
     ),
@@ -227,7 +227,7 @@ ${notice(l, hrDisclaimer)}
       ),
       _closing(
         l,
-        const Msg('Looking for something for yourself?', 'Vous cherchez quelque chose pour vous?'),
+        const Msg('Looking for something for yourself?', 'Vous cherchez quelque chose pour vous ?'),
         Side.you,
       ), // [FR self-authored]
     ].join('\n');

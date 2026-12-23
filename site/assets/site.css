@@ -2434,6 +2434,8 @@ svg.fi {
   margin-bottom: var(--space-sm);
 }
 .mock-banner { display: flex; align-items: start; justify-content: space-between; gap: var(--space-md); margin-bottom: var(--space-lg); }
+.mock-banner > div { min-width: 0; }
+.mock-reviewed { flex-shrink: 0; overflow-wrap: normal; }
 .mock-banner h3, .wellness-greeting h3 { font-size: clamp(22px, 2.5vw, 32px); margin-bottom: var(--space-xs); }
 .mock-quick-grid {
   display: grid;
@@ -2656,6 +2658,8 @@ svg.fi {
 .platform-personal-label svg { width: 22px; height: 22px; }
 .platform-personal-panel .btn.primary { background: var(--panel); color: var(--text1); border-color: var(--panel); border-radius: var(--radius-control); }
 .platform-personal-panel .btn:focus-visible { outline-color: var(--on-fill); }
+.platform-personal-apps { margin-top: var(--space-md) !important; }
+.platform-personal-apps a { color: var(--on-fill); font-weight: 700; }
 .platform-trust ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-md); }
 .platform-trust li { display: flex; align-items: flex-start; gap: var(--space-md); color: var(--text2); font-size: var(--size-body); }
 .platform-trust svg { width: 20px; height: 20px; flex: none; color: var(--signal); }

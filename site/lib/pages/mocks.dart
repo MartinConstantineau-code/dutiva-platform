@@ -235,7 +235,7 @@ String _svg(Lang l, Mock m) {
 // ------------------------------------------------------------ the screens --
 
 const hrMock = Mock(hr, Msg('Ellis', 'Ellis'), [
-  Bubble(Msg('Notice after 3 years?', 'Préavis après 3 ans?'), mine: true),
+  Bubble(Msg('Notice after 3 years?', 'Préavis après 3 ans ?'), mine: true),
   Bubble(Msg('ESA 2000, s. 57', 'LNE 2000, art. 57'), lines: 4),
   Row(
     Msg('Termination letter', 'Lettre de cessation'),
@@ -276,11 +276,11 @@ const investMock = Mock(invest, Msg('Check-ups', 'Bilans'), [
 ], button: Msg('Answer the check-up', 'Répondre au bilan'));
 
 const wellnessMock = Mock(wellness, Msg('Today', 'Aujourd’hui'), [
-  Heading(Msg('How are you today?', 'Comment allez-vous?')),
+  Heading(Msg('How are you today?', 'Comment allez-vous ?')),
   Pills([Msg('Calm', 'Calme'), Msg('Okay', 'Ça va'), Msg('Tired', 'Fatigué')], first: false),
   Row(Msg('A short walk', 'Une courte marche'), check: true),
   Row(Msg('Water with lunch', 'De l’eau au dîner'), check: true),
-  Bubble(Msg('Mira: want to write it down?', 'Mira : l’écrire?'), lines: 1),
+  Bubble(Msg('Mira: want to write it down?', 'Mira : l’écrire ?'), lines: 1),
 ], button: Msg('Open your journal', 'Ouvrir votre journal'));
 
 const libraryMock = Mock(library, Msg('Your shelf', 'Votre rayon'), [

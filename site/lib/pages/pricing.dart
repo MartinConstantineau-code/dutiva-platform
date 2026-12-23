@@ -177,8 +177,8 @@ final _groups = [
     _Row(Msg('Operational dashboard', 'Tableau de bord opérationnel'), _growthUp),
     _Row(Msg('Operational analytics', 'Analytique opérationnelle'), _growthUp),
     _Row(Msg('Compliance trends', 'Tendances de conformité'), _growthUp),
-    _Row(Msg('Case aging insights', 'Insights sur le vieillissement des dossiers'), _growthUp),
-    _Row(Msg('Workforce insights', 'Insights sur l’effectif'), _growthUp),
+    _Row(Msg('Case aging insights', 'Analyse du vieillissement des dossiers'), _growthUp),
+    _Row(Msg('Workforce insights', 'Analyse de l’effectif'), _growthUp),
   ]),
   const _Group(Msg('Workplace registers', 'Registres du milieu de travail'), [
     _Row(Msg('Communications register', 'Registre des communications'), _growthUp),
@@ -746,12 +746,12 @@ final plansPage = Page(
         ),
         lead: const [
           Msg(
-            'Paid plans are for when you need more: more people, more storage or more of the '
-                'assistant running on our servers. Prices are in Canadian dollars, before tax, and '
-                'paying for a year gets you two months free.',
+            'Paid plans are for when you need more: more people, more storage or more assistant '
+                'replies. Prices are in Canadian dollars, before tax, and paying for a year gets '
+                'you two months free.',
             'Les forfaits payants servent quand il vous en faut plus : plus de personnes, plus de '
-                'stockage, ou plus de l’assistant sur nos serveurs. Les prix sont en dollars '
-                'canadiens, avant taxes, et payer à l’année vous donne deux mois gratuits.',
+                'stockage ou plus de réponses de l’assistant. Les prix sont en dollars canadiens, '
+                'avant taxes, et payer à l’année vous donne deux mois gratuits.',
           ),
         ],
       ),

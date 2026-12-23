@@ -31,7 +31,7 @@ needs editing. Plans and bundles not on sale yet carry **Early preview**
 
 **What's new** (`/whats-new`, `lib/pages/changes.dart`) is every app's dated log for people: add each change a person can see or use at the top, in plain words, with the apps it touches, and never rewrite a published entry. The security and trust page says only what is so; each app's band links to it.
 
-**Editorial product previews** (`lib/pages/product_previews.dart`) open all eight product pages and the founder-approved corporate home is text-led and store-first, with six peer view cards and a prominent Personal section. The shared identity/store is a target, not a live claim; use explicit direction wording until the architecture gates pass. Use static semantic HTML with bilingual, fictional example data; never misrepresent an illustration as live app output. The two audience pages may retain inline SVG drawings (`mockPair`). One cached stylesheet has a 58 KB budget (`test/site_test.dart`), increased for the distinct responsive previews. Preserve the complete plan and feature comparison matrices in both languages.
+**Editorial product previews** (`lib/pages/product_previews.dart`) open all eight product pages and the founder-approved corporate home is text-led and value-first, with six peer product cards and a prominent Personal section. The shared identity/store is a target, not a live claim; use explicit direction wording until the architecture gates pass. Use static semantic HTML with bilingual, fictional example data; never misrepresent an illustration as live app output. The two audience pages may retain inline SVG drawings (`mockPair`). One cached stylesheet has a 58 KB budget (`test/site_test.dart`), increased for the distinct responsive previews. Preserve the complete plan and feature comparison matrices in both languages.
 
 ## Structure
 
@@ -133,22 +133,27 @@ commit it with the change that caused it.
 
 ## Held since the 2026-11-30 audit
 
-- **The corporate home** presents the Dutiva parent brand, six equally prominent views, explicit shared-store direction, Personal as first-class navigation and section, all eight distinct product routes and the full company footer.
+- **The corporate home** presents the Dutiva parent brand, six equally prominent product cards, the shared-store direction stated as a goal, Personal as first-class navigation and section, all eight distinct product routes and the full company footer.
 - **One way into an app:** every product's button reads **Open the app**, never "testing build", so nothing needs rewording when an app launches.
 - **A standing notice once per page:** a product's disclaimer sits at its opening, not again in "where it stands".
 - **Titles read as lines:** a one-sentence page title has no closing period (`headline()` in `lib/site.dart`, applied to HR's carried titles too); a two-sentence title keeps its stops.
 - **The company's voice everywhere:** no person is named as author or contact, on any page; HR's carried bylines and answers are rewritten by the importer's `FIXES`.
 - **`theme.js`** also lets Escape close the phone menu; the privacy notice says so.
 
-## Marketing amendment (2026-12-23)
+## Marketing amendment (2026-12-23, repositioned the same day)
 
-The founder approved the store-first landing direction and Personal as a
-first-class scope. The current production copy must qualify future-state
+The founder approved the ecosystem landing and Personal as a first-class
+scope, then directed the editorial repositioning the same day: the brand
+promise is **Everything that matters, in good order.** / **L’essentiel,
+en bon ordre.** — the value; the shared store, one sign-in and the rest
+of the architecture are its evidence, worded as direction, never as the
+promise itself. The current production copy must qualify future-state
 claims until ADR-0002 / ADR-0035 and the implementation support a shared
-store, one identity and the promised access/sync/output behavior. Core is
-the target view linked to the still-named Ops product. Keep its current
-route. The home uses a single compact shared development notice derived
-from the product stages; the full product pages retain their chips.
+store, one identity and the promised access/sync/output behavior. The
+product cards carry the canonical names of docs/brand/product-names.md
+(Ops, never a hybrid); keep every current route. The home uses a single
+compact shared development notice derived from the product stages; the
+full product pages retain their chips.
 
 Each product has a canonical `<product path>/pricing` and
 `<French product path>/tarifs`, linked from its own page and the all-plan

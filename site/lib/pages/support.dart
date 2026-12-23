@@ -70,7 +70,7 @@ final contactPage = Page(
       const Msg('Who to write to', 'À qui écrire'), // [FR self-authored]
       '<ul class="cards">\n${[
         _card(l, const Msg('Questions and support', 'Questions et soutien'), _p(l, const Msg('Product questions, suggestions and anything else: ', 'Questions sur les produits, suggestions et tout le reste : '), _mail('support@dutiva.ca'))), // [FR self-authored]
-        _card(l, const Msg('Account or billing', 'Compte ou facturation'), _p(l, const Msg('Locked out or have a billing question? Those need a signed-in account: sign in and use the in-app form, or write to ', 'Accès bloqué ou question de facturation? Il faut un compte connecté : connectez-vous et utilisez le formulaire dans l’application, ou écrivez à '), '${_mail('support@dutiva.ca')}.')), // [FR self-authored]
+        _card(l, const Msg('Account or billing', 'Compte ou facturation'), _p(l, const Msg('Locked out or have a billing question? Those need a signed-in account: sign in and use the in-app form, or write to ', 'Accès bloqué ou question de facturation ? Il faut un compte connecté : connectez-vous et utilisez le formulaire dans l’application, ou écrivez à '), '${_mail('support@dutiva.ca')}.')), // [FR self-authored]
         _card(l, const Msg('Privacy requests', 'Demandes de confidentialité'), _p(l, const Msg('To see, correct or delete your information: ', 'Pour consulter, corriger ou supprimer vos renseignements : '), '${_mail('privacy@dutiva.ca')}. <a href="${const Msg('/help/making-a-privacy-request', '/fr/aide/faire-une-demande-de-confidentialite').of(l)}">${esc(const Msg('How a privacy request works', 'Comment fonctionne une demande').of(l))}</a>')), // [FR self-authored]
         _card(l, const Msg('Security concerns', 'Préoccupations de sécurité'), _p(l, const Msg('Found a vulnerability or something that looks wrong: ', 'Une vulnérabilité ou quelque chose d’anormal : '), '${_mail('security@dutiva.ca')}. <a href="${Chrome.securityPath.of(l)}">${esc(Chrome.security.of(l))}</a>')), // [FR self-authored]
         _card(l, const Msg('Accessibility feedback', 'Commentaires sur l’accessibilité'), _p(l, const Msg('A barrier in any Dutiva app or on this site: ', 'Un obstacle dans une application Dutiva ou sur ce site : '), '${_mail('accessibility@dutiva.ca')}.')), // [FR self-authored]
@@ -119,9 +119,9 @@ final helpHubPage = Page(
     'Aide pour chaque application Dutiva | Dutiva',
   ), // [FR self-authored]
   description: const Msg(
-    'Where to get help with each Dutiva app — HR, Wellness, Invest, Careers, Library, '
+    'Where to get help with each Dutiva app — HR, Wellness, Novera, Careers, Library, '
         'Press, Ops and Sentinel — and how to reach a person when you need one.',
-    'Où trouver de l’aide pour chaque application Dutiva — RH, Mieux-être, Placements, '
+    'Où trouver de l’aide pour chaque application Dutiva — RH, Mieux-être, Novera, '
         'Carrières, Bibliothèque, Presse, Opérations et Sentinel — et comment joindre une personne.',
   ), // [FR self-authored]
   body: (l) => [
@@ -332,7 +332,7 @@ final jurisdictionPage = Page(
   serifTitles: true,
   title: const Msg(
     'Which employment standards jurisdiction applies? — Free tool | Dutiva',
-    'Quelle compétence en matière de normes d’emploi s’applique? — Outil gratuit | Dutiva',
+    'Quelle compétence en matière de normes d’emploi s’applique ? — Outil gratuit | Dutiva',
   ),
   description: const Msg(
     'Two questions to find whether Ontario (ESA), Quebec (LNT) or federal (Canada Labour Code) '
@@ -427,7 +427,7 @@ final careersPage = Page(
       lead: const [
         Msg(
           'Browse open positions from Canadian employers hiring through Dutiva.',
-          'Parcourez les postes ouverts offerts par les employeurs canadiens via Dutiva.',
+          'Parcourez les postes ouverts des employeurs canadiens qui recrutent avec Dutiva.',
         ),
       ],
       actions: [
@@ -445,14 +445,14 @@ final careersPage = Page(
     ),
     section(
       l,
-      const Msg('How it works', 'Comment ça fonctionne'),
+      const Msg('How it works', 'Comment ça marche'),
       cards(l, numbered: true, const [
         Card(
           Msg('Browse', 'Parcourez'), // [FR self-authored]
           Msg(
             'Browse every open role from employers hiring through Dutiva — no account needed to '
                 'look.',
-            'Parcourez chaque poste ouvert des employeurs qui recrutent via Dutiva — aucun compte '
+            'Parcourez chaque poste ouvert des employeurs qui recrutent avec Dutiva — aucun compte '
                 'requis pour consulter.',
           ),
         ),
@@ -477,7 +477,7 @@ final careersPage = Page(
         'Dutiva Careers is the public job board for employers hiring through Dutiva — candidates '
             'see the same active postings the hiring team publishes.',
         'Dutiva Carrières est le tableau public d’offres d’emploi des employeurs qui recrutent '
-            'via Dutiva — les candidats voient les mêmes offres actives que l’équipe de '
+            'avec Dutiva — les candidats voient les mêmes offres actives que l’équipe de '
             'recrutement publie.',
       ),
     ),

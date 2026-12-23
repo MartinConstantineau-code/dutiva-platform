@@ -283,11 +283,11 @@ final securityPage = Page(
           Msg('In Canada', 'Au Canada'),
           Msg(
             'Every Dutiva app that keeps your data on a server keeps it in a database in Canada: '
-                'Dutiva HR and Careers, Wellness, Invest, Press, Ops and Sentinel. Library keeps '
+                'Dutiva HR and Careers, Wellness, Novera, Press, Ops and Sentinel. Library keeps '
                 'your files on your device.',
             // [FR self-authored]
             'Chaque application Dutiva qui conserve vos données sur un serveur les garde dans '
-                'une base de données au Canada : Dutiva RH et Carrières, Mieux-être, Placements, '
+                'une base de données au Canada : Dutiva RH et Carrières, Mieux-être, Novera, '
                 'Presse, Opérations et Sentinel. Bibliothèque garde vos fichiers sur votre '
                 'appareil.',
           ),
@@ -369,7 +369,7 @@ final securityPage = Page(
     ),
     '''<section class="band closing">
 <div class="wrap">
-<h2>${esc(const Msg('Found a problem?', 'Vous avez trouvé un problème?').of(l))}</h2>
+<h2>${esc(const Msg('Found a problem?', 'Vous avez trouvé un problème ?').of(l))}</h2>
 <p>${esc(const Msg('If you think you’ve found a security problem in a Dutiva app or site, write to security@dutiva.ca with what you found and how to see it. Please give us a chance to fix it before you share it. We read every report.', 'Si vous croyez avoir trouvé un problème de sécurité dans une application ou un site Dutiva, écrivez à security@dutiva.ca en décrivant ce que vous avez trouvé et comment le voir. Laissez-nous le temps de le corriger avant de le rendre public. Nous lisons chaque signalement.').of(l))}</p>
 <div class="actions">${button(securityReport.of(l), const Msg('Report a security problem', 'Signaler un problème de sécurité').of(l), primary: true)}</div>
 </div>

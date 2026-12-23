@@ -105,7 +105,7 @@ final _companyGroups = [
       mark: 'marks/dutiva.webp',
     ),
     NavLink(
-      Msg('Invest privacy', 'Confidentialité, Placements'),
+      Msg('Novera privacy', 'Confidentialité, Novera'),
       Msg(
         'https://invest.dutiva.ca/legal/privacy',
         'https://invest.dutiva.ca/legal/privacy?lang=fr',

@@ -35,7 +35,7 @@ final investPage = Page(
         'advice.',
     // [FR self-authored]
     'Un journal de placements : notez pourquoi vous détenez chaque placement, et Dutiva '
-        'Placements montre en mots simples si cette raison tient toujours. Sur invitation. Ce '
+        'Novera montre en mots simples si cette raison tient toujours. Sur invitation. Ce '
         'n’est pas un conseil en placement.',
   ),
   body: (l) => [

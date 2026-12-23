@@ -822,8 +822,8 @@ const _invest = <String, About>{
       'Préparez une opération, puis prenez le temps d’y réfléchir, approuvez-la ou annulez-la.',
     ),
     Msg(
-      'Invest never trades for you. You make the trade with your broker, then record it here.',
-      'Invest ne fait jamais d’opération pour vous. Vous la faites chez votre courtier, puis la consignez ici.',
+      'Novera never trades for you. You make the trade with your broker, then record it here.',
+      'Novera ne fait jamais d’opération pour vous. Vous la faites chez votre courtier, puis la consignez ici.',
     ),
   ),
   'Watchlist': About(

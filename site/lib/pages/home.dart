@@ -57,10 +57,9 @@ const _views = [
     ),
     _press,
   ),
-  // Core is the approved direction; Ops remains the actual product name.
   _View(
     ops,
-    Msg('Core (Ops)', 'Core (Opérations)'),
+    Msg('Ops', 'Opérations'),
     Msg(
       'Keep contacts, finances and governance records together.',
       'Réunissez vos contacts, finances et dossiers de gouvernance.',
@@ -105,15 +104,15 @@ const _questions = [
   Card(
     Msg('What is Dutiva?', 'Qu’est-ce que Dutiva ?'),
     Msg(
-      'Canadian software for business operations and private personal records. A shared store is our direction.',
-      'Des logiciels canadiens pour vos opérations et vos dossiers personnels. Un registre commun est notre objectif.',
+      'A Canadian software company, making tools for organizations and for individuals. Everything is bilingual, and privacy is part of the design from the start.',
+      'Une entreprise de logiciels du Canada, qui conçoit des outils pour les organisations et les particuliers. Tout est bilingue, et la vie privée fait partie de la conception dès le départ.',
     ),
   ),
   Card(
     Msg('Can I use Dutiva as an individual?', 'Puis-je utiliser Dutiva à titre personnel ?'),
     Msg(
-      'Yes. Explore private wellbeing, your portfolio, files and career opportunities.',
-      'Oui. Découvrez le mieux-être privé, votre portefeuille, vos fichiers et les possibilités de carrière.',
+      'Yes. Wellness, Novera, Library and Careers are made for you personally — you’ll find them in the Personal section.',
+      'Oui. Mieux-être, Novera, Bibliothèque et Carrières sont conçus pour vous — vous les trouverez dans la section personnelle.',
     ),
   ),
   Card(
@@ -122,15 +121,15 @@ const _questions = [
       'Mon employeur peut-il lire mon journal de mieux-être ?',
     ),
     Msg(
-      'No. Your employer cannot read your private Wellness journal.',
-      'Non. Votre employeur ne peut pas lire votre journal de mieux-être privé.',
+      'No. Even when an organization offers Wellness to its people, it never sees their check-ins, habits or journal entries.',
+      'Non. Même lorsqu’une organisation offre Mieux-être à son personnel, elle ne voit jamais ses bilans, ses habitudes ni ses entrées de journal.',
     ),
   ),
   Card(
-    Msg('Do I need the cloud?', 'Ai-je besoin du nuage ?'),
+    Msg('What does it cost?', 'Combien coûte Dutiva ?'),
     Msg(
-      'Local-first is our direction. Storage and synchronization options vary by product.',
-      'Le local d’abord est notre objectif. Le stockage et la synchronisation varient selon le produit.',
+      'Every app has a free plan that never expires. The paid plans are shown as an early preview — nothing is on sale yet.',
+      'Chaque application a un forfait gratuit qui n’expire jamais. Les forfaits payants sont présentés en aperçu — rien n’est encore en vente.',
     ),
   ),
   Card(
@@ -145,12 +144,12 @@ const _questions = [
 Page homePage(Map<String, String> assets) => Page(
   path: const Msg('/', '/fr'),
   title: const Msg(
-    'Dutiva | Canadian operations and personal records',
-    'Dutiva | Opérations canadiennes et dossiers personnels',
+    'Dutiva | Everything that matters, in good order',
+    'Dutiva | L’essentiel, en bon ordre',
   ),
   description: const Msg(
-    'Dutiva connects business operations and personal records through Canadian software. Explore six views and a private personal space.',
-    'Dutiva réunit des logiciels canadiens pour vos opérations et vos dossiers personnels. Découvrez six vues et un espace personnel privé.',
+    'Thoughtfully designed tools for organizations and individuals, built in Canada with privacy at their core: HR, communications, operations, security, wellbeing, careers, an investment journal and personal files, in English and French.',
+    'Des outils soigneusement conçus pour les organisations et les particuliers, bâtis au Canada, la vie privée au cœur de leur conception : RH, communications, opérations, sécurité, mieux-être, carrières, placements et fichiers personnels.',
   ),
   jsonLd: (l) => jsonEncode({
     '@context': 'https://schema.org',
@@ -163,33 +162,35 @@ Page homePage(Map<String, String> assets) => Page(
   }),
   body: (l) => [
     '''<section class="platform-hero"><div class="wrap">
-<p class="platform-audience">${_t(l, const Msg('For organizations and individuals.', 'Pour les organisations et les particuliers.'))}</p>
-<h1><span>${_t(l, const Msg('One record.', 'Un dossier.'))}</span> <span class="platform-accent">${_t(l, const Msg('Every function.', 'Toutes les fonctions.'))}</span></h1>
-<p class="platform-lead">${_t(l, const Msg('Our direction: your business operations, local-first, Canadian compliance built in.', 'Notre objectif : vos opérations, en local, avec la conformité canadienne intégrée.'))}</p>
-<div class="actions">${button(const Msg('/plans', '/fr/forfaits').of(l), const Msg('Explore free plans', 'Découvrir les forfaits gratuits').of(l), primary: true)}${button('#products', const Msg('See it work', 'Voir le fonctionnement').of(l))}</div>
+<h1><span>${_t(l, const Msg('Everything that matters,', 'L’essentiel,'))}</span> <span class="platform-accent">${_t(l, const Msg('in good order.', 'en bon ordre.'))}</span></h1>
+<p class="platform-lead">${_t(l, const Msg('Thoughtfully designed tools for organizations and individuals. Built in Canada, with privacy at their core.', 'Des outils soigneusement conçus pour les organisations et les particuliers. Bâtis au Canada, la vie privée au cœur de leur conception.'))}</p>
+<div class="actions">${button('#products', const Msg('Explore the products', 'Découvrir les produits').of(l), primary: true)}${button(const Msg('/plans', '/fr/forfaits').of(l), const Msg('Plans and pricing', 'Forfaits et tarifs').of(l))}</div>
 </div></section>''',
     '''<section class="platform-views" id="products"><div class="wrap">
-<h2>${_t(l, const Msg('Six views. One direction.', 'Six vues. Une même direction.'))}</h2>
+<h2>${_t(l, const Msg('What Dutiva makes', 'Ce que Dutiva conçoit'))}</h2>
 <ul class="platform-grid">${_views.map((v) => _viewCard(l, v)).join('\n')}</ul>
 <div class="platform-store">${_icon(_store)}<div><strong>${_t(l, const Msg('One sign-in. One store. Our goal.', 'Une connexion. Un registre. Notre objectif.'))}</strong><p>${_t(l, const Msg('Access remains scoped by product. Private records remain private.', 'Les accès restent propres à chaque produit. Les dossiers privés restent privés.'))}</p></div></div>
 ${stageLine(_views.map((v) => v.product)) == null ? '' : '<p class="platform-stage fine">${_t(l, stageLine(_views.map((v) => v.product))!)}</p>'}
 </div></section>''',
     '''<section class="platform-durable"><div class="wrap">
-<h2>${_t(l, const Msg('Trust, built into the record.', 'La confiance, au cœur du dossier.'))}</h2>
+<h2>${_t(l, const Msg('Proof, not promises', 'Des preuves, pas des promesses'))}</h2>
 <div class="platform-values">
 ${_value(l, _doc, const Msg('Citations you can verify', 'Des références vérifiables'), const Msg('HR guidance cites applicable Canadian employment laws.', 'Les orientations RH citent les lois canadiennes applicables en emploi.'))}
-${_value(l, _language, const Msg('English and Québec French', 'Anglais et français québécois'), const Msg('Two languages, considered from the start.', 'Deux langues, prises en compte dès le départ.'))}
+${_value(l, _language, const Msg('English and Québec French', 'Anglais et français québécois'), const Msg('Two languages, considered from the start.', 'Deux langues, pensées dès le départ.'))}
 ${_value(l, _device, const Msg('Your records, on your device', 'Vos dossiers, sur votre appareil'), const Msg('Local records are encrypted. Sync options vary by product.', 'Les dossiers locaux sont chiffrés. Les options de synchronisation varient selon le produit.'))}
 </div></div></section>''',
     '''<section class="platform-personal" id="personal"><div class="wrap"><div class="platform-personal-panel">
 <div><p class="platform-personal-label">${_icon(_person)}${_t(l, const Msg('Personal', 'Personnel'))}</p>
-<h2>${_t(l, const Msg('Your records. Your side.', 'Vos dossiers. Votre espace.'))}</h2>
-<p>${_t(l, const Msg('Your journal, portfolio, files and career. Private to you.', 'Votre journal, votre portefeuille, vos fichiers et votre carrière. À vous seul.'))}</p></div>
-${button(Side.you.path.of(l), const Msg('Explore Personal', 'Explorer Personnel').of(l), primary: true)}
+<h2>${_t(l, const Msg('Everything personal, in good order too.', 'Tout ce qui compte pour vous, en bon ordre aussi.'))}</h2>
+<p>${_t(l, const Msg('Your journal, your portfolio, your files and your career. Private to you.', 'Votre journal, votre portefeuille, vos fichiers et votre carrière. Privés, et à vous seul.'))}</p>
+<p class="platform-personal-apps">${[
+      for (final a in const [wellness, invest, library, careers]) '<a href="${esc(a.path.of(l))}">${esc(a.name.of(l).replaceFirst('Dutiva ', ''))}</a>',
+    ].join(' · ')}</p></div>
+${button(Side.you.path.of(l), const Msg('Explore Personal', 'Explorer la section personnelle').of(l), primary: true)}
 </div></div></section>''',
     '''<section class="platform-trust"><div class="wrap">
 <h2>${_t(l, const Msg('Your records. Your control.', 'Vos données. Votre contrôle.'))}</h2>
-<ul>${const [Msg('Built in Canada, with Canadian privacy requirements in mind.', 'Conçu au Canada, en tenant compte des exigences canadiennes de confidentialité.'), Msg('Your local records are encrypted.', 'Vos dossiers locaux sont chiffrés.'), Msg('Review each product’s storage and export options.', 'Consultez les options de stockage et d’exportation de chaque produit.')].map((m) => '<li>${_icon(_check)}<span>${_t(l, m)}</span></li>').join('')}
+<ul>${const [Msg('Built in Canada, with Canadian privacy requirements in mind.', 'Conçu au Canada, en tenant compte des exigences canadiennes en matière de vie privée.'), Msg('Your local records are encrypted.', 'Vos dossiers locaux sont chiffrés.'), Msg('Review each product’s storage and export options.', 'Consultez les options de stockage et d’exportation de chaque produit.')].map((m) => '<li>${_icon(_check)}<span>${_t(l, m)}</span></li>').join('')}
 <li><a href="${Chrome.securityPath.of(l)}">${_t(l, Chrome.security)} ${_icon(_arrow)}</a></li></ul>
 </div></section>''',
     '''<section class="platform-faq" id="platform-faq"><div class="wrap">

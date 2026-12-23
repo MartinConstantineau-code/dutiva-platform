@@ -131,8 +131,8 @@ class Chrome {
 
   /// What the sharing picture (assets/social.png) shows, for its alt text.
   static const socialAlt = Msg(
-    'Dutiva: Canadian software for organizations and individuals',
-    'Dutiva : logiciels canadiens pour les organisations et les particuliers',
+    'Dutiva — Everything that matters, in good order. For organizations and individuals.',
+    'Dutiva — L’essentiel, en bon ordre. Pour les organisations et les particuliers.',
   ); // [FR self-authored]
   static const menu = Msg('Menu', 'Menu');
   static const copyright = Msg(
@@ -199,7 +199,7 @@ String renderPage(
   String navItem(Msg label, Msg to, bool current) =>
       '<li><a href="${to.of(l)}"${current ? ' aria-current="page"' : ''}>${esc(label.of(l))}</a></li>';
   final nav = [
-    navItem(const Msg('Platform', 'Plateforme'), const Msg('/#products', '/fr#products'), false),
+    navItem(const Msg('Products', 'Produits'), const Msg('/#products', '/fr#products'), false),
     navItem(const Msg('Personal', 'Personnel'), Side.you.path, page.side == Side.you),
     navItem(
       const Msg('Pricing', 'Tarifs'),
@@ -291,7 +291,6 @@ $footerTop$footerRow
 <p class="copy">${esc(Chrome.copyright.of(l))}</p>
 <p class="copy">${esc(Chrome.siteNote.of(l))}${page.minimalFooter ? ' <a href="${Chrome.privacyPath.of(l)}">${esc(Chrome.privacy.of(l))}</a>' : ''}</p>
 $footerLanguage
-${path == homePath ? '<p class="copy"><a href="${l.french ? '/fr/assistants' : '/assistants'}">${esc(const Msg('Ellis — your HR assistant', 'Ellis — votre assistant RH').of(l))}</a></p>' : ''}
 </div>
 </footer>
 </body>

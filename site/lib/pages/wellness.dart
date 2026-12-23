@@ -105,9 +105,9 @@ final wellnessPage = Page(
         Card(
           Msg('Trends, not verdicts', 'Des tendances, pas des verdicts'),
           Msg(
-            'Insights point at patterns over time. They describe what you logged — they don’t '
+            'Your trends show patterns over time. They describe what you logged — they don’t '
                 'diagnose.',
-            'Les tendances signalent des patterns dans le temps. Elles décrivent ce que vous '
+            'Vos tendances révèlent des motifs au fil du temps. Elles décrivent ce que vous '
                 'avez noté — elles ne posent pas de diagnostic.',
           ),
         ),
