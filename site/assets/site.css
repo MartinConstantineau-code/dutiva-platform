@@ -2618,7 +2618,7 @@ svg.fi {
   max-width: 1200px;
 }
 .platform-hero { padding: calc(1.3 * var(--space-xxl)) 0 var(--space-xxl); }
-.platform-audience { color: var(--signal); font-weight: 700; font-size: var(--size-body-small); margin-bottom: var(--space-md); }
+.platform-audience { color: var(--signal); font-weight: 700; font-size: var(--size-body-small); margin-bottom: var(--space-md); text-transform: uppercase; letter-spacing: .06em; }
 .platform-hero h1 { font-size: clamp(36px, 10vw, 80px); line-height: 1.055; letter-spacing: -.055em; margin-bottom: var(--space-lg); }
 .platform-hero h1 span { display: block; }
 .platform-accent { color: var(--signal); }

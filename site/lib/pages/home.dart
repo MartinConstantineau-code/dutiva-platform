@@ -144,8 +144,8 @@ const _questions = [
 Page homePage(Map<String, String> assets) => Page(
   path: const Msg('/', '/fr'),
   title: const Msg(
-    'Dutiva | Everything that matters, in good order',
-    'Dutiva | L’essentiel, en bon ordre',
+    'Dutiva | Clarity for the decisions that matter',
+    'Dutiva | La clarté pour les décisions qui comptent',
   ),
   description: const Msg(
     'Thoughtfully designed tools for organizations and individuals, built in Canada with privacy at their core: HR, communications, operations, security, wellbeing, careers, an investment journal and personal files, in English and French.',
@@ -162,9 +162,10 @@ Page homePage(Map<String, String> assets) => Page(
   }),
   body: (l) => [
     '''<section class="platform-hero"><div class="wrap">
-<h1><span>${_t(l, const Msg('Everything that matters,', 'L’essentiel,'))}</span> <span class="platform-accent">${_t(l, const Msg('in good order.', 'en bon ordre.'))}</span></h1>
-<p class="platform-lead">${_t(l, const Msg('Thoughtfully designed tools for organizations and individuals. Built in Canada, with privacy at their core.', 'Des outils soigneusement conçus pour les organisations et les particuliers. Bâtis au Canada, la vie privée au cœur de leur conception.'))}</p>
-<div class="actions">${button('#products', const Msg('Explore the products', 'Découvrir les produits').of(l), primary: true)}${button(const Msg('/plans', '/fr/forfaits').of(l), const Msg('Plans and pricing', 'Forfaits et tarifs').of(l))}</div>
+<p class="platform-audience">${_t(l, const Msg('Dutiva · Canadian technology', 'Dutiva · Technologie canadienne'))}</p>
+<h1><span>${_t(l, const Msg('Clarity for the decisions', 'La clarté pour les décisions'))}</span> <span class="platform-accent">${_t(l, const Msg('that matter', 'qui comptent'))}</span></h1>
+<p class="platform-lead">${_t(l, const Msg('When lives depend on it', 'Quand des vies en dépendent'))}</p>
+<div class="actions">${button('#products', const Msg('Begin', 'Commencer').of(l), primary: true)}${button(const Msg('/plans', '/fr/forfaits').of(l), const Msg('Plans and pricing', 'Forfaits et tarifs').of(l))}</div>
 </div></section>''',
     '''<section class="platform-views" id="products"><div class="wrap">
 <h2>${_t(l, const Msg('What Dutiva makes', 'Ce que Dutiva conçoit'))}</h2>

@@ -131,8 +131,8 @@ class Chrome {
 
   /// What the sharing picture (assets/social.png) shows, for its alt text.
   static const socialAlt = Msg(
-    'Dutiva — Everything that matters, in good order. For organizations and individuals.',
-    'Dutiva — L’essentiel, en bon ordre. Pour les organisations et les particuliers.',
+    'Dutiva — Clarity for the decisions that matter. For organizations and individuals.',
+    'Dutiva — La clarté pour les décisions qui comptent. Pour les organisations et les particuliers.',
   ); // [FR self-authored]
   static const menu = Msg('Menu', 'Menu');
   static const copyright = Msg(

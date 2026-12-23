@@ -39,16 +39,22 @@ weaknesses were of four kinds:
 
 ### Positioning (the directed change)
 
-- **Tagline:** "Everything that matters, in good order." /
-  « L'essentiel, en bon ordre. » Replaces "One record. Every function."
-  everywhere: hero, page title, social-sharing artwork (regenerated),
-  and the artwork's alt text.
-- **Supporting line:** "Thoughtfully designed tools for organizations
-  and individuals. Built in Canada, with privacy at their core." The
-  French is written as French, not translated word for word:
-  « Des outils soigneusement conçus pour les organisations et les
-  particuliers. Bâtis au Canada, la vie privée au cœur de leur
-  conception. »
+- **Tagline:** "Clarity for the decisions that matter" /
+  « La clarté pour les décisions qui comptent » — the founder's final
+  words, chosen the same evening while reviewing the implementation
+  (after the afternoon's "Everything that matters, in good order."),
+  with the "Dutiva · Canadian technology" eyebrow restored above the
+  hero. Replaces "One record. Every function." everywhere: hero, page
+  title, social-sharing artwork (regenerated), and the artwork's alt
+  text.
+- **Supporting line:** "When lives depend on it" /
+  « Quand des vies en dépendent » — again the founder's own words,
+  replacing the afternoon's descriptive sentence in the hero. The
+  factual breadth (organizations and individuals, built in Canada,
+  privacy, the product list) stays in the page's meta description,
+  where a searcher needs it.
+- **Primary call to action:** "Begin" / « Commencer » — the founder's
+  word, replacing "Explore the products".
 - **Architecture as evidence.** The store strip keeps its honest
   direction wording ("One sign-in. One store. Our goal." with access
   scoped by product) — durable either way, per the site rules. The
@@ -61,8 +67,8 @@ weaknesses were of four kinds:
   architecture vocabulary; the cards are products, named as such.
 - **Calls to action.** "Explore free plans" (misleading — the page
   shows every plan) and "See it work" (ambiguous — the anchor shows
-  cards, not anything working) became "Explore the products" and
-  "Plans and pricing", which say exactly where they go.
+  cards, not anything working) became "Begin" and
+  "Plans and pricing".
 
 ### Balance
 
