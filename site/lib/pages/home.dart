@@ -164,7 +164,7 @@ Page homePage(Map<String, String> assets) => Page(
     '''<section class="platform-hero"><div class="wrap">
 <p class="platform-audience">${_t(l, const Msg('Dutiva · Canadian technology', 'Dutiva · Technologie canadienne'))}</p>
 <h1><span>${_t(l, const Msg('Clarity for the decisions', 'La clarté pour les décisions'))}</span> <span class="platform-accent">${_t(l, const Msg('that matter', 'qui comptent'))}</span></h1>
-<p class="platform-lead">${_t(l, const Msg('When lives depend on it', 'Quand des vies en dépendent'))}</p>
+<p class="platform-lead">${_t(l, const Msg('When it matters most.', 'Quand ça compte le plus.'))}</p>
 <div class="actions">${button('#products', const Msg('Begin', 'Commencer').of(l), primary: true)}${button(const Msg('/plans', '/fr/forfaits').of(l), const Msg('Plans and pricing', 'Forfaits et tarifs').of(l))}</div>
 </div></section>''',
     '''<section class="platform-views" id="products"><div class="wrap">

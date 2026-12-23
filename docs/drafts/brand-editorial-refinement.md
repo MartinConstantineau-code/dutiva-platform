@@ -47,8 +47,8 @@ weaknesses were of four kinds:
   hero. Replaces "One record. Every function." everywhere: hero, page
   title, social-sharing artwork (regenerated), and the artwork's alt
   text.
-- **Supporting line:** "When lives depend on it" /
-  « Quand des vies en dépendent » — again the founder's own words,
+- **Supporting line:** "When it matters most." /
+  « Quand ça compte le plus. » — again the founder's own words,
   replacing the afternoon's descriptive sentence in the hero. The
   factual breadth (organizations and individuals, built in Canada,
   privacy, the product list) stays in the page's meta description,
