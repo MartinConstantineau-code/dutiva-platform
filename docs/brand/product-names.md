@@ -4,7 +4,7 @@ The official names of Dutiva's products, in English and French. Use these
 everywhere a product is named: the site, the apps, email, store listings,
 legal pages and press.
 
-Decided 2026-11-29.
+Decided 2026-11-29. Marketing amendment 2026-12-23: Novera is the approved bilingual marketing name for Invest. App strings, service address and internal identifiers retain Invest/Placements until a separate migration is approved.
 
 | English | French |
 |---|---|
@@ -12,7 +12,7 @@ Decided 2026-11-29.
 | Dutiva Careers | Dutiva Carrières |
 | Dutiva Wellness | Dutiva Mieux-être |
 | Dutiva Library | Dutiva Bibliothèque |
-| Dutiva Invest | Dutiva Placements |
+| Dutiva Novera (marketing; formerly Invest) | Dutiva Novera (marketing; auparavant Placements) |
 | Dutiva Press | Dutiva Presse |
 | Dutiva Ops | Dutiva Opérations |
 | Dutiva Sentinel | Dutiva Sentinel |
@@ -29,11 +29,10 @@ Decided 2026-11-29.
 - **HR is "Dutiva HR"**, not "Dutiva" alone, so the company and the HR
   product are never confused.
 - **Short forms** (in navigation, inside a sentence once the full name has
-  appeared): drop "Dutiva" and keep the translated word — "Placements",
+  appeared): drop "Dutiva" and keep the translated word — "Novera",
   "Opérations", "Presse", "RH". Never use the English short form in French
   text.
-- Plan names follow the product: "Invest Plus" in English, "Placements
-  Plus" in French.
+- Plan names follow the product: marketing uses "Novera Plus" in both languages. Existing in-app plan names remain until the app migration.
 
 ## Where the names live in code
 

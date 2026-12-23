@@ -4,50 +4,35 @@
 import 'dart:convert';
 
 import '../site.dart';
+import '../products.dart';
 import 'mocks.dart';
 
-/// One large door on the home page. The pictogram and chevron are SVG rather
-/// than type, keeping the site's no-emoji rule. The two doors weigh the same
-/// (the founder, 2026-11-29: equal weight to organizations and people); only
-/// their pictograms' colours tell them apart.
-String _homeDoor({
-  required Lang l,
-  required Msg label,
-  required Msg line,
-  required Msg to,
-  required String icon,
-  required String kind,
-}) =>
-    '''<li class="home-door $kind"><a href="${to.of(l)}">
-<span class="door-icon" aria-hidden="true">$icon</span>
-<span class="door-copy"><strong>${esc(label.of(l))}</strong><small>${esc(line.of(l))}</small></span>
-<svg class="door-chev" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+/// The parent-brand portfolio uses product-specific paths and status from
+/// products.dart, not a second catalogue.
+String _portfolioRow(Lang l, Product p) =>
+    '''<li class="portfolio-row"><a href="${esc(p.path.of(l))}">
+<img src="{asset:${p.mark}}" alt="" width="48" height="48">
+<div><h3>${esc(p.name.of(l))}</h3><p>${esc(p.oneLine.of(l))}</p>${productChips(l, p)}</div>
+<span aria-hidden="true" class="portfolio-arrow">→</span>
 </a></li>''';
 
-const _briefcaseIcon =
-    '<svg viewBox="0 0 24 24" width="26" height="26"><rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M4 13h16"/></svg>';
-const _heartIcon =
-    '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/></svg>';
+String _portfolioGroup(Lang l, Side side) {
+  final products = listedFor(side).where((p) => side == Side.you || !p.offeredByOrganizations);
+  return '''<div class="portfolio-group"><div class="portfolio-heading">
+<h3>${esc(side.label.of(l))}</h3><a href="${side.path.of(l)}">${esc(const Msg('Explore', 'Découvrir').of(l))}</a>
+</div><ul class="portfolio-list">${products.map((p) => _portfolioRow(l, p)).join('\n')}</ul></div>''';
+}
 
 Page homePage(Map<String, String> assets) => Page(
   path: const Msg('/', '/fr'),
-  serifTitles: true,
-  minimalFooter: true,
-  fillViewport: true,
   title: const Msg(
-    'Dutiva — Bilingual apps for work and life, made in Canada',
-    // [FR self-authored]
-    'Dutiva — Applications bilingues pour le travail et le quotidien, conçues au '
-        'Canada',
-  ),
+    'Dutiva — Clarity for the decisions that matter',
+    'Dutiva — Y voir clair dans les décisions importantes',
+  ), // [FR self-authored]
   description: const Msg(
-    'Run your organization and look after yourself: HR compliance for Canadian '
-        'employers, and private apps for wellbeing, investing, your files and your next job.',
-    // [FR self-authored]
-    'Gérez votre organisation et prenez soin de vous : conformité RH pour les employeurs '
-        'canadiens, et applications privées pour le mieux-être, les placements, vos fichiers et '
-        'votre prochain emploi.',
-  ),
+    'Dutiva builds distinct Canadian software products for people and organizations. Explore HR, communications, operations, security, wellbeing, investments, careers and files.',
+    'Dutiva conçoit des logiciels canadiens distincts pour les personnes et les organisations : RH, communications, opérations, sécurité, mieux-être, placements, carrières et fichiers.',
+  ), // [FR self-authored]
   jsonLd: (l) => jsonEncode({
     '@context': 'https://schema.org',
     '@type': 'Organization',
@@ -58,20 +43,51 @@ Page homePage(Map<String, String> assets) => Page(
     'address': {'@type': 'PostalAddress', 'addressLocality': 'Ottawa', 'addressCountry': 'CA'},
   }),
   body: (l) => [
-    '''<section class="hero hero-home">
-<div class="wrap">
-<div class="home-text">
-<h1><span>${esc(const Msg('Run your organization.', 'Gérez votre organisation.').of(l))}</span><span class="accent">${esc(const Msg('Look after yourself.', 'Prenez soin de vous.').of(l))}</span></h1>
-<p class="lead">${esc(const Msg('Canadian apps in English and French. Pick where to start.', 'Des applications canadiennes en français et en anglais. Choisissez où commencer.').of(l))}</p>
-</div>
-${mockPair(l, hrMock, wellnessMock)}
-<ul class="home-doors">
-${_homeDoor(l: l, label: const Msg('For your organization', 'Pour votre organisation'), line: const Msg('HR compliance for federal, Ontario and Québec rules, and more to come', 'Conformité RH fédérale, ontarienne et québécoise, et plus à venir'), to: Side.organizations.path, icon: _briefcaseIcon, kind: 'org')}
-${_homeDoor(l: l, label: const Msg('For you', 'Pour vous'), line: const Msg('Private apps for your health, money, career and files', 'Des applications privées pour votre santé, votre argent, votre carrière et vos fichiers'), to: Side.you.path, icon: _heartIcon, kind: 'you')}
-</ul>
-
-</div>
-</section>''', // [FR self-authored]
+    '''<section class="hero hero-split editorial-home"><div class="wrap"><div class="hero-grid">
+<div class="hero-text">
+<p class="eyebrow">${esc(const Msg('Dutiva · Canadian technology', 'Dutiva · Technologie canadienne').of(l))}</p>
+<h1>${esc(const Msg('Clarity for the decisions that matter', 'Y voir clair dans les décisions importantes').of(l))}</h1>
+<p class="lead">${esc(const Msg('Thoughtfully built software for people and organizations. Independent products, one commitment to clear, informed decisions.', 'Des logiciels conçus pour les personnes et les organisations. Des produits indépendants, un engagement envers les décisions éclairées.').of(l))}</p>
+<div class="actions">${button('#products', const Msg('Explore our products', 'Découvrir nos produits').of(l), primary: true)}${button(hr.path.of(l), const Msg('Discover Dutiva HR', 'Découvrir Dutiva RH').of(l))}</div>
+</div><div class="featured-preview">
+<a class="showcase-label" href="${hr.path.of(l)}">${esc(const Msg('Featured product', 'Produit en vedette').of(l))} · <strong>${esc(hr.name.of(l))}</strong></a>
+${mockSvg(l, hrMock)}
+</div></div></div></section>''',
+    '''<section class="band portfolio-band" id="products"><div class="wrap">
+<div class="portfolio-intro"><div><p class="eyebrow">${esc(const Msg('The Dutiva ecosystem', 'L’écosystème Dutiva').of(l))}</p>
+<h2>${esc(const Msg('Different needs. One standard.', 'Des besoins différents. Une même exigence.').of(l))}</h2></div>
+<p>${esc(const Msg('Purpose-built products with distinct identities, designed in Canada.', 'Des produits spécialisés aux identités distinctes, conçus au Canada.').of(l))}</p></div>
+<div class="portfolio-grid">${_portfolioGroup(l, Side.organizations)}${_portfolioGroup(l, Side.you)}</div>
+</div></section>''',
+    section(
+      l,
+      const Msg(
+        'Technology should make life more understandable',
+        'La technologie devrait rendre la vie plus compréhensible',
+      ),
+      cards(l, const [
+            Card(
+              Msg('Designed for real needs', 'Conçu pour des besoins réels'),
+              Msg('A distinct tool for each purpose.', 'Un outil distinct pour chaque usage.'),
+            ),
+            Card(
+              Msg('Separate product boundaries', 'Des limites de produits distinctes'),
+              Msg(
+                'Each product has its own scope and access.',
+                'Chaque produit a sa propre portée et ses propres accès.',
+              ),
+            ),
+            Card(
+              Msg('English and Québec French', 'Anglais et français québécois'),
+              Msg(
+                'Two languages, considered from the start.',
+                'Deux langues, prises en compte dès le départ.',
+              ),
+            ),
+          ]) +
+          '<div class="actions">${button(Chrome.aboutPath.of(l), const Msg('About Dutiva', 'À propos de Dutiva').of(l))}</div>',
+      tint: true,
+    ), // [FR self-authored]
   ].join('\n'),
 );
 

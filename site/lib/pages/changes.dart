@@ -45,6 +45,15 @@ String longDay(String iso, Lang l) {
 /// Newest first. Add to the top; never rewrite an entry once published.
 const changes = [
   _Change(
+    '2026-12-23',
+    [],
+    Msg('A new Dutiva product website', 'Un nouveau site pour les produits Dutiva'),
+    Msg(
+      'The company’s website introduces every product on its own page, with clearer navigation and illustrative previews. Detailed plan comparisons remain available. The Invest marketing name is now Novera; its app entry stays the same.',
+      'Le site de l’entreprise présente chaque produit sur sa propre page, avec une navigation plus claire et des aperçus illustratifs. Les comparaisons détaillées des forfaits restent accessibles. Le nom commercial d’Invest devient Novera; son accès à l’application reste inchangé.',
+    ),
+  ), // [FR self-authored]
+  _Change(
     '2026-12-06',
     [hr],
     Msg('Hart is now Ellis', 'Hart devient Ellis'),

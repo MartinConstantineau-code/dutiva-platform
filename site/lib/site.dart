@@ -201,6 +201,7 @@ String renderPage(
   String navItem(Msg label, Msg to, bool current) =>
       '<li><a href="${to.of(l)}"${current ? ' aria-current="page"' : ''}>${esc(label.of(l))}</a></li>';
   final nav = [
+    navItem(Chrome.products, const Msg('/#products', '/fr#products'), false),
     for (final s in Side.values) navItem(s.label, s.path, page.side == s),
     navItem(Chrome.help, Chrome.helpPath, path == Chrome.helpPath.of(l)),
     navItem(Chrome.about, Chrome.aboutPath, path == Chrome.aboutPath.of(l)),
