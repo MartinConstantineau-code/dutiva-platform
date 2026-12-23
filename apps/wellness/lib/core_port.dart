@@ -79,6 +79,7 @@ abstract interface class CorePort {
   /// Which parts of the journey Mira may read (S7).
   Future<JourneyPrivacy> journeyPrivacy();
   Future<void> setJourneyPrivacy(String part, bool allowed);
+  Future<String?> journeySyncError(String part);
   Future<bool> cloudAiConsent();
   Future<void> setCloudAiConsent(bool on);
   Future<String> exportData();
@@ -652,6 +653,8 @@ class RustCore implements CorePort {
   @override
   Future<void> setJourneyPrivacy(String part, bool allowed) =>
       _core.setJourneyPrivacy(part_: part, allowed: allowed);
+  @override
+  Future<String?> journeySyncError(String part) => _core.journeySyncError(part_: part);
   @override
   Future<String> assistantBrain() => _core.assistantBrain();
   @override

@@ -135,6 +135,10 @@ class Vault extends ChangeNotifier {
     patterns: true,
   );
 
+  /// The server refusal currently held for each conflicted journey part,
+  /// keyed by part. Transport state, never member-facing copy itself.
+  Map<String, String> journeySyncErrors = const {};
+
   /// Opens or closes one part of the journey to Mira; the count and the
   /// switches reload with it.
   Future<void> setJourneyPrivacy(String part, bool allowed) =>
@@ -477,6 +481,12 @@ class Vault extends ChangeNotifier {
     record = await _core.recordItems();
     sharedCount = await _core.sharedWithMiraCount();
     journeyPrivacy = await _core.journeyPrivacy();
+    final journeyErrors = <String, String>{};
+    for (final part in const ['mood_chart', 'milestones', 'journal', 'patterns']) {
+      final error = await _core.journeySyncError(part);
+      if (error != null) journeyErrors[part] = error;
+    }
+    journeySyncErrors = journeyErrors;
     await _readAgent();
     notifyListeners();
   }

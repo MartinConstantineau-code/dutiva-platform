@@ -1127,8 +1127,14 @@ class FakeCore implements CorePort {
   );
   final List<String> _patternsWithdrawn = [];
 
+  /// Test-controlled transport state for journey-consent conflicts.
+  final Map<String, String> journeySyncErrors = {};
+
   @override
   Future<JourneyPrivacy> journeyPrivacy() async => journeyPrivacyState;
+
+  @override
+  Future<String?> journeySyncError(String part) async => journeySyncErrors[part];
 
   @override
   Future<void> setJourneyPrivacy(String part, bool allowed) async {

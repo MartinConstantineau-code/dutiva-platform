@@ -10385,6 +10385,31 @@ mod tests {
 
     #[cfg(feature = "journal")]
     #[test]
+    fn a_conflicted_journey_switch_exposes_its_transport_state() {
+        let fake = Fake::new();
+        let (_phone, laptop) = conflicted_journey_switch(&fake);
+        assert_eq!(
+            laptop.wellness().journey_sync_error("mood_chart").unwrap(),
+            Some("sync_conflict".to_owned())
+        );
+        assert_eq!(
+            laptop.wellness().journey_sync_error("journal").unwrap(),
+            None
+        );
+        assert!(laptop.wellness().journey_sync_error("everything").is_err());
+
+        laptop
+            .wellness()
+            .journey_use_server_part("mood_chart")
+            .unwrap();
+        assert_eq!(
+            laptop.wellness().journey_sync_error("mood_chart").unwrap(),
+            None
+        );
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
     fn a_conflicted_journey_switch_keeps_the_authoritative_choice_for_resolution() {
         let fake = Fake::new();
         let (_phone, laptop) = conflicted_journey_switch(&fake);

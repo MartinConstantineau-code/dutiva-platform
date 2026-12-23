@@ -18304,7 +18304,14 @@ impl WellnessCore {
         Ok(self.0.set_journey_privacy(&part, allowed)?)
     }
 
-    /// Accepts the authoritative journey-consent choice last read after a conflict.
+    /// The server refusal currently held for one journey-consent part.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` when the part is unknown or the product has no journey.
+    pub fn journey_sync_error(&self, part: String) -> Result<Option<String>> {
+        Ok(self.0.journey_sync_error(&part)?)
+    }
+
     /// Device-local reconciliation; its privacy consequences follow the same rules as a switch.
     ///
     /// # Errors

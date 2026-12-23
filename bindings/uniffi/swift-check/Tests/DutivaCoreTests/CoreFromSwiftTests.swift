@@ -184,6 +184,7 @@ import Testing
         #expect(try wellness.miraThreads().isEmpty)
         #expect(throws: DutivaError.InvalidMessage) { try wellness.miraFeedback(messageId: "m1", signal: "love") }
         #expect(try wellness.hideBots() == false)
+        #expect(try wellness.journeySyncError(part: "mood_chart") == nil)
         let walk = try wellness.addHabit(name: "Walk")
         try wellness.setHabitDone(id: walk, day: "2026-11-11", done: true)
         #expect(try wellness.habits(day: "2026-11-11").first?.done == true)

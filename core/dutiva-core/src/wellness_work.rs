@@ -309,6 +309,11 @@ impl WellnessCoreRef<'_> {
     }
 
     #[cfg(feature = "journal")]
+    pub(crate) fn journey_sync_error(&self, part: &str) -> Result<Option<String>> {
+        self.core.journey_sync_error(part)
+    }
+
+    #[cfg(feature = "journal")]
     pub(crate) fn journey_use_server_part(&self, part: &str) -> Result<()> {
         self.core.journey_use_server_part(part)
     }

@@ -360,6 +360,20 @@ impl Store {
         Ok(state.is_none_or(|(synced, error)| synced == 1 && error.is_none()))
     }
 
+    /// The server refusal currently held for one journey-consent part.
+    /// This is transport state, never member-facing copy.
+    pub(crate) fn journey_sync_error(&self, part: &str) -> Result<Option<String>> {
+        Ok(self
+            .conn
+            .query_row(
+                "SELECT error FROM journey_privacy WHERE part = ?1",
+                [part],
+                |r| r.get(0),
+            )
+            .optional()?
+            .flatten())
+    }
+
     /// Marks one revision admitted, or keeps its server refusal without
     /// presenting it as success. A later member choice stays held instead.
     pub(crate) fn journey_part_result(
@@ -736,6 +750,20 @@ impl Core {
     pub(crate) fn journey_privacy(&self) -> Result<JourneyPrivacy> {
         wellness(self)?;
         self.db().journey_privacy()
+    }
+
+    /// The server refusal currently held for one journey-consent part.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] for an unknown part or a product
+    /// without the journey; any store failure.
+    #[cfg(feature = "journal")]
+    pub(crate) fn journey_sync_error(&self, part: &str) -> Result<Option<String>> {
+        wellness(self)?;
+        if !JOURNEY_PARTS.contains(&part) {
+            return Err(CoreError::InvalidCheckin);
+        }
+        self.db().journey_sync_error(part)
     }
 
     #[cfg(feature = "journal")]

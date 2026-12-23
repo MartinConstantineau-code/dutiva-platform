@@ -47,6 +47,7 @@ class CoreFromKotlinTest {
             assertEquals(6, all.size)
             assertEquals(1, all.count { !it.confirmed })
             assertEquals(1, core.memoriesDueForReview().size)
+            assertNull(core.journeySyncError("mood_chart"))
             assertFailsWith<DutivaException.SignedOut> { core.sync() }
         }
     }

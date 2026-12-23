@@ -122,6 +122,21 @@ abstract final class WellnessData {
     'Mira reads only the parts you leave open. Each part has its own switch. Turning one off hides that part from Mira; turning it back on shares what you’d shared before.',
     'Mira ne lit que les parties que vous laissez ouvertes. Chaque partie a son propre interrupteur. En fermer une la cache à Mira; la rouvrir partage de nouveau ce que vous aviez partagé.',
   ); // [FR self-authored]
+  /// Sync state under a journey switch. A conflict is stated without a
+  /// resolution action: the resolution choice is a separate product decision.
+  /// [FR self-authored]
+  static const journeySyncPending = Msg(
+    'Waiting to sync',
+    'En attente de synchronisation',
+  ); // [FR self-authored]
+  static const journeySyncConflict = Msg(
+    'Dutiva has a newer choice for this part of your journey. The choice here was not erased.',
+    'Dutiva a un choix plus récent pour cette partie de votre cheminement. Le choix présent ici n’a pas été effacé.',
+  ); // [FR self-authored]
+  static const journeySyncRefused = Msg(
+    'Dutiva didn’t accept this choice. The choice here was not erased.',
+    'Dutiva n’a pas accepté ce choix. Le choix présent ici n’a pas été effacé.',
+  ); // [FR self-authored]
   static const journeyMoodChart = Msg('Mood chart', 'Graphique d’humeur'); // [FR self-authored]
   static const journeyMoodChartHint = Msg(
     'Your check-ins across twelve weeks — the moods and notes Mira may read.',

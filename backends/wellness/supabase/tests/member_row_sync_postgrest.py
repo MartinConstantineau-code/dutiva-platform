@@ -4537,6 +4537,35 @@ create trigger test_tombstone_sync_pause
                         + f" state={journey_conflict_state}"
                     )
 
+                    visible_journey = run_core_example(
+                        delta_db, "journey-sync-error", gateway_port, "mood_chart"
+                    )
+                    if visible_journey.get("sync_error") != "sync_conflict":
+                        raise RuntimeError(
+                            "journey consent conflict visibility was not exposed by the real core: "
+                            f"{visible_journey!r}"
+                        )
+                    clean_journey = run_core_example(
+                        delta_db, "journey-sync-error", gateway_port, "journal"
+                    )
+                    if clean_journey.get("sync_error") is not None:
+                        raise RuntimeError(
+                            "an independently admitted journey consent choice was misreported as conflicted: "
+                            f"{clean_journey!r}"
+                        )
+                    print(
+                        "wellness core journey consent conflict-visibility probe: "
+                        + json.dumps(
+                            {
+                                "part": "mood_chart",
+                                "sync_error": "sync_conflict",
+                                "independent_journal_clean": True,
+                            },
+                            sort_keys=True,
+                        )
+                        + f" state={journey_conflict_state}"
+                    )
+
                     use_journey = run_core_example(
                         delta_db, "journey-use-server", gateway_port, "mood_chart"
                     )
@@ -4615,7 +4644,7 @@ create trigger test_tombstone_sync_pause
                 "clock-skew evidence, the real public Wellness core upsert/delete round trip, "
                 "and multi-device convergence. It also proves same-row conflict preservation for journal, record, guide, habit, habit-tick, check-in and journey-consent rows, "
                 "plus explicit journal, record, guide and journey-consent conflict-resolution reconciliation "
-                "and exact public record and guide conflict visibility"
+                "and exact public record, guide and journey-consent conflict visibility"
             )
         finally:
             docker("rm", "-f", rest_name, check=False)

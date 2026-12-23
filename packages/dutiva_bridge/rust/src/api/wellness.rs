@@ -2815,6 +2815,11 @@ impl WellnessCore {
     pub fn set_journey_privacy(&self, part: String, allowed: bool) -> Result<(), Failure> {
         Ok(self.0.set_journey_privacy(&part, allowed)?)
     }
+    /// The server refusal currently held for one journey-consent part.
+    #[cfg(feature = "wellness")]
+    pub fn journey_sync_error(&self, part: String) -> Result<Option<String>, Failure> {
+        Ok(self.0.journey_sync_error(&part)?)
+    }
     /// Accepts the authoritative journey-consent choice last read after a conflict.
     #[cfg(feature = "wellness")]
     pub fn journey_use_server_part(&self, part: String) -> Result<(), Failure> {

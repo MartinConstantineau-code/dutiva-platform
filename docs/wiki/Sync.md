@@ -700,7 +700,9 @@ withdrawal or sharing consequences run as for an explicit switch.
 `journey_keep_local_part` deliberately rebases the conflicted local choice
 over the exact authoritative revision last read with a new operation UUID.
 Further changes to a still-conflicted part stay marked rather than silently
-repairing the base. Legacy direct member-row writes still
+repairing the base. `journey_sync_error` exposes the durable transport code so
+the Wellness app can state the conflict bilingually without inventing the
+member-facing resolution UX. Legacy direct member-row writes still
 maintain the per-part synchronization state during client cutover, but
 they cannot supply bases and therefore cannot provide compare-write
 safety.

@@ -716,6 +716,17 @@ fn journey_write_mode(
     Ok(())
 }
 
+fn journey_error_mode(core: &WellnessCore, part: &str) -> Result<(), Box<dyn Error>> {
+    println!(
+        "{}",
+        serde_json::json!({
+            "journey_part": part,
+            "sync_error": core.journey_sync_error(part)?,
+        })
+    );
+    Ok(())
+}
+
 fn journey_resolution_mode(
     core: &WellnessCore,
     mode: &str,
@@ -878,6 +889,10 @@ fn main() -> Result<(), Box<dyn Error>> {
             let part = args.next().ok_or("journey part missing")?;
             let allowed = args.next().ok_or("journey value missing")? == "true";
             journey_write_mode(&core, &email, &part, allowed, true)?;
+        }
+        "journey-sync-error" => {
+            let part = args.next().ok_or("journey part missing")?;
+            journey_error_mode(&core, &part)?;
         }
         "journey-use-server" | "journey-keep-local" => {
             let part = args.next().ok_or("journey part missing")?;

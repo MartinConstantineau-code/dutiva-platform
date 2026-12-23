@@ -64,7 +64,7 @@ void main() {
     expect(files['guide'], hasLength(151)); // guide.ts (starters included) and footer_care; guide sync states add the pending, refused and conflict explanations
     expect(files['practice'], hasLength(166)); // portal.ts: arrival, pauses, exercises, paths, library, knowledge; S5 adds the paths card's worded forms; S6 adds box breathing
     expect(files['community'], hasLength(148)); // community.ts (the rules, one literal since 2026-12-01; ADR-0007 adds the adult declaration)
-    expect(files['record'], hasLength(50)); // portal.ts, Your record; S5 adds the shared line's worded form; S7 adds who can see your journey; record sync states add the pending, refused and conflict explanations
+    expect(files['record'], hasLength(53)); // portal.ts, Your record; S5 adds the shared line's worded form; S7 adds who can see your journey; record and journey sync states add the pending, refused and conflict explanations
     expect(files['reminders'], hasLength(16)); // portal.ts, reminders on You
     // S3b: the twelve-week mood chart and its four named seasons.
     // S3d: the day row's record label.

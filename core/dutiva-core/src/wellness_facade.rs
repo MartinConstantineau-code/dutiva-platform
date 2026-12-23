@@ -1162,6 +1162,8 @@ delegate! {
     pub fn stop_sharing_everything(&self) -> Result<u32>;
     pub fn journey_privacy(&self) -> Result<JourneyPrivacy>;
     pub fn set_journey_privacy(&self, part: &str, allowed: bool) -> Result<()>;
+    /// The server refusal currently held for one journey-consent part; transport state, not copy.
+    pub fn journey_sync_error(&self, part: &str) -> Result<Option<String>>;
     /// Accepts the authoritative journey-consent choice last read after a compare-write conflict.
     /// Device-local reconciliation; its privacy consequences follow the same rules as a switch.
     pub fn journey_use_server_part(&self, part: &str) -> Result<()>;

@@ -19453,7 +19453,14 @@ public protocol WellnessCoreProtocol: AnyObject, Sendable {
     func journeyPrivacy() throws  -> JourneyPrivacy
     
     /**
-     * Accepts the authoritative journey-consent choice last read after a conflict.
+     * The server refusal currently held for one journey-consent part.
+     *
+     * # Errors
+     * `InvalidCheckin` when the part is unknown or the product has no journey.
+     */
+    func journeySyncError(part: String) throws  -> String?
+
+    /**
      * Device-local reconciliation; its privacy consequences follow the same rules as a switch.
      *
      * # Errors
@@ -21836,7 +21843,22 @@ open func journeyPrivacy()throws  -> JourneyPrivacy  {
 }
     
     /**
-     * Accepts the authoritative journey-consent choice last read after a conflict.
+     * The server refusal currently held for one journey-consent part.
+     *
+     * # Errors
+     * `InvalidCheckin` when the part is unknown or the product has no journey.
+     */
+open func journeySyncError(part: String)throws  -> String?  {
+    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_wellnesscore_journey_sync_error(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(part),uniffiCallStatus
+    )
+})
+}
+
+    /**
      * Device-local reconciliation; its privacy consequences follow the same rules as a switch.
      *
      * # Errors
@@ -84535,7 +84557,10 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_journey_privacy() != 57162) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_journey_use_server_part() != 17605) {
+    if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_journey_sync_error() != 61246) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_journey_use_server_part() != 51477) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_keep_carried() != 37503) {

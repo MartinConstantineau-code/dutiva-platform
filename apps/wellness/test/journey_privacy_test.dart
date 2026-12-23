@@ -168,6 +168,36 @@ void main() {
     expect(await switchValue(tester, 'patterns'), isFalse);
   });
 
+  testWidgets('a conflicted journey choice is visible without erasing the local choice', (
+    tester,
+  ) async {
+    final core = await sharedCore();
+    await core.setJourneyPrivacy('mood_chart', false);
+    core.journeySyncErrors['mood_chart'] = 'sync_conflict';
+    await pumpApp(tester, core: core);
+    await openYourData(tester);
+
+    final row = find.byKey(const ValueKey('journey-privacy-mood_chart'));
+    await scrollTo(tester, row);
+    expect(find.byKey(const ValueKey('journey-privacy-sync-mood_chart')), findsOneWidget);
+    expect(find.text(WellnessData.journeySyncConflict.en), findsOneWidget);
+    expect(await switchValue(tester, 'mood_chart'), isFalse);
+  });
+
+  testWidgets('a conflicted journey choice is visible in French', (tester) async {
+    final core = await sharedCore();
+    await core.setJourneyPrivacy('journal', false);
+    core.journeySyncErrors['journal'] = 'sync_conflict';
+    await pumpApp(tester, core: core, language: 'fr');
+    await openYourData(tester, french: true);
+
+    final row = find.byKey(const ValueKey('journey-privacy-journal'));
+    await scrollTo(tester, row);
+    expect(find.byKey(const ValueKey('journey-privacy-sync-journal')), findsOneWidget);
+    expect(find.text(WellnessData.journeySyncConflict.fr), findsOneWidget);
+    expect(await switchValue(tester, 'journal'), isFalse);
+  });
+
   testWidgets('the card in Story sits with the chart and the milestones', (tester) async {
     await pumpApp(tester, core: await sharedCore());
     await goTo(tester, S.placeStory);

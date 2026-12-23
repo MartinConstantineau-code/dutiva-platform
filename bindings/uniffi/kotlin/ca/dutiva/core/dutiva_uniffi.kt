@@ -2689,6 +2689,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_journey_privacy(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_journey_sync_error(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_journey_use_server_part(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_keep_carried(
@@ -4972,6 +4974,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_journey_keep_local_part(`ptr`: Long,`part`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_journey_privacy(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_journey_sync_error(`ptr`: Long,`part`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_journey_use_server_part(`ptr`: Long,`part`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
@@ -8351,7 +8355,10 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_journey_privacy() and 0xFFFF) != 57162) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_journey_use_server_part() and 0xFFFF) != 17605) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_journey_sync_error() and 0xFFFF) != 61246) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_journey_use_server_part() and 0xFFFF) != 51477) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_keep_carried() and 0xFFFF) != 37503) {
@@ -34241,7 +34248,14 @@ public interface WellnessCoreInterface {
     fun `journeyPrivacy`(): JourneyPrivacy
     
     /**
-     * Accepts the authoritative journey-consent choice last read after a conflict.
+     * The server refusal currently held for one journey-consent part.
+     *
+     * # Errors
+     * `InvalidCheckin` when the part is unknown or the product has no journey.
+     */
+    fun `journeySyncError`(`part`: kotlin.String): kotlin.String?
+
+    /**
      * Device-local reconciliation; its privacy consequences follow the same rules as a switch.
      *
      * # Errors
@@ -37038,7 +37052,27 @@ open class WellnessCore: Disposable, AutoCloseable, WellnessCoreInterface
 
     
     /**
-     * Accepts the authoritative journey-consent choice last read after a conflict.
+     * The server refusal currently held for one journey-consent part.
+     *
+     * # Errors
+     * `InvalidCheckin` when the part is unknown or the product has no journey.
+     */
+    @Throws(DutivaException::class)override fun `journeySyncError`(`part`: kotlin.String): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_wellnesscore_journey_sync_error(
+        it,
+
+        FfiConverterString.lower(`part`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
      * Device-local reconciliation; its privacy consequences follow the same rules as a switch.
      *
      * # Errors

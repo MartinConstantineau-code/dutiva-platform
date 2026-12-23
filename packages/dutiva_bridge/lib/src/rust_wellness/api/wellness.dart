@@ -348,6 +348,9 @@ abstract class WellnessCore implements RustOpaqueInterface {
   /// Which parts of the journey Mira may read (S7).
   Future<JourneyPrivacy> journeyPrivacy();
 
+  /// The server refusal currently held for one journey-consent part.
+  Future<String?> journeySyncError({required String part_});
+
   /// Accepts the authoritative journey-consent choice last read after a conflict.
   Future<void> journeyUseServerPart({required String part_});
 
