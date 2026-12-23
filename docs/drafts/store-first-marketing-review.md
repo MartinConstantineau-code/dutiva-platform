@@ -16,25 +16,25 @@ The first impression is one record system, not HR or a collection of apps. Indiv
 
 ## Wireframe
 
-1. Compact header, Dutiva wordmark, Views, Personal, Pricing and FAQ; language switch.
-2. Text-only hero, exact tagline and subheading, explicit audience line. Two CTAs: Start free and See it work. No screenshot, video, delayed animation or HR-first content.
-3. Six equally sized cards in a single desktop row, 3-column tablet grid and 2-column phone grid; each has an icon, name, single sentence and direct link. One store/access strip beneath them.
+1. Compact header, existing Dutiva brand mark, Platform, Personal, Pricing and FAQ; language and theme controls.
+2. Text-only hero, exact tagline set on two lines (forest-green emphasis on the second), exact subheading, explicit audience line. Two CTAs: Start free and See it work. No screenshot, video, delayed animation or HR-first content.
+3. Six equally sized cards in a single desktop row, 3-column tablet grid and 2-column phone grid; each has an icon, name, single sentence and direct link. One store/access strip beneath them, with a short rule from each card on wide screens to express the shared store.
 4. Three peer durability blocks: statutory provenance, English and Québec French output, local-first device records and optional sync.
-5. Personal: one prominent section, a short private-scope statement and direct navigation. No extra personal feature grid on the landing page.
+5. Personal: one prominent forest-green section, a short private-scope statement and direct navigation. No extra personal feature grid on the landing page.
 6. Trust: three concise lines; footer contains proposed free-first pricing, FAQ, privacy/AI disclosure, and Ellis mention once per locale.
 
-Typography: one sans-serif stack, regular and bold. Neutral canvas and one green accent. The prototype has its own standalone CSS; implementation must map it to the actual design tokens, existing brand assets and both themes. French is self-authored review copy.
+Typography: Manrope, regular and bold, embedded with its OFL notice and French glyphs. Use the existing Dutiva mark and shared brand token colours: light cream, navy ink, forest green; the dark palette uses the shared moss/parchment tones. The stand-alone prototype supports a theme switch and an initial system preference. Card geometry, link affordances and typography are consistent across views. Implement it using generated design tokens and the established brand assets, not hardcoded production colours. French is self-authored review copy.
 
 ## Cards and current destinations
 
 | View | Icon | Copy |
 |---|---|---|
-| HR | Document | Employment compliance grounded in ESA, LNT and CLC. |
-| Press | Megaphone | Plan campaigns, draft releases and track media coverage. |
-| Core | Records grid | Manage contacts, finance and governance records. |
-| Sentinel | Shield | Register assets and schedule compliance checks. |
-| Wellness | Heart | Keep employee journals private from employers. |
-| Careers | Briefcase | Organizations post roles; candidates apply. |
+| HR | Document | Draft employment documents with ESA, LNT and CLC citations. |
+| Press | Megaphone | Plan campaigns, draft releases and track coverage. |
+| Core | Records grid | Keep contacts, finances and governance records together. |
+| Sentinel | Shield | Register assets, schedule checks and document findings. |
+| Wellness | Heart | Private wellbeing journals. No employer access. |
+| Careers | Briefcase | Publish roles. Find work. Apply. |
 
 Current destinations remain accessible: HR, Press, Ops (target Core), Sentinel, Wellness, Careers and the current For You page. Personal will retain access to Novera, Library, Wellness and Careers. Naming changes and route redirects require approval.
 
@@ -44,7 +44,7 @@ The prototype includes five FAQ entries: what Dutiva is, individual usage, emplo
 
 Meta title: Dutiva | Local-first Canadian operations and personal records
 
-Meta description: Local-first records for Canadian organizations and individuals. Six connected business views and a private personal space.
+Meta description: Dutiva connects business operations and personal records in one local-first platform. Canadian compliance built in.
 
 The prototype intentionally includes noindex. Remove only when the release gates are satisfied.
 
@@ -60,6 +60,6 @@ Follow-up implementation must use one shared pricing template, a dedicated Engli
 - Validate data authorization, employer-blindness and individual export on every supported platform; prove offline core operation, optional synchronization, and the actual reconciliation protocol.
 - Verify provenance coverage for compliance documents, not unrelated personal records. Verify dual-language generated output. Review privacy-law language with evidence; technical design alone cannot establish legal compliance.
 - Keep current sign-in, plan status, data boundaries, and product readiness accurately stated until those gates pass. The prototype is not a sign-in flow; Start free demonstrates navigation to the draft pricing area. Links marked as current point to the current marketing pages, not the target system.
-- Test desktop, mobile, keyboard, both languages, light and dark, and actual navigation in the integrated marketing site. Static HTML structure and local/known-route links were checked; JavaScript syntax checked. Browser rendering was unavailable in this environment, so visual verification remains open.
+- Test desktop, mobile, keyboard, both languages, light and dark, and actual navigation in the integrated marketing site. Static HTML structure, local/known-route links, JavaScript syntax, both font subsets' visible glyph coverage and palette text contrast were checked. Main contrast pairs exceed 4.5:1. Narrow headline widths were measured; the French headline may naturally wrap at 320 px. Browser rendering was unavailable in this environment, so visual verification remains open.
 
 No production page, plan table, authorization rule, route or backend is changed by this design-only draft.
