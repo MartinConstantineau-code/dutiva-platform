@@ -51,10 +51,6 @@ pub const CAREERS_TOOLS: [&str; 4] = [
     "interview-prep",
 ];
 
-/// Rows per export request: the server's usual ceiling, so a full page
-/// means there may be more.
-const EXPORT_PAGE: usize = 1000;
-
 /// The agent's settings.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CareersAgentSettings {
@@ -286,19 +282,14 @@ fn export_page_rows(
     filter: &str,
     order: &str,
 ) -> Result<Value> {
-    let mut all = Vec::new();
-    loop {
-        let path = format!(
-            "/rest/v1/{table}?select=*&{filter}{order}&limit={EXPORT_PAGE}&offset={}",
-            all.len()
-        );
-        let page = core.careers_read(session, &path)?;
-        let n = page.len();
-        all.extend(page);
-        if n < EXPORT_PAGE {
-            return Ok(Value::Array(all));
-        }
-    }
+    let path = format!("/rest/v1/{table}?select=*&{filter}{order}");
+    let rows = if order.is_empty() {
+        // Owner-unique singleton rows need only one read.
+        core.careers_read(session, &path)?
+    } else {
+        core.careers_read_all(session, &path)?
+    };
+    Ok(Value::Array(rows))
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations

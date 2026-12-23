@@ -1250,19 +1250,38 @@ impl CareersCoreRef<'_> {
         Ok(rows.as_array().cloned().unwrap_or_default())
     }
 
-    /// Reads every row of a stably ordered query, one page at a time.
+    /// Reads every row of an id-ordered query. Only an empty keyset page proves
+    /// completion: the server may cap one response below the requested size.
     pub(crate) fn careers_read_all(&self, session: &mut Session, path: &str) -> Result<Vec<Value>> {
         let mut all = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut after = String::new();
         loop {
-            let page = self.careers_read(
-                session,
-                &format!("{path}&limit={SYNC_PAGE}&offset={}", all.len()),
-            )?;
-            let n = page.len();
-            all.extend(page);
-            if n < SYNC_PAGE {
+            let keyset = if after.is_empty() {
+                String::new()
+            } else {
+                format!("&id=gt.{after}")
+            };
+            let page = self.careers_read(session, &format!("{path}&limit={SYNC_PAGE}{keyset}"))?;
+            if page.is_empty() {
                 return Ok(all);
             }
+            let mut next = None;
+            for row in page {
+                let id = row
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+                if id.is_empty() || !id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-') {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                if !seen.insert(id.to_owned()) {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                next = Some(id.to_owned());
+                all.push(row);
+            }
+            after = next.ok_or_else(|| CoreError::Server("bad_response".into()))?;
         }
     }
 
@@ -1355,7 +1374,7 @@ impl CareersCoreRef<'_> {
                 &format!(
                     "/rest/v1/{}?select=id,candidate_id,job_posting_id,status,cover_letter,\
                      submitted_resume,applied_at,sync_revision,updated_at&candidate_id=eq.{profile}\
-                     &order=applied_at.desc,id.desc",
+                     &order=id.asc",
                     Kind::Application.table()
                 ),
             )?,
@@ -1368,7 +1387,7 @@ impl CareersCoreRef<'_> {
                 "/rest/v1/{}?select=id,slug,organization_name,title,department,location,type,\
                  description,requirements,responsibilities,benefits,salary_min::text,\
                  salary_max::text,salary_period,employer_blurb,status,posted_date,closing_date\
-                 &order=posted_date.desc.nullslast,id.desc",
+                 &order=id.asc",
                 Kind::Posting.table()
             ),
         )?;
@@ -1395,7 +1414,7 @@ impl CareersCoreRef<'_> {
                 "/rest/v1/{}?select=id,discovered_job_id,status,tailored_resume,cover_letter,\
                  match_score,channel,submitted_at,response,error,sync_revision,created_at,\
                  candidate_discovered_jobs(company,title,location,url,apply_url,source)\
-                 &order=created_at.desc,id.desc",
+                 &order=id.asc",
                 Kind::AgentApplication.table()
             ),
         )?;
@@ -1622,18 +1641,19 @@ mod tests {
                 .unwrap()
                 .to_owned();
             let rows = s.tables.get(&table).cloned().unwrap_or_default();
-            let offset = param(path, "offset")
-                .and_then(|n| n.parse::<usize>().ok())
-                .unwrap_or(0);
             let limit = param(path, "limit")
                 .and_then(|n| n.parse::<usize>().ok())
                 .unwrap_or(usize::MAX);
+            let keyset = path
+                .split('&')
+                .find_map(|p| p.strip_prefix("id=gt."))
+                .unwrap_or_default();
             Ok(Value::Array(
                 rows.into_values()
                     .filter(|r| param(path, "user_id").is_none_or(|u| r["user_id"] == u))
                     .filter(|r| param(path, "candidate_id").is_none_or(|c| r["candidate_id"] == c))
-                    .skip(offset)
-                    .take(limit)
+                    .filter(|r| keyset.is_empty() || r["id"].as_str().unwrap_or_default() > keyset)
+                    .take(limit.min(500))
                     .collect(),
             ))
         }
@@ -1921,6 +1941,101 @@ mod tests {
                    "posted_date": "2026-11-01T00:00:00Z",
                    "closing_date": "2026-11-10T00:00:00Z"}),
         );
+    }
+
+    #[test]
+    fn capped_postings_sync_every_row() {
+        let fake = Fake::default();
+        {
+            let mut s = fake.0.lock().unwrap();
+            let rows = s.tables.entry("public_job_postings".into()).or_default();
+            for index in 0..1001 {
+                let id = format!("p{index:04}");
+                rows.insert(
+                    id.clone(),
+                    json!({"id": id, "title": format!("Posting {index}"), "organization_name": "Maple",
+                           "location": "Ottawa, ON", "type": "Full-time", "status": "active",
+                           "posted_date": "2026-11-20T00:00:00Z", "closing_date": null}),
+                );
+            }
+        }
+        let core = core(&fake);
+        core.sync().unwrap();
+        assert_eq!(
+            core.careers()
+                .careers_board(&CareersBoardFilter::default(), "2026-11-23")
+                .unwrap()
+                .len(),
+            1001
+        );
+    }
+
+    #[test]
+    fn capped_export_rows_copy_every_row() {
+        let fake = Fake::default();
+        {
+            let mut s = fake.0.lock().unwrap();
+            let profile = "aaaaaaaa-0000-4000-8000-000000000001";
+            s.tables
+                .entry("candidate_profiles".into())
+                .or_default()
+                .insert(
+                    profile.into(),
+                    json!({"id": profile, "user_id": USER, "name": "Ada"}),
+                );
+            let rows = s.tables.entry("candidate_applications".into()).or_default();
+            for index in 0..501 {
+                let id = format!("bbbbbbbb-0000-4000-8000-{index:012x}");
+                rows.insert(
+                    id.clone(),
+                    json!({"id": id, "candidate_id": profile, "job_posting_id": "p0000", "status": "submitted"}),
+                );
+            }
+        }
+        let core = core(&fake);
+        let out: Value = serde_json::from_str(&core.careers().careers_export().unwrap()).unwrap();
+        assert_eq!(out["applications"].as_array().unwrap().len(), 501);
+    }
+
+    #[test]
+    fn a_malformed_careers_paging_key_fails_closed() {
+        let fake = Fake::default();
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("public_job_postings".into())
+            .or_default()
+            .insert(
+                "bad".into(),
+                json!({"id": "bad+id", "title": "Malformed", "organization_name": "Maple",
+                   "location": "Ottawa, ON", "type": "Full-time", "status": "active"}),
+            );
+        let core = core(&fake);
+        let Err(CoreError::Server(failure)) = core.sync() else {
+            panic!("malformed paging key did not fail closed")
+        };
+        assert_eq!(failure, "bad_response");
+    }
+
+    #[test]
+    fn a_duplicated_careers_paging_key_fails_closed() {
+        let fake = Fake::default();
+        let mut rows = fake.0.lock().unwrap();
+        let postings = rows.tables.entry("public_job_postings".into()).or_default();
+        for key in ["a", "b"] {
+            postings.insert(
+                key.into(),
+                json!({"id": "p0000", "title": format!("Duplicate {key}"), "organization_name": "Maple",
+                       "location": "Ottawa, ON", "type": "Full-time", "status": "active"}),
+            );
+        }
+        drop(rows);
+        let core = core(&fake);
+        let Err(CoreError::Server(failure)) = core.sync() else {
+            panic!("duplicated paging key did not fail closed")
+        };
+        assert_eq!(failure, "bad_pagination");
     }
 
     #[test]

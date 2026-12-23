@@ -3517,6 +3517,7 @@ impl OpsCoreRef<'_> {
     ) -> Result<Vec<Value>> {
         const PAGE: usize = 1000;
         let mut out = Vec::new();
+        let mut seen = std::collections::HashSet::new();
         let mut after = String::new();
         loop {
             let mut path = format!(
@@ -3529,22 +3530,25 @@ impl OpsCoreRef<'_> {
             }
             let rows = self.ops_call(session, |t| self.remote.get_rows(t, &path))?;
             let rows = rows.as_array().cloned().unwrap_or_default();
-            let count = rows.len();
-            if let Some(id) = rows
-                .last()
-                .and_then(|r| r.get("id"))
-                .and_then(Value::as_str)
-            {
-                id.clone_into(&mut after);
-            } else {
-                // Every table carries `id`; a malformed page must never loop
-                // forever asking for the same first page again.
+            if rows.is_empty() {
                 return Ok(out);
             }
-            out.extend(rows);
-            if count < PAGE {
-                return Ok(out);
+            let mut next = None;
+            for row in rows {
+                let id = row
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+                if Uuid::parse_str(id).is_err() {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                if !seen.insert(id.to_owned()) {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                next = Some(id.to_owned());
+                out.push(row);
             }
+            after = next.ok_or_else(|| CoreError::Server("bad_response".into()))?;
         }
     }
 
@@ -3992,6 +3996,8 @@ pub(crate) mod testkit {
         /// Every call: `rpc name`, `get table`, `upsert table`, `insert
         /// table`, `patch table`, `delete table`.
         pub log: Vec<String>,
+        /// Exact collection read paths, for paging evidence.
+        pub read_paths: Vec<String>,
         /// Every patch's fields, by table.
         pub patches: Vec<(String, Value)>,
         /// Every inserted or upserted row as the core sent it, by table.
@@ -5105,6 +5111,7 @@ pub(crate) mod testkit {
             let mut s = self.0.lock().unwrap();
             let table = table_of(path);
             s.log.push(format!("get {table}"));
+            s.read_paths.push(path.to_owned());
             if table == "organizations" {
                 let ids = path
                     .split("id=in.(")
@@ -5143,7 +5150,7 @@ pub(crate) mod testkit {
                         .cloned()
                         .collect();
                     page.sort_by(|a, b| a["id"].as_str().cmp(&b["id"].as_str()));
-                    page.into_iter().take(limit).collect()
+                    page.into_iter().take(limit.min(500)).collect()
                 },
             )))
         }
@@ -7184,9 +7191,64 @@ mod tests {
         assert_eq!(core.ops().ops_notifications().unwrap().len(), 1005);
         let s = fake.0.lock().unwrap();
         assert!(
-            s.log.iter().filter(|l| *l == "get notifications").count() > 1,
+            s.log
+                .iter()
+                .filter(|l| l.starts_with("get notifications"))
+                .count()
+                > 1,
             "one PostgREST answer cannot hold the collection"
         );
+        let terminal = "id=gt.00000000-0000-0000-0000-0000000003ec";
+        assert!(
+            s.read_paths
+                .iter()
+                .any(|p| p.starts_with("/rest/v1/notifications?") && p.contains(terminal)),
+            "the terminal empty-page read is required: {:?}",
+            s.read_paths
+        );
+    }
+
+    #[test]
+    fn a_malformed_ops_paging_key_fails_closed() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let me = core.ops().ops_my_member_id().unwrap().unwrap();
+        fake.0.lock().unwrap().tables.entry("notifications".into()).or_default().insert(
+            "bad".into(),
+            json!({"id": "not-a-uuid", "organization_id": org, "member_id": me, "kind": "task_due",
+                   "title_en": "A task is due", "title_fr": "Une tâche est due",
+                   "body_en": "", "body_fr": "", "route_link": "/work", "read_at": null,
+                   "created_at": "2026-11-23T09:00:00Z"}),
+        );
+        let Err(CoreError::Server(failure)) = core.sync() else {
+            panic!("malformed paging key did not fail closed")
+        };
+        assert_eq!(failure, "bad_response");
+    }
+
+    #[test]
+    fn a_duplicated_ops_paging_key_fails_closed() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let me = core.ops().ops_my_member_id().unwrap().unwrap();
+        let duplicated = "00000000-0000-4000-8000-0000000000d1";
+        {
+            let mut s = fake.0.lock().unwrap();
+            let rows = s.tables.entry("notifications".into()).or_default();
+            for key in ["a", "b"] {
+                rows.insert(
+                    key.into(),
+                    json!({"id": duplicated, "organization_id": org, "member_id": me, "kind": "task_due",
+                           "title_en": format!("Duplicate {key}"), "title_fr": "Une tâche est due",
+                           "body_en": "", "body_fr": "", "route_link": "/work", "read_at": null,
+                           "created_at": "2026-11-23T09:00:00Z"}),
+                );
+            }
+        }
+        let Err(CoreError::Server(failure)) = core.sync() else {
+            panic!("duplicated paging key did not fail closed")
+        };
+        assert_eq!(failure, "bad_pagination");
     }
 
     #[test]

@@ -264,7 +264,9 @@ def main() -> int:
         for path in migrations:
             psql_file(rewritten_sql(path, tmpdir, baseline_tables))
 
-    if mode == "candidate-reservations":
+    if mode == "schema-only":
+        pass
+    elif mode == "candidate-reservations":
         psql_file(HR / "tests/candidate_submission_reservations.test.sql")
     elif mode == "verify":
         psql_file(HR / "tests/personal_account_erasure.test.sql")

@@ -31,6 +31,21 @@ path = "examples/invest_export_probe.rs"
 required-features = ["invest"]
 
 [[example]]
+name = "careers-paging-probe"
+path = "examples/careers_paging_probe.rs"
+required-features = ["careers"]
+
+[[example]]
+name = "hr-paging-probe"
+path = "examples/hr_paging_probe.rs"
+required-features = ["hr"]
+
+[[example]]
+name = "ops-paging-probe"
+path = "examples/ops_paging_probe.rs"
+required-features = ["ops"]
+
+[[example]]
 name = "press-paging-probe"
 path = "examples/press_paging_probe.rs"
 required-features = ["press"]

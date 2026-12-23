@@ -310,6 +310,18 @@ copy requeues the same local facts as a new operation over the authoritative
 revision last read. Reapplying is deliberate, not another automatic retry of
 the refused operation; it therefore mints a new operation id.
 
+## HR and Careers capped collection reads
+
+Careers' public postings, candidate-owned applications and export collections
+are replacement-cache reads in ascending id keyset pages. HR organization
+collections use the same ascending id keyset rule. PostgREST may cap one
+response below the requested page size, so a short page is not completion:
+only an explicit empty page ends the read. Every row key must be present and
+well formed (UUID-shaped in HR), and duplicated cursor evidence fails closed
+as `bad_pagination` rather than silently replacing local history with partial
+server state. Local ordering remains a presentation concern because every row
+is read before the cache is replaced.
+
 ## HR employer application-status writes
 
 Employer-side movement of a candidate application uses
@@ -510,6 +522,14 @@ fails closed rather than replacing the desk with partial history. Live
 disposable PostgREST evidence covers exact replay, revision advance,
 `sync_conflict`, preservation of the newer server row, and complete reads past
 a lower server row cap.
+
+## Ops capped collection reads
+
+Ops organization collections are replacement-cache reads in ascending id
+keyset pages. PostgREST may cap one response below the requested page size, so
+only an explicit empty page proves completion. UUID keys are validated for
+every page, and malformed or duplicated cursor evidence fails closed rather
+than silently truncating the organization's local copy.
 
 ## Cancelling a pending entry
 

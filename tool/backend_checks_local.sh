@@ -62,6 +62,20 @@ case "$mode" in
     require cargo
     clean python3 backends/press/supabase/tests/press_paging_postgrest.py
     ;;
+  hr-careers-postgrest)
+    require python3
+    require docker
+    require psql
+    require cargo
+    clean python3 backends/hr/supabase/tests/hr_careers_paging_postgrest.py
+    ;;
+  ops-postgrest)
+    require python3
+    require docker
+    require psql
+    require cargo
+    clean python3 backends/ops/supabase/tests/ops_paging_postgrest.py
+    ;;
   wellness-postgrest)
     require python3
     require docker

@@ -2332,6 +2332,119 @@ class CiStaticContractsTest(unittest.TestCase):
         ):
             self.assertIn(needle, validation)
 
+    def test_hr_careers_reads_complete_keyset_pages(self):
+        careers = (ROOT / 'core' / 'dutiva-core' / 'src' / 'careers.rs').read_text()
+        careers_more = (ROOT / 'core' / 'dutiva-core' / 'src' / 'careers_more.rs').read_text()
+        hr = (ROOT / 'core' / 'dutiva-core' / 'src' / 'hr_work.rs').read_text()
+        careers_probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'careers_paging_probe.rs').read_text()
+        hr_probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'hr_paging_probe.rs').read_text()
+        harness = (ROOT / 'backends' / 'hr' / 'supabase' / 'tests' / 'hr_careers_paging_postgrest.py').read_text()
+        backend = (ROOT / 'tool' / 'backend_checks_local.sh').read_text()
+        apply_sql = (ROOT / 'tool' / 'backend_hr_apply_sql.py').read_text()
+        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+        validation = (ROOT / 'docs' / 'validation' / '0218-hr-careers-keyset-pagination.md').read_text()
+
+        for needle in (
+            'pub(crate) fn careers_read_all',
+            'if page.is_empty() {',
+            'format!("&id=gt.{after}")',
+            'return Err(CoreError::Server("bad_pagination".into()))',
+            '&order=id.asc',
+            'capped_postings_sync_every_row',
+            'capped_export_rows_copy_every_row',
+            'a_malformed_careers_paging_key_fails_closed',
+            'a_duplicated_careers_paging_key_fails_closed',
+        ):
+            self.assertIn(needle, careers)
+        self.assertNotIn('&offset={}', careers)
+        self.assertIn('core.careers_read_all(session, &path)?', careers_more)
+        self.assertNotIn('EXPORT_PAGE', careers_more)
+        for needle in (
+            'if paged && page.is_empty() {',
+            'if paged && Uuid::parse_str(id).is_err() {',
+            'return Err(CoreError::Server("bad_pagination".into()))',
+            'a_kind_with_more_than_one_page_syncs_every_row',
+            'the terminal empty-page read is required',
+            'a_malformed_hr_paging_key_fails_closed',
+            'a_duplicated_hr_paging_key_fails_closed',
+        ):
+            self.assertIn(needle, hr)
+        self.assertNotIn('&order=created_at.desc,id.asc&limit={SYNC_PAGE}', hr)
+        for needle in ('posting_rows', 'application_rows', 'posting_target_present'):
+            self.assertIn(needle, careers_probe)
+        for needle in ('people_rows', 'target_present', 'hr_people()?'):
+            self.assertIn(needle, hr_probe)
+        for needle in (
+            'EMPLOYEE_ROWS = 1001',
+            'POSTING_ROWS = 1001',
+            'APPLICATION_ROWS = 501',
+            'CAP = 500',
+            'PGRST_DB_MAX_ROWS={CAP}',
+            'schema-only',
+            'posting_target_present',
+            'application_target_present',
+        ):
+            self.assertIn(needle, harness)
+        self.assertIn('clean python3 backends/hr/supabase/tests/hr_careers_paging_postgrest.py', backend)
+        self.assertIn('if mode == "schema-only":', apply_sql)
+        self.assertIn('Applications, postings and export collections are read in ascending id keyset pages', core_doc)
+        self.assertIn('only an empty page ends the read, and malformed or duplicated cursor evidence', core_doc)
+        self.assertIn('HR and Careers capped collection reads', sync_doc)
+        for needle in (
+            '500-row server cap',
+            'terminal empty-page read',
+            '{"posting_rows": 1001',
+            '"application_rows": 501',
+            '6/6 detected',
+        ):
+            self.assertIn(needle, validation)
+
+    def test_ops_reads_complete_keyset_pages(self):
+        ops = (ROOT / 'core' / 'dutiva-core' / 'src' / 'ops.rs').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'ops_paging_probe.rs').read_text()
+        harness = (ROOT / 'backends' / 'ops' / 'supabase' / 'tests' / 'ops_paging_postgrest.py').read_text()
+        backend = (ROOT / 'tool' / 'backend_checks_local.sh').read_text()
+        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+        validation = (ROOT / 'docs' / 'validation' / '0219-ops-keyset-pagination.md').read_text()
+
+        for needle in (
+            'fn ops_read_rows',
+            'if rows.is_empty() {',
+            'if Uuid::parse_str(id).is_err() {',
+            'return Err(CoreError::Server("bad_pagination".into()))',
+            'a_large_server_collection_is_read_page_by_page',
+            'the terminal empty-page read is required',
+            'a_malformed_ops_paging_key_fails_closed',
+            'a_duplicated_ops_paging_key_fails_closed',
+        ):
+            self.assertIn(needle, ops)
+        self.assertNotIn('if count < PAGE {', ops)
+        self.assertNotIn('a malformed page must never loop', ops)
+        for needle in ('notification_rows', 'target_present', 'ops_notifications()?'):
+            self.assertIn(needle, probe)
+        for needle in (
+            'ROWS = 1001',
+            'CAP = 500',
+            'PGRST_DB_MAX_ROWS={CAP}',
+            'local_shims.sql',
+            'notification_rows',
+            'target_present',
+        ):
+            self.assertIn(needle, harness)
+        self.assertIn('clean python3 backends/ops/supabase/tests/ops_paging_postgrest.py', backend)
+        self.assertIn('only an empty page ends the read, and malformed or duplicated UUID cursor evidence fails closed', core_doc)
+        self.assertIn('Ops capped collection reads', sync_doc)
+        for needle in (
+            '500-row server cap',
+            'terminal empty-page cursor read',
+            '{"notification_rows": 1001, "target_present": true}',
+            '{"notification_rows": 500, "target_present": false}',
+            '3/3 detected',
+        ):
+            self.assertIn(needle, validation)
+
     def test_keyset_logic_tree_cursors_quote_punctuation(self):
         supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
         account = (ROOT / 'core' / 'dutiva-core' / 'src' / 'account.rs').read_text()

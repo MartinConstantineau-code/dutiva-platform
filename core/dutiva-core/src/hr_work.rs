@@ -542,20 +542,20 @@ impl Kind {
                  &order=detected_at.desc&limit=50"
                 .to_owned(),
             Self::Organization => format!("&id=eq.{org}"),
-            Self::Screening | Self::WorkSample | Self::Interview | Self::Authenticity => format!(
-                "&hr_candidates.organization_id=eq.{org}&order=created_at.desc,id.asc&limit={SYNC_PAGE}"
-            ),
-            Self::Application => format!(
-                "&hr_job_postings.organization_id=eq.{org}&order=applied_at.desc,id.asc&limit={SYNC_PAGE}"
-            ),
+            Self::Screening | Self::WorkSample | Self::Interview | Self::Authenticity => {
+                format!("&hr_candidates.organization_id=eq.{org}&order=id.asc&limit={SYNC_PAGE}")
+            }
+            Self::Application => {
+                format!("&hr_job_postings.organization_id=eq.{org}&order=id.asc&limit={SYNC_PAGE}")
+            }
             Self::MemoryFact => format!(
-                "&organization_id=eq.{org}&forgotten_at=is.null&order=created_at.desc,id.asc&limit={SYNC_PAGE}"
+                "&organization_id=eq.{org}&forgotten_at=is.null&order=id.asc&limit={SYNC_PAGE}"
             ),
             Self::Notification | Self::Conversation => format!(
-                "&organization_id=eq.{org}&user_id=eq.{user}&order=created_at.desc,id.asc&limit={SYNC_PAGE}"
+                "&organization_id=eq.{org}&user_id=eq.{user}&order=id.asc&limit={SYNC_PAGE}"
             ),
             _ => {
-                format!("&organization_id=eq.{org}&order=created_at.desc,id.asc&limit={SYNC_PAGE}")
+                format!("&organization_id=eq.{org}&order=id.asc&limit={SYNC_PAGE}")
             }
         }
     }
@@ -2085,10 +2085,15 @@ impl HrCoreRef<'_> {
             let paged = !matches!(kind, Kind::Organization | Kind::LawUpdate);
             let mut rows = Vec::new();
             let mut seen = std::collections::HashSet::new();
-            let mut offset = 0usize;
+            let mut after = String::new();
             loop {
+                let keyset = if after.is_empty() {
+                    String::new()
+                } else {
+                    format!("&id=gt.{after}")
+                };
                 let path = if paged {
-                    format!("{base_path}&offset={offset}")
+                    format!("{base_path}{keyset}")
                 } else {
                     base_path.clone()
                 };
@@ -2100,19 +2105,28 @@ impl HrCoreRef<'_> {
                     other => other,
                 }?;
                 let page = page.as_array().cloned().unwrap_or_default();
-                let count = page.len();
-                for row in page {
-                    if let Some(id) = row.get("id").and_then(Value::as_str)
-                        && !seen.insert(id.to_owned())
-                    {
-                        return Err(CoreError::Server("bad_pagination".into()));
-                    }
-                    rows.push(row);
-                }
-                if !paged || count < usize::try_from(SYNC_PAGE).unwrap_or(usize::MAX) {
+                if paged && page.is_empty() {
                     break;
                 }
-                offset += count;
+                let mut next = None;
+                for row in page {
+                    let id = row
+                        .get("id")
+                        .and_then(Value::as_str)
+                        .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+                    if paged && Uuid::parse_str(id).is_err() {
+                        return Err(CoreError::Server("bad_response".into()));
+                    }
+                    if !seen.insert(id.to_owned()) {
+                        return Err(CoreError::Server("bad_pagination".into()));
+                    }
+                    next = Some(id.to_owned());
+                    rows.push(row);
+                }
+                if !paged {
+                    break;
+                }
+                after = next.ok_or_else(|| CoreError::Server("bad_response".into()))?;
             }
             self.db().apply_records(kind, &org, &rows)?;
         }
@@ -2823,10 +2837,16 @@ mod tests {
                     .nth(1)
                     .and_then(|v| v.split('&').next()?.parse::<usize>().ok())
             };
+            let keyset = path
+                .split('&')
+                .find_map(|p| p.strip_prefix("id=gt."))
+                .unwrap_or_default();
             Ok(Value::Array(
                 rows.into_iter()
-                    .skip(number("offset").unwrap_or(0))
-                    .take(number("limit").unwrap_or(usize::MAX))
+                    .filter(|row| {
+                        keyset.is_empty() || row["id"].as_str().unwrap_or_default() > keyset
+                    })
+                    .take(number("limit").unwrap_or(usize::MAX).min(500))
                     .collect(),
             ))
         }
@@ -3410,7 +3430,7 @@ mod tests {
             let mut s = fake.0.lock().unwrap();
             let rows = s.tables.entry("employees".into()).or_default();
             for i in 0..1001 {
-                let id = Uuid::new_v4().to_string();
+                let id = format!("eeeeeeee-0000-4000-8000-{i:012x}");
                 rows.insert(
                     id.clone(),
                     json!({
@@ -3429,16 +3449,61 @@ mod tests {
 
         assert_eq!(core.hr().hr_people().unwrap().len(), 1001);
         let reads = &fake.0.lock().unwrap().reads;
+        let terminal = "id=gt.eeeeeeee-0000-4000-8000-0000000003e8";
         assert!(
             reads
                 .iter()
-                .any(|p| p.starts_with("/rest/v1/employees?") && p.contains("offset=0"))
+                .any(|p| p.starts_with("/rest/v1/employees?") && p.contains(terminal)),
+            "the terminal empty-page read is required: {reads:?}"
         );
-        assert!(
-            reads
-                .iter()
-                .any(|p| p.starts_with("/rest/v1/employees?") && p.contains("offset=1000"))
-        );
+        assert!(reads.iter().all(|p| !p.contains("offset=")), "{reads:?}");
+    }
+
+    #[test]
+    fn a_malformed_hr_paging_key_fails_closed() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        let org = fake.0.lock().unwrap().orgs[0].0.clone();
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("employees".into())
+            .or_default()
+            .insert(
+                "bad".into(),
+                json!({"id": "not-a-uuid", "organization_id": org, "name": "Malformed",
+                   "jurisdiction": "Ontario", "status": "active"}),
+            );
+        let Err(CoreError::Server(failure)) = core.sync() else {
+            panic!("malformed paging key did not fail closed")
+        };
+        assert_eq!(failure, "bad_response");
+    }
+
+    #[test]
+    fn a_duplicated_hr_paging_key_fails_closed() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        let org = fake.0.lock().unwrap().orgs[0].0.clone();
+        let duplicated = "eeeeeeee-0000-4000-8000-0000000000d1";
+        {
+            let mut state = fake.0.lock().unwrap();
+            let rows = state.tables.entry("employees".into()).or_default();
+            for key in ["a", "b"] {
+                rows.insert(
+                    key.into(),
+                    json!({"id": duplicated, "organization_id": org, "name": format!("Duplicate {key}"),
+                           "jurisdiction": "Ontario", "status": "active"}),
+                );
+            }
+        }
+        let Err(CoreError::Server(failure)) = core.sync() else {
+            panic!("duplicated paging key did not fail closed")
+        };
+        assert_eq!(failure, "bad_pagination");
     }
 
     #[test]
@@ -5418,7 +5483,7 @@ Leave: two weeks.
             for (id, cand, o) in [("a1", "c1", &org), ("a2", "c9", &other)] {
                 rows.insert(
                     id.into(),
-                    json!({"id": id, "candidate_id": cand, "qualification": "high",
+                    json!({"id": if id == "a1" { "eeeeeeee-0000-4000-8000-0000000000a1" } else { "eeeeeeee-0000-4000-8000-0000000000a2" }, "candidate_id": cand, "qualification": "high",
                            "evidence": "medium", "capability": "high", "reasoning": "low",
                            "motivation": "insufficient", "overall": "medium",
                            "explanations": [{"score": "reasoning", "why": "Thin answers"}],
@@ -5431,7 +5496,7 @@ Leave: two weeks.
                 .or_default()
                 .insert(
                     "w1".into(),
-                    json!({"id": "w1", "candidate_id": "c1", "assessment_type": "sales",
+                    json!({"id": "eeeeeeee-0000-4000-8000-0000000000b1", "candidate_id": "c1", "assessment_type": "sales",
                        "scenario": "Pitch", "submission": "Deck", "ai_allowed": false,
                        "ai_detected": true, "status": "completed", "evaluation": null,
                        "assigned_date": "2026-11-01T00:00:00Z", "organization_id": org}),
