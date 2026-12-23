@@ -47,6 +47,17 @@ const changes = [
   _Change(
     '2026-12-23',
     [],
+    Msg('One platform, clearer pricing', 'Une plateforme, des tarifs plus clairs'),
+    Msg(
+      'A new home puts every view on equal footing. Personal remains easy to find. Each product has a pricing page, with plan differences and the full comparison.',
+      'La nouvelle page d’accueil met chaque vue sur un pied d’égalité. L’espace personnel reste facile à trouver. Chaque produit a une page de tarifs, avec les différences et la comparaison complète.',
+    ),
+  ),
+  // [FR self-authored]
+
+  _Change(
+    '2026-12-23',
+    [],
     Msg('A new Dutiva product website', 'Un nouveau site pour les produits Dutiva'),
     Msg(
       'The company’s website introduces every product on its own page, with clearer navigation and illustrative previews. Detailed plan comparisons remain available. The Invest marketing name is now Novera; its app entry stays the same.',

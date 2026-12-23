@@ -22,6 +22,7 @@ import 'pages/security.dart';
 import 'pages/support.dart';
 import 'pages/wellness.dart';
 import 'products.dart';
+import 'pricing.dart' show ladders;
 import 'site.dart';
 
 /// The site's pages, home first, then HR's carried pages (hr_pages.dart).
@@ -47,7 +48,7 @@ List<Page> pages(Map<String, String> assets, {String root = '.'}) => [
   jurisdictionPage,
   careersPage,
   plansPage,
-  pricingPage,
+  for (final ladder in ladders) productPricingPage(ladder),
   for (final p in hrPages(root: root)) p.page,
 ];
 
@@ -128,6 +129,8 @@ final _companyGroups = [
 /// hash in the name so they can be cached forever.
 const assetSources = [
   'fonts/Lora.woff2',
+  'fonts/Manrope-400.woff',
+  'fonts/Manrope-700.woff',
   'marks/dutiva.webp',
   'marks/invest.webp',
   'marks/wellness.webp',
@@ -214,7 +217,9 @@ Map<String, List<int>> buildSite({String root = '.'}) {
       File('$root/assets/tokens.css').readAsStringSync() +
           File('$root/assets/site.css')
               .readAsStringSync()
-              .replaceAll('__LORA__', assets['fonts/Lora.woff2']!),
+              .replaceAll('__LORA__', assets['fonts/Lora.woff2']!)
+              .replaceAll('__MANROPE_400__', assets['fonts/Manrope-400.woff']!)
+              .replaceAll('__MANROPE_700__', assets['fonts/Manrope-700.woff']!),
     ),
   );
   assets['site.css'] = _hashed('site.css', css);

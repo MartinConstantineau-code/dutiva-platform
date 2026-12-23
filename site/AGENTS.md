@@ -27,11 +27,11 @@ build" or "coming" in prose; flip `stage` to `Stage.live` and nothing else
 needs editing. Plans and bundles not on sale yet carry **Early preview**
 (`earlyPreview`, ADR-0033), which is about the price, not the app.
 
-**Product pages are short** (the founder, 2026-11-29): what the app is, its key points, how to start and where it stands; the rest of the tour goes in one fold at the end, `everything(l, [...])` in `lib/site.dart` (a `<details>` that opens without a script). A link to something inside the fold points to a page of its own instead (HR's **See plans** goes to `/pricing`). **About** is the company's own page (`lib/pages/about.dart`), in the company's voice, with no personal presence.
+**Product pages are short** (the founder, 2026-11-29): what the app is, its key points, how to start and where it stands; the rest of the tour goes in one fold at the end, `everything(l, [...])` in `lib/site.dart` (a `<details>` that opens without a script). A link to something inside the fold points to a page of its own instead (every product's **See plans** goes to its own pricing URL). **About** is the company's own page (`lib/pages/about.dart`), in the company's voice, with no personal presence.
 
 **What's new** (`/whats-new`, `lib/pages/changes.dart`) is every app's dated log for people: add each change a person can see or use at the top, in plain words, with the apps it touches, and never rewrite a published entry. The security and trust page says only what is so; each app's band links to it.
 
-**Editorial product previews** (`lib/pages/product_previews.dart`) open all eight product pages and the corporate home features HR. Use static semantic HTML with bilingual, fictional example data; never misrepresent an illustration as live app output. The two audience pages may retain inline SVG drawings (`mockPair`). One cached stylesheet has a 53 KB budget (`test/site_test.dart`), increased for the distinct responsive previews. Preserve the complete plan and feature comparison matrices in both languages.
+**Editorial product previews** (`lib/pages/product_previews.dart`) open all eight product pages and the founder-approved corporate home is text-led and store-first, with six peer view cards and a prominent Personal section. The shared identity/store is a target, not a live claim; use explicit direction wording until the architecture gates pass. Use static semantic HTML with bilingual, fictional example data; never misrepresent an illustration as live app output. The two audience pages may retain inline SVG drawings (`mockPair`). One cached stylesheet has a 58 KB budget (`test/site_test.dart`), increased for the distinct responsive previews. Preserve the complete plan and feature comparison matrices in both languages.
 
 ## Structure
 
@@ -73,7 +73,7 @@ its band, never in the footer.
    tests hold that no other app's price appears anywhere. Since 2026-11-26
    every app and the bundles are on, each plan and bundle marked **Early
    preview** and none buyable yet (no plan card has a button), on the plans
-   page and HR's pricing only; a product page that is not open yet still
+   page and each product's dedicated pricing page; a product page that is not open yet still
    states no price. Review the whole
    menu with `dart run tool/build.dart --preview` (writes `build/preview/`,
    never `public/`). Switch an app on only with its fact sheet stating its
@@ -97,8 +97,7 @@ its band, never in the footer.
    directly. Rerun `dart run tool/gen_tokens.dart`; never edit it by hand.
    Both themes (light and dark) follow the visitor's system setting; check
    both, and phone and laptop widths.
-6. **Fast.** No JavaScript beyond the theme switch, one stylesheet, one subset font (Lora, for
-   the titles of the calm products' pages), hashed assets cached forever.
+6. **Fast.** No JavaScript beyond the theme switch, one stylesheet, locally served subset fonts (Lora for calm product titles; Manrope regular and bold for the corporate home), hashed assets cached forever.
    The tests hold the size budget.
 7. **Nothing joins one product's people with another's** (the platform's
    ADR-0002): this site links to each app; it never signs anyone in or
@@ -134,9 +133,30 @@ commit it with the change that caused it.
 
 ## Held since the 2026-11-30 audit
 
-- **The corporate home** presents the Dutiva parent brand, an illustrative HR flagship, all eight distinct product routes and the full company footer.
+- **The corporate home** presents the Dutiva parent brand, six equally prominent views, explicit shared-store direction, Personal as first-class navigation and section, all eight distinct product routes and the full company footer.
 - **One way into an app:** every product's button reads **Open the app**, never "testing build", so nothing needs rewording when an app launches.
 - **A standing notice once per page:** a product's disclaimer sits at its opening, not again in "where it stands".
 - **Titles read as lines:** a one-sentence page title has no closing period (`headline()` in `lib/site.dart`, applied to HR's carried titles too); a two-sentence title keeps its stops.
 - **The company's voice everywhere:** no person is named as author or contact, on any page; HR's carried bylines and answers are rewritten by the importer's `FIXES`.
 - **`theme.js`** also lets Escape close the phone menu; the privacy notice says so.
+
+## Marketing amendment (2026-12-23)
+
+The founder approved the store-first landing direction and Personal as a
+first-class scope. The current production copy must qualify future-state
+claims until ADR-0002 / ADR-0035 and the implementation support a shared
+store, one identity and the promised access/sync/output behavior. Core is
+the target view linked to the still-named Ops product. Keep its current
+route. The home uses a single compact shared development notice derived
+from the product stages; the full product pages retain their chips.
+
+Each product has a canonical `<product path>/pricing` and
+`<French product path>/tarifs`, linked from its own page and the all-plan
+catalogue. Legacy HR pricing addresses redirect permanently. Every product
+uses the same comparison control and dedicated pricing template; the
+difference table projects only unequal rows from the full canonical
+comparison. Keep every full matrix, HR Scale/Partner distinctions, billing
+notes, and template tiers. No price, entitlement or sale status changes;
+the proposed three-tier platform packaging is a separate review. The
+catalogue keeps a 244 KB raw / 36 KB gzip cap, HR pricing an 80 KB raw cap,
+and all other pages retain the 40 KB raw cap.

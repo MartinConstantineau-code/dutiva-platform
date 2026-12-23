@@ -23,6 +23,19 @@ moves to its own website repo).
 
 ADR-0027 explicitly supersedes the separate website repository, copied-token generation and old app addresses. The site is in site/ and shares the web deployment, with public content distinct from app storage and authentication. Product facts and honest release status remain binding; ADR-0033 governs preview pricing. ADR-0027 records interactive route and product-site exceptions to the initial static-only plan.
 
+**Marketing amendment (2026-12-23, founder-approved):** the corporate
+home uses “One record. Every function.” as the shared-store direction,
+six equal view cards and first-class Personal navigation. Preserve every
+public product page and keep current access and storage scopes accurately
+stated; ADR-0002 and ADR-0035 are not superseded by marketing. The home uses
+locally served Manrope (400/700), existing brand tokens, both themes, and
+the current logo. Other page typefaces remain unchanged. Each product has
+its own bilingual pricing page and identical comparison controls, with a
+differences-only projection plus the complete feature tables. The legacy
+HR pricing URL redirects. ADR-0033 prices, entitlements, preview rules and
+product identities remain binding; proposed platform packaging and store
+migration require separate decisions.
+
 The dated text below retains original rationale and decision history; explicitly superseded deployment and implementation descriptions are historical.
 
 ## Context

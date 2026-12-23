@@ -1,25 +1,99 @@
 [
-  { "source": "/invest", "destination": "/novera", "permanent": true },
-  { "source": "/fr/invest", "destination": "/fr/novera", "permanent": true },
-  { "source": "/investors", "destination": "/novera", "permanent": true },
-  { "source": "/fr/investisseurs", "destination": "/fr/novera", "permanent": true },
-  { "source": "/wellbeing", "destination": "/wellness", "permanent": true },
-  { "source": "/fr/bien-etre", "destination": "/fr/mieux-etre", "permanent": true },
-  { "source": "/public-relations", "destination": "/press", "permanent": true },
-  { "source": "/fr/relations-publiques", "destination": "/fr/presse", "permanent": true },
-  { "source": "/pr", "destination": "https://press.dutiva.ca/app", "permanent": true },
-  { "source": "/fr/pr", "destination": "https://press.dutiva.ca/app", "permanent": true },
-  { "source": "/employer", "destination": "https://hr.dutiva.ca/app", "permanent": true },
-  { "source": "/fr/employeur", "destination": "https://hr.dutiva.ca/app", "permanent": true },
-  { "source": "/app", "destination": "https://hr.dutiva.ca/app", "permanent": true },
-  { "source": "/app/:path*", "destination": "https://hr.dutiva.ca/app", "permanent": true },
-  { "source": "/careers/portal", "destination": "https://careers.dutiva.ca/app", "permanent": true },
+  {
+    "source": "/pricing",
+    "destination": "/hr/pricing",
+    "permanent": true
+  },
+  {
+    "source": "/fr/tarifs",
+    "destination": "/fr/rh/tarifs",
+    "permanent": true
+  },
+  {
+    "source": "/invest",
+    "destination": "/novera",
+    "permanent": true
+  },
+  {
+    "source": "/fr/invest",
+    "destination": "/fr/novera",
+    "permanent": true
+  },
+  {
+    "source": "/investors",
+    "destination": "/novera",
+    "permanent": true
+  },
+  {
+    "source": "/fr/investisseurs",
+    "destination": "/fr/novera",
+    "permanent": true
+  },
+  {
+    "source": "/wellbeing",
+    "destination": "/wellness",
+    "permanent": true
+  },
+  {
+    "source": "/fr/bien-etre",
+    "destination": "/fr/mieux-etre",
+    "permanent": true
+  },
+  {
+    "source": "/public-relations",
+    "destination": "/press",
+    "permanent": true
+  },
+  {
+    "source": "/fr/relations-publiques",
+    "destination": "/fr/presse",
+    "permanent": true
+  },
+  {
+    "source": "/pr",
+    "destination": "https://press.dutiva.ca/app",
+    "permanent": true
+  },
+  {
+    "source": "/fr/pr",
+    "destination": "https://press.dutiva.ca/app",
+    "permanent": true
+  },
+  {
+    "source": "/employer",
+    "destination": "https://hr.dutiva.ca/app",
+    "permanent": true
+  },
+  {
+    "source": "/fr/employeur",
+    "destination": "https://hr.dutiva.ca/app",
+    "permanent": true
+  },
+  {
+    "source": "/app",
+    "destination": "https://hr.dutiva.ca/app",
+    "permanent": true
+  },
+  {
+    "source": "/app/:path*",
+    "destination": "https://hr.dutiva.ca/app",
+    "permanent": true
+  },
+  {
+    "source": "/careers/portal",
+    "destination": "https://careers.dutiva.ca/app",
+    "permanent": true
+  },
   {
     "source": "/careers/portal/:path*",
     "destination": "https://careers.dutiva.ca/app",
     "permanent": true
   },
-  { "source": "/help/using-the-advisor", "destination": "/help/using-ellis", "permanent": true },
+  {
+    "source": "/help/using-the-advisor",
+    "destination": "/help/using-ellis",
+    "permanent": true
+  },
   {
     "source": "/help/advisor-limits-and-review",
     "destination": "/help/ellis-limits-and-review",
@@ -35,13 +109,21 @@
     "destination": "/fr/aide/limites-de-ellis",
     "permanent": true
   },
-  { "source": "/help/using-hart", "destination": "/help/using-ellis", "permanent": true },
+  {
+    "source": "/help/using-hart",
+    "destination": "/help/using-ellis",
+    "permanent": true
+  },
   {
     "source": "/help/hart-limits-and-review",
     "destination": "/help/ellis-limits-and-review",
     "permanent": true
   },
-  { "source": "/fr/aide/utiliser-hart", "destination": "/fr/aide/utiliser-ellis", "permanent": true },
+  {
+    "source": "/fr/aide/utiliser-hart",
+    "destination": "/fr/aide/utiliser-ellis",
+    "permanent": true
+  },
   {
     "source": "/fr/aide/limites-de-hart",
     "destination": "/fr/aide/limites-de-ellis",

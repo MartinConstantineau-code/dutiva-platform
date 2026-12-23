@@ -155,7 +155,7 @@ final organizationsPage = Page(
             primary: true,
           ), // [FR self-authored]
           button(
-            const Msg('/pricing', '/fr/tarifs').of(l),
+            hr.pricingPath.of(l),
             const Msg('See HR plans', 'Voir les forfaits RH').of(l),
           ), // [FR self-authored]
         ].join(),

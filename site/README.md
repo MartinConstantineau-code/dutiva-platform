@@ -39,11 +39,26 @@ test/site_test.dart    Links, hreflang, money, emoji, size, each product's claim
 | Dutiva Sentinel | `/sentinel` | `/fr/sentinel` |
 | Dutiva Careers | `/careers` | `/fr/carrieres` |
 | Dutiva Library | `/library` | `/fr/bibliotheque` |
-| Pricing (HR) | `/pricing` | `/fr/tarifs` |
+| HR pricing | `/hr/pricing` | `/fr/rh/tarifs` |
+| Novera pricing | `/novera/pricing` | `/fr/novera/tarifs` |
+| Wellness pricing | `/wellness/pricing` | `/fr/mieux-etre/tarifs` |
+| Press pricing | `/press/pricing` | `/fr/presse/tarifs` |
+| Ops pricing | `/ops/pricing` | `/fr/ops/tarifs` |
+| Sentinel pricing | `/sentinel/pricing` | `/fr/sentinel/tarifs` |
+| Careers pricing | `/careers/pricing` | `/fr/carrieres/tarifs` |
+| Library pricing | `/library/pricing` | `/fr/bibliotheque/tarifs` |
 | Plans for every app | `/plans` | `/fr/forfaits` |
 | Privacy on this site | `/privacy` | `/fr/confidentialite` |
 | Security and trust | `/security` | `/fr/securite` |
 | HR's pages (carried) | `/about`, `/legal/*`, `/help/*`, `/guides/*`, `/blog/*`, … | HR's French slugs, unchanged |
+
+The old HR pricing addresses redirect to the canonical product pricing page.
+All eight dedicated pages and the catalogue render their comparisons from
+the same plan data and full feature matrices; the differences-only view
+does not change any entitlements or sale status. The home presents the
+founder's shared-store direction without claiming an implemented unified
+identity or store. Personal and all existing product routes remain
+discoverable.
 
 ## Commands
 

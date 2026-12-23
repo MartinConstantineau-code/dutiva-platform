@@ -380,7 +380,7 @@ ${_again(l)}
     section(
       l,
       const Msg('Take it further with Dutiva', 'Allez plus loin avec Dutiva'),
-      '<div class="actions">${button(const Msg('/pricing', '/fr/tarifs').of(l), const Msg('See plans', 'Voir les forfaits').of(l), primary: true)}</div>',
+      '<div class="actions">${button(hr.pricingPath.of(l), const Msg('See plans', 'Voir les forfaits').of(l), primary: true)}</div>',
       intro: const Msg(
         'Once you know which law applies, Dutiva can help with the rest: templates for your '
             'jurisdiction, filled from your records, tasks and a calendar for your HR work, and '

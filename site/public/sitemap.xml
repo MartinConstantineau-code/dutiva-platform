@@ -168,13 +168,69 @@
 <xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/plans"/>
 <xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/forfaits"/>
 </url>
-<url><loc>https://dutiva.ca/pricing</loc>
-<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/pricing"/>
-<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/tarifs"/>
+<url><loc>https://dutiva.ca/hr/pricing</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/hr/pricing"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/rh/tarifs"/>
 </url>
-<url><loc>https://dutiva.ca/fr/tarifs</loc>
-<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/pricing"/>
-<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/tarifs"/>
+<url><loc>https://dutiva.ca/fr/rh/tarifs</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/hr/pricing"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/rh/tarifs"/>
+</url>
+<url><loc>https://dutiva.ca/press/pricing</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/press/pricing"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/presse/tarifs"/>
+</url>
+<url><loc>https://dutiva.ca/fr/presse/tarifs</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/press/pricing"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/presse/tarifs"/>
+</url>
+<url><loc>https://dutiva.ca/ops/pricing</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/ops/pricing"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/ops/tarifs"/>
+</url>
+<url><loc>https://dutiva.ca/fr/ops/tarifs</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/ops/pricing"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/ops/tarifs"/>
+</url>
+<url><loc>https://dutiva.ca/sentinel/pricing</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/sentinel/pricing"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/sentinel/tarifs"/>
+</url>
+<url><loc>https://dutiva.ca/fr/sentinel/tarifs</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/sentinel/pricing"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/sentinel/tarifs"/>
+</url>
+<url><loc>https://dutiva.ca/wellness/pricing</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/wellness/pricing"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/mieux-etre/tarifs"/>
+</url>
+<url><loc>https://dutiva.ca/fr/mieux-etre/tarifs</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/wellness/pricing"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/mieux-etre/tarifs"/>
+</url>
+<url><loc>https://dutiva.ca/novera/pricing</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/novera/pricing"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/novera/tarifs"/>
+</url>
+<url><loc>https://dutiva.ca/fr/novera/tarifs</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/novera/pricing"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/novera/tarifs"/>
+</url>
+<url><loc>https://dutiva.ca/library/pricing</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/library/pricing"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/bibliotheque/tarifs"/>
+</url>
+<url><loc>https://dutiva.ca/fr/bibliotheque/tarifs</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/library/pricing"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/bibliotheque/tarifs"/>
+</url>
+<url><loc>https://dutiva.ca/careers/pricing</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/careers/pricing"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/carrieres/tarifs"/>
+</url>
+<url><loc>https://dutiva.ca/fr/carrieres/tarifs</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/careers/pricing"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/carrieres/tarifs"/>
 </url>
 <url><loc>https://dutiva.ca/faq</loc>
 <xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/faq"/>

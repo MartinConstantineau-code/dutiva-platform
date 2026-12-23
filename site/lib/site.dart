@@ -131,8 +131,8 @@ class Chrome {
 
   /// What the sharing picture (assets/social.png) shows, for its alt text.
   static const socialAlt = Msg(
-    'Dutiva: bilingual apps for work and life, made in Canada',
-    'Dutiva : des applications bilingues pour le travail et le quotidien, conçues au Canada',
+    'Dutiva: Canadian software for organizations and individuals',
+    'Dutiva : logiciels canadiens pour les organisations et les particuliers',
   ); // [FR self-authored]
   static const menu = Msg('Menu', 'Menu');
   static const copyright = Msg(
@@ -140,10 +140,9 @@ class Chrome {
     '© 2026 Dutiva Canada Inc. Tous droits réservés.',
   );
   static const built = Msg(
-    'Canadian apps for people and organizations, in English and French. Made in Ottawa.',
+    'Canadian software for organizations and individuals. Made in Ottawa.',
     // [FR self-authored]
-    'Des applications canadiennes pour les personnes et les organisations, en français et en '
-        'anglais. Conçues à Ottawa.',
+    'Des logiciels canadiens pour les organisations et les particuliers. Conçus à Ottawa.',
   );
   static const siteNote = Msg(
     'This site sets no cookies and runs no trackers.',
@@ -196,15 +195,19 @@ String renderPage(
   String alt(Lang x) =>
       '<link rel="alternate" hreflang="${x.htmlLang}" href="$origin${page.path.of(x)}">';
 
-  // The header: the two sides first, as a bank shows personal and business,
-  // then help and the company. The page's own side is marked.
+  // One platform navigation; Personal is a first-class direct destination.
   String navItem(Msg label, Msg to, bool current) =>
       '<li><a href="${to.of(l)}"${current ? ' aria-current="page"' : ''}>${esc(label.of(l))}</a></li>';
   final nav = [
-    navItem(Chrome.products, const Msg('/#products', '/fr#products'), false),
-    for (final s in Side.values) navItem(s.label, s.path, page.side == s),
+    navItem(const Msg('Platform', 'Plateforme'), const Msg('/#products', '/fr#products'), false),
+    navItem(const Msg('Personal', 'Personnel'), Side.you.path, page.side == Side.you),
+    navItem(
+      const Msg('Pricing', 'Tarifs'),
+      const Msg('/plans', '/fr/forfaits'),
+      path == (l.french ? '/fr/forfaits' : '/plans'),
+    ),
+    navItem(const Msg('FAQ', 'FAQ'), const Msg('/#platform-faq', '/fr#platform-faq'), false),
     navItem(Chrome.help, Chrome.helpPath, path == Chrome.helpPath.of(l)),
-    navItem(Chrome.about, Chrome.aboutPath, path == Chrome.aboutPath.of(l)),
   ].join();
   final theme = assets['theme.js']!;
   final footerTop = page.minimalFooter
@@ -227,7 +230,11 @@ ${footer.map((g) => _footerGroup(g, l, assets)).join('\n')}
   final footerLanguage = page.minimalFooter
       ? ''
       : '<p class="copy foot-lang"><a href="$otherPath" hreflang="${l.other.htmlLang}" lang="${l.other.htmlLang}">${esc(Chrome.readIn.of(l))}</a></p>';
-  final bodyClasses = [if (page.serifTitles) 'serif', if (page.fillViewport) 'page-fill'].join(' ');
+  final bodyClasses = [
+    if (path == homePath) 'platform-home',
+    if (page.serifTitles) 'serif',
+    if (page.fillViewport) 'page-fill',
+  ].join(' ');
 
   return '''<!doctype html>
 <html lang="${l.htmlLang}">
@@ -284,6 +291,7 @@ $footerTop$footerRow
 <p class="copy">${esc(Chrome.copyright.of(l))}</p>
 <p class="copy">${esc(Chrome.siteNote.of(l))}${page.minimalFooter ? ' <a href="${Chrome.privacyPath.of(l)}">${esc(Chrome.privacy.of(l))}</a>' : ''}</p>
 $footerLanguage
+${path == homePath ? '<p class="copy"><a href="${l.french ? '/fr/assistants' : '/assistants'}">${esc(const Msg('Ellis — your HR assistant', 'Ellis — votre assistant RH').of(l))}</a></p>' : ''}
 </div>
 </footer>
 </body>

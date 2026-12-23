@@ -129,10 +129,7 @@ final hrPage = Page(
             const Msg('Browse templates', 'Parcourir les modèles').of(l),
           ),
           button(hrApp, const Msg('Sign in', 'Se connecter').of(l)),
-          button(
-            const Msg('/pricing', '/fr/tarifs').of(l),
-            const Msg('See plans', 'Voir les forfaits').of(l),
-          ),
+          button(hr.pricingPath.of(l), const Msg('See plans', 'Voir les forfaits').of(l)),
         ].join(),
       ),
       '<div class="wrap">${notice(l, hrDisclaimer)}</div>',
@@ -317,7 +314,7 @@ final hrPage = Page(
           // the page leaves out: the full legal hub, pricing and the comparisons.
           '<ul class="link-row">${[
             (hrLegal, const Msg('Legal policies, privacy and terms', 'Politiques juridiques, confidentialité et conditions')), // [FR self-authored]
-            (const Msg('/pricing', '/fr/tarifs'), const Msg('Full pricing and plan comparison', 'Tarifs complets et comparaison des forfaits')), // [FR self-authored]
+            (hr.pricingPath, const Msg('Full pricing and plan comparison', 'Tarifs complets et comparaison des forfaits')), // [FR self-authored]
             (const Msg('/vs/hrdownloads', '/fr/vs/hrdownloads'), const Msg('Dutiva vs Citation Canada', 'Dutiva face à Citation Canada')),
             (const Msg('/vs/sixfifty', '/fr/vs/sixfifty'), const Msg('Dutiva vs SixFifty', 'Dutiva face à SixFifty')),
           ].map((e) => '<li><a href="${e.$1.of(l)}">${esc(e.$2.of(l))}</a></li>').join()}'

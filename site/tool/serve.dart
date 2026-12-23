@@ -15,6 +15,7 @@ const _types = {
   'png': 'image/png',
   'webp': 'image/webp',
   'jpg': 'image/jpeg',
+  'woff': 'font/woff',
   'woff2': 'font/woff2',
 };
 

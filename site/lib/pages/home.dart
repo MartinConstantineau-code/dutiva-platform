@@ -1,38 +1,157 @@
-// The home page (the ecosystem: every product, how they all work) and the
-// site's own privacy notice.
-
+// The corporate home. The shared store is the founder's direction, not a
+// claim that the current product identities or access boundaries have merged.
 import 'dart:convert';
 
 import '../site.dart';
 import '../products.dart';
-import 'mocks.dart';
 
-/// The parent-brand portfolio uses product-specific paths and status from
-/// products.dart, not a second catalogue.
-String _portfolioRow(Lang l, Product p) =>
-    '''<li class="portfolio-row"><a href="${esc(p.path.of(l))}">
-<img src="{asset:${p.mark}}" alt="" width="48" height="48">
-<div><h3>${esc(p.name.of(l))}</h3><p>${esc(p.oneLine.of(l))}</p>${productChips(l, p)}</div>
-<span aria-hidden="true" class="portfolio-arrow">→</span>
-</a></li>''';
+String _icon(String path) =>
+    '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">$path</svg>';
 
-String _portfolioGroup(Lang l, Side side) {
-  final products = listedFor(side).where((p) => side == Side.you || !p.offeredByOrganizations);
-  return '''<div class="portfolio-group"><div class="portfolio-heading">
-<h3>${esc(side.label.of(l))}</h3><a href="${side.path.of(l)}">${esc(const Msg('Explore', 'Découvrir').of(l))}</a>
-</div><ul class="portfolio-list">${products.map((p) => _portfolioRow(l, p)).join('\n')}</ul></div>''';
+const _doc = '<path d="M6 3h9l3 3v15H6zM15 3v4h3M9 12h6M9 16h6"/>';
+const _press = '<path d="m4 10 12-5v14L4 14zM4 10H2v4h2M6 15l2 6h3l-2-5M19 8l3-2M19 16l3 2"/>';
+const _core =
+    '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M10 9v11M13 13h5M13 16h5M6 13h1M6 16h1"/>';
+const _shield = '<path d="m12 3 8 3v6c0 5-3.7 7.7-8 9-4.3-1.3-8-4-8-9V6zM8.5 12l2.4 2.4 4.6-4.6"/>';
+const _heart =
+    '<path d="M12 20S3 14.7 3 8.8C3 5.5 7.2 3 10 6l2 2 2-2c2.8-3 7-.5 7 2.8C21 14.7 12 20 12 20z"/>';
+const _career =
+    '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12h18M10 12v3h4v-3"/>';
+const _store =
+    '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/>';
+const _language =
+    '<path d="M3 5h12M9 3v2M5 5c0 6 4 9 8 11M13 5c0 6-4 9-8 11M14 21l4-10 4 10M16 17h4"/>';
+const _device =
+    '<rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8M12 17v4M8 10l3 3 5-5"/>';
+const _person = '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-8 8-8s8 3 8 8"/>';
+const _check = '<path d="m5 12 4 4L19 6"/>';
+const _arrow = '<path d="M4 12h15m-6-6 6 6-6 6"/>';
+
+String _t(Lang l, Msg text) => esc(text.of(l));
+
+class _View {
+  const _View(this.product, this.name, this.copy, this.icon);
+  final Product product;
+  final Msg name;
+  final Msg copy;
+  final String icon;
 }
+
+const _views = [
+  _View(
+    hr,
+    Msg('HR', 'RH'),
+    Msg(
+      'Draft employment documents with ESA, LNT and CLC citations.',
+      'Rédigez des documents d’emploi avec références à la LNE, LNT et CCT.',
+    ),
+    _doc,
+  ),
+  _View(
+    press,
+    Msg('Press', 'Presse'),
+    Msg(
+      'Plan campaigns, draft releases and track coverage.',
+      'Planifiez vos campagnes, rédigez vos communiqués et suivez les retombées.',
+    ),
+    _press,
+  ),
+  // Core is the approved direction; Ops remains the actual product name.
+  _View(
+    ops,
+    Msg('Core (Ops)', 'Core (Opérations)'),
+    Msg(
+      'Keep contacts, finances and governance records together.',
+      'Réunissez vos contacts, finances et dossiers de gouvernance.',
+    ),
+    _core,
+  ),
+  _View(
+    sentinel,
+    Msg.same('Sentinel'),
+    Msg(
+      'Register assets, schedule checks and document findings.',
+      'Inventoriez vos actifs, planifiez les contrôles et consignez les résultats.',
+    ),
+    _shield,
+  ),
+  _View(
+    wellness,
+    Msg('Wellness', 'Mieux-être'),
+    Msg(
+      'Private wellbeing journals. No employer access.',
+      'Journaux de mieux-être privés. Aucun accès pour les employeurs.',
+    ),
+    _heart,
+  ),
+  _View(
+    careers,
+    Msg('Careers', 'Carrières'),
+    Msg('Publish roles. Find work. Apply.', 'Publiez des postes. Trouvez un emploi. Postulez.'),
+    _career,
+  ),
+]; // [FR self-authored]
+
+String _viewCard(Lang l, _View v) =>
+    '<li><a class="platform-card" href="${esc(v.product.path.of(l))}">'
+    '<span class="platform-icon">${_icon(v.icon)}</span><span class="platform-arrow">${_icon(_arrow)}</span>'
+    '<h3>${_t(l, v.name)}</h3><p>${_t(l, v.copy)}</p></a></li>';
+
+String _value(Lang l, String icon, Msg heading, Msg body) =>
+    '<article class="platform-value">${_icon(icon)}<div><h3>${_t(l, heading)}</h3><p>${_t(l, body)}</p></div></article>';
+
+const _questions = [
+  Card(
+    Msg('What is Dutiva?', 'Qu’est-ce que Dutiva ?'),
+    Msg(
+      'Canadian software for business operations and private personal records. A shared store is our direction.',
+      'Des logiciels canadiens pour vos opérations et vos dossiers personnels. Un registre commun est notre objectif.',
+    ),
+  ),
+  Card(
+    Msg('Can I use Dutiva as an individual?', 'Puis-je utiliser Dutiva à titre personnel ?'),
+    Msg(
+      'Yes. Explore private wellbeing, your portfolio, files and career opportunities.',
+      'Oui. Découvrez le mieux-être privé, votre portefeuille, vos fichiers et les possibilités de carrière.',
+    ),
+  ),
+  Card(
+    Msg(
+      'Can my employer read my Wellness journal?',
+      'Mon employeur peut-il lire mon journal de mieux-être ?',
+    ),
+    Msg(
+      'No. Your employer cannot read your private Wellness journal.',
+      'Non. Votre employeur ne peut pas lire votre journal de mieux-être privé.',
+    ),
+  ),
+  Card(
+    Msg('Do I need the cloud?', 'Ai-je besoin du nuage ?'),
+    Msg(
+      'Local-first is our direction. Storage and synchronization options vary by product.',
+      'Le local d’abord est notre objectif. Le stockage et la synchronisation varient selon le produit.',
+    ),
+  ),
+  Card(
+    Msg('How does HR compliance guidance work?', 'Comment fonctionne l’aide à la conformité RH ?'),
+    Msg(
+      'HR cites statutes in supported jurisdictions. Review its guidance for your situation.',
+      'RH cite les lois des juridictions prises en charge. Vérifiez les orientations selon votre situation.',
+    ),
+  ),
+]; // [FR self-authored]
 
 Page homePage(Map<String, String> assets) => Page(
   path: const Msg('/', '/fr'),
   title: const Msg(
-    'Dutiva — Clarity for the decisions that matter',
-    'Dutiva — Y voir clair dans les décisions importantes',
-  ), // [FR self-authored]
+    'Dutiva | Canadian operations and personal records',
+    'Dutiva | Opérations canadiennes et dossiers personnels',
+  ),
   description: const Msg(
-    'Dutiva builds distinct Canadian software products for people and organizations. Explore HR, communications, operations, security, wellbeing, investments, careers and files.',
-    'Dutiva conçoit des logiciels canadiens distincts pour les personnes et les organisations : RH, communications, opérations, sécurité, mieux-être, placements, carrières et fichiers.',
-  ), // [FR self-authored]
+    'Dutiva connects business operations and personal records through Canadian software. Explore six views and a private personal space.',
+    'Dutiva réunit des logiciels canadiens pour vos opérations et vos dossiers personnels. Découvrez six vues et un espace personnel privé.',
+  ),
   jsonLd: (l) => jsonEncode({
     '@context': 'https://schema.org',
     '@type': 'Organization',
@@ -43,53 +162,42 @@ Page homePage(Map<String, String> assets) => Page(
     'address': {'@type': 'PostalAddress', 'addressLocality': 'Ottawa', 'addressCountry': 'CA'},
   }),
   body: (l) => [
-    '''<section class="hero hero-split editorial-home"><div class="wrap"><div class="hero-grid">
-<div class="hero-text">
-<p class="eyebrow">${esc(const Msg('Dutiva · Canadian technology', 'Dutiva · Technologie canadienne').of(l))}</p>
-<h1>${esc(const Msg('Clarity for the decisions that matter', 'Y voir clair dans les décisions importantes').of(l))}</h1>
-<p class="lead">${esc(const Msg('Thoughtfully built software for people and organizations. Independent products, one commitment to clear, informed decisions.', 'Des logiciels conçus pour les personnes et les organisations. Des produits indépendants, un engagement envers les décisions éclairées.').of(l))}</p>
-<div class="actions">${button('#products', const Msg('Explore our products', 'Découvrir nos produits').of(l), primary: true)}${button(hr.path.of(l), const Msg('Discover Dutiva HR', 'Découvrir Dutiva RH').of(l))}</div>
-</div><div class="featured-preview">
-<a class="showcase-label" href="${hr.path.of(l)}">${esc(const Msg('Featured product', 'Produit en vedette').of(l))} · <strong>${esc(hr.name.of(l))}</strong></a>
-${mockSvg(l, hrMock)}
-</div></div></div></section>''',
-    '''<section class="band portfolio-band" id="products"><div class="wrap">
-<div class="portfolio-intro"><div><p class="eyebrow">${esc(const Msg('The Dutiva ecosystem', 'L’écosystème Dutiva').of(l))}</p>
-<h2>${esc(const Msg('Different needs. One standard.', 'Des besoins différents. Une même exigence.').of(l))}</h2></div>
-<p>${esc(const Msg('Purpose-built products with distinct identities, designed in Canada.', 'Des produits spécialisés aux identités distinctes, conçus au Canada.').of(l))}</p></div>
-<div class="portfolio-grid">${_portfolioGroup(l, Side.organizations)}${_portfolioGroup(l, Side.you)}</div>
+    '''<section class="platform-hero"><div class="wrap">
+<p class="platform-audience">${_t(l, const Msg('For organizations and individuals.', 'Pour les organisations et les particuliers.'))}</p>
+<h1><span>${_t(l, const Msg('One record.', 'Un dossier.'))}</span> <span class="platform-accent">${_t(l, const Msg('Every function.', 'Toutes les fonctions.'))}</span></h1>
+<p class="platform-lead">${_t(l, const Msg('Our direction: your business operations, local-first, Canadian compliance built in.', 'Notre objectif : vos opérations, en local, avec la conformité canadienne intégrée.'))}</p>
+<div class="actions">${button(const Msg('/plans', '/fr/forfaits').of(l), const Msg('Explore free plans', 'Découvrir les forfaits gratuits').of(l), primary: true)}${button('#products', const Msg('See it work', 'Voir le fonctionnement').of(l))}</div>
 </div></section>''',
-    section(
-      l,
-      const Msg(
-        'Technology should make life more understandable',
-        'La technologie devrait rendre la vie plus compréhensible',
-      ),
-      cards(l, const [
-            Card(
-              Msg('Designed for real needs', 'Conçu pour des besoins réels'),
-              Msg('A distinct tool for each purpose.', 'Un outil distinct pour chaque usage.'),
-            ),
-            Card(
-              Msg('Separate product boundaries', 'Des limites de produits distinctes'),
-              Msg(
-                'Each product has its own scope and access.',
-                'Chaque produit a sa propre portée et ses propres accès.',
-              ),
-            ),
-            Card(
-              Msg('English and Québec French', 'Anglais et français québécois'),
-              Msg(
-                'Two languages, considered from the start.',
-                'Deux langues, prises en compte dès le départ.',
-              ),
-            ),
-          ]) +
-          '<div class="actions">${button(Chrome.aboutPath.of(l), const Msg('About Dutiva', 'À propos de Dutiva').of(l))}</div>',
-      tint: true,
-    ), // [FR self-authored]
+    '''<section class="platform-views" id="products"><div class="wrap">
+<h2>${_t(l, const Msg('Six views. One direction.', 'Six vues. Une même direction.'))}</h2>
+<ul class="platform-grid">${_views.map((v) => _viewCard(l, v)).join('\n')}</ul>
+<div class="platform-store">${_icon(_store)}<div><strong>${_t(l, const Msg('One sign-in. One store. Our goal.', 'Une connexion. Un registre. Notre objectif.'))}</strong><p>${_t(l, const Msg('Access remains scoped by product. Private records remain private.', 'Les accès restent propres à chaque produit. Les dossiers privés restent privés.'))}</p></div></div>
+${stageLine(_views.map((v) => v.product)) == null ? '' : '<p class="platform-stage fine">${_t(l, stageLine(_views.map((v) => v.product))!)}</p>'}
+</div></section>''',
+    '''<section class="platform-durable"><div class="wrap">
+<h2>${_t(l, const Msg('Trust, built into the record.', 'La confiance, au cœur du dossier.'))}</h2>
+<div class="platform-values">
+${_value(l, _doc, const Msg('Citations you can verify', 'Des références vérifiables'), const Msg('HR guidance cites applicable Canadian employment laws.', 'Les orientations RH citent les lois canadiennes applicables en emploi.'))}
+${_value(l, _language, const Msg('English and Québec French', 'Anglais et français québécois'), const Msg('Two languages, considered from the start.', 'Deux langues, prises en compte dès le départ.'))}
+${_value(l, _device, const Msg('Your records, on your device', 'Vos dossiers, sur votre appareil'), const Msg('Local records are encrypted. Sync options vary by product.', 'Les dossiers locaux sont chiffrés. Les options de synchronisation varient selon le produit.'))}
+</div></div></section>''',
+    '''<section class="platform-personal" id="personal"><div class="wrap"><div class="platform-personal-panel">
+<div><p class="platform-personal-label">${_icon(_person)}${_t(l, const Msg('Personal', 'Personnel'))}</p>
+<h2>${_t(l, const Msg('Your records. Your side.', 'Vos dossiers. Votre espace.'))}</h2>
+<p>${_t(l, const Msg('Your journal, portfolio, files and career. Private to you.', 'Votre journal, votre portefeuille, vos fichiers et votre carrière. À vous seul.'))}</p></div>
+${button(Side.you.path.of(l), const Msg('Explore Personal', 'Explorer Personnel').of(l), primary: true)}
+</div></div></section>''',
+    '''<section class="platform-trust"><div class="wrap">
+<h2>${_t(l, const Msg('Your records. Your control.', 'Vos données. Votre contrôle.'))}</h2>
+<ul>${const [Msg('Built in Canada, with Canadian privacy requirements in mind.', 'Conçu au Canada, en tenant compte des exigences canadiennes de confidentialité.'), Msg('Your local records are encrypted.', 'Vos dossiers locaux sont chiffrés.'), Msg('Review each product’s storage and export options.', 'Consultez les options de stockage et d’exportation de chaque produit.')].map((m) => '<li>${_icon(_check)}<span>${_t(l, m)}</span></li>').join('')}
+<li><a href="${Chrome.securityPath.of(l)}">${_t(l, Chrome.security)} ${_icon(_arrow)}</a></li></ul>
+</div></section>''',
+    '''<section class="platform-faq" id="platform-faq"><div class="wrap">
+<h2>${_t(l, const Msg('Frequently asked questions', 'Questions fréquentes'))}</h2>
+<div class="platform-questions">${_questions.map((q) => '<details><summary>${_t(l, q.title)}</summary><p>${_t(l, q.body)}</p></details>').join('\n')}</div>
+</div></section>''',
   ].join('\n'),
-);
+); // [FR self-authored]
 
 final privacyPage = Page(
   path: const Msg('/privacy', '/fr/confidentialite'),

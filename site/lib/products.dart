@@ -77,6 +77,9 @@ class Product {
   final Msg name;
   final Msg path;
 
+  /// Every product has the same bilingual pricing route convention.
+  Msg get pricingPath => Msg('${path.en}/pricing', '${path.fr}/tarifs');
+
   /// What the product is about, in a word or two, for the home page.
   final Msg area;
   final Msg oneLine;

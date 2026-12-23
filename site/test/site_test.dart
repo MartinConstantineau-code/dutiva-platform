@@ -136,19 +136,46 @@ void main() {
     }
   });
 
-  test('the home presents the company and all eight standalone products', () {
+  test('the platform home treats six views as peers and includes Personal', () {
     for (final l in Lang.values) {
       final h = html[fileFor(l.french ? '/fr' : '/')]!;
       expect(h, contains('id="products"'));
-      expect(h, contains('data-product="hr"'));
+      expect(h, contains('id="personal"'));
+      expect(h, contains('id="platform-faq"'));
+      expect(h, contains('class="platform-store"'));
       expect(h, contains('foot-grid'));
-      final portfolio = h.split('id="products"').last.split('</section>').first;
-      expect(RegExp('<li class="portfolio-row"').allMatches(portfolio).length, 8);
-      for (final p in [...products, careers, library]) {
-        expect(portfolio, contains('href="${p.path.of(l)}"'), reason: p.id);
+      expect(h, isNot(contains('featured-preview')));
+      expect(h, isNot(contains('data-product="hr"')));
+      final views = h.split('id="products"').last.split('</section>').first;
+      expect(RegExp('<a class="platform-card"').allMatches(views).length, 6);
+      for (final p in [hr, press, ops, sentinel, wellness, careers]) {
+        expect(views, contains('href="${p.path.of(l)}"'), reason: p.id);
       }
+      // Novera and Library remain findable from Personal and the footer.
+      for (final p in [...products, careers, library]) {
+        expect(h, contains('href="${p.path.of(l)}"'), reason: p.id);
+      }
+      expect(h, contains('href="${Side.you.path.of(l)}"'));
       expect(h, contains('<a href="${Chrome.privacyPath.of(l)}">'));
       expect(h, contains(Chrome.copyright.of(l)));
+      expect(
+        mainText(fileFor(l.french ? '/fr' : '/')),
+        contains(
+          const Msg(
+            'Access remains scoped by product.',
+            'Les accès restent propres à chaque produit.',
+          ).of(l),
+        ),
+      );
+      expect(
+        mainText(fileFor(l.french ? '/fr' : '/')),
+        contains(
+          const Msg(
+            'One sign-in. One store. Our goal.',
+            'Une connexion. Un registre. Notre objectif.',
+          ).of(l),
+        ),
+      );
     }
   });
 
@@ -222,16 +249,19 @@ void main() {
     for (final e in site.entries) {
       if (e.key.endsWith('.html')) {
         // The plans pages carry every app's folded comparison, and they and
-        // HR's pricing page a box explaining each feature (about 21 KB and
-        // 12 KB compressed); every other page keeps the 40 KB budget.
+        // HR's pricing page complete feature explanations and differences (under 36 KB and
+        // 16 KB compressed respectively); every other page keeps the 40 KB budget.
         const budgets = {
-          'plans.html': 168 * 1024,
-          'fr/forfaits.html': 168 * 1024,
-          'pricing.html': 72 * 1024,
-          'fr/tarifs.html': 72 * 1024,
+          'plans.html': 244 * 1024,
+          'fr/forfaits.html': 244 * 1024,
+          'hr/pricing.html': 80 * 1024,
+          'fr/rh/tarifs.html': 80 * 1024,
         };
         final budget = budgets[e.key] ?? 40 * 1024;
         expect(e.value.length, lessThan(budget), reason: e.key);
+        if (e.key == 'plans.html' || e.key == 'fr/forfaits.html') {
+          expect(gzip.encode(e.value).length, lessThan(36 * 1024), reason: 'compressed ${e.key}');
+        }
         final srcs = script.allMatches(utf8.decode(e.value)).map((m) => m[1]!).toList();
         expect(srcs.length, lessThanOrEqualTo(1), reason: e.key);
         for (final src in srcs) {
@@ -240,7 +270,7 @@ void main() {
       }
       // One cached stylesheet, with the editorial portfolio and eight
       // distinct, responsive HTML preview scenes (December 2026 redesign).
-      if (e.key.endsWith('.css')) expect(e.value.length, lessThan(53 * 1024));
+      if (e.key.endsWith('.css')) expect(e.value.length, lessThan(58 * 1024));
       if (e.key.endsWith('.js')) expect(e.value.length, lessThan(2 * 1024));
     }
   });
@@ -609,7 +639,7 @@ void main() {
           expect(t, contains(formatMoney(amount, 'CAD', french: l.french)), reason: amount);
         }
       }
-      final links = hrefs('pricing.html').toList();
+      final links = hrefs('hr/pricing.html').toList();
       expect(links, contains('https://hr.dutiva.ca/app'));
       expect(links, contains('/contact?topic=sales'));
       expect(links, contains('/plans'));
@@ -741,10 +771,27 @@ void main() {
     }
 
     test('the old and new pricing addresses are built', () {
-      for (final path in ['/pricing', '/fr/tarifs', '/plans', '/fr/forfaits']) {
+      for (final path in [
+        '/plans',
+        '/fr/forfaits',
+        for (final ladder in ladders) ...[
+          ladder.product.pricingPath.en,
+          ladder.product.pricingPath.fr,
+        ],
+      ]) {
         expect(pagePaths.containsKey(path), isTrue, reason: path);
       }
       expect(hrPages().any((p) => p.id == 'pricing'), isFalse, reason: 'built here now');
+      final redirects = (jsonDecode(File('redirects.json').readAsStringSync()) as List)
+          .cast<Map<String, dynamic>>();
+      expect(
+        redirects.any((r) => r['source'] == '/pricing' && r['destination'] == pricingPath.en),
+        isTrue,
+      );
+      expect(
+        redirects.any((r) => r['source'] == '/fr/tarifs' && r['destination'] == pricingPath.fr),
+        isTrue,
+      );
     });
 
     test('only switched-on apps show a price, anywhere', () {
@@ -774,9 +821,9 @@ void main() {
         for (final c in cards) {
           expect(c, contains(earlyPreview.of(l)), reason: c.substring(0, 80));
         }
-        final rows = RegExp(
-          r'<tr class="bundle-row"><th scope="row">([\s\S]*?)</th>',
-        ).allMatches(h).toList();
+        final rows = RegExp(r'<tr class="bundle-row"><th scope="row">([\s\S]*?)</th>')
+            .allMatches(h)
+            .toList();
         expect(rows.length, shownBundles.length);
         for (final r in rows) {
           expect(r[1], contains(earlyPreview.of(l)));
@@ -789,29 +836,37 @@ void main() {
         'you can’t buy or switch to any of them just yet'.allMatches(mainText('plans.html')).length,
         1,
       );
-      for (final file in ['plans.html', 'pricing.html', 'fr/forfaits.html', 'fr/tarifs.html']) {
+      for (final file in [
+        'plans.html',
+        'hr/pricing.html',
+        'fr/forfaits.html',
+        'fr/rh/tarifs.html',
+      ]) {
         expect(mainText(file), isNot(contains('Not available yet')), reason: file);
         expect(mainText(file), isNot(contains('Pas encore offert')), reason: file);
       }
       // Nothing to buy or switch to: no plan card holds a link, on any page.
       for (final file in [
         'plans.html',
-        'pricing.html',
+        'hr/pricing.html',
         'hr.html',
         'fr/forfaits.html',
-        'fr/tarifs.html',
+        'fr/rh/tarifs.html',
       ]) {
         final h = html[file]!;
         for (final m in RegExp(r'<li class="card plan[\s\S]*?</li>').allMatches(h)) {
           expect(m[0], isNot(contains('<a ')), reason: '$file: ${m[0]!.substring(0, 60)}');
         }
       }
-      expect(mainText('pricing.html'), contains('you can’t buy or switch to any of them just yet'));
+      expect(
+        mainText('hr/pricing.html'),
+        contains('you can’t buy or switch to any of them just yet'),
+      );
     });
 
     test('HR is open: no waitlist and no time limit on its plans or answers', () {
       for (final file in [
-        'pricing.html',
+        'hr/pricing.html',
         'hr.html',
         'faq.html',
         'about.html',
@@ -824,7 +879,7 @@ void main() {
         expect(t, isNot(contains('Free access lasts 3 months')), reason: file);
         expect(t, isNot(contains('annual billing is coming soon')), reason: file);
       }
-      for (final file in ['fr/tarifs.html', 'fr/rh.html', 'fr/faq.html']) {
+      for (final file in ['fr/rh/tarifs.html', 'fr/rh.html', 'fr/faq.html']) {
         expect(mainText(file), isNot(contains('liste d’attente')), reason: file);
       }
     });
@@ -867,6 +922,46 @@ void main() {
             reason: '${ladder.product.id} see all (${l.name})',
           );
           expect(b, isNot(contains('<details class="quick-all" open')));
+        }
+      }
+    });
+
+    test('every product has the same comparison controls and dedicated pricing page', () {
+      for (final ladder in ladders) {
+        final p = ladder.product;
+        for (final l in Lang.values) {
+          final catalogue = block(fileFor(plansPath.of(l)), p, l);
+          final dedicated = html[fileFor(p.pricingPath.of(l))]!;
+          expect(catalogue, contains('popovertarget="plans-${p.id}"'));
+          expect(catalogue, contains('href="${p.pricingPath.of(l)}"'));
+          expect(dedicated, contains('class="compare plan-differences'));
+          expect(dedicated, contains(esc(previewNote.of(l))));
+          final oldRows = RegExp(r'<tr><th scope="row">[\s\S]*?</tr>')
+              .allMatches(catalogue)
+              .map((r) => r[0]!)
+              .toList();
+          final newRows = RegExp(r'<tr><th scope="row">[\s\S]*?</tr>')
+              .allMatches(dedicated)
+              .map((r) => r[0]!)
+              .toList();
+          expect(newRows, oldRows, reason: p.id);
+          final changes = RegExp(r'<tr class="difference-row">[\s\S]*?</tr>')
+              .allMatches(dedicated)
+              .map((r) => r[0]!)
+              .toList();
+          expect(changes, isNotEmpty, reason: p.id);
+          final groups = comparisonGroups(p.id);
+          if (groups != null) {
+            final expected = groups.expand((g) => g.rows).where(variesByPlan).toList();
+            expect(changes.length, expected.length, reason: p.id);
+            for (final row in expected) {
+              expect(
+                changes.any((r) => r.contains(esc(row.label.of(l)))),
+                isTrue,
+                reason: row.label.en,
+              );
+            }
+          }
         }
       }
     });
@@ -917,9 +1012,10 @@ void main() {
             expect(r[1], contains('class="about-btn"'), reason: '$file: ${r[1]!.split('<').first}');
             expect(r[1], contains(const Msg('What it is.', 'Ce que c’est.').of(l)), reason: file);
           }
-          final targets = RegExp(
-            r'popovertarget="([^"]+)" aria-label',
-          ).allMatches(h).map((m) => m[1]!).toList();
+          final targets = RegExp(r'popovertarget="([^"]+)" aria-label')
+              .allMatches(h)
+              .map((m) => m[1]!)
+              .toList();
           expect(targets.length, rows.length, reason: file);
           expect(targets.toSet().length, targets.length, reason: '$file: ids are unique');
           for (final id in targets) {
@@ -973,7 +1069,6 @@ void main() {
           final body = plansPage.body(l);
           for (final ladder in ladders) {
             for (final plan in ladder.plans.where((x) => !x.free)) {
-              if (ladder.product.id == 'hr' && plan.monthly == '199') continue;
               expect(
                 body,
                 contains(formatMoney(plan.monthly, 'CAD', french: l.french)),
@@ -988,7 +1083,7 @@ void main() {
               reason: b.name.en,
             );
           }
-          expect(utf8.encode(body).length, lessThan(160 * 1024), reason: 'plans page (${l.name})');
+          expect(utf8.encode(body).length, lessThan(240 * 1024), reason: 'plans page (${l.name})');
         }
       } finally {
         showAllPrices = false;
@@ -1104,7 +1199,7 @@ void main() {
         ]) {
           expect(h, contains('href="${to.of(l)}"'), reason: to.of(l));
         }
-        expect(h, contains('class="featured-preview"'));
+        expect(h, contains('class="platform-hero"'));
         expect(h, isNot(contains('home-door featured')));
       }
     });
@@ -1193,10 +1288,10 @@ void main() {
           if (p.id == 'hr') {
             expect(h, contains(l.french ? '3 semaines' : '3 weeks'));
             expect(h, contains(l.french ? '/fr/lois/loi/00e41' : '/laws/statute/00e41'));
-            expect(h, contains('href="${l.french ? '/fr/tarifs' : '/pricing'}"'));
+            expect(h, contains('href="${p.pricingPath.of(l)}"'));
           } else {
             expect(h, contains(l.french ? 'données fictives' : 'fictional data'));
-            expect(h, contains('href="${l.french ? '/fr/forfaits' : '/plans'}#plan-${p.id}"'));
+            expect(h, contains('href="${p.pricingPath.of(l)}"'));
           }
         }
       }
@@ -1228,9 +1323,8 @@ void main() {
       for (final p in pages(const {})) {
         for (final l in Lang.values) {
           final h = html[fileFor(p.path.of(l))]!;
-          final m = RegExp(
-            r'<meta property="og:image" content="https://dutiva\.ca/([^"]+)">',
-          ).firstMatch(h);
+          final m = RegExp(r'<meta property="og:image" content="https://dutiva\.ca/([^"]+)">')
+              .firstMatch(h);
           expect(m, isNotNull, reason: p.path.of(l));
           expect(site.containsKey(m![1]), isTrue, reason: m[1]);
           expect(h, contains('<meta property="og:image:alt" content="'));
@@ -1239,7 +1333,7 @@ void main() {
       }
     });
 
-    test('on a phone, the language switch is in the menu', () {
+    test('on a phone, home exposes its language switch and other pages retain the menu', () {
       for (final l in Lang.values) {
         final h = html[fileFor(l.french ? '/fr' : '/')]!;
         final drawer = h.substring(h.indexOf('nav-drawer'), h.indexOf('</details>'));

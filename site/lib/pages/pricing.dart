@@ -11,7 +11,7 @@ import '../site.dart';
 import 'plan_abouts.dart';
 import 'plan_tables.dart';
 
-const pricingPath = Msg('/pricing', '/fr/tarifs');
+const pricingPath = Msg('/hr/pricing', '/fr/rh/tarifs');
 const plansPath = Msg('/plans', '/fr/forfaits');
 
 const _inc = Msg('Included', 'Inclus');
@@ -375,6 +375,111 @@ String _templateTiers(Lang l) {
 String _faqCards(Lang l, List<Card> items) =>
     '<ul class="cards">\n${items.map((c) => '<li class="card"><h3>${esc(c.title.of(l))}</h3><p>${moneyText(c.body, l)}</p></li>').join('\n')}\n</ul>';
 
+String _hrComparison(Lang l) =>
+    '${comparisonLegend(l)}${_hrTable(l)}\n'
+    '<p class="fine">${moneyText(const Msg('Partner: each client organization gets Starter’s limits, or Growth’s for {money:CAD:25} more a month, and all 50 templates.', 'Partner : chaque organisation cliente a les limites de Starter, ou celles de Growth pour {money:CAD:25} de plus par mois, et les 50 modèles.'), l)}</p>\n' // [FR self-authored]
+    '<p class="fine">${esc(const Msg('Limits are per workspace. Here’s how we count:', 'Les limites s’appliquent à chaque espace de travail. Voici comment nous comptons :').of(l))}</p>\n' // [FR self-authored]
+    '<ul class="lines small">${_footnotes.map((m) => '<li>${esc(m.of(l))}</li>').join()}</ul>';
+
+List<CompareGroup> _comparisonFor(String id) => id == 'hr'
+    ? [
+        for (final g in _groups)
+          CompareGroup(g.heading, [for (final r in g.rows) CompareRow(r.th, r.cells)]),
+      ]
+    : comparisonGroups(id)!;
+
+const _differenceHeading = Msg('What changes between plans', 'Ce qui change entre les forfaits');
+const _differenceIntro = Msg(
+  'Only differences are listed here. The full table below includes every feature.',
+  'Seules les différences sont présentées ici. Le tableau complet ci-dessous comprend toutes les fonctionnalités.',
+); // [FR self-authored]
+
+String _differences(Lang l, Ladder ladder) {
+  final note = switch (ladder.product.id) {
+    'hr' => const Msg(
+      'Partner covers multiple client organizations; see its separate limits below.',
+      'Partner couvre plusieurs organisations clientes; consultez ses limites distinctes ci-dessous.',
+    ),
+    'ops' => const Msg(
+      'Growth and Professional have the same listed capabilities. Professional increases entity, member and reply limits.',
+      'Growth et Professional ont les mêmes fonctionnalités présentées. Professional augmente les limites d’entités, de membres et de réponses.',
+    ),
+    'library' => const Msg(
+      'All plans include the same listed features. Only synced storage capacity changes.',
+      'Tous les forfaits comprennent les mêmes fonctionnalités présentées. Seule la capacité de stockage synchronisé change.',
+    ),
+    'careers' => const Msg(
+      'Plus and the 3-month pass include the same features; their billing differs.',
+      'Plus et le laissez-passer de 3 mois comprennent les mêmes fonctionnalités; leur facturation diffère.',
+    ),
+    _ => null,
+  };
+  return '<p class="fine">${esc(_differenceIntro.of(l))}</p>'
+      '${planDifferences(l, ladder, _comparisonFor(ladder.product.id))}'
+      '${note == null ? '' : '<p class="fine">${esc(note.of(l))}</p>'}';
+} // [FR self-authored]
+
+String _pricingHero(Lang l, Product p) => hero(
+  l: l,
+  eyebrow: p.name,
+  title: Msg('${p.name.en} plans and pricing', 'Forfaits et tarifs de ${p.name.fr}'),
+  lead: [
+    p.oneLine,
+    const Msg(
+      'Prices are in Canadian dollars, before tax.',
+      'Les prix sont en dollars canadiens, avant taxes.',
+    ),
+  ],
+  actions:
+      button(p.path.of(l), const Msg('Explore the product', 'Découvrir le produit').of(l)) +
+      button(
+        plansPath.of(l),
+        const Msg('Compare all products', 'Comparer tous les produits').of(l),
+      ),
+); // [FR self-authored]
+
+String _pricingNotice(Lang l, Product p) =>
+    '<div class="wrap">${productChips(l, p)}${notice(l, previewNote)}</div>';
+
+String _hiddenPricing(Lang l, Product p) =>
+    '${_pricingHero(l, p)}<div class="wrap"><p>${esc(const Msg('Its plans aren’t listed yet.', 'Ses forfaits ne sont pas encore présentés.').of(l))}</p></div>';
+
+/// The same dedicated page template for every product. HR retains its
+/// additional Partner/Scale and template information without changing limits.
+Page productPricingPage(Ladder ladder) {
+  final p = ladder.product;
+  if (p.id == 'hr') return pricingPage;
+  return Page(
+    app: p.id,
+    path: p.pricingPath,
+    side: p.side,
+    serifTitles: true,
+    title: Msg(
+      '${p.name.en} plans and pricing | Dutiva',
+      'Forfaits et tarifs de ${p.name.fr} | Dutiva',
+    ),
+    description: Msg(
+      'Compare every ${p.name.en} plan, feature and limit. Proposed prices in Canadian dollars.',
+      'Comparez les forfaits, fonctionnalités et limites de ${p.name.fr}. Prix proposés en dollars canadiens.',
+    ),
+    body: (l) => !priceShown(p)
+        ? _hiddenPricing(l, p)
+        : [
+            _pricingHero(l, p),
+            _pricingNotice(l, p),
+            _wrapBand(
+              '${planCards(l, ladder.plans)}${ladder.extras.map((m) => '<p class="fine">${moneyText(m, l)}</p>').join()}',
+            ),
+            section(l, _differenceHeading, _differences(l, ladder)),
+            section(
+              l,
+              const Msg('What each plan includes', 'Ce que comprend chaque forfait'),
+              comparisonLegend(l) + comparisonTable(l, ladder, _comparisonFor(p.id)),
+            ),
+          ].join('\n'),
+  );
+} // [FR self-authored]
+
 final pricingPage = Page(
   app: 'hr',
   path: pricingPath,
@@ -391,89 +496,74 @@ final pricingPage = Page(
         'et Scale. Facturation mensuelle ou annuelle, sans frais d’installation, annulation en tout '
         'temps.',
   ), // [FR self-authored]
-  body: (l) => [
-    hero(
-      l: l,
-      eyebrow: const Msg('Pricing', 'Tarifs'),
-      title: const Msg(
-        'Start small, and add room as your team grows.',
-        'Commencez petit, et ajoutez de l’espace à mesure que votre équipe grandit.',
-      ),
-      lead: const [
-        Msg(
-          'No contracts and no setup fees. If you cancel, you keep your plan until the end of '
-              'what you’ve paid for. Prices are in Canadian dollars.',
-          'Pas de contrat et pas de frais d’installation. Si vous annulez, vous gardez votre '
-              'forfait jusqu’à la fin de ce que vous avez payé. Les prix sont en dollars canadiens.',
-        ),
-      ],
-      actions: button(
-        plansPath.of(l),
-        const Msg('Every Dutiva app’s plans', 'Les forfaits de chaque application Dutiva').of(l),
-      ), // [FR self-authored]
-    ),
-    '<div class="wrap">${notice(l, previewNote)}</div>',
-    // No plan card has a button while every plan is an early preview
-    // (the founder, 2026-11-26); the notice above says so once, and each
-    // card's chip, instead of a "Not available yet" line on every card
-    // (the 2026-11-30 audit).
-    _wrapBand(
-      '<h2 class="sr">${esc(const Msg('HR plans', 'Forfaits RH').of(l))}</h2>\n' // [FR self-authored]
-      '${planCards(l, hrLadder.plans.take(4).toList())}\n'
-      '${hrLadder.extras.map((m) => '<p class="fine">${moneyText(m, l)}</p>').join('\n')}',
-    ),
-    section(
-      l,
-      const Msg('More people, or more clients', 'Plus de personnes, ou plus de clients'),
-      planCards(l, [hrScale, hrPartner]),
-      intro: const Msg(
-        'Scale is for employers with 101 to 250 active employees. Partner is for HR consultants '
-            'looking after several organizations, each in its own workspace.',
-        'Scale est pour les employeurs de 101 à 250 employés actifs. Partner est pour les '
-            'conseillers RH qui s’occupent de plusieurs organisations, chacune dans son espace.',
-      ), // [FR self-authored]
-    ),
-    '<div class="wrap">${'<ul class="chips">${const [
-      Msg('No setup fees', 'Aucuns frais d’installation'),
-      Msg('Cancel anytime', 'Annulation en tout temps'),
-      Msg('Yearly: two months free', 'Annuel : deux mois gratuits'), // [FR self-authored]
-      Msg('Built in Ottawa', 'Conçu à Ottawa'), // [FR self-authored]
-    ].map((m) => '<li class="chip">${esc(m.of(l))}</li>').join()}</ul>'}</div>',
-    section(
-      l,
-      const Msg('What each plan includes', 'Ce que comprend chaque forfait'), // [FR self-authored]
-      '${_hrTable(l)}\n'
-      '<p class="fine">${moneyText(const Msg('Partner: each client organization gets Starter’s limits, or Growth’s for {money:CAD:25} more a month, and all 50 templates.', 'Partner : chaque organisation cliente a les limites de Starter, ou celles de Growth pour {money:CAD:25} de plus par mois, et les 50 modèles.'), l)}</p>\n' // [FR self-authored]
-      '<p class="fine">${esc(const Msg('Limits are per workspace. Here’s how we count:', 'Les limites s’appliquent à chaque espace de travail. Voici comment nous comptons :').of(l))}</p>\n' // [FR self-authored]
-      '<ul class="lines small">${_footnotes.map((m) => '<li>${esc(m.of(l))}</li>').join()}</ul>',
-      intro: const Msg(
-        'On a paid plan, your support questions come straight to the people who build Dutiva.',
-        'Sur un forfait payant, vos questions de soutien vont directement aux personnes qui '
-            'conçoivent Dutiva.',
-      ),
-    ),
-    section(
-      l,
-      const Msg('Which templates each plan includes', 'Les modèles de chaque forfait'),
-      _templateTiers(l),
-      intro: const Msg(
-        'Each plan includes everything in the plans before it. Free has the core templates; each '
-            'plan adds the ones that make sense for its size of team, and Scale and Partner have '
-            'all of them.',
-        'Chaque forfait comprend tout ce que comprennent les précédents. Le forfait gratuit a les '
-            'modèles de base; chaque forfait ajoute ceux qui conviennent à la taille de son équipe, '
-            'et Scale et Partner les ont tous.',
-      ), // [FR self-authored]
-      tint: true,
-    ),
-    section(l, const Msg('Common questions', 'Questions fréquentes'), _faqCards(l, _hrFaq)),
-    _wrapBand(
-      '<h2>${esc(const Msg('Still deciding?', 'Vous hésitez encore ?').of(l))}</h2>\n'
-      '<p class="intro">${esc(const Msg('If something here doesn’t fit how you work, tell us. These plans aren’t final, and we’d rather hear it now.', 'Si quelque chose ici ne convient pas à votre façon de travailler, dites-le-nous. Ces forfaits ne sont pas définitifs, et nous préférons le savoir maintenant.').of(l))}</p>\n' // [FR self-authored]
-      '<div class="actions">${button(const Msg('/contact?topic=sales', '/fr/contact?topic=sales').of(l), const Msg('Ask a question', 'Poser une question').of(l), primary: true)}</div>',
-      tint: true,
-    ), // [FR self-authored]
-  ].join('\n'),
+  body: (l) => !priceShown(hr)
+      ? _hiddenPricing(l, hr)
+      : [
+          _pricingHero(l, hr),
+          _pricingNotice(l, hr),
+          '<div class="wrap"><p class="fine">${esc(const Msg('No contracts and no setup fees. If you cancel, you keep your plan until the end of what you’ve paid for.', 'Pas de contrat et pas de frais d’installation. Si vous annulez, vous gardez le forfait jusqu’à la fin de la période payée.').of(l))}</p></div>',
+          // No plan card has a button while every plan is an early preview
+          // (the founder, 2026-11-26); the notice above says so once, and each
+          // card's chip, instead of a "Not available yet" line on every card
+          // (the 2026-11-30 audit).
+          _wrapBand(
+            '<h2 class="sr">${esc(const Msg('HR plans', 'Forfaits RH').of(l))}</h2>\n' // [FR self-authored]
+            '${planCards(l, hrLadder.plans.take(4).toList())}\n'
+            '${hrLadder.extras.map((m) => '<p class="fine">${moneyText(m, l)}</p>').join('\n')}',
+          ),
+          section(
+            l,
+            const Msg('More people, or more clients', 'Plus de personnes, ou plus de clients'),
+            planCards(l, [hrScale, hrPartner]),
+            intro: const Msg(
+              'Scale is for employers with 101 to 250 active employees. Partner is for HR consultants '
+                  'looking after several organizations, each in its own workspace.',
+              'Scale est pour les employeurs de 101 à 250 employés actifs. Partner est pour les '
+                  'conseillers RH qui s’occupent de plusieurs organisations, chacune dans son espace.',
+            ), // [FR self-authored]
+          ),
+          '<div class="wrap">${'<ul class="chips">${const [
+            Msg('No setup fees', 'Aucuns frais d’installation'),
+            Msg('Cancel anytime', 'Annulation en tout temps'),
+            Msg('Yearly: two months free', 'Annuel : deux mois gratuits'), // [FR self-authored]
+            Msg('Built in Ottawa', 'Conçu à Ottawa'), // [FR self-authored]
+          ].map((m) => '<li class="chip">${esc(m.of(l))}</li>').join()}</ul>'}</div>',
+          section(l, _differenceHeading, _differences(l, hrLadder)),
+          section(
+            l,
+            const Msg(
+              'What each plan includes',
+              'Ce que comprend chaque forfait',
+            ), // [FR self-authored]
+            _hrComparison(l),
+            intro: const Msg(
+              'On a paid plan, your support questions come straight to the people who build Dutiva.',
+              'Sur un forfait payant, vos questions de soutien vont directement aux personnes qui '
+                  'conçoivent Dutiva.',
+            ),
+          ),
+          section(
+            l,
+            const Msg('Which templates each plan includes', 'Les modèles de chaque forfait'),
+            _templateTiers(l),
+            intro: const Msg(
+              'Each plan includes everything in the plans before it. Free has the core templates; each '
+                  'plan adds the ones that make sense for its size of team, and Scale and Partner have '
+                  'all of them.',
+              'Chaque forfait comprend tout ce que comprennent les précédents. Le forfait gratuit a les '
+                  'modèles de base; chaque forfait ajoute ceux qui conviennent à la taille de son équipe, '
+                  'et Scale et Partner les ont tous.',
+            ), // [FR self-authored]
+            tint: true,
+          ),
+          section(l, const Msg('Common questions', 'Questions fréquentes'), _faqCards(l, _hrFaq)),
+          _wrapBand(
+            '<h2>${esc(const Msg('Still deciding?', 'Vous hésitez encore ?').of(l))}</h2>\n'
+            '<p class="intro">${esc(const Msg('If something here doesn’t fit how you work, tell us. These plans aren’t final, and we’d rather hear it now.', 'Si quelque chose ici ne convient pas à votre façon de travailler, dites-le-nous. Ces forfaits ne sont pas définitifs, et nous préférons le savoir maintenant.').of(l))}</p>\n' // [FR self-authored]
+            '<div class="actions">${button(const Msg('/contact?topic=sales', '/fr/contact?topic=sales').of(l), const Msg('Ask a question', 'Poser une question').of(l), primary: true)}</div>',
+            tint: true,
+          ), // [FR self-authored]
+        ].join('\n'),
 );
 
 // ------------------------------------------------------------ all plans --
@@ -523,17 +613,13 @@ String _appPlans(Lang l, Ladder ladder) {
         : const Msg('Its plans aren’t listed yet.', 'Ses forfaits ne sont pas encore présentés.');
     return '$head\n<p>${esc(later.of(l))}</p>'; // [FR self-authored]
   }
-  final more = p.id == 'hr'
-      ? '<p class="links"><a href="${pricingPath.of(l)}">${esc(const Msg('Compare every HR plan, Scale and Partner', 'Comparer chaque forfait RH, Scale et Partner').of(l))}</a></p>'
-      : ''; // [FR self-authored]
   final plans = p.id == 'hr' ? ladder.plans.take(4).toList() : ladder.plans;
-  final compare = comparisonGroups(p.id);
-  final table = compare == null ? '' : _quickView(l, ladder, compare);
+  final table = _quickView(l, ladder, _comparisonFor(p.id));
   // The early-preview line is said once, at the top of the page, not under
   // every app (the 2026-11-30 audit).
   // Each plan's title nests under the app's heading.
   return '$head\n${planCards(l, plans, heading: 'h4')}\n'
-      '${ladder.extras.map((m) => '<p class="fine">${moneyText(m, l)}</p>').join('\n')}\n$table\n$more';
+      '${ladder.extras.map((m) => '<p class="fine">${moneyText(m, l)}</p>').join('\n')}\n$table';
 }
 
 /// An app's quick view (the founder, 2026-11-29): a card over the page with
@@ -545,7 +631,7 @@ String _quickView(Lang l, Ladder ladder, List<CompareGroup> groups) {
   final id = 'plans-${p.id}';
   final paid = ladder.plans.where((x) => !x.free).toList()
     ..sort((a, b) => _toCents(a.monthly).compareTo(_toCents(b.monthly)));
-  final count = ladder.plans.length;
+  final count = ladder.plans.length + (p.id == 'hr' ? 1 : 0);
   final prices = paid.isEmpty
       ? const Msg('Free', 'Gratuit').of(l)
       : (l.french
@@ -553,15 +639,31 @@ String _quickView(Lang l, Ladder ladder, List<CompareGroup> groups) {
             : 'Free, or from ${formatMoneyCad(paid.first.monthly, l)} a month · $count\u00a0plans');
   const every = Msg('On every plan', 'Sur chaque forfait');
   const some = Msg('On some plans', 'Sur certains forfaits');
-  final chips = highlights(p.id).map((h) {
-    final all = onEveryPlan(highlightRow(p.id, h)!);
-    return '<li class="${all ? 'q-all' : 'q-some'}">${esc(h.chip.of(l))}'
+  final rows = groups.expand((g) => g.rows).toList();
+  final featured = p.id == 'hr'
+      ? rows
+            .where(
+              (r) => const {
+                'HR cases',
+                'Document templates',
+                'Links to official sources',
+                'Ellis replies / month',
+                'Word (.docx) export',
+                'Operational analytics',
+              }.contains(r.label.en),
+            )
+            .toList()
+      : highlights(p.id).map((h) => highlightRow(p.id, h)!).toList();
+  final chips = featured.map((r) {
+    final all = onEveryPlan(r);
+    return '<li class="${all ? 'q-all' : 'q-some'}">${esc(r.label.of(l))}'
         '<span class="sr"> (${esc((all ? every : some).of(l))})</span></li>';
   }).join();
   return '<button class="quick-open" popovertarget="$id">'
       '<span class="quick-open-title">${esc(const Msg('What each plan includes', 'Ce que comprend chaque forfait').of(l))}</span>'
       '<span class="quick-open-hint">${esc(const Msg('An overview, then every feature, plan by plan.', 'Un aperçu, puis chaque fonctionnalité, forfait par forfait.').of(l))}</span>'
       '</button>\n'
+      '<p class="links"><a href="${p.pricingPath.of(l)}">${esc(const Msg('View dedicated pricing page', 'Voir la page des tarifs').of(l))}</a></p>'
       '<div id="$id" popover class="quick" role="dialog" aria-labelledby="$id-t">\n'
       '<div class="quick-head"><img src="{asset:${p.mark}}" alt="" width="56" height="56" loading="lazy">'
       '<div><p class="quick-title" id="$id-t">${esc(navLabel(p).of(l))}</p>'
@@ -574,7 +676,9 @@ String _quickView(Lang l, Ladder ladder, List<CompareGroup> groups) {
       '<span class="q-some">${esc(some.of(l))}</span></p>'
       '</div>\n'
       '<details class="quick-all"><summary>${esc(const Msg('See all details', 'Voir tous les détails').of(l))}</summary>\n'
-      '${comparisonTable(l, ladder, groups)}\n'
+      '<h3>${esc(_differenceHeading.of(l))}</h3>${_differences(l, ladder)}'
+      '<h3>${esc(const Msg('Full feature comparison', 'Comparaison complète des fonctionnalités').of(l))}</h3>'
+      '${p.id == 'hr' ? planCards(l, [hrScale, hrPartner], heading: 'h4') + _hrComparison(l) : comparisonLegend(l) + comparisonTable(l, ladder, groups)}\n'
       '</details>\n'
       '<button class="about-close" popovertarget="$id" popovertargetaction="hide">'
       '${esc(const Msg('Close', 'Fermer').of(l))}</button>\n'
