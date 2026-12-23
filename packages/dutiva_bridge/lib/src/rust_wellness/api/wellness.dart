@@ -1961,17 +1961,41 @@ class Habit {
   /// Saved here; the server does not have this version yet.
   final bool pendingSync;
 
+  /// The habit row itself is waiting here.
+  final bool habitPendingSync;
+
+  /// The habit row's durable refusal transport code, when one exists.
+  final String? habitSyncError;
+
+  /// This day's tick row is waiting here.
+  final bool tickPendingSync;
+
+  /// The tick row's durable refusal transport code, when one exists.
+  final String? tickSyncError;
+
   const Habit({
     required this.id,
     required this.name,
     this.smallVersion,
     required this.done,
     required this.pendingSync,
+    required this.habitPendingSync,
+    this.habitSyncError,
+    required this.tickPendingSync,
+    this.tickSyncError,
   });
 
   @override
   int get hashCode =>
-      id.hashCode ^ name.hashCode ^ smallVersion.hashCode ^ done.hashCode ^ pendingSync.hashCode;
+      id.hashCode ^
+      name.hashCode ^
+      smallVersion.hashCode ^
+      done.hashCode ^
+      pendingSync.hashCode ^
+      habitPendingSync.hashCode ^
+      habitSyncError.hashCode ^
+      tickPendingSync.hashCode ^
+      tickSyncError.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1982,7 +2006,11 @@ class Habit {
           name == other.name &&
           smallVersion == other.smallVersion &&
           done == other.done &&
-          pendingSync == other.pendingSync;
+          pendingSync == other.pendingSync &&
+          habitPendingSync == other.habitPendingSync &&
+          habitSyncError == other.habitSyncError &&
+          tickPendingSync == other.tickPendingSync &&
+          tickSyncError == other.tickSyncError;
 }
 
 /// One of today's small kindnesses in a Habits moment.

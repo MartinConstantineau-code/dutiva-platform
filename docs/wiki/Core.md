@@ -53,7 +53,7 @@ the crate carries no domain rules and no binding-generator dependency.
 | `practice.rs` | `practice` | Its exact-shape exercise-answer/path-enrollment records are re-exported from `dutiva-types`. Guided exercises and paths from the server's catalogues: runs started and finished, one active path at a time, a path finished when its last step is checked. Online only. See [Practices](#practices). |
 | `community.rs` | `community` | Its exact-shape standing/topic records are re-exported from `dutiva-types`. The community: rooms, threads and replies under handles, every post through `community-submit` (the server decides it), reports. Online only. See [The community](#the-community). |
 | `topics.rs` | `community` | The member's topics in the vault on the device — never sent (store migration 38): picks with their source (`member` or a confirmed Mira suggestion), the "not interested" list with undo, and For you ranked on the device from the server's pool (`for_you`) — topic overlap, recency and variety, never engagement; hard-topic and blocked-topic posts are never chosen; cap 30. |
-| `moments.rs` | `community` + `journal` | Private moments woven into the feed on the device (ADR-0009, decision 3): today's check-in first until done, a day exactly 7, 30 or 365 back, milestones the member marked in Story (store migration 39 — they leave the device only when the member shares them as a post), Mira's line of the day, today's unticked small kindnesses (or, with none yet, the card that adds the first — it leaves once all are ticked); the weaving keeps at most one moment every five posts and never two in a row; the "Private moments in my feed" switch (on by default) leaves only the check-in as a one-line link. `for_you_feed` is the feed the app renders. |
+| `moments.rs` | `community` + `journal` | Private moments woven into the feed on the device (ADR-0009, decision 3): today's check-in first until done, a day exactly 7, 30 or 365 back, milestones the member marked in Story (store migration 39 — they leave the device only when the member shares them as a post), Mira's line of the day, today's unticked small kindnesses (or, with none yet, the card that adds the first — it leaves once all are ticked and cleanly synchronized, while a device-held or refused habit/tick version keeps the card visible); the weaving keeps at most one moment every five posts and never two in a row; the "Private moments in my feed" switch (on by default) leaves only the check-in as a one-line link. `for_you_feed` is the feed the app renders. |
 | `notes.rs` | `community` | Its exact-shape inbox/thread records are re-exported from `dutiva-types`. Private notes: the inbox (incoming requests, the member's own refused or expired ones, conversations, blocks), a thread, asking to write from a post, answering, sending, blocking, reporting. Member ids stay in the core. See [The community](#the-community). |
 | `media.rs` | `photo` | Photos in the community: re-encoded to JPEG on the device (no metadata leaves it), uploaded to the private bucket, shown through hour-long signed links. Pulls in `image`. |
 | `library.rs` | `practice` | The library's reads (`portal_knowledge`, member reads in the member's language, not retracted), their reading time, the theme an exercise sits under, and the Knowledge Centre's topics (`list_knowledge_topics`) with their sureness, differences and sources. |
@@ -360,7 +360,7 @@ Every app and both adapters hold one core object per product per device. Library
 | `drop_push_endpoint(endpoint)` | Forgets that address on the server. | online errors |
 | `save_device_token(platform, token)` | Keeps a native device's push address (`apns`/`fcm`), saved again on rotation — the server fans the same fixed-text wake to it. | `Rejected("invalid_reminder")`, online errors |
 | `drop_device_token(token)` | Forgets a native device's push address. | online errors |
-| `habits(day)` | The member's habits in order, each ticked or not on the day. | `InvalidCheckin` |
+| `habits(day)` | The member's habits in order, each ticked or not on the day, with independent habit-row and tick transport state: each row says whether that group is waiting/refused (`habit_pending_sync`/`tick_pending_sync`) and carries its durable transport code (`habit_sync_error`/`tick_sync_error`) for the thin client to translate, never render raw. `pending_sync` is their union. | `InvalidCheckin` |
 | `add_habit(name)` | Adds a habit (1 to 200 characters); its id. | `InvalidCheckin` |
 | `set_habit_done(id, day, done)` | Ticks a habit on a day, or unticks it. | `InvalidCheckin` |
 | `set_habit_small_version(id, text)` | Its low-battery version (200 at most); empty clears it. | `InvalidCheckin` |
@@ -729,8 +729,12 @@ on the device first; a sync sends habits, then ticks (a tick taken back
 is a delete on the server), then pulls the live habits and the last
 fortnight of ticks. Every waiting habit or tick revision carries a durable
 operation UUID, so a retried lost response cannot undo a later archive or
-untick. Habits and ticks use `InvalidCheckin` for their refusals, as the
-day's other entries do.
+untick. Habit rows and day ticks are independent synchronization groups:
+`habits(day)` exposes each group's waiting/refused state separately as
+transport metadata, while the combined `pending_sync` remains their union.
+A completed habit whose tick is waiting or refused therefore stays visible
+instead of disappearing with the completed-habits moment. Habits and ticks
+use `InvalidCheckin` for their refusals, as the day's other entries do.
 
 `days.rs` reads the device for Today's glance and "Your days". It counts
 only what was done; averages are tenths (34 is 3.4) and are shown behind

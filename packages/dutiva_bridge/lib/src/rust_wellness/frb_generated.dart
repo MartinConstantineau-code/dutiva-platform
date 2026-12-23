@@ -11064,13 +11064,17 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
   Habit dco_decode_habit(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 5) throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    if (arr.length != 9) throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
     return Habit(
       id: dco_decode_String(arr[0]),
       name: dco_decode_String(arr[1]),
       smallVersion: dco_decode_opt_String(arr[2]),
       done: dco_decode_bool(arr[3]),
       pendingSync: dco_decode_bool(arr[4]),
+      habitPendingSync: dco_decode_bool(arr[5]),
+      habitSyncError: dco_decode_opt_String(arr[6]),
+      tickPendingSync: dco_decode_bool(arr[7]),
+      tickSyncError: dco_decode_opt_String(arr[8]),
     );
   }
 
@@ -13436,12 +13440,20 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
     var var_smallVersion = sse_decode_opt_String(deserializer);
     var var_done = sse_decode_bool(deserializer);
     var var_pendingSync = sse_decode_bool(deserializer);
+    var var_habitPendingSync = sse_decode_bool(deserializer);
+    var var_habitSyncError = sse_decode_opt_String(deserializer);
+    var var_tickPendingSync = sse_decode_bool(deserializer);
+    var var_tickSyncError = sse_decode_opt_String(deserializer);
     return Habit(
       id: var_id,
       name: var_name,
       smallVersion: var_smallVersion,
       done: var_done,
       pendingSync: var_pendingSync,
+      habitPendingSync: var_habitPendingSync,
+      habitSyncError: var_habitSyncError,
+      tickPendingSync: var_tickPendingSync,
+      tickSyncError: var_tickSyncError,
     );
   }
 
@@ -16187,6 +16199,10 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
     sse_encode_opt_String(self.smallVersion, serializer);
     sse_encode_bool(self.done, serializer);
     sse_encode_bool(self.pendingSync, serializer);
+    sse_encode_bool(self.habitPendingSync, serializer);
+    sse_encode_opt_String(self.habitSyncError, serializer);
+    sse_encode_bool(self.tickPendingSync, serializer);
+    sse_encode_opt_String(self.tickSyncError, serializer);
   }
 
   @protected

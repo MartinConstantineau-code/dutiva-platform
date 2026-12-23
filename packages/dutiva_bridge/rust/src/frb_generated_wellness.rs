@@ -15613,6 +15613,10 @@ const _: fn() = || {
         let _: Option<String> = Habit.small_version;
         let _: bool = Habit.done;
         let _: bool = Habit.pending_sync;
+        let _: bool = Habit.habit_pending_sync;
+        let _: Option<String> = Habit.habit_sync_error;
+        let _: bool = Habit.tick_pending_sync;
+        let _: Option<String> = Habit.tick_sync_error;
     }
     {
         let JournalEntry = None::<crate::api::wellness::JournalEntry>.unwrap();
@@ -16748,12 +16752,20 @@ impl SseDecode for crate::api::wellness::Habit {
         let mut var_smallVersion = <Option<String>>::sse_decode(deserializer);
         let mut var_done = <bool>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
+        let mut var_habitPendingSync = <bool>::sse_decode(deserializer);
+        let mut var_habitSyncError = <Option<String>>::sse_decode(deserializer);
+        let mut var_tickPendingSync = <bool>::sse_decode(deserializer);
+        let mut var_tickSyncError = <Option<String>>::sse_decode(deserializer);
         return crate::api::wellness::Habit {
             id: var_id,
             name: var_name,
             small_version: var_smallVersion,
             done: var_done,
             pending_sync: var_pendingSync,
+            habit_pending_sync: var_habitPendingSync,
+            habit_sync_error: var_habitSyncError,
+            tick_pending_sync: var_tickPendingSync,
+            tick_sync_error: var_tickSyncError,
         };
     }
 }
@@ -21538,6 +21550,10 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::wellness::Habit> {
             self.0.small_version.into_into_dart().into_dart(),
             self.0.done.into_into_dart().into_dart(),
             self.0.pending_sync.into_into_dart().into_dart(),
+            self.0.habit_pending_sync.into_into_dart().into_dart(),
+            self.0.habit_sync_error.into_into_dart().into_dart(),
+            self.0.tick_pending_sync.into_into_dart().into_dart(),
+            self.0.tick_sync_error.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -23700,6 +23716,10 @@ impl SseEncode for crate::api::wellness::Habit {
         <Option<String>>::sse_encode(self.small_version, serializer);
         <bool>::sse_encode(self.done, serializer);
         <bool>::sse_encode(self.pending_sync, serializer);
+        <bool>::sse_encode(self.habit_pending_sync, serializer);
+        <Option<String>>::sse_encode(self.habit_sync_error, serializer);
+        <bool>::sse_encode(self.tick_pending_sync, serializer);
+        <Option<String>>::sse_encode(self.tick_sync_error, serializer);
     }
 }
 

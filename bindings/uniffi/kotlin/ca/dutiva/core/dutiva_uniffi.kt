@@ -46973,6 +46973,26 @@ data class Habit (
      * Saved here; the server does not have this version yet.
      */
     var `pendingSync`: kotlin.Boolean
+    ,
+    /**
+     * The habit row itself is waiting here.
+     */
+    var `habitPendingSync`: kotlin.Boolean
+    ,
+    /**
+     * The habit row's durable refusal transport code, when one exists.
+     */
+    var `habitSyncError`: kotlin.String?
+    ,
+    /**
+     * This day's tick row is waiting here.
+     */
+    var `tickPendingSync`: kotlin.Boolean
+    ,
+    /**
+     * The tick row's durable refusal transport code, when one exists.
+     */
+    var `tickSyncError`: kotlin.String?
     
 ){
     
@@ -46994,6 +47014,10 @@ public object FfiConverterTypeHabit: FfiConverterRustBuffer<Habit> {
             FfiConverterOptionalString.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
         )
     }
 
@@ -47002,7 +47026,11 @@ public object FfiConverterTypeHabit: FfiConverterRustBuffer<Habit> {
             FfiConverterString.allocationSize(value.`name`) +
             FfiConverterOptionalString.allocationSize(value.`smallVersion`) +
             FfiConverterBoolean.allocationSize(value.`done`) +
-            FfiConverterBoolean.allocationSize(value.`pendingSync`)
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterBoolean.allocationSize(value.`habitPendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`habitSyncError`) +
+            FfiConverterBoolean.allocationSize(value.`tickPendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`tickSyncError`)
     )
 
     override fun write(value: Habit, buf: ByteBuffer) {
@@ -47011,6 +47039,10 @@ public object FfiConverterTypeHabit: FfiConverterRustBuffer<Habit> {
             FfiConverterOptionalString.write(value.`smallVersion`, buf)
             FfiConverterBoolean.write(value.`done`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterBoolean.write(value.`habitPendingSync`, buf)
+            FfiConverterOptionalString.write(value.`habitSyncError`, buf)
+            FfiConverterBoolean.write(value.`tickPendingSync`, buf)
+            FfiConverterOptionalString.write(value.`tickSyncError`, buf)
     }
 }
 

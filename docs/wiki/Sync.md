@@ -882,7 +882,14 @@ After the guide, a Wellness sync sends and pulls, in order
   evidence also drives the real public Wellness core: one device admits a
   habit low-battery edit while a second device holds a stale archive, the
   archive is rejected without overwriting the edit, and the first edit
-  remains the sole authoritative row revision.
+  remains the sole authoritative row revision. Habit rows and day ticks
+  are independent synchronization groups on the device: the public
+  `habits(day)` shape exposes each group's waiting/refused state and
+  durable transport code separately, with `pending_sync` only as their
+  union. The thin client translates `sync_conflict` and other refusal
+  codes into member-facing English or French and never renders the raw
+  code. Because a completed conflicted tick is still device-held state,
+  the habits private moment remains visible until that state is clean.
   `portal_habit_tick_write` admits one day tick or untick with a durable
   operation UUID. A tick's member-visible fact is physical presence in
   `portal_habit_logs`, so presence alone cannot represent an intentionally

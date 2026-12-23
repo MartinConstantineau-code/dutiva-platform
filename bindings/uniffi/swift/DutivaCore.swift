@@ -32839,35 +32839,67 @@ public struct Habit: Equatable, Hashable {
      * Saved here; the server does not have this version yet.
      */
     public var pendingSync: Bool
+    /**
+     * The habit row itself is waiting here.
+     */
+    public var habitPendingSync: Bool
+    /**
+     * The habit row's durable refusal transport code, when one exists.
+     */
+    public var habitSyncError: String?
+    /**
+     * This day's tick row is waiting here.
+     */
+    public var tickPendingSync: Bool
+    /**
+     * The tick row's durable refusal transport code, when one exists.
+     */
+    public var tickSyncError: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
     public init(
         /**
          * The device's id, kept by the server.
-         */id: String, 
+         */id: String,
         /**
          * Its name.
-         */name: String, 
+         */name: String,
         /**
          * Its low-battery version, if the member gave one.
-         */smallVersion: String?, 
+         */smallVersion: String?,
         /**
          * Ticked on the day asked for.
-         */done: Bool, 
+         */done: Bool,
         /**
          * Saved here; the server does not have this version yet.
-         */pendingSync: Bool) {
+         */pendingSync: Bool,
+        /**
+         * The habit row itself is waiting here.
+         */habitPendingSync: Bool,
+        /**
+         * The habit row's durable refusal transport code, when one exists.
+         */habitSyncError: String?,
+        /**
+         * This day's tick row is waiting here.
+         */tickPendingSync: Bool,
+        /**
+         * The tick row's durable refusal transport code, when one exists.
+         */tickSyncError: String?) {
         self.id = id
         self.name = name
         self.smallVersion = smallVersion
         self.done = done
         self.pendingSync = pendingSync
+        self.habitPendingSync = habitPendingSync
+        self.habitSyncError = habitSyncError
+        self.tickPendingSync = tickPendingSync
+        self.tickSyncError = tickSyncError
     }
 
-    
 
-    
+
+
 }
 
 #if compiler(>=6)
@@ -32881,11 +32913,15 @@ public struct FfiConverterTypeHabit: FfiConverterRustBuffer {
     public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Habit {
         return
             try Habit(
-                id: FfiConverterString.read(from: &buf), 
-                name: FfiConverterString.read(from: &buf), 
-                smallVersion: FfiConverterOptionString.read(from: &buf), 
-                done: FfiConverterBool.read(from: &buf), 
-                pendingSync: FfiConverterBool.read(from: &buf)
+                id: FfiConverterString.read(from: &buf),
+                name: FfiConverterString.read(from: &buf),
+                smallVersion: FfiConverterOptionString.read(from: &buf),
+                done: FfiConverterBool.read(from: &buf),
+                pendingSync: FfiConverterBool.read(from: &buf),
+                habitPendingSync: FfiConverterBool.read(from: &buf),
+                habitSyncError: FfiConverterOptionString.read(from: &buf),
+                tickPendingSync: FfiConverterBool.read(from: &buf),
+                tickSyncError: FfiConverterOptionString.read(from: &buf)
         )
     }
 
@@ -32895,6 +32931,10 @@ public struct FfiConverterTypeHabit: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.smallVersion, into: &buf)
         FfiConverterBool.write(value.done, into: &buf)
         FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterBool.write(value.habitPendingSync, into: &buf)
+        FfiConverterOptionString.write(value.habitSyncError, into: &buf)
+        FfiConverterBool.write(value.tickPendingSync, into: &buf)
+        FfiConverterOptionString.write(value.tickSyncError, into: &buf)
     }
 }
 

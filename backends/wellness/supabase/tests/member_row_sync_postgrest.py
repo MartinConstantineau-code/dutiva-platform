@@ -4193,6 +4193,63 @@ create trigger test_tombstone_sync_pause
                         + f" state={habit_conflict_state}"
                     )
 
+                    visible_habit_created = run_core_example(
+                        gamma_db, "habit-add", gateway_port, "visible conflict habit"
+                    )
+                    visible_habit_id = visible_habit_created.get("habit_id")
+                    if not visible_habit_id or visible_habit_created.get("pending_after_sync"):
+                        raise RuntimeError(
+                            f"visible habit conflict setup create failed: {visible_habit_created!r}"
+                        )
+                    pull_core_habits(delta_db, gateway_port)
+                    run_core_example(
+                        gamma_db,
+                        "habit-small",
+                        gateway_port,
+                        visible_habit_id,
+                        "gamma visible small",
+                    )
+                    run_core_example(
+                        delta_db,
+                        "habit-small",
+                        gateway_port,
+                        visible_habit_id,
+                        "delta visible small",
+                    )
+                    pull_core_habits(gamma_db, gateway_port)
+                    delta_visible_habits = pull_core_habits(delta_db, gateway_port)
+                    delta_visible_habit = delta_visible_habits.get(visible_habit_id, {})
+                    visible_habit_expected = {
+                        "small_version": "delta visible small",
+                        "habit_sync_error": "sync_conflict",
+                        "habit_pending_sync": True,
+                        "tick_sync_error": None,
+                        "tick_pending_sync": False,
+                    }
+                    if any(
+                        key not in delta_visible_habit or delta_visible_habit[key] != value
+                        for key, value in visible_habit_expected.items()
+                    ):
+                        raise RuntimeError(
+                            "habit conflict visibility was not exposed independently by the real core: "
+                            f"{delta_visible_habit!r}"
+                        )
+                    print(
+                        "wellness core habit conflict-visibility probe: "
+                        + json.dumps(
+                            {
+                                "habit_id": visible_habit_id,
+                                "habit_pending_sync": delta_visible_habit.get("habit_pending_sync"),
+                                "habit_sync_error": delta_visible_habit.get("habit_sync_error"),
+                                "independent_tick_clean": True,
+                                "local_small_version": "delta visible small",
+                                "tick_pending_sync": delta_visible_habit.get("tick_pending_sync"),
+                                "tick_sync_error": delta_visible_habit.get("tick_sync_error"),
+                            },
+                            sort_keys=True,
+                        )
+                    )
+
                     tick_habit_created = run_core_example(
                         gamma_db, "habit-add", gateway_port, "tick shared habit"
                     )
@@ -4270,6 +4327,20 @@ create trigger test_tombstone_sync_pause
                             "same-row stale retick was not rejected as a conflict: "
                             f"{tick_conflict_state}"
                         )
+                    tick_visibility_expected = {
+                        "tick_sync_error": "sync_conflict",
+                        "tick_pending_sync": True,
+                        "habit_sync_error": None,
+                        "habit_pending_sync": False,
+                    }
+                    if any(
+                        key not in delta_conflict_tick or delta_conflict_tick[key] != value
+                        for key, value in tick_visibility_expected.items()
+                    ):
+                        raise RuntimeError(
+                            "habit-tick conflict visibility was not exposed independently by the real core: "
+                            f"{delta_conflict_tick!r}"
+                        )
                     print(
                         "wellness core same-row habit-tick conflict probe: "
                         + json.dumps(
@@ -4282,6 +4353,22 @@ create trigger test_tombstone_sync_pause
                             sort_keys=True,
                         )
                         + f" state={tick_conflict_state}"
+                    )
+                    print(
+                        "wellness core habit-tick conflict-visibility probe: "
+                        + json.dumps(
+                            {
+                                "habit_id": tick_habit_id,
+                                "day": tick_day,
+                                "habit_pending_sync": delta_conflict_tick.get("habit_pending_sync"),
+                                "habit_sync_error": delta_conflict_tick.get("habit_sync_error"),
+                                "independent_habit_clean": True,
+                                "local_done": True,
+                                "tick_pending_sync": delta_conflict_tick.get("tick_pending_sync"),
+                                "tick_sync_error": delta_conflict_tick.get("tick_sync_error"),
+                            },
+                            sort_keys=True,
+                        )
                     )
 
                     independent_checkin_day = "2026-11-15"
@@ -5116,7 +5203,7 @@ create trigger test_tombstone_sync_pause
                 "clock-skew evidence, the real public Wellness core upsert/delete round trip, "
                 "and multi-device convergence. It also proves same-row conflict preservation for journal, record, guide, habit, habit-tick, check-in and journey-consent rows, "
                 "plus explicit journal, record, guide, journey-consent and check-in/day-mode conflict-resolution reconciliation, including a conflict outside the recent pull window "
-                "and exact public record, guide, journey-consent and check-in/day-mode conflict visibility"
+                "and exact public record, guide, habit-row, habit-tick, journey-consent and check-in/day-mode conflict visibility"
             )
         finally:
             docker("rm", "-f", rest_name, check=False)

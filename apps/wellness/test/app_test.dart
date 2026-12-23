@@ -1956,6 +1956,46 @@ void main() {
       expect(core.habitRows, isEmpty);
     });
 
+    testWidgets('a conflicted habit says so without erasing the local version', (tester) async {
+      final core = FakeCore();
+      final id = await core.addHabit('Evening walk');
+      core.habitSyncErrors[id] = 'sync_conflict';
+      await pumpApp(tester, core: core);
+      await scrollTo(tester, find.byKey(ValueKey('habit-sync-state-$id')));
+      expect(find.byKey(ValueKey('habit-sync-state-$id')), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(ValueKey('habit-sync-state-$id'))).data,
+        WellnessToday.habitSyncConflict.en,
+      );
+      expect(find.textContaining('sync_conflict'), findsNothing);
+      expect(find.text('Evening walk'), findsOneWidget);
+      expect(find.text(WellnessToday.syncPending.en), findsNothing);
+    });
+
+    testWidgets('a conflicted habit tick says so in French without erasing the local answer', (
+      tester,
+    ) async {
+      final core = FakeCore();
+      final id = await core.addHabit('Marche du soir');
+      core.habitTicks.add((id, '2026-11-10'));
+      core.tickSyncErrors[(id, '2026-11-10')] = 'sync_conflict';
+      final (vault, _) = await pumpApp(tester, core: core, language: 'fr');
+      expect(vault.habits.single.tickSyncError, 'sync_conflict');
+      expect(vault.habits.single.done, isTrue);
+      await scrollTo(tester, find.byKey(ValueKey('habit-tick-sync-state-$id')));
+      expect(find.byKey(ValueKey('habit-tick-sync-state-$id')), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(ValueKey('habit-tick-sync-state-$id'))).data,
+        WellnessToday.habitTickSyncConflict.fr,
+      );
+      expect(find.textContaining('sync_conflict'), findsNothing);
+      expect(core.habitTicks, contains((id, '2026-11-10')));
+      await tester.tap(find.byKey(ValueKey('habit-tick-sync-state-$id')));
+      await tester.pumpAndSettle();
+      expect(core.habitTicks, contains((id, '2026-11-10')));
+      expect(find.text(WellnessToday.syncPending.fr), findsNothing);
+    });
+
     testWidgets('on a low-battery day the small version leads and counts as kept', (tester) async {
       final core = FakeCore();
       await core.addGuideLine('s4', 'Rest first', kind: 'move', mode: 'low');

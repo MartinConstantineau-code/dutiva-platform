@@ -235,14 +235,16 @@ impl WellnessCoreRef<'_> {
         // Today's small kindnesses, once a day, until ticked. The
         // moment also stands when there are none yet — it is the only
         // way a first kindness is ever added — and it leaves for the
-        // day once everything is ticked.
+        // day once everything is ticked and cleanly synchronized. A
+        // device-held or refused habit/tick version must stay visible
+        // even when every answer for the day is otherwise complete.
         let all = self.habits(today)?;
         let open: Vec<(String, String, Option<String>)> = all
             .iter()
             .filter(|h| !h.done)
             .map(|h| (h.id.clone(), h.name.clone(), h.small_version.clone()))
             .collect();
-        if !open.is_empty() || all.is_empty() {
+        if !open.is_empty() || all.is_empty() || all.iter().any(|h| h.pending_sync) {
             out.push(PrivateMoment::Habits { open });
         }
         Ok(out)

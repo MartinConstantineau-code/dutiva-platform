@@ -564,6 +564,10 @@ fn pull_mode(core: &WellnessCore, email: &str) -> Result<(), Box<dyn Error>> {
                 "small_version": row.small_version.clone(),
                 "done": row.done,
                 "pending_sync": row.pending_sync,
+                "habit_pending_sync": row.habit_pending_sync,
+                "habit_sync_error": row.habit_sync_error.clone(),
+                "tick_pending_sync": row.tick_pending_sync,
+                "tick_sync_error": row.tick_sync_error.clone(),
             })
         })
         .collect::<Vec<_>>();

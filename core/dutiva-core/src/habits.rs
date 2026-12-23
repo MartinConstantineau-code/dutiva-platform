@@ -154,7 +154,14 @@ impl Store {
                     h.revision > h.sent OR h.error IS NOT NULL
                       OR EXISTS (SELECT 1 FROM habit_logs l
                                  WHERE l.habit_id = h.id AND l.day = ?1
-                                   AND (l.revision > l.sent OR l.error IS NOT NULL))
+                                   AND (l.revision > l.sent OR l.error IS NOT NULL)),
+                    h.revision > h.sent OR h.error IS NOT NULL,
+                    h.error,
+                    EXISTS (SELECT 1 FROM habit_logs l
+                            WHERE l.habit_id = h.id AND l.day = ?1
+                              AND (l.revision > l.sent OR l.error IS NOT NULL)),
+                    (SELECT l.error FROM habit_logs l
+                      WHERE l.habit_id = h.id AND l.day = ?1)
              FROM habits h WHERE h.archived_at IS NULL
              ORDER BY h.sort_order, h.created_at, h.id",
         )?;
@@ -166,6 +173,10 @@ impl Store {
                     small_version: r.get(2)?,
                     done: r.get(3)?,
                     pending_sync: r.get(4)?,
+                    habit_pending_sync: r.get(5)?,
+                    habit_sync_error: r.get(6)?,
+                    tick_pending_sync: r.get(7)?,
+                    tick_sync_error: r.get(8)?,
                 })
             })?
             .collect::<std::result::Result<_, _>>()?;

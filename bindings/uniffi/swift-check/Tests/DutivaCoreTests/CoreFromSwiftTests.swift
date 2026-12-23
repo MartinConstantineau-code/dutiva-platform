@@ -193,7 +193,12 @@ import Testing
         #expect(try wellness.journeySyncError(part: "mood_chart") == nil)
         let walk = try wellness.addHabit(name: "Walk")
         try wellness.setHabitDone(id: walk, day: "2026-11-11", done: true)
-        #expect(try wellness.habits(day: "2026-11-11").first?.done == true)
+        let habitRow = try wellness.habits(day: "2026-11-11").first
+        #expect(habitRow?.done == true)
+        #expect(habitRow?.habitPendingSync == true)
+        #expect(habitRow?.habitSyncError == nil)
+        #expect(habitRow?.tickPendingSync == true)
+        #expect(habitRow?.tickSyncError == nil)
         #expect(try wellness.glance(today: "2026-11-11").keeps == 1)
         #expect(try wellness.providerNote(today: "2026-11-11", days: 30).habits.first?.days == 1)
         let page = try wellness.addJournalEntry(body: "  A page  ")

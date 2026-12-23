@@ -368,6 +368,7 @@ pub struct Letter {
 
 /// One habit, as the day shows it.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[allow(clippy::struct_excessive_bools)] // done plus two independent synchronization groups, each shown on its own
 pub struct Habit {
     /// The device's id, kept by the server.
     pub id: String,
@@ -377,8 +378,22 @@ pub struct Habit {
     pub small_version: Option<String>,
     /// Ticked on the day asked for.
     pub done: bool,
-    /// Saved here; the server does not have this version yet.
+    /// Saved here; the server does not have this version yet. This is the
+    /// union of the independent habit-row and tick-row states.
     pub pending_sync: bool,
+    /// The habit row itself is saved here; the server does not have that
+    /// version yet.
+    pub habit_pending_sync: bool,
+    /// The server's durable refusal code for the habit row, when one exists.
+    /// `sync_conflict` means Dutiva already admitted a newer version; the UI
+    /// must explain that state in member-facing words, never show this code.
+    pub habit_sync_error: Option<String>,
+    /// This day's tick row is saved here; the server does not have that
+    /// version yet.
+    pub tick_pending_sync: bool,
+    /// The server's durable refusal code for this day's tick row, when one
+    /// exists. It is transport state, never member-facing copy.
+    pub tick_sync_error: Option<String>,
 }
 
 /// One day of the week strip.

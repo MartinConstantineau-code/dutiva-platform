@@ -464,6 +464,14 @@ pub struct _Habit {
     pub done: bool,
     /// Saved here; the server does not have this version yet.
     pub pending_sync: bool,
+    /// The habit row itself is waiting here.
+    pub habit_pending_sync: bool,
+    /// The habit row's durable refusal transport code, when one exists.
+    pub habit_sync_error: Option<String>,
+    /// This day's tick row is waiting here.
+    pub tick_pending_sync: bool,
+    /// The tick row's durable refusal transport code, when one exists.
+    pub tick_sync_error: Option<String>,
 }
 
 /// One day of the week strip.

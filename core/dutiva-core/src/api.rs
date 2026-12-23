@@ -6268,6 +6268,15 @@ mod tests {
             .unwrap();
         phone.sync().unwrap();
         laptop.sync().unwrap();
+        assert!(
+            !laptop
+                .wellness()
+                .moments(&today)
+                .unwrap()
+                .iter()
+                .any(|moment| matches!(moment, crate::moments::PrivateMoment::Habits { .. })),
+            "a cleanly synchronized completed habit leaves the feed for the day"
+        );
         phone
             .wellness()
             .set_habit_done(&habit, &today, false)
@@ -6309,6 +6318,19 @@ mod tests {
             .unwrap();
         assert!(row.done);
         assert!(row.pending_sync);
+        assert!(!row.habit_pending_sync);
+        assert_eq!(row.habit_sync_error, None);
+        assert!(row.tick_pending_sync);
+        assert_eq!(row.tick_sync_error.as_deref(), Some("sync_conflict"));
+        assert!(
+            laptop
+                .wellness()
+                .moments(&today)
+                .unwrap()
+                .iter()
+                .any(|moment| matches!(moment, crate::moments::PrivateMoment::Habits { .. })),
+            "a conflicted completed tick keeps its habit visible in the feed"
+        );
 
         phone.sync().unwrap();
         let row = phone
@@ -6320,6 +6342,10 @@ mod tests {
             .unwrap();
         assert!(!row.done);
         assert!(!row.pending_sync);
+        assert!(!row.habit_pending_sync);
+        assert_eq!(row.habit_sync_error, None);
+        assert!(!row.tick_pending_sync);
+        assert_eq!(row.tick_sync_error, None);
     }
 
     #[cfg(feature = "habits")]
@@ -6558,6 +6584,10 @@ mod tests {
             .unwrap();
         assert_eq!(row.small_version.as_deref(), Some("Stand up"));
         assert!(row.pending_sync);
+        assert!(row.habit_pending_sync);
+        assert_eq!(row.habit_sync_error.as_deref(), Some("sync_conflict"));
+        assert!(!row.tick_pending_sync);
+        assert_eq!(row.tick_sync_error, None);
         let error: Option<String> = {
             let store = laptop.store.lock().unwrap();
             store

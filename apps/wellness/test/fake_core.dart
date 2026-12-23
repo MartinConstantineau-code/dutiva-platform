@@ -1646,6 +1646,10 @@ class FakeCore implements CorePort {
   /// Habits by id (name, small version), and the days each was ticked.
   final Map<String, (String, String?)> habitRows = {};
   final Set<(String, String)> habitTicks = {};
+  final Set<String> habitPendingRows = {};
+  final Map<String, String> habitSyncErrors = {};
+  final Set<(String, String)> tickPendingRows = {};
+  final Map<(String, String), String> tickSyncErrors = {};
 
   @override
   Future<List<Habit>> habits(String day) async => [
@@ -1655,7 +1659,15 @@ class FakeCore implements CorePort {
         name: name,
         smallVersion: small,
         done: habitTicks.contains((id, day)),
-        pendingSync: false,
+        pendingSync:
+            habitPendingRows.contains(id) ||
+            habitSyncErrors.containsKey(id) ||
+            tickPendingRows.contains((id, day)) ||
+            tickSyncErrors.containsKey((id, day)),
+        habitPendingSync: habitPendingRows.contains(id),
+        habitSyncError: habitSyncErrors[id],
+        tickPendingSync: tickPendingRows.contains((id, day)),
+        tickSyncError: tickSyncErrors[(id, day)],
       ),
   ];
   @override
@@ -2122,7 +2134,7 @@ class FakeCore implements CorePort {
     }
     final dayHabits = await habits(today);
     final open = dayHabits.where((h) => !h.done).toList();
-    if (open.isNotEmpty || dayHabits.isEmpty) {
+    if (open.isNotEmpty || dayHabits.isEmpty || dayHabits.any((h) => h.pendingSync)) {
       out.add(
         FeedItemView(
           kind: 'moment',

@@ -212,6 +212,26 @@ abstract final class WellnessToday {
     'Ajouter une petite habitude…',
   ); // habits_add_placeholder
   static const habitsAdd = Msg('Add', 'Ajouter'); // habits_add
+
+  /// Sync state under a habit and under today's independent tick. A conflict
+  /// is stated without a resolution action: the resolution choice is a
+  /// separate product decision. [FR self-authored]
+  static const habitSyncConflict = Msg(
+    'Dutiva has a newer version of this habit. The version here was not erased.',
+    'Dutiva a une version plus récente de cette habitude. La version présente ici n’a pas été effacée.',
+  ); // [FR self-authored]
+  static const habitSyncRefused = Msg(
+    'Dutiva didn’t accept this version of the habit. The version here was not erased.',
+    'Dutiva n’a pas accepté cette version de l’habitude. La version présente ici n’a pas été effacée.',
+  ); // [FR self-authored]
+  static const habitTickSyncConflict = Msg(
+    'Dutiva has a newer answer for this habit today. The answer here was not erased.',
+    'Dutiva a une réponse plus récente pour cette habitude aujourd’hui. La réponse présente ici n’a pas été effacée.',
+  ); // [FR self-authored]
+  static const habitTickSyncRefused = Msg(
+    'Dutiva didn’t accept this habit’s answer for today. The answer here was not erased.',
+    'Dutiva n’a pas accepté la réponse de cette habitude pour aujourd’hui. La réponse présente ici n’a pas été effacée.',
+  ); // [FR self-authored]
   static const habitMarkDone = Msg(
     'Mark {name} done today',
     'Marquer « {name} » comme fait aujourd’hui',
