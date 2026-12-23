@@ -5987,6 +5987,110 @@ where user_id = '{CORE_USER_ID}' and name like 'ordinary-page filler %';
                             sort_keys=True,
                         )
                     )
+
+                    active_paths = psql_scalar(
+                        pg_port,
+                        "select string_agg(id::text, ',' order by slug) "
+                        "from (select id, slug from public.portal_paths order by slug limit 2) p",
+                    ).split(",")
+                    if len(active_paths) != 2 or active_paths[0] == active_paths[1]:
+                        raise RuntimeError(f"active-path fixture paths unavailable: {active_paths!r}")
+                    active_path_a, active_path_b = active_paths
+                    active_path_token = jwt(CORE_USER_ID, int(time.time()) + 3600, CORE_EMAIL)
+
+                    def start_active_path(path_id: str):
+                        return rest_write(
+                            rest_port,
+                            active_path_token,
+                            "POST",
+                            "portal_path_enrollments?select=id",
+                            {"path_id": path_id},
+                            prefer="return=representation",
+                        )
+
+                    def active_path_state() -> str:
+                        return psql_scalar(
+                            pg_port,
+                            "select count(*) || '|' || coalesce(string_agg(distinct path_id::text, ',' order by path_id::text), '') "
+                            f"from public.portal_path_enrollments where user_id = '{CORE_USER_ID}' and status = 'active'",
+                        )
+
+                    first_active = start_active_path(active_path_a)
+                    second_active = start_active_path(active_path_b)
+                    sequential_active_state = active_path_state()
+                    if first_active[0] not in (200, 201):
+                        raise RuntimeError(f"active-path fixture first enrollment failed: {first_active!r}")
+                    if second_active[0] in (200, 201) or sequential_active_state.split("|")[0] != "1":
+                        raise RuntimeError(
+                            "two different active paths were admitted for one member: "
+                            f"first_status={first_active[0]} second_status={second_active[0]} "
+                            f"active_state={sequential_active_state}"
+                        )
+                    if second_active[0] != 409 or second_active[1].get("code") != "23505":
+                        raise RuntimeError(
+                            "second active path refusal was not the server constraint: "
+                            f"{second_active!r}"
+                        )
+
+                    psql(pg_port, "-c", f"delete from public.portal_path_enrollments where user_id = '{CORE_USER_ID}';")
+                    raced_active_a, raced_active_b = race_actions(
+                        lambda: start_active_path(active_path_a),
+                        lambda: start_active_path(active_path_b),
+                    )
+                    active_outcomes = [raced_active_a, raced_active_b]
+                    accepted_active = [outcome for outcome in active_outcomes if outcome[0] in (200, 201)]
+                    refused_active = [outcome for outcome in active_outcomes if outcome[0] == 409]
+                    race_active_state = active_path_state()
+                    if (
+                        len(accepted_active) != 1
+                        or len(refused_active) != 1
+                        or refused_active[0][1].get("code") != "23505"
+                        or race_active_state.split("|")[0] != "1"
+                    ):
+                        raise RuntimeError(
+                            "concurrent active-path admission diverged: "
+                            f"outcomes={active_outcomes!r} active_state={race_active_state}"
+                        )
+
+                    active_winner_id = accepted_active[0][1][0]["id"]
+                    dropped_active = rest_write(
+                        rest_port,
+                        active_path_token,
+                        "PATCH",
+                        f"portal_path_enrollments?id=eq.{active_winner_id}",
+                        {"status": "dropped"},
+                        prefer="return=minimal",
+                    )
+                    restarted_active = start_active_path(active_path_a)
+                    final_active_state = psql_scalar(
+                        pg_port,
+                        "select (select count(*) from public.portal_path_enrollments "
+                        f"where user_id = '{CORE_USER_ID}' and status = 'dropped') || '|' || "
+                        "(select count(*) from public.portal_path_enrollments "
+                        f"where user_id = '{CORE_USER_ID}' and status = 'active')",
+                    )
+                    if (
+                        dropped_active[0] not in (200, 204)
+                        or restarted_active[0] not in (200, 201)
+                        or final_active_state != "1|1"
+                    ):
+                        raise RuntimeError(
+                            "dropped active-path lifecycle diverged: "
+                            f"dropped={dropped_active!r} restarted={restarted_active!r} final_state={final_active_state}"
+                        )
+                    print(
+                        "wellness active-path server-authority probe: "
+                        + json.dumps(
+                            {
+                                "concurrent_accepted": 1,
+                                "dropped_then_restarted": True,
+                                "exactly_one_active_after_race": True,
+                                "second_active_refused": True,
+                                "sequential_active_rows": 1,
+                            },
+                            sort_keys=True,
+                        )
+                    )
             finally:
                 gateway.shutdown()
                 gateway.server_close()

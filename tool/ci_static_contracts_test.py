@@ -1841,6 +1841,36 @@ class CiStaticContractsTest(unittest.TestCase):
         ):
             self.assertIn(needle, harness)
 
+    def test_wellness_one_active_path_is_server_enforced(self):
+        migration = (ROOT / 'backends' / 'wellness' / 'supabase' / 'migrations' / '20261223010000_one_active_path_per_member.sql').read_text()
+        sql_test = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'active_path_server.test.sql').read_text()
+        harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'member_row_sync_postgrest.py').read_text()
+        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+
+        self.assertIn('create unique index if not exists portal_path_enrollments_one_active_per_member', migration)
+        self.assertIn('on public.portal_path_enrollments (user_id)', migration)
+        self.assertIn("where status = 'active'", migration)
+        self.assertIn('drop index if exists public.portal_path_enrollments_one_active;', migration)
+        self.assertIn('intentionally does not choose', migration)
+        for needle in (
+            'a second active path is refused by the server',
+            'exactly one active path remains after the refusal',
+            'a dropped path stays in history and does not block a new active path',
+            'the one-active boundary is per member, not global across members',
+        ):
+            self.assertIn(needle, sql_test)
+        for needle in (
+            'wellness active-path server-authority probe',
+            'two different active paths were admitted for one member',
+            'concurrent active-path admission diverged',
+            'refused_active[0][1].get("code") != "23505"',
+            'exactly_one_active_after_race',
+            'dropped_then_restarted',
+        ):
+            self.assertIn(needle, harness)
+        self.assertIn('partial unique server index', core_doc)
+        self.assertIn('the finish write carries it when the', core_doc)
+
     def test_dependency_security_gate_cannot_be_skipped(self):
         gates = (ROOT / 'tool' / 'gates.sh').read_text()
         self.assertNotIn('skipped: cargo deny', gates)

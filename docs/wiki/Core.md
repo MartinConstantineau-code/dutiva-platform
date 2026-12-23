@@ -221,8 +221,8 @@ Every app and both adapters hold one core object per product per device. Library
 | `start_exercise(exercise_id, proposed_by_mira)` | Starts a run (`accepted`); its id. | the online errors |
 | `finish_exercise(run_id, answers, closing)` | Ends a run `done`, keeping each answered step with its note and the closing line, or nothing. | the online errors |
 | `paths()` | The paths with their steps, and the member's enrolments (dropped ones left out). | the online errors |
-| `start_path(path_id)` | Starts a path; one active at a time. | `InvalidPractice` |
-| `set_path_step(enrollment_id, position, done)` | Checks or unchecks a step of the active path; checking the last finishes it. | `InvalidPractice` |
+| `start_path(path_id)` | Starts a path; one active at a time. | `InvalidPractice`, the online errors |
+| `set_path_step(enrollment_id, position, done)` | Checks or unchecks a step of the active path; checking the last finishes it. | `InvalidPractice`, the online errors |
 | `leave_path(enrollment_id)` | Leaves the active path. Nothing is lost or counted. | the online errors |
 | `community_me()` | The member's handle, standing (tier, muted, suspended) and joined rooms. | the online errors |
 | `community_pulse()` | Today's pulse: the public square's newest posts by people (five at most), posts published there this week (counted up to 500), and up to two joined rooms' newest post. Empty without a square. | the online errors |
@@ -711,13 +711,15 @@ they work (Wellness `docs/FIELD_GUIDE.md`). The server's tables are
   nothing more. A step invites writing for reflective kinds of exercise
   or when it asks a question (`Exercise::wants_writing`, sent to apps as
   `writing_en`/`writing_fr`).
-- **Paths:** one active at a time. A step is checked when it happens;
-  checking the last finishes the path ("yours to revisit"); only an
-  active path changes. Progress only accumulates, and leaving is never a
-  failure (`step_change`). The finish is dated by its finish: the read
-  brings `finished_at` back (the server writes it when the last step is
-  checked, and clears it when a path reopens), so Story can name the
-  moment; a finished path with no finish date names no moment.
+- **Paths:** one active at a time. The client’s fresh read is only the
+  polite pre-check: a partial unique server index on the member’s active
+  enrolments is the verdict when two devices race. A step is checked when
+  it happens; checking the last finishes the path ("yours to revisit");
+  only an active path changes. Progress only accumulates, and leaving is
+  never a failure (`step_change`). The finish is dated by its finish: the
+  read brings `finished_at` back (the finish write carries it when the
+  last step is checked), so Story can name the moment; a finished path
+  with no finish date names no moment.
 - **The pauses** (breathe, ground, soften) are not here: the app holds
   them and never stores them.
 
