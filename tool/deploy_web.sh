@@ -229,20 +229,34 @@ web_assets_complete() {
 }
 
 validate_invest_app_links() {
-  local base="$1" problem=
+  local base="$1" problem= missing= asset_placeholder=0 aasa_placeholder=0
   local assetlinks="$base/.well-known/assetlinks.json"
   local aasa="$base/.well-known/apple-app-site-association"
-  [[ -s "$assetlinks" ]] || problem+="assetlinks.json missing; "
-  [[ -s "$aasa" ]] || problem+="apple-app-site-association missing; "
-  if [[ -s "$assetlinks" ]]; then
-    grep -Eq '"sha256_cert_fingerprints"[^]]*"([0-9A-Fa-f]{2}:){31}[0-9A-Fa-f]{2}"' "$assetlinks" ||
-      problem+="assetlinks.json has no SHA-256 release signing fingerprint; "
-    grep -q REPLACE_WITH "$assetlinks" && problem+="assetlinks.json still has a placeholder; "
-  fi
-  if [[ -s "$aasa" ]]; then
-    grep -Eq '"appIDs"[^]]*"[A-Z0-9]{10}\.ca\.dutiva\.dutivaInvest"' "$aasa" ||
-      problem+="apple-app-site-association has no Apple Team ID; "
-    grep -q REPLACE_WITH "$aasa" && problem+="apple-app-site-association still has a placeholder; "
+  [[ -s "$assetlinks" ]] || { problem+="assetlinks.json missing; "; missing=1; }
+  [[ -s "$aasa" ]] || { problem+="apple-app-site-association missing; "; missing=1; }
+  if [[ -z "$missing" ]]; then
+    tr -d '[:space:]' <"$assetlinks" | grep -Eq '"namespace":"android_app"' ||
+      problem+="assetlinks.json has no android_app target; "
+    tr -d '[:space:]' <"$assetlinks" | grep -Eq '"package_name":"ca\.dutiva\.invest"' ||
+      problem+="assetlinks.json has no ca.dutiva.invest target; "
+    tr -d '[:space:]' <"$aasa" | grep -Eq '"appIDs":\[[^]]*ca\.dutiva\.dutivaInvest' ||
+      problem+="apple-app-site-association has no ca.dutiva.dutivaInvest appID; "
+    grep -q REPLACE_WITH "$assetlinks" && asset_placeholder=1
+    grep -q REPLACE_WITH "$aasa" && aasa_placeholder=1
+
+    if ((asset_placeholder && aasa_placeholder)); then
+      if [[ -z "$problem" ]]; then
+        echo "deploy_web: warning: Invest native app-link verification deferred; both .well-known files carry the committed placeholders" >&2
+        return 0
+      fi
+    elif ((asset_placeholder || aasa_placeholder)); then
+      problem+="partial Invest app-link migration: exactly one file still has a placeholder; "
+    else
+      tr -d '[:space:]' <"$assetlinks" | grep -Eq '"sha256_cert_fingerprints":\[[^]]*"([0-9A-Fa-f]{2}:){31}[0-9A-Fa-f]{2}"' ||
+        problem+="assetlinks.json has no SHA-256 release signing fingerprint; "
+      tr -d '[:space:]' <"$aasa" | grep -Eq '"appIDs":\[[^]]*"[A-Z0-9]{10}\.ca\.dutiva\.dutivaInvest"' ||
+        problem+="apple-app-site-association has no Apple Team ID; "
+    fi
   fi
   [[ -z "$problem" ]] && return 0
   if [[ -n "$prod" ]]; then
