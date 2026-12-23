@@ -4475,6 +4475,467 @@ create trigger test_tombstone_sync_pause
                         + f" state={mode_conflict_state}"
                     )
 
+                    use_server_content = run_core_example(
+                        delta_db,
+                        "checkin-use-server-content",
+                        gateway_port,
+                        conflict_checkin_day,
+                    )
+                    if (
+                        use_server_content.get("mood") != 4
+                        or use_server_content.get("pending_sync") is not False
+                        or use_server_content.get("refused") is not None
+                    ):
+                        raise RuntimeError(
+                            "check-in content use-server resolution did not accept the authoritative copy locally: "
+                            f"{use_server_content!r}"
+                        )
+                    delta_content_resolution = pull_core_checkins(delta_db, gateway_port).get(
+                        conflict_checkin_day, {}
+                    )
+                    content_use_server_state = psql_scalar(
+                        pg_port,
+                        "select (select mood from public.portal_checkins "
+                        f"where user_id = '{CORE_USER_ID}' and day = '{conflict_checkin_day}') || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and coll = 'portal_checkins' "
+                        f"and row_id = '{conflict_checkin_day}')",
+                    )
+                    if (
+                        delta_content_resolution.get("mood") != 4
+                        or delta_content_resolution.get("pending_sync")
+                        or content_use_server_state != "4|2"
+                    ):
+                        raise RuntimeError(
+                            "check-in content use-server resolution mutated the server or lost reconciliation: "
+                            f"{delta_content_resolution!r} {content_use_server_state}"
+                        )
+
+                    keep_content_day = "2026-11-18"
+                    run_core_example(gamma_db, "checkin-add", gateway_port, keep_content_day)
+                    pull_core_checkins(delta_db, gateway_port)
+                    run_core_example(gamma_db, "checkin-edit", gateway_port, keep_content_day, "5")
+                    run_core_example(delta_db, "checkin-edit", gateway_port, keep_content_day, "1")
+                    pull_core_checkins(gamma_db, gateway_port)
+                    conflicted_keep_content = pull_core_checkins(delta_db, gateway_port).get(
+                        keep_content_day, {}
+                    )
+                    if conflicted_keep_content.get("refused") != "sync_conflict":
+                        raise RuntimeError(
+                            f"keep-local content conflict setup failed: {conflicted_keep_content!r}"
+                        )
+                    keep_content = run_core_example(
+                        delta_db,
+                        "checkin-keep-local-content",
+                        gateway_port,
+                        keep_content_day,
+                    )
+                    if (
+                        keep_content.get("mood") != 1
+                        or keep_content.get("pending_sync") is not True
+                        or keep_content.get("refused") is not None
+                    ):
+                        raise RuntimeError(
+                            "check-in content keep-local resolution did not rebase the exact local version: "
+                            f"{keep_content!r}"
+                        )
+                    delta_keep_content = pull_core_checkins(delta_db, gateway_port).get(
+                        keep_content_day, {}
+                    )
+                    content_keep_local_state = psql_scalar(
+                        pg_port,
+                        "select (select mood from public.portal_checkins "
+                        f"where user_id = '{CORE_USER_ID}' and day = '{keep_content_day}') || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and coll = 'portal_checkins' "
+                        f"and row_id = '{keep_content_day}')",
+                    )
+                    if (
+                        delta_keep_content.get("mood") != 1
+                        or delta_keep_content.get("pending_sync")
+                        or content_keep_local_state != "1|3"
+                    ):
+                        raise RuntimeError(
+                            "check-in content keep-local resolution was not admitted over the authoritative base: "
+                            f"{delta_keep_content!r} {content_keep_local_state}"
+                        )
+
+                    use_server_mode = run_core_example(
+                        delta_db,
+                        "checkin-use-server-mode",
+                        gateway_port,
+                        conflict_mode_day,
+                    )
+                    if (
+                        use_server_mode.get("day_mode") != "steady"
+                        or use_server_mode.get("pending_sync") is not False
+                        or use_server_mode.get("mode_refused") is not None
+                    ):
+                        raise RuntimeError(
+                            "day-mode use-server resolution did not accept the authoritative choice locally: "
+                            f"{use_server_mode!r}"
+                        )
+                    delta_mode_resolution = pull_core_checkins(delta_db, gateway_port).get(
+                        conflict_mode_day, {}
+                    )
+                    mode_use_server_state = psql_scalar(
+                        pg_port,
+                        "select (select day_mode from public.portal_checkins "
+                        f"where user_id = '{CORE_USER_ID}' and day = '{conflict_mode_day}') || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and coll = 'portal_checkins' "
+                        f"and row_id = '{conflict_mode_day}:mode')",
+                    )
+                    if (
+                        delta_mode_resolution.get("day_mode") != "steady"
+                        or delta_mode_resolution.get("pending_sync")
+                        or mode_use_server_state != "steady|2"
+                    ):
+                        raise RuntimeError(
+                            "day-mode use-server resolution mutated the server or lost reconciliation: "
+                            f"{delta_mode_resolution!r} {mode_use_server_state}"
+                        )
+
+                    keep_mode_day = "2026-11-19"
+                    run_core_example(gamma_db, "checkin-add", gateway_port, keep_mode_day)
+                    run_core_example(gamma_db, "mode-set", gateway_port, keep_mode_day, "low")
+                    pull_core_checkins(gamma_db, gateway_port)
+                    pull_core_checkins(delta_db, gateway_port)
+                    run_core_example(gamma_db, "mode-set", gateway_port, keep_mode_day, "steady")
+                    run_core_example(delta_db, "mode-set", gateway_port, keep_mode_day, "full")
+                    pull_core_checkins(gamma_db, gateway_port)
+                    conflicted_keep_mode = pull_core_checkins(delta_db, gateway_port).get(
+                        keep_mode_day, {}
+                    )
+                    if conflicted_keep_mode.get("mode_refused") != "sync_conflict":
+                        raise RuntimeError(
+                            f"keep-local day-mode conflict setup failed: {conflicted_keep_mode!r}"
+                        )
+                    keep_mode = run_core_example(
+                        delta_db,
+                        "checkin-keep-local-mode",
+                        gateway_port,
+                        keep_mode_day,
+                    )
+                    if (
+                        keep_mode.get("day_mode") != "full"
+                        or keep_mode.get("pending_sync") is not True
+                        or keep_mode.get("mode_refused") is not None
+                    ):
+                        raise RuntimeError(
+                            "day-mode keep-local resolution did not rebase the exact local choice: "
+                            f"{keep_mode!r}"
+                        )
+                    delta_keep_mode = pull_core_checkins(delta_db, gateway_port).get(
+                        keep_mode_day, {}
+                    )
+                    mode_keep_local_state = psql_scalar(
+                        pg_port,
+                        "select (select day_mode from public.portal_checkins "
+                        f"where user_id = '{CORE_USER_ID}' and day = '{keep_mode_day}') || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and coll = 'portal_checkins' "
+                        f"and row_id = '{keep_mode_day}:mode')",
+                    )
+                    if (
+                        delta_keep_mode.get("day_mode") != "full"
+                        or delta_keep_mode.get("pending_sync")
+                        or mode_keep_local_state != "full|3"
+                    ):
+                        raise RuntimeError(
+                            "day-mode keep-local resolution was not admitted over the authoritative base: "
+                            f"{delta_keep_mode!r} {mode_keep_local_state}"
+                        )
+
+                    clear_mode_day = "2026-11-20"
+                    run_core_example(gamma_db, "checkin-add", gateway_port, clear_mode_day)
+                    run_core_example(gamma_db, "mode-set", gateway_port, clear_mode_day, "low")
+                    pull_core_checkins(gamma_db, gateway_port)
+                    pull_core_checkins(delta_db, gateway_port)
+                    run_core_example(gamma_db, "mode-clear", gateway_port, clear_mode_day)
+                    run_core_example(delta_db, "mode-set", gateway_port, clear_mode_day, "full")
+                    pull_core_checkins(gamma_db, gateway_port)
+                    conflicted_clear_mode = pull_core_checkins(delta_db, gateway_port).get(
+                        clear_mode_day, {}
+                    )
+                    if conflicted_clear_mode.get("mode_refused") != "sync_conflict":
+                        raise RuntimeError(
+                            f"cleared day-mode conflict setup failed: {conflicted_clear_mode!r}"
+                        )
+                    clear_mode = run_core_example(
+                        delta_db,
+                        "checkin-use-server-mode",
+                        gateway_port,
+                        clear_mode_day,
+                    )
+                    if (
+                        clear_mode.get("day_mode") is not None
+                        or clear_mode.get("pending_sync") is not False
+                        or clear_mode.get("mode_refused") is not None
+                    ):
+                        raise RuntimeError(
+                            "day-mode use-server resolution did not accept an authoritative clear: "
+                            f"{clear_mode!r}"
+                        )
+                    delta_clear_mode = pull_core_checkins(delta_db, gateway_port).get(
+                        clear_mode_day, {}
+                    )
+                    clear_mode_state = psql_scalar(
+                        pg_port,
+                        "select coalesce((select day_mode from public.portal_checkins "
+                        f"where user_id = '{CORE_USER_ID}' and day = '{clear_mode_day}'), '<none>') || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and coll = 'portal_checkins' "
+                        f"and row_id = '{clear_mode_day}:mode')",
+                    )
+                    if (
+                        delta_clear_mode.get("day_mode") is not None
+                        or delta_clear_mode.get("pending_sync")
+                        or clear_mode_state != "<none>|2"
+                    ):
+                        raise RuntimeError(
+                            "authoritative cleared day mode was not preserved through reconciliation: "
+                            f"{delta_clear_mode!r} {clear_mode_state}"
+                        )
+
+                    print(
+                        "wellness core check-in conflict-resolution probe: "
+                        + json.dumps(
+                            {
+                                "content_keep_local": True,
+                                "content_keep_local_state": content_keep_local_state,
+                                "content_use_server_state": content_use_server_state,
+                                "content_use_server_without_network_mutation": True,
+                                "mode_clear_state": clear_mode_state,
+                                "mode_keep_local": True,
+                                "mode_keep_local_state": mode_keep_local_state,
+                                "mode_use_server_state": mode_use_server_state,
+                                "mode_use_server_without_network_mutation": True,
+                                "authoritative_mode_clear": True,
+                            },
+                            sort_keys=True,
+                        )
+                    )
+
+                    absent_row_day = "2026-11-21"
+                    run_core_example(gamma_db, "checkin-add", gateway_port, absent_row_day)
+                    run_core_example(gamma_db, "mode-set", gateway_port, absent_row_day, "low")
+                    pull_core_checkins(gamma_db, gateway_port)
+                    pull_core_checkins(delta_db, gateway_port)
+                    run_core_example(
+                        gamma_db, "checkin-clear-content", gateway_port, absent_row_day
+                    )
+                    run_core_example(
+                        delta_db, "checkin-edit", gateway_port, absent_row_day, "1"
+                    )
+                    pull_core_checkins(gamma_db, gateway_port)
+                    gamma_absent_clear = run_core_example(
+                        gamma_db, "checkin-get", gateway_port, absent_row_day
+                    )
+                    if (
+                        gamma_absent_clear.get("mood") is not None
+                        or gamma_absent_clear.get("pending_sync") is not False
+                        or gamma_absent_clear.get("refused") is not None
+                    ):
+                        raise RuntimeError(
+                            "authoritative content clear was not admitted cleanly: "
+                            f"{gamma_absent_clear!r}"
+                        )
+                    pull_core_checkins(delta_db, gateway_port)
+                    absent_initial = run_core_example(
+                        delta_db, "checkin-get", gateway_port, absent_row_day
+                    )
+                    if absent_initial.get("refused") != "sync_conflict":
+                        absent_content_revision = psql_scalar(
+                            pg_port,
+                            "select coalesce((select content_revision::text from public.portal_checkin_sync_states "
+                            f"where user_id = '{CORE_USER_ID}' and day = '{absent_row_day}'), '<none>')",
+                        )
+                        absent_operation_count = psql_scalar(
+                            pg_port,
+                            "select count(*) from public.portal_member_sync_operations "
+                            f"where user_id = '{CORE_USER_ID}' and coll = 'portal_checkins' "
+                            f"and row_id = '{absent_row_day}'",
+                        )
+                        absent_mode_revision = psql_scalar(
+                            pg_port,
+                            "select coalesce((select mode_revision::text from public.portal_checkin_sync_states "
+                            f"where user_id = '{CORE_USER_ID}' and day = '{absent_row_day}'), '<none>')",
+                        )
+                        absent_physical = psql_scalar(
+                            pg_port,
+                            "select coalesce((select coalesce(mood::text, '<null>') || '/' || "
+                            "coalesce(day_mode, '<null>') from public.portal_checkins "
+                            f"where user_id = '{CORE_USER_ID}' and day = '{absent_row_day}'), '<missing>')",
+                        )
+                        absent_mode_operations = psql_scalar(
+                            pg_port,
+                            "select count(*) from public.portal_member_sync_operations "
+                            f"where user_id = '{CORE_USER_ID}' and coll = 'portal_checkins' "
+                            f"and row_id = '{absent_row_day}:mode'",
+                        )
+                        raise RuntimeError(
+                            "authoritative content clear did not conflict before row removal: "
+                            f"{absent_initial!r} content_revision={absent_content_revision} "
+                            f"content_operations={absent_operation_count} mode_revision={absent_mode_revision} "
+                            f"mode_operations={absent_mode_operations} physical={absent_physical}"
+                        )
+                    run_core_example(gamma_db, "mode-clear", gateway_port, absent_row_day)
+                    pull_core_checkins(gamma_db, gateway_port)
+                    pull_core_checkins(delta_db, gateway_port)
+                    absent_before = run_core_example(
+                        delta_db, "checkin-get", gateway_port, absent_row_day
+                    )
+                    if (
+                        absent_before.get("refused") != "sync_conflict"
+                        or absent_before.get("mode_refused") is not None
+                        or absent_before.get("day_mode") is not None
+                        or absent_before.get("mood") != 1
+                    ):
+                        raise RuntimeError(
+                            "authoritative absent-row conflict setup did not preserve independent state: "
+                            f"{absent_before!r}"
+                        )
+                    absent_content = run_core_example(
+                        delta_db,
+                        "checkin-use-server-content",
+                        gateway_port,
+                        absent_row_day,
+                    )
+                    absent_row_state = psql_scalar(
+                        pg_port,
+                        "select coalesce((select mood from public.portal_checkins "
+                        f"where user_id = '{CORE_USER_ID}' and day = '{absent_row_day}')::text, '<none>') || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and coll = 'portal_checkins' "
+                        f"and row_id = '{absent_row_day}')",
+                    )
+                    absent_mode_state = psql_scalar(
+                        pg_port,
+                        "select coalesce((select day_mode from public.portal_checkins "
+                        f"where user_id = '{CORE_USER_ID}' and day = '{absent_row_day}'), '<none>') || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and coll = 'portal_checkins' "
+                        f"and row_id = '{absent_row_day}:mode')",
+                    )
+                    if (
+                        absent_content.get("visible") is not False
+                        or absent_row_state != "<none>|2"
+                        or absent_mode_state != "<none>|2"
+                    ):
+                        raise RuntimeError(
+                            "authoritative absent-row content clear was not accepted exactly: "
+                            f"{absent_content!r} {absent_row_state} {absent_mode_state}"
+                        )
+                    print(
+                        "wellness core absent-row check-in conflict-resolution probe: "
+                        + json.dumps(
+                            {
+                                "clean_mode_cleared": True,
+                                "content_state": absent_row_state,
+                                "day": absent_row_day,
+                                "mode_state": absent_mode_state,
+                                "use_server_content_clear": True,
+                                "use_server_without_network_mutation": True,
+                            },
+                            sort_keys=True,
+                        )
+                    )
+
+                    old_resolution_day = "2025-01-01"
+                    run_core_example(gamma_db, "checkin-add", gateway_port, old_resolution_day)
+                    run_core_example(gamma_db, "mode-set", gateway_port, old_resolution_day, "low")
+                    pull_core_checkins(gamma_db, gateway_port)
+                    pull_core_checkins(delta_db, gateway_port)
+                    run_core_example(
+                        gamma_db, "checkin-edit", gateway_port, old_resolution_day, "5"
+                    )
+                    run_core_example(gamma_db, "mode-clear", gateway_port, old_resolution_day)
+                    run_core_example(
+                        delta_db, "checkin-edit", gateway_port, old_resolution_day, "1"
+                    )
+                    run_core_example(delta_db, "mode-set", gateway_port, old_resolution_day, "full")
+                    pull_core_checkins(gamma_db, gateway_port)
+                    psql(
+                        pg_port,
+                        "-c",
+                        "insert into public.portal_checkins (user_id, day, mood, mira_reads) "
+                        f"select '{CORE_USER_ID}', date '2027-01-01' + g, 3, true "
+                        "from generate_series(0, 89) g;",
+                    )
+                    pull_core_checkins(delta_db, gateway_port)
+                    conflicted_old = run_core_example(
+                        delta_db, "checkin-get", gateway_port, old_resolution_day
+                    )
+                    if (
+                        conflicted_old.get("refused") != "sync_conflict"
+                        or conflicted_old.get("mode_refused") != "sync_conflict"
+                    ):
+                        raise RuntimeError(
+                            f"out-of-window check-in conflict setup failed: {conflicted_old!r}"
+                        )
+                    old_content = run_core_example(
+                        delta_db,
+                        "checkin-use-server-content",
+                        gateway_port,
+                        old_resolution_day,
+                    )
+                    old_mode = run_core_example(
+                        delta_db,
+                        "checkin-use-server-mode",
+                        gateway_port,
+                        old_resolution_day,
+                    )
+                    pull_core_checkins(delta_db, gateway_port)
+                    old_after = run_core_example(
+                        delta_db, "checkin-get", gateway_port, old_resolution_day
+                    )
+                    old_retention_pruned = not old_after.get("visible")
+                    old_content_state = psql_scalar(
+                        pg_port,
+                        "select (select mood from public.portal_checkins "
+                        f"where user_id = '{CORE_USER_ID}' and day = '{old_resolution_day}') || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and coll = 'portal_checkins' "
+                        f"and row_id = '{old_resolution_day}')",
+                    )
+                    old_mode_state = psql_scalar(
+                        pg_port,
+                        "select coalesce((select day_mode from public.portal_checkins "
+                        f"where user_id = '{CORE_USER_ID}' and day = '{old_resolution_day}'), '<none>') || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and coll = 'portal_checkins' "
+                        f"and row_id = '{old_resolution_day}:mode')",
+                    )
+                    if (
+                        old_content.get("mood") != 5
+                        or old_mode.get("day_mode") is not None
+                        or old_mode.get("pending_sync") is not False
+                        or not old_retention_pruned
+                        or old_content_state != "5|2"
+                        or old_mode_state != "<none>|2"
+                    ):
+                        raise RuntimeError(
+                            "out-of-window check-in resolution evidence diverged: "
+                            f"{old_content!r} {old_mode!r} {old_after!r} "
+                            f"{old_content_state} {old_mode_state}"
+                        )
+                    print(
+                        "wellness core out-of-window check-in conflict-resolution probe: "
+                        + json.dumps(
+                            {
+                                "day": old_resolution_day,
+                                "content_state": old_content_state,
+                                "mode_state": old_mode_state,
+                                "outside_recent_window": True,
+                                "use_server_content": True,
+                                "use_server_cleared_mode": True,
+                                "ordinary_retention_not_widened": old_retention_pruned,
+                            },
+                            sort_keys=True,
+                        )
+                    )
+
                     pull_core_journey(gamma_db, gateway_port)
                     pull_core_journey(delta_db, gateway_port)
                     run_core_example(
@@ -4654,7 +5115,7 @@ create trigger test_tombstone_sync_pause
                 "race, conditional journal, record, guide, habit, habit-tick, check-in and journey-consent write evidence, "
                 "clock-skew evidence, the real public Wellness core upsert/delete round trip, "
                 "and multi-device convergence. It also proves same-row conflict preservation for journal, record, guide, habit, habit-tick, check-in and journey-consent rows, "
-                "plus explicit journal, record, guide and journey-consent conflict-resolution reconciliation "
+                "plus explicit journal, record, guide, journey-consent and check-in/day-mode conflict-resolution reconciliation, including a conflict outside the recent pull window "
                 "and exact public record, guide, journey-consent and check-in/day-mode conflict visibility"
             )
         finally:

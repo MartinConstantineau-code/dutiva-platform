@@ -419,6 +419,21 @@ delegate! {
         sensory_load: Option<u8>,
         mira_reads: bool,
     ) -> Result<CheckinView>;
+    /// Accepts the authoritative check-in content copy last read after a
+    /// compare-write conflict. Device-local reconciliation only; the
+    /// independent day-mode group is untouched.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] when the day is malformed, missing, not
+    /// conflicted, or the server state has not been read since the refusal.
+    pub fn checkin_use_server_content(&self, day: &str) -> Result<()>;
+    /// Reapplies this device's conflicting check-in content over the server
+    /// revision read with the conflict, as a new operation.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] under the same conditions as
+    /// [`WellnessCore::checkin_use_server_content`].
+    pub fn checkin_keep_local_content(&self, day: &str) -> Result<()>;
     /// The guided-exercise catalogue.
     ///
     /// # Errors
@@ -1293,6 +1308,21 @@ delegate! {
     /// [`CoreError::InvalidGuide`] for `s6` or an unknown section.
     pub fn set_guide_section_shared(&self, section: &str, shared: bool) -> Result<()>;
     pub fn set_day_mode(&self, day: &str, mode: Option<&str>) -> Result<CheckinView>;
+    /// Accepts the authoritative day mode last read after a compare-write
+    /// conflict, including an authoritative cleared mode. Device-local
+    /// reconciliation only; the independent content group is untouched.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] when the day is malformed, missing, not
+    /// conflicted, or the server state has not been read since the refusal.
+    pub fn checkin_use_server_mode(&self, day: &str) -> Result<()>;
+    /// Reapplies this device's conflicting day mode over the server revision
+    /// read with the conflict, as a new operation.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] under the same conditions as
+    /// [`WellnessCore::checkin_use_server_mode`].
+    pub fn checkin_keep_local_mode(&self, day: &str) -> Result<()>;
     pub fn keep_mira_guide_line(&self, message_id: &str, index: u32, body: &str) -> Result<String>;
     /// Mira's greeting for the member arriving on Today: one short line,
     /// or `None` when she has nothing (the app then shows its own line).

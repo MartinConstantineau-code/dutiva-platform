@@ -19132,6 +19132,38 @@ public protocol WellnessCoreProtocol: AnyObject, Sendable {
     func checkin(day: String) throws  -> Checkin?
     
     /**
+     * Reapplies the conflicted local check-in content over the authoritative revision last read.
+     *
+     * # Errors
+     * `InvalidCheckin` under the same conditions as `checkin_use_server_content`.
+     */
+    func checkinKeepLocalContent(day: String) throws
+
+    /**
+     * Reapplies the conflicted local day mode over the authoritative revision last read.
+     *
+     * # Errors
+     * `InvalidCheckin` under the same conditions as `checkin_use_server_mode`.
+     */
+    func checkinKeepLocalMode(day: String) throws
+
+    /**
+     * Accepts the authoritative check-in content copy last read after a conflict.
+     *
+     * # Errors
+     * `InvalidCheckin` when the day is missing, not conflicted, or unread since refusal.
+     */
+    func checkinUseServerContent(day: String) throws
+
+    /**
+     * Accepts the authoritative day mode last read after a conflict, including a cleared mode.
+     *
+     * # Errors
+     * `InvalidCheckin` when the day is missing, not conflicted, or unread since refusal.
+     */
+    func checkinUseServerMode(day: String) throws
+
+    /**
      * Forgets the person's own model and its key; the conversations kept
      * here go too when `forget_talks`.
      *
@@ -21213,6 +21245,66 @@ open func checkin(day: String)throws  -> Checkin?  {
 })
 }
     
+    /**
+     * Reapplies the conflicted local check-in content over the authoritative revision last read.
+     *
+     * # Errors
+     * `InvalidCheckin` under the same conditions as `checkin_use_server_content`.
+     */
+open func checkinKeepLocalContent(day: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_wellnesscore_checkin_keep_local_content(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(day),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Reapplies the conflicted local day mode over the authoritative revision last read.
+     *
+     * # Errors
+     * `InvalidCheckin` under the same conditions as `checkin_use_server_mode`.
+     */
+open func checkinKeepLocalMode(day: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_wellnesscore_checkin_keep_local_mode(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(day),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Accepts the authoritative check-in content copy last read after a conflict.
+     *
+     * # Errors
+     * `InvalidCheckin` when the day is missing, not conflicted, or unread since refusal.
+     */
+open func checkinUseServerContent(day: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_wellnesscore_checkin_use_server_content(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(day),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Accepts the authoritative day mode last read after a conflict, including a cleared mode.
+     *
+     * # Errors
+     * `InvalidCheckin` when the day is missing, not conflicted, or unread since refusal.
+     */
+open func checkinUseServerMode(day: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_wellnesscore_checkin_use_server_mode(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(day),uniffiCallStatus
+    )
+}
+}
+
     /**
      * Forgets the person's own model and its key; the conversations kept
      * here go too when `forget_talks`.
@@ -84441,6 +84533,18 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_checkin() != 27397) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_checkin_keep_local_content() != 22117) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_checkin_keep_local_mode() != 39123) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_checkin_use_server_content() != 28766) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_checkin_use_server_mode() != 37651) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_clear_own_model() != 47101) {

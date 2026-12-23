@@ -2605,6 +2605,14 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_checkin(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_checkin_keep_local_content(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_checkin_keep_local_mode(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_checkin_use_server_content(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_checkin_use_server_mode(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_clear_own_model(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_clear_own_voice(
@@ -4891,6 +4899,14 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_checkin(`ptr`: Long,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_checkin_keep_local_content(`ptr`: Long,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_checkin_keep_local_mode(`ptr`: Long,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_checkin_use_server_content(`ptr`: Long,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_checkin_use_server_mode(`ptr`: Long,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_clear_own_model(`ptr`: Long,`forgetTalks`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_clear_own_voice(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -8227,6 +8243,18 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_checkin() and 0xFFFF) != 27397) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_checkin_keep_local_content() and 0xFFFF) != 22117) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_checkin_keep_local_mode() and 0xFFFF) != 39123) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_checkin_use_server_content() and 0xFFFF) != 28766) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_checkin_use_server_mode() and 0xFFFF) != 37651) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_clear_own_model() and 0xFFFF) != 47101) {
@@ -33927,6 +33955,38 @@ public interface WellnessCoreInterface {
     fun `checkin`(`day`: kotlin.String): Checkin?
     
     /**
+     * Reapplies the conflicted local check-in content over the authoritative revision last read.
+     *
+     * # Errors
+     * `InvalidCheckin` under the same conditions as `checkin_use_server_content`.
+     */
+    fun `checkinKeepLocalContent`(`day`: kotlin.String)
+
+    /**
+     * Reapplies the conflicted local day mode over the authoritative revision last read.
+     *
+     * # Errors
+     * `InvalidCheckin` under the same conditions as `checkin_use_server_mode`.
+     */
+    fun `checkinKeepLocalMode`(`day`: kotlin.String)
+
+    /**
+     * Accepts the authoritative check-in content copy last read after a conflict.
+     *
+     * # Errors
+     * `InvalidCheckin` when the day is missing, not conflicted, or unread since refusal.
+     */
+    fun `checkinUseServerContent`(`day`: kotlin.String)
+
+    /**
+     * Accepts the authoritative day mode last read after a conflict, including a cleared mode.
+     *
+     * # Errors
+     * `InvalidCheckin` when the day is missing, not conflicted, or unread since refusal.
+     */
+    fun `checkinUseServerMode`(`day`: kotlin.String)
+
+    /**
      * Forgets the person's own model and its key; the conversations kept
      * here go too when `forget_talks`.
      *
@@ -36212,6 +36272,86 @@ open class WellnessCore: Disposable, AutoCloseable, WellnessCoreInterface
     
 
     
+    /**
+     * Reapplies the conflicted local check-in content over the authoritative revision last read.
+     *
+     * # Errors
+     * `InvalidCheckin` under the same conditions as `checkin_use_server_content`.
+     */
+    @Throws(DutivaException::class)override fun `checkinKeepLocalContent`(`day`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_wellnesscore_checkin_keep_local_content(
+        it,
+
+        FfiConverterString.lower(`day`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Reapplies the conflicted local day mode over the authoritative revision last read.
+     *
+     * # Errors
+     * `InvalidCheckin` under the same conditions as `checkin_use_server_mode`.
+     */
+    @Throws(DutivaException::class)override fun `checkinKeepLocalMode`(`day`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_wellnesscore_checkin_keep_local_mode(
+        it,
+
+        FfiConverterString.lower(`day`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Accepts the authoritative check-in content copy last read after a conflict.
+     *
+     * # Errors
+     * `InvalidCheckin` when the day is missing, not conflicted, or unread since refusal.
+     */
+    @Throws(DutivaException::class)override fun `checkinUseServerContent`(`day`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_wellnesscore_checkin_use_server_content(
+        it,
+
+        FfiConverterString.lower(`day`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Accepts the authoritative day mode last read after a conflict, including a cleared mode.
+     *
+     * # Errors
+     * `InvalidCheckin` when the day is missing, not conflicted, or unread since refusal.
+     */
+    @Throws(DutivaException::class)override fun `checkinUseServerMode`(`day`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_wellnesscore_checkin_use_server_mode(
+        it,
+
+        FfiConverterString.lower(`day`),_status)
+}
+    }
+
+
+
+
     /**
      * Forgets the person's own model and its key; the conversations kept
      * here go too when `forget_talks`.

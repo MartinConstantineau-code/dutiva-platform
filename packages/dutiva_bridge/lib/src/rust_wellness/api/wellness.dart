@@ -218,6 +218,18 @@ abstract class WellnessCore implements RustOpaqueInterface {
   /// The check-in for `day` (`YYYY-MM-DD`), if there is one.
   Future<Checkin?> checkin({required String day});
 
+  /// Reapplies the conflicted local check-in content over the authoritative revision last read.
+  Future<void> checkinKeepLocalContent({required String day});
+
+  /// Reapplies the conflicted local day mode over the authoritative revision last read.
+  Future<void> checkinKeepLocalMode({required String day});
+
+  /// Accepts the authoritative check-in content copy last read after a conflict.
+  Future<void> checkinUseServerContent({required String day});
+
+  /// Accepts the authoritative day mode last read after a conflict, including a cleared mode.
+  Future<void> checkinUseServerMode({required String day});
+
   /// Forgets the person's own model and its key; the conversations kept
   /// here go too when `forget_talks`.
   /// # Errors

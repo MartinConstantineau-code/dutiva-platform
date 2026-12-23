@@ -2845,6 +2845,7 @@ mod tests {
             &self,
             _: &str,
             _: u32,
+            _: &[String],
         ) -> Result<(
             Vec<crate::checkin::ServerCheckin>,
             Vec<crate::checkin::ServerCheckinState>,

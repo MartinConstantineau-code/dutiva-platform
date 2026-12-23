@@ -402,6 +402,31 @@ fn checkin_edit_mode(core: &WellnessCore, day: &str, mood: u8) -> Result<(), Box
     Ok(())
 }
 
+fn checkin_clear_content_mode(core: &WellnessCore, day: &str) -> Result<(), Box<dyn Error>> {
+    core.save_checkin(day, None, None, None, None, true)?;
+    let row = core.checkin(day)?.ok_or("cleared check-in missing")?;
+    if row.mood.is_some()
+        || row.energy.is_some()
+        || row.sensory_load.is_some()
+        || row.note.is_some()
+        || !row.pending_sync
+    {
+        return Err(format!(
+            "cleared check-in state was wrong: mood={:?} energy={:?} sensory={:?} note={:?} pending={}",
+            row.mood, row.energy, row.sensory_load, row.note, row.pending_sync
+        )
+        .into());
+    }
+    println!(
+        "{}",
+        serde_json::json!({
+            "cleared_checkin_day": day,
+            "pending_after_clear": row.pending_sync,
+        })
+    );
+    Ok(())
+}
+
 fn checkin_mode_write(
     core: &WellnessCore,
     day: &str,
@@ -422,6 +447,78 @@ fn checkin_mode_write(
             "mode_checkin_day": day,
             "staged_mode": row.day_mode,
             "pending_after_mode": row.pending_sync,
+        })
+    );
+    Ok(())
+}
+
+fn checkin_get_mode(core: &WellnessCore, day: &str) -> Result<(), Box<dyn Error>> {
+    let row = core.checkin(day)?;
+    println!(
+        "{}",
+        serde_json::json!({
+            "checkin_day": day,
+            "visible": row.is_some(),
+            "mood": row.as_ref().map(|row| row.mood),
+            "day_mode": row.as_ref().and_then(|row| row.day_mode.clone()),
+            "pending_sync": row.as_ref().map(|row| row.pending_sync),
+            "refused": row.as_ref().and_then(|row| row.refused.clone()),
+            "mode_refused": row.as_ref().and_then(|row| row.mode_refused.clone()),
+        })
+    );
+    Ok(())
+}
+
+fn checkin_probe_mode(
+    core: &WellnessCore,
+    email: &str,
+    mode: &str,
+    args: &mut impl Iterator<Item = String>,
+) -> Result<(), Box<dyn Error>> {
+    let day = args.next().ok_or("check-in day missing")?;
+    match mode {
+        "checkin-add" => checkin_add_mode(core, email, &day),
+        "checkin-edit" => {
+            let mood = args.next().ok_or("check-in mood missing")?.parse()?;
+            checkin_edit_mode(core, &day, mood)
+        }
+        "checkin-get" => checkin_get_mode(core, &day),
+        "checkin-clear-content" => checkin_clear_content_mode(core, &day),
+        "mode-set" => {
+            let day_mode = args.next().ok_or("day mode missing")?;
+            checkin_mode_write(core, &day, Some(&day_mode))
+        }
+        "mode-clear" => checkin_mode_write(core, &day, None),
+        _ => Err(format!("unknown check-in probe mode {mode}").into()),
+    }
+}
+
+fn checkin_resolution_mode(
+    core: &WellnessCore,
+    mode: &str,
+    args: &mut impl Iterator<Item = String>,
+) -> Result<(), Box<dyn Error>> {
+    let day = args.next().ok_or("check-in resolution day missing")?;
+    let day = day.as_str();
+    match mode {
+        "checkin-use-server-content" => core.checkin_use_server_content(day)?,
+        "checkin-keep-local-content" => core.checkin_keep_local_content(day)?,
+        "checkin-use-server-mode" => core.checkin_use_server_mode(day)?,
+        "checkin-keep-local-mode" => core.checkin_keep_local_mode(day)?,
+        _ => return Err(format!("unknown check-in resolution mode {mode}").into()),
+    }
+    let row = core.checkin(day)?;
+    println!(
+        "{}",
+        serde_json::json!({
+            "resolved_checkin_day": day,
+            "resolution": mode,
+            "visible": row.is_some(),
+            "mood": row.as_ref().map(|row| row.mood),
+            "day_mode": row.as_ref().and_then(|row| row.day_mode.clone()),
+            "pending_sync": row.as_ref().map(|row| row.pending_sync),
+            "refused": row.as_ref().and_then(|row| row.refused.clone()),
+            "mode_refused": row.as_ref().and_then(|row| row.mode_refused.clone()),
         })
     );
     Ok(())
@@ -863,24 +960,18 @@ fn main() -> Result<(), Box<dyn Error>> {
             let section = args.next().ok_or("guide section missing")?;
             guide_section_mode(&core, &section, false)?;
         }
-        "checkin-add" => {
-            let day = args.next().ok_or("check-in day missing")?;
-            checkin_add_mode(&core, &email, &day)?;
+        "checkin-add"
+        | "checkin-edit"
+        | "checkin-get"
+        | "checkin-clear-content"
+        | "mode-set"
+        | "mode-clear" => {
+            checkin_probe_mode(&core, &email, &mode, &mut args)?;
         }
-        "checkin-edit" => {
-            let day = args.next().ok_or("check-in day missing")?;
-            let mood = args.next().ok_or("check-in mood missing")?.parse()?;
-            checkin_edit_mode(&core, &day, mood)?;
-        }
-        "mode-set" => {
-            let day = args.next().ok_or("mode day missing")?;
-            let mode = args.next().ok_or("day mode missing")?;
-            checkin_mode_write(&core, &day, Some(&mode))?;
-        }
-        "mode-clear" => {
-            let day = args.next().ok_or("mode day missing")?;
-            checkin_mode_write(&core, &day, None)?;
-        }
+        "checkin-use-server-content"
+        | "checkin-keep-local-content"
+        | "checkin-use-server-mode"
+        | "checkin-keep-local-mode" => checkin_resolution_mode(&core, &mode, &mut args)?,
         "journey-set" => {
             let part = args.next().ok_or("journey part missing")?;
             let allowed = args.next().ok_or("journey value missing")? == "true";

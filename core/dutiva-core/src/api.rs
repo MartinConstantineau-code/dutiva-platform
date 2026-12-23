@@ -3117,6 +3117,7 @@ mod tests {
             &self,
             token: &str,
             limit: u32,
+            conflicted_days: &[String],
         ) -> Result<(
             Vec<crate::checkin::ServerCheckin>,
             Vec<crate::checkin::ServerCheckinState>,
@@ -3124,16 +3125,22 @@ mod tests {
             if token != *self.0.token.lock().unwrap() {
                 return Err(CoreError::SignedOut);
             }
-            let rows: Vec<_> = self
-                .0
-                .checkins
-                .lock()
-                .unwrap()
+            let checkins = self.0.checkins.lock().unwrap();
+            let mut rows: Vec<_> = checkins
                 .values()
                 .rev()
                 .take(limit as usize)
                 .cloned()
                 .collect();
+            for day in conflicted_days {
+                if rows.iter().any(|row| &row.day == day) {
+                    continue;
+                }
+                if let Some(row) = checkins.get(day) {
+                    rows.push(row.clone());
+                }
+            }
+            drop(checkins);
             let mut days: std::collections::BTreeSet<String> = self
                 .0
                 .checkin_content_revisions
@@ -3150,10 +3157,29 @@ mod tests {
                     .keys()
                     .cloned(),
             );
-            let states = days
+            let mut state_days: Vec<_> = days.into_iter().rev().take(limit as usize).collect();
+            for day in conflicted_days {
+                if state_days.iter().any(|state_day| state_day == day) {
+                    continue;
+                }
+                if self
+                    .0
+                    .checkin_content_revisions
+                    .lock()
+                    .unwrap()
+                    .contains_key(day)
+                    || self
+                        .0
+                        .checkin_mode_revisions
+                        .lock()
+                        .unwrap()
+                        .contains_key(day)
+                {
+                    state_days.push(day.clone());
+                }
+            }
+            let states = state_days
                 .into_iter()
-                .rev()
-                .take(limit as usize)
                 .map(|day| crate::checkin::ServerCheckinState {
                     content_revision: self
                         .0
@@ -4262,6 +4288,346 @@ mod tests {
         assert_eq!(held.refused, None);
         assert_eq!(held.mode_refused.as_deref(), Some("sync_conflict"));
         assert!(held.pending_sync);
+    }
+
+    #[cfg(all(feature = "checkin", feature = "guide"))]
+    #[test]
+    fn checkin_use_server_resolution_preserves_independent_groups() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        phone
+            .wellness()
+            .save_checkin("2026-11-11", Some(2), None, Some("first"), None, true)
+            .unwrap();
+        phone
+            .wellness()
+            .set_day_mode("2026-11-11", Some("steady"))
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        laptop
+            .wellness()
+            .save_checkin("2026-11-11", Some(3), None, Some("laptop"), None, true)
+            .unwrap();
+        laptop
+            .wellness()
+            .set_day_mode("2026-11-11", Some("low"))
+            .unwrap();
+        phone
+            .wellness()
+            .save_checkin("2026-11-11", Some(4), None, Some("phone"), None, true)
+            .unwrap();
+        phone
+            .wellness()
+            .set_day_mode("2026-11-11", Some("full"))
+            .unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+
+        let held = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(held.refused.as_deref(), Some("sync_conflict"));
+        assert_eq!(held.mode_refused.as_deref(), Some("sync_conflict"));
+
+        phone
+            .wellness()
+            .checkin_use_server_content("2026-11-11")
+            .unwrap();
+        let content = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(content.mood, Some(3));
+        assert_eq!(content.note.as_deref(), Some("laptop"));
+        assert_eq!(content.refused, None);
+        assert_eq!(content.day_mode.as_deref(), Some("full"));
+        assert_eq!(content.mode_refused.as_deref(), Some("sync_conflict"));
+        assert!(content.pending_sync);
+        assert_eq!(fake.checkins.lock().unwrap()["2026-11-11"].mood, Some(3));
+
+        phone
+            .wellness()
+            .checkin_use_server_mode("2026-11-11")
+            .unwrap();
+        let resolved = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(resolved.day_mode.as_deref(), Some("low"));
+        assert_eq!(resolved.mode_refused, None);
+        assert!(!resolved.pending_sync);
+        assert!(
+            phone
+                .wellness()
+                .checkin_use_server_content("2026-11-11")
+                .is_err()
+        );
+    }
+
+    #[cfg(feature = "checkin")]
+    #[test]
+    fn checkin_resolution_reads_a_conflict_outside_the_recent_window() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let old_day = "2025-01-01";
+        phone
+            .wellness()
+            .save_checkin(old_day, Some(2), None, Some("first"), None, true)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        laptop
+            .wellness()
+            .save_checkin(old_day, Some(3), None, Some("laptop"), None, true)
+            .unwrap();
+        phone
+            .wellness()
+            .save_checkin(old_day, Some(4), None, Some("phone"), None, true)
+            .unwrap();
+        laptop.sync().unwrap();
+
+        let template = fake.checkins.lock().unwrap()[old_day].clone();
+        let mut newer = time::Date::from_calendar_date(2027, time::Month::January, 1).unwrap();
+        for revision in 1..=90_i64 {
+            let day = newer.to_string();
+            let mut row = template.clone();
+            row.day = day.clone();
+            fake.checkins.lock().unwrap().insert(day.clone(), row);
+            fake.checkin_content_revisions
+                .lock()
+                .unwrap()
+                .insert(day.clone(), revision);
+            fake.checkin_mode_revisions
+                .lock()
+                .unwrap()
+                .insert(day, revision);
+            newer = newer.next_day().unwrap();
+        }
+
+        phone.sync().unwrap();
+        let held = phone.wellness().checkin(old_day).unwrap().unwrap();
+        assert_eq!(held.refused.as_deref(), Some("sync_conflict"));
+        phone
+            .wellness()
+            .checkin_use_server_content(old_day)
+            .unwrap();
+        let resolved = phone.wellness().checkin(old_day).unwrap().unwrap();
+        assert_eq!(resolved.mood, Some(3));
+        assert_eq!(resolved.note.as_deref(), Some("laptop"));
+        assert_eq!(resolved.refused, None);
+    }
+
+    #[cfg(all(feature = "checkin", feature = "guide"))]
+    #[test]
+    fn checkin_resolution_reads_an_authoritative_content_clear_when_the_row_is_gone() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let day = "2026-11-12";
+        phone
+            .wellness()
+            .save_checkin(day, Some(2), None, Some("first"), None, true)
+            .unwrap();
+        phone.wellness().set_day_mode(day, Some("steady")).unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        laptop
+            .wellness()
+            .save_checkin(day, None, None, None, None, true)
+            .unwrap();
+        phone
+            .wellness()
+            .save_checkin(day, Some(4), None, Some("phone"), None, true)
+            .unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+        laptop.wellness().set_day_mode(day, None).unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+
+        let held = phone.wellness().checkin(day).unwrap().unwrap();
+        assert_eq!(held.refused.as_deref(), Some("sync_conflict"));
+        assert_eq!(held.day_mode, None);
+        phone.wellness().checkin_use_server_content(day).unwrap();
+        assert!(phone.wellness().checkin(day).unwrap().is_none());
+    }
+
+    #[cfg(all(feature = "checkin", feature = "guide"))]
+    #[test]
+    fn checkin_use_server_resolution_accepts_an_authoritative_content_clear() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let day = "2026-11-13";
+        phone
+            .wellness()
+            .save_checkin(day, Some(2), None, Some("first"), None, true)
+            .unwrap();
+        phone.wellness().set_day_mode(day, Some("steady")).unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        laptop
+            .wellness()
+            .save_checkin(day, None, None, None, None, true)
+            .unwrap();
+        phone
+            .wellness()
+            .save_checkin(day, Some(4), None, Some("phone"), None, true)
+            .unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+        laptop.wellness().set_day_mode(day, None).unwrap();
+        phone.wellness().set_day_mode(day, Some("full")).unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+
+        let held = phone.wellness().checkin(day).unwrap().unwrap();
+        assert_eq!(held.refused.as_deref(), Some("sync_conflict"));
+        assert_eq!(held.mode_refused.as_deref(), Some("sync_conflict"));
+        phone.wellness().checkin_use_server_content(day).unwrap();
+        let resolved = phone.wellness().checkin(day).unwrap().unwrap();
+        assert_eq!(resolved.mood, None);
+        assert_eq!(resolved.note, None);
+        assert_eq!(resolved.refused, None);
+        assert_eq!(resolved.day_mode.as_deref(), Some("full"));
+        assert_eq!(resolved.mode_refused.as_deref(), Some("sync_conflict"));
+    }
+
+    #[cfg(feature = "checkin")]
+    #[test]
+    fn checkin_keep_local_content_rebases_the_exact_local_version() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        phone
+            .wellness()
+            .save_checkin("2026-11-11", Some(2), None, Some("first"), None, true)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        laptop
+            .wellness()
+            .save_checkin("2026-11-11", Some(3), None, Some("laptop"), None, true)
+            .unwrap();
+        phone
+            .wellness()
+            .save_checkin("2026-11-11", Some(4), None, Some("phone"), None, true)
+            .unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+        assert_eq!(
+            phone
+                .wellness()
+                .checkin("2026-11-11")
+                .unwrap()
+                .unwrap()
+                .refused
+                .as_deref(),
+            Some("sync_conflict")
+        );
+
+        phone
+            .wellness()
+            .checkin_keep_local_content("2026-11-11")
+            .unwrap();
+        let rebased = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(rebased.mood, Some(4));
+        assert_eq!(rebased.refused, None);
+        assert!(rebased.pending_sync);
+        phone.sync().unwrap();
+        assert_eq!(fake.checkins.lock().unwrap()["2026-11-11"].mood, Some(4));
+        let synced = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(synced.mood, Some(4));
+        assert!(!synced.pending_sync);
+    }
+
+    #[cfg(all(feature = "checkin", feature = "guide"))]
+    #[test]
+    fn day_mode_use_server_resolution_accepts_an_authoritative_clear() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        phone
+            .wellness()
+            .save_checkin("2026-11-11", Some(1), None, Some("content"), None, true)
+            .unwrap();
+        phone
+            .wellness()
+            .set_day_mode("2026-11-11", Some("steady"))
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        laptop.wellness().set_day_mode("2026-11-11", None).unwrap();
+        phone
+            .wellness()
+            .set_day_mode("2026-11-11", Some("full"))
+            .unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+        let held = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(held.day_mode.as_deref(), Some("full"));
+        assert_eq!(held.mode_refused.as_deref(), Some("sync_conflict"));
+
+        phone
+            .wellness()
+            .checkin_use_server_mode("2026-11-11")
+            .unwrap();
+        let resolved = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(resolved.mood, Some(1));
+        assert_eq!(resolved.day_mode, None);
+        assert_eq!(resolved.mode_refused, None);
+        assert!(!resolved.pending_sync);
+        assert_eq!(fake.checkins.lock().unwrap()["2026-11-11"].day_mode, None);
+    }
+
+    #[cfg(all(feature = "checkin", feature = "guide"))]
+    #[test]
+    fn day_mode_keep_local_resolution_rebases_the_exact_local_choice() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        phone
+            .wellness()
+            .set_day_mode("2026-11-11", Some("steady"))
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        laptop
+            .wellness()
+            .set_day_mode("2026-11-11", Some("low"))
+            .unwrap();
+        phone
+            .wellness()
+            .set_day_mode("2026-11-11", Some("full"))
+            .unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+        assert_eq!(
+            phone
+                .wellness()
+                .checkin("2026-11-11")
+                .unwrap()
+                .unwrap()
+                .mode_refused
+                .as_deref(),
+            Some("sync_conflict")
+        );
+
+        phone
+            .wellness()
+            .checkin_keep_local_mode("2026-11-11")
+            .unwrap();
+        let rebased = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(rebased.day_mode.as_deref(), Some("full"));
+        assert_eq!(rebased.mode_refused, None);
+        assert!(rebased.pending_sync);
+        phone.sync().unwrap();
+        assert_eq!(
+            fake.checkins.lock().unwrap()["2026-11-11"]
+                .day_mode
+                .as_deref(),
+            Some("full")
+        );
+        let synced = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(synced.day_mode.as_deref(), Some("full"));
+        assert!(!synced.pending_sync);
     }
 
     #[cfg(feature = "checkin")]

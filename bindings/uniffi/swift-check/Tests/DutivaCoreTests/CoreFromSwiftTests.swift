@@ -56,6 +56,10 @@ import Testing
         #expect(throws: DutivaError.InvalidCheckin) {
             try core.saveCheckin(day: "2026-11-11", mood: nil, energy: nil, note: nil, sensoryLoad: 6, miraReads: true)
         }
+        #expect(throws: DutivaError.InvalidCheckin) { try core.checkinUseServerContent(day: "2026-11-11") }
+        #expect(throws: DutivaError.InvalidCheckin) { try core.checkinKeepLocalContent(day: "2026-11-11") }
+        #expect(throws: DutivaError.InvalidCheckin) { try core.checkinUseServerMode(day: "2026-11-11") }
+        #expect(throws: DutivaError.InvalidCheckin) { try core.checkinKeepLocalMode(day: "2026-11-11") }
     }
 
     @Test func miraNeedsASignedInWellnessMemberAndAWordsMessage() throws {

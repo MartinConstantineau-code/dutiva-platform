@@ -35,8 +35,9 @@ pub(crate) const SQLITE_NEW_UUID: &str = "lower(
   substr(hex(randomblob(6)), 1, 12)
 )";
 
-/// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 79;
+/// Schema version this build writes. Derived from [`MIGRATIONS`]: adding a
+/// migration is the only schema-version change.
+const SCHEMA_VERSION: usize = MIGRATIONS.len();
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -242,6 +243,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0078_guide_conflict_copies.sql"),
     // 79 — conflicted journey-consent switches keep authoritative resolution evidence
     include_str!("migrations/0079_journey_conflict_copies.sql"),
+    // 80 — conflicted check-in content and day modes keep resolution evidence
+    include_str!("migrations/0080_checkin_conflict_copies.sql"),
 ];
 
 /// An open, unlocked database.
@@ -371,7 +374,9 @@ impl Store {
         let current: i64 = self
             .conn
             .query_row("PRAGMA user_version", [], |r| r.get(0))?;
-        if current > SCHEMA_VERSION {
+        let schema_version = i64::try_from(SCHEMA_VERSION)
+            .map_err(|_| CoreError::Store("schema_version_overflow".into()))?;
+        if current > schema_version {
             // Written by a newer app version: refuse rather than corrupt it.
             return Err(CoreError::Store("schema_newer_than_app".into()));
         }
@@ -1143,12 +1148,35 @@ mod tests {
     }
 
     #[test]
+    fn migrated_vault_reopens_at_current_schema() {
+        let path = std::env::temp_dir().join(format!(
+            "dutiva-store-reopen-{}-{}.db",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        {
+            let _first = Store::open(&path, &[1; 32]).unwrap();
+        }
+        let reopened = Store::open(&path, &[1; 32]).unwrap();
+        let version: i64 = reopened
+            .conn
+            .query_row("PRAGMA user_version", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(version, i64::try_from(SCHEMA_VERSION).unwrap());
+        drop(reopened);
+        let _ = std::fs::remove_file(path);
+    }
+
+    #[test]
     fn migrations_are_idempotent() {
         let s = Store::open_in_memory(&[1; 32]).unwrap();
         let v: i64 = s
             .conn
             .query_row("PRAGMA user_version", [], |r| r.get(0))
             .unwrap();
-        assert_eq!(v, SCHEMA_VERSION);
+        assert_eq!(v, i64::try_from(SCHEMA_VERSION).unwrap());
     }
 }

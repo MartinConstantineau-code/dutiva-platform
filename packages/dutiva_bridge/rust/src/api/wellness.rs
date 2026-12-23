@@ -1921,6 +1921,16 @@ impl WellnessCore {
             mira_reads,
         )?))
     }
+    /// Accepts the authoritative check-in content copy last read after a conflict.
+    #[cfg(feature = "wellness")]
+    pub fn checkin_use_server_content(&self, day: String) -> Result<(), Failure> {
+        Ok(self.0.checkin_use_server_content(&day)?)
+    }
+    /// Reapplies the conflicted local check-in content over the authoritative revision last read.
+    #[cfg(feature = "wellness")]
+    pub fn checkin_keep_local_content(&self, day: String) -> Result<(), Failure> {
+        Ok(self.0.checkin_keep_local_content(&day)?)
+    }
     /// The guided-exercise catalogue.
     #[cfg(feature = "wellness")]
     pub fn exercises(&self) -> Result<Vec<Exercise>, Failure> {
@@ -2983,6 +2993,16 @@ impl WellnessCore {
     #[cfg(feature = "wellness")]
     pub fn set_day_mode(&self, day: String, mode: Option<String>) -> Result<Checkin, Failure> {
         Ok(checkin(self.0.set_day_mode(&day, mode.as_deref())?))
+    }
+    /// Accepts the authoritative day mode last read after a conflict, including a cleared mode.
+    #[cfg(feature = "wellness")]
+    pub fn checkin_use_server_mode(&self, day: String) -> Result<(), Failure> {
+        Ok(self.0.checkin_use_server_mode(&day)?)
+    }
+    /// Reapplies the conflicted local day mode over the authoritative revision last read.
+    #[cfg(feature = "wellness")]
+    pub fn checkin_keep_local_mode(&self, day: String) -> Result<(), Failure> {
+        Ok(self.0.checkin_keep_local_mode(&day)?)
     }
     /// Adds a line Mira proposed, in the member's final words; returns its id.
     #[cfg(feature = "wellness")]

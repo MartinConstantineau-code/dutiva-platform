@@ -75,6 +75,10 @@ class CoreFromKotlinTest {
             assertFailsWith<DutivaException.InvalidCheckin> {
                 core.saveCheckin("2026-11-11", null, null, null, 6u, true)
             }
+            assertFailsWith<DutivaException.InvalidCheckin> { core.checkinUseServerContent("2026-11-11") }
+            assertFailsWith<DutivaException.InvalidCheckin> { core.checkinKeepLocalContent("2026-11-11") }
+            assertFailsWith<DutivaException.InvalidCheckin> { core.checkinUseServerMode("2026-11-11") }
+            assertFailsWith<DutivaException.InvalidCheckin> { core.checkinKeepLocalMode("2026-11-11") }
         }
     }
 

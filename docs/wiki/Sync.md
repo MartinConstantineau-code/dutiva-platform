@@ -723,7 +723,9 @@ project, and a memory failure must not hold a check-in back.
   write was based on. Creating content the server has never admitted has
   no base; changing admitted content must match its current content
   revision. A stale or unknown base is `sync_conflict` and writes
-  nothing. Successful admission returns the new content revision, stored
+  nothing. Empty content is valid only when the row still carries a day
+  mode; the server's content upsert preserves that independent mode rather
+  than writing it. Successful admission returns the new content revision, stored
   in the encrypted vault's separate synchronization-state row. The day's
   mode stays as the member picked it. If the response is lost, retrying
   the operation returns its receipt rather than overwriting a later
@@ -734,15 +736,30 @@ project, and a memory failure must not hold a check-in back.
   cannot be delivered; a refusal is kept visibly pending and the queue
   moves on. The public check-in carries that content refusal as
   transport state so the thin client can state a conflict bilingually
-  without inventing the member-facing resolution UX.
+  without inventing the member-facing resolution UX. A post-refusal
+  pull keeps the authoritative content copy beside the local conflict as
+  device-local resolution evidence, including authoritative empty content
+  when the server admitted a clear and the shared physical row is gone.
+  `checkin_use_server_content` accepts
+  that copy without a network mutation; `checkin_keep_local_content`
+  deliberately rebases the exact local content over that authoritative
+  revision as a new operation. Neither primitive decides the member-facing
+  resolution UX.
 - **Mira's index:** after a save the core asks `portal-embed` to index
   the row, as the web does, so Mira can find the note (an empty note
   withdraws it) — or to withdraw it when the check-in is "Just me", as
   an unshared journal page is withdrawn. Best effort: the check-in is saved either way.
 - **Pull:** the 84 newest physical days (twelve weeks), plus their
-  independent content/mode synchronization states. A state row can
+  independent content/mode synchronization states. A conflicted day is
+  also read by name when it falls outside that window, so preserved local
+  work never becomes unresolvable merely because it is older; this
+  targeted evidence read does not widen ordinary retention. A state row can
   survive the narrow mode-only physical-row cleanup, so a later mode
-  write can still name the server's absent-state authority.
+  write can still name the server's absent-state authority. When that state
+  has a server-issued revision but no physical row, the absence itself is the
+  authoritative value: a clean independent content or mode group clears
+  locally, while a conflicted group is not overwritten and instead refreshes
+  its hidden copy used only by the explicit resolution primitives.
 - **Against a real project:** the native path is exercised against the
   disposable PostgreSQL/PostgREST fixture in
   `backends/wellness/supabase/tests/member_row_sync_postgrest.py`;
@@ -767,7 +784,11 @@ field guide's lines and section switches, then pulls the guide
   check-ins are refused. The public check-in carries the independent
   day-mode refusal as transport state separately from the content
   refusal, so one column group's conflict is never misreported as the
-  other's.
+  other's. A post-refusal pull keeps the authoritative mode (including an
+  authoritative cleared mode) beside the local conflict. `checkin_use_server_mode`
+  accepts that state device-locally, while `checkin_keep_local_mode` rebases
+  the exact local choice over the authoritative revision as a new operation;
+  content state is untouched in both cases.
 - **Lines:** `portal_guide_line_write` admits the line's editable columns
   and `archived_at` with a durable operation UUID. The server assigns
   `updated_at` and `sync_revision`; device clocks are never compared.

@@ -138,8 +138,9 @@ one transaction. A file whose `user_version` is **newer** than the app's
 `SCHEMA_VERSION` is refused (`Store("schema_newer_than_app")`) rather
 than risk corrupting it.
 
-To change the schema: append a batch to `MIGRATIONS`, bump
-`SCHEMA_VERSION`, and never edit a batch that has shipped.
+To change the schema: append a batch to `MIGRATIONS` and never edit a
+batch that has shipped. `SCHEMA_VERSION` is derived from
+`MIGRATIONS.len()`, so adding the batch is the only version change.
 
 ## Wipe
 

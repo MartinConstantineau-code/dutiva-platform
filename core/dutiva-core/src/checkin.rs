@@ -24,7 +24,7 @@
 //!   inferred, and goes out on its own queue: it never carries the words,
 //!   and the words never carry it.
 
-use rusqlite::{OptionalExtension, params};
+use rusqlite::{OptionalExtension, Transaction, params};
 use serde::Deserialize;
 use time::format_description::well_known::Rfc3339;
 use time::{Date, OffsetDateTime};
@@ -148,7 +148,7 @@ struct QueuedMode {
 }
 
 /// `YYYY-MM-DD`, and a real date.
-fn valid_day(day: &str) -> bool {
+pub(crate) fn valid_day(day: &str) -> bool {
     let b = day.as_bytes();
     if b.len() != 10 || b[4] != b'-' || b[7] != b'-' {
         return false;
@@ -215,6 +215,22 @@ impl Store {
         days.iter()
             .filter_map(|d| self.checkin(d).transpose())
             .collect()
+    }
+
+    /// Days whose independent content or mode group is conflicted. These are
+    /// the rows a sync pull must read even when they are outside the ordinary
+    /// recent-window retention/pull limit.
+    fn conflicted_checkin_days(&self) -> Result<Vec<String>> {
+        self.conn
+            .prepare(
+                "SELECT day FROM checkins
+                 WHERE error IN ('sync_conflict', 'key_conflict')
+                    OR mode_error IN ('sync_conflict', 'key_conflict')
+                 ORDER BY day",
+            )?
+            .query_map([], |r| r.get(0))?
+            .collect::<std::result::Result<_, _>>()
+            .map_err(Into::into)
     }
 
     fn save_checkin(&self, push: &CheckinPush) -> Result<()> {
@@ -305,7 +321,14 @@ impl Store {
     ) -> Result<()> {
         self.conn.execute(
             "UPDATE checkins SET sent = max(sent, ?2),
-               error = CASE WHEN revision = ?2 THEN ?3 ELSE error END
+               error = CASE WHEN revision = ?2 THEN ?3 ELSE error END,
+               content_copy_read = CASE WHEN revision = ?2 AND ?3 IS NULL THEN 0 ELSE content_copy_read END,
+               content_copy_mood = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE content_copy_mood END,
+               content_copy_energy = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE content_copy_energy END,
+               content_copy_sensory_load = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE content_copy_sensory_load END,
+               content_copy_mira_reads = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE content_copy_mira_reads END,
+               content_copy_note = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE content_copy_note END,
+               content_copy_revision = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE content_copy_revision END
              WHERE day = ?1",
             params![day, revision, error],
         )?;
@@ -374,7 +397,10 @@ impl Store {
     ) -> Result<()> {
         self.conn.execute(
             "UPDATE checkins SET mode_sent = max(mode_sent, ?2),
-               mode_error = CASE WHEN mode_revision = ?2 THEN ?3 ELSE mode_error END
+               mode_error = CASE WHEN mode_revision = ?2 THEN ?3 ELSE mode_error END,
+               mode_copy_read = CASE WHEN mode_revision = ?2 AND ?3 IS NULL THEN 0 ELSE mode_copy_read END,
+               mode_copy_mode = CASE WHEN mode_revision = ?2 AND ?3 IS NULL THEN NULL ELSE mode_copy_mode END,
+               mode_copy_revision = CASE WHEN mode_revision = ?2 AND ?3 IS NULL THEN NULL ELSE mode_copy_revision END
              WHERE day = ?1",
             params![day, revision, error],
         )?;
@@ -456,6 +482,10 @@ impl Store {
                 ],
             )?;
         }
+        apply_checkin_authoritative_absences(&tx, rows, states)?;
+        write_checkin_content_copies(&tx, rows, states)?;
+        write_checkin_mode_copies(&tx, rows, states)?;
+
         // Keep the newest content rows only. Synchronization state rows are
         // small metadata and survive this pruning: without one, a later new
         // edit could not name the server's authoritative base.
@@ -469,6 +499,382 @@ impl Store {
         tx.commit()?;
         Ok(())
     }
+
+    /// Replaces one conflicted local check-in content group with the
+    /// authoritative copy last read. Returns false when the day is missing,
+    /// not conflicted, or no post-refusal pull has read authoritative content.
+    pub(crate) fn checkin_use_server_content(&self, day: &str) -> Result<bool> {
+        let tx = self.conn.unchecked_transaction()?;
+        let current = tx
+            .query_row(
+                "SELECT error, content_copy_read, content_copy_mood, content_copy_energy,
+                        content_copy_sensory_load, content_copy_mira_reads, content_copy_note,
+                        content_copy_revision
+                 FROM checkins WHERE day = ?1",
+                [day],
+                |r| {
+                    Ok((
+                        r.get::<_, Option<String>>(0)?,
+                        r.get::<_, i64>(1)?,
+                        r.get::<_, Option<u8>>(2)?,
+                        r.get::<_, Option<u8>>(3)?,
+                        r.get::<_, Option<u8>>(4)?,
+                        r.get::<_, Option<bool>>(5)?,
+                        r.get::<_, Option<String>>(6)?,
+                        r.get::<_, Option<i64>>(7)?,
+                    ))
+                },
+            )
+            .optional()?;
+        let Some((error, copy_read, mood, energy, sensory_load, mira_reads, note, copy_revision)) =
+            current
+        else {
+            return Ok(false);
+        };
+        if !matches!(error.as_deref(), Some("sync_conflict" | "key_conflict")) || copy_read != 1 {
+            return Ok(false);
+        }
+        let Some(server_revision) = copy_revision else {
+            return Ok(false);
+        };
+        let mira_reads = mira_reads.unwrap_or(false);
+        tx.execute(
+            "UPDATE checkins SET mood = ?2, energy = ?3, sensory_load = ?4,
+               mira_reads = ?5, note = ?6, revision = 0, sent = 0, error = NULL,
+               sync_op_id = NULL, content_copy_read = 0, content_copy_mood = NULL,
+               content_copy_energy = NULL, content_copy_sensory_load = NULL,
+               content_copy_mira_reads = NULL, content_copy_note = NULL,
+               content_copy_revision = NULL
+             WHERE day = ?1",
+            params![day, mood, energy, sensory_load, mira_reads, note],
+        )?;
+        tx.execute(
+            "INSERT INTO checkin_sync_states (day, server_revision)
+             VALUES (?1, ?2)
+             ON CONFLICT (day) DO UPDATE SET server_revision = excluded.server_revision",
+            params![day, server_revision],
+        )?;
+        delete_empty_clean_checkin(&tx, day)?;
+        tx.commit()?;
+        Ok(true)
+    }
+
+    /// Requeues the conflicted local content group as a new deliberate mutation
+    /// over the authoritative content revision last read.
+    pub(crate) fn checkin_keep_local_content(&self, day: &str) -> Result<bool> {
+        let tx = self.conn.unchecked_transaction()?;
+        let current = tx
+            .query_row(
+                "SELECT error, content_copy_read, content_copy_revision, revision
+                 FROM checkins WHERE day = ?1",
+                [day],
+                |r| {
+                    Ok((
+                        r.get::<_, Option<String>>(0)?,
+                        r.get::<_, i64>(1)?,
+                        r.get::<_, Option<i64>>(2)?,
+                        r.get::<_, i64>(3)?,
+                    ))
+                },
+            )
+            .optional()?;
+        let Some((error, copy_read, server_revision, revision)) = current else {
+            return Ok(false);
+        };
+        if !matches!(error.as_deref(), Some("sync_conflict" | "key_conflict")) || copy_read != 1 {
+            return Ok(false);
+        }
+        let Some(server_revision) = server_revision else {
+            return Ok(false);
+        };
+        tx.execute(
+            "UPDATE checkins SET revision = ?2, error = NULL, sync_op_id = ?3,
+               content_copy_read = 0, content_copy_mood = NULL,
+               content_copy_energy = NULL, content_copy_sensory_load = NULL,
+               content_copy_mira_reads = NULL, content_copy_note = NULL,
+               content_copy_revision = NULL
+             WHERE day = ?1",
+            params![day, revision + 1, Uuid::new_v4().to_string()],
+        )?;
+        tx.execute(
+            "INSERT INTO checkin_sync_states (day, server_revision)
+             VALUES (?1, ?2)
+             ON CONFLICT (day) DO UPDATE SET server_revision = excluded.server_revision",
+            params![day, server_revision],
+        )?;
+        tx.commit()?;
+        Ok(true)
+    }
+
+    /// Replaces one conflicted local day-mode group with the authoritative mode
+    /// last read, including an authoritative cleared mode.
+    #[cfg(feature = "guide")]
+    pub(crate) fn checkin_use_server_mode(&self, day: &str) -> Result<bool> {
+        let tx = self.conn.unchecked_transaction()?;
+        let current = tx
+            .query_row(
+                "SELECT mode_error, mode_copy_read, mode_copy_mode, mode_copy_revision
+                 FROM checkins WHERE day = ?1",
+                [day],
+                |r| {
+                    Ok((
+                        r.get::<_, Option<String>>(0)?,
+                        r.get::<_, i64>(1)?,
+                        r.get::<_, Option<String>>(2)?,
+                        r.get::<_, Option<i64>>(3)?,
+                    ))
+                },
+            )
+            .optional()?;
+        let Some((error, copy_read, mode, server_revision)) = current else {
+            return Ok(false);
+        };
+        if !matches!(error.as_deref(), Some("sync_conflict" | "key_conflict")) || copy_read != 1 {
+            return Ok(false);
+        }
+        let Some(server_revision) = server_revision else {
+            return Ok(false);
+        };
+        if mode
+            .as_deref()
+            .is_some_and(|mode| !DAY_MODES.contains(&mode))
+        {
+            return Ok(false);
+        }
+        tx.execute(
+            "UPDATE checkins SET day_mode = ?2, mode_revision = 0, mode_sent = 0,
+               mode_error = NULL, mode_sync_op_id = NULL, mode_copy_read = 0,
+               mode_copy_mode = NULL, mode_copy_revision = NULL
+             WHERE day = ?1",
+            params![day, mode],
+        )?;
+        tx.execute(
+            "INSERT INTO checkin_sync_states (day, mode_server_revision)
+             VALUES (?1, ?2)
+             ON CONFLICT (day) DO UPDATE SET mode_server_revision = excluded.mode_server_revision",
+            params![day, server_revision],
+        )?;
+        // Accepting an authoritative cleared mode can leave no visible content
+        // at all. As with the server's narrow mode-only cleanup, that empty
+        // clean row is not member content; synchronization state survives in
+        // its own table.
+        delete_empty_clean_checkin(&tx, day)?;
+        tx.commit()?;
+        Ok(true)
+    }
+
+    /// Requeues the conflicted local day mode as a new deliberate mutation over
+    /// the authoritative mode revision last read.
+    #[cfg(feature = "guide")]
+    pub(crate) fn checkin_keep_local_mode(&self, day: &str) -> Result<bool> {
+        let tx = self.conn.unchecked_transaction()?;
+        let current = tx
+            .query_row(
+                "SELECT mode_error, mode_copy_read, mode_copy_revision, mode_revision
+                 FROM checkins WHERE day = ?1",
+                [day],
+                |r| {
+                    Ok((
+                        r.get::<_, Option<String>>(0)?,
+                        r.get::<_, i64>(1)?,
+                        r.get::<_, Option<i64>>(2)?,
+                        r.get::<_, i64>(3)?,
+                    ))
+                },
+            )
+            .optional()?;
+        let Some((error, copy_read, server_revision, revision)) = current else {
+            return Ok(false);
+        };
+        if !matches!(error.as_deref(), Some("sync_conflict" | "key_conflict")) || copy_read != 1 {
+            return Ok(false);
+        }
+        let Some(server_revision) = server_revision else {
+            return Ok(false);
+        };
+        tx.execute(
+            "UPDATE checkins SET mode_revision = ?2, mode_error = NULL,
+               mode_sync_op_id = ?3, mode_copy_read = 0, mode_copy_mode = NULL,
+               mode_copy_revision = NULL
+             WHERE day = ?1",
+            params![day, revision + 1, Uuid::new_v4().to_string()],
+        )?;
+        tx.execute(
+            "INSERT INTO checkin_sync_states (day, mode_server_revision)
+             VALUES (?1, ?2)
+             ON CONFLICT (day) DO UPDATE SET mode_server_revision = excluded.mode_server_revision",
+            params![day, server_revision],
+        )?;
+        tx.commit()?;
+        Ok(true)
+    }
+}
+
+/// Applies an authoritative absent row to independent clean column groups.
+/// The shared physical row disappears when neither content nor a day mode
+/// remains, so absence plus a server-issued revision is meaningful evidence.
+/// A conflicted group is not overwritten; its hidden copy carries the same
+/// evidence for explicit resolution.
+fn apply_checkin_authoritative_absences(
+    tx: &Transaction<'_>,
+    rows: &[ServerCheckin],
+    states: &[ServerCheckinState],
+) -> Result<()> {
+    for state in states.iter().filter(|state| valid_day(&state.day)) {
+        if rows.iter().any(|row| row.day == state.day) {
+            continue;
+        }
+        let current = tx
+            .query_row(
+                "SELECT revision, sent, error, mode_revision, mode_sent, mode_error
+                 FROM checkins WHERE day = ?1",
+                [&state.day],
+                |r| {
+                    Ok((
+                        r.get::<_, i64>(0)?,
+                        r.get::<_, i64>(1)?,
+                        r.get::<_, Option<String>>(2)?,
+                        r.get::<_, i64>(3)?,
+                        r.get::<_, i64>(4)?,
+                        r.get::<_, Option<String>>(5)?,
+                    ))
+                },
+            )
+            .optional()?;
+        let Some((revision, sent, error, mode_revision, mode_sent, mode_error)) = current else {
+            continue;
+        };
+        if state.content_revision.is_some() && revision <= sent && error.is_none() {
+            // Once the content itself is absent no consent value exists on
+            // the server. False is inert, privacy-preserving placeholder
+            // state until a future explicit save supplies a new choice.
+            tx.execute(
+                "UPDATE checkins SET mood = NULL, energy = NULL, sensory_load = NULL,
+                   mira_reads = 0, note = NULL
+                 WHERE day = ?1",
+                [&state.day],
+            )?;
+        }
+        if state.mode_revision.is_some() && mode_revision <= mode_sent && mode_error.is_none() {
+            tx.execute(
+                "UPDATE checkins SET day_mode = NULL WHERE day = ?1",
+                [&state.day],
+            )?;
+        }
+        delete_empty_clean_checkin(tx, &state.day)?;
+    }
+    Ok(())
+}
+
+/// Removes a shared physical row only when neither independent group has
+/// visible content or pending/refused synchronization state.
+fn delete_empty_clean_checkin(tx: &Transaction<'_>, day: &str) -> Result<()> {
+    tx.execute(
+        "DELETE FROM checkins WHERE day = ?1 AND day_mode IS NULL
+           AND mood IS NULL AND energy IS NULL AND sensory_load IS NULL
+           AND (note IS NULL OR trim(note) = '')
+           AND revision <= sent AND error IS NULL
+           AND mode_revision <= mode_sent AND mode_error IS NULL",
+        [day],
+    )?;
+    Ok(())
+}
+
+/// Writes the hidden authoritative content copies used only by explicit
+/// conflict resolution. Missing evidence is represented by nulls and fails
+/// closed in the resolution methods.
+fn write_checkin_content_copies(
+    tx: &Transaction<'_>,
+    rows: &[ServerCheckin],
+    states: &[ServerCheckinState],
+) -> Result<()> {
+    let content_conflicts: Vec<String> = tx
+        .prepare("SELECT day FROM checkins WHERE error IN ('sync_conflict', 'key_conflict')")?
+        .query_map([], |r| r.get(0))?
+        .collect::<std::result::Result<_, _>>()?;
+    for day in content_conflicts {
+        let state = states.iter().find(|state| state.day == day);
+        let server = rows.iter().find(|row| row.day == day);
+        let copy = state.and_then(|state| {
+            state.content_revision.map(|revision| {
+                (
+                    server.and_then(|server| server.mood.filter(|n| (1..=5).contains(n))),
+                    server.and_then(|server| server.energy.filter(|n| (1..=5).contains(n))),
+                    server.and_then(|server| server.sensory_load.filter(|n| (1..=5).contains(n))),
+                    server.map(|server| server.mira_reads.unwrap_or(true)),
+                    server.and_then(|server| server.note.clone()),
+                    revision,
+                )
+            })
+        });
+        if let Some((mood, energy, sensory_load, mira_reads, note, revision)) = copy {
+            tx.execute(
+                "UPDATE checkins SET content_copy_read = 1,
+                   content_copy_mood = ?2, content_copy_energy = ?3,
+                   content_copy_sensory_load = ?4, content_copy_mira_reads = ?5,
+                   content_copy_note = ?6, content_copy_revision = ?7
+                 WHERE day = ?1",
+                params![day, mood, energy, sensory_load, mira_reads, note, revision],
+            )?;
+        } else {
+            tx.execute(
+                "UPDATE checkins SET content_copy_read = 1,
+                   content_copy_mood = NULL, content_copy_energy = NULL,
+                   content_copy_sensory_load = NULL, content_copy_mira_reads = NULL,
+                   content_copy_note = NULL, content_copy_revision = NULL
+                 WHERE day = ?1",
+                [day],
+            )?;
+        }
+    }
+    Ok(())
+}
+
+/// Writes the hidden authoritative day-mode copies independently from the
+/// content copies. A null copied mode with a revision is meaningful evidence:
+/// the server admitted a cleared mode.
+fn write_checkin_mode_copies(
+    tx: &Transaction<'_>,
+    rows: &[ServerCheckin],
+    states: &[ServerCheckinState],
+) -> Result<()> {
+    let mode_conflicts: Vec<String> = tx
+        .prepare("SELECT day FROM checkins WHERE mode_error IN ('sync_conflict', 'key_conflict')")?
+        .query_map([], |r| r.get(0))?
+        .collect::<std::result::Result<_, _>>()?;
+    for day in mode_conflicts {
+        let state = states.iter().find(|state| state.day == day);
+        let server = rows.iter().find(|row| row.day == day);
+        let copy = state.and_then(|state| {
+            state.mode_revision.map(|revision| {
+                (
+                    server.and_then(|server| {
+                        server
+                            .day_mode
+                            .as_deref()
+                            .filter(|mode| DAY_MODES.contains(mode))
+                    }),
+                    revision,
+                )
+            })
+        });
+        if let Some((mode, revision)) = copy {
+            tx.execute(
+                "UPDATE checkins SET mode_copy_read = 1,
+                   mode_copy_mode = ?2, mode_copy_revision = ?3
+                 WHERE day = ?1",
+                params![day, mode, revision],
+            )?;
+        } else {
+            tx.execute(
+                "UPDATE checkins SET mode_copy_read = 1,
+                   mode_copy_mode = NULL, mode_copy_revision = NULL
+                 WHERE day = ?1",
+                [day],
+            )?;
+        }
+    }
+    Ok(())
 }
 
 impl WellnessCoreRef<'_> {
@@ -567,6 +973,81 @@ impl WellnessCoreRef<'_> {
             .ok_or_else(|| CoreError::Store("checkin_missing".into()))
     }
 
+    /// Accepts the authoritative check-in content copy last read after a
+    /// compare-write conflict. This reconciliation is device-local; it does
+    /// not mutate the server or the independent day-mode group.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] for a malformed day, another product, or
+    /// when the day is missing, not conflicted, or no post-refusal pull has
+    /// read authoritative content.
+    pub(crate) fn checkin_use_server_content(&self, day: &str) -> Result<()> {
+        if self.remote.domain() != "wellness" || !valid_day(day) {
+            return Err(CoreError::InvalidCheckin);
+        }
+        if self.db().checkin_use_server_content(day)? {
+            Ok(())
+        } else {
+            Err(CoreError::InvalidCheckin)
+        }
+    }
+
+    /// Reapplies the conflicted local check-in content over the authoritative
+    /// revision last read, as a new operation. The day-mode group is untouched.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] under the same conditions as
+    /// [`WellnessCoreRef::checkin_use_server_content`].
+    pub(crate) fn checkin_keep_local_content(&self, day: &str) -> Result<()> {
+        if self.remote.domain() != "wellness" || !valid_day(day) {
+            return Err(CoreError::InvalidCheckin);
+        }
+        if self.db().checkin_keep_local_content(day)? {
+            Ok(())
+        } else {
+            Err(CoreError::InvalidCheckin)
+        }
+    }
+
+    /// Accepts the authoritative day mode last read after a compare-write
+    /// conflict, including an authoritative cleared mode. This reconciliation
+    /// is device-local; it does not mutate the server or the independent
+    /// content group.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] for a malformed day, another product, or
+    /// when the day is missing, not conflicted, or no post-refusal pull has
+    /// read authoritative mode state.
+    #[cfg(feature = "guide")]
+    pub(crate) fn checkin_use_server_mode(&self, day: &str) -> Result<()> {
+        if self.remote.domain() != "wellness" || !valid_day(day) {
+            return Err(CoreError::InvalidCheckin);
+        }
+        if self.db().checkin_use_server_mode(day)? {
+            Ok(())
+        } else {
+            Err(CoreError::InvalidCheckin)
+        }
+    }
+
+    /// Reapplies the conflicted local day mode over the authoritative revision
+    /// last read, as a new operation. The content group is untouched.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] under the same conditions as
+    /// [`WellnessCoreRef::checkin_use_server_mode`].
+    #[cfg(feature = "guide")]
+    pub(crate) fn checkin_keep_local_mode(&self, day: &str) -> Result<()> {
+        if self.remote.domain() != "wellness" || !valid_day(day) {
+            return Err(CoreError::InvalidCheckin);
+        }
+        if self.db().checkin_keep_local_mode(day)? {
+            Ok(())
+        } else {
+            Err(CoreError::InvalidCheckin)
+        }
+    }
+
     /// Sends queued saves, then refreshes the device's recent days. Stops
     /// at the first save that cannot be delivered, as the other queues do.
     pub(crate) fn sync_checkins(&self, session: &mut crate::remote::Session) -> Result<()> {
@@ -628,7 +1109,8 @@ impl WellnessCoreRef<'_> {
                 Err(e) => return Err(e),
             }
         }
-        let fetch = |token: &str| self.remote.fetch_checkins(token, KEPT);
+        let conflicted_days = self.db().conflicted_checkin_days()?;
+        let fetch = |token: &str| self.remote.fetch_checkins(token, KEPT, &conflicted_days);
         let (rows, states) = match fetch(&session.access_token) {
             Err(CoreError::SignedOut) => {
                 *session = self.renew(session)?;

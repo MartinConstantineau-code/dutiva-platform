@@ -17209,6 +17209,22 @@ impl WellnessCore {
         )?))
     }
 
+    /// Accepts the authoritative check-in content copy last read after a conflict.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` when the day is missing, not conflicted, or unread since refusal.
+    pub fn checkin_use_server_content(&self, day: String) -> Result<()> {
+        Ok(self.0.checkin_use_server_content(&day)?)
+    }
+
+    /// Reapplies the conflicted local check-in content over the authoritative revision last read.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` under the same conditions as `checkin_use_server_content`.
+    pub fn checkin_keep_local_content(&self, day: String) -> Result<()> {
+        Ok(self.0.checkin_keep_local_content(&day)?)
+    }
+
     /// The guided-exercise catalogue.
     ///
     /// # Errors
@@ -18544,6 +18560,22 @@ impl WellnessCore {
     /// `InvalidCheckin`.
     pub fn set_day_mode(&self, day: String, mode: Option<String>) -> Result<Checkin> {
         Ok(checkin(self.0.set_day_mode(&day, mode.as_deref())?))
+    }
+
+    /// Accepts the authoritative day mode last read after a conflict, including a cleared mode.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` when the day is missing, not conflicted, or unread since refusal.
+    pub fn checkin_use_server_mode(&self, day: String) -> Result<()> {
+        Ok(self.0.checkin_use_server_mode(&day)?)
+    }
+
+    /// Reapplies the conflicted local day mode over the authoritative revision last read.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` under the same conditions as `checkin_use_server_mode`.
+    pub fn checkin_keep_local_mode(&self, day: String) -> Result<()> {
+        Ok(self.0.checkin_keep_local_mode(&day)?)
     }
 
     /// Adds a line Mira proposed, in the member's final words; returns its id.

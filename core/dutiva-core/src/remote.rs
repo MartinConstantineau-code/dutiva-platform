@@ -953,7 +953,10 @@ pub trait Remote: Send + Sync {
         checkin: &crate::checkin::CheckinPush,
     ) -> Result<i64>;
 
-    /// The caller's latest check-ins, newest day first, at most `limit`.
+    /// The caller's latest check-ins, newest day first, at most `limit`,
+    /// plus every conflicted day named by the caller even when outside that
+    /// window. The second list is synchronization evidence for explicit
+    /// conflict resolution, not a widening of the ordinary retention window.
     ///
     /// # Errors
     /// See the trait's error contract.
@@ -962,6 +965,7 @@ pub trait Remote: Send + Sync {
         &self,
         access_token: &str,
         limit: u32,
+        conflicted_days: &[String],
     ) -> Result<(
         Vec<crate::checkin::ServerCheckin>,
         Vec<crate::checkin::ServerCheckinState>,

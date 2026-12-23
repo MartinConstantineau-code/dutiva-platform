@@ -3473,22 +3473,58 @@ impl Remote for Supabase {
         &self,
         access_token: &str,
         limit: u32,
+        conflicted_days: &[String],
     ) -> Result<(
         Vec<crate::checkin::ServerCheckin>,
         Vec<crate::checkin::ServerCheckinState>,
     )> {
-        let rows: Vec<crate::checkin::ServerCheckin> = self.get(
+        let mut rows: Vec<crate::checkin::ServerCheckin> = self.get(
             &format!(
                 "/rest/v1/portal_checkins?select=day,mood,energy,sensory_load,mira_reads,note,day_mode,updated_at&order=day.desc&limit={limit}"
             ),
             access_token,
         )?;
-        let states: Vec<crate::checkin::ServerCheckinState> = self.get(
+        let mut states: Vec<crate::checkin::ServerCheckinState> = self.get(
             &format!(
                 "/rest/v1/portal_checkin_sync_states?select=day,content_revision,mode_revision&order=day.desc&limit={limit}"
             ),
             access_token,
         )?;
+        let conflicted_days = conflicted_days
+            .iter()
+            .filter(|day| crate::checkin::valid_day(day))
+            .map(String::as_str)
+            .collect::<Vec<_>>();
+        let missing_rows = conflicted_days
+            .iter()
+            .filter(|day| !rows.iter().any(|row| row.day == **day))
+            .map(|day| (*day).to_owned())
+            .collect::<Vec<_>>();
+        if !missing_rows.is_empty() {
+            let mut extra_rows: Vec<crate::checkin::ServerCheckin> = self.get(
+                &format!(
+                    "/rest/v1/portal_checkins?select=day,mood,energy,sensory_load,mira_reads,note,day_mode,updated_at&day=in.({})",
+                    missing_rows.join(",")
+                ),
+                access_token,
+            )?;
+            rows.append(&mut extra_rows);
+        }
+        let missing_states = conflicted_days
+            .iter()
+            .filter(|day| !states.iter().any(|state| state.day == **day))
+            .map(|day| (*day).to_owned())
+            .collect::<Vec<_>>();
+        if !missing_states.is_empty() {
+            let mut extra_states: Vec<crate::checkin::ServerCheckinState> = self.get(
+                &format!(
+                    "/rest/v1/portal_checkin_sync_states?select=day,content_revision,mode_revision&day=in.({})",
+                    missing_states.join(",")
+                ),
+                access_token,
+            )?;
+            states.append(&mut extra_states);
+        }
         Ok((rows, states))
     }
 }
