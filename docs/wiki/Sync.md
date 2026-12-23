@@ -42,11 +42,16 @@ product's Supabase project: `api.rs`, `ledger.rs`, `remote.rs` and
       server in the order the member made them.
 4. **Refreshes the device's copy** of accounts and the 500 most recent
    cash events, then (Invest) the portfolio and check-ups, read whole and
-   replaced in one transaction ([Core](Core.md#the-portfolio)). Invest's
+   replaced in one transaction ([Core](Core.md#the-portfolio)). Positions
+   are a complete `(created_at, id)` keyset read for the same `PostgREST`
+   cap reason as the trades collections. Invest's
    member-owned row queue is pushed next ([below](#member-owned-row-replication)),
    then the trades are read whole and replaced before the time is recorded
-   as `last_sync_at`. A failed portfolio or trades read fails the sync and
-   keeps the last copy.
+   as `last_sync_at`. The watchlist, recurring contributions and saved
+   scenarios are complete `(created_at, id)` keyset reads because `PostgREST`
+   can cap one response independently of the client's requested limit; an
+   empty page is the only end, and malformed or duplicated rows fail closed.
+   A failed portfolio or trades read fails the sync and keeps the last copy.
 
 It returns `SyncReport { pushed, rejected, accounts, events }`.
 

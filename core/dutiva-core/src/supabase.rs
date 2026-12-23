@@ -27,7 +27,8 @@ const FILLS_SELECT: &str = "select=id,order_id,account_id,asset_class,symbol,sid
 #[cfg(feature = "trades")]
 const WATCHLIST_SELECT: &str = "select=id,asset_class,symbol,created_at";
 #[cfg(feature = "trades")]
-const RECURRING_SELECT: &str = "select=id,account_id,amount::text,cadence,next_run_on,enabled";
+const RECURRING_SELECT: &str =
+    "select=id,account_id,amount::text,cadence,next_run_on,enabled,created_at";
 #[cfg(feature = "portfolio")]
 const MARKET_PRICE_SELECT: &str = "select=asset_class,symbol,source,price::text,currency:fundamentals-%3E%3Ecurrency,quote_name,as_of";
 /// Server error codes that mean "try again later", not "this entry is wrong".
@@ -60,7 +61,9 @@ fn exactly_one<T>(rows: Vec<T>) -> Result<T> {
     feature = "guide",
     feature = "habits",
     feature = "journal",
-    feature = "practice"
+    feature = "practice",
+    feature = "trades",
+    feature = "portfolio"
 ))]
 fn uuid_cursor(value: &str) -> bool {
     value.len() == 36
@@ -73,7 +76,7 @@ fn uuid_cursor(value: &str) -> bool {
         })
 }
 
-#[cfg(feature = "practice")]
+#[cfg(any(feature = "practice", feature = "trades", feature = "portfolio"))]
 fn rfc3339_cursor(value: &str) -> bool {
     time::OffsetDateTime::parse(value, &time::format_description::well_known::Rfc3339).is_ok()
 }
@@ -289,6 +292,64 @@ impl Supabase {
                     return Err(CoreError::Server("bad_pagination".into()));
                 }
                 last = Some(id.to_owned());
+                rows.push(
+                    serde_json::from_value(value)
+                        .map_err(|_| CoreError::Server("bad_response".into()))?,
+                );
+            }
+            after = last;
+        }
+        Ok(rows)
+    }
+
+    /// Reads every page of a UUID-keyed collection in ascending creation
+    /// order, with the id as the deterministic tie-break. `PostgREST` can cap
+    /// one response, so completion is only an empty keyset page. A duplicated
+    /// or malformed row fails closed rather than replacing the device's cache
+    /// with a partial answer.
+    #[cfg(any(feature = "trades", feature = "portfolio"))]
+    fn get_created_uuid_pages<T>(&self, base_path: &str, token: &str) -> Result<Vec<T>>
+    where
+        T: for<'de> Deserialize<'de>,
+    {
+        let mut rows = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut after: Option<(String, String)> = None;
+        loop {
+            let mut path = format!("{base_path}&order=created_at.asc,id.asc");
+            if let Some((created_at, id)) = after.as_ref() {
+                if !rfc3339_cursor(created_at) || !uuid_cursor(id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                path.push_str("&or=(created_at.gt.");
+                path.push_str(&query_value(created_at));
+                path.push_str(",and(created_at.eq.");
+                path.push_str(&query_value(created_at));
+                path.push_str(",id.gt.");
+                path.push_str(&query_value(id));
+                path.push_str("))");
+            }
+            let page: Vec<Value> = self.get(&path, token)?;
+            if page.is_empty() {
+                break;
+            }
+            let mut last = None;
+            for value in page {
+                let id = value
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+                let created_at = value
+                    .get("created_at")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+                if !uuid_cursor(id) || !rfc3339_cursor(created_at) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                if !seen.insert(id.to_owned()) {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                last = Some((created_at.to_owned(), id.to_owned()));
                 rows.push(
                     serde_json::from_value(value)
                         .map_err(|_| CoreError::Server("bad_response".into()))?,
@@ -1460,10 +1521,9 @@ impl Remote for Supabase {
         marks: u32,
     ) -> Result<crate::portfolio::ServerPortfolio> {
         use crate::portfolio::{INDEX_SYMBOL, OVERNIGHT_KEPT, ServerPortfolio};
-        let positions: Vec<crate::portfolio::ServerPosition> = self.get(
+        let positions: Vec<crate::portfolio::ServerPosition> = self.get_created_uuid_pages(
             "/rest/v1/invest_positions?select=id,account_id,asset_class,symbol,\
-             quantity::text,avg_cost::text,currency,target_weight_pct::text,last_price::text\
-             &order=created_at.asc",
+             quantity::text,avg_cost::text,currency,target_weight_pct::text,last_price::text,created_at",
             access_token,
         )?;
         // Prices only for what is held: the feed's table covers far more.
@@ -1767,16 +1827,16 @@ impl Remote for Supabase {
                 ),
                 access_token,
             )?,
-            watchlist: self.get(
-                &format!("/rest/v1/invest_watchlist?{WATCHLIST_SELECT}&order=created_at.asc"),
+            watchlist: self.get_created_uuid_pages(
+                &format!("/rest/v1/invest_watchlist?{WATCHLIST_SELECT}"),
                 access_token,
             )?,
-            recurring: self.get(
-                &format!("/rest/v1/invest_recurring_contributions?{RECURRING_SELECT}&order=created_at.asc"),
+            recurring: self.get_created_uuid_pages(
+                &format!("/rest/v1/invest_recurring_contributions?{RECURRING_SELECT}"),
                 access_token,
             )?,
-            scenarios: self.get(
-                "/rest/v1/invest_stress_scenarios?select=id,name,shocks&order=created_at.asc",
+            scenarios: self.get_created_uuid_pages(
+                "/rest/v1/invest_stress_scenarios?select=id,name,shocks,created_at",
                 access_token,
             )?,
         })
@@ -4027,7 +4087,12 @@ mod tests {
         serve_raw_once(status, response.to_string(), "application/json")
     }
 
-    #[cfg(any(feature = "habits", feature = "journal", feature = "practice"))]
+    #[cfg(any(
+        feature = "habits",
+        feature = "journal",
+        feature = "practice",
+        feature = "trades"
+    ))]
     fn serve_pages(pages: Vec<Value>) -> (String, std::sync::mpsc::Receiver<(String, Value)>) {
         use std::io::Write as _;
 
@@ -4222,6 +4287,185 @@ mod tests {
             )
             .unwrap_err();
         assert!(matches!(error, CoreError::Server(code) if code == "bad_pagination"));
+    }
+
+    #[cfg(feature = "portfolio")]
+    fn position_page_row(id: &str, created_at: &str) -> Value {
+        json!({
+            "id": id,
+            "account_id": "00000000-0000-4000-8000-0000000000a1",
+            "asset_class": "etf",
+            "symbol": "CAP",
+            "quantity": "1",
+            "avg_cost": "1",
+            "currency": "CAD",
+            "target_weight_pct": null,
+            "last_price": null,
+            "created_at": created_at,
+        })
+    }
+
+    #[cfg(feature = "portfolio")]
+    #[test]
+    fn positions_keyset_read_complete_in_creation_order() {
+        let first = "00000000-0000-4000-8000-0000000000c1";
+        let second = "00000000-0000-4000-8000-0000000000c2";
+        let first_at = "2026-01-01T00:00:00+00:00";
+        let (url, rx) = serve_pages(vec![
+            json!([position_page_row(first, first_at)]),
+            json!([position_page_row(second, "2026-01-02T00:00:00+00:00")]),
+            json!([]),
+            json!([]),
+            json!([]),
+            json!([]),
+            json!([]),
+            json!([]),
+        ]);
+        let remote = Supabase::new(&url, "anon");
+        let portfolio = crate::remote::Remote::fetch_portfolio(&remote, "token", 10).unwrap();
+        assert_eq!(
+            portfolio
+                .positions
+                .iter()
+                .map(|row| row.id.as_str())
+                .collect::<Vec<_>>(),
+            [first, second]
+        );
+        let requests: Vec<String> = (0..8)
+            .map(|_| rx.recv_timeout(Duration::from_secs(2)).unwrap().0)
+            .collect();
+        assert!(
+            requests[0].contains("&order=created_at.asc,id.asc"),
+            "{}",
+            requests[0]
+        );
+        let cursor = query_value(first_at);
+        let expected =
+            format!("&or=(created_at.gt.{cursor},and(created_at.eq.{cursor},id.gt.{first}))");
+        assert!(requests[1].contains(&expected), "{}", requests[1]);
+    }
+
+    #[cfg(feature = "trades")]
+    fn trade_watch_row(id: &str, created_at: &str) -> Value {
+        json!({
+            "id": id,
+            "asset_class": "etf",
+            "symbol": "CAP",
+            "created_at": created_at,
+        })
+    }
+
+    #[cfg(feature = "trades")]
+    fn trade_recurring_row(id: &str, created_at: &str) -> Value {
+        json!({
+            "id": id,
+            "account_id": "00000000-0000-4000-8000-0000000000a1",
+            "amount": "10",
+            "cadence": "monthly",
+            "next_run_on": "2027-01-01",
+            "enabled": true,
+            "created_at": created_at,
+        })
+    }
+
+    #[cfg(feature = "trades")]
+    fn trade_scenario_row(id: &str, created_at: &str) -> Value {
+        json!({
+            "id": id,
+            "name": "Scenario",
+            "shocks": [],
+            "created_at": created_at,
+        })
+    }
+
+    #[cfg(feature = "trades")]
+    #[test]
+    fn trade_collections_keyset_read_complete_in_creation_order() {
+        let first = "00000000-0000-4000-8000-0000000000d1";
+        let second = "00000000-0000-4000-8000-0000000000d2";
+        let first_at = "2026-01-01T00:00:00+00:00";
+        let second_at = "2026-01-02T00:00:00+00:00";
+        let (url, rx) = serve_pages(vec![
+            json!([]),
+            json!([]),
+            json!([trade_watch_row(first, first_at)]),
+            json!([trade_watch_row(second, second_at)]),
+            json!([]),
+            json!([trade_recurring_row(first, first_at)]),
+            json!([trade_recurring_row(second, second_at)]),
+            json!([]),
+            json!([trade_scenario_row(first, first_at)]),
+            json!([trade_scenario_row(second, second_at)]),
+            json!([]),
+        ]);
+        let remote = Supabase::new(&url, "anon");
+        let rows = crate::remote::Remote::fetch_trades(&remote, "token").unwrap();
+        assert_eq!(
+            rows.watchlist
+                .iter()
+                .map(|row| row.id.as_str())
+                .collect::<Vec<_>>(),
+            [first, second]
+        );
+        assert_eq!(
+            rows.recurring
+                .iter()
+                .map(|row| row.id.as_str())
+                .collect::<Vec<_>>(),
+            [first, second]
+        );
+        assert_eq!(
+            rows.scenarios
+                .iter()
+                .map(|row| row.id.as_str())
+                .collect::<Vec<_>>(),
+            [first, second]
+        );
+        let requests: Vec<String> = (0..11)
+            .map(|_| rx.recv_timeout(Duration::from_secs(2)).unwrap().0)
+            .collect();
+        assert!(
+            requests[2].contains("&order=created_at.asc,id.asc"),
+            "{}",
+            requests[2]
+        );
+        let cursor = query_value(first_at);
+        let expected =
+            format!("&or=(created_at.gt.{cursor},and(created_at.eq.{cursor},id.gt.{first}))");
+        assert!(requests[3].contains(&expected), "{}", requests[3]);
+        assert!(requests[6].contains(&expected), "{}", requests[6]);
+        assert!(requests[9].contains(&expected), "{}", requests[9]);
+    }
+
+    #[cfg(feature = "trades")]
+    #[test]
+    fn trade_collection_keyset_pages_fail_closed_on_a_duplicate_row() {
+        let id = "00000000-0000-4000-8000-0000000000d1";
+        let row = trade_watch_row(id, "2026-01-01T00:00:00+00:00");
+        let (url, _rx) = serve_pages(vec![json!([row.clone()]), json!([row])]);
+        let remote = Supabase::new(&url, "anon");
+        let error = remote
+            .get_created_uuid_pages::<Value>(
+                "/rest/v1/invest_watchlist?select=id,created_at",
+                "token",
+            )
+            .unwrap_err();
+        assert!(matches!(error, CoreError::Server(code) if code == "bad_pagination"));
+    }
+
+    #[cfg(feature = "trades")]
+    #[test]
+    fn trade_collection_keyset_pages_fail_closed_on_a_bad_created_at() {
+        let id = "00000000-0000-4000-8000-0000000000d1";
+        let (url, _rx) = serve_pages(vec![json!([trade_watch_row(id, "not a time")]), json!([])]);
+        let remote = Supabase::new(&url, "anon");
+        let error = remote
+            .get_created_uuid_pages::<Value>(
+                "/rest/v1/invest_watchlist?select=id,created_at",
+                "token",
+            )
+            .unwrap_err();
+        assert!(matches!(error, CoreError::Server(code) if code == "bad_response"));
     }
 
     #[cfg(feature = "practice")]

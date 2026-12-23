@@ -13,8 +13,44 @@ fn main() -> Result<(), Box<dyn Error>> {
     let db = args.next().ok_or("database path missing")?;
     let base = args.next().ok_or("base URL missing")?;
     let email = args.next().ok_or("email missing")?;
+    let mode = args.next().unwrap_or_else(|| "row-sync".into());
     let core = InvestCore::open(Path::new(&db), &[9u8; 32], &base, "anon-test-key")?;
     core.verify_code(&email, "123456")?;
+    if mode == "trades-cap" {
+        let watch_target = args.next().ok_or("watch target missing")?;
+        let recurring_target = args.next().ok_or("recurring target missing")?;
+        let scenario_target = args.next().ok_or("scenario target missing")?;
+        core.sync()?;
+        let view = core.trades("")?;
+        println!(
+            "{}",
+            serde_json::json!({
+                "watchlist_rows": view.watchlist.len(),
+                "watch_target_present": view.watchlist.iter().any(|row| row.id == watch_target),
+                "recurring_rows": view.recurring.len(),
+                "recurring_target_present": view.recurring.iter().any(|row| row.id == recurring_target),
+                "scenario_rows": view.scenarios.len(),
+                "scenario_target_present": view.scenarios.iter().any(|row| row.id == scenario_target),
+            })
+        );
+        return Ok(());
+    }
+    if mode == "positions-cap" {
+        let target = args.next().ok_or("position target missing")?;
+        core.sync()?;
+        let view = core.portfolio()?;
+        println!(
+            "{}",
+            serde_json::json!({
+                "position_rows": view.holdings.len(),
+                "target_present": view.holdings.iter().any(|row| row.id == target),
+            })
+        );
+        return Ok(());
+    }
+    if mode != "row-sync" {
+        return Err(format!("unknown probe mode {mode}").into());
+    }
     core.watch("VFV.TO", "etf")?;
     let first = core.sync();
     if !matches!(first, Err(CoreError::Offline)) {

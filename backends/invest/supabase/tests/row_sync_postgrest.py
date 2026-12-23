@@ -433,6 +433,7 @@ def run_core_example(
     email: str,
     label: str,
     drop_first_row_sync: bool = False,
+    extra_args=(),
 ):
     """Drive one public-core example through the disposable gateway.
 
@@ -450,6 +451,7 @@ def run_core_example(
             "-p", "dutiva-core", "--example", example,
             "--features", "invest", "--",
             Path(core_dir) / "invest.db", f"http://127.0.0.1:{gateway_port}", email,
+            *extra_args,
         ])
     lines = [line for line in probe.stdout.splitlines() if line.strip()]
     try:
@@ -552,6 +554,7 @@ def main():
             "-e", "PGRST_DB_ANON_ROLE=anon",
             "-e", f"PGRST_JWT_SECRET={JWT_SECRET}",
             "-e", f"PGRST_SERVER_PORT={rest_port}",
+            "-e", "PGRST_DB_MAX_ROWS=1000",
             POSTGREST_IMAGE,
         )
         try:
@@ -882,6 +885,234 @@ create trigger test_invest_postgrest_insert_pause
                     "stale-email export core",
                 )
                 expect_export_counts(stale_export, 0, "stale bearer email")
+
+                cap_account = "68686868-0000-4000-8000-0000000000a1"
+                watch_target = "ffffffff-0000-4000-8000-0000000001a1"
+                recurring_target = "ffffffff-0000-4000-8000-0000000001a2"
+                scenario_target = "ffffffff-0000-4000-8000-0000000001a3"
+
+                def cap_uuid(prefix: str, index: int) -> str:
+                    return f"{prefix}-0000-4000-8000-{index:012x}"
+
+                psql(
+                    pg_port,
+                    "-c",
+                    "insert into public.invest_accounts (id, user_id, name, kind, base_currency, cash_balance, status) values "
+                    f"('{cap_account}', '{USER_ID}', 'Cap account', 'paper', 'CAD', 0, 'active')",
+                )
+
+                existing_watch = int(psql_scalar(
+                    pg_port,
+                    f"select count(*) from public.invest_watchlist where user_id = '{USER_ID}'",
+                ))
+                watch_rows = []
+                for index in range(max(0, 1000 - existing_watch)):
+                    row_id = cap_uuid("10000000", index)
+                    watch_rows.append(
+                        f"('{row_id}', '{USER_ID}', 'etf', 'CAP{index}', "
+                        f"'2020-01-01T00:00:00+00:00'::timestamptz + interval '{index} minute')"
+                    )
+                for start in range(0, len(watch_rows), 100):
+                    psql(
+                        pg_port,
+                        "-c",
+                        "insert into public.invest_watchlist (id, user_id, asset_class, symbol, created_at) values\n"
+                        + ",\n".join(watch_rows[start:start + 100]),
+                    )
+                psql(
+                    pg_port,
+                    "-c",
+                    "insert into public.invest_watchlist (id, user_id, asset_class, symbol, created_at) values "
+                    f"('{watch_target}', '{USER_ID}', 'etf', 'CAPTARGET', '2028-01-01T00:00:00+00:00')",
+                )
+
+                existing_recurring = int(psql_scalar(
+                    pg_port,
+                    f"select count(*) from public.invest_recurring_contributions where user_id = '{USER_ID}'",
+                ))
+                recurring_rows = []
+                for index in range(max(0, 1000 - existing_recurring)):
+                    row_id = cap_uuid("20000000", index)
+                    recurring_rows.append(
+                        f"('{row_id}', '{USER_ID}', '{cap_account}', 1, 'monthly', '2027-01-01', true, "
+                        f"'2020-01-01T00:00:00+00:00'::timestamptz + interval '{index} minute')"
+                    )
+                for start in range(0, len(recurring_rows), 100):
+                    psql(
+                        pg_port,
+                        "-c",
+                        "insert into public.invest_recurring_contributions "
+                        "(id, user_id, account_id, amount, cadence, next_run_on, enabled, created_at) values\n"
+                        + ",\n".join(recurring_rows[start:start + 100]),
+                    )
+                psql(
+                    pg_port,
+                    "-c",
+                    "insert into public.invest_recurring_contributions "
+                    "(id, user_id, account_id, amount, cadence, next_run_on, enabled, created_at) values "
+                    f"('{recurring_target}', '{USER_ID}', '{cap_account}', 1, 'monthly', '2027-01-01', true, "
+                    "'2028-01-01T00:00:00+00:00')",
+                )
+
+                existing_scenarios = int(psql_scalar(
+                    pg_port,
+                    f"select count(*) from public.invest_stress_scenarios where user_id = '{USER_ID}'",
+                ))
+                scenario_rows = []
+                for index in range(max(0, 1000 - existing_scenarios)):
+                    row_id = cap_uuid("30000000", index)
+                    scenario_rows.append(
+                        f"('{row_id}', '{USER_ID}', 'cap scenario {index}', '[]'::jsonb, "
+                        f"'2020-01-01T00:00:00+00:00'::timestamptz + interval '{index} minute')"
+                    )
+                for start in range(0, len(scenario_rows), 100):
+                    psql(
+                        pg_port,
+                        "-c",
+                        "insert into public.invest_stress_scenarios (id, user_id, name, shocks, created_at) values\n"
+                        + ",\n".join(scenario_rows[start:start + 100]),
+                    )
+                psql(
+                    pg_port,
+                    "-c",
+                    "insert into public.invest_stress_scenarios (id, user_id, name, shocks, created_at) values "
+                    f"('{scenario_target}', '{USER_ID}', 'cap target', '[]'::jsonb, '2028-01-01T00:00:00+00:00')",
+                )
+
+                direct_queries = {
+                    "watchlist": "invest_watchlist?select=id,asset_class,symbol,created_at&order=created_at.asc",
+                    "recurring": "invest_recurring_contributions?select=id,account_id,amount::text,cadence,next_run_on,enabled,created_at&order=created_at.asc",
+                    "scenarios": "invest_stress_scenarios?select=id,name,shocks,created_at&order=created_at.asc",
+                }
+                direct_targets = {
+                    "watchlist": watch_target,
+                    "recurring": recurring_target,
+                    "scenarios": scenario_target,
+                }
+                direct_rows = {}
+                for collection, path in direct_queries.items():
+                    status, rows = request(rest_port, token, "GET", path)
+                    if (
+                        status != 200
+                        or len(rows) != 1000
+                        or any(row.get("id") == direct_targets[collection] for row in rows)
+                    ):
+                        raise RuntimeError(
+                            f"the capped Invest {collection} first-page fixture diverged: "
+                            f"status={status} rows={len(rows) if isinstance(rows, list) else rows!r}"
+                        )
+                    direct_rows[collection] = len(rows)
+
+                cap_probe = run_core_example(
+                    "invest-row-sync-probe",
+                    gateway_port,
+                    USER_ID,
+                    "row-sync@test.dev",
+                    "trades-cap core",
+                    extra_args=("trades-cap", watch_target, recurring_target, scenario_target),
+                )
+                cap_expected = {
+                    "watchlist_rows": 1001,
+                    "watch_target_present": True,
+                    "recurring_rows": 1001,
+                    "recurring_target_present": True,
+                    "scenario_rows": 1001,
+                    "scenario_target_present": True,
+                }
+                for key, want in cap_expected.items():
+                    if cap_probe.get(key) != want:
+                        raise RuntimeError(
+                            "complete Invest trades paging omitted server-held rows: "
+                            f"{key}={cap_probe.get(key)!r} want={want!r} result={cap_probe!r}"
+                        )
+                print(
+                    "invest core trades pagination probe: "
+                    + json.dumps(
+                        {
+                            "direct_rows": direct_rows,
+                            **cap_probe,
+                        },
+                        sort_keys=True,
+                    )
+                )
+
+                position_user = "79797979-0000-4000-8000-0000000000b2"
+                position_email = "position-cap@test.dev"
+                position_account = "68686868-0000-4000-8000-0000000000b1"
+                position_target = "ffffffff-0000-4000-8000-0000000001b1"
+                psql(
+                    pg_port,
+                    "-c",
+                    "\n".join([
+                        f"insert into auth.users (id, email, email_confirmed_at) values ('{position_user}', '{position_email}', now());",
+                        f"insert into public.invest_access (user_id, role, granted_by) values ('{position_user}', 'client', 'test');",
+                        "insert into public.invest_accounts (id, user_id, name, kind, base_currency, cash_balance, status) values "
+                        f"('{position_account}', '{position_user}', 'Position cap account', 'paper', 'CAD', 0, 'active');",
+                    ]),
+                )
+                position_rows = []
+                for index in range(1000):
+                    row_id = cap_uuid("40000000", index)
+                    position_rows.append(
+                        f"('{row_id}', '{position_user}', '{position_account}', 'etf', 'PCAP{index}', 1, 1, 'CAD', "
+                        f"'2020-01-01T00:00:00+00:00'::timestamptz + interval '{index} minute')"
+                    )
+                for start in range(0, len(position_rows), 100):
+                    psql(
+                        pg_port,
+                        "-c",
+                        "insert into public.invest_positions "
+                        "(id, user_id, account_id, asset_class, symbol, quantity, avg_cost, currency, created_at) values\n"
+                        + ",\n".join(position_rows[start:start + 100]),
+                    )
+                psql(
+                    pg_port,
+                    "-c",
+                    "insert into public.invest_positions "
+                    "(id, user_id, account_id, asset_class, symbol, quantity, avg_cost, currency, created_at) values "
+                    f"('{position_target}', '{position_user}', '{position_account}', 'etf', 'PCAPTARGET', 1, 1, 'CAD', "
+                    "'2028-01-01T00:00:00+00:00')",
+                )
+                position_token = jwt(position_user, int(time.time()) + 3600, position_email)
+                position_status, position_first_page = request(
+                    rest_port,
+                    position_token,
+                    "GET",
+                    "invest_positions?select=id,account_id,asset_class,symbol,quantity::text,"
+                    "avg_cost::text,currency,target_weight_pct::text,last_price::text&order=created_at.asc",
+                )
+                if (
+                    position_status != 200
+                    or len(position_first_page) != 1000
+                    or any(row.get("id") == position_target for row in position_first_page)
+                ):
+                    raise RuntimeError(
+                        "the capped Invest positions first-page fixture diverged: "
+                        f"status={position_status} rows={len(position_first_page) if isinstance(position_first_page, list) else position_first_page!r}"
+                    )
+                position_probe = run_core_example(
+                    "invest-row-sync-probe",
+                    gateway_port,
+                    position_user,
+                    position_email,
+                    "positions-cap core",
+                    extra_args=("positions-cap", position_target),
+                )
+                if position_probe.get("position_rows") != 1001 or position_probe.get("target_present") is not True:
+                    raise RuntimeError(
+                        "complete Invest positions paging omitted server-held rows: "
+                        f"result={position_probe!r}"
+                    )
+                print(
+                    "invest core positions pagination probe: "
+                    + json.dumps(
+                        {
+                            "direct_rows": len(position_first_page),
+                            **position_probe,
+                        },
+                        sort_keys=True,
+                    )
+                )
             finally:
                 gateway.shutdown()
                 gateway.server_close()

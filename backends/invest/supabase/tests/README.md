@@ -50,7 +50,10 @@ Invest-only feature composition. Besides the lost-response row-sync retry,
 `invest-export-probe` exports through the authenticated disposable transport
 in fresh local vaults and asserts exact internal-tier counts: zero for an
 unconfirmed or stale internal-domain identity and exactly one call, score,
-theme and idea card for a confirmed owner.
+theme and idea card for a confirmed owner. The same harness caps PostgREST at
+1,000 rows and proves the public core still reads all 1,001 synthetic
+watchlist, recurring-contribution, scenario and position rows through keyset
+pages.
 
 Run it with `npm run test:rls`:
 

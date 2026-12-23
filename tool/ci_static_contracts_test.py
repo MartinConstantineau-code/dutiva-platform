@@ -1952,6 +1952,80 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('embedded resource can be', sync_doc)
         self.assertIn('capped independently of its parent page', sync_doc)
 
+    def test_invest_trade_collections_page_completely(self):
+        supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'invest_row_sync_probe.rs').read_text()
+        harness = (ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'row_sync_postgrest.py').read_text()
+        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+
+        for needle in (
+            'fn get_created_uuid_pages',
+            '&order=created_at.asc,id.asc',
+            'created_at.gt.',
+            'created_at.eq.',
+            'id.gt.',
+            'bad_pagination',
+            'trade_collections_keyset_read_complete_in_creation_order',
+            'trade_collection_keyset_pages_fail_closed_on_a_duplicate_row',
+            'trade_collection_keyset_pages_fail_closed_on_a_bad_created_at',
+        ):
+            self.assertIn(needle, supabase)
+        self.assertNotIn('invest_watchlist?{WATCHLIST_SELECT}&order=created_at.asc', supabase)
+        self.assertNotIn('invest_recurring_contributions?{RECURRING_SELECT}&order=created_at.asc', supabase)
+        self.assertNotIn('invest_stress_scenarios?select=id,name,shocks&order=created_at.asc', supabase)
+        for needle in (
+            '"trades-cap"',
+            'watch_target_present',
+            'recurring_target_present',
+            'scenario_target_present',
+        ):
+            self.assertIn(needle, probe)
+        for needle in (
+            'PGRST_DB_MAX_ROWS=1000',
+            'invest core trades pagination probe',
+            'the capped Invest {collection} first-page fixture diverged',
+            'complete Invest trades paging omitted server-held rows',
+            '"watchlist_rows": 1001',
+            '"recurring_rows": 1001',
+            '"scenario_rows": 1001',
+        ):
+            self.assertIn(needle, harness)
+        self.assertIn('complete ascending `(created_at, id)` keyset pages', core_doc)
+        self.assertIn('malformed or duplicated rows fail closed', core_doc)
+        self.assertIn('complete `(created_at, id)` keyset reads', sync_doc)
+        self.assertIn('empty page is the only end', sync_doc)
+
+    def test_invest_positions_page_completely(self):
+        supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'invest_row_sync_probe.rs').read_text()
+        harness = (ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'row_sync_postgrest.py').read_text()
+        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+
+        for needle in (
+            'invest_positions?select=id,account_id,asset_class,symbol',
+            'last_price::text,created_at',
+            'positions_keyset_read_complete_in_creation_order',
+        ):
+            self.assertIn(needle, supabase)
+        self.assertNotIn('last_price::text\\\n             &order=created_at.asc', supabase)
+        for needle in (
+            '"positions-cap"',
+            'position_rows',
+            'target_present',
+        ):
+            self.assertIn(needle, probe)
+        for needle in (
+            'invest core positions pagination probe',
+            'the capped Invest positions first-page fixture diverged',
+            'complete Invest positions paging omitted server-held rows',
+            '"position_rows") != 1001',
+        ):
+            self.assertIn(needle, harness)
+        self.assertIn('complete ascending `(created_at, id)` keyset pages', core_doc)
+        self.assertIn('complete `(created_at, id)` keyset read for the same `PostgREST`', sync_doc)
+
     def test_dependency_security_gate_cannot_be_skipped(self):
         gates = (ROOT / 'tool' / 'gates.sh').read_text()
         self.assertNotIn('skipped: cargo deny', gates)

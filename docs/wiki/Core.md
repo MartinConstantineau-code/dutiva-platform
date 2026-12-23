@@ -622,7 +622,10 @@ last copy; sign-out wipes it with everything else. Wellness never asks.
 What it reads ([Backend](Backend.md#what-the-core-calls-invest)): every
 holding, the prices for the symbols held, every exchange rate, the last
 400 whole-book daily values and closes of the market index (XEQT.TO),
-and up to five new insights from the daily check.
+and up to five new insights from the daily check. Holdings are read in
+complete ascending `(created_at, id)` keyset pages because one `PostgREST`
+response can be capped; only an empty page ends the read, and malformed
+or duplicated rows fail closed.
 
 The book is marked by the web app's rules (`markBook`, Invest repo
 `src/data/bookkeeping.ts`), ported so every client agrees:
@@ -1509,8 +1512,11 @@ model on this device, or their own model.
 ([plan](../plans/invest-native.md)). Each Invest sync, after the
 check-ups, reads the trades whole through `Remote::fetch_trades` and
 replaces the device's copy in one transaction (migration 17): up to
-500 orders and 2,000 fills, newest first, the watchlist, recurring
-contributions and saved scenarios. Numbers are read as text; one that
+500 orders and 2,000 fills, newest first, plus every watchlist,
+recurring-contribution and saved-scenario row. The latter three are read
+in complete ascending `(created_at, id)` keyset pages because one
+`PostgREST` response can be capped; only an empty page ends the read, and
+malformed or duplicated rows fail closed. Numbers are read as text; one that
 doesn't parse keeps the last copy. A scenario shock percentage is written as
 decimal text so binary floating point cannot reshape the member's input;
 legacy JSON numbers are still accepted when reading older rows. Sign-out
