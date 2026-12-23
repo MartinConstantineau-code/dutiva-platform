@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Local-first records for Canadian organizations and individuals. Six connected business views and a private personal space.">
+<title>Dutiva | Local-first Canadian operations and personal records</title>
+<style>
+:root{--bg:#fbfaf7;--paper:#fff;--ink:#202a26;--muted:#52615a;--accent:#225c46;--accent-bg:#edf3ee;--line:#d9dfd9;--max:1184px;--font:Arial,Helvetica,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-padding-top:20px}
+body{margin:0;font-family:var(--font);font-weight:400;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.55}
+[hidden]{display:none!important}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:4px;border-radius:4px}
+svg{width:24px;height:24px;flex:none}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,b,strong{font-weight:700}
+h2{font-size:clamp(24px,3.1vw,32px);line-height:1.2;letter-spacing:-.035em}
+h3{font-size:17px;line-height:1.25;letter-spacing:-.015em}
+p{color:var(--muted)}
+.shell{width:min(var(--max),calc(100% - 40px));margin-inline:auto}
+.review{background:#e8ebe6;text-align:center;color:#41534a;font-size:12px;padding:6px 12px;letter-spacing:.01em;line-height:1.4}
+.header{min-height:72px;display:flex;gap:20px;align-items:center;border-bottom:1px solid var(--line)}
+.wordmark{display:inline-flex;align-items:center;gap:7px;font-size:28px;font-weight:700;letter-spacing:-.07em;line-height:1;color:var(--ink);white-space:nowrap}
+.period{color:var(--accent);margin-left:-7px}
+.logo-mark{width:23px;height:24px;display:grid;gap:3px;align-content:center}
+.logo-mark i{display:block;height:4px;background:var(--accent);border-radius:1px}
+.logo-mark i:nth-child(1){width:13px}
+.logo-mark i:nth-child(2){width:19px}
+.logo-mark i:nth-child(3){width:23px}
+.header nav{display:flex;gap:28px;align-items:center;margin-left:auto;font-size:14px}
+.header nav a{padding:12px 0;white-space:nowrap;color:var(--muted)}
+.header nav a:hover,.foot-bottom summary:hover{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.language{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:transparent;border-radius:6px;min-width:44px;min-height:44px;font-size:13px;font-weight:700;color:var(--accent);cursor:pointer}
+.sr-only,.skip:not(:focus){position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip:focus{display:block;padding:10px;background:#fff}
+.hero{text-align:center;max-width:900px;padding-top:clamp(44px,7vw,92px);padding-bottom:clamp(40px,5.5vw,64px)}
+.audience{font-size:14px;font-weight:700;color:var(--accent);margin-bottom:13px}
+.hero h1{font-size:clamp(48px,7.5vw,90px);line-height:1.02;letter-spacing:-.065em;text-wrap:balance;max-width:100%;margin-inline:auto}
+.hero-sub{font-size:clamp(18px,2.15vw,24px);line-height:1.46;margin:22px auto 0;max-width:595px;text-wrap:balance;letter-spacing:-.012em}
+.actions{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:28px 0 0}
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:12px;min-height:50px;border:1px solid var(--accent);padding:14px 22px;border-radius:8px;font-weight:700;font-size:15px;line-height:1.25;white-space:normal;text-align:center}
+.btn svg{width:19px;height:19px}
+.btn.primary{background:var(--accent);color:white}
+.btn.primary:hover{background:#194d3a}
+.btn.secondary{color:var(--accent);background:transparent}
+.btn.secondary:hover{background:var(--accent-bg)}
+.views{text-align:center;padding:0 0 54px}
+.views h2{font-size:22px;margin:0 0 18px;letter-spacing:-.03em}
+.view-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:1fr;gap:10px;text-align:left}
+.view-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:18px 14px 16px;background:var(--paper);border:1px solid var(--line);border-radius:10px;min-height:155px}
+.view-card svg{width:24px;height:24px;color:var(--accent);margin-bottom:17px}
+.view-card h3{margin-bottom:6px}.view-card:hover{border-color:var(--accent);background:#f9fbf8}.view-card .card-arrow{position:absolute;right:12px;top:17px;width:16px;height:16px;margin:0;color:var(--accent)}
+.view-card p{font-size:13px;line-height:1.5}
+.store-strip{margin-top:10px;border:1px solid var(--line);background:var(--accent-bg);border-radius:10px;display:flex;align-items:center;justify-content:center;gap:12px;min-height:74px;padding:14px 20px;text-align:left}
+.store-strip svg{color:var(--accent);width:29px;height:29px}
+.store-strip b{font-size:15px;letter-spacing:-.025em}
+.store-strip p{font-size:14px;line-height:1.45}
+.durable{border-top:1px solid var(--line);padding:50px 0}
+.value-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:25px}
+.value{display:flex;gap:14px;align-items:flex-start}
+.value svg{color:var(--accent);width:24px;height:24px;flex:none}
+.value h3{margin-block:1px 7px}
+.value p{font-size:15px;line-height:1.55;max-width:34ch}
+.personal{padding:5px 0 47px}
+.personal-panel{background:var(--accent-bg);border:1px solid var(--line);border-radius:14px;padding:38px 40px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.personal-label{display:flex;gap:7px;align-items:center;color:var(--accent);font-weight:700;font-size:14px;margin-bottom:12px}
+.personal-label svg{width:19px;height:19px}
+.personal-copy h2{font-size:clamp(28px,4vw,40px)}
+.personal-copy p{font-size:17px;margin-top:10px}
+.explore{flex:none;background:var(--bg)!important}
+.explore:hover{background:white!important}
+.trust{border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1.35fr;gap:24px;align-items:start;padding:43px 0 48px}
+.trust ul{padding:0;list-style:none;margin:0;display:grid;gap:11px}
+.trust li{display:flex;gap:11px;align-items:flex-start;font-size:15px;line-height:1.5;color:var(--muted)}
+.trust li svg{color:var(--accent);width:18px;height:18px;margin-top:3px}
+.footer{background:#f0f1ec;border-top:1px solid var(--line)}
+.footer-inner{padding:41px 0 24px}
+.footer-grid{display:grid;grid-template-columns:1fr 1.55fr;gap:48px}
+.footer h2{font-size:19px;margin-bottom:16px;letter-spacing:-.025em}
+.tiers{display:flex;flex-wrap:wrap;gap:7px}
+.tier{background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:7px 14px;font-size:14px;color:var(--ink);font-weight:700}
+.tier:first-child{border-color:var(--accent);color:var(--accent)}
+.prices p{font-size:14px;margin-top:10px;max-width:33ch}
+.prices .prototype-note{font-size:12px}.current-plans{display:inline-block;color:var(--accent);font-size:14px;margin-top:14px;text-decoration:underline;text-underline-offset:4px}.privacy a{text-decoration:underline;text-underline-offset:3px;color:var(--accent)}
+.faq details{border-top:1px solid #d4dad3;padding:0}
+.faq details:last-of-type{border-bottom:1px solid #d4dad3}
+.faq summary{display:flex;gap:18px;align-items:center;justify-content:space-between;padding:13px 0;min-height:44px;font-weight:700;font-size:14px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+.plus{width:14px;height:14px;flex:none;position:relative}
+.plus:before,.plus:after{content:"";position:absolute;inset:6px 0 auto;height:1.5px;background:var(--accent)}
+.plus:after{transform:rotate(90deg)}
+details[open] .plus:after{display:none}
+.faq details p{font-size:14px;padding:0 22px 14px 0;max-width:65ch}
+.foot-bottom{border-top:1px solid var(--line);display:flex;align-items:flex-start;flex-wrap:wrap;justify-content:space-between;gap:14px;font-size:12px;color:var(--muted);padding-top:22px;margin-top:38px}
+.foot-brand{font-weight:700;color:var(--ink)}
+.privacy{max-width:320px}
+.privacy summary{cursor:pointer;list-style:none;text-decoration:underline;text-underline-offset:3px}
+.privacy p{margin-top:8px;line-height:1.5}
+@media(max-width:900px){
+  .view-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .view-card{min-height:138px;padding:17px}
+  .view-card svg{margin-bottom:12px}
+  .value-grid{gap:17px}
+  .value{gap:10px}
+}
+@media(max-width:600px){
+  .shell{width:calc(100% - 32px)}
+  .header{min-height:0;position:relative;display:grid;grid-template-columns:1fr auto;gap:0;padding:13px 0 4px}
+  .wordmark{font-size:26px}
+  .header .language{grid-column:2;grid-row:1}
+  .header nav{grid-column:1/-1;margin:4px 0 0;justify-content:space-between;gap:8px;font-size:13px}
+  .header nav a{padding:9px 4px;min-height:44px;display:flex;align-items:center}
+  .hero{padding-top:40px;padding-bottom:36px;text-align:left}
+  .hero h1{font-size:clamp(45px,11.7vw,64px);text-wrap:initial;letter-spacing:-.062em}
+  .hero-sub{margin:16px 0 0;font-size:19px;line-height:1.42;text-wrap:initial}
+  .audience{font-size:13px;margin-bottom:13px}
+  .actions{justify-content:flex-start;gap:8px;margin-top:24px}
+  .actions .btn{padding:13px 16px;flex:1 1 125px}
+  .views{text-align:left;padding-bottom:34px}
+  .views h2{font-size:21px;margin-bottom:13px}
+  .view-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .view-card{min-height:140px;padding:15px 13px}
+  .view-card svg{margin-bottom:12px}
+  .view-card h3{font-size:16px}
+  .view-card p{font-size:13px}
+  .store-strip{padding:14px;justify-content:flex-start;align-items:flex-start}
+  .store-strip svg{width:24px;height:24px;margin-top:2px}
+  .store-strip p{font-size:13px;margin-top:3px}
+  .durable{padding:33px 0}
+  .value-grid{grid-template-columns:1fr;gap:0;margin-top:9px}
+  .value{padding:17px 0;border-bottom:1px solid var(--line);gap:14px}
+  .value:last-child{border-bottom:0;padding-bottom:0}
+  .value p{max-width:none}
+  .personal{padding-bottom:34px}
+  .personal-panel{padding:25px 20px;display:grid;gap:21px}
+  .personal-copy p{font-size:16px}
+  .explore{width:100%}
+  .trust{display:block;padding:32px 0 34px}
+  .trust h2{margin-bottom:17px}
+  .trust li{font-size:14px}
+  .footer-inner{padding-top:30px}
+  .footer-grid{grid-template-columns:1fr;gap:30px}
+  .foot-bottom{margin-top:28px;display:grid;grid-template-columns:1fr;gap:11px}
+  .prices p{max-width:none}
+}
+@media(max-width:345px){.hero h1{font-size:41px}.view-card{padding:12px 10px}.header nav{font-size:12px}.actions .btn{flex-basis:100%}}
+</style>
+</head>
+<body>
+<div class="locale locale-en" lang="en" >
+  <div class="review">Concept preview · Target architecture, not live · Product links open current pages</div>
+  <a class="skip" href="#en-main">Skip to content</a>
+  <header class="header shell">
+    <a class="wordmark" href="#en-main" aria-label="Dutiva"><span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i></span>dutiva<span class="period">.</span></a>
+    <nav aria-label="Main navigation"><a href="#en-views">Views</a><a href="#en-personal">Personal</a><a href="#en-pricing">Pricing</a><a href="#en-faq">FAQ</a></nav>
+    <button class="language" type="button" data-language="fr" lang="fr">FR<span class="sr-only"> Français</span></button>
+  </header>
+  <main id="en-main">
+    <section class="hero shell" aria-labelledby="en-h1">
+      <p class="audience">For organizations and individuals.</p>
+      <h1 id="en-h1">One record. Every function.</h1>
+      <p class="hero-sub">Your business operations, local-first, Canadian compliance built in.</p>
+      <div class="actions"><a class="btn primary" href="#en-pricing">Start free<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a><a class="btn secondary" href="#en-views">See it work</a></div>
+    </section>
+    <section class="views shell" id="en-views" aria-labelledby="en-view-title">
+      <h2 id="en-view-title">One store. Six views.</h2>
+      <div class="view-grid"><a class="view-card" href="https://dutiva.ca/hr"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l3 3v15H6zM15 3v4h3M9 11h6M9 15h6"/><path d="M3 7v12"/></svg><h3>HR</h3><p>Employment compliance grounded in ESA, LNT and CLC.</p><svg class="card-arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a><a class="view-card" href="https://dutiva.ca/press"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10 12-5v14L4 14zM4 10H2v4h2M6 15l2 6h3l-2-5M19 8l3-2M19 16l3 2"/></svg><h3>Press</h3><p>Plan campaigns, draft releases and track media coverage.</p><svg class="card-arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a><a class="view-card" href="https://dutiva.ca/ops"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M10 9v11M13 13h5M13 16h5M6 13h1M6 16h1"/></svg><h3>Core</h3><p>Manage contacts, finance and governance records.</p><svg class="card-arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a><a class="view-card" href="https://dutiva.ca/sentinel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 3v6c0 5-3.7 7.7-8 9-4.3-1.3-8-4-8-9V6zM8.5 12l2.4 2.4 4.6-4.6"/></svg><h3>Sentinel</h3><p>Register assets and schedule compliance checks.</p><svg class="card-arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a><a class="view-card" href="https://dutiva.ca/wellness"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20S3 14.7 3 8.8C3 5.5 7.2 3 10 6l2 2 2-2c2.8-3 7-0.5 7 2.8C21 14.7 12 20 12 20z"/></svg><h3>Wellness</h3><p>Keep employee journals private from employers.</p><svg class="card-arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a><a class="view-card" href="https://dutiva.ca/careers"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12h18M10 12v3h4v-3"/></svg><h3>Careers</h3><p>Organizations post roles; candidates apply.</p><svg class="card-arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+      <div class="store-strip"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg><div><b>One sign-in. One store.</b><p>Access boundaries decide who sees what.</p></div></div>
+    </section>
+    <section class="durable shell" aria-labelledby="en-durable-title">
+      <h2 id="en-durable-title">Built into every view.</h2>
+      <div class="value-grid"><article class="value"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l3 3v15H6zM15 3v4h3M9 11h6M9 15h6"/></svg><div><h3>Source provenance</h3><p>Compliance documents cite the statute, section, jurisdiction and version date.</p></div></article><article class="value"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12M9 3v2M5 5c0 6 4 9 8 11M13 5c0 6-4 9-8 11M14 21l4-10 4 10M16 17h4"/></svg><div><h3>English and Québec French</h3><p>Every generated output includes English and Québec French.</p></div></article><article class="value"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8M12 17v4M8 10l3 3 5-5"/></svg><div><h3>Local-first</h3><p>Records stay on your device. Sync is optional.</p></div></article></div>
+    </section>
+    <section class="personal shell" id="en-personal" aria-labelledby="en-personal-title">
+      <div class="personal-panel">
+        <div class="personal-copy"><div class="personal-label"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>Personal</div><h2 id="en-personal-title">The same store, your side.</h2><p>Journal, ledger, files, career graph. Private to you.</p></div>
+        <a class="btn secondary explore" href="https://dutiva.ca/for-you">Explore Personal<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+      </div>
+    </section>
+    <section class="trust shell" aria-labelledby="en-trust-title">
+      <h2 id="en-trust-title">Your records. Your control.</h2><ul><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg><span>Built in Canada. Designed around PIPEDA and Law 25.</span></li><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg><span>Open data format. Export everything, any time.</span></li><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg><span>No cloud dependency for core functions.</span></li></ul>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <div class="footer-grid">
+        <section class="prices" id="en-pricing"><h2>Pricing</h2><div class="tiers"><span class="tier">Free</span><span class="tier">Plus</span><span class="tier">Teams</span></div><p>Proposed plans. Prices and features remain under review.</p><a class="current-plans" href="https://dutiva.ca/plans">Compare current plans and features</a><p class="prototype-note">The concept does not connect to sign-in.</p></section>
+        <section class="faq" id="en-faq"><h2>Frequently asked questions</h2><details id="en-faq-0"><summary>What is Dutiva?<span class="plus" aria-hidden="true"></span></summary><p>One local-first store connects business views and private personal records.</p></details><details id="en-faq-1"><summary>Can I use Dutiva as an individual?<span class="plus" aria-hidden="true"></span></summary><p>Yes. Journal, ledger, files and career records stay within your scope.</p></details><details id="en-faq-2"><summary>Can employers see my private records?<span class="plus" aria-hidden="true"></span></summary><p>No. Personal records and private wellness journals stay outside employer access.</p></details><details id="en-faq-3"><summary>Does Dutiva require the cloud?<span class="plus" aria-hidden="true"></span></summary><p>Core functions work on your device. Optional sync connects authorized devices.</p></details><details id="en-faq-4"><summary>How does compliance guidance work?<span class="plus" aria-hidden="true"></span></summary><p>Documents cite the statute, section, jurisdiction and version date. Review each document for your situation.</p></details></section>
+      </div>
+      <div class="foot-bottom">
+        <span class="foot-brand">© Dutiva</span>
+        <details class="privacy" id="en-privacy"><summary>Privacy / AI disclosure</summary><p>Assistant access follows record permissions. Review generated drafts before use. <a href="https://dutiva.ca/privacy">Current privacy policy</a>.</p></details>
+        <span>Ellis — your assistant</span>
+      </div>
+    </div>
+  </footer>
+</div>
+<div class="locale locale-fr" lang="fr" hidden>
+  <div class="review">Maquette · Architecture cible, non déployée · Liens vers les pages actuelles</div>
+  <a class="skip" href="#fr-main">Aller au contenu</a>
+  <header class="header shell">
+    <a class="wordmark" href="#fr-main" aria-label="Dutiva"><span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i></span>dutiva<span class="period">.</span></a>
+    <nav aria-label="Navigation principale"><a href="#fr-views">Vues</a><a href="#fr-personal">Personnel</a><a href="#fr-pricing">Tarifs</a><a href="#fr-faq">FAQ</a></nav>
+    <button class="language" type="button" data-language="en" lang="en">EN<span class="sr-only"> English</span></button>
+  </header>
+  <main id="fr-main">
+    <section class="hero shell" aria-labelledby="fr-h1">
+      <p class="audience">Pour les organisations et les particuliers.</p>
+      <h1 id="fr-h1">Un dossier. Toutes les fonctions.</h1>
+      <p class="hero-sub">Vos opérations, en local, avec la conformité canadienne intégrée.</p>
+      <div class="actions"><a class="btn primary" href="#fr-pricing">Commencer gratuitement<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a><a class="btn secondary" href="#fr-views">Voir le fonctionnement</a></div>
+    </section>
+    <section class="views shell" id="fr-views" aria-labelledby="fr-view-title">
+      <h2 id="fr-view-title">Un registre. Six vues.</h2>
+      <div class="view-grid"><a class="view-card" href="https://dutiva.ca/fr/rh"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l3 3v15H6zM15 3v4h3M9 11h6M9 15h6"/><path d="M3 7v12"/></svg><h3>RH</h3><p>Conformité en emploi selon la LNE, la LNT et le CCT.</p><svg class="card-arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a><a class="view-card" href="https://dutiva.ca/fr/presse"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10 12-5v14L4 14zM4 10H2v4h2M6 15l2 6h3l-2-5M19 8l3-2M19 16l3 2"/></svg><h3>Press</h3><p>Planifiez vos campagnes, communiqués et revues de presse.</p><svg class="card-arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a><a class="view-card" href="https://dutiva.ca/fr/ops"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M10 9v11M13 13h5M13 16h5M6 13h1M6 16h1"/></svg><h3>Core</h3><p>Gérez les contacts, les finances et les registres de gouvernance.</p><svg class="card-arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a><a class="view-card" href="https://dutiva.ca/fr/sentinel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 3v6c0 5-3.7 7.7-8 9-4.3-1.3-8-4-8-9V6zM8.5 12l2.4 2.4 4.6-4.6"/></svg><h3>Sentinel</h3><p>Répertoriez les actifs et planifiez les contrôles de conformité.</p><svg class="card-arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a><a class="view-card" href="https://dutiva.ca/fr/mieux-etre"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20S3 14.7 3 8.8C3 5.5 7.2 3 10 6l2 2 2-2c2.8-3 7-0.5 7 2.8C21 14.7 12 20 12 20z"/></svg><h3>Wellness</h3><p>Protégez les journaux des employés du regard des employeurs.</p><svg class="card-arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a><a class="view-card" href="https://dutiva.ca/fr/carrieres"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12h18M10 12v3h4v-3"/></svg><h3>Carrières</h3><p>Les organisations publient des postes; les candidats postulent.</p><svg class="card-arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+      <div class="store-strip"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg><div><b>Une connexion. Un registre.</b><p>Les droits d’accès déterminent qui peut consulter les données.</p></div></div>
+    </section>
+    <section class="durable shell" aria-labelledby="fr-durable-title">
+      <h2 id="fr-durable-title">Au cœur de chaque vue.</h2>
+      <div class="value-grid"><article class="value"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l3 3v15H6zM15 3v4h3M9 11h6M9 15h6"/></svg><div><h3>Provenance des sources</h3><p>Chaque document de conformité cite la loi, l’article, la juridiction et la version.</p></div></article><article class="value"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12M9 3v2M5 5c0 6 4 9 8 11M13 5c0 6-4 9-8 11M14 21l4-10 4 10M16 17h4"/></svg><div><h3>Anglais et français québécois</h3><p>Chaque document est produit en anglais et en français québécois.</p></div></article><article class="value"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8M12 17v4M8 10l3 3 5-5"/></svg><div><h3>Local d’abord</h3><p>Les données restent sur votre appareil. La synchronisation est facultative.</p></div></article></div>
+    </section>
+    <section class="personal shell" id="fr-personal" aria-labelledby="fr-personal-title">
+      <div class="personal-panel">
+        <div class="personal-copy"><div class="personal-label"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>Personnel</div><h2 id="fr-personal-title">Le même registre, votre espace.</h2><p>Journal, registre financier, fichiers, parcours professionnel. Réservés à vous.</p></div>
+        <a class="btn secondary explore" href="https://dutiva.ca/fr/pour-vous">Explorer Personnel<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+      </div>
+    </section>
+    <section class="trust shell" aria-labelledby="fr-trust-title">
+      <h2 id="fr-trust-title">Vos données. Votre contrôle.</h2><ul><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg><span>Conçu au Canada, selon les principes de la LPRPDE et la loi 25.</span></li><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg><span>Format de données ouvert. Exportez tout, à tout moment.</span></li><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg><span>Les fonctions essentielles ne dépendent pas du nuage.</span></li></ul>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <div class="footer-grid">
+        <section class="prices" id="fr-pricing"><h2>Tarifs</h2><div class="tiers"><span class="tier">Gratuit</span><span class="tier">Plus</span><span class="tier">Équipes</span></div><p>Forfaits proposés. Les tarifs et fonctionnalités restent à confirmer.</p><a class="current-plans" href="https://dutiva.ca/fr/forfaits">Comparer les forfaits et fonctionnalités actuels</a><p class="prototype-note">La maquette ne permet pas de créer un compte.</p></section>
+        <section class="faq" id="fr-faq"><h2>Questions fréquentes</h2><details id="fr-faq-0"><summary>Qu’est-ce que Dutiva?<span class="plus" aria-hidden="true"></span></summary><p>Un registre local relie les fonctions d’entreprise et les dossiers personnels.</p></details><details id="fr-faq-1"><summary>Puis-je utiliser Dutiva à titre personnel?<span class="plus" aria-hidden="true"></span></summary><p>Oui. Journal, finances, fichiers et parcours restent dans votre espace.</p></details><details id="fr-faq-2"><summary>Mon employeur peut-il voir mes dossiers privés?<span class="plus" aria-hidden="true"></span></summary><p>Non. Les dossiers personnels et journaux privés restent hors de son accès.</p></details><details id="fr-faq-3"><summary>Dutiva dépend-il du nuage?<span class="plus" aria-hidden="true"></span></summary><p>Les fonctions essentielles sont locales. La synchronisation relie les appareils autorisés.</p></details><details id="fr-faq-4"><summary>Comment fonctionne l’aide à la conformité?<span class="plus" aria-hidden="true"></span></summary><p>Les documents citent la loi, l’article, la juridiction et la version. Vérifiez chaque document selon votre situation.</p></details></section>
+      </div>
+      <div class="foot-bottom">
+        <span class="foot-brand">© Dutiva</span>
+        <details class="privacy" id="fr-privacy"><summary>Confidentialité / divulgation sur l’IA</summary><p>L’assistant respecte les droits d’accès. Révisez les documents générés avant utilisation. <a href="https://dutiva.ca/fr/confidentialite">Politique actuelle</a>.</p></details>
+        <span>Ellis — votre assistant</span>
+      </div>
+    </div>
+  </footer>
+</div>
+<script>
+function setLanguage(lang){
+ document.querySelectorAll('.locale').forEach(el=>el.hidden=el.lang!==lang);
+ document.documentElement.lang=lang;
+ document.title=lang==='fr'?'Dutiva | Opérations canadiennes et dossiers personnels en local':'Dutiva | Local-first Canadian operations and personal records';
+ document.querySelector('meta[name="description"]').content=lang==='fr'?'Données locales pour les organisations et les particuliers au Canada. Six vues connectées et un espace personnel privé.':'Local-first records for Canadian organizations and individuals. Six connected business views and a private personal space.';
+ history.replaceState(null,'',location.pathname+location.search);
+ window.scrollTo(0,0);
+ document.querySelector('.locale-'+lang+' .language').focus();
+}
+document.querySelectorAll('[data-language]').forEach(btn=>btn.addEventListener('click',()=>setLanguage(btn.dataset.language)));
+function openDetail(){
+ const id=location.hash.slice(1); if(!id)return;
+ const target=document.getElementById(id);
+ if(target&&target.tagName==='DETAILS')target.open=true;
+}
+window.addEventListener('hashchange',openDetail);
+
+openDetail();
+</script>
+</body></html>
