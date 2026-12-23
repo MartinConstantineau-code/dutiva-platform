@@ -10366,6 +10366,245 @@ mod tests {
     }
 
     #[cfg(feature = "journal")]
+    fn conflicted_journey_switch(fake: &std::sync::Arc<Fake>) -> (Core, Core) {
+        let phone = wellness_device(fake);
+        let laptop = wellness_device(fake);
+        phone.set_journey_privacy("mood_chart", false).unwrap();
+        phone.sync().unwrap();
+        phone.set_journey_privacy("mood_chart", true).unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        phone.set_journey_privacy("mood_chart", false).unwrap();
+        phone.sync().unwrap();
+        phone.set_journey_privacy("mood_chart", true).unwrap();
+        phone.sync().unwrap();
+        laptop.set_journey_privacy("mood_chart", false).unwrap();
+        laptop.sync().unwrap();
+        (phone, laptop)
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_conflicted_journey_switch_keeps_the_authoritative_choice_for_resolution() {
+        let fake = Fake::new();
+        let (_phone, laptop) = conflicted_journey_switch(&fake);
+        let (local_allowed, error, copy_read, copy_allowed, copy_revision): (
+            i64,
+            Option<String>,
+            i64,
+            Option<i64>,
+            Option<i64>,
+        ) = laptop
+            .db()
+            .conn
+            .query_row(
+                "SELECT allowed, error, server_copy_read, server_copy_allowed, server_copy_revision
+                 FROM journey_privacy WHERE part = 'mood_chart'",
+                [],
+                |row| {
+                    Ok((
+                        row.get(0)?,
+                        row.get(1)?,
+                        row.get(2)?,
+                        row.get(3)?,
+                        row.get(4)?,
+                    ))
+                },
+            )
+            .unwrap();
+        assert_eq!(local_allowed, 0);
+        assert_eq!(error.as_deref(), Some("sync_conflict"));
+        assert_eq!(copy_read, 1);
+        assert_eq!(copy_allowed, Some(1));
+        assert_eq!(copy_revision, Some(4));
+
+        laptop
+            .wellness()
+            .journey_use_server_part("mood_chart")
+            .unwrap();
+        let state: (i64, i64, i64, Option<String>, Option<i64>, i64, Option<i64>) = laptop
+            .db()
+            .conn
+            .query_row(
+                "SELECT allowed, synced, revision, error, server_revision,
+                        server_copy_read, server_copy_revision
+                 FROM journey_privacy WHERE part = 'mood_chart'",
+                [],
+                |row| {
+                    Ok((
+                        row.get(0)?,
+                        row.get(1)?,
+                        row.get(2)?,
+                        row.get(3)?,
+                        row.get(4)?,
+                        row.get(5)?,
+                        row.get(6)?,
+                    ))
+                },
+            )
+            .unwrap();
+        assert_eq!(state, (1, 1, 0, None, Some(4), 0, None));
+        assert!(laptop.journey_privacy().unwrap().mood_chart);
+        assert_eq!(
+            fake.journey_revisions.lock().unwrap().get("mood_chart"),
+            Some(&4)
+        );
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_conflicted_journey_switch_can_be_kept_as_a_deliberate_new_operation() {
+        let fake = Fake::new();
+        let (_phone, laptop) = conflicted_journey_switch(&fake);
+        let old_operation: String = laptop
+            .db()
+            .conn
+            .query_row(
+                "SELECT sync_op_id FROM journey_privacy WHERE part = 'mood_chart'",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        laptop
+            .wellness()
+            .journey_keep_local_part("mood_chart")
+            .unwrap();
+        let state: (i64, i64, Option<String>, Option<i64>, String, i64) = laptop
+            .db()
+            .conn
+            .query_row(
+                "SELECT allowed, revision, error, server_revision, sync_op_id, server_copy_read
+                 FROM journey_privacy WHERE part = 'mood_chart'",
+                [],
+                |row| {
+                    Ok((
+                        row.get(0)?,
+                        row.get(1)?,
+                        row.get(2)?,
+                        row.get(3)?,
+                        row.get(4)?,
+                        row.get(5)?,
+                    ))
+                },
+            )
+            .unwrap();
+        assert_eq!(state.0, 0);
+        assert_eq!(state.1, 2);
+        assert_eq!(state.2, None);
+        assert_eq!(state.3, Some(4));
+        assert_ne!(state.4, old_operation);
+        assert_eq!(state.5, 0);
+
+        laptop.sync().unwrap();
+        assert!(
+            !fake
+                .journey_privacy
+                .lock()
+                .unwrap()
+                .clone()
+                .unwrap()
+                .mood_chart
+        );
+        assert_eq!(
+            fake.journey_revisions.lock().unwrap().get("mood_chart"),
+            Some(&5)
+        );
+        let state: (i64, Option<String>, Option<i64>) = laptop
+            .db()
+            .conn
+            .query_row(
+                "SELECT synced, error, server_revision FROM journey_privacy WHERE part = 'mood_chart'",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+            )
+            .unwrap();
+        assert_eq!(state, (1, None, Some(5)));
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_further_conflicted_journey_choice_stays_marked_until_explicit_resolution() {
+        let fake = Fake::new();
+        let (_phone, laptop) = conflicted_journey_switch(&fake);
+        let old_operation: String = laptop
+            .db()
+            .conn
+            .query_row(
+                "SELECT sync_op_id FROM journey_privacy WHERE part = 'mood_chart'",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        laptop.set_journey_privacy("mood_chart", true).unwrap();
+        let (error, operation): (Option<String>, String) = laptop
+            .db()
+            .conn
+            .query_row(
+                "SELECT error, sync_op_id FROM journey_privacy WHERE part = 'mood_chart'",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .unwrap();
+        assert_eq!(error.as_deref(), Some("sync_conflict"));
+        assert_eq!(operation, old_operation);
+        laptop
+            .wellness()
+            .journey_keep_local_part("mood_chart")
+            .unwrap();
+        laptop.sync().unwrap();
+        assert!(
+            fake.journey_privacy
+                .lock()
+                .unwrap()
+                .clone()
+                .unwrap()
+                .mood_chart
+        );
+        assert_eq!(
+            fake.journey_revisions.lock().unwrap().get("mood_chart"),
+            Some(&5)
+        );
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn accepting_an_open_journey_server_choice_reapplies_the_privacy_consequences() {
+        let fake = Fake::new();
+        let (_phone, laptop) = conflicted_journey_switch(&fake);
+        laptop
+            .wellness()
+            .save_checkin("2026-12-22", Some(3), None, None, None, true)
+            .unwrap();
+        laptop.sync().unwrap();
+        let before: i64 = laptop
+            .db()
+            .conn
+            .query_row(
+                "SELECT revision FROM checkins WHERE day = '2026-12-22'",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        laptop
+            .wellness()
+            .journey_use_server_part("mood_chart")
+            .unwrap();
+        let after: i64 = laptop
+            .db()
+            .conn
+            .query_row(
+                "SELECT revision FROM checkins WHERE day = '2026-12-22'",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert!(
+            after > before,
+            "opening the mood chart must requeue its check-in state"
+        );
+    }
+
+    #[cfg(feature = "journal")]
     #[test]
     #[allow(clippy::too_many_lines)] // one end-to-end narrative across all four switches
     fn journey_switches_gate_what_mira_may_read_and_the_count_follows() {

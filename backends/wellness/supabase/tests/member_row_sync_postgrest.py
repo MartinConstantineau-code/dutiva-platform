@@ -4536,6 +4536,73 @@ create trigger test_tombstone_sync_pause
                         )
                         + f" state={journey_conflict_state}"
                     )
+
+                    use_journey = run_core_example(
+                        delta_db, "journey-use-server", gateway_port, "mood_chart"
+                    )
+                    if use_journey.get("allowed") is not True:
+                        raise RuntimeError(
+                            "journey use-server reconciliation did not accept the authoritative choice: "
+                            f"{use_journey!r}"
+                        )
+                    pull_core_journey(delta_db, gateway_port)
+
+                    run_core_example(
+                        gamma_db, "journey-sync-set", gateway_port, "milestones", "false"
+                    )
+                    run_core_example(
+                        gamma_db, "journey-sync-set", gateway_port, "milestones", "true"
+                    )
+                    pull_core_journey(delta_db, gateway_port)
+                    run_core_example(
+                        gamma_db, "journey-sync-set", gateway_port, "milestones", "false"
+                    )
+                    run_core_example(
+                        gamma_db, "journey-sync-set", gateway_port, "milestones", "true"
+                    )
+                    run_core_example(
+                        delta_db, "journey-set", gateway_port, "milestones", "false"
+                    )
+                    pull_core_journey(delta_db, gateway_port)
+                    keep_journey = run_core_example(
+                        delta_db, "journey-keep-local", gateway_port, "milestones"
+                    )
+                    if keep_journey.get("allowed") is not False:
+                        raise RuntimeError(
+                            "journey keep-local reconciliation did not preserve the local choice: "
+                            f"{keep_journey!r}"
+                        )
+                    pull_core_journey(delta_db, gateway_port)
+                    journey_resolution_state = psql_scalar(
+                        pg_port,
+                        "select (select journey_mood_chart::int from public.portal_members "
+                        f"where user_id = '{CORE_USER_ID}') || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and row_id = 'journey:mood_chart') || '|' || "
+                        "(select journey_milestones::int from public.portal_members "
+                        f"where user_id = '{CORE_USER_ID}') || '|' || "
+                        "(select count(*) from public.portal_member_sync_operations "
+                        f"where user_id = '{CORE_USER_ID}' and row_id = 'journey:milestones')",
+                    )
+                    if journey_resolution_state != "1|4|0|5":
+                        raise RuntimeError(
+                            "journey conflict-resolution reconciliation failed: "
+                            f"{journey_resolution_state}"
+                        )
+                    print(
+                        "wellness core journey consent conflict-resolution probe: "
+                        + json.dumps(
+                            {
+                                "keep_local_allowed": False,
+                                "keep_local_part": "milestones",
+                                "use_server_allowed": True,
+                                "use_server_part": "mood_chart",
+                                "use_server_without_network_mutation": True,
+                            },
+                            sort_keys=True,
+                        )
+                        + f" state={journey_resolution_state}"
+                    )
             finally:
                 gateway.shutdown()
                 gateway.server_close()
@@ -4547,7 +4614,7 @@ create trigger test_tombstone_sync_pause
                 "race, conditional journal, record, guide, habit, habit-tick, check-in and journey-consent write evidence, "
                 "clock-skew evidence, the real public Wellness core upsert/delete round trip, "
                 "and multi-device convergence. It also proves same-row conflict preservation for journal, record, guide, habit, habit-tick, check-in and journey-consent rows, "
-                "plus explicit journal, record and guide conflict-resolution reconciliation "
+                "plus explicit journal, record, guide and journey-consent conflict-resolution reconciliation "
                 "and exact public record and guide conflict visibility"
             )
         finally:

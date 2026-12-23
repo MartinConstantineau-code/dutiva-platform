@@ -309,6 +309,16 @@ impl WellnessCoreRef<'_> {
     }
 
     #[cfg(feature = "journal")]
+    pub(crate) fn journey_use_server_part(&self, part: &str) -> Result<()> {
+        self.core.journey_use_server_part(part)
+    }
+
+    #[cfg(feature = "journal")]
+    pub(crate) fn journey_keep_local_part(&self, part: &str) -> Result<()> {
+        self.core.journey_keep_local_part(part)
+    }
+
+    #[cfg(feature = "journal")]
     pub(crate) fn cloud_ai_consent(&self) -> Result<bool> {
         self.core.cloud_ai_consent()
     }

@@ -248,6 +248,9 @@ impl ServerJourneyPrivacy {
 
 /// One queued journey-consent admission.
 #[cfg(feature = "journal")]
+type JourneyCopyRow = (Option<String>, i64, Option<i64>, Option<i64>);
+type JourneyCopyStateRow = (Option<String>, i64, Option<i64>, Option<i64>, i64);
+
 pub(crate) struct QueuedJourneyPrivacy {
     /// The switch (`mood_chart`, `milestones`, `journal`, or `patterns`).
     pub part: String,
@@ -307,7 +310,11 @@ impl Store {
             "INSERT INTO journey_privacy (part, allowed, synced, revision, sync_op_id)
              VALUES (?1, ?2, 0, 1, ?3)
              ON CONFLICT (part) DO UPDATE SET allowed = excluded.allowed, synced = 0,
-               revision = revision + 1, error = NULL, sync_op_id = excluded.sync_op_id",
+               revision = revision + 1,
+               error = CASE WHEN journey_privacy.error IN ('sync_conflict', 'key_conflict')
+                            THEN journey_privacy.error ELSE NULL END,
+               sync_op_id = CASE WHEN journey_privacy.error IN ('sync_conflict', 'key_conflict')
+                                 THEN journey_privacy.sync_op_id ELSE excluded.sync_op_id END",
             params![part, i64::from(allowed), operation_id],
         )?;
         Ok(())
@@ -365,7 +372,10 @@ impl Store {
         self.conn.execute(
             "UPDATE journey_privacy SET
                synced = CASE WHEN ?3 IS NULL AND revision = ?2 THEN 1 ELSE synced END,
-               error = CASE WHEN revision = ?2 THEN ?3 ELSE error END
+               error = CASE WHEN revision = ?2 THEN ?3 ELSE error END,
+               server_copy_read = CASE WHEN ?3 IS NULL AND revision = ?2 THEN 0 ELSE server_copy_read END,
+               server_copy_allowed = CASE WHEN ?3 IS NULL AND revision = ?2 THEN NULL ELSE server_copy_allowed END,
+               server_copy_revision = CASE WHEN ?3 IS NULL AND revision = ?2 THEN NULL ELSE server_copy_revision END
              WHERE part = ?1",
             params![part, revision, error],
         )?;
@@ -383,6 +393,91 @@ impl Store {
         Ok(())
     }
 
+    /// Keeps the authoritative server choice beside a conflicted local one.
+    pub(crate) fn capture_journey_server_copies(
+        &self,
+        server: &ServerJourneyPrivacy,
+    ) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        for part in JOURNEY_PARTS {
+            tx.execute(
+                "UPDATE journey_privacy SET server_copy_read = 1,
+                   server_copy_allowed = ?2, server_copy_revision = ?3
+                 WHERE part = ?1 AND error IN ('sync_conflict', 'key_conflict')",
+                params![part, i64::from(server.allowed(part)), server.revision(part)],
+            )?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Accepts the authoritative choice last read after a compare-write conflict.
+    /// Returns whether a conflicted part was reconciled.
+    pub(crate) fn journey_use_server_part(&self, part: &str) -> Result<Option<bool>> {
+        let current: Option<JourneyCopyRow> = self
+            .conn
+            .query_row(
+                "SELECT error, server_copy_read, server_copy_allowed, server_copy_revision
+                 FROM journey_privacy WHERE part = ?1",
+                [part],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+            )
+            .optional()?;
+        let Some((error, copy_read, copy_allowed, copy_revision)) = current else {
+            return Ok(None);
+        };
+        if !matches!(error.as_deref(), Some("sync_conflict" | "key_conflict"))
+            || copy_read != 1
+            || copy_allowed.is_none()
+        {
+            return Ok(None);
+        }
+        self.conn.execute(
+            "UPDATE journey_privacy SET allowed = ?2, synced = 1, revision = 0,
+               error = NULL, sync_op_id = NULL, server_revision = ?3,
+               server_copy_read = 0, server_copy_allowed = NULL, server_copy_revision = NULL
+             WHERE part = ?1",
+            params![part, copy_allowed, copy_revision],
+        )?;
+        Ok(copy_allowed.map(|allowed| allowed == 1))
+    }
+
+    /// Reapplies the conflicted local choice over the authoritative revision last read.
+    /// Returns whether a conflicted part was rebased.
+    pub(crate) fn journey_keep_local_part(&self, part: &str) -> Result<bool> {
+        let current: Option<JourneyCopyStateRow> = self
+            .conn
+            .query_row(
+                "SELECT error, server_copy_read, server_copy_allowed, server_copy_revision, revision
+                 FROM journey_privacy WHERE part = ?1",
+                [part],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
+            )
+            .optional()?;
+        let Some((error, copy_read, copy_allowed, copy_revision, revision)) = current else {
+            return Ok(false);
+        };
+        if !matches!(error.as_deref(), Some("sync_conflict" | "key_conflict"))
+            || copy_read != 1
+            || copy_allowed.is_none()
+        {
+            return Ok(false);
+        }
+        self.conn.execute(
+            "UPDATE journey_privacy SET revision = ?2, error = NULL,
+               server_revision = ?3, sync_op_id = ?4,
+               server_copy_read = 0, server_copy_allowed = NULL, server_copy_revision = NULL
+             WHERE part = ?1",
+            params![
+                part,
+                revision + 1,
+                copy_revision,
+                Uuid::new_v4().to_string()
+            ],
+        )?;
+        Ok(true)
+    }
+
     /// Applies authoritative server state to a clean part without turning the
     /// pull into a new outgoing mutation.
     pub(crate) fn journey_part_applied(
@@ -395,7 +490,8 @@ impl Store {
             "INSERT INTO journey_privacy (part, allowed, synced, revision, server_revision)
              VALUES (?1, ?2, 1, 0, ?3)
              ON CONFLICT (part) DO UPDATE SET allowed = excluded.allowed,
-               synced = 1, error = NULL, server_revision = excluded.server_revision",
+               synced = 1, error = NULL, server_revision = excluded.server_revision,
+               server_copy_read = 0, server_copy_allowed = NULL, server_copy_revision = NULL",
             params![part, i64::from(allowed), server_revision],
         )?;
         Ok(())
@@ -562,6 +658,7 @@ impl Core {
             other => other?,
         };
         if let Some(server) = server {
+            self.db().capture_journey_server_copies(&server)?;
             for part in JOURNEY_PARTS {
                 let (clean, current, server_allowed, server_revision) = {
                     let db = self.db();
@@ -641,33 +738,8 @@ impl Core {
         self.db().journey_privacy()
     }
 
-    /// Opens or closes one part of the journey to Mira. Closing a part
-    /// withdraws its items with the next sync — check-ins and journal
-    /// pages from Mira's index, record events from the column she reads,
-    /// pattern memories by withdrawing their consent — while the
-    /// member's per-entry choice stays as they set it, so opening the
-    /// part again shares those items again. The one exception is
-    /// patterns: consent is a timestamp, so what closing withdrew is
-    /// remembered and opening restores those memories, and only those;
-    /// a pattern confirmed while patterns are closed never gains
-    /// consent, and a memory forgotten or no longer a pattern stays
-    /// withdrawn. Closing an already-closed part (or opening an
-    /// already-open one) does nothing.
-    ///
-    /// # Errors
-    /// [`CoreError::InvalidCheckin`] for an unknown part, or a product
-    /// without them; any store failure.
     #[cfg(feature = "journal")]
-    pub(crate) fn set_journey_privacy(&self, part: &str, allowed: bool) -> Result<()> {
-        wellness(self)?;
-        if !JOURNEY_PARTS.contains(&part) {
-            return Err(CoreError::InvalidCheckin);
-        }
-        let db = self.db();
-        if db.journey_allowed(part)? == allowed {
-            return Ok(());
-        }
-        db.set_journey_gate(part, allowed)?;
+    fn journey_privacy_side_effects(db: &Store, part: &str, allowed: bool) -> Result<()> {
         match part {
             "mood_chart" => {
                 // Every check-in Mira may read goes out again: the next
@@ -751,6 +823,81 @@ impl Core {
             _ => unreachable!("JOURNEY_PARTS holds only these four"),
         }
         Ok(())
+    }
+
+    /// Opens or closes one part of the journey to Mira. Closing a part
+    /// withdraws its items with the next sync — check-ins and journal
+    /// pages from Mira's index, record events from the column she reads,
+    /// pattern memories by withdrawing their consent — while the
+    /// member's per-entry choice stays as they set it, so opening the
+    /// part again shares those items again. The one exception is
+    /// patterns: consent is a timestamp, so what closing withdrew is
+    /// remembered and opening restores those memories, and only those;
+    /// a pattern confirmed while patterns are closed never gains
+    /// consent, and a memory forgotten or no longer a pattern stays
+    /// withdrawn. Closing an already-closed part (or opening an
+    /// already-open one) does nothing.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] for an unknown part, or a product
+    /// without them; any store failure.
+    #[cfg(feature = "journal")]
+    pub(crate) fn set_journey_privacy(&self, part: &str, allowed: bool) -> Result<()> {
+        wellness(self)?;
+        if !JOURNEY_PARTS.contains(&part) {
+            return Err(CoreError::InvalidCheckin);
+        }
+        let db = self.db();
+        if db.journey_allowed(part)? == allowed {
+            return Ok(());
+        }
+        db.set_journey_gate(part, allowed)?;
+        Self::journey_privacy_side_effects(&db, part, allowed)?;
+        Ok(())
+    }
+
+    /// Accepts the authoritative journey-consent choice last read after a
+    /// compare-write conflict. This reconciliation is device-local; the
+    /// privacy consequences of that choice are applied by the same rules as
+    /// an explicit local switch.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] when the part is unknown, missing, not
+    /// conflicted, or no post-refusal pull has read the server state.
+    #[cfg(feature = "journal")]
+    pub(crate) fn journey_use_server_part(&self, part: &str) -> Result<()> {
+        wellness(self)?;
+        if !JOURNEY_PARTS.contains(&part) {
+            return Err(CoreError::InvalidCheckin);
+        }
+        let db = self.db();
+        let before = db.journey_allowed(part)?;
+        let Some(server_allowed) = db.journey_use_server_part(part)? else {
+            return Err(CoreError::InvalidCheckin);
+        };
+        if before != server_allowed {
+            Self::journey_privacy_side_effects(&db, part, server_allowed)?;
+        }
+        Ok(())
+    }
+
+    /// Deliberately reapplies the conflicted local journey-consent choice over
+    /// the authoritative revision last read, as a new operation.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] under the same conditions as
+    /// [`Core::journey_use_server_part`].
+    #[cfg(feature = "journal")]
+    pub(crate) fn journey_keep_local_part(&self, part: &str) -> Result<()> {
+        wellness(self)?;
+        if !JOURNEY_PARTS.contains(&part) {
+            return Err(CoreError::InvalidCheckin);
+        }
+        if self.db().journey_keep_local_part(part)? {
+            Ok(())
+        } else {
+            Err(CoreError::InvalidCheckin)
+        }
     }
 
     /// Stops Mira reading every page, record item and check-in at once;

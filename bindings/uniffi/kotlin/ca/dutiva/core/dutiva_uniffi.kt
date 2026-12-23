@@ -2685,7 +2685,11 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_journal_use_server_row(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_journey_keep_local_part(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_journey_privacy(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_journey_use_server_part(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_keep_carried(
     ): Int
@@ -4965,8 +4969,12 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_journal_use_server_row(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_journey_keep_local_part(`ptr`: Long,`part`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_journey_privacy(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_journey_use_server_part(`ptr`: Long,`part`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_keep_carried(`ptr`: Long,`text`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,`deviceOnly`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_keep_mira_exercise(`ptr`: Long,`messageId`: RustBuffer.ByValue,`index`: Int,uniffi_out_err: UniffiRustCallStatus, 
@@ -8337,7 +8345,13 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_journal_use_server_row() and 0xFFFF) != 23127) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_journey_keep_local_part() and 0xFFFF) != 560) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_journey_privacy() and 0xFFFF) != 57162) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_journey_use_server_part() and 0xFFFF) != 17605) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_keep_carried() and 0xFFFF) != 37503) {
@@ -34211,6 +34225,14 @@ public interface WellnessCoreInterface {
     fun `journalUseServerRow`(`id`: kotlin.String)
     
     /**
+     * Reapplies the conflicted local journey-consent choice over the authoritative revision last read.
+     *
+     * # Errors
+     * `InvalidCheckin` under the same conditions as `journey_use_server_part`.
+     */
+    fun `journeyKeepLocalPart`(`part`: kotlin.String)
+
+    /**
      * Which parts of the journey Mira may read (S7).
      *
      * # Errors
@@ -34218,6 +34240,15 @@ public interface WellnessCoreInterface {
      */
     fun `journeyPrivacy`(): JourneyPrivacy
     
+    /**
+     * Accepts the authoritative journey-consent choice last read after a conflict.
+     * Device-local reconciliation; its privacy consequences follow the same rules as a switch.
+     *
+     * # Errors
+     * `InvalidCheckin` when the part is unknown, missing, not conflicted, or unread.
+     */
+    fun `journeyUseServerPart`(`part`: kotlin.String)
+
     /**
      * Keeps what the member carried in: `imported`, no assistant consent.
      *
@@ -36967,6 +36998,26 @@ open class WellnessCore: Disposable, AutoCloseable, WellnessCoreInterface
 
     
     /**
+     * Reapplies the conflicted local journey-consent choice over the authoritative revision last read.
+     *
+     * # Errors
+     * `InvalidCheckin` under the same conditions as `journey_use_server_part`.
+     */
+    @Throws(DutivaException::class)override fun `journeyKeepLocalPart`(`part`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_wellnesscore_journey_keep_local_part(
+        it,
+
+        FfiConverterString.lower(`part`),_status)
+}
+    }
+
+
+
+
+    /**
      * Which parts of the journey Mira may read (S7).
      *
      * # Errors
@@ -36986,6 +37037,27 @@ open class WellnessCore: Disposable, AutoCloseable, WellnessCoreInterface
     
 
     
+    /**
+     * Accepts the authoritative journey-consent choice last read after a conflict.
+     * Device-local reconciliation; its privacy consequences follow the same rules as a switch.
+     *
+     * # Errors
+     * `InvalidCheckin` when the part is unknown, missing, not conflicted, or unread.
+     */
+    @Throws(DutivaException::class)override fun `journeyUseServerPart`(`part`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_wellnesscore_journey_use_server_part(
+        it,
+
+        FfiConverterString.lower(`part`),_status)
+}
+    }
+
+
+
+
     /**
      * Keeps what the member carried in: `imported`, no assistant consent.
      *

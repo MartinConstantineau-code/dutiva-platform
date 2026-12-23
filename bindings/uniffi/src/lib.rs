@@ -18304,6 +18304,23 @@ impl WellnessCore {
         Ok(self.0.set_journey_privacy(&part, allowed)?)
     }
 
+    /// Accepts the authoritative journey-consent choice last read after a conflict.
+    /// Device-local reconciliation; its privacy consequences follow the same rules as a switch.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` when the part is unknown, missing, not conflicted, or unread.
+    pub fn journey_use_server_part(&self, part: String) -> Result<()> {
+        Ok(self.0.journey_use_server_part(&part)?)
+    }
+
+    /// Reapplies the conflicted local journey-consent choice over the authoritative revision last read.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` under the same conditions as `journey_use_server_part`.
+    pub fn journey_keep_local_part(&self, part: String) -> Result<()> {
+        Ok(self.0.journey_keep_local_part(&part)?)
+    }
+
     /// Whether Mira may use services outside Canada (online).
     ///
     /// # Errors

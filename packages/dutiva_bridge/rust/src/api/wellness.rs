@@ -2815,6 +2815,16 @@ impl WellnessCore {
     pub fn set_journey_privacy(&self, part: String, allowed: bool) -> Result<(), Failure> {
         Ok(self.0.set_journey_privacy(&part, allowed)?)
     }
+    /// Accepts the authoritative journey-consent choice last read after a conflict.
+    #[cfg(feature = "wellness")]
+    pub fn journey_use_server_part(&self, part: String) -> Result<(), Failure> {
+        Ok(self.0.journey_use_server_part(&part)?)
+    }
+    /// Reapplies the conflicted local journey-consent choice as a new operation.
+    #[cfg(feature = "wellness")]
+    pub fn journey_keep_local_part(&self, part: String) -> Result<(), Failure> {
+        Ok(self.0.journey_keep_local_part(&part)?)
+    }
     /// Whether Mira may use services outside Canada (online).
     #[cfg(feature = "wellness")]
     pub fn cloud_ai_consent(&self) -> Result<bool, Failure> {

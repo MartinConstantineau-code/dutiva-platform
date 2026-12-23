@@ -691,7 +691,16 @@ pre-conditional legacy receipt, while changing only the base on a new
 conditional receipt remains `key_conflict`. A refused choice stays held
 locally and is not overwritten or silently rebased. Clean parts apply
 the server's state locally so every device and Mira's server-side
-context enforce the same consent. Legacy direct member-row writes still
+context enforce the same consent. A post-refusal pull also keeps the
+authoritative server choice in device-local shadow columns for the
+conflicted part. That shadow is never a second switch and is never written
+back implicitly. `journey_use_server_part` accepts it without a network
+mutation; because the effective consent changes, the same indexing,
+withdrawal or sharing consequences run as for an explicit switch.
+`journey_keep_local_part` deliberately rebases the conflicted local choice
+over the exact authoritative revision last read with a new operation UUID.
+Further changes to a still-conflicted part stay marked rather than silently
+repairing the base. Legacy direct member-row writes still
 maintain the per-part synchronization state during client cutover, but
 they cannot supply bases and therefore cannot provide compare-write
 safety.

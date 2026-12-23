@@ -1162,6 +1162,11 @@ delegate! {
     pub fn stop_sharing_everything(&self) -> Result<u32>;
     pub fn journey_privacy(&self) -> Result<JourneyPrivacy>;
     pub fn set_journey_privacy(&self, part: &str, allowed: bool) -> Result<()>;
+    /// Accepts the authoritative journey-consent choice last read after a compare-write conflict.
+    /// Device-local reconciliation; its privacy consequences follow the same rules as a switch.
+    pub fn journey_use_server_part(&self, part: &str) -> Result<()>;
+    /// Reapplies the conflicted local journey-consent choice over the authoritative revision last read.
+    pub fn journey_keep_local_part(&self, part: &str) -> Result<()>;
     pub fn cloud_ai_consent(&self) -> Result<bool>;
     pub fn set_cloud_ai_consent(&self, on: bool) -> Result<()>;
     /// Makes what review let through findable by Mira, as the web's desk

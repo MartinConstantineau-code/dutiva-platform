@@ -342,8 +342,14 @@ abstract class WellnessCore implements RustOpaqueInterface {
   /// Accepts the authoritative journal copy last read for a conflicted entry.
   Future<void> journalUseServerRow({required String id});
 
+  /// Reapplies the conflicted local journey-consent choice as a new operation.
+  Future<void> journeyKeepLocalPart({required String part_});
+
   /// Which parts of the journey Mira may read (S7).
   Future<JourneyPrivacy> journeyPrivacy();
+
+  /// Accepts the authoritative journey-consent choice last read after a conflict.
+  Future<void> journeyUseServerPart({required String part_});
 
   /// Keeps what the member carried in: `imported`, no assistant consent.
   Future<String> keepCarried({

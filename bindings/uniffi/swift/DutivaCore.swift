@@ -19437,6 +19437,14 @@ public protocol WellnessCoreProtocol: AnyObject, Sendable {
     func journalUseServerRow(id: String) throws 
     
     /**
+     * Reapplies the conflicted local journey-consent choice over the authoritative revision last read.
+     *
+     * # Errors
+     * `InvalidCheckin` under the same conditions as `journey_use_server_part`.
+     */
+    func journeyKeepLocalPart(part: String) throws
+
+    /**
      * Which parts of the journey Mira may read (S7).
      *
      * # Errors
@@ -19444,6 +19452,15 @@ public protocol WellnessCoreProtocol: AnyObject, Sendable {
      */
     func journeyPrivacy() throws  -> JourneyPrivacy
     
+    /**
+     * Accepts the authoritative journey-consent choice last read after a conflict.
+     * Device-local reconciliation; its privacy consequences follow the same rules as a switch.
+     *
+     * # Errors
+     * `InvalidCheckin` when the part is unknown, missing, not conflicted, or unread.
+     */
+    func journeyUseServerPart(part: String) throws
+
     /**
      * Keeps what the member carried in: `imported`, no assistant consent.
      *
@@ -21789,6 +21806,21 @@ open func journalUseServerRow(id: String)throws   {try rustCallWithError(FfiConv
 }
     
     /**
+     * Reapplies the conflicted local journey-consent choice over the authoritative revision last read.
+     *
+     * # Errors
+     * `InvalidCheckin` under the same conditions as `journey_use_server_part`.
+     */
+open func journeyKeepLocalPart(part: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_wellnesscore_journey_keep_local_part(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(part),uniffiCallStatus
+    )
+}
+}
+
+    /**
      * Which parts of the journey Mira may read (S7).
      *
      * # Errors
@@ -21803,6 +21835,22 @@ open func journeyPrivacy()throws  -> JourneyPrivacy  {
 })
 }
     
+    /**
+     * Accepts the authoritative journey-consent choice last read after a conflict.
+     * Device-local reconciliation; its privacy consequences follow the same rules as a switch.
+     *
+     * # Errors
+     * `InvalidCheckin` when the part is unknown, missing, not conflicted, or unread.
+     */
+open func journeyUseServerPart(part: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_wellnesscore_journey_use_server_part(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(part),uniffiCallStatus
+    )
+}
+}
+
     /**
      * Keeps what the member carried in: `imported`, no assistant consent.
      *
@@ -84481,7 +84529,13 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_journal_use_server_row() != 23127) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_journey_keep_local_part() != 560) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_journey_privacy() != 57162) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_journey_use_server_part() != 17605) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_keep_carried() != 37503) {

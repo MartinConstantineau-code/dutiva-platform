@@ -716,6 +716,34 @@ fn journey_write_mode(
     Ok(())
 }
 
+fn journey_resolution_mode(
+    core: &WellnessCore,
+    mode: &str,
+    part: &str,
+) -> Result<(), Box<dyn Error>> {
+    match mode {
+        "journey-use-server" => core.journey_use_server_part(part)?,
+        "journey-keep-local" => core.journey_keep_local_part(part)?,
+        _ => return Err(format!("unknown journey resolution mode {mode}").into()),
+    }
+    let journey = core.journey_privacy()?;
+    let allowed = match part {
+        "mood_chart" => journey.mood_chart,
+        "milestones" => journey.milestones,
+        "journal" => journey.journal,
+        "patterns" => journey.patterns,
+        _ => return Err(format!("unknown journey part {part}").into()),
+    };
+    println!(
+        "{}",
+        serde_json::json!({
+            "resolved_journey_part": part,
+            "allowed": allowed,
+        })
+    );
+    Ok(())
+}
+
 fn record_mode(
     core: &WellnessCore,
     email: &str,
@@ -850,6 +878,10 @@ fn main() -> Result<(), Box<dyn Error>> {
             let part = args.next().ok_or("journey part missing")?;
             let allowed = args.next().ok_or("journey value missing")? == "true";
             journey_write_mode(&core, &email, &part, allowed, true)?;
+        }
+        "journey-use-server" | "journey-keep-local" => {
+            let part = args.next().ok_or("journey part missing")?;
+            journey_resolution_mode(&core, &mode, &part)?;
         }
         "journal-use-server" | "journal-keep-local" => {
             journal_resolution_mode(&core, &mode, &mut args)?;
