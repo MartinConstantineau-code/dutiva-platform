@@ -145,7 +145,7 @@ the crate carries no domain rules and no binding-generator dependency.
 | `days.rs` | `habits` (with `sync`) | Today's glance (the last seven days: check-ins, habits kept, mood and energy averages in tenths, this month's low-battery days) and "Your days" (earlier days with a check-in, a habit kept or a journal entry, and today for its entries, each entry on its captured member-local day), from the device. |
 | `member_zone.rs` | `journal`, `trades` or `mira` | The device's IANA time zone and calendar conversions through `jiff`: today's member-local day for a new journal page, historical conversion of a legacy journal instant when no captured day exists, the zone Wellness carries with Mira context calls, and correct DST-aware year boundaries and fill years for Invest's realized-gains export. |
 | `journal.rs` | `journal` (with `habits`, `mira`) | Its exact-shape Sunday-letter record is re-exported from `dutiva-types`. Wellness's journal (private pages, each shared with Mira only when the member says, indexed or withdrawn through `portal-embed` with the next push; every waiting revision carries a durable sync-operation UUID for server admission) and the Sunday letter (one per ISO week, written by Mira on the server on a Sunday). Store migrations 8 and 51. See [The journal, the letter and Your record](#the-journal-the-letter-and-your-record). |
-| `account.rs` | `journal` | Your data: how many pages and record items Mira may read and stopping it all at once (on the device, withdrawn with the next sync), the journey master-consent switches synced under durable operation UUIDs, consent to services outside Canada (`cloud_ai_consent_at`, online), a copy of everything the member owns (the web's export plan, filtered by owner and read page by page past the server's 1,000-row ceiling, plus device-only memories, the device's own copy of their records, `on_this_device`, and whether the last sync went through), and erasing the account through `portal-account`. See [Your data](#your-data). |
+| `account.rs` | `journal` | Your data: how many pages and record items Mira may read and stopping it all at once (on the device, withdrawn with the next sync), the journey master-consent switches synced under durable operation UUIDs, consent to services outside Canada (`cloud_ai_consent_at`, online), a copy of everything the member owns (the web's export plan, filtered by owner and read in complete deterministic keyset pages past any server row ceiling, plus device-only memories, the device's own copy of their records, `on_this_device`, and whether the last sync went through), and erasing the account through `portal-account`. See [Your data](#your-data). |
 | `record.rs` | `journal` | Your record: conditions, medications, providers, treatments and events, each with its own switch for Mira; saved on the device, synced with a durable operation UUID, listed whole in the provider notes. Store migrations 8 and 52. |
 | `reminders.rs` | `reminders` (with `journal`) | Reminders: the member's rhythm for one quiet daily push, as the web has it (`portal_notification_prefs`: check-in and habits switches, an `HH:MM` time, a weekday bitmask, a quiet week), where to reach a browser (`portal_push_subscriptions`: an `https` endpoint and its two keys), and where to reach a native device (`portal_device_tokens`: an `apns` or `fcm` token). The push carries no words; `portal-notify` sends only when something is still open. Online only; a malformed value is refused as `Rejected("invalid_reminder")` before anything is sent. |
 
@@ -390,7 +390,7 @@ Every app and both adapters hold one core object per product per device. Library
 | `journey_keep_local_part(part)` | Deliberately reapplies the conflicted local journey-consent choice over the authoritative revision last read, as a new operation. | `InvalidCheckin` (unknown, missing, not conflicted, or server state unread) |
 | `cloud_ai_consent()` | Whether Mira may use services outside Canada (`portal_members.cloud_ai_consent_at`); off by default. | `InvalidCheckin`, the online errors |
 | `set_cloud_ai_consent(on)` | Gives or takes back that consent (a time, or none). | `InvalidCheckin`, the online errors |
-| `export_data()` | Invest: syncs, then every table the web's export reads plus the member-owned rows it misses (`invest_check_answers`, `invest_thesis_events`, `invest_chat_attachments`' records, `invest_calls`, `invest_call_scores`, `invest_idea_themes`, `profiles`, `invest_access`, `invest_sync_tombstones`, `ai_usage_claims` and `ai_telemetry_events`), each by `user_id` and paged as below, and the money check-ins kept only on this device. Wellness: syncs, then a copy of everything the member owns as one JSON document: each table of the web's export plan, filtered by its owner column and read 1,000 rows at a time in a deterministic order (`id` where the table has one, its owner-scoped key otherwise; a table the server lacks is empty), the device-only memories, the device's own copy of the member's records (`on_this_device`: check-ins, journal, record, habits, guide, letters, privacy switches and conversations with their own model; a blob as its size only), the only copy when they keep their words on this device, and `sync` (`complete`, or `incomplete:` and why). | `InvalidCheckin`, the online errors |
+| `export_data()` | Invest: syncs, then every table the web's export reads plus the member-owned rows it misses (`invest_check_answers`, `invest_thesis_events`, `invest_chat_attachments`' records, `invest_calls`, `invest_call_scores`, `invest_idea_themes`, `profiles`, `invest_access`, `invest_sync_tombstones`, `ai_usage_claims` and `ai_telemetry_events`), each by `user_id` and paged as below, and the money check-ins kept only on this device. Wellness: syncs, then a copy of everything the member owns as one JSON document: each table of the web's export plan, filtered by its owner column and read in complete keyset pages (`id` where the table has one, its owner-scoped key otherwise; only an empty page ends the read, so a lower server row cap cannot truncate the copy; a table the server lacks is empty), the device-only memories, the device's own copy of the member's records (`on_this_device`: check-ins, journal, record, habits, guide, letters, privacy switches and conversations with their own model; a blob as its size only), the only copy when they keep their words on this device, and `sync` (`complete`, or `incomplete:` and why). | `InvalidCheckin`, the online errors |
 | `voice_caps()` | What Wellness's speech service can do (`portal-voice`, `status`): to text, and legacy plain-audio text-to-speech (feature `voice`). Exact generated speech is reported separately through `voice_server_voice`. | the online errors |
 | `transcribe(pcm, sample_rate, lang)` | One phrase of 16-bit mono PCM (8 to 48 kHz, 60 s at most) to text through `portal-voice`, sent as WAV; nothing is stored. | `InvalidMessage`, `Server("voice_not_configured")`, the online errors |
 | `own_voice()` | The member's own speech provider (ADR-0014), if one is kept: its address and host, whether a key is kept (never the key), the models, the voice's name and the two switches. | `InvalidMessage` |
@@ -834,9 +834,11 @@ Consent to services outside Canada is online only, read and written on
 `portal_members`, and the app never guesses it: unread, the switch
 waits. The copy follows the web's `EXPORT_PLAN` table by table, filtering
 each by its owner column(s) rather than trusting row-level security (read
-policies also return other members' published posts). It syncs first, so
-what was saved here is in it, and adds the memories kept on this device
-only. Erasing is the server's; the device forgets only after it worked.
+policies also return other members' published posts). Every multi-row table
+is read through deterministic keyset pages; an empty page is the only completion proof, and malformed or duplicated cursor evidence fails the copy rather than silently truncating it. Composite cursor values inside PostgREST `or`/`and` logic trees are quoted with ordinary single percent-encoding in the quotes: unquoted punctuation becomes logic syntax, while double encoding leaves typed values encoded instead of casting them.
+It syncs first, so what was saved here is in it, and adds the memories kept
+on this device only. Erasing is the server's; the device forgets only after
+it worked.
 
 ## Gentle checks
 
@@ -1395,13 +1397,13 @@ logs it.
 ## Headlines
 
 `news.rs` is phase 7 of the native Invest plan
-([plan](../plans/invest-native.md)). Each Invest sync, after the
-trades (the watchlist says what to ask for), reads up to 100 headlines
-from the shared `invest_market_news` for the symbols held and watched
-plus the general rows (`symbol = ''`, asked as `or(eq,in)` because
-PostgREST drops an empty member from `in()`), newest first, and the
-holder's muted sources, through `Remote::fetch_news` (migration 21).
-Muted sources are read in complete ascending `(created_at, source)` keyset pages because one response can be capped. Sign-out wipes them.
+([plan](../plans/invest-native.md)). Each Invest sync, after the trades
+(the watchlist says what to ask for), reads the shared `invest_market_news`
+through `Remote::fetch_news`.
+The core posts the held/watched symbol scope to the server-side `invest_market_news_latest` read (migration 0071) and keeps up to 100 headlines for those symbols plus the general rows (`symbol = ''`), newest first with the id breaking equal-time ties.
+The scope goes in the RPC body rather than an `in(...)` request URL because a large scope otherwise makes the request line itself fail.
+Muted sources are read in complete ascending `(created_at, source)` keyset pages because one response can be capped.
+Sign-out wipes them.
 
 Every rule that shapes a list is the web's, ported from the Invest
 repo's `src/data/newsDedupe.ts` and `listNews`, and lives here: a
@@ -1665,7 +1667,9 @@ Internally, Press's crate-private implementation context borrows the shared
 core but exposes only the shared store, session/model and organization
 assistant-ceiling services and Press's remote; it never dereferences to the
 whole core. A sync pushes the queued rows, then pulls each uncapped kind
-past PostgREST's 1,000-row answer ceiling in keyset pages ordered by id.
+past PostgREST's answer ceiling in keyset pages ordered by id; only an
+empty page ends the read, and malformed or duplicated key evidence fails
+closed rather than caching a partial desk.
 
 | Call | What it does | Fails with |
 | ---- | ------------ | ---------- |

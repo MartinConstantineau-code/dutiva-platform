@@ -350,13 +350,13 @@ impl Supabase {
                     return Err(CoreError::Server("bad_response".into()));
                 }
                 path.push_str("&or=(created_at.gt.");
-                path.push_str(&query_value(created_at));
+                path.push_str(&logic_query_value(created_at));
                 path.push_str(",and(created_at.eq.");
-                path.push_str(&query_value(created_at));
+                path.push_str(&logic_query_value(created_at));
                 path.push(',');
                 path.push_str(tie_key);
                 path.push_str(".gt.");
-                path.push_str(&query_value(tie));
+                path.push_str(&logic_query_value(tie));
                 path.push_str("))");
             }
             let page: Vec<Value> = self.get(&path, token)?;
@@ -2096,27 +2096,22 @@ impl Remote for Supabase {
         symbols: &[String],
     ) -> Result<crate::news::ServerNews> {
         use crate::news::{HEADLINES_KEPT, ServerNews};
-        // General rows carry symbol '': PostgREST drops an empty member
-        // from in.(), so the scope is or(eq,in), as the web asks it.
-        let scope = if symbols.is_empty() {
-            "symbol.eq.".to_owned()
-        } else {
-            let list = symbols
-                .iter()
-                .map(|s| format!("%22{}%22", query_value(s)))
-                .collect::<Vec<_>>()
-                .join(",");
-            format!("symbol.eq.,symbol.in.({list})")
-        };
+        // A watched/held scope can be thousands of symbols. Post it to the
+        // server-side read instead of encoding it in a URL; the server then
+        // returns the one global newest-first slice the replacement cache
+        // keeps. RLS on the underlying table still applies inside the RPC.
+        let answer = self.rpc(
+            access_token,
+            "invest_market_news_latest",
+            &json!({
+                "p_symbols": symbols,
+                "p_limit": HEADLINES_KEPT,
+            }),
+        )?;
+        let headlines =
+            serde_json::from_value(answer).map_err(|_| CoreError::Server("bad_response".into()))?;
         Ok(ServerNews {
-            headlines: self.get(
-                &format!(
-                    "/rest/v1/invest_market_news?select=id,symbol,title,url,source,published_at,\
-                     via_theme,kind&or=({scope})&order=published_at.desc.nullslast\
-                     &limit={HEADLINES_KEPT}"
-                ),
-                access_token,
-            )?,
+            headlines,
             mutes: self.get_created_key_pages(
                 "/rest/v1/invest_news_source_mutes?select=source,created_at",
                 access_token,
@@ -3385,6 +3380,7 @@ impl Remote for Supabase {
         feature = "practice",
         feature = "community",
         feature = "trades",
+        feature = "news",
         feature = "hr_workspace",
         feature = "press_workspace",
         feature = "ops_workspace",
@@ -4064,6 +4060,13 @@ fn query_value(v: &str) -> String {
         .collect()
 }
 
+/// Encodes one value inside `PostgREST`'s `or`/`and` logic tree. The tree is
+/// parsed after one URL decode, so every value is quoted; its contents keep
+/// ordinary single encoding and are then decoded as data.
+fn logic_query_value(v: &str) -> String {
+    format!("%22{}%22", query_value(v))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -4169,6 +4172,23 @@ mod tests {
                     }
                 };
                 let request = String::from_utf8_lossy(&bytes[..headers_end]).into_owned();
+                let content_length = request
+                    .lines()
+                    .find_map(|line| {
+                        let (name, value) = line.split_once(':')?;
+                        name.eq_ignore_ascii_case("content-length")
+                            .then(|| value.trim().parse::<usize>().ok())
+                            .flatten()
+                    })
+                    .unwrap_or(0);
+                while bytes.len() < headers_end + content_length {
+                    let n = std::io::Read::read(&mut stream, &mut buf).unwrap();
+                    if n == 0 {
+                        break;
+                    }
+                    bytes.extend_from_slice(&buf[..n]);
+                }
+                let body = serde_json::from_slice(&bytes[headers_end..]).unwrap_or(Value::Null);
                 let raw = response.to_string();
                 write!(
                     stream,
@@ -4177,7 +4197,7 @@ mod tests {
                     raw
                 )
                 .unwrap();
-                tx.send((request, Value::Null)).unwrap();
+                tx.send((request, body)).unwrap();
             }
         });
         (url, rx)
@@ -4419,11 +4439,12 @@ mod tests {
             "{}",
             requests[1]
         );
-        let cursor = query_value(created_at);
+        let cursor = logic_query_value(created_at);
         let first_cursor =
-            format!("&or=(created_at.gt.{cursor},and(created_at.eq.{cursor},id.gt.{first}))");
-        let second_cursor =
-            format!("&or=(created_at.gt.{cursor},and(created_at.eq.{cursor},id.gt.{second}))");
+            format!("&or=(created_at.gt.{cursor},and(created_at.eq.{cursor},id.gt.%22{first}%22))");
+        let second_cursor = format!(
+            "&or=(created_at.gt.{cursor},and(created_at.eq.{cursor},id.gt.%22{second}%22))"
+        );
         assert!(requests[2].contains(&first_cursor), "{}", requests[2]);
         assert!(requests[3].contains(&second_cursor), "{}", requests[3]);
     }
@@ -4433,7 +4454,7 @@ mod tests {
     fn created_key_pages_read_every_text_keyed_row_in_creation_order() {
         let created_at = "2026-01-01T00:00:00+00:00";
         let first = json!({"source": "A source", "created_at": created_at});
-        let second = json!({"source": "B/source", "created_at": created_at});
+        let second = json!({"source": "B/source+,/", "created_at": created_at});
         let (url, rx) = serve_pages(vec![
             json!([first.clone()]),
             json!([second.clone()]),
@@ -4457,15 +4478,53 @@ mod tests {
             "{}",
             requests[0]
         );
-        let cursor = query_value(created_at);
+        let cursor = logic_query_value(created_at);
         let first_cursor = format!(
-            "&or=(created_at.gt.{cursor},and(created_at.eq.{cursor},source.gt.A%20source))"
+            "&or=(created_at.gt.{cursor},and(created_at.eq.{cursor},source.gt.%22A%20source%22))"
         );
         let second_cursor = format!(
-            "&or=(created_at.gt.{cursor},and(created_at.eq.{cursor},source.gt.B%2Fsource))"
+            "&or=(created_at.gt.{cursor},and(created_at.eq.{cursor},source.gt.%22B%2Fsource%2B%2C%2F%22))"
         );
         assert!(requests[1].contains(&first_cursor), "{}", requests[1]);
         assert!(requests[2].contains(&second_cursor), "{}", requests[2]);
+    }
+
+    #[cfg(feature = "news")]
+    #[test]
+    fn news_symbols_are_posted_to_the_server_side_latest_read() {
+        let symbols: Vec<String> = (0..6000)
+            .map(|index| format!("N{index:05}"))
+            .chain(std::iter::once("ZZZTARGET".to_owned()))
+            .collect();
+        let headline = json!({
+            "id": "ffffffff-0000-4000-8000-000000000121",
+            "symbol": "ZZZTARGET",
+            "title": "Target company announces a contract",
+            "url": "https://example.test/news/target",
+            "source": "Fixture",
+            "published_at": "2026-12-23T10:21:00+00:00",
+            "via_theme": null,
+            "kind": "event",
+        });
+        let (url, rx) = serve_pages(vec![json!([headline]), json!([])]);
+        let remote = Supabase::new(&url, "anon");
+        let news = crate::remote::Remote::fetch_news(&remote, "token", &symbols).unwrap();
+        assert_eq!(news.headlines.len(), 1);
+        assert_eq!(news.headlines[0].symbol, "ZZZTARGET");
+        let (request, body) = rx.recv_timeout(Duration::from_secs(2)).unwrap();
+        assert!(
+            request.starts_with("POST /rest/v1/rpc/invest_market_news_latest"),
+            "{request}"
+        );
+        assert!(!request.contains("invest_market_news?"), "{request}");
+        assert_eq!(body["p_limit"], json!(100));
+        assert_eq!(body["p_symbols"].as_array().unwrap().len(), 6001);
+        assert_eq!(body["p_symbols"][6000], json!("ZZZTARGET"));
+        let (mutes_request, _) = rx.recv_timeout(Duration::from_secs(2)).unwrap();
+        assert!(
+            mutes_request.starts_with("GET /rest/v1/invest_news_source_mutes"),
+            "{mutes_request}"
+        );
     }
 
     #[cfg(feature = "portfolio")]
@@ -4549,9 +4608,9 @@ mod tests {
             "{}",
             requests[0]
         );
-        let cursor = query_value(first_at);
+        let cursor = logic_query_value(first_at);
         let expected =
-            format!("&or=(created_at.gt.{cursor},and(created_at.eq.{cursor},id.gt.{first}))");
+            format!("&or=(created_at.gt.{cursor},and(created_at.eq.{cursor},id.gt.%22{first}%22))");
         assert!(requests[1].contains(&expected), "{}", requests[1]);
     }
 
@@ -4663,9 +4722,9 @@ mod tests {
         let requests: Vec<String> = (0..16)
             .map(|_| rx.recv_timeout(Duration::from_secs(2)).unwrap().0)
             .collect();
-        let cursor = query_value(first_at);
+        let cursor = logic_query_value(first_at);
         let expected =
-            format!("&or=(created_at.gt.{cursor},and(created_at.eq.{cursor},id.gt.{first}))");
+            format!("&or=(created_at.gt.{cursor},and(created_at.eq.{cursor},id.gt.%22{first}%22))");
         for first_request in [0, 4, 7, 11] {
             assert!(
                 requests[first_request].contains("&order=created_at.asc,id.asc"),
@@ -4766,9 +4825,9 @@ mod tests {
             "{}",
             requests[2]
         );
-        let cursor = query_value(first_at);
+        let cursor = logic_query_value(first_at);
         let expected =
-            format!("&or=(created_at.gt.{cursor},and(created_at.eq.{cursor},id.gt.{first}))");
+            format!("&or=(created_at.gt.{cursor},and(created_at.eq.{cursor},id.gt.%22{first}%22))");
         assert!(requests[3].contains(&expected), "{}", requests[3]);
         assert!(requests[6].contains(&expected), "{}", requests[6]);
         assert!(requests[9].contains(&expected), "{}", requests[9]);
@@ -5431,6 +5490,14 @@ mod tests {
             "2026-11-11T09%3A00%3A00%2B00%3A00"
         );
         assert_eq!(query_value("a1b2-c3"), "a1b2-c3");
+        assert_eq!(
+            logic_query_value("2026-11-11T09:00:00+00:00"),
+            "%222026-11-11T09%3A00%3A00%2B00%3A00%22"
+        );
+        assert_eq!(
+            logic_query_value("B/source+,/"),
+            "%22B%2Fsource%2B%2C%2F%22"
+        );
     }
 
     #[cfg(any(

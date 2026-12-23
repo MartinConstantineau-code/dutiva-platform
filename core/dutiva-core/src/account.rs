@@ -536,14 +536,83 @@ const DEVICE_TABLES: &[&str] = &[
     "assistant_messages",
 ];
 
-/// Rows per request: the server's default ceiling, so a page this full
-/// means there may be more.
+/// Rows requested in one export response. The server may still answer fewer
+/// rows through its own ceiling, so only an empty keyset page proves completion.
 const EXPORT_PAGE: usize = 1000;
+
+fn export_query_value(value: &str) -> String {
+    value
+        .bytes()
+        .map(|byte| match byte {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' => {
+                (byte as char).to_string()
+            }
+            _ => format!("%{byte:02X}"),
+        })
+        .collect()
+}
+
+fn export_logic_query_value(value: &str) -> String {
+    format!("%22{}%22", export_query_value(value))
+}
+
+fn export_order_columns(page_order: &str) -> Vec<&str> {
+    page_order.strip_prefix("&order=").map_or_default(|order| {
+        order
+            .split(',')
+            .map(|part| part.strip_suffix(".asc").unwrap_or(part))
+            .collect()
+    })
+}
+
+fn export_key(row: &Value, columns: &[&str]) -> Result<Vec<String>> {
+    columns
+        .iter()
+        .map(|column| {
+            row.get(*column)
+                .and_then(|value| match value {
+                    Value::String(text) => Some(text.clone()),
+                    Value::Number(number) => Some(number.to_string()),
+                    Value::Bool(boolean) => Some(boolean.to_string()),
+                    Value::Null | Value::Array(_) | Value::Object(_) => None,
+                })
+                .ok_or_else(|| CoreError::Server("bad_response".into()))
+        })
+        .collect()
+}
+
+fn export_cursor(columns: &[&str], key: &[String]) -> String {
+    if columns.len() == 1 {
+        return format!("&{}=gt.{}", columns[0], export_query_value(&key[0]));
+    }
+    let mut alternatives = vec![format!(
+        "{}.gt.{}",
+        columns[0],
+        export_logic_query_value(&key[0])
+    )];
+    for last in 1..columns.len() {
+        let mut parts = columns[..last]
+            .iter()
+            .zip(&key[..last])
+            .map(|(column, value)| format!("{column}.eq.{}", export_logic_query_value(value)))
+            .collect::<Vec<_>>();
+        parts.push(format!(
+            "{}.gt.{}",
+            columns[last],
+            export_logic_query_value(&key[last])
+        ));
+        alternatives.push(format!("and({})", parts.join(",")));
+    }
+    format!("&or=({})", alternatives.join(","))
+}
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl Core {
-    /// Every row of one table the member owns, page by page. Ordered
-    /// deterministically, so pages neither overlap nor skip.
+    /// Every row of one table the member owns. Ordered keyset pages keep the
+    /// scan complete when the server caps a response below the requested page
+    /// size and stable when rows already read leave the table concurrently;
+    /// only an empty page ends the export. Malformed or duplicated key evidence
+    /// fails the copy rather than silently making it partial.
     fn export_table(
         &self,
         token: &str,
@@ -554,20 +623,45 @@ impl Core {
         page_order: &str,
     ) -> Result<Value> {
         let base = export_path(table, owners, columns, me);
+        let order_columns = export_order_columns(page_order);
         let mut all = Vec::new();
-        let order = page_order;
+        if order_columns.is_empty() {
+            let page = match self.remote.get_rows(token, &base) {
+                // Not in the server's schema yet: an empty slice, as the web.
+                Err(CoreError::Server(code)) if code == "http_404" => return Ok(json!([])),
+                other => other?,
+            };
+            let rows = page
+                .as_array()
+                .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+            all.extend(rows.iter().cloned());
+            return Ok(Value::Array(all));
+        }
+        let mut seen = std::collections::HashSet::new();
+        let mut after: Option<Vec<String>> = None;
         loop {
-            let path = format!("{base}{order}&limit={EXPORT_PAGE}&offset={}", all.len());
+            let mut path = format!("{base}{page_order}&limit={EXPORT_PAGE}");
+            if let Some(key) = after.as_deref() {
+                path.push_str(&export_cursor(&order_columns, key));
+            }
             let page = match self.remote.get_rows(token, &path) {
                 // Not in the server's schema yet: an empty slice, as the web.
                 Err(CoreError::Server(code)) if code == "http_404" => return Ok(json!([])),
                 other => other?,
             };
-            let rows = page.as_array().cloned().unwrap_or_default();
-            let n = rows.len();
-            all.extend(rows);
-            if n < EXPORT_PAGE {
+            let rows = page
+                .as_array()
+                .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+            if rows.is_empty() {
                 return Ok(Value::Array(all));
+            }
+            for row in rows {
+                let key = export_key(row, &order_columns)?;
+                if !seen.insert(key.clone()) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                all.push(row.clone());
+                after = Some(key);
             }
         }
     }
@@ -1209,6 +1303,46 @@ mod tests {
                 EXPORT_PLAN.iter().any(|(table, _, _)| *table == required),
                 "the member's copy is missing {required}"
             );
+        }
+    }
+
+    #[test]
+    fn export_keyset_cursors_use_strict_lexicographic_progression() {
+        assert_eq!(export_order_columns(""), Vec::<&str>::new());
+        assert_eq!(export_order_columns("&order=id.asc"), vec!["id"]);
+        assert_eq!(
+            export_order_columns("&order=asset_class.asc,symbol.asc,source.asc"),
+            vec!["asset_class", "symbol", "source"]
+        );
+        assert_eq!(
+            export_cursor(&["id"], &["eeeeeeee-0000-4000-8000-000000000500".into()]),
+            "&id=gt.eeeeeeee-0000-4000-8000-000000000500"
+        );
+        assert_eq!(
+            export_cursor(
+                &["asset_class", "symbol", "source"],
+                &["etf".into(), "EXP0500.TO".into(), "manual+,/".into()]
+            ),
+            concat!(
+                "&or=(asset_class.gt.%22etf%22,and(asset_class.eq.%22etf%22,symbol.gt.%22EXP0500.TO%22),",
+                "and(asset_class.eq.%22etf%22,symbol.eq.%22EXP0500.TO%22,source.gt.%22manual%2B%2C%2F%22))"
+            )
+        );
+    }
+
+    #[test]
+    fn export_keyset_rows_must_carry_scalar_order_keys() {
+        let row = json!({"id": "row-1", "source": "export-source-0000"});
+        assert_eq!(
+            export_key(&row, &["id", "source"]).unwrap(),
+            vec!["row-1", "export-source-0000"]
+        );
+        for bad in [
+            json!({"source": "missing id"}),
+            json!({"id": null}),
+            json!({"id": ["not scalar"]}),
+        ] {
+            assert!(export_key(&bad, &["id"]).is_err(), "{bad}");
         }
     }
 

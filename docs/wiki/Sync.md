@@ -59,8 +59,15 @@ product's Supabase project: `api.rs`, `ledger.rs`, `remote.rs` and
    `(created_at, id)` keyset reads before their replacement cache is written.
    Charter versions use that `(created_at, id)` keyset read and are then
    restored to version-descending order; muted news sources use complete
-   `(created_at, source)` keyset pages. A failed portfolio, check-up or
-   trades read fails the sync and keeps the last copy.
+   `(created_at, source)` keyset pages. Composite cursor values inside
+   PostgREST `or`/`and` logic trees are quoted with ordinary single
+   percent-encoding in the quotes: unquoted punctuation becomes logic
+   syntax, while double encoding leaves typed values encoded instead of
+   casting them. Headlines are selected on the
+   server by `invest_market_news_latest`: the held/watched symbol scope is
+   posted in the RPC body, never encoded as a growing `in(...)` URL, and
+   the server returns the global newest-first bounded set. A failed
+   portfolio, check-up or trades read fails the sync and keeps the last copy.
 
 It returns `SyncReport { pushed, rejected, accounts, events }`.
 
@@ -496,8 +503,13 @@ server-authoritative admission rather than silent whole-row overwrite:
   transaction when the delete is admitted. The members stay visible again
   if the list delete conflicts and the member chooses Dutiva's version.
 
-Live disposable PostgREST evidence covers exact replay, revision advance,
-`sync_conflict`, and preservation of the newer server row.
+Ordinary uncapped desk collections are read in keyset pages ordered by id
+because PostgREST can cap one response below the client's requested page size;
+only an empty page ends the read, and malformed or duplicated key evidence
+fails closed rather than replacing the desk with partial history. Live
+disposable PostgREST evidence covers exact replay, revision advance,
+`sync_conflict`, preservation of the newer server row, and complete reads past
+a lower server row cap.
 
 ## Cancelling a pending entry
 

@@ -16,6 +16,16 @@ fn array_len(document: &serde_json::Value, key: &str) -> usize {
         .map_or(usize::MAX, Vec::len)
 }
 
+fn row_present(document: &serde_json::Value, key: &str, field: &str, value: &str) -> bool {
+    document
+        .get(key)
+        .and_then(serde_json::Value::as_array)
+        .is_some_and(|rows| {
+            rows.iter()
+                .any(|row| row.get(field).and_then(serde_json::Value::as_str) == Some(value))
+        })
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
     let mut args = std::env::args().skip(1);
     let db = args.next().ok_or("database path missing")?;
@@ -41,6 +51,27 @@ fn main() -> Result<(), Box<dyn Error>> {
             "invest_call_scores": array_len(&document, "invest_call_scores"),
             "invest_idea_themes": array_len(&document, "invest_idea_themes"),
             "idea_cards": idea_cards,
+            "invest_watchlist": array_len(&document, "invest_watchlist"),
+            "watchlist_target_present": row_present(
+                &document,
+                "invest_watchlist",
+                "id",
+                "eeeeeeee-0000-4000-8000-000000000500",
+            ),
+            "invest_news_source_mutes": array_len(&document, "invest_news_source_mutes"),
+            "mute_target_present": row_present(
+                &document,
+                "invest_news_source_mutes",
+                "source",
+                "export-source-0500",
+            ),
+            "invest_market_snapshots": array_len(&document, "invest_market_snapshots"),
+            "snapshot_target_present": row_present(
+                &document,
+                "invest_market_snapshots",
+                "symbol",
+                "EXP0500.TO",
+            ),
         })
     );
     Ok(())

@@ -338,6 +338,7 @@ class CiStaticContractsTest(unittest.TestCase):
         backend = (ROOT / 'tool' / 'backend_checks_local.sh').read_text()
         mode = backend[backend.index('  invest-postgrest)'):backend.index('  wellness-postgrest)')]
         self.assertIn('clean python3 backends/invest/supabase/tests/row_sync_postgrest.py', mode)
+        self.assertIn('clean python3 backends/invest/supabase/tests/export_paging_postgrest.py', mode)
         self.assertIn('clean python3 backends/invest/supabase/tests/internal_tier_postgrest.py', mode)
         self.assertIn('clean python3 backends/invest/supabase/tests/realized_export_postgrest_auth.py', mode)
 
@@ -2157,6 +2158,47 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('muted sources are read in complete ascending `(created_at, source)` keyset', core_doc.lower())
         self.assertIn('muted news sources use complete', sync_doc)
 
+    def test_invest_news_scope_uses_server_side_latest_rpc(self):
+        supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'invest_row_sync_probe.rs').read_text()
+        harness = (ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'row_sync_postgrest.py').read_text()
+        migration = (ROOT / 'backends' / 'invest' / 'supabase' / 'migrations' / '0071_invest_market_news_latest_rpc.sql').read_text()
+        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+
+        for needle in (
+            '"invest_market_news_latest"',
+            '"p_symbols": symbols',
+            '"p_limit": HEADLINES_KEPT',
+            'news_symbols_are_posted_to_the_server_side_latest_read',
+        ):
+            self.assertIn(needle, supabase)
+        self.assertNotIn('invest_market_news?select=id,symbol,title,url,source,published_at', supabase)
+        self.assertNotIn('symbol.eq.,symbol.in.({list})', supabase)
+        for needle in ('"news-url-cap"', 'target_present', 'decoy_present'):
+            self.assertIn(needle, probe)
+        for needle in (
+            'returns table (',
+            'security invoker',
+            "n.symbol = ''",
+            'n.symbol = any(coalesce(p_symbols',
+            'order by n.published_at desc nulls last, n.id',
+            'limit least(greatest(coalesce(p_limit, 100), 0), 100)',
+            'grant execute on function public.invest_market_news_latest(text[], integer)',
+        ):
+            self.assertIn(needle, migration)
+        for needle in (
+            'invest core server-scoped news probe',
+            'the large Invest news URL fixture diverged',
+            'server-scoped Invest news read missed the exact top-100 boundary',
+            'news_symbols = [f"N{index:05d}" for index in range(6000)]',
+            'long_url_bytes',
+            'OUT{index:03d}',
+        ):
+            self.assertIn(needle, harness)
+        self.assertIn('posts the held/watched symbol scope to the server-side `invest_market_news_latest`', core_doc)
+        self.assertIn('posted in the RPC body, never encoded as a growing `in(...)` URL', sync_doc)
+
     def test_wellness_path_steps_write_atomically_on_the_server(self):
         practice = (ROOT / 'core' / 'dutiva-core' / 'src' / 'practice.rs').read_text()
         supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
@@ -2196,6 +2238,139 @@ class CiStaticContractsTest(unittest.TestCase):
             self.assertIn(needle, harness)
         self.assertIn('concurrent checks on two devices cannot overwrite', core_doc)
         self.assertIn('device-computed replacement of the enrolment', sync_doc)
+
+    def test_member_copy_export_uses_complete_keyset_pages(self):
+        account = (ROOT / 'core' / 'dutiva-core' / 'src' / 'account.rs').read_text()
+        api = (ROOT / 'core' / 'dutiva-core' / 'src' / 'api.rs').read_text()
+        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        readme = (ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'README.md').read_text()
+        harness = (
+            ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'export_paging_postgrest.py'
+        ).read_text()
+        validation = (
+            ROOT / 'docs' / 'validation' / '0215-invest-export-keyset-pagination.md'
+        ).read_text()
+        for needle in (
+            'fn export_order_columns',
+            'fn export_key(row: &Value',
+            'fn export_cursor(columns: &[&str], key: &[String])',
+            'only an empty page ends the export',
+            'if rows.is_empty() {',
+            'return Err(CoreError::Server("bad_response".into()));',
+        ):
+            self.assertIn(needle, account)
+        self.assertNotIn('&offset={}', account)
+        self.assertNotIn('if n < EXPORT_PAGE {', account)
+        for needle in (
+            'served at most 500 at a time as a server with a lower row cap',
+            'let after = param("id=gt.").map_or(0, |cursor| cursor + 1);',
+            'r.contains("portal_checkins") && r.contains("id=gt.999")',
+            'r.contains("portal_checkins") && r.contains("id=gt.1004")',
+            'missing empty-page completion read',
+            'the_export_reads_past_the_servers_row_ceiling_and_keeps_this_devices_copy',
+        ):
+            self.assertIn(needle, api)
+        self.assertIn(
+            'only an empty page ends the read, so a lower server row cap cannot truncate the copy',
+            core_doc,
+        )
+        self.assertIn(
+            'malformed or duplicated cursor evidence fails the copy rather than silently truncating it',
+            core_doc,
+        )
+        self.assertIn('export_paging_postgrest.py` caps disposable PostgREST at 500 rows', readme)
+        self.assertIn('composite-keyed market snapshot table', readme)
+        for needle in (
+            'PGRST_DB_MAX_ROWS', '500', '501', 'watchlist_target_present',
+            'mute_target_present', 'snapshot_target_present', '"export-pages core"',
+        ):
+            self.assertIn(needle, harness)
+        for needle in (
+            'capped at 500 rows', '501', 'keyset pages', 'id-keyed table',
+            'text-keyed table', 'composite-keyed market snapshot table',
+        ):
+            self.assertIn(needle, validation)
+
+    def test_press_desk_reads_complete_keyset_pages(self):
+        press = (ROOT / 'core' / 'dutiva-core' / 'src' / 'press.rs').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'press_paging_probe.rs').read_text()
+        harness = (ROOT / 'backends' / 'press' / 'supabase' / 'tests' / 'press_paging_postgrest.py').read_text()
+        backend = (ROOT / 'tool' / 'backend_checks_local.sh').read_text()
+        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+        validation = (ROOT / 'docs' / 'validation' / '0216-press-desk-keyset-pagination.md').read_text()
+
+        for needle in (
+            'if page.is_empty() {',
+            'Uuid::parse_str(id).is_err()',
+            'return Err(CoreError::Server("bad_pagination".into()))',
+            'a_desk_past_one_postgrest_page_syncs_whole',
+            'a_malformed_paging_key_fails_closed',
+            'a_duplicated_paging_key_fails_closed',
+            'id=gt.00000000-0000-4000-8000-000000001000',
+        ):
+            self.assertIn(needle, press)
+        self.assertNotIn('if count < 1000 || next.is_empty() || next == after', press)
+        for needle in ('mention_rows', 'target_present', 'press_door()?'):
+            self.assertIn(needle, probe)
+        for needle in (
+            'PGRST_DB_MAX_ROWS={CAP}',
+            'ROWS = 1001',
+            'CAP = 500',
+            'press paging core',
+            'direct_target_present',
+            'TESTS / "local_shims.sql"',
+        ):
+            self.assertIn(needle, harness)
+        self.assertIn('clean python3 backends/press/supabase/tests/press_paging_postgrest.py', backend)
+        self.assertIn('empty page ends the read, and malformed or duplicated key evidence fails', core_doc)
+        self.assertIn('only an empty page ends the read, and malformed or duplicated key evidence', sync_doc)
+        for needle in (
+            '500-row server cap',
+            'terminal empty-page read',
+            '{"mention_rows": 1001, "target_present": true}',
+        ):
+            self.assertIn(needle, validation)
+
+    def test_keyset_logic_tree_cursors_quote_punctuation(self):
+        supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
+        account = (ROOT / 'core' / 'dutiva-core' / 'src' / 'account.rs').read_text()
+        row_harness = (ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'row_sync_postgrest.py').read_text()
+        export_harness = (ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'export_paging_postgrest.py').read_text()
+        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+        validation = (ROOT / 'docs' / 'validation' / '0217-keyset-logic-tree-encoding.md').read_text()
+
+        for needle in (
+            'fn logic_query_value(v: &str) -> String',
+            'format!("%22{}%22", query_value(v))',
+            'path.push_str(&logic_query_value(tie));',
+            '%22B%2Fsource%2B%2C%2F%22',
+        ):
+            self.assertIn(needle, supabase)
+        for needle in (
+            'fn export_logic_query_value(value: &str) -> String',
+            'format!("%22{}%22", export_query_value(value))',
+            'export_logic_query_value(&key[0])',
+            'source.gt.%22manual%2B%2C%2F%22',
+        ):
+            self.assertIn(needle, account)
+        self.assertIn('mute_target = "ZZZTARGET+,/"', row_harness)
+        self.assertIn("'2026-01-02T00:00:00Z', 'manual+,/'", export_harness)
+        self.assertIn('"sync": "complete",', export_harness)
+        self.assertIn('"target_present": isinstance(rows, list)', export_harness)
+        self.assertIn('"punctuation_present": punctuation_key is not None', export_harness)
+        self.assertIn('or direct[table]["target_present"]', export_harness)
+        fact = 'unquoted punctuation becomes logic'
+        self.assertIn(fact, core_doc)
+        self.assertIn(fact, sync_doc)
+        for needle in (
+            'PGRST100',
+            'uniform quoted single encoding',
+            'sync: complete',
+            'single-encoded comma',
+        ):
+            self.assertIn(needle, validation)
 
     def test_dependency_security_gate_cannot_be_skipped(self):
         gates = (ROOT / 'tool' / 'gates.sh').read_text()

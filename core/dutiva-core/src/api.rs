@@ -2016,8 +2016,8 @@ mod tests {
 
         #[cfg(all(feature = "journal", feature = "practice"))]
         /// The export's reads: `portal_checkins` holds [`Fake::export_rows`]
-        /// rows, served at most 1,000 at a time as the server does; every
-        /// other table is empty.
+        /// rows, served at most 500 at a time as a server with a lower row cap
+        /// does; every other table is empty.
         fn get_rows(&self, _: &str, path: &str) -> Result<serde_json::Value> {
             // Only a test that set rows serves them; otherwise a read is
             // offline, as the trait's default (other tests rely on it).
@@ -2034,9 +2034,9 @@ mod tests {
                     .and_then(|v| v.parse::<usize>().ok())
             };
             let total = *self.0.export_rows.lock().unwrap();
-            let offset = param("offset=").unwrap_or(0);
-            let limit = param("limit=").unwrap_or(1000).min(1000);
-            let rows: Vec<_> = (offset..total.min(offset + limit))
+            let after = param("id=gt.").map_or(0, |cursor| cursor + 1);
+            let end = total.min(after + 500);
+            let rows: Vec<_> = (after..end)
                 .map(|i| serde_json::json!({ "id": i }))
                 .collect();
             Ok(serde_json::json!(rows))
@@ -3575,7 +3575,20 @@ mod tests {
         assert!(
             reads
                 .iter()
-                .any(|r| r.contains("portal_checkins") && r.contains("offset=1000"))
+                .any(|r| r.contains("portal_checkins") && r.contains("id=gt.999")),
+            "{reads:?}"
+        );
+        assert!(
+            reads
+                .iter()
+                .any(|r| r.contains("portal_checkins") && r.contains("id=gt.1004")),
+            "missing empty-page completion read: {reads:?}"
+        );
+        assert!(
+            reads
+                .iter()
+                .all(|r| !r.contains("offset=") && !r.contains("id=gt.1000")),
+            "{reads:?}"
         );
         // The device's own copy, and whether the last sync went through.
         assert!(copy["on_this_device"]["checkins"].is_array());

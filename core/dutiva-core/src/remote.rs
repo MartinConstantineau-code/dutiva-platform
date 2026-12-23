@@ -1484,6 +1484,7 @@ pub trait Remote: Send + Sync {
         feature = "practice",
         feature = "community",
         feature = "trades",
+        feature = "news",
         feature = "hr_workspace",
         feature = "press_workspace",
         feature = "ops_workspace",

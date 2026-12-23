@@ -2701,6 +2701,7 @@ impl PressCoreRef<'_> {
                 // rather than offset so a row written during the read cannot
                 // shift the pages underneath it.
                 let mut rows = Vec::new();
+                let mut seen = std::collections::HashSet::new();
                 let mut after = String::new();
                 loop {
                     let keyset = if after.is_empty() {
@@ -2715,18 +2716,25 @@ impl PressCoreRef<'_> {
                     );
                     let page = self.press_call(session, |t| self.remote.get_rows(t, &path))?;
                     let page = page.as_array().cloned().unwrap_or_default();
-                    let count = page.len();
-                    let next = page
-                        .last()
-                        .and_then(|r| r.get("id"))
-                        .and_then(Value::as_str)
-                        .unwrap_or_default()
-                        .to_owned();
-                    rows.extend(page);
-                    if count < 1000 || next.is_empty() || next == after {
+                    if page.is_empty() {
                         break;
                     }
-                    after = next;
+                    let mut next = None;
+                    for row in page {
+                        let id = row
+                            .get("id")
+                            .and_then(Value::as_str)
+                            .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+                        if Uuid::parse_str(id).is_err() {
+                            return Err(CoreError::Server("bad_response".into()));
+                        }
+                        if !seen.insert(id.to_owned()) {
+                            return Err(CoreError::Server("bad_pagination".into()));
+                        }
+                        next = Some(id.to_owned());
+                        rows.push(row);
+                    }
+                    after = next.ok_or_else(|| CoreError::Server("bad_response".into()))?;
                 }
                 rows
             } else {
@@ -2771,6 +2779,8 @@ mod tests {
         website: BTreeMap<String, String>,
         /// Every patch: its table and fields.
         patches: Vec<(String, Value)>,
+        /// Every table read path.
+        reads: Vec<String>,
         /// Refuse account deletion once with this code.
         delete_account_refusal: Option<String>,
         /// Closing state and purge day, by organization.
@@ -3058,7 +3068,7 @@ mod tests {
             }
         }
         fn get_rows(&self, _: &str, path: &str) -> Result<Value> {
-            let s = self.0.lock().unwrap();
+            let mut s = self.0.lock().unwrap();
             if path.starts_with("/rest/v1/press_access") {
                 assert!(path.contains(&format!("user_id=eq.{USER}")));
                 return Ok(Value::Array(
@@ -3079,6 +3089,7 @@ mod tests {
                 .split('?')
                 .next()
                 .unwrap();
+            s.reads.push(path.to_owned());
             let org = path
                 .split("org_id=eq.")
                 .nth(1)
@@ -3107,7 +3118,7 @@ mod tests {
                         .cloned()
                         .collect();
                     rows.sort_by_key(|r| r["id"].as_str().unwrap_or_default().to_owned());
-                    rows.truncate(limit);
+                    rows.truncate(limit.min(500));
                     rows
                 },
             )))
@@ -4422,6 +4433,60 @@ mod tests {
         }
         core.sync().unwrap();
         assert_eq!(core.press().press_mentions().unwrap().len(), 1001);
+        let terminal = "id=gt.00000000-0000-4000-8000-000000001000";
+        let s = fake.0.lock().unwrap();
+        assert!(
+            s.reads
+                .iter()
+                .any(|path| path.starts_with("/rest/v1/press_mentions?") && path.contains(terminal)),
+            "the terminal empty-page read is required: {:?}",
+            s.reads
+                .iter()
+                .filter(|path| path.starts_with("/rest/v1/press_mentions?"))
+                .collect::<Vec<_>>()
+        );
+    }
+
+    #[test]
+    fn a_malformed_paging_key_fails_closed() {
+        let fake = Fake::default();
+        let (core, org) = desk(&fake);
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("press_mentions".into())
+            .or_default()
+            .insert(
+                "malformed".into(),
+                json!({"id": "not-a-uuid", "org_id": org, "title": "Malformed", "sentiment": "neutral"}),
+            );
+
+        let Err(CoreError::Server(error_code)) = core.sync() else {
+            panic!("malformed paging key did not fail closed")
+        };
+        assert_eq!(error_code, "bad_response");
+    }
+
+    #[test]
+    fn a_duplicated_paging_key_fails_closed() {
+        let fake = Fake::default();
+        let (core, org) = desk(&fake);
+        let duplicated = "00000000-0000-4000-8000-0000000000d1";
+        let mut rows = fake.0.lock().unwrap();
+        let mentions = rows.tables.entry("press_mentions".into()).or_default();
+        for key in ["a", "b"] {
+            mentions.insert(
+                key.into(),
+                json!({"id": duplicated, "org_id": org, "title": format!("Duplicate {key}"), "sentiment": "neutral"}),
+            );
+        }
+        drop(rows);
+
+        let Err(CoreError::Server(error_code)) = core.sync() else {
+            panic!("duplicated paging key did not fail closed")
+        };
+        assert_eq!(error_code, "bad_pagination");
     }
 
     fn desk(fake: &Fake) -> (Core, String) {

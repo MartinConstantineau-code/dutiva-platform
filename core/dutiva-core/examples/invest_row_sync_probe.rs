@@ -141,6 +141,32 @@ fn positions_cap(
     Ok(())
 }
 
+fn news_url_cap(
+    core: &InvestCore,
+    mut args: impl Iterator<Item = String>,
+) -> Result<(), Box<dyn Error>> {
+    let target_symbol = args.next().ok_or("headline target symbol missing")?;
+    let target = args.next().ok_or("headline target missing")?;
+    let decoy = args.next().ok_or("headline decoy missing")?;
+    core.sync()?;
+    let news = core.news(&target_symbol, "", true)?;
+    let rows: Vec<_> = news
+        .days
+        .iter()
+        .flat_map(|day| day.rows.iter())
+        .chain(news.price.iter())
+        .collect();
+    println!(
+        "{}",
+        serde_json::json!({
+            "headline_rows": rows.len(),
+            "target_present": rows.iter().any(|row| row.id == target),
+            "decoy_present": rows.iter().any(|row| row.id == decoy),
+        })
+    );
+    Ok(())
+}
+
 fn row_sync(core: &InvestCore) -> Result<(), Box<dyn Error>> {
     core.watch("VFV.TO", "etf")?;
     let first = core.sync();
@@ -192,6 +218,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         "accounts-cap" => accounts_cap(&core, args),
         "thread-cap" => thread_cap(&core, args),
         "prices-cap" => prices_cap(&core, args),
+        "news-url-cap" => news_url_cap(&core, args),
         "positions-cap" => positions_cap(&core, args),
         "row-sync" => row_sync(&core),
         _ => Err(format!("unknown probe mode {mode}").into()),

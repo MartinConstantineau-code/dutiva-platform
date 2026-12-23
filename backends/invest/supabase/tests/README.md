@@ -63,7 +63,18 @@ at 1,000 without the target, and proves the public core's thread reread keeps
 every message through keyset pages. It finally stages 1,001 synthetic
 accounts, Charter versions and muted news sources, proves each direct first
 response is capped at 1,000 without its target (including the Charter draft),
-and proves the public core keeps every row through keyset pages.
+and proves the public core keeps every row through keyset pages. It then
+stages 6,001 watched symbols, proves the old direct headline query's 78,168-byte
+request line is rejected while a small scoped query succeeds, and proves the
+public core posts the scope to the server-side latest-headlines RPC and keeps
+exactly the boundary headline at rank 100 while excluding rank 101.
+
+`export_paging_postgrest.py` caps disposable PostgREST at 500 rows and stages
+501 synthetic watchlist rows, muted news sources and manual market snapshots.
+It proves each direct first response is capped without its ordered target and
+then drives the real public-core export in a fresh local vault. The member copy
+must contain all 501 rows of each shape: an id-keyed table, a text-keyed table
+and a composite-keyed market snapshot table. One text cursor carries encoded punctuation.
 
 Run it with `npm run test:rls`:
 

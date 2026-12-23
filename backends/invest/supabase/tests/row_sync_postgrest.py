@@ -1429,7 +1429,7 @@ create trigger test_invest_postgrest_insert_pause
                 account_email = "accounts-cap@test.dev"
                 account_target = "ffffffff-0000-4000-8000-0000000000f1"
                 charter_target = "ffffffff-0000-4000-8000-0000000000f2"
-                mute_target = "ZZZTARGET"
+                mute_target = "ZZZTARGET+,/"
                 psql(
                     pg_port,
                     "-c",
@@ -1519,6 +1519,120 @@ create trigger test_invest_postgrest_insert_pause
                         {
                             "direct_rows": direct_account_rows,
                             **account_probe,
+                        },
+                        sort_keys=True,
+                    )
+                )
+
+                news_user = "79797979-0000-4000-8000-000000000121"
+                news_email = "news-url@test.dev"
+                news_target_symbol = "ZZZTARGET"
+                news_target = "ffffffff-0000-4000-8000-000000000121"
+                news_decoy = "ffffffff-0000-4000-8000-000000000122"
+                psql(
+                    pg_port,
+                    "-c",
+                    "\n".join([
+                        f"insert into auth.users (id, email, email_confirmed_at) values ('{news_user}', '{news_email}', now());",
+                        f"insert into public.invest_access (user_id, role, granted_by) values ('{news_user}', 'client', 'test');",
+                        "insert into public.invest_accounts (id, user_id, name, kind, base_currency, cash_balance, status) values "
+                        f"('79797979-0000-4000-8000-000000000122', '{news_user}', 'news account', 'paper', 'CAD', 0, 'active');",
+                        "insert into public.invest_positions (id, user_id, account_id, asset_class, symbol, quantity, avg_cost, currency) values "
+                        f"('ffffffff-0000-4000-8000-000000000123', '{news_user}', '79797979-0000-4000-8000-000000000122', 'equity', '{news_target_symbol}', 1, 10, 'CAD');",
+                    ]),
+                )
+                news_symbols = [f"N{index:05d}" for index in range(6000)] + [news_target_symbol]
+                news_watch_rows = []
+                for index, symbol in enumerate(news_symbols):
+                    created = f"'2020-01-01T00:00:00+00:00'::timestamptz + interval '{index} minute'"
+                    news_watch_rows.append(
+                        f"('{cap_uuid('72000000', index)}', '{news_user}', 'equity', '{symbol}', {created})"
+                    )
+                for start in range(0, len(news_watch_rows), 100):
+                    psql(
+                        pg_port,
+                        "-c",
+                        "insert into public.invest_watchlist (id, user_id, asset_class, symbol, created_at) values\n"
+                        + ",\n".join(news_watch_rows[start:start + 100]),
+                    )
+                news_base = "'2026-12-23T12:00:00+00:00'::timestamptz"
+                headline_rows = []
+                for index in range(99):
+                    symbol = news_symbols[index]
+                    headline_rows.append(
+                        f"('{cap_uuid('73000000', index)}', '{symbol}', 'Company {index} announces a contract', "
+                        f"'https://example.test/news/{index}', 'Fixture', {news_base} - interval '{index} minute', null, 'event')"
+                    )
+                headline_rows.append(
+                    f"('{news_target}', '{news_target_symbol}', 'Target company announces a contract', "
+                    f"'https://example.test/news/target', 'Fixture', {news_base} - interval '99 minute', null, 'event')"
+                )
+                headline_rows.append(
+                    f"('{news_decoy}', '{news_target_symbol}', 'Decoy company announces a contract', "
+                    f"'https://example.test/news/decoy', 'Fixture', {news_base} - interval '100 minute', null, 'event')"
+                )
+                for index in range(101, 150):
+                    symbol = news_symbols[index]
+                    headline_rows.append(
+                        f"('{cap_uuid('74000000', index)}', '{symbol}', 'Older company {index} announces a contract', "
+                        f"'https://example.test/news/older/{index}', 'Fixture', {news_base} - interval '{index} minute', null, 'event')"
+                    )
+                for index in range(20):
+                    headline_rows.append(
+                        f"('{cap_uuid('75000000', index)}', 'OUT{index:03d}', 'Out of scope company {index} announces a contract', "
+                        f"'https://example.test/news/out/{index}', 'Fixture', {news_base} + interval '{index} minute', null, 'event')"
+                    )
+                for start in range(0, len(headline_rows), 100):
+                    psql(
+                        pg_port,
+                        "-c",
+                        "insert into public.invest_market_news (id, symbol, title, url, source, published_at, via_theme, kind) values\n"
+                        + ",\n".join(headline_rows[start:start + 100]),
+                    )
+                def large_news_path(scope_symbols):
+                    listed = ",".join(f"%22{symbol}%22" for symbol in scope_symbols)
+                    return (
+                        "invest_market_news?select=id,symbol,title,url,source,published_at,via_theme,kind"
+                        f"&or=(symbol.eq.,symbol.in.({listed}))&order=published_at.desc.nullslast&limit=100"
+                    )
+                news_token = jwt(news_user, int(time.time()) + 3600, news_email)
+                short_status, short_rows = request(
+                    rest_port, news_token, "GET", large_news_path(news_symbols[:3])
+                )
+                long_path = large_news_path(news_symbols)
+                try:
+                    long_status, long_answer = request(rest_port, news_token, "GET", long_path)
+                    long_error = long_answer if isinstance(long_answer, dict) else None
+                except (ConnectionError, OSError) as error:
+                    long_status = 0
+                    long_error = {"transport_error": f"{type(error).__name__}: {error}"}
+                if short_status != 200 or not isinstance(short_rows, list) or long_status == 200:
+                    raise RuntimeError(
+                        "the large Invest news URL fixture diverged: "
+                        f"short={short_status} long={long_status} bytes={len(long_path.encode())}"
+                    )
+                news_probe = run_core_example(
+                    "invest-row-sync-probe",
+                    gateway_port,
+                    news_user,
+                    news_email,
+                    "news-url-cap core",
+                    extra_args=("news-url-cap", news_target_symbol, news_target, news_decoy),
+                )
+                if news_probe.get("target_present") is not True or news_probe.get("decoy_present") is not False:
+                    raise RuntimeError(
+                        "server-scoped Invest news read missed the exact top-100 boundary: "
+                        f"result={news_probe!r}"
+                    )
+                print(
+                    "invest core server-scoped news probe: "
+                    + json.dumps(
+                        {
+                            "symbols": len(news_symbols),
+                            "long_status": long_status,
+                            "long_url_bytes": len(long_path.encode()),
+                            "long_error": long_error,
+                            **news_probe,
                         },
                         sort_keys=True,
                     )
