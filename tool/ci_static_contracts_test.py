@@ -2919,6 +2919,87 @@ class CiStaticContractsTest(unittest.TestCase):
             self.assertIn(needle, validation)
         self.assertIn('complete ascending device-id keyset pages', wiki)
 
+    def test_saved_posts_page_completely_and_batch_post_reads(self):
+        community = (ROOT / 'core' / 'dutiva-core' / 'src' / 'community.rs').read_text()
+        api = (ROOT / 'core' / 'dutiva-core' / 'src' / 'api.rs').read_text()
+        harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'saved_posts_paging_postgrest.py').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_saved_posts_paging_probe.rs').read_text()
+        validation = (ROOT / 'docs' / 'validation' / '0232-saved-post-keyset-paging.md').read_text()
+        wiki = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+
+        for needle in (
+            'fn saved_post_rows(&self)',
+            'order=post_id.asc&limit=200',
+            '&post_id=gt.',
+            'fn posts_by_id_batches(&self, ids: &[String])',
+            'for chunk in ids.chunks(100)',
+            'fn post_flags_by_id_batches(',
+        ):
+            self.assertIn(needle, community)
+        for needle in (
+            'a_capped_saved_post_shelf_still_lists_every_saved_post',
+            'malformed_saved_post_paging_evidence_fails_closed',
+            'duplicated_saved_post_paging_evidence_fails_closed',
+            'fake_single_key_page(rows, path, usize::MAX, "post_id")',
+        ):
+            self.assertIn(needle, api)
+        for needle in (
+            'saved-post paging PostgreSQL/PostgREST integration passed',
+            'wellness-saved-posts-paging-probe',
+            'PGRST_DB_MAX_ROWS=500',
+            '"post_count": TOTAL',
+        ):
+            self.assertIn(needle, harness)
+        for needle in (
+            'core.saved_posts()',
+            '"post_count": posts.len()',
+            '"oldest_present"',
+        ):
+            self.assertIn(needle, probe)
+        for needle in (
+            'Wellness saved-post keyset paging',
+            'not snapshot isolation',
+            'synthetic and disposable',
+        ):
+            self.assertIn(needle, validation)
+        self.assertIn('complete ascending post-id keyset pages', wiki)
+
+    def test_sentinel_estate_reads_page_completely_by_id(self):
+        sentinel = (ROOT / 'core' / 'dutiva-core' / 'src' / 'sentinel.rs').read_text()
+        tests = (ROOT / 'core' / 'dutiva-core' / 'src' / 'sentinel_tests.rs').read_text()
+        harness = (ROOT / 'backends' / 'sentinel' / 'supabase' / 'tests' / 'sentinel_estate_paging_postgrest.py').read_text()
+        validation = (ROOT / 'docs' / 'validation' / '0233-sentinel-estate-keyset-paging.md').read_text()
+        wiki = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+
+        for needle in (
+            'order=id.asc&limit=500',
+            '&id=gt.',
+            'CoreError::Server("bad_pagination".into())',
+            'Self::Suggestion => "&status=eq.pending"',
+        ):
+            self.assertIn(needle, sentinel)
+        for needle in (
+            'a_capped_sentinel_estate_read_still_lists_every_finding',
+            'malformed_sentinel_estate_paging_evidence_fails_closed',
+            'duplicated_sentinel_estate_paging_evidence_fails_closed',
+            'page.truncate(limit.min(500))',
+        ):
+            self.assertIn(needle, tests)
+        for needle in (
+            'SENTINEL ESTATE PAGING POSTGREST PASSED',
+            'sentinel_live_estate_paging',
+            'PGRST_DB_MAX_ROWS=500',
+            'capped_direct_rows',
+        ):
+            self.assertIn(needle, harness)
+        for needle in (
+            'Sentinel estate keyset paging',
+            'not snapshot isolation',
+            'synthetic and disposable',
+        ):
+            self.assertIn(needle, validation)
+        self.assertIn('complete ascending id keyset pages', wiki)
+
     def test_conversation_pages_merge_continuously_by_message_id(self):
         merge = (ROOT / 'apps' / 'wellness' / 'lib' / 'conversation_merge.dart').read_text()
         mira = (ROOT / 'apps' / 'wellness' / 'lib' / 'mira.dart').read_text()

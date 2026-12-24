@@ -157,7 +157,7 @@ fn row_sync_write(s: &mut Server, args: &Value) -> Result<Value> {
                 obj.insert(k.clone(), v.clone());
             }
         }
-        if row.get("id").is_none() && table != "sentinel_control_states" {
+        if row.get("id").is_none() {
             row["id"] = json!(row_id);
         }
         row["organization_id"] = json!(org);
@@ -339,6 +339,52 @@ fn managed_rpc(s: &mut Server, name: &str, args: &Value) -> Option<Result<Value>
         }
         _ => None,
     }
+}
+
+fn estate_page(s: &Server, path: &str, org: Option<&str>) -> Value {
+    let table = table_of(path);
+    let after = path
+        .split(['?', '&'])
+        .find_map(|part| part.strip_prefix("id=gt."))
+        .unwrap_or_default();
+    let limit = path
+        .split(['?', '&'])
+        .find_map(|part| part.strip_prefix("limit="))
+        .and_then(|value| value.parse::<usize>().ok())
+        .unwrap_or(usize::MAX);
+    let order = path
+        .split(['?', '&'])
+        .find_map(|part| part.strip_prefix("order="))
+        .unwrap_or_default();
+    let first_order = order.split(',').next().unwrap_or_default();
+    let order_column = first_order.split('.').next().unwrap_or_default();
+    let descending = first_order.contains(".desc");
+    Value::Array(s.tables.get(&table).map_or_else(Vec::new, |rows| {
+        let mut page: Vec<Value> = rows
+            .values()
+            .filter(|row| {
+                org.is_none_or(|o| row["organization_id"] == json!(o))
+                    && (!path.contains("status=eq.pending") || row["status"] == json!("pending"))
+                    && (after.is_empty() || row["id"].as_str().unwrap_or_default() > after)
+            })
+            .cloned()
+            .collect();
+        if order_column == "id" {
+            page.sort_by(|a, b| a["id"].as_str().cmp(&b["id"].as_str()));
+        } else if !order_column.is_empty() {
+            let key = |row: &Value| {
+                row.get(order_column)
+                    .map_or_else(String::new, Value::to_string)
+            };
+            if descending {
+                page.sort_by_key(|row| std::cmp::Reverse(key(row)));
+            } else {
+                page.sort_by_key(&key);
+            }
+        }
+        page.truncate(limit.min(500));
+        page
+    }))
 }
 
 impl Remote for Fake {
@@ -546,15 +592,7 @@ impl Remote for Fake {
                 },
             )));
         }
-        Ok(Value::Array(s.tables.get(&table).map_or_else(
-            Vec::new,
-            |rows| {
-                rows.values()
-                    .filter(|r| org.is_none_or(|o| r["organization_id"] == json!(o)))
-                    .cloned()
-                    .collect()
-            },
-        )))
+        Ok(estate_page(&s, path, org))
     }
     fn call_function(&self, _: &str, name: &str, body: &Value) -> Result<Value> {
         let mut s = self.0.lock().unwrap();
@@ -1655,6 +1693,97 @@ fn finding(fake: &Fake, core: &Core, org: &str, status: &str, severity: &str) ->
     id
 }
 
+fn seed_estate_finding(fake: &Fake, org: &str, key: &str, id: &str, index: usize) {
+    let seen = format!("2026-12-20T00:{:02}:{:02}Z", index / 60, index % 60);
+    fake.0
+        .lock()
+        .unwrap()
+        .tables
+        .entry("sentinel_findings".into())
+        .or_default()
+        .insert(
+            key.into(),
+            json!({
+                "id": id,
+                "organization_id": org,
+                "kind": "dns_record",
+                "severity": "high",
+                "status": "new",
+                "signature": "dmarc_missing",
+                "dedupe_key": format!("k-{id}-{key}"),
+                "title_en": "DMARC is missing",
+                "title_fr": "DMARC est absent",
+                "eval_detail": {"observed": null, "expected": "v=DMARC1", "lineEn": "No record",
+                                "lineFr": "Aucun enregistrement"},
+                "first_seen_at": seen,
+                "last_seen_at": seen,
+                "resolved_at": null,
+                "sync_revision": index + 1,
+            }),
+        );
+}
+
+#[test]
+fn a_capped_sentinel_estate_read_still_lists_every_finding() {
+    let (fake, core, org) = member("member");
+    let oldest = "00000000-0000-4000-8000-000000000001";
+    let highest = "ffffffff-ffff-4fff-bfff-ffffffffffff";
+    for index in 0usize..=500 {
+        let id = if index == 0 {
+            oldest.to_owned()
+        } else if index == 500 {
+            highest.to_owned()
+        } else {
+            format!("00000000-0000-4000-8000-{:012x}", index + 1)
+        };
+        seed_estate_finding(&fake, &org, &format!("row-{index}"), &id, index);
+    }
+
+    core.sync().unwrap();
+
+    let findings = core.sentinel().sentinel_findings().unwrap();
+    assert_eq!(findings.len(), 501);
+    assert!(findings.iter().any(|row| row.id == oldest));
+    assert!(
+        fake.0
+            .lock()
+            .unwrap()
+            .reads
+            .iter()
+            .any(|path| path.starts_with("/rest/v1/sentinel_findings?")
+                && path.contains(&format!("id=gt.{highest}"))),
+        "the terminal empty-page read is required"
+    );
+}
+
+#[test]
+fn malformed_sentinel_estate_paging_evidence_fails_closed() {
+    let (fake, core, org) = member("member");
+    seed_estate_finding(
+        &fake,
+        &org,
+        "bad",
+        "00000000-0000-4000-8000-0000000000AA",
+        0,
+    );
+    assert!(matches!(
+        core.sync(),
+        Err(CoreError::Server(error_code)) if error_code == "bad_response"
+    ));
+}
+
+#[test]
+fn duplicated_sentinel_estate_paging_evidence_fails_closed() {
+    let (fake, core, org) = member("member");
+    let duplicated = "00000000-0000-4000-8000-0000000000d1";
+    seed_estate_finding(&fake, &org, "row-a", duplicated, 0);
+    seed_estate_finding(&fake, &org, "row-b", duplicated, 1);
+    assert!(matches!(
+        core.sync(),
+        Err(CoreError::Server(error_code)) if error_code == "bad_pagination"
+    ));
+}
+
 #[test]
 fn triage_never_reaches_resolved_and_sends_only_the_triage() {
     let (fake, core, org) = member("member");
@@ -2468,8 +2597,9 @@ fn the_shared_feed_is_kept_for_each_organization() {
         .entry("sentinel_intel".into())
         .or_default()
         .insert(
-            "i".into(),
-            json!({"id": "i", "source": "kev", "external_id": "CVE-1", "kind": "kev"}),
+            "00000000-0000-4000-8000-0000000000a1".into(),
+            json!({"id": "00000000-0000-4000-8000-0000000000a1", "source": "kev",
+                   "external_id": "CVE-1", "kind": "kev"}),
         );
     core.sync().unwrap();
     core.sentinel()

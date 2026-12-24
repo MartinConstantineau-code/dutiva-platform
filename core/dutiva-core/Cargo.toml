@@ -66,6 +66,11 @@ path = "examples/wellness_inbox_preview_paging_probe.rs"
 required-features = ["wellness"]
 
 [[example]]
+name = "wellness-saved-posts-paging-probe"
+path = "examples/wellness_saved_posts_paging_probe.rs"
+required-features = ["wellness"]
+
+[[example]]
 name = "wellness-row-sync-probe"
 path = "examples/wellness_row_sync_probe.rs"
 required-features = ["wellness"]

@@ -6069,6 +6069,31 @@ mod tests {
     #[cfg(feature = "sentinel")]
     #[test]
     #[ignore = "needs Sentinel's disposable PostgreSQL/PostgREST harness"]
+    fn sentinel_live_estate_paging() {
+        let core = sentinel_live_core();
+        let sync = core.sync().unwrap();
+        assert_eq!(sync.rejected, 0);
+        let findings = core.sentinel_findings().unwrap();
+        let oldest = "00000000-0000-4000-8000-000000000001";
+        let newest = "ffffffff-ffff-4fff-bfff-ffffffffffff";
+        println!("SENTINEL_LIVE_ESTATE_ROWS={}", findings.len());
+        println!(
+            "SENTINEL_LIVE_ESTATE_OLDEST_PRESENT={}",
+            findings.iter().any(|row| row.id == oldest)
+        );
+        println!(
+            "SENTINEL_LIVE_ESTATE_NEWEST_FIRST={}",
+            findings.first().is_some_and(|row| row.id == newest)
+        );
+        assert_eq!(findings.len(), 501);
+        assert!(findings.iter().any(|row| row.id == oldest));
+        assert!(findings.first().is_some_and(|row| row.id == newest));
+        println!("SENTINEL_LIVE_ESTATE_PAGING_PASSED");
+    }
+
+    #[cfg(feature = "sentinel")]
+    #[test]
+    #[ignore = "needs Sentinel's disposable PostgreSQL/PostgREST harness"]
     fn sentinel_live_managed_execution_pause() {
         let core = sentinel_live_core();
         let initial = core.sentinel_managed_execution_status().unwrap();

@@ -1075,6 +1075,16 @@ mod tests {
         note_request_cap: Mutex<Option<usize>>,
         #[cfg(feature = "community")]
         note_reads: Mutex<Vec<String>>,
+        /// Server-held community saves/posts/holds for saved-shelf paging
+        /// regressions, plus every save-scan path requested.
+        #[cfg(feature = "community")]
+        community_save_rows: Mutex<Vec<serde_json::Value>>,
+        #[cfg(feature = "community")]
+        community_post_rows: Mutex<Vec<serde_json::Value>>,
+        #[cfg(feature = "community")]
+        community_hold_rows: Mutex<Vec<serde_json::Value>>,
+        #[cfg(feature = "community")]
+        community_save_reads: Mutex<Vec<String>>,
         /// Server-held Mira conversations and messages for inbox-preview
         /// paging regressions.
         #[cfg(feature = "mira")]
@@ -1358,6 +1368,84 @@ mod tests {
         }
         rows.truncate(limit.min(cap));
         serde_json::json!(rows)
+    }
+
+    #[cfg(feature = "community")]
+    impl Shared {
+        fn community_rows(&self, path: &str) -> Option<Result<serde_json::Value>> {
+            #[cfg(feature = "community")]
+            if path.starts_with("/rest/v1/community_saves?") {
+                self.0
+                    .community_save_reads
+                    .lock()
+                    .unwrap()
+                    .push(path.to_owned());
+                let decoded = percent_decoded(path);
+                let mut rows = self.0.community_save_rows.lock().unwrap().clone();
+                if let Some(mark) = decoded.find("post_id=in.(") {
+                    let rest = &decoded[mark + "post_id=in.(".len()..];
+                    let end = rest.find(')').unwrap_or(rest.len());
+                    let ids: Vec<&str> = rest[..end].split(',').collect();
+                    rows.retain(|row| {
+                        row["post_id"]
+                            .as_str()
+                            .is_some_and(|post_id| ids.contains(&post_id))
+                    });
+                    return Some(Ok(serde_json::json!(rows)));
+                }
+                if decoded.contains("order=created_at.desc") {
+                    rows.sort_by(|a, b| {
+                        let key = |row: &serde_json::Value| {
+                            (
+                                row["created_at"].as_str().unwrap_or_default().to_owned(),
+                                row["post_id"].as_str().unwrap_or_default().to_owned(),
+                            )
+                        };
+                        key(b).cmp(&key(a))
+                    });
+                    let limit = decoded
+                        .split(['?', '&'])
+                        .find_map(|part| part.strip_prefix("limit="))
+                        .and_then(|value| value.parse::<usize>().ok())
+                        .unwrap_or(usize::MAX);
+                    rows.truncate(limit);
+                    return Some(Ok(serde_json::json!(rows)));
+                }
+                return Some(Ok(fake_single_key_page(rows, path, usize::MAX, "post_id")));
+            }
+            #[cfg(feature = "community")]
+            if path.starts_with("/rest/v1/community_posts?") {
+                let decoded = percent_decoded(path);
+                let mut rows = self.0.community_post_rows.lock().unwrap().clone();
+                if let Some(mark) = decoded.find("id=in.(") {
+                    let rest = &decoded[mark + "id=in.(".len()..];
+                    let end = rest.find(')').unwrap_or(rest.len());
+                    let ids: Vec<&str> = rest[..end].split(',').collect();
+                    rows.retain(|row| row["id"].as_str().is_some_and(|id| ids.contains(&id)));
+                }
+                if decoded.contains("status=eq.published") {
+                    rows.retain(|row| row["status"].as_str() == Some("published"));
+                }
+                return Some(Ok(serde_json::json!(rows)));
+            }
+            #[cfg(feature = "community")]
+            if path.starts_with("/rest/v1/community_holds?") {
+                let decoded = percent_decoded(path);
+                let mut rows = self.0.community_hold_rows.lock().unwrap().clone();
+                if let Some(mark) = decoded.find("post_id=in.(") {
+                    let rest = &decoded[mark + "post_id=in.(".len()..];
+                    let end = rest.find(')').unwrap_or(rest.len());
+                    let ids: Vec<&str> = rest[..end].split(',').collect();
+                    rows.retain(|row| {
+                        row["post_id"]
+                            .as_str()
+                            .is_some_and(|post_id| ids.contains(&post_id))
+                    });
+                }
+                return Some(Ok(serde_json::json!(rows)));
+            }
+            None
+        }
     }
 
     impl Remote for Shared {
@@ -2155,6 +2243,10 @@ mod tests {
         /// rows, served at most 500 at a time as a server with a lower row cap
         /// does; every other table is empty.
         fn get_rows(&self, _: &str, path: &str) -> Result<serde_json::Value> {
+            #[cfg(feature = "community")]
+            if let Some(answer) = self.community_rows(path) {
+                return answer;
+            }
             #[cfg(feature = "community")]
             if path.starts_with("/rest/v1/community_note_") {
                 self.0.note_reads.lock().unwrap().push(path.to_owned());
@@ -7135,6 +7227,110 @@ mod tests {
             phone.wellness().live_watch("member", Some("u2")),
             Err(CoreError::InvalidPost)
         ));
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn a_capped_saved_post_shelf_still_lists_every_saved_post() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let space = "00000000-0000-4000-8000-00000000aaaa";
+        let oldest = "00000000-0000-4000-8000-000000000001";
+        let highest = "ffffffff-ffff-4fff-bfff-ffffffffffff";
+        for index in 0usize..=200 {
+            let post_id = if index == 200 {
+                highest.to_owned()
+            } else {
+                format!("00000000-0000-4000-8000-{index:012x}")
+            };
+            let created = format!("2026-12-19T00:{:02}:{:02}Z", index / 60, index % 60);
+            fake.community_save_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "post_id": post_id,
+                    "created_at": created,
+                }));
+            fake.community_post_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "id": post_id,
+                    "space_id": space,
+                    "parent_id": null,
+                    "handle_text": "writer",
+                    "body": format!("saved post {index}"),
+                    "status": "published",
+                    "status_reason": null,
+                    "is_bot": false,
+                    "is_prompt": false,
+                    "pinned": false,
+                    "author_id": "u2",
+                    "created_at": created,
+                    "published_at": created,
+                    "edited_at": null,
+                    "media_path": null,
+                    "topics": [],
+                    "hard_topic": false,
+                    "kind": "post",
+                    "milestone_on": null,
+                }));
+        }
+
+        let posts = phone.wellness().saved_posts().unwrap();
+
+        assert_eq!(posts.len(), 201);
+        assert!(posts.iter().any(|post| post.id == oldest));
+        assert_eq!(posts.first().map(|post| post.id.as_str()), Some(highest));
+        assert!(posts.iter().all(|post| post.saved));
+        assert!(
+            fake.community_save_reads
+                .lock()
+                .unwrap()
+                .iter()
+                .any(|path| path.contains(&format!("post_id=gt.{highest}"))),
+            "the terminal empty-page read is required"
+        );
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn malformed_saved_post_paging_evidence_fails_closed() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        fake.community_save_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "post_id": "00000000-0000-4000-8000-0000000000AA",
+                "created_at": "2026-12-19T00:00:00Z",
+            }));
+
+        let Err(CoreError::Server(failure)) = phone.wellness().saved_posts() else {
+            panic!("malformed saved-post paging evidence did not fail closed")
+        };
+        assert_eq!(failure, "bad_response");
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn duplicated_saved_post_paging_evidence_fails_closed() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        for _ in 0..2 {
+            fake.community_save_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "post_id": "00000000-0000-4000-8000-0000000000d1",
+                    "created_at": "2026-12-19T00:00:00Z",
+                }));
+        }
+
+        let Err(CoreError::Server(failure)) = phone.wellness().saved_posts() else {
+            panic!("duplicated saved-post paging evidence did not fail closed")
+        };
+        assert_eq!(failure, "bad_pagination");
     }
 
     #[cfg(feature = "community")]

@@ -1498,18 +1498,11 @@ impl Kind {
         matches!(self, Self::Intel | Self::Control)
     }
 
-    /// What the sync reads of the server's rows, past the organization.
+    /// The semantic subset the sync reads, past the organization. Display
+    /// order is local; completeness uses each table's immutable UUID id.
     fn read_filter(self) -> &'static str {
         match self {
-            Self::Finding => "&order=last_seen_at.desc&limit=2000",
-            Self::FindingEvent => "&order=at.desc&limit=2000",
-            Self::Verification => "&order=issued_at.desc&limit=200",
-            Self::PostureMark => "&order=mark_date.desc&limit=120",
-            Self::SweepRun | Self::Import => "&order=created_at.desc&limit=20",
-            Self::ProbeRun => "&order=ran_at.desc&limit=200",
-            Self::Suggestion => "&status=eq.pending&order=created_at.desc&limit=200",
-            Self::Intel => "&order=published_at.desc.nullslast&limit=300",
-            Self::Control => "&order=framework,sort",
+            Self::Suggestion => "&status=eq.pending",
             _ => "",
         }
     }
@@ -3293,17 +3286,47 @@ impl SentinelCoreRef<'_> {
     ) -> Result<()> {
         let org_id = Uuid::parse_str(org).map_err(|_| invalid("bad_organization"))?;
         for kind in kinds {
-            let path = if kind.shared() {
-                format!("/rest/v1/{}?select=*{}", kind.table(), kind.read_filter())
-            } else {
-                format!(
-                    "/rest/v1/{}?select=*&organization_id=eq.{org_id}{}",
-                    kind.table(),
-                    kind.read_filter()
-                )
-            };
-            let rows = self.sentinel_call(session, |t| self.remote.get_rows(t, &path))?;
-            let rows = rows.as_array().cloned().unwrap_or_default();
+            let mut rows = Vec::new();
+            let mut seen = std::collections::HashSet::new();
+            let mut after = String::new();
+            loop {
+                let mut path = if kind.shared() {
+                    format!("/rest/v1/{}?select=*{}", kind.table(), kind.read_filter())
+                } else {
+                    format!(
+                        "/rest/v1/{}?select=*&organization_id=eq.{org_id}{}",
+                        kind.table(),
+                        kind.read_filter()
+                    )
+                };
+                path.push_str("&order=id.asc&limit=500");
+                if !after.is_empty() {
+                    path.push_str("&id=gt.");
+                    path.push_str(&after);
+                }
+                let answer = self.sentinel_call(session, |t| self.remote.get_rows(t, &path))?;
+                let Some(page) = answer.as_array() else {
+                    return Err(CoreError::Server("bad_response".into()));
+                };
+                if page.is_empty() {
+                    break;
+                }
+                for row in page {
+                    let Some(id) = row.get("id").and_then(Value::as_str) else {
+                        return Err(CoreError::Server("bad_response".into()));
+                    };
+                    if Uuid::parse_str(id).is_err()
+                        || id.bytes().any(|byte| byte.is_ascii_uppercase())
+                    {
+                        return Err(CoreError::Server("bad_response".into()));
+                    }
+                    if !seen.insert(id.to_owned()) || (!after.is_empty() && id <= after.as_str()) {
+                        return Err(CoreError::Server("bad_pagination".into()));
+                    }
+                    id.clone_into(&mut after);
+                    rows.push(row.clone());
+                }
+            }
             self.db().sentinel_apply(*kind, org, &rows)?;
         }
         Ok(())

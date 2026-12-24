@@ -94,7 +94,13 @@ Canonical full gates: `/home/ubuntu/cumulative-gates-main.log`, SHA-256
 0227-0231, including the required browser matrices and native Linux runtime
 drill.
 
-Controlled pipeline and issue evidence: pending final recording.
+Controlled pipeline:
+[`3242906442`](https://gitlab.com/martin.constantineau/dutiva-platform/-/pipelines/3242906442)
+passed 39/39 executable jobs; manual `voice-tuning` and `voice-local` were
+not run. Five Deno jobs initially failed before product execution because
+Docker Hub rate-limited image pulls, and those exact jobs passed when retried
+after the pinned image was locally available. Issue evidence is posted at
+[issue #3 note 4566874822](https://gitlab.com/martin.constantineau/dutiva-platform/-/issues/3#note_4566874822).
 
 ## Boundary
 

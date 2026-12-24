@@ -17,6 +17,7 @@
 
 use serde::Deserialize;
 use serde_json::{Value, json};
+use uuid::Uuid;
 
 use crate::error::{CoreError, Result};
 use crate::wellness_work::WellnessCoreRef;
@@ -548,6 +549,111 @@ impl WellnessCoreRef<'_> {
         }
     }
 
+    /// Every saved-post row, paged by the member-scoped immutable post id
+    /// until the server's terminal empty page. Newest-first display order is
+    /// applied locally after the complete scan.
+    fn saved_post_rows(&self) -> Result<Vec<(String, String)>> {
+        let mut rows = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut after = String::new();
+        loop {
+            let mut path =
+                "/rest/v1/community_saves?select=post_id,created_at&order=post_id.asc&limit=200"
+                    .to_owned();
+            if !after.is_empty() {
+                path.push_str("&post_id=gt.");
+                path.push_str(&after);
+            }
+            let answer = self.online_call(|t| self.remote.get_rows(t, &path))?;
+            let Some(page) = answer.as_array() else {
+                return Err(CoreError::Server("bad_response".into()));
+            };
+            if page.is_empty() {
+                break;
+            }
+            for row in page {
+                let Some(post_id) = row["post_id"].as_str() else {
+                    return Err(CoreError::Server("bad_response".into()));
+                };
+                let Some(created_at) = row["created_at"].as_str() else {
+                    return Err(CoreError::Server("bad_response".into()));
+                };
+                if Uuid::parse_str(post_id).is_err()
+                    || post_id.bytes().any(|byte| byte.is_ascii_uppercase())
+                    || !crate::supabase::rfc3339_cursor(created_at)
+                {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                if !seen.insert(post_id.to_owned())
+                    || (!after.is_empty() && post_id <= after.as_str())
+                {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                post_id.clone_into(&mut after);
+                rows.push((post_id.to_owned(), created_at.to_owned()));
+            }
+        }
+        rows.sort_by(|a, b| (b.1.as_str(), b.0.as_str()).cmp(&(a.1.as_str(), a.0.as_str())));
+        Ok(rows)
+    }
+
+    /// Reads published posts for bounded id batches. One batch stays below
+    /// both the server collection cap and the request-path length boundary.
+    fn posts_by_id_batches(&self, ids: &[String]) -> Result<Vec<Post>> {
+        let mut posts = Vec::new();
+        for chunk in ids.chunks(100) {
+            let list = chunk.join(",");
+            let rows = self.online_call(|t| {
+                self.remote.get_rows(
+                    t,
+                    &format!(
+                        "/rest/v1/community_posts?select=id,space_id,parent_id,handle_text,body,status,status_reason,is_bot,is_prompt,pinned,author_id,created_at,published_at,edited_at,media_path,topics,hard_topic,kind,milestone_on&id=in.({list})&status=eq.published"
+                    ),
+                )
+            })?;
+            let page: Vec<Post> = serde_json::from_value(rows)
+                .map_err(|_| CoreError::Server("bad_response".into()))?;
+            for post in page {
+                if !chunk.iter().any(|id| id == &post.id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                posts.push(post);
+            }
+        }
+        Ok(posts)
+    }
+
+    /// Reads one member-owned post flag table for bounded id batches.
+    fn post_flags_by_id_batches(
+        &self,
+        table: &str,
+        ids: &[String],
+    ) -> Result<std::collections::HashSet<String>> {
+        let mut flags = std::collections::HashSet::new();
+        for chunk in ids.chunks(100) {
+            let list = chunk.join(",");
+            let rows = self.online_call(|t| {
+                self.remote.get_rows(
+                    t,
+                    &format!("/rest/v1/{table}?select=post_id&post_id=in.({list})"),
+                )
+            })?;
+            let Some(page) = rows.as_array() else {
+                return Err(CoreError::Server("bad_response".into()));
+            };
+            for row in page {
+                let Some(post_id) = row["post_id"].as_str() else {
+                    return Err(CoreError::Server("bad_response".into()));
+                };
+                if !chunk.iter().any(|id| id == post_id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                flags.insert(post_id.to_owned());
+            }
+        }
+        Ok(flags)
+    }
+
     /// The shelf: saved posts, newest save first. A post since removed
     /// or expired leaves the shelf quietly.
     ///
@@ -556,31 +662,12 @@ impl WellnessCoreRef<'_> {
     pub(crate) fn saved_posts(&self) -> Result<Vec<Post>> {
         self.community_product()?;
         let me = self.member_id()?;
-        let rows = self.online_call(|t| {
-            self.remote.get_rows(
-                t,
-                "/rest/v1/community_saves?select=post_id&order=created_at.desc&limit=200",
-            )
-        })?;
-        let ids: Vec<String> = rows.as_array().map_or_default(|a| {
-            a.iter()
-                .filter_map(|r| r["post_id"].as_str().map(str::to_owned))
-                .collect()
-        });
-        if ids.is_empty() {
+        let save_rows = self.saved_post_rows()?;
+        if save_rows.is_empty() {
             return Ok(vec![]);
         }
-        let list = ids.join(",");
-        let rows = self.online_call(|t| {
-            self.remote.get_rows(
-                t,
-                &format!(
-                    "/rest/v1/community_posts?select=id,space_id,parent_id,handle_text,body,status,status_reason,is_bot,is_prompt,pinned,author_id,created_at,published_at,edited_at,media_path,topics,hard_topic,kind,milestone_on&id=in.({list})&status=eq.published"
-                ),
-            )
-        })?;
-        let mut posts: Vec<Post> =
-            serde_json::from_value(rows).map_err(|_| CoreError::Server("bad_response".into()))?;
+        let ids: Vec<String> = save_rows.into_iter().map(|(post_id, _)| post_id).collect();
+        let mut posts = self.posts_by_id_batches(&ids)?;
         // RLS reads own rows only for the authors; the saved order is
         // the shelf's order.
         posts.sort_by_key(|p| ids.iter().position(|i| i == &p.id).unwrap_or(usize::MAX));
@@ -598,33 +685,9 @@ impl WellnessCoreRef<'_> {
         if posts.is_empty() {
             return Ok(());
         }
-        let list = posts
-            .iter()
-            .map(|p| p.id.clone())
-            .collect::<Vec<_>>()
-            .join(",");
-        let held = self.online_call(|t| {
-            self.remote.get_rows(
-                t,
-                &format!("/rest/v1/community_holds?select=post_id&post_id=in.({list})"),
-            )
-        })?;
-        let held_ids: Vec<String> = held.as_array().map_or_default(|a| {
-            a.iter()
-                .filter_map(|r| r["post_id"].as_str().map(str::to_owned))
-                .collect()
-        });
-        let saved = self.online_call(|t| {
-            self.remote.get_rows(
-                t,
-                &format!("/rest/v1/community_saves?select=post_id&post_id=in.({list})"),
-            )
-        })?;
-        let saved_ids: Vec<String> = saved.as_array().map_or_default(|a| {
-            a.iter()
-                .filter_map(|r| r["post_id"].as_str().map(str::to_owned))
-                .collect()
-        });
+        let ids: Vec<String> = posts.iter().map(|p| p.id.clone()).collect();
+        let held_ids = self.post_flags_by_id_batches("community_holds", &ids)?;
+        let saved_ids = self.post_flags_by_id_batches("community_saves", &ids)?;
         for p in posts.iter_mut() {
             p.held = held_ids.contains(&p.id);
             p.saved = saved_ids.contains(&p.id);
