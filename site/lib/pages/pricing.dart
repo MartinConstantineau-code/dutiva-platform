@@ -665,7 +665,7 @@ String _quickView(Lang l, Ladder ladder, List<CompareGroup> groups) {
       '<span class="quick-open-title">${esc(const Msg('What each plan includes', 'Ce que comprend chaque forfait').of(l))}</span>'
       '<span class="quick-open-hint">${esc(const Msg('An overview, then every feature, plan by plan.', 'Un aperçu, puis chaque fonctionnalité, forfait par forfait.').of(l))}</span>'
       '</button>\n'
-      '<p class="links"><a href="${p.pricingPath.of(l)}">${esc(const Msg('View dedicated pricing page', 'Voir la page des tarifs').of(l))}</a></p>'
+      '<p class="links"><a href="${p.pricingPath.of(l)}">${esc(const Msg('View pricing', 'Voir les tarifs').of(l))}</a></p>'
       '<div id="$id" popover class="quick" role="dialog" aria-labelledby="$id-t">\n'
       '<div class="quick-head"><img src="{asset:${p.mark}}" alt="" width="56" height="56" loading="lazy">'
       '<div><p class="quick-title" id="$id-t">${esc(navLabel(p).of(l))}</p>'
