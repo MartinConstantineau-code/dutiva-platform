@@ -357,11 +357,15 @@ bool get allInDevelopment =>
     [...products, careers, library].every((p) => p.stage == Stage.development);
 
 /// A product's chips: its stage where stages differ, then how to get in.
-String productChips(Lang l, Product p) {
+/// [extra] appends one more chip inside the row — the plans catalogue marks
+/// each group's prices Early preview this way, once beside the app's name
+/// instead of on every card (the founder, 2026-12-24).
+String productChips(Lang l, Product p, {String? extra}) {
   final s = p.stage.label;
-  return s == null || allInDevelopment
-      ? '<span class="chip-row">${chip(l, p.access.label, p.access.kind)}</span>'
-      : chips(l, s, p.access.label, p.access.kind);
+  final row = s == null || allInDevelopment
+      ? '<span class="chip-row">${chip(l, p.access.label, p.access.kind)}'
+      : '<span class="chip-row">${chip(l, s, 'early')}${chip(l, p.access.label, p.access.kind)}';
+  return '$row${extra ?? ''}</span>';
 }
 
 /// The side pages' line about stage: said once for all of a page's apps,

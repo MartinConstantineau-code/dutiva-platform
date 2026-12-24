@@ -601,9 +601,11 @@ const _howPlansWork = [
 
 String _appPlans(Lang l, Ladder ladder) {
   final p = ladder.product;
+  // Early preview marks prices, once beside the app's name — so only a
+  // group whose prices show carries it.
   final head =
       '<span class="plan-anchor" id="plan-${p.id}"></span><h3 class="group">${esc(navLabel(p).of(l))} '
-      '${productChips(l, p)}</h3>';
+      '${productChips(l, p, extra: priceShown(p) ? chip(l, earlyPreview, 'early') : null)}</h3>';
   if (!priceShown(p)) {
     final later = p.notOpenYet
         ? const Msg(

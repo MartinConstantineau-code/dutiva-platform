@@ -122,9 +122,10 @@ String planCards(Lang l, List<Plan> plans, {String Function(Plan)? action, Strin
       .map((p) {
         return [
           '<li class="card plan${p.popular ? ' popular' : ''}">',
-          // Every app is new (the founder, 2026-11-25): every plan says so.
-          '<p class="chip-row">${chip(l, earlyPreview, 'early')}'
-              '${p.popular ? chip(l, _popular, 'open') : ''}</p>',
+          // The early preview is said once at the group or page head, never
+          // per card (the founder, 2026-12-24); Most popular stays — it
+          // marks one card among the rest.
+          if (p.popular) '<p class="chip-row">${chip(l, _popular, 'open')}</p>',
           '<$heading>${esc(p.name.of(l))}</$heading>',
           priceHtml(p, l),
           '<p>${esc(p.forWhom.of(l))}</p>',

@@ -818,12 +818,21 @@ void main() {
     test('every plan and bundle shown says Early preview, and no bundle can be bought', () {
       for (final l in Lang.values) {
         final h = html[fileFor(plansPath.of(l))]!;
+        // Each group's prices are marked once, beside the app's name — the
+        // same pattern as the bundles heading — never repeated per card
+        // (the founder, 2026-12-24). A group carries it exactly when its
+        // prices show.
+        final groups = RegExp(r'<h3 class="group">([\s\S]*?)</h3>').allMatches(h).toList();
+        expect(groups, isNotEmpty);
+        final priced = ladders.where((x) => priceShown(x.product)).length;
+        final marked = groups.where((g) => g[1]!.contains(earlyPreview.of(l))).length;
+        expect(marked, priced, reason: 'one Early preview per priced group');
         final cards = RegExp(
           r'<li class="card plan[^"]*">[\s\S]*?</li>\n?(?=<li class="card plan|\s*</ul>)',
         ).allMatches(h).map((m) => m[0]!).toList();
         expect(cards, isNotEmpty);
         for (final c in cards) {
-          expect(c, contains(earlyPreview.of(l)), reason: c.substring(0, 80));
+          expect(c, isNot(contains(earlyPreview.of(l))), reason: c.substring(0, 80));
         }
         // The bundles' early preview is said once, in the section's heading
         // (the founder, 2026-12-23), never repeated on every row.
