@@ -3095,6 +3095,141 @@ class CiStaticContractsTest(unittest.TestCase):
             self.assertIn(needle, validation)
         self.assertIn('backward composite created-at/id keyset pages', wiki)
 
+    def test_room_threads_page_by_composite_published_id_keyset(self):
+        supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
+        api = (ROOT / 'core' / 'dutiva-core' / 'src' / 'api.rs').read_text()
+        screen = (ROOT / 'apps' / 'wellness' / 'lib' / 'community_screen.dart').read_text()
+        widget = (ROOT / 'apps' / 'wellness' / 'test' / 'app_test.dart').read_text()
+        harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'room_paging_postgrest.py').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_room_paging_probe.rs').read_text()
+        validation = (ROOT / 'docs' / 'validation' / '0246-room-thread-keyset-paging.md').read_text()
+        wiki = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+
+        for needle in (
+            'order=pinned.desc,published_at.desc.nullslast,id.desc&limit={limit}',
+            'push_room_key_filter(&mut path, published_at, id, pinned)',
+            'room_thread_pages_use_a_full_pinned_published_id_keyset',
+            'a_malformed_room_thread_cursor_is_refused_before_the_network',
+        ):
+            self.assertIn(needle, supabase)
+        for needle in (
+            'a_composite_room_before_cursor_includes_an_equal_timestamp_older_thread',
+            'a_malformed_composite_room_before_cursor_is_rejected',
+        ):
+            self.assertIn(needle, api)
+        self.assertIn("before: '$published|${last.id}|$pinned'", screen)
+        self.assertIn('a room asks for its older page by the composite thread cursor', widget)
+        for needle in (
+            'room paging PostgreSQL/PostgREST integration passed',
+            'wellness-room-paging-probe',
+            'PUBLISHED = "2026-12-19T00:00:00Z"',
+        ):
+            self.assertIn(needle, harness)
+        for needle in (
+            'core.threads(&space, None)?',
+            '"distinct_count"',
+            '"cursor_mode"',
+        ):
+            self.assertIn(needle, probe)
+        for needle in (
+            'Wellness room-thread keyset paging',
+            'timestamp-only semantics',
+            'synthetic and disposable',
+        ):
+            self.assertIn(needle, validation)
+        self.assertIn('published_at|id|pinned` cursor', wiki)
+
+    def test_room_cursors_represent_pinned_and_null_ordering(self):
+        supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
+        api = (ROOT / 'core' / 'dutiva-core' / 'src' / 'api.rs').read_text()
+        widget = (ROOT / 'apps' / 'wellness' / 'test' / 'app_test.dart').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_room_paging_probe.rs').read_text()
+        pinned = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'pinned_room_paging_postgrest.py').read_text()
+        held = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'held_room_paging_postgrest.py').read_text()
+        validation = (ROOT / 'docs' / 'validation' / '0248-room-cursor-ordering-completion.md').read_text()
+
+        for needle in (
+            'fn push_room_key_filter',
+            'published_at.is.null',
+            'pinned.lt.',
+            'an_unpublished_room_thread_cursor_keeps_null_timestamp_ordering',
+        ):
+            self.assertIn(needle, supabase)
+        for needle in (
+            'a_pinned_room_page_boundary_keeps_overflowing_pins_visible',
+            'an_unpublished_room_page_boundary_keeps_overflowing_rows_visible',
+        ):
+            self.assertIn(needle, api)
+        for needle in (
+            'a room keeps pinned overflow visible in its older-page cursor',
+            'a room keeps unpublished overflow visible in its older-page cursor',
+        ):
+            self.assertIn(needle, widget)
+        self.assertIn('if last.pinned { "true" } else { "false" }', probe)
+        self.assertIn('pinned room paging PostgreSQL/PostgREST integration passed', pinned)
+        self.assertIn('held room paging PostgreSQL/PostgREST integration passed', held)
+        for needle in (
+            'Wellness room cursor ordering completion',
+            'pinned-overflow defect',
+            'synthetic and disposable',
+        ):
+            self.assertIn(needle, validation)
+
+    def test_feed_pools_page_by_composite_published_id_keyset(self):
+        supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
+        api = (ROOT / 'core' / 'dutiva-core' / 'src' / 'api.rs').read_text()
+        migration = (ROOT / 'backends' / 'wellness' / 'supabase' / 'migrations' / '20261224000000_feed_pool_composite_cursors.sql').read_text()
+        screen = (ROOT / 'apps' / 'wellness' / 'lib' / 'feed_screen.dart').read_text()
+        widget = (ROOT / 'apps' / 'wellness' / 'test' / 'app_test.dart').read_text()
+        harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'feed_paging_postgrest.py').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_feed_paging_probe.rs').read_text()
+        validation = (ROOT / 'docs' / 'validation' / '0247-feed-pool-keyset-paging.md').read_text()
+        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        backend_doc = (ROOT / 'docs' / 'wiki' / 'Backend.md').read_text()
+
+        for needle in (
+            'fn pool_cursor_args(before: Option<&str>)',
+            'args["p_before_id"] = json!(id);',
+            'feed_pools_send_a_composite_published_id_cursor',
+            'malformed_feed_pool_cursors_are_refused_before_the_network',
+        ):
+            self.assertIn(needle, supabase)
+        for needle in (
+            'a_composite_following_before_cursor_includes_an_equal_timestamp_older_post',
+            'a_malformed_composite_following_before_cursor_is_rejected',
+        ):
+            self.assertIn(needle, api)
+        for needle in (
+            'p_before_id uuid default null',
+            'p.published_at = p_before and p.id < p_before_id',
+            'order by p.published_at desc, p.id desc',
+            'drop function if exists public.following_pool(interval, int, timestamptz)',
+        ):
+            self.assertIn(needle, migration)
+        self.assertIn("'$oldestAt|${oldest.id}'", screen)
+        self.assertIn("core.followingBefores.last, '2026-11-10T09:00:00Z|c1'", widget)
+        for needle in (
+            'feed paging PostgreSQL/PostgREST integration passed',
+            'legacy feed cursor compatibility: status 200',
+            'wellness-feed-paging-probe',
+            'following_pool_signature',
+        ):
+            self.assertIn(needle, harness)
+        for needle in (
+            'core.following_feed_page("2026-12-20", None)?',
+            '"distinct_count"',
+            '"cursor_mode"',
+        ):
+            self.assertIn(needle, probe)
+        for needle in (
+            'Wellness feed-pool keyset paging',
+            'timestamp-only semantics',
+            'synthetic and disposable',
+        ):
+            self.assertIn(needle, validation)
+        self.assertIn('published_at|id` cursor', core_doc)
+        self.assertIn('following_pool(max_age, lim, p_before, p_before_id)', backend_doc)
+
     def test_press_pending_suggestions_page_completely_by_keyset(self):
         press = (ROOT / 'core' / 'dutiva-core' / 'src' / 'press.rs').read_text()
         supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()

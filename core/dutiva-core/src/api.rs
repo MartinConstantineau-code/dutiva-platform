@@ -3291,6 +3291,132 @@ mod tests {
         }
 
         #[cfg(feature = "community")]
+        fn fetch_posts(
+            &self,
+            _: &str,
+            space_id: &str,
+            parent: Option<&str>,
+            before: Option<&str>,
+            limit: u32,
+        ) -> Result<Vec<crate::community::Post>> {
+            let mut rows: Vec<serde_json::Value> = self
+                .0
+                .community_post_rows
+                .lock()
+                .unwrap()
+                .iter()
+                .filter(|row| {
+                    row["space_id"].as_str() == Some(space_id)
+                        && match parent {
+                            Some(parent_id) => row["parent_id"].as_str() == Some(parent_id),
+                            None => row["parent_id"].is_null(),
+                        }
+                })
+                .cloned()
+                .collect();
+            rows.sort_by(|a, b| {
+                let key = |row: &serde_json::Value| {
+                    (
+                        row["pinned"].as_bool().unwrap_or(false),
+                        row["published_at"].as_str().unwrap_or_default().to_owned(),
+                        row["id"].as_str().unwrap_or_default().to_owned(),
+                    )
+                };
+                key(b).cmp(&key(a))
+            });
+            if let Some(before) = before {
+                match crate::supabase::parse_room_before(before) {
+                    Ok(crate::supabase::RoomBefore::Timestamp(timestamp)) => {
+                        rows.retain(|row| {
+                            row["pinned"].as_bool() == Some(false)
+                                && row["published_at"].as_str().is_some_and(|published| {
+                                    !published.is_empty() && published < timestamp
+                                })
+                        });
+                    }
+                    Ok(crate::supabase::RoomBefore::Key {
+                        published_at,
+                        id,
+                        pinned,
+                    }) => {
+                        rows.retain(|row| {
+                            let row_pinned = row["pinned"].as_bool().unwrap_or(false);
+                            if row_pinned != pinned {
+                                return pinned && !row_pinned;
+                            }
+                            let published = row["published_at"].as_str().unwrap_or_default();
+                            let row_id = row["id"].as_str().unwrap_or_default();
+                            if let Some(boundary) = published_at {
+                                published.is_empty()
+                                    || (!published.is_empty()
+                                        && (published, row_id) < (boundary, id))
+                            } else {
+                                published.is_empty() && row_id < id
+                            }
+                        });
+                    }
+                    Err(()) => return Err(CoreError::InvalidPost),
+                }
+            }
+            rows.truncate(limit as usize);
+            rows.into_iter()
+                .map(serde_json::from_value)
+                .collect::<std::result::Result<Vec<_>, _>>()
+                .map_err(|_| CoreError::Server("bad_response".into()))
+        }
+
+        #[cfg(feature = "community")]
+        fn fetch_following_pool(
+            &self,
+            _: &str,
+            before: Option<&str>,
+            limit: u32,
+        ) -> Result<Vec<crate::community::Post>> {
+            let mut rows: Vec<serde_json::Value> = self
+                .0
+                .community_post_rows
+                .lock()
+                .unwrap()
+                .iter()
+                .filter(|row| row["parent_id"].is_null())
+                .cloned()
+                .collect();
+            rows.sort_by(|a, b| {
+                let key = |row: &serde_json::Value| {
+                    (
+                        row["published_at"].as_str().unwrap_or_default().to_owned(),
+                        row["id"].as_str().unwrap_or_default().to_owned(),
+                    )
+                };
+                key(b).cmp(&key(a))
+            });
+            if let Some(before) = before {
+                match crate::supabase::parse_backward_before(before) {
+                    Ok(crate::supabase::BackwardBefore::Timestamp(timestamp)) => {
+                        rows.retain(|row| {
+                            row["published_at"].as_str().is_some_and(|published| {
+                                !published.is_empty() && published < timestamp
+                            })
+                        });
+                    }
+                    Ok(crate::supabase::BackwardBefore::Key { created_at, id }) => {
+                        rows.retain(|row| {
+                            let published = row["published_at"].as_str().unwrap_or_default();
+                            let row_id = row["id"].as_str().unwrap_or_default();
+                            !published.is_empty() && (published, row_id) < (created_at, id)
+                        });
+                    }
+                    Err(()) => return Err(CoreError::InvalidPost),
+                }
+            }
+            rows.truncate(limit as usize);
+            rows.into_iter()
+                .map(serde_json::from_value)
+                .collect::<std::result::Result<Vec<_>, _>>()
+                .map_err(|_| CoreError::Server("bad_response".into()))
+        }
+
+        #[cfg(feature = "community")]
         fn fetch_post(&self, _: &str, post_id: &str) -> Result<Option<crate::community::Post>> {
             let rows = self.0.community_post_rows.lock().unwrap();
             rows.iter()
@@ -7523,6 +7649,178 @@ mod tests {
     #[cfg(feature = "community")]
     fn push_profile_post(fake: &Fake, id: &str, published_at: &str, body: &str) {
         push_community_post(fake, id, None, published_at, body);
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn a_composite_room_before_cursor_includes_an_equal_timestamp_older_thread() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let space = "00000000-0000-4000-8000-00000000aaaa";
+        let published = "2026-12-19T00:00:00Z";
+        for index in 0usize..31 {
+            let id = format!("00000000-0000-4000-8000-{:012x}", index + 1);
+            push_community_post(&fake, &id, None, published, &format!("thread {index}"));
+        }
+
+        let first = phone.wellness().threads(space, None).unwrap();
+        assert_eq!(first.len(), 30);
+        let last = first.last().unwrap();
+        let before = format!(
+            "{}|{}|{}",
+            last.published_at.as_deref().unwrap(),
+            last.id,
+            if last.pinned { "true" } else { "false" }
+        );
+        let second = phone.wellness().threads(space, Some(&before)).unwrap();
+
+        assert_eq!(second.len(), 1);
+        let first_ids: std::collections::HashSet<&str> =
+            first.iter().map(|post| post.id.as_str()).collect();
+        assert!(!first_ids.contains(second[0].id.as_str()));
+        assert_eq!(second[0].published_at.as_deref(), Some(published));
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn a_pinned_room_page_boundary_keeps_overflowing_pins_visible() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let space = "00000000-0000-4000-8000-00000000aaaa";
+        let published = "2026-12-19T00:00:00Z";
+        for index in 0usize..31 {
+            let id = format!("00000000-0000-4000-8000-{:012x}", index + 1);
+            push_community_post(
+                &fake,
+                &id,
+                None,
+                published,
+                &format!("pinned thread {index}"),
+            );
+        }
+        for row in fake.community_post_rows.lock().unwrap().iter_mut() {
+            row["pinned"] = serde_json::json!(true);
+        }
+
+        let first = phone.wellness().threads(space, None).unwrap();
+        assert_eq!(first.len(), 30);
+        let last = first.last().unwrap();
+        let before = format!("{}|{}|true", last.published_at.as_deref().unwrap(), last.id);
+        let second = phone.wellness().threads(space, Some(&before)).unwrap();
+
+        assert_eq!(second.len(), 1);
+        assert_eq!(second[0].id, "00000000-0000-4000-8000-000000000001");
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn an_unpublished_room_page_boundary_keeps_overflowing_rows_visible() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let space = "00000000-0000-4000-8000-00000000aaaa";
+        let created = "2026-12-19T00:00:00Z";
+        for index in 0usize..31 {
+            let id = format!("00000000-0000-4000-8000-{:012x}", index + 1);
+            push_community_post(&fake, &id, None, created, &format!("held thread {index}"));
+        }
+        for row in fake.community_post_rows.lock().unwrap().iter_mut() {
+            row["status"] = serde_json::json!("held");
+            row["published_at"] = serde_json::Value::Null;
+        }
+
+        let first = phone.wellness().threads(space, None).unwrap();
+        assert_eq!(first.len(), 30);
+        let last = first.last().unwrap();
+        let before = format!("|{}|false", last.id);
+        let second = phone.wellness().threads(space, Some(&before)).unwrap();
+
+        assert_eq!(second.len(), 1);
+        assert_eq!(second[0].id, "00000000-0000-4000-8000-000000000001");
+        assert_eq!(second[0].published_at, None);
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn a_malformed_composite_room_before_cursor_is_rejected() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let space = "00000000-0000-4000-8000-00000000aaaa";
+
+        let error = phone
+            .wellness()
+            .threads(space, Some("2026-12-19T00:00:00Z|not-a-uuid"))
+            .unwrap_err();
+
+        assert!(matches!(error, CoreError::InvalidPost));
+
+        let error = phone
+            .wellness()
+            .threads(
+                space,
+                Some("2026-12-19T00:00:00Z|00000000-0000-4000-8000-00000000001f|sometimes"),
+            )
+            .unwrap_err();
+
+        assert!(matches!(error, CoreError::InvalidPost));
+    }
+
+    #[cfg(feature = "community")]
+    fn feed_page_posts(items: Vec<crate::moments::FeedItem>) -> Vec<crate::community::Post> {
+        items
+            .into_iter()
+            .filter_map(|item| match item {
+                crate::moments::FeedItem::Post(post) => Some(post.post),
+                _ => None,
+            })
+            .collect()
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn a_composite_following_before_cursor_includes_an_equal_timestamp_older_post() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let published = "2026-12-19T00:00:00Z";
+        for index in 0usize..31 {
+            let id = format!("00000000-0000-4000-8000-{:012x}", index + 1);
+            push_community_post(&fake, &id, None, published, &format!("feed post {index}"));
+        }
+
+        let first = feed_page_posts(
+            phone
+                .wellness()
+                .following_feed_page("2026-12-20", None)
+                .unwrap(),
+        );
+        assert_eq!(first.len(), 30);
+        let last = first.last().unwrap();
+        let before = format!("{}|{}", last.published_at.as_deref().unwrap(), last.id);
+        let second = feed_page_posts(
+            phone
+                .wellness()
+                .following_feed_page("2026-12-20", Some(&before))
+                .unwrap(),
+        );
+
+        assert_eq!(second.len(), 1);
+        let first_ids: std::collections::HashSet<&str> =
+            first.iter().map(|post| post.id.as_str()).collect();
+        assert!(!first_ids.contains(second[0].id.as_str()));
+        assert_eq!(second[0].published_at.as_deref(), Some(published));
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn a_malformed_composite_following_before_cursor_is_rejected() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+
+        let error = phone
+            .wellness()
+            .following_feed_page("2026-12-20", Some("2026-12-19T00:00:00Z|not-a-uuid"))
+            .unwrap_err();
+
+        assert!(matches!(error, CoreError::InvalidPost));
     }
 
     #[cfg(feature = "community")]

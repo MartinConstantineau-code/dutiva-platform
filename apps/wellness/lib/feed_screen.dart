@@ -414,21 +414,11 @@ class WellnessFeedState extends State<WellnessFeed> {
     final current = _following ?? const <FeedItemView>[];
     final posts = [for (final item in current) ?item.post];
     if (posts.isEmpty) return;
-    var oldest = posts.first;
-    var oldestAt = DateTime.tryParse(oldest.publishedAt ?? oldest.createdAt) ?? DateTime(2100);
-    for (final post in posts.skip(1)) {
-      final at = DateTime.tryParse(post.publishedAt ?? post.createdAt);
-      if (at != null && at.isBefore(oldestAt)) {
-        oldest = post;
-        oldestAt = at;
-      }
-    }
+    final oldest = posts.last;
+    final oldestAt = oldest.publishedAt ?? oldest.createdAt;
     setState(() => _loadingOlder = true);
     try {
-      final page = await widget.vault.core.followingFeedPage(
-        _today,
-        oldest.publishedAt ?? oldest.createdAt,
-      );
+      final page = await widget.vault.core.followingFeedPage(_today, '$oldestAt|${oldest.id}');
       if (!mounted) return;
       final seen = {for (final item in current) item.post?.id}.nonNulls.toSet();
       final fresh = [

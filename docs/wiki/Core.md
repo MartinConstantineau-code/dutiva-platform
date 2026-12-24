@@ -230,7 +230,7 @@ Every app and both adapters hold one core object per product per device. Library
 | `set_hide_bots(hidden)` | Hides or shows the house bot's posts: at once on the device, then on the account (`portal_members.community_hide_bots`). Room lists, threads and search leave them out while hidden. | `Store`, the online errors |
 | `spaces()` | The rooms, in order. | the online errors |
 | `set_space_joined(space_id, joined)` | Joins or leaves a room. | the online errors |
-| `threads(space_id, before)` | A room's threads, pinned first then newest, 30 at a time; each marked `mine` or not, with no author id. | the online errors |
+| `threads(space_id, before)` | A room's threads, pinned first then newest with an `id` tie-breaker, 30 at a time; `before` is the oldest visible thread's `published_at|id|pinned` cursor, with an empty `published_at` for an unpublished author-visible row. A legacy `published_at|id` cursor is treated as an unpinned boundary and a bare timestamp keeps timestamp-only semantics. Each is marked `mine` or not, with no author id. | `InvalidPost`, the online errors |
 | `thread(post_id)` | A thread's first post and its replies, oldest first, read completely in backward composite created-at/id keyset pages. | `InvalidPost` |
 | `create_handle(handle)` | Chooses the handle (checked here first, decided by the server). | `Rejected` (`handle_invalid:<reason>`, `handle_taken`) |
 | `post(space_id, parent_id, body, media_path, audience)` | Posts or replies through `community-submit`, with a photo from `upload_photo` when given (a photo may stand without words); a top-level audience is `square` or `followers`; a reply inherits its root thread's audience and its owner, and only a member who may read that thread may reply; returns what the server decided (`published`, `held`, `rejected` with its reason, and `crisis`). | `InvalidPost`, `Rejected` (`rate_limited`, `muted`, `suspended`…) |
@@ -270,7 +270,7 @@ Every app and both adapters hold one core object per product per device. Library
 | `moments(today)` | Today's private moments, in priority order, drawn from the vault. Empty bar the check-in when the switch is off. | `Store` |
 | `for_you_feed(today)` | For you, whole: the ranked posts with the private moments woven in; with the switch off, the check-in link then the posts. The feed the app renders. | the online errors |
 | `following_feed(today)` | Following's first page: the pool in posting order, the muted filtered out, no moments — they live in For you only, so a moment never shows twice. The second tab the app renders. | the online errors |
-| `following_feed_page(today, before)` | Following's next older page: thirty posts before the cursor, still posting order. One tap asks for one page; it never loads itself. | the online errors |
+| `following_feed_page(today, before)` | Following's next older page: thirty posts before the cursor, still posting order. `before` is the oldest visible post's `published_at|id` cursor; a legacy bare timestamp keeps timestamp-only semantics. One tap asks for one page; it never loads itself. | `InvalidPost`, the online errors |
 | `private_moments_on()` | Whether "Private moments in my feed" is on (the default). | `Store` |
 | `set_private_moments_on(on)` | Turns private moments in the feed on or off. | `Store` |
 | `milestones()` | The milestones the member marked in Story, newest first. | `Store` |

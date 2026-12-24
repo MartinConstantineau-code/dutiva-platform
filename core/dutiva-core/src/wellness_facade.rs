@@ -576,7 +576,9 @@ delegate! {
     /// The online and store errors.
     pub fn following_feed(&self, today: &str) -> Result<Vec<FeedItem>>;
     /// Following's next older page: thirty posts before `before`, still
-    /// in posting order. One tap asks for one page; it never loads itself.
+    /// in posting order. `before` is the oldest visible post's composite
+    /// `published_at|id` cursor; a bare timestamp keeps timestamp-only
+    /// semantics. One tap asks for one page; it never loads itself.
     ///
     /// # Errors
     /// The online and store errors.
@@ -716,7 +718,10 @@ delegate! {
     /// [`CoreError::Store`].
     pub fn set_handle_muted(&self, handle: &str, muted: bool) -> Result<()>;
     /// A room's threads, pinned first then newest, 30 at a time; older ones
-    /// with `before` (a thread's `published_at`).
+    /// with `before` (a thread's composite `published_at|id|pinned` cursor,
+    /// with an empty `published_at` for an unpublished author-visible row;
+    /// legacy two-part or bare timestamp cursors keep their compatibility
+    /// boundaries).
     ///
     /// # Errors
     /// The online errors.

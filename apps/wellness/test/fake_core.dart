@@ -1966,6 +1966,8 @@ class FakeCore implements CorePort {
     String? milestoneOn,
     String status = 'published',
     String createdAt = '2026-11-10T09:00:00Z',
+    String? publishedAt,
+    bool pinned = false,
   }) => CommunityPost(
     editable: mine && const {'published', 'rejected', 'expired'}.contains(status),
     id: id,
@@ -1976,9 +1978,10 @@ class FakeCore implements CorePort {
     status: status,
     isBot: false,
     isPrompt: false,
-    pinned: false,
+    pinned: pinned,
     mine: mine,
     createdAt: createdAt,
+    publishedAt: publishedAt,
     topics: const [],
     hardTopic: false,
     kind: kind,
@@ -2107,9 +2110,50 @@ class FakeCore implements CorePort {
   Future<List<CommunitySpace>> spaces() async => const [square];
   @override
   Future<void> setSpaceJoined(String spaceId, bool joined) async {}
+
+  /// Every room-page cursor, in request order.
+  final threadBefores = <String>[];
+
   @override
-  Future<List<CommunityPost>> threads(String spaceId, {String? before}) async =>
-      posts.where((p) => p.parentId == null).toList();
+  Future<List<CommunityPost>> threads(String spaceId, {String? before}) async {
+    threadBefores.add(before ?? '');
+    final page = posts.where((p) => p.parentId == null && p.spaceId == spaceId).toList();
+    var rows = page;
+    if (before != null) {
+      final split = before.split('|');
+      if (split.length == 3) {
+        final stamp = split[0];
+        final id = split[1];
+        final pinned = split[2] == 'true';
+        rows = rows.where((p) {
+          if (p.pinned != pinned) return pinned && !p.pinned;
+          final published = p.publishedAt;
+          if (stamp.isEmpty) {
+            return (published == null || published.isEmpty) && p.id.compareTo(id) < 0;
+          }
+          if (published == null || published.isEmpty) return true;
+          return published.compareTo(stamp) < 0 || (published == stamp && p.id.compareTo(id) < 0);
+        }).toList();
+      } else if (split.length == 2) {
+        final stamp = split[0];
+        final id = split[1];
+        rows = rows.where((p) {
+          final published = p.publishedAt;
+          if (p.pinned || published == null || published.isEmpty) return false;
+          return published.compareTo(stamp) < 0 || (published == stamp && p.id.compareTo(id) < 0);
+        }).toList();
+      } else {
+        rows = rows.where((p) {
+          final published = p.publishedAt;
+          return !p.pinned &&
+              published != null &&
+              published.isNotEmpty &&
+              published.compareTo(before) < 0;
+        }).toList();
+      }
+    }
+    return rows.take(30).toList();
+  }
 
   // The feed (ADR-0009): the fake weaves the same moments the core
   /// would — today's check-in first until done, then the unticked small
@@ -2174,29 +2218,47 @@ class FakeCore implements CorePort {
     return _feed(today);
   }
 
-  int _followingPages = 0;
+  /// Every Following older-page cursor, in request order.
+  final followingBefores = <String>[];
+
+  List<CommunityPost> _followingRows(String? before) {
+    final rows = posts.where((p) => p.parentId == null).toList()
+      ..sort((a, b) {
+        final aKey = (a.publishedAt ?? a.createdAt, a.id);
+        final bKey = (b.publishedAt ?? b.createdAt, b.id);
+        final byTime = bKey.$1.compareTo(aKey.$1);
+        return byTime != 0 ? byTime : bKey.$2.compareTo(aKey.$2);
+      });
+    if (before == null) return rows;
+    final split = before.split('|');
+    if (split.length == 2) {
+      final stamp = split[0];
+      final id = split[1];
+      return rows.where((p) {
+        final published = p.publishedAt ?? p.createdAt;
+        return published.compareTo(stamp) < 0 || (published == stamp && p.id.compareTo(id) < 0);
+      }).toList();
+    }
+    return rows.where((p) {
+      final published = p.publishedAt ?? p.createdAt;
+      return published.compareTo(before) < 0;
+    }).toList();
+  }
 
   @override
   Future<List<FeedItemView>> followingFeed(String today) async {
     if (offline) throw const Failure(kind: FailureKind.offline, code: '');
-    _followingPages = 0;
     // Moments are For you's; Following is the member's chosen order,
     // posts only. The fake keeps the page small enough for a pagination
     // test to exercise "Show older posts".
-    return [
-      for (final p in posts.where((p) => p.parentId == null).take(2))
-        FeedItemView(kind: 'post', post: p),
-    ];
+    return [for (final p in _followingRows(null).take(2)) FeedItemView(kind: 'post', post: p)];
   }
 
   @override
   Future<List<FeedItemView>> followingFeedPage(String today, String? before) async {
     if (offline) throw const Failure(kind: FailureKind.offline, code: '');
-    final all = posts.where((p) => p.parentId == null).toList();
-    _followingPages += 1;
-    return [
-      for (final p in all.skip(_followingPages * 2).take(2)) FeedItemView(kind: 'post', post: p),
-    ];
+    followingBefores.add(before ?? '');
+    return [for (final p in _followingRows(before).take(2)) FeedItemView(kind: 'post', post: p)];
   }
 
   /// What the member held or saved, for the card's filled state.

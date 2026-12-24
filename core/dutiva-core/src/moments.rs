@@ -289,7 +289,9 @@ impl WellnessCoreRef<'_> {
     }
 
     /// Following's next older page: thirty posts before `before`, still
-    /// in posting order. One tap asks for one page; it never loads itself.
+    /// in posting order. `before` is the oldest visible post's composite
+    /// `published_at|id` cursor; a bare timestamp keeps timestamp-only
+    /// semantics. One tap asks for one page; it never loads itself.
     ///
     /// # Errors
     /// The online and store errors.

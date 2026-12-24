@@ -1015,14 +1015,19 @@ than leaving it looking unprocessed.
 The Wellness project owns the community schema and `community-submit`; this
 repo owns only the client contract. The feed-specific rules are:
 
-- `for_you_pool(max_age, lim, p_before)` returns published top-level
+- `for_you_pool(max_age, lim, p_before, p_before_id)` returns published top-level
   square-audience posts in public or joined spaces, plus followed members'
-  square posts, newest first and blocked pairs out. `p_before` pages older
-  posts; the device, never the server, ranks For you.
-- `following_pool(max_age, lim, p_before)` returns top-level posts in
-  posting order across the square, joined rooms and followed members.
-  Followers-only posts enter only through a quiet follow. One client tap
-  asks for one cursor page; nothing loads itself.
+  square posts, newest first with an id tie-breaker and blocked pairs out.
+  `p_before` pages older posts; with `p_before_id`, equal-timestamp rows
+  strictly behind that id stay included. A legacy bare timestamp call keeps
+  timestamp-only semantics. The device, never the server, ranks For you.
+- `following_pool(max_age, lim, p_before, p_before_id)` returns top-level posts
+  in posting order across the square, joined rooms and followed members,
+  with id breaking equal publication timestamps. Followers-only posts enter
+  only through a quiet follow. `p_before_id` carries the cursor through an
+  equal-timestamp page boundary; a legacy bare timestamp call keeps
+  timestamp-only semantics. One client tap asks for one cursor page;
+  nothing loads itself.
 - `community_set_block(handle, blocked)` resolves the public handle
   server-side, writes the caller's block and drops follows both ways. No
   member id or notification crosses to the blocked member.

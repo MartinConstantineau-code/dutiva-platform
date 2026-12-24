@@ -3293,10 +3293,8 @@ impl Remote for Supabase {
         before: Option<&str>,
         limit: u32,
     ) -> Result<Vec<crate::community::Post>> {
-        let mut args = json!({ "lim": limit });
-        if let Some(before) = before {
-            args["p_before"] = json!(before);
-        }
+        let mut args = pool_cursor_args(before)?;
+        args["lim"] = json!(limit);
         let (status, body) = self.write(
             false,
             "/rest/v1/rpc/for_you_pool",
@@ -3317,10 +3315,8 @@ impl Remote for Supabase {
         before: Option<&str>,
         limit: u32,
     ) -> Result<Vec<crate::community::Post>> {
-        let mut args = json!({ "lim": limit });
-        if let Some(before) = before {
-            args["p_before"] = json!(before);
-        }
+        let mut args = pool_cursor_args(before)?;
+        args["lim"] = json!(limit);
         let (status, body) = self.write(
             false,
             "/rest/v1/rpc/following_pool",
@@ -3348,7 +3344,7 @@ impl Remote for Supabase {
         let mut path = match parent {
             None => format!(
                 "/rest/v1/community_posts?select={COLS}&space_id=eq.{}&parent_id=is.null\
-                 &order=pinned.desc,published_at.desc.nullslast&limit={limit}",
+                 &order=pinned.desc,published_at.desc.nullslast,id.desc&limit={limit}",
                 query_value(space_id)
             ),
             Some(p) => format!(
@@ -3358,8 +3354,21 @@ impl Remote for Supabase {
             ),
         };
         if let Some(b) = before {
-            path.push_str("&pinned=is.false&published_at=lt.");
-            path.push_str(&query_value(b));
+            match parse_room_before(b) {
+                Ok(RoomBefore::Timestamp(timestamp)) => {
+                    path.push_str("&pinned=is.false");
+                    path.push_str("&published_at=lt.");
+                    path.push_str(&query_value(timestamp));
+                }
+                Ok(RoomBefore::Key {
+                    published_at,
+                    id,
+                    pinned,
+                }) => {
+                    push_room_key_filter(&mut path, published_at, id, pinned);
+                }
+                Err(()) => return Err(CoreError::InvalidPost),
+            }
         }
         self.get(&path, access_token)
     }
@@ -4151,6 +4160,110 @@ pub(crate) fn parse_backward_before(before: &str) -> std::result::Result<Backwar
     }
 }
 
+#[cfg(feature = "community")]
+pub(crate) enum RoomBefore<'a> {
+    Timestamp(&'a str),
+    Key {
+        published_at: Option<&'a str>,
+        id: &'a str,
+        pinned: bool,
+    },
+}
+
+#[cfg(feature = "community")]
+fn valid_uuid_cursor(id: &str) -> bool {
+    uuid::Uuid::parse_str(id).is_ok() && id.bytes().all(|byte| !byte.is_ascii_uppercase())
+}
+
+#[cfg(feature = "community")]
+pub(crate) fn parse_room_before(before: &str) -> std::result::Result<RoomBefore<'_>, ()> {
+    let parts: Vec<&str> = before.split('|').collect();
+    match parts.as_slice() {
+        [timestamp] => Ok(RoomBefore::Timestamp(timestamp)),
+        [published_at, id] => {
+            if valid_backward_key(published_at, id) {
+                Ok(RoomBefore::Key {
+                    published_at: Some(published_at),
+                    id,
+                    pinned: false,
+                })
+            } else {
+                Err(())
+            }
+        }
+        [published_at, id, pinned] => {
+            let pinned = match *pinned {
+                "true" => true,
+                "false" => false,
+                _ => return Err(()),
+            };
+            let valid = if published_at.is_empty() {
+                valid_uuid_cursor(id)
+            } else {
+                valid_backward_key(published_at, id)
+            };
+            if valid {
+                Ok(RoomBefore::Key {
+                    published_at: (!published_at.is_empty()).then_some(*published_at),
+                    id,
+                    pinned,
+                })
+            } else {
+                Err(())
+            }
+        }
+        _ => Err(()),
+    }
+}
+
+#[cfg(feature = "community")]
+fn push_room_key_filter(path: &mut String, published_at: Option<&str>, id: &str, pinned: bool) {
+    let pinned_text = if pinned { "true" } else { "false" };
+    path.push_str("&or=(pinned.lt.");
+    path.push_str(pinned_text);
+    if let Some(published_at) = published_at {
+        let timestamp = logic_query_value(published_at);
+        let key = logic_query_value(id);
+        path.push_str(",and(pinned.eq.");
+        path.push_str(pinned_text);
+        path.push_str(",published_at.lt.");
+        path.push_str(&timestamp);
+        path.push_str("),and(pinned.eq.");
+        path.push_str(pinned_text);
+        path.push_str(",published_at.is.null),and(pinned.eq.");
+        path.push_str(pinned_text);
+        path.push_str(",published_at.eq.");
+        path.push_str(&timestamp);
+        path.push_str(",id.lt.");
+        path.push_str(&key);
+        path.push_str("))");
+    } else {
+        path.push_str(",and(pinned.eq.");
+        path.push_str(pinned_text);
+        path.push_str(",published_at.is.null,id.lt.");
+        path.push_str(&logic_query_value(id));
+        path.push_str("))");
+    }
+}
+
+#[cfg(feature = "community")]
+fn pool_cursor_args(before: Option<&str>) -> Result<Value> {
+    let mut args = json!({});
+    if let Some(before) = before {
+        match parse_backward_before(before) {
+            Ok(BackwardBefore::Timestamp(timestamp)) => {
+                args["p_before"] = json!(timestamp);
+            }
+            Ok(BackwardBefore::Key { created_at, id }) => {
+                args["p_before"] = json!(created_at);
+                args["p_before_id"] = json!(id);
+            }
+            Err(()) => return Err(CoreError::InvalidPost),
+        }
+    }
+    Ok(args)
+}
+
 #[cfg(any(feature = "community", feature = "mira"))]
 pub(crate) fn push_backward_key_filter(path: &mut String, created_at: &str, id: &str) {
     push_backward_key_filter_on(path, "created_at", created_at, id);
@@ -4181,6 +4294,7 @@ mod tests {
     use super::*;
 
     #[cfg(any(
+        feature = "community",
         feature = "memory",
         feature = "sentinel_workspace",
         feature = "trades",
@@ -4239,6 +4353,7 @@ mod tests {
     }
 
     #[cfg(any(
+        feature = "community",
         feature = "memory",
         feature = "sentinel_workspace",
         feature = "trades",
@@ -4253,6 +4368,212 @@ mod tests {
         response: &Value,
     ) -> (String, std::sync::mpsc::Receiver<(String, Value)>) {
         serve_raw_once(status, response.to_string(), "application/json")
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn room_thread_pages_use_a_full_pinned_published_id_keyset() {
+        let (url, rx) = serve_once(200, &json!([]));
+        let remote = Supabase::wellness(&url, "anon");
+        let created = "2026-12-19T00:00:00Z";
+        let id = "00000000-0000-4000-8000-00000000001f";
+        let before = format!("{created}|{id}|true");
+
+        let posts = crate::remote::Remote::fetch_posts(
+            &remote,
+            "token",
+            "space-1",
+            None,
+            Some(&before),
+            30,
+        )
+        .unwrap();
+
+        assert_eq!(posts.len(), 0);
+        let (request, _) = rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
+        assert!(
+            request.contains("order=pinned.desc,published_at.desc.nullslast,id.desc"),
+            "{request}"
+        );
+        assert!(!request.contains("pinned=is.false"), "{request}");
+        assert!(request.contains("pinned.lt.true"), "{request}");
+        assert!(
+            request.contains("pinned.eq.true,published_at.lt.%222026-12-19T00%3A00%3A00Z%22"),
+            "{request}"
+        );
+        assert!(
+            request.contains("pinned.eq.true,published_at.is.null"),
+            "{request}"
+        );
+        assert!(request.contains("pinned.eq.true,published_at.eq.%222026-12-19T00%3A00%3A00Z%22,id.lt.%2200000000-0000-4000-8000-00000000001f%22"), "{request}");
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn a_legacy_composite_room_cursor_defaults_to_an_unpinned_boundary() {
+        let (url, rx) = serve_once(200, &json!([]));
+        let remote = Supabase::wellness(&url, "anon");
+        let created = "2026-12-19T00:00:00Z";
+        let id = "00000000-0000-4000-8000-00000000001f";
+        let before = format!("{created}|{id}");
+
+        let posts = crate::remote::Remote::fetch_posts(
+            &remote,
+            "token",
+            "space-1",
+            None,
+            Some(&before),
+            30,
+        )
+        .unwrap();
+
+        assert_eq!(posts.len(), 0);
+        let (request, _) = rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
+        assert!(request.contains("pinned.lt.false"), "{request}");
+        assert!(
+            request.contains("pinned.eq.false,published_at.lt."),
+            "{request}"
+        );
+        assert!(!request.contains("pinned=is.false"), "{request}");
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn an_unpublished_room_thread_cursor_keeps_null_timestamp_ordering() {
+        let (url, rx) = serve_once(200, &json!([]));
+        let remote = Supabase::wellness(&url, "anon");
+        let id = "00000000-0000-4000-8000-00000000001f";
+        let before = format!("|{id}|false");
+
+        let posts = crate::remote::Remote::fetch_posts(
+            &remote,
+            "token",
+            "space-1",
+            None,
+            Some(&before),
+            30,
+        )
+        .unwrap();
+
+        assert_eq!(posts.len(), 0);
+        let (request, _) = rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
+        assert!(request.contains("pinned.eq.false,published_at.is.null,id.lt.%2200000000-0000-4000-8000-00000000001f%22"), "{request}");
+        assert!(!request.contains("published_at.lt."), "{request}");
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn a_malformed_room_thread_cursor_is_refused_before_the_network() {
+        let remote = Supabase::wellness("http://127.0.0.1:9", "anon");
+
+        let error = crate::remote::Remote::fetch_posts(
+            &remote,
+            "token",
+            "space-1",
+            None,
+            Some("2026-12-19T00:00:00Z|not-a-uuid"),
+            30,
+        )
+        .unwrap_err();
+
+        assert!(matches!(error, CoreError::InvalidPost));
+
+        let error = crate::remote::Remote::fetch_posts(
+            &remote,
+            "token",
+            "space-1",
+            None,
+            Some("2026-12-19T00:00:00Z|00000000-0000-4000-8000-00000000001f|sometimes"),
+            30,
+        )
+        .unwrap_err();
+
+        assert!(matches!(error, CoreError::InvalidPost));
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn a_legacy_room_thread_timestamp_keeps_timestamp_only_semantics() {
+        let (url, rx) = serve_once(200, &json!([]));
+        let remote = Supabase::wellness(&url, "anon");
+
+        let posts = crate::remote::Remote::fetch_posts(
+            &remote,
+            "token",
+            "space-1",
+            None,
+            Some("2026-12-19T00:00:00Z"),
+            30,
+        )
+        .unwrap();
+
+        assert_eq!(posts.len(), 0);
+        let (request, _) = rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
+        assert!(
+            request.contains("published_at=lt.2026-12-19T00%3A00%3A00Z"),
+            "{request}"
+        );
+        assert!(!request.contains("or=(published_at.lt."), "{request}");
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn feed_pools_send_a_composite_published_id_cursor() {
+        for following in [true, false] {
+            let (url, rx) = serve_once(200, &json!([]));
+            let remote = Supabase::wellness(&url, "anon");
+            let created = "2026-12-19T00:00:00Z";
+            let id = "00000000-0000-4000-8000-00000000001f";
+            let before = format!("{created}|{id}");
+
+            let posts = if following {
+                crate::remote::Remote::fetch_following_pool(&remote, "token", Some(&before), 30)
+            } else {
+                crate::remote::Remote::fetch_for_you_pool(&remote, "token", Some(&before), 30)
+            }
+            .unwrap();
+
+            assert_eq!(posts.len(), 0);
+            let (_, body) = rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
+            assert_eq!(body["lim"], json!(30));
+            assert_eq!(body["p_before"], json!(created));
+            assert_eq!(body["p_before_id"], json!(id));
+        }
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn malformed_feed_pool_cursors_are_refused_before_the_network() {
+        let remote = Supabase::wellness("http://127.0.0.1:9", "anon");
+        let before = "2026-12-19T00:00:00Z|not-a-uuid";
+
+        for following in [true, false] {
+            let error = if following {
+                crate::remote::Remote::fetch_following_pool(&remote, "token", Some(before), 30)
+            } else {
+                crate::remote::Remote::fetch_for_you_pool(&remote, "token", Some(before), 30)
+            }
+            .unwrap_err();
+
+            assert!(matches!(error, CoreError::InvalidPost));
+        }
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn legacy_feed_pool_timestamps_keep_timestamp_only_semantics() {
+        let (url, rx) = serve_once(200, &json!([]));
+        let remote = Supabase::wellness(&url, "anon");
+        let created = "2026-12-19T00:00:00Z";
+
+        let posts =
+            crate::remote::Remote::fetch_following_pool(&remote, "token", Some(created), 30)
+                .unwrap();
+
+        assert_eq!(posts.len(), 0);
+        let (_, body) = rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
+        assert_eq!(body["p_before"], json!(created));
+        assert!(body.get("p_before_id").is_none());
     }
 
     #[cfg(any(

@@ -1116,7 +1116,10 @@ impl WellnessCoreRef<'_> {
     }
 
     /// A room's threads, pinned first then newest, 30 at a time; older ones
-    /// with `before` (a thread's `published_at`).
+    /// with `before` (a thread's composite `published_at|id|pinned` cursor,
+    /// with an empty `published_at` for an unpublished author-visible row;
+    /// legacy two-part or bare timestamp cursors keep their compatibility
+    /// boundaries).
     ///
     /// # Errors
     /// The online errors.

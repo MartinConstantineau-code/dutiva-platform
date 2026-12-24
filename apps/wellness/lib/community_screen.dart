@@ -546,12 +546,17 @@ class _RoomScreenState extends State<RoomScreen> {
 
   Future<void> _older() async {
     if (_loadingOlder) return;
-    final dated = [...?_threads?.where((p) => p.publishedAt != null)];
-    final last = dated.isEmpty ? null : dated.last.publishedAt;
-    if (last == null) return;
+    final threads = _threads;
+    if (threads == null || threads.isEmpty) return;
+    final last = threads.last;
+    final published = last.publishedAt ?? '';
+    final pinned = last.pinned ? 'true' : 'false';
     _loadingOlder = true;
     try {
-      final page = await widget.core.threads(widget.space.id, before: last);
+      final page = await widget.core.threads(
+        widget.space.id,
+        before: '$published|${last.id}|$pinned',
+      );
       if (!mounted) return;
       setState(() {
         _threads = [...?_threads, ...page];

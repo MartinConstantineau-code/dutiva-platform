@@ -2408,15 +2408,16 @@ void main() {
       await scrollTo(tester, find.byKey(const ValueKey('feed-tabs')));
       await tester.tap(find.text(S.feedFollowing.en));
       await tester.pumpAndSettle();
-      await scrollTo(tester, find.text('The oldest note.'));
-      expect(find.text('The oldest note.'), findsOneWidget);
+      await scrollTo(tester, find.text('The newest note.'));
+      expect(find.text('The newest note.'), findsOneWidget);
       expect(find.text('The middle note.'), findsOneWidget);
-      expect(find.text('The newest note.'), findsNothing);
+      expect(find.text('The oldest note.'), findsNothing);
       await scrollTo(tester, find.byKey(const ValueKey('feed-older')));
       await tester.tap(find.byKey(const ValueKey('feed-older')));
       await tester.pumpAndSettle();
-      await scrollTo(tester, find.text('The newest note.'));
-      expect(find.text('The newest note.'), findsOneWidget);
+      expect(core.followingBefores.last, '2026-11-10T09:00:00Z|c1');
+      await scrollTo(tester, find.text('The oldest note.'));
+      expect(find.text('The oldest note.'), findsOneWidget);
     });
 
     testWidgets('new posts wait behind one quiet line while reading below', (tester) async {
@@ -3742,6 +3743,84 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
       expect(find.text(WellnessCommunity.searchNone.en), findsOneWidget);
+    });
+
+    testWidgets('a room asks for its older page by the composite thread cursor', (tester) async {
+      const stamp = '2026-12-19T00:00:00Z';
+      final core = FakeCore()
+        ..me = active
+        ..posts.addAll([
+          for (var i = 30; i >= 0; i--)
+            FakeCore.postOf(
+              'c${i.toString().padLeft(2, '0')}',
+              'Room thread $i',
+              publishedAt: stamp,
+            ),
+        ]);
+      await pumpApp(tester, core: core);
+      await openRoom(tester);
+
+      final older = find.text(WellnessCommunity.older.en);
+      await scrollTo(tester, older);
+      await tester.tap(older);
+      await tester.pumpAndSettle();
+
+      expect(core.threadBefores.last, '$stamp|c01|false');
+      final cap = find.byKey(const ValueKey('room-threads-cap'));
+      await scrollTo(tester, cap);
+      await tester.tap(cap);
+      await tester.pumpAndSettle();
+      await scrollTo(tester, find.text('Room thread 0'));
+      expect(find.text('Room thread 0'), findsOneWidget);
+    });
+
+    testWidgets('a room keeps pinned overflow visible in its older-page cursor', (tester) async {
+      const stamp = '2026-12-19T00:00:00Z';
+      final core = FakeCore()
+        ..me = active
+        ..posts.addAll([
+          for (var i = 30; i >= 0; i--)
+            FakeCore.postOf(
+              'c${i.toString().padLeft(2, '0')}',
+              'Pinned room thread $i',
+              publishedAt: stamp,
+              pinned: true,
+            ),
+        ]);
+      await pumpApp(tester, core: core);
+      await openRoom(tester);
+
+      final older = find.text(WellnessCommunity.older.en);
+      await scrollTo(tester, older);
+      await tester.tap(older);
+      await tester.pumpAndSettle();
+
+      expect(core.threadBefores.last, '$stamp|c01|true');
+    });
+
+    testWidgets('a room keeps unpublished overflow visible in its older-page cursor', (
+      tester,
+    ) async {
+      final core = FakeCore()
+        ..me = active
+        ..posts.addAll([
+          for (var i = 30; i >= 0; i--)
+            FakeCore.postOf(
+              'c${i.toString().padLeft(2, '0')}',
+              'Held room thread $i',
+              status: 'held',
+              mine: true,
+            ),
+        ]);
+      await pumpApp(tester, core: core);
+      await openRoom(tester);
+
+      final older = find.text(WellnessCommunity.older.en);
+      await scrollTo(tester, older);
+      await tester.tap(older);
+      await tester.pumpAndSettle();
+
+      expect(core.threadBefores.last, '|c01|false');
     });
 
     testWidgets('a check-in note can also go to the square, never by default', (tester) async {
