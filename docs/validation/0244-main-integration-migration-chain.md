@@ -168,8 +168,55 @@ Documentation/French catalogue evidence:
 `60e625a7b1ffd19a7c08faf406a186e65ac3d24e04c8c64fc26f2dfc21289bfc`, rc0,
 6,140 French-review strings up to date.
 
-Canonical full gates, controlled pipeline and issue evidence: pending final
-recording.
+Integrated Dart gate reproduction:
+`/home/ubuntu/merge-main-gates-final.log`, SHA-256
+`6312e825cca9bcb383034c0cb20361810dcf626a9b50eb06896960ecb66d9bc8`, rc1.
+The first complete integrated-gates attempt passed the Rust, migration,
+documentation, static and generated-file stages, then stopped in `apps/invest`
+because the integrated calibration tests carried seven
+`unnecessary_brace_in_string_interps` analyzer findings. A pre-scan of every
+Dart workspace member, `/home/ubuntu/merge-all-dart-analyze.log`, SHA-256
+`053f96f4006cde690c79a8bf335357f575a79596661c76c844688fdc8abe526e`, rc1,
+showed every other member clean and exposed one additional site
+`prefer_interpolation_to_compose_strings` finding. These were merge-compliance
+defects in test/site source, not product-behavior changes.
+
+Focused correction evidence: simple `nbsp` interpolations were corrected only
+where the following delimiter makes braces unnecessary; braces needed before
+identifier continuation were retained. The site's cards were extracted to a
+small helper so the actions markup is composed by interpolation without an
+unreadable collapsed string or weakened test expectation. Pre-existing site
+test formatting was normalized. Invest analysis passed rc0
+(`/home/ubuntu/merge-invest-analyze-fix.log`, SHA-256
+`d660b56176ab48b69660f041e623990179f6a4db8b44625184e8c350bb25539a`); Invest
+calls tests passed 10/10 (`/home/ubuntu/merge-invest-calls-test.log`, SHA-256
+`538300e9149c0445069f36d1ce5fe77ab75f6bff6ec36cf3d76ea24268447ad1`). Site
+analysis and formatting passed rc0
+(`/home/ubuntu/site-analyze-fix3.log`, SHA-256
+`2bd3034d2eb2812edcd896524a7f5c8e1355235f43378c8fc6227b103824ae44`;
+`/home/ubuntu/site-format-check3.log`, SHA-256
+`1ba1ab00c72b2ad8af9837d7ceb86828d8a9041d4a04c419d12168e8272ff645`), site
+tests passed 62/62 (`/home/ubuntu/site-test-fix.log`, SHA-256
+`b5d5775deaedaef96143a3854e88e3177d697c1a522c40e5fa166087f1c14387`), and the
+generated public site remained byte-current for 194 files
+(`/home/ubuntu/site-build-check.log`, SHA-256
+`869da92211fbc0d92c5d576755d02a1c59c3e6830026221b8eda49c85c5bf89d`). The
+all-member formatting pre-scan passed rc0
+(`/home/ubuntu/merge-all-dart-format.log`, SHA-256
+`5b8e358a21adf584069f2d654553d2c7d2c9c9d666ffa18ec3a784f61d823163`).
+
+Canonical full gates on the corrected integrated tree:
+`/home/ubuntu/merge-main-gates-final3.log`, SHA-256
+`00febced863fa6e78c0a130b8462ef09dd2d9249ce5fc2a1a67b5318f39ecd9e`, rc0,
+ending `== all gates passed`. This includes the required Rustfmt, strict
+Clippy, Rust tests, product-feature compositions, cargo-deny, WASM, JPEG XL,
+local-voice, disposable block-device/filesystem, Flutter format/analyze/test,
+browser vault/isolation matrices, Library/Invest browser matrices,
+cross-product browser recovery matrix and Linux native runtime evidence. An
+intervening `/home/ubuntu/merge-main-gates-final2.log` rc127 was a harness
+invocation from the wrong working directory and is not product evidence.
+
+Controlled pipeline and issue evidence: pending final recording.
 
 ## Boundaries
 

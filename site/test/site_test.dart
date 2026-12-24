@@ -774,9 +774,9 @@ void main() {
         for (final c in cards) {
           expect(c, contains(earlyPreview.of(l)), reason: c.substring(0, 80));
         }
-        final rows = RegExp(
-          r'<tr class="bundle-row"><th scope="row">([\s\S]*?)</th>',
-        ).allMatches(h).toList();
+        final rows = RegExp(r'<tr class="bundle-row"><th scope="row">([\s\S]*?)</th>')
+            .allMatches(h)
+            .toList();
         expect(rows.length, shownBundles.length);
         for (final r in rows) {
           expect(r[1], contains(earlyPreview.of(l)));
@@ -917,9 +917,10 @@ void main() {
             expect(r[1], contains('class="about-btn"'), reason: '$file: ${r[1]!.split('<').first}');
             expect(r[1], contains(const Msg('What it is.', 'Ce que c’est.').of(l)), reason: file);
           }
-          final targets = RegExp(
-            r'popovertarget="([^"]+)" aria-label',
-          ).allMatches(h).map((m) => m[1]!).toList();
+          final targets = RegExp(r'popovertarget="([^"]+)" aria-label')
+              .allMatches(h)
+              .map((m) => m[1]!)
+              .toList();
           expect(targets.length, rows.length, reason: file);
           expect(targets.toSet().length, targets.length, reason: '$file: ids are unique');
           for (final id in targets) {
@@ -1228,9 +1229,8 @@ void main() {
       for (final p in pages(const {})) {
         for (final l in Lang.values) {
           final h = html[fileFor(p.path.of(l))]!;
-          final m = RegExp(
-            r'<meta property="og:image" content="https://dutiva\.ca/([^"]+)">',
-          ).firstMatch(h);
+          final m = RegExp(r'<meta property="og:image" content="https://dutiva\.ca/([^"]+)">')
+              .firstMatch(h);
           expect(m, isNotNull, reason: p.path.of(l));
           expect(site.containsKey(m![1]), isTrue, reason: m[1]);
           expect(h, contains('<meta property="og:image:alt" content="'));
