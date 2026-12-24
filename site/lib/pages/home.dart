@@ -43,7 +43,7 @@ const _questions = [
   Card(
     Msg('What is Dutiva?', 'Qu’est-ce que Dutiva ?'),
     Msg(
-      'A Canadian software company, making products and services for organizations and for individuals. Everything is bilingual, and privacy is part of the design from the start. AI assists in the products, and people are there when you need them.',
+      'A Canadian software company, developing products and services for organizations and for individuals. Everything is bilingual, and privacy is part of the design from the start. AI assists in the products, and people are there when you need them.',
       'Une entreprise de logiciels du Canada, qui conçoit des produits et des services pour les organisations et les particuliers. Tout est bilingue, et la vie privée fait partie de la conception dès le départ. L’IA assiste dans les produits, et des personnes sont là quand vous en avez besoin.',
     ),
   ),
