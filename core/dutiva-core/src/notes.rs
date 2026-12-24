@@ -118,6 +118,53 @@ impl WellnessCoreRef<'_> {
         Ok(self.fresh_session()?.user_id)
     }
 
+    fn latest_note_rows(&self, ids: &[&str]) -> Result<Vec<MessageRow>> {
+        let mut waiting: std::collections::HashSet<&str> = ids.iter().copied().collect();
+        let mut latest = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut cursor: Option<(String, String)> = None;
+        while !waiting.is_empty() {
+            let mut path = format!(
+                "/rest/v1/community_note_messages?select=id,thread_id,author_id,created_at\
+                 &thread_id=in.({})&order=created_at.desc,id.desc&limit=500",
+                ids.join(",")
+            );
+            if let Some((created_at, id)) = cursor.as_ref() {
+                if !crate::supabase::valid_backward_key(created_at, id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                crate::supabase::push_backward_key_filter(&mut path, created_at, id);
+            }
+            let page: Vec<MessageRow> = self.rows(&path)?;
+            if page.is_empty() {
+                break;
+            }
+            for row in page {
+                if !crate::supabase::valid_backward_key(&row.created_at, &row.id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                if !seen.insert(row.id.clone())
+                    || !crate::supabase::backward_key_is_before(
+                        cursor.as_ref(),
+                        &row.created_at,
+                        &row.id,
+                    )
+                {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                cursor = Some((row.created_at.clone(), row.id.clone()));
+                if row
+                    .thread_id
+                    .as_deref()
+                    .is_some_and(|id| waiting.remove(id))
+                {
+                    latest.push(row);
+                }
+            }
+        }
+        Ok(latest)
+    }
+
     /// The notes inbox: requests waiting, the member's own refused or
     /// expired ones, conversations newest first, and who they blocked.
     ///
@@ -155,11 +202,7 @@ impl WellnessCoreRef<'_> {
             Vec::new()
         } else {
             let ids: Vec<&str> = threads.iter().map(|t| t.id.as_str()).collect();
-            self.rows(&format!(
-                "/rest/v1/community_note_messages?select=id,thread_id,author_id,created_at\
-                 &thread_id=in.({})&order=created_at.desc&limit=500",
-                ids.join(",")
-            ))?
+            self.latest_note_rows(&ids)?
         };
         let mut threads: Vec<NoteThread> = threads
             .iter()

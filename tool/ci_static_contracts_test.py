@@ -2589,6 +2589,61 @@ class CiStaticContractsTest(unittest.TestCase):
         ):
             self.assertIn(needle, validation)
 
+    def test_inbox_preview_keyset_paging(self):
+        notes = (ROOT / 'core' / 'dutiva-core' / 'src' / 'notes.rs').read_text()
+        mira = (ROOT / 'core' / 'dutiva-core' / 'src' / 'mira.rs').read_text()
+        api = (ROOT / 'core' / 'dutiva-core' / 'src' / 'api.rs').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_inbox_preview_paging_probe.rs').read_text()
+        harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'inbox_preview_paging_postgrest.py').read_text()
+        backend = (ROOT / 'tool' / 'backend_checks_local.sh').read_text()
+        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        validation = (ROOT / 'docs' / 'validation' / '0222-inbox-preview-keyset-paging.md').read_text()
+
+        for source in (notes, mira):
+            self.assertIn('while !waiting.is_empty() {', source)
+            self.assertIn('push_backward_key_filter(&mut path, created_at, id)', source)
+            self.assertIn('valid_backward_key(created_at, id)', source)
+            self.assertIn('backward_key_is_before', source)
+        self.assertIn('&thread_id=in.({})&order=created_at.desc,id.desc&limit=500', notes)
+        self.assertIn('&thread_id=in.({})&order=created_at.desc,id.desc&limit=400', mira)
+        for needle in (
+            'a_capped_notes_inbox_still_finds_each_threads_latest_note',
+            'a_capped_mira_inbox_still_finds_each_threads_latest_message',
+            'chat_thread_rows',
+            'chat_message_rows',
+        ):
+            self.assertIn(needle, api)
+        for needle in (
+            'live_mira_inbox_preview_paging',
+            'DUTIVA_LIVE_MIRA_BASE',
+            'OffsetDateTime::parse(&target.last_at, &Rfc3339)',
+        ):
+            self.assertIn(needle, mira)
+        for needle in (
+            'target_thread_present',
+            'target_last_from_them',
+            'core.notes()?',
+        ):
+            self.assertIn(needle, probe)
+        for needle in (
+            'FILLER_ROWS = 500',
+            'MIRA_FILLER_ROWS = 400',
+            'PGRST_DB_MAX_ROWS={CAP}',
+            'mira inbox direct capped fixture',
+            'notes inbox preview paging probe passed',
+            'run_live_mira_test',
+        ):
+            self.assertIn(needle, harness)
+        self.assertIn('clean python3 backends/wellness/supabase/tests/inbox_preview_paging_postgrest.py', backend)
+        self.assertIn('server-capped short scan pages continue by keyset', core_doc)
+        for needle in (
+            'inbox preview keyset paging',
+            'server-held Mira',
+            'not snapshot isolation',
+            'synthetic and disposable',
+        ):
+            self.assertIn(needle, validation)
+
     def test_keyset_logic_tree_cursors_quote_punctuation(self):
         supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
         account = (ROOT / 'core' / 'dutiva-core' / 'src' / 'account.rs').read_text()

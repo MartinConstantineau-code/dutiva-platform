@@ -1065,6 +1065,12 @@ mod tests {
         note_page_cap: Mutex<Option<usize>>,
         #[cfg(feature = "community")]
         note_reads: Mutex<Vec<String>>,
+        /// Server-held Mira conversations and messages for inbox-preview
+        /// paging regressions.
+        #[cfg(feature = "mira")]
+        chat_thread_rows: Mutex<Vec<serde_json::Value>>,
+        #[cfg(feature = "mira")]
+        chat_message_rows: Mutex<Vec<serde_json::Value>>,
         /// Calls for the cash ledger (accounts or events).
         ledger_reads: Mutex<u32>,
         /// The portfolio the server holds, how the next read fails
@@ -1244,7 +1250,7 @@ mod tests {
 
     struct Shared(Arc<Fake>);
 
-    #[cfg(feature = "community")]
+    #[cfg(any(feature = "community", feature = "mira"))]
     fn percent_decoded(input: &str) -> String {
         let bytes = input.as_bytes();
         let mut out = Vec::with_capacity(bytes.len());
@@ -1262,6 +1268,50 @@ mod tests {
             index += 1;
         }
         String::from_utf8(out).unwrap_or_else(|_| input.to_owned())
+    }
+
+    #[cfg(any(feature = "community", feature = "mira"))]
+    fn fake_keyset_page(
+        mut rows: Vec<serde_json::Value>,
+        path: &str,
+        cap: usize,
+    ) -> serde_json::Value {
+        let decoded = percent_decoded(path);
+        let limit = decoded
+            .split(['?', '&'])
+            .find_map(|part| part.strip_prefix("limit="))
+            .and_then(|value| value.parse::<usize>().ok())
+            .unwrap_or(usize::MAX);
+        rows.sort_by(|a, b| {
+            let key = |row: &serde_json::Value| {
+                (
+                    row["created_at"].as_str().unwrap_or_default().to_owned(),
+                    row["id"].as_str().unwrap_or_default().to_owned(),
+                )
+            };
+            key(b).cmp(&key(a))
+        });
+        if let Some(mark) = decoded.find("created_at.lt.\"") {
+            let rest = &decoded[mark + "created_at.lt.\"".len()..];
+            let created = rest.split('\"').next().unwrap_or_default().to_owned();
+            let id_mark = decoded
+                .find("id.lt.\"")
+                .unwrap_or_else(|| panic!("missing backward inbox id cursor: {decoded}"));
+            let rest = &decoded[id_mark + "id.lt.\"".len()..];
+            let id = rest.split('\"').next().unwrap_or_default().to_owned();
+            rows.retain(|row| {
+                (
+                    row["created_at"].as_str().unwrap_or_default().to_owned(),
+                    row["id"].as_str().unwrap_or_default().to_owned(),
+                ) < (created.clone(), id.clone())
+            });
+        } else if let Some(mark) = decoded.find("&created_at=lt.") {
+            let rest = &decoded[mark + "&created_at=lt.".len()..];
+            let before = rest.split('&').next().unwrap_or_default();
+            rows.retain(|row| row["created_at"].as_str().unwrap_or_default() < before);
+        }
+        rows.truncate(limit.min(cap));
+        serde_json::json!(rows)
     }
 
     impl Remote for Shared {
@@ -2062,6 +2112,9 @@ mod tests {
             #[cfg(feature = "community")]
             if path.starts_with("/rest/v1/community_note_") {
                 self.0.note_reads.lock().unwrap().push(path.to_owned());
+                if path.starts_with("/rest/v1/community_note_requests?") {
+                    return Ok(serde_json::json!([]));
+                }
                 if path.starts_with("/rest/v1/community_note_threads?") {
                     return Ok(serde_json::json!(
                         self.0.note_thread_rows.lock().unwrap().clone()
@@ -2071,44 +2124,21 @@ mod tests {
                     return Ok(serde_json::json!([]));
                 }
                 if path.starts_with("/rest/v1/community_note_messages?") {
-                    let decoded = percent_decoded(path);
-                    let limit = decoded
-                        .split(['?', '&'])
-                        .find_map(|part| part.strip_prefix("limit="))
-                        .and_then(|value| value.parse::<usize>().ok())
-                        .unwrap_or(usize::MAX);
                     let cap = self.0.note_page_cap.lock().unwrap().unwrap_or(usize::MAX);
-                    let mut rows = self.0.note_message_rows.lock().unwrap().clone();
-                    rows.sort_by(|a, b| {
-                        let key = |row: &serde_json::Value| {
-                            (
-                                row["created_at"].as_str().unwrap_or_default().to_owned(),
-                                row["id"].as_str().unwrap_or_default().to_owned(),
-                            )
-                        };
-                        key(b).cmp(&key(a))
-                    });
-                    if let Some(mark) = decoded.find("created_at.lt.\"") {
-                        let rest = &decoded[mark + "created_at.lt.\"".len()..];
-                        let created = rest.split('\"').next().unwrap_or_default().to_owned();
-                        let id_mark = decoded.find("id.lt.\"").unwrap_or_else(|| {
-                            panic!("missing backward note id cursor: {decoded}")
-                        });
-                        let rest = &decoded[id_mark + "id.lt.\"".len()..];
-                        let id = rest.split('\"').next().unwrap_or_default().to_owned();
-                        rows.retain(|row| {
-                            (
-                                row["created_at"].as_str().unwrap_or_default().to_owned(),
-                                row["id"].as_str().unwrap_or_default().to_owned(),
-                            ) < (created.clone(), id.clone())
-                        });
-                    } else if let Some(mark) = decoded.find("&created_at=lt.") {
-                        let rest = &decoded[mark + "&created_at=lt.".len()..];
-                        let before = rest.split('&').next().unwrap_or_default();
-                        rows.retain(|row| row["created_at"].as_str().unwrap_or_default() < before);
-                    }
-                    rows.truncate(limit.min(cap));
-                    return Ok(serde_json::json!(rows));
+                    let rows = self.0.note_message_rows.lock().unwrap().clone();
+                    return Ok(fake_keyset_page(rows, path, cap));
+                }
+            }
+            #[cfg(feature = "mira")]
+            if path.starts_with("/rest/v1/portal_chat_") {
+                if path.starts_with("/rest/v1/portal_chat_threads?") {
+                    return Ok(serde_json::json!(
+                        self.0.chat_thread_rows.lock().unwrap().clone()
+                    ));
+                }
+                if path.starts_with("/rest/v1/portal_chat_messages?") {
+                    let rows = self.0.chat_message_rows.lock().unwrap().clone();
+                    return Ok(fake_keyset_page(rows, path, usize::MAX));
                 }
             }
             // Only a test that set rows serves them; otherwise a read is
@@ -4271,6 +4301,118 @@ mod tests {
 
         assert_eq!(failure, "bad_pagination");
         assert_eq!(phone.memories().unwrap(), Vec::new());
+    }
+
+    #[cfg(feature = "mira")]
+    #[test]
+    fn a_capped_mira_inbox_still_finds_each_threads_latest_message() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+        let thread_one = "cccccccc-0000-4000-8000-0000000000b1";
+        let thread_two = "cccccccc-0000-4000-8000-0000000000b2";
+        for (id, created_at) in [
+            (thread_one, "2026-12-19T00:00:00Z"),
+            (thread_two, "2026-12-19T01:00:00Z"),
+        ] {
+            fake.chat_thread_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "id": id,
+                    "title": "conversation",
+                    "created_at": created_at,
+                }));
+        }
+        for i in 0..400 {
+            fake.chat_message_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "id": format!("bbbbbbbb-0000-4000-8000-{i:012x}"),
+                    "thread_id": thread_one,
+                    "role": "member",
+                    "content": format!("Filler {i}"),
+                    "meta": {},
+                    "created_at": format!("2026-12-20T02:{:02}:{:02}Z", i / 60, i % 60),
+                }));
+        }
+        fake.chat_message_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "id": "bbbbbbbb-0000-4000-8000-000000000401",
+                "thread_id": thread_two,
+                "role": "mira",
+                "content": "The second thread's latest words.",
+                "meta": {},
+                "created_at": "2026-12-20T01:00:00Z",
+            }));
+
+        let inbox = phone.wellness().mira_threads().unwrap();
+        let second = inbox.iter().find(|thread| thread.id == thread_two).unwrap();
+
+        assert_eq!(second.last_at, "2026-12-20T01:00:00Z");
+        assert_eq!(
+            second.preview.as_deref(),
+            Some("The second thread's latest words."),
+            "the capped global preview must not hide the other thread's latest message"
+        );
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn a_capped_notes_inbox_still_finds_each_threads_latest_note() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+        for (id, other) in [("nt1", "sam"), ("nt2", "lee")] {
+            fake.note_thread_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "id": id,
+                    "member_a": "u1",
+                    "member_b": "u2",
+                    "handle_a": "mine",
+                    "handle_b": other
+                }));
+        }
+        for i in 0..500 {
+            fake.note_message_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "id": format!("00000000-0000-4000-8000-{i:012x}"),
+                    "thread_id": "nt1",
+                    "author_id": "u2",
+                    "created_at": format!("2026-12-20T02:{:02}:{:02}Z", i / 60, i % 60),
+                }));
+        }
+        fake.note_message_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "id": "00000000-0000-4000-8000-000000000501",
+                "thread_id": "nt2",
+                "author_id": "u2",
+                "created_at": "2026-12-20T01:00:00Z",
+            }));
+
+        let inbox = phone.wellness().notes().unwrap();
+        let second = inbox
+            .threads
+            .iter()
+            .find(|thread| thread.id == "nt2")
+            .unwrap();
+
+        assert_eq!(
+            second.last_at.as_deref(),
+            Some("2026-12-20T01:00:00Z"),
+            "the capped global preview must not hide the other thread's latest note"
+        );
     }
 
     #[cfg(feature = "community")]
