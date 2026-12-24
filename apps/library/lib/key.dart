@@ -76,7 +76,9 @@ class _RecoveryDialogState extends State<_RecoveryDialog> {
               width: double.infinity,
               decoration: card(context),
               padding: const EdgeInsets.all(Space.md),
-              child: SelectableText(code, style: Theme.of(context).textTheme.bodyMedium),
+              child: SelectionArea(
+                child: Text(code, style: Theme.of(context).textTheme.bodyMedium),
+              ),
             ),
           ],
         );
@@ -432,7 +434,7 @@ class _CheckConfirmation extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SelectableText(context.tf(label, {'code': code})),
+        Text(context.tf(label, {'code': code})),
         Material(
           type: MaterialType.transparency,
           child: CheckboxListTile.adaptive(
@@ -515,13 +517,13 @@ class TransferCodePanel extends StatelessWidget {
         ),
         if (check case final check?) ...[
           const SizedBox(height: Space.sm),
-          SelectableText(
+          Text(
             context.tf(checkLabel, {'code': check}),
             style: Theme.of(context).textTheme.titleSmall,
           ),
         ],
         const SizedBox(height: Space.sm),
-        SelectableText(code, style: Theme.of(context).textTheme.bodySmall),
+        Text(code, style: Theme.of(context).textTheme.bodySmall),
         const SizedBox(height: Space.sm),
         FilledButton.tonalIcon(
           key: const ValueKey('copy-transfer-code'),

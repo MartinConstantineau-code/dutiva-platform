@@ -87,10 +87,14 @@ Money and date formatting comes from `dutiva_l10n`
 
 A startup failure logs only its type and message (never keys or book
 data) and shows a sentence: configuration, a known `Failure`, or a
-generic store error. In the browser a store failure also offers
-"Start fresh on this device", behind a destructive confirmation; it
-forgets the browser vault and reloads, so entries not yet synced never
-reach the server.
+generic store error. Missing browser cross-origin isolation uses the shared
+unsupported-setup explanation and has no destructive action. A browser vault
+opening failure instead uses the shared browser-specific explanation and
+offers "Start fresh on this browser", behind a destructive confirmation; it
+forgets the browser vault and reloads, so entries not yet synced never reach
+the server. A native `StoreLocked` open failure instead offers the confirmed
+"Start fresh on this device" quarantine/reboot recovery documented in
+[Store and encryption](Store-and-Encryption.md#native-unreadable-copy-recovery).
 
 ## `CorePort` and `Book`
 
@@ -560,7 +564,12 @@ went.
   this**, which opens an interview conversation on that article (every
   turn carries it; Tally's clauses wait in the review inbox). Each
   change goes through the core and is sent 700 ms after the last one,
-  and on leaving; the status line says saving, saved or why not.
+  and on leaving; the status line says saving, saved or why not. When the
+  server reports a newer or changed draft, the unsent local copy stays on
+  the device and the draft is marked conflicted even when the failed write
+  happened inside a background sync; the member may explicitly choose
+  **Use the server version**. That confirmed choice discards the unsent
+  local copy, it does not merge it.
 - **A draft** is signed here with the holder's name and, once a Charter
   is in force, what changed and why in twenty words at least; until
   nothing blocks it, the screen says to finish the items marked To
@@ -677,8 +686,11 @@ queued: offline, a calm line says so and nothing moves.
   reason the same way, and **Go ahead anyway**.
 - **Draft a trade** (the button at the bottom): account, buy or sell,
   the ticker and its kind, how many, market or limit with its price,
-  real or practice, a note. **Record something done:** a past trade,
-  a dividend or a split on a holding.
+  real or practice, a note. The form passes the typed quantity and price
+  text unchanged to the core: English grouping such as `1,234.50` and
+  French grouping such as `1 234,50` are parsed there under the core's
+  strict locale rules, never reinterpreted by the thin screen. **Record
+  something done:** a past trade, a dividend or a split on a holding.
 - **The watchlist** with last prices (swipe or the cross to stop
   watching), **recurring contributions** (an adaptive switch pauses
   one; tap to change or stop it), **What if prices moved?** (everything
@@ -802,7 +814,10 @@ Phase 6 (`S.yourData`). Under the account on Your plan:
   history, chat attachments' records, live calls and their measured
   scores, research themes, the holder's profile, access, row-sync and
   AI usage records, and the money check-ins kept only on this device.
-  In the browser, from memory.
+  On desktop Linux and macOS the temporary file is created owner-only (`0600`)
+  before any byte is written and atomically replaces a same-day copy; a
+  filesystem that cannot enforce that fails closed with the bilingual
+  save/share error. In the browser, from memory.
 - **Erase my account** asks first in the platform's dialog (the
   destructive action in red on iOS), then the server deletes
   everything and the app returns to sign-in. Other Dutiva apps are not
@@ -969,10 +984,17 @@ Until then it is built and checked, not served.
   git's own conversion.
 
 ```bash
-tool/build_web_core.sh invest            # in WSL
-cd apps/invest && flutter build web --wasm --no-web-resources-cdn --dart-define=DUTIVA_PREVIEW=true
+tool/build_web_core.sh invest --dev      # in WSL; preview is a debug-only core feature
+cd apps/invest && flutter build web --debug --wasm --no-web-resources-cdn --dart-define=DUTIVA_PREVIEW=true
 dart run tool/web_shell.dart invest      # stamps the offline shell; from the repo root
 ```
+
+`tool/invest_browser_preview_matrix.sh` is the automated browser-evidence
+build instead of a manual demo build. It adds the explicit
+`DUTIVA_PREVIEW_NOW=2027-01-15T12:00:00` preview clock, rebuilds the current
+web core and application, and runs the Chromium/Firefox/WebKit preview matrix.
+The fixed clock exists only for that deliberate debug evidence build; normal
+preview and production-shaped builds read the device clock.
 
 Serve `build/web` with `Cross-Origin-Opener-Policy: same-origin` and
 `Cross-Origin-Embedder-Policy: require-corp`. Seen (2026-11-21, the
@@ -991,3 +1013,58 @@ on Android 12's system splash, a layer list before, and iOS.
 
 Icons in the UI come from `lucide_icons_flutter` only. There is no emoji in the UI
 or the copy.
+
+### Typed financial numbers
+
+The core validates thousands grouping before removing separators. Cash permits
+only two fractional digits; trade quantities, prices and ratios reject a lone
+ambiguous comma such as `1,234`. Use `1234`, `1 234` or `1.234` to make
+intent explicit. No malformed grouping is silently rewritten.
+
+Annual realized-gains exports require a server read of the requested year's
+sales, bounded by the calendar year of the device's current IANA time zone.
+`now` carries the current instant; its numeric RFC 3339 offset does not choose
+or override that zone. The screen says so in both languages because the
+correct home/travel tax-zone rule is not a decision the app may invent. The
+RPC returns one JSON array assembled in one SQL snapshot, so a
+PostgREST `max-rows` page cannot silently truncate a year. The server enforces
+the 100,000-fill export ceiling before materializing the JSON answer, refusing
+`realized_export_too_large`; offline, unavailable-zone or incomplete reads fail
+rather than sharing the local cache or a partial CSV. A header-only year says
+there is nothing to export instead of opening the share sheet. The seeded
+preview remains local-only. CSV fields are escaped. Every server row must keep
+its contracted shape before export: exact fixed-precision decimal text, a
+positive quantity, nonnegative price/basis, a UTC RFC 3339 timestamp and a
+realized gain representable exactly in the core's decimal type. Every row
+must also carry a known execution-time `currency`; rows written before the
+server preserved that fact export it as explicit null, and null or blank
+currency fails closed as `bad_realized_fill` rather than sharing an
+unlabeled or partial CSV. The CSV appends `currency` after `filled_at`;
+`price`, `avg_cost_at_fill` and `realized_pnl` are in that fill currency,
+while cash settlement conversion into the account currency is a separate
+ledger concern. Malformed or unrepresentable rows fail closed as
+`bad_realized_fill` rather than producing a blank or silently wrong money
+cell.
+
+The seeded preview includes one deterministic sale at
+`2026-12-31T10:30:00Z`, the first half-hour of 2027 in Pacific/Kiritimati and
+still 2026 in Pacific/Pago_Pago. The non-quick full-gates browser matrix opens
+the real debug-only preview in Chromium, Firefox and WebKit under both IANA
+zones with the explicit preview clock in January 2027. In each engine the
+Kiritimati run shares exactly one CSV row and the Pago Pago run instead says
+there are no sales and does not share. That is automated browser-engine proof
+of the browser `Intl` zone path in the debug preview, not signed-in or
+physical-browser evidence.
+
+`tool/invest_browser_signed_export_matrix.sh` is the signed-in release-WASM
+counterpart, run through `bash tool/backend_checks_local.sh invest-browser-export`.
+It rebuilds the current release web core/application, starts disposable
+loopback PostgreSQL/PostgREST infrastructure, signs in through the real browser
+UI with the synthetic fixture code, and seeds one sale at the previous year's
+UTC date-line instant chosen relative to each browser's own current year. In
+Chromium, Firefox and WebKit the Kiritimati run shares exactly one server CSV
+row while the Pago Pago run says there are no sales and does not share; each
+click is also counted as exactly one `invest_realized_fills_export` RPC through
+PostgREST. This is authenticated release-browser integration evidence over
+synthetic disposable data, not a Supabase project, physical browser,
+installed-PWA or production deployment.

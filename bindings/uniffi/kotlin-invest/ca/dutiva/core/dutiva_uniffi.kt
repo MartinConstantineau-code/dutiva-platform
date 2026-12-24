@@ -344,7 +344,7 @@ internal inline fun<T, reified E: Throwable> uniffiTraitInterfaceCallWithError(
         }
     }
 }
-// Initial value and increment amount for handles. 
+// Initial value and increment amount for handles.
 // These ensure that Kotlin-generated handles always have the lowest bit set
 private const val UNIFFI_HANDLEMAP_INITIAL = 1.toLong()
 private const val UNIFFI_HANDLEMAP_DELTA = 2.toLong()
@@ -354,7 +354,7 @@ private const val UNIFFI_HANDLEMAP_DELTA = 2.toLong()
 // This is used pass an opaque 64-bit handle representing a foreign object to the Rust code.
 internal class UniffiHandleMap<T: Any> {
     private val map = ConcurrentHashMap<Long, T>()
-    // Start 
+    // Start
     private val counter = java.util.concurrent.atomic.AtomicLong(UNIFFI_HANDLEMAP_INITIAL)
 
     val size: Int
@@ -759,6 +759,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_investcore_accept_link(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_investcore_accept_server_charter_draft(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_investcore_accept_suggestion(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_investcore_accounts(
@@ -1052,367 +1054,369 @@ internal object IntegrityCheckingUniffiLib {
     external fun ffi_dutiva_uniffi_uniffi_contract_version(
     ): Int
 
-        
+
 }
 
 internal object UniffiLib {
-    
+
     // The Cleaner for the whole library
     internal val CLEANER: UniffiCleaner by lazy {
         UniffiCleaner.create()
     }
-    
+
 
     init {
         Native.register(UniffiLib::class.java, findLibraryName(componentName = "dutiva_uniffi"))
         uniffiCallbackInterfaceAssistantListener.register(this)
         uniffiCallbackInterfaceLiveListener.register(this)
         uniffiCallbackInterfaceMiraListener.register(this)
-        
+
     }
 
     internal fun ensureInitialized() = Unit
-    external fun uniffi_dutiva_uniffi_fn_clone_assistantlistener(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_clone_assistantlistener(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Long
-    external fun uniffi_dutiva_uniffi_fn_free_assistantlistener(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_free_assistantlistener(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_init_callback_vtable_assistantlistener(`vtable`: UniffiVTableCallbackInterfaceAssistantListener,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_assistantlistener_on_event(`ptr`: Long,`event`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_assistantlistener_on_event(`ptr`: Long,`event`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Byte
-    external fun uniffi_dutiva_uniffi_fn_clone_investcore(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_clone_investcore(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Long
-    external fun uniffi_dutiva_uniffi_fn_free_investcore(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_free_investcore(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_constructor_investcore_open(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_constructor_investcore_open(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Long
-    external fun uniffi_dutiva_uniffi_fn_constructor_investcore_preview(uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_constructor_investcore_preview(uniffi_out_err: UniffiRustCallStatus,
     ): Long
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_accept_link(`ptr`: Long,`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_accept_link(`ptr`: Long,`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_accept_suggestion(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_accept_server_charter_draft(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_accounts(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_add_account(`ptr`: Long,`name`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,`currency`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_add_check(`ptr`: Long,`thesisId`: RustBuffer.ByValue,`question`: RustBuffer.ByValue,`bucket`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_accept_suggestion(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_agent_approve(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_accounts(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_agent_ask(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_add_account(`ptr`: Long,`name`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,`currency`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_agent_decline(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_agent_later(`ptr`: Long,`id`: RustBuffer.ByValue,`days`: Int,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_agent_log(`ptr`: Long,`limit`: Int,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_agent_mute(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_agent_proposals(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_agent_run(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_agent_set_act(`ptr`: Long,`kind`: RustBuffer.ByValue,`on`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_agent_set_level(`ptr`: Long,`level`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_agent_set_paused(`ptr`: Long,`paused`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_agent_set_weekly(`ptr`: Long,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_agent_settings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_agent_undo(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_agent_unmute(`ptr`: Long,`action`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_answer_check(`ptr`: Long,`thesisId`: RustBuffer.ByValue,`checkId`: RustBuffer.ByValue,`answer`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_answer_decision(`ptr`: Long,`id`: RustBuffer.ByValue,`outcome`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_add_check(`ptr`: Long,`thesisId`: RustBuffer.ByValue,`question`: RustBuffer.ByValue,`bucket`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_answer_memory_review(`ptr`: Long,`id`: RustBuffer.ByValue,`stillTrue`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_agent_approve(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_agent_ask(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_agent_decline(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_agent_later(`ptr`: Long,`id`: RustBuffer.ByValue,`days`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_agent_log(`ptr`: Long,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_agent_mute(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_agent_proposals(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_agent_run(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_agent_set_act(`ptr`: Long,`kind`: RustBuffer.ByValue,`on`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_agent_set_level(`ptr`: Long,`level`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_agent_set_paused(`ptr`: Long,`paused`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_agent_set_weekly(`ptr`: Long,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_agent_settings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_agent_undo(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_agent_unmute(`ptr`: Long,`action`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_answer_check(`ptr`: Long,`thesisId`: RustBuffer.ByValue,`checkId`: RustBuffer.ByValue,`answer`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_answer_decision(`ptr`: Long,`id`: RustBuffer.ByValue,`outcome`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_approve_trade(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_answer_memory_review(`ptr`: Long,`id`: RustBuffer.ByValue,`stillTrue`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_assistant_answer(`ptr`: Long,`threadId`: RustBuffer.ByValue,`messageId`: RustBuffer.ByValue,`reply`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_approve_trade(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_assistant_answer(`ptr`: Long,`threadId`: RustBuffer.ByValue,`messageId`: RustBuffer.ByValue,`reply`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_assistant_ask(`ptr`: Long,`kind`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_assistant_ask(`ptr`: Long,`kind`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_assistant_asked(`ptr`: Long,`kind`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`today`: RustBuffer.ByValue,`reply`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_assistant_asked(`ptr`: Long,`kind`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`today`: RustBuffer.ByValue,`reply`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_assistant_brain(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_assistant_brain(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_assistant_context(`ptr`: Long,`limit`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_assistant_context(`ptr`: Long,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_assistant_own_send(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`listener`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_assistant_own_send(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`listener`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Byte
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_assistant_proposals(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_assistant_proposals(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_assistant_take_back(`ptr`: Long,`threadId`: RustBuffer.ByValue,`messageId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_assistant_take_back(`ptr`: Long,`threadId`: RustBuffer.ByValue,`messageId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_assistant_turn(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_assistant_turn(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_cancel_pending(`ptr`: Long,`opId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_cancel_pending(`ptr`: Long,`opId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_cancel_trade(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_cancel_trade(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_carry_text(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_carry_text(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_cash_totals(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_cash_totals(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_charter(`ptr`: Long,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_charter(`ptr`: Long,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_charter_draft(`ptr`: Long,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_charter_draft(`ptr`: Long,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_checkup_history(`ptr`: Long,`thesisId`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_checkup_history(`ptr`: Long,`thesisId`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_checkups(`ptr`: Long,`lang`: RustBuffer.ByValue,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_checkups(`ptr`: Long,`lang`: RustBuffer.ByValue,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_clear_own_model(`ptr`: Long,`forgetTalks`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_clear_own_model(`ptr`: Long,`forgetTalks`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_cloud_ai_on(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_cloud_ai_on(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Byte
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_confirm_charter(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_confirm_charter(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_confirm_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_confirm_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_decline_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_decline_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_delete_account(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_delete_account(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_delete_checkup(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_delete_checkup(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_delete_goal(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_delete_goal(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_delete_recurring(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_delete_recurring(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_delete_rule(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_delete_rule(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_delete_scenario(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_delete_scenario(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_delete_topic(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_delete_topic(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_discard_charter_draft(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_discard_charter_draft(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_dismiss_rejected(`ptr`: Long,`opId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_dismiss_rejected(`ptr`: Long,`opId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_dismiss_rejected_row_write(`ptr`: Long,`seq`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_dismiss_rejected_row_write(`ptr`: Long,`seq`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_dismiss_suggestion(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_dismiss_suggestion(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_draft_trade(`ptr`: Long,`trade`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_draft_trade(`ptr`: Long,`trade`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_edit_charter_draft(`ptr`: Long,`op`: RustBuffer.ByValue,`path`: RustBuffer.ByValue,`value`: RustBuffer.ByValue,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_edit_charter_draft(`ptr`: Long,`op`: RustBuffer.ByValue,`path`: RustBuffer.ByValue,`value`: RustBuffer.ByValue,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_edit_memory(`ptr`: Long,`id`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_edit_memory(`ptr`: Long,`id`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_entries(`ptr`: Long,`accountId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_entries(`ptr`: Long,`accountId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_export_data(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_export_data(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_forget_assistant_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_forget_assistant_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_forget_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_forget_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_forget_money_feelings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_forget_money_feelings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_invest_calls(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_invest_calls(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_keep_carried(`ptr`: Long,`text`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,`deviceOnly`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_keep_carried(`ptr`: Long,`text`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,`deviceOnly`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_last_sync_at(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_last_sync_at(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_memories(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_memories(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_memories_due_for_review(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_memories_due_for_review(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_mute_news_source(`ptr`: Long,`source`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_mute_news_source(`ptr`: Long,`source`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_news(`ptr`: Long,`symbol`: RustBuffer.ByValue,`now`: RustBuffer.ByValue,`expanded`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_news(`ptr`: Long,`symbol`: RustBuffer.ByValue,`now`: RustBuffer.ByValue,`expanded`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_overnight(`ptr`: Long,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_overnight(`ptr`: Long,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_own_model_probe(`ptr`: Long,`url`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_own_model_probe(`ptr`: Long,`url`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_portfolio(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_portfolio(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_realized_csv(`ptr`: Long,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_realized_csv(`ptr`: Long,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_reason_words(`ptr`: Long,`text`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_reason_words(`ptr`: Long,`text`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Int
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_record_cash(`ptr`: Long,`accountId`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,`amount`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_record_cash(`ptr`: Long,`accountId`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,`amount`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_record_dividend(`ptr`: Long,`accountId`: RustBuffer.ByValue,`symbol`: RustBuffer.ByValue,`amount`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_record_dividend(`ptr`: Long,`accountId`: RustBuffer.ByValue,`symbol`: RustBuffer.ByValue,`amount`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_record_past_trade(`ptr`: Long,`trade`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_record_past_trade(`ptr`: Long,`trade`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_record_split(`ptr`: Long,`accountId`: RustBuffer.ByValue,`symbol`: RustBuffer.ByValue,`ratio`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_record_split(`ptr`: Long,`accountId`: RustBuffer.ByValue,`symbol`: RustBuffer.ByValue,`ratio`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_record_trade(`ptr`: Long,`id`: RustBuffer.ByValue,`record`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_record_trade(`ptr`: Long,`id`: RustBuffer.ByValue,`record`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_rejected_row_writes(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_rejected_row_writes(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_remember(`ptr`: Long,`new`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_remember(`ptr`: Long,`new`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_remove_check(`ptr`: Long,`thesisId`: RustBuffer.ByValue,`checkId`: RustBuffer.ByValue,`reason`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_remove_check(`ptr`: Long,`thesisId`: RustBuffer.ByValue,`checkId`: RustBuffer.ByValue,`reason`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_rename_account(`ptr`: Long,`id`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_rename_account(`ptr`: Long,`id`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_request_code(`ptr`: Long,`email`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_request_code(`ptr`: Long,`email`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_request_invest_ideas(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_request_invest_ideas(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_retry_memory_sync(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_retry_memory_sync(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_review_topic(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_review_topic(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_revoke_all_memory_consent(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_revoke_all_memory_consent(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_save_charter_draft(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_save_charter_draft(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_save_check(`ptr`: Long,`thesisId`: RustBuffer.ByValue,`check`: RustBuffer.ByValue,`reason`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_save_check(`ptr`: Long,`thesisId`: RustBuffer.ByValue,`check`: RustBuffer.ByValue,`reason`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_save_checkup(`ptr`: Long,`checkup`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_save_checkup(`ptr`: Long,`checkup`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_save_goal(`ptr`: Long,`goal`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_save_goal(`ptr`: Long,`goal`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_save_invest_idea_themes(`ptr`: Long,`themes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_save_invest_idea_themes(`ptr`: Long,`themes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_save_recurring(`ptr`: Long,`recurring`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_save_recurring(`ptr`: Long,`recurring`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_save_rule(`ptr`: Long,`rule`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_save_rule(`ptr`: Long,`rule`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_save_scenario(`ptr`: Long,`name`: RustBuffer.ByValue,`shocks`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_save_scenario(`ptr`: Long,`name`: RustBuffer.ByValue,`shocks`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_save_topic(`ptr`: Long,`topic`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_save_topic(`ptr`: Long,`topic`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_set_alert_status(`ptr`: Long,`id`: RustBuffer.ByValue,`status`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_set_alert_status(`ptr`: Long,`id`: RustBuffer.ByValue,`status`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_set_assistant_brain(`ptr`: Long,`brain`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_set_assistant_brain(`ptr`: Long,`brain`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_set_memory_consent(`ptr`: Long,`id`: RustBuffer.ByValue,`allow`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_set_memory_consent(`ptr`: Long,`id`: RustBuffer.ByValue,`allow`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_set_memory_device_only(`ptr`: Long,`id`: RustBuffer.ByValue,`deviceOnly`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_set_memory_device_only(`ptr`: Long,`id`: RustBuffer.ByValue,`deviceOnly`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_set_money_feeling(`ptr`: Long,`day`: RustBuffer.ByValue,`feeling`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_set_money_feeling(`ptr`: Long,`day`: RustBuffer.ByValue,`feeling`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_set_own_model(`ptr`: Long,`url`: RustBuffer.ByValue,`model`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_set_own_model(`ptr`: Long,`url`: RustBuffer.ByValue,`model`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_set_rule_enabled(`ptr`: Long,`id`: RustBuffer.ByValue,`enabled`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_set_rule_enabled(`ptr`: Long,`id`: RustBuffer.ByValue,`enabled`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_set_show_paywalled(`ptr`: Long,`show`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_set_show_paywalled(`ptr`: Long,`show`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_set_steady_settings(`ptr`: Long,`checkinOn`: Byte,`hideAmounts`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_set_steady_settings(`ptr`: Long,`checkinOn`: Byte,`hideAmounts`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_settle_assistant_proposal(`ptr`: Long,`messageId`: RustBuffer.ByValue,`index`: Int,`keep`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_settle_assistant_proposal(`ptr`: Long,`messageId`: RustBuffer.ByValue,`index`: Int,`keep`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_show_amounts_today(`ptr`: Long,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_show_amounts_today(`ptr`: Long,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_sign_charter(`ptr`: Long,`draftId`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`reason`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_sign_charter(`ptr`: Long,`draftId`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`reason`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_sign_charter_review(`ptr`: Long,`draftId`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`reason`: RustBuffer.ByValue,`answers`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_sign_charter_review(`ptr`: Long,`draftId`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`reason`: RustBuffer.ByValue,`answers`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_sign_out(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_sign_out(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_signed_in_email(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_signed_in_email(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_start_charter_draft(`ptr`: Long,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_start_charter_draft(`ptr`: Long,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_steady(`ptr`: Long,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_steady(`ptr`: Long,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_stress(`ptr`: Long,`shocks`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_stress(`ptr`: Long,`shocks`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_sync(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_sync(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_tally(`ptr`: Long,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_tally(`ptr`: Long,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_tally_available(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_tally_available(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Byte
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_tally_interview(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`article`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_tally_interview(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`article`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_tally_messages(`ptr`: Long,`threadId`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_tally_messages(`ptr`: Long,`threadId`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_tally_react(`ptr`: Long,`threadId`: RustBuffer.ByValue,`messageId`: RustBuffer.ByValue,`event`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_tally_react(`ptr`: Long,`threadId`: RustBuffer.ByValue,`messageId`: RustBuffer.ByValue,`event`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_tally_send(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_tally_send(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_tally_undo(`ptr`: Long,`threadId`: RustBuffer.ByValue,`messageId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_tally_undo(`ptr`: Long,`threadId`: RustBuffer.ByValue,`messageId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_thesis_archetypes(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_thesis_archetypes(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_trades(`ptr`: Long,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_trades(`ptr`: Long,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_unmute_news_source(`ptr`: Long,`source`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_unmute_news_source(`ptr`: Long,`source`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_unwatch(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_unwatch(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_value_trend(`ptr`: Long,`days`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_value_trend(`ptr`: Long,`days`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_verify_code(`ptr`: Long,`email`: RustBuffer.ByValue,`code`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_verify_code(`ptr`: Long,`email`: RustBuffer.ByValue,`code`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_watch(`ptr`: Long,`symbol`: RustBuffer.ByValue,`assetClass`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_watch(`ptr`: Long,`symbol`: RustBuffer.ByValue,`assetClass`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_withdraw_charter(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_withdraw_charter(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_clone_livelistener(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_clone_livelistener(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Long
-    external fun uniffi_dutiva_uniffi_fn_free_livelistener(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_free_livelistener(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_init_callback_vtable_livelistener(`vtable`: UniffiVTableCallbackInterfaceLiveListener,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_livelistener_on_event(`ptr`: Long,`event`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_livelistener_on_event(`ptr`: Long,`event`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Byte
-    external fun uniffi_dutiva_uniffi_fn_clone_localvoice(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_clone_localvoice(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Long
-    external fun uniffi_dutiva_uniffi_fn_free_localvoice(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_free_localvoice(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_constructor_localvoice_load(`assets`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_constructor_localvoice_load(`assets`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Long
-    external fun uniffi_dutiva_uniffi_fn_method_localvoice_cancel(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_localvoice_cancel(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_localvoice_fits(`ptr`: Long,`sentence`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_localvoice_fits(`ptr`: Long,`sentence`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Byte
-    external fun uniffi_dutiva_uniffi_fn_method_localvoice_speak(`ptr`: Long,`sentence`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`index`: Int,`safety`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_localvoice_speak(`ptr`: Long,`sentence`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`index`: Int,`safety`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_localvoice_tune(`ptr`: Long,`framesAfterEos`: Int,`soundLevel`: Byte,`fadeMs`: Double,`padMs`: Double,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_localvoice_tune(`ptr`: Long,`framesAfterEos`: Int,`soundLevel`: Byte,`fadeMs`: Double,`padMs`: Double,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_localvoice_warmup(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_localvoice_warmup(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Double
-    external fun uniffi_dutiva_uniffi_fn_clone_miralistener(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_clone_miralistener(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Long
-    external fun uniffi_dutiva_uniffi_fn_free_miralistener(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_free_miralistener(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_init_callback_vtable_miralistener(`vtable`: UniffiVTableCallbackInterfaceMiraListener,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_miralistener_on_event(`ptr`: Long,`event`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_miralistener_on_event(`ptr`: Long,`event`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Byte
-    external fun uniffi_dutiva_uniffi_fn_func_carried_text(`raw`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_func_carried_text(`raw`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_func_core_version(uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_func_core_version(uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_func_install_memory_embedding_model(`tokenizerBytes`: RustBuffer.ByValue,`modelBytes`: RustBuffer.ByValue,`configBytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_func_install_memory_embedding_model(`tokenizerBytes`: RustBuffer.ByValue,`modelBytes`: RustBuffer.ByValue,`configBytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_func_memory_embedding_model_ready(uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_func_memory_embedding_model_ready(uniffi_out_err: UniffiRustCallStatus,
     ): Byte
-    external fun uniffi_dutiva_uniffi_fn_func_own_model_address(`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_func_own_model_address(`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_func_own_model_is_cloud(`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_func_own_model_is_cloud(`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Byte
-    external fun uniffi_dutiva_uniffi_fn_func_own_model_suggestions(uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_func_own_model_suggestions(uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun ffi_dutiva_uniffi_rustbuffer_alloc(`size`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_dutiva_uniffi_rustbuffer_alloc(`size`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun ffi_dutiva_uniffi_rustbuffer_from_bytes(`bytes`: ForeignBytes.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_dutiva_uniffi_rustbuffer_from_bytes(`bytes`: ForeignBytes.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun ffi_dutiva_uniffi_rustbuffer_free(`buf`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_dutiva_uniffi_rustbuffer_free(`buf`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
-    external fun ffi_dutiva_uniffi_rustbuffer_reserve(`buf`: RustBuffer.ByValue,`additional`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_dutiva_uniffi_rustbuffer_reserve(`buf`: RustBuffer.ByValue,`additional`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun ffi_dutiva_uniffi_rust_future_poll_u8(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -1420,7 +1424,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_dutiva_uniffi_rust_future_free_u8(`handle`: Long,
     ): Unit
-    external fun ffi_dutiva_uniffi_rust_future_complete_u8(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_dutiva_uniffi_rust_future_complete_u8(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Int
     external fun ffi_dutiva_uniffi_rust_future_poll_i8(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -1428,7 +1432,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_dutiva_uniffi_rust_future_free_i8(`handle`: Long,
     ): Unit
-    external fun ffi_dutiva_uniffi_rust_future_complete_i8(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_dutiva_uniffi_rust_future_complete_i8(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Byte
     external fun ffi_dutiva_uniffi_rust_future_poll_u16(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -1436,7 +1440,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_dutiva_uniffi_rust_future_free_u16(`handle`: Long,
     ): Unit
-    external fun ffi_dutiva_uniffi_rust_future_complete_u16(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_dutiva_uniffi_rust_future_complete_u16(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Int
     external fun ffi_dutiva_uniffi_rust_future_poll_i16(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -1444,7 +1448,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_dutiva_uniffi_rust_future_free_i16(`handle`: Long,
     ): Unit
-    external fun ffi_dutiva_uniffi_rust_future_complete_i16(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_dutiva_uniffi_rust_future_complete_i16(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Short
     external fun ffi_dutiva_uniffi_rust_future_poll_u32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -1452,7 +1456,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_dutiva_uniffi_rust_future_free_u32(`handle`: Long,
     ): Unit
-    external fun ffi_dutiva_uniffi_rust_future_complete_u32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_dutiva_uniffi_rust_future_complete_u32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Int
     external fun ffi_dutiva_uniffi_rust_future_poll_i32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -1460,7 +1464,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_dutiva_uniffi_rust_future_free_i32(`handle`: Long,
     ): Unit
-    external fun ffi_dutiva_uniffi_rust_future_complete_i32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_dutiva_uniffi_rust_future_complete_i32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Int
     external fun ffi_dutiva_uniffi_rust_future_poll_u64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -1468,7 +1472,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_dutiva_uniffi_rust_future_free_u64(`handle`: Long,
     ): Unit
-    external fun ffi_dutiva_uniffi_rust_future_complete_u64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_dutiva_uniffi_rust_future_complete_u64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Long
     external fun ffi_dutiva_uniffi_rust_future_poll_i64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -1476,7 +1480,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_dutiva_uniffi_rust_future_free_i64(`handle`: Long,
     ): Unit
-    external fun ffi_dutiva_uniffi_rust_future_complete_i64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_dutiva_uniffi_rust_future_complete_i64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Long
     external fun ffi_dutiva_uniffi_rust_future_poll_f32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -1484,7 +1488,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_dutiva_uniffi_rust_future_free_f32(`handle`: Long,
     ): Unit
-    external fun ffi_dutiva_uniffi_rust_future_complete_f32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_dutiva_uniffi_rust_future_complete_f32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Float
     external fun ffi_dutiva_uniffi_rust_future_poll_f64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -1492,7 +1496,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_dutiva_uniffi_rust_future_free_f64(`handle`: Long,
     ): Unit
-    external fun ffi_dutiva_uniffi_rust_future_complete_f64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_dutiva_uniffi_rust_future_complete_f64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Double
     external fun ffi_dutiva_uniffi_rust_future_poll_rust_buffer(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -1500,7 +1504,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_dutiva_uniffi_rust_future_free_rust_buffer(`handle`: Long,
     ): Unit
-    external fun ffi_dutiva_uniffi_rust_future_complete_rust_buffer(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_dutiva_uniffi_rust_future_complete_rust_buffer(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun ffi_dutiva_uniffi_rust_future_poll_void(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -1508,10 +1512,10 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_dutiva_uniffi_rust_future_free_void(`handle`: Long,
     ): Unit
-    external fun ffi_dutiva_uniffi_rust_future_complete_void(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_dutiva_uniffi_rust_future_complete_void(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
 
-        
+
 }
 
 private fun uniffiCheckContractApiVersion(lib: IntegrityCheckingUniffiLib) {
@@ -1550,6 +1554,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_accept_link() and 0xFFFF) != 10042) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_accept_server_charter_draft() and 0xFFFF) != 65315) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_accept_suggestion() and 0xFFFF) != 7436) {
@@ -1780,7 +1787,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_portfolio() and 0xFFFF) != 7493) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_realized_csv() and 0xFFFF) != 28692) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_realized_csv() and 0xFFFF) != 43554) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_reason_words() and 0xFFFF) != 17116) {
@@ -2062,7 +2069,7 @@ inline fun <T : Disposable?, R> T.use(block: (T) -> R) =
         }
     }
 
-/** 
+/**
  * Placeholder object used to signal that we're constructing an interface with a FFI handle.
  *
  * This is the first argument for interface constructors that input a raw handle. It exists is that
@@ -2073,7 +2080,7 @@ inline fun <T : Disposable?, R> T.use(block: (T) -> R) =
  * */
 object UniffiWithHandle
 
-/** 
+/**
  * Used to instantiate an interface without an actual pointer, for fakes in tests, mostly.
  *
  * @suppress
@@ -2516,12 +2523,12 @@ public object FfiConverterByteArray: FfiConverterRustBuffer<ByteArray> {
  * Receives a streamed own-model turn's events.
  */
 public interface AssistantListener {
-    
+
     /**
      * One event; false stops the stream (what arrived is filed).
      */
     fun `onEvent`(`event`: AssistantEvent): kotlin.Boolean
-    
+
     companion object
 }
 
@@ -2629,7 +2636,7 @@ open class AssistantListenerImpl: Disposable, AutoCloseable, AssistantListener
         }
     }
 
-    
+
     /**
      * One event; false stops the stream (what arrived is filed).
      */override fun `onEvent`(`event`: AssistantEvent): kotlin.Boolean {
@@ -2638,26 +2645,26 @@ open class AssistantListenerImpl: Disposable, AutoCloseable, AssistantListener
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_assistantlistener_on_event(
         it,
-        
+
         FfiConverterTypeAssistantEvent.lower(`event`),_status)
 }
     }
     )
     }
-    
-
-    
-
-    
 
 
-    
-    
+
+
+
+
+
+
+
     /**
      * @suppress
      */
     companion object
-    
+
 }
 
 
@@ -2841,7 +2848,7 @@ public object FfiConverterTypeAssistantListener: FfiConverter<AssistantListener,
  * lifetime.
  */
 public interface InvestCoreInterface {
-    
+
     /**
      * Signs in from the emailed link's landing URL — its fragment carries
      * the session tokens.
@@ -2851,7 +2858,17 @@ public interface InvestCoreInterface {
      * server refuses them.
      */
     fun `acceptLink`(`url`: kotlin.String)
-    
+
+    /**
+     * Accepts the server's current draft state, dropping this device's
+     * unsent working copy only after the server has been read.
+     *
+     * # Errors
+     * The online errors; a store failure; `Rejected("sync_conflict")` when
+     * a newer local edit arrived while the server was being read.
+     */
+    fun `acceptServerCharterDraft`()
+
     /**
      * Accepts a proposal from the review inbox.
      *
@@ -2860,7 +2877,7 @@ public interface InvestCoreInterface {
      * errors.
      */
     fun `acceptSuggestion`(`id`: kotlin.String)
-    
+
     /**
      * Accounts with synced and projected balances.
      *
@@ -2868,7 +2885,7 @@ public interface InvestCoreInterface {
      * A store failure.
      */
     fun `accounts`(): List<Account>
-    
+
     /**
      * Adds an account (`external` or `paper`, in `CAD` or `USD`); its id.
      *
@@ -2877,7 +2894,7 @@ public interface InvestCoreInterface {
      * the online errors.
      */
     fun `addAccount`(`name`: kotlin.String, `kind`: kotlin.String, `currency`: kotlin.String): kotlin.String
-    
+
     /**
      * Adds a question (`break` or `drift`) to a check-up.
      *
@@ -2886,94 +2903,94 @@ public interface InvestCoreInterface {
      * online errors.
      */
     fun `addCheck`(`thesisId`: kotlin.String, `question`: kotlin.String, `bucket`: kotlin.String)
-    
+
     /**
      * Applies a pending proposal, as the person. `rejected` (`not_found`,
      * `not_pending`); a refusal from the product's rules comes back on
      * the proposal (`failed`, with its code).
      */
     fun `agentApprove`(`id`: kotlin.String): AgentProposal
-    
+
     /**
      * Looks now, because the person asked: proposals only, at `suggest`
      * or above; nothing acts on its own.
      */
     fun `agentAsk`(): AgentRun
-    
+
     /**
      * Declines a pending proposal: nothing changes, and it isn't made
      * again. `rejected` (`not_found`, `not_pending`).
      */
     fun `agentDecline`(`id`: kotlin.String): AgentProposal
-    
+
     /**
      * Puts a pending proposal off ("Later"): out of sight for `days` (3
      * when 0, at most 30), then back. `rejected` (`not_found`, `not_pending`,
      * `out_of_range`).
      */
     fun `agentLater`(`id`: kotlin.String, `days`: kotlin.UInt): AgentProposal
-    
+
     /**
      * What became of every decided proposal, newest first.
      */
     fun `agentLog`(`limit`: kotlin.UInt): List<AgentProposal>
-    
+
     /**
      * "Fewer like this": declines it and stops that kind of suggestion on
      * this device. `rejected` (`not_found`, `not_pending`).
      */
     fun `agentMute`(`id`: kotlin.String): AgentSettings
-    
+
     /**
      * What waits for the person, oldest first.
      */
     fun `agentProposals`(): List<AgentProposal>
-    
+
     /**
      * Works through what the assistant can prepare: expires what waited
      * too long, makes proposals, applies those whose kind may act.
      */
     fun `agentRun`(): AgentRun
-    
+
     /**
      * Lets a kind of action run on its own, or stops it.
      * `rejected` (`unknown_kind`, `above_ceiling`).
      */
     fun `agentSetAct`(`kind`: kotlin.String, `on`: kotlin.Boolean): AgentSettings
-    
+
     /**
      * Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
      * withdraws what is pending. `rejected` (`unknown_level`).
      */
     fun `agentSetLevel`(`level`: kotlin.String): AgentSettings
-    
+
     /**
      * Pauses the assistant, or picks up again.
      */
     fun `agentSetPaused`(`paused`: kotlin.Boolean): AgentSettings
-    
+
     /**
      * The weekly look's day, 1 (Monday) to 7, or none. `rejected`
      * (`out_of_range`).
      */
     fun `agentSetWeekly`(`day`: kotlin.UInt?): AgentSettings
-    
+
     /**
      * The person's choices for this app's assistant.
      */
     fun `agentSettings`(): AgentSettings
-    
+
     /**
      * Takes back what a proposal did. `rejected` (`not_found`, `not_done`,
      * `cannot_undo`).
      */
     fun `agentUndo`(`id`: kotlin.String): AgentProposal
-    
+
     /**
      * Suggests that kind (an action) again.
      */
     fun `agentUnmute`(`action`: kotlin.String): AgentSettings
-    
+
     /**
      * Answers one business check (`yes`, `no` or `unsure`) through the
      * server; the check-up's new status.
@@ -2982,7 +2999,7 @@ public interface InvestCoreInterface {
      * `Rejected` (`invalid_answer`, `check_not_found`), the online errors.
      */
     fun `answerCheck`(`thesisId`: kotlin.String, `checkId`: kotlin.String, `answer`: kotlin.String): kotlin.String
-    
+
     /**
      * How a logged decision went.
      *
@@ -2991,7 +3008,7 @@ public interface InvestCoreInterface {
      * the online errors.
      */
     fun `answerDecision`(`id`: kotlin.String, `outcome`: kotlin.String, `note`: kotlin.String?)
-    
+
     /**
      * The member's answer to "still true?".
      *
@@ -2999,7 +3016,7 @@ public interface InvestCoreInterface {
      * `MemoryNotFound`.
      */
     fun `answerMemoryReview`(`id`: kotlin.String, `stillTrue`: kotlin.Boolean)
-    
+
     /**
      * Approves a draft for later.
      *
@@ -3007,7 +3024,7 @@ public interface InvestCoreInterface {
      * `Rejected` (`order_not_found`, `order_not_open`), the online errors.
      */
     fun `approveTrade`(`id`: kotlin.String)
-    
+
     /**
      * Files a device model's whole reply, kept on this device only.
      *
@@ -3016,7 +3033,7 @@ public interface InvestCoreInterface {
      * write.
      */
     fun `assistantAnswer`(`threadId`: kotlin.String, `messageId`: kotlin.String, `reply`: kotlin.String): AssistantReply
-    
+
     /**
      * A one-off ask for a model on this device (`greeting`, `letter` on
      * `today`): its lines, or none when there is nothing to ask.
@@ -3025,7 +3042,7 @@ public interface InvestCoreInterface {
      * `InvalidMessage` for an unknown ask, language or day.
      */
     fun `assistantAsk`(`kind`: kotlin.String, `lang`: kotlin.String, `today`: kotlin.String): List<ChatLine>
-    
+
     /**
      * Files a device model's answer to a one-off ask: the greeting's line,
      * or the letter, kept.
@@ -3034,7 +3051,7 @@ public interface InvestCoreInterface {
      * As `assistant_ask`; a vault write.
      */
     fun `assistantAsked`(`kind`: kotlin.String, `lang`: kotlin.String, `today`: kotlin.String, `reply`: kotlin.String): kotlin.String?
-    
+
     /**
      * Where the assistant thinks on this device: `dutiva`, `device` or
      * `own`.
@@ -3043,7 +3060,7 @@ public interface InvestCoreInterface {
      * A product without an assistant; a vault read.
      */
     fun `assistantBrain`(): kotlin.String
-    
+
     /**
      * What the assistant may read, newest first.
      *
@@ -3051,7 +3068,7 @@ public interface InvestCoreInterface {
      * A store failure.
      */
     fun `assistantContext`(`limit`: kotlin.UInt): List<Memory>
-    
+
     /**
      * A turn with the person's own model, streamed: `turn`, the reply's
      * pieces as the model writes them, then `done` with the reply as
@@ -3062,7 +3079,7 @@ public interface InvestCoreInterface {
      * `needs_key`, `own_model_unreachable`, `own_model_missing`), `Server`.
      */
     fun `assistantOwnSend`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String, `listener`: AssistantListener): kotlin.Boolean
-    
+
     /**
      * What a local model proposed in one conversation, oldest first.
      *
@@ -3070,7 +3087,7 @@ public interface InvestCoreInterface {
      * A vault read.
      */
     fun `assistantProposals`(`threadId`: kotlin.String): List<LocalProposal>
-    
+
     /**
      * Takes back the person's words (the model could not answer); returns
      * them.
@@ -3079,7 +3096,7 @@ public interface InvestCoreInterface {
      * `InvalidMessage` for words not in that thread; a vault write.
      */
     fun `assistantTakeBack`(`threadId`: kotlin.String, `messageId`: kotlin.String): kotlin.String
-    
+
     /**
      * Builds a turn for a model on this device, after the crisis check;
      * the person's words are filed (a crisis turn files the fixed reply,
@@ -3090,7 +3107,7 @@ public interface InvestCoreInterface {
      * `thread_not_found`, `dutiva_brain`); another product or language.
      */
     fun `assistantTurn`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): AssistantTurn
-    
+
     /**
      * Takes back an entry that has never left the device.
      *
@@ -3098,7 +3115,7 @@ public interface InvestCoreInterface {
      * `AlreadySent` once the server may hold it.
      */
     fun `cancelPending`(`opId`: kotlin.String)
-    
+
     /**
      * Cancels an open trade.
      *
@@ -3106,7 +3123,7 @@ public interface InvestCoreInterface {
      * `Rejected` (`order_not_found`, `order_not_open`), the online errors.
      */
     fun `cancelTrade`(`id`: kotlin.String)
-    
+
     /**
      * The words to carry to another Dutiva app (a confirmed memory, not
      * one kept on this device only).
@@ -3115,7 +3132,7 @@ public interface InvestCoreInterface {
      * `MemoryNotFound`; `InvalidMemory` for a draft or a device-only one.
      */
     fun `carryText`(`id`: kotlin.String): kotlin.String
-    
+
     /**
      * Cash per currency across every account.
      *
@@ -3123,7 +3140,7 @@ public interface InvestCoreInterface {
      * A store failure.
      */
     fun `cashTotals`(): List<CashTotal>
-    
+
     /**
      * The Charter as of `now` (RFC 3339; empty for the device's clock).
      *
@@ -3131,7 +3148,7 @@ public interface InvestCoreInterface {
      * Another product or a bad time; a store failure.
      */
     fun `charter`(`now`: kotlin.String): Charter
-    
+
     /**
      * The draft as of `now` (RFC 3339 with the holder's offset; empty for
      * the device's clock); none when there is no draft.
@@ -3140,7 +3157,7 @@ public interface InvestCoreInterface {
      * Another product or a bad time; a store failure.
      */
     fun `charterDraft`(`now`: kotlin.String): CharterDraft?
-    
+
     /**
      * A check-up's history in `lang`, newest first, days in `now`'s
      * offset.
@@ -3149,7 +3166,7 @@ public interface InvestCoreInterface {
      * `InvalidMessage`, `Rejected("thesis_not_found")`, a store failure.
      */
     fun `checkupHistory`(`thesisId`: kotlin.String, `lang`: kotlin.String, `now`: kotlin.String): List<CheckupHistoryEntry>
-    
+
     /**
      * Everything Check-ups shows, in `lang`, as of `now` (RFC 3339;
      * empty for the device's clock).
@@ -3158,7 +3175,7 @@ public interface InvestCoreInterface {
      * Another product, a bad language or time; a store failure.
      */
     fun `checkups`(`lang`: kotlin.String, `now`: kotlin.String): Checkups
-    
+
     /**
      * Forgets the person's own model and its key; the conversations kept
      * here go too when `forget_talks`.
@@ -3167,13 +3184,13 @@ public interface InvestCoreInterface {
      * A vault write.
      */
     fun `clearOwnModel`(`forgetTalks`: kotlin.Boolean)
-    
+
     /**
      * Whether Dutiva's cloud AI answers on this build at all (off for now):
      * "where it thinks" shows Dutiva's choice off while it does not.
      */
     fun `cloudAiOn`(): kotlin.Boolean
-    
+
     /**
      * Confirms a risk edit once its wait is over.
      *
@@ -3181,7 +3198,7 @@ public interface InvestCoreInterface {
      * `Rejected` (`nothing_waiting`, `still_waiting`), the online errors.
      */
     fun `confirmCharter`(`id`: kotlin.String)
-    
+
     /**
      * Confirms a draft the model proposed, with consent.
      *
@@ -3189,7 +3206,7 @@ public interface InvestCoreInterface {
      * `MemoryNotFound`.
      */
     fun `confirmMemory`(`id`: kotlin.String)
-    
+
     /**
      * Declines a draft: it is deleted.
      *
@@ -3197,7 +3214,7 @@ public interface InvestCoreInterface {
      * `MemoryNotFound`, `InvalidMemory`.
      */
     fun `declineMemory`(`id`: kotlin.String)
-    
+
     /**
      * Erases the account on the server, then forgets this device's copy.
      *
@@ -3205,7 +3222,7 @@ public interface InvestCoreInterface {
      * The online errors; then nothing here is forgotten.
      */
     fun `deleteAccount`()
-    
+
     /**
      * Deletes a check-up and its questions.
      *
@@ -3213,7 +3230,7 @@ public interface InvestCoreInterface {
      * `Rejected("thesis_not_found")`, the online errors.
      */
     fun `deleteCheckup`(`id`: kotlin.String)
-    
+
     /**
      * Deletes a goal.
      *
@@ -3221,7 +3238,7 @@ public interface InvestCoreInterface {
      * `Rejected("goal_not_found")`, the online errors.
      */
     fun `deleteGoal`(`id`: kotlin.String)
-    
+
     /**
      * Stops a recurring contribution.
      *
@@ -3229,7 +3246,7 @@ public interface InvestCoreInterface {
      * The online errors.
      */
     fun `deleteRecurring`(`id`: kotlin.String)
-    
+
     /**
      * Deletes an alert rule.
      *
@@ -3237,7 +3254,7 @@ public interface InvestCoreInterface {
      * `Rejected("rule_not_found")`, the online errors.
      */
     fun `deleteRule`(`id`: kotlin.String)
-    
+
     /**
      * Forgets a saved "what if".
      *
@@ -3245,7 +3262,7 @@ public interface InvestCoreInterface {
      * The online errors.
      */
     fun `deleteScenario`(`id`: kotlin.String)
-    
+
     /**
      * Deletes a topic.
      *
@@ -3253,7 +3270,7 @@ public interface InvestCoreInterface {
      * `Rejected("topic_not_found")`, the online errors.
      */
     fun `deleteTopic`(`id`: kotlin.String)
-    
+
     /**
      * Deletes the draft; the Charter in force stays.
      *
@@ -3261,7 +3278,7 @@ public interface InvestCoreInterface {
      * `Rejected` (`no_draft`), the online errors.
      */
     fun `discardCharterDraft`()
-    
+
     /**
      * Clears a refused entry after the member has seen why.
      *
@@ -3269,7 +3286,7 @@ public interface InvestCoreInterface {
      * A store failure.
      */
     fun `dismissRejected`(`opId`: kotlin.String)
-    
+
     /**
      * Dismisses one refused row write after the member has seen it.
      *
@@ -3278,7 +3295,7 @@ public interface InvestCoreInterface {
      * a store failure.
      */
     fun `dismissRejectedRowWrite`(`seq`: kotlin.Long)
-    
+
     /**
      * Dismisses a proposal.
      *
@@ -3286,7 +3303,7 @@ public interface InvestCoreInterface {
      * The online errors.
      */
     fun `dismissSuggestion`(`id`: kotlin.String)
-    
+
     /**
      * Drafts a trade for the holder to review; its id.
      *
@@ -3296,7 +3313,7 @@ public interface InvestCoreInterface {
      * the online errors.
      */
     fun `draftTrade`(`trade`: NewTrade): kotlin.String
-    
+
     /**
      * One edit to the draft, on this device at once: `set`, `add`,
      * `remove`, `up`, `down`.
@@ -3305,7 +3322,7 @@ public interface InvestCoreInterface {
      * `Rejected` (`no_draft`, `unknown_field`, `bad_number`, ...).
      */
     fun `editCharterDraft`(`op`: kotlin.String, `path`: kotlin.String, `value`: kotlin.String, `now`: kotlin.String): CharterDraft
-    
+
     /**
      * Changes a memory's words and kind.
      *
@@ -3313,7 +3330,7 @@ public interface InvestCoreInterface {
      * `MemoryNotFound`, `InvalidMemory`.
      */
     fun `editMemory`(`id`: kotlin.String, `text`: kotlin.String, `kind`: kotlin.String)
-    
+
     /**
      * One account's ledger, newest first.
      *
@@ -3321,7 +3338,7 @@ public interface InvestCoreInterface {
      * `AccountNotFound`, a store failure.
      */
     fun `entries`(`accountId`: kotlin.String): List<Entry>
-    
+
     /**
      * A copy of everything the member owns, as JSON.
      *
@@ -3329,7 +3346,7 @@ public interface InvestCoreInterface {
      * The online errors.
      */
     fun `exportData`(): kotlin.String
-    
+
     /**
      * Forgets one conversation kept on this device.
      *
@@ -3337,7 +3354,7 @@ public interface InvestCoreInterface {
      * `Rejected` (`thread_not_found`); a vault write.
      */
     fun `forgetAssistantThread`(`threadId`: kotlin.String)
-    
+
     /**
      * Deletes a memory everywhere.
      *
@@ -3345,7 +3362,7 @@ public interface InvestCoreInterface {
      * `MemoryNotFound`.
      */
     fun `forgetMemory`(`id`: kotlin.String)
-    
+
     /**
      * Deletes every money check-in on this device; the settings stay.
      *
@@ -3353,7 +3370,7 @@ public interface InvestCoreInterface {
      * A store failure.
      */
     fun `forgetMoneyFeelings`()
-    
+
     /**
      * Invest's server-computed calls and their measured track record
      * (ADR-0036); empty where the server refuses the tier.
@@ -3362,7 +3379,7 @@ public interface InvestCoreInterface {
      * A store failure.
      */
     fun `investCalls`(): InvestCalls
-    
+
     /**
      * Keeps what the member carried in: `imported`, no assistant consent.
      *
@@ -3370,7 +3387,7 @@ public interface InvestCoreInterface {
      * `InvalidMemory`: empty, too long, or an unknown kind.
      */
     fun `keepCarried`(`text`: kotlin.String, `kind`: kotlin.String, `deviceOnly`: kotlin.Boolean): kotlin.String
-    
+
     /**
      * RFC 3339 time of the last complete sync.
      *
@@ -3378,7 +3395,7 @@ public interface InvestCoreInterface {
      * A store failure.
      */
     fun `lastSyncAt`(): kotlin.String?
-    
+
     /**
      * Live memories, newest first, drafts included.
      *
@@ -3386,7 +3403,7 @@ public interface InvestCoreInterface {
      * A store failure.
      */
     fun `memories`(): List<Memory>
-    
+
     /**
      * Memories waiting for "still true?".
      *
@@ -3394,7 +3411,7 @@ public interface InvestCoreInterface {
      * A store failure.
      */
     fun `memoriesDueForReview`(): List<Memory>
-    
+
     /**
      * One live memory.
      *
@@ -3402,7 +3419,7 @@ public interface InvestCoreInterface {
      * `MemoryNotFound`.
      */
     fun `memory`(`id`: kotlin.String): Memory
-    
+
     /**
      * Hides a publisher's headlines (through the server).
      *
@@ -3410,7 +3427,7 @@ public interface InvestCoreInterface {
      * `Rejected` (`source_required`), the online errors.
      */
     fun `muteNewsSource`(`source`: kotlin.String)
-    
+
     /**
      * Headlines for Today (`symbol` empty) or one holding, as of `now`
      * (RFC 3339 with the holder's offset; empty for the device's clock).
@@ -3420,7 +3437,7 @@ public interface InvestCoreInterface {
      * Another product or a bad time; a store failure.
      */
     fun `news`(`symbol`: kotlin.String, `now`: kotlin.String, `expanded`: kotlin.Boolean): News
-    
+
     /**
      * What changed overnight, in `lang` (`en` or `fr`), at most five.
      *
@@ -3428,7 +3445,7 @@ public interface InvestCoreInterface {
      * A store failure.
      */
     fun `overnight`(`lang`: kotlin.String): List<OvernightItem>
-    
+
     /**
      * The person's own model, if one is kept.
      *
@@ -3436,7 +3453,7 @@ public interface InvestCoreInterface {
      * A product without an assistant; a vault read.
      */
     fun `ownModel`(): OwnModel?
-    
+
     /**
      * The models an address serves.
      *
@@ -3444,7 +3461,7 @@ public interface InvestCoreInterface {
      * `Rejected` (`bad_address`, `not_private`, `needs_key`), `Offline`.
      */
     fun `ownModelProbe`(`url`: kotlin.String, `key`: kotlin.String?): List<kotlin.String>
-    
+
     /**
      * The book marked at the last prices the device read.
      *
@@ -3452,21 +3469,23 @@ public interface InvestCoreInterface {
      * A store failure.
      */
     fun `portfolio`(): Portfolio
-    
+
     /**
-     * This year's realized gains on sales, as CSV text, in `now`'s
-     * calendar year (RFC 3339 with the device's offset).
+     * This year's realized gains on sales, as CSV text, in the calendar
+     * year of the device's current IANA time zone. `now` supplies the
+     * instant (the current UTC instant when empty); its numeric offset does
+     * not override the device zone.
      *
      * # Errors
-     * A bad time; a store failure.
+     * A bad time or unavailable time zone; a store failure.
      */
     fun `realizedCsv`(`now`: kotlin.String): kotlin.String
-    
+
     /**
      * Words in a reason, as the server counts them.
      */
     fun `reasonWords`(`text`: kotlin.String): kotlin.UInt
-    
+
     /**
      * Records a deposit or withdrawal on the device; pending until the
      * next sync. Returns the entry's id.
@@ -3475,7 +3494,7 @@ public interface InvestCoreInterface {
      * `InvalidAmount`, `Overdraft`, `AccountNotFound`.
      */
     fun `recordCash`(`accountId`: kotlin.String, `kind`: CashMove, `amount`: kotlin.String, `note`: kotlin.String?): kotlin.String
-    
+
     /**
      * A dividend paid on a holding.
      *
@@ -3484,7 +3503,7 @@ public interface InvestCoreInterface {
      * errors.
      */
     fun `recordDividend`(`accountId`: kotlin.String, `symbol`: kotlin.String, `amount`: kotlin.String)
-    
+
     /**
      * Records a trade already made elsewhere.
      *
@@ -3493,7 +3512,7 @@ public interface InvestCoreInterface {
      * online errors.
      */
     fun `recordPastTrade`(`trade`: NewPastTrade)
-    
+
     /**
      * A split on a holding: `ratio` new units for each one held.
      *
@@ -3502,7 +3521,7 @@ public interface InvestCoreInterface {
      * errors.
      */
     fun `recordSplit`(`accountId`: kotlin.String, `symbol`: kotlin.String, `ratio`: kotlin.String)
-    
+
     /**
      * "I made this trade", through the server and its Charter.
      *
@@ -3511,7 +3530,7 @@ public interface InvestCoreInterface {
      * the online errors.
      */
     fun `recordTrade`(`id`: kotlin.String, `record`: RecordTrade): TradeOutcome
-    
+
     /**
      * Member-owned row writes the server definitively refused, oldest first.
      *
@@ -3519,7 +3538,7 @@ public interface InvestCoreInterface {
      * A store failure.
      */
     fun `rejectedRowWrites`(): List<RejectedRowWrite>
-    
+
     /**
      * Writes a memory the member typed or carried in; returns its id.
      *
@@ -3527,7 +3546,7 @@ public interface InvestCoreInterface {
      * `InvalidMemory`.
      */
     fun `remember`(`new`: NewMemory): kotlin.String
-    
+
     /**
      * Removes a question; one that was reached needs a reason.
      *
@@ -3536,7 +3555,7 @@ public interface InvestCoreInterface {
      * online errors.
      */
     fun `removeCheck`(`thesisId`: kotlin.String, `checkId`: kotlin.String, `reason`: kotlin.String?)
-    
+
     /**
      * Renames an account.
      *
@@ -3544,7 +3563,7 @@ public interface InvestCoreInterface {
      * `Rejected("account_name")`, `AccountNotFound`, the online errors.
      */
     fun `renameAccount`(`id`: kotlin.String, `name`: kotlin.String)
-    
+
     /**
      * Emails a sign-in code (invite-only).
      *
@@ -3552,7 +3571,7 @@ public interface InvestCoreInterface {
      * `Offline`, `Rejected`.
      */
     fun `requestCode`(`email`: kotlin.String)
-    
+
     /**
      * Asks Tally to research ideas now (internal tier only).
      *
@@ -3560,7 +3579,7 @@ public interface InvestCoreInterface {
      * A network, refusal or store failure.
      */
     fun `requestInvestIdeas`()
-    
+
     /**
      * Retries synchronization after explicit review, without restoring
      * assistant access as a side effect.
@@ -3569,7 +3588,7 @@ public interface InvestCoreInterface {
      * `InvalidMemory`, `MemoryNotFound`.
      */
     fun `retryMemorySync`(`id`: kotlin.String)
-    
+
     /**
      * Marks a topic as looked at today.
      *
@@ -3577,7 +3596,7 @@ public interface InvestCoreInterface {
      * `Rejected("topic_not_found")`, the online errors.
      */
     fun `reviewTopic`(`id`: kotlin.String)
-    
+
     /**
      * Withdraws the assistant's access to every memory.
      *
@@ -3585,7 +3604,7 @@ public interface InvestCoreInterface {
      * A store failure.
      */
     fun `revokeAllMemoryConsent`()
-    
+
     /**
      * Sends the draft's unsent changes.
      *
@@ -3593,7 +3612,7 @@ public interface InvestCoreInterface {
      * The online errors; the changes stay for the next try.
      */
     fun `saveCharterDraft`()
-    
+
     /**
      * Writes a business check with how it is measured: a new one, or a
      * change (a reached one loosened needs a reason).
@@ -3604,7 +3623,7 @@ public interface InvestCoreInterface {
      * `rewrite_reason_required`, …), the online errors.
      */
     fun `saveCheck`(`thesisId`: kotlin.String, `check`: CheckInput, `reason`: kotlin.String?)
-    
+
     /**
      * Writes a check-up: a new one for a holding, or a change to its
      * reason or role; its id. One that is off track needs a reason.
@@ -3615,7 +3634,7 @@ public interface InvestCoreInterface {
      * `rewrite_reason_required`), the online errors.
      */
     fun `saveCheckup`(`checkup`: CheckupInput): kotlin.String
-    
+
     /**
      * Writes a goal; its id.
      *
@@ -3624,7 +3643,7 @@ public interface InvestCoreInterface {
      * `invalid_date`, `goal_not_found`), the online errors.
      */
     fun `saveGoal`(`goal`: GoalInput): kotlin.String
-    
+
     /**
      * Replaces the themes Tally researches (internal tier only).
      *
@@ -3632,7 +3651,7 @@ public interface InvestCoreInterface {
      * A network, refusal or store failure.
      */
     fun `saveInvestIdeaThemes`(`themes`: List<kotlin.String>)
-    
+
     /**
      * Adds or changes a recurring contribution.
      *
@@ -3641,7 +3660,7 @@ public interface InvestCoreInterface {
      * `account_not_found`), the online errors.
      */
     fun `saveRecurring`(`recurring`: RecurringInput)
-    
+
     /**
      * Writes an alert rule: a new one, or a change to an editable one.
      *
@@ -3652,7 +3671,7 @@ public interface InvestCoreInterface {
      * `rule_not_editable`), the online errors.
      */
     fun `saveRule`(`rule`: RuleInput)
-    
+
     /**
      * Keeps a "what if" by name.
      *
@@ -3660,7 +3679,7 @@ public interface InvestCoreInterface {
      * `Rejected` (`scenario_name`, `invalid_shock`), the online errors.
      */
     fun `saveScenario`(`name`: kotlin.String, `shocks`: List<StressShock>)
-    
+
     /**
      * Writes a topic; its id.
      *
@@ -3670,7 +3689,7 @@ public interface InvestCoreInterface {
      * errors.
      */
     fun `saveTopic`(`topic`: TopicInput): kotlin.String
-    
+
     /**
      * An alert's triage: `new`, `acknowledged` or `dismissed`.
      *
@@ -3678,7 +3697,7 @@ public interface InvestCoreInterface {
      * `Rejected("invalid_status")`, the online errors.
      */
     fun `setAlertStatus`(`id`: kotlin.String, `status`: kotlin.String)
-    
+
     /**
      * Chooses where the assistant thinks.
      *
@@ -3686,7 +3705,7 @@ public interface InvestCoreInterface {
      * `Rejected` (`unknown_brain`, `no_own_model`); a vault write.
      */
     fun `setAssistantBrain`(`brain`: kotlin.String)
-    
+
     /**
      * Lets the assistant read a memory, or stops it.
      *
@@ -3694,7 +3713,7 @@ public interface InvestCoreInterface {
      * `MemoryNotFound`, `InvalidMemory`.
      */
     fun `setMemoryConsent`(`id`: kotlin.String, `allow`: kotlin.Boolean)
-    
+
     /**
      * Moves a memory to this device only, or back; returns its id afterwards.
      *
@@ -3702,7 +3721,7 @@ public interface InvestCoreInterface {
      * `MemoryNotFound`, `InvalidMemory`.
      */
     fun `setMemoryDeviceOnly`(`id`: kotlin.String, `deviceOnly`: kotlin.Boolean): kotlin.String
-    
+
     /**
      * How the holder feels about money today: `settled`, `uneasy`, `anxious`,
      * or `skipped`. Stays on this device.
@@ -3712,7 +3731,7 @@ public interface InvestCoreInterface {
      * product.
      */
     fun `setMoneyFeeling`(`day`: kotlin.String, `feeling`: kotlin.String): Steady
-    
+
     /**
      * Keeps the person's own model and key or token (`Some("")` forgets
      * it, `None` keeps the one kept for the same address).
@@ -3722,7 +3741,7 @@ public interface InvestCoreInterface {
      * empty model name; a vault write.
      */
     fun `setOwnModel`(`url`: kotlin.String, `model`: kotlin.String, `key`: kotlin.String?)
-    
+
     /**
      * Turns an alert rule on or off.
      *
@@ -3730,7 +3749,7 @@ public interface InvestCoreInterface {
      * `Rejected("rule_not_found")`, the online errors.
      */
     fun `setRuleEnabled`(`id`: kotlin.String, `enabled`: kotlin.Boolean)
-    
+
     /**
      * Shows or hides hard-paywalled sources, on this device only.
      *
@@ -3738,7 +3757,7 @@ public interface InvestCoreInterface {
      * Another product; a store failure.
      */
     fun `setShowPaywalled`(`show`: kotlin.Boolean)
-    
+
     /**
      * The daily check-in on or off, and "Hide dollar amounts".
      *
@@ -3746,7 +3765,7 @@ public interface InvestCoreInterface {
      * `InvalidCheckin` for another product.
      */
     fun `setSteadySettings`(`checkinOn`: kotlin.Boolean, `hideAmounts`: kotlin.Boolean)
-    
+
     /**
      * The person's say on one proposal: keeping a fact writes the memory;
      * keeping a symbol only marks it (the app watches it).
@@ -3756,7 +3775,7 @@ public interface InvestCoreInterface {
      * refusals.
      */
     fun `settleAssistantProposal`(`messageId`: kotlin.String, `index`: kotlin.UInt, `keep`: kotlin.Boolean)
-    
+
     /**
      * "Show amounts anyway", for this day only.
      *
@@ -3764,7 +3783,7 @@ public interface InvestCoreInterface {
      * `InvalidCheckin` for a malformed day or another product.
      */
     fun `showAmountsToday`(`day`: kotlin.String): Steady
-    
+
     /**
      * Signs the draft with the holder's name (a reason from version 2).
      *
@@ -3773,7 +3792,7 @@ public interface InvestCoreInterface {
      * the server's own), the online errors.
      */
     fun `signCharter`(`draftId`: kotlin.String, `name`: kotlin.String, `reason`: kotlin.String?)
-    
+
     /**
      * Signs the draft as the annual review: every test answered.
      *
@@ -3782,7 +3801,7 @@ public interface InvestCoreInterface {
      * `reason_required`, the server's own), the online errors.
      */
     fun `signCharterReview`(`draftId`: kotlin.String, `name`: kotlin.String, `reason`: kotlin.String?, `answers`: List<ReviewAnswer>)
-    
+
     /**
      * Signs out and erases this device's copy, unsynced entries included.
      *
@@ -3790,7 +3809,7 @@ public interface InvestCoreInterface {
      * A store failure.
      */
     fun `signOut`()
-    
+
     /**
      * The signed-in email, if any. Works offline.
      *
@@ -3798,7 +3817,7 @@ public interface InvestCoreInterface {
      * A store failure.
      */
     fun `signedInEmail`(): kotlin.String?
-    
+
     /**
      * Starts a draft on the server, from the Charter in force or blank.
      *
@@ -3806,7 +3825,7 @@ public interface InvestCoreInterface {
      * The online errors.
      */
     fun `startCharterDraft`(`now`: kotlin.String): CharterDraft
-    
+
     /**
      * Today as the steadying rules see it, for `day` (`YYYY-MM-DD`).
      *
@@ -3814,7 +3833,7 @@ public interface InvestCoreInterface {
      * `InvalidCheckin` for a malformed day or another product.
      */
     fun `steady`(`day`: kotlin.String): Steady
-    
+
     /**
      * The book under `shocks`, beside the book as it is.
      *
@@ -3822,7 +3841,7 @@ public interface InvestCoreInterface {
      * `Rejected("invalid_shock")`; a store failure.
      */
     fun `stress`(`shocks`: List<StressShock>): Stress
-    
+
     /**
      * Sends queued entries in order, then refreshes the device's copy.
      *
@@ -3830,7 +3849,7 @@ public interface InvestCoreInterface {
      * `SignedOut`, `Offline`, `Server`.
      */
     fun `sync`(): SyncResult
-    
+
     /**
      * Tally's tab in `lang`: conversations and the review inbox.
      *
@@ -3838,7 +3857,7 @@ public interface InvestCoreInterface {
      * Another product or language; a store failure.
      */
     fun `tally`(`lang`: kotlin.String): Tally
-    
+
     /**
      * Whether Tally can answer now.
      *
@@ -3846,7 +3865,7 @@ public interface InvestCoreInterface {
      * The online errors.
      */
     fun `tallyAvailable`(): kotlin.Boolean
-    
+
     /**
      * Tally interviews the holder on one article of the draft.
      *
@@ -3855,7 +3874,7 @@ public interface InvestCoreInterface {
      * and `tally_send`'s.
      */
     fun `tallyInterview`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String, `article`: kotlin.String): TallySent
-    
+
     /**
      * One conversation's messages, oldest first, in `lang`.
      *
@@ -3863,7 +3882,7 @@ public interface InvestCoreInterface {
      * Another product or language; a store failure.
      */
     fun `tallyMessages`(`threadId`: kotlin.String, `lang`: kotlin.String): List<TallyMessage>
-    
+
     /**
      * `helpful`, `incorrect`, `unclear` or `risky` on one answer.
      *
@@ -3872,7 +3891,7 @@ public interface InvestCoreInterface {
      * errors.
      */
     fun `tallyReact`(`threadId`: kotlin.String, `messageId`: kotlin.String, `event`: kotlin.String)
-    
+
     /**
      * Sends a message to Tally; a crisis turn is never sent.
      *
@@ -3881,7 +3900,7 @@ public interface InvestCoreInterface {
      * the online errors.
      */
     fun `tallySend`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): TallySent
-    
+
     /**
      * Takes back the proposals one answer filed.
      *
@@ -3889,12 +3908,12 @@ public interface InvestCoreInterface {
      * `Rejected` (`already_undone`), the online errors.
      */
     fun `tallyUndo`(`threadId`: kotlin.String, `messageId`: kotlin.String)
-    
+
     /**
      * Every kind of bet with its starting points.
      */
     fun `thesisArchetypes`(): List<ThesisArchetype>
-    
+
     /**
      * Everything the Trades screen shows, as of `now` (RFC 3339; empty
      * for the device's clock).
@@ -3903,7 +3922,7 @@ public interface InvestCoreInterface {
      * Another product or a bad time; a store failure.
      */
     fun `trades`(`now`: kotlin.String): Trades
-    
+
     /**
      * Shows a muted publisher's headlines again (through the server).
      *
@@ -3911,7 +3930,7 @@ public interface InvestCoreInterface {
      * The online errors.
      */
     fun `unmuteNewsSource`(`source`: kotlin.String)
-    
+
     /**
      * Takes an instrument off the watchlist.
      *
@@ -3919,7 +3938,7 @@ public interface InvestCoreInterface {
      * The online errors.
      */
     fun `unwatch`(`id`: kotlin.String)
-    
+
     /**
      * The whole book's value over the last `days` daily checks (2 to
      * 400), with the market index over the same days.
@@ -3928,7 +3947,7 @@ public interface InvestCoreInterface {
      * A store failure.
      */
     fun `valueTrend`(`days`: kotlin.UInt): ValueTrend
-    
+
     /**
      * Signs in with the emailed code.
      *
@@ -3936,7 +3955,7 @@ public interface InvestCoreInterface {
      * `Rejected` for a wrong or expired code.
      */
     fun `verifyCode`(`email`: kotlin.String, `code`: kotlin.String)
-    
+
     /**
      * Adds an instrument to the watchlist.
      *
@@ -3944,7 +3963,7 @@ public interface InvestCoreInterface {
      * `Rejected` (`invalid_symbol`, `already_watched`), the online errors.
      */
     fun `watch`(`symbol`: kotlin.String, `assetClass`: kotlin.String)
-    
+
     /**
      * Drops a risk edit still waiting.
      *
@@ -3952,7 +3971,7 @@ public interface InvestCoreInterface {
      * `Rejected` (`nothing_waiting`), the online errors.
      */
     fun `withdrawCharter`(`id`: kotlin.String)
-    
+
     companion object
 }
 
@@ -4061,7 +4080,7 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
         }
     }
 
-    
+
     /**
      * Signs in from the emailed link's landing URL — its fragment carries
      * the session tokens.
@@ -4071,19 +4090,40 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * server refuses them.
      */
     @Throws(DutivaException::class)override fun `acceptLink`(`url`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_accept_link(
         it,
-        
+
         FfiConverterString.lower(`url`),_status)
 }
     }
-    
-    
 
-    
+
+
+
+    /**
+     * Accepts the server's current draft state, dropping this device's
+     * unsent working copy only after the server has been read.
+     *
+     * # Errors
+     * The online errors; a store failure; `Rejected("sync_conflict")` when
+     * a newer local edit arrived while the server was being read.
+     */
+    @Throws(DutivaException::class)override fun `acceptServerCharterDraft`()
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_accept_server_charter_draft(
+        it,
+        _status)
+}
+    }
+
+
+
+
     /**
      * Accepts a proposal from the review inbox.
      *
@@ -4092,19 +4132,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * errors.
      */
     @Throws(DutivaException::class)override fun `acceptSuggestion`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_accept_suggestion(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Accounts with synced and projected balances.
      *
@@ -4122,9 +4162,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * Adds an account (`external` or `paper`, in `CAD` or `USD`); its id.
      *
@@ -4138,7 +4178,7 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_add_account(
         it,
-        
+
         FfiConverterString.lower(`name`),
         FfiConverterString.lower(`kind`),
         FfiConverterString.lower(`currency`),_status)
@@ -4146,9 +4186,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * Adds a question (`break` or `drift`) to a check-up.
      *
@@ -4157,21 +4197,21 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * online errors.
      */
     @Throws(DutivaException::class)override fun `addCheck`(`thesisId`: kotlin.String, `question`: kotlin.String, `bucket`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_add_check(
         it,
-        
+
         FfiConverterString.lower(`thesisId`),
         FfiConverterString.lower(`question`),
         FfiConverterString.lower(`bucket`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Applies a pending proposal, as the person. `rejected` (`not_found`,
      * `not_pending`); a refusal from the product's rules comes back on
@@ -4183,15 +4223,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_agent_approve(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * Looks now, because the person asked: proposals only, at `suggest`
      * or above; nothing acts on its own.
@@ -4207,9 +4247,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * Declines a pending proposal: nothing changes, and it isn't made
      * again. `rejected` (`not_found`, `not_pending`).
@@ -4220,15 +4260,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_agent_decline(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * Puts a pending proposal off ("Later"): out of sight for `days` (3
      * when 0, at most 30), then back. `rejected` (`not_found`, `not_pending`,
@@ -4240,16 +4280,16 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_agent_later(
         it,
-        
+
         FfiConverterString.lower(`id`),
         FfiConverterUInt.lower(`days`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * What became of every decided proposal, newest first.
      */
@@ -4259,15 +4299,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_agent_log(
         it,
-        
+
         FfiConverterUInt.lower(`limit`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * "Fewer like this": declines it and stops that kind of suggestion on
      * this device. `rejected` (`not_found`, `not_pending`).
@@ -4278,15 +4318,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_agent_mute(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * What waits for the person, oldest first.
      */
@@ -4301,9 +4341,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * Works through what the assistant can prepare: expires what waited
      * too long, makes proposals, applies those whose kind may act.
@@ -4319,9 +4359,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * Lets a kind of action run on its own, or stops it.
      * `rejected` (`unknown_kind`, `above_ceiling`).
@@ -4332,16 +4372,16 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_agent_set_act(
         it,
-        
+
         FfiConverterString.lower(`kind`),
         FfiConverterBoolean.lower(`on`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
      * withdraws what is pending. `rejected` (`unknown_level`).
@@ -4352,15 +4392,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_agent_set_level(
         it,
-        
+
         FfiConverterString.lower(`level`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * Pauses the assistant, or picks up again.
      */
@@ -4370,15 +4410,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_agent_set_paused(
         it,
-        
+
         FfiConverterBoolean.lower(`paused`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * The weekly look's day, 1 (Monday) to 7, or none. `rejected`
      * (`out_of_range`).
@@ -4389,15 +4429,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_agent_set_weekly(
         it,
-        
+
         FfiConverterOptionalUInt.lower(`day`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * The person's choices for this app's assistant.
      */
@@ -4412,9 +4452,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * Takes back what a proposal did. `rejected` (`not_found`, `not_done`,
      * `cannot_undo`).
@@ -4425,15 +4465,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_agent_undo(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * Suggests that kind (an action) again.
      */
@@ -4443,15 +4483,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_agent_unmute(
         it,
-        
+
         FfiConverterString.lower(`action`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * Answers one business check (`yes`, `no` or `unsure`) through the
      * server; the check-up's new status.
@@ -4465,7 +4505,7 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_answer_check(
         it,
-        
+
         FfiConverterString.lower(`thesisId`),
         FfiConverterString.lower(`checkId`),
         FfiConverterString.lower(`answer`),_status)
@@ -4473,9 +4513,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * How a logged decision went.
      *
@@ -4484,21 +4524,21 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * the online errors.
      */
     @Throws(DutivaException::class)override fun `answerDecision`(`id`: kotlin.String, `outcome`: kotlin.String, `note`: kotlin.String?)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_answer_decision(
         it,
-        
+
         FfiConverterString.lower(`id`),
         FfiConverterString.lower(`outcome`),
         FfiConverterOptionalString.lower(`note`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * The member's answer to "still true?".
      *
@@ -4506,20 +4546,20 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `MemoryNotFound`.
      */
     @Throws(DutivaException::class)override fun `answerMemoryReview`(`id`: kotlin.String, `stillTrue`: kotlin.Boolean)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_answer_memory_review(
         it,
-        
+
         FfiConverterString.lower(`id`),
         FfiConverterBoolean.lower(`stillTrue`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Approves a draft for later.
      *
@@ -4527,19 +4567,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `Rejected` (`order_not_found`, `order_not_open`), the online errors.
      */
     @Throws(DutivaException::class)override fun `approveTrade`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_approve_trade(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Files a device model's whole reply, kept on this device only.
      *
@@ -4553,7 +4593,7 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_assistant_answer(
         it,
-        
+
         FfiConverterString.lower(`threadId`),
         FfiConverterString.lower(`messageId`),
         FfiConverterString.lower(`reply`),_status)
@@ -4561,9 +4601,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * A one-off ask for a model on this device (`greeting`, `letter` on
      * `today`): its lines, or none when there is nothing to ask.
@@ -4577,7 +4617,7 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_assistant_ask(
         it,
-        
+
         FfiConverterString.lower(`kind`),
         FfiConverterString.lower(`lang`),
         FfiConverterString.lower(`today`),_status)
@@ -4585,9 +4625,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * Files a device model's answer to a one-off ask: the greeting's line,
      * or the letter, kept.
@@ -4601,7 +4641,7 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_assistant_asked(
         it,
-        
+
         FfiConverterString.lower(`kind`),
         FfiConverterString.lower(`lang`),
         FfiConverterString.lower(`today`),
@@ -4610,9 +4650,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * Where the assistant thinks on this device: `dutiva`, `device` or
      * `own`.
@@ -4631,9 +4671,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * What the assistant may read, newest first.
      *
@@ -4646,15 +4686,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_assistant_context(
         it,
-        
+
         FfiConverterUInt.lower(`limit`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * A turn with the person's own model, streamed: `turn`, the reply's
      * pieces as the model writes them, then `done` with the reply as
@@ -4670,7 +4710,7 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_assistant_own_send(
         it,
-        
+
         FfiConverterOptionalString.lower(`threadId`),
         FfiConverterString.lower(`text`),
         FfiConverterString.lower(`lang`),
@@ -4679,9 +4719,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * What a local model proposed in one conversation, oldest first.
      *
@@ -4694,15 +4734,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_assistant_proposals(
         it,
-        
+
         FfiConverterString.lower(`threadId`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * Takes back the person's words (the model could not answer); returns
      * them.
@@ -4716,16 +4756,16 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_assistant_take_back(
         it,
-        
+
         FfiConverterString.lower(`threadId`),
         FfiConverterString.lower(`messageId`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * Builds a turn for a model on this device, after the crisis check;
      * the person's words are filed (a crisis turn files the fixed reply,
@@ -4741,7 +4781,7 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_assistant_turn(
         it,
-        
+
         FfiConverterOptionalString.lower(`threadId`),
         FfiConverterString.lower(`text`),
         FfiConverterString.lower(`lang`),_status)
@@ -4749,9 +4789,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * Takes back an entry that has never left the device.
      *
@@ -4759,19 +4799,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `AlreadySent` once the server may hold it.
      */
     @Throws(DutivaException::class)override fun `cancelPending`(`opId`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_cancel_pending(
         it,
-        
+
         FfiConverterString.lower(`opId`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Cancels an open trade.
      *
@@ -4779,19 +4819,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `Rejected` (`order_not_found`, `order_not_open`), the online errors.
      */
     @Throws(DutivaException::class)override fun `cancelTrade`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_cancel_trade(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * The words to carry to another Dutiva app (a confirmed memory, not
      * one kept on this device only).
@@ -4805,15 +4845,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_carry_text(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * Cash per currency across every account.
      *
@@ -4831,9 +4871,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * The Charter as of `now` (RFC 3339; empty for the device's clock).
      *
@@ -4846,15 +4886,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_charter(
         it,
-        
+
         FfiConverterString.lower(`now`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * The draft as of `now` (RFC 3339 with the holder's offset; empty for
      * the device's clock); none when there is no draft.
@@ -4868,15 +4908,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_charter_draft(
         it,
-        
+
         FfiConverterString.lower(`now`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * A check-up's history in `lang`, newest first, days in `now`'s
      * offset.
@@ -4890,7 +4930,7 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_checkup_history(
         it,
-        
+
         FfiConverterString.lower(`thesisId`),
         FfiConverterString.lower(`lang`),
         FfiConverterString.lower(`now`),_status)
@@ -4898,9 +4938,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * Everything Check-ups shows, in `lang`, as of `now` (RFC 3339;
      * empty for the device's clock).
@@ -4914,16 +4954,16 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_checkups(
         it,
-        
+
         FfiConverterString.lower(`lang`),
         FfiConverterString.lower(`now`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * Forgets the person's own model and its key; the conversations kept
      * here go too when `forget_talks`.
@@ -4932,19 +4972,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * A vault write.
      */
     @Throws(DutivaException::class)override fun `clearOwnModel`(`forgetTalks`: kotlin.Boolean)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_clear_own_model(
         it,
-        
+
         FfiConverterBoolean.lower(`forgetTalks`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Whether Dutiva's cloud AI answers on this build at all (off for now):
      * "where it thinks" shows Dutiva's choice off while it does not.
@@ -4960,9 +5000,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * Confirms a risk edit once its wait is over.
      *
@@ -4970,19 +5010,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `Rejected` (`nothing_waiting`, `still_waiting`), the online errors.
      */
     @Throws(DutivaException::class)override fun `confirmCharter`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_confirm_charter(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Confirms a draft the model proposed, with consent.
      *
@@ -4990,19 +5030,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `MemoryNotFound`.
      */
     @Throws(DutivaException::class)override fun `confirmMemory`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_confirm_memory(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Declines a draft: it is deleted.
      *
@@ -5010,19 +5050,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `MemoryNotFound`, `InvalidMemory`.
      */
     @Throws(DutivaException::class)override fun `declineMemory`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_decline_memory(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Erases the account on the server, then forgets this device's copy.
      *
@@ -5030,7 +5070,7 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * The online errors; then nothing here is forgotten.
      */
     @Throws(DutivaException::class)override fun `deleteAccount`()
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_delete_account(
@@ -5038,10 +5078,10 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
         _status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Deletes a check-up and its questions.
      *
@@ -5049,19 +5089,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `Rejected("thesis_not_found")`, the online errors.
      */
     @Throws(DutivaException::class)override fun `deleteCheckup`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_delete_checkup(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Deletes a goal.
      *
@@ -5069,19 +5109,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `Rejected("goal_not_found")`, the online errors.
      */
     @Throws(DutivaException::class)override fun `deleteGoal`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_delete_goal(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Stops a recurring contribution.
      *
@@ -5089,19 +5129,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * The online errors.
      */
     @Throws(DutivaException::class)override fun `deleteRecurring`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_delete_recurring(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Deletes an alert rule.
      *
@@ -5109,19 +5149,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `Rejected("rule_not_found")`, the online errors.
      */
     @Throws(DutivaException::class)override fun `deleteRule`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_delete_rule(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Forgets a saved "what if".
      *
@@ -5129,19 +5169,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * The online errors.
      */
     @Throws(DutivaException::class)override fun `deleteScenario`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_delete_scenario(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Deletes a topic.
      *
@@ -5149,19 +5189,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `Rejected("topic_not_found")`, the online errors.
      */
     @Throws(DutivaException::class)override fun `deleteTopic`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_delete_topic(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Deletes the draft; the Charter in force stays.
      *
@@ -5169,7 +5209,7 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `Rejected` (`no_draft`), the online errors.
      */
     @Throws(DutivaException::class)override fun `discardCharterDraft`()
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_discard_charter_draft(
@@ -5177,10 +5217,10 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
         _status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Clears a refused entry after the member has seen why.
      *
@@ -5188,19 +5228,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * A store failure.
      */
     @Throws(DutivaException::class)override fun `dismissRejected`(`opId`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_dismiss_rejected(
         it,
-        
+
         FfiConverterString.lower(`opId`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Dismisses one refused row write after the member has seen it.
      *
@@ -5209,19 +5249,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * a store failure.
      */
     @Throws(DutivaException::class)override fun `dismissRejectedRowWrite`(`seq`: kotlin.Long)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_dismiss_rejected_row_write(
         it,
-        
+
         FfiConverterLong.lower(`seq`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Dismisses a proposal.
      *
@@ -5229,19 +5269,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * The online errors.
      */
     @Throws(DutivaException::class)override fun `dismissSuggestion`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_dismiss_suggestion(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Drafts a trade for the holder to review; its id.
      *
@@ -5256,15 +5296,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_draft_trade(
         it,
-        
+
         FfiConverterTypeNewTrade.lower(`trade`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * One edit to the draft, on this device at once: `set`, `add`,
      * `remove`, `up`, `down`.
@@ -5278,7 +5318,7 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_edit_charter_draft(
         it,
-        
+
         FfiConverterString.lower(`op`),
         FfiConverterString.lower(`path`),
         FfiConverterString.lower(`value`),
@@ -5287,9 +5327,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * Changes a memory's words and kind.
      *
@@ -5297,21 +5337,21 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `MemoryNotFound`, `InvalidMemory`.
      */
     @Throws(DutivaException::class)override fun `editMemory`(`id`: kotlin.String, `text`: kotlin.String, `kind`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_edit_memory(
         it,
-        
+
         FfiConverterString.lower(`id`),
         FfiConverterString.lower(`text`),
         FfiConverterString.lower(`kind`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * One account's ledger, newest first.
      *
@@ -5324,15 +5364,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_entries(
         it,
-        
+
         FfiConverterString.lower(`accountId`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * A copy of everything the member owns, as JSON.
      *
@@ -5350,9 +5390,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * Forgets one conversation kept on this device.
      *
@@ -5360,19 +5400,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `Rejected` (`thread_not_found`); a vault write.
      */
     @Throws(DutivaException::class)override fun `forgetAssistantThread`(`threadId`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_forget_assistant_thread(
         it,
-        
+
         FfiConverterString.lower(`threadId`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Deletes a memory everywhere.
      *
@@ -5380,19 +5420,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `MemoryNotFound`.
      */
     @Throws(DutivaException::class)override fun `forgetMemory`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_forget_memory(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Deletes every money check-in on this device; the settings stay.
      *
@@ -5400,7 +5440,7 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * A store failure.
      */
     @Throws(DutivaException::class)override fun `forgetMoneyFeelings`()
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_forget_money_feelings(
@@ -5408,10 +5448,10 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
         _status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Invest's server-computed calls and their measured track record
      * (ADR-0036); empty where the server refuses the tier.
@@ -5430,9 +5470,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * Keeps what the member carried in: `imported`, no assistant consent.
      *
@@ -5445,7 +5485,7 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_keep_carried(
         it,
-        
+
         FfiConverterString.lower(`text`),
         FfiConverterString.lower(`kind`),
         FfiConverterBoolean.lower(`deviceOnly`),_status)
@@ -5453,9 +5493,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * RFC 3339 time of the last complete sync.
      *
@@ -5473,9 +5513,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * Live memories, newest first, drafts included.
      *
@@ -5493,9 +5533,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * Memories waiting for "still true?".
      *
@@ -5513,9 +5553,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * One live memory.
      *
@@ -5528,15 +5568,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_memory(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * Hides a publisher's headlines (through the server).
      *
@@ -5544,19 +5584,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `Rejected` (`source_required`), the online errors.
      */
     @Throws(DutivaException::class)override fun `muteNewsSource`(`source`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_mute_news_source(
         it,
-        
+
         FfiConverterString.lower(`source`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Headlines for Today (`symbol` empty) or one holding, as of `now`
      * (RFC 3339 with the holder's offset; empty for the device's clock).
@@ -5571,7 +5611,7 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_news(
         it,
-        
+
         FfiConverterString.lower(`symbol`),
         FfiConverterString.lower(`now`),
         FfiConverterBoolean.lower(`expanded`),_status)
@@ -5579,9 +5619,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * What changed overnight, in `lang` (`en` or `fr`), at most five.
      *
@@ -5594,15 +5634,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_overnight(
         it,
-        
+
         FfiConverterString.lower(`lang`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * The person's own model, if one is kept.
      *
@@ -5620,9 +5660,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * The models an address serves.
      *
@@ -5635,16 +5675,16 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_own_model_probe(
         it,
-        
+
         FfiConverterString.lower(`url`),
         FfiConverterOptionalString.lower(`key`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * The book marked at the last prices the device read.
      *
@@ -5662,15 +5702,17 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
-     * This year's realized gains on sales, as CSV text, in `now`'s
-     * calendar year (RFC 3339 with the device's offset).
+     * This year's realized gains on sales, as CSV text, in the calendar
+     * year of the device's current IANA time zone. `now` supplies the
+     * instant (the current UTC instant when empty); its numeric offset does
+     * not override the device zone.
      *
      * # Errors
-     * A bad time; a store failure.
+     * A bad time or unavailable time zone; a store failure.
      */
     @Throws(DutivaException::class)override fun `realizedCsv`(`now`: kotlin.String): kotlin.String {
             return FfiConverterString.lift(
@@ -5678,15 +5720,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_realized_csv(
         it,
-        
+
         FfiConverterString.lower(`now`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * Words in a reason, as the server counts them.
      */override fun `reasonWords`(`text`: kotlin.String): kotlin.UInt {
@@ -5695,15 +5737,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_reason_words(
         it,
-        
+
         FfiConverterString.lower(`text`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * Records a deposit or withdrawal on the device; pending until the
      * next sync. Returns the entry's id.
@@ -5717,7 +5759,7 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_record_cash(
         it,
-        
+
         FfiConverterString.lower(`accountId`),
         FfiConverterTypeCashMove.lower(`kind`),
         FfiConverterString.lower(`amount`),
@@ -5726,9 +5768,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * A dividend paid on a holding.
      *
@@ -5737,21 +5779,21 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * errors.
      */
     @Throws(DutivaException::class)override fun `recordDividend`(`accountId`: kotlin.String, `symbol`: kotlin.String, `amount`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_record_dividend(
         it,
-        
+
         FfiConverterString.lower(`accountId`),
         FfiConverterString.lower(`symbol`),
         FfiConverterString.lower(`amount`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Records a trade already made elsewhere.
      *
@@ -5760,19 +5802,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * online errors.
      */
     @Throws(DutivaException::class)override fun `recordPastTrade`(`trade`: NewPastTrade)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_record_past_trade(
         it,
-        
+
         FfiConverterTypeNewPastTrade.lower(`trade`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * A split on a holding: `ratio` new units for each one held.
      *
@@ -5781,21 +5823,21 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * errors.
      */
     @Throws(DutivaException::class)override fun `recordSplit`(`accountId`: kotlin.String, `symbol`: kotlin.String, `ratio`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_record_split(
         it,
-        
+
         FfiConverterString.lower(`accountId`),
         FfiConverterString.lower(`symbol`),
         FfiConverterString.lower(`ratio`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * "I made this trade", through the server and its Charter.
      *
@@ -5809,16 +5851,16 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_record_trade(
         it,
-        
+
         FfiConverterString.lower(`id`),
         FfiConverterTypeRecordTrade.lower(`record`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * Member-owned row writes the server definitively refused, oldest first.
      *
@@ -5836,9 +5878,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * Writes a memory the member typed or carried in; returns its id.
      *
@@ -5851,15 +5893,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_remember(
         it,
-        
+
         FfiConverterTypeNewMemory.lower(`new`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * Removes a question; one that was reached needs a reason.
      *
@@ -5868,21 +5910,21 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * online errors.
      */
     @Throws(DutivaException::class)override fun `removeCheck`(`thesisId`: kotlin.String, `checkId`: kotlin.String, `reason`: kotlin.String?)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_remove_check(
         it,
-        
+
         FfiConverterString.lower(`thesisId`),
         FfiConverterString.lower(`checkId`),
         FfiConverterOptionalString.lower(`reason`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Renames an account.
      *
@@ -5890,20 +5932,20 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `Rejected("account_name")`, `AccountNotFound`, the online errors.
      */
     @Throws(DutivaException::class)override fun `renameAccount`(`id`: kotlin.String, `name`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_rename_account(
         it,
-        
+
         FfiConverterString.lower(`id`),
         FfiConverterString.lower(`name`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Emails a sign-in code (invite-only).
      *
@@ -5911,19 +5953,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `Offline`, `Rejected`.
      */
     @Throws(DutivaException::class)override fun `requestCode`(`email`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_request_code(
         it,
-        
+
         FfiConverterString.lower(`email`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Asks Tally to research ideas now (internal tier only).
      *
@@ -5931,7 +5973,7 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * A network, refusal or store failure.
      */
     @Throws(DutivaException::class)override fun `requestInvestIdeas`()
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_request_invest_ideas(
@@ -5939,10 +5981,10 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
         _status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Retries synchronization after explicit review, without restoring
      * assistant access as a side effect.
@@ -5951,19 +5993,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `InvalidMemory`, `MemoryNotFound`.
      */
     @Throws(DutivaException::class)override fun `retryMemorySync`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_retry_memory_sync(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Marks a topic as looked at today.
      *
@@ -5971,19 +6013,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `Rejected("topic_not_found")`, the online errors.
      */
     @Throws(DutivaException::class)override fun `reviewTopic`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_review_topic(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Withdraws the assistant's access to every memory.
      *
@@ -5991,7 +6033,7 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * A store failure.
      */
     @Throws(DutivaException::class)override fun `revokeAllMemoryConsent`()
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_revoke_all_memory_consent(
@@ -5999,10 +6041,10 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
         _status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Sends the draft's unsent changes.
      *
@@ -6010,7 +6052,7 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * The online errors; the changes stay for the next try.
      */
     @Throws(DutivaException::class)override fun `saveCharterDraft`()
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_save_charter_draft(
@@ -6018,10 +6060,10 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
         _status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Writes a business check with how it is measured: a new one, or a
      * change (a reached one loosened needs a reason).
@@ -6032,21 +6074,21 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `rewrite_reason_required`, …), the online errors.
      */
     @Throws(DutivaException::class)override fun `saveCheck`(`thesisId`: kotlin.String, `check`: CheckInput, `reason`: kotlin.String?)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_save_check(
         it,
-        
+
         FfiConverterString.lower(`thesisId`),
         FfiConverterTypeCheckInput.lower(`check`),
         FfiConverterOptionalString.lower(`reason`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Writes a check-up: a new one for a holding, or a change to its
      * reason or role; its id. One that is off track needs a reason.
@@ -6062,15 +6104,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_save_checkup(
         it,
-        
+
         FfiConverterTypeCheckupInput.lower(`checkup`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * Writes a goal; its id.
      *
@@ -6084,15 +6126,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_save_goal(
         it,
-        
+
         FfiConverterTypeGoalInput.lower(`goal`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * Replaces the themes Tally researches (internal tier only).
      *
@@ -6100,19 +6142,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * A network, refusal or store failure.
      */
     @Throws(DutivaException::class)override fun `saveInvestIdeaThemes`(`themes`: List<kotlin.String>)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_save_invest_idea_themes(
         it,
-        
+
         FfiConverterSequenceString.lower(`themes`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Adds or changes a recurring contribution.
      *
@@ -6121,19 +6163,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `account_not_found`), the online errors.
      */
     @Throws(DutivaException::class)override fun `saveRecurring`(`recurring`: RecurringInput)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_save_recurring(
         it,
-        
+
         FfiConverterTypeRecurringInput.lower(`recurring`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Writes an alert rule: a new one, or a change to an editable one.
      *
@@ -6144,19 +6186,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `rule_not_editable`), the online errors.
      */
     @Throws(DutivaException::class)override fun `saveRule`(`rule`: RuleInput)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_save_rule(
         it,
-        
+
         FfiConverterTypeRuleInput.lower(`rule`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Keeps a "what if" by name.
      *
@@ -6164,20 +6206,20 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `Rejected` (`scenario_name`, `invalid_shock`), the online errors.
      */
     @Throws(DutivaException::class)override fun `saveScenario`(`name`: kotlin.String, `shocks`: List<StressShock>)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_save_scenario(
         it,
-        
+
         FfiConverterString.lower(`name`),
         FfiConverterSequenceTypeStressShock.lower(`shocks`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Writes a topic; its id.
      *
@@ -6192,15 +6234,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_save_topic(
         it,
-        
+
         FfiConverterTypeTopicInput.lower(`topic`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * An alert's triage: `new`, `acknowledged` or `dismissed`.
      *
@@ -6208,20 +6250,20 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `Rejected("invalid_status")`, the online errors.
      */
     @Throws(DutivaException::class)override fun `setAlertStatus`(`id`: kotlin.String, `status`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_set_alert_status(
         it,
-        
+
         FfiConverterString.lower(`id`),
         FfiConverterString.lower(`status`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Chooses where the assistant thinks.
      *
@@ -6229,19 +6271,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `Rejected` (`unknown_brain`, `no_own_model`); a vault write.
      */
     @Throws(DutivaException::class)override fun `setAssistantBrain`(`brain`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_set_assistant_brain(
         it,
-        
+
         FfiConverterString.lower(`brain`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Lets the assistant read a memory, or stops it.
      *
@@ -6249,20 +6291,20 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `MemoryNotFound`, `InvalidMemory`.
      */
     @Throws(DutivaException::class)override fun `setMemoryConsent`(`id`: kotlin.String, `allow`: kotlin.Boolean)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_set_memory_consent(
         it,
-        
+
         FfiConverterString.lower(`id`),
         FfiConverterBoolean.lower(`allow`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Moves a memory to this device only, or back; returns its id afterwards.
      *
@@ -6275,16 +6317,16 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_set_memory_device_only(
         it,
-        
+
         FfiConverterString.lower(`id`),
         FfiConverterBoolean.lower(`deviceOnly`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * How the holder feels about money today: `settled`, `uneasy`, `anxious`,
      * or `skipped`. Stays on this device.
@@ -6299,16 +6341,16 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_set_money_feeling(
         it,
-        
+
         FfiConverterString.lower(`day`),
         FfiConverterString.lower(`feeling`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * Keeps the person's own model and key or token (`Some("")` forgets
      * it, `None` keeps the one kept for the same address).
@@ -6318,21 +6360,21 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * empty model name; a vault write.
      */
     @Throws(DutivaException::class)override fun `setOwnModel`(`url`: kotlin.String, `model`: kotlin.String, `key`: kotlin.String?)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_set_own_model(
         it,
-        
+
         FfiConverterString.lower(`url`),
         FfiConverterString.lower(`model`),
         FfiConverterOptionalString.lower(`key`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Turns an alert rule on or off.
      *
@@ -6340,20 +6382,20 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `Rejected("rule_not_found")`, the online errors.
      */
     @Throws(DutivaException::class)override fun `setRuleEnabled`(`id`: kotlin.String, `enabled`: kotlin.Boolean)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_set_rule_enabled(
         it,
-        
+
         FfiConverterString.lower(`id`),
         FfiConverterBoolean.lower(`enabled`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Shows or hides hard-paywalled sources, on this device only.
      *
@@ -6361,19 +6403,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * Another product; a store failure.
      */
     @Throws(DutivaException::class)override fun `setShowPaywalled`(`show`: kotlin.Boolean)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_set_show_paywalled(
         it,
-        
+
         FfiConverterBoolean.lower(`show`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * The daily check-in on or off, and "Hide dollar amounts".
      *
@@ -6381,20 +6423,20 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `InvalidCheckin` for another product.
      */
     @Throws(DutivaException::class)override fun `setSteadySettings`(`checkinOn`: kotlin.Boolean, `hideAmounts`: kotlin.Boolean)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_set_steady_settings(
         it,
-        
+
         FfiConverterBoolean.lower(`checkinOn`),
         FfiConverterBoolean.lower(`hideAmounts`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * The person's say on one proposal: keeping a fact writes the memory;
      * keeping a symbol only marks it (the app watches it).
@@ -6404,21 +6446,21 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * refusals.
      */
     @Throws(DutivaException::class)override fun `settleAssistantProposal`(`messageId`: kotlin.String, `index`: kotlin.UInt, `keep`: kotlin.Boolean)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_settle_assistant_proposal(
         it,
-        
+
         FfiConverterString.lower(`messageId`),
         FfiConverterUInt.lower(`index`),
         FfiConverterBoolean.lower(`keep`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * "Show amounts anyway", for this day only.
      *
@@ -6431,15 +6473,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_show_amounts_today(
         it,
-        
+
         FfiConverterString.lower(`day`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * Signs the draft with the holder's name (a reason from version 2).
      *
@@ -6448,21 +6490,21 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * the server's own), the online errors.
      */
     @Throws(DutivaException::class)override fun `signCharter`(`draftId`: kotlin.String, `name`: kotlin.String, `reason`: kotlin.String?)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_sign_charter(
         it,
-        
+
         FfiConverterString.lower(`draftId`),
         FfiConverterString.lower(`name`),
         FfiConverterOptionalString.lower(`reason`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Signs the draft as the annual review: every test answered.
      *
@@ -6471,22 +6513,22 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `reason_required`, the server's own), the online errors.
      */
     @Throws(DutivaException::class)override fun `signCharterReview`(`draftId`: kotlin.String, `name`: kotlin.String, `reason`: kotlin.String?, `answers`: List<ReviewAnswer>)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_sign_charter_review(
         it,
-        
+
         FfiConverterString.lower(`draftId`),
         FfiConverterString.lower(`name`),
         FfiConverterOptionalString.lower(`reason`),
         FfiConverterSequenceTypeReviewAnswer.lower(`answers`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Signs out and erases this device's copy, unsynced entries included.
      *
@@ -6494,7 +6536,7 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * A store failure.
      */
     @Throws(DutivaException::class)override fun `signOut`()
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_sign_out(
@@ -6502,10 +6544,10 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
         _status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * The signed-in email, if any. Works offline.
      *
@@ -6523,9 +6565,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * Starts a draft on the server, from the Charter in force or blank.
      *
@@ -6538,15 +6580,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_start_charter_draft(
         it,
-        
+
         FfiConverterString.lower(`now`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * Today as the steadying rules see it, for `day` (`YYYY-MM-DD`).
      *
@@ -6559,15 +6601,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_steady(
         it,
-        
+
         FfiConverterString.lower(`day`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * The book under `shocks`, beside the book as it is.
      *
@@ -6580,15 +6622,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_stress(
         it,
-        
+
         FfiConverterSequenceTypeStressShock.lower(`shocks`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * Sends queued entries in order, then refreshes the device's copy.
      *
@@ -6606,9 +6648,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * Tally's tab in `lang`: conversations and the review inbox.
      *
@@ -6621,15 +6663,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_tally(
         it,
-        
+
         FfiConverterString.lower(`lang`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * Whether Tally can answer now.
      *
@@ -6647,9 +6689,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * Tally interviews the holder on one article of the draft.
      *
@@ -6663,7 +6705,7 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_tally_interview(
         it,
-        
+
         FfiConverterOptionalString.lower(`threadId`),
         FfiConverterString.lower(`text`),
         FfiConverterString.lower(`lang`),
@@ -6672,9 +6714,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * One conversation's messages, oldest first, in `lang`.
      *
@@ -6687,16 +6729,16 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_tally_messages(
         it,
-        
+
         FfiConverterString.lower(`threadId`),
         FfiConverterString.lower(`lang`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * `helpful`, `incorrect`, `unclear` or `risky` on one answer.
      *
@@ -6705,21 +6747,21 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * errors.
      */
     @Throws(DutivaException::class)override fun `tallyReact`(`threadId`: kotlin.String, `messageId`: kotlin.String, `event`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_tally_react(
         it,
-        
+
         FfiConverterString.lower(`threadId`),
         FfiConverterString.lower(`messageId`),
         FfiConverterString.lower(`event`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Sends a message to Tally; a crisis turn is never sent.
      *
@@ -6733,7 +6775,7 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_tally_send(
         it,
-        
+
         FfiConverterOptionalString.lower(`threadId`),
         FfiConverterString.lower(`text`),
         FfiConverterString.lower(`lang`),_status)
@@ -6741,9 +6783,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * Takes back the proposals one answer filed.
      *
@@ -6751,20 +6793,20 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `Rejected` (`already_undone`), the online errors.
      */
     @Throws(DutivaException::class)override fun `tallyUndo`(`threadId`: kotlin.String, `messageId`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_tally_undo(
         it,
-        
+
         FfiConverterString.lower(`threadId`),
         FfiConverterString.lower(`messageId`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Every kind of bet with its starting points.
      */override fun `thesisArchetypes`(): List<ThesisArchetype> {
@@ -6778,9 +6820,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * Everything the Trades screen shows, as of `now` (RFC 3339; empty
      * for the device's clock).
@@ -6794,15 +6836,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_trades(
         it,
-        
+
         FfiConverterString.lower(`now`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * Shows a muted publisher's headlines again (through the server).
      *
@@ -6810,19 +6852,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * The online errors.
      */
     @Throws(DutivaException::class)override fun `unmuteNewsSource`(`source`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_unmute_news_source(
         it,
-        
+
         FfiConverterString.lower(`source`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Takes an instrument off the watchlist.
      *
@@ -6830,19 +6872,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * The online errors.
      */
     @Throws(DutivaException::class)override fun `unwatch`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_unwatch(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * The whole book's value over the last `days` daily checks (2 to
      * 400), with the market index over the same days.
@@ -6856,15 +6898,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_value_trend(
         it,
-        
+
         FfiConverterUInt.lower(`days`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * Signs in with the emailed code.
      *
@@ -6872,20 +6914,20 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `Rejected` for a wrong or expired code.
      */
     @Throws(DutivaException::class)override fun `verifyCode`(`email`: kotlin.String, `code`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_verify_code(
         it,
-        
+
         FfiConverterString.lower(`email`),
         FfiConverterString.lower(`code`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Adds an instrument to the watchlist.
      *
@@ -6893,20 +6935,20 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `Rejected` (`invalid_symbol`, `already_watched`), the online errors.
      */
     @Throws(DutivaException::class)override fun `watch`(`symbol`: kotlin.String, `assetClass`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_watch(
         it,
-        
+
         FfiConverterString.lower(`symbol`),
         FfiConverterString.lower(`assetClass`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Drops a risk edit still waiting.
      *
@@ -6914,26 +6956,26 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * `Rejected` (`nothing_waiting`), the online errors.
      */
     @Throws(DutivaException::class)override fun `withdrawCharter`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_withdraw_charter(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
-    
-
-    
-
-    
 
 
-    
+
+
+
+
+
+
+
     companion object {
-        
+
     /**
      * Opens Dutiva Invest: the holder's account, portfolio and assistant memory.
      *
@@ -6944,8 +6986,8 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
             return FfiConverterTypeInvestCore.lift(
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_constructor_investcore_open(
-    
-        
+
+
         FfiConverterString.lower(`dbPath`),
         FfiConverterByteArray.lower(`key`),
         FfiConverterString.lower(`supabaseUrl`),
@@ -6953,9 +6995,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
 }
     )
     }
-    
 
-        
+
+
     /**
      * The seeded, always-offline preview book. For previews, demos and checks.
      *
@@ -6966,16 +7008,16 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
             return FfiConverterTypeInvestCore.lift(
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_constructor_investcore_preview(
-    
+
         _status)
 }
     )
     }
-    
 
-        
+
+
     }
-    
+
 }
 
 
@@ -7103,12 +7145,12 @@ public object FfiConverterTypeInvestCore: FfiConverter<InvestCore, Long> {
  * to stop; `Ended` comes last either way.
  */
 public interface LiveListener {
-    
+
     /**
      * One event; false stops the watch.
      */
     fun `onEvent`(`event`: LiveEvent): kotlin.Boolean
-    
+
     companion object
 }
 
@@ -7217,7 +7259,7 @@ open class LiveListenerImpl: Disposable, AutoCloseable, LiveListener
         }
     }
 
-    
+
     /**
      * One event; false stops the watch.
      */override fun `onEvent`(`event`: LiveEvent): kotlin.Boolean {
@@ -7226,26 +7268,26 @@ open class LiveListenerImpl: Disposable, AutoCloseable, LiveListener
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_livelistener_on_event(
         it,
-        
+
         FfiConverterTypeLiveEvent.lower(`event`),_status)
 }
     }
     )
     }
-    
-
-    
-
-    
 
 
-    
-    
+
+
+
+
+
+
+
     /**
      * @suppress
      */
     companion object
-    
+
 }
 
 
@@ -7432,7 +7474,7 @@ public object FfiConverterTypeLiveListener: FfiConverter<LiveListener, Long> {
  * `missing_asset`: the feature is what installs the engine.
  */
 public interface LocalVoiceInterface {
-    
+
     /**
      * End the running line and every sentence queued behind it: the
      * epoch moves, so a `speak` still waiting on the lock fails
@@ -7440,7 +7482,7 @@ public interface LocalVoiceInterface {
      * turn spends CPU. No-op without the engine.
      */
     fun `cancel`()
-    
+
     /**
      * Whether the sentence fits the session's primed KV budget — the
      * engine's own check, before the model runs, through the gate
@@ -7450,7 +7492,7 @@ public interface LocalVoiceInterface {
      * the engine.
      */
     fun `fits`(`sentence`: kotlin.String): kotlin.Boolean
-    
+
     /**
      * One sentence in, one part out, in `june-pocket@1`. `safety` is the
      * server's mark: a marked line is refused before the model runs.
@@ -7460,7 +7502,7 @@ public interface LocalVoiceInterface {
      * ([`dutiva_speech::SpeechError::code`]).
      */
     fun `speak`(`sentence`: kotlin.String, `lang`: kotlin.String, `index`: kotlin.UInt, `safety`: kotlin.Boolean): SpeechPart
-    
+
     /**
      * Tune the ending for listening tests — the extra frames, the
      * sound threshold, the fade and the pad — without rebuilding.
@@ -7473,7 +7515,7 @@ public interface LocalVoiceInterface {
      * its bounds, or `busy`/`cancelled`/`model` as [`Self::speak`].
      */
     fun `tune`(`framesAfterEos`: kotlin.UInt, `soundLevel`: kotlin.UByte, `fadeMs`: kotlin.Double, `padMs`: kotlin.Double)
-    
+
     /**
      * The speed the device check reports: audio seconds per generation
      * second on a fixed short line (not a member's).
@@ -7482,7 +7524,7 @@ public interface LocalVoiceInterface {
      * [`DutivaError::LocalVoice`], as [`Self::speak`].
      */
     fun `warmup`(): kotlin.Double
-    
+
     companion object
 }
 
@@ -7594,14 +7636,14 @@ open class LocalVoice: Disposable, AutoCloseable, LocalVoiceInterface
         }
     }
 
-    
+
     /**
      * End the running line and every sentence queued behind it: the
      * epoch moves, so a `speak` still waiting on the lock fails
      * `cancelled` before the model runs — no sentence of a stopped
      * turn spends CPU. No-op without the engine.
      */override fun `cancel`()
-        = 
+        =
     callWithHandle {
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_localvoice_cancel(
@@ -7609,10 +7651,10 @@ open class LocalVoice: Disposable, AutoCloseable, LocalVoiceInterface
         _status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * Whether the sentence fits the session's primed KV budget — the
      * engine's own check, before the model runs, through the gate
@@ -7626,15 +7668,15 @@ open class LocalVoice: Disposable, AutoCloseable, LocalVoiceInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_localvoice_fits(
         it,
-        
+
         FfiConverterString.lower(`sentence`),_status)
 }
     }
     )
     }
-    
 
-    
+
+
     /**
      * One sentence in, one part out, in `june-pocket@1`. `safety` is the
      * server's mark: a marked line is refused before the model runs.
@@ -7649,7 +7691,7 @@ open class LocalVoice: Disposable, AutoCloseable, LocalVoiceInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_localvoice_speak(
         it,
-        
+
         FfiConverterString.lower(`sentence`),
         FfiConverterString.lower(`lang`),
         FfiConverterUInt.lower(`index`),
@@ -7658,9 +7700,9 @@ open class LocalVoice: Disposable, AutoCloseable, LocalVoiceInterface
     }
     )
     }
-    
 
-    
+
+
     /**
      * Tune the ending for listening tests — the extra frames, the
      * sound threshold, the fade and the pad — without rebuilding.
@@ -7673,22 +7715,22 @@ open class LocalVoice: Disposable, AutoCloseable, LocalVoiceInterface
      * its bounds, or `busy`/`cancelled`/`model` as [`Self::speak`].
      */
     @Throws(DutivaException::class)override fun `tune`(`framesAfterEos`: kotlin.UInt, `soundLevel`: kotlin.UByte, `fadeMs`: kotlin.Double, `padMs`: kotlin.Double)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_localvoice_tune(
         it,
-        
+
         FfiConverterUInt.lower(`framesAfterEos`),
         FfiConverterUByte.lower(`soundLevel`),
         FfiConverterDouble.lower(`fadeMs`),
         FfiConverterDouble.lower(`padMs`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * The speed the device check reports: audio seconds per generation
      * second on a fixed short line (not a member's).
@@ -7707,16 +7749,16 @@ open class LocalVoice: Disposable, AutoCloseable, LocalVoiceInterface
     }
     )
     }
-    
-
-    
-
-    
 
 
-    
+
+
+
+
+
+
     companion object {
-        
+
     /**
      * Load the checked assets and prime the voice.
      *
@@ -7728,17 +7770,17 @@ open class LocalVoice: Disposable, AutoCloseable, LocalVoiceInterface
             return FfiConverterTypeLocalVoice.lift(
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_constructor_localvoice_load(
-    
-        
+
+
         FfiConverterTypeLocalVoiceAssets.lower(`assets`),_status)
 }
     )
     }
-    
 
-        
+
+
     }
-    
+
 }
 
 
@@ -7865,12 +7907,12 @@ public object FfiConverterTypeLocalVoice: FfiConverter<LocalVoice, Long> {
  * Receives Mira's answer as it streams. Return false to stop reading.
  */
 public interface MiraListener {
-    
+
     /**
      * One event; false stops the stream.
      */
     fun `onEvent`(`event`: MiraEvent): kotlin.Boolean
-    
+
     companion object
 }
 
@@ -7978,7 +8020,7 @@ open class MiraListenerImpl: Disposable, AutoCloseable, MiraListener
         }
     }
 
-    
+
     /**
      * One event; false stops the stream.
      */override fun `onEvent`(`event`: MiraEvent): kotlin.Boolean {
@@ -7987,26 +8029,26 @@ open class MiraListenerImpl: Disposable, AutoCloseable, MiraListener
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_miralistener_on_event(
         it,
-        
+
         FfiConverterTypeMiraEvent.lower(`event`),_status)
 }
     }
     )
     }
-    
-
-    
-
-    
 
 
-    
-    
+
+
+
+
+
+
+
     /**
      * @suppress
      */
     companion object
-    
+
 }
 
 
@@ -8097,31 +8139,31 @@ public object FfiConverterTypeMiraListener: FfiConverter<MiraListener, Long> {
  */
 data class Account (
     var `id`: kotlin.String
-    , 
+    ,
     var `name`: kotlin.String
-    , 
+    ,
     var `kind`: kotlin.String
-    , 
+    ,
     var `currency`: kotlin.String
-    , 
+    ,
     /**
      * What the server last confirmed.
      */
     var `syncedBalance`: kotlin.String
-    , 
+    ,
     /**
      * Synced plus pending entries.
      */
     var `projectedBalance`: kotlin.String
-    , 
+    ,
     var `pendingCount`: kotlin.UInt
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -8174,18 +8216,18 @@ data class AgentCap (
      * One of `KINDS`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * The most it may do.
      */
     var `level`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -8221,93 +8263,93 @@ data class AgentProposal (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * One of `KINDS`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * What it does, a code the app words (`shelf.trash_duplicate`).
      */
     var `action`: kotlin.String
-    , 
+    ,
     /**
      * The ids it touches.
      */
     var `subject`: List<kotlin.String>
-    , 
+    ,
     /**
      * The names the app words it with, in the action's order.
      */
     var `args`: List<kotlin.String>
-    , 
+    ,
     /**
      * What it was made from (the ids it read).
      */
     var `sources`: List<kotlin.String>
-    , 
+    ,
     /**
      * `pending`, `done`, `declined`, `expired`, `withdrawn`, `undone` or
      * `failed`.
      */
     var `state`: kotlin.String
-    , 
+    ,
     /**
      * `person` or `rule`, once decided by one.
      */
     var `decidedBy`: kotlin.String?
-    , 
+    ,
     /**
      * Why applying or undoing it failed, a code.
      */
     var `error`: kotlin.String?
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String
-    , 
+    ,
     /**
      * When it expires unless decided.
      */
     var `expiresAt`: kotlin.String
-    , 
+    ,
     /**
      * When it was decided.
      */
     var `decidedAt`: kotlin.String?
-    , 
+    ,
     /**
      * Done and can still be taken back.
      */
     var `undoable`: kotlin.Boolean
-    , 
+    ,
     /**
      * How it was made, for "Why this?": `look` (a look the person didn't
      * ask for), `asked` ("Look now"), `weekly` (the weekly look) or `chat`
      * (offered in a conversation).
      */
     var `origin`: kotlin.String
-    , 
+    ,
     /**
      * Put off by the person ("Later") until this time; it waits out of
      * sight until then.
      */
     var `laterUntil`: kotlin.String?
-    , 
+    ,
     /**
      * The steps of a grouped proposal, applied together; empty for one
      * action.
      */
     var `steps`: List<AgentStep>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -8385,23 +8427,23 @@ data class AgentRun (
      * Proposals made and left for the person.
      */
     var `proposed`: kotlin.UInt
-    , 
+    ,
     /**
      * Proposals made and applied by the rule.
      */
     var `done`: kotlin.UInt
-    , 
+    ,
     /**
      * Pending proposals that expired.
      */
     var `expired`: kotlin.UInt
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -8440,62 +8482,62 @@ data class AgentSettings (
      * `off`, `suggest` or `prepare`.
      */
     var `level`: kotlin.String
-    , 
+    ,
     /**
      * Whether the person has chosen (the first-use question is asked once).
      */
     var `chosen`: kotlin.Boolean
-    , 
+    ,
     /**
      * Paused: no runs and nothing acts on its own until turned back on.
      */
     var `paused`: kotlin.Boolean
-    , 
+    ,
     /**
      * The kinds allowed to run on their own, in `KINDS` order.
      */
     var `act`: List<kotlin.String>
-    , 
+    ,
     /**
      * How many actions of one kind may run on their own in a day.
      */
     var `dailyMax`: kotlin.UInt
-    , 
+    ,
     /**
      * The kinds the organization lowers, for the screen to say so (none
      * outside an organization).
      */
     var `orgCaps`: List<AgentCap>
-    , 
+    ,
     /**
      * The kinds of suggestion the person asked for fewer of ("Fewer like
      * this"): each its action and the words of the one they said it on,
      * for the screen to name it.
      */
     var `muted`: List<AgentStep>
-    , 
+    ,
     /**
      * The weekly look's day, 1 (Monday) to 7, if the person set one: on
      * that day the assistant looks as if asked, even at `suggest`.
      */
     var `weeklyDay`: kotlin.UInt?
-    , 
+    ,
     /**
      * The last weekly look's day (`YYYY-MM-DD`).
      */
     var `weeklyLast`: kotlin.String?
-    , 
+    ,
     /**
      * How many suggestions the last weekly look made.
      */
     var `weeklyFound`: kotlin.UInt
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -8556,18 +8598,18 @@ data class AgentStep (
      * What the step does, a code the app words.
      */
     var `action`: kotlin.String
-    , 
+    ,
     /**
      * The names the app words it with.
      */
     var `args`: List<kotlin.String>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -8600,43 +8642,43 @@ public object FfiConverterTypeAgentStep: FfiConverterRustBuffer<AgentStep> {
  */
 data class AlertRule (
     var `id`: kotlin.String
-    , 
+    ,
     var `name`: kotlin.String
-    , 
+    ,
     var `enabled`: kotlin.Boolean
-    , 
+    ,
     var `cadence`: kotlin.String
-    , 
+    ,
     var `lastRunAt`: kotlin.String?
-    , 
+    ,
     var `lastRunStatus`: kotlin.String?
-    , 
+    ,
     /**
      * The conditions that fire an alert, in order.
      */
     var `conditions`: List<RuleCondition>
-    , 
+    ,
     /**
      * Everything held and watched.
      */
     var `watchlist`: kotlin.Boolean
-    , 
+    ,
     /**
      * Tickers it watches by name, beside those.
      */
     var `symbols`: List<kotlin.String>
-    , 
+    ,
     /**
      * False for a rule that also drafts orders (the web's to change).
      */
     var `editable`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -8695,19 +8737,19 @@ public object FfiConverterTypeAlertRule: FfiConverterRustBuffer<AlertRule> {
  */
 data class AssistantEvent (
     var `kind`: kotlin.String
-    , 
+    ,
     var `text`: kotlin.String
-    , 
+    ,
     var `turn`: AssistantTurn?
-    , 
+    ,
     var `reply`: AssistantReply?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -8746,19 +8788,19 @@ public object FfiConverterTypeAssistantEvent: FfiConverterRustBuffer<AssistantEv
  */
 data class AssistantReply (
     var `threadId`: kotlin.String
-    , 
+    ,
     var `messageId`: kotlin.String
-    , 
+    ,
     var `text`: kotlin.String
-    , 
+    ,
     var `proposals`: List<LocalProposal>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -8800,35 +8842,35 @@ data class AssistantTurn (
      * `turn` (run the model on `lines`) or `crisis` (no model runs).
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * A crisis turn about someone else: 911 first.
      */
     var `others`: kotlin.Boolean
-    , 
+    ,
     /**
      * Where the person's words were filed; none for a crisis turn that
      * keeps nothing.
      */
     var `threadId`: kotlin.String?
-    , 
+    ,
     var `messageId`: kotlin.String?
-    , 
+    ,
     /**
      * A crisis turn's fixed reply, as filed.
      */
     var `replyId`: kotlin.String?
-    , 
+    ,
     var `lines`: List<ChatLine>
-    , 
+    ,
     var `safetyReply`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -8876,15 +8918,15 @@ public object FfiConverterTypeAssistantTurn: FfiConverterRustBuffer<AssistantTur
  */
 data class BiText (
     var `en`: kotlin.String
-    , 
+    ,
     var `fr`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -8920,18 +8962,18 @@ data class BlockedMember (
      * Opaque: what `unblock` takes. Not shown.
      */
     var `key`: kotlin.String
-    , 
+    ,
     /**
      * Their handle, if known.
      */
     var `handle`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -8965,66 +9007,66 @@ public object FfiConverterTypeBlockedMember: FfiConverterRustBuffer<BlockedMembe
  */
 data class BusinessCheck (
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * `break` (a deal-breaker) or `drift` (an early warning).
      */
     var `bucket`: kotlin.String
-    , 
+    ,
     var `question`: kotlin.String
-    , 
+    ,
     var `label`: kotlin.String?
-    , 
+    ,
     /**
      * `yes`, `no` or `unsure`.
      */
     var `answer`: kotlin.String?
-    , 
+    ,
     var `answeredAt`: kotlin.String?
-    , 
+    ,
     var `firedAs`: kotlin.String?
-    , 
+    ,
     var `dueAt`: kotlin.String
-    , 
+    ,
     /**
      * Waiting for an answer: never answered, or due.
      */
     var `due`: kotlin.Boolean
-    , 
+    ,
     /**
      * The driver it tests.
      */
     var `driverId`: kotlin.String?
-    , 
+    ,
     /**
      * What it measures, how it compares, the level and its unit.
      */
     var `metric`: kotlin.String?
-    , 
+    ,
     var `operator`: kotlin.String?
-    , 
+    ,
     var `threshold`: kotlin.String?
-    , 
+    ,
     var `unit`: kotlin.String?
-    , 
+    ,
     /**
      * How long it must last, and where it is reported.
      */
     var `persistence`: kotlin.String?
-    , 
+    ,
     var `source`: kotlin.String?
-    , 
+    ,
     /**
      * The condition in the holder's own words, to change it.
      */
     var `ownLabel`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -9107,23 +9149,23 @@ public object FfiConverterTypeBusinessCheck: FfiConverterRustBuffer<BusinessChec
  */
 data class CallAction (
     var `action`: kotlin.String
-    , 
+    ,
     var `id`: kotlin.UInt
-    , 
+    ,
     var `text`: kotlin.String
-    , 
+    ,
     var `ms`: kotlin.UInt
-    , 
+    ,
     var `on`: kotlin.Boolean
-    , 
+    ,
     var `safety`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -9168,27 +9210,27 @@ public object FfiConverterTypeCallAction: FfiConverterRustBuffer<CallAction> {
  */
 data class CallExit (
     var `trailingLine`: kotlin.String?
-    , 
+    ,
     var `referenceHigh`: kotlin.String?
-    , 
+    ,
     var `normalDropPct`: kotlin.String?
-    , 
+    ,
     var `trimAbovePct`: kotlin.String?
-    , 
+    ,
     var `trimToPct`: kotlin.String?
-    , 
+    ,
     var `letRun`: kotlin.Boolean
-    , 
+    ,
     var `reviewDate`: kotlin.String?
-    , 
+    ,
     var `tax`: CallTaxEstimate?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -9239,25 +9281,25 @@ public object FfiConverterTypeCallExit: FfiConverterRustBuffer<CallExit> {
  */
 data class CallPlacement (
     var `accountId`: kotlin.String?
-    , 
+    ,
     var `accountType`: kotlin.String?
-    , 
+    ,
     var `rule`: kotlin.String?
-    , 
+    ,
     var `prefers`: kotlin.String?
-    , 
+    ,
     var `listingCurrency`: kotlin.String
-    , 
+    ,
     var `conversion`: kotlin.Boolean
-    , 
+    ,
     var `orderable`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -9305,17 +9347,17 @@ public object FfiConverterTypeCallPlacement: FfiConverterRustBuffer<CallPlacemen
  */
 data class CallReason (
     var `code`: kotlin.String
-    , 
+    ,
     var `value`: kotlin.String?
-    , 
+    ,
     var `limit`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -9351,23 +9393,23 @@ public object FfiConverterTypeCallReason: FfiConverterRustBuffer<CallReason> {
  */
 data class CallSize (
     var `budgetBase`: kotlin.String?
-    , 
+    ,
     var `bound`: kotlin.String
-    , 
+    ,
     var `tier`: kotlin.String
-    , 
+    ,
     var `costCapPct`: kotlin.String?
-    , 
+    ,
     var `marketCapPct`: kotlin.String?
-    , 
+    ,
     var `sellQuantity`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -9412,25 +9454,25 @@ public object FfiConverterTypeCallSize: FfiConverterRustBuffer<CallSize> {
  */
 data class CallTaxEstimate (
     var `quantity`: kotlin.String?
-    , 
+    ,
     var `estimatedGainBase`: kotlin.String?
-    , 
+    ,
     var `baseCurrency`: kotlin.String
-    , 
+    ,
     var `estimatedGainListing`: kotlin.String?
-    , 
+    ,
     var `listingCurrency`: kotlin.String
-    , 
+    ,
     var `superficialLossStart`: kotlin.String?
-    , 
+    ,
     var `superficialLossEnd`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -9478,25 +9520,25 @@ public object FfiConverterTypeCallTaxEstimate: FfiConverterRustBuffer<CallTaxEst
  */
 data class CallTranche (
     var `n`: kotlin.UInt
-    , 
+    ,
     var `level`: kotlin.String?
-    , 
+    ,
     var `basis`: kotlin.String
-    , 
+    ,
     var `when`: kotlin.String
-    , 
+    ,
     var `open`: kotlin.Boolean
-    , 
+    ,
     var `amountBase`: kotlin.String?
-    , 
+    ,
     var `quantity`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -9547,26 +9589,26 @@ data class CallView (
      * `greeting`, `listening`, `thinking`, `speaking`, `quiet` or `ended`.
      */
     var `state`: kotlin.String
-    , 
+    ,
     /**
      * `denied`, `no-speech`, `unavailable`, `no-reply` or `no-voice`.
      */
     var `note`: kotlin.String?
-    , 
+    ,
     var `heard`: kotlin.String
-    , 
+    ,
     var `busy`: List<kotlin.String>
-    , 
+    ,
     var `muted`: kotlin.Boolean
-    , 
+    ,
     var `quiet`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -9611,17 +9653,17 @@ public object FfiConverterTypeCallView: FfiConverterRustBuffer<CallView> {
  */
 data class CapacityFactor (
     var `id`: kotlin.String
-    , 
+    ,
     var `points`: kotlin.UInt
-    , 
+    ,
     var `max`: kotlin.UInt
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -9660,98 +9702,98 @@ data class CareersAgentApplication (
      * The package's id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its status.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * The employer.
      */
     var `company`: kotlin.String
-    , 
+    ,
     /**
      * The role.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * Where.
      */
     var `location`: kotlin.String
-    , 
+    ,
     /**
      * The posting.
      */
     var `url`: kotlin.String
-    , 
+    ,
     /**
      * Where to apply by hand.
      */
     var `applyUrl`: kotlin.String?
-    , 
+    ,
     /**
      * `greenhouse` or `lever`.
      */
     var `source`: kotlin.String
-    , 
+    ,
     /**
      * The résumé the agent tailored.
      */
     var `tailoredResume`: kotlin.String
-    , 
+    ,
     /**
      * The cover letter it wrote.
      */
     var `coverLetter`: kotlin.String
-    , 
+    ,
     /**
      * The server's match score.
      */
     var `matchScore`: kotlin.UInt?
-    , 
+    ,
     /**
      * `greenhouse_api` or `manual`, once sent.
      */
     var `channel`: kotlin.String?
-    , 
+    ,
     /**
      * When it was sent (RFC 3339).
      */
     var `submittedAt`: kotlin.String?
-    , 
+    ,
     /**
      * What went wrong, if it did.
      */
     var `error`: kotlin.String?
-    , 
+    ,
     /**
      * When it was prepared (RFC 3339).
      */
     var `createdAt`: kotlin.String
-    , 
+    ,
     /**
      * The candidate may approve or skip it now.
      */
     var `awaiting`: kotlin.Boolean
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code for the last change, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -9835,33 +9877,33 @@ data class CareersAgentScan (
      * Postings found.
      */
     var `discovered`: kotlin.UInt
-    , 
+    ,
     /**
      * Postings scored.
      */
     var `scored`: kotlin.UInt
-    , 
+    ,
     /**
      * Packages prepared.
      */
     var `prepared`: kotlin.UInt
-    , 
+    ,
     /**
      * Packages sent.
      */
     var `submitted`: kotlin.UInt
-    , 
+    ,
     /**
      * Boards or postings that failed.
      */
     var `errors`: kotlin.UInt
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -9906,70 +9948,70 @@ data class CareersAgentSettings (
      * The agent watches the boards.
      */
     var `enabled`: kotlin.Boolean
-    , 
+    ,
     /**
      * `review` or `auto_submit` (only while the candidate's consent
      * stands).
      */
     var `autonomy`: kotlin.String
-    , 
+    ,
     /**
      * Words a role must match.
      */
     var `keywords`: List<kotlin.String>
-    , 
+    ,
     /**
      * Places a role may be.
      */
     var `locations`: List<kotlin.String>
-    , 
+    ,
     /**
      * Remote roles count.
      */
     var `remoteOk`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's match score a posting must reach.
      */
     var `minMatchScore`: kotlin.UInt
-    , 
+    ,
     /**
      * The boards watched, as `ats:slug`.
      */
     var `boards`: List<kotlin.String>
-    , 
+    ,
     /**
      * The most it sends in a day.
      */
     var `dailyApplyCap`: kotlin.UInt
-    , 
+    ,
     /**
      * When the candidate agreed to applications sent on their behalf;
      * none without consent. Read only.
      */
     var `autoSubmitConsentedAt`: kotlin.String?
-    , 
+    ,
     /**
      * The daily limit they agreed to. Read only.
      */
     var `autoSubmitConsentedCap`: kotlin.UInt?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code for the last change, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -10035,63 +10077,63 @@ data class CareersApplication (
      * The application's id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The posting it answers.
      */
     var `postingId`: kotlin.String
-    , 
+    ,
     /**
      * The posting's title, if still on the board.
      */
     var `postingTitle`: kotlin.String?
-    , 
+    ,
     /**
      * The employer, if the posting is still on the board.
      */
     var `organizationName`: kotlin.String?
-    , 
+    ,
     /**
      * Its status.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * When it was sent (RFC 3339; empty until the server has it).
      */
     var `appliedAt`: kotlin.String
-    , 
+    ,
     /**
      * The cover letter sent with it.
      */
     var `coverLetter`: kotlin.String?
-    , 
+    ,
     /**
      * The résumé as sent.
      */
     var `resume`: kotlin.String
-    , 
+    ,
     /**
      * The candidate may withdraw it now.
      */
     var `mayWithdraw`: kotlin.Boolean
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code for the last change, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -10154,43 +10196,43 @@ data class CareersBoardFilter (
      * Words to look for in the title, team, place, employer and type.
      */
     var `query`: kotlin.String
-    , 
+    ,
     /**
      * One location, exactly.
      */
     var `location`: kotlin.String
-    , 
+    ,
     /**
      * `remote`, `hybrid` or `onsite`.
      */
     var `workplace`: kotlin.String
-    , 
+    ,
     /**
      * One employer, exactly.
      */
     var `employer`: kotlin.String
-    , 
+    ,
     /**
      * One team, exactly.
      */
     var `department`: kotlin.String
-    , 
+    ,
     /**
      * A yearly salary the posting must reach (one of `SALARY_BANDS`).
      */
     var `salaryMin`: kotlin.UInt
-    , 
+    ,
     /**
      * `newest` (the default) or `relevance` (with words to rank by).
      */
     var `sort`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -10241,18 +10283,18 @@ data class CareersChatLine (
      * `system`, `user` or `assistant`.
      */
     var `role`: kotlin.String
-    , 
+    ,
     /**
      * The words.
      */
     var `content`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -10288,23 +10330,23 @@ data class CareersClaireMessage (
      * `user` or `assistant`.
      */
     var `role`: kotlin.String
-    , 
+    ,
     /**
      * The words.
      */
     var `content`: kotlin.String
-    , 
+    ,
     /**
      * When (RFC 3339), if known.
      */
     var `at`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -10343,38 +10385,38 @@ data class CareersClaireReply (
      * `reply`, or `crisis` (show the fixed reply and the 988 card).
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * The conversation it went into (none for a crisis turn on a device).
      */
     var `threadId`: kotlin.String?
-    , 
+    ,
     /**
      * Claire's words (the fixed reply for a crisis turn).
      */
     var `reply`: kotlin.String
-    , 
+    ,
     /**
      * A crisis turn about someone else being in danger: 911 first.
      */
     var `others`: kotlin.Boolean
-    , 
+    ,
     /**
      * Up to three short things to ask next.
      */
     var `suggests`: List<kotlin.String>
-    , 
+    ,
     /**
      * Where her answer came from, with its link when there is one.
      */
     var `sources`: List<CareersClaireSource>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -10422,18 +10464,18 @@ data class CareersClaireSource (
      * What it is, in plain words.
      */
     var `label`: kotlin.String
-    , 
+    ,
     /**
      * Where it opens, when there is a link.
      */
     var `url`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -10469,28 +10511,28 @@ data class CareersClaireThread (
      * Its id (`local-…` on this device; `default` the server's first).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its title, or its first words.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * When it last changed (RFC 3339).
      */
     var `updatedAt`: kotlin.String?
-    , 
+    ,
     /**
      * Kept on this device only.
      */
     var `local`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -10533,28 +10575,28 @@ data class CareersClaireTurn (
      * and the 988 card; no model runs, nothing is kept).
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * A crisis turn about someone else: 911 first.
      */
     var `others`: kotlin.Boolean
-    , 
+    ,
     /**
      * The fixed reply for a crisis turn.
      */
     var `crisisReply`: kotlin.String?
-    , 
+    ,
     /**
      * Claire's rules, then the conversation, then the words.
      */
     var `lines`: List<CareersChatLine>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -10596,33 +10638,33 @@ data class CareersFacets (
      * The locations, sorted.
      */
     var `locations`: List<kotlin.String>
-    , 
+    ,
     /**
      * The employers, sorted.
      */
     var `employers`: List<kotlin.String>
-    , 
+    ,
     /**
      * The teams, sorted.
      */
     var `departments`: List<kotlin.String>
-    , 
+    ,
     /**
      * `remote`, `hybrid`, `onsite`, those present, in that order.
      */
     var `workplaces`: List<kotlin.String>
-    , 
+    ,
     /**
      * The salary floors at least one posting reaches.
      */
     var `salaryBands`: List<kotlin.UInt>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -10668,28 +10710,28 @@ data class CareersOwnModel (
      * The `OpenAI`-style base address.
      */
     var `url`: kotlin.String
-    , 
+    ,
     /**
      * The model's name there.
      */
     var `model`: kotlin.String
-    , 
+    ,
     /**
      * A key is kept for it.
      */
     var `hasKey`: kotlin.Boolean
-    , 
+    ,
     /**
      * A cloud provider: what they type goes to it, under its terms.
      */
     var `cloud`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -10732,98 +10774,98 @@ data class CareersPosting (
      * The posting's id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its address on the web board.
      */
     var `slug`: kotlin.String
-    , 
+    ,
     /**
      * The employer.
      */
     var `organizationName`: kotlin.String
-    , 
+    ,
     /**
      * The role.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * The team.
      */
     var `department`: kotlin.String
-    , 
+    ,
     /**
      * Where.
      */
     var `location`: kotlin.String
-    , 
+    ,
     /**
      * As the employer wrote it ("Full-time", "Temps partiel").
      */
     var `employment`: kotlin.String
-    , 
+    ,
     /**
      * The role, in the employer's words.
      */
     var `description`: kotlin.String
-    , 
+    ,
     /**
      * What it asks for.
      */
     var `requirements`: List<kotlin.String>
-    , 
+    ,
     /**
      * What the role does.
      */
     var `responsibilities`: List<kotlin.String>
-    , 
+    ,
     /**
      * What it offers.
      */
     var `benefits`: List<kotlin.String>
-    , 
+    ,
     /**
      * The salary's floor, as decimal text, if published.
      */
     var `salaryMin`: kotlin.String?
-    , 
+    ,
     /**
      * The salary's ceiling, as decimal text, if published.
      */
     var `salaryMax`: kotlin.String?
-    , 
+    ,
     /**
      * `year` or `hour`.
      */
     var `salaryPeriod`: kotlin.String
-    , 
+    ,
     /**
      * A word from the employer.
      */
     var `employerBlurb`: kotlin.String?
-    , 
+    ,
     /**
      * When it was posted (RFC 3339).
      */
     var `posted`: kotlin.String?
-    , 
+    ,
     /**
      * When applications close (RFC 3339), if they do.
      */
     var `closing`: kotlin.String?
-    , 
+    ,
     /**
      * `remote`, `hybrid` or `onsite`, read from its location and type.
      */
     var `workplace`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -10907,88 +10949,88 @@ data class CareersProfile (
      * The profile's id (empty before the first save).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Their name.
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * The email employers reach them at.
      */
     var `email`: kotlin.String
-    , 
+    ,
     /**
      * A phone number.
      */
     var `phone`: kotlin.String?
-    , 
+    ,
     /**
      * Where they are.
      */
     var `location`: kotlin.String
-    , 
+    ,
     /**
      * A line under their name.
      */
     var `headline`: kotlin.String
-    , 
+    ,
     /**
      * A few sentences about them.
      */
     var `summary`: kotlin.String
-    , 
+    ,
     /**
      * Their résumé, as text.
      */
     var `resumeText`: kotlin.String
-    , 
+    ,
     /**
      * A cover letter they reuse.
      */
     var `coverLetter`: kotlin.String?
-    , 
+    ,
     /**
      * Their `LinkedIn` address.
      */
     var `linkedin`: kotlin.String?
-    , 
+    ,
     /**
      * Their own site.
      */
     var `website`: kotlin.String?
-    , 
+    ,
     /**
      * Their current role.
      */
     var `currentRole`: kotlin.String?
-    , 
+    ,
     /**
      * Years of experience, 0 to 60.
      */
     var `yearsExperience`: kotlin.UInt?
-    , 
+    ,
     /**
      * `authorized`, `needs_sponsorship` or `unknown`.
      */
     var `workAuthorization`: kotlin.String
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code for the last change, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -11067,63 +11109,63 @@ data class CareersResumeFields (
      * The résumé's words, cut to the profile's limit.
      */
     var `text`: kotlin.String
-    , 
+    ,
     /**
      * The name at the top.
      */
     var `name`: kotlin.String?
-    , 
+    ,
     /**
      * An email address.
      */
     var `email`: kotlin.String?
-    , 
+    ,
     /**
      * A phone number.
      */
     var `phone`: kotlin.String?
-    , 
+    ,
     /**
      * A `LinkedIn` address.
      */
     var `linkedin`: kotlin.String?
-    , 
+    ,
     /**
      * Another web address.
      */
     var `website`: kotlin.String?
-    , 
+    ,
     /**
      * "City, ON" or "City, Canada" near the top.
      */
     var `location`: kotlin.String?
-    , 
+    ,
     /**
      * The line under the name.
      */
     var `headline`: kotlin.String?
-    , 
+    ,
     /**
      * The summary section.
      */
     var `summary`: kotlin.String?
-    , 
+    ,
     /**
      * The current role.
      */
     var `currentRole`: kotlin.String?
-    , 
+    ,
     /**
      * "10+ years of experience".
      */
     var `yearsExperience`: kotlin.UInt?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -11186,38 +11228,38 @@ data class CareersToolResult (
      * `tailor-resume`, `cover-letter`, `match-score` or `interview-prep`.
      */
     var `tool`: kotlin.String
-    , 
+    ,
     /**
      * The tailored résumé or the cover letter.
      */
     var `text`: kotlin.String?
-    , 
+    ,
     /**
      * The match score (0 to 100).
      */
     var `score`: kotlin.UInt?
-    , 
+    ,
     /**
      * What to change to match better.
      */
     var `suggestions`: List<kotlin.String>
-    , 
+    ,
     /**
      * Questions to prepare for.
      */
     var `questions`: List<kotlin.String>
-    , 
+    ,
     /**
      * Points to make.
      */
     var `talkingPoints`: List<kotlin.String>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -11262,21 +11304,21 @@ public object FfiConverterTypeCareersToolResult: FfiConverterRustBuffer<CareersT
  */
 data class CashTotal (
     var `currency`: kotlin.String
-    , 
+    ,
     var `synced`: kotlin.String
-    , 
+    ,
     var `projected`: kotlin.String
-    , 
+    ,
     var `pendingCount`: kotlin.UInt
-    , 
+    ,
     var `accounts`: kotlin.UInt
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -11322,49 +11364,49 @@ data class Charter (
      * `drifting`, `breach`, `stale`, `stress`.
      */
     var `state`: kotlin.String
-    , 
+    ,
     var `version`: kotlin.Long?
-    , 
+    ,
     var `signedAt`: kotlin.String?
-    , 
+    ,
     var `signedName`: kotlin.String?
-    , 
+    ,
     var `stale`: kotlin.String?
-    , 
+    ,
     var `drawdownPct`: kotlin.String?
-    , 
+    ,
     var `fired`: DropLine?
-    , 
+    ,
     var `dropLines`: List<DropLine>
-    , 
+    ,
     var `rules`: List<CharterRule>
-    , 
+    ,
     var `coolingOffHours`: kotlin.UInt?
-    , 
+    ,
     var `annualReview`: kotlin.String?
-    , 
+    ,
     var `reviewDue`: kotlin.Boolean
-    , 
+    ,
     var `waiting`: CharterWaiting?
-    , 
+    ,
     var `draftId`: kotlin.String?
-    , 
+    ,
     var `needsReason`: kotlin.Boolean
-    , 
+    ,
     var `decisions`: List<CharterDecision>
-    , 
+    ,
     var `due`: kotlin.UInt
-    , 
+    ,
     var `goals`: List<CharterGoalRead>
-    , 
+    ,
     var `readAt`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -11448,19 +11490,19 @@ public object FfiConverterTypeCharter: FfiConverterRustBuffer<Charter> {
  */
 data class CharterArticle (
     var `id`: kotlin.String
-    , 
+    ,
     var `errors`: kotlin.UInt
-    , 
+    ,
     var `warns`: kotlin.UInt
-    , 
+    ,
     var `compiled`: List<CompiledLine>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -11499,31 +11541,31 @@ public object FfiConverterTypeCharterArticle: FfiConverterRustBuffer<CharterArti
  */
 data class CharterDecision (
     var `id`: kotlin.String
-    , 
+    ,
     var `kind`: kotlin.String
-    , 
+    ,
     var `what`: kotlin.String
-    , 
+    ,
     var `why`: kotlin.String
-    , 
+    ,
     var `expected`: kotlin.String?
-    , 
+    ,
     var `checkAt`: kotlin.String?
-    , 
+    ,
     var `due`: kotlin.Boolean
-    , 
+    ,
     var `outcome`: kotlin.String?
-    , 
+    ,
     var `note`: kotlin.String?
-    , 
+    ,
     var `createdAt`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -11580,32 +11622,38 @@ public object FfiConverterTypeCharterDecision: FfiConverterRustBuffer<CharterDec
  */
 data class CharterDraft (
     var `id`: kotlin.String
-    , 
+    ,
     var `body`: kotlin.String
-    , 
+    ,
     var `unsent`: kotlin.Boolean
-    , 
+    ,
+    /**
+     * The unsent copy can no longer be compare-written from the server's
+     * current draft state.
+     */
+    var `conflicted`: kotlin.Boolean
+    ,
     var `currency`: kotlin.String
-    , 
+    ,
     var `findings`: List<CharterFinding>
-    , 
+    ,
     var `ready`: kotlin.Boolean
-    , 
+    ,
     var `articles`: List<CharterArticle>
-    , 
+    ,
     var `math`: CharterMath
-    , 
+    ,
     /**
      * The articles that differ from the Charter in force.
      */
     var `changed`: List<kotlin.String>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -11617,6 +11665,7 @@ public object FfiConverterTypeCharterDraft: FfiConverterRustBuffer<CharterDraft>
         return CharterDraft(
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterString.read(buf),
             FfiConverterSequenceTypeCharterFinding.read(buf),
@@ -11631,6 +11680,7 @@ public object FfiConverterTypeCharterDraft: FfiConverterRustBuffer<CharterDraft>
             FfiConverterString.allocationSize(value.`id`) +
             FfiConverterString.allocationSize(value.`body`) +
             FfiConverterBoolean.allocationSize(value.`unsent`) +
+            FfiConverterBoolean.allocationSize(value.`conflicted`) +
             FfiConverterString.allocationSize(value.`currency`) +
             FfiConverterSequenceTypeCharterFinding.allocationSize(value.`findings`) +
             FfiConverterBoolean.allocationSize(value.`ready`) +
@@ -11643,6 +11693,7 @@ public object FfiConverterTypeCharterDraft: FfiConverterRustBuffer<CharterDraft>
             FfiConverterString.write(value.`id`, buf)
             FfiConverterString.write(value.`body`, buf)
             FfiConverterBoolean.write(value.`unsent`, buf)
+            FfiConverterBoolean.write(value.`conflicted`, buf)
             FfiConverterString.write(value.`currency`, buf)
             FfiConverterSequenceTypeCharterFinding.write(value.`findings`, buf)
             FfiConverterBoolean.write(value.`ready`, buf)
@@ -11659,21 +11710,21 @@ public object FfiConverterTypeCharterDraft: FfiConverterRustBuffer<CharterDraft>
  */
 data class CharterFinding (
     var `id`: kotlin.String
-    , 
+    ,
     var `severity`: kotlin.String
-    , 
+    ,
     var `article`: kotlin.String
-    , 
+    ,
     var `subject`: kotlin.String?
-    , 
+    ,
     var `count`: kotlin.UInt?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -11715,26 +11766,26 @@ public object FfiConverterTypeCharterFinding: FfiConverterRustBuffer<CharterFind
  */
 data class CharterGoalRead (
     var `id`: kotlin.String
-    , 
+    ,
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * `on_track`, `drifting`, `broken` or `unscanned`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     var `fundedPct`: kotlin.String?
-    , 
+    ,
     var `requiredPct`: kotlin.String?
-    , 
+    ,
     var `basePct`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -11779,53 +11830,53 @@ public object FfiConverterTypeCharterGoalRead: FfiConverterRustBuffer<CharterGoa
  */
 data class CharterMath (
     var `runwayMonths`: kotlin.String?
-    , 
+    ,
     var `savingsRatePct`: kotlin.String?
-    , 
+    ,
     var `goals`: List<GoalMath>
-    , 
+    ,
     var `rehearsalValue`: kotlin.String
-    , 
+    ,
     var `rehearsalHasValue`: kotlin.Boolean
-    , 
+    ,
     var `rehearsal`: List<RehearsalDrop>
-    , 
+    ,
     var `speculationValue`: kotlin.String?
-    , 
+    ,
     var `speculationLoss`: kotlin.String?
-    , 
+    ,
     var `risk`: RiskRead
-    , 
+    ,
     var `equityPct`: kotlin.String
-    , 
+    ,
     var `sleeveSumPct`: kotlin.String
-    , 
+    ,
     var `sleeveSumOff`: kotlin.Boolean
-    , 
+    ,
     var `plannedMonthly`: kotlin.String?
-    , 
+    ,
     var `goalsMonthly`: kotlin.String
-    , 
+    ,
     var `feeValue`: kotlin.String?
-    , 
+    ,
     var `feePct`: kotlin.String?
-    , 
+    ,
     var `feeDollars`: kotlin.String?
-    , 
+    ,
     var `feeDrag`: kotlin.String?
-    , 
+    ,
     var `feeOver`: kotlin.Boolean
-    , 
+    ,
     var `ownRules`: List<OwnRule>
-    , 
+    ,
     var `pack`: RulesPack
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -11915,26 +11966,26 @@ public object FfiConverterTypeCharterMath: FfiConverterRustBuffer<CharterMath> {
  */
 data class CharterRule (
     var `key`: kotlin.String
-    , 
+    ,
     var `subject`: kotlin.String?
-    , 
+    ,
     /**
      * `on_track`, `drifting`, `broken` or `unscanned`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     var `now`: kotlin.String?
-    , 
+    ,
     var `limit`: kotlin.String
-    , 
+    ,
     var `op`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -11979,21 +12030,21 @@ public object FfiConverterTypeCharterRule: FfiConverterRustBuffer<CharterRule> {
  */
 data class CharterWaiting (
     var `id`: kotlin.String
-    , 
+    ,
     var `version`: kotlin.Long
-    , 
+    ,
     var `effectiveAt`: kotlin.String?
-    , 
+    ,
     var `canConfirm`: kotlin.Boolean
-    , 
+    ,
     var `reason`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -12038,15 +12089,15 @@ data class ChatLine (
      * `system`, `user` or `assistant`.
      */
     var `role`: kotlin.String
-    , 
+    ,
     var `content`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -12083,63 +12134,63 @@ data class CheckInput (
      * The check being changed; `None` for a new one.
      */
     var `id`: kotlin.String?
-    , 
+    ,
     /**
      * `break` (a deal-breaker) or `drift` (an early warning).
      */
     var `bucket`: kotlin.String
-    , 
+    ,
     /**
      * The question (yes means the reason still holds).
      */
     var `question`: kotlin.String
-    , 
+    ,
     /**
      * The condition in the holder's own words, when they give some.
      */
     var `label`: kotlin.String?
-    , 
+    ,
     /**
      * The driver it tests.
      */
     var `driverId`: kotlin.String?
-    , 
+    ,
     /**
      * What it measures ("Gross margin").
      */
     var `metric`: kotlin.String?
-    , 
+    ,
     /**
      * One of `TRIGGER_OPERATORS`.
      */
     var `operator`: kotlin.String?
-    , 
+    ,
     /**
      * The level, as typed (a number, or a few words).
      */
     var `threshold`: kotlin.String?
-    , 
+    ,
     /**
      * Its unit ("%").
      */
     var `unit`: kotlin.String?
-    , 
+    ,
     /**
      * One of `TRIGGER_PERSISTENCE`.
      */
     var `persistence`: kotlin.String?
-    , 
+    ,
     /**
      * One of `TRIGGER_SOURCES`.
      */
     var `source`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -12204,44 +12255,50 @@ data class Checkin (
      * `YYYY-MM-DD`, the member's own calendar day.
      */
     var `day`: kotlin.String
-    , 
+    ,
     var `mood`: kotlin.UByte?
-    , 
+    ,
     var `energy`: kotlin.UByte?
-    , 
+    ,
     /**
      * 1 (quiet) to 5 (too much); the app shows words, never the number.
      */
     var `sensoryLoad`: kotlin.UByte?
-    , 
+    ,
     /**
      * Mira may read this check-in ("Mira may read"); false is "Just me".
      */
     var `miraReads`: kotlin.Boolean
-    , 
+    ,
     var `note`: kotlin.String?
-    , 
+    ,
     /**
      * `full`, `steady` or `low`, when the member picked one.
      */
     var `dayMode`: kotlin.String?
-    , 
+    ,
     /**
      * Saved here; the server does not have this version yet.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
-     * The server refused this version, with its code; saving again retries.
+     * The server refused this content version, with its code; saving again retries.
      */
     var `refused`: kotlin.String?
-    
+    ,
+    /**
+     * The server refused the day-mode version, with its code. Transport state,
+     * never member-facing copy.
+     */
+    var `modeRefused`: kotlin.String?
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -12260,6 +12317,7 @@ public object FfiConverterTypeCheckin: FfiConverterRustBuffer<Checkin> {
             FfiConverterOptionalString.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
         )
     }
 
@@ -12272,7 +12330,8 @@ public object FfiConverterTypeCheckin: FfiConverterRustBuffer<Checkin> {
             FfiConverterOptionalString.allocationSize(value.`note`) +
             FfiConverterOptionalString.allocationSize(value.`dayMode`) +
             FfiConverterBoolean.allocationSize(value.`pendingSync`) +
-            FfiConverterOptionalString.allocationSize(value.`refused`)
+            FfiConverterOptionalString.allocationSize(value.`refused`) +
+            FfiConverterOptionalString.allocationSize(value.`modeRefused`)
     )
 
     override fun write(value: Checkin, buf: ByteBuffer) {
@@ -12285,6 +12344,7 @@ public object FfiConverterTypeCheckin: FfiConverterRustBuffer<Checkin> {
             FfiConverterOptionalString.write(value.`dayMode`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)
             FfiConverterOptionalString.write(value.`refused`, buf)
+            FfiConverterOptionalString.write(value.`modeRefused`, buf)
     }
 }
 
@@ -12295,80 +12355,80 @@ public object FfiConverterTypeCheckin: FfiConverterRustBuffer<Checkin> {
  */
 data class Checkup (
     var `id`: kotlin.String
-    , 
+    ,
     var `assetClass`: kotlin.String
-    , 
+    ,
     var `symbol`: kotlin.String
-    , 
+    ,
     var `thesis`: kotlin.String
-    , 
+    ,
     var `intent`: kotlin.String
-    , 
+    ,
     /**
      * `healthy`, `drifting`, `broken`, `awaiting` or `unscanned`.
      */
     var `shown`: kotlin.String
-    , 
+    ,
     var `reason`: CheckupReason
-    , 
+    ,
     var `decideBy`: kotlin.String?
-    , 
+    ,
     var `checks`: List<BusinessCheck>
-    , 
+    ,
     var `held`: kotlin.Boolean
-    , 
+    ,
     var `lastEvaluatedAt`: kotlin.String?
-    , 
+    ,
     /**
      * The reason in the holder's own words, to change it.
      */
     var `ownThesis`: kotlin.String
-    , 
+    ,
     /**
      * The kind of bet, when set.
      */
     var `archetype`: kotlin.String?
-    , 
+    ,
     /**
      * What must go right, in order.
      */
     var `drivers`: List<CheckupDriver>
-    , 
+    ,
     /**
      * The normal drop, percent, when set.
      */
     var `drawdownMin`: kotlin.UInt?
-    , 
+    ,
     var `drawdownMax`: kotlin.UInt?
-    , 
+    ,
     /**
      * The next review (`earnings`, `date`, `event`), its day, who gave
      * the day (`market`, `holder`) and whether it is the market's guess.
      */
     var `reviewKind`: kotlin.String?
-    , 
+    ,
     var `reviewDate`: kotlin.String?
-    , 
+    ,
     var `reviewFrom`: kotlin.String?
-    , 
+    ,
     var `reviewEstimate`: kotlin.Boolean
-    , 
+    ,
     /**
      * What the holder is not betting on.
      */
     var `notBettingOn`: kotlin.String?
-    , 
+    ,
     /**
      * What is left to finish and worth fixing (`L1`…`L19`).
      */
     var `findings`: List<ThesisFinding>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -12461,27 +12521,27 @@ public object FfiConverterTypeCheckup: FfiConverterRustBuffer<Checkup> {
  */
 data class CheckupDriver (
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * In the reader's language when there is one.
      */
     var `text`: kotlin.String
-    , 
+    ,
     /**
      * The holder's own words.
      */
     var `ownText`: kotlin.String
-    , 
+    ,
     var `category`: kotlin.String
-    , 
+    ,
     var `checkpointDate`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -12523,19 +12583,19 @@ public object FfiConverterTypeCheckupDriver: FfiConverterRustBuffer<CheckupDrive
  */
 data class CheckupHistoryDiff (
     var `field`: kotlin.String
-    , 
+    ,
     var `added`: List<kotlin.String>
-    , 
+    ,
     var `removed`: List<kotlin.String>
-    , 
+    ,
     var `changed`: List<kotlin.String>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -12574,37 +12634,37 @@ public object FfiConverterTypeCheckupHistoryDiff: FfiConverterRustBuffer<Checkup
  */
 data class CheckupHistoryEntry (
     var `id`: kotlin.String
-    , 
+    ,
     var `kind`: kotlin.String
-    , 
+    ,
     var `createdAt`: kotlin.String
-    , 
+    ,
     var `saves`: kotlin.UInt
-    , 
+    ,
     var `fields`: List<kotlin.String>
-    , 
+    ,
     var `intent`: kotlin.String?
-    , 
+    ,
     var `answer`: kotlin.String?
-    , 
+    ,
     var `question`: kotlin.String?
-    , 
+    ,
     var `reason`: kotlin.String?
-    , 
+    ,
     var `statusFrom`: kotlin.String?
-    , 
+    ,
     var `statusTo`: kotlin.String?
-    , 
+    ,
     var `diffs`: List<CheckupHistoryDiff>
-    , 
+    ,
     var `marked`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -12670,44 +12730,44 @@ public object FfiConverterTypeCheckupHistoryEntry: FfiConverterRustBuffer<Checku
  */
 data class CheckupInput (
     var `id`: kotlin.String?
-    , 
+    ,
     var `assetClass`: kotlin.String
-    , 
+    ,
     var `symbol`: kotlin.String
-    , 
+    ,
     var `thesis`: kotlin.String
-    , 
+    ,
     var `intent`: kotlin.String
-    , 
+    ,
     /**
      * Why it changes, when it is off track.
      */
     var `reason`: kotlin.String?
-    , 
+    ,
     /**
      * The kind of bet, what must go right, the normal drop (percent, as
      * typed), the next review and what it isn't betting on.
      */
     var `archetype`: kotlin.String?
-    , 
+    ,
     var `drivers`: List<DriverInput>
-    , 
+    ,
     var `drawdownMin`: kotlin.String?
-    , 
+    ,
     var `drawdownMax`: kotlin.String?
-    , 
+    ,
     var `reviewKind`: kotlin.String?
-    , 
+    ,
     var `reviewDate`: kotlin.String?
-    , 
+    ,
     var `notBettingOn`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -12779,38 +12839,38 @@ data class CheckupReason (
      * reached now; it heals after more clean checks).
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * Questions waiting for an answer.
      */
     var `waiting`: kotlin.UInt
-    , 
+    ,
     /**
      * For `reached`: `break` or `drift`.
      */
     var `bucket`: kotlin.String?
-    , 
+    ,
     /**
      * For `reached`: `no`, or `unsure` (twice).
      */
     var `answer`: kotlin.String?
-    , 
+    ,
     /**
      * For `reached`: the question.
      */
     var `question`: kotlin.String?
-    , 
+    ,
     /**
      * For `healing`: clean checks still to come.
      */
     var `healLeft`: kotlin.UInt
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -12855,27 +12915,27 @@ public object FfiConverterTypeCheckupReason: FfiConverterRustBuffer<CheckupReaso
  */
 data class Checkups (
     var `checkups`: List<Checkup>
-    , 
+    ,
     var `goals`: List<InvestGoal>
-    , 
+    ,
     var `topics`: List<ScanTopic>
-    , 
+    ,
     var `alerts`: List<InvestAlert>
-    , 
+    ,
     var `rules`: List<AlertRule>
-    , 
+    ,
     var `held`: List<HeldState>
-    , 
+    ,
     var `waiting`: kotlin.UInt
-    , 
+    ,
     var `readAt`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -12929,38 +12989,38 @@ data class CommunityMe (
      * Their handle, if they chose one.
      */
     var `handle`: kotlin.String?
-    , 
+    ,
     /**
      * `active`, `held` or `rejected`.
      */
     var `handleStatus`: kotlin.String?
-    , 
+    ,
     /**
      * `new`, `established` or `restricted`.
      */
     var `tier`: kotlin.String
-    , 
+    ,
     /**
      * Posting is paused until this time (RFC 3339).
      */
     var `mutedUntil`: kotlin.String?
-    , 
+    ,
     /**
      * The account cannot post.
      */
     var `suspended`: kotlin.Boolean
-    , 
+    ,
     /**
      * The rooms they joined.
      */
     var `joined`: List<kotlin.String>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -13006,85 +13066,85 @@ public object FfiConverterTypeCommunityMe: FfiConverterRustBuffer<CommunityMe> {
  */
 data class CommunityPost (
     var `id`: kotlin.String
-    , 
+    ,
     var `spaceId`: kotlin.String
-    , 
+    ,
     var `parentId`: kotlin.String?
-    , 
+    ,
     var `handleText`: kotlin.String
-    , 
+    ,
     var `body`: kotlin.String
-    , 
+    ,
     var `status`: kotlin.String
-    , 
+    ,
     var `statusReason`: kotlin.String?
-    , 
+    ,
     var `isBot`: kotlin.Boolean
-    , 
+    ,
     var `isPrompt`: kotlin.Boolean
-    , 
+    ,
     var `pinned`: kotlin.Boolean
-    , 
+    ,
     var `mine`: kotlin.Boolean
-    , 
+    ,
     /**
      * The member may edit it (the core's rule).
      */
     var `editable`: kotlin.Boolean
-    , 
+    ,
     var `createdAt`: kotlin.String
-    , 
+    ,
     var `publishedAt`: kotlin.String?
-    , 
+    ,
     var `editedAt`: kotlin.String?
-    , 
+    ,
     /**
      * A photo with it (`photo_url` shows it).
      */
     var `mediaPath`: kotlin.String?
-    , 
+    ,
     /**
      * The judge's topic labels, from the server's fixed list.
      */
     var `topics`: List<kotlin.String>
-    , 
+    ,
     /**
      * About self-harm or suicide: never in For you, under the cover in
      * rooms.
      */
     var `hardTopic`: kotlin.Boolean
-    , 
+    ,
     /**
      * `post` or `milestone` — a shared milestone's own card style.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * The date the member chose for a shared milestone, `YYYY-MM-DD`.
      */
     var `milestoneOn`: kotlin.String?
-    , 
+    ,
     /**
      * The member holds it.
      */
     var `held`: kotlin.Boolean
-    , 
+    ,
     /**
      * The member saved it to the private shelf.
      */
     var `saved`: kotlin.Boolean
-    , 
+    ,
     /**
      * How many held it — only ever on the member's own post.
      */
     var `holdCount`: kotlin.Long?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -13181,23 +13241,23 @@ public object FfiConverterTypeCommunityPost: FfiConverterRustBuffer<CommunityPos
  */
 data class CommunityProfile (
     var `handle`: kotlin.String
-    , 
+    ,
     var `about`: kotlin.String
-    , 
+    ,
     var `following`: kotlin.Boolean
-    , 
+    ,
     var `mine`: kotlin.Boolean
-    , 
+    ,
     var `milestones`: List<CommunityPost>
-    , 
+    ,
     var `posts`: List<CommunityPost>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -13242,19 +13302,19 @@ public object FfiConverterTypeCommunityProfile: FfiConverterRustBuffer<Community
  */
 data class CommunityPulse (
     var `square`: CommunitySpace?
-    , 
+    ,
     var `posts`: List<CommunityPost>
-    , 
+    ,
     var `weekCount`: kotlin.UInt
-    , 
+    ,
     var `rooms`: List<CommunityRoomPulse>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -13293,15 +13353,15 @@ public object FfiConverterTypeCommunityPulse: FfiConverterRustBuffer<CommunityPu
  */
 data class CommunityRoomPulse (
     var `space`: CommunitySpace
-    , 
+    ,
     var `post`: CommunityPost
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -13334,31 +13394,31 @@ public object FfiConverterTypeCommunityRoomPulse: FfiConverterRustBuffer<Communi
  */
 data class CommunitySpace (
     var `id`: kotlin.String
-    , 
+    ,
     var `slug`: kotlin.String
-    , 
+    ,
     var `kind`: kotlin.String
-    , 
+    ,
     var `nameEn`: kotlin.String
-    , 
+    ,
     var `nameFr`: kotlin.String
-    , 
+    ,
     var `descEn`: kotlin.String?
-    , 
+    ,
     var `descFr`: kotlin.String?
-    , 
+    ,
     var `promptEn`: kotlin.String?
-    , 
+    ,
     var `promptFr`: kotlin.String?
-    , 
+    ,
     var `isPublic`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -13415,15 +13475,15 @@ public object FfiConverterTypeCommunitySpace: FfiConverterRustBuffer<CommunitySp
  */
 data class CommunityThread (
     var `first`: CommunityPost
-    , 
+    ,
     var `replies`: List<CommunityPost>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -13461,28 +13521,28 @@ data class CommunityTopic (
      * Stable key (`sleep`, `grief`…).
      */
     var `key`: kotlin.String
-    , 
+    ,
     /**
      * Its name, English.
      */
     var `nameEn`: kotlin.String
-    , 
+    ,
     /**
      * Its name, French.
      */
     var `nameFr`: kotlin.String
-    , 
+    ,
     /**
      * Its place in the list.
      */
     var `position`: kotlin.Long
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -13526,23 +13586,23 @@ data class CompiledLine (
      * `number`, `rule` or `reason`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * What it says, e.g. `runway`, `sleeve_band`, `reason`.
      */
     var `key`: kotlin.String
-    , 
+    ,
     /**
      * What fills it, in order.
      */
     var `args`: List<kotlin.String>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -13582,18 +13642,18 @@ data class CrisisSignal (
      * Self-harm / suicide signal (direct or passive).
      */
     var `selfHarm`: kotlin.Boolean
-    , 
+    ,
     /**
      * Harm-to-others signal.
      */
     var `others`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -13629,44 +13689,44 @@ data class DayCard (
      * `YYYY-MM-DD`.
      */
     var `day`: kotlin.String
-    , 
+    ,
     /**
      * Its mood, if given.
      */
     var `mood`: kotlin.UByte?
-    , 
+    ,
     /**
      * Its energy, if given.
      */
     var `energy`: kotlin.UByte?
-    , 
+    ,
     /**
      * Its note, if written.
      */
     var `note`: kotlin.String?
-    , 
+    ,
     /**
      * Its day mode, if picked.
      */
     var `dayMode`: kotlin.String?
-    , 
+    ,
     /**
      * The habits kept that day, by name.
      */
     var `kept`: List<kotlin.String>
-    , 
+    ,
     /**
      * The journal entries written that day (the member's own day), newest
      * first.
      */
     var `entries`: List<JournalEntry>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -13717,28 +13777,28 @@ data class DriverInput (
      * The driver being kept; `None` for a new one.
      */
     var `id`: kotlin.String?
-    , 
+    ,
     /**
      * In the holder's words (240 characters at most).
      */
     var `text`: kotlin.String
-    , 
+    ,
     /**
      * One of `DRIVER_CATEGORIES`.
      */
     var `category`: kotlin.String
-    , 
+    ,
     /**
      * A milestone's date to check it by (`YYYY-MM-DD`).
      */
     var `checkpointDate`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -13777,15 +13837,15 @@ public object FfiConverterTypeDriverInput: FfiConverterRustBuffer<DriverInput> {
  */
 data class DropLine (
     var `drawdownPct`: kotlin.String
-    , 
+    ,
     var `words`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -13818,40 +13878,40 @@ public object FfiConverterTypeDropLine: FfiConverterRustBuffer<DropLine> {
  */
 data class Entry (
     var `id`: kotlin.String
-    , 
+    ,
     var `kind`: kotlin.String
-    , 
+    ,
     var `amount`: kotlin.String
-    , 
+    ,
     var `currency`: kotlin.String
-    , 
+    ,
     var `balanceAfter`: kotlin.String?
-    , 
+    ,
     var `note`: kotlin.String?
-    , 
+    ,
     /**
      * RFC 3339.
      */
     var `createdAt`: kotlin.String
-    , 
+    ,
     /**
      * `synced`, `pending` or `rejected`.
      */
     var `state`: kotlin.String
-    , 
+    ,
     var `error`: kotlin.String?
-    , 
+    ,
     /**
      * Pending and never sent: the client may offer to cancel it.
      */
     var `cancellable`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -13908,39 +13968,39 @@ public object FfiConverterTypeEntry: FfiConverterRustBuffer<Entry> {
  */
 data class Exercise (
     var `id`: kotlin.String
-    , 
+    ,
     var `slug`: kotlin.String
-    , 
+    ,
     var `titleEn`: kotlin.String
-    , 
+    ,
     var `titleFr`: kotlin.String
-    , 
+    ,
     var `summaryEn`: kotlin.String
-    , 
+    ,
     var `summaryFr`: kotlin.String
-    , 
+    ,
     var `stepsEn`: List<kotlin.String>
-    , 
+    ,
     var `stepsFr`: List<kotlin.String>
-    , 
+    ,
     var `category`: kotlin.String
-    , 
+    ,
     /**
      * Each step's writing field, as the core's rule offers it (English steps).
      */
     var `writingEn`: List<kotlin.Boolean>
-    , 
+    ,
     /**
      * Each step's writing field (French steps).
      */
     var `writingFr`: List<kotlin.Boolean>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -14003,18 +14063,18 @@ data class ExerciseAnswer (
      * The step as shown.
      */
     var `step`: kotlin.String
-    , 
+    ,
     /**
      * What the member wrote (blank is no answer).
      */
     var `note`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -14047,15 +14107,15 @@ public object FfiConverterTypeExerciseAnswer: FfiConverterRustBuffer<ExerciseAns
  */
 data class ExerciseRun (
     var `runId`: kotlin.String
-    , 
+    ,
     var `exercise`: Exercise
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -14089,22 +14149,22 @@ public object FfiConverterTypeExerciseRun: FfiConverterRustBuffer<ExerciseRun> {
  */
 data class FeedItemView (
     var `kind`: kotlin.String
-    , 
+    ,
     var `post`: CommunityPost?
-    , 
+    ,
     /**
      * `post`: the first overlapping topic ("Because you follow sleep").
      */
     var `reason`: kotlin.String?
-    , 
+    ,
     var `moment`: PrivateMomentView?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -14147,30 +14207,30 @@ data class GentleChecks (
      * FG1: more than 20 words in a line that is not a note or a letter.
      */
     var `tooLong`: kotlin.Boolean
-    , 
+    ,
     /**
      * FG4: the line with its grading words put more kindly, if it has any.
      */
     var `kinder`: kotlin.String?
-    , 
+    ,
     /**
      * FG7: it names a diagnosis or a medicine, which belongs in the
      * member's record with its own sharing switch.
      */
     var `namesLabel`: kotlin.Boolean
-    , 
+    ,
     /**
      * FG3: a move that needs a good day to start (an hour, a workout, the
      * whole house); a low-battery version could help.
      */
     var `needsFullDay`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -14209,32 +14269,32 @@ public object FfiConverterTypeGentleChecks: FfiConverterRustBuffer<GentleChecks>
  */
 data class Glance (
     var `week`: List<GlanceDay>
-    , 
+    ,
     var `checkins`: kotlin.UInt
-    , 
+    ,
     /**
      * Tenths: 34 is 3.4.
      */
     var `moodAvgTenths`: kotlin.UInt?
-    , 
+    ,
     var `energyAvgTenths`: kotlin.UInt?
-    , 
+    ,
     var `habitKeeps`: List<HabitKeep>
-    , 
+    ,
     var `keeps`: kotlin.UInt
-    , 
+    ,
     var `empty`: kotlin.Boolean
-    , 
+    ,
     var `lowDays`: kotlin.UInt
-    , 
+    ,
     var `lowKept`: kotlin.UInt
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -14291,18 +14351,18 @@ data class GlanceDay (
      * `YYYY-MM-DD`.
      */
     var `day`: kotlin.String
-    , 
+    ,
     /**
      * The day's mood, if a check-in gave one.
      */
     var `mood`: kotlin.UByte?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -14338,39 +14398,39 @@ data class GoalInput (
      * The goal being changed; `None` for a new one.
      */
     var `id`: kotlin.String?
-    , 
+    ,
     /**
      * The holder's name for it.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * What it measures: `book_value`, `cash_pct`, `max_weight_pct`,
      * `unrealized_gain_pct`, `thesis_coverage` or `position_count`.
      */
     var `metric`: kotlin.String
-    , 
+    ,
     /**
      * `gte` (at least) or `lte` (at most).
      */
     var `op`: kotlin.String
-    , 
+    ,
     /**
      * The target, as typed.
      */
     var `target`: kotlin.String
-    , 
+    ,
     /**
      * By when (`YYYY-MM-DD`), when there is a day.
      */
     var `deadline`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -14415,27 +14475,27 @@ public object FfiConverterTypeGoalInput: FfiConverterRustBuffer<GoalInput> {
  */
 data class GoalMath (
     var `id`: kotlin.String
-    , 
+    ,
     var `required`: kotlin.String
-    , 
+    ,
     var `requiredPct`: kotlin.String?
-    , 
+    ,
     var `fundedPct`: kotlin.String?
-    , 
+    ,
     var `basePct`: kotlin.String
-    , 
+    ,
     var `addMonthly`: kotlin.String?
-    , 
+    ,
     var `delayMonths`: kotlin.UInt?
-    , 
+    ,
     var `reduceTarget`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -14486,27 +14546,27 @@ public object FfiConverterTypeGoalMath: FfiConverterRustBuffer<GoalMath> {
  */
 data class GrowthPath (
     var `id`: kotlin.String
-    , 
+    ,
     var `slug`: kotlin.String
-    , 
+    ,
     var `titleEn`: kotlin.String
-    , 
+    ,
     var `titleFr`: kotlin.String
-    , 
+    ,
     var `summaryEn`: kotlin.String
-    , 
+    ,
     var `summaryFr`: kotlin.String
-    , 
+    ,
     var `theme`: kotlin.String
-    , 
+    ,
     var `steps`: List<PathStep>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -14558,15 +14618,15 @@ public object FfiConverterTypeGrowthPath: FfiConverterRustBuffer<GrowthPath> {
  */
 data class Guide (
     var `lines`: List<GuideLine>
-    , 
+    ,
     var `shared`: List<kotlin.String>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -14602,69 +14662,74 @@ data class GuideLine (
      * The device's id, kept by the server.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * `s1`..`s9`.
      */
     var `section`: kotlin.String
-    , 
+    ,
     /**
      * `sign`, `move`, `reason`, `note` or `letter`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * The member's words.
      */
     var `body`: kotlin.String
-    , 
+    ,
     /**
      * For a day-modes line: `full`, `steady` or `low`.
      */
     var `mode`: kotlin.String?
-    , 
+    ,
     /**
      * `member`, or `mira_proposed` for a line the member took from Mira.
      */
     var `source`: kotlin.String
-    , 
+    ,
     /**
      * Not affirmed for [`STILL_TRUE_DAYS`]: ask "Still true?".
      */
     var `stillTrueDue`: kotlin.Boolean
-    , 
+    ,
     /**
      * Saved here; the server does not have this version yet.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
+    /**
+     * The server's durable refusal code for this version, when one exists.
+     */
+    var `syncError`: kotlin.String?
+    ,
     /**
      * What it points at: `practice`, `exercise`, `path`, `read`, `habit`
      * or `record`, with [`GuideLine::link_ref`].
      */
     var `linkType`: kotlin.String?
-    , 
+    ,
     /**
      * The linked thing's id or slug.
      */
     var `linkRef`: kotlin.String?
-    , 
+    ,
     /**
      * For a move in s5: the sign it answers (a live sign only).
      */
     var `pairId`: kotlin.String?
-    , 
+    ,
     /**
      * "In my provider notes" (s9, s5 and s8 lines only).
      */
     var `providerInclude`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -14685,6 +14750,7 @@ public object FfiConverterTypeGuideLine: FfiConverterRustBuffer<GuideLine> {
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
             FfiConverterBoolean.read(buf),
         )
     }
@@ -14698,6 +14764,7 @@ public object FfiConverterTypeGuideLine: FfiConverterRustBuffer<GuideLine> {
             FfiConverterString.allocationSize(value.`source`) +
             FfiConverterBoolean.allocationSize(value.`stillTrueDue`) +
             FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`) +
             FfiConverterOptionalString.allocationSize(value.`linkType`) +
             FfiConverterOptionalString.allocationSize(value.`linkRef`) +
             FfiConverterOptionalString.allocationSize(value.`pairId`) +
@@ -14713,6 +14780,7 @@ public object FfiConverterTypeGuideLine: FfiConverterRustBuffer<GuideLine> {
             FfiConverterString.write(value.`source`, buf)
             FfiConverterBoolean.write(value.`stillTrueDue`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
             FfiConverterOptionalString.write(value.`linkType`, buf)
             FfiConverterOptionalString.write(value.`linkRef`, buf)
             FfiConverterOptionalString.write(value.`pairId`, buf)
@@ -14730,28 +14798,28 @@ data class GuideVersion (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * When it was kept (RFC 3339).
      */
     var `createdAt`: kotlin.String
-    , 
+    ,
     /**
      * `restore` for a version made by bringing one back; else none.
      */
     var `reason`: kotlin.String?
-    , 
+    ,
     /**
      * How many lines it holds.
      */
     var `lineCount`: kotlin.UInt
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -14793,33 +14861,53 @@ data class Habit (
      * The device's id, kept by the server.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its name.
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * Its low-battery version, if the member gave one.
      */
     var `smallVersion`: kotlin.String?
-    , 
+    ,
     /**
      * Ticked on the day asked for.
      */
     var `done`: kotlin.Boolean
-    , 
+    ,
     /**
      * Saved here; the server does not have this version yet.
      */
     var `pendingSync`: kotlin.Boolean
-    
+    ,
+    /**
+     * The habit row itself is waiting here.
+     */
+    var `habitPendingSync`: kotlin.Boolean
+    ,
+    /**
+     * The habit row's durable refusal transport code, when one exists.
+     */
+    var `habitSyncError`: kotlin.String?
+    ,
+    /**
+     * This day's tick row is waiting here.
+     */
+    var `tickPendingSync`: kotlin.Boolean
+    ,
+    /**
+     * The tick row's durable refusal transport code, when one exists.
+     */
+    var `tickSyncError`: kotlin.String?
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -14834,6 +14922,10 @@ public object FfiConverterTypeHabit: FfiConverterRustBuffer<Habit> {
             FfiConverterOptionalString.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
         )
     }
 
@@ -14842,7 +14934,11 @@ public object FfiConverterTypeHabit: FfiConverterRustBuffer<Habit> {
             FfiConverterString.allocationSize(value.`name`) +
             FfiConverterOptionalString.allocationSize(value.`smallVersion`) +
             FfiConverterBoolean.allocationSize(value.`done`) +
-            FfiConverterBoolean.allocationSize(value.`pendingSync`)
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterBoolean.allocationSize(value.`habitPendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`habitSyncError`) +
+            FfiConverterBoolean.allocationSize(value.`tickPendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`tickSyncError`)
     )
 
     override fun write(value: Habit, buf: ByteBuffer) {
@@ -14851,6 +14947,10 @@ public object FfiConverterTypeHabit: FfiConverterRustBuffer<Habit> {
             FfiConverterOptionalString.write(value.`smallVersion`, buf)
             FfiConverterBoolean.write(value.`done`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterBoolean.write(value.`habitPendingSync`, buf)
+            FfiConverterOptionalString.write(value.`habitSyncError`, buf)
+            FfiConverterBoolean.write(value.`tickPendingSync`, buf)
+            FfiConverterOptionalString.write(value.`tickSyncError`, buf)
     }
 }
 
@@ -14861,17 +14961,17 @@ public object FfiConverterTypeHabit: FfiConverterRustBuffer<Habit> {
  */
 data class HabitItem (
     var `id`: kotlin.String
-    , 
+    ,
     var `name`: kotlin.String
-    , 
+    ,
     var `smallVersion`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -14907,15 +15007,15 @@ public object FfiConverterTypeHabitItem: FfiConverterRustBuffer<HabitItem> {
  */
 data class HabitKeep (
     var `name`: kotlin.String
-    , 
+    ,
     var `days`: kotlin.UInt
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -14948,39 +15048,39 @@ public object FfiConverterTypeHabitKeep: FfiConverterRustBuffer<HabitKeep> {
  */
 data class Headline (
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Word for word.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * Set only for a link a browser may open (`http`, `https`).
      */
     var `url`: kotlin.String?
-    , 
+    ,
     var `source`: kotlin.String?
-    , 
+    ,
     var `publishedAt`: kotlin.String?
-    , 
+    ,
     /**
      * `event`, `news`, `view`, `move` or `filing`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * The instrument's chip; none for the general market.
      */
     var `symbol`: kotlin.String?
-    , 
+    ,
     var `viaTheme`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -15034,28 +15134,28 @@ data class HeldState (
      * Ticker.
      */
     var `symbol`: kotlin.String
-    , 
+    ,
     /**
      * As on the server.
      */
     var `assetClass`: kotlin.String
-    , 
+    ,
     /**
      * Its check-up's shown status; `unscanned` without one.
      */
     var `state`: kotlin.String
-    , 
+    ,
     /**
      * Its check-up, when there is one.
      */
     var `checkupId`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -15095,60 +15195,60 @@ public object FfiConverterTypeHeldState: FfiConverterRustBuffer<HeldState> {
  */
 data class Holding (
     var `id`: kotlin.String
-    , 
+    ,
     var `accountId`: kotlin.String
-    , 
+    ,
     var `accountName`: kotlin.String
-    , 
+    ,
     var `symbol`: kotlin.String
-    , 
+    ,
     /**
      * The company or fund's name; the ticker when the feed has none.
      */
     var `name`: kotlin.String
-    , 
+    ,
     var `assetClass`: kotlin.String
-    , 
+    ,
     var `quantity`: kotlin.String
-    , 
+    ,
     /**
      * None without an exchange rate.
      */
     var `value`: kotlin.String?
-    , 
+    ,
     /**
      * What was paid for the holding; none without an exchange rate.
      */
     var `cost`: kotlin.String?
-    , 
+    ,
     /**
      * Value less what was paid, signed.
      */
     var `gain`: kotlin.String?
-    , 
+    ,
     var `gainChange`: ValueChange?
-    , 
+    ,
     /**
      * Share of the whole book, cash included, in percent.
      */
     var `sharePct`: kotlin.String?
-    , 
+    ,
     /**
      * The share the holder aims for.
      */
     var `targetPct`: kotlin.String?
-    , 
+    ,
     /**
      * `snapshot`, `last_price` or `avg_cost`.
      */
     var `priceSource`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -15220,20 +15320,20 @@ data class HrActionItem (
      * Its name (a document's is its reference, a dash and its title).
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * More about it: a task's due date, a message's status code, a
      * document's status code, a template's category, who a document
      * waits on, a signer's name and address.
      */
     var `detail`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -15270,28 +15370,28 @@ data class HrActionOutcome (
      * found nothing).
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * The record it changed, if one.
      */
     var `entityId`: kotlin.String?
-    , 
+    ,
     /**
      * How many records a read found.
      */
     var `count`: kotlin.UInt
-    , 
+    ,
     /**
      * What it touched, or the first records a read found.
      */
     var `items`: List<HrActionItem>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -15333,50 +15433,50 @@ data class HrAdvisorMessage (
      * `user` or `assistant`.
      */
     var `role`: kotlin.String
-    , 
+    ,
     /**
      * The words.
      */
     var `content`: kotlin.String
-    , 
+    ,
     /**
      * When (RFC 3339), if known.
      */
     var `at`: kotlin.String?
-    , 
+    ,
     /**
      * The jurisdiction the server read for this reply, as shown when it
      * came (Dutiva's server only).
      */
     var `jurisdiction`: kotlin.String?
-    , 
+    ,
     /**
      * The legal basis the server named for this reply.
      */
     var `legalBasis`: List<kotlin.String>
-    , 
+    ,
     /**
      * The server's warnings and notices for this reply.
      */
     var `notes`: List<kotlin.String>
-    , 
+    ,
     /**
      * The server said a professional should review this reply.
      */
     var `professionalReview`: kotlin.Boolean
-    , 
+    ,
     /**
      * The reply stopped before it was finished (the model's length
      * limit, or it ends mid-sentence): the app offers to continue.
      */
     var `cutShort`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -15431,67 +15531,67 @@ data class HrAdvisorReply (
      * nothing was sent or kept).
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * The conversation it went into (none for a crisis turn).
      */
     var `threadId`: kotlin.String?
-    , 
+    ,
     /**
      * The Advisor's words (the fixed reply for a crisis turn).
      */
     var `reply`: kotlin.String
-    , 
+    ,
     /**
      * A crisis turn about someone else being in danger: 911 first.
      */
     var `others`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's response mode (`hr`, `escalation`, `supportive`), if
      * it said.
      */
     var `mode`: kotlin.String?
-    , 
+    ,
     /**
      * The jurisdiction the server read, or its note when unknown.
      */
     var `jurisdiction`: kotlin.String?
-    , 
+    ,
     /**
      * The legal basis the server named, in the member's language.
      */
     var `legalBasis`: List<kotlin.String>
-    , 
+    ,
     /**
      * The server's warnings and notices, in the member's language.
      */
     var `notes`: List<kotlin.String>
-    , 
+    ,
     /**
      * The server says a professional should review this.
      */
     var `professionalReview`: kotlin.Boolean
-    , 
+    ,
     /**
      * Actions the server proposes this turn, for the member to confirm
      * (`hr_actions`); never on a crisis turn or in support mode, never
      * kept with the conversation.
      */
     var `actions`: List<HrProposedAction>
-    , 
+    ,
     /**
      * The reply stopped before it was finished: the app offers to
      * continue.
      */
     var `cutShort`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -15554,28 +15654,28 @@ data class HrAdvisorThread (
      * Its id (`local-…` for one kept on this device).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its first words, as a title.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * When it last changed (RFC 3339).
      */
     var `updatedAt`: kotlin.String?
-    , 
+    ,
     /**
      * Kept on this device only (a `device` or `own` conversation).
      */
     var `local`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -15618,28 +15718,28 @@ data class HrAdvisorTurn (
      * reply and the 988 card; no model runs, nothing is kept).
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * A crisis turn about someone else: 911 first.
      */
     var `others`: kotlin.Boolean
-    , 
+    ,
     /**
      * The fixed reply for a crisis turn, in the member's language.
      */
     var `crisisReply`: kotlin.String?
-    , 
+    ,
     /**
      * The Advisor's rules, then the conversation, then the words.
      */
     var `lines`: List<HrChatLine>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -15681,23 +15781,23 @@ data class HrAgedCase (
      * The case's id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its title.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * Whole days open.
      */
     var `days`: kotlin.Int
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -15736,98 +15836,98 @@ data class HrAnalytics (
      * The score now.
      */
     var `score`: kotlin.UInt?
-    , 
+    ,
     /**
      * Held at the ceiling.
      */
     var `capped`: kotlin.Boolean
-    , 
+    ,
     /**
      * The score's last six months.
      */
     var `scoreHistory`: List<HrMonthPoint>
-    , 
+    ,
     /**
      * The change since the window's first month.
      */
     var `scoreDelta`: kotlin.Int?
-    , 
+    ,
     /**
      * The items shown, at most five.
      */
     var `attention`: List<HrAttention>
-    , 
+    ,
     /**
      * All items that need attention.
      */
     var `attentionTotal`: kotlin.UInt
-    , 
+    ,
     /**
      * People active or on leave.
      */
     var `active`: kotlin.UInt
-    , 
+    ,
     /**
      * By jurisdiction.
      */
     var `headcount`: List<HrCount>
-    , 
+    ,
     /**
      * The headcount's last six months.
      */
     var `headcountHistory`: List<HrMonthPoint>
-    , 
+    ,
     /**
      * Open cases, oldest first.
      */
     var `openCases`: List<HrAgedCase>
-    , 
+    ,
     /**
      * Their average age in days.
      */
     var `caseAverageDays`: kotlin.Int
-    , 
+    ,
     /**
      * Certifications and training.
      */
     var `certifications`: HrExpiries
-    , 
+    ,
     /**
      * Documents.
      */
     var `documents`: HrExpiries
-    , 
+    ,
     /**
      * Anyone has a probation end date.
      */
     var `hasProbationDates`: kotlin.Boolean
-    , 
+    ,
     /**
      * Probations ending within 30 days.
      */
     var `milestones`: List<HrMilestone>
-    , 
+    ,
     /**
      * Who is on leave now.
      */
     var `onLeave`: List<HrLeaveNow>
-    , 
+    ,
     /**
      * Turnover, in tenths of a percent.
      */
     var `turnoverTenths`: kotlin.UInt?
-    , 
+    ,
     /**
      * Its change since last month, in tenths.
      */
     var `turnoverDeltaTenths`: kotlin.Int?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -15911,18 +16011,18 @@ data class HrAnswer (
      * The question's id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The answer (an option's value, a date as `YYYY-MM-DD`).
      */
     var `value`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -15958,84 +16058,84 @@ data class HrApplication (
      * The application's id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * `submitted`, `under_review`, `shortlisted`, `interview`, `offered`,
      * `hired`, `rejected` or `withdrawn`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * When it was sent (RFC 3339).
      */
     var `appliedAt`: kotlin.String
-    , 
+    ,
     /**
      * The posting it answers.
      */
     var `postingId`: kotlin.String
-    , 
+    ,
     /**
      * The posting's title.
      */
     var `postingTitle`: kotlin.String?
-    , 
+    ,
     /**
      * The applicant's name.
      */
     var `candidateName`: kotlin.String?
-    , 
+    ,
     /**
      * The applicant's email.
      */
     var `candidateEmail`: kotlin.String?
-    , 
+    ,
     /**
      * The applicant's headline.
      */
     var `candidateHeadline`: kotlin.String?
-    , 
+    ,
     /**
      * Where the applicant is.
      */
     var `candidateLocation`: kotlin.String?
-    , 
+    ,
     /**
      * The cover letter, if one was sent.
      */
     var `coverLetter`: kotlin.String?
-    , 
+    ,
     /**
      * The résumé as sent.
      */
     var `resume`: kotlin.String
-    , 
+    ,
     /**
      * The server's match score (0 to 100), if any.
      */
     var `matchScore`: kotlin.UInt?
-    , 
+    ,
     /**
      * The server's suggestions sent with it.
      */
     var `suggestions`: List<kotlin.String>
-    , 
+    ,
     /**
      * Its status change waits for the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code for the last change, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -16111,28 +16211,28 @@ data class HrAssessment (
      * The evidence screening.
      */
     var `screening`: HrScreening?
-    , 
+    ,
     /**
      * The work sample.
      */
     var `workSample`: HrWorkSample?
-    , 
+    ,
     /**
      * The defense interview.
      */
     var `interview`: HrInterview?
-    , 
+    ,
     /**
      * The authenticity scores.
      */
     var `scores`: HrAuthenticity?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -16174,33 +16274,33 @@ data class HrAttachment (
      * Its id, to remove it.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * `image` or `document`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * Its file name.
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * Its size in bytes.
      */
     var `size`: kotlin.ULong
-    , 
+    ,
     /**
      * Its text was cut to fit.
      */
     var `truncated`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -16245,53 +16345,53 @@ data class HrAttention (
      * `task`, `case`, `obligation`, `certification` or `document`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * The record's id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its title.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * The person it concerns.
      */
     var `personId`: kotlin.String?
-    , 
+    ,
     /**
      * That person's name.
      */
     var `personName`: kotlin.String?
-    , 
+    ,
     /**
      * Its jurisdiction.
      */
     var `jurisdiction`: kotlin.String?
-    , 
+    ,
     /**
      * When it is due.
      */
     var `due`: kotlin.String
-    , 
+    ,
     /**
      * Days until then; negative when overdue.
      */
     var `days`: kotlin.Int
-    , 
+    ,
     /**
      * `overdue`, `due_soon` or `upcoming`.
      */
     var `status`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -16348,48 +16448,48 @@ data class HrAuthenticity (
      * `high`, `medium`, `low` or `insufficient`.
      */
     var `qualification`: kotlin.String
-    , 
+    ,
     /**
      * The same scale.
      */
     var `evidence`: kotlin.String
-    , 
+    ,
     /**
      * The same scale.
      */
     var `capability`: kotlin.String
-    , 
+    ,
     /**
      * The same scale.
      */
     var `reasoning`: kotlin.String
-    , 
+    ,
     /**
      * The same scale.
      */
     var `motivation`: kotlin.String
-    , 
+    ,
     /**
      * `high`, `medium` or `low`.
      */
     var `overall`: kotlin.String
-    , 
+    ,
     /**
      * Why, line by line.
      */
     var `explanations`: List<HrDataLine>
-    , 
+    ,
     /**
      * When the scores last changed (RFC 3339).
      */
     var `updated`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -16443,58 +16543,58 @@ data class HrCase (
      * The case's id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The case's title.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * `Termination`, `Performance`, `Accommodation` or `Onboarding`.
      */
     var `caseType`: kotlin.String
-    , 
+    ,
     /**
      * The person the case is about, if any.
      */
     var `employeeId`: kotlin.String?
-    , 
+    ,
     /**
      * The jurisdiction whose rules apply.
      */
     var `jurisdiction`: kotlin.String
-    , 
+    ,
     /**
      * `open`, `in_review` or `resolved`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * When it is due (`YYYY-MM-DD`).
      */
     var `dueDate`: kotlin.String?
-    , 
+    ,
     /**
      * When the record was made (RFC 3339).
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code for the last change, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -16554,43 +16654,43 @@ data class HrCaseNote (
      * The note's id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The case it belongs to.
      */
     var `caseId`: kotlin.String
-    , 
+    ,
     /**
      * The note.
      */
     var `body`: kotlin.String
-    , 
+    ,
     /**
      * Who wrote it (a user id).
      */
     var `createdBy`: kotlin.String?
-    , 
+    ,
     /**
      * When it was written (RFC 3339).
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -16641,18 +16741,18 @@ data class HrChatLine (
      * `system`, `user` or `assistant`.
      */
     var `role`: kotlin.String
-    , 
+    ,
     /**
      * The words.
      */
     var `content`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -16688,39 +16788,39 @@ data class HrClaim (
      * What the candidate claims.
      */
     var `claim`: kotlin.String
-    , 
+    ,
     /**
      * What backs it.
      */
     var `evidence`: kotlin.String
-    , 
+    ,
     /**
      * `high`, `medium` or `low`.
      */
     var `confidence`: kotlin.String
-    , 
+    ,
     /**
      * An experience's specificity (`specific`, `moderate`, `generic`) or an
      * outcome's contribution clarity (`clear`, `unclear`, `mixed`).
      */
     var `quality`: kotlin.String
-    , 
+    ,
     /**
      * The figures an outcome names.
      */
     var `metrics`: List<kotlin.String>
-    , 
+    ,
     /**
      * What is missing, if the screening says.
      */
     var `missing`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -16768,28 +16868,28 @@ data class HrClosingOrganization (
      * The organization's id.
      */
     var `organizationId`: kotlin.String
-    , 
+    ,
     /**
      * Its name.
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * When deletion was asked (RFC 3339).
      */
     var `requestedAt`: kotlin.String
-    , 
+    ,
     /**
      * When it is purged (RFC 3339); cancelling is possible until then.
      */
     var `purgeAfter`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -16831,18 +16931,18 @@ data class HrCount (
      * The key (a jurisdiction).
      */
     var `key`: kotlin.String
-    , 
+    ,
     /**
      * How many.
      */
     var `value`: kotlin.UInt
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -16878,18 +16978,18 @@ data class HrDataLine (
      * The key, dotted for nesting (`criteria.0.score`).
      */
     var `key`: kotlin.String
-    , 
+    ,
     /**
      * The value, as text.
      */
     var `value`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -16925,28 +17025,28 @@ data class HrDeadline (
      * `case` or `task`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * The record's id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its title.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * The day it is due (`YYYY-MM-DD`).
      */
     var `date`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -16989,58 +17089,58 @@ data class HrDocBlock (
      * `ack`, `note` or `fill`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * The language it is in (`en` or `fr`).
      */
     var `lang`: kotlin.String
-    , 
+    ,
     /**
      * A clause's number.
      */
     var `n`: kotlin.UInt?
-    , 
+    ,
     /**
      * A clause's heading.
      */
     var `heading`: kotlin.String?
-    , 
+    ,
     /**
      * The words.
      */
     var `segments`: List<HrSegment>
-    , 
+    ,
     /**
      * The date line opposite a letterhead.
      */
     var `date`: kotlin.String?
-    , 
+    ,
     /**
      * The signature lines' roles.
      */
     var `roles`: List<kotlin.String>
-    , 
+    ,
     /**
      * A note's tone: `info` or `risk`.
      */
     var `tone`: kotlin.String?
-    , 
+    ,
     /**
      * Ruled lines for a handwritten answer.
      */
     var `lines`: kotlin.UInt?
-    , 
+    ,
     /**
      * `left` or `right`.
      */
     var `align`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -17100,38 +17200,38 @@ data class HrDocContext (
      * `ON`, `QC` or `FED`.
      */
     var `jurisdiction`: kotlin.String
-    , 
+    ,
     /**
      * The document's language, `en` or `fr`.
      */
     var `lang`: kotlin.String
-    , 
+    ,
     /**
      * Today, `YYYY-MM-DD`.
      */
     var `today`: kotlin.String
-    , 
+    ,
     /**
      * The organization's name (fills `{{org}}`).
      */
     var `orgName`: kotlin.String
-    , 
+    ,
     /**
      * The organization's headcount.
      */
     var `headcount`: kotlin.UInt
-    , 
+    ,
     /**
      * Under a collective agreement.
      */
     var `unionized`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -17180,28 +17280,28 @@ data class HrDocEvent (
      * `sent_for_signature`…).
      */
     var `event`: kotlin.String
-    , 
+    ,
     /**
      * Who did it, as recorded.
      */
     var `actor`: kotlin.String
-    , 
+    ,
     /**
      * More, as recorded.
      */
     var `meta`: kotlin.String?
-    , 
+    ,
     /**
      * When (RFC 3339).
      */
     var `at`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -17243,89 +17343,89 @@ data class HrDocument (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its reference (`DOC-2026-1122-143005`).
      */
     var `reference`: kotlin.String
-    , 
+    ,
     /**
      * Its title, in the member's language.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * The template it came from.
      */
     var `templateTid`: kotlin.String
-    , 
+    ,
     /**
      * The person it is about, if any.
      */
     var `employeeId`: kotlin.String?
-    , 
+    ,
     /**
      * The case it belongs to, if any.
      */
     var `caseId`: kotlin.String?
-    , 
+    ,
     /**
      * `ON`, `QC` or `FED`.
      */
     var `jurisdiction`: kotlin.String
-    , 
+    ,
     /**
      * `en` or `fr`.
      */
     var `language`: kotlin.String
-    , 
+    ,
     /**
      * `draft`, `approved`, `sent_for_signature`, `partially_signed`,
      * `signed`, `archived`…
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * The signature's status (`not_sent`, `sent`, `signed`, `declined`…).
      */
     var `signatureStatus`: kotlin.String
-    , 
+    ,
     /**
      * `low`, `medium` or `high`.
      */
     var `risk`: kotlin.String
-    , 
+    ,
     /**
      * The review the template asks for.
      */
     var `reviewStatus`: kotlin.String
-    , 
+    ,
     /**
      * The current version's number.
      */
     var `currentVersion`: kotlin.UInt
-    , 
+    ,
     /**
      * When it was made (RFC 3339).
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -17404,28 +17504,28 @@ data class HrDocumentDetail (
      * The document.
      */
     var `document`: HrDocument
-    , 
+    ,
     /**
      * Its current version, drawn.
      */
     var `blocks`: List<HrDocBlock>
-    , 
+    ,
     /**
      * Its audit trail, oldest first.
      */
     var `events`: List<HrDocEvent>
-    , 
+    ,
     /**
      * Who signs, in order.
      */
     var `signers`: List<HrSigner>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -17468,18 +17568,18 @@ data class HrDoor (
      * Signed in, in no organization yet.
      */
     var `needsOrganization`: kotlin.Boolean
-    , 
+    ,
     /**
      * The organizations they belong to.
      */
     var `memberships`: List<HrMembership>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -17515,38 +17615,38 @@ data class HrExpiries (
      * Whether any record of the kind exists at all.
      */
     var `hasRecords`: kotlin.Boolean
-    , 
+    ,
     /**
      * Expired.
      */
     var `expired`: kotlin.UInt
-    , 
+    ,
     /**
      * Within 30 days.
      */
     var `within30`: kotlin.UInt
-    , 
+    ,
     /**
      * 31 to 60 days.
      */
     var `within60`: kotlin.UInt
-    , 
+    ,
     /**
      * 61 to 90 days.
      */
     var `within90`: kotlin.UInt
-    , 
+    ,
     /**
      * All of them, soonest first.
      */
     var `rows`: List<HrExpiry>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -17594,43 +17694,43 @@ data class HrExpiry (
      * The record's id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * What expires.
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * Whose it is.
      */
     var `personId`: kotlin.String?
-    , 
+    ,
     /**
      * Their name.
      */
     var `personName`: kotlin.String?
-    , 
+    ,
     /**
      * Their jurisdiction.
      */
     var `jurisdiction`: kotlin.String?
-    , 
+    ,
     /**
      * When it expires (`YYYY-MM-DD`).
      */
     var `expiry`: kotlin.String
-    , 
+    ,
     /**
      * Already expired.
      */
     var `expired`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -17681,28 +17781,28 @@ data class HrExportFile (
      * Its file name (`dutiva-offer-letter-20261122.pdf`).
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * Its media type.
      */
     var `mime`: kotlin.String
-    , 
+    ,
     /**
      * Its bytes.
      */
     var `bytes`: kotlin.ByteArray
-    , 
+    ,
     /**
      * The export's id, as the watermark gives it.
      */
     var `exportId`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -17744,34 +17844,34 @@ data class HrFieldSpec (
      * Its key (the server's column).
      */
     var `key`: kotlin.String
-    , 
+    ,
     /**
      * `text`, `para`, `date`, `whole`, `money`, `choice`, `flag`, `lines`
      * or `person`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * It must be filled.
      */
     var `required`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's words, for `choice` (labels: `<kind>.<key>.<value>`).
      */
     var `options`: List<kotlin.String>
-    , 
+    ,
     /**
      * The most characters, for words.
      */
     var `max`: kotlin.UInt?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -17816,18 +17916,18 @@ data class HrFieldValue (
      * The field's key.
      */
     var `key`: kotlin.String
-    , 
+    ,
     /**
      * Its value.
      */
     var `value`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -17863,63 +17963,63 @@ data class HrFinding (
      * The finding's id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * What was found.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * More about it.
      */
     var `description`: kotlin.String?
-    , 
+    ,
     /**
      * What to do about it.
      */
     var `recommendation`: kotlin.String?
-    , 
+    ,
     /**
      * `info`, `low`, `medium`, `high` or `critical`.
      */
     var `severity`: kotlin.String
-    , 
+    ,
     /**
      * The area it falls in.
      */
     var `category`: kotlin.String
-    , 
+    ,
     /**
      * `open`, `accepted`, `in_progress`, `resolved` or `dismissed`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * When it was resolved or dismissed (RFC 3339).
      */
     var `resolvedAt`: kotlin.String?
-    , 
+    ,
     /**
      * When the record was made (RFC 3339).
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code for the last change, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -17982,18 +18082,18 @@ data class HrFlowAnswered (
      * The step's title.
      */
     var `step`: kotlin.String
-    , 
+    ,
     /**
      * What was chosen or typed.
      */
     var `answer`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -18029,23 +18129,23 @@ data class HrFlowDomain (
      * What it measures.
      */
     var `domain`: kotlin.String
-    , 
+    ,
     /**
      * Points.
      */
     var `total`: kotlin.UInt
-    , 
+    ,
     /**
      * Points available.
      */
     var `max`: kotlin.UInt
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -18084,23 +18184,23 @@ data class HrFlowOption (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * What it says.
      */
     var `label`: kotlin.String
-    , 
+    ,
     /**
      * Why one would pick it.
      */
     var `detail`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -18139,53 +18239,53 @@ data class HrFlowRun (
      * The run's id (on this device).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The flow's slug.
      */
     var `slug`: kotlin.String
-    , 
+    ,
     /**
      * The flow's title.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * The step it is at.
      */
     var `step`: HrFlowStep
-    , 
+    ,
     /**
      * How far, 0 to 100.
      */
     var `progress`: kotlin.UInt
-    , 
+    ,
     /**
      * There is a step to go back to.
      */
     var `canBack`: kotlin.Boolean
-    , 
+    ,
     /**
      * It has ended.
      */
     var `complete`: kotlin.Boolean
-    , 
+    ,
     /**
      * The path so far.
      */
     var `answered`: List<HrFlowAnswered>
-    , 
+    ,
     /**
      * When it last changed (RFC 3339).
      */
     var `updatedAt`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -18242,88 +18342,88 @@ data class HrFlowStep (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * `choice`, `task`, `input`, `outcome`, `formula` or `result`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * Its title.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * What it is for.
      */
     var `body`: kotlin.String
-    , 
+    ,
     /**
      * What goes wrong here.
      */
     var `caution`: kotlin.String?
-    , 
+    ,
     /**
      * The choices (`choice`).
      */
     var `options`: List<HrFlowOption>
-    , 
+    ,
     /**
      * What to do (`task`).
      */
     var `points`: List<kotlin.String>
-    , 
+    ,
     /**
      * The field's label (`input`).
      */
     var `label`: kotlin.String?
-    , 
+    ,
     /**
      * The field's unit (`input`).
      */
     var `unit`: kotlin.String?
-    , 
+    ,
     /**
      * The field takes decimals (`input`).
      */
     var `decimal`: kotlin.Boolean
-    , 
+    ,
     /**
      * `ok`, `caution` or `risk` (an ending).
      */
     var `tone`: kotlin.String?
-    , 
+    ,
     /**
      * The templates to make it official, in order (an ending).
      */
     var `documents`: List<kotlin.String>
-    , 
+    ,
     /**
      * Why no document (an ending).
      */
     var `noDocument`: kotlin.String?
-    , 
+    ,
     /**
      * The figures (`formula`).
      */
     var `lines`: List<HrFormulaLine>
-    , 
+    ,
     /**
      * The score, out of 100 (`result`).
      */
     var `percent`: kotlin.UInt?
-    , 
+    ,
     /**
      * The score's parts (`result`).
      */
     var `domains`: List<HrFlowDomain>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -18401,38 +18501,38 @@ data class HrFlowSummary (
      * Its stable slug.
      */
     var `slug`: kotlin.String
-    , 
+    ,
     /**
      * Its title.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * What it is for.
      */
     var `summary`: kotlin.String
-    , 
+    ,
     /**
      * The jurisdictions it covers.
      */
     var `jurisdictions`: List<kotlin.String>
-    , 
+    ,
     /**
      * About how long a run takes, in minutes.
      */
     var `estMinutes`: kotlin.UInt
-    , 
+    ,
     /**
      * It computes a figure (it takes numbers).
      */
     var `calculator`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -18480,23 +18580,23 @@ data class HrFormulaLine (
      * What it is, in the member's language.
      */
     var `label`: kotlin.String
-    , 
+    ,
     /**
      * The figure in words (weeks), or empty for an amount.
      */
     var `value`: kotlin.String
-    , 
+    ,
     /**
      * An amount in dollars (decimal), for the app to format as money.
      */
     var `amount`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -18535,38 +18635,38 @@ data class HrGenericRecord (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The person it belongs to, if its kind does.
      */
     var `personId`: kotlin.String?
-    , 
+    ,
     /**
      * Its fields' values (blank ones left out).
      */
     var `values`: List<HrFieldValue>
-    , 
+    ,
     /**
      * When it was made (RFC 3339).
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -18614,33 +18714,33 @@ data class HrGuide (
      * Its summary.
      */
     var `summary`: HrGuideSummary
-    , 
+    ,
     /**
      * Its sections.
      */
     var `sections`: List<HrGuideSection>
-    , 
+    ,
     /**
      * Per-jurisdiction notes.
      */
     var `notes`: List<HrGuideNote>
-    , 
+    ,
     /**
      * Templates to use with it.
      */
     var `relatedTemplates`: List<kotlin.String>
-    , 
+    ,
     /**
      * Workflows to run with it.
      */
     var `relatedFlows`: List<kotlin.String>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -18685,33 +18785,33 @@ data class HrGuideBlock (
      * `p`, `list` or `contrast`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * A paragraph's words.
      */
     var `text`: kotlin.String?
-    , 
+    ,
     /**
      * A list's items.
      */
     var `items`: List<kotlin.String>
-    , 
+    ,
     /**
      * What to do instead (`contrast`).
      */
     var `instead`: kotlin.String?
-    , 
+    ,
     /**
      * What not to do (`contrast`).
      */
     var `notThis`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -18756,18 +18856,18 @@ data class HrGuideNote (
      * `ON`, `QC` or `FED`.
      */
     var `jurisdiction`: kotlin.String
-    , 
+    ,
     /**
      * The note.
      */
     var `text`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -18803,18 +18903,18 @@ data class HrGuideSection (
      * Its heading.
      */
     var `heading`: kotlin.String
-    , 
+    ,
     /**
      * Its blocks, lists grouped.
      */
     var `blocks`: List<HrGuideBlock>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -18850,43 +18950,43 @@ data class HrGuideSummary (
      * Its slug (a guide) or id (an article).
      */
     var `slug`: kotlin.String
-    , 
+    ,
     /**
      * Its title.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * What it covers.
      */
     var `summary`: kotlin.String
-    , 
+    ,
     /**
      * Its tag.
      */
     var `tag`: kotlin.String
-    , 
+    ,
     /**
      * The jurisdictions it covers.
      */
     var `jurisdictions`: List<kotlin.String>
-    , 
+    ,
     /**
      * Minutes to read; none for a short article.
      */
     var `readingMinutes`: kotlin.UInt?
-    , 
+    ,
     /**
      * A full guide (else a short article: its summary is all of it).
      */
     var `guide`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -18937,38 +19037,38 @@ data class HrInterview (
      * `defend_work`, `technical_deep_dive` or `behavioral`.
      */
     var `format`: kotlin.String
-    , 
+    ,
     /**
      * When (RFC 3339).
      */
     var `scheduled`: kotlin.String
-    , 
+    ,
     /**
      * Who interviews.
      */
     var `interviewers`: List<kotlin.String>
-    , 
+    ,
     /**
      * `scheduled`, `completed` or `cancelled`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * The conversation, line by line.
      */
     var `conversation`: List<HrDataLine>
-    , 
+    ,
     /**
      * The assessment, line by line.
      */
     var `assessment`: List<HrDataLine>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -19016,28 +19116,28 @@ data class HrInvitation (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Who it is for.
      */
     var `email`: kotlin.String
-    , 
+    ,
     /**
      * The role it gives.
      */
     var `role`: kotlin.String
-    , 
+    ,
     /**
      * When it expires (RFC 3339).
      */
     var `expiresAt`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -19079,43 +19179,43 @@ data class HrLawUpdate (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * `Ontario`, `Quebec` or `Federal`.
      */
     var `jurisdiction`: kotlin.String
-    , 
+    ,
     /**
      * The law.
      */
     var `lawName`: kotlin.String
-    , 
+    ,
     /**
      * Where it is published.
      */
     var `url`: kotlin.String
-    , 
+    ,
     /**
      * What changed, in the member's language where Dutiva wrote it.
      */
     var `summary`: kotlin.String?
-    , 
+    ,
     /**
      * The analysis was a machine's, not yet reviewed by a person.
      */
     var `machine`: kotlin.Boolean
-    , 
+    ,
     /**
      * When Dutiva noticed it (RFC 3339).
      */
     var `detectedAt`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -19166,43 +19266,43 @@ data class HrLeaveNow (
      * The leave's id; `None` for someone marked on leave with no record.
      */
     var `id`: kotlin.String?
-    , 
+    ,
     /**
      * The person.
      */
     var `personId`: kotlin.String
-    , 
+    ,
     /**
      * Their name.
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * The leave's type, if there is a record.
      */
     var `leaveType`: kotlin.String?
-    , 
+    ,
     /**
      * A protected leave.
      */
     var `protected`: kotlin.Boolean
-    , 
+    ,
     /**
      * When they are expected back (`YYYY-MM-DD`), if known.
      */
     var `returns`: kotlin.String?
-    , 
+    ,
     /**
      * Back within 14 days.
      */
     var `imminent`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -19253,44 +19353,44 @@ data class HrMembership (
      * The organization's id.
      */
     var `organizationId`: kotlin.String
-    , 
+    ,
     /**
      * The organization's name.
      */
     var `organizationName`: kotlin.String
-    , 
+    ,
     /**
      * The member's role (`owner`, `admin`, `manager`, `professional`,
      * `member`, `consultant`, `viewer`).
      */
     var `role`: kotlin.String
-    , 
+    ,
     /**
      * `granted_modules` as the server holds it.
      */
     var `grantedModules`: List<kotlin.String>
-    , 
+    ,
     /**
      * When the member's access ends (RFC 3339), if it does.
      */
     var `accessExpiresAt`: kotlin.String?
-    , 
+    ,
     /**
      * Whether this member may change the organization's records.
      */
     var `writes`: kotlin.Boolean
-    , 
+    ,
     /**
      * The HR modules this member may open, in the navigation's order.
      */
     var `modules`: List<kotlin.String>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -19341,74 +19441,74 @@ data class HrMemoryFact (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * `person`, `case` or `thread`.
      */
     var `scope`: kotlin.String
-    , 
+    ,
     /**
      * The person's, case's or conversation's id.
      */
     var `entityId`: kotlin.String
-    , 
+    ,
     /**
      * Its category (`employment`, `compensation`, `matter`…).
      */
     var `category`: kotlin.String
-    , 
+    ,
     /**
      * The fact, in the member's language.
      */
     var `statement`: kotlin.String
-    , 
+    ,
     /**
      * A person confirmed it (else the Advisor inferred it).
      */
     var `confirmed`: kotlin.Boolean
-    , 
+    ,
     /**
      * `proposed`, `needs_review`, `confirmed`…
      */
     var `status`: kotlin.String?
-    , 
+    ,
     /**
      * Where it came from (`chat`, `document`, `manual`…).
      */
     var `source`: kotlin.String
-    , 
+    ,
     /**
      * When it was learned (RFC 3339).
      */
     var `learnedAt`: kotlin.String?
-    , 
+    ,
     /**
      * It is sensitive.
      */
     var `sensitive`: kotlin.Boolean
-    , 
+    ,
     /**
      * When a legal hold was placed on it (RFC 3339): held, it cannot be
      * forgotten.
      */
     var `legalHoldSince`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -19477,43 +19577,43 @@ data class HrMilestone (
      * The person.
      */
     var `personId`: kotlin.String
-    , 
+    ,
     /**
      * Their name.
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * Their title.
      */
     var `title`: kotlin.String?
-    , 
+    ,
     /**
      * Their jurisdiction.
      */
     var `jurisdiction`: kotlin.String
-    , 
+    ,
     /**
      * When it ends.
      */
     var `ends`: kotlin.String
-    , 
+    ,
     /**
      * Days left.
      */
     var `daysLeft`: kotlin.Int
-    , 
+    ,
     /**
      * An open review task exists.
      */
     var `reviewTask`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -19564,43 +19664,43 @@ data class HrModelProvider (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its name as shown.
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * `local`, `openai`… as the server records it.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * Its OpenAI-compatible address, if any.
      */
     var `baseUrl`: kotlin.String?
-    , 
+    ,
     /**
      * Its key is an edge-function secret (its name; never the key).
      */
     var `secretName`: kotlin.String?
-    , 
+    ,
     /**
      * In use.
      */
     var `active`: kotlin.Boolean
-    , 
+    ,
     /**
      * What it accepts: `text`, `image`, `document`.
      */
     var `modalities`: List<kotlin.String>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -19651,43 +19751,43 @@ data class HrModelRoute (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Which call resolves it (`advisor_chat`).
      */
     var `routeKey`: kotlin.String
-    , 
+    ,
     /**
      * What it does (`chat`…).
      */
     var `operation`: kotlin.String
-    , 
+    ,
     /**
      * The provider it points at.
      */
     var `providerId`: kotlin.String?
-    , 
+    ,
     /**
      * The model it asks for.
      */
     var `modelName`: kotlin.String
-    , 
+    ,
     /**
      * In use.
      */
     var `active`: kotlin.Boolean
-    , 
+    ,
     /**
      * What it accepts.
      */
     var `modalities`: List<kotlin.String>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -19738,18 +19838,18 @@ data class HrMonthPoint (
      * The month (`YYYY-MM-01`).
      */
     var `month`: kotlin.String
-    , 
+    ,
     /**
      * The value that month.
      */
     var `value`: kotlin.UInt
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -19785,38 +19885,38 @@ data class HrNewDocument (
      * The template.
      */
     var `tid`: kotlin.String
-    , 
+    ,
     /**
      * The answers.
      */
     var `answers`: List<HrAnswer>
-    , 
+    ,
     /**
      * `ON`, `QC` or `FED`.
      */
     var `jurisdiction`: kotlin.String
-    , 
+    ,
     /**
      * `en` or `fr`.
      */
     var `language`: kotlin.String
-    , 
+    ,
     /**
      * The person it is about.
      */
     var `employeeId`: kotlin.String?
-    , 
+    ,
     /**
      * The case it belongs to.
      */
     var `caseId`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -19864,48 +19964,48 @@ data class HrNotification (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * What happened (`signing_completed`, `signing_declined`…).
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * The title in English.
      */
     var `titleEn`: kotlin.String
-    , 
+    ,
     /**
      * The title in French.
      */
     var `titleFr`: kotlin.String
-    , 
+    ,
     /**
      * More, in English.
      */
     var `bodyEn`: kotlin.String?
-    , 
+    ,
     /**
      * More, in French.
      */
     var `bodyFr`: kotlin.String?
-    , 
+    ,
     /**
      * When it was read (RFC 3339), if it was.
      */
     var `readAt`: kotlin.String?
-    , 
+    ,
     /**
      * When it came (RFC 3339).
      */
     var `createdAt`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -19959,68 +20059,68 @@ data class HrObligation (
      * The obligation's id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * What is owed.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * The area it falls in.
      */
     var `area`: kotlin.String?
-    , 
+    ,
     /**
      * The jurisdiction it comes from.
      */
     var `jurisdiction`: kotlin.String?
-    , 
+    ,
     /**
      * When it is next due (`YYYY-MM-DD`).
      */
     var `dueOn`: kotlin.String?
-    , 
+    ,
     /**
      * How often it comes back, in words.
      */
     var `recurrence`: kotlin.String?
-    , 
+    ,
     /**
      * Who owns it, by name.
      */
     var `ownerName`: kotlin.String?
-    , 
+    ,
     /**
      * `ok`, `in_progress` or `needs_evidence`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * The evidence, in words.
      */
     var `evidence`: kotlin.String?
-    , 
+    ,
     /**
      * When the record was made (RFC 3339).
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code for the last change, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -20086,88 +20186,88 @@ data class HrOrganization (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its name.
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * Its legal name.
      */
     var `legalName`: kotlin.String?
-    , 
+    ,
     /**
      * Its website.
      */
     var `website`: kotlin.String?
-    , 
+    ,
     /**
      * Its industry, in words.
      */
     var `industry`: kotlin.String?
-    , 
+    ,
     /**
      * The jurisdiction it mostly works under.
      */
     var `defaultJurisdiction`: kotlin.String
-    , 
+    ,
     /**
      * `EN`, `FR` or `BOTH`.
      */
     var `defaultLanguage`: kotlin.String
-    , 
+    ,
     /**
      * Every jurisdiction it has people in.
      */
     var `jurisdictions`: List<kotlin.String>
-    , 
+    ,
     /**
      * The HR modules it uses (a module not listed is on).
      */
     var `modulesOff`: List<kotlin.String>
-    , 
+    ,
     /**
      * Days between policy reviews (30 to 365).
      */
     var `policyReviewDays`: kotlin.UInt
-    , 
+    ,
     /**
      * Days between signing reminders (1 to 14).
      */
     var `signingReminderDays`: kotlin.UInt
-    , 
+    ,
     /**
      * `free`, `starter`, `growth` or `pro`: the server's.
      */
     var `plan`: kotlin.String
-    , 
+    ,
     /**
      * The subscription's status: the server's.
      */
     var `subscriptionStatus`: kotlin.String
-    , 
+    ,
     /**
      * `monthly` or `annual`: the server's.
      */
     var `billingPeriod`: kotlin.String
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -20242,19 +20342,19 @@ public object FfiConverterTypeHrOrganization: FfiConverterRustBuffer<HrOrganizat
  */
 data class HrOvertimePay (
     var `hours`: kotlin.String
-    , 
+    ,
     var `threshold`: kotlin.String
-    , 
+    ,
     var `rate`: kotlin.String
-    , 
+    ,
     var `pay`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -20297,28 +20397,28 @@ data class HrOwnModel (
      * The `OpenAI`-style base address.
      */
     var `url`: kotlin.String
-    , 
+    ,
     /**
      * The model's name there.
      */
     var `model`: kotlin.String
-    , 
+    ,
     /**
      * Whether a key is kept for it.
      */
     var `hasKey`: kotlin.Boolean
-    , 
+    ,
     /**
      * A cloud provider: what the member types goes to it, under its terms.
      */
     var `cloud`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -20360,88 +20460,88 @@ data class HrPerson (
      * The person's id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The person's name.
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * The person's job title.
      */
     var `title`: kotlin.String?
-    , 
+    ,
     /**
      * The person's work email.
      */
     var `email`: kotlin.String?
-    , 
+    ,
     /**
      * A phone number.
      */
     var `phone`: kotlin.String?
-    , 
+    ,
     /**
      * Their department.
      */
     var `department`: kotlin.String?
-    , 
+    ,
     /**
      * `full_time`, `part_time`, `contract` or `intern`.
      */
     var `employmentType`: kotlin.String?
-    , 
+    ,
     /**
      * The jurisdiction whose rules apply (`Ontario`, `Quebec`…).
      */
     var `jurisdiction`: kotlin.String
-    , 
+    ,
     /**
      * `YYYY-MM-DD`.
      */
     var `startDate`: kotlin.String?
-    , 
+    ,
     /**
      * When probation ends (`YYYY-MM-DD`).
      */
     var `probationEndDate`: kotlin.String?
-    , 
+    ,
     /**
      * When employment ended (`YYYY-MM-DD`).
      */
     var `terminationDate`: kotlin.String?
-    , 
+    ,
     /**
      * `active`, `on_leave` or `terminated`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * Who they report to (a person's id).
      */
     var `managerId`: kotlin.String?
-    , 
+    ,
     /**
      * When the record was made (RFC 3339).
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code for the last change, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -20519,43 +20619,43 @@ data class HrPolicy (
      * The policy's id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its name.
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * `up_to_date`, `needs_review` or `missing`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * When it was last reviewed (`YYYY-MM-DD`).
      */
     var `lastReviewed`: kotlin.String?
-    , 
+    ,
     /**
      * When the record was made (RFC 3339).
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code for the last change, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -20606,35 +20706,35 @@ data class HrProposedAction (
      * The tool (`tasks.create`, `documents.approve`…).
      */
     var `tool`: kotlin.String
-    , 
+    ,
     /**
      * What the card asks, in the member's language.
      */
     var `summary`: kotlin.String
-    , 
+    ,
     /**
      * Its params as the server sent them (a JSON object); checked again
      * when it runs.
      */
     var `params`: kotlin.String
-    , 
+    ,
     /**
      * It changes the workspace (else it only reads).
      */
     var `writes`: kotlin.Boolean
-    , 
+    ,
     /**
      * This member's role may run it; when not, the card says so and
      * offers no confirm.
      */
     var `allowed`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -20679,18 +20779,18 @@ data class HrQuestionOption (
      * What is stored.
      */
     var `value`: kotlin.String
-    , 
+    ,
     /**
      * What the member reads.
      */
     var `label`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -20726,38 +20826,38 @@ data class HrRecordSpec (
      * Its name (`leave`, `candidate`…).
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * The module it belongs to.
      */
     var `module`: kotlin.String
-    , 
+    ,
     /**
      * It belongs to a person.
      */
     var `ofPerson`: kotlin.Boolean
-    , 
+    ,
     /**
      * The field that titles it.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * It cannot be changed once saved.
      */
     var `insertOnly`: kotlin.Boolean
-    , 
+    ,
     /**
      * Its fields, in order.
      */
     var `fields`: List<HrFieldSpec>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -20805,23 +20905,23 @@ data class HrRendered (
      * The blocks, in order.
      */
     var `blocks`: List<HrDocBlock>
-    , 
+    ,
     /**
      * Merge fields filled.
      */
     var `filled`: kotlin.UInt
-    , 
+    ,
     /**
      * Merge fields in all.
      */
     var `total`: kotlin.UInt
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -20860,28 +20960,28 @@ data class HrScore (
      * 0 to 100; `None` when no component has anything yet.
      */
     var `score`: kotlin.UInt?
-    , 
+    ,
     /**
      * Held at the critical ceiling by an open critical finding.
      */
     var `capped`: kotlin.Boolean
-    , 
+    ,
     /**
      * Open critical findings.
      */
     var `openCritical`: kotlin.UInt
-    , 
+    ,
     /**
      * Its parts, in order.
      */
     var `components`: List<HrScoreComponent>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -20923,28 +21023,28 @@ data class HrScoreComponent (
      * `policies`, `tasks`, `findings` or `obligations`.
      */
     var `key`: kotlin.String
-    , 
+    ,
     /**
      * How many are done.
      */
     var `done`: kotlin.UInt
-    , 
+    ,
     /**
      * How many count.
      */
     var `total`: kotlin.UInt
-    , 
+    ,
     /**
      * The share done, 0 to 100; `None` when nothing counts.
      */
     var `pct`: kotlin.UInt?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -20986,23 +21086,23 @@ data class HrScoreSnapshot (
      * The month (`YYYY-MM-01`).
      */
     var `month`: kotlin.String
-    , 
+    ,
     /**
      * The score, 0 to 100.
      */
     var `score`: kotlin.UInt
-    , 
+    ,
     /**
      * The organization's headcount that month, if known.
      */
     var `headcount`: kotlin.UInt?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -21041,98 +21141,98 @@ data class HrScreening (
      * `high`, `medium`, `low` or `generic`.
      */
     var `evidenceQuality`: kotlin.String
-    , 
+    ,
     /**
      * `high`, `medium` or `low`.
      */
     var `confidence`: kotlin.String
-    , 
+    ,
     /**
      * What the screening could not find.
      */
     var `missingInfo`: List<kotlin.String>
-    , 
+    ,
     /**
      * Relevant experience.
      */
     var `experience`: List<HrClaim>
-    , 
+    ,
     /**
      * Outcomes.
      */
     var `outcomes`: List<HrClaim>
-    , 
+    ,
     /**
      * Skills.
      */
     var `skills`: List<HrSkill>
-    , 
+    ,
     /**
      * The scope: team size.
      */
     var `teamSize`: kotlin.String
-    , 
+    ,
     /**
      * The scope: scale.
      */
     var `scale`: kotlin.String
-    , 
+    ,
     /**
      * The scope: complexity.
      */
     var `complexity`: kotlin.String
-    , 
+    ,
     /**
      * The scope's confidence.
      */
     var `scopeConfidence`: kotlin.String
-    , 
+    ,
     /**
      * `strong`, `moderate`, `flat` or `declining`.
      */
     var `progression`: kotlin.String
-    , 
+    ,
     /**
      * What shows the trajectory.
      */
     var `trajectoryEvidence`: kotlin.String
-    , 
+    ,
     /**
      * What the candidate learned along it.
      */
     var `learning`: kotlin.String
-    , 
+    ,
     /**
      * The trajectory's confidence.
      */
     var `trajectoryConfidence`: kotlin.String
-    , 
+    ,
     /**
      * The domain.
      */
     var `domain`: kotlin.String
-    , 
+    ,
     /**
      * `expert`, `advanced`, `intermediate` or `beginner`.
      */
     var `domainLevel`: kotlin.String
-    , 
+    ,
     /**
      * What shows it.
      */
     var `domainEvidence`: kotlin.String
-    , 
+    ,
     /**
      * The domain's confidence.
      */
     var `domainConfidence`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -21217,18 +21317,18 @@ data class HrSegment (
      * `text`, `filled` or `unfilled`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * The words.
      */
     var `text`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -21264,38 +21364,38 @@ data class HrSigner (
      * Their name.
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * Their email.
      */
     var `email`: kotlin.String
-    , 
+    ,
     /**
      * `employer`, `employee`, `manager`, `hr` or `external`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * Their place in the order (1 first).
      */
     var `order`: kotlin.UInt
-    , 
+    ,
     /**
      * `pending`, `sent`, `viewed`, `signed` or `declined`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * When they signed (RFC 3339).
      */
     var `signedAt`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -21343,63 +21443,63 @@ data class HrSigningPackage (
      * The document's reference (`DOC-…`).
      */
     var `reference`: kotlin.String
-    , 
+    ,
     /**
      * Its title, in the document's language.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * The document's language (`en` or `fr`).
      */
     var `language`: kotlin.String
-    , 
+    ,
     /**
      * Its frozen content, drawn.
      */
     var `blocks`: List<HrDocBlock>
-    , 
+    ,
     /**
      * The person the link was sent to.
      */
     var `signerName`: kotlin.String
-    , 
+    ,
     /**
      * Their email.
      */
     var `signerEmail`: kotlin.String
-    , 
+    ,
     /**
      * Their part: `pending`, `viewed`, `signed` or `declined`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * Whether they may sign now: their turn, and not yet done.
      */
     var `canSign`: kotlin.Boolean
-    , 
+    ,
     /**
      * The signer whose turn it is, when it is someone else's.
      */
     var `waitingName`: kotlin.String?
-    , 
+    ,
     /**
      * Their email.
      */
     var `waitingEmail`: kotlin.String?
-    , 
+    ,
     /**
      * Whether every signer has signed.
      */
     var `documentSigned`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -21462,28 +21562,28 @@ data class HrSkill (
      * The skill.
      */
     var `skill`: kotlin.String
-    , 
+    ,
     /**
      * Shown in the evidence.
      */
     var `demonstrated`: kotlin.Boolean
-    , 
+    ,
     /**
      * What shows it.
      */
     var `evidence`: kotlin.String
-    , 
+    ,
     /**
      * `expert`, `advanced`, `intermediate` or `beginner`.
      */
     var `proficiency`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -21525,28 +21625,28 @@ data class HrStoredExport (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The version exported.
      */
     var `version`: kotlin.UInt
-    , 
+    ,
     /**
      * Its size in bytes.
      */
     var `sizeBytes`: kotlin.UInt?
-    , 
+    ,
     /**
      * When.
      */
     var `createdAt`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -21588,73 +21688,73 @@ data class HrTask (
      * The task's id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * What to do.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * More about it.
      */
     var `description`: kotlin.String?
-    , 
+    ,
     /**
      * The jurisdiction it concerns.
      */
     var `jurisdiction`: kotlin.String?
-    , 
+    ,
     /**
      * `general`, `document`, `onboarding`, `policy`, `law_update`, `renewal`, `signature` or `review`.
      */
     var `category`: kotlin.String
-    , 
+    ,
     /**
      * `low`, `medium`, `high` or `critical`.
      */
     var `priority`: kotlin.String
-    , 
+    ,
     /**
      * `open`, `in_progress`, `blocked`, `completed` or `cancelled`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * When it is due (`YYYY-MM-DD`).
      */
     var `dueDate`: kotlin.String?
-    , 
+    ,
     /**
      * When it was completed (RFC 3339).
      */
     var `completedAt`: kotlin.String?
-    , 
+    ,
     /**
      * What made it, if anything did; read only.
      */
     var `linkedKind`: kotlin.String?
-    , 
+    ,
     /**
      * When the record was made (RFC 3339).
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code for the last change, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -21723,53 +21823,53 @@ data class HrTeamMember (
      * The membership's id.
      */
     var `memberId`: kotlin.String
-    , 
+    ,
     /**
      * Their account's id.
      */
     var `userId`: kotlin.String
-    , 
+    ,
     /**
      * Their email.
      */
     var `email`: kotlin.String
-    , 
+    ,
     /**
      * Their name, if they gave one.
      */
     var `displayName`: kotlin.String
-    , 
+    ,
     /**
      * Their role.
      */
     var `role`: kotlin.String
-    , 
+    ,
     /**
      * `active`, `invited`, `suspended`…
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * The modules a consultant or viewer may open (empty: all).
      */
     var `grantedModules`: List<kotlin.String>
-    , 
+    ,
     /**
      * When their access ends (RFC 3339), if it does.
      */
     var `accessExpiresAt`: kotlin.String?
-    , 
+    ,
     /**
      * This is the signed-in member.
      */
     var `me`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -21826,23 +21926,23 @@ data class HrTemplateCategory (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its name, in the member's language.
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * What it holds.
      */
     var `description`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -21881,48 +21981,48 @@ data class HrTemplateQuestion (
      * Its id (the merge field it fills).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The section it sits in.
      */
     var `section`: kotlin.String
-    , 
+    ,
     /**
      * The question.
      */
     var `label`: kotlin.String
-    , 
+    ,
     /**
      * `text`, `textarea`, `date`, `number`, `select` or `radio`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * It must be answered.
      */
     var `required`: kotlin.Boolean
-    , 
+    ,
     /**
      * A placeholder.
      */
     var `placeholder`: kotlin.String?
-    , 
+    ,
     /**
      * A hint under it.
      */
     var `hint`: kotlin.String?
-    , 
+    ,
     /**
      * The choices, for `select` and `radio`.
      */
     var `options`: List<HrQuestionOption>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -21976,73 +22076,73 @@ data class HrTemplateSummary (
      * Its display id (`T01`…).
      */
     var `tid`: kotlin.String
-    , 
+    ,
     /**
      * Its stable key.
      */
     var `key`: kotlin.String
-    , 
+    ,
     /**
      * Its category's id.
      */
     var `category`: kotlin.String
-    , 
+    ,
     /**
      * Its name, in the member's language.
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * What it is for.
      */
     var `description`: kotlin.String
-    , 
+    ,
     /**
      * The jurisdictions it covers (`ON`, `QC`, `FED`).
      */
     var `jurisdictions`: List<kotlin.String>
-    , 
+    ,
     /**
      * `low`, `medium` or `high`.
      */
     var `risk`: kotlin.String
-    , 
+    ,
     /**
      * A lawyer should review a document made from it.
      */
     var `requiresLawyerReview`: kotlin.Boolean
-    , 
+    ,
     /**
      * About how long the questions take, in minutes.
      */
     var `estMinutes`: kotlin.UInt?
-    , 
+    ,
     /**
      * Who it is about: `candidate`, `employee`, `org` or `external`.
      */
     var `subject`: kotlin.String?
-    , 
+    ,
     /**
      * It delivers English and French in one document.
      */
     var `bilingual`: kotlin.Boolean
-    , 
+    ,
     /**
      * `required`, `applies`, `below` or `union`, for this organization.
      */
     var `applicability`: kotlin.String
-    , 
+    ,
     /**
      * Why, in the member's language.
      */
     var `applicabilityReason`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -22109,17 +22209,17 @@ public object FfiConverterTypeHrTemplateSummary: FfiConverterRustBuffer<HrTempla
  */
 data class HrTerminationPay (
     var `weeks`: kotlin.UInt
-    , 
+    ,
     var `weeklyWage`: kotlin.String
-    , 
+    ,
     var `pay`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -22158,18 +22258,18 @@ data class HrTicket (
      * Its reference, to quote.
      */
     var `reference`: kotlin.String
-    , 
+    ,
     /**
      * Its status.
      */
     var `status`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -22205,63 +22305,63 @@ data class HrWorkSample (
      * `product_manager`, `sales`, `engineer`, `marketer` or `general`.
      */
     var `assessmentType`: kotlin.String
-    , 
+    ,
     /**
      * The scenario set.
      */
     var `scenario`: kotlin.String
-    , 
+    ,
     /**
      * What the candidate handed in.
      */
     var `submission`: kotlin.String
-    , 
+    ,
     /**
      * AI help was allowed.
      */
     var `aiAllowed`: kotlin.Boolean
-    , 
+    ,
     /**
      * AI use was detected.
      */
     var `aiDetected`: kotlin.Boolean
-    , 
+    ,
     /**
      * How long it took, as written.
      */
     var `timeTaken`: kotlin.String?
-    , 
+    ,
     /**
      * `pending`, `in_progress`, `completed` or `skipped`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * Who evaluated it.
      */
     var `evaluator`: kotlin.String?
-    , 
+    ,
     /**
      * The evaluation, line by line.
      */
     var `evaluation`: List<HrDataLine>
-    , 
+    ,
     /**
      * When it was assigned (RFC 3339).
      */
     var `assigned`: kotlin.String?
-    , 
+    ,
     /**
      * When it was completed (RFC 3339).
      */
     var `completed`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -22321,24 +22421,24 @@ public object FfiConverterTypeHrWorkSample: FfiConverterRustBuffer<HrWorkSample>
  */
 data class InvestAlert (
     var `id`: kotlin.String
-    , 
+    ,
     var `symbol`: kotlin.String?
-    , 
+    ,
     var `text`: kotlin.String
-    , 
+    ,
     /**
      * `new` or `acknowledged`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     var `createdAt`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -22380,45 +22480,45 @@ public object FfiConverterTypeInvestAlert: FfiConverterRustBuffer<InvestAlert> {
  */
 data class InvestCall (
     var `id`: kotlin.String
-    , 
+    ,
     var `symbol`: kotlin.String
-    , 
+    ,
     var `assetClass`: kotlin.String
-    , 
+    ,
     var `stance`: kotlin.String
-    , 
+    ,
     var `reasons`: List<CallReason>
-    , 
+    ,
     var `entry`: List<CallTranche>
-    , 
+    ,
     var `exit`: CallExit?
-    , 
+    ,
     var `size`: CallSize
-    , 
+    ,
     var `placement`: CallPlacement
-    , 
+    ,
     var `defaultsUsed`: kotlin.Boolean
-    , 
+    ,
     var `missing`: List<kotlin.String>
-    , 
+    ,
     var `mark`: kotlin.String?
-    , 
+    ,
     var `markAsOf`: kotlin.String?
-    , 
+    ,
     var `sleeve`: kotlin.String?
-    , 
+    ,
     var `benchmarkSymbol`: kotlin.String?
-    , 
+    ,
     var `benchmarkMark`: kotlin.String?
-    , 
+    ,
     var `issuedAt`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -22496,37 +22596,37 @@ public object FfiConverterTypeInvestCall: FfiConverterRustBuffer<InvestCall> {
  */
 data class InvestCallScore (
     var `callId`: kotlin.String
-    , 
+    ,
     var `horizonMonths`: kotlin.UInt
-    , 
+    ,
     var `symbol`: kotlin.String
-    , 
+    ,
     var `assetClass`: kotlin.String
-    , 
+    ,
     var `stance`: kotlin.String
-    , 
+    ,
     var `reasons`: List<kotlin.String>
-    , 
+    ,
     var `sleeve`: kotlin.String?
-    , 
+    ,
     var `benchmarkSymbol`: kotlin.String?
-    , 
+    ,
     var `symbolReturnPct`: kotlin.String?
-    , 
+    ,
     var `benchmarkReturnPct`: kotlin.String?
-    , 
+    ,
     var `excessVsBenchmarkPct`: kotlin.String?
-    , 
+    ,
     var `excessVsDoingNothingPct`: kotlin.String?
-    , 
+    ,
     var `measuredAt`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -22592,33 +22692,33 @@ public object FfiConverterTypeInvestCallScore: FfiConverterRustBuffer<InvestCall
  */
 data class InvestCalls (
     var `current`: List<InvestCall>
-    , 
+    ,
     var `scores`: List<InvestCallScore>
-    , 
+    ,
     /**
      * The themes Tally researches.
      */
     var `ideaThemes`: List<kotlin.String>
-    , 
+    ,
     /**
      * Whether the holder edited the themes.
      */
     var `ideaThemesCustomized`: kotlin.Boolean
-    , 
+    ,
     /**
      * The latest internal expectation-calibration report envelope as
      * server-written JSON, or none when no usable report has been read.
      */
     var `calibrationReportJson`: kotlin.String?
-    , 
+    ,
     var `readAt`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -22663,27 +22763,27 @@ public object FfiConverterTypeInvestCalls: FfiConverterRustBuffer<InvestCalls> {
  */
 data class InvestGoal (
     var `id`: kotlin.String
-    , 
+    ,
     var `title`: kotlin.String
-    , 
+    ,
     var `metric`: kotlin.String
-    , 
+    ,
     var `op`: kotlin.String
-    , 
+    ,
     var `target`: kotlin.String
-    , 
+    ,
     var `deadline`: kotlin.String?
-    , 
+    ,
     var `shown`: kotlin.String
-    , 
+    ,
     var `observed`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -22737,33 +22837,38 @@ data class JournalEntry (
      * The device's id, kept by the server.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The member's words.
      */
     var `body`: kotlin.String
-    , 
+    ,
     /**
      * Mira may read it.
      */
     var `sharedWithMira`: kotlin.Boolean
-    , 
+    ,
     /**
      * RFC 3339.
      */
     var `createdAt`: kotlin.String
-    , 
+    ,
     /**
      * Saved here; the server does not have this version yet.
      */
     var `pendingSync`: kotlin.Boolean
-    
+    ,
+    /**
+     * The server's durable refusal code for this version, when one exists.
+     */
+    var `syncError`: kotlin.String?
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -22778,6 +22883,7 @@ public object FfiConverterTypeJournalEntry: FfiConverterRustBuffer<JournalEntry>
             FfiConverterBoolean.read(buf),
             FfiConverterString.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
         )
     }
 
@@ -22786,7 +22892,8 @@ public object FfiConverterTypeJournalEntry: FfiConverterRustBuffer<JournalEntry>
             FfiConverterString.allocationSize(value.`body`) +
             FfiConverterBoolean.allocationSize(value.`sharedWithMira`) +
             FfiConverterString.allocationSize(value.`createdAt`) +
-            FfiConverterBoolean.allocationSize(value.`pendingSync`)
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
     )
 
     override fun write(value: JournalEntry, buf: ByteBuffer) {
@@ -22795,6 +22902,7 @@ public object FfiConverterTypeJournalEntry: FfiConverterRustBuffer<JournalEntry>
             FfiConverterBoolean.write(value.`sharedWithMira`, buf)
             FfiConverterString.write(value.`createdAt`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
     }
 }
 
@@ -22808,28 +22916,28 @@ data class JourneyPrivacy (
      * The twelve-week mood chart: the member's check-ins.
      */
     var `moodChart`: kotlin.Boolean
-    , 
+    ,
     /**
      * The milestone timeline: the moments from Your record.
      */
     var `milestones`: kotlin.Boolean
-    , 
+    ,
     /**
      * The journal pages.
      */
     var `journal`: kotlin.Boolean
-    , 
+    ,
     /**
      * The patterns Mira noticed: her pattern memories.
      */
     var `patterns`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -22868,37 +22976,37 @@ public object FfiConverterTypeJourneyPrivacy: FfiConverterRustBuffer<JourneyPriv
  */
 data class KnowledgeSource (
     var `title`: kotlin.String
-    , 
+    ,
     var `author`: kotlin.String?
-    , 
+    ,
     var `publisher`: kotlin.String?
-    , 
+    ,
     var `url`: kotlin.String?
-    , 
+    ,
     var `lang`: kotlin.String?
-    , 
+    ,
     var `usedForEn`: kotlin.String
-    , 
+    ,
     var `usedForFr`: kotlin.String
-    , 
+    ,
     var `publishedEn`: kotlin.String?
-    , 
+    ,
     var `publishedFr`: kotlin.String?
-    , 
+    ,
     var `jurisdictionEn`: kotlin.String?
-    , 
+    ,
     var `jurisdictionFr`: kotlin.String?
-    , 
+    ,
     var `limitsEn`: kotlin.String?
-    , 
+    ,
     var `limitsFr`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -22964,41 +23072,41 @@ public object FfiConverterTypeKnowledgeSource: FfiConverterRustBuffer<KnowledgeS
  */
 data class KnowledgeTopic (
     var `slug`: kotlin.String
-    , 
+    ,
     var `area`: kotlin.String
-    , 
+    ,
     var `titleEn`: kotlin.String
-    , 
+    ,
     var `titleFr`: kotlin.String
-    , 
+    ,
     var `summaryEn`: kotlin.String
-    , 
+    ,
     var `summaryFr`: kotlin.String
-    , 
+    ,
     var `bodyEn`: kotlin.String
-    , 
+    ,
     var `bodyFr`: kotlin.String
-    , 
+    ,
     var `surenessEn`: kotlin.String
-    , 
+    ,
     var `surenessFr`: kotlin.String
-    , 
+    ,
     var `differencesEn`: kotlin.String?
-    , 
+    ,
     var `differencesFr`: kotlin.String?
-    , 
+    ,
     var `readSlug`: kotlin.String?
-    , 
+    ,
     var `draft`: kotlin.Boolean
-    , 
+    ,
     var `sources`: List<KnowledgeSource>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -23073,23 +23181,23 @@ data class Letter (
      * `2026-W45`.
      */
     var `weekKey`: kotlin.String
-    , 
+    ,
     /**
      * Mira's words.
      */
     var `body`: kotlin.String
-    , 
+    ,
     /**
      * The language it was written in.
      */
     var `lang`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -23125,30 +23233,30 @@ public object FfiConverterTypeLetter: FfiConverterRustBuffer<Letter> {
  */
 data class LibraryRead (
     var `slug`: kotlin.String
-    , 
+    ,
     var `title`: kotlin.String
-    , 
+    ,
     var `body`: kotlin.String
-    , 
+    ,
     var `sourceLabel`: kotlin.String?
-    , 
+    ,
     var `sourceUrl`: kotlin.String?
-    , 
+    ,
     var `theme`: kotlin.String?
-    , 
+    ,
     var `exerciseSlug`: kotlin.String?
-    , 
+    ,
     /**
      * Reading time (200 words a minute, at least one).
      */
     var `minutes`: kotlin.UInt
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -23202,23 +23310,23 @@ data class LinkCandidate (
      * `habit`, `exercise` or `practice`.
      */
     var `linkType`: kotlin.String
-    , 
+    ,
     /**
      * The habit's id, the exercise's slug or the pause's id.
      */
     var `linkRef`: kotlin.String
-    , 
+    ,
     /**
      * What it is called (a habit's name, an exercise's title; a pause's id).
      */
     var `label`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -23258,83 +23366,83 @@ data class LipsyncFrame (
      * A line is in flight.
      */
     var `active`: kotlin.Boolean
-    , 
+    ,
     /**
      * It is still being fetched.
      */
     var `loading`: kotlin.Boolean
-    , 
+    ,
     /**
      * The mouth data is exact (never, for a device or silent line).
      */
     var `exact`: kotlin.Boolean
-    , 
+    ,
     /**
      * Jaw and lips opening, 0 to 1.
      */
     var `open`: kotlin.Double
-    , 
+    ,
     /**
      * Lips spread (+) or rounded (-), -1 to 1.
      */
     var `wide`: kotlin.Double
-    , 
+    ,
     /**
      * Teeth on the lower lip, 0 to 1.
      */
     var `tuck`: kotlin.Double
-    , 
+    ,
     /**
      * Tongue showing, 0 to 1.
      */
     var `tongue`: kotlin.Double
-    , 
+    ,
     /**
      * Emphasis, 0 to 1.
      */
     var `accent`: kotlin.Double
-    , 
+    ,
     /**
      * Loudness, 0 to 1.
      */
     var `level`: kotlin.Double
-    , 
+    ,
     /**
      * Caption UTF-16 units spoken so far; never goes back.
      */
     var `chars`: kotlin.UInt
-    , 
+    ,
     /**
      * How far through the line, 0 to 1.
      */
     var `progress`: kotlin.Double
-    , 
+    ,
     /**
      * The line started since the previous frame.
      */
     var `started`: kotlin.Boolean
-    , 
+    ,
     /**
      * Sentences inside the line that ended since the previous frame.
      */
     var `sentences`: kotlin.UInt
-    , 
+    ,
     /**
      * The line ended since the previous frame.
      */
     var `ended`: kotlin.Boolean
-    , 
+    ,
     /**
      * It ran its course (with `ended`).
      */
     var `ok`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -23412,39 +23520,39 @@ data class LocalFacts (
      * Free RAM the OS reports, in MB.
      */
     var `freeMemMb`: kotlin.UInt
-    , 
+    ,
     /**
      * A 64-bit ABI.
      */
     var `abi64`: kotlin.Boolean
-    , 
+    ,
     /**
      * The OS is power-saving.
      */
     var `powerSaver`: kotlin.Boolean
-    , 
+    ,
     /**
      * The OS's thermal state: 0 nominal, 1 fair, 2 serious, 3 critical.
      */
     var `thermal`: kotlin.UByte
-    , 
+    ,
     /**
      * Audio seconds per generation second the warm-up just measured.
      */
     var `warmupSpeed`: kotlin.Double
-    , 
+    ,
     /**
      * The CPU has the instructions the engine build pins: dotprod and
      * FP16 on arm64, the x86-64-v2 baseline on x86_64.
      */
     var `cpuDotprodFp16`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -23489,30 +23597,30 @@ public object FfiConverterTypeLocalFacts: FfiConverterRustBuffer<LocalFacts> {
  */
 data class LocalProposal (
     var `messageId`: kotlin.String
-    , 
+    ,
     var `index`: kotlin.UInt
-    , 
+    ,
     /**
      * `memory` or `watch`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * The fact, or the symbol.
      */
     var `value`: kotlin.String
-    , 
+    ,
     /**
      * `open`, `kept` or `dismissed`.
      */
     var `state`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -23561,33 +23669,33 @@ data class LocalVoiceAssets (
      * beside a swapped manifest cannot pass.
      */
     var `voiceId`: kotlin.String
-    , 
+    ,
     /**
      * `config.json`.
      */
     var `config`: kotlin.String
-    , 
+    ,
     /**
      * The weights file.
      */
     var `weights`: kotlin.String
-    , 
+    ,
     /**
      * `tokenizer.json`.
      */
     var `tokenizer`: kotlin.String
-    , 
+    ,
     /**
      * The voice state (`.safetensors`).
      */
     var `voice`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -23629,51 +23737,51 @@ public object FfiConverterTypeLocalVoiceAssets: FfiConverterRustBuffer<LocalVoic
  */
 data class Memory (
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * fact, preference, goal, plan, philosophy, pattern or event.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     var `subjectKind`: kotlin.String?
-    , 
+    ,
     var `subjectRef`: kotlin.String?
-    , 
+    ,
     var `text`: kotlin.String
-    , 
+    ,
     /**
      * `member_entered`, `model_proposed` or `imported`.
      */
     var `source`: kotlin.String
-    , 
+    ,
     var `deviceOnly`: kotlin.Boolean
-    , 
+    ,
     var `assistantMayRead`: kotlin.Boolean
-    , 
+    ,
     /**
      * False for a draft the model proposed.
      */
     var `confirmed`: kotlin.Boolean
-    , 
+    ,
     var `reviewAt`: kotlin.String?
-    , 
+    ,
     var `expiresAt`: kotlin.String?
-    , 
+    ,
     var `createdAt`: kotlin.String
-    , 
+    ,
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * `synced`, `pending`, `rejected` or `held` (explicit reconciliation).
      */
     var `syncState`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -23745,34 +23853,34 @@ data class MilestoneView (
      * The device's id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The member's words ("Back at work, three days a week").
      */
     var `text`: kotlin.String
-    , 
+    ,
     /**
      * The day they chose, `YYYY-MM-DD`.
      */
     var `day`: kotlin.String
-    , 
+    ,
     /**
      * RFC 3339.
      */
     var `createdAt`: kotlin.String
-    , 
+    ,
     /**
      * The post it became, once shared — set by the core when the
      * member shares it themselves.
      */
     var `sharedPostId`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -23815,27 +23923,27 @@ public object FfiConverterTypeMilestoneView: FfiConverterRustBuffer<MilestoneVie
  */
 data class MiraEvent (
     var `kind`: MiraEventKind
-    , 
+    ,
     var `text`: kotlin.String
-    , 
+    ,
     var `messageId`: kotlin.String?
-    , 
+    ,
     var `tools`: List<kotlin.String>
-    , 
+    ,
     var `proposals`: List<MiraProposal>
-    , 
+    ,
     /**
      * A `delta` or `replace` the server marked part of a safety reply
      * (ADR-0004, decision 4): pass it to the call's `reply_delta`.
      */
     var `safety`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -23880,18 +23988,18 @@ public object FfiConverterTypeMiraEvent: FfiConverterRustBuffer<MiraEvent> {
  */
 data class MiraFeedback (
     var `messageId`: kotlin.String
-    , 
+    ,
     /**
      * `helpful` or `unhelpful`.
      */
     var `signal`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -23927,45 +24035,45 @@ data class MiraMessage (
      * The server's id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * `member` or `mira`.
      */
     var `role`: kotlin.String
-    , 
+    ,
     /**
      * The words, as stored (Mira's are the guarded, final text).
      */
     var `content`: kotlin.String
-    , 
+    ,
     /**
      * RFC 3339.
      */
     var `createdAt`: kotlin.String
-    , 
+    ,
     /**
      * What Mira proposed in this reply, with the member's answer.
      */
     var `proposals`: List<MiraProposal>
-    , 
+    ,
     /**
      * Photos the member's message carried (the server keeps the count,
      * never the photos).
      */
     var `imageCount`: kotlin.UInt
-    , 
+    ,
     /**
      * The knowledge a knowledge-backed reply named at its end — only a
      * `mira` message carries them, whatever a member's `meta` holds.
      */
     var `sources`: List<MiraSource>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -24009,25 +24117,25 @@ public object FfiConverterTypeMiraMessage: FfiConverterRustBuffer<MiraMessage> {
 
 
 /**
- * A page of the conversation, oldest first.
+ * A page of the conversation, oldest first; older with `before` (`created_at|id`, or a legacy bare timestamp).
  */
 data class MiraPage (
     /**
      * The messages, oldest first.
      */
     var `messages`: List<MiraMessage>
-    , 
+    ,
     /**
-     * Earlier messages exist: ask again with `before` = the first one's time.
+     * Earlier messages exist: ask again with `before` = the first one's `created_at|id`.
      */
     var `hasMore`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -24064,53 +24172,53 @@ data class MiraProposal (
      * Its place in the reply's list, for keeping or declining it.
      */
     var `index`: kotlin.UInt
-    , 
+    ,
     /**
      * `memory`, `guide_line`, `exercise`, `screening` or `path`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * The proposed words (a memory or a guide line).
      */
     var `content`: kotlin.String?
-    , 
+    ,
     /**
      * For a guide line: the section (`s1`..`s9`, never `s6`).
      */
     var `guideSection`: kotlin.String?
-    , 
+    ,
     /**
      * For a guide line: its kind (`sign`, `move`, `reason`, `note`).
      */
     var `guideKind`: kotlin.String?
-    , 
+    ,
     /**
      * For an exercise: its slug in the catalogue.
      */
     var `exerciseSlug`: kotlin.String?
-    , 
+    ,
     /**
      * For a path: its slug in the catalogue.
      */
     var `pathSlug`: kotlin.String?
-    , 
+    ,
     /**
      * `pending`, `accepted` or `declined`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * For a kept memory: `account` or `device`.
      */
     var `scope`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -24170,33 +24278,33 @@ data class MiraSource (
      * The read's, chunk's or topic page's slug.
      */
     var `slug`: kotlin.String
-    , 
+    ,
     /**
      * Its title, shown to the member.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * `member`, `corpus` or `topic` — anything else is dropped.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * Who published it (corpus sources); the wire's `sourceLabel`.
      */
     var `sourceLabel`: kotlin.String?
-    , 
+    ,
     /**
      * Where the original lives (corpus sources); `sourceUrl`.
      */
     var `sourceUrl`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -24241,38 +24349,38 @@ data class MiraThreadSummary (
      * The server's id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its title, when it has one of its own (not the default).
      */
     var `title`: kotlin.String?
-    , 
+    ,
     /**
      * Its newest message as plain text, at most about 60 characters.
      */
     var `preview`: kotlin.String?
-    , 
+    ,
     /**
      * Who wrote that message (`member` or `mira`).
      */
     var `previewRole`: kotlin.String?
-    , 
+    ,
     /**
      * That message carried a photo.
      */
     var `hasPhoto`: kotlin.Boolean
-    , 
+    ,
     /**
      * When it was last active (RFC 3339).
      */
     var `lastAt`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -24325,49 +24433,49 @@ data class MiraUnsent (
      * [`Core::mira_thread`] moves it onto the real one.
      */
     var `threadId`: kotlin.String
-    , 
+    ,
     /**
      * The member's words, trimmed (may be empty when photos carry it).
      */
     var `text`: kotlin.String
-    , 
+    ,
     /**
      * `en` or `fr`.
      */
     var `lang`: kotlin.String
-    , 
+    ,
     /**
      * The photos as picked, at most [`MAX_PHOTOS`].
      */
     var `photos`: List<kotlin.ByteArray>
-    , 
+    ,
     /**
      * The crisis flags the device's rule found in the words.
      */
     var `selfHarm`: kotlin.Boolean
-    , 
+    ,
     /**
      * Harm-to-others flag.
      */
     var `others`: kotlin.Boolean
-    , 
+    ,
     /**
      * When it was held (RFC 3339).
      */
     var `heldAt`: kotlin.String
-    , 
+    ,
     /**
      * Held longer than [`UNSENT_MAX_AGE_SECS`]: it no longer sends by
      * itself — the bubble offers "Send now" and "Remove" instead.
      */
     var `stale`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -24421,54 +24529,54 @@ data class NewMemory (
      * The memory, 1 to 4,000 characters.
      */
     var `text`: kotlin.String
-    , 
+    ,
     /**
      * One of `KINDS` in `dutiva-core`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * What it is about; set both or neither.
      */
     var `subjectKind`: kotlin.String?
-    , 
+    ,
     /**
      * The thing itself.
      */
     var `subjectRef`: kotlin.String?
-    , 
+    ,
     /**
      * Keep it on this device only.
      */
     var `deviceOnly`: kotlin.Boolean
-    , 
+    ,
     /**
      * Let the assistant read it. Ignored for a carried copy.
      */
     var `assistantMayRead`: kotlin.Boolean
-    , 
+    ,
     /**
      * When to ask again (RFC 3339).
      */
     var `reviewAt`: kotlin.String?
-    , 
+    ,
     /**
      * When it lapses (RFC 3339).
      */
     var `expiresAt`: kotlin.String?
-    , 
+    ,
     /**
      * Carried from another Dutiva app or an export (ADR-0002): stored as
      * `imported`, with no provenance and no assistant consent.
      */
     var `imported`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -24525,43 +24633,43 @@ data class NewPastTrade (
      * An active account.
      */
     var `accountId`: kotlin.String
-    , 
+    ,
     /**
      * Ticker.
      */
     var `symbol`: kotlin.String
-    , 
+    ,
     /**
      * As on the server.
      */
     var `assetClass`: kotlin.String
-    , 
+    ,
     /**
      * `buy` or `sell`.
      */
     var `side`: kotlin.String
-    , 
+    ,
     /**
      * Units.
      */
     var `quantity`: kotlin.String
-    , 
+    ,
     /**
      * The price per unit it went through at.
      */
     var `price`: kotlin.String
-    , 
+    ,
     /**
      * The day, `YYYY-MM-DD`, never in the future; today when none.
      */
     var `filledOn`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -24612,58 +24720,58 @@ data class NewTrade (
      * An active account.
      */
     var `accountId`: kotlin.String
-    , 
+    ,
     /**
      * Ticker.
      */
     var `symbol`: kotlin.String
-    , 
+    ,
     /**
      * As on the server.
      */
     var `assetClass`: kotlin.String
-    , 
+    ,
     /**
      * `buy` or `sell`.
      */
     var `side`: kotlin.String
-    , 
+    ,
     /**
      * Units.
      */
     var `quantity`: kotlin.String
-    , 
+    ,
     /**
      * `paper` (practice) or `live` (real).
      */
     var `mode`: kotlin.String
-    , 
+    ,
     /**
      * `market` or `limit`.
      */
     var `orderType`: kotlin.String
-    , 
+    ,
     /**
      * Needed for a limit order.
      */
     var `limitPrice`: kotlin.String?
-    , 
+    ,
     /**
      * The price the holder expects.
      */
     var `requestedPrice`: kotlin.String?
-    , 
+    ,
     /**
      * The holder's own words.
      */
     var `note`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -24723,43 +24831,43 @@ data class News (
      * `owned`, `market` or `holding`.
      */
     var `scope`: kotlin.String
-    , 
+    ,
     /**
      * Today draws none: `anxious` or `drop`.
      */
     var `hidden`: kotlin.String?
-    , 
+    ,
     var `empty`: kotlin.Boolean
-    , 
+    ,
     var `days`: List<NewsDay>
-    , 
+    ,
     var `more`: kotlin.UInt
-    , 
+    ,
     var `canShowFewer`: kotlin.Boolean
-    , 
+    ,
     /**
      * A holding's price stories, folded last.
      */
     var `price`: List<Headline>
-    , 
+    ,
     var `noBusiness`: kotlin.Boolean
-    , 
+    ,
     var `paywalledHidden`: kotlin.UInt
-    , 
+    ,
     var `paywalledSources`: List<kotlin.String>
-    , 
+    ,
     var `showPaywalled`: kotlin.Boolean
-    , 
+    ,
     var `muted`: List<kotlin.String>
-    , 
+    ,
     var `readAt`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -24828,20 +24936,20 @@ data class NewsDay (
      * `today`, `yesterday`, `earlier` or `undated`.
      */
     var `when`: kotlin.String
-    , 
+    ,
     /**
      * `YYYY-MM-DD`, the holder's day; none when undated.
      */
     var `day`: kotlin.String?
-    , 
+    ,
     var `rows`: List<Headline>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -24877,15 +24985,15 @@ public object FfiConverterTypeNewsDay: FfiConverterRustBuffer<NewsDay> {
  */
 data class NoteLine (
     var `day`: kotlin.String
-    , 
+    ,
     var `note`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -24921,48 +25029,48 @@ data class NoteMessage (
      * The note's id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its author's handle.
      */
     var `handleText`: kotlin.String
-    , 
+    ,
     /**
      * The words.
      */
     var `body`: kotlin.String
-    , 
+    ,
     /**
      * `published`, or the member's own `held`, `removed`, `rejected`…
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * Why, for the member's own unpublished note.
      */
     var `statusReason`: kotlin.String?
-    , 
+    ,
     /**
      * The member wrote it.
      */
     var `mine`: kotlin.Boolean
-    , 
+    ,
     /**
      * RFC 3339.
      */
     var `createdAt`: kotlin.String
-    , 
+    ,
     /**
      * A photo with it, if any.
      */
     var `mediaPath`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -25016,38 +25124,38 @@ data class NoteRequest (
      * The request's id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Who asked.
      */
     var `senderHandle`: kotlin.String
-    , 
+    ,
     /**
      * Why they are reaching out.
      */
     var `body`: kotlin.String
-    , 
+    ,
     /**
      * `pending` (incoming), or `rejected` / `expired` (the member's own).
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * When it was sent (RFC 3339).
      */
     var `createdAt`: kotlin.String
-    , 
+    ,
     /**
      * A photo with it, if any.
      */
     var `mediaPath`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -25092,17 +25200,17 @@ public object FfiConverterTypeNoteRequest: FfiConverterRustBuffer<NoteRequest> {
  */
 data class NoteRequestOutcome (
     var `status`: kotlin.String
-    , 
+    ,
     var `reason`: kotlin.String?
-    , 
+    ,
     var `crisis`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -25141,29 +25249,29 @@ data class NoteThread (
      * The thread's id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The other member's handle.
      */
     var `otherHandle`: kotlin.String
-    , 
+    ,
     /**
      * The newest message's time, if any.
      */
     var `lastAt`: kotlin.String?
-    , 
+    ,
     /**
      * The newest message is from the other member (the app compares it
      * with when the member last looked).
      */
     var `lastFromThem`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -25205,28 +25313,28 @@ data class NoteThreadView (
      * The other member's handle.
      */
     var `otherHandle`: kotlin.String
-    , 
+    ,
     /**
      * The member blocked them.
      */
     var `blocked`: kotlin.Boolean
-    , 
+    ,
     /**
      * The notes, oldest first.
      */
     var `messages`: List<NoteMessage>
-    , 
+    ,
     /**
-     * Older notes exist (ask with `before` = the first one's time).
+     * Older notes exist (ask with `before` = the first one's `created_at|id`).
      */
     var `hasMore`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -25268,28 +25376,28 @@ data class NotesInbox (
      * Requests waiting for the member's answer.
      */
     var `incoming`: List<NoteRequest>
-    , 
+    ,
     /**
      * The member's own requests that were refused or expired.
      */
     var `sent`: List<NoteRequest>
-    , 
+    ,
     /**
      * Conversations, newest first.
      */
     var `threads`: List<NoteThread>
-    , 
+    ,
     /**
      * People the member blocked.
      */
     var `blocked`: List<BlockedMember>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -25331,53 +25439,53 @@ data class OpsAccount (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The entity it belongs to.
      */
     var `entityId`: kotlin.String
-    , 
+    ,
     /**
      * Its name.
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * `bank`, `credit`, `investment`, `cash`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * Its currency (ISO 4217).
      */
     var `currency`: kotlin.String
-    , 
+    ,
     /**
      * Where it is held.
      */
     var `institution`: kotlin.String
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -25434,23 +25542,23 @@ data class OpsAccountBalance (
      * The account.
      */
     var `accountId`: kotlin.String
-    , 
+    ,
     /**
      * The sum, exact decimal text (`1234.50`, `-0.30`).
      */
     var `balance`: kotlin.String
-    , 
+    ,
     /**
      * Its currency (ISO 4217).
      */
     var `currency`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -25489,68 +25597,68 @@ data class OpsActivity (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The contact it was with.
      */
     var `contactId`: kotlin.String?
-    , 
+    ,
     /**
      * The company it was with.
      */
     var `companyId`: kotlin.String?
-    , 
+    ,
     /**
      * The opportunity it was about.
      */
     var `opportunityId`: kotlin.String?
-    , 
+    ,
     /**
      * `note`, `call`, `meeting`, `email`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * What happened, in English.
      */
     var `bodyEn`: kotlin.String
-    , 
+    ,
     /**
      * What happened, in French.
      */
     var `bodyFr`: kotlin.String
-    , 
+    ,
     /**
      * When it happened (RFC 3339; now when blank).
      */
     var `occurredAt`: kotlin.String?
-    , 
+    ,
     /**
      * Who logged it (the member, when blank).
      */
     var `authorMemberId`: kotlin.String?
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -25616,63 +25724,63 @@ data class OpsApproval (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The subject's table (`OPS_APPROVAL_SUBJECTS`).
      */
     var `subjectType`: kotlin.String
-    , 
+    ,
     /**
      * The subject's id.
      */
     var `subjectId`: kotlin.String
-    , 
+    ,
     /**
      * Who asked (a team member's id).
      */
     var `requestedByMemberId`: kotlin.String?
-    , 
+    ,
     /**
      * `pending`, `approved`, `rejected`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * Who decided.
      */
     var `decidedByMemberId`: kotlin.String?
-    , 
+    ,
     /**
      * When.
      */
     var `decidedAt`: kotlin.String?
-    , 
+    ,
     /**
      * The request's or the decision's note.
      */
     var `note`: kotlin.String
-    , 
+    ,
     /**
      * When it was asked.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -25735,18 +25843,18 @@ data class OpsAttachment (
      * Its file name (its extension says what it is).
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * Its bytes.
      */
     var `bytes`: kotlin.ByteArray
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -25782,44 +25890,44 @@ data class OpsAuditEvent (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Who did it (an account id), if known.
      */
     var `actorUserId`: kotlin.String?
-    , 
+    ,
     /**
      * `insert`, `update`, `delete` or `export`.
      */
     var `action`: kotlin.String
-    , 
+    ,
     /**
      * The table it touched.
      */
     var `entityType`: kotlin.String
-    , 
+    ,
     /**
      * The row it touched.
      */
     var `entityId`: kotlin.String?
-    , 
+    ,
     /**
      * What changed, as the server's JSON (`{"changed": [...]}` and a
      * lifecycle column's from and to).
      */
     var `detail`: kotlin.String
-    , 
+    ,
     /**
      * When.
      */
     var `createdAt`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -25870,63 +25978,63 @@ data class OpsCapitalCall (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The commitment called.
      */
     var `commitmentId`: kotlin.String
-    , 
+    ,
     /**
      * `scheduled`, `notified`, `received`, `cancelled`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * How much, exact, more than zero.
      */
     var `amount`: kotlin.String
-    , 
+    ,
     /**
      * The commitment's currency (blank: the commitment's).
      */
     var `currency`: kotlin.String
-    , 
+    ,
     /**
      * When it is due (`YYYY-MM-DD`).
      */
     var `dueDate`: kotlin.String
-    , 
+    ,
     /**
      * Its reference.
      */
     var `reference`: kotlin.String
-    , 
+    ,
     /**
      * The day it was received (set exactly when received).
      */
     var `receivedAt`: kotlin.String?
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -25989,18 +26097,18 @@ data class OpsChatLine (
      * `system`, `user` or `assistant`.
      */
     var `role`: kotlin.String
-    , 
+    ,
     /**
      * The words.
      */
     var `content`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -26036,58 +26144,58 @@ data class OpsCommitment (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The party committing.
      */
     var `partyId`: kotlin.String
-    , 
+    ,
     /**
      * The entity committed to.
      */
     var `entityId`: kotlin.String
-    , 
+    ,
     /**
      * How much, exact.
      */
     var `committed`: kotlin.String
-    , 
+    ,
     /**
      * How much has been received: the sum of its received calls, never typed.
      */
     var `called`: kotlin.String
-    , 
+    ,
     /**
      * The currency.
      */
     var `currency`: kotlin.String
-    , 
+    ,
     /**
      * The next call's day.
      */
     var `nextCallDate`: kotlin.String?
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -26147,73 +26255,73 @@ data class OpsCommsDraft (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * `email`, `letter`, `message`, `call`, `other`.
      */
     var `channel`: kotlin.String
-    , 
+    ,
     /**
      * Its subject.
      */
     var `subject`: kotlin.String
-    , 
+    ,
     /**
      * Its words in English.
      */
     var `bodyEn`: kotlin.String
-    , 
+    ,
     /**
      * Its words in French.
      */
     var `bodyFr`: kotlin.String
-    , 
+    ,
     /**
      * Who it is for: one email address, or blank (the person picks in their own mail).
      */
     var `toAddress`: kotlin.String
-    , 
+    ,
     /**
      * `draft`, `approved`, `sent_recorded`, `dismissed`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * When a member recorded that it went out.
      */
     var `recordedAt`: kotlin.String?
-    , 
+    ,
     /**
      * Who drafted it.
      */
     var `authorMemberId`: kotlin.String?
-    , 
+    ,
     /**
      * `manual` or `helm`.
      */
     var `origin`: kotlin.String
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -26282,63 +26390,63 @@ data class OpsCommsLog (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * `email`, `letter`, `message`, `call`, `other`.
      */
     var `channel`: kotlin.String
-    , 
+    ,
     /**
      * `inbound` or `outbound`.
      */
     var `direction`: kotlin.String
-    , 
+    ,
     /**
      * Who it was with.
      */
     var `counterparty`: kotlin.String
-    , 
+    ,
     /**
      * When it happened (RFC 3339; now when blank).
      */
     var `occurredAt`: kotlin.String?
-    , 
+    ,
     /**
      * What it said, in English.
      */
     var `summaryEn`: kotlin.String
-    , 
+    ,
     /**
      * What it said, in French.
      */
     var `summaryFr`: kotlin.String
-    , 
+    ,
     /**
      * Who logged it.
      */
     var `loggedByMemberId`: kotlin.String?
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -26401,53 +26509,53 @@ data class OpsCompany (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its name.
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * Its web domain.
      */
     var `domain`: kotlin.String
-    , 
+    ,
     /**
      * `prospect`, `customer`, `partner`, `vendor`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * Notes in English.
      */
     var `notesEn`: kotlin.String
-    , 
+    ,
     /**
      * Notes in French.
      */
     var `notesFr`: kotlin.String
-    , 
+    ,
     /**
      * When it was made (RFC 3339).
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -26504,63 +26612,63 @@ data class OpsContact (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Their company.
      */
     var `companyId`: kotlin.String?
-    , 
+    ,
     /**
      * Their name.
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * Their email.
      */
     var `email`: kotlin.String
-    , 
+    ,
     /**
      * Their phone.
      */
     var `phone`: kotlin.String
-    , 
+    ,
     /**
      * Their title.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * Their identity, made by the core (never typed).
      */
     var `dedupeKey`: kotlin.String
-    , 
+    ,
     /**
      * The contact this one was merged into, if it was.
      */
     var `mergedIntoId`: kotlin.String?
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -26623,88 +26731,88 @@ data class OpsDeal (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The entity it is for.
      */
     var `entityId`: kotlin.String
-    , 
+    ,
     /**
      * What it is.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * `acquisition`, `investment`, `divestiture`, `financing`, `other`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * `sourcing`, `diligence`, `negotiation`, `agreement`, `closed`, `passed`.
      */
     var `stage`: kotlin.String
-    , 
+    ,
     /**
      * The other side.
      */
     var `counterpartyPartyId`: kotlin.String?
-    , 
+    ,
     /**
      * Its value, exact.
      */
     var `value`: kotlin.String?
-    , 
+    ,
     /**
      * The value's currency.
      */
     var `currency`: kotlin.String
-    , 
+    ,
     /**
      * When it is meant to close.
      */
     var `targetDate`: kotlin.String?
-    , 
+    ,
     /**
      * Who owns it.
      */
     var `ownerMemberId`: kotlin.String?
-    , 
+    ,
     /**
      * Notes in English.
      */
     var `notesEn`: kotlin.String
-    , 
+    ,
     /**
      * Notes in French.
      */
     var `notesFr`: kotlin.String
-    , 
+    ,
     /**
      * The holding its close produced.
      */
     var `holdingId`: kotlin.String?
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -26782,68 +26890,68 @@ data class OpsDocument (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its title.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * Its folder (`/`, `/contracts/2026`).
      */
     var `folderPath`: kotlin.String
-    , 
+    ,
     /**
      * Its tags.
      */
     var `tags`: List<kotlin.String>
-    , 
+    ,
     /**
      * What kind of document it is (free text, `other` when blank).
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * `draft`, `active`, `archived`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * Its current version (set by adding one).
      */
     var `currentVersionId`: kotlin.String?
-    , 
+    ,
     /**
      * Its current version's content hash.
      */
     var `contentHash`: kotlin.String?
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * When it last changed.
      */
     var `updatedAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -26909,43 +27017,43 @@ data class OpsDocumentLink (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The document.
      */
     var `documentId`: kotlin.String
-    , 
+    ,
     /**
      * The record's table (`OPS_LINKABLE`).
      */
     var `entityType`: kotlin.String
-    , 
+    ,
     /**
      * The record's id.
      */
     var `entityId`: kotlin.String
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -26996,58 +27104,58 @@ data class OpsDocumentVersion (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its document.
      */
     var `documentId`: kotlin.String
-    , 
+    ,
     /**
      * Its number, from 1.
      */
     var `versionNo`: kotlin.UInt
-    , 
+    ,
     /**
      * Where its file lives (or will).
      */
     var `storagePath`: kotlin.String
-    , 
+    ,
     /**
      * Its text (blank for a file), at most 1 MiB of UTF-8.
      */
     var `content`: kotlin.String
-    , 
+    ,
     /**
      * The SHA-256 of its content, hex.
      */
     var `contentHash`: kotlin.String?
-    , 
+    ,
     /**
      * Who added it.
      */
     var `authorMemberId`: kotlin.String?
-    , 
+    ,
     /**
      * When.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -27107,18 +27215,18 @@ data class OpsDoor (
      * Signed in, in no organization yet: they create one.
      */
     var `needsOrganization`: kotlin.Boolean
-    , 
+    ,
     /**
      * The organizations they belong to (an expired one flagged).
      */
     var `memberships`: List<OpsMembership>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -27154,53 +27262,53 @@ data class OpsEntity (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its legal name.
      */
     var `legalName`: kotlin.String
-    , 
+    ,
     /**
      * `corp`, `trust`, `partnership`, `other`.
      */
     var `legalForm`: kotlin.String
-    , 
+    ,
     /**
      * Where it is constituted.
      */
     var `jurisdiction`: kotlin.String
-    , 
+    ,
     /**
      * The entity that holds it.
      */
     var `parentEntityId`: kotlin.String?
-    , 
+    ,
     /**
      * How much of it the parent holds (0 to 100).
      */
     var `ownershipPct`: kotlin.String?
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -27257,23 +27365,23 @@ data class OpsExportFile (
      * Its name (`crm_companies.csv`).
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * Its media type (`text/csv`).
      */
     var `mime`: kotlin.String
-    , 
+    ,
     /**
      * Its text.
      */
     var `text`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -27312,63 +27420,63 @@ data class OpsFiling (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The entity.
      */
     var `entityId`: kotlin.String
-    , 
+    ,
     /**
      * What it is (an annual return, a T2…).
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * Where it is filed.
      */
     var `jurisdiction`: kotlin.String
-    , 
+    ,
     /**
      * When it is due (`YYYY-MM-DD`).
      */
     var `dueAt`: kotlin.String
-    , 
+    ,
     /**
      * When a member recorded it filed.
      */
     var `filedAt`: kotlin.String?
-    , 
+    ,
     /**
      * `upcoming`, `due`, `filed`, `overdue`, as stored: the server's sweep moves it by date; a member records `filed` or takes it back.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * What to show, derived on read as of today (never stored): `filed` once recorded; else `overdue` past its day, `due` within [`FILING_DUE_DAYS`] days, `upcoming` beyond.
      */
     var `displayStatus`: kotlin.String
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -27431,63 +27539,63 @@ data class OpsFinanceDecision (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The entity it concerns.
      */
     var `entityId`: kotlin.String?
-    , 
+    ,
     /**
      * The deal it concerns.
      */
     var `dealId`: kotlin.String?
-    , 
+    ,
     /**
      * What was decided.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * Why, in English.
      */
     var `bodyEn`: kotlin.String
-    , 
+    ,
     /**
      * Why, in French.
      */
     var `bodyFr`: kotlin.String
-    , 
+    ,
     /**
      * The day it was decided (today when blank).
      */
     var `decidedAt`: kotlin.String?
-    , 
+    ,
     /**
      * Who wrote it.
      */
     var `authorMemberId`: kotlin.String?
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -27550,58 +27658,58 @@ data class OpsGovDecision (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The entity.
      */
     var `entityId`: kotlin.String
-    , 
+    ,
     /**
      * What was decided.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * The day (today when blank).
      */
     var `decidedAt`: kotlin.String?
-    , 
+    ,
     /**
      * The resolution in English.
      */
     var `resolutionEn`: kotlin.String
-    , 
+    ,
     /**
      * The resolution in French.
      */
     var `resolutionFr`: kotlin.String
-    , 
+    ,
     /**
      * The record that minutes it.
      */
     var `recordId`: kotlin.String?
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -27661,58 +27769,58 @@ data class OpsGovRecord (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The entity.
      */
     var `entityId`: kotlin.String
-    , 
+    ,
     /**
      * `minutes`, `resolution`, `register`, `filing`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * Its title.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * Its day (today when blank).
      */
     var `recordDate`: kotlin.String?
-    , 
+    ,
     /**
      * The document that holds it.
      */
     var `documentId`: kotlin.String?
-    , 
+    ,
     /**
      * `draft`, `final`, `archived`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -27774,68 +27882,68 @@ data class OpsHelmDraft (
      * `crisis_reply`; nothing written).
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * The draft's id (a comms draft, a document, a plan).
      */
     var `id`: kotlin.String?
-    , 
+    ,
     /**
      * Its subject or title.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * Its words in English (a document's text).
      */
     var `bodyEn`: kotlin.String
-    , 
+    ,
     /**
      * Its words in French.
      */
     var `bodyFr`: kotlin.String
-    , 
+    ,
     /**
      * A comms draft's recipient.
      */
     var `toAddress`: kotlin.String
-    , 
+    ,
     /**
      * A comms draft's channel.
      */
     var `channel`: kotlin.String
-    , 
+    ,
     /**
      * The `mailto:` for the member's own mail (a comms draft).
      */
     var `mailto`: kotlin.String?
-    , 
+    ,
     /**
      * A document's first version.
      */
     var `versionId`: kotlin.String?
-    , 
+    ,
     /**
      * A plan's steps.
      */
     var `steps`: List<OpsHelmPlanStep>
-    , 
+    ,
     /**
      * The fixed reply for a crisis turn.
      */
     var `crisisReply`: kotlin.String?
-    , 
+    ,
     /**
      * The crisis is about someone else.
      */
     var `others`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -27901,33 +28009,33 @@ data class OpsHelmMemory (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * `preference`, `fact`, `process`, `party`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * What it is about.
      */
     var `key`: kotlin.String
-    , 
+    ,
     /**
      * What it says.
      */
     var `value`: kotlin.String
-    , 
+    ,
     /**
      * `mine` or `org`.
      */
     var `scope`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -27972,44 +28080,44 @@ data class OpsHelmMessage (
      * `user` or `assistant`.
      */
     var `role`: kotlin.String
-    , 
+    ,
     /**
      * The words.
      */
     var `content`: kotlin.String
-    , 
+    ,
     /**
      * When (RFC 3339), if known.
      */
     var `at`: kotlin.String?
-    , 
+    ,
     /**
      * The server's id for this message (an assistant turn's undo and
      * feedback).
      */
     var `messageId`: kotlin.String?
-    , 
+    ,
     /**
      * What Helm did with the turn's actions.
      */
     var `outcomes`: List<OpsHelmOutcome>
-    , 
+    ,
     /**
      * What the reply stood on.
      */
     var `sources`: List<OpsHelmSource>
-    , 
+    ,
     /**
      * The member's rating: `1`, `-1`, or none.
      */
     var `feedback`: kotlin.Int?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -28061,65 +28169,65 @@ data class OpsHelmOutcome (
      * for a person's confirm) or `refused` (the gate's refusal).
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * The tool (`comms.draft`, `tasks.create`, …).
      */
     var `toolId`: kotlin.String
-    , 
+    ,
     /**
      * A draft went through.
      */
     var `ok`: kotlin.Boolean
-    , 
+    ,
     /**
      * What it does, in English (written from the tool and its params,
      * never the model's prose).
      */
     var `summaryEn`: kotlin.String
-    , 
+    ,
     /**
      * What it does, in French.
      */
     var `summaryFr`: kotlin.String
-    , 
+    ,
     /**
      * The table a draft wrote.
      */
     var `refTable`: kotlin.String?
-    , 
+    ,
     /**
      * The row a draft wrote.
      */
     var `refId`: kotlin.String?
-    , 
+    ,
     /**
      * A proposal's id, for its confirm.
      */
     var `proposalId`: kotlin.String?
-    , 
+    ,
     /**
      * A proposal's status as last read: `proposed`, `confirmed`,
      * `executed`, `failed`, `dismissed`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * A refusal's or a failure's code (`not_in_tier`, `bad_params`, …).
      */
     var `error`: kotlin.String?
-    , 
+    ,
     /**
      * A draft undone since.
      */
     var `undone`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -28182,18 +28290,18 @@ data class OpsHelmPlanStep (
      * Its title.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * Days after the plan's start.
      */
     var `offsetDays`: kotlin.Int
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -28230,70 +28338,70 @@ data class OpsHelmProposal (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The member it is for; none for an organization-wide one.
      */
     var `memberId`: kotlin.String?
-    , 
+    ,
     /**
      * The tool it would run.
      */
     var `toolId`: kotlin.String
-    , 
+    ,
     /**
      * What it would do, in English.
      */
     var `summaryEn`: kotlin.String
-    , 
+    ,
     /**
      * What it would do, in French.
      */
     var `summaryFr`: kotlin.String
-    , 
+    ,
     /**
      * `proposed`, `confirmed`, `dismissed`, `executed`, `failed`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * `chat` or `sweep`.
      */
     var `origin`: kotlin.String
-    , 
+    ,
     /**
      * When it was filed.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * When it left `proposed`.
      */
     var `decidedAt`: kotlin.String?
-    , 
+    ,
     /**
      * The database's code for a proposal that `failed` (its `result.error`).
      */
     var `error`: kotlin.String?
-    , 
+    ,
     /**
      * Whether this member may confirm it: a commit is never a viewer's or a
      * consultant's (the server's gate runs again on the confirm).
      */
     var `mayConfirm`: kotlin.Boolean
-    , 
+    ,
     /**
      * Whether this member may dismiss it: their own, or an organization-wide
      * one unless they are a viewer or a consultant (`proposal_by_server`).
      */
     var `mayDismiss`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -28360,48 +28468,48 @@ data class OpsHelmReply (
      * nothing was sent or kept).
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * The conversation it went into (none for a crisis turn).
      */
     var `threadId`: kotlin.String?
-    , 
+    ,
     /**
      * Helm's words (the fixed reply for a crisis turn).
      */
     var `reply`: kotlin.String
-    , 
+    ,
     /**
      * The crisis is about someone else (911 first).
      */
     var `others`: kotlin.Boolean
-    , 
+    ,
     /**
      * The assistant message's id on the server.
      */
     var `messageId`: kotlin.String?
-    , 
+    ,
     /**
      * What Helm did with the turn's actions.
      */
     var `outcomes`: List<OpsHelmOutcome>
-    , 
+    ,
     /**
      * What the reply stood on.
      */
     var `sources`: List<OpsHelmSource>
-    , 
+    ,
     /**
      * Next things to ask, as he offers them (not kept).
      */
     var `suggests`: List<kotlin.String>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -28455,23 +28563,23 @@ data class OpsHelmSettled (
      * The proposal.
      */
     var `proposalId`: kotlin.String
-    , 
+    ,
     /**
      * `executed`, `failed` or `dismissed`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * A failure's code (the database's, in the core's words).
      */
     var `error`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -28510,38 +28618,38 @@ data class OpsHelmSource (
      * `read` (a read the turn made) or `record` (a record the reply names).
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * A read's tool.
      */
     var `toolId`: kotlin.String
-    , 
+    ,
     /**
      * How many rows a read found.
      */
     var `count`: kotlin.UInt
-    , 
+    ,
     /**
      * A record's table.
      */
     var `table`: kotlin.String
-    , 
+    ,
     /**
      * A record's id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * What a person would call the record.
      */
     var `label`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -28589,29 +28697,29 @@ data class OpsHelmSummary (
      * `overview` or a module.
      */
     var `scope`: kotlin.String
-    , 
+    ,
     /**
      * The server's counts, as its JSON (money as decimal text per currency).
      */
     var `stats`: kotlin.String
-    , 
+    ,
     /**
      * The opening words.
      */
     var `intro`: kotlin.String
-    , 
+    ,
     /**
      * `model` (a model worded the counts, every figure checked) or `lines`
      * (the fixed line over the counts).
      */
     var `source`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -28653,28 +28761,28 @@ data class OpsHelmThread (
      * Its id (`local-…` for one kept on this device only).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its title (the server's, the member's, or its first words).
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * When it last changed (RFC 3339).
      */
     var `updatedAt`: kotlin.String?
-    , 
+    ,
     /**
      * Kept on this device only (a `device` or `own` conversation).
      */
     var `local`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -28716,23 +28824,23 @@ data class OpsHelmTool (
      * Its id (`work.tasks`).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * `read`, `draft` or `commit`.
      */
     var `risk`: kotlin.String
-    , 
+    ,
     /**
      * Its module, if it has one.
      */
     var `module`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -28771,23 +28879,23 @@ data class OpsHelmTools (
      * The member's role.
      */
     var `role`: kotlin.String
-    , 
+    ,
     /**
      * `viewer`, `member`, `governing` or `consultant`.
      */
     var `tier`: kotlin.String
-    , 
+    ,
     /**
      * The tools.
      */
     var `tools`: List<OpsHelmTool>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -28827,28 +28935,28 @@ data class OpsHelmTurn (
      * fixed reply; run nothing).
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * The crisis is about someone else.
      */
     var `others`: kotlin.Boolean
-    , 
+    ,
     /**
      * The fixed reply for a crisis turn.
      */
     var `crisisReply`: kotlin.String?
-    , 
+    ,
     /**
      * What the model reads.
      */
     var `lines`: List<OpsChatLine>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -28890,73 +28998,73 @@ data class OpsHolding (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The entity holding it.
      */
     var `entityId`: kotlin.String
-    , 
+    ,
     /**
      * Who it is held in or with.
      */
     var `partyId`: kotlin.String?
-    , 
+    ,
     /**
      * `equity`, `debt`, `fund`, `property`, `other`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * How many units (four places at most).
      */
     var `quantity`: kotlin.String?
-    , 
+    ,
     /**
      * What it cost, exact.
      */
     var `cost`: kotlin.String?
-    , 
+    ,
     /**
      * What it is worth, exact, as of `as_of`.
      */
     var `value`: kotlin.String?
-    , 
+    ,
     /**
      * The cost's and value's currency.
      */
     var `currency`: kotlin.String
-    , 
+    ,
     /**
      * The day the value was read.
      */
     var `asOf`: kotlin.String?
-    , 
+    ,
     /**
      * The deal that produced it.
      */
     var `sourceDealId`: kotlin.String?
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -29025,43 +29133,43 @@ data class OpsHome (
      * The member's tasks due today and not yet late.
      */
     var `tasksDueToday`: List<OpsTask>
-    , 
+    ,
     /**
      * The member's tasks past due and still open.
      */
     var `tasksOverdue`: List<OpsTask>
-    , 
+    ,
     /**
      * Approvals pending that this member may decide.
      */
     var `approvalsWaiting`: List<OpsApproval>
-    , 
+    ,
     /**
      * Opportunities not yet won or lost.
      */
     var `openOpportunities`: List<OpsOpportunity>
-    , 
+    ,
     /**
      * Documents and knowledge entries changed most recently (ten).
      */
     var `recentRecords`: List<OpsRecentItem>
-    , 
+    ,
     /**
      * Filings not yet filed, due within 30 days or already late.
      */
     var `upcomingFilings`: List<OpsFiling>
-    , 
+    ,
     /**
      * Notifications not yet read.
      */
     var `unreadNotifications`: kotlin.UInt
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -29112,43 +29220,43 @@ data class OpsInvitation (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The address invited (lower-cased).
      */
     var `email`: kotlin.String
-    , 
+    ,
     /**
      * The role it gives.
      */
     var `role`: kotlin.String
-    , 
+    ,
     /**
      * A consultant's modules.
      */
     var `grantedModules`: List<kotlin.String>
-    , 
+    ,
     /**
      * The membership's window once claimed.
      */
     var `accessExpiresAt`: kotlin.String?
-    , 
+    ,
     /**
      * When the invitation itself lapses.
      */
     var `expiresAt`: kotlin.String?
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -29199,68 +29307,68 @@ data class OpsKnowledgeEntry (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its title.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * `sop`, `reference`, `note`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * Its text in English.
      */
     var `bodyEn`: kotlin.String
-    , 
+    ,
     /**
      * Its text in French.
      */
     var `bodyFr`: kotlin.String
-    , 
+    ,
     /**
      * Its tags.
      */
     var `tags`: List<kotlin.String>
-    , 
+    ,
     /**
      * When a person last reviewed it.
      */
     var `reviewedAt`: kotlin.String?
-    , 
+    ,
     /**
      * `draft`, `active`, `archived`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * When it last changed.
      */
     var `updatedAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -29326,88 +29434,88 @@ data class OpsMembership (
      * The organization's id.
      */
     var `organizationId`: kotlin.String
-    , 
+    ,
     /**
      * The member's own id there (`organization_members.id`): what an assignee or an author names.
      */
     var `memberId`: kotlin.String
-    , 
+    ,
     /**
      * Its name.
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * Its legal name (blank when not given, or for an expired member).
      */
     var `legalName`: kotlin.String
-    , 
+    ,
     /**
      * Its country, two letters (`CA`).
      */
     var `country`: kotlin.String
-    , 
+    ,
     /**
      * The language it works in by default (`en`, `fr`).
      */
     var `defaultLocale`: kotlin.String
-    , 
+    ,
     /**
      * `owner`, `admin`, `manager`, `professional`, `member`, `consultant` or `viewer`.
      */
     var `role`: kotlin.String
-    , 
+    ,
     /**
      * A consultant's modules; empty for every other role.
      */
     var `grantedModules`: List<kotlin.String>
-    , 
+    ,
     /**
      * When the member's access ends (RFC 3339), if it does.
      */
     var `accessExpiresAt`: kotlin.String?
-    , 
+    ,
     /**
      * The server's flag: the window had passed when the door read it.
      */
     var `expired`: kotlin.Boolean
-    , 
+    ,
     /**
      * The organization is closing: it opens to no member until an owner cancels.
      */
     var `closing`: kotlin.Boolean
-    , 
+    ,
     /**
      * When a closing organization is purged (RFC 3339).
      */
     var `purgeAfter`: kotlin.String?
-    , 
+    ,
     /**
      * Whether this member manages the team (owner or admin, not expired).
      */
     var `manages`: kotlin.Boolean
-    , 
+    ,
     /**
      * The modules this member reads.
      */
     var `modulesRead`: List<kotlin.String>
-    , 
+    ,
     /**
      * The modules this member writes.
      */
     var `modulesWritten`: List<kotlin.String>
-    , 
+    ,
     /**
      * The modules this member deletes in.
      */
     var `modulesDeleted`: List<kotlin.String>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -29485,58 +29593,58 @@ data class OpsMovement (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The account.
      */
     var `accountId`: kotlin.String
-    , 
+    ,
     /**
      * The amount, an exact signed decimal (`-120.50`), never zero.
      */
     var `amount`: kotlin.String
-    , 
+    ,
     /**
      * The account's currency (blank: the account's).
      */
     var `currency`: kotlin.String
-    , 
+    ,
     /**
      * `deposit`, `withdrawal`, `transfer`, `fee`, `interest`, `contribution`, `distribution`, `other`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * The day it was booked (`YYYY-MM-DD`; today when blank).
      */
     var `bookedAt`: kotlin.String?
-    , 
+    ,
     /**
      * A memo.
      */
     var `memo`: kotlin.String
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -29596,63 +29704,63 @@ data class OpsNotification (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * What it is about (the server's kind).
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * Its title in English.
      */
     var `titleEn`: kotlin.String
-    , 
+    ,
     /**
      * Its title in French.
      */
     var `titleFr`: kotlin.String
-    , 
+    ,
     /**
      * Its body in English.
      */
     var `bodyEn`: kotlin.String
-    , 
+    ,
     /**
      * Its body in French.
      */
     var `bodyFr`: kotlin.String
-    , 
+    ,
     /**
      * Where in the app it leads.
      */
     var `routeLink`: kotlin.String
-    , 
+    ,
     /**
      * When the member read it.
      */
     var `readAt`: kotlin.String?
-    , 
+    ,
     /**
      * When it was written.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -29715,58 +29823,58 @@ data class OpsOfficer (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The entity.
      */
     var `entityId`: kotlin.String
-    , 
+    ,
     /**
      * The person or company (a party).
      */
     var `partyId`: kotlin.String
-    , 
+    ,
     /**
      * `director` or `officer`.
      */
     var `role`: kotlin.String
-    , 
+    ,
     /**
      * Their title.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * Appointed on.
      */
     var `appointedAt`: kotlin.String?
-    , 
+    ,
     /**
      * Resigned on.
      */
     var `resignedAt`: kotlin.String?
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -29826,73 +29934,73 @@ data class OpsOpportunity (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The company it is pursued with (required).
      */
     var `companyId`: kotlin.String
-    , 
+    ,
     /**
      * What it is.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * `lead`, `qualified`, `proposal`, `won`, `lost`.
      */
     var `stage`: kotlin.String
-    , 
+    ,
     /**
      * Its value, an exact decimal (`25000.00`), if known.
      */
     var `value`: kotlin.String?
-    , 
+    ,
     /**
      * The value's currency (ISO 4217).
      */
     var `currency`: kotlin.String
-    , 
+    ,
     /**
      * When it is expected to close (`YYYY-MM-DD`).
      */
     var `expectedClose`: kotlin.String?
-    , 
+    ,
     /**
      * Who owns it (a team member's id).
      */
     var `ownerMemberId`: kotlin.String?
-    , 
+    ,
     /**
      * When it was won or lost (set by the core).
      */
     var `closedAt`: kotlin.String?
-    , 
+    ,
     /**
      * Why it was lost (only when lost).
      */
     var `lostReason`: kotlin.String?
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -29961,28 +30069,28 @@ data class OpsOwnModel (
      * The `OpenAI`-style base address.
      */
     var `url`: kotlin.String
-    , 
+    ,
     /**
      * The model's name there.
      */
     var `model`: kotlin.String
-    , 
+    ,
     /**
      * Whether a key is kept for it.
      */
     var `hasKey`: kotlin.Boolean
-    , 
+    ,
     /**
      * A cloud provider: what the member types goes to it, under its terms.
      */
     var `cloud`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -30024,58 +30132,58 @@ data class OpsParty (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its name.
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * `contact`, `company`, `investor`, `lender`, `vendor`.
      */
     var `partyType`: kotlin.String
-    , 
+    ,
     /**
      * Who to reach there.
      */
     var `contactName`: kotlin.String
-    , 
+    ,
     /**
      * Their email.
      */
     var `contactEmail`: kotlin.String
-    , 
+    ,
     /**
      * Their phone.
      */
     var `contactPhone`: kotlin.String
-    , 
+    ,
     /**
      * The CRM company it is (a soft link).
      */
     var `crmCompanyId`: kotlin.String?
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -30135,48 +30243,48 @@ data class OpsPlan (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * What it is.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * `draft`, `proposed`, `active`, `completed`, `archived`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * `manual` or `helm`.
      */
     var `origin`: kotlin.String
-    , 
+    ,
     /**
      * When it was activated.
      */
     var `activatedAt`: kotlin.String?
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -30230,53 +30338,53 @@ data class OpsPlanStep (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its plan.
      */
     var `planId`: kotlin.String
-    , 
+    ,
     /**
      * Its place, from 1 (0 for a new step: after the last).
      */
     var `position`: kotlin.UInt
-    , 
+    ,
     /**
      * What to do.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * Days after the plan starts that it is due (0 to 3650).
      */
     var `offsetDays`: kotlin.UInt
-    , 
+    ,
     /**
      * Who does it by default.
      */
     var `defaultAssigneeMemberId`: kotlin.String?
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -30333,28 +30441,28 @@ data class OpsRecentItem (
      * `document` or `knowledge`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its title.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * When it last changed (or was made).
      */
     var `at`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -30397,40 +30505,40 @@ data class OpsRecordKind (
      * The core's code (`company`, `filing`): what a delete names.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * The server's table (`crm_companies`): what a link or an approval names.
      */
     var `table`: kotlin.String
-    , 
+    ,
     /**
      * The modules that reach it (an entity and a party: finance or
      * governance).
      */
     var `modules`: List<kotlin.String>
-    , 
+    ,
     /**
      * Whether a document may be linked to it (`document_links`).
      */
     var `linkable`: kotlin.Boolean
-    , 
+    ,
     /**
      * Whether an approval may be asked of it (`approvals`).
      */
     var `approvable`: kotlin.Boolean
-    , 
+    ,
     /**
      * What this member may do with it: `read`, `write` (add and edit),
      * `delete`; empty out of reach.
      */
     var `reach`: List<kotlin.String>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -30478,19 +30586,19 @@ data class OpsRecordRef (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its title (a name, a subject, a party's name, an amount with its
      * currency).
      */
     var `title`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -30526,58 +30634,58 @@ data class OpsShareholder (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The entity.
      */
     var `entityId`: kotlin.String
-    , 
+    ,
     /**
      * The holder (a party).
      */
     var `partyId`: kotlin.String
-    , 
+    ,
     /**
      * The class (`common` when blank).
      */
     var `shareClass`: kotlin.String
-    , 
+    ,
     /**
      * How many shares, exact (four places at most).
      */
     var `shareCount`: kotlin.String
-    , 
+    ,
     /**
      * The share of the entity (0 to 100).
      */
     var `ownershipPct`: kotlin.String?
-    , 
+    ,
     /**
      * As of (today when blank).
      */
     var `asOf`: kotlin.String?
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -30637,83 +30745,83 @@ data class OpsTask (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * What to do.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * Who does it (a team member's id).
      */
     var `assigneeMemberId`: kotlin.String?
-    , 
+    ,
     /**
      * When it is due (RFC 3339).
      */
     var `dueAt`: kotlin.String?
-    , 
+    ,
     /**
      * `open`, `in_progress`, `blocked`, `done`, `cancelled`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * `low`, `normal`, `high`, `urgent`.
      */
     var `priority`: kotlin.String
-    , 
+    ,
     /**
      * Where it came from: `plan_step`, `workflow_run`, `filing`.
      */
     var `sourceType`: kotlin.String?
-    , 
+    ,
     /**
      * The row it came from.
      */
     var `sourceId`: kotlin.String?
-    , 
+    ,
     /**
      * It recurs every this many units (none: once).
      */
     var `recurrenceEvery`: kotlin.UInt?
-    , 
+    ,
     /**
      * `day`, `week`, `month`, `year`.
      */
     var `recurrenceUnit`: kotlin.String
-    , 
+    ,
     /**
      * The last day it recurs (`YYYY-MM-DD`).
      */
     var `recurrenceUntil`: kotlin.String?
-    , 
+    ,
     /**
      * Due before now and still open (derived on read, never stored).
      */
     var `overdue`: kotlin.Boolean
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -30789,48 +30897,48 @@ data class OpsTeamMember (
      * an owner or an author names.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The person's account id: what the team's calls name.
      */
     var `userId`: kotlin.String
-    , 
+    ,
     /**
      * The address they sign in with.
      */
     var `email`: kotlin.String
-    , 
+    ,
     /**
      * The name they give themselves (blank when not given).
      */
     var `displayName`: kotlin.String
-    , 
+    ,
     /**
      * Their role.
      */
     var `role`: kotlin.String
-    , 
+    ,
     /**
      * A consultant's modules.
      */
     var `grantedModules`: List<kotlin.String>
-    , 
+    ,
     /**
      * When their access ends, if it does.
      */
     var `accessExpiresAt`: kotlin.String?
-    , 
+    ,
     /**
      * When they joined.
      */
     var `joinedAt`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -30884,58 +30992,58 @@ data class OpsWorkflow (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * What it is.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * Its steps' titles, in order.
      */
     var `steps`: List<kotlin.String>
-    , 
+    ,
     /**
      * It recurs every this many units (none: by hand only).
      */
     var `recurrenceEvery`: kotlin.UInt?
-    , 
+    ,
     /**
      * `day`, `week`, `month`, `year`.
      */
     var `recurrenceUnit`: kotlin.String
-    , 
+    ,
     /**
      * The last day it recurs.
      */
     var `recurrenceUntil`: kotlin.String?
-    , 
+    ,
     /**
      * Whether it fires.
      */
     var `active`: kotlin.Boolean
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -30995,18 +31103,18 @@ data class OvernightItem (
      * Server id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The server's words.
      */
     var `text`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -31039,22 +31147,22 @@ public object FfiConverterTypeOvernightItem: FfiConverterRustBuffer<OvernightIte
  */
 data class OwnModel (
     var `url`: kotlin.String
-    , 
+    ,
     var `model`: kotlin.String
-    , 
+    ,
     var `hasKey`: kotlin.Boolean
-    , 
+    ,
     /**
      * A cloud provider: what the person types goes to it.
      */
     var `cloud`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -31093,15 +31201,15 @@ public object FfiConverterTypeOwnModel: FfiConverterRustBuffer<OwnModel> {
  */
 data class OwnRule (
     var `id`: kotlin.String
-    , 
+    ,
     var `missing`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -31135,15 +31243,15 @@ public object FfiConverterTypeOwnRule: FfiConverterRustBuffer<OwnRule> {
  */
 data class OwnSpeechPart (
     var `track`: kotlin.String
-    , 
+    ,
     var `wav`: kotlin.ByteArray
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -31179,48 +31287,48 @@ data class OwnVoice (
      * The API's base, as kept (`https://openrouter.ai/api/v1`).
      */
     var `url`: kotlin.String
-    , 
+    ,
     /**
      * Its host, for the screen's plain words ("goes to openrouter.ai").
      */
     var `host`: kotlin.String
-    , 
+    ,
     /**
      * A key is kept (never shown again).
      */
     var `hasKey`: kotlin.Boolean
-    , 
+    ,
     /**
      * The speaking model (`openai/gpt-4o-mini-tts`).
      */
     var `ttsModel`: kotlin.String
-    , 
+    ,
     /**
      * The voice's name at that provider (`alloy`).
      */
     var `voice`: kotlin.String
-    , 
+    ,
     /**
      * The listening model (`openai/whisper-1`).
      */
     var `sttModel`: kotlin.String
-    , 
+    ,
     /**
      * Her voice is the member's provider.
      */
     var `speak`: kotlin.Boolean
-    , 
+    ,
     /**
      * Her ears are the member's provider.
      */
     var `listen`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -31274,27 +31382,27 @@ data class PathEnrollment (
      * The enrolment's id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The path.
      */
     var `pathId`: kotlin.String
-    , 
+    ,
     /**
      * `active` or `finished` (`dropped` ones are not shown).
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * The steps checked so far.
      */
     var `donePositions`: List<kotlin.UInt>
-    , 
+    ,
     /**
      * RFC 3339.
      */
     var `startedAt`: kotlin.String
-    , 
+    ,
     /**
      * RFC 3339, when the last step was checked; `None` while the path
      * is active. The server writes it when a path finishes (and clears
@@ -31303,13 +31411,13 @@ data class PathEnrollment (
      * path with no finish date names no moment.
      */
     var `finishedAt`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -31354,23 +31462,23 @@ public object FfiConverterTypePathEnrollment: FfiConverterRustBuffer<PathEnrollm
  */
 data class PathStep (
     var `position`: kotlin.UInt
-    , 
+    ,
     var `titleEn`: kotlin.String
-    , 
+    ,
     var `titleFr`: kotlin.String
-    , 
+    ,
     var `bodyEn`: kotlin.String
-    , 
+    ,
     var `bodyFr`: kotlin.String
-    , 
+    ,
     var `exerciseSlug`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -31415,15 +31523,15 @@ public object FfiConverterTypePathStep: FfiConverterRustBuffer<PathStep> {
  */
 data class Paths (
     var `paths`: List<GrowthPath>
-    , 
+    ,
     var `enrollments`: List<PathEnrollment>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -31457,45 +31565,45 @@ public object FfiConverterTypePaths: FfiConverterRustBuffer<Paths> {
  */
 data class Portfolio (
     var `baseCurrency`: kotlin.String
-    , 
+    ,
     /**
      * None when any part has no exchange rate.
      */
     var `total`: kotlin.String?
-    , 
+    ,
     var `holdingsValue`: kotlin.String?
-    , 
+    ,
     var `cash`: kotlin.String?
-    , 
+    ,
     var `paid`: kotlin.String?
-    , 
+    ,
     var `vsPaid`: ValueChange?
-    , 
+    ,
     var `holdings`: List<Holding>
-    , 
+    ,
     /**
      * Symbols with no price, valued at what was paid.
      */
     var `unpriced`: List<kotlin.String>
-    , 
+    ,
     /**
      * Currencies with no rate to the base currency.
      */
     var `unconverted`: List<kotlin.String>
-    , 
+    ,
     var `pricesAt`: kotlin.String?
-    , 
+    ,
     /**
      * None before the first sync.
      */
     var `readAt`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -31555,19 +31663,19 @@ public object FfiConverterTypePortfolio: FfiConverterRustBuffer<Portfolio> {
  */
 data class PostOutcome (
     var `status`: kotlin.String
-    , 
+    ,
     var `postId`: kotlin.String?
-    , 
+    ,
     var `reason`: kotlin.String?
-    , 
+    ,
     var `crisis`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -31609,53 +31717,53 @@ data class PressAsset (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * `logo`, `boilerplate`, `photo`, `fact_sheet`, `other`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * Its title.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * Its text in English.
      */
     var `bodyEn`: kotlin.String
-    , 
+    ,
     /**
      * Its text in French.
      */
     var `bodyFr`: kotlin.String
-    , 
+    ,
     /**
      * Where its file is kept.
      */
     var `storageKey`: kotlin.String?
-    , 
+    ,
     /**
      * Shown in the public newsroom.
      */
     var `newsroomVisible`: kotlin.Boolean
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -31712,18 +31820,18 @@ data class PressAttachment (
      * Its file name (its extension says what it is).
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * Its bytes.
      */
     var `bytes`: kotlin.ByteArray
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -31759,53 +31867,53 @@ data class PressBrief (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * `interview_prep`, `crisis`, `coverage_summary`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * Title in English.
      */
     var `titleEn`: kotlin.String
-    , 
+    ,
     /**
      * Title in French.
      */
     var `titleFr`: kotlin.String
-    , 
+    ,
     /**
      * Text in English.
      */
     var `bodyEn`: kotlin.String
-    , 
+    ,
     /**
      * Text in French.
      */
     var `bodyFr`: kotlin.String
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -31862,33 +31970,33 @@ data class PressCalendarItem (
      * `campaign`, `content`, `release`, `pitch`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * The record's id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * What it says (its title or name, in the member's language).
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * Its first day (`YYYY-MM-DD`).
      */
     var `start`: kotlin.String
-    , 
+    ,
     /**
      * Its last day, for a campaign's span.
      */
     var `end`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -31933,63 +32041,63 @@ data class PressCampaign (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its name.
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * `mixed`, `social`, `search`, `display`, `email`, `press`, `events`, `other`.
      */
     var `channel`: kotlin.String
-    , 
+    ,
     /**
      * `draft`, `active`, `paused`, `done`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * What it is for.
      */
     var `objective`: kotlin.String
-    , 
+    ,
     /**
      * Its budget in Canadian dollars, exact (`1500.50`).
      */
     var `budgetCad`: kotlin.String?
-    , 
+    ,
     /**
      * First day (`YYYY-MM-DD`).
      */
     var `startsOn`: kotlin.String?
-    , 
+    ,
     /**
      * Last day.
      */
     var `endsOn`: kotlin.String?
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -32052,18 +32160,18 @@ data class PressChatLine (
      * `system`, `user` or `assistant`.
      */
     var `role`: kotlin.String
-    , 
+    ,
     /**
      * The words.
      */
     var `content`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -32099,48 +32207,48 @@ data class PressContact (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Their outlet.
      */
     var `outletId`: kotlin.String?
-    , 
+    ,
     /**
      * Their name.
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * What they cover.
      */
     var `beat`: kotlin.String
-    , 
+    ,
     /**
      * Their email.
      */
     var `email`: kotlin.String
-    , 
+    ,
     /**
      * A note.
      */
     var `note`: kotlin.String
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -32194,83 +32302,83 @@ data class PressContent (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its campaign.
      */
     var `campaignId`: kotlin.String?
-    , 
+    ,
     /**
      * `post`, `ad`, `article`, `brief`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * Title in English.
      */
     var `titleEn`: kotlin.String
-    , 
+    ,
     /**
      * Title in French.
      */
     var `titleFr`: kotlin.String
-    , 
+    ,
     /**
      * Body in English.
      */
     var `bodyEn`: kotlin.String
-    , 
+    ,
     /**
      * Body in French.
      */
     var `bodyFr`: kotlin.String
-    , 
+    ,
     /**
      * Where it goes.
      */
     var `channel`: kotlin.String
-    , 
+    ,
     /**
      * `draft`, `scheduled`, `published`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * When it is meant to go out (intent).
      */
     var `scheduledFor`: kotlin.String?
-    , 
+    ,
     /**
      * Where a human says it went out.
      */
     var `publishedUrl`: kotlin.String
-    , 
+    ,
     /**
      * When a human marked it published.
      */
     var `publishedAt`: kotlin.String?
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -32345,33 +32453,33 @@ data class PressDeskCounts (
      * Campaigns now `active`.
      */
     var `activeCampaigns`: kotlin.UInt
-    , 
+    ,
     /**
      * Content and releases scheduled within the next seven days.
      */
     var `scheduledThisWeek`: kotlin.UInt
-    , 
+    ,
     /**
      * Mentions published in the last 30 days.
      */
     var `coverageLast30Days`: kotlin.UInt
-    , 
+    ,
     /**
      * Pitches sent and waiting on an outcome.
      */
     var `pitchesWaiting`: kotlin.UInt
-    , 
+    ,
     /**
      * AI-answer prompts whose last check found the organization cited.
      */
     var `promptsCited`: kotlin.UInt
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -32416,38 +32524,38 @@ data class PressDeskRun (
      * `feeds`, `prompts`, `daily`, `manual`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * `ok`, `partial`, `failed`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * Feeds read.
      */
     var `feedsPolled`: kotlin.Long
-    , 
+    ,
     /**
      * Coverage added.
      */
     var `itemsAdded`: kotlin.Long
-    , 
+    ,
     /**
      * Prompts checked.
      */
     var `promptsChecked`: kotlin.Long
-    , 
+    ,
     /**
      * When.
      */
     var `createdAt`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -32495,18 +32603,18 @@ data class PressDoor (
      * Signed in, in no organization yet.
      */
     var `needsOrganization`: kotlin.Boolean
-    , 
+    ,
     /**
      * The organizations they belong to.
      */
     var `memberships`: List<PressMembership>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -32542,28 +32650,28 @@ data class PressDraft (
      * Title (or headline) in English.
      */
     var `titleEn`: kotlin.String
-    , 
+    ,
     /**
      * Title in French.
      */
     var `titleFr`: kotlin.String
-    , 
+    ,
     /**
      * Text in English.
      */
     var `bodyEn`: kotlin.String
-    , 
+    ,
     /**
      * Text in French.
      */
     var `bodyFr`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -32605,43 +32713,43 @@ data class PressFeed (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its public address.
      */
     var `url`: kotlin.String
-    , 
+    ,
     /**
      * What to call it.
      */
     var `label`: kotlin.String
-    , 
+    ,
     /**
      * When the sweep last read it.
      */
     var `lastSyncedAt`: kotlin.String?
-    , 
+    ,
     /**
      * How many items it had then.
      */
     var `lastItemCount`: kotlin.Long?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -32692,58 +32800,58 @@ data class PressGeoPrompt (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * What a person would ask.
      */
     var `prompt`: kotlin.String
-    , 
+    ,
     /**
      * `chatgpt`, `perplexity`, `gemini`, `copilot`, `other`.
      */
     var `engine`: kotlin.String
-    , 
+    ,
     /**
      * `unchecked`, `cited`, `mentioned`, `absent`.
      */
     var `result`: kotlin.String
-    , 
+    ,
     /**
      * The note on the last check.
      */
     var `note`: kotlin.String
-    , 
+    ,
     /**
      * `manual` or `auto`.
      */
     var `noteSource`: kotlin.String
-    , 
+    ,
     /**
      * When it was last checked.
      */
     var `checkedAt`: kotlin.String?
-    , 
+    ,
     /**
      * `manual` or `auto`.
      */
     var `checkedVia`: kotlin.String
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -32803,28 +32911,28 @@ data class PressInvitation (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The address invited.
      */
     var `email`: kotlin.String
-    , 
+    ,
     /**
      * `admin` or `member`.
      */
     var `role`: kotlin.String
-    , 
+    ,
     /**
      * When it was sent.
      */
     var `createdAt`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -32866,48 +32974,48 @@ data class PressKeyword (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The words searched.
      */
     var `keyword`: kotlin.String
-    , 
+    ,
     /**
      * The page meant to rank, if any.
      */
     var `targetUrl`: kotlin.String
-    , 
+    ,
     /**
      * Its rank at the last check (1 to 100).
      */
     var `position`: kotlin.UByte?
-    , 
+    ,
     /**
      * Its rank at the check before.
      */
     var `previousPosition`: kotlin.UByte?
-    , 
+    ,
     /**
      * When a human last checked it.
      */
     var `checkedAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -32961,28 +33069,28 @@ data class PressLinkMeta (
      * Its headline.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * Where it appeared.
      */
     var `source`: kotlin.String
-    , 
+    ,
     /**
      * When it was published, if it says.
      */
     var `publishedAt`: kotlin.String?
-    , 
+    ,
     /**
      * Its address, unwrapped.
      */
     var `url`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -33024,38 +33132,38 @@ data class PressList (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its name.
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * What it is for.
      */
     var `note`: kotlin.String
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -33103,33 +33211,33 @@ data class PressListMember (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The list.
      */
     var `listId`: kotlin.String
-    , 
+    ,
     /**
      * The contact.
      */
     var `contactId`: kotlin.String
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -33174,43 +33282,43 @@ data class PressMembership (
      * The organization's id.
      */
     var `organizationId`: kotlin.String
-    , 
+    ,
     /**
      * Its name.
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * Its address-safe name.
      */
     var `slug`: kotlin.String
-    , 
+    ,
     /**
      * `owner`, `admin` or `member`.
      */
     var `role`: kotlin.String
-    , 
+    ,
     /**
      * Whether this member manages the team.
      */
     var `manages`: kotlin.Boolean
-    , 
+    ,
     /**
      * Whether the organization is closed, waiting for its purge day.
      */
     var `closing`: kotlin.Boolean
-    , 
+    ,
     /**
      * After when the server purges it unless an owner takes the closing back.
      */
     var `purgeAfter`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -33261,63 +33369,63 @@ data class PressMention (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its outlet.
      */
     var `outletId`: kotlin.String?
-    , 
+    ,
     /**
      * Its campaign.
      */
     var `campaignId`: kotlin.String?
-    , 
+    ,
     /**
      * Where it appeared.
      */
     var `source`: kotlin.String
-    , 
+    ,
     /**
      * Its headline.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * Its address, unwrapped.
      */
     var `url`: kotlin.String
-    , 
+    ,
     /**
      * The human's mark: `positive`, `neutral`, `negative`.
      */
     var `sentiment`: kotlin.String
-    , 
+    ,
     /**
      * The machine's suggestion, never blended.
      */
     var `sentimentAuto`: kotlin.String?
-    , 
+    ,
     /**
      * When it was published.
      */
     var `publishedAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -33380,53 +33488,53 @@ data class PressOutlet (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its name.
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * `print`, `broadcast`, `online`, `podcast`, `newsletter`, `other`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * `national`, `regional`, `local`.
      */
     var `market`: kotlin.String
-    , 
+    ,
     /**
      * `en`, `fr`, `bilingual`.
      */
     var `language`: kotlin.String
-    , 
+    ,
     /**
      * Its website.
      */
     var `website`: kotlin.String
-    , 
+    ,
     /**
      * A note.
      */
     var `note`: kotlin.String
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -33484,28 +33592,28 @@ data class PressOwnModel (
      * The `OpenAI`-style base address.
      */
     var `url`: kotlin.String
-    , 
+    ,
     /**
      * The model's name there.
      */
     var `model`: kotlin.String
-    , 
+    ,
     /**
      * Whether a key is kept for it.
      */
     var `hasKey`: kotlin.Boolean
-    , 
+    ,
     /**
      * A cloud provider: what the member types goes to it, under its terms.
      */
     var `cloud`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -33547,33 +33655,33 @@ data class PressPaigeAction (
      * What she did (`add_mention`, `draft_pitch`, …).
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * What it says, as she said it.
      */
     var `detail`: kotlin.String
-    , 
+    ,
     /**
      * Whether it went through.
      */
     var `ok`: kotlin.Boolean
-    , 
+    ,
     /**
      * The record she made, if any.
      */
     var `refId`: kotlin.String?
-    , 
+    ,
     /**
      * Undone since.
      */
     var `undone`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -33618,33 +33726,33 @@ data class PressPaigeMessage (
      * `user` or `assistant`.
      */
     var `role`: kotlin.String
-    , 
+    ,
     /**
      * The words.
      */
     var `content`: kotlin.String
-    , 
+    ,
     /**
      * When (RFC 3339), if known.
      */
     var `at`: kotlin.String?
-    , 
+    ,
     /**
      * The server's id for an assistant turn (for its undo).
      */
     var `messageId`: kotlin.String?
-    , 
+    ,
     /**
      * What she did on the desk in this turn.
      */
     var `action`: PressPaigeAction?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -33690,43 +33798,43 @@ data class PressPaigeReply (
      * was sent or kept).
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * The conversation it went into (none for a crisis turn).
      */
     var `threadId`: kotlin.String?
-    , 
+    ,
     /**
      * Paige's words (the fixed reply for a crisis turn).
      */
     var `reply`: kotlin.String
-    , 
+    ,
     /**
      * The crisis is about someone else (911 first).
      */
     var `others`: kotlin.Boolean
-    , 
+    ,
     /**
      * What she did on the desk, if anything.
      */
     var `action`: PressPaigeAction?
-    , 
+    ,
     /**
      * The desk records her answer stood on, as titled.
      */
     var `sources`: List<kotlin.String>
-    , 
+    ,
     /**
      * Next things to ask, as she offers them (not kept).
      */
     var `suggests`: List<kotlin.String>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -33777,28 +33885,28 @@ data class PressPaigeThread (
      * Its id (`local-…` for one kept on this device only).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its first words, as a title.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * When it last changed (RFC 3339).
      */
     var `updatedAt`: kotlin.String?
-    , 
+    ,
     /**
      * Kept on this device only (a `device` or `own` conversation).
      */
     var `local`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -33841,28 +33949,28 @@ data class PressPaigeTurn (
      * fixed reply; run nothing).
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * The crisis is about someone else.
      */
     var `others`: kotlin.Boolean
-    , 
+    ,
     /**
      * The fixed reply for a crisis turn.
      */
     var `crisisReply`: kotlin.String?
-    , 
+    ,
     /**
      * What the model reads.
      */
     var `lines`: List<PressChatLine>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -33904,78 +34012,78 @@ data class PressPitch (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Who it is for.
      */
     var `contactId`: kotlin.String?
-    , 
+    ,
     /**
      * Their outlet.
      */
     var `outletId`: kotlin.String?
-    , 
+    ,
     /**
      * Its campaign.
      */
     var `campaignId`: kotlin.String?
-    , 
+    ,
     /**
      * Subject in English.
      */
     var `subjectEn`: kotlin.String
-    , 
+    ,
     /**
      * Subject in French.
      */
     var `subjectFr`: kotlin.String
-    , 
+    ,
     /**
      * Body in English.
      */
     var `bodyEn`: kotlin.String
-    , 
+    ,
     /**
      * Body in French.
      */
     var `bodyFr`: kotlin.String
-    , 
+    ,
     /**
      * `drafted`, `sent`, `replied`, `coverage`, `declined`, `none`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * When a human said they sent it.
      */
     var `sentAt`: kotlin.String?
-    , 
+    ,
     /**
      * What came of it.
      */
     var `outcomeNote`: kotlin.String
-    , 
+    ,
     /**
      * When to follow up (`YYYY-MM-DD`).
      */
     var `followUpOn`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -34047,78 +34155,78 @@ data class PressRelease (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its campaign.
      */
     var `campaignId`: kotlin.String?
-    , 
+    ,
     /**
      * Its newsroom address, unique per organization.
      */
     var `slug`: kotlin.String
-    , 
+    ,
     /**
      * Headline in English.
      */
     var `titleEn`: kotlin.String
-    , 
+    ,
     /**
      * Headline in French.
      */
     var `titleFr`: kotlin.String
-    , 
+    ,
     /**
      * Body in English.
      */
     var `bodyEn`: kotlin.String
-    , 
+    ,
     /**
      * Body in French.
      */
     var `bodyFr`: kotlin.String
-    , 
+    ,
     /**
      * `draft`, `scheduled`, `newsroom`.
      */
     var `state`: kotlin.String
-    , 
+    ,
     /**
      * When it is meant to go out (intent).
      */
     var `scheduledFor`: kotlin.String?
-    , 
+    ,
     /**
      * When a human published it to the newsroom.
      */
     var `publishedAt`: kotlin.String?
-    , 
+    ,
     /**
      * `internal` or `published`.
      */
     var `newsroomState`: kotlin.String
-    , 
+    ,
     /**
      * When it was made.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -34190,118 +34298,118 @@ data class PressReport (
      * The month, `YYYY-MM`.
      */
     var `month`: kotlin.String
-    , 
+    ,
     /**
      * Months with any desk data, and the current one, newest first.
      */
     var `months`: List<kotlin.String>
-    , 
+    ,
     /**
      * Coverage in the month.
      */
     var `coverage`: kotlin.UInt
-    , 
+    ,
     /**
      * Of which positive, neutral, negative (the human's mark).
      */
     var `positive`: kotlin.UInt
-    , 
+    ,
     /**
      * Neutral.
      */
     var `neutral`: kotlin.UInt
-    , 
+    ,
     /**
      * Negative.
      */
     var `negative`: kotlin.UInt
-    , 
+    ,
     /**
      * Up to three outlets with the most coverage.
      */
     var `topOutlets`: List<PressReportOutlet>
-    , 
+    ,
     /**
      * Content marked published in the month.
      */
     var `contentPublished`: kotlin.UInt
-    , 
+    ,
     /**
      * Campaigns now `draft`, `active`, `paused`, `done` (point in time).
      */
     var `campaignsDraft`: kotlin.UInt
-    , 
+    ,
     /**
      * Active.
      */
     var `campaignsActive`: kotlin.UInt
-    , 
+    ,
     /**
      * Paused.
      */
     var `campaignsPaused`: kotlin.UInt
-    , 
+    ,
     /**
      * Done.
      */
     var `campaignsDone`: kotlin.UInt
-    , 
+    ,
     /**
      * Keywords checked in the month.
      */
     var `keywordsChecked`: kotlin.UInt
-    , 
+    ,
     /**
      * Of which ranking better than before (a smaller number), worse, the same.
      */
     var `keywordsUp`: kotlin.UInt
-    , 
+    ,
     /**
      * Worse.
      */
     var `keywordsDown`: kotlin.UInt
-    , 
+    ,
     /**
      * The same, or first checked.
      */
     var `keywordsFlat`: kotlin.UInt
-    , 
+    ,
     /**
      * AI-answer prompts checked in the month.
      */
     var `promptsChecked`: kotlin.UInt
-    , 
+    ,
     /**
      * Cited, mentioned, absent.
      */
     var `promptsCited`: kotlin.UInt
-    , 
+    ,
     /**
      * Mentioned.
      */
     var `promptsMentioned`: kotlin.UInt
-    , 
+    ,
     /**
      * Absent.
      */
     var `promptsAbsent`: kotlin.UInt
-    , 
+    ,
     /**
      * Of the checks, by the sweep and by a person.
      */
     var `promptsAuto`: kotlin.UInt
-    , 
+    ,
     /**
      * By a person.
      */
     var `promptsManual`: kotlin.UInt
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -34397,18 +34505,18 @@ data class PressReportOutlet (
      * As shown (the outlet's name, or where it appeared).
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * Items.
      */
     var `count`: kotlin.UInt
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -34444,43 +34552,43 @@ data class PressSuggestion (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * What it would make: `media_list`, `brief`, `prompt`, `memory`, …
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * What it says, in English.
      */
     var `titleEn`: kotlin.String
-    , 
+    ,
     /**
      * What it says, in French.
      */
     var `titleFr`: kotlin.String
-    , 
+    ,
     /**
      * What accepting it would write, as JSON text.
      */
     var `payload`: kotlin.String
-    , 
+    ,
     /**
      * Who proposed it: `model`, `cron` or `rule`.
      */
     var `source`: kotlin.String
-    , 
+    ,
     /**
      * When.
      */
     var `createdAt`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -34531,28 +34639,28 @@ data class PressTeamMember (
      * Their auth user id.
      */
     var `userId`: kotlin.String
-    , 
+    ,
     /**
      * Their sign-in email.
      */
     var `email`: kotlin.String
-    , 
+    ,
     /**
      * `owner`, `admin` or `member`.
      */
     var `role`: kotlin.String
-    , 
+    ,
     /**
      * When they joined.
      */
     var `joinedAt`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -34593,43 +34701,43 @@ public object FfiConverterTypePressTeamMember: FfiConverterRustBuffer<PressTeamM
  */
 data class PrivateMomentView (
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * `checkin_today`: the check-in is done.
      */
     var `checkinDone`: kotlin.Boolean
-    , 
+    ,
     /**
      * `week_ago`: 7, 30 or 365.
      */
     var `daysAgo`: kotlin.Long
-    , 
+    ,
     /**
      * `week_ago`/`milestone_share`: the day, `YYYY-MM-DD`.
      */
     var `day`: kotlin.String?
-    , 
+    ,
     /**
      * `milestone_share`: the vault milestone's id.
      */
     var `milestoneId`: kotlin.String?
-    , 
+    ,
     /**
      * `milestone_share`/`mira_line`: the words.
      */
     var `text`: kotlin.String?
-    , 
+    ,
     /**
      * `habits`: the unticked kindnesses.
      */
     var `habits`: List<HabitItem>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -34677,30 +34785,30 @@ public object FfiConverterTypePrivateMomentView: FfiConverterRustBuffer<PrivateM
  */
 data class ProviderNote (
     var `days`: kotlin.UInt
-    , 
+    ,
     var `checkins`: kotlin.UInt
-    , 
+    ,
     var `moodAvgTenths`: kotlin.UInt?
-    , 
+    ,
     var `energyAvgTenths`: kotlin.UInt?
-    , 
+    ,
     var `guideLines`: List<kotlin.String>
-    , 
+    ,
     var `notes`: List<NoteLine>
-    , 
+    ,
     var `habits`: List<HabitKeep>
-    , 
+    ,
     /**
      * Everything on Your record, by kind.
      */
     var `record`: List<RecordLine>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -34751,18 +34859,18 @@ public object FfiConverterTypeProviderNote: FfiConverterRustBuffer<ProviderNote>
  */
 data class RankedPost (
     var `post`: CommunityPost
-    , 
+    ,
     /**
      * The first overlapping topic — "Because you follow sleep".
      */
     var `reason`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -34798,48 +34906,53 @@ data class RecordItem (
      * The device's id, kept by the server.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * One of the record kinds (`KINDS` in `dutiva-core`).
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * Its name.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * The member's note, if any.
      */
     var `note`: kotlin.String?
-    , 
+    ,
     /**
      * `YYYY-MM-DD`, if given.
      */
     var `occurredOn`: kotlin.String?
-    , 
+    ,
     /**
      * Mira may read it.
      */
     var `miraShared`: kotlin.Boolean
-    , 
+    ,
     /**
      * RFC 3339.
      */
     var `createdAt`: kotlin.String
-    , 
+    ,
     /**
      * Saved here; the server does not have this version yet.
      */
     var `pendingSync`: kotlin.Boolean
-    
+    ,
+    /**
+     * The server's durable refusal code for this version, when one exists.
+     */
+    var `syncError`: kotlin.String?
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -34857,6 +34970,7 @@ public object FfiConverterTypeRecordItem: FfiConverterRustBuffer<RecordItem> {
             FfiConverterBoolean.read(buf),
             FfiConverterString.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
         )
     }
 
@@ -34868,7 +34982,8 @@ public object FfiConverterTypeRecordItem: FfiConverterRustBuffer<RecordItem> {
             FfiConverterOptionalString.allocationSize(value.`occurredOn`) +
             FfiConverterBoolean.allocationSize(value.`miraShared`) +
             FfiConverterString.allocationSize(value.`createdAt`) +
-            FfiConverterBoolean.allocationSize(value.`pendingSync`)
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
     )
 
     override fun write(value: RecordItem, buf: ByteBuffer) {
@@ -34880,6 +34995,7 @@ public object FfiConverterTypeRecordItem: FfiConverterRustBuffer<RecordItem> {
             FfiConverterBoolean.write(value.`miraShared`, buf)
             FfiConverterString.write(value.`createdAt`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
     }
 }
 
@@ -34893,28 +35009,28 @@ data class RecordLine (
      * `condition`, `medication`, `provider`, `treatment` or `event`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * Its name.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * `YYYY-MM-DD`, if given.
      */
     var `occurredOn`: kotlin.String?
-    , 
+    ,
     /**
      * The member's note, if any.
      */
     var `note`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -34956,33 +35072,33 @@ data class RecordTrade (
      * The price they got; the price asked when none.
      */
     var `price`: kotlin.String?
-    , 
+    ,
     /**
      * Their reason, for a trade outside the plan.
      */
     var `reason`: kotlin.String?
-    , 
+    ,
     /**
      * What they expect to happen (optional).
      */
     var `expected`: kotlin.String?
-    , 
+    ,
     /**
      * Their reason for going past a rule they set.
      */
     var `glassReason`: kotlin.String?
-    , 
+    ,
     /**
      * The rules that reason is for (the outcome's `needs`).
      */
     var `glass`: List<kotlin.String>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -35024,30 +35140,30 @@ public object FfiConverterTypeRecordTrade: FfiConverterRustBuffer<RecordTrade> {
  */
 data class Recurring (
     var `id`: kotlin.String
-    , 
+    ,
     var `accountId`: kotlin.String
-    , 
+    ,
     var `accountName`: kotlin.String
-    , 
+    ,
     var `amount`: kotlin.String
-    , 
+    ,
     var `currency`: kotlin.String
-    , 
+    ,
     /**
      * `weekly` or `monthly`.
      */
     var `cadence`: kotlin.String
-    , 
+    ,
     var `nextRunOn`: kotlin.String
-    , 
+    ,
     var `enabled`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -35101,39 +35217,39 @@ data class RecurringInput (
      * The one to change; none to add one.
      */
     var `id`: kotlin.String?
-    , 
+    ,
     /**
      * An active account.
      */
     var `accountId`: kotlin.String
-    , 
+    ,
     /**
      * In the account's currency.
      */
     var `amount`: kotlin.String
-    , 
+    ,
     /**
      * `weekly` or `monthly`.
      */
     var `cadence`: kotlin.String
-    , 
+    ,
     /**
      * The first (or next) day, `YYYY-MM-DD`; unchanged when none, today
      * for a new one. Its day of the month anchors the schedule.
      */
     var `nextRunOn`: kotlin.String?
-    , 
+    ,
     /**
      * Paused when false.
      */
     var `enabled`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -35178,21 +35294,21 @@ public object FfiConverterTypeRecurringInput: FfiConverterRustBuffer<RecurringIn
  */
 data class RehearsalDrop (
     var `level`: kotlin.UInt
-    , 
+    ,
     var `loss`: kotlin.String
-    , 
+    ,
     var `after`: kotlin.String
-    , 
+    ,
     var `months`: kotlin.String?
-    , 
+    ,
     var `answer`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -35237,28 +35353,28 @@ data class RejectedRowWrite (
      * Outbox order; also the dismissal key.
      */
     var `seq`: kotlin.Long
-    , 
+    ,
     /**
      * Server table.
      */
     var `table`: kotlin.String
-    , 
+    ,
     /**
      * Stable row id.
      */
     var `rowId`: kotlin.String
-    , 
+    ,
     /**
      * Stable server refusal code.
      */
     var `error`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -35299,21 +35415,21 @@ public object FfiConverterTypeRejectedRowWrite: FfiConverterRustBuffer<RejectedR
  */
 data class ReminderPrefs (
     var `checkin`: kotlin.Boolean
-    , 
+    ,
     var `habits`: kotlin.Boolean
-    , 
+    ,
     var `timeLocal`: kotlin.String
-    , 
+    ,
     var `days`: kotlin.UByte
-    , 
+    ,
     var `quietUntil`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -35355,18 +35471,18 @@ public object FfiConverterTypeReminderPrefs: FfiConverterRustBuffer<ReminderPref
  */
 data class ReviewAnswer (
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * `held`, `failed` or `unclear`.
      */
     var `result`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -35399,39 +35515,39 @@ public object FfiConverterTypeReviewAnswer: FfiConverterRustBuffer<ReviewAnswer>
  */
 data class ReviewAppraisal (
     var `sourceKey`: kotlin.String
-    , 
+    ,
     var `sourceTitle`: kotlin.String
-    , 
+    ,
     var `sourceUrl`: kotlin.String?
-    , 
+    ,
     var `license`: kotlin.String?
-    , 
+    ,
     var `sourceType`: kotlin.String
-    , 
+    ,
     var `published`: BiText
-    , 
+    ,
     var `jurisdiction`: BiText
-    , 
+    ,
     var `strengths`: BiText
-    , 
+    ,
     var `limits`: BiText
-    , 
+    ,
     var `notFor`: BiText
-    , 
+    ,
     var `approved`: kotlin.Boolean
-    , 
+    ,
     var `evidence`: List<ReviewEvidence>
-    , 
+    ,
     var `flags`: List<kotlin.String>
-    , 
+    ,
     var `reviewNote`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -35500,15 +35616,15 @@ public object FfiConverterTypeReviewAppraisal: FfiConverterRustBuffer<ReviewAppr
  */
 data class ReviewDesk (
     var `appraisals`: List<ReviewAppraisal>
-    , 
+    ,
     var `topics`: List<ReviewTopic>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -35541,17 +35657,17 @@ public object FfiConverterTypeReviewDesk: FfiConverterRustBuffer<ReviewDesk> {
  */
 data class ReviewEvidence (
     var `quote`: kotlin.String
-    , 
+    ,
     var `line`: kotlin.UInt?
-    , 
+    ,
     var `supports`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -35587,19 +35703,19 @@ public object FfiConverterTypeReviewEvidence: FfiConverterRustBuffer<ReviewEvide
  */
 data class ReviewSource (
     var `key`: kotlin.String
-    , 
+    ,
     var `title`: kotlin.String
-    , 
+    ,
     var `license`: kotlin.String?
-    , 
+    ,
     var `approved`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -35638,35 +35754,35 @@ public object FfiConverterTypeReviewSource: FfiConverterRustBuffer<ReviewSource>
  */
 data class ReviewTopic (
     var `slug`: kotlin.String
-    , 
+    ,
     var `area`: kotlin.String
-    , 
+    ,
     var `title`: BiText
-    , 
+    ,
     var `summary`: BiText
-    , 
+    ,
     var `body`: BiText
-    , 
+    ,
     var `sureness`: BiText
-    , 
+    ,
     var `differences`: BiText?
-    , 
+    ,
     var `published`: kotlin.Boolean
-    , 
+    ,
     var `evidence`: List<ReviewEvidence>
-    , 
+    ,
     var `flags`: List<kotlin.String>
-    , 
+    ,
     var `reviewNote`: kotlin.String?
-    , 
+    ,
     var `sources`: List<ReviewSource>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -35729,29 +35845,29 @@ public object FfiConverterTypeReviewTopic: FfiConverterRustBuffer<ReviewTopic> {
  */
 data class RiskRead (
     var `tolerancePct`: kotlin.String?
-    , 
+    ,
     var `capacityPct`: kotlin.String
-    , 
+    ,
     var `capacityScore`: kotlin.UInt
-    , 
+    ,
     var `factors`: List<CapacityFactor>
-    , 
+    ,
     var `bindingPct`: kotlin.String?
-    , 
+    ,
     var `profile`: kotlin.String?
-    , 
+    ,
     var `needPct`: kotlin.String?
-    , 
+    ,
     var `profileReturnPct`: kotlin.String?
-    , 
+    ,
     var `mismatches`: List<kotlin.String>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -35809,38 +35925,38 @@ data class RuleCondition (
      * doesn't fire again).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * One of `RULE_METRICS`.
      */
     var `metric`: kotlin.String
-    , 
+    ,
     /**
      * `lt` (below), `gt` (above) or `between`.
      */
     var `op`: kotlin.String
-    , 
+    ,
     /**
      * The threshold, as a plain number (`5.5`, `-3`).
      */
     var `value`: kotlin.String
-    , 
+    ,
     /**
      * The other end, for `between`.
      */
     var `value2`: kotlin.String?
-    , 
+    ,
     /**
      * What the alert says when it fires.
      */
     var `title`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -35888,38 +36004,38 @@ data class RuleConditionInput (
      * The condition being changed; `None` for a new one.
      */
     var `id`: kotlin.String?
-    , 
+    ,
     /**
      * One of `RULE_METRICS`.
      */
     var `metric`: kotlin.String
-    , 
+    ,
     /**
      * `lt`, `gt` or `between`.
      */
     var `op`: kotlin.String
-    , 
+    ,
     /**
      * The threshold, as typed (`5,5` reads as 5.5).
      */
     var `value`: kotlin.String
-    , 
+    ,
     /**
      * The other end, for `between`.
      */
     var `value2`: kotlin.String?
-    , 
+    ,
     /**
      * What the alert says when it fires.
      */
     var `title`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -35967,43 +36083,43 @@ data class RuleInput (
      * The rule being changed; `None` for a new one.
      */
     var `id`: kotlin.String?
-    , 
+    ,
     /**
      * The holder's name for it.
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * `manual`, `daily`, `weekly` or `monthly`.
      */
     var `cadence`: kotlin.String
-    , 
+    ,
     /**
      * Whether it runs.
      */
     var `enabled`: kotlin.Boolean
-    , 
+    ,
     /**
      * Everything held and watched.
      */
     var `watchlist`: kotlin.Boolean
-    , 
+    ,
     /**
      * Tickers it watches by name.
      */
     var `symbols`: List<kotlin.String>
-    , 
+    ,
     /**
      * Its conditions, one to six.
      */
     var `conditions`: List<RuleConditionInput>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -36051,29 +36167,29 @@ public object FfiConverterTypeRuleInput: FfiConverterRustBuffer<RuleInput> {
  */
 data class RulesPack (
     var `version`: kotlin.String
-    , 
+    ,
     var `retrieved`: kotlin.String
-    , 
+    ,
     var `tfsaLimit`: kotlin.String
-    , 
+    ,
     var `rrspPct`: kotlin.String
-    , 
+    ,
     var `rrspLimit`: kotlin.String
-    , 
+    ,
     var `rrspDeadline`: kotlin.String
-    , 
+    ,
     var `fhsaAnnual`: kotlin.String
-    , 
+    ,
     var `fhsaLifetime`: kotlin.String
-    , 
+    ,
     var `foreignThreshold`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -36127,23 +36243,23 @@ public object FfiConverterTypeRulesPack: FfiConverterRustBuffer<RulesPack> {
  */
 data class ScanTopic (
     var `id`: kotlin.String
-    , 
+    ,
     var `theme`: kotlin.String
-    , 
+    ,
     var `direction`: kotlin.String
-    , 
+    ,
     var `symbols`: List<kotlin.String>
-    , 
+    ,
     var `note`: kotlin.String?
-    , 
+    ,
     var `lastReviewedAt`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -36188,17 +36304,17 @@ public object FfiConverterTypeScanTopic: FfiConverterRustBuffer<ScanTopic> {
  */
 data class Scenario (
     var `id`: kotlin.String
-    , 
+    ,
     var `name`: kotlin.String
-    , 
+    ,
     var `shocks`: List<StressShock>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -36237,33 +36353,33 @@ data class SentinelAddressProof (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The asset whose challenge answered.
      */
     var `assetId`: kotlin.String
-    , 
+    ,
     /**
      * The address that answered (`203.0.113.7`).
      */
     var `address`: kotlin.String
-    , 
+    ,
     /**
      * When.
      */
     var `provenAt`: kotlin.String?
-    , 
+    ,
     /**
      * When it lapses (30 days on).
      */
     var `expiresAt`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -36308,98 +36424,98 @@ data class SentinelAsset (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * `domain`, `host`, `service`, `repo`, `cloud_project`, `deploy`, `device`, `account`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * Its canonical identifier (`maple.ca`, `https://app.maple.ca`): fixed once written.
      */
     var `identifier`: kotlin.String
-    , 
+    ,
     /**
      * The server's: `unverified`, `pending`, `verified`.
      */
     var `verification`: kotlin.String
-    , 
+    ,
     /**
      * The server's: `dns_txt` or `file_challenge`, once verified.
      */
     var `verificationMethod`: kotlin.String?
-    , 
+    ,
     /**
      * The server's: when it was verified.
      */
     var `verifiedAt`: kotlin.String?
-    , 
+    ,
     /**
      * `standard`, `high`, `crown_jewel`.
      */
     var `criticality`: kotlin.String
-    , 
+    ,
     /**
      * The declared stack.
      */
     var `stack`: List<SentinelStackItem>
-    , 
+    ,
     /**
      * The probe policy's tier: 0, 1 or 2.
      */
     var `probeMaxTier`: kotlin.UInt
-    , 
+    ,
     /**
      * The probe policy's ports (tier 2 connects to these only).
      */
     var `probePorts`: List<kotlin.UInt>
-    , 
+    ,
     /**
      * Declared not publicly reachable: never probed.
      */
     var `internal`: kotlin.Boolean
-    , 
+    ,
     /**
      * Its tags.
      */
     var `tags`: List<kotlin.String>
-    , 
+    ,
     /**
      * A note.
      */
     var `note`: kotlin.String
-    , 
+    ,
     /**
      * `manual` or `import`.
      */
     var `source`: kotlin.String
-    , 
+    ,
     /**
      * When it was archived, if it was.
      */
     var `archivedAt`: kotlin.String?
-    , 
+    ,
     /**
      * When it was registered.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -36483,18 +36599,18 @@ data class SentinelAttachment (
      * Its file name (its extension says what it is).
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * Its bytes.
      */
     var `bytes`: kotlin.ByteArray
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -36530,53 +36646,53 @@ data class SentinelAttestation (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The asset it is about, if any.
      */
     var `assetId`: kotlin.String?
-    , 
+    ,
     /**
      * What it is about otherwise (`Google Workspace`).
      */
     var `subject`: kotlin.String
-    , 
+    ,
     /**
      * `mfa`, `patch_current`, `disk_encrypted`, `screen_lock`, `firewall`, `backup_tested`, `review_done`, `training_done`.
      */
     var `claim`: kotlin.String
-    , 
+    ,
     /**
      * Until when it holds (at most 90 days on).
      */
     var `attestedUntil`: kotlin.String?
-    , 
+    ,
     /**
      * A note.
      */
     var `note`: kotlin.String
-    , 
+    ,
     /**
      * When it was written.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -36633,39 +36749,39 @@ data class SentinelChallenge (
      * The challenge's id.
      */
     var `verificationId`: kotlin.String
-    , 
+    ,
     /**
      * The token.
      */
     var `token`: kotlin.String
-    , 
+    ,
     /**
      * For `dns_txt`: the TXT record's name (`_sentinel-verify.maple.ca`).
      */
     var `recordName`: kotlin.String?
-    , 
+    ,
     /**
      * For `dns_txt`: its value (`sentinel-verification=<token>`).
      */
     var `recordValue`: kotlin.String?
-    , 
+    ,
     /**
      * For `file_challenge`: where to serve the token
      * (`/.well-known/sentinel-verify.txt`).
      */
     var `filePath`: kotlin.String?
-    , 
+    ,
     /**
      * When it lapses (48 hours on).
      */
     var `expiresAt`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -36713,18 +36829,18 @@ data class SentinelChatLine (
      * `system`, `user` or `assistant`.
      */
     var `role`: kotlin.String
-    , 
+    ,
     /**
      * The words.
      */
     var `content`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -36760,73 +36876,73 @@ data class SentinelCheck (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * `dns_record`, `tls_cert`, `http_surface`, `port_surface`, `vuln_match`, `hygiene`, `attestation_due`: fixed once written.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * What it is called.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * What it looks at.
      */
     var `scope`: SentinelScope
-    , 
+    ,
     /**
      * Its thresholds.
      */
     var `params`: SentinelCheckParams
-    , 
+    ,
     /**
      * A floor its misses never rank below, if any.
      */
     var `severity`: kotlin.String?
-    , 
+    ,
     /**
      * Whether the sweep runs it.
      */
     var `enabled`: kotlin.Boolean
-    , 
+    ,
     /**
      * `manual`, `daily`, `weekly`.
      */
     var `cadence`: kotlin.String
-    , 
+    ,
     /**
      * Where it came from: `tpl:*`, `ai-draft` or empty.
      */
     var `template`: kotlin.String
-    , 
+    ,
     /**
      * The server's: when it last ran.
      */
     var `lastEvaluatedAt`: kotlin.String?
-    , 
+    ,
     /**
      * When it was written.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -36899,83 +37015,83 @@ data class SentinelCheckParams (
      * `firewall`.
      */
     var `assert`: kotlin.String
-    , 
+    ,
     /**
      * `dns_record` with `expected_mx` or `expected_ns`: the expected hosts.
      */
     var `expected`: List<kotlin.String>
-    , 
+    ,
     /**
      * `tls_cert`: warn this many days before expiry (default 30).
      */
     var `daysToExpiry`: kotlin.UInt?
-    , 
+    ,
     /**
      * `tls_cert`: a change of issuer is a finding.
      */
     var `issuerChanged`: kotlin.Boolean
-    , 
+    ,
     /**
      * `http_surface`: the headers that must be sent.
      */
     var `requireHeaders`: List<kotlin.String>
-    , 
+    ,
     /**
      * `http_surface`: plain HTTP must redirect to HTTPS.
      */
     var `httpsRedirect`: kotlin.Boolean
-    , 
+    ,
     /**
      * `http_surface`: the server must not name its software.
      */
     var `noServerLeak`: kotlin.Boolean
-    , 
+    ,
     /**
      * `http_surface`: paths that must not answer (`/.env`, `/.git/HEAD`).
      */
     var `forbiddenPaths`: List<kotlin.String>
-    , 
+    ,
     /**
      * `port_surface`: the ports meant to answer.
      */
     var `allowedPorts`: List<kotlin.UInt>
-    , 
+    ,
     /**
      * `vuln_match`: the least severity that files (default `medium`).
      */
     var `minSeverity`: kotlin.String
-    , 
+    ,
     /**
      * `vuln_match`: only actively exploited vulnerabilities (KEV).
      */
     var `kevOnly`: kotlin.Boolean
-    , 
+    ,
     /**
      * `vuln_match`: these ecosystems only (empty: all).
      */
     var `ecosystems`: List<kotlin.String>
-    , 
+    ,
     /**
      * `hygiene` with `patch_window`: the longest a device goes unpatched.
      */
     var `maxPatchAgeDays`: kotlin.UInt?
-    , 
+    ,
     /**
      * `attestation_due`: the claims to keep current.
      */
     var `claims`: List<kotlin.String>
-    , 
+    ,
     /**
      * `attestation_due`: warn this many days before a claim lapses.
      */
     var `warnDays`: kotlin.UInt?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -37050,88 +37166,88 @@ data class SentinelControl (
      * The control's id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * `cybersecure_ca`, `soc2`, `iso27001`, `cis`, `dutiva`.
      */
     var `framework`: kotlin.String
-    , 
+    ,
     /**
      * Its code (`BC.5`).
      */
     var `code`: kotlin.String
-    , 
+    ,
     /**
      * Its pillar.
      */
     var `pillar`: kotlin.String
-    , 
+    ,
     /**
      * Its title in English.
      */
     var `titleEn`: kotlin.String
-    , 
+    ,
     /**
      * Its title in French.
      */
     var `titleFr`: kotlin.String
-    , 
+    ,
     /**
      * What it asks, in English.
      */
     var `bodyEn`: kotlin.String
-    , 
+    ,
     /**
      * What it asks, in French.
      */
     var `bodyFr`: kotlin.String
-    , 
+    ,
     /**
      * What closes it: `check:<kind>`, `attestation:<claim>`.
      */
     var `evidenceKinds`: List<kotlin.String>
-    , 
+    ,
     /**
      * The organization's state: `unassessed`, `met`, `partial`, `gap`, `not_applicable`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * Whose: `sweep` or `user`.
      */
     var `assessedBy`: kotlin.String
-    , 
+    ,
     /**
      * When it was assessed.
      */
     var `assessedAt`: kotlin.String?
-    , 
+    ,
     /**
      * The assessment's note.
      */
     var `note`: kotlin.String
-    , 
+    ,
     /**
      * How many pieces of evidence the sweep filed.
      */
     var `evidenceCount`: kotlin.UInt
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -37209,18 +37325,18 @@ data class SentinelDoor (
      * Signed in, in no organization yet.
      */
     var `needsOrganization`: kotlin.Boolean
-    , 
+    ,
     /**
      * The organizations they belong to.
      */
     var `memberships`: List<SentinelMembership>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -37256,133 +37372,133 @@ data class SentinelFinding (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The asset it is about; none for an organization-wide finding.
      */
     var `assetId`: kotlin.String?
-    , 
+    ,
     /**
      * The check that found it, if one did.
      */
     var `checkId`: kotlin.String?
-    , 
+    ,
     /**
      * The intel item it matches, if any.
      */
     var `intelId`: kotlin.String?
-    , 
+    ,
     /**
      * The check kind, or `import`, `insight`, `control`, `alert`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * `critical`, `high`, `medium`, `low`, `info`: the server's.
      */
     var `severity`: kotlin.String
-    , 
+    ,
     /**
      * `new`, `acknowledged`, `dismissed`, `resolved`, `reopened`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * Its title in English.
      */
     var `titleEn`: kotlin.String
-    , 
+    ,
     /**
      * Its title in French.
      */
     var `titleFr`: kotlin.String
-    , 
+    ,
     /**
      * Its body in English.
      */
     var `bodyEn`: kotlin.String
-    , 
+    ,
     /**
      * Its body in French.
      */
     var `bodyFr`: kotlin.String
-    , 
+    ,
     /**
      * What was observed.
      */
     var `observed`: kotlin.String
-    , 
+    ,
     /**
      * What was expected.
      */
     var `expected`: kotlin.String
-    , 
+    ,
     /**
      * The evidence line in English.
      */
     var `lineEn`: kotlin.String
-    , 
+    ,
     /**
      * The evidence line in French.
      */
     var `lineFr`: kotlin.String
-    , 
+    ,
     /**
      * The probe run behind it, if any.
      */
     var `probeRunId`: kotlin.String?
-    , 
+    ,
     /**
      * When it was first seen in this cycle.
      */
     var `firstSeenAt`: kotlin.String?
-    , 
+    ,
     /**
      * When it was last seen.
      */
     var `lastSeenAt`: kotlin.String?
-    , 
+    ,
     /**
      * When a passing check resolved it.
      */
     var `resolvedAt`: kotlin.String?
-    , 
+    ,
     /**
      * When it was dismissed.
      */
     var `dismissedAt`: kotlin.String?
-    , 
+    ,
     /**
      * The triage note.
      */
     var `triageNote`: kotlin.String
-    , 
+    ,
     /**
      * When it was last triaged.
      */
     var `triagedAt`: kotlin.String?
-    , 
+    ,
     /**
      * The risk-accept holding it, if any.
      */
     var `riskAcceptId`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -37487,43 +37603,43 @@ data class SentinelFindingEvent (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The finding.
      */
     var `findingId`: kotlin.String
-    , 
+    ,
     /**
      * When.
      */
     var `at`: kotlin.String?
-    , 
+    ,
     /**
      * From this status (none when it was filed).
      */
     var `fromStatus`: kotlin.String?
-    , 
+    ,
     /**
      * To this one.
      */
     var `toStatus`: kotlin.String
-    , 
+    ,
     /**
      * `sweep` or `user`.
      */
     var `actor`: kotlin.String
-    , 
+    ,
     /**
      * The note, or `risk_accepted`.
      */
     var `note`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -37574,29 +37690,29 @@ data class SentinelGate (
      * Whether the probe may run.
      */
     var `allowed`: kotlin.Boolean
-    , 
+    ,
     /**
      * The tier the check needs.
      */
     var `tier`: kotlin.UInt
-    , 
+    ,
     /**
      * The tier the asset and the organization allow.
      */
     var `allowedTier`: kotlin.UInt
-    , 
+    ,
     /**
      * Why not: `internal`, `not_verified`, `over_policy`, `no_ports`,
      * `no_proof`.
      */
     var `reason`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -37638,53 +37754,53 @@ data class SentinelImport (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * `nmap_xml`.
      */
     var `format`: kotlin.String
-    , 
+    ,
     /**
      * The file's name.
      */
     var `fileName`: kotlin.String
-    , 
+    ,
     /**
      * `ok` or `failed`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * Hosts it held.
      */
     var `hosts`: kotlin.UInt
-    , 
+    ,
     /**
      * Open ports it held.
      */
     var `ports`: kotlin.UInt
-    , 
+    ,
     /**
      * Findings it filed or touched.
      */
     var `findings`: kotlin.UInt
-    , 
+    ,
     /**
      * Its parse errors, if it failed.
      */
     var `errors`: List<kotlin.String>
-    , 
+    ,
     /**
      * When.
      */
     var `createdAt`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -37741,73 +37857,73 @@ data class SentinelIntelItem (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * `nvd`, `kev`, `ghsa`, `advisory`.
      */
     var `source`: kotlin.String
-    , 
+    ,
     /**
      * Its identifier there (`CVE-2026-0001`).
      */
     var `externalId`: kotlin.String
-    , 
+    ,
     /**
      * `cve`, `kev`, `advisory`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * Its severity.
      */
     var `severity`: kotlin.String
-    , 
+    ,
     /**
      * Its CVSS score as published (`9.8`), if any.
      */
     var `cvss`: kotlin.String?
-    , 
+    ,
     /**
      * Known to be exploited.
      */
     var `exploited`: kotlin.Boolean
-    , 
+    ,
     /**
      * When it was published.
      */
     var `publishedAt`: kotlin.String?
-    , 
+    ,
     /**
      * Where it is described.
      */
     var `url`: kotlin.String
-    , 
+    ,
     /**
      * Its title in English.
      */
     var `titleEn`: kotlin.String
-    , 
+    ,
     /**
      * Its title in French (empty when the feed has none).
      */
     var `titleFr`: kotlin.String
-    , 
+    ,
     /**
      * Its summary, as the feed wrote it.
      */
     var `summary`: kotlin.String
-    , 
+    ,
     /**
      * The assets whose open findings cite it: the estate's relevance.
      */
     var `matchedAssetIds`: List<kotlin.String>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -37876,28 +37992,28 @@ data class SentinelInvite (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Who it is for.
      */
     var `email`: kotlin.String
-    , 
+    ,
     /**
      * `admin` or `member`.
      */
     var `role`: kotlin.String
-    , 
+    ,
     /**
      * When it lapses.
      */
     var `expiresAt`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -37932,6 +38048,548 @@ public object FfiConverterTypeSentinelInvite: FfiConverterRustBuffer<SentinelInv
 
 
 /**
+ * Managed enrollment and invitation authority for one asset. Database
+ * authority state only: never device, network or execution proof.
+ */
+data class SentinelManagedEnrollmentStatus (
+    /**
+     * Whether this asset may enroll now.
+     */
+    var `enrollable`: kotlin.Boolean
+    ,
+    /**
+     * Whether terminal database-authority offboarding has been recorded.
+     */
+    var `offboarded`: kotlin.Boolean
+    ,
+    /**
+     * `none`, `active`, `expired` or `revoked`.
+     */
+    var `enrollmentState`: kotlin.String
+    ,
+    /**
+     * The active enrollment withdrawal identifier, when one may be withdrawn.
+     */
+    var `enrollmentId`: kotlin.String?
+    ,
+    /**
+     * The active enrollment expiry (RFC 3339), when active.
+     */
+    var `enrollmentExpiresAt`: kotlin.String?
+    ,
+    /**
+     * `none`, `outstanding`, `expired`, `withdrawn` or `consumed`.
+     */
+    var `invitationState`: kotlin.String
+    ,
+    /**
+     * The outstanding invitation cancellation identifier, when one may be cancelled.
+     */
+    var `invitationId`: kotlin.String?
+    ,
+    /**
+     * The outstanding invitation expiry (RFC 3339), when outstanding.
+     */
+    var `invitationExpiresAt`: kotlin.String?
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelManagedEnrollmentStatus: FfiConverterRustBuffer<SentinelManagedEnrollmentStatus> {
+    override fun read(buf: ByteBuffer): SentinelManagedEnrollmentStatus {
+        return SentinelManagedEnrollmentStatus(
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelManagedEnrollmentStatus) = (
+            FfiConverterBoolean.allocationSize(value.`enrollable`) +
+            FfiConverterBoolean.allocationSize(value.`offboarded`) +
+            FfiConverterString.allocationSize(value.`enrollmentState`) +
+            FfiConverterOptionalString.allocationSize(value.`enrollmentId`) +
+            FfiConverterOptionalString.allocationSize(value.`enrollmentExpiresAt`) +
+            FfiConverterString.allocationSize(value.`invitationState`) +
+            FfiConverterOptionalString.allocationSize(value.`invitationId`) +
+            FfiConverterOptionalString.allocationSize(value.`invitationExpiresAt`)
+    )
+
+    override fun write(value: SentinelManagedEnrollmentStatus, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`enrollable`, buf)
+            FfiConverterBoolean.write(value.`offboarded`, buf)
+            FfiConverterString.write(value.`enrollmentState`, buf)
+            FfiConverterOptionalString.write(value.`enrollmentId`, buf)
+            FfiConverterOptionalString.write(value.`enrollmentExpiresAt`, buf)
+            FfiConverterString.write(value.`invitationState`, buf)
+            FfiConverterOptionalString.write(value.`invitationId`, buf)
+            FfiConverterOptionalString.write(value.`invitationExpiresAt`, buf)
+    }
+}
+
+
+
+/**
+ * The organization's emergency managed-execution pause state. Database
+ * authority state only: never device stop, rollback, network or execution proof.
+ */
+data class SentinelManagedExecutionStatus (
+    /**
+     * Whether command admission is paused.
+     */
+    var `paused`: kotlin.Boolean
+    ,
+    /**
+     * First pause time in epoch microseconds while paused.
+     */
+    var `pausedAtEpochMicroseconds`: kotlin.Long?
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelManagedExecutionStatus: FfiConverterRustBuffer<SentinelManagedExecutionStatus> {
+    override fun read(buf: ByteBuffer): SentinelManagedExecutionStatus {
+        return SentinelManagedExecutionStatus(
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelManagedExecutionStatus) = (
+            FfiConverterBoolean.allocationSize(value.`paused`) +
+            FfiConverterOptionalLong.allocationSize(value.`pausedAtEpochMicroseconds`)
+    )
+
+    override fun write(value: SentinelManagedExecutionStatus, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`paused`, buf)
+            FfiConverterOptionalLong.write(value.`pausedAtEpochMicroseconds`, buf)
+    }
+}
+
+
+
+/**
+ * A one-use managed-enrollment invitation returned once. Never persisted.
+ */
+data class SentinelManagedInvitation (
+    /**
+     * The invitation's cancellation identifier.
+     */
+    var `id`: kotlin.String
+    ,
+    /**
+     * The one-use secret to give the enrolling device.
+     */
+    var `token`: kotlin.String
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelManagedInvitation: FfiConverterRustBuffer<SentinelManagedInvitation> {
+    override fun read(buf: ByteBuffer): SentinelManagedInvitation {
+        return SentinelManagedInvitation(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelManagedInvitation) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`token`)
+    )
+
+    override fun write(value: SentinelManagedInvitation, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`token`, buf)
+    }
+}
+
+
+
+/**
+ * One managed plan's exact review evidence. Database state only, never
+ * command admission, network delivery, device execution or rollback proof.
+ */
+data class SentinelManagedPlan (
+    /**
+     * The immutable plan identifier.
+     */
+    var `planId`: kotlin.String
+    ,
+    /**
+     * Its asset identifier.
+     */
+    var `assetId`: kotlin.String
+    ,
+    /**
+     * Its enrollment identifier.
+     */
+    var `enrollmentId`: kotlin.String
+    ,
+    /**
+     * Its grant identifier.
+     */
+    var `grantId`: kotlin.String
+    ,
+    /**
+     * The plan actor organization-membership row, when still present.
+     */
+    var `actorMembershipId`: kotlin.String?
+    ,
+    /**
+     * The enrolling member organization-membership row, when still present.
+     */
+    var `enrolledByMembershipId`: kotlin.String?
+    ,
+    /**
+     * The granting member organization-membership row, when still present.
+     */
+    var `grantedByMembershipId`: kotlin.String?
+    ,
+    /**
+     * Enrollment expiry in epoch microseconds.
+     */
+    var `enrollmentExpiresAtEpochMicroseconds`: kotlin.Long
+    ,
+    /**
+     * Enrollment revocation in epoch microseconds, when revoked.
+     */
+    var `enrollmentRevokedAtEpochMicroseconds`: kotlin.Long?
+    ,
+    /**
+     * Grant expiry in epoch microseconds.
+     */
+    var `grantExpiresAtEpochMicroseconds`: kotlin.Long
+    ,
+    /**
+     * Grant revocation in epoch microseconds, when revoked.
+     */
+    var `grantRevokedAtEpochMicroseconds`: kotlin.Long?
+    ,
+    /**
+     * The managed capability.
+     */
+    var `capability`: kotlin.String
+    ,
+    /**
+     * The immutable policy version.
+     */
+    var `policyVersion`: kotlin.UInt
+    ,
+    /**
+     * The immutable parameter-format identifier.
+     */
+    var `parameterFormat`: kotlin.String
+    ,
+    /**
+     * The typed operation named by the exact parameter bytes.
+     */
+    var `operation`: kotlin.String
+    ,
+    /**
+     * The service TCP port the operation names.
+     */
+    var `servicePort`: kotlin.UInt
+    ,
+    /**
+     * The distinct management TCP port the operation preserves.
+     */
+    var `managementPort`: kotlin.UInt
+    ,
+    /**
+     * Exact operation parameter bytes as lowercase hexadecimal.
+     */
+    var `parametersHex`: kotlin.String
+    ,
+    /**
+     * SHA-256 of those bytes as lowercase hexadecimal.
+     */
+    var `parametersDigest`: kotlin.String
+    ,
+    /**
+     * Plan creation in epoch microseconds.
+     */
+    var `createdAtEpochMicroseconds`: kotlin.Long
+    ,
+    /**
+     * Plan expiry in epoch microseconds.
+     */
+    var `expiresAtEpochMicroseconds`: kotlin.Long
+    ,
+    /**
+     * Approval identifier, when approved.
+     */
+    var `approvalId`: kotlin.String?
+    ,
+    /**
+     * Approver organization-membership row, when still present.
+     */
+    var `approvedByMembershipId`: kotlin.String?
+    ,
+    /**
+     * Approval creation in epoch microseconds, when approved.
+     */
+    var `approvalCreatedAtEpochMicroseconds`: kotlin.Long?
+    ,
+    /**
+     * Approval expiry in epoch microseconds, when approved.
+     */
+    var `approvalExpiresAtEpochMicroseconds`: kotlin.Long?
+    ,
+    /**
+     * Approval withdrawal in epoch microseconds, when withdrawn.
+     */
+    var `approvalWithdrawnAtEpochMicroseconds`: kotlin.Long?
+    ,
+    /**
+     * Review reservation in epoch microseconds, when reserved.
+     */
+    var `reviewReservedAtEpochMicroseconds`: kotlin.Long?
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelManagedPlan: FfiConverterRustBuffer<SentinelManagedPlan> {
+    override fun read(buf: ByteBuffer): SentinelManagedPlan {
+        return SentinelManagedPlan(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterOptionalLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterOptionalLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalLong.read(buf),
+            FfiConverterOptionalLong.read(buf),
+            FfiConverterOptionalLong.read(buf),
+            FfiConverterOptionalLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelManagedPlan) = (
+            FfiConverterString.allocationSize(value.`planId`) +
+            FfiConverterString.allocationSize(value.`assetId`) +
+            FfiConverterString.allocationSize(value.`enrollmentId`) +
+            FfiConverterString.allocationSize(value.`grantId`) +
+            FfiConverterOptionalString.allocationSize(value.`actorMembershipId`) +
+            FfiConverterOptionalString.allocationSize(value.`enrolledByMembershipId`) +
+            FfiConverterOptionalString.allocationSize(value.`grantedByMembershipId`) +
+            FfiConverterLong.allocationSize(value.`enrollmentExpiresAtEpochMicroseconds`) +
+            FfiConverterOptionalLong.allocationSize(value.`enrollmentRevokedAtEpochMicroseconds`) +
+            FfiConverterLong.allocationSize(value.`grantExpiresAtEpochMicroseconds`) +
+            FfiConverterOptionalLong.allocationSize(value.`grantRevokedAtEpochMicroseconds`) +
+            FfiConverterString.allocationSize(value.`capability`) +
+            FfiConverterUInt.allocationSize(value.`policyVersion`) +
+            FfiConverterString.allocationSize(value.`parameterFormat`) +
+            FfiConverterString.allocationSize(value.`operation`) +
+            FfiConverterUInt.allocationSize(value.`servicePort`) +
+            FfiConverterUInt.allocationSize(value.`managementPort`) +
+            FfiConverterString.allocationSize(value.`parametersHex`) +
+            FfiConverterString.allocationSize(value.`parametersDigest`) +
+            FfiConverterLong.allocationSize(value.`createdAtEpochMicroseconds`) +
+            FfiConverterLong.allocationSize(value.`expiresAtEpochMicroseconds`) +
+            FfiConverterOptionalString.allocationSize(value.`approvalId`) +
+            FfiConverterOptionalString.allocationSize(value.`approvedByMembershipId`) +
+            FfiConverterOptionalLong.allocationSize(value.`approvalCreatedAtEpochMicroseconds`) +
+            FfiConverterOptionalLong.allocationSize(value.`approvalExpiresAtEpochMicroseconds`) +
+            FfiConverterOptionalLong.allocationSize(value.`approvalWithdrawnAtEpochMicroseconds`) +
+            FfiConverterOptionalLong.allocationSize(value.`reviewReservedAtEpochMicroseconds`)
+    )
+
+    override fun write(value: SentinelManagedPlan, buf: ByteBuffer) {
+            FfiConverterString.write(value.`planId`, buf)
+            FfiConverterString.write(value.`assetId`, buf)
+            FfiConverterString.write(value.`enrollmentId`, buf)
+            FfiConverterString.write(value.`grantId`, buf)
+            FfiConverterOptionalString.write(value.`actorMembershipId`, buf)
+            FfiConverterOptionalString.write(value.`enrolledByMembershipId`, buf)
+            FfiConverterOptionalString.write(value.`grantedByMembershipId`, buf)
+            FfiConverterLong.write(value.`enrollmentExpiresAtEpochMicroseconds`, buf)
+            FfiConverterOptionalLong.write(value.`enrollmentRevokedAtEpochMicroseconds`, buf)
+            FfiConverterLong.write(value.`grantExpiresAtEpochMicroseconds`, buf)
+            FfiConverterOptionalLong.write(value.`grantRevokedAtEpochMicroseconds`, buf)
+            FfiConverterString.write(value.`capability`, buf)
+            FfiConverterUInt.write(value.`policyVersion`, buf)
+            FfiConverterString.write(value.`parameterFormat`, buf)
+            FfiConverterString.write(value.`operation`, buf)
+            FfiConverterUInt.write(value.`servicePort`, buf)
+            FfiConverterUInt.write(value.`managementPort`, buf)
+            FfiConverterString.write(value.`parametersHex`, buf)
+            FfiConverterString.write(value.`parametersDigest`, buf)
+            FfiConverterLong.write(value.`createdAtEpochMicroseconds`, buf)
+            FfiConverterLong.write(value.`expiresAtEpochMicroseconds`, buf)
+            FfiConverterOptionalString.write(value.`approvalId`, buf)
+            FfiConverterOptionalString.write(value.`approvedByMembershipId`, buf)
+            FfiConverterOptionalLong.write(value.`approvalCreatedAtEpochMicroseconds`, buf)
+            FfiConverterOptionalLong.write(value.`approvalExpiresAtEpochMicroseconds`, buf)
+            FfiConverterOptionalLong.write(value.`approvalWithdrawnAtEpochMicroseconds`, buf)
+            FfiConverterOptionalLong.write(value.`reviewReservedAtEpochMicroseconds`, buf)
+    }
+}
+
+
+
+/**
+ * One bounded newest-first page of managed-plan review evidence.
+ */
+data class SentinelManagedPlanPage (
+    /**
+     * The organization this page belongs to.
+     */
+    var `organizationId`: kotlin.String
+    ,
+    /**
+     * The asset this page belongs to.
+     */
+    var `assetId`: kotlin.String
+    ,
+    /**
+     * The exact cursor creation time supplied, if any.
+     */
+    var `beforeCreatedAtEpochMicroseconds`: kotlin.Long?
+    ,
+    /**
+     * The exact cursor plan id supplied, if any.
+     */
+    var `beforeId`: kotlin.String?
+    ,
+    /**
+     * The exact row limit honored by the server.
+     */
+    var `limit`: kotlin.UInt
+    ,
+    /**
+     * The next cursor creation time.
+     */
+    var `nextBeforeCreatedAtEpochMicroseconds`: kotlin.Long?
+    ,
+    /**
+     * The next cursor plan id.
+     */
+    var `nextBeforeId`: kotlin.String?
+    ,
+    /**
+     * Whether another page exists.
+     */
+    var `hasMore`: kotlin.Boolean
+    ,
+    /**
+     * Rows, newest first.
+     */
+    var `rows`: List<SentinelManagedPlan>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelManagedPlanPage: FfiConverterRustBuffer<SentinelManagedPlanPage> {
+    override fun read(buf: ByteBuffer): SentinelManagedPlanPage {
+        return SentinelManagedPlanPage(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalLong.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterOptionalLong.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeSentinelManagedPlan.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelManagedPlanPage) = (
+            FfiConverterString.allocationSize(value.`organizationId`) +
+            FfiConverterString.allocationSize(value.`assetId`) +
+            FfiConverterOptionalLong.allocationSize(value.`beforeCreatedAtEpochMicroseconds`) +
+            FfiConverterOptionalString.allocationSize(value.`beforeId`) +
+            FfiConverterUInt.allocationSize(value.`limit`) +
+            FfiConverterOptionalLong.allocationSize(value.`nextBeforeCreatedAtEpochMicroseconds`) +
+            FfiConverterOptionalString.allocationSize(value.`nextBeforeId`) +
+            FfiConverterBoolean.allocationSize(value.`hasMore`) +
+            FfiConverterSequenceTypeSentinelManagedPlan.allocationSize(value.`rows`)
+    )
+
+    override fun write(value: SentinelManagedPlanPage, buf: ByteBuffer) {
+            FfiConverterString.write(value.`organizationId`, buf)
+            FfiConverterString.write(value.`assetId`, buf)
+            FfiConverterOptionalLong.write(value.`beforeCreatedAtEpochMicroseconds`, buf)
+            FfiConverterOptionalString.write(value.`beforeId`, buf)
+            FfiConverterUInt.write(value.`limit`, buf)
+            FfiConverterOptionalLong.write(value.`nextBeforeCreatedAtEpochMicroseconds`, buf)
+            FfiConverterOptionalString.write(value.`nextBeforeId`, buf)
+            FfiConverterBoolean.write(value.`hasMore`, buf)
+            FfiConverterSequenceTypeSentinelManagedPlan.write(value.`rows`, buf)
+    }
+}
+
+
+
+/**
  * One of the member's organizations, as last read.
  */
 data class SentinelMembership (
@@ -37939,38 +38597,38 @@ data class SentinelMembership (
      * The organization's id.
      */
     var `organizationId`: kotlin.String
-    , 
+    ,
     /**
      * Its name.
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * `owner`, `admin` or `member`.
      */
     var `role`: kotlin.String
-    , 
+    ,
     /**
      * The organization's probe ceiling: 0 passive, 1 fetch, 2 connect-scan.
      */
     var `scanMaxTier`: kotlin.UInt
-    , 
+    ,
     /**
      * When an owner asked to delete it (it goes 30 days on), if they did.
      */
     var `deletionRequestedAt`: kotlin.String?
-    , 
+    ,
     /**
      * Whether this member is an owner or admin.
      */
     var `manages`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -38018,48 +38676,48 @@ data class SentinelMemory (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * `preference`, `context`, `decision`, `exception`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * The asset it is about, if any.
      */
     var `assetId`: kotlin.String?
-    , 
+    ,
     /**
      * What to remember.
      */
     var `text`: kotlin.String
-    , 
+    ,
     /**
      * `manual` or `vigil`.
      */
     var `source`: kotlin.String
-    , 
+    ,
     /**
      * When it was written.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -38114,28 +38772,28 @@ data class SentinelOwnModel (
      * The `OpenAI`-style base address.
      */
     var `url`: kotlin.String
-    , 
+    ,
     /**
      * The model's name there.
      */
     var `model`: kotlin.String
-    , 
+    ,
     /**
      * Whether a key is kept for it.
      */
     var `hasKey`: kotlin.Boolean
-    , 
+    ,
     /**
      * A cloud provider: what the member types goes to it, under its terms.
      */
     var `cloud`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -38177,68 +38835,68 @@ data class SentinelPostureMark (
      * The day (`YYYY-MM-DD`).
      */
     var `markDate`: kotlin.String
-    , 
+    ,
     /**
      * The score, 0–100.
      */
     var `score`: kotlin.UInt
-    , 
+    ,
     /**
      * `strong`, `guarded`, `exposed`, `critical`.
      */
     var `band`: kotlin.String
-    , 
+    ,
     /**
      * The exposure component, 0–100.
      */
     var `exposure`: kotlin.UInt
-    , 
+    ,
     /**
      * The vulnerabilities component.
      */
     var `vulnerabilities`: kotlin.UInt
-    , 
+    ,
     /**
      * The hygiene component.
      */
     var `hygiene`: kotlin.UInt
-    , 
+    ,
     /**
      * The compliance component.
      */
     var `compliance`: kotlin.UInt
-    , 
+    ,
     /**
      * Open critical findings it was computed from.
      */
     var `critical`: kotlin.UInt
-    , 
+    ,
     /**
      * Open high ones.
      */
     var `high`: kotlin.UInt
-    , 
+    ,
     /**
      * Open medium ones.
      */
     var `medium`: kotlin.UInt
-    , 
+    ,
     /**
      * Open low ones.
      */
     var `low`: kotlin.UInt
-    , 
+    ,
     /**
      * Open info ones.
      */
     var `info`: kotlin.UInt
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -38304,68 +38962,68 @@ data class SentinelProbeRun (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The check it served, if any.
      */
     var `checkId`: kotlin.String?
-    , 
+    ,
     /**
      * The asset.
      */
     var `assetId`: kotlin.String
-    , 
+    ,
     /**
      * Its tier.
      */
     var `tier`: kotlin.UInt
-    , 
+    ,
     /**
      * The asset's identifier as stored.
      */
     var `target`: kotlin.String
-    , 
+    ,
     /**
      * What was contacted (none on a refusal).
      */
     var `addresses`: List<kotlin.String>
-    , 
+    ,
     /**
      * The ports tried.
      */
     var `ports`: List<kotlin.UInt>
-    , 
+    ,
     /**
      * `sweep` or `user`.
      */
     var `actor`: kotlin.String
-    , 
+    ,
     /**
      * `ok`, `partial`, `failed`, `refused`.
      */
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * On a refusal, why (`not_verified`, `no_proof`, `private_address`…).
      */
     var `reason`: kotlin.String?
-    , 
+    ,
     /**
      * When.
      */
     var `ranAt`: kotlin.String?
-    , 
+    ,
     /**
      * How long it took.
      */
     var `durationMs`: kotlin.UInt?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -38431,48 +39089,48 @@ data class SentinelRiskAccept (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The finding it holds.
      */
     var `findingId`: kotlin.String
-    , 
+    ,
     /**
      * Why.
      */
     var `reason`: kotlin.String
-    , 
+    ,
     /**
      * When it lapses.
      */
     var `expiresAt`: kotlin.String?
-    , 
+    ,
     /**
      * When an admin revoked it.
      */
     var `revokedAt`: kotlin.String?
-    , 
+    ,
     /**
      * When it was filed.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -38526,23 +39184,23 @@ data class SentinelScope (
      * These assets.
      */
     var `assetIds`: List<kotlin.String>
-    , 
+    ,
     /**
      * Every asset of these kinds.
      */
     var `kinds`: List<kotlin.String>
-    , 
+    ,
     /**
      * Every asset with one of these tags.
      */
     var `tags`: List<kotlin.String>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -38582,23 +39240,23 @@ data class SentinelStackItem (
      * `packagist`, `deb`, `rpm` or `product`.
      */
     var `ecosystem`: kotlin.String
-    , 
+    ,
     /**
      * The package or product name.
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * Its version, if declared.
      */
     var `version`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -38637,53 +39295,53 @@ data class SentinelSuggestion (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * `check_add`, `check_tune`, `watch_add`, `remediation`, `control_map`, `control_note`, `risk_accept`, `attestation_nudge`, `memory`, `extraction`, `vigil_action`.
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * Its title in English.
      */
     var `titleEn`: kotlin.String
-    , 
+    ,
     /**
      * Its title in French.
      */
     var `titleFr`: kotlin.String
-    , 
+    ,
     /**
      * What accepting it would write, as JSON (camelCase).
      */
     var `payloadJson`: kotlin.String
-    , 
+    ,
     /**
      * `sweep` or `vigil`.
      */
     var `filedBy`: kotlin.String
-    , 
+    ,
     /**
      * When it was filed.
      */
     var `createdAt`: kotlin.String?
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -38740,53 +39398,53 @@ data class SentinelSweepRun (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * `schedule` or `manual`.
      */
     var `trigger`: kotlin.String
-    , 
+    ,
     /**
      * When it started.
      */
     var `startedAt`: kotlin.String?
-    , 
+    ,
     /**
      * How many checks it evaluated.
      */
     var `checksEvaluated`: kotlin.UInt
-    , 
+    ,
     /**
      * Findings it filed new.
      */
     var `findingsNew`: kotlin.UInt
-    , 
+    ,
     /**
      * Findings a passing check resolved.
      */
     var `findingsResolved`: kotlin.UInt
-    , 
+    ,
     /**
      * Its warnings' codes (`feed_stalled`, `probe_refused`, `no_targets`…).
      */
     var `warnings`: List<kotlin.String>
-    , 
+    ,
     /**
      * How long it took.
      */
     var `durationMs`: kotlin.UInt?
-    , 
+    ,
     /**
      * `ok`, `partial`, `failed`.
      */
     var `status`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -38843,28 +39501,28 @@ data class SentinelTeamMember (
      * Their account.
      */
     var `userId`: kotlin.String
-    , 
+    ,
     /**
      * Their email.
      */
     var `email`: kotlin.String
-    , 
+    ,
     /**
      * `owner`, `admin`, `member`.
      */
     var `role`: kotlin.String
-    , 
+    ,
     /**
      * When they joined.
      */
     var `joinedAt`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -38906,48 +39564,48 @@ data class SentinelVerification (
      * Its id.
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * The asset it proves.
      */
     var `assetId`: kotlin.String
-    , 
+    ,
     /**
      * `dns_txt` or `file_challenge`.
      */
     var `method`: kotlin.String
-    , 
+    ,
     /**
      * The token to publish.
      */
     var `token`: kotlin.String
-    , 
+    ,
     /**
      * When it was minted.
      */
     var `issuedAt`: kotlin.String?
-    , 
+    ,
     /**
      * When it lapses.
      */
     var `expiresAt`: kotlin.String?
-    , 
+    ,
     /**
      * When the server found it, if it did.
      */
     var `verifiedAt`: kotlin.String?
-    , 
+    ,
     /**
      * The last check's outcome: `not_found`, `mismatch`, `unreachable`…
      */
     var `lastResult`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -39001,23 +39659,23 @@ data class SentinelVerifyOutcome (
      * Whether the asset is now verified.
      */
     var `verified`: kotlin.Boolean
-    , 
+    ,
     /**
      * Otherwise why: `not_found`, `mismatch`, `unreachable`, `expired`.
      */
     var `result`: kotlin.String?
-    , 
+    ,
     /**
      * The addresses proven by a file challenge.
      */
     var `provenAddresses`: List<kotlin.String>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -39056,28 +39714,28 @@ data class SentinelVigilMessage (
      * `user` or `assistant`.
      */
     var `role`: kotlin.String
-    , 
+    ,
     /**
      * The words.
      */
     var `content`: kotlin.String
-    , 
+    ,
     /**
      * When (RFC 3339), if known.
      */
     var `at`: kotlin.String?
-    , 
+    ,
     /**
      * The review-queue item an assistant turn proposed, if any.
      */
     var `suggestionId`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -39120,38 +39778,38 @@ data class SentinelVigilReply (
      * was sent or kept).
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * The conversation it went into (none for a crisis turn).
      */
     var `threadId`: kotlin.String?
-    , 
+    ,
     /**
      * Vigil's words (the fixed reply for a crisis turn).
      */
     var `reply`: kotlin.String
-    , 
+    ,
     /**
      * The crisis is about someone else (911 first).
      */
     var `others`: kotlin.Boolean
-    , 
+    ,
     /**
      * The action Vigil proposed, waiting in the review queue, if any.
      */
     var `suggestionId`: kotlin.String?
-    , 
+    ,
     /**
      * What its answer stood on, as the server named it.
      */
     var `sources`: List<kotlin.String>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -39199,28 +39857,28 @@ data class SentinelVigilThread (
      * Its id (`local-…` for one kept on this device only).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * Its first words, as a title.
      */
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * When it last changed (RFC 3339).
      */
     var `updatedAt`: kotlin.String?
-    , 
+    ,
     /**
      * Kept on this device only (a `device` or `own` conversation).
      */
     var `local`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -39263,28 +39921,28 @@ data class SentinelVigilTurn (
      * fixed reply; run nothing).
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * The crisis is about someone else.
      */
     var `others`: kotlin.Boolean
-    , 
+    ,
     /**
      * The fixed reply for a crisis turn.
      */
     var `crisisReply`: kotlin.String?
-    , 
+    ,
     /**
      * What the model reads.
      */
     var `lines`: List<SentinelChatLine>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -39326,38 +39984,38 @@ data class SentinelWatchItem (
      * Its id (empty for a new one).
      */
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * `product`, `vendor`, `keyword`. (`domain_lookalike` waits for a source of new names; the schema keeps the kind.)
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * What is watched.
      */
     var `value`: kotlin.String
-    , 
+    ,
     /**
      * The least severity that files.
      */
     var `minSeverity`: kotlin.String
-    , 
+    ,
     /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
-    , 
+    ,
     /**
      * The server's refusal code, if any.
      */
     var `syncError`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -39405,68 +40063,68 @@ data class SentinelWatchSummary (
      * The latest posture mark, if the sweep has written one.
      */
     var `mark`: SentinelPostureMark?
-    , 
+    ,
     /**
      * The mark before it, for the change.
      */
     var `previousScore`: kotlin.UInt?
-    , 
+    ,
     /**
      * Open findings (new, acknowledged, reopened) by severity, worst first.
      */
     var `openBySeverity`: List<kotlin.UInt>
-    , 
+    ,
     /**
      * Findings first seen in the last 24 hours.
      */
     var `newToday`: kotlin.UInt
-    , 
+    ,
     /**
      * Findings reopened and still open.
      */
     var `reopened`: kotlin.UInt
-    , 
+    ,
     /**
      * Findings a passing check resolved in the last 24 hours.
      */
     var `resolvedToday`: kotlin.UInt
-    , 
+    ,
     /**
      * Attestations within 14 days of their end.
      */
     var `attestationsExpiring`: kotlin.UInt
-    , 
+    ,
     /**
      * Risk-accepts within 14 days of their end.
      */
     var `riskAcceptsExpiring`: kotlin.UInt
-    , 
+    ,
     /**
      * Items waiting in the review queue.
      */
     var `pendingSuggestions`: kotlin.UInt
-    , 
+    ,
     /**
      * Assets registered and not yet verified.
      */
     var `unverifiedAssets`: kotlin.UInt
-    , 
+    ,
     /**
      * When the last sweep ran.
      */
     var `lastRunAt`: kotlin.String?
-    , 
+    ,
     /**
      * No sweep in 26 hours (or none yet): the heartbeat is late.
      */
     var `heartbeatLate`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -39529,40 +40187,40 @@ public object FfiConverterTypeSentinelWatchSummary: FfiConverterRustBuffer<Senti
  */
 data class SharedCheckin (
     var `id`: kotlin.String
-    , 
+    ,
     var `handleText`: kotlin.String
-    , 
+    ,
     var `mood`: kotlin.String
-    , 
+    ,
     var `line`: kotlin.String?
-    , 
+    ,
     var `status`: kotlin.String
-    , 
+    ,
     var `createdAt`: kotlin.String
-    , 
+    ,
     var `publishedAt`: kotlin.String?
-    , 
+    ,
     /**
      * The member's own circle.
      */
     var `mine`: kotlin.Boolean
-    , 
+    ,
     /**
      * Already opened today, kept on this device only.
      */
     var `opened`: kotlin.Boolean
-    , 
+    ,
     /**
      * The member holds it.
      */
     var `held`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -39623,40 +40281,40 @@ data class SpeakFacts (
      * The call's language, a BCP-47 tag (`en-CA`).
      */
     var `lang`: kotlin.String
-    , 
+    ,
     /**
      * The voice of the app's recorded pack in the language.
      */
     var `packVoice`: kotlin.String
-    , 
+    ,
     /**
      * The voice `portal-voice` speaks the language in, when it can now.
      */
     var `serverVoice`: kotlin.String
-    , 
+    ,
     /**
      * The device has a platform voice that needs no network.
      */
     var `platformVoice`: kotlin.Boolean
-    , 
+    ,
     /**
      * The voice a device engine runs (`june-pocket@1`), when its model
      * and voice are installed; else empty.
      */
     var `localVoice`: kotlin.String
-    , 
+    ,
     /**
      * What the app just measured — the facts, not the verdict: the
      * core decides ([`voice_local_ok`]). `None` while none ran.
      */
     var `localFacts`: LocalFacts?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -39705,28 +40363,28 @@ data class SpeakPlan (
      * The call's voice; empty for the platform voice or captions.
      */
     var `voice`: kotlin.String
-    , 
+    ,
     /**
      * The recorded pack's voice; empty without a pack.
      */
     var `packVoice`: kotlin.String
-    , 
+    ,
     /**
      * An ordinary line's sources, ending with `Captions`.
      */
     var `sources`: List<SpeakSource>
-    , 
+    ,
     /**
      * A safety reply's sources, ending with `Captions`.
      */
     var `safety`: List<SpeakSource>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -39771,39 +40429,39 @@ data class SpeechPart (
      * Its sentence's place in what was sent to be spoken, from 0.
      */
     var `index`: kotlin.UInt
-    , 
+    ,
     /**
      * The voice that spoke it.
      */
     var `voice`: kotlin.String
-    , 
+    ,
     /**
      * Its speech track, as JSON.
      */
     var `track`: kotlin.String
-    , 
+    ,
     /**
      * Its audio: 16-bit little-endian mono PCM.
      */
     var `pcm`: kotlin.ByteArray
-    , 
+    ,
     /**
      * Samples per second.
      */
     var `sampleRate`: kotlin.UInt
-    , 
+    ,
     /**
      * The decoder's padding in front of the speech (s): add the part to
      * its line at its scheduled start plus this.
      */
     var `skew`: kotlin.Double
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -39853,43 +40511,43 @@ data class Steady (
      * `YYYY-MM-DD`, the holder's own calendar day.
      */
     var `day`: kotlin.String
-    , 
+    ,
     /**
      * `settled`, `uneasy`, `anxious` or `skipped`; none before an answer.
      */
     var `feeling`: kotlin.String?
-    , 
+    ,
     /**
      * Show the question on Today.
      */
     var `ask`: kotlin.Boolean
-    , 
+    ,
     /**
      * Show states and percentages instead of amounts.
      */
     var `amountsHidden`: kotlin.Boolean
-    , 
+    ,
     /**
      * The holder chose to see amounts anyway, today only.
      */
     var `amountsShownToday`: kotlin.Boolean
-    , 
+    ,
     /**
      * The daily check-in is on (the default).
      */
     var `checkinOn`: kotlin.Boolean
-    , 
+    ,
     /**
      * "Hide dollar amounts", every day.
      */
     var `hideAmounts`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -39937,23 +40595,23 @@ public object FfiConverterTypeSteady: FfiConverterRustBuffer<Steady> {
  */
 data class Stress (
     var `baseCurrency`: kotlin.String
-    , 
+    ,
     var `before`: kotlin.String?
-    , 
+    ,
     var `after`: kotlin.String?
-    , 
+    ,
     var `change`: kotlin.String?
-    , 
+    ,
     var `changePct`: kotlin.String?
-    , 
+    ,
     var `legs`: List<StressLeg>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -40001,33 +40659,33 @@ data class StressLeg (
      * Ticker.
      */
     var `symbol`: kotlin.String
-    , 
+    ,
     /**
      * The company or fund's name.
      */
     var `name`: kotlin.String
-    , 
+    ,
     /**
      * Its value now, in the base currency.
      */
     var `before`: kotlin.String?
-    , 
+    ,
     /**
      * Its value under the shocks.
      */
     var `after`: kotlin.String?
-    , 
+    ,
     /**
      * After less before, signed.
      */
     var `change`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -40070,17 +40728,17 @@ public object FfiConverterTypeStressLeg: FfiConverterRustBuffer<StressLeg> {
  */
 data class StressShock (
     var `symbol`: kotlin.String
-    , 
+    ,
     var `pct`: kotlin.String
-    , 
+    ,
     var `fx`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -40116,19 +40774,19 @@ public object FfiConverterTypeStressShock: FfiConverterRustBuffer<StressShock> {
  */
 data class SyncResult (
     var `pushed`: kotlin.UInt
-    , 
+    ,
     var `rejected`: kotlin.UInt
-    , 
+    ,
     var `accounts`: kotlin.UInt
-    , 
+    ,
     var `events`: kotlin.UInt
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -40167,17 +40825,17 @@ public object FfiConverterTypeSyncResult: FfiConverterRustBuffer<SyncResult> {
  */
 data class Tally (
     var `threads`: List<TallyThread>
-    , 
+    ,
     var `suggestions`: List<TallySuggestion>
-    , 
+    ,
     var `readAt`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -40213,37 +40871,37 @@ public object FfiConverterTypeTally: FfiConverterRustBuffer<Tally> {
  */
 data class TallyMessage (
     var `id`: kotlin.String
-    , 
+    ,
     /**
      * `user` or `assistant`.
      */
     var `role`: kotlin.String
-    , 
+    ,
     var `text`: kotlin.String
-    , 
+    ,
     var `proposed`: kotlin.UInt
-    , 
+    ,
     var `warnings`: List<kotlin.String>
-    , 
+    ,
     var `undone`: kotlin.Boolean
-    , 
+    ,
     var `canUndo`: kotlin.Boolean
-    , 
+    ,
     var `feedback`: kotlin.String?
-    , 
+    ,
     /**
      * A crisis turn's fixed reply: show the 9-8-8 card with it.
      */
     var `crisis`: kotlin.Boolean
-    , 
+    ,
     var `createdAt`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -40305,24 +40963,24 @@ data class TallySent (
      * server answered with its fixed words).
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * The thread it landed in; none for a crisis turn kept on the
      * device.
      */
     var `threadId`: kotlin.String?
-    , 
+    ,
     /**
      * A crisis turn about someone else being hurt: 911 first.
      */
     var `others`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -40358,24 +41016,24 @@ public object FfiConverterTypeTallySent: FfiConverterRustBuffer<TallySent> {
  */
 data class TallySuggestion (
     var `id`: kotlin.String
-    , 
+    ,
     var `kind`: kotlin.String
-    , 
+    ,
     var `title`: kotlin.String
-    , 
+    ,
     /**
      * The server's JSON payload, for review-card evidence.
      */
     var `payload`: kotlin.String
-    , 
+    ,
     var `createdAt`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -40417,25 +41075,25 @@ public object FfiConverterTypeTallySuggestion: FfiConverterRustBuffer<TallySugge
  */
 data class TallyThread (
     var `id`: kotlin.String
-    , 
+    ,
     var `title`: kotlin.String
-    , 
+    ,
     var `updatedAt`: kotlin.String
-    , 
+    ,
     var `closed`: kotlin.Boolean
-    , 
+    ,
     /**
      * Kept on this device only: a device model's or the holder's own
      * (ADR-0015).
      */
     var `onDevice`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -40477,19 +41135,19 @@ public object FfiConverterTypeTallyThread: FfiConverterRustBuffer<TallyThread> {
  */
 data class ThesisArchetype (
     var `archetype`: kotlin.String
-    , 
+    ,
     var `minPct`: kotlin.UInt
-    , 
+    ,
     var `maxPct`: kotlin.UInt
-    , 
+    ,
     var `role`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -40528,17 +41186,17 @@ public object FfiConverterTypeThesisArchetype: FfiConverterRustBuffer<ThesisArch
  */
 data class ThesisFinding (
     var `id`: kotlin.String
-    , 
+    ,
     var `error`: kotlin.Boolean
-    , 
+    ,
     var `count`: kotlin.UInt?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -40577,34 +41235,34 @@ data class TopicInput (
      * The topic being changed; `None` for a new one.
      */
     var `id`: kotlin.String?
-    , 
+    ,
     /**
      * `economy`, `policy`, `sector`, `currency`, `geopolitical` or
      * `company`.
      */
     var `theme`: kotlin.String
-    , 
+    ,
     /**
      * `tailwind`, `headwind` or `monitor`.
      */
     var `direction`: kotlin.String
-    , 
+    ,
     /**
      * The holdings it touches; none for the whole portfolio.
      */
     var `symbols`: List<kotlin.String>
-    , 
+    ,
     /**
      * What to keep an eye on, in the holder's words.
      */
     var `note`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -40649,23 +41307,23 @@ data class TopicView (
      * A key from the server's fixed list (`sleep`, `grief`…).
      */
     var `key`: kotlin.String
-    , 
+    ,
     /**
      * `member` or `mira` (a suggestion they confirmed).
      */
     var `source`: kotlin.String
-    , 
+    ,
     /**
      * RFC 3339.
      */
     var `createdAt`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -40701,90 +41359,90 @@ public object FfiConverterTypeTopicView: FfiConverterRustBuffer<TopicView> {
  */
 data class Trade (
     var `id`: kotlin.String
-    , 
+    ,
     var `accountId`: kotlin.String
-    , 
+    ,
     var `accountName`: kotlin.String
-    , 
+    ,
     var `symbol`: kotlin.String
-    , 
+    ,
     var `name`: kotlin.String
-    , 
+    ,
     var `assetClass`: kotlin.String
-    , 
+    ,
     /**
      * `buy` or `sell`.
      */
     var `side`: kotlin.String
-    , 
+    ,
     var `quantity`: kotlin.String
-    , 
+    ,
     /**
      * `paper` (practice) or `live` (real).
      */
     var `mode`: kotlin.String
-    , 
+    ,
     /**
      * `market` or `limit`.
      */
     var `orderType`: kotlin.String
-    , 
+    ,
     var `limitPrice`: kotlin.String?
-    , 
+    ,
     var `requestedPrice`: kotlin.String?
-    , 
+    ,
     var `executedPrice`: kotlin.String?
-    , 
+    ,
     var `executedAt`: kotlin.String?
-    , 
+    ,
     var `status`: kotlin.String
-    , 
+    ,
     /**
      * `waiting`, `approved`, `done` or `closed`.
      */
     var `stage`: kotlin.String
-    , 
+    ,
     var `createdAt`: kotlin.String
-    , 
+    ,
     var `endsSoon`: kotlin.Boolean
-    , 
+    ,
     /**
      * The quote's currency; none when unknown.
      */
     var `currency`: kotlin.String?
-    , 
+    ,
     /**
      * `alert`, `import`, `rebalance`, `note` or `you`.
      */
     var `origin`: kotlin.String
-    , 
+    ,
     var `strategyName`: kotlin.String?
-    , 
+    ,
     var `rebalancePct`: kotlin.String?
-    , 
+    ,
     var `note`: kotlin.String?
-    , 
+    ,
     var `coolingUntil`: kotlin.String?
-    , 
+    ,
     /**
      * Still cooling off: it can't be recorded yet.
      */
     var `cooling`: kotlin.Boolean
-    , 
+    ,
     var `reason`: kotlin.String?
-    , 
+    ,
     var `error`: kotlin.String?
-    , 
+    ,
     var `fills`: List<TradeFill>
-    , 
+    ,
     var `averagePrice`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -40905,69 +41563,69 @@ data class TradeBreak (
      * `momentum`, `momentum_unknown`, `headline` or `quiet_hours`.
      */
     var `key`: kotlin.String
-    , 
+    ,
     /**
      * The instrument.
      */
     var `symbol`: kotlin.String?
-    , 
+    ,
     /**
      * Its share of the portfolio after the trade (`tier_cap`).
      */
     var `afterPct`: kotlin.String?
-    , 
+    ,
     /**
      * The share the Charter allows new money to take it to (`tier_cap`).
      */
     var `limitPct`: kotlin.String?
-    , 
+    ,
     /**
      * How far the portfolio is below its high (`drawdown_sell`).
      */
     var `drawdownPct`: kotlin.String?
-    , 
+    ,
     /**
      * Out-of-plan trades passed this month, and the cap
      * (`monthly_limit`).
      */
     var `used`: kotlin.UInt?
-    , 
+    ,
     /**
      * The cap.
      */
     var `limit`: kotlin.UInt?
-    , 
+    ,
     /**
      * The run's length in days (`momentum`, `momentum_unknown`).
      */
     var `days`: kotlin.UInt?
-    , 
+    ,
     /**
      * How much it rose (`momentum`).
      */
     var `rosePct`: kotlin.String?
-    , 
+    ,
     /**
      * How fresh the headline is (`headline`).
      */
     var `hours`: kotlin.UInt?
-    , 
+    ,
     /**
      * Quiet hours, `HH:MM` (`quiet_hours`).
      */
     var `from`: kotlin.String?
-    , 
+    ,
     /**
      * Quiet hours' end.
      */
     var `to`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -41030,17 +41688,17 @@ public object FfiConverterTypeTradeBreak: FfiConverterRustBuffer<TradeBreak> {
  */
 data class TradeFill (
     var `quantity`: kotlin.String
-    , 
+    ,
     var `price`: kotlin.String
-    , 
+    ,
     var `filledAt`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -41083,43 +41741,43 @@ data class TradeOutcome (
      * say why, for each of `needs`).
      */
     var `kind`: kotlin.String
-    , 
+    ,
     /**
      * The end of the cooling-off.
      */
     var `coolingUntil`: kotlin.String?
-    , 
+    ,
     /**
      * The fewest words a reason takes.
      */
     var `minWords`: kotlin.UInt
-    , 
+    ,
     /**
      * What the holder wrote in their Charter about these, to read again.
      */
     var `words`: List<kotlin.String>
-    , 
+    ,
     /**
      * How it is outside the plan.
      */
     var `breaks`: List<TradeBreak>
-    , 
+    ,
     /**
      * The rules it goes past.
      */
     var `glass`: List<TradeBreak>
-    , 
+    ,
     /**
      * The rules still needing a reason.
      */
     var `needs`: List<kotlin.String>
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -41167,29 +41825,29 @@ public object FfiConverterTypeTradeOutcome: FfiConverterRustBuffer<TradeOutcome>
  */
 data class Trades (
     var `waiting`: List<Trade>
-    , 
+    ,
     var `approved`: List<Trade>
-    , 
+    ,
     var `done`: List<Trade>
-    , 
+    ,
     var `closed`: List<Trade>
-    , 
+    ,
     var `endingSoon`: kotlin.UInt
-    , 
+    ,
     var `watchlist`: List<WatchItem>
-    , 
+    ,
     var `recurring`: List<Recurring>
-    , 
+    ,
     var `scenarios`: List<Scenario>
-    , 
+    ,
     var `readAt`: kotlin.String?
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -41246,18 +41904,18 @@ data class TrendPoint (
      * `YYYY-MM-DD`.
      */
     var `day`: kotlin.String
-    , 
+    ,
     /**
      * The book's value that day, exact.
      */
     var `value`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -41291,15 +41949,15 @@ public object FfiConverterTypeTrendPoint: FfiConverterRustBuffer<TrendPoint> {
  */
 data class ValueChange (
     var `direction`: kotlin.String
-    , 
+    ,
     var `pct`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -41332,36 +41990,36 @@ public object FfiConverterTypeValueChange: FfiConverterRustBuffer<ValueChange> {
  */
 data class ValueTrend (
     var `currency`: kotlin.String?
-    , 
+    ,
     var `latest`: kotlin.String?
-    , 
+    ,
     var `latestDay`: kotlin.String?
-    , 
+    ,
     /**
      * The latest value against the one before.
      */
     var `sinceLast`: ValueChange?
-    , 
+    ,
     var `points`: List<TrendPoint>
-    , 
+    ,
     /**
      * The first point against the last.
      */
     var `over`: ValueChange?
-    , 
+    ,
     /**
      * The market index over the same days, said in words.
      */
     var `index`: ValueChange?
-    , 
+    ,
     var `indexSymbol`: kotlin.String
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -41412,15 +42070,15 @@ public object FfiConverterTypeValueTrend: FfiConverterRustBuffer<ValueTrend> {
  */
 data class VoiceCaps (
     var `stt`: kotlin.Boolean
-    , 
+    ,
     var `tts`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -41449,29 +42107,86 @@ public object FfiConverterTypeVoiceCaps: FfiConverterRustBuffer<VoiceCaps> {
 
 
 /**
+ * A server-issued one-use authorization for generated speech. It carries
+ * no text or audio.
+ */
+data class VoicePermit (
+    var `permitId`: kotlin.String
+    ,
+    var `route`: kotlin.String
+    ,
+    var `voice`: kotlin.String
+    ,
+    var `lang`: kotlin.String
+    ,
+    var `expiresInSeconds`: kotlin.UInt
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeVoicePermit: FfiConverterRustBuffer<VoicePermit> {
+    override fun read(buf: ByteBuffer): VoicePermit {
+        return VoicePermit(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: VoicePermit) = (
+            FfiConverterString.allocationSize(value.`permitId`) +
+            FfiConverterString.allocationSize(value.`route`) +
+            FfiConverterString.allocationSize(value.`voice`) +
+            FfiConverterString.allocationSize(value.`lang`) +
+            FfiConverterUInt.allocationSize(value.`expiresInSeconds`)
+    )
+
+    override fun write(value: VoicePermit, buf: ByteBuffer) {
+            FfiConverterString.write(value.`permitId`, buf)
+            FfiConverterString.write(value.`route`, buf)
+            FfiConverterString.write(value.`voice`, buf)
+            FfiConverterString.write(value.`lang`, buf)
+            FfiConverterUInt.write(value.`expiresInSeconds`, buf)
+    }
+}
+
+
+
+/**
  * One watched instrument (Invest).
  */
 data class WatchItem (
     var `id`: kotlin.String
-    , 
+    ,
     var `symbol`: kotlin.String
-    , 
+    ,
     var `name`: kotlin.String
-    , 
+    ,
     var `assetClass`: kotlin.String
-    , 
+    ,
     var `price`: kotlin.String?
-    , 
+    ,
     var `currency`: kotlin.String?
-    , 
+    ,
     var `held`: kotlin.Boolean
-    
+
 ){
-    
 
-    
 
-    
+
+
+
     companion object
 }
 
@@ -41519,7 +42234,7 @@ public object FfiConverterTypeWatchItem: FfiConverterRustBuffer<WatchItem> {
  */
 
 enum class CashMove {
-    
+
     /**
      * Money in.
      */
@@ -41529,7 +42244,7 @@ enum class CashMove {
      */
     WITHDRAWAL;
 
-    
+
 
 
     companion object
@@ -41564,7 +42279,7 @@ public object FfiConverterTypeCashMove: FfiConverterRustBuffer<CashMove> {
  * en/fr strings; none carries a secret or a row's content.
  */
 sealed class DutivaException: kotlin.Exception() {
-    
+
     /**
      * Not a positive amount with at most two decimals.
      */
@@ -41573,7 +42288,7 @@ sealed class DutivaException: kotlin.Exception() {
         override val message
             get() = ""
     }
-    
+
     /**
      * A withdrawal larger than the balance, pending entries included.
      */
@@ -41582,7 +42297,7 @@ sealed class DutivaException: kotlin.Exception() {
         override val message
             get() = ""
     }
-    
+
     /**
      * The account is not on this device.
      */
@@ -41591,7 +42306,7 @@ sealed class DutivaException: kotlin.Exception() {
         override val message
             get() = ""
     }
-    
+
     /**
      * The entry may already be on the server; it can't be cancelled.
      */
@@ -41600,7 +42315,7 @@ sealed class DutivaException: kotlin.Exception() {
         override val message
             get() = ""
     }
-    
+
     /**
      * A memory that breaks the record's rules.
      */
@@ -41609,7 +42324,7 @@ sealed class DutivaException: kotlin.Exception() {
         override val message
             get() = ""
     }
-    
+
     /**
      * The memory is not on this device, or it was deleted.
      */
@@ -41618,7 +42333,7 @@ sealed class DutivaException: kotlin.Exception() {
         override val message
             get() = ""
     }
-    
+
     /**
      * A check-in that breaks its rules.
      */
@@ -41627,7 +42342,7 @@ sealed class DutivaException: kotlin.Exception() {
         override val message
             get() = ""
     }
-    
+
     /**
      * A message to Mira that cannot be sent, or a proposal no longer pending.
      */
@@ -41636,7 +42351,7 @@ sealed class DutivaException: kotlin.Exception() {
         override val message
             get() = ""
     }
-    
+
     /**
      * A field-guide change that breaks its rules.
      */
@@ -41645,7 +42360,7 @@ sealed class DutivaException: kotlin.Exception() {
         override val message
             get() = ""
     }
-    
+
     /**
      * An exercise or path change the rules refuse.
      */
@@ -41654,7 +42369,7 @@ sealed class DutivaException: kotlin.Exception() {
         override val message
             get() = ""
     }
-    
+
     /**
      * A community post or report the rules refuse.
      */
@@ -41663,7 +42378,7 @@ sealed class DutivaException: kotlin.Exception() {
         override val message
             get() = ""
     }
-    
+
     /**
      * A topic key outside the fixed list, or a bad source.
      */
@@ -41672,96 +42387,96 @@ sealed class DutivaException: kotlin.Exception() {
         override val message
             get() = ""
     }
-    
+
     /**
      * A photo refused before it leaves the device (`type` or `size`).
      */
     class InvalidPhoto(
-        
+
         val `code`: kotlin.String
         ) : DutivaException() {
         override val message
             get() = "code=${ `code` }"
     }
-    
+
     /**
      * Speech from an exact source refused; `code` says how (`wav`,
      * `encoding`, `rate`, `base64`, `part`, `order`, `voice`, `truncated`).
      */
     class InvalidSpeech(
-        
+
         val `code`: kotlin.String
         ) : DutivaException() {
         override val message
             get() = "code=${ `code` }"
     }
-    
+
     /**
      * An HR change its rules refuse; `code` names the rule.
      */
     class InvalidHr(
-        
+
         val `code`: kotlin.String
         ) : DutivaException() {
         override val message
             get() = "code=${ `code` }"
     }
-    
+
     /**
      * A candidate's change the Careers rules refuse; `code` names the rule.
      */
     class InvalidCareers(
-        
+
         val `code`: kotlin.String
         ) : DutivaException() {
         override val message
             get() = "code=${ `code` }"
     }
-    
+
     /**
      * A Library change its rules refuse; `code` names the rule.
      */
     class InvalidShelf(
-        
+
         val `code`: kotlin.String
         ) : DutivaException() {
         override val message
             get() = "code=${ `code` }"
     }
-    
+
     /**
      * A Press change its rules refuse; `code` names the rule.
      */
     class InvalidPress(
-        
+
         val `code`: kotlin.String
         ) : DutivaException() {
         override val message
             get() = "code=${ `code` }"
     }
-    
+
     /**
      * A Sentinel change its rules refuse; `code` names the rule.
      */
     class InvalidSentinel(
-        
+
         val `code`: kotlin.String
         ) : DutivaException() {
         override val message
             get() = "code=${ `code` }"
     }
-    
+
     /**
      * An Ops change its rules refuse; `code` names the rule.
      */
     class InvalidOps(
-        
+
         val `code`: kotlin.String
         ) : DutivaException() {
         override val message
             get() = "code=${ `code` }"
     }
-    
+
     /**
      * The key did not open the database.
      */
@@ -41770,7 +42485,7 @@ sealed class DutivaException: kotlin.Exception() {
         override val message
             get() = ""
     }
-    
+
     /**
      * Sign in again; nothing on the device is lost.
      */
@@ -41779,7 +42494,7 @@ sealed class DutivaException: kotlin.Exception() {
         override val message
             get() = ""
     }
-    
+
     /**
      * No connection; queued entries stay queued.
      */
@@ -41788,62 +42503,62 @@ sealed class DutivaException: kotlin.Exception() {
         override val message
             get() = ""
     }
-    
+
     /**
      * The server refused; `code` says why.
      */
     class Rejected(
-        
+
         val `code`: kotlin.String
         ) : DutivaException() {
         override val message
             get() = "code=${ `code` }"
     }
-    
+
     /**
      * The server failed; worth retrying later.
      */
     class Server(
-        
+
         val `code`: kotlin.String
         ) : DutivaException() {
         override val message
             get() = "code=${ `code` }"
     }
-    
+
     /**
      * A local database failure.
      */
     class Store(
-        
+
         val `code`: kotlin.String
         ) : DutivaException() {
         override val message
             get() = "code=${ `code` }"
     }
-    
+
     /**
      * The on-device voice engine refused; `code` says how
      * (`unsupported_lang`, `safety`, `nothing_to_say`, `too_long`,
      * `missing_asset`, `asset_hash`, `busy`, `cancelled`, `model`).
      */
     class LocalVoice(
-        
+
         val `code`: kotlin.String
         ) : DutivaException() {
         override val message
             get() = "code=${ `code` }"
     }
-    
 
-    
+
+
 
 
     companion object ErrorHandler : UniffiRustCallStatusErrorHandler<DutivaException> {
         override fun lift(error_buf: RustBuffer.ByValue): DutivaException = FfiConverterTypeDutivaError.lift(error_buf)
     }
 
-    
+
 }
 
 /**
@@ -41851,7 +42566,7 @@ sealed class DutivaException: kotlin.Exception() {
  */
 public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaException> {
     override fun read(buf: ByteBuffer): DutivaException {
-        
+
 
         return when(buf.getInt()) {
             1 -> DutivaException.InvalidAmount()
@@ -42168,12 +42883,12 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
  */
 
 enum class LiveEvent {
-    
+
     LIVE,
     CHANGED,
     ENDED;
 
-    
+
 
 
     companion object
@@ -42206,7 +42921,7 @@ public object FfiConverterTypeLiveEvent: FfiConverterRustBuffer<LiveEvent> {
  */
 
 enum class MiraEventKind {
-    
+
     /**
      * The member's message is stored (`message_id`).
      */
@@ -42232,7 +42947,7 @@ enum class MiraEventKind {
      */
     DONE;
 
-    
+
 
 
     companion object
@@ -42265,7 +42980,7 @@ public object FfiConverterTypeMiraEventKind: FfiConverterRustBuffer<MiraEventKin
  */
 
 enum class MiraRetry {
-    
+
     /**
      * The send ran to its end; the hold is cleared.
      */
@@ -42288,7 +43003,7 @@ enum class MiraRetry {
      */
     NOT_HELD;
 
-    
+
 
 
     companion object
@@ -42322,7 +43037,7 @@ public object FfiConverterTypeMiraRetry: FfiConverterRustBuffer<MiraRetry> {
  */
 
 enum class SpeakSource {
-    
+
     /**
      * A line in the app's recorded pack, in the call's voice.
      */
@@ -42344,7 +43059,7 @@ enum class SpeakSource {
      */
     CAPTIONS;
 
-    
+
 
 
     companion object
@@ -42379,7 +43094,7 @@ public object FfiConverterTypeSpeakSource: FfiConverterRustBuffer<SpeakSource> {
  */
 
 enum class ThinkSource {
-    
+
     /**
      * The fixed route line and card.
      */
@@ -42397,7 +43112,7 @@ enum class ThinkSource {
      */
     OFFLINE;
 
-    
+
 
 
     companion object
@@ -46589,6 +47304,34 @@ public object FfiConverterSequenceTypeSentinelChatLine: FfiConverterRustBuffer<L
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeSentinelManagedPlan: FfiConverterRustBuffer<List<SentinelManagedPlan>> {
+    override fun read(buf: ByteBuffer): List<SentinelManagedPlan> {
+        val len = buf.getInt()
+        return List<SentinelManagedPlan>(len) {
+            FfiConverterTypeSentinelManagedPlan.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SentinelManagedPlan>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSentinelManagedPlan.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SentinelManagedPlan>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSentinelManagedPlan.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeSentinelMembership: FfiConverterRustBuffer<List<SentinelMembership>> {
     override fun read(buf: ByteBuffer): List<SentinelMembership> {
         val len = buf.getInt()
@@ -47009,13 +47752,13 @@ public object FfiConverterSequenceTypeSpeakSource: FfiConverterRustBuffer<List<S
             return FfiConverterOptionalString.lift(
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_func_carried_text(
-    
-        
+
+
         FfiConverterString.lower(`raw`),_status)
 }
     )
     }
-    
+
 
         /**
          * The core's version, for an "about" line.
@@ -47023,29 +47766,29 @@ public object FfiConverterSequenceTypeSpeakSource: FfiConverterRustBuffer<List<S
             return FfiConverterString.lift(
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_func_core_version(
-    
+
         _status)
 }
     )
     }
-    
+
 
         /**
          * Installs the shared model store's verified Blink embedding model bytes
          * for memory retrieval in this process. The model never leaves the device.
          */
     @Throws(DutivaException::class) fun `installMemoryEmbeddingModel`(`tokenizerBytes`: kotlin.ByteArray, `modelBytes`: kotlin.ByteArray, `configBytes`: kotlin.ByteArray)
-        = 
+        =
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_func_install_memory_embedding_model(
-    
-        
+
+
         FfiConverterByteArray.lower(`tokenizerBytes`),
         FfiConverterByteArray.lower(`modelBytes`),
         FfiConverterByteArray.lower(`configBytes`),_status)
 }
-    
-    
+
+
 
         /**
          * Whether memory retrieval's neural embedding model is installed here.
@@ -47053,12 +47796,12 @@ public object FfiConverterSequenceTypeSpeakSource: FfiConverterRustBuffer<List<S
             return FfiConverterBoolean.lift(
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_func_memory_embedding_model_ready(
-    
+
         _status)
 }
     )
     }
-    
+
 
         /**
          * A model's address as the core would keep it, or why not
@@ -47068,13 +47811,13 @@ public object FfiConverterSequenceTypeSpeakSource: FfiConverterRustBuffer<List<S
             return FfiConverterString.lift(
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_func_own_model_address(
-    
-        
+
+
         FfiConverterString.lower(`url`),_status)
 }
     )
     }
-    
+
 
         /**
          * Whether an address is a cloud provider's (a public `https` one): what
@@ -47083,13 +47826,13 @@ public object FfiConverterSequenceTypeSpeakSource: FfiConverterRustBuffer<List<S
             return FfiConverterBoolean.lift(
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_func_own_model_is_cloud(
-    
-        
+
+
         FfiConverterString.lower(`url`),_status)
 }
     )
     }
-    
+
 
         /**
          * Where a person's own model usually listens (Ollama, LM Studio, and the
@@ -47098,11 +47841,11 @@ public object FfiConverterSequenceTypeSpeakSource: FfiConverterRustBuffer<List<S
             return FfiConverterSequenceString.lift(
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_func_own_model_suggestions(
-    
+
         _status)
 }
     )
     }
-    
+
 
 

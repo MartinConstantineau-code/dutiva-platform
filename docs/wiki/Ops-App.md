@@ -67,7 +67,10 @@ and reads no reply. Built as Paige is ([Press app](Press-App.md)):
   those on this device marked so), and **a conversation**: the reply, what
   it stood on (the records it names; how many it looked through), what to
   ask next, up to four files from the system's picker (`file_selector`;
-  images to Dutiva only), and each action as what it is: a **draft** (it
+  images to Dutiva only); their bytes are used for that turn and not kept.
+  Legacy server attachment rows are read-only for members, and any future
+  server-written storage path is scoped to its organization, member and
+  attachment. Each action is drawn as what it is: a **draft** (it
   waits for the person, with **Undo** while it is as written), a
   **proposal** with **Confirm** (asked first: it runs as the person, within
   their role) and **Dismiss** right there, then its outcome (done,
@@ -210,7 +213,14 @@ and the log.
 
 Every date is picked from the platform's calendar (`DateField`), kept
 as `YYYY-MM-DD` (a moment's unchanged day keeps its time). Each record
-says when it waits to sync, or the server's refusal in words. The
+says when it waits to sync, or the server's refusal in words. A
+compare-write conflict says that Dutiva has the newer version and offers
+two asked-first bilingual choices where the record is listed in its module
+(plan steps and document links inline, an approval or entity also on its
+detail):
+use Dutiva's version, or try this device's change again over it. A
+conflicted delete retried this way deletes the cascade again; choosing
+Dutiva's version restores the cascade when the parent still exists. The
 standing line on every destination: Ops keeps the organization's
 records and never sends, files or signs anything.
 
@@ -236,7 +246,8 @@ duplicate and links, knowledge reviewed, the entity tree and its cycle,
 an account's exact balance in both languages, commitments and calls
 past committed, deals and the journal, governance through a filing
 recorded filed and taken back, a filing's status shown from its day and
-never chosen, a workflow started by hand about a record and a paused one
+never chosen, conflict resolution cancelled and completed in English and
+French, a workflow started by hand about a record and a paused one
 with no start, reach (a one-module consultant, a governance consultant,
 a viewer with no add or edit button, a member who writes no finance),
 deleting, invitations to the person's own mail in the core's words, the

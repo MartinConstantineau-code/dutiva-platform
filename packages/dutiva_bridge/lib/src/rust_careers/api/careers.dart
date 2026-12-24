@@ -164,6 +164,9 @@ abstract class CareersCore implements RustOpaqueInterface {
   /// Everything the candidate has here, as one JSON file (offline).
   Future<String> careersExport();
 
+  /// Reapplies one conflicted local row over the authoritative revision last read.
+  Future<void> careersKeepLocalRow({required String kind, required String id});
+
   /// One posting as last read; none once it has left the board.
   Future<CareersPosting?> careersPosting({required String id});
 
@@ -185,6 +188,10 @@ abstract class CareersCore implements RustOpaqueInterface {
     required String resume,
     required String lang,
   });
+
+  /// Accepts the authoritative server row for one conflicted candidate row;
+  /// the singleton agent-settings row may pass an empty id.
+  Future<void> careersUseServerRow({required String kind, required String id});
 
   /// Withdraws one of the candidate's applications, queued.
   Future<void> careersWithdraw({required String id});

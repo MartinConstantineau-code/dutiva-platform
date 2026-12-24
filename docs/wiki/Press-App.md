@@ -94,7 +94,9 @@ set says so.
   conversation comes back with sync after a wipe or on another device.
   Files attach to a message (images and text files, up to four; a model
   on this device reads text only, said plainly); their bytes are used
-  for that turn and not kept. A crisis message
+  for that turn and not kept. Legacy server attachment rows are read-only
+  for members, and any future server-written storage key is scoped to its
+  organization, member and attachment. A crisis message
   reaches no model anywhere: the core's fixed reply in a card with 988
   (and 911 when someone else is in danger). **Where Paige thinks** is
   Ellis's screen (HR) in Press's words: `dutiva`, this device's model
@@ -123,7 +125,9 @@ set says so.
   sweep purges its rows and stored files after 30 days unless an owner
   keeps it first; sign out (which erases the device's copy);
   **export** everything the member may read in the active organization
-  as one JSON copy of the device's records; **delete the Press account**
+  as one JSON copy of the device's records, created owner-only (`0600`)
+  on desktop Linux and macOS before bytes are written and atomically replacing
+  the chosen copy, with save failure said in the app; **delete the Press account**
   online after a plain warning, with the device wiped only after the
   server succeeds; help by email at support@dutiva.ca, offered but never
   required; language, theme, and the shared sensory and access settings.
@@ -134,7 +138,11 @@ set says so.
 
 Every record opens with a Delete action that asks first; what went out
 stays (a release or kit item in the newsroom, a sent pitch), and the
-core's reason shows in a snackbar.
+core's reason shows in a snackbar. When the server refuses a row because
+both sides changed it, the row says so and offers two confirmed choices:
+use Dutiva's version, or try this device's change again. Trying a
+conflicted deletion again deletes the row again; it does not turn the
+delete into a field update.
 
 Every date is picked from the platform's calendar (`DateField`), kept
 as `YYYY-MM-DD`, the form the core reads. Each record says when it waits to sync, or the server's refusal. The
@@ -172,7 +180,8 @@ phone and laptop sizes, in English and French, light and dark: the
 shell, signing in and the door, the desk's counts, campaigns and the
 calendar, publishing a release, a pitch from mail to outcome, logging
 coverage, lists, the press kit and briefs, keyword and AI-answer checks,
-feeds, deleting, the month's report, Paige (Dutiva with undo, the
+feeds, deleting, both confirmed sync-conflict resolutions in English
+and French, the month's report, Paige (Dutiva with undo, the
 crisis card, this device's model seeing only the conversation, no model,
 offline), the review inbox and the sweep, and settings (leaving and the
 last owner, signing out, the team's invitation and withdrawal, the

@@ -1,9 +1,10 @@
 //! The core's one HTTP client, so [`crate::supabase`] speaks to the server
 //! the same way on every platform (ADR-0008). On a device it is `ureq`; in
 //! the browser (`wasm32`) ordinary product calls use the page's synchronous
-//! `XMLHttpRequest` off the main thread, while member-selected inference
-//! and speech endpoints use an isolated asynchronous Fetch worker that
-//! refuses redirects before they can be followed.
+//! `XMLHttpRequest` off the main thread, while streamed product calls and
+//! member-selected inference and speech endpoints use an isolated
+//! asynchronous Fetch worker that refuses redirects before they can be
+//! followed.
 //!
 //! A transport failure is `Err(())`: the caller maps it to
 //! [`crate::CoreError::Offline`], since the request may or may not have
@@ -20,7 +21,7 @@ pub(crate) enum Method {
     Post,
     Patch,
     Delete,
-    #[cfg(feature = "shelf_own")]
+    #[cfg(feature = "shelf")]
     Put,
 }
 
@@ -31,7 +32,7 @@ impl Method {
             Self::Post => "POST",
             Self::Patch => "PATCH",
             Self::Delete => "DELETE",
-            #[cfg(feature = "shelf_own")]
+            #[cfg(feature = "shelf")]
             Self::Put => "PUT",
         }
     }
@@ -174,6 +175,45 @@ impl Drop for OwnTransportWorker {
 
 #[cfg(target_arch = "wasm32")]
 thread_local! {
+    static OWN_TRANSPORT_CANCEL_TOKEN: std::cell::RefCell<Option<String>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// Restores the previous browser cancellation token when the streaming call
+/// ends. Binding-only transport state; no product rule uses it.
+pub struct OwnTransportCancelGuard {
+    #[cfg(target_arch = "wasm32")]
+    previous: Option<String>,
+}
+
+/// Scopes one browser worker-transport cancellation token to the current
+/// synchronous streaming call. Native transports do not use the token.
+#[doc(hidden)]
+#[must_use]
+pub fn own_transport_cancel_guard(token: Option<String>) -> OwnTransportCancelGuard {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let previous = OWN_TRANSPORT_CANCEL_TOKEN.with(|slot| slot.replace(token));
+        OwnTransportCancelGuard { previous }
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        drop(token);
+        OwnTransportCancelGuard {}
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+impl Drop for OwnTransportCancelGuard {
+    fn drop(&mut self) {
+        OWN_TRANSPORT_CANCEL_TOKEN.with(|slot| {
+            slot.replace(self.previous.take());
+        });
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+thread_local! {
     static OWN_TRANSPORT: std::cell::RefCell<Option<OwnTransportWorker>> = const { std::cell::RefCell::new(None) };
     static NEXT_OWN_REQUEST_ID: std::cell::Cell<u32> = const { std::cell::Cell::new(1) };
 }
@@ -280,7 +320,7 @@ fn reset_own_transport() {
     }
 }
 
-/// The browser body stream for one member-selected endpoint response. It
+/// The browser body stream for one credential-bearing endpoint response. It
 /// receives pieces through bounded shared memory while the Fetch worker is
 /// still downloading; dropping it before the end asks that worker to abort
 /// the request without replacing the prestarted transport worker.
@@ -413,6 +453,7 @@ impl Client {
             agent: ureq::Agent::config_builder()
                 .timeout_global(Some(timeout))
                 .http_status_as_error(false)
+                .max_redirects(0)
                 .user_agent(concat!("dutiva-core/", env!("CARGO_PKG_VERSION")))
                 .build()
                 .into(),
@@ -423,11 +464,12 @@ impl Client {
         }
     }
 
-    /// Member-selected inference and speech endpoints must not redirect
-    /// credentials or private request content to another address. Native
-    /// ureq returns the original 3xx rather than following it. The browser
-    /// ordinary XHR follows redirects automatically, so these requests use
-    /// the isolated asynchronous Fetch worker instead.
+    /// Credential-bearing product and member-selected endpoints must not
+    /// redirect credentials or private request content to another address.
+    /// Native ureq is configured to return the original 3xx rather than
+    /// following it. The browser ordinary XHR follows redirects automatically
+    /// and buffers the body, so these requests use the isolated asynchronous
+    /// Fetch worker.
     #[allow(dead_code)] // selected product builds can omit own providers
     pub(crate) fn new_own(timeout: Duration) -> Self {
         Self {
@@ -446,7 +488,7 @@ impl Client {
         }
     }
 
-    /// This member-endpoint client's byte ceilings, for a caller whose
+    /// This credential-bearing client's byte ceilings, for a caller whose
     /// protocol legitimately exceeds the ordinary ones. The browser worker
     /// still bounds every stream at `MAX_OWN_ENDPOINT_BYTES`.
     #[allow(dead_code)] // Library composes this only with `shelf_own`
@@ -506,12 +548,12 @@ impl Client {
         })
     }
 
-    /// Sends a member-selected endpoint request through the isolated
-    /// Fetch worker. Redirects are refused by the worker before any
-    /// redirected request can be made; cookies and browser credentials are
-    /// never included. Headers answer the client first, while the body keeps
-    /// arriving through bounded shared memory, so a streamed reply is read
-    /// and can be cancelled as it arrives.
+    /// Sends a credential-bearing streaming or member-selected endpoint
+    /// request through the isolated Fetch worker. Redirects are refused by
+    /// the worker before any redirected request can be made; cookies and
+    /// browser credentials are never included. Headers answer the client
+    /// first; the body keeps arriving through bounded shared memory, so a
+    /// streamed reply is read and can be cancelled as it arrives.
     #[cfg(target_arch = "wasm32")]
     #[allow(clippy::needless_pass_by_value, clippy::too_many_lines)] // one signature on every target
     fn send_own_worker(&self, req: Request) -> Result<Response, ()> {
@@ -587,6 +629,9 @@ impl Client {
             "request"
         };
         set("kind", &JsValue::from_str(kind))?;
+        if let Some(token) = OWN_TRANSPORT_CANCEL_TOKEN.with(|slot| slot.borrow().clone()) {
+            set("cancelToken", &JsValue::from_str(&token))?;
+        }
         set("url", &JsValue::from_str(&req.url))?;
         set("method", &JsValue::from_str(req.method.as_str()))?;
         set("headers", headers.as_ref())?;
@@ -800,6 +845,46 @@ mod own_redirect_tests {
                 matches!(target.accept(), Err(e) if e.kind() == std::io::ErrorKind::WouldBlock)
             );
         }
+    }
+
+    #[test]
+    fn ordinary_requests_do_not_follow_redirects() {
+        let source = TcpListener::bind("127.0.0.1:0").unwrap();
+        let target = TcpListener::bind("127.0.0.1:0").unwrap();
+        let source_addr = source.local_addr().unwrap();
+        let target_addr = target.local_addr().unwrap();
+        target.set_nonblocking(true).unwrap();
+        let server = std::thread::spawn(move || {
+            let (mut stream, _) = source.accept().unwrap();
+            stream
+                .set_read_timeout(Some(Duration::from_secs(2)))
+                .unwrap();
+            // Read the request before closing with the response. Closing a
+            // socket while request bytes remain unread can reset the
+            // connection instead, making this regression flaky for a reason
+            // unrelated to redirect handling.
+            let mut bytes = Vec::new();
+            let mut buf = [0u8; 1024];
+            while !bytes.windows(4).any(|w| w == b"\r\n\r\n") {
+                let n = stream.read(&mut buf).unwrap();
+                assert!(n > 0, "request ended before headers");
+                bytes.extend_from_slice(&buf[..n]);
+            }
+            write!(
+                stream,
+                "HTTP/1.1 303 Redirect\r\nLocation: http://{target_addr}/other\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+            )
+            .unwrap();
+        });
+        let response = Client::new(Duration::from_secs(3))
+            .send(Request::new(
+                Method::Get,
+                format!("http://{source_addr}/original"),
+            ))
+            .unwrap();
+        server.join().unwrap();
+        assert_eq!(response.status, 303);
+        assert!(matches!(target.accept(), Err(e) if e.kind() == std::io::ErrorKind::WouldBlock));
     }
 
     #[test]

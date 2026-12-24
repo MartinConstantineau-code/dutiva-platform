@@ -1747,6 +1747,55 @@ class LocalCore implements CorePort {
     deleted.add('$kind:$id');
   }
 
+  /// The server copy held beside a conflicted company in the test fixture.
+  final serverCompanyRows = <String, OpsCompany?>{};
+
+  OpsCompany _companyCopy(
+    OpsCompany c, {
+    String? name,
+    bool? pendingSync,
+    String? syncError,
+    bool clearError = false,
+  }) => OpsCompany(
+    id: c.id,
+    name: name ?? c.name,
+    domain: c.domain,
+    kind: c.kind,
+    notesEn: c.notesEn,
+    notesFr: c.notesFr,
+    createdAt: c.createdAt,
+    pendingSync: pendingSync ?? c.pendingSync,
+    syncError: clearError ? null : syncError ?? c.syncError,
+  );
+
+  @override
+  Future<void> useServerRow(String kind, String id) async {
+    if (kind != 'company') throw no('bad_kind');
+    if (!serverCompanyRows.containsKey(id)) throw no('not_conflicted');
+    final server = serverCompanyRows.remove(id);
+    final at = companyList.indexWhere((c) => c.id == id);
+    if (server == null) {
+      if (at >= 0) companyList.removeAt(at);
+      return;
+    }
+    final copy = _companyCopy(server, pendingSync: false, clearError: true);
+    if (at < 0) {
+      companyList.insert(0, copy);
+    } else {
+      companyList[at] = copy;
+    }
+  }
+
+  @override
+  Future<void> keepLocalRow(String kind, String id) async {
+    if (kind != 'company') throw no('bad_kind');
+    if (!serverCompanyRows.containsKey(id)) throw no('not_conflicted');
+    serverCompanyRows.remove(id);
+    final at = companyList.indexWhere((c) => c.id == id);
+    if (at < 0) throw no('not_conflicted');
+    companyList[at] = _companyCopy(companyList[at], pendingSync: true, clearError: true);
+  }
+
   @override
   Future<OpsHome> home(String now) async {
     final at = DateTime.parse(now);

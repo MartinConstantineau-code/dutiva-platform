@@ -329,6 +329,9 @@ pub struct CharterDraft {
     pub id: String,
     pub body: String,
     pub unsent: bool,
+    /// The unsent copy can no longer be compare-written from the server's
+    /// current draft state.
+    pub conflicted: bool,
     pub currency: String,
     pub findings: Vec<CharterFinding>,
     pub ready: bool,
@@ -464,6 +467,7 @@ pub(crate) fn draft_charter_draft(v: dutiva_core::CharterDraftView) -> CharterDr
         id: v.id,
         body: v.body,
         unsent: v.unsent,
+        conflicted: v.conflicted,
         currency: v.currency,
         findings: v.findings.into_iter().map(draft_charter_finding).collect(),
         ready: v.ready,
@@ -2282,7 +2286,9 @@ impl InvestCore {
         text: String,
         lang: String,
         sink: StreamSink<AssistantEvent>,
+        cancel_token: Option<String>,
     ) -> Result<(), Failure> {
+        let _cancel_guard = dutiva_core::own_transport_cancel_guard(cancel_token);
         self.0
             .assistant_own_send(thread_id.as_deref(), &text, &lang, &mut |e| {
                 sink.add(assistant_event(e)).is_ok()
@@ -2910,11 +2916,13 @@ impl InvestCore {
     pub fn delete_scenario(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.delete_scenario(&id)?)
     }
-    /// This year's realized gains on sales, as CSV text, in `now`'s
-    /// calendar year (RFC 3339 with the device's offset).
+    /// This year's realized gains on sales, as CSV text, in the calendar
+    /// year of the device's current IANA time zone. `now` supplies the
+    /// instant (the current UTC instant when empty); its numeric offset does
+    /// not override the device zone.
     ///
     /// # Errors
-    /// A bad time; a store failure.
+    /// A bad time or unavailable time zone; a store failure.
     #[cfg(feature = "invest")]
     pub fn realized_csv(&self, now: String) -> Result<String, Failure> {
         Ok(self.0.realized_csv(&now)?)
@@ -3103,6 +3111,16 @@ impl InvestCore {
     #[cfg(feature = "invest")]
     pub fn discard_charter_draft(&self) -> Result<(), Failure> {
         Ok(self.0.discard_charter_draft()?)
+    }
+    /// Accepts the server's current draft state, dropping this device's
+    /// unsent working copy only after the server has been read.
+    ///
+    /// # Errors
+    /// The online errors; a store failure; `Rejected("sync_conflict")` when
+    /// a newer local edit arrived while the server was being read.
+    #[cfg(feature = "invest")]
+    pub fn accept_server_charter_draft(&self) -> Result<(), Failure> {
+        Ok(self.0.accept_server_charter_draft()?)
     }
     /// Tally interviews the holder on one article of the draft.
     ///

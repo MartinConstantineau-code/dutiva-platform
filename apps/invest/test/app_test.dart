@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:dutiva_vault/dutiva_vault.dart';
+
 import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_carry/dutiva_carry.dart';
@@ -15,6 +17,7 @@ import 'package:dutiva_invest/settings.dart';
 import 'package:dutiva_invest/plan_screen.dart';
 import 'package:dutiva_invest/today_screen.dart';
 import 'package:dutiva_invest/strings.dart';
+import 'package:dutiva_web/web_vault.dart' show WebVaultOpenFailure, WebVaultUnsupportedFailure;
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -869,7 +872,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('memory-send-m1')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('carry-out-text')), findsOneWidget);
+      final carryText = find.byKey(const ValueKey('carry-out-text'));
+      expect(carryText, findsOneWidget);
+      expect(tester.widget(carryText), isA<Text>());
+      expect(find.ancestor(of: carryText, matching: find.byType(SelectionArea)), findsOneWidget);
       expect(find.textContaining('choose Dutiva Wellness next'), findsOneWidget);
       await tester.tap(find.text(CarryText.sendGo.en));
       await tester.pumpAndSettle();
@@ -1229,7 +1235,7 @@ void main() {
     expect(find.byKey(const ValueKey('app-locked')), findsNothing);
   });
 
-  testWidgets('an unopened device copy offers a confirmed fresh start', (tester) async {
+  testWidgets('an unopened browser copy offers a confirmed fresh start', (tester) async {
     tester.view.physicalSize = phone;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -1240,16 +1246,155 @@ void main() {
       InvestApp(boot: boot.future, prefs: prefs, resetDeviceCopy: () async => resets++),
     );
     await tester.pump();
-    boot.completeError(StateError('store did not open'));
+    boot.completeError(WebVaultOpenFailure(vaultName: 'invest', cause: 'store did not open'));
     await tester.pumpAndSettle();
-    expect(find.text(S.errStore.en), findsOneWidget);
+    expect(find.text(FrameText.browserCopyNotOpened.en), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('start-fresh')));
     await tester.pumpAndSettle();
-    expect(find.text(S.startFreshBody.en), findsOneWidget);
+    expect(find.textContaining('erases only this browser’s encrypted copy'), findsOneWidget);
     expect(resets, 0);
-    await tester.tap(find.widgetWithText(FilledButton, S.startFresh.en).last);
+    await tester.tap(find.text('Start fresh on this browser').last);
     await tester.pumpAndSettle();
     expect(resets, 1);
+  });
+
+  testWidgets('an unopened browser copy offers a confirmed fresh start in French', (tester) async {
+    final boot = Future<Book>.error(
+      WebVaultOpenFailure(vaultName: 'invest', cause: 'store did not open'),
+    )..ignore();
+    await tester.pumpWidget(
+      InvestApp(
+        boot: boot,
+        prefs: Prefs(themeMode: ThemeMode.light, language: 'fr', write: (_, _) async {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyNotOpened.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsOneWidget);
+  });
+
+  testWidgets('an unreadable device copy offers a confirmed fresh start', (tester) async {
+    var resets = 0;
+    final boot = Future<Book>.error(const Failure(kind: FailureKind.storeLocked, code: 'wrong_key'))
+      ..ignore();
+    await tester.pumpWidget(
+      InvestApp(
+        boot: boot,
+        prefs: Prefs(themeMode: ThemeMode.light, language: 'en', write: (_, _) async {}),
+        resetNativeDeviceCopy: () async => resets++,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.deviceCopyNotOpened.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('start-fresh-device')));
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.startFreshDeviceBody.en), findsOneWidget);
+    await tester.tap(find.text(FrameText.cancel.en));
+    await tester.pumpAndSettle();
+    expect(resets, 0);
+
+    await tester.tap(find.byKey(const ValueKey('start-fresh-device')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(FrameText.startFreshDevice.en).last);
+    await tester.pumpAndSettle();
+    expect(resets, 1);
+  });
+
+  testWidgets('an unreadable device copy offers a fresh start in French', (tester) async {
+    final boot = Future<Book>.error(const Failure(kind: FailureKind.storeLocked, code: 'wrong_key'))
+      ..ignore();
+    await tester.pumpWidget(
+      InvestApp(
+        boot: boot,
+        prefs: Prefs(themeMode: ThemeMode.light, language: 'fr', write: (_, _) async {}),
+        resetNativeDeviceCopy: () async {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.deviceCopyNotOpened.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsOneWidget);
+  });
+
+  testWidgets('a key-store failure never offers a fresh start', (tester) async {
+    final boot = Future<Book>.error(
+      const NativeKeyStoreFailure('read', 'secret_service_unavailable'),
+    )..ignore();
+    await tester.pumpWidget(
+      InvestApp(
+        boot: boot,
+        prefs: Prefs(themeMode: ThemeMode.light, language: 'en', write: (_, _) async {}),
+        resetNativeDeviceCopy: () async {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.keyStoreNotUsed.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsNothing);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+  });
+
+  testWidgets('a key-store failure never offers a fresh start in French', (tester) async {
+    final boot = Future<Book>.error(
+      const NativeKeyStoreFailure('read', 'secret_service_unavailable'),
+    )..ignore();
+    await tester.pumpWidget(
+      InvestApp(
+        boot: boot,
+        prefs: Prefs(themeMode: ThemeMode.light, language: 'fr', write: (_, _) async {}),
+        resetNativeDeviceCopy: () async {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.keyStoreNotUsed.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsNothing);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+  });
+
+  testWidgets('an unsupported browser setup never offers browser vault erasure', (tester) async {
+    final boot = Future<Book>.error(const WebVaultUnsupportedFailure())..ignore();
+    await tester.pumpWidget(
+      InvestApp(
+        boot: boot,
+        prefs: Prefs(themeMode: ThemeMode.light, language: 'en', write: (_, _) async {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyUnsupported.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+  });
+
+  testWidgets('an unsupported browser setup never offers browser vault erasure in French', (
+    tester,
+  ) async {
+    final boot = Future<Book>.error(const WebVaultUnsupportedFailure())..ignore();
+    await tester.pumpWidget(
+      InvestApp(
+        boot: boot,
+        prefs: Prefs(themeMode: ThemeMode.light, language: 'fr', write: (_, _) async {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyUnsupported.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+  });
+
+  testWidgets('an unrelated startup failure never offers browser vault erasure', (tester) async {
+    tester.view.physicalSize = phone;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final prefs = Prefs(themeMode: ThemeMode.light, language: 'en', write: (_, _) async {});
+    var resets = 0;
+    final boot = Completer<Book>();
+    await tester.pumpWidget(
+      InvestApp(boot: boot.future, prefs: prefs, resetDeviceCopy: () async => resets++),
+    );
+    await tester.pump();
+    boot.completeError(StateError('network unavailable'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+    expect(resets, 0);
   });
 
   testWidgets('the passkey gate opens the vault only after unlock and asks once', (tester) async {

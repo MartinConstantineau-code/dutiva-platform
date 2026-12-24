@@ -7,7 +7,6 @@
 -- Also adds a monotonically ordered change sequence for version-aware pull.
 -- The legacy (updated_at,id) feed remains for old readers during cutover.
 
-begin;
 
 -- pgcrypto supplies the per-account keyed receipt digest. Supabase keeps
 -- extensions in the extensions schema; move an existing installation there
@@ -33,7 +32,19 @@ alter table public.portal_memory_items
 
 create sequence public.portal_memory_items_change_seq;
 alter table public.portal_memory_items
-  add column change_seq bigint not null default nextval('public.portal_memory_items_change_seq');
+  add column change_seq bigint;
+
+-- PostgreSQL rewrites a table for a volatile ADD COLUMN default such as
+-- nextval(). Add the column first, backfill existing rows as rows, then make
+-- the sequence the default. This keeps the production cutover from rewriting
+-- the whole memory table in one AccessExclusive operation; large-table timing
+-- still belongs in the deployment runbook because the backfill updates rows.
+update public.portal_memory_items
+   set change_seq = nextval('public.portal_memory_items_change_seq')
+ where change_seq is null;
+alter table public.portal_memory_items
+  alter column change_seq set default nextval('public.portal_memory_items_change_seq'),
+  alter column change_seq set not null;
 alter sequence public.portal_memory_items_change_seq
   owned by public.portal_memory_items.change_seq;
 create index portal_memory_items_change_seq_idx
@@ -557,5 +568,3 @@ grant execute on function public.portal_memory_v2_state(uuid) to authenticated;
 grant execute on function public.portal_memory_v2_apply(uuid,text,uuid,bigint,bigint,boolean) to authenticated;
 grant execute on function public.portal_memory_v2_create(uuid,uuid,bigint,boolean,jsonb) to authenticated;
 grant execute on function public.portal_memory_v2_changes(bigint,int) to authenticated;
-
-commit;

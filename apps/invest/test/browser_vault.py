@@ -616,6 +616,65 @@ class BrowserVaultTests(unittest.TestCase):
         finally:
             other.close()
 
+    def test_quota_failure_preserves_the_previous_vault_and_recovers(self):
+        first = list(range(32))
+        small_replacement = [4] * 32
+        replacement = [7] * 64
+        self.assertEqual(
+            self.page.evaluate(
+                """async () => {
+                  const store = dutivaVault('invest');
+                  await store.save(new Uint8Array(Array.from({ length: 32 }, (_, i) => i)));
+                  return [...await store.load()];
+                }"""
+            ),
+            first,
+        )
+
+        origin = self.url.rstrip('/')
+        self.cdp.send(
+            "Storage.overrideQuotaForOrigin",
+            {"origin": origin, "quotaSize": 1024},
+        )
+        try:
+            self.assertEqual(
+                self.page.evaluate(
+                    """async () => dutivaVault('invest')
+                      .save(new Uint8Array(8192))
+                      .then(() => '', (error) => error.name)"""
+                ),
+                "QuotaExceededError",
+            )
+            self.assertEqual(
+                self.page.evaluate("async () => [...await dutivaVault('invest').load()]"),
+                first,
+            )
+            self.assertEqual(
+                self.page.evaluate(
+                    """async () => dutivaVault('invest')
+                      .save(new Uint8Array(32).fill(4))
+                      .then(() => '', (error) => error.name)"""
+                ),
+                "",
+            )
+            self.assertEqual(
+                self.page.evaluate("async () => [...await dutivaVault('invest').load()]"),
+                small_replacement,
+            )
+        finally:
+            self.cdp.send("Storage.overrideQuotaForOrigin", {"origin": origin})
+
+        self.assertEqual(
+            self.page.evaluate(
+                """async () => {
+                  const store = dutivaVault('invest');
+                  await store.save(new Uint8Array(64).fill(7));
+                  return [...await store.load()];
+                }"""
+            ),
+            replacement,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

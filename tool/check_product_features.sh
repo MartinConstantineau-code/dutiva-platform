@@ -25,6 +25,7 @@ bridge_features() {
 python3 tool/check_product_surface.py
 python3 tool/check_native_product_flags.py
 python3 tool/test_native_product_flags.py
+python3 tool/remote_feature_parity_test.py
 
 # Android, iOS and desktop read the same per-app native properties. Keep
 # those properties present and pointed at the right product before compiling.
@@ -59,6 +60,8 @@ for object in WellnessCore HrCore CareersCore PressCore OpsCore SentinelCore Lib
   ! grep -q "class $object" "$invest_binding" \
     || { echo "Invest's generated UniFFI binding contains $object" >&2; exit 1; }
 done
+! grep -q 'interface SpeechChunkListener' "$invest_binding" \
+  || { echo "Invest's generated UniFFI binding contains Wellness's speech stream listener" >&2; exit 1; }
 grep -q 'bindings/uniffi/kotlin-invest' apps/invest-wear/app/build.gradle.kts \
   || { echo "Invest Wear no longer compiles its product binding" >&2; exit 1; }
 

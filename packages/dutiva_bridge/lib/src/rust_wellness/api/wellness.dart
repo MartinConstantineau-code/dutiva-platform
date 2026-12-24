@@ -179,6 +179,7 @@ abstract class WellnessCore implements RustOpaqueInterface {
     String? threadId,
     required String text,
     required String lang,
+    String? cancelToken,
   });
 
   /// What a local model proposed in one conversation, oldest first.
@@ -216,6 +217,18 @@ abstract class WellnessCore implements RustOpaqueInterface {
 
   /// The check-in for `day` (`YYYY-MM-DD`), if there is one.
   Future<Checkin?> checkin({required String day});
+
+  /// Reapplies the conflicted local check-in content over the authoritative revision last read.
+  Future<void> checkinKeepLocalContent({required String day});
+
+  /// Reapplies the conflicted local day mode over the authoritative revision last read.
+  Future<void> checkinKeepLocalMode({required String day});
+
+  /// Accepts the authoritative check-in content copy last read after a conflict.
+  Future<void> checkinUseServerContent({required String day});
+
+  /// Accepts the authoritative day mode last read after a conflict, including a cleared mode.
+  Future<void> checkinUseServerMode({required String day});
 
   /// Forgets the person's own model and its key; the conversations kept
   /// here go too when `forget_talks`.
@@ -314,8 +327,26 @@ abstract class WellnessCore implements RustOpaqueInterface {
   /// The member's field guide.
   Future<Guide> guide();
 
+  /// Reapplies the conflicted local guide mutation over the authoritative revision last read.
+  Future<void> guideKeepLocalLine({required String id});
+
+  /// Accepts the authoritative guide copy last read after a compare-write conflict.
+  Future<void> guideUseServerLine({required String id});
+
   /// The guide's earlier versions, newest first.
   Future<List<GuideVersion>> guideVersions();
+
+  /// Reapplies the conflicting local habit mutation over the read server revision.
+  Future<void> habitKeepLocalRow({required String id});
+
+  /// Reapplies the conflicting local tick over the read server state revision.
+  Future<void> habitTickKeepLocal({required String id, required String day});
+
+  /// Accepts the authoritative tick state last read for a conflicted habit/day.
+  Future<void> habitTickUseServer({required String id, required String day});
+
+  /// Accepts the authoritative habit copy last read for a conflicted row.
+  Future<void> habitUseServerRow({required String id});
 
   /// The member's habits, each ticked or not on `day`.
   Future<List<Habit>> habits({required String day});
@@ -329,8 +360,23 @@ abstract class WellnessCore implements RustOpaqueInterface {
   /// The journal, newest first.
   Future<List<JournalEntry>> journalEntries();
 
+  /// Reapplies the conflicting local journal mutation over the read server revision.
+  Future<void> journalKeepLocalRow({required String id});
+
+  /// Accepts the authoritative journal copy last read for a conflicted entry.
+  Future<void> journalUseServerRow({required String id});
+
+  /// Reapplies the conflicted local journey-consent choice as a new operation.
+  Future<void> journeyKeepLocalPart({required String part_});
+
   /// Which parts of the journey Mira may read (S7).
   Future<JourneyPrivacy> journeyPrivacy();
+
+  /// The server refusal currently held for one journey-consent part.
+  Future<String?> journeySyncError({required String part_});
+
+  /// Accepts the authoritative journey-consent choice last read after a conflict.
+  Future<void> journeyUseServerPart({required String part_});
 
   /// Keeps what the member carried in: `imported`, no assistant consent.
   Future<String> keepCarried({
@@ -436,7 +482,7 @@ abstract class WellnessCore implements RustOpaqueInterface {
     required CrisisSignal signal,
   });
 
-  /// A page of the conversation, oldest first.
+  /// A page of the conversation, oldest first; older with `before` (`created_at|id`, or a legacy bare timestamp).
   Future<MiraPage> miraMessages({required String threadId, String? before});
 
   /// A new conversation (the newest is reused while empty); its id.
@@ -447,7 +493,11 @@ abstract class WellnessCore implements RustOpaqueInterface {
   /// "Send now" (`force`). No double send: a newest page already
   /// holding the words clears the hold instead. Streams like
   /// `mira_send`.
-  Stream<MiraEvent> miraRetryUnsent({required String threadId, required bool force});
+  Stream<MiraEvent> miraRetryUnsent({
+    required String threadId,
+    required bool force,
+    String? cancelToken,
+  });
 
   /// Sends the member's message; Mira's answer arrives on the stream.
   /// Cancelling the stream stops reading (the server still saves the
@@ -456,6 +506,7 @@ abstract class WellnessCore implements RustOpaqueInterface {
     required String threadId,
     required String message,
     required String lang,
+    String? cancelToken,
   });
 
   /// As `mira_send`, with one to three photos (re-encoded on the device,
@@ -465,6 +516,7 @@ abstract class WellnessCore implements RustOpaqueInterface {
     required String message,
     required String lang,
     required List<Uint8List> photos,
+    String? cancelToken,
   });
 
   /// Takes back the member's message and what followed; its words.
@@ -487,7 +539,7 @@ abstract class WellnessCore implements RustOpaqueInterface {
   /// Muted handles, on the device.
   Future<List<String>> mutedHandles();
 
-  /// A thread's notes, oldest first; older with `before`.
+  /// A thread's notes, oldest first; older with `before` (`created_at|id`, or a legacy bare timestamp).
   Future<NoteThreadView> noteThread({required String threadId, String? before});
 
   /// The notes inbox.
@@ -554,6 +606,12 @@ abstract class WellnessCore implements RustOpaqueInterface {
 
   /// Your record, newest first.
   Future<List<RecordItem>> recordItems();
+
+  /// Reapplies the visible local record mutation over the authoritative revision last read.
+  Future<void> recordKeepLocalRow({required String id});
+
+  /// Accepts the authoritative record row last read after a compare-write conflict.
+  Future<void> recordUseServerRow({required String id});
 
   Future<String> remember({required NewMemory new_});
 
@@ -814,6 +872,22 @@ abstract class WellnessCore implements RustOpaqueInterface {
   /// A text said aloud by the product's own service: the audio.
   Future<Uint8List> synthesize({required String text, required String lang});
 
+  /// Generated speech authorized by a one-use permit.
+  Future<Uint8List> synthesizeWithPermit({
+    required String text,
+    required String lang,
+    required VoicePermit permit,
+  });
+
+  /// Generated speech authorized by a one-use permit, streamed as the
+  /// route's wire bytes. `false` when the stream is cancelled.
+  Stream<Uint8List> synthesizeWithPermitStream({
+    required String text,
+    required String lang,
+    required VoicePermit permit,
+    String? cancelToken,
+  });
+
   /// Takes the member's own shared check-in down.
   Future<void> takeDownCheckin({required String checkinId});
 
@@ -864,6 +938,14 @@ abstract class WellnessCore implements RustOpaqueInterface {
   /// What the product's speech service can do.
   Future<VoiceCaps> voiceCaps();
 
+  /// Issues a one-use permit for generated speech from a trusted generated
+  /// text identity.
+  Future<VoicePermit> voicePermit({
+    required String trustedTextId,
+    required String route,
+    required String lang,
+  });
+
   /// The voice the service speaks a call in: `own@1` while the member's
   /// provider speaks, else empty.
   Future<String> voiceServerVoice({required String lang});
@@ -873,8 +955,10 @@ abstract class WellnessCore implements RustOpaqueInterface {
       RustLibWellness.instance.api.crateApiWellnessWellnessCoreWellnessPreview();
 
   /// "Your days": earlier days with a check-in, a habit kept or a journal
-  /// entry, and today for its entries; newest first. `offset_minutes` is
-  /// the member's offset east of UTC.
+  /// entry, and today for its entries; newest first. Captured member-local
+  /// days are immutable history. Legacy rows use the device's IANA calendar
+  /// rules where available; `offset_minutes` is only the portable fallback
+  /// east of UTC.
   Future<List<DayCard>> yourDays({
     required String today,
     required int count,
@@ -942,8 +1026,12 @@ class Checkin {
   /// Saved here; the server does not have this version yet.
   final bool pendingSync;
 
-  /// The server refused this version, with its code; saving again retries.
+  /// The server refused this content version, with its code; saving again retries.
   final String? refused;
+
+  /// The server refused the day-mode version, with its code. Transport state,
+  /// never member-facing copy.
+  final String? modeRefused;
 
   const Checkin({
     required this.day,
@@ -955,6 +1043,7 @@ class Checkin {
     this.dayMode,
     required this.pendingSync,
     this.refused,
+    this.modeRefused,
   });
 
   @override
@@ -967,7 +1056,8 @@ class Checkin {
       note.hashCode ^
       dayMode.hashCode ^
       pendingSync.hashCode ^
-      refused.hashCode;
+      refused.hashCode ^
+      modeRefused.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -982,7 +1072,8 @@ class Checkin {
           note == other.note &&
           dayMode == other.dayMode &&
           pendingSync == other.pendingSync &&
-          refused == other.refused;
+          refused == other.refused &&
+          modeRefused == other.modeRefused;
 }
 
 /// The member's place in the community.
@@ -1762,6 +1853,9 @@ class GuideLine {
   /// Saved here; the server does not have this version yet.
   final bool pendingSync;
 
+  /// The server's durable refusal code for this version, when one exists.
+  final String? syncError;
+
   /// What it points at: `practice`, `exercise`, `path`, `read`, `habit`
   /// or `record`, with [`GuideLine::link_ref`].
   final String? linkType;
@@ -1784,6 +1878,7 @@ class GuideLine {
     required this.source,
     required this.stillTrueDue,
     required this.pendingSync,
+    this.syncError,
     this.linkType,
     this.linkRef,
     this.pairId,
@@ -1800,6 +1895,7 @@ class GuideLine {
       source.hashCode ^
       stillTrueDue.hashCode ^
       pendingSync.hashCode ^
+      syncError.hashCode ^
       linkType.hashCode ^
       linkRef.hashCode ^
       pairId.hashCode ^
@@ -1818,6 +1914,7 @@ class GuideLine {
           source == other.source &&
           stillTrueDue == other.stillTrueDue &&
           pendingSync == other.pendingSync &&
+          syncError == other.syncError &&
           linkType == other.linkType &&
           linkRef == other.linkRef &&
           pairId == other.pairId &&
@@ -1876,17 +1973,41 @@ class Habit {
   /// Saved here; the server does not have this version yet.
   final bool pendingSync;
 
+  /// The habit row itself is waiting here.
+  final bool habitPendingSync;
+
+  /// The habit row's durable refusal transport code, when one exists.
+  final String? habitSyncError;
+
+  /// This day's tick row is waiting here.
+  final bool tickPendingSync;
+
+  /// The tick row's durable refusal transport code, when one exists.
+  final String? tickSyncError;
+
   const Habit({
     required this.id,
     required this.name,
     this.smallVersion,
     required this.done,
     required this.pendingSync,
+    required this.habitPendingSync,
+    this.habitSyncError,
+    required this.tickPendingSync,
+    this.tickSyncError,
   });
 
   @override
   int get hashCode =>
-      id.hashCode ^ name.hashCode ^ smallVersion.hashCode ^ done.hashCode ^ pendingSync.hashCode;
+      id.hashCode ^
+      name.hashCode ^
+      smallVersion.hashCode ^
+      done.hashCode ^
+      pendingSync.hashCode ^
+      habitPendingSync.hashCode ^
+      habitSyncError.hashCode ^
+      tickPendingSync.hashCode ^
+      tickSyncError.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1897,7 +2018,11 @@ class Habit {
           name == other.name &&
           smallVersion == other.smallVersion &&
           done == other.done &&
-          pendingSync == other.pendingSync;
+          pendingSync == other.pendingSync &&
+          habitPendingSync == other.habitPendingSync &&
+          habitSyncError == other.habitSyncError &&
+          tickPendingSync == other.tickPendingSync &&
+          tickSyncError == other.tickSyncError;
 }
 
 /// One of today's small kindnesses in a Habits moment.
@@ -1957,12 +2082,16 @@ class JournalEntry {
   /// Saved here; the server does not have this version yet.
   final bool pendingSync;
 
+  /// The server's durable refusal code for this version, when one exists.
+  final String? syncError;
+
   const JournalEntry({
     required this.id,
     required this.body,
     required this.sharedWithMira,
     required this.createdAt,
     required this.pendingSync,
+    this.syncError,
   });
 
   @override
@@ -1971,7 +2100,8 @@ class JournalEntry {
       body.hashCode ^
       sharedWithMira.hashCode ^
       createdAt.hashCode ^
-      pendingSync.hashCode;
+      pendingSync.hashCode ^
+      syncError.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1982,7 +2112,8 @@ class JournalEntry {
           body == other.body &&
           sharedWithMira == other.sharedWithMira &&
           createdAt == other.createdAt &&
-          pendingSync == other.pendingSync;
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
 }
 
 /// Which parts of the journey Mira may read (S7): one switch per part.
@@ -2457,12 +2588,12 @@ class MiraMessage {
           sources == other.sources;
 }
 
-/// A page of the conversation, oldest first.
+/// A page of the conversation, oldest first; older with `before` (`created_at|id`, or a legacy bare timestamp).
 class MiraPage {
   /// The messages, oldest first.
   final List<MiraMessage> messages;
 
-  /// Earlier messages exist: ask again with `before` = the first one's time.
+  /// Earlier messages exist: ask again with `before` = the first one's `created_at|id`.
   final bool hasMore;
 
   const MiraPage({required this.messages, required this.hasMore});
@@ -2933,7 +3064,7 @@ class NoteThreadView {
   /// The notes, oldest first.
   final List<NoteMessage> messages;
 
-  /// Older notes exist (ask with `before` = the first one's time).
+  /// Older notes exist (ask with `before` = the first one's `created_at|id`).
   final bool hasMore;
 
   const NoteThreadView({
@@ -3368,6 +3499,9 @@ class RecordItem {
   /// Saved here; the server does not have this version yet.
   final bool pendingSync;
 
+  /// The server's durable refusal code for this version, when one exists.
+  final String? syncError;
+
   const RecordItem({
     required this.id,
     required this.kind,
@@ -3377,6 +3511,7 @@ class RecordItem {
     required this.miraShared,
     required this.createdAt,
     required this.pendingSync,
+    this.syncError,
   });
 
   @override
@@ -3388,7 +3523,8 @@ class RecordItem {
       occurredOn.hashCode ^
       miraShared.hashCode ^
       createdAt.hashCode ^
-      pendingSync.hashCode;
+      pendingSync.hashCode ^
+      syncError.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -3402,7 +3538,8 @@ class RecordItem {
           occurredOn == other.occurredOn &&
           miraShared == other.miraShared &&
           createdAt == other.createdAt &&
-          pendingSync == other.pendingSync;
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
 }
 
 /// One item of Your record, as the provider notes list it.

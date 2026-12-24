@@ -4,6 +4,8 @@ import { emptyCharterBody } from "../../../src/data/charterRules.ts";
 import type { CharterBody } from "../../../src/data/charterTypes.ts";
 import type { InvestThesis } from "../../../src/data/types.ts";
 import type { FxRates } from "../../../src/data/fx.ts";
+import type { MarkedPosition } from "../../../src/data/bookkeeping.ts";
+import { mapDecision } from "../../../src/data/charterLog.ts";
 import { charterGate } from "./charterGate.ts";
 
 // A chainable stand-in for the PostgREST builder: filters collect on the
@@ -172,10 +174,11 @@ Deno.test("quiet hours refuse with their own reason, then pass on glass", async 
   assertEquals(body1.error, "charter_guardrail_quiet_hours");
   assertEquals(body1.needs, ["quiet_hours"]);
   // The holder's reason goes straight through — no cooling for glass.
+  const preciseQuantity = "0.12345678901234567890123456";
   const pass = await charterGate(
     sb(t),
     "u",
-    order(),
+    order({ quantity: preciseQuantity }),
     { glass: { quiet_hours: REASON } },
     { amount: "0", currency: "CAD" },
     () => inputs(),
@@ -185,6 +188,8 @@ Deno.test("quiet hours refuse with their own reason, then pass on glass", async 
   assertEquals(t.invest_decisions.length, 1);
   assertEquals(t.invest_decisions[0].guardrail, "quiet_hours");
   assertEquals(t.invest_decisions[0].why, REASON);
+  assertEquals(t.invest_decisions[0].payload.trade.quantity, preciseQuantity);
+  assertEquals(mapDecision(t.invest_decisions[0]).trade?.quantity, preciseQuantity);
   assert(t.invest_decisions[0].check_at > NOW.toISOString().slice(0, 10));
 });
 
@@ -325,6 +330,37 @@ Deno.test("the monthly cap counts the log's overrides, at and over the line", as
   assert(!j3.glass.some((b: Row) => b.key === "monthly_limit"));
 });
 
+Deno.test("a trade exactly at its cost cap is not pushed over it by binary floating point", async () => {
+  const body = emptyCharterBody(NOW);
+  body.positions.tiers.t2.costCapPct = 10;
+  body.behaviour.guardrails.momentum.on = false;
+  body.behaviour.guardrails.headlineHours = null;
+  const marked = [
+    {
+      position: { symbol: "NKE" },
+      valueBase: "0.09",
+      costBase: "0.09",
+    },
+  ] as unknown as MarkedPosition[];
+  const gate = await charterGate(
+    sb(tables({}, body)),
+    "u",
+    order(),
+    {},
+    { amount: "1.12", currency: "CAD" },
+    () =>
+      Promise.resolve({
+        marked,
+        theses: [thesis("NKE")],
+        totalValue: "12.10",
+        baseCurrency: "CAD",
+        fxRates: new Map() as FxRates,
+      }),
+  );
+  assert("log" in gate);
+  assertEquals(gate.log, null);
+});
+
 Deno.test("out of plan and breaking a guardrail needs both, and logs both", async () => {
   const body = emptyCharterBody(NOW);
   body.behaviour.guardrails = {
@@ -413,7 +449,7 @@ Deno.test("momentum fires on the rise exactly and only within its window", async
   body.behaviour.guardrails.maxOutOfPlanPerMonth = null;
   body.behaviour.guardrails.headlineHours = null;
   // days 5, risePct 20 — the Charter's defaults.
-  const snap = (closes: number[]) => ({
+  const snap = (closes: (number | string)[]) => ({
     asset_class: "equity",
     symbol: "NKE",
     closes_30d: closes,
@@ -439,6 +475,31 @@ Deno.test("momentum fires on the rise exactly and only within its window", async
     inputs(),
   );
   assert("log" in g2 && g2.log === null);
+});
+
+Deno.test("momentum never dusts a below-threshold rise over its line", async () => {
+  const body = emptyCharterBody(NOW);
+  body.behaviour.guardrails.maxOutOfPlanPerMonth = null;
+  body.behaviour.guardrails.headlineHours = null;
+  const snap = {
+    asset_class: "equity",
+    symbol: "NKE",
+    // Exactly 19.9999999999...%, just under the 20% line; binary floating
+    // arithmetic plus the old epsilon read it as over the line.
+    closes_30d: ["6.55", "6.55", "6.55", "6.55", "6.55", "7.85999999999345"],
+    as_of: NOW.toISOString(),
+    source: "yahoo",
+  };
+  const gate = await charterGate(
+    sb(tables({ invest_market_snapshots: [snap] }, body)),
+    "u",
+    order(),
+    {},
+    { amount: "0", currency: "CAD" },
+    () => inputs(),
+  );
+  assert("log" in gate);
+  assertEquals(gate.log, null);
 });
 
 Deno.test("a headline in the window refuses; a fired deal-breaker is the exception", async () => {

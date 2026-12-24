@@ -7,6 +7,7 @@
 
 import 'dart:convert';
 
+import 'package:dutiva_design/copy_text.dart';
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
@@ -247,7 +248,7 @@ class _ActionCardState extends State<ActionCard> {
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [for (final s in _said) SelectableText(s)],
+                      children: [for (final s in _said) CopyableText(s)],
                     ),
                   ),
                 ],

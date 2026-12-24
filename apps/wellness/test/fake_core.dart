@@ -199,6 +199,7 @@ class FakeCore implements CorePort {
   /// What June was asked to say on the server, and the recorded lines
   /// turned into parts (their tracks' text), in order.
   final List<String> serverSaid = [];
+  final List<String?> serverTrusted = [];
   final List<String> recordedSaid = [];
 
   /// The server's answer to each text: by default one part of a second.
@@ -223,7 +224,12 @@ class FakeCore implements CorePort {
     required String text,
     required String lang,
     required String voice,
+    String? trustedTextId,
   }) async {
+    serverTrusted.add(trustedTextId);
+    if (voice != ownVoiceId && trustedTextId == null) {
+      throw const Failure(kind: FailureKind.rejected, code: 'voice_permit_refused');
+    }
     serverSaid.add(text);
     if (serverFails case final f?) throw f;
     return serverAnswer?.call(text, voice) ?? FakeParts.of([fakePart(text, voice: voice)]);
@@ -232,8 +238,8 @@ class FakeCore implements CorePort {
   @override
   String voiceSpokenText(String markdown) => markdown.replaceAll('*', '');
   @override
-  CallMachine newVoiceCall() {
-    final call = FakeCall();
+  CallMachine newVoiceCall({bool bufferReplies = false}) {
+    final call = FakeCall(bufferReplies: bufferReplies);
     calls.add(call);
     return call;
   }
@@ -265,6 +271,10 @@ class FakeCore implements CorePort {
   /// Mira's side: the conversation, what the next reply streams, and how
   /// the next send fails (the core takes the member's message back).
   final List<MiraMessage> miraLog = [];
+  final List<MiraMessage> earlierMiraLog = [];
+  Future<MiraPage>? nextMiraPage;
+  final List<String> miraBefores = [];
+  bool miraHasMore = false;
 
   /// The vault's held crisis turns (ADR-0005, decision 3), as the core
   /// keeps them: one per thread, a new one replacing the old. Tests seed
@@ -601,6 +611,7 @@ class FakeCore implements CorePort {
         (mood == null && energy == null && sensoryLoad == null && text == null)) {
       throw const Failure(kind: FailureKind.invalidCheckin, code: '');
     }
+    final existing = checkins[day];
     return checkins[day] = Checkin(
       day: day,
       mood: mood,
@@ -608,7 +619,9 @@ class FakeCore implements CorePort {
       sensoryLoad: sensoryLoad,
       miraReads: miraReads,
       note: text,
+      dayMode: existing?.dayMode,
       pendingSync: true,
+      modeRefused: existing?.modeRefused,
     );
   }
 
@@ -678,7 +691,16 @@ class FakeCore implements CorePort {
   Future<MiraPage> miraMessages(String threadId, {String? before}) async {
     if (_local) return MiraPage(messages: List.of(localLog), hasMore: false);
     if (offline) throw const Failure(kind: FailureKind.offline, code: '');
-    return MiraPage(messages: List.of(miraLog), hasMore: false);
+    miraBefores.add(before ?? '');
+    final pending = nextMiraPage;
+    if (pending != null) {
+      nextMiraPage = null;
+      return await pending;
+    }
+    return MiraPage(
+      messages: List.of(before == null ? miraLog : earlierMiraLog),
+      hasMore: before == null && miraHasMore,
+    );
   }
 
   // The held crisis turn (ADR-0005, decision 3), as the core holds it.
@@ -839,6 +861,12 @@ class FakeCore implements CorePort {
     final text = StringBuffer();
     for (final e in miraReply) {
       if (e.kind == MiraEventKind.delta) text.write(e.text);
+      if (e.kind == MiraEventKind.restart) text.clear();
+      if (e.kind == MiraEventKind.replace) {
+        text
+          ..clear()
+          ..write(e.text);
+      }
       yield e;
     }
     miraLog.add(
@@ -913,6 +941,7 @@ class FakeCore implements CorePort {
       note: c?.note,
       dayMode: mode,
       pendingSync: true,
+      refused: c?.refused,
     );
   }
 
@@ -956,13 +985,36 @@ class FakeCore implements CorePort {
   final List<(String, JournalEntry)> journal = [];
   String entryDay = '2026-11-10';
 
-  JournalEntry _entry(String id, String body, bool shared) => JournalEntry(
+  JournalEntry _entry(
+    String id,
+    String body,
+    bool shared, {
+    bool pending = false,
+    String? syncError,
+  }) => JournalEntry(
     id: id,
     body: body,
     sharedWithMira: shared,
     createdAt: '${entryDay}T12:00:00Z',
-    pendingSync: false,
+    pendingSync: pending,
+    syncError: syncError,
   );
+
+  /// Marks an entry as the server-conflicted state the real core exposes.
+  void markJournalConflict(String id) => _replace(
+    id,
+    (e) => _entry(id, e.body, e.sharedWithMira, pending: true, syncError: 'sync_conflict'),
+  );
+
+  /// Marks an entry as refused for a reason other than a newer server version.
+  void markJournalRefused(String id) => _replace(
+    id,
+    (e) => _entry(id, e.body, e.sharedWithMira, pending: true, syncError: 'key_conflict'),
+  );
+
+  /// Marks an entry as locally written and not yet server-admitted.
+  void markJournalPending(String id) =>
+      _replace(id, (e) => _entry(id, e.body, e.sharedWithMira, pending: true));
 
   void _replace(String id, JournalEntry Function(JournalEntry) f) {
     final i = journal.indexWhere((p) => p.$2.id == id);
@@ -1019,6 +1071,7 @@ class FakeCore implements CorePort {
         miraShared: false,
         createdAt: '2026-11-10T12:00:00Z',
         pendingSync: false,
+        syncError: null,
       ),
     );
     return id;
@@ -1037,6 +1090,24 @@ class FakeCore implements CorePort {
       miraShared: shared,
       createdAt: r.createdAt,
       pendingSync: true,
+      syncError: r.syncError,
+    );
+  }
+
+  /// Marks a record item as refused because the server admitted a newer version.
+  void markRecordConflict(String id) {
+    final i = record.indexWhere((r) => r.id == id);
+    final r = record[i];
+    record[i] = RecordItem(
+      id: r.id,
+      kind: r.kind,
+      title: r.title,
+      note: r.note,
+      occurredOn: r.occurredOn,
+      miraShared: r.miraShared,
+      createdAt: r.createdAt,
+      pendingSync: true,
+      syncError: 'sync_conflict',
     );
   }
 
@@ -1073,8 +1144,14 @@ class FakeCore implements CorePort {
   );
   final List<String> _patternsWithdrawn = [];
 
+  /// Test-controlled transport state for journey-consent conflicts.
+  final Map<String, String> journeySyncErrors = {};
+
   @override
   Future<JourneyPrivacy> journeyPrivacy() async => journeyPrivacyState;
+
+  @override
+  Future<String?> journeySyncError(String part) async => journeySyncErrors[part];
 
   @override
   Future<void> setJourneyPrivacy(String part, bool allowed) async {
@@ -1562,10 +1639,15 @@ class FakeCore implements CorePort {
   Future<void> setCloudAiConsent(bool on) async => cloud = on;
   @override
   Future<String> exportData() async => exportJson;
+  bool deleteIncomplete = false;
+
   @override
   Future<void> deleteAccount() async {
     deleted = true;
     email = null;
+    if (deleteIncomplete) {
+      throw const Failure(kind: FailureKind.rejected, code: 'delete_incomplete');
+    }
   }
 
   @override
@@ -1577,6 +1659,10 @@ class FakeCore implements CorePort {
   /// Habits by id (name, small version), and the days each was ticked.
   final Map<String, (String, String?)> habitRows = {};
   final Set<(String, String)> habitTicks = {};
+  final Set<String> habitPendingRows = {};
+  final Map<String, String> habitSyncErrors = {};
+  final Set<(String, String)> tickPendingRows = {};
+  final Map<(String, String), String> tickSyncErrors = {};
 
   @override
   Future<List<Habit>> habits(String day) async => [
@@ -1586,7 +1672,15 @@ class FakeCore implements CorePort {
         name: name,
         smallVersion: small,
         done: habitTicks.contains((id, day)),
-        pendingSync: false,
+        pendingSync:
+            habitPendingRows.contains(id) ||
+            habitSyncErrors.containsKey(id) ||
+            tickPendingRows.contains((id, day)) ||
+            tickSyncErrors.containsKey((id, day)),
+        habitPendingSync: habitPendingRows.contains(id),
+        habitSyncError: habitSyncErrors[id],
+        tickPendingSync: tickPendingRows.contains((id, day)),
+        tickSyncError: tickSyncErrors[(id, day)],
       ),
   ];
   @override
@@ -1630,6 +1724,7 @@ class FakeCore implements CorePort {
       source: l.source,
       stillTrueDue: l.stillTrueDue,
       pendingSync: true,
+      syncError: l.syncError,
       linkType: l.linkType,
       linkRef: l.linkRef,
       pairId: l.pairId,
@@ -1685,8 +1780,30 @@ class FakeCore implements CorePort {
       source: l.source,
       stillTrueDue: l.stillTrueDue,
       pendingSync: true,
+      syncError: l.syncError,
       linkType: linkType,
       linkRef: linkRef,
+      pairId: l.pairId,
+      providerInclude: l.providerInclude,
+    );
+  }
+
+  /// Marks a guide line as refused because the server admitted a newer version.
+  void markGuideConflict(String id) {
+    final i = guideLines.indexWhere((l) => l.id == id);
+    final l = guideLines[i];
+    guideLines[i] = GuideLine(
+      id: l.id,
+      section: l.section,
+      kind: l.kind,
+      body: l.body,
+      mode: l.mode,
+      source: l.source,
+      stillTrueDue: l.stillTrueDue,
+      pendingSync: true,
+      syncError: 'sync_conflict',
+      linkType: l.linkType,
+      linkRef: l.linkRef,
       pairId: l.pairId,
       providerInclude: l.providerInclude,
     );
@@ -1705,6 +1822,7 @@ class FakeCore implements CorePort {
       source: l.source,
       stillTrueDue: l.stillTrueDue,
       pendingSync: true,
+      syncError: l.syncError,
       linkType: l.linkType,
       linkRef: l.linkRef,
       pairId: signId,
@@ -1848,6 +1966,8 @@ class FakeCore implements CorePort {
     String? milestoneOn,
     String status = 'published',
     String createdAt = '2026-11-10T09:00:00Z',
+    String? publishedAt,
+    bool pinned = false,
   }) => CommunityPost(
     editable: mine && const {'published', 'rejected', 'expired'}.contains(status),
     id: id,
@@ -1858,9 +1978,10 @@ class FakeCore implements CorePort {
     status: status,
     isBot: false,
     isPrompt: false,
-    pinned: false,
+    pinned: pinned,
     mine: mine,
     createdAt: createdAt,
+    publishedAt: publishedAt,
     topics: const [],
     hardTopic: false,
     kind: kind,
@@ -1989,9 +2110,50 @@ class FakeCore implements CorePort {
   Future<List<CommunitySpace>> spaces() async => const [square];
   @override
   Future<void> setSpaceJoined(String spaceId, bool joined) async {}
+
+  /// Every room-page cursor, in request order.
+  final threadBefores = <String>[];
+
   @override
-  Future<List<CommunityPost>> threads(String spaceId, {String? before}) async =>
-      posts.where((p) => p.parentId == null).toList();
+  Future<List<CommunityPost>> threads(String spaceId, {String? before}) async {
+    threadBefores.add(before ?? '');
+    final page = posts.where((p) => p.parentId == null && p.spaceId == spaceId).toList();
+    var rows = page;
+    if (before != null) {
+      final split = before.split('|');
+      if (split.length == 3) {
+        final stamp = split[0];
+        final id = split[1];
+        final pinned = split[2] == 'true';
+        rows = rows.where((p) {
+          if (p.pinned != pinned) return pinned && !p.pinned;
+          final published = p.publishedAt;
+          if (stamp.isEmpty) {
+            return (published == null || published.isEmpty) && p.id.compareTo(id) < 0;
+          }
+          if (published == null || published.isEmpty) return true;
+          return published.compareTo(stamp) < 0 || (published == stamp && p.id.compareTo(id) < 0);
+        }).toList();
+      } else if (split.length == 2) {
+        final stamp = split[0];
+        final id = split[1];
+        rows = rows.where((p) {
+          final published = p.publishedAt;
+          if (p.pinned || published == null || published.isEmpty) return false;
+          return published.compareTo(stamp) < 0 || (published == stamp && p.id.compareTo(id) < 0);
+        }).toList();
+      } else {
+        rows = rows.where((p) {
+          final published = p.publishedAt;
+          return !p.pinned &&
+              published != null &&
+              published.isNotEmpty &&
+              published.compareTo(before) < 0;
+        }).toList();
+      }
+    }
+    return rows.take(30).toList();
+  }
 
   // The feed (ADR-0009): the fake weaves the same moments the core
   /// would — today's check-in first until done, then the unticked small
@@ -2029,7 +2191,7 @@ class FakeCore implements CorePort {
     }
     final dayHabits = await habits(today);
     final open = dayHabits.where((h) => !h.done).toList();
-    if (open.isNotEmpty || dayHabits.isEmpty) {
+    if (open.isNotEmpty || dayHabits.isEmpty || dayHabits.any((h) => h.pendingSync)) {
       out.add(
         FeedItemView(
           kind: 'moment',
@@ -2056,29 +2218,47 @@ class FakeCore implements CorePort {
     return _feed(today);
   }
 
-  int _followingPages = 0;
+  /// Every Following older-page cursor, in request order.
+  final followingBefores = <String>[];
+
+  List<CommunityPost> _followingRows(String? before) {
+    final rows = posts.where((p) => p.parentId == null).toList()
+      ..sort((a, b) {
+        final aKey = (a.publishedAt ?? a.createdAt, a.id);
+        final bKey = (b.publishedAt ?? b.createdAt, b.id);
+        final byTime = bKey.$1.compareTo(aKey.$1);
+        return byTime != 0 ? byTime : bKey.$2.compareTo(aKey.$2);
+      });
+    if (before == null) return rows;
+    final split = before.split('|');
+    if (split.length == 2) {
+      final stamp = split[0];
+      final id = split[1];
+      return rows.where((p) {
+        final published = p.publishedAt ?? p.createdAt;
+        return published.compareTo(stamp) < 0 || (published == stamp && p.id.compareTo(id) < 0);
+      }).toList();
+    }
+    return rows.where((p) {
+      final published = p.publishedAt ?? p.createdAt;
+      return published.compareTo(before) < 0;
+    }).toList();
+  }
 
   @override
   Future<List<FeedItemView>> followingFeed(String today) async {
     if (offline) throw const Failure(kind: FailureKind.offline, code: '');
-    _followingPages = 0;
     // Moments are For you's; Following is the member's chosen order,
     // posts only. The fake keeps the page small enough for a pagination
     // test to exercise "Show older posts".
-    return [
-      for (final p in posts.where((p) => p.parentId == null).take(2))
-        FeedItemView(kind: 'post', post: p),
-    ];
+    return [for (final p in _followingRows(null).take(2)) FeedItemView(kind: 'post', post: p)];
   }
 
   @override
   Future<List<FeedItemView>> followingFeedPage(String today, String? before) async {
     if (offline) throw const Failure(kind: FailureKind.offline, code: '');
-    final all = posts.where((p) => p.parentId == null).toList();
-    _followingPages += 1;
-    return [
-      for (final p in all.skip(_followingPages * 2).take(2)) FeedItemView(kind: 'post', post: p),
-    ];
+    followingBefores.add(before ?? '');
+    return [for (final p in _followingRows(before).take(2)) FeedItemView(kind: 'post', post: p)];
   }
 
   /// What the member held or saved, for the card's filled state.
@@ -2445,6 +2625,10 @@ class FakeCore implements CorePort {
     blocked: const [],
   );
   final List<NoteMessage> noteLog = [];
+  final List<NoteMessage> earlierNoteLog = [];
+  Future<NoteThreadView>? nextNoteThread;
+  final List<String> noteBefores = [];
+  bool noteHasMore = false;
   final List<String> requested = [];
   final List<String> uploads = [];
   final List<(String, bool)> responses = [];
@@ -2454,12 +2638,21 @@ class FakeCore implements CorePort {
   @override
   Future<NotesInbox> notes() async => inbox;
   @override
-  Future<NoteThreadView> noteThread(String threadId, {String? before}) async => NoteThreadView(
-    otherHandle: 'sam',
-    blocked: blocked,
-    messages: List.of(noteLog),
-    hasMore: false,
-  );
+  Future<NoteThreadView> noteThread(String threadId, {String? before}) async {
+    noteBefores.add(before ?? '');
+    final pending = nextNoteThread;
+    if (pending != null) {
+      nextNoteThread = null;
+      return await pending;
+    }
+    return NoteThreadView(
+      otherHandle: 'sam',
+      blocked: blocked,
+      messages: List.of(before == null ? noteLog : earlierNoteLog),
+      hasMore: before == null && noteHasMore,
+    );
+  }
+
   @override
   Future<NoteRequestOutcome> requestNote(String postId, String body, {String? mediaPath}) async {
     if (offline) throw const Failure(kind: FailureKind.offline, code: '');

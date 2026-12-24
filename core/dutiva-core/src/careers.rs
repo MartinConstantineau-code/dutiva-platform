@@ -6,8 +6,9 @@
 //!
 //! Like HR's workspace, the device keeps a copy so the app opens and reads
 //! offline, and a change is drafted here and sent through a per-row
-//! revision outbox (the client's id is the idempotency key); the server's
-//! RLS decides and a refusal comes back to the row. Signing out wipes it.
+//! revision outbox. The server's compare-and-write RPC owns admission and
+//! row revisions; a durable operation receipt makes a lost response retry
+//! exactly, and a refusal comes back to the row. Signing out wipes it.
 //!
 //! The rules are the web portal's, ported: what a profile needs and its
 //! bounds (years of experience clamped to 0–60), that an application
@@ -16,8 +17,6 @@
 //! `application_status`'s, shared with HR's inbox). The board's filters,
 //! facets, sort and salary floor are the web board's. Salaries stay
 //! decimal text (rule 6).
-
-use std::str::FromStr;
 
 use rusqlite::{OptionalExtension, params};
 use rust_decimal::Decimal;
@@ -38,6 +37,11 @@ pub(crate) fn invalid(code: &str) -> CoreError {
 
 /// `PostgREST`'s page size while a sync reads whole owned/public sets.
 const SYNC_PAGE: usize = 1000;
+/// Durable identity of this exact local mutation, never sent as row data.
+const OP_ID: &str = "_op_id";
+/// The authoritative row last read beside a conflicted local copy. It stays
+/// device-local and is removed once the conflict is resolved.
+const SERVER_BODY: &str = "_server_body";
 /// Self-reported years of experience stop here (the web's bound: a full
 /// career from about 16; anything past it is a typing slip).
 pub const MAX_YEARS_EXPERIENCE: u32 = 60;
@@ -93,7 +97,7 @@ impl Kind {
         }
     }
 
-    fn table(self) -> &'static str {
+    pub(crate) fn table(self) -> &'static str {
         match self {
             Self::Profile => "candidate_profiles",
             Self::Application => "candidate_applications",
@@ -118,6 +122,8 @@ pub struct CareersSync {
 
 impl Store {
     pub(crate) fn careers_put(&self, kind: Kind, id: &str, body: &Value) -> Result<()> {
+        let mut body = body.clone();
+        body[OP_ID] = Value::String(Uuid::new_v4().to_string());
         self.conn.execute(
             "INSERT INTO careers_records (kind, id, body, revision, sent, error)
              VALUES (?1, ?2, ?3, 1, 0, NULL)
@@ -183,12 +189,69 @@ impl Store {
             .collect()
     }
 
-    fn careers_sent(&self, kind: Kind, id: &str, revision: i64, error: Option<&str>) -> Result<()> {
-        self.conn.execute(
+    fn careers_sent(
+        &self,
+        kind: Kind,
+        id: &str,
+        revision: i64,
+        error: Option<&str>,
+        server_revision: Option<i64>,
+    ) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        if error.is_none() && server_revision.is_some() {
+            let current = tx
+                .query_row(
+                    "SELECT body, revision FROM careers_records WHERE kind = ?1 AND id = ?2",
+                    params![kind.code(), id],
+                    |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)),
+                )
+                .optional()?;
+            if let Some((body, current_revision)) = current {
+                let mut body: Value = serde_json::from_str(&body)?;
+                // The admitted revision remains the base for a newer local
+                // revision too: that newer edit was made on top of the facts
+                // this write carried. Keep its own operation id; only the
+                // revision whose response just arrived is finished.
+                body["sync_revision"] = json!(server_revision);
+                if let Some(obj) = body.as_object_mut() {
+                    obj.remove(SERVER_BODY);
+                }
+                if current_revision == revision
+                    && let Some(obj) = body.as_object_mut()
+                {
+                    obj.remove(OP_ID);
+                }
+                tx.execute(
+                    "UPDATE careers_records SET body = ?3 WHERE kind = ?1 AND id = ?2",
+                    params![kind.code(), id, body.to_string()],
+                )?;
+            }
+        }
+        if error.is_some_and(|code| !matches!(code, "sync_conflict" | "key_conflict")) {
+            let current = tx
+                .query_row(
+                    "SELECT body FROM careers_records WHERE kind = ?1 AND id = ?2",
+                    params![kind.code(), id],
+                    |r| r.get::<_, String>(0),
+                )
+                .optional()?;
+            if let Some(body) = current {
+                let mut body: Value = serde_json::from_str(&body)?;
+                if let Some(obj) = body.as_object_mut() {
+                    obj.remove(SERVER_BODY);
+                }
+                tx.execute(
+                    "UPDATE careers_records SET body = ?3 WHERE kind = ?1 AND id = ?2",
+                    params![kind.code(), id, body.to_string()],
+                )?;
+            }
+        }
+        tx.execute(
             "UPDATE careers_records SET sent = max(sent, ?3), error = ?4
              WHERE kind = ?1 AND id = ?2",
             params![kind.code(), id, revision, error],
         )?;
+        tx.commit()?;
         Ok(())
     }
 
@@ -211,8 +274,144 @@ impl Store {
                 params![kind.code(), id, row.to_string()],
             )?;
         }
+
+        // A refused compare-write keeps the member's local row as the visible
+        // copy. Keep the authoritative row beside it, device-local only, so an
+        // explicit resolution can either rebase the local facts or accept the
+        // server's row without another network read.
+        let conflicted: Vec<(String, String)> = tx
+            .prepare(
+                "SELECT id, body FROM careers_records
+                 WHERE kind = ?1 AND error IN ('sync_conflict', 'key_conflict')",
+            )?
+            .query_map(params![kind.code()], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect::<std::result::Result<_, _>>()?;
+        for (id, body) in conflicted {
+            let mut local: Value = serde_json::from_str(&body)?;
+            let server = rows
+                .iter()
+                .find(|row| row.get("id").and_then(Value::as_str) == Some(id.as_str()))
+                .cloned()
+                .unwrap_or(Value::Null);
+            if let Some(obj) = local.as_object_mut() {
+                obj.insert(SERVER_BODY.into(), server);
+            }
+            tx.execute(
+                "UPDATE careers_records SET body = ?3 WHERE kind = ?1 AND id = ?2",
+                params![kind.code(), id, local.to_string()],
+            )?;
+        }
         tx.commit()?;
         Ok(())
+    }
+
+    /// Finds the one conflicted singleton row when the caller cannot know
+    /// its server-owned id; ordinary rows must name their id.
+    fn careers_conflicted_row_id(&self, kind: Kind, id: &str) -> Result<Option<String>> {
+        if !id.is_empty() {
+            return Ok(Some(id.to_string()));
+        }
+        if kind != Kind::AgentSettings {
+            return Ok(None);
+        }
+        self.conn
+            .query_row(
+                "SELECT id FROM careers_records
+                 WHERE kind = ?1 AND error IN ('sync_conflict', 'key_conflict')
+                 LIMIT 1",
+                params![kind.code()],
+                |r| r.get(0),
+            )
+            .optional()
+            .map_err(Into::into)
+    }
+
+    /// Replaces a conflicted local row with the authoritative copy last read.
+    /// Returns false when the row is missing, not conflicted, or the server
+    /// state has not been read since the refusal.
+    pub(crate) fn careers_use_server_row(&self, kind: Kind, id: &str) -> Result<bool> {
+        let Some(row_id) = self.careers_conflicted_row_id(kind, id)? else {
+            return Ok(false);
+        };
+        let current = self
+            .conn
+            .query_row(
+                "SELECT body, error FROM careers_records WHERE kind = ?1 AND id = ?2",
+                params![kind.code(), row_id],
+                |r| Ok((r.get::<_, String>(0)?, r.get::<_, Option<String>>(1)?)),
+            )
+            .optional()?;
+        let Some((body, error)) = current else {
+            return Ok(false);
+        };
+        if !matches!(error.as_deref(), Some("sync_conflict" | "key_conflict")) {
+            return Ok(false);
+        }
+        let body: Value = serde_json::from_str(&body)?;
+        let Some(server) = body.get(SERVER_BODY) else {
+            return Ok(false);
+        };
+        if server.is_object() {
+            self.conn.execute(
+                "UPDATE careers_records SET body = ?3, revision = 0, sent = 0, error = NULL
+                 WHERE kind = ?1 AND id = ?2",
+                params![kind.code(), row_id, server.to_string()],
+            )?;
+        } else {
+            self.conn.execute(
+                "DELETE FROM careers_records WHERE kind = ?1 AND id = ?2",
+                params![kind.code(), row_id],
+            )?;
+        }
+        Ok(true)
+    }
+
+    /// Requeues the conflicted local facts as a new deliberate mutation on
+    /// top of the authoritative revision last read. Returns false under the
+    /// same conditions as [`Store::careers_use_server_row`].
+    pub(crate) fn careers_keep_local_row(&self, kind: Kind, id: &str) -> Result<bool> {
+        let Some(row_id) = self.careers_conflicted_row_id(kind, id)? else {
+            return Ok(false);
+        };
+        let current = self
+            .conn
+            .query_row(
+                "SELECT body, revision, error FROM careers_records WHERE kind = ?1 AND id = ?2",
+                params![kind.code(), row_id],
+                |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, i64>(1)?,
+                        r.get::<_, Option<String>>(2)?,
+                    ))
+                },
+            )
+            .optional()?;
+        let Some((body, revision, error)) = current else {
+            return Ok(false);
+        };
+        if !matches!(error.as_deref(), Some("sync_conflict" | "key_conflict")) {
+            return Ok(false);
+        }
+        let mut body: Value = serde_json::from_str(&body)?;
+        let Some(server) = body.get(SERVER_BODY).cloned() else {
+            return Ok(false);
+        };
+        if let Some(obj) = body.as_object_mut() {
+            let base = server.get("sync_revision").and_then(Value::as_i64);
+            if let Some(base) = base {
+                obj.insert("sync_revision".into(), json!(base));
+            } else {
+                obj.remove("sync_revision");
+            }
+            obj.insert(OP_ID.into(), json!(Uuid::new_v4().to_string()));
+        }
+        self.conn.execute(
+            "UPDATE careers_records SET body = ?3, revision = ?4, error = NULL
+             WHERE kind = ?1 AND id = ?2",
+            params![kind.code(), row_id, body.to_string(), revision + 1],
+        )?;
+        Ok(true)
     }
 }
 
@@ -385,12 +584,12 @@ pub fn clean_profile(p: CareersProfile) -> Result<CareersProfile> {
 
 fn decimal_text(v: &Value) -> Option<String> {
     match v {
-        Value::String(x) => Decimal::from_str(x.trim())
-            .ok()
-            .map(|d| d.normalize().to_string()),
-        Value::Number(n) => Decimal::from_str(&n.to_string())
-            .ok()
-            .map(|d| d.normalize().to_string()),
+        Value::String(x) => {
+            crate::money::parse_decimal_exact(x.trim()).map(|d| d.normalize().to_string())
+        }
+        Value::Number(n) => {
+            crate::money::parse_decimal_exact(&n.to_string()).map(|d| d.normalize().to_string())
+        }
         _ => None,
     }
 }
@@ -462,7 +661,7 @@ pub fn workplace(location: &str, employment: &str) -> &'static str {
 /// maximum, else its minimum, an hourly rate at 2,080 hours.
 fn annual_ceiling(p: &CareersPosting) -> Option<Decimal> {
     let top = p.salary_max.as_ref().or(p.salary_min.as_ref())?;
-    let top = Decimal::from_str(top).ok()?;
+    let top = crate::money::parse_decimal_exact(top)?;
     Some(if p.salary_period == "hour" {
         top * Decimal::from(HOURS_A_YEAR)
     } else {
@@ -625,6 +824,14 @@ impl<'a> CareersCoreRef<'a> {
         self.core.fresh_session()
     }
 
+    pub(crate) fn erasure_operation_id(&self) -> Result<String> {
+        self.core.erasure_operation_id()
+    }
+
+    pub(crate) fn erasure_call<T>(&self, call: impl Fn(&str) -> Result<T>) -> Result<T> {
+        self.core.erasure_call(call)
+    }
+
     pub(crate) fn renew(&self, session: &Session) -> Result<Session> {
         self.core.renew(session)
     }
@@ -699,6 +906,14 @@ impl CareersCoreRef<'_> {
         load_session(&self.db())?
             .map(|s| s.user_id)
             .ok_or(CoreError::SignedOut)
+    }
+
+    /// The server revision currently held with a local row, if it has one.
+    pub(crate) fn careers_server_revision(&self, kind: Kind, id: &str) -> Result<Option<i64>> {
+        Ok(self
+            .db()
+            .careers_get(kind, id)?
+            .and_then(|v| v.get("sync_revision").and_then(Value::as_i64)))
     }
 
     /// The candidate's profile, from the device's copy (offline); `None`
@@ -940,6 +1155,49 @@ impl CareersCoreRef<'_> {
         self.db().careers_put(Kind::Application, id, &body)
     }
 
+    fn careers_conflict_kind(kind: &str) -> Result<Kind> {
+        match kind {
+            "profile" => Ok(Kind::Profile),
+            "application" => Ok(Kind::Application),
+            "agent_settings" => Ok(Kind::AgentSettings),
+            "agent_application" => Ok(Kind::AgentApplication),
+            _ => Err(invalid("bad_kind")),
+        }
+    }
+
+    /// Accepts the authoritative row last read for one conflicted candidate
+    /// row, discarding this device's conflicting version. The server copy is
+    /// read during the sync that reports the conflict; this method itself
+    /// does not guess or overwrite server state.
+    ///
+    /// # Errors
+    /// `InvalidCareers` (`bad_kind`, `not_conflicted`); a store failure.
+    pub(crate) fn careers_use_server_row(&self, kind: &str, id: &str) -> Result<()> {
+        self.careers_product()?;
+        let kind = Self::careers_conflict_kind(kind)?;
+        if self.db().careers_use_server_row(kind, id)? {
+            Ok(())
+        } else {
+            Err(invalid("not_conflicted"))
+        }
+    }
+
+    /// Reapplies this device's conflicted row as a new deliberate mutation
+    /// on top of the authoritative revision last read. It mints a new
+    /// operation id because the base revision is part of the exact mutation.
+    ///
+    /// # Errors
+    /// `InvalidCareers` (`bad_kind`, `not_conflicted`); a store failure.
+    pub(crate) fn careers_keep_local_row(&self, kind: &str, id: &str) -> Result<()> {
+        self.careers_product()?;
+        let kind = Self::careers_conflict_kind(kind)?;
+        if self.db().careers_keep_local_row(kind, id)? {
+            Ok(())
+        } else {
+            Err(invalid("not_conflicted"))
+        }
+    }
+
     pub(crate) fn careers_send(
         &self,
         session: &mut Session,
@@ -959,6 +1217,28 @@ impl CareersCoreRef<'_> {
         }
     }
 
+    /// Calls a `PostgREST` RPC, renewing an expired token once. `Err` inside
+    /// the inner result is the server's refusal code, not a transport failure.
+    pub(crate) fn careers_rpc(
+        &self,
+        session: &mut Session,
+        name: &str,
+        args: &Value,
+    ) -> Result<std::result::Result<Value, String>> {
+        let outcome = match self.remote.rpc(&session.access_token, name, args) {
+            Err(CoreError::SignedOut) => {
+                *session = self.renew(session)?;
+                self.remote.rpc(&session.access_token, name, args)
+            }
+            other => other,
+        };
+        match outcome {
+            Ok(result) => Ok(Ok(result)),
+            Err(CoreError::Rejected(code)) => Ok(Err(code)),
+            Err(e) => Err(e),
+        }
+    }
+
     pub(crate) fn careers_read(&self, session: &mut Session, path: &str) -> Result<Vec<Value>> {
         let rows = match self.remote.get_rows(&session.access_token, path) {
             Err(CoreError::SignedOut) => {
@@ -967,22 +1247,43 @@ impl CareersCoreRef<'_> {
             }
             other => other,
         }?;
-        Ok(rows.as_array().cloned().unwrap_or_default())
+        rows.as_array()
+            .cloned()
+            .ok_or_else(|| CoreError::Server("bad_response".into()))
     }
 
-    /// Reads every row of a stably ordered query, one page at a time.
+    /// Reads every row of an id-ordered query. Only an empty keyset page proves
+    /// completion: the server may cap one response below the requested size.
     pub(crate) fn careers_read_all(&self, session: &mut Session, path: &str) -> Result<Vec<Value>> {
         let mut all = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut after = String::new();
         loop {
-            let page = self.careers_read(
-                session,
-                &format!("{path}&limit={SYNC_PAGE}&offset={}", all.len()),
-            )?;
-            let n = page.len();
-            all.extend(page);
-            if n < SYNC_PAGE {
+            let keyset = if after.is_empty() {
+                String::new()
+            } else {
+                format!("&id=gt.{after}")
+            };
+            let page = self.careers_read(session, &format!("{path}&limit={SYNC_PAGE}{keyset}"))?;
+            if page.is_empty() {
                 return Ok(all);
             }
+            let mut next = None;
+            for row in page {
+                let id = row
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+                if id.is_empty() || !id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-') {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                if !seen.insert(id.to_owned()) {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                next = Some(id.to_owned());
+                all.push(row);
+            }
+            after = next.ok_or_else(|| CoreError::Server("bad_response".into()))?;
         }
     }
 
@@ -996,82 +1297,59 @@ impl CareersCoreRef<'_> {
         // lock for the whole loop.
         let queued = self.db().careers_queued()?;
         for (kind, id, revision, body) in queued {
-            let refused = match kind {
-                Kind::Profile => {
-                    let mut row = body.clone();
-                    if let Some(o) = row.as_object_mut() {
-                        o.retain(|k, _| {
-                            !k.starts_with('_') && k != "created_at" && k != "updated_at"
-                        });
-                    }
-                    self.careers_send(session, |t| {
-                        self.remote.upsert_member_row(t, kind.table(), "id", &row)
-                    })?
-                }
-                Kind::Application if body["_new"] == json!(true) => {
-                    let row = json!({
-                        "id": id, "candidate_id": body["candidate_id"],
-                        "job_posting_id": body["job_posting_id"],
-                        "cover_letter": body["cover_letter"],
-                        "submitted_resume": body["submitted_resume"],
-                    });
-                    let refused = self
-                        .careers_send(session, |t| {
-                            self.remote.insert_member_row(t, kind.table(), &row)
-                        })?
-                        // Already there: an earlier send arrived.
-                        .filter(|c| c != "23505");
-                    // Withdrawn before it was ever sent: the status follows.
-                    if refused.is_none() && body["status"] == json!("withdrawn") {
-                        self.careers_send(session, |t| {
-                            self.remote.patch_rows(
-                                t,
-                                &format!("/rest/v1/{}?id=eq.{id}", kind.table()),
-                                &json!({ "status": "withdrawn" }),
-                            )
-                        })?
-                    } else {
-                        refused
-                    }
-                }
-                Kind::Application => self.careers_send(session, |t| {
-                    self.remote.patch_rows(
-                        t,
-                        &format!(
-                            "/rest/v1/{}?id=eq.{}",
-                            kind.table(),
-                            Uuid::parse_str(&id).map_err(|_| invalid("not_found"))?
-                        ),
-                        &json!({ "status": body["status"] }),
+            if matches!(kind, Kind::Posting | Kind::ClaireLocal | Kind::Claire) {
+                continue;
+            }
+            let base_revision = body.get("sync_revision").and_then(Value::as_i64);
+            let operation_id = body.get(OP_ID).and_then(Value::as_str).map_or_else(
+                || {
+                    Uuid::new_v5(
+                        &Uuid::NAMESPACE_URL,
+                        format!("careers|{}|{id}|{revision}|{body}", kind.table()).as_bytes(),
                     )
-                })?,
-                Kind::AgentSettings => {
-                    let mut row = body.clone();
-                    if let Some(o) = row.as_object_mut() {
-                        o.retain(|k, _| !k.starts_with('_') && k != "id" && k != "created_at");
-                    }
-                    self.careers_send(session, |t| {
-                        self.remote
-                            .upsert_member_row(t, kind.table(), "user_id", &row)
-                    })?
+                    .to_string()
+                },
+                str::to_owned,
+            );
+            let mut row = body.clone();
+            if let Some(obj) = row.as_object_mut() {
+                obj.retain(|k, _| {
+                    !k.starts_with('_')
+                        && k != "sync_revision"
+                        && k != "created_at"
+                        && k != "updated_at"
+                });
+            }
+            // A status mutation is the only mutable fact on an application or
+            // prepared package; server-read joined rows never become write data.
+            if kind == Kind::AgentApplication
+                || (kind == Kind::Application && base_revision.is_some())
+            {
+                row = json!({ "status": body["status"] });
+            }
+            let args = json!({
+                "p_operation_id": operation_id,
+                "p_table": kind.table(),
+                "p_row_id": id,
+                "p_base_revision": base_revision,
+                "p_body": row,
+                "p_deleted": false,
+            });
+            match self.careers_rpc(session, "candidate_row_sync_write", &args)? {
+                Ok(result) => {
+                    self.db().careers_sent(
+                        kind,
+                        &id,
+                        revision,
+                        None,
+                        result.get("revision").and_then(Value::as_i64),
+                    )?;
+                    pushed += 1;
                 }
-                Kind::AgentApplication => self.careers_send(session, |t| {
-                    self.remote.patch_rows(
-                        t,
-                        &format!(
-                            "/rest/v1/{}?id=eq.{}&status=eq.needs_review",
-                            kind.table(),
-                            Uuid::parse_str(&id).map_err(|_| invalid("not_found"))?
-                        ),
-                        &json!({ "status": body["status"], "updated_at": crate::api::now_rfc3339() }),
-                    )
-                })?,
-                Kind::Posting | Kind::ClaireLocal | Kind::Claire => continue,
-            };
-            self.db()
-                .careers_sent(kind, &id, revision, refused.as_deref())?;
-            if refused.is_none() {
-                pushed += 1;
+                Err(code) => {
+                    self.db()
+                        .careers_sent(kind, &id, revision, Some(&code), None)?;
+                }
             }
         }
 
@@ -1081,7 +1359,7 @@ impl CareersCoreRef<'_> {
             &format!(
                 "/rest/v1/{}?select=id,user_id,name,email,phone,location,headline,summary,\
                  resume_text,cover_letter,linkedin,website,current_role,years_experience,\
-                 work_authorization,created_at,updated_at&user_id=eq.{user}&limit=1",
+                 work_authorization,sync_revision,created_at,updated_at&user_id=eq.{user}&limit=1",
                 Kind::Profile.table()
             ),
         )?;
@@ -1097,8 +1375,8 @@ impl CareersCoreRef<'_> {
                 session,
                 &format!(
                     "/rest/v1/{}?select=id,candidate_id,job_posting_id,status,cover_letter,\
-                     submitted_resume,applied_at,updated_at&candidate_id=eq.{profile}\
-                     &order=applied_at.desc,id.desc",
+                     submitted_resume,applied_at,sync_revision,updated_at&candidate_id=eq.{profile}\
+                     &order=id.asc",
                     Kind::Application.table()
                 ),
             )?,
@@ -1111,7 +1389,7 @@ impl CareersCoreRef<'_> {
                 "/rest/v1/{}?select=id,slug,organization_name,title,department,location,type,\
                  description,requirements,responsibilities,benefits,salary_min::text,\
                  salary_max::text,salary_period,employer_blurb,status,posted_date,closing_date\
-                 &order=posted_date.desc.nullslast,id.desc",
+                 &order=id.asc",
                 Kind::Posting.table()
             ),
         )?;
@@ -1123,7 +1401,7 @@ impl CareersCoreRef<'_> {
             &format!(
                 "/rest/v1/{}?select=user_id,enabled,autonomy,keywords,locations,remote_ok,\
                  min_match_score,boards,daily_apply_cap,auto_submit_consented_at,\
-                 auto_submit_consent_version,auto_submit_consented_cap,updated_at\
+                 auto_submit_consent_version,auto_submit_consented_cap,sync_revision,updated_at\
                  &user_id=eq.{user}&limit=1",
                 Kind::AgentSettings.table()
             ),
@@ -1136,9 +1414,9 @@ impl CareersCoreRef<'_> {
             session,
             &format!(
                 "/rest/v1/{}?select=id,discovered_job_id,status,tailored_resume,cover_letter,\
-                 match_score,channel,submitted_at,response,error,created_at,\
+                 match_score,channel,submitted_at,response,error,sync_revision,created_at,\
                  candidate_discovered_jobs(company,title,location,url,apply_url,source)\
-                 &order=created_at.desc,id.desc",
+                 &order=id.asc",
                 Kind::AgentApplication.table()
             ),
         )?;
@@ -1264,11 +1542,21 @@ mod tests {
     struct Server {
         tables: BTreeMap<String, BTreeMap<String, Value>>,
         reads: Vec<String>,
+        /// Collection reads malformed into an object instead of an array, by table.
+        object_reads: std::collections::BTreeSet<String>,
         refuse_insert: Option<String>,
         /// Every function call, by name, with its body.
         calls: Vec<(String, Value)>,
         /// The account-erasure endpoint's next refusal (`last_owner`…).
         delete_account_refusal: Option<String>,
+        /// Operation receipts keyed by user and operation id: exact facts and result.
+        sync_ops: BTreeMap<String, (String, Value)>,
+        /// The fake server's monotonic row revision.
+        next_sync_revision: i64,
+        /// Committed row-sync writes, for exactly-once evidence.
+        row_sync_writes: usize,
+        /// Commit the write but lose its response once.
+        drop_row_sync_response: bool,
     }
 
     #[derive(Clone, Default)]
@@ -1332,11 +1620,19 @@ mod tests {
             panic!("Careers keeps no memory vault")
         }
         #[cfg(feature = "checkin")]
-        fn push_checkin(&self, _: &str, _: &crate::checkin::CheckinPush) -> Result<()> {
+        fn push_checkin(&self, _: &str, _: &crate::checkin::CheckinPush) -> Result<i64> {
             panic!("no check-ins in Careers")
         }
         #[cfg(feature = "checkin")]
-        fn fetch_checkins(&self, _: &str, _: u32) -> Result<Vec<crate::checkin::ServerCheckin>> {
+        fn fetch_checkins(
+            &self,
+            _: &str,
+            _: u32,
+            _: &[String],
+        ) -> Result<(
+            Vec<crate::checkin::ServerCheckin>,
+            Vec<crate::checkin::ServerCheckinState>,
+        )> {
             panic!("no check-ins in Careers")
         }
         fn get_rows(&self, _: &str, path: &str) -> Result<Value> {
@@ -1348,19 +1644,23 @@ mod tests {
                 .next()
                 .unwrap()
                 .to_owned();
+            if s.object_reads.contains(&table) {
+                return Ok(json!({}));
+            }
             let rows = s.tables.get(&table).cloned().unwrap_or_default();
-            let offset = param(path, "offset")
-                .and_then(|n| n.parse::<usize>().ok())
-                .unwrap_or(0);
             let limit = param(path, "limit")
                 .and_then(|n| n.parse::<usize>().ok())
                 .unwrap_or(usize::MAX);
+            let keyset = path
+                .split('&')
+                .find_map(|p| p.strip_prefix("id=gt."))
+                .unwrap_or_default();
             Ok(Value::Array(
                 rows.into_values()
                     .filter(|r| param(path, "user_id").is_none_or(|u| r["user_id"] == u))
                     .filter(|r| param(path, "candidate_id").is_none_or(|c| r["candidate_id"] == c))
-                    .skip(offset)
-                    .take(limit)
+                    .filter(|r| keyset.is_empty() || r["id"].as_str().unwrap_or_default() > keyset)
+                    .take(limit.min(500))
                     .collect(),
             ))
         }
@@ -1412,6 +1712,126 @@ mod tests {
             }
             Ok(())
         }
+        #[allow(clippy::too_many_lines)] // the fake server mirrors compare-and-write explicitly
+        fn rpc(&self, _: &str, name: &str, args: &Value) -> Result<Value> {
+            assert_eq!(name, "candidate_row_sync_write");
+            let mut s = self.0.lock().unwrap();
+            let table = args["p_table"].as_str().unwrap_or_default().to_owned();
+            let row_id = args["p_row_id"].as_str().unwrap_or_default().to_owned();
+            let op = args["p_operation_id"]
+                .as_str()
+                .unwrap_or_default()
+                .to_owned();
+            let receipt_key = format!("{USER}:{op}");
+            let fingerprint = json!({
+                "table": table,
+                "row_id": row_id,
+                "base_revision": args["p_base_revision"],
+                "body": args["p_body"],
+                "deleted": args["p_deleted"],
+            })
+            .to_string();
+            if let Some((facts, result)) = s.sync_ops.get(&receipt_key) {
+                if facts != &fingerprint {
+                    return Err(CoreError::Rejected("key_conflict".into()));
+                }
+                return Ok(result.clone());
+            }
+            if let Some(code) = s.refuse_insert.clone()
+                && table == "candidate_applications"
+                && args["p_base_revision"].is_null()
+            {
+                return Err(CoreError::Rejected(code));
+            }
+            let base = args["p_base_revision"].as_i64();
+            if args["p_deleted"].as_bool() == Some(true) {
+                let rows = s.tables.entry(table.clone()).or_default();
+                let old = rows.remove(&row_id);
+                if let Some(old) = &old {
+                    let current = old
+                        .get("sync_revision")
+                        .and_then(Value::as_i64)
+                        .unwrap_or(0);
+                    if base != Some(current) {
+                        return Err(CoreError::Rejected("sync_conflict".into()));
+                    }
+                }
+                if table == "candidate_profiles"
+                    && let Some(applications) = s.tables.get_mut("candidate_applications")
+                {
+                    applications.retain(|_, r| r["candidate_id"] != json!(row_id));
+                }
+                let revision = old
+                    .as_ref()
+                    .and_then(|r| r.get("sync_revision"))
+                    .and_then(Value::as_i64)
+                    .unwrap_or(0);
+                let result = json!({"result": "ok", "revision": revision, "table": table,
+                                    "row_id": row_id, "deleted": true});
+                s.sync_ops
+                    .insert(receipt_key, (fingerprint, result.clone()));
+                return Ok(result);
+            }
+            s.next_sync_revision += 1;
+            let next_revision = s.next_sync_revision;
+            let rows = s.tables.entry(table.clone()).or_default();
+            let key = if table == "candidate_agent_settings" {
+                USER.to_owned()
+            } else {
+                row_id.clone()
+            };
+            let existing = rows.get(&key).cloned();
+            if let Some(old) = &existing {
+                let current = old
+                    .get("sync_revision")
+                    .and_then(Value::as_i64)
+                    .unwrap_or(0);
+                if base != Some(current) {
+                    return Err(CoreError::Rejected("sync_conflict".into()));
+                }
+            } else if base.is_some() || table == "candidate_external_applications" {
+                return Err(CoreError::Rejected("sync_conflict".into()));
+            }
+            let revision = next_revision;
+            let mut row = existing.unwrap_or_else(|| json!({}));
+            if table == "candidate_applications" && base.is_some()
+                || table == "candidate_external_applications"
+            {
+                row["status"] = args["p_body"]["status"].clone();
+            } else {
+                for (k, v) in args["p_body"].as_object().cloned().unwrap_or_default() {
+                    row[k] = v;
+                }
+            }
+            if table == "candidate_profiles" {
+                row["id"] = json!(row_id);
+                row["user_id"] = json!(USER);
+            } else if table == "candidate_agent_settings" {
+                row["user_id"] = json!(USER);
+                if let Some(obj) = row.as_object_mut() {
+                    obj.remove("id");
+                }
+            } else {
+                row["id"] = json!(row_id);
+            }
+            if table == "candidate_applications" && row.get("applied_at").is_none() {
+                row["status"] = json!(args["p_body"]["status"].as_str().unwrap_or("submitted"));
+                row["applied_at"] = json!("2026-11-23T15:00:00Z");
+            }
+            row["sync_revision"] = json!(revision);
+            rows.insert(key, row);
+            s.row_sync_writes += 1;
+            let result = json!({"result": "ok", "revision": revision, "table": table,
+                                "row_id": row_id, "deleted": false});
+            s.sync_ops
+                .insert(receipt_key, (fingerprint, result.clone()));
+            if s.drop_row_sync_response {
+                s.drop_row_sync_response = false;
+                return Err(CoreError::Offline);
+            }
+            Ok(result)
+        }
+
         fn delete_rows(&self, _: &str, path: &str) -> Result<()> {
             let mut s = self.0.lock().unwrap();
             let id = param(path, "id").unwrap().to_owned();
@@ -1426,7 +1846,11 @@ mod tests {
             let mut s = self.0.lock().unwrap();
             s.calls.push((name.to_owned(), body.clone()));
             if name == "delete-personal-account" {
-                assert_eq!(*body, json!({}));
+                assert!(
+                    body["operationId"]
+                        .as_str()
+                        .is_some_and(|id| !id.is_empty())
+                );
                 if let Some(code) = s.delete_account_refusal.take() {
                     return Err(CoreError::Rejected(code));
                 }
@@ -1461,7 +1885,25 @@ mod tests {
                         json!({"discovered": 3, "scored": 3, "prepared": 1, "submitted": 0, "errors": 0})
                     }
                     ("candidate-job-agent", _, Some("submit")) => {
-                        json!({"status": "manual_required", "channel": "manual"})
+                        if body["application_id"] == json!("6f1c1f9e-0000-4000-8000-0000000000bb") {
+                            s.next_sync_revision += 1;
+                            let revision = s.next_sync_revision;
+                            if let Some(row) = s
+                                .tables
+                                .get_mut("candidate_external_applications")
+                                .and_then(|rows| {
+                                    rows.get_mut("6f1c1f9e-0000-4000-8000-0000000000bb")
+                                })
+                            {
+                                row["status"] = json!("unconfirmed");
+                                row["channel"] = json!("greenhouse_api");
+                                row["error"] = json!("submission_outcome_unconfirmed");
+                                row["sync_revision"] = json!(revision);
+                            }
+                            json!({"status": "unconfirmed", "channel": "greenhouse_api", "error": "submission_outcome_unconfirmed"})
+                        } else {
+                            json!({"status": "manual_required", "channel": "manual"})
+                        }
                     }
                     other => panic!("unexpected call {other:?}"),
                 },
@@ -1506,6 +1948,140 @@ mod tests {
                    "posted_date": "2026-11-01T00:00:00Z",
                    "closing_date": "2026-11-10T00:00:00Z"}),
         );
+    }
+
+    #[test]
+    fn capped_postings_sync_every_row() {
+        let fake = Fake::default();
+        {
+            let mut s = fake.0.lock().unwrap();
+            let rows = s.tables.entry("public_job_postings".into()).or_default();
+            for index in 0..1001 {
+                let id = format!("p{index:04}");
+                rows.insert(
+                    id.clone(),
+                    json!({"id": id, "title": format!("Posting {index}"), "organization_name": "Maple",
+                           "location": "Ottawa, ON", "type": "Full-time", "status": "active",
+                           "posted_date": "2026-11-20T00:00:00Z", "closing_date": null}),
+                );
+            }
+        }
+        let core = core(&fake);
+        core.sync().unwrap();
+        assert_eq!(
+            core.careers()
+                .careers_board(&CareersBoardFilter::default(), "2026-11-23")
+                .unwrap()
+                .len(),
+            1001
+        );
+    }
+
+    #[test]
+    fn capped_export_rows_copy_every_row() {
+        let fake = Fake::default();
+        {
+            let mut s = fake.0.lock().unwrap();
+            let profile = "aaaaaaaa-0000-4000-8000-000000000001";
+            s.tables
+                .entry("candidate_profiles".into())
+                .or_default()
+                .insert(
+                    profile.into(),
+                    json!({"id": profile, "user_id": USER, "name": "Ada"}),
+                );
+            let rows = s.tables.entry("candidate_applications".into()).or_default();
+            for index in 0..501 {
+                let id = format!("bbbbbbbb-0000-4000-8000-{index:012x}");
+                rows.insert(
+                    id.clone(),
+                    json!({"id": id, "candidate_id": profile, "job_posting_id": "p0000", "status": "submitted"}),
+                );
+            }
+        }
+        let core = core(&fake);
+        let out: Value = serde_json::from_str(&core.careers().careers_export().unwrap()).unwrap();
+        assert_eq!(out["applications"].as_array().unwrap().len(), 501);
+    }
+
+    #[test]
+    fn a_malformed_careers_collection_shape_fails_closed_without_replacing_local_rows() {
+        let fake = Fake::default();
+        seed_postings(&fake);
+        let core = core(&fake);
+        core.sync().unwrap();
+        core.careers().careers_save_profile(me()).unwrap();
+        let application = core
+            .careers()
+            .careers_apply("p1", None, "", "2026-11-23")
+            .unwrap();
+        core.sync().unwrap();
+        assert!(
+            core.careers()
+                .careers_applications()
+                .unwrap()
+                .iter()
+                .any(|row| row.id == application)
+        );
+        fake.0
+            .lock()
+            .unwrap()
+            .object_reads
+            .insert("candidate_applications".into());
+
+        let Err(CoreError::Server(failure)) = core.sync() else {
+            panic!("malformed collection shape did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+        assert!(
+            core.careers()
+                .careers_applications()
+                .unwrap()
+                .iter()
+                .any(|row| row.id == application)
+        );
+    }
+
+    #[test]
+    fn a_malformed_careers_paging_key_fails_closed() {
+        let fake = Fake::default();
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("public_job_postings".into())
+            .or_default()
+            .insert(
+                "bad".into(),
+                json!({"id": "bad+id", "title": "Malformed", "organization_name": "Maple",
+                   "location": "Ottawa, ON", "type": "Full-time", "status": "active"}),
+            );
+        let core = core(&fake);
+        let Err(CoreError::Server(failure)) = core.sync() else {
+            panic!("malformed paging key did not fail closed")
+        };
+        assert_eq!(failure, "bad_response");
+    }
+
+    #[test]
+    fn a_duplicated_careers_paging_key_fails_closed() {
+        let fake = Fake::default();
+        let mut rows = fake.0.lock().unwrap();
+        let postings = rows.tables.entry("public_job_postings".into()).or_default();
+        for key in ["a", "b"] {
+            postings.insert(
+                key.into(),
+                json!({"id": "p0000", "title": format!("Duplicate {key}"), "organization_name": "Maple",
+                       "location": "Ottawa, ON", "type": "Full-time", "status": "active"}),
+            );
+        }
+        drop(rows);
+        let core = core(&fake);
+        let Err(CoreError::Server(failure)) = core.sync() else {
+            panic!("duplicated paging key did not fail closed")
+        };
+        assert_eq!(failure, "bad_pagination");
     }
 
     #[test]
@@ -1609,6 +2185,269 @@ mod tests {
     }
 
     #[test]
+    fn a_lost_row_sync_response_replays_the_same_admission() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        let profile = core.careers().careers_save_profile(me()).unwrap();
+        fake.0.lock().unwrap().drop_row_sync_response = true;
+        let first_outcome = core.sync();
+        assert!(
+            matches!(first_outcome, Err(CoreError::Offline)),
+            "{first_outcome:?}"
+        );
+        let first_revision =
+            fake.0.lock().unwrap().tables["candidate_profiles"][&profile]["sync_revision"]
+                .as_i64()
+                .unwrap();
+        assert_eq!(fake.0.lock().unwrap().row_sync_writes, 1);
+
+        assert_eq!(core.sync().unwrap().pushed, 1);
+        let s = fake.0.lock().unwrap();
+        assert_eq!(
+            s.tables["candidate_profiles"][&profile]["sync_revision"].as_i64(),
+            Some(first_revision)
+        );
+        assert_eq!(s.row_sync_writes, 1);
+        drop(s);
+        assert!(
+            !core
+                .careers()
+                .careers_profile()
+                .unwrap()
+                .unwrap()
+                .sync
+                .pending
+        );
+    }
+
+    #[test]
+    fn an_admitted_revision_survives_a_newer_local_revision() {
+        let store = Store::open_in_memory(&[7; 32]).unwrap();
+        let id = Uuid::new_v4().to_string();
+        store
+            .careers_put(Kind::Profile, &id, &json!({"id": id, "headline": "first"}))
+            .unwrap();
+        store
+            .careers_put(Kind::Profile, &id, &json!({"id": id, "headline": "second"}))
+            .unwrap();
+        let newer_operation =
+            store.careers_get(Kind::Profile, &id).unwrap().unwrap()[OP_ID].clone();
+        store
+            .careers_sent(Kind::Profile, &id, 1, None, Some(7))
+            .unwrap();
+        let body = store.careers_get(Kind::Profile, &id).unwrap().unwrap();
+        assert_eq!(body["sync_revision"], json!(7));
+        assert_eq!(body[OP_ID], newer_operation);
+    }
+
+    #[test]
+    fn a_stale_profile_write_conflicts_without_overwriting_the_server() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        let profile = core.careers().careers_save_profile(me()).unwrap();
+        assert_eq!(core.sync().unwrap().pushed, 1);
+        {
+            let mut s = fake.0.lock().unwrap();
+            let row = s
+                .tables
+                .get_mut("candidate_profiles")
+                .unwrap()
+                .get_mut(&profile)
+                .unwrap();
+            row["headline"] = json!("Server newer headline");
+            row["sync_revision"] = json!(row["sync_revision"].as_i64().unwrap() + 10);
+        }
+        let mut changed = core.careers().careers_profile().unwrap().unwrap();
+        changed.headline = "Stale offline headline".into();
+        core.careers().careers_save_profile(changed).unwrap();
+        assert_eq!(core.sync().unwrap().pushed, 0);
+        let local = core.careers().careers_profile().unwrap().unwrap();
+        assert_eq!(local.sync.error.as_deref(), Some("sync_conflict"));
+        assert!(!local.sync.pending);
+        assert_eq!(
+            fake.0.lock().unwrap().tables["candidate_profiles"][&profile]["headline"],
+            json!("Server newer headline")
+        );
+    }
+
+    fn conflicted_profile(core: &Core, fake: &Fake) -> String {
+        let profile = core.careers().careers_save_profile(me()).unwrap();
+        core.sync().unwrap();
+        {
+            let mut s = fake.0.lock().unwrap();
+            let row = s
+                .tables
+                .get_mut("candidate_profiles")
+                .unwrap()
+                .get_mut(&profile)
+                .unwrap();
+            row["headline"] = json!("Server newer headline");
+            row["sync_revision"] = json!(row["sync_revision"].as_i64().unwrap() + 10);
+        }
+        let mut changed = core.careers().careers_profile().unwrap().unwrap();
+        changed.headline = "Stale offline headline".into();
+        core.careers().careers_save_profile(changed).unwrap();
+        core.sync().unwrap();
+        assert_eq!(
+            core.careers()
+                .careers_profile()
+                .unwrap()
+                .unwrap()
+                .sync
+                .error
+                .as_deref(),
+            Some("sync_conflict")
+        );
+        profile
+    }
+
+    #[test]
+    fn a_conflicted_row_can_be_reapplied_over_the_read_server_revision() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        let profile = conflicted_profile(&core, &fake);
+
+        let old_operation = core
+            .db()
+            .careers_get(Kind::Profile, &profile)
+            .unwrap()
+            .unwrap()[OP_ID]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        core.careers()
+            .careers_keep_local_row("profile", &profile)
+            .unwrap();
+        let row = core
+            .db()
+            .careers_get(Kind::Profile, &profile)
+            .unwrap()
+            .unwrap();
+        assert_ne!(row[OP_ID].as_str().unwrap(), old_operation);
+        assert!(row.get(SERVER_BODY).is_some());
+        let local = core.careers().careers_profile().unwrap().unwrap();
+        assert!(local.sync.pending);
+        assert_eq!(local.sync.error, None);
+
+        assert_eq!(core.sync().unwrap().pushed, 1);
+        let s = fake.0.lock().unwrap();
+        assert_eq!(
+            s.tables["candidate_profiles"][&profile]["headline"],
+            json!("Stale offline headline")
+        );
+        drop(s);
+        let local = core.careers().careers_profile().unwrap().unwrap();
+        assert!(!local.sync.pending);
+        assert_eq!(local.sync.error, None);
+        let row = core
+            .db()
+            .careers_get(Kind::Profile, &profile)
+            .unwrap()
+            .unwrap();
+        assert!(row.get(OP_ID).is_none());
+        assert!(row.get(SERVER_BODY).is_none());
+    }
+
+    #[test]
+    fn a_conflicted_row_can_be_replaced_with_the_read_server_row() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        let profile = conflicted_profile(&core, &fake);
+
+        core.careers()
+            .careers_use_server_row("profile", &profile)
+            .unwrap();
+        let local = core.careers().careers_profile().unwrap().unwrap();
+        assert_eq!(local.headline, "Server newer headline");
+        assert!(!local.sync.pending);
+        assert_eq!(local.sync.error, None);
+        assert_eq!(core.sync().unwrap().pushed, 0);
+        assert_eq!(
+            fake.0.lock().unwrap().tables["candidate_profiles"][&profile]["headline"],
+            json!("Server newer headline")
+        );
+    }
+
+    #[test]
+    fn accepting_a_server_delete_removes_the_conflicted_local_row() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        let profile = conflicted_profile(&core, &fake);
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .get_mut("candidate_profiles")
+            .unwrap()
+            .remove(&profile);
+        core.sync().unwrap();
+
+        core.careers()
+            .careers_use_server_row("profile", &profile)
+            .unwrap();
+        assert!(core.careers().careers_profile().unwrap().is_none());
+        assert_eq!(core.sync().unwrap().pushed, 0);
+    }
+
+    #[test]
+    fn a_conflict_shadow_never_leaves_in_an_export() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        conflicted_profile(&core, &fake);
+
+        let out = core.careers().careers_export().unwrap();
+        assert!(!out.contains(SERVER_BODY));
+        assert!(!out.contains(OP_ID));
+    }
+
+    #[test]
+    fn a_conflicted_agent_settings_singleton_resolves_without_naming_its_row_id() {
+        use crate::careers_more::CareersAgentSettings;
+
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.careers()
+            .careers_save_agent_settings(&CareersAgentSettings::default())
+            .unwrap();
+        core.sync().unwrap();
+        {
+            let mut s = fake.0.lock().unwrap();
+            let row = s
+                .tables
+                .get_mut("candidate_agent_settings")
+                .unwrap()
+                .get_mut(USER)
+                .unwrap();
+            row["min_match_score"] = json!(60);
+            row["sync_revision"] = json!(row["sync_revision"].as_i64().unwrap() + 5);
+        }
+        core.careers()
+            .careers_save_agent_settings(&CareersAgentSettings {
+                min_match_score: 80,
+                ..core.careers().careers_agent_settings().unwrap()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        assert_eq!(
+            core.careers()
+                .careers_agent_settings()
+                .unwrap()
+                .sync
+                .error
+                .as_deref(),
+            Some("sync_conflict")
+        );
+
+        core.careers()
+            .careers_use_server_row("agent_settings", "")
+            .unwrap();
+        let settings = core.careers().careers_agent_settings().unwrap();
+        assert_eq!(settings.min_match_score, 60);
+        assert!(!settings.sync.pending);
+        assert_eq!(settings.sync.error, None);
+    }
+
+    #[test]
     fn deleting_the_candidate_account_is_refused_for_the_last_owner_then_wipes_the_device() {
         let fake = Fake::default();
         let core = core(&fake);
@@ -1625,6 +2464,20 @@ mod tests {
         assert_eq!(core.db().careers_all(Kind::Profile).unwrap().len(), 1);
 
         core.careers().careers_delete_account().unwrap();
+        assert_eq!(core.signed_in_email().unwrap(), None);
+        assert_eq!(core.db().careers_all(Kind::Profile).unwrap().len(), 0);
+    }
+
+    #[test]
+    fn an_incomplete_candidate_erasure_wipes_the_device_without_claiming_success() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.careers().careers_save_profile(me()).unwrap();
+        fake.0.lock().unwrap().delete_account_refusal = Some("delete_incomplete".into());
+        assert!(matches!(
+            core.careers().careers_delete_account(),
+            Err(CoreError::Rejected(why)) if why == "delete_incomplete"
+        ));
         assert_eq!(core.signed_in_email().unwrap(), None);
         assert_eq!(core.db().careers_all(Kind::Profile).unwrap().len(), 0);
     }
@@ -1756,6 +2609,7 @@ mod tests {
             core.careers().careers_agent_skip(&id),
             Err(CoreError::InvalidCareers(c)) if c == "application_closed"
         ));
+
         // A tool over the profile's résumé.
         assert!(matches!(
             core.careers().careers_tool("match-score", "Baker", "Bread", &[], "", "en"),
@@ -1895,6 +2749,55 @@ mod tests {
             .collect();
         assert!(log.contains(&(CAREERS_AUTO_SUBMIT_CONSENTED.into(), vec!["5".into()])));
         assert!(log.iter().any(|(a, _)| a == CAREERS_AUTO_SUBMIT_WITHDRAWN));
+    }
+
+    #[test]
+    fn an_uncertain_external_package_is_durable_and_closable() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        // An uncertain external outcome is not sendable again, but the
+        // candidate can close the package rather than live with `queued`.
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("candidate_external_applications".into())
+            .or_default()
+            .insert(
+                "6f1c1f9e-0000-4000-8000-0000000000bb".into(),
+                json!({"id": "6f1c1f9e-0000-4000-8000-0000000000bb", "status": "needs_review", "sync_revision": 1,
+                   "created_at": "2026-11-23T00:00:00Z",
+                   "candidate_discovered_jobs": {"company": "Maple", "title": "Pastry cook"}}),
+            );
+        core.sync().unwrap();
+        let waiting_uncertain = core
+            .careers()
+            .careers_agent_applications()
+            .unwrap()
+            .into_iter()
+            .find(|p| p.id == "6f1c1f9e-0000-4000-8000-0000000000bb")
+            .unwrap();
+        assert_eq!(
+            core.careers()
+                .careers_agent_submit(&waiting_uncertain.id)
+                .unwrap(),
+            "unconfirmed"
+        );
+        core.sync().unwrap();
+        let uncertain = core
+            .careers()
+            .careers_agent_applications()
+            .unwrap()
+            .into_iter()
+            .find(|p| p.status == "unconfirmed")
+            .unwrap();
+        assert!(!uncertain.awaiting);
+        core.careers().careers_agent_skip(&uncertain.id).unwrap();
+        core.sync().unwrap();
+        assert_eq!(
+            fake.0.lock().unwrap().tables["candidate_external_applications"][&uncertain.id]["status"],
+            json!("closed")
+        );
     }
 
     #[test]

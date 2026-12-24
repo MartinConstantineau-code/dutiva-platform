@@ -135,6 +135,10 @@ class Vault extends ChangeNotifier {
     patterns: true,
   );
 
+  /// The server refusal currently held for each conflicted journey part,
+  /// keyed by part. Transport state, never member-facing copy itself.
+  Map<String, String> journeySyncErrors = const {};
+
   /// Opens or closes one part of the journey to Mira; the count and the
   /// switches reload with it.
   Future<void> setJourneyPrivacy(String part, bool allowed) =>
@@ -146,7 +150,16 @@ class Vault extends ChangeNotifier {
 
   /// Erases the account on the server; then this device forgets it all.
   Future<void> deleteAccount() async {
-    await _core.deleteAccount();
+    try {
+      await _core.deleteAccount();
+    } on Failure catch (f) {
+      if (f.code == 'delete_incomplete') await _afterAccountErasure();
+      rethrow;
+    }
+    await _afterAccountErasure();
+  }
+
+  Future<void> _afterAccountErasure() async {
     try {
       await nativePush?.forgetLocal();
     } finally {
@@ -468,6 +481,12 @@ class Vault extends ChangeNotifier {
     record = await _core.recordItems();
     sharedCount = await _core.sharedWithMiraCount();
     journeyPrivacy = await _core.journeyPrivacy();
+    final journeyErrors = <String, String>{};
+    for (final part in const ['mood_chart', 'milestones', 'journal', 'patterns']) {
+      final error = await _core.journeySyncError(part);
+      if (error != null) journeyErrors[part] = error;
+    }
+    journeySyncErrors = journeyErrors;
     await _readAgent();
     notifyListeners();
   }

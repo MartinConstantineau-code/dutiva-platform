@@ -15,6 +15,11 @@ table, not this page, when a version moves.
 | Linux desktop build | WSL Ubuntu | Needs GTK and libsecret. |
 | The core for the web (`wasm32-unknown-unknown`) | WSL Ubuntu | The check runs on stable; SQLCipher compiles from C with the system clang (ADR-0008). |
 | Invest browser-vault regression | GitLab CI's pinned Playwright image, or Linux locally | Uses a virtual WebAuthn authenticator; the manual rollout matrix still needs real browsers and authenticators. |
+| Acceptance-index and pure Dart static/generated-file checks | GitLab CI's untagged shared or project runner capacity, or Linux locally | They are seconds-long merge contracts and do not wait for the optional full-gates runner; Flutter-dependent generation checks remain in the full gates. |
+| Browser voice/player regression | Linux with Chrome, through the full gates | Runs `packages/dutiva_voice/test/browser_speech_test.dart` in real Chrome; the normal VM package suite does not execute it. |
+| Browser own-endpoint transport regression | GitLab CI's pinned Playwright image, or Linux with Playwright browsers locally | Runs the exact embedded worker against synthetic loopback fixtures in Chromium and WebKit, plus the Node lifecycle harness in its own shared-runner job. |
+| Library browser runtime/accessibility matrix | Linux with the repository Flutter/Rust toolchain and Playwright browsers locally, or the optional local full-gates CI runner | `tool/library_browser_matrix.sh` rebuilds the current release-WASM web core/application and covers Chromium, Firefox and WebKit persistent profiles, cross-origin-isolation failure behavior, OPFS ciphertext, keyboard activation, localization, text-viewer semantics and Chromium keyboard/pointer-copy evidence. Full local gates run it; the optional `gates-dart` local-runner CI job executes those same gates. |
+| Cross-product browser-vault recovery matrix | Linux with the repository Flutter/Rust toolchain and Playwright browsers locally, or the optional local full-gates CI runner | `tool/cross_product_browser_recovery_matrix.sh` rebuilds every product's current release-WASM web core/application with synthetic unreachable-loopback server configuration, seeds an unreadable product vault, and proves confirmed recovery, erasure-failure recovery and missing-isolation fail-closed behavior in Chromium, Firefox and WebKit. Firefox runs in French; Chromium and WebKit run in English. Cancellation must preserve the unreadable bytes and wrapping key, while confirmation must replace both and return the product to its fresh sign-in or home screen with a ciphertext vault. A forced OPFS removal failure must show the localized failure explanation, preserve the unreadable bytes/key, and then recover on retry; a separate partial-erasure drill removes the vault file, forces key deletion to fail, and proves the retry completes without misleading success. It also reconstructs valid-ciphertext/missing-key, missing-vault/surviving-key and valid-ciphertext/malformed-key states in Wellness across real browser restarts, requiring exact preservation where ciphertext remains and no destructive action when only the vault file is absent. Wellness carries that generic drill because Library's effective store key is derived separately (`library-items`); Library's product-named key is legacy migration input. A non-isolated origin must show the bilingual unsupported-setup explanation and must never offer destructive vault recovery. The matrix also forces an initial OPFS write failure in every product, requires the persistent localized save warning and browser-accessible retry, proves exact ciphertext survival across tab close/reopen, and requires no redundant rewrite of unchanged durable bytes. Full local gates run it; the optional `gates-dart` local-runner CI job executes those same gates. |
 | Kotlin binding check | Any JDK machine | `:core-check` needs no Android SDK. |
 | Swift binding check | Linux or macOS | Swift 6.4.2 on Linux. |
 | iOS | macOS | Xcode 26.6 and CocoaPods 1.17.0; debug builds run here. A simulator runtime check needs the normal signed debug build: `--no-codesign` compiles, but its keychain use fails with `errSecMissingEntitlement`. The wasm gate needs Homebrew LLVM because Apple clang has no wasm target. |
@@ -27,14 +32,27 @@ table, not this page, when a version moves.
   Android SDK lives at `C:\Users\Marti\src\android-sdk` on the
   development laptop; Java is Corretto 25.
 - **WSL / Linux:** `clang cmake ninja-build pkg-config libgtk-3-dev
-  libsecret-1-dev`, Flutter and Rust. The keyring needs a login
+  libsecret-1-dev`, Flutter, Rust and Chrome. The keyring needs a login
   collection (`gnome-keyring-daemon --login`, as a desktop session
   provides); without one the app waits at "Waiting for this device's key
   store".
-- **Invest browser-vault regression (ADR-0032):** `python3 -m pip install
-  --user playwright==1.65.3`, plus Chrome for the manual rollout check;
-  without Chrome the suite uses Playwright's Chromium. Run `python3
-  apps/invest/test/browser_vault.py`. CI uses the pinned image in the
+- **Sentinel managed-enrollment lab proofs:** `python3 -m pip install --user
+  cryptography==51.0.1`. Python's standard library has no Ed25519 signer; the
+  disposable POSIX lab uses this maintained cryptographic primitive for its
+  owner-only device-key proof. `tool/sentinel_validate.sh python` fails closed
+  when the pinned dependency is absent or mismatched.
+- **Browser regressions (ADR-0008 and ADR-0032):** `python3 -m pip install
+  --user playwright==1.66.1`, plus Chrome for the manual rollout check;
+  without Chrome the vault suite uses Playwright's Chromium. Run `python3
+  apps/invest/test/browser_vault.py`, `python3
+  apps/invest/test/browser_vault_matrix.py`, `python3
+  tool/test_cross_product_browser_isolation.py`, `python3
+  tool/test_own_transport_browser.py --browser chromium` and the same
+  transport check with `--browser webkit` and `--browser firefox`. After
+  `flutter build web --release --wasm --no-web-resources-cdn --base-href /app/`
+  in `apps/library`, run `python3 apps/library/test/browser_app_matrix.py`.
+  Playwright 1.66.1 is required because 1.65.x Firefox automation fires a
+  spurious file-chooser cancel before change. CI uses the pinned image in the
   toolchain table.
 - **JPEG XL for Library (ADR-0029, step 3):** the core's `shelf_jxl`
   feature (and the bindings' `shelf_jxl`, which turn it on) builds
@@ -131,7 +149,17 @@ table, not this page, when a version moves.
   git) with the checked-out revision and a hash of the required browser
   files; assembly refuses an app whose marker is absent, whose revision
   or files no longer match, or whose required runtime files are missing.
-  Production also refuses a build made from a dirty worktree.
+  Production also refuses a build made from a dirty worktree. Every
+  source input is checked as one immutable committed revision: the
+  platform repository, HR's React repository and each product site
+  repository must be clean git worktrees, and the script records their
+  exact full 40- or 64-character commit object IDs in
+  `build/deploy/source-revisions.env`
+  after assembly. React and product-site builds carry source markers in
+  the ignored `build/deploy-inputs/` tree: assembly refuses a missing
+  marker, a dirty-source production build, a revision mismatch, or files
+  changed after the build. If an input moves or becomes dirty during the
+  build, production stops rather than deploying unverifiable source.
   `--allow-incomplete-web` is a preview-only escape hatch and can never
   be used with `--prod`. `--vault-passkey-preview` is preview-only too:
   it builds Invest with ADR-0032's passkey-wrapped vault flag, requires
@@ -150,7 +178,12 @@ table, not this page, when a version moves.
   synchronous requests and the lock's passkey, noindex and an uncached
   page. HR, Careers and Library
   may also read `blob:` addresses (a picked file is read through one);
-  Library may play media and frame a PDF from them (ADR-0028).
+  Library may play media and frame a PDF from them (ADR-0028). Every app
+  page's policy names `frame-src https://models.dutiva.ca` for the shared
+  model store (ADR-0030); the store's frame answers with same-site CORP
+  and its own `require-corp` isolation. Deployment generation refuses an
+  app or store policy that omits those embedding requirements, and the
+  live smoke checks them.
   `deploy/middleware.js` proxies the invest and wellness hosts, sends
   www to the apex and hides the private prefixes; `deploy/sw.js`
   retires the old service workers at `/sw.js`, `/app/sw.js` and
@@ -158,7 +191,9 @@ table, not this page, when a version moves.
 
   The GitLab `deploy-web-production` job runs the same script on the
   `dutiva-local` runner and is manual on `main`: merging prepares the
-  cutover, while the operator chooses when production moves. It is
+  cutover, while the operator chooses when production moves. GitLab's
+  `production-web` resource group serializes manual runs so an older
+  assembly cannot finish after a newer one. It is
   inert until protected CI/CD variables set `DUTIVA_WEB_DEPLOY=1`,
   `DUTIVA_DEPLOY_GIT_TOKEN` (read access to the HR, Wellness and Invest
   React repositories), `VERCEL_TOKEN`, and every product's public
@@ -166,8 +201,12 @@ table, not this page, when a version moves.
   `SENTINEL_`, `WELLNESS_` and `INVEST_`; `INVEST_SITE_ANON_KEY` may
   override Invest's site form). The job clones those three sibling
   repositories shallowly, builds all eight browser apps and both React
-  sites, assembles one revision-marked deployment and passes the token
-  to the Vercel CLI. Do not connect the monorepo directly to Vercel:
+  sites, assembles one revision-marked deployment and deploys it through
+  `tool/vercel_deploy.py`: a standard-library-only implementation of
+  Vercel's documented REST API that uploads every staged file under its
+  SHA-1, creates the deployment from those exact file references, and waits
+  for a terminal state. No unpinned Vercel CLI or interactive CLI login is
+  deployment input. Do not connect the monorepo directly to Vercel:
   its default build would bypass this assembly, routing and provenance
   validation. A production deploy finishes with `tool/live_smoke.py`, the
   anonymous canonical-host smoke: exact HR/Careers CORS origins, every
@@ -322,11 +361,21 @@ The binding and Wear commands are in [Bindings](Bindings.md) and
 
 ## CI
 
-`.gitlab-ci.yml` (out of minutes today) runs `voice-builds`
-(`check_voice_builds`) and `build-tool` (`dart pub get`, `dart analyze`,
-`dart test` on `dart:stable` — the standalone SDK; `ANDROID_SDK_ROOT`
-gets an `ndk/` stub since `envFor` only reads the version dir's name)
-on the default `test` stage, and keeps the heavy local-voice matrix —
+`.gitlab-ci.yml` separates untagged light merge contracts from the optional
+`dutiva-local` full-gates shell runner. Untagged jobs can use GitLab shared
+runner capacity or a project-owned Docker executor. Shared quota exhaustion is
+therefore an infrastructure failure, not a passing-product result: when it
+happens, restore controlled runner capacity and rerun the exact pipeline
+before treating CI as evidence. A temporary project runner used for validation
+must be non-production, locked to this project, explicit about untagged jobs,
+and paused or deleted after its controlled evidence run; it is not the durable
+`dutiva-local` full-gates runner.
+
+The pipeline runs `voice-builds` (`check_voice_builds`) and `build-tool`
+(`dart pub get`, `dart analyze`, `dart test` on `dart:stable` — the standalone
+SDK; `ANDROID_SDK_ROOT` gets an `ndk/` stub since `envFor` only reads the
+version dir's name) on the default `test` stage, and keeps the heavy
+local-voice matrix —
 clippy and tests for `dutiva-speech`, `dutiva-uniffi` and
 `dutiva_bridge` in their Wellness composition with `local-voice` and with
 `voice-tuning` — manual in the `voice` stage, with `allow_failure` on both:
@@ -409,3 +458,14 @@ as the change that needs it:
 | `packages/dutiva_mira/lib/src/art.g.dart`, `packages/dutiva_mira/art/room.svg`, `art/figure.svg` | `tool/mira/*.dart` (the port of the prototype's generators) and `packages/dutiva_design/tokens/mira.json` | `dart run tool/gen_mira.dart` (`--check` verifies) |
 | `core/dutiva-core/export/pronunciation.json` (read by Wellness's `portal-voice`) | `core/dutiva-core/src/data/pronunciation.json` | `dart run tool/gen_pronunciation.dart` (`--check` verifies; [Mira's voice](Voice.md#how-she-says-words)) |
 | `packages/dutiva_l10n/native/android/invest/`, `native/apple/invest/Localizable.xcstrings` | `packages/dutiva_l10n/lib` (the entries named in `tool/gen_strings.dart`) | `dart run tool/gen_strings.dart` ([Internationalization](Internationalization.md#native-clients)) |
+
+The manual production deployment also requires `DUTIVA_LOCAL_RUNNER=1`
+so the Rust and Dart gates run before deployment. Set protected
+`DUTIVA_DEPLOY_HR_SHA`, `DUTIVA_DEPLOY_WELLNESS_SHA` and
+`DUTIVA_DEPLOY_INVEST_SHA` to reviewed full commit object IDs for the
+release; the current sibling repositories use Git's SHA-256 object format,
+so those pins are 64 lowercase hex characters, while a SHA-1 input remains
+40. `tool/checkout_pinned_source.sh` initializes the matching object format,
+fetches exactly that commit, and refuses a missing, malformed, mismatched or
+reused input. No moving sibling branch is used. Confirm the runner and
+merge-success project setting separately.

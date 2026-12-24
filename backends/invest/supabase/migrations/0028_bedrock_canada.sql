@@ -29,7 +29,6 @@
 -- notices are the founder's near/at-ceiling signal, admin-read only
 -- like invite requests.
 
-begin;
 
 insert into public.ai_model_providers (id, kind, endpoint, model, api_key_env, enabled)
 values
@@ -152,5 +151,3 @@ create policy ai_staff_notices_admin on public.ai_staff_notices
     select 1 from public.invest_access a
     where a.user_id = auth.uid() and a.role = 'admin'
   ));
-
-commit;

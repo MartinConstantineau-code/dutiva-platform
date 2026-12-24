@@ -37,6 +37,17 @@ class AddResult {
   final List<(String, Object)> failed;
 }
 
+/// What self-serve hosted erasure finished. Server object/Auth cleanup may
+/// honestly remain server-owned work after the account row is erased; sealed
+/// file deletion and platform-key persistence are this device's part.
+class HostedEraseResult {
+  const HostedEraseResult({required this.serverFinished, required this.deviceFinished});
+  final bool serverFinished;
+  final bool deviceFinished;
+
+  bool get complete => serverFinished && deviceFinished;
+}
+
 Future<bool?> _deviceKept() async => null;
 Future<void> _keepNoLibraryKey(Uint8List key) async {}
 
@@ -55,6 +66,7 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     this.kept = _deviceKept,
     this.saveLibraryKey = _keepNoLibraryKey,
     this.device = const UnknownDevice(),
+    this.hostedOffered = false,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now {
     _lastInput = _clock();
@@ -70,10 +82,17 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   late DateTime _lastInput;
   Timer? _recompacting;
   bool _recompactBusy = false;
+  bool _hostedNetworkRetrying = false;
   final _recompactUnreadable = <String>{};
   Future<void> _ownTurn = Future<void>.value();
+  Future<void> _hostedTurn = Future<void>.value();
   var _ownWanted = 0;
   var _ownLooping = false;
+  var _hostedWanted = 0;
+  var _hostedLooping = false;
+
+  /// Whether this build has Library's hosted backend configured.
+  final bool hostedOffered;
 
   /// Whether the platform keeps the library (`storageKept`).
   final Future<bool?> Function() kept;
@@ -90,6 +109,22 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   /// through it; ADR-0028, decision 14).
   OwnSite? own;
 
+  /// The hosted account/device state as this vault last proved it.
+  String? hostedEmail;
+  LibraryDeviceRegistration? hostedRegistration;
+
+  /// The server-maintained synced-storage gauge as last read, or none when
+  /// there is no current successful read. It is presentation evidence only:
+  /// the server remains the upload enforcement boundary.
+  LibraryHostedUsage? hostedUsage;
+
+  /// Whether the latest synced-storage gauge read failed. A stale gauge is
+  /// never presented as current.
+  bool hostedUsageUnavailable = false;
+
+  /// Signed in and this device's exact registration has server evidence.
+  bool get hostedActive => hostedEmail != null && hostedRegistration?.registered == true;
+
   /// How much Library's help may do (ADR-0034), and what it suggests now.
   @override
   AgentSettings? agent;
@@ -105,23 +140,55 @@ class Workspace extends ChangeNotifier implements AssistantHost {
 
   final _thumbs = <String, Uint8List?>{};
 
+  /// An orphan sealed file survived its deletion and its immediate retry.
+  /// Maintenance retries it whenever the shelf is opened or synced.
+  bool fileCleanupFailed = false;
+
+  /// Whether a hosted item over 100 MB is waiting because this device is on
+  /// a metered network and the person has not allowed large uploads there.
+  bool hostedLargeUploadsWaiting = false;
+
   /// Removes what waited out Recently deleted, and any file no item needs
   /// (an import the app was closed in the middle of), then reads the shelf.
   Future<void> load() async {
-    for (final name in await core.sweep()) {
-      await files.delete(name);
+    // Expired trash is metadata-first too: once `core.sweep` removes those
+    // rows, its files are ordinary orphans for the same retryable sweep.
+    await core.sweep();
+    try {
+      await _sweepFiles();
+    } on ShelfFileDeleteFailure {
+      // Cleanup is still owed, but it must not lock the person out of the
+      // encrypted library. Settings carries the honest incomplete state.
     }
-    await _sweepFiles();
-    await _ownQuiet();
+    await _syncQuiet();
     await _agentQuiet();
+    await _readHosted();
     await refresh();
   }
 
   Future<void> _sweepFiles() async {
     final known = (await core.files()).toSet();
+    final failed = <String>[];
     for (final name in await files.names()) {
-      if (!known.contains(name)) await files.delete(name);
+      if (known.contains(name)) continue;
+      try {
+        await files.delete(name);
+      } on Object {
+        // Storage failures are often transient (a locked file, an OPFS
+        // interruption): try once more before telling the person.
+        try {
+          await files.delete(name);
+        } on Object {
+          failed.add(name);
+        }
+      }
     }
+    final stillFailed = failed.isNotEmpty;
+    if (fileCleanupFailed != stillFailed) {
+      fileCleanupFailed = stillFailed;
+      notifyListeners();
+    }
+    if (stillFailed) throw const ShelfFileDeleteFailure();
   }
 
   Future<void> refresh() async {
@@ -174,6 +241,17 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     notifyListeners();
   }
 
+  /// Records this device's answer for large hosted uploads on metered
+  /// networks. Saying yes immediately retries work already waiting.
+  Future<void> setLargeUploadsOnMetered(bool allowed) async {
+    settings = await core.setLargeUploadsOnMetered(allowed);
+    if (allowed && hostedLargeUploadsWaiting) {
+      hostedLargeUploadsWaiting = false;
+      unawaited(_hostedQuiet());
+    }
+    notifyListeners();
+  }
+
   Future<void> show({String? kind, String? sort}) async {
     this.kind = kind;
     if (sort != null) this.sort = sort;
@@ -201,10 +279,29 @@ class Workspace extends ChangeNotifier implements AssistantHost {
 
   int get _idleSecs => _clock().difference(_lastInput).inSeconds;
 
-  /// Asks the core every minute whether to recompact, while the app is
-  /// open. Stopped by [dispose].
+  /// Runs device maintenance every minute while the app is open: hosted
+  /// metered-upload retry, then the core's recompaction question. Stopped by
+  /// [dispose].
   void startRecompaction({Duration every = const Duration(minutes: 1)}) {
-    _recompacting ??= Timer.periodic(every, (_) => recompactNow());
+    _recompacting ??= Timer.periodic(every, (_) {
+      unawaited(retryHostedLargeUploads());
+      unawaited(recompactNow());
+    });
+  }
+
+  /// Retries deferred large hosted chunks once the network is unmetered.
+  /// The minute maintenance timer calls this while the app is open; sync
+  /// remains serialized through the same hosted turn as every other pass.
+  Future<void> retryHostedLargeUploads() async {
+    if (!hostedLargeUploadsWaiting || _hostedNetworkRetrying || !await device.unmetered()) return;
+    _hostedNetworkRetrying = true;
+    try {
+      await hostedSync();
+    } on Object {
+      // Offline or server work stays durable; the next minute can retry it.
+    } finally {
+      _hostedNetworkRetrying = false;
+    }
   }
 
   /// One pass, as long as the core names chunks and nothing interrupts:
@@ -228,17 +325,25 @@ class Workspace extends ChangeNotifier implements AssistantHost {
         if (names.isEmpty) break;
         for (final name in names) {
           if (_lastInput != since) return rewritten;
-          final Uint8List sealed;
+          Uint8List sealed = Uint8List(0);
+          var readable = true;
           try {
             sealed = await files.read(name, 0, 0);
           } on Object {
-            // A chunk pulled down only when it opens has no local file.
-            // It takes no space here, so it must not block every chunk
-            // after it; try it again on a later launch.
+            readable = false;
+          }
+          final ShelfFile? better;
+          try {
+            // A hosted rewrite keeps its replacement bytes in the vault, so
+            // asking the core even when the file is missing can repair that
+            // file. Without such a row the core refuses the empty input and
+            // the chunk is retried on a later launch.
+            better = await core.recompactChunk(name, sealed);
+          } on Object {
+            if (readable) rethrow;
             _recompactUnreadable.add(name);
             continue;
           }
-          final better = await core.recompactChunk(name, sealed);
           if (better == null) continue;
           await files.put(better.name, better.bytes);
           await core.recompactKept(better.name);
@@ -253,7 +358,7 @@ class Workspace extends ChangeNotifier implements AssistantHost {
       if (rewritten > 0) {
         usage = await core.usage();
         notifyListeners();
-        unawaited(_ownQuiet());
+        unawaited(_syncQuiet());
       }
     }
     return rewritten;
@@ -329,7 +434,7 @@ class Workspace extends ChangeNotifier implements AssistantHost {
       await core.importFinish(im.id);
       // An `own` import queues its chunks for the server; the quiet pass
       // sends what it can now.
-      unawaited(_ownQuiet());
+      unawaited(_syncQuiet());
     } on Object {
       try {
         await core.importCancel(im.id);
@@ -379,8 +484,18 @@ class Workspace extends ChangeNotifier implements AssistantHost {
         return _fetchPiece(item, p, i, mustCache: false);
       }
     }
-    final sealed = await files.read(p.file, p.offset.toInt(), p.length);
-    return core.openPiece(item.id, i, sealed);
+    try {
+      final sealed = await files.read(p.file, p.offset.toInt(), p.length);
+      return await core.openPiece(item.id, i, sealed);
+    } on Object {
+      if (item.place != 'synced') rethrow;
+      // A missing or damaged hosted chunk is repaired from the server's
+      // ciphertext. The core signs, authenticates and confirms the bytes
+      // actually written before they are opened here.
+      await hostedChunkDownload(item.id, p.file);
+      final sealed = await files.read(p.file, p.offset.toInt(), p.length);
+      return core.openPiece(item.id, i, sealed);
+    }
   }
 
   /// Fetches one remote piece, validates it before it is trusted, and
@@ -426,7 +541,15 @@ class Workspace extends ChangeNotifier implements AssistantHost {
         // Missing or corrupt: the server copy is the one to trust after
         // the core proves it.
       }
-      if (!here) await _fetchPiece(item, p, i, mustCache: true);
+      if (!here) {
+        if (item.place == 'synced') {
+          await hostedChunkDownload(item.id, p.file);
+          final sealed = await files.read(p.file, p.offset.toInt(), p.length);
+          await core.openPiece(item.id, i, sealed);
+        } else {
+          await _fetchPiece(item, p, i, mustCache: true);
+        }
+      }
     }
   }
 
@@ -559,56 +682,64 @@ class Workspace extends ChangeNotifier implements AssistantHost {
 
   Future<void> leftOff(ShelfItem item, String locator, double fraction) async {
     await core.setLeftOff(item.id, locator, fraction);
-    unawaited(_ownQuiet());
+    unawaited(_syncQuiet());
   }
 
   // ── changing ──────────────────────────────────────────────────────
 
   Future<ShelfItem> update(ShelfItem item, ShelfEdit edit) async {
     final done = await core.update(item.id, edit);
-    unawaited(_ownQuiet());
+    unawaited(_syncQuiet());
     await refresh();
     return done;
   }
 
   Future<void> delete(ShelfItem item) async {
     await core.delete(item.id);
-    unawaited(_ownQuiet());
+    unawaited(_syncQuiet());
     await refresh();
   }
 
   Future<void> restore(String id) async {
     await core.restore(id);
-    unawaited(_ownQuiet());
+    unawaited(_syncQuiet());
     await refresh();
   }
 
   Future<void> deleteForever(String id) async {
-    for (final name in await core.deleteForever(id)) {
-      await files.delete(name);
+    await core.deleteForever(id);
+    // The core's rows are already gone, so every byte it named is now an
+    // orphan. The sweep is the retryable cleanup boundary; if it fails the
+    // file's presence remains the durable signal that cleanup is still owed.
+    Object? cleanupFailure;
+    try {
+      await _sweepFiles();
+    } on Object catch (e) {
+      cleanupFailure = e;
     }
     _pieces.remove(id);
     _thumbs.remove(id);
-    unawaited(_ownQuiet());
+    unawaited(_syncQuiet());
     await refresh();
+    if (cleanupFailure != null) throw cleanupFailure;
   }
 
   Future<ShelfCollection> saveCollection(String? id, String name) async {
     final c = await core.saveCollection(id, name);
-    unawaited(_ownQuiet());
+    unawaited(_syncQuiet());
     await refresh();
     return c;
   }
 
   Future<void> deleteCollection(String id) async {
     await core.deleteCollection(id);
-    unawaited(_ownQuiet());
+    unawaited(_syncQuiet());
     await refresh();
   }
 
   Future<void> setInCollection(ShelfItem item, String collection, bool member) async {
     await core.setInCollection(item.id, collection, member);
-    unawaited(_ownQuiet());
+    unawaited(_syncQuiet());
     await refresh();
   }
 
@@ -683,10 +814,374 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     return s;
   }
 
-  /// [ownSync] in the background, coalesced: a failure only means the
-  /// next pass tries again — opening the app, adding a file, moving an
-  /// item. The settings screen's own button surfaces the error instead.
-  Future<void> _ownQuiet() {
+  Future<int> _hostedObjectSyncOnce() async {
+    Object? unreadableUpload;
+    var largeWaiting = false;
+    for (final job in await core.libraryHostedUploads()) {
+      for (final name in job.chunks) {
+        final Uint8List bytes;
+        try {
+          bytes = await files.read(name, 0, 0);
+        } on Object {
+          // A pulled item can name ciphertext another device already
+          // uploaded. The server ledger, not local possession, is object
+          // completion evidence; the core still authenticates those bytes if
+          // they are ever downloaded for use.
+          await core.libraryHostedCompletePresent(job.itemId, name);
+          continue;
+        }
+        try {
+          await core.libraryHostedPut(job.itemId, name, bytes, await device.unmetered());
+        } on Failure catch (e) {
+          if (e.kind != FailureKind.invalidShelf) rethrow;
+          if (e.code == 'large_upload_waits') {
+            largeWaiting = true;
+            break;
+          }
+          if (e.code != 'unreadable') rethrow;
+          unreadableUpload ??= e;
+        }
+      }
+    }
+    final committed = await core.libraryHostedCommitUploads();
+    hostedLargeUploadsWaiting = largeWaiting;
+    if (unreadableUpload case final e?) throw e;
+    return committed;
+  }
+
+  /// One hosted object-upload pass. The core owns the manifest, signing,
+  /// exact retry and commit decisions; this only reads the sealed chunk
+  /// files it names and carries their ciphertext bytes back to it. A chunk
+  /// another device holds is left queued, as in `own` sync.
+  Future<int> hostedObjectSync() async {
+    final before = _hostedTurn;
+    final turn = Completer<void>();
+    _hostedTurn = turn.future;
+    await before;
+    try {
+      return await _hostedObjectSyncOnce();
+    } finally {
+      turn.complete();
+    }
+  }
+
+  /// One serialized hosted pass: object bytes first, because the server
+  /// admits an item metadata record only after the manifest that record names
+  /// is committed; then collection/item metadata in the core's dependency
+  /// order. Object bytes never interleave with another hosted operation. The
+  /// answer is complete only when no upload work remains queued afterward.
+  Future<({LibraryMetadataSync metadata, int objects, bool complete})> hostedSync() async {
+    final before = _hostedTurn;
+    final turn = Completer<void>();
+    _hostedTurn = turn.future;
+    await before;
+    try {
+      var objects = 0;
+      var metadata = const LibraryMetadataSync(pulled: 0, pushed: 0, conflicts: 0);
+      var uploadIncomplete = false;
+      try {
+        objects = await _hostedObjectSyncOnce();
+        metadata = await core.librarySyncMetadata();
+      } on Failure catch (e) {
+        // The core uses this stable answer when a dirty synced item is
+        // still waiting for ciphertext pieces this device does not hold.
+        // That is pending work, not a server malfunction or a successful
+        // up-to-date pass.
+        if (e.kind != FailureKind.server || e.code != 'upload_incomplete') rethrow;
+        uploadIncomplete = true;
+      }
+      final remaining = uploadIncomplete ? null : await core.libraryHostedUploads();
+      final complete = !uploadIncomplete && remaining != null && remaining.isEmpty;
+      return (metadata: metadata, objects: objects, complete: complete);
+    } finally {
+      // A server rejection may have reconciled registration inside the core
+      // even though the pass itself failed. Keep the screen's cached sign-in
+      // state with the vault without masking the pass's own result.
+      try {
+        await _readHosted();
+      } on Object {
+        // Local cache reconciliation is not evidence about the hosted pass.
+      }
+      await _readHostedUsageQuiet();
+      turn.complete();
+    }
+  }
+
+  /// Downloads one hosted sealed chunk the core names, writes it by that
+  /// name, then lets the core authenticate the bytes actually read back.
+  Future<void> hostedChunkDownload(String itemId, String name) async {
+    final before = _hostedTurn;
+    final turn = Completer<void>();
+    _hostedTurn = turn.future;
+    await before;
+    try {
+      final downloaded = await core.libraryHostedDownload(itemId, name);
+      await files.put(name, downloaded);
+      final stored = await files.read(name, 0, 0);
+      await core.libraryHostedDownloaded(itemId, name, stored);
+    } finally {
+      turn.complete();
+    }
+  }
+
+  /// Reads the hosted sign-in/registration state the encrypted vault holds.
+  Future<void> _readHosted() async {
+    final email = await core.signedInEmail();
+    final registration = await core.libraryDeviceRegistration();
+    final inactiveUsage = email == null || registration?.registered != true;
+    if (email == hostedEmail && registration == hostedRegistration) {
+      if (inactiveUsage && (hostedUsage != null || hostedUsageUnavailable)) {
+        hostedUsage = null;
+        hostedUsageUnavailable = false;
+        notifyListeners();
+      }
+      return;
+    }
+    hostedEmail = email;
+    hostedRegistration = registration;
+    if (!hostedActive) {
+      hostedUsage = null;
+      hostedUsageUnavailable = false;
+    }
+    notifyListeners();
+  }
+
+  /// Refreshes the server-maintained synced-storage gauge without letting a
+  /// read failure masquerade as a successful hosted sync or as current usage.
+  Future<void> _readHostedUsageQuiet() async {
+    if (!hostedActive) {
+      if (hostedUsage != null || hostedUsageUnavailable) {
+        hostedUsage = null;
+        hostedUsageUnavailable = false;
+        notifyListeners();
+      }
+      return;
+    }
+    try {
+      final next = await core.libraryHostedUsage();
+      if (hostedUsage != next || hostedUsageUnavailable) {
+        hostedUsage = next;
+        hostedUsageUnavailable = false;
+        notifyListeners();
+      }
+    } on Object {
+      if (hostedUsage != null || !hostedUsageUnavailable) {
+        hostedUsage = null;
+        hostedUsageUnavailable = true;
+        notifyListeners();
+      }
+    }
+  }
+
+  /// Completes this device's durable registration when its exact first send
+  /// is still owed. Returns false before sign-in or before a first label.
+  Future<bool> _ensureHostedRegistered([String? firstLabel]) async {
+    final email = await core.signedInEmail();
+    var registration = await core.libraryDeviceRegistration();
+    if (email != null && registration == null && firstLabel != null) {
+      await core.libraryRegisterDevice(firstLabel);
+      registration = await core.libraryDeviceRegistration();
+    }
+    if (email == null || registration == null) {
+      await _readHosted();
+      return false;
+    }
+    if (!registration.registered) {
+      // The core reuses the first id/ciphertext byte-for-byte; calling this
+      // after a lost answer never creates a second device generation.
+      await core.libraryRegisterDevice(registration.label);
+      registration = await core.libraryDeviceRegistration();
+    }
+    final active = email == hostedEmail && registration == hostedRegistration;
+    hostedEmail = email;
+    hostedRegistration = registration;
+    if (!active) notifyListeners();
+    return registration?.registered == true;
+  }
+
+  /// Reads this account's device inventory through the core. Labels are
+  /// opened locally from ciphertext; the server never sees them clear. The
+  /// core may reconcile this vault's registration while reading (a rename
+  /// elsewhere, or retirement of a revoked id), so the workspace state is
+  /// read back before the rows are published.
+  Future<List<LibraryDevice>> hostedDevices() async {
+    final devices = await core.libraryDevices();
+    await _readHosted();
+    return devices;
+  }
+
+  /// Renames one active hosted device. The core owns label rules,
+  /// ciphertext, exact retry and this vault's current-device consistency.
+  Future<void> renameHostedDevice(String deviceId, String label) async {
+    await core.libraryRenameDevice(deviceId, label);
+    await _ensureHostedRegistered();
+  }
+
+  /// Revokes another hosted device's current registration. This is access
+  /// housekeeping, not key replacement or remote erasure.
+  Future<void> revokeHostedDevice(String deviceId) async {
+    await core.libraryRevokeDevice(deviceId);
+  }
+
+  /// Counts what safe sign-out confirmation must distinguish. The core owns
+  /// the local truth; nothing in the confirmation decides deletion.
+  Future<LibrarySignOutSummary> hostedSignOutSummary() => core.librarySignOutSummary();
+
+  /// Ends only this hosted sign-in. The encrypted library, its device
+  /// registration and any owed sync work stay on this device.
+  Future<void> hostedSignOut() async {
+    await core.librarySignOut();
+    hostedUsage = null;
+    hostedUsageUnavailable = false;
+    await _readHosted();
+  }
+
+  /// Erases the hosted account and every library byte this app can reach on
+  /// this device. The core wipes the vault and adopts a fresh random library
+  /// key before this returns or reports post-commit incomplete cleanup. This
+  /// workspace then persists that fresh key and uses ordinary orphan-file
+  /// maintenance to remove every sealed chunk file; because the vault's file
+  /// list is empty, every remaining file is orphan ciphertext. A pre-commit
+  /// refusal or uncertain network effect is rethrown with nothing forgotten.
+  Future<HostedEraseResult> eraseHostedAccount() async {
+    var serverFinished = true;
+    try {
+      await core.libraryEraseAccount();
+    } on Failure catch (e) {
+      if (e.kind != FailureKind.rejected || e.code != 'delete_incomplete') rethrow;
+      serverFinished = false;
+    }
+
+    var deviceFinished = true;
+    try {
+      final code = await core.recoveryCode();
+      await saveLibraryKey(await core.recoveryKeyBytes(code));
+    } on Object {
+      deviceFinished = false;
+    }
+    try {
+      await _sweepFiles();
+    } on Object {
+      deviceFinished = false;
+    }
+
+    // Opened plaintext and decrypted thumbnails are process state too. Drop
+    // every cached piece before the empty shelf is published.
+    _thumbs.clear();
+    _pieces.clear();
+    _opened.clear();
+    adding.value = null;
+    hostedLargeUploadsWaiting = false;
+    try {
+      await _readHosted();
+      await refresh();
+    } on Object {
+      items = const [];
+      collections = const [];
+      usage = null;
+      settings = null;
+      own = null;
+      proposals = const [];
+      hostedEmail = null;
+      hostedRegistration = null;
+      hostedUsage = null;
+      hostedUsageUnavailable = false;
+      notifyListeners();
+    }
+    // Post-commit server erasure is never allowed to masquerade as device
+    // completion when local rows, auth state or registration evidence survived
+    // a partial store failure.
+    if (items.isNotEmpty ||
+        collections.isNotEmpty ||
+        hostedEmail != null ||
+        hostedRegistration != null) {
+      deviceFinished = false;
+    }
+    try {
+      if ((await core.deleted()).isNotEmpty ||
+          (await core.files()).isNotEmpty ||
+          (await files.names()).isNotEmpty) {
+        deviceFinished = false;
+      }
+    } on Object {
+      deviceFinished = false;
+    }
+    return HostedEraseResult(serverFinished: serverFinished, deviceFinished: deviceFinished);
+  }
+
+  /// Starts the emailed sign-in code for Library's own account.
+  Future<void> requestHostedCode(String email) => core.requestCode(email);
+
+  /// Verifies the code and registers this device with its first label. If
+  /// registration fails after sign-in, the screen can finish that exact
+  /// durable registration without making the person sign in again.
+  Future<void> activateHosted(String email, String code, String label) async {
+    try {
+      await core.verifyCode(email, code);
+      final existing = await core.libraryDeviceRegistration();
+      await core.libraryRegisterDevice(existing?.label ?? label);
+    } finally {
+      await _readHosted();
+    }
+    unawaited(_hostedQuiet());
+  }
+
+  /// Finishes registration after activation was interrupted. The core owns
+  /// the label's immutability and the exact ciphertext retry.
+  Future<void> finishHostedRegistration([String? firstLabel]) async {
+    if (!await _ensureHostedRegistered(firstLabel)) {
+      throw StateError('hosted device is not ready');
+    }
+    unawaited(_hostedQuiet());
+  }
+
+  /// A manual hosted pass whose error the screen may show.
+  Future<({LibraryMetadataSync metadata, int objects, bool complete})> hostedSyncNow() async {
+    if (!await _ensureHostedRegistered()) {
+      throw StateError('hosted device is not ready');
+    }
+    final result = await hostedSync();
+    await refresh();
+    return result;
+  }
+
+  /// Hosted sync in the background, coalesced. Registration uses the
+  /// vault's durable exact ciphertext first; server evidence, not merely
+  /// the presence of that row, lets object/metadata sync start.
+  Future<void> _hostedQuiet() {
+    _hostedWanted++;
+    if (_hostedLooping) return Future<void>.value();
+    _hostedLooping = true;
+    unawaited(() async {
+      try {
+        while (_hostedWanted > 0) {
+          _hostedWanted = 0;
+          try {
+            if (await _ensureHostedRegistered()) {
+              final pass = await hostedSync();
+              final metadata = pass.metadata;
+              if (metadata.pulled + metadata.pushed + metadata.conflicts + pass.objects > 0) {
+                await refresh();
+              }
+            }
+          } on Object {
+            // Offline, a revoked/expired session and server refusals all
+            // keep their durable work for the next pass.
+          }
+        }
+      } finally {
+        _hostedLooping = false;
+        if (_hostedWanted > 0) unawaited(_hostedQuiet());
+      }
+    }());
+    return Future<void>.value();
+  }
+
+  /// Sync in the background, coalesced: a failure only means the next pass
+  /// tries again — opening the app, adding a file, moving an item. Manual
+  /// buttons surface their errors instead.
+  Future<void> _syncQuiet() {
+    unawaited(_hostedQuiet());
     _ownWanted++;
     if (_ownLooping) return Future<void>.value();
     _ownLooping = true;
@@ -713,19 +1208,19 @@ class Workspace extends ChangeNotifier implements AssistantHost {
         _ownLooping = false;
         // A change can land after the loop's last check but before the
         // flag drops. Don't erase that signal: run one more pass.
-        if (_ownWanted > 0) unawaited(_ownQuiet());
+        if (_ownWanted > 0) unawaited(_syncQuiet());
       }
     }());
     return Future<void>.value();
   }
 
-  /// Where an item is kept: `device` or `own`. Moving to `own` queues
-  /// its chunks for the server; taking it back first brings every piece
-  /// home, then tells the server to forget it — both on the next pass.
+  /// Where an item is kept. Moving to `own` queues its chunks for the
+  /// person's server; taking any remote item back first brings every piece
+  /// home. For `own`, telling the server to forget is the next pass's write.
   Future<ShelfItem> setPlace(ShelfItem item, String place) async {
-    if (place == 'device' && item.place == 'own') await _download(item);
+    if (place == 'device' && item.place != 'device') await _download(item);
     final done = await core.setPlace(item.id, place);
-    unawaited(_ownQuiet());
+    unawaited(_syncQuiet());
     await refresh();
     return done;
   }
@@ -742,7 +1237,7 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   ) async {
     own = await core.ownSet(url, bucket, prefix, region, keyId, secret, byDefault);
     notifyListeners();
-    unawaited(_ownQuiet());
+    unawaited(_syncQuiet());
   }
 
   /// "Test the connection": the core's own check, its plain refusal
@@ -764,7 +1259,7 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   Future<void> _agentQuiet() async {
     try {
       await core.agentRun();
-      unawaited(_ownQuiet());
+      unawaited(_syncQuiet());
     } on Object {
       // Kept for the next time the shelf is read.
     }
@@ -803,7 +1298,7 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   @override
   Future<AgentProposal> approve(String id) async {
     final p = await core.agentApprove(id);
-    unawaited(_ownQuiet());
+    unawaited(_syncQuiet());
     await refresh();
     return p;
   }
@@ -841,7 +1336,7 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   @override
   Future<AgentProposal> undo(String id) async {
     final p = await core.agentUndo(id);
-    unawaited(_ownQuiet());
+    unawaited(_syncQuiet());
     await refresh();
     return p;
   }

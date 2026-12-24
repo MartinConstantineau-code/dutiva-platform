@@ -10,6 +10,8 @@ core/dutiva-sqlcipher/       Builds SQLCipher with libtomcrypt (no OpenSSL) for 
 packages/dutiva_bridge/      Flutter plugin over the core: rust/ (flutter_rust_bridge adapter),
                              lib/src/rust/ (generated Dart), cargokit/ (builds Rust per platform)
 packages/dutiva_carry/       Carrying one memory between Dutiva apps through the share sheet (ADR-0002)
+packages/dutiva_files/       Owner-only exact file and directory primitives for sensitive native artifacts
+packages/dutiva_vault/       Confirmed native encrypted-vault recovery: fail-closed quarantine and reboot
 packages/dutiva_design/      Tokens from one JSON source (tokens/), generated for Flutter,
                              Kotlin and Swift; the two designed themes
 packages/dutiva_web/         What an app needs only in the browser: the vault, the browser bar, the install offer (ADR-0008)
@@ -22,7 +24,7 @@ apps/invest-wear/            Dutiva Invest for Wear OS — Kotlin + Compose over
 apps/wellness/               Dutiva Wellness — Flutter (iOS, Android, Googlebook OS, Linux): its own account and vault
 apps/hr/                     Dutiva HR (ADR-0019, ADR-0020) — Flutter, phone first; served in the browser today
 apps/careers/                Dutiva Careers (ADR-0026): the candidate's app, on HR's project — Flutter, in the browser today
-apps/library/                Dutiva Library (ADR-0028): a private, encrypted vault for a person's own files — a local/testing build with no hosted project yet
+apps/library/                Dutiva Library (ADR-0028): a private, encrypted vault for a person's own files — local/testing by default, compile-time hosted sync capable, with no hosted project yet
 apps/ops/                    Dutiva Ops (ADR-0023) — Flutter; a testing build, backend source staged in backends/ops
 apps/press/                  Dutiva Press (ADR-0022) — Flutter; its backend lives in backends/press
 apps/sentinel/               Dutiva Sentinel (ADR-0024) — Flutter; a testing build, backend source staged in backends/sentinel
@@ -75,7 +77,9 @@ Always the latest stable release of each tool. Verified 2026-11-27:
 | Compose for Wear OS / JNA | 1.7.1 / 5.19.1 |
 | Swift (Linux checks; Apple builds use Xcode's) | 6.4.2 |
 | Xcode / CocoaPods (iOS) | 26.6 / 1.17.0 |
-| Python Playwright (Invest browser-vault regression) | 1.65.3; CI image `mcr.microsoft.com/playwright/python:v1.65.3-noble` |
+| Node.js (edge and transport contract tests) | 22.16.0 |
+| Python Playwright (browser vault and transport regressions) | 1.66.1 (verified 2026-12-20); CI image `mcr.microsoft.com/playwright/python:v1.66.1-noble` |
+| Python cryptography (Sentinel managed-enrollment lab proofs) | 51.0.1 (verified 2026-12-20) |
 
 ## Machine setup
 
@@ -88,13 +92,17 @@ Always the latest stable release of each tool. Verified 2026-11-27:
   and its host build doesn't link libtomcrypt's Windows random source in
   the right order.
 - **Linux builds:** WSL Ubuntu with `clang cmake ninja-build pkg-config
-  libgtk-3-dev libsecret-1-dev`, Flutter and Rust. The keyring must have a
-  login collection (`gnome-keyring-daemon --login`), as a desktop session
-  provides; without one the app waits at "Waiting for this device's key
-  store".
+  libgtk-3-dev libsecret-1-dev`, Flutter, Rust, Chrome and cargo-deny
+  (`cargo install --locked cargo-deny`). The keyring must have a login
+  collection (`gnome-keyring-daemon --login`), as a desktop session provides;
+  without one the app waits at "Waiting for this device's key store".
+- **Sentinel Python validation:** `python3 -m pip install --user
+  cryptography==51.0.1`. Python's standard library has no Ed25519 signer; the
+  pinned library backs the disposable managed-enrollment key-custody proof
+  tests.
 - **iOS:** macOS with Xcode and CocoaPods. The full gates also use
-  Homebrew's LLVM (Apple clang has no wasm target) and cargo-deny. watchOS
-  and visionOS still need their own checks.
+  Homebrew's LLVM (Apple clang has no wasm target); cargo-deny is required on
+  every gate host. watchOS and visionOS still need their own checks.
 
 ## Configuration
 

@@ -282,6 +282,12 @@ class FakeSpeechDevice extends SpeechDevice {
 /// The core's call, in miniature: listen, send, speak each piece, listen
 /// again. The core's own tests hold the real machine.
 class FakeCall implements CallMachine {
+  FakeCall({this.bufferReplies = false});
+
+  /// As the core: exact server speech waits for the whole trusted reply.
+  final bool bufferReplies;
+  String _replyBuffer = '';
+  bool _replySafety = false;
   String state = 'quiet';
   String? note;
   String heardText = '';
@@ -349,6 +355,8 @@ class FakeCall implements CallMachine {
     mic = null;
     if (heardText.isEmpty) return _listen();
     turn = ++_n;
+    _replyBuffer = '';
+    _replySafety = false;
     state = 'thinking';
     final text = heardText;
     heardText = '';
@@ -373,9 +381,30 @@ class FakeCall implements CallMachine {
   List<CallAction> replyDelta(int turn, String text, {required bool safety}) {
     if (turn != this.turn || silencedTurn == turn) return const [];
     if (safety) safetyTurn = turn;
+    if (bufferReplies) {
+      _replyBuffer += text;
+      _replySafety |= safety;
+      return const [];
+    }
     if (text.trim().isEmpty) return const [];
     pending++;
     return [_a('speak', id: turn, text: text.trim(), safety: safetyTurn == turn)];
+  }
+
+  @override
+  List<CallAction> replyRestart(int turn) {
+    if (turn != this.turn || !bufferReplies) return const [];
+    _replyBuffer = '';
+    _replySafety = false;
+    return const [];
+  }
+
+  @override
+  List<CallAction> replyReplace(int turn, String text, {required bool safety}) {
+    if (turn != this.turn || !bufferReplies) return const [];
+    _replyBuffer = text;
+    _replySafety |= safety;
+    return const [];
   }
 
   @override
@@ -383,6 +412,14 @@ class FakeCall implements CallMachine {
     if (turn != this.turn) return const [];
     done = true;
     if (!ok) note = 'no-reply';
+    if (bufferReplies) {
+      final text = _replyBuffer.trim();
+      _replyBuffer = '';
+      if (ok && text.isNotEmpty) {
+        pending++;
+        return [_a('speak', id: turn, text: text, safety: _replySafety)];
+      }
+    }
     return _finish();
   }
 
@@ -680,6 +717,7 @@ class FakeParts implements SpeechParts {
   final _ready = <SpeechPart>[];
   bool _ended = false;
   Failure? _failure;
+  int cancels = 0;
 
   void push(SpeechPart p) => _ready.add(p);
   void end() => _ended = true;
@@ -696,6 +734,13 @@ class FakeParts implements SpeechParts {
 
   @override
   bool get over => _ready.isEmpty && _failure == null && _ended;
+
+  @override
+  void cancel() {
+    cancels++;
+    _ready.clear();
+    _ended = true;
+  }
 }
 
 /// An approved recipe for [voice], as JSON (the fake core's check reads

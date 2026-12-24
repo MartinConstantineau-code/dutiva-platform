@@ -24,6 +24,7 @@ import 'mira.dart';
 import 'sections.dart';
 import 'settings.dart';
 import 'strings.dart';
+import 'sync_state_line.dart';
 import 'vault.dart';
 import 'visibility.dart';
 import 'voice.dart';
@@ -777,6 +778,8 @@ class _LetterCard extends StatelessWidget {
   }
 }
 
+/// The page's sync state in member-facing words. The durable server code
+/// stays inside the core/binding boundary; it never appears as a raw code.
 /// One private page: its words, and whether Mira may read it; edit and
 /// delete (asked once, in the platform's dialog).
 class _EntryCard extends StatefulWidget {
@@ -891,6 +894,11 @@ class _EntryCardState extends State<_EntryCard> {
               ),
             ],
             const SizedBox(height: WellnessSpace.sm),
+            SyncStateLine(
+              stateKey: ValueKey('entry-sync-state-${e.id}'),
+              pendingSync: e.pendingSync,
+              syncError: e.syncError,
+            ),
             VisibilityChoice(
               miraReads: e.sharedWithMira,
               keyPrefix: 'entry-visibility-${e.id}',
@@ -1006,6 +1014,14 @@ class _RecordDayEntry extends StatelessWidget {
                 child: Text(n, style: TextStyle(color: t.text2, height: 1.5)),
               ),
             const SizedBox(height: WellnessSpace.xs),
+            SyncStateLine(
+              stateKey: ValueKey('record-sync-state-${item.id}'),
+              pendingSync: item.pendingSync,
+              syncError: item.syncError,
+              pendingMessage: WellnessRecord.syncPending,
+              conflictMessage: WellnessRecord.syncConflict,
+              refusedMessage: WellnessRecord.syncRefused,
+            ),
             TextButton.icon(
               key: ValueKey('day-record-discuss-${item.id}'),
               style: TextButton.styleFrom(

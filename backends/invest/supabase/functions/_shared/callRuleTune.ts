@@ -5,6 +5,7 @@
  * Charter or the engine by itself.
  */
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
+import { decAdd, decCmp, decDiv, decIsNegative, decimalText, decRound } from "../../../src/data/fx.ts";
 
 export const RULE_TUNE_MIN_CALLS = 3;
 export const RULE_TUNE_NEGATIVE_RATIO = 0.75;
@@ -21,13 +22,10 @@ export interface RulePerformance {
   rule: string;
   measuredCalls: number;
   negativeCalls: number;
-  averageExcessPct: number;
+  averageExcessPct: string;
 }
 
-const num = (x: unknown): number | null => {
-  const n = Number(x);
-  return Number.isFinite(n) ? n : null;
-};
+const exact = (x: unknown): string | null => decimalText(x);
 const reasonCodes = (value: unknown): string[] =>
   Array.isArray(value)
     ? value.filter((r): r is string => typeof r === "string" && r.length > 0)
@@ -46,12 +44,12 @@ export function underperformingCallRules(rows: CallScoreTuneRow[]): RulePerforma
       latest.set(row.call_id, row);
     }
   }
-  const byRule = new Map<string, { calls: Map<string, number> }>();
+  const byRule = new Map<string, { calls: Map<string, string> }>();
   for (const row of latest.values()) {
-    const excess = num(row.excess_vs_doing_nothing_pct);
+    const excess = exact(row.excess_vs_doing_nothing_pct);
     if (excess === null) continue;
     for (const rule of new Set(reasonCodes(row.reasons))) {
-      const bucket = byRule.get(rule) ?? { calls: new Map<string, number>() };
+      const bucket = byRule.get(rule) ?? { calls: new Map<string, string>() };
       // A call counts once per rule even if duplicate score rows arrive.
       bucket.calls.set(row.call_id, excess);
       byRule.set(rule, bucket);
@@ -61,18 +59,20 @@ export function underperformingCallRules(rows: CallScoreTuneRow[]): RulePerforma
   for (const [rule, bucket] of byRule) {
     const values = [...bucket.calls.values()];
     if (values.length < RULE_TUNE_MIN_CALLS) continue;
-    const negative = values.filter((v) => v < 0).length;
-    if (negative / values.length < RULE_TUNE_NEGATIVE_RATIO) continue;
-    const average = values.reduce((a, b) => a + b, 0) / values.length;
-    if (average >= 0) continue;
+    const negative = values.filter(decIsNegative).length;
+    // 0.75 as an integer comparison: no binary floating-point ratio.
+    if (negative * 4 < values.length * 3) continue;
+    const total = values.reduce(decAdd, "0");
+    const average = decDiv(total, String(values.length));
+    if (!decIsNegative(average)) continue;
     out.push({
       rule,
       measuredCalls: values.length,
       negativeCalls: negative,
-      averageExcessPct: Number(average.toFixed(2)),
+      averageExcessPct: decRound(average, 2),
     });
   }
-  return out.sort((a, b) => a.averageExcessPct - b.averageExcessPct);
+  return out.sort((a, b) => decCmp(a.averageExcessPct, b.averageExcessPct));
 }
 
 const RULE_NAMES: Record<string, { en: string; fr: string }> = {

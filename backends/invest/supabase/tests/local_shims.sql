@@ -57,6 +57,11 @@ begin
   end if;
 end $$;
 
+-- Supabase's service role bypasses row-level security; the local role must
+-- have the same shape or server-side integration tests exercise a database
+-- that production does not have.
+alter role service_role bypassrls;
+
 -- Tests switch between callers with set role; the grant must allow it.
 grant anon, authenticated, service_role to current_user;
 grant usage on schema auth to anon, authenticated, service_role;

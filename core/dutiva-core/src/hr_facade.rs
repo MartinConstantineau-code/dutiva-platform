@@ -378,6 +378,22 @@ impl HrCore {
         self.core.sync()
     }
 
+    /// Accepts the authoritative server row for one conflicted mutable record.
+    ///
+    /// # Errors
+    /// `InvalidHr` (`bad_kind`, `not_conflicted`, `no_organization`); a store failure.
+    pub fn hr_use_server_row(&self, kind: &str, id: &str) -> Result<()> {
+        self.core.hr().hr_use_server_row(kind, id)
+    }
+
+    /// Reapplies one conflicted local change over the authoritative revision last read.
+    ///
+    /// # Errors
+    /// `InvalidHr` (`bad_kind`, `not_conflicted`, `no_organization`); a store failure.
+    pub fn hr_keep_local_row(&self, kind: &str, id: &str) -> Result<()> {
+        self.core.hr().hr_keep_local_row(kind, id)
+    }
+
     /// The tasks: unfinished ones first by due date (undated last), then
     /// completed and cancelled ones (offline).
     ///

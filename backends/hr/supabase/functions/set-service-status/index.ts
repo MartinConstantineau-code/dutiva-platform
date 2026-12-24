@@ -1,4 +1,5 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
+import { readJsonObjectAtMost } from '../_shared/httpBody.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
 
@@ -19,6 +20,11 @@ function json(body: unknown, status = 200) {
 
 const COMPONENTS = ['platform', 'advisor', 'documents', 'support']
 const STATUSES = ['operational', 'degraded', 'maintenance', 'outage']
+
+/* Hard outer transport bound for this endpoint's JSON envelope. Legitimate
+   fields are bounded by the endpoint's own validation; this is an
+   edge-memory ceiling, not input policy. */
+export const SET_SERVICE_STATUS_REQUEST_LIMIT = 64 * 1024
 
 const handler = async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) })
@@ -46,12 +52,8 @@ const handler = async (req: Request) => {
   const { data: isAdmin } = await admin.rpc('is_admin', { check_user_id: user.id })
   if (isAdmin !== true) return json({ error: 'Admin access required.' }, 403)
 
-  let body: Record<string, unknown> = {}
-  try {
-    body = await req.json()
-  } catch {
-    body = {}
-  }
+  const body = await readJsonObjectAtMost(req, SET_SERVICE_STATUS_REQUEST_LIMIT)
+  if (body === null) return json({ error: 'request_too_large' }, 413)
   const component = typeof body.component === 'string' ? body.component : ''
   const status = typeof body.status === 'string' ? body.status : ''
   if (!COMPONENTS.includes(component)) return json({ error: 'Unknown component' }, 422)

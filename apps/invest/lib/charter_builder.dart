@@ -223,6 +223,56 @@ class _CharterBuilderScreenState extends State<CharterBuilderScreen> {
   }
 }
 
+Future<void> _useServerDraft(BuildContext context, Book book) async {
+  final ok = await confirm(
+    context,
+    title: context.t(InvestCharterBuilder.useServerTitle),
+    body: context.t(InvestCharterBuilder.useServerBody),
+    confirmLabel: context.t(InvestCharterBuilder.useServer),
+    cancelLabel: context.t(InvestCommon.cancel),
+    destructive: true,
+  );
+  if (!ok || !context.mounted) return;
+  try {
+    await book.acceptServerCharterDraft();
+    Feel.commit();
+    if (context.mounted) _say(context, context.t(InvestCharterBuilder.serverVersionUsed));
+  } on Failure catch (f) {
+    if (context.mounted) _explain(context, f);
+  }
+}
+
+/// The conflicted draft's explanation and explicit server-version choice.
+class _ConflictNotice extends StatelessWidget {
+  const _ConflictNotice({required this.book});
+  final Book book;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DutivaTokens.of(context);
+    return Container(
+      key: const ValueKey('draft-conflict'),
+      padding: const EdgeInsets.all(Space.md),
+      decoration: BoxDecoration(
+        border: Border.all(color: t.warn),
+        borderRadius: BorderRadius.circular(Radii.panel),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(context.t(InvestCharterBuilder.conflictBody)),
+          const SizedBox(height: Space.sm),
+          OutlinedButton(
+            key: const ValueKey('draft-use-server'),
+            onPressed: () => _useServerDraft(context, book),
+            child: Text(context.t(InvestCharterBuilder.useServer)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Where the draft stands: what is left, and whether it is saved.
 class _DraftStatus extends StatelessWidget {
   const _DraftStatus({required this.book});
@@ -234,6 +284,7 @@ class _DraftStatus extends StatelessWidget {
     final d = book.draft!;
     final errors = d.findings.where((f) => f.severity == 'error').length;
     final failed = book.draftSaveFailure;
+    final conflicted = d.conflicted;
     return Semantics(
       liveRegion: true,
       child: Column(
@@ -250,7 +301,9 @@ class _DraftStatus extends StatelessWidget {
           ),
           const SizedBox(height: Space.xs),
           Text(
-            failed != null
+            conflicted
+                ? context.t(InvestCharterBuilder.conflictTitle)
+                : failed != null
                 ? context.t(
                     failed.kind == FailureKind.offline
                         ? InvestCharter.offline
@@ -265,6 +318,7 @@ class _DraftStatus extends StatelessWidget {
               fontSize: TypeScale.bodySmall,
             ),
           ),
+          if (conflicted) ...[const SizedBox(height: Space.sm), _ConflictNotice(book: book)],
         ],
       ),
     );
@@ -371,6 +425,15 @@ class ArticleBody extends StatelessWidget {
           context.t(articleTitles[article]!.$2),
           style: const TextStyle(fontSize: TypeScale.title, fontWeight: FontWeight.w600),
         ),
+        if (MediaQuery.sizeOf(context).width < wideBreakpoint && d.conflicted) ...[
+          const SizedBox(height: Space.sm),
+          Text(
+            context.t(InvestCharterBuilder.conflictTitle),
+            style: TextStyle(color: t.warn, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: Space.xs),
+          _ConflictNotice(book: book),
+        ],
         const SizedBox(height: Space.md),
         ...switch (article) {
           'a1' => _a1(context, f, d),

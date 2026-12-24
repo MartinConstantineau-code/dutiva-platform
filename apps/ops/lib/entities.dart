@@ -79,6 +79,9 @@ class EntitiesScreen extends StatelessWidget {
                     subtitle: entityLine(context, w, e),
                     pending: e.pendingSync,
                     error: e.syncError,
+                    workspace: w,
+                    kind: 'entity',
+                    id: e.id,
                     onTap: () => open(context, EntityScreen(workspace: w, entityId: e.id)),
                   ),
                 ),
@@ -106,6 +109,9 @@ class EntitiesScreen extends StatelessWidget {
                   ].where((s) => s.isNotEmpty).join(' · '),
                   pending: p.pendingSync,
                   error: p.syncError,
+                  workspace: w,
+                  kind: 'party',
+                  id: p.id,
                   onTap: () => open(context, PartyForm(workspace: w, party: p)),
                 ),
             ],
@@ -212,7 +218,22 @@ class _EntityScreenState extends State<EntityScreen> {
               title: context.t(OpsEntities.details),
               children: [
                 Text(entityLine(context, w, e)),
-                SyncLine(pending: e.pendingSync, error: e.syncError),
+                SyncLine(
+                  pending: e.pendingSync,
+                  error: e.syncError,
+                  useServerKey: ValueKey('use-server-entity-detail-${e.id}'),
+                  tryDeviceKey: ValueKey('try-device-entity-detail-${e.id}'),
+                  onUseServer: () async {
+                    if (await attempt(context, () => w.core.useServerRow('entity', e.id))) {
+                      await w.changed();
+                    }
+                  },
+                  onTryDevice: () async {
+                    if (await attempt(context, () => w.core.keepLocalRow('entity', e.id))) {
+                      await w.changed();
+                    }
+                  },
+                ),
                 for (final c in held)
                   ListTile(
                     key: ValueKey('holds-${c.id}'),
@@ -246,6 +267,9 @@ class _EntityScreenState extends State<EntityScreen> {
                       ].where((s) => s.isNotEmpty).join(' · '),
                       pending: a.pendingSync,
                       error: a.syncError,
+                      workspace: w,
+                      kind: 'account',
+                      id: a.id,
                       onTap: () =>
                           open(context, AccountForm(workspace: w, entityId: id, account: a)),
                     ),
@@ -269,6 +293,9 @@ class _EntityScreenState extends State<EntityScreen> {
                       ].where((s) => s.isNotEmpty).join(' · '),
                       pending: d.pendingSync,
                       error: d.syncError,
+                      workspace: w,
+                      kind: 'deal',
+                      id: d.id,
                       onTap: () => open(context, DealForm(workspace: w, entityId: id, deal: d)),
                     ),
                 ],
@@ -291,6 +318,9 @@ class _EntityScreenState extends State<EntityScreen> {
                       }),
                       pending: c.pendingSync,
                       error: c.syncError,
+                      workspace: w,
+                      kind: 'commitment',
+                      id: c.id,
                       onTap: () =>
                           open(context, CommitmentForm(workspace: w, entityId: id, commitment: c)),
                     ),
@@ -322,6 +352,9 @@ class _EntityScreenState extends State<EntityScreen> {
                       ].join(' · '),
                       pending: h.pendingSync,
                       error: h.syncError,
+                      workspace: w,
+                      kind: 'holding',
+                      id: h.id,
                       onTap: () =>
                           open(context, HoldingForm(workspace: w, entityId: id, holding: h)),
                     ),
@@ -342,6 +375,9 @@ class _EntityScreenState extends State<EntityScreen> {
                       subtitle: day(context, d.decidedAt),
                       pending: d.pendingSync,
                       error: d.syncError,
+                      workspace: w,
+                      kind: 'finance_decision',
+                      id: d.id,
                       onTap: () => open(
                         context,
                         FinanceDecisionForm(workspace: w, entityId: id, decision: d),
@@ -371,6 +407,9 @@ class _EntityScreenState extends State<EntityScreen> {
                       ].where((s) => s.isNotEmpty).join(' · '),
                       pending: r.pendingSync,
                       error: r.syncError,
+                      workspace: w,
+                      kind: 'gov_record',
+                      id: r.id,
                       onTap: () =>
                           open(context, GovRecordForm(workspace: w, entityId: id, record: r)),
                     ),
@@ -391,6 +430,9 @@ class _EntityScreenState extends State<EntityScreen> {
                       subtitle: day(context, d.decidedAt),
                       pending: d.pendingSync,
                       error: d.syncError,
+                      workspace: w,
+                      kind: 'gov_decision',
+                      id: d.id,
                       onTap: () =>
                           open(context, GovDecisionForm(workspace: w, entityId: id, decision: d)),
                     ),
@@ -418,6 +460,9 @@ class _EntityScreenState extends State<EntityScreen> {
                       ].where((s) => s.isNotEmpty).join(' · '),
                       pending: o.pendingSync,
                       error: o.syncError,
+                      workspace: w,
+                      kind: 'officer',
+                      id: o.id,
                       onTap: () =>
                           open(context, OfficerForm(workspace: w, entityId: id, officer: o)),
                     ),
@@ -445,6 +490,9 @@ class _EntityScreenState extends State<EntityScreen> {
                       ].join(' · '),
                       pending: h.pendingSync,
                       error: h.syncError,
+                      workspace: w,
+                      kind: 'shareholder',
+                      id: h.id,
                       onTap: () =>
                           open(context, ShareholderForm(workspace: w, entityId: id, holder: h)),
                     ),
@@ -465,6 +513,9 @@ class _EntityScreenState extends State<EntityScreen> {
                       subtitle: filingLine(context, f),
                       pending: f.pendingSync,
                       error: f.syncError,
+                      workspace: w,
+                      kind: 'filing',
+                      id: f.id,
                       onTap: () => open(context, FilingForm(workspace: w, entityId: id, filing: f)),
                     ),
                 ],

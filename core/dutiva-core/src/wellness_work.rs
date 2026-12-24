@@ -42,20 +42,6 @@ impl<'a> WellnessCoreRef<'a> {
         self.core.renew(session)
     }
 
-    #[cfg(any(
-        feature = "guide",
-        feature = "habits",
-        feature = "journal",
-        feature = "hr_workspace"
-    ))]
-    pub(crate) fn with_renewal(
-        &self,
-        session: &mut Session,
-        push: impl Fn(&str) -> Result<()>,
-    ) -> Result<Option<String>> {
-        self.core.with_renewal(session, push)
-    }
-
     #[cfg(any(feature = "mira", feature = "tally"))]
     pub(crate) fn thinks_here(&self) -> bool {
         self.core.thinks_here()
@@ -320,6 +306,21 @@ impl WellnessCoreRef<'_> {
     #[cfg(feature = "journal")]
     pub(crate) fn set_journey_privacy(&self, part: &str, allowed: bool) -> Result<()> {
         self.core.set_journey_privacy(part, allowed)
+    }
+
+    #[cfg(feature = "journal")]
+    pub(crate) fn journey_sync_error(&self, part: &str) -> Result<Option<String>> {
+        self.core.journey_sync_error(part)
+    }
+
+    #[cfg(feature = "journal")]
+    pub(crate) fn journey_use_server_part(&self, part: &str) -> Result<()> {
+        self.core.journey_use_server_part(part)
+    }
+
+    #[cfg(feature = "journal")]
+    pub(crate) fn journey_keep_local_part(&self, part: &str) -> Result<()> {
+        self.core.journey_keep_local_part(part)
     }
 
     #[cfg(feature = "journal")]

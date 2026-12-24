@@ -1,0 +1,30 @@
+name: dutiva_vault
+description: "Native encrypted-vault recovery: fail-closed quarantine of unreadable device copies and the confirmed bilingual recovery control."
+version: 0.0.1
+publish_to: none
+
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+  flutter: '>=3.3.0'
+
+dependencies:
+  dbus: ^0.8.1
+  flutter:
+    sdk: flutter
+  dutiva_files:
+    path: ../dutiva_files
+  dutiva_design:
+    path: ../dutiva_design
+  dutiva_l10n:
+    path: ../dutiva_l10n
+  flutter_secure_storage: ^11.2.0
+  material_ui: ^1.11.1
+  path_provider: ^2.1.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_secure_storage_platform_interface: ^2.1.1

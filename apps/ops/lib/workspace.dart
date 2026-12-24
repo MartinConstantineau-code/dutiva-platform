@@ -446,10 +446,20 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   }
 
   /// Deletes the member's account; the device forgets everything, as
-  /// signing out does. Throws the core's [Failure] (and then nothing here
-  /// changes).
+  /// signing out does. Throws the core's [Failure]; a pre-commit refusal
+  /// leaves everything here unchanged, while post-commit `delete_incomplete`
+  /// has already closed the account and therefore also forgets the device.
   Future<void> deleteAccount() async {
-    await core.deleteAccount();
+    try {
+      await core.deleteAccount();
+    } on Failure catch (f) {
+      if (f.code == 'delete_incomplete') _forgotAccount();
+      rethrow;
+    }
+    _forgotAccount();
+  }
+
+  void _forgotAccount() {
     email = null;
     _clear();
     notice = null;

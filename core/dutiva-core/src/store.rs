@@ -12,13 +12,32 @@
 //!   uses to apply it exactly once.
 
 use std::path::Path;
+use std::sync::RwLock;
 
 use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::error::{CoreError, Result};
 
-/// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 48;
+/// SQL generating one UUID-shaped unique identity per row. Sync callers
+/// evaluate it once and store the result before the first server call;
+/// retries never generate it again.
+#[cfg(any(
+    feature = "checkin",
+    feature = "guide",
+    feature = "habits",
+    feature = "journal"
+))]
+pub(crate) const SQLITE_NEW_UUID: &str = "lower(
+  substr(hex(randomblob(4)), 1, 8) || '-' ||
+  substr(hex(randomblob(2)), 1, 4) || '-' ||
+  substr(hex(randomblob(2)), 1, 4) || '-' ||
+  substr(hex(randomblob(2)), 1, 4) || '-' ||
+  substr(hex(randomblob(6)), 1, 12)
+)";
+
+/// Schema version this build writes. Derived from [`MIGRATIONS`]: adding a
+/// migration is the only schema-version change.
+const SCHEMA_VERSION: usize = MIGRATIONS.len();
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -162,11 +181,156 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0047_press_org_closing.sql"),
     // 48 — Press's records keyed inside their organization (press.rs)
     include_str!("migrations/0048_press_records_org_key.sql"),
+    // 49 — durable client operation identities for server-ordered row sync
+    include_str!("migrations/0049_row_sync_operation_ids.sql"),
+    // 50 — member-local journal days (journal.rs)
+    include_str!("migrations/0050_journal_local_days.sql"),
+    // 51 — durable client operation identities for journal sync
+    include_str!("migrations/0051_journal_sync_operation_ids.sql"),
+    // 52 — durable client operation identities for Your record sync
+    include_str!("migrations/0052_record_sync_operation_ids.sql"),
+    // 53 — durable client operation identities for habit and tick sync
+    include_str!("migrations/0053_habit_sync_operation_ids.sql"),
+    // 54 — durable client operation identities for check-in content and modes
+    include_str!("migrations/0054_checkin_sync_operation_ids.sql"),
+    // 55 — durable client operation identities for field-guide sync
+    include_str!("migrations/0055_guide_sync_operation_ids.sql"),
+    // 56 — durable client operation identities for journey-consent sync
+    include_str!("migrations/0056_journey_sync_operation_ids.sql"),
+    // 57 — server-owned revisions for Charter draft compare-writes
+    include_str!("migrations/0057_charter_sync_revisions.sql"),
+    // 58 — Charter unsent working copies are a meta sidecar, not row edits
+    include_str!("migrations/0058_charter_unsent_sidecar.sql"),
+    // 59 — durable approval-attempt markers for uncertain agent execution
+    include_str!("migrations/0059_agent_apply_attempts.sql"),
+    // 60 — durable hosted collection-sync state and exact operation envelopes
+    include_str!("migrations/0060_library_hosted_collection_sync.sql"),
+    // 61 — durable hosted object-upload sessions and per-chunk completion
+    include_str!("migrations/0061_library_hosted_uploads.sql"),
+    // 62 — durable hosted item metadata sync state
+    include_str!("migrations/0062_library_hosted_item_sync.sql"),
+    // 63 — durable hosted upload commit intent before first network use
+    include_str!("migrations/0063_library_hosted_commit_intent.sql"),
+    // 64 — durable hosted object-cleanup completion evidence
+    include_str!("migrations/0064_library_hosted_object_cleanup.sql"),
+    // 65 — pre-existing live hosted items have no replacement cleanup evidence
+    include_str!("migrations/0065_library_replacement_cleanup.sql"),
+    // 66 — durable hosted rewrite operation ids and replacement ciphertext
+    include_str!("migrations/0066_library_hosted_rewrites.sql"),
+    // 67 — retire clean pulled items' uncommitted duplicate upload sessions
+    include_str!("migrations/0067_library_clean_upload_sessions.sql"),
+    // 68 — Invest fills keep the execution-time currency the server preserved
+    include_str!("migrations/0068_invest_fill_currency.sql"),
+    // 69 — authoritative journal server revisions for conditional writes
+    include_str!("migrations/0069_journal_server_revisions.sql"),
+    // 70 — authoritative health-record server revisions for conditional writes
+    include_str!("migrations/0070_record_server_revisions.sql"),
+    // 71 — authoritative field-guide server revisions for conditional writes
+    include_str!("migrations/0071_guide_server_revisions.sql"),
+    // 72 — authoritative habit server revisions for conditional writes
+    include_str!("migrations/0072_habit_server_revisions.sql"),
+    // 73 — authoritative habit-tick state server revisions for conditional writes
+    include_str!("migrations/0073_habit_tick_server_revisions.sql"),
+    // 74 — independent server authority for check-in content and day modes
+    include_str!("migrations/0074_checkin_server_revisions.sql"),
+    // 75 — journey-consent server revisions (account.rs)
+    include_str!("migrations/0075_journey_server_revisions.sql"),
+    // 76 — conflicted journal rows keep authoritative resolution evidence
+    include_str!("migrations/0076_journal_conflict_copies.sql"),
+    // 77 — conflicted record rows keep authoritative resolution evidence
+    include_str!("migrations/0077_record_conflict_copies.sql"),
+    // 78 — conflicted guide lines keep authoritative resolution evidence
+    include_str!("migrations/0078_guide_conflict_copies.sql"),
+    // 79 — conflicted journey-consent switches keep authoritative resolution evidence
+    include_str!("migrations/0079_journey_conflict_copies.sql"),
+    // 80 — conflicted check-in content and day modes keep resolution evidence
+    include_str!("migrations/0080_checkin_conflict_copies.sql"),
+    // 81 — conflicted habit rows and tick rows keep resolution evidence
+    include_str!("migrations/0081_habit_conflict_copies.sql"),
 ];
 
 /// An open, unlocked database.
 pub struct Store {
     pub(crate) conn: Connection,
+    key: RwLock<[u8; 32]>,
+}
+
+const WIPE_BATCH: &str =
+    "DELETE FROM accounts; DELETE FROM cash_events; DELETE FROM outbox; DELETE FROM meta;
+DELETE FROM memories; DELETE FROM memory_outbox; DELETE FROM checkins;
+DELETE FROM checkin_sync_states;
+DELETE FROM guide_lines; DELETE FROM guide_sections;
+DELETE FROM habits; DELETE FROM habit_logs;
+DELETE FROM journal_entries; DELETE FROM record_items; DELETE FROM letters;
+DELETE FROM journey_privacy_withdrawn; DELETE FROM journey_privacy;
+DELETE FROM money_feelings;
+DELETE FROM mira_unsent_photos; DELETE FROM mira_unsent;
+DELETE FROM positions; DELETE FROM price_marks; DELETE FROM fx_rates;
+DELETE FROM book_marks; DELETE FROM index_marks; DELETE FROM overnight;
+DELETE FROM checkups; DELETE FROM check_answers; DELETE FROM goals;
+DELETE FROM topics; DELETE FROM alerts; DELETE FROM alert_rules;
+DELETE FROM rule_runs; DELETE FROM checkup_events; DELETE FROM orders; DELETE FROM order_fills;
+DELETE FROM watchlist; DELETE FROM recurring; DELETE FROM scenarios;
+DELETE FROM tally_threads; DELETE FROM tally_messages;
+DELETE FROM tally_suggestions; DELETE FROM charters; DELETE FROM decisions;
+DELETE FROM invest_calls; DELETE FROM invest_call_scores;
+DELETE FROM assistant_threads; DELETE FROM assistant_messages;
+DELETE FROM agent_proposals;
+DELETE FROM vault_topic_blocks; DELETE FROM vault_topics; DELETE FROM vault_milestones;
+DELETE FROM headlines; DELETE FROM news_mutes;
+DELETE FROM hr_memberships; DELETE FROM hr_records;
+DELETE FROM press_memberships; DELETE FROM press_records;
+DELETE FROM ops_memberships; DELETE FROM ops_records;
+DELETE FROM sentinel_memberships; DELETE FROM sentinel_records;
+DELETE FROM careers_records; DELETE FROM row_outbox;
+DELETE FROM shelf_hosted_rewrites; DELETE FROM shelf_hosted_upload_chunks;
+DELETE FROM shelf_hosted_uploads; DELETE FROM shelf_hosted_items;
+DELETE FROM shelf_hosted_collections; DELETE FROM shelf_hosted_cursor;
+DELETE FROM shelf_own_items; DELETE FROM shelf_own_tombs;
+DELETE FROM shelf_chunks; DELETE FROM shelf_members; DELETE FROM shelf_text;
+DELETE FROM shelf_collections; DELETE FROM shelf_items;
+INSERT INTO shelf_hosted_cursor (one, cursor) VALUES (1, 0);";
+
+/// Make a native Unix vault and its SQLite sidecars owner-only before SQLite
+/// opens them. Pre-creating a missing database avoids even a brief world-readable
+/// first file; SQLite then gives a new WAL/SHM pair the database's mode. An
+/// existing loose file is tightened before opening rather than left exposed.
+#[cfg(all(unix, not(target_arch = "wasm32")))]
+fn prepare_private_vault(path: &Path) -> Result<()> {
+    use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+
+    if !path
+        .try_exists()
+        .map_err(|e| CoreError::Store(e.kind().to_string()))?
+    {
+        let mut open = std::fs::OpenOptions::new();
+        open.write(true).create_new(true).mode(0o600);
+        match open.open(path) {
+            Ok(file) => drop(file),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(e) => return Err(CoreError::Store(e.kind().to_string())),
+        }
+    }
+
+    for suffix in ["", "-wal", "-shm"] {
+        let candidate = if suffix.is_empty() {
+            path.to_path_buf()
+        } else {
+            let mut name = path.as_os_str().to_os_string();
+            name.push(suffix);
+            std::path::PathBuf::from(name)
+        };
+        let metadata = match std::fs::metadata(&candidate) {
+            Ok(metadata) => metadata,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
+            Err(e) => return Err(CoreError::Store(e.kind().to_string())),
+        };
+        if metadata.permissions().mode() & 0o777 != 0o600 {
+            std::fs::set_permissions(&candidate, std::fs::Permissions::from_mode(0o600))
+                .map_err(|e| CoreError::Store(e.kind().to_string()))?;
+        }
+    }
+    Ok(())
 }
 
 impl Store {
@@ -175,6 +339,8 @@ impl Store {
     /// # Errors
     /// [`CoreError::StoreLocked`] when the key does not open an existing file.
     pub fn open(path: &Path, key: &[u8; 32]) -> Result<Self> {
+        #[cfg(all(unix, not(target_arch = "wasm32")))]
+        prepare_private_vault(path)?;
         Self::init(Connection::open(path)?, key)
     }
 
@@ -198,7 +364,10 @@ impl Store {
         conn.execute_batch(
             "PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA secure_delete = ON;",
         )?;
-        let mut store = Self { conn };
+        let mut store = Self {
+            conn,
+            key: RwLock::new(*key),
+        };
         store.migrate()?;
         Ok(store)
     }
@@ -207,7 +376,9 @@ impl Store {
         let current: i64 = self
             .conn
             .query_row("PRAGMA user_version", [], |r| r.get(0))?;
-        if current > SCHEMA_VERSION {
+        let schema_version = i64::try_from(SCHEMA_VERSION)
+            .map_err(|_| CoreError::Store("schema_version_overflow".into()))?;
+        if current > schema_version {
             // Written by a newer app version: refuse rather than corrupt it.
             return Err(CoreError::Store("schema_newer_than_app".into()));
         }
@@ -241,7 +412,19 @@ impl Store {
                 r.get::<_, i64>(0)
             })
             .map_err(|_| CoreError::StoreLocked)?;
+        *self
+            .key
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = *key;
         Ok(())
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn key_copy(&self) -> [u8; 32] {
+        *self
+            .key
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
     /// Reads a meta value.
@@ -279,35 +462,12 @@ impl Store {
     /// # Errors
     /// Any SQLite failure.
     pub fn wipe(&self) -> Result<()> {
-        self.conn.execute_batch(
-            "DELETE FROM accounts; DELETE FROM cash_events; DELETE FROM outbox; DELETE FROM meta;
-             DELETE FROM memories; DELETE FROM memory_outbox; DELETE FROM checkins;
-             DELETE FROM guide_lines; DELETE FROM guide_sections;
-             DELETE FROM habits; DELETE FROM habit_logs;
-             DELETE FROM journal_entries; DELETE FROM record_items; DELETE FROM letters;
-             DELETE FROM mira_unsent_photos; DELETE FROM mira_unsent;
-             DELETE FROM positions; DELETE FROM price_marks; DELETE FROM fx_rates;
-             DELETE FROM book_marks; DELETE FROM index_marks; DELETE FROM overnight;
-             DELETE FROM checkups; DELETE FROM check_answers; DELETE FROM goals;
-             DELETE FROM topics; DELETE FROM alerts; DELETE FROM alert_rules;
-             DELETE FROM rule_runs; DELETE FROM checkup_events; DELETE FROM orders; DELETE FROM order_fills;
-             DELETE FROM watchlist; DELETE FROM recurring; DELETE FROM scenarios;
-             DELETE FROM tally_threads; DELETE FROM tally_messages;
-             DELETE FROM tally_suggestions; DELETE FROM charters; DELETE FROM decisions;
-             DELETE FROM invest_calls; DELETE FROM invest_call_scores;
-             DELETE FROM assistant_threads; DELETE FROM assistant_messages;
-             DELETE FROM headlines; DELETE FROM news_mutes;
-             DELETE FROM hr_memberships; DELETE FROM hr_records;
-             DELETE FROM press_memberships; DELETE FROM press_records;
-             DELETE FROM ops_memberships; DELETE FROM ops_records;
-             DELETE FROM sentinel_memberships; DELETE FROM sentinel_records;
-             DELETE FROM careers_records; DELETE FROM row_outbox;",
-        )?;
+        self.conn.execute_batch(WIPE_BATCH)?;
         Ok(())
     }
 }
 
-fn hex(bytes: &[u8]) -> String {
+pub(crate) fn hex(bytes: &[u8]) -> String {
     use std::fmt::Write;
     bytes
         .iter()
@@ -330,13 +490,42 @@ mod tests {
         conn.pragma_update(None, "user_version", i64::try_from(version).unwrap())
             .unwrap();
         conn.execute_batch(old).unwrap();
-        let mut s = Store { conn };
+        let mut s = Store {
+            conn,
+            key: RwLock::new([0; 32]),
+        };
         s.migrate().unwrap();
         s
     }
 
     fn migrated_from_21(old: &str) -> Store {
         migrated_from(21, old)
+    }
+
+    #[test]
+    fn wipe_batch_names_every_product_table() {
+        let s = Store::open_in_memory(&[0; 32]).unwrap();
+        let mut statement = s
+            .conn
+            .prepare(
+                "SELECT name FROM sqlite_master
+                 WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
+            )
+            .unwrap();
+        let tables = statement
+            .query_map([], |row| row.get::<_, String>(0))
+            .unwrap()
+            .collect::<std::result::Result<Vec<_>, _>>()
+            .unwrap();
+        s.wipe().unwrap();
+        let missing = tables
+            .into_iter()
+            // Deleting the FTS5 virtual table clears its shadow tables;
+            // writing to those implementation tables directly is invalid.
+            .filter(|table| !table.starts_with("shelf_text_"))
+            .filter(|table| !WIPE_BATCH.contains(&format!("DELETE FROM {table};")))
+            .collect::<Vec<_>>();
+        assert_eq!(missing, Vec::<String>::new());
     }
 
     #[test]
@@ -580,6 +769,42 @@ mod tests {
         let _ = std::fs::remove_dir_all(dir);
     }
 
+    #[cfg(unix)]
+    fn unix_mode(path: &Path) -> u32 {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::metadata(path).unwrap().permissions().mode() & 0o777
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn native_vault_files_are_owner_only_even_when_a_loose_file_exists() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("dutiva-core-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("private.db");
+        {
+            let store = Store::open(&path, &[7; 32]).unwrap();
+            assert_eq!(unix_mode(&path), 0o600);
+            for ext in ["wal", "shm"] {
+                let sidecar = dir.join(format!("private.db-{ext}"));
+                assert!(sidecar.exists(), "missing live {ext} sidecar");
+                assert_eq!(unix_mode(&sidecar), 0o600);
+            }
+            drop(store);
+        }
+
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644)).unwrap();
+        let store = Store::open(&path, &[7; 32]).unwrap();
+        assert_eq!(unix_mode(&path), 0o600);
+        for ext in ["wal", "shm"] {
+            let sidecar = dir.join(format!("private.db-{ext}"));
+            assert!(sidecar.exists(), "missing reopened {ext} sidecar");
+            assert_eq!(unix_mode(&sidecar), 0o600);
+        }
+        drop(store);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
     #[test]
     fn rekey_moves_the_file_to_the_new_key() {
         let dir = std::env::temp_dir().join(format!("dutiva-core-{}", uuid::Uuid::new_v4()));
@@ -705,12 +930,255 @@ mod tests {
     }
 
     #[test]
+    fn migration_60_marks_existing_collections_dirty_without_sending_them() {
+        let s = migrated_from(
+            59,
+            "INSERT INTO shelf_collections (id, name, created_at, updated_at)              VALUES ('c1', 'Letters', '2026-12-01T00:00:00Z', '2026-12-02T00:00:00Z')",
+        );
+        let row: (String, i64, i64, String) = s
+            .conn
+            .query_row(
+                "SELECT name, dirty, deleted, local_stamp                  FROM shelf_hosted_collections WHERE id = 'c1'",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+            )
+            .unwrap();
+        assert_eq!(
+            row,
+            (
+                "Letters".to_owned(),
+                1,
+                0,
+                "2026-12-02T00:00:00Z".to_owned()
+            )
+        );
+        let cursor: i64 = s
+            .conn
+            .query_row("SELECT cursor FROM shelf_hosted_cursor", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(cursor, 0);
+    }
+
+    #[test]
+    fn migration_61_upload_evidence_survives_item_deletion() {
+        let s = migrated_from(
+            60,
+            "INSERT INTO shelf_items                (id, kind, mime, playable, title, file_name, size, place, header, wrapped_key, added_at, updated_at)              VALUES                ('i1', 'document', 'text/plain', 0, 'T', 't.txt', 1, 'synced', x'00', x'00',                 '2026-12-01T00:00:00Z', '2026-12-01T00:00:00Z');",
+        );
+        s.conn
+            .execute_batch(
+                "INSERT INTO shelf_hosted_uploads                    (item_id, operation_id, expected_chunks, total_sealed_bytes)                  VALUES ('i1', '00000000-0000-4000-8000-000000000001', 1, 43);                  INSERT INTO shelf_hosted_upload_chunks                    (item_id, chunk_id, sealed_bytes)                  VALUES ('i1', 'aa', 43);",
+            )
+            .unwrap();
+        s.conn
+            .execute("DELETE FROM shelf_items WHERE id = 'i1'", [])
+            .unwrap();
+        let rows: (i64, i64) = s
+            .conn
+            .query_row(
+                "SELECT                    (SELECT count(*) FROM shelf_hosted_uploads WHERE item_id = 'i1'),                    (SELECT count(*) FROM shelf_hosted_upload_chunks WHERE item_id = 'i1')",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap();
+        assert_eq!(rows, (1, 1));
+    }
+
+    #[test]
+    fn migration_62_marks_existing_synced_items_dirty_without_sending_them() {
+        let s = migrated_from(
+            61,
+            "INSERT INTO shelf_items \
+             (id, kind, mime, playable, title, file_name, size, place, header, wrapped_key, \
+              added_at, updated_at, deleted_at) \
+             VALUES \
+             ('i1', 'document', 'text/plain', 0, 'T', 't.txt', 1, 'synced', x'00', x'00', \
+              '2026-12-01T00:00:00Z', '2026-12-02T00:00:00Z', NULL), \
+             ('i2', 'document', 'text/plain', 0, 'D', 'd.txt', 1, 'device', x'00', x'00', \
+              '2026-12-01T00:00:00Z', '2026-12-02T00:00:00Z', NULL), \
+             ('i3', 'document', 'text/plain', 0, 'T3', 't3.txt', 1, 'synced', x'00', x'00', \
+              '2026-12-01T00:00:00Z', '2026-12-02T00:00:00Z', '2026-12-03T00:00:00Z');",
+        );
+        let row: (i64, i64, String) = s
+            .conn
+            .query_row(
+                "SELECT dirty, deleted, local_stamp FROM shelf_hosted_items WHERE id = 'i1'",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
+            .unwrap();
+        assert_eq!(row, (1, 0, "2026-12-02T00:00:00Z".to_owned()));
+        let device_rows: i64 = s
+            .conn
+            .query_row(
+                "SELECT count(*) FROM shelf_hosted_items WHERE id = 'i2'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(device_rows, 0);
+        let soft_deleted_mode: i64 = s
+            .conn
+            .query_row(
+                "SELECT deleted FROM shelf_hosted_items WHERE id = 'i3'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(soft_deleted_mode, 0);
+    }
+
+    #[test]
+    fn migration_63_keeps_prior_upload_evidence_and_defaults_commit_intent() {
+        let s = migrated_from(
+            62,
+            "INSERT INTO shelf_hosted_uploads              (item_id, operation_id, expected_chunks, total_sealed_bytes)              VALUES ('i1', '00000000-0000-4000-8000-000000000001', 1, 43)",
+        );
+        let row: (String, i64, i64) = s
+            .conn
+            .query_row(
+                "SELECT operation_id, committed, commit_started                  FROM shelf_hosted_uploads WHERE item_id = 'i1'",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
+            .unwrap();
+        assert_eq!(
+            row,
+            ("00000000-0000-4000-8000-000000000001".to_owned(), 0, 0)
+        );
+    }
+
+    #[test]
+    fn migration_64_defaults_hosted_object_cleanup_pending() {
+        let s = migrated_from(
+            63,
+            "INSERT INTO shelf_hosted_items (id, dirty, deleted, local_stamp)              VALUES ('i1', 0, 1, '2026-12-01T00:00:00Z')",
+        );
+        let done: i64 = s
+            .conn
+            .query_row(
+                "SELECT object_cleanup_done FROM shelf_hosted_items WHERE id = 'i1'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(done, 0);
+    }
+
+    #[test]
+    fn migration_65_marks_existing_live_rows_without_replacement_evidence_complete() {
+        let s = migrated_from(
+            64,
+            "INSERT INTO shelf_hosted_items (id, dirty, deleted, local_stamp, object_cleanup_done)              VALUES ('live', 0, 0, '2026-12-01T00:00:00Z', 0),              ('gone', 0, 1, '2026-12-01T00:00:00Z', 0)",
+        );
+        let rows: Vec<(String, i64)> = s
+            .conn
+            .prepare("SELECT id, object_cleanup_done FROM shelf_hosted_items ORDER BY id")
+            .unwrap()
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .unwrap();
+        assert_eq!(rows, vec![("gone".to_owned(), 0), ("live".to_owned(), 1)]);
+    }
+
+    #[test]
+    fn migration_67_retires_clean_uncommitted_upload_sessions_without_commit_intent() {
+        let s = migrated_from(
+            66,
+            "INSERT INTO shelf_hosted_items (id, dirty, deleted, local_stamp) VALUES
+             ('clean', 0, 0, '2026-12-01T00:00:00Z'),
+             ('dirty', 1, 0, '2026-12-01T00:00:00Z'),
+             ('intent', 0, 0, '2026-12-01T00:00:00Z'),
+             ('done', 0, 0, '2026-12-01T00:00:00Z');
+             INSERT INTO shelf_hosted_uploads
+             (item_id, operation_id, expected_chunks, total_sealed_bytes, committed, commit_started)
+             VALUES
+             ('clean', '00000000-0000-4000-8000-000000000001', 1, 43, 0, 0),
+             ('dirty', '00000000-0000-4000-8000-000000000002', 1, 43, 0, 0),
+             ('intent', '00000000-0000-4000-8000-000000000003', 1, 43, 0, 1),
+             ('done', '00000000-0000-4000-8000-000000000004', 1, 43, 1, 1);
+             INSERT INTO shelf_hosted_upload_chunks (item_id, chunk_id, sealed_bytes, completed) VALUES
+             ('clean', 'aa', 43, 0), ('dirty', 'bb', 43, 0),
+             ('intent', 'cc', 43, 0), ('done', 'dd', 43, 1)",
+        );
+        let rows: Vec<(String, i64, i64)> = s
+            .conn
+            .prepare(
+                "SELECT item_id, committed, commit_started FROM shelf_hosted_uploads ORDER BY item_id",
+            )
+            .unwrap()
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .unwrap();
+        assert_eq!(
+            rows,
+            vec![
+                ("dirty".to_owned(), 0, 0),
+                ("done".to_owned(), 1, 1),
+                ("intent".to_owned(), 0, 1),
+            ]
+        );
+        let chunk_rows: Vec<String> = s
+            .conn
+            .prepare("SELECT item_id FROM shelf_hosted_upload_chunks ORDER BY item_id")
+            .unwrap()
+            .query_map([], |r| r.get(0))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .unwrap();
+        assert_eq!(chunk_rows, vec!["dirty", "done", "intent"]);
+    }
+
+    #[test]
+    fn migration_68_preserves_legacy_fill_currency_as_unknown() {
+        let s = migrated_from(
+            67,
+            "INSERT INTO order_fills (id, quantity, price, filled_at) VALUES
+             ('legacy-fill', '1', '25.10', '2026-03-01T10:00:00Z')",
+        );
+        let currency: Option<String> = s
+            .conn
+            .query_row(
+                "SELECT currency FROM order_fills WHERE id = 'legacy-fill'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(currency, None);
+    }
+
+    #[test]
+    fn migrated_vault_reopens_at_current_schema() {
+        let path = std::env::temp_dir().join(format!(
+            "dutiva-store-reopen-{}-{}.db",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        {
+            let _first = Store::open(&path, &[1; 32]).unwrap();
+        }
+        let reopened = Store::open(&path, &[1; 32]).unwrap();
+        let version: i64 = reopened
+            .conn
+            .query_row("PRAGMA user_version", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(version, i64::try_from(SCHEMA_VERSION).unwrap());
+        drop(reopened);
+        let _ = std::fs::remove_file(path);
+    }
+
+    #[test]
     fn migrations_are_idempotent() {
         let s = Store::open_in_memory(&[1; 32]).unwrap();
         let v: i64 = s
             .conn
             .query_row("PRAGMA user_version", [], |r| r.get(0))
             .unwrap();
-        assert_eq!(v, SCHEMA_VERSION);
+        assert_eq!(v, i64::try_from(SCHEMA_VERSION).unwrap());
     }
 }

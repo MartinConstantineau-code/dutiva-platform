@@ -13,7 +13,6 @@
 -- without moving money. The web app keeps calling record-cash without an
 -- op_id and is unaffected.
 
-begin;
 
 alter table public.invest_cash_events
   add column if not exists op_id uuid;
@@ -84,5 +83,3 @@ $$;
 -- callable only by the edge function's service role, never by clients.
 revoke execute on function public.invest_post_cash_once(uuid, uuid, text, numeric, text, uuid)
   from public, anon, authenticated;
-
-commit;

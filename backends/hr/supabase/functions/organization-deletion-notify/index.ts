@@ -1,5 +1,6 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { readJsonObjectAtMost } from '../_shared/httpBody.ts'
 import { resendSend } from '../_shared/resendSend.ts'
 import { secretEquals } from '../_shared/secretEqual.ts'
 import {
@@ -25,6 +26,11 @@ function json(body: unknown, status = 200) {
   })
 }
 
+/* Hard outer transport bound for deletion notices. Legitimate bodies are an
+   organization id and one event; this is an edge-memory ceiling, not input
+   policy. */
+export const ORGANIZATION_DELETION_NOTIFY_REQUEST_LIMIT = 64 * 1024
+
 const handler = async (req: Request) => {
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
 
@@ -36,11 +42,10 @@ const handler = async (req: Request) => {
   const presented = (req.headers.get('Authorization') ?? '').replace(/^Bearer /, '')
   if (!secretEquals(presented, serviceRoleKey)) return json({ error: 'Forbidden' }, 403)
 
-  const body = (await req.json().catch(() => null)) as
-    | { organization_id?: unknown; event?: unknown }
-    | null
-  const org = typeof body?.organization_id === 'string' ? body.organization_id : ''
-  const event = body?.event === 'requested' || body?.event === 'kept' ? body.event : null
+  const body = await readJsonObjectAtMost(req, ORGANIZATION_DELETION_NOTIFY_REQUEST_LIMIT)
+  if (body === null) return json({ error: 'request_too_large' }, 413)
+  const org = typeof body.organization_id === 'string' ? body.organization_id : ''
+  const event = body.event === 'requested' || body.event === 'kept' ? body.event : null
   if (!org || !event) return json({ error: 'Bad request' }, 400)
 
   const apiKey = Deno.env.get('RESEND_API_KEY') ?? Deno.env.get('SUPPORT_EMAIL_PROVIDER_API_KEY')

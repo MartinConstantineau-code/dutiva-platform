@@ -33,13 +33,24 @@ export function serviceClient(): SupabaseClient {
   });
 }
 
-export function isInternalDutivaAccount(email: string | null | undefined): boolean {
-  return typeof email === "string" && email.toLowerCase().endsWith("@dutiva.ca");
+export interface InternalIdentity {
+  email?: string | null;
+  email_confirmed_at?: string | null;
+}
+
+/** ADR-0036's email path is internal only after the current auth identity
+    has confirmed its internal-domain address. */
+export function isInternalDutivaAccount(user: InternalIdentity | null | undefined): boolean {
+  return typeof user?.email === "string" &&
+    user.email.toLowerCase().endsWith("@dutiva.ca") &&
+    typeof user.email_confirmed_at === "string" &&
+    user.email_confirmed_at.length > 0;
 }
 
 export interface Caller {
   id: string;
   email: string | null;
+  email_confirmed_at: string | null;
 }
 
 /** Resolve the bearer token to a user; returns null on any failure. */
@@ -48,7 +59,11 @@ export async function caller(req: Request, sb: SupabaseClient): Promise<Caller |
   if (!jwt) return null;
   const { data, error } = await sb.auth.getUser(jwt);
   if (error || !data.user) return null;
-  return { id: data.user.id, email: data.user.email ?? null };
+  return {
+    id: data.user.id,
+    email: data.user.email ?? null,
+    email_confirmed_at: data.user.email_confirmed_at ?? null,
+  };
 }
 
 /** Invite gate: an active invest_access row or nothing. */

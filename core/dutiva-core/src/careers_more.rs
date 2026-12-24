@@ -22,12 +22,14 @@ use crate::remote::Session;
 pub use dutiva_types::careers::{CareersAgentScan, CareersToolResult};
 
 /// A package the agent may hold (`candidate_external_applications`).
-pub const AGENT_STATUSES: [&str; 6] = [
+pub const AGENT_STATUSES: [&str; 8] = [
     "needs_review",
     "queued",
     "submitted",
     "manual_required",
+    "unconfirmed",
     "skipped",
+    "closed",
     "failed",
 ];
 /// How freely the agent applies: `review` (each package waits for the
@@ -48,10 +50,6 @@ pub const CAREERS_TOOLS: [&str; 4] = [
     "match-score",
     "interview-prep",
 ];
-
-/// Rows per export request: the server's usual ceiling, so a full page
-/// means there may be more.
-const EXPORT_PAGE: usize = 1000;
 
 /// The agent's settings.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -284,19 +282,14 @@ fn export_page_rows(
     filter: &str,
     order: &str,
 ) -> Result<Value> {
-    let mut all = Vec::new();
-    loop {
-        let path = format!(
-            "/rest/v1/{table}?select=*&{filter}{order}&limit={EXPORT_PAGE}&offset={}",
-            all.len()
-        );
-        let page = core.careers_read(session, &path)?;
-        let n = page.len();
-        all.extend(page);
-        if n < EXPORT_PAGE {
-            return Ok(Value::Array(all));
-        }
-    }
+    let path = format!("/rest/v1/{table}?select=*&{filter}{order}");
+    let rows = if order.is_empty() {
+        // Owner-unique singleton rows need only one read.
+        core.careers_read(session, &path)?
+    } else {
+        core.careers_read_all(session, &path)?
+    };
+    Ok(Value::Array(rows))
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
@@ -450,13 +443,25 @@ impl CareersCoreRef<'_> {
     ///
     /// # Errors
     /// `InvalidCareers` (`last_owner`); `InvalidCareers("not_careers")`;
-    /// `Offline`, `SignedOut`, `Rejected`, and then nothing here is
-    /// forgotten.
+    /// `Offline`, `SignedOut`, `Rejected`; except for
+    /// `Rejected("delete_incomplete")`, nothing here is forgotten. That
+    /// code is post-commit: the account is already gone, server recovery
+    /// owns the remaining storage, and this device is wiped before the
+    /// error is returned.
     pub(crate) fn careers_delete_account(&self) -> Result<()> {
         self.careers_product()?;
-        if let Err(e) = self.careers_call("delete-personal-account", &json!({})) {
+        let operation = self.erasure_operation_id()?;
+        let body = json!({ "operationId": operation });
+        if let Err(e) = self.erasure_call(|t| {
+            self.remote
+                .call_function(t, "delete-personal-account", &body)
+        }) {
             return match e {
                 CoreError::Rejected(c) if c == "last_owner" => Err(invalid("last_owner")),
+                CoreError::Rejected(c) if c == "delete_incomplete" => {
+                    self.sign_out()?;
+                    Err(CoreError::Rejected(c))
+                }
                 other => Err(other),
             };
         }
@@ -477,11 +482,17 @@ impl CareersCoreRef<'_> {
             .filter(|i| !i.is_empty())
             .ok_or_else(|| invalid("no_profile"))?;
         let id = uuid::Uuid::parse_str(&id).map_err(|_| invalid("no_profile"))?;
+        let base_revision = self.careers_server_revision(Kind::Profile, &id.to_string())?;
         let mut session = self.fresh_session()?;
-        if let Some(code) = self.careers_send(&mut session, |t| {
-            self.remote
-                .delete_rows(t, &format!("/rest/v1/candidate_profiles?id=eq.{id}"))
-        })? {
+        let args = json!({
+            "p_operation_id": uuid::Uuid::new_v4().to_string(),
+            "p_table": Kind::Profile.table(),
+            "p_row_id": id.to_string(),
+            "p_base_revision": base_revision,
+            "p_body": {},
+            "p_deleted": true,
+        });
+        if let Err(code) = self.careers_rpc(&mut session, "candidate_row_sync_write", &args)? {
             return Err(CoreError::Rejected(code));
         }
         self.db().conn.execute(
@@ -544,6 +555,9 @@ impl CareersCoreRef<'_> {
         row["auto_submit_consented_at"] = json!(stored.auto_submit_consented_at);
         row["auto_submit_consent_version"] = json!(version);
         row["auto_submit_consented_cap"] = json!(stored.auto_submit_consented_cap);
+        if let Some(revision) = self.careers_server_revision(Kind::AgentSettings, &user)? {
+            row["sync_revision"] = json!(revision);
+        }
         self.db().careers_put(Kind::AgentSettings, &user, &row)
     }
 
@@ -577,6 +591,9 @@ impl CareersCoreRef<'_> {
         row["auto_submit_consented_at"] = json!(now);
         row["auto_submit_consent_version"] = json!(version);
         row["auto_submit_consented_cap"] = json!(daily_cap);
+        if let Some(revision) = self.careers_server_revision(Kind::AgentSettings, &user)? {
+            row["sync_revision"] = json!(revision);
+        }
         self.db().careers_put(Kind::AgentSettings, &user, &row)?;
         #[cfg(feature = "agent")]
         self.agent_note(
@@ -611,6 +628,9 @@ impl CareersCoreRef<'_> {
         row["auto_submit_consented_at"] = Value::Null;
         row["auto_submit_consent_version"] = Value::Null;
         row["auto_submit_consented_cap"] = Value::Null;
+        if let Some(revision) = self.careers_server_revision(Kind::AgentSettings, &user)? {
+            row["sync_revision"] = json!(revision);
+        }
         self.db().careers_put(Kind::AgentSettings, &user, &row)?;
         #[cfg(feature = "agent")]
         self.agent_note(
@@ -638,7 +658,8 @@ impl CareersCoreRef<'_> {
         Ok(out)
     }
 
-    /// Skips a package still waiting, queued.
+    /// Skips a package still waiting, or closes one whose external send outcome is
+    /// uncertain, queued.
     ///
     /// # Errors
     /// `InvalidCareers` (`not_found`, `application_closed`).
@@ -648,10 +669,15 @@ impl CareersCoreRef<'_> {
             .db()
             .careers_get(Kind::AgentApplication, id)?
             .ok_or_else(|| invalid("not_found"))?;
-        if s(&body, "status") != "needs_review" {
+        let current = s(&body, "status");
+        if !matches!(current.as_str(), "needs_review" | "unconfirmed") {
             return Err(invalid("application_closed"));
         }
-        body["status"] = json!("skipped");
+        body["status"] = json!(if current == "unconfirmed" {
+            "closed"
+        } else {
+            "skipped"
+        });
         self.db().careers_put(Kind::AgentApplication, id, &body)
     }
 

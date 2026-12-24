@@ -2,7 +2,6 @@
 -- model tokens on every fresh posting. The nightly sweep is server work;
 -- a person's extra "run now" is useful, but not unbounded. One manual scan
 -- per ten minutes per account, claimed atomically before any fetch.
-begin;
 
 create table public.candidate_agent_scan_usage (
   user_id uuid primary key references auth.users(id) on delete cascade,
@@ -24,4 +23,3 @@ end $$;
 
 revoke all on function public.claim_candidate_agent_scan(uuid) from public, anon, authenticated;
 grant execute on function public.claim_candidate_agent_scan(uuid) to service_role;
-commit;

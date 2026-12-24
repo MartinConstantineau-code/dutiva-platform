@@ -1,99 +1,152 @@
 /* delete-account: the caller leaves Ops entirely, without asking anyone
    (self-serve). Their own rows go — Helm's attachments (rows and stored
-   files), messages, threads and their own memories, their memberships
-   (with them their notifications and proposals), their profile — then the
-   auth user, through the service role (the only client that may delete an
-   auth user or a membership outside 0003's functions). The organizations'
-   records stay: they are the organization's book, and `created_by` falls to
-   null.
+   files), messages, threads, proposals and their own memories, their
+   memberships (with them their notifications), their profile — with the
+   auth user in one verified `ops_erase_account` transaction. The
+   organizations' records stay: they are the organization's book, and
+   `created_by` falls to null. Exact legacy attachment keys commit in a
+   minimal cleanup receipt because storage is outside SQL.
 
    Refused with `last_owner` while the caller is the only owner of an open
    organization that still has other members (0003's rule: the last owner
    stays); they name another owner first. An organization they leave with no
-   member at all can be reached by nobody, so it is closed as an owner would
-   close it (0005): purged by the sweep 30 days later. */
+   member at all is closed in the same transaction, to be purged by the
+   sweep 30 days later. */
 
 import type { Caller } from '../_shared/auth.ts'
 import type { Deps } from '../_shared/deps.ts'
 import { fail, json } from '../_shared/http.ts'
+import {
+  finishOpsErasureCleanup,
+  removeExactStorageKeys,
+} from '../_shared/erasureCleanup.ts'
 
 type Row = Record<string, unknown>
 
-export async function deleteAccount(deps: Deps, caller: Caller): Promise<Response> {
+
+const OPERATION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+export function opsOperationIdFrom(value: unknown): string | null {
+  const id = typeof value === 'string' ? value.trim() : ''
+  return OPERATION_ID.test(id) ? id : null
+}
+
+export type OpsErasureOperation = {
+  operation_id: string
+  erased_user_id: string
+  status: 'account_deleted' | 'complete'
+}
+
+export async function readOpsErasureOperation(
+  deps: Deps,
+  operationId: string,
+): Promise<OpsErasureOperation | null> {
+  const { data, error } = await deps.admin
+    .from('ops_erasure_operations')
+    .select('operation_id,erased_user_id,status')
+    .eq('operation_id', operationId)
+    .maybeSingle()
+  if (error) throw new Error(`erasure_operation_read:${error.message}`)
+  return (data as OpsErasureOperation | null) ?? null
+}
+
+const incomplete = () =>
+  json({
+    error: 'delete_incomplete',
+    step: 'storage',
+    accountDeleted: true,
+    recovery: 'server_cleanup_scheduled',
+  }, 502)
+
+async function finishTrackedCleanup(
+  deps: Deps,
+  uid: string,
+  bucket: string,
+  keys: string[],
+  operationId: string | null,
+) {
+  return await finishOpsErasureCleanup(deps.admin, uid, bucket, keys, 0, async () => {
+    if (operationId == null) return true
+    const { error } = await deps.admin
+      .from('ops_erasure_operations')
+      .update({ status: 'complete', updated_at: new Date().toISOString() })
+      .eq('operation_id', operationId)
+    return error == null
+  })
+}
+
+export async function resumeOpsErasure(
+  deps: Deps,
+  operation: OpsErasureOperation,
+): Promise<Response> {
+  const uid = operation.erased_user_id
+  const { data: receipt, error } = await deps.admin
+    .from('ops_erasure_cleanups')
+    .select('bucket,storage_keys')
+    .eq('erased_user_id', uid)
+    .maybeSingle()
+  if (error) return incomplete()
+  const bucket = String((receipt as Row | null)?.bucket ?? deps.env('OPS_ATTACHMENTS_BUCKET') ?? 'helm-chat-attachments')
+  const keys = Array.isArray((receipt as Row | null)?.storage_keys)
+    ? ((receipt as Row).storage_keys as unknown[]).map(String)
+    : []
+  const done = await finishTrackedCleanup(deps, uid, bucket, keys, operation.operation_id)
+  return done.ok ? json({ deleted: true, replayed: true, closing_org_ids: [] }) : incomplete()
+}
+
+export async function deleteAccount(deps: Deps, caller: Caller, operationId: string | null): Promise<Response> {
   const admin = deps.admin
   const uid = caller.userId
-  const { data: mine, error } = await admin.from('organization_members').select(
-    'id, organization_id, role',
-  ).eq('user_id', uid)
-  if (error) return fail('read_failed', 500)
-  const memberships = (mine ?? []) as Row[]
-  const blocked: string[] = []
-  const emptied: string[] = []
-  for (const a of memberships) {
-    const org = String(a.organization_id)
-    const [{ data: team }, { data: o }] = await Promise.all([
-      admin.from('organization_members').select('user_id, role').eq('organization_id', org),
-      admin.from('organizations').select('closing_requested_at').eq('id', org).maybeSingle(),
-    ])
-    const others = ((team ?? []) as Row[]).filter((t) => t.user_id !== uid)
-    const closing = (o as Row | null)?.closing_requested_at != null
-    if (others.length === 0) {
-      if (!closing) emptied.push(org)
-      continue
-    }
-    if (a.role === 'owner' && !closing && !others.some((t) => t.role === 'owner')) blocked.push(org)
-  }
-  if (blocked.length > 0) return fail('last_owner', 409, { org_ids: blocked })
+  const bucket = deps.env('OPS_ATTACHMENTS_BUCKET') ?? 'helm-chat-attachments'
 
-  // The service role reads the account being erased: the caller token may
-  // expire between authentication and this point, and erasure must not
-  // silently leave an invitation's address behind.
-  const { data: authUser, error: authUserError } = await admin.auth.admin.getUserById(uid)
-  if (authUserError) return fail('read_failed', 500, { table: 'auth.users' })
-  const email = String(authUser?.user?.email ?? '').trim().toLowerCase()
-  if (email) {
-    // An invitation carries the account's address whether or not it was
-    // claimed. Erasure cannot leave that address behind in an organization's
-    // door log; the membership and authored organization records are already
-    // governed by their own retention rules.
-    const { error: inviteError } = await admin.from('org_invites').delete().eq('email', email)
-    if (inviteError) return fail('delete_failed', 500, { table: 'org_invites' })
-  }
-
-  const memberIds = memberships.map((a) => String(a.id))
+  // Storage cannot join the SQL transaction. Remove the currently mapped
+  // bytes first; the RPC captures the complete exact-key set again after its
+  // table locks, so a row committed during the race is still erased.
+  const { data: mine, error: memberError } = await admin
+    .from('organization_members')
+    .select('id')
+    .eq('user_id', uid)
+  if (memberError) return fail('read_failed', 500, { table: 'organization_members' })
+  const memberIds = ((mine ?? []) as Row[]).map((m) => String(m.id))
   if (memberIds.length > 0) {
-    const { data: files } = await admin.from('helm_chat_attachments').select('storage_path').in(
-      'member_id',
-      memberIds,
-    )
-    const keys = ((files ?? []) as Row[]).map((f) => String(f.storage_path ?? '')).filter((k) =>
-      k !== ''
-    )
-    if (keys.length > 0) {
-      try {
-        await admin.storage.from(deps.env('OPS_ATTACHMENTS_BUCKET') ?? 'helm-chat-attachments')
-          .remove(keys)
-      } catch { /* best-effort; the rows go regardless */ }
-    }
-    for (
-      const table of ['helm_chat_attachments', 'helm_messages', 'helm_threads', 'helm_memories']
-    ) {
-      const { error: e } = await admin.from(table).delete().in('member_id', memberIds)
-      if (e) return fail('delete_failed', 500, { table })
-    }
+    const { data: files, error: filesError } = await admin
+      .from('helm_chat_attachments')
+      .select('storage_path')
+      .in('member_id', memberIds)
+    if (filesError) return fail('read_failed', 500, { table: 'helm_chat_attachments' })
+    const firstKeys = ((files ?? []) as Row[])
+      .map((f) => String(f.storage_path ?? ''))
+      .filter((k) => k !== '')
+    const firstPass = await removeExactStorageKeys(admin, bucket, firstKeys)
+    if (!firstPass.ok) return fail('delete_failed', 500, { table: 'storage.objects' })
   }
-  const { error: me } = await admin.from('organization_members').delete().eq('user_id', uid)
-  if (me) return fail('delete_failed', 500, { table: 'organization_members' })
-  const after = new Date(deps.now().getTime() + 30 * 86_400_000).toISOString()
-  for (const org of emptied) {
-    await admin.from('organizations').update({
-      closing_requested_at: deps.now().toISOString(),
-      closing_requested_by: null,
-      purge_after: after,
-    }).eq('id', org).is('closing_requested_at', null)
+
+  // Ownership admission, organization closure, member rows and the auth
+  // identity are one database transaction. Its exact keys are authoritative
+  // for the post-commit storage pass.
+  const { data: erased, error: eraseError } = await admin.rpc('ops_erase_account', {
+    p_user: uid,
+    p_email: null,
+    p_operation_id: operationId,
+  })
+  if (eraseError) return fail('delete_failed', 500, { table: 'database' })
+  const body = (erased ?? {}) as Row
+  if (body.error === 'last_owner') {
+    return fail('last_owner', 409, { org_ids: body.org_ids ?? [] })
   }
-  await admin.from('profiles').delete().eq('id', uid)
-  const { error: authError } = await admin.auth.admin.deleteUser(uid)
-  if (authError) return fail('delete_failed', 500, { table: 'auth.users' })
-  return json({ deleted: true, closing_org_ids: emptied })
+  if (body.error === 'not_found' && operationId != null) {
+    const operation = await readOpsErasureOperation(deps, operationId)
+    if (operation) return await resumeOpsErasure(deps, operation)
+  }
+  if (body.ok !== true) return fail('delete_failed', 500, { table: 'database' })
+
+  const keys = Array.isArray(body.storage_keys) ? body.storage_keys.map(String) : []
+  const secondPass = await finishTrackedCleanup(
+    deps,
+    uid,
+    String(body.bucket ?? bucket),
+    keys,
+    operationId,
+  )
+  if (!secondPass.ok) return incomplete()
+  return json({ deleted: true, closing_org_ids: body.closing_org_ids ?? [] })
 }

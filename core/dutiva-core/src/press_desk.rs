@@ -27,8 +27,8 @@ use uuid::Uuid;
 use crate::api::now_rfc3339;
 use crate::error::Result;
 use crate::press::{
-    Kind, PressCoreRef, PressMention, PressOutlet, PressSyncState, day, invalid, one_of, required,
-    text,
+    Kind, PressCoreRef, PressMention, PressOutlet, PressSyncState, day, invalid, is_deleted,
+    one_of, required, text,
 };
 
 pub use dutiva_types::press::{PressDeskRun, PressReport, PressReportOutlet, PressSuggestion};
@@ -342,11 +342,29 @@ impl PressCoreRef<'_> {
     /// # Errors
     /// A store failure.
     pub(crate) fn press_list_members(&self, list_id: &str) -> Result<Vec<PressListMember>> {
-        Ok(self
+        let m = self.press_active()?;
+        let list_visible = self
+            .db()
+            .press_record(Kind::List, &m.organization_id, list_id)?
+            .is_some_and(|v| !is_deleted(&v));
+        if !list_visible {
+            return Ok(vec![]);
+        }
+        let mut out = Vec::new();
+        for member in self
             .press_list(Kind::ListMember, |m: &mut PressListMember, s| m.sync = s)?
             .into_iter()
             .filter(|m| m.list_id == list_id)
-            .collect())
+        {
+            let contact_visible = self
+                .db()
+                .press_record(Kind::Contact, &m.organization_id, &member.contact_id)?
+                .is_some_and(|v| !is_deleted(&v));
+            if contact_visible {
+                out.push(member);
+            }
+        }
+        Ok(out)
     }
 
     /// Puts a contact on a list, once (offline, queued).
@@ -736,12 +754,10 @@ impl PressCoreRef<'_> {
                 Kind::Pitch
             }
             "mention" => Kind::Mention,
-            "list" => {
-                for m in self.press_list_members(id)? {
-                    self.press_delete(Kind::ListMember, &m.id)?;
-                }
-                Kind::List
-            }
+            // The server cascades a list delete to its members in the same
+            // transaction. Queueing independent member deletes would let them
+            // commit even when the list delete itself conflicts.
+            "list" => Kind::List,
             "list_member" => Kind::ListMember,
             "keyword" => Kind::Keyword,
             "geo_prompt" => Kind::GeoPrompt,

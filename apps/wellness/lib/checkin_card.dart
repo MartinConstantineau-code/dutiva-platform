@@ -56,6 +56,7 @@ import 'mira.dart';
 import 'pause_screen.dart';
 import 'sections.dart';
 import 'settings.dart';
+import 'sync_state_line.dart';
 import 'vault.dart';
 import 'visibility.dart';
 import 'voice.dart';
@@ -395,7 +396,7 @@ class _CheckinCardState extends State<CheckinCard> with AutomaticKeepAliveClient
     super.build(context);
     final t = WellnessTokens.of(context);
     final text = Theme.of(context).textTheme;
-    final refused = widget.vault.today?.refused != null && !_edited;
+    final refused = widget.vault.today?.refused != null;
     final label = _saving
         ? WellnessToday.saving
         : widget.vault.today == null
@@ -614,7 +615,7 @@ class _CheckinCardState extends State<CheckinCard> with AutomaticKeepAliveClient
                 label: Text(context.t(WellnessArrival.slowMinute)),
               ),
             ),
-        ] else if (_ack == _Ack.failed || refused)
+        ] else if (_ack == _Ack.failed)
           Padding(
             padding: const EdgeInsets.only(top: WellnessSpace.md),
             child: Semantics(
@@ -623,6 +624,18 @@ class _CheckinCardState extends State<CheckinCard> with AutomaticKeepAliveClient
                 context.t(WellnessToday.saveFailed),
                 style: TextStyle(color: t.text2, height: 1.55),
               ),
+            ),
+          ),
+        if (refused)
+          Padding(
+            padding: const EdgeInsets.only(top: WellnessSpace.md),
+            child: SyncStateLine(
+              stateKey: const ValueKey('checkin-content-sync'),
+              pendingSync: false,
+              syncError: widget.vault.today?.refused,
+              pendingMessage: WellnessToday.syncPending,
+              conflictMessage: WellnessToday.checkinSyncConflict,
+              refusedMessage: WellnessToday.checkinSyncRefused,
             ),
           ),
       ],
@@ -690,6 +703,18 @@ class _DayMode extends StatelessWidget {
                 ),
             ],
           ),
+          if (vault.today?.modeRefused != null)
+            Padding(
+              padding: const EdgeInsets.only(top: WellnessSpace.md),
+              child: SyncStateLine(
+                stateKey: const ValueKey('checkin-mode-sync'),
+                pendingSync: false,
+                syncError: vault.today?.modeRefused,
+                pendingMessage: WellnessToday.syncPending,
+                conflictMessage: WellnessToday.dayModeSyncConflict,
+                refusedMessage: WellnessToday.dayModeSyncRefused,
+              ),
+            ),
           if (notes.isNotEmpty)
             Container(
               key: const ValueKey('mode-notes'),

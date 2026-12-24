@@ -10,6 +10,9 @@ import {
   openRemoteZip,
   parseCentralDirectory,
   readZipEntry,
+  ZIP_CENTRAL_DIRECTORY_LIMIT,
+  ZIP_ENTRY_COMPRESSED_LIMIT,
+  ZIP_ENTRY_INFLATED_LIMIT,
   type RangeFetcher,
 } from './zipRange'
 
@@ -175,5 +178,57 @@ describe('readZipEntry', () => {
     const { fetcher } = rangeFetcherFor(zip)
     const dir = await openRemoteZip(fetcher, zip.length)
     await expect(readZipEntry(fetcher, dir, 'nope.txt')).rejects.toThrow(/not in directory/)
+  })
+
+
+  it('refuses directory metadata beyond the compressed or inflated entry ceilings', async () => {
+    const entry = {
+      name: 'too-big.xml',
+      method: 8,
+      compressedSize: ZIP_ENTRY_COMPRESSED_LIMIT + 1,
+      uncompressedSize: 1,
+      localHeaderOffset: 0,
+    }
+    const dir = { entries: new Map([['too-big.xml', entry]]) }
+    const never: RangeFetcher = () => Promise.reject(new Error('must not fetch'))
+    await expect(readZipEntry(never, dir, 'too-big.xml')).rejects.toThrow(/compressed entry/)
+    entry.compressedSize = 1
+    entry.uncompressedSize = ZIP_ENTRY_INFLATED_LIMIT + 1
+    await expect(readZipEntry(never, dir, 'too-big.xml')).rejects.toThrow(/inflated entry/)
+  })
+
+  it('refuses an inflated entry even when directory metadata lies about its size', async () => {
+    const zip = buildZip([{ name: 'act.xml', data: 'x'.repeat(ZIP_ENTRY_INFLATED_LIMIT + 1) }])
+    /* Patch only the central directory's uncompressed-size field small. The
+       streaming inflater remains the real boundary when metadata lies. */
+    const text = new TextEncoder().encode('act.xml')
+    let central = -1
+    for (let i = 0; i < zip.length - 4; i++) {
+      if (zip[i] === 0x50 && zip[i + 1] === 0x4b && zip[i + 2] === 0x01 && zip[i + 3] === 0x02) {
+        central = i
+      }
+    }
+    expect(central).toBeGreaterThan(0)
+    zip[central + 24] = 1
+    zip[central + 25] = 0
+    zip[central + 26] = 0
+    zip[central + 27] = 0
+    expect(text.length).toBe(7)
+    const { fetcher } = rangeFetcherFor(zip)
+    const dir = await openRemoteZip(fetcher, zip.length)
+    await expect(readZipEntry(fetcher, dir, 'act.xml')).rejects.toThrow(/inflated entry/)
+  })
+
+  it('refuses an over-ceiling central directory before fetching it', async () => {
+    const tail = new Uint8Array(65536)
+    const at = tail.length - 22
+    tail.set([0x50, 0x4b, 0x05, 0x06], at)
+    const cdSize = ZIP_CENTRAL_DIRECTORY_LIMIT + 1
+    tail[at + 12] = cdSize & 0xff
+    tail[at + 13] = (cdSize >> 8) & 0xff
+    tail[at + 14] = (cdSize >> 16) & 0xff
+    tail[at + 15] = (cdSize >> 24) & 0xff
+    const fetcher: RangeFetcher = () => Promise.resolve(tail)
+    await expect(openRemoteZip(fetcher, cdSize + 100)).rejects.toThrow(/central directory/)
   })
 })

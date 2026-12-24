@@ -108,16 +108,17 @@ test('own transport network lifecycle (Node adapter, not browser)', async t => {
       assert.equal(r.reason, 3);
       await waitFor(() => has('/body-limit','aborted'), 'body abort');
     });
-    await t.test('stream progress, exact and kind cancellation, unrelated request completion', async () => {
-      const first = start('/exact-cancel', {kind:'chat'});
-      const unaffected = start('/unaffected', {kind:'speech'});
+    await t.test('stream progress, exact request cancellation, exact-token cancellation, unrelated same-kind completion', async () => {
+      const first = start('/exact-cancel', {kind:'chat', cancelToken:'token-first'});
+      const unaffected = start('/unaffected', {kind:'chat', cancelToken:'token-unaffected'});
       await waitFor(() => bytes(first) > 0 && bytes(unaffected) > 0, 'stream progress');
       assert.equal(state(first), 2); assert.equal(state(unaffected), 2);
       worker.postMessage({cancel:first.id});
       assert.equal((await result(first)).failed, 1);
-      const third = start('/broadcast-chat', {kind:'chat'});
+      const third = start('/broadcast-chat', {kind:'chat', cancelToken:'token-third'});
       await waitFor(() => bytes(third) > 0, 'broadcast stream progress');
       channel.postMessage('chat');
+      channel.postMessage('cancel:token-third');
       assert.equal((await result(third)).failed, 1);
       assert.equal((await result(unaffected)).failed, 0);
       assert.equal(bytes(unaffected), 100*16384);
@@ -130,8 +131,9 @@ test('own transport network lifecycle (Node adapter, not browser)', async t => {
         {headerLimit: 32769}, {headerLimit: 128.5, bufferSize: 4194433},
         {limit: 16777217, bufferSize: 65536}, {limit: 0},
         {outSize: 1}, {bufferSize: 4194304}, {out: new ArrayBuffer(4194304)},
-        {requestLimit: 0}, {requestLimit: 16777217}, {requestLimit: NaN},
-        {body: 'not-a-byte-array'},
+        {requestLimit: 0}, {requestLimit: 64*1024*1024+1}, {requestLimit: NaN},
+        {body: 'not-a-byte-array'}, {cancelToken: 'bad token'}, {cancelToken: ''},
+        {cancelToken: 42},
       ];
       for (const [index, extra] of invalid.entries()) {
         const path = '/invalid-' + index;
@@ -140,13 +142,23 @@ test('own transport network lifecycle (Node adapter, not browser)', async t => {
         assert.ok(!events.has(path), path + ' reached network');
       }
     });
+    await t.test('a token cancelled before its request starts never reaches the network', async () => {
+      channel.postMessage('cancel:token-early');
+      await sleep(20);
+      const early = start('/early-cancelled', {kind:'chat', cancelToken:'token-early'});
+      assert.equal((await result(early)).reason, 1);
+      assert.ok(!events.has('/early-cancelled'));
+    });
     await t.test('duplicate active identity cannot replace cancellation ownership', async () => {
-      const first = start('/duplicate-original', {kind:'chat'});
+      const first = start('/duplicate-original', {kind:'chat', cancelToken:'token-duplicate'});
       await waitFor(() => bytes(first) > 0, 'original stream');
       const duplicate = start('/duplicate-forbidden', {requestId:first.id, kind:'speech'});
       assert.equal((await result(duplicate)).reason, 1);
       assert.ok(!events.has('/duplicate-forbidden'));
-      worker.postMessage({cancel:first.id});
+      const duplicateToken = start('/duplicate-token-forbidden', {kind:'chat', cancelToken:'token-duplicate'});
+      assert.equal((await result(duplicateToken)).reason, 1);
+      assert.ok(!events.has('/duplicate-token-forbidden'));
+      channel.postMessage('cancel:token-duplicate');
       assert.equal((await result(first)).failed, 1);
       await waitFor(() => has('/duplicate-original','aborted'), 'original abort');
     });

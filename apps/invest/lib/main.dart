@@ -7,8 +7,6 @@ import 'package:dutiva_notice/background.dart' show initBackgroundLook;
 
 import 'background_sync.dart';
 
-import 'dart:math';
-
 import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_device_ai/dutiva_device_ai.dart'
@@ -19,16 +17,23 @@ import 'package:dutiva_design/frame.dart' show FocusRingLayer, keepSemanticsOn;
 import 'package:dutiva_design/places.dart';
 import 'package:dutiva_design/wheel_glide.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:dutiva_vault/dutiva_vault.dart';
 import 'package:dutiva_web/browser_bar.dart';
-import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere, resetWebVault, takeOverVault;
+import 'package:dutiva_web/web_vault.dart'
+    show
+        VaultOpenElsewhere,
+        VaultRecoveryButton,
+        VaultSaveWarning,
+        WebVaultOpenFailure,
+        WebVaultUnsupportedFailure,
+        resetWebVault,
+        takeOverVault;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'adaptive.dart';
 import 'book.dart';
 import 'core_port.dart';
 import 'failures.dart';
@@ -51,6 +56,12 @@ const _keyName = 'dutiva.invest.db_key.v1';
 /// accounts in memory, no server, nothing synced. For demos and device
 /// checks; the build says so on screen.
 const _preview = bool.fromEnvironment('DUTIVA_PREVIEW');
+
+/// Fixed local time for browser-engine evidence in a deliberate debug preview
+/// build (`--dart-define=DUTIVA_PREVIEW_NOW=2027-01-15T12:00:00`). It is empty
+/// in normal demos and every production-shaped build; the preview-only branch
+/// below is the only reader.
+const _previewNow = String.fromEnvironment('DUTIVA_PREVIEW_NOW');
 
 /// An address that serves Gemma's files instead of Hugging Face
 /// (ADR-0015); empty: Hugging Face.
@@ -129,22 +140,29 @@ Future<void> main() async {
     beforeReload: () => prefs.setLock(false),
   );
   final bootReady = protectedBrowserVault && prefs.lock ? Completer<void>() : null;
+  Future<Book> startBoot() => bootReady == null ? boot() : bootReady.future.then((_) => boot());
   GlideBinding.appReducedMotion = () => prefs.access.reduceMotion;
+  final links = deviceLinks();
   runApp(
-    InvestApp(
-      boot: bootReady == null ? boot() : bootReady.future.then((_) => boot()),
-      prefs: prefs,
-      links: deviceLinks(),
-      unlock: protectedBrowserVault ? (_) => unlockWithVaultPasskey() : deviceUnlock,
-      unlockBeforeBoot: bootReady == null
-          ? null
-          : () async {
-              if (!await unlockWithVaultPasskey(opening: true)) return false;
-              bootReady.complete();
-              return true;
-            },
-      resetDeviceCopy: bootReady == null ? null : reset,
-      resetLockedDeviceCopy: bootReady == null ? null : () => reset(requireClosed: true),
+    DeviceVaultRecoveryScope<Book>(
+      boot: startBoot,
+      quarantine: () async => quarantineNativeVault(await deviceVaultPath('invest.db')),
+      builder: (boot, resetNativeDeviceCopy) => InvestApp(
+        boot: boot,
+        prefs: prefs,
+        links: links,
+        unlock: protectedBrowserVault ? (_) => unlockWithVaultPasskey() : deviceUnlock,
+        unlockBeforeBoot: bootReady == null
+            ? null
+            : () async {
+                if (!await unlockWithVaultPasskey(opening: true)) return false;
+                bootReady.complete();
+                return true;
+              },
+        resetDeviceCopy: bootReady == null ? null : reset,
+        resetLockedDeviceCopy: bootReady == null ? null : () => reset(requireClosed: true),
+        resetNativeDeviceCopy: kIsWeb ? null : resetNativeDeviceCopy,
+      ),
     ),
   );
 }
@@ -175,9 +193,11 @@ void _installMemoryEmbeddings() {
 /// libsecret); losing it means a fresh sync, never lost server data.
 Future<Book> _boot(String? link, {required bool preserveDeviceCopy}) async {
   if (_preview) {
+    final fixedNow = _previewNow.isEmpty ? null : DateTime.parse(_previewNow);
     final book = Book(
       RustCore(await InvestCore.preview()),
       preview: true,
+      clock: fixedNow == null ? null : () => fixedNow,
       deviceAi: const PlatformDeviceAi(),
     );
     await book.load();
@@ -216,16 +236,7 @@ Future<Book> _boot(String? link, {required bool preserveDeviceCopy}) async {
     await book.load();
     return book;
   }
-  const storage = FlutterSecureStorage();
-  var hex = await storage.read(key: _keyName);
-  if (hex == null || hex.length != 64) {
-    final rng = Random.secure();
-    hex = List.generate(32, (_) => rng.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
-    await storage.write(key: _keyName, value: hex);
-  }
-  final key = Uint8List.fromList(
-    List.generate(32, (i) => int.parse(hex!.substring(i * 2, i * 2 + 2), radix: 16)),
-  );
+  final key = await nativeVaultKey(keyName: _keyName);
   final dir = await getApplicationSupportDirectory();
   final core = await InvestCore.openInvest(
     dbPath: '${dir.path}/invest.db',
@@ -252,6 +263,7 @@ class InvestApp extends StatefulWidget {
     this.places,
     this.resetDeviceCopy,
     this.resetLockedDeviceCopy,
+    this.resetNativeDeviceCopy,
     this.unlockBeforeBoot,
   });
 
@@ -271,6 +283,10 @@ class InvestApp extends StatefulWidget {
 
   /// Recovery before boot, while another tab may still own the vault.
   final Future<void> Function()? resetLockedDeviceCopy;
+
+  /// Complete confirmed recovery for this device's unreadable encrypted copy.
+  /// Null in the browser and in tests that do not exercise native recovery.
+  final Future<void> Function()? resetNativeDeviceCopy;
 
   /// The browser vault needs a passkey before its core can open.
   final Future<bool> Function()? unlockBeforeBoot;
@@ -336,7 +352,9 @@ class _InvestAppState extends State<InvestApp> {
           child: AnnotatedRegion<SystemUiOverlayStyle>(
             value: systemBarsFor(Theme.of(context).brightness),
             // On a computer the key in focus shows a ring.
-            child: HighContrastTheme(child: FocusRingLayer(child: child!)),
+            child: HighContrastTheme(
+              child: FocusRingLayer(child: VaultSaveWarning(child: child!)),
+            ),
           ),
         ),
       ),
@@ -364,10 +382,24 @@ class _InvestAppState extends State<InvestApp> {
         if (snap.hasError) {
           // The failure's type and message only: never keys or book data.
           debugPrint('invest: startup failed: ${snap.error.runtimeType}: ${snap.error}');
+          final recoveryVault = switch (snap.error) {
+            WebVaultOpenFailure(:final vaultName) => vaultName,
+            _ => null,
+          };
+          final recovery = switch (snap.error) {
+            WebVaultOpenFailure(:final vaultName) =>
+              widget.resetDeviceCopy ?? () => resetWebVault(vaultName),
+            _ => null,
+          };
+          final nativeRecovery = switch (snap.error) {
+            Failure(kind: FailureKind.storeLocked) => widget.resetNativeDeviceCopy,
+            _ => null,
+          };
           return _BootError(
             error: snap.error!,
-            resetDeviceCopy:
-                widget.resetDeviceCopy ?? (kIsWeb ? () => resetWebVault(webVaultName) : null),
+            resetDeviceCopy: recovery,
+            resetNativeDeviceCopy: nativeRecovery,
+            vaultName: recovery == null ? null : recoveryVault ?? webVaultName,
           );
         }
         if (!snap.hasData) return const _Opening();
@@ -520,7 +552,11 @@ class _VaultUnlockState extends State<_VaultUnlock> {
               child: Text(context.t(S.unlock)),
             ),
             if (!_asking && widget.resetDeviceCopy != null)
-              _ResetDeviceCopyButton(reset: widget.resetDeviceCopy!),
+              VaultRecoveryButton(
+                vaultName: webVaultName,
+                primary: false,
+                reset: (_) => widget.resetDeviceCopy!(),
+              ),
           ],
         ),
       ),
@@ -569,15 +605,27 @@ class _OpeningState extends State<_Opening> {
 }
 
 class _BootError extends StatelessWidget {
-  const _BootError({required this.error, this.resetDeviceCopy});
+  const _BootError({
+    required this.error,
+    this.resetDeviceCopy,
+    this.resetNativeDeviceCopy,
+    this.vaultName,
+  });
   final Object error;
   final Future<void> Function()? resetDeviceCopy;
+  final Future<void> Function()? resetNativeDeviceCopy;
+  final String? vaultName;
 
   @override
   Widget build(BuildContext context) {
     final msg = switch (error) {
       _NotConfigured() => S.errConfig,
       VaultOpenElsewhere() => S.errOpenElsewhere,
+      WebVaultUnsupportedFailure() => FrameText.browserCopyUnsupported,
+      WebVaultOpenFailure() => FrameText.browserCopyNotOpened,
+      NativeKeyStoreFailure() => FrameText.keyStoreNotUsed,
+      Failure(kind: FailureKind.storeLocked) when resetNativeDeviceCopy != null =>
+        FrameText.deviceCopyNotOpened,
       Failure f => failureMessage(f),
       _ => S.errStore,
     };
@@ -598,52 +646,20 @@ class _BootError extends StatelessWidget {
                 ),
               ],
               if (resetDeviceCopy != null &&
+                  vaultName != null &&
                   error is! _NotConfigured &&
                   error is! VaultOpenElsewhere) ...[
                 const SizedBox(height: Space.lg),
-                _ResetDeviceCopyButton(reset: resetDeviceCopy!, primary: true),
+                VaultRecoveryButton(vaultName: vaultName!, reset: (_) => resetDeviceCopy!()),
+              ],
+              if (resetNativeDeviceCopy != null) ...[
+                const SizedBox(height: Space.lg),
+                DeviceVaultRecoveryButton(reset: resetNativeDeviceCopy!),
               ],
             ],
           ),
         ),
       ),
     );
-  }
-}
-
-class _ResetDeviceCopyButton extends StatelessWidget {
-  const _ResetDeviceCopyButton({required this.reset, this.primary = false});
-
-  final Future<void> Function() reset;
-  final bool primary;
-
-  @override
-  Widget build(BuildContext context) {
-    const key = ValueKey('start-fresh');
-    final label = Text(context.t(S.startFresh));
-    Future<void> ask() async {
-      final ok = await confirm(
-        context,
-        title: context.t(S.startFresh),
-        body: context.t(S.startFreshBody),
-        confirmLabel: context.t(S.startFresh),
-        cancelLabel: context.t(S.cancel),
-        destructive: true,
-      );
-      if (!context.mounted || !ok) return;
-      Feel.warning();
-      try {
-        await reset();
-      } on VaultOpenElsewhere {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(context.t(S.errOpenElsewhere))));
-        }
-      }
-    }
-
-    return primary
-        ? FilledButton(key: key, onPressed: ask, child: label)
-        : TextButton(key: key, onPressed: ask, child: label);
   }
 }

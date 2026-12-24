@@ -431,12 +431,12 @@ pub struct MiraSource {
     pub source_url: Option<String>,
 }
 
-/// A page of the conversation, oldest first.
+/// A page of the conversation, oldest first; older with `before` (`created_at|id`, or a legacy bare timestamp).
 #[uniffi::remote(Record)]
 pub struct MiraPage {
     /// The messages, oldest first.
     pub messages: Vec<MiraMessage>,
-    /// Earlier messages exist: ask again with `before` = the first one's time.
+    /// Earlier messages exist: ask again with `before` = the first one's `created_at|id`.
     pub has_more: bool,
 }
 
@@ -486,6 +486,8 @@ pub struct GuideLine {
     pub still_true_due: bool,
     /// Saved here; the server does not have this version yet.
     pub pending_sync: bool,
+    /// The server's durable refusal code for this version, when one exists.
+    pub sync_error: Option<String>,
     /// What it points at: `practice`, `exercise`, `path`, `read`, `habit`
     /// or `record`, with [`GuideLine::link_ref`].
     pub link_type: Option<String>,
@@ -693,7 +695,7 @@ pub struct NoteThreadView {
     pub blocked: bool,
     /// The notes, oldest first.
     pub messages: Vec<NoteMessage>,
-    /// Older notes exist (ask with `before` = the first one's time).
+    /// Older notes exist (ask with `before` = the first one's `created_at|id`).
     pub has_more: bool,
 }
 
@@ -721,6 +723,14 @@ pub struct Habit {
     pub done: bool,
     /// Saved here; the server does not have this version yet.
     pub pending_sync: bool,
+    /// The habit row itself is waiting here.
+    pub habit_pending_sync: bool,
+    /// The habit row's durable refusal transport code, when one exists.
+    pub habit_sync_error: Option<String>,
+    /// This day's tick row is waiting here.
+    pub tick_pending_sync: bool,
+    /// The tick row's durable refusal transport code, when one exists.
+    pub tick_sync_error: Option<String>,
 }
 
 /// One day of the week strip.
@@ -765,6 +775,8 @@ pub struct JournalEntry {
     pub created_at: String,
     /// Saved here; the server does not have this version yet.
     pub pending_sync: bool,
+    /// The server's durable refusal code for this version, when one exists.
+    pub sync_error: Option<String>,
 }
 
 /// One item on the record.
@@ -786,6 +798,8 @@ pub struct RecordItem {
     pub created_at: String,
     /// Saved here; the server does not have this version yet.
     pub pending_sync: bool,
+    /// The server's durable refusal code for this version, when one exists.
+    pub sync_error: Option<String>,
 }
 
 /// A milestone the member marked in Story.
@@ -1656,8 +1670,11 @@ pub struct Checkin {
     pub day_mode: Option<String>,
     /// Saved here; the server does not have this version yet.
     pub pending_sync: bool,
-    /// The server refused this version, with its code; saving again retries.
+    /// The server refused this content version, with its code; saving again retries.
     pub refused: Option<String>,
+    /// The server refused the day-mode version, with its code. Transport state,
+    /// never member-facing copy.
+    pub mode_refused: Option<String>,
 }
 
 #[cfg(feature = "wellness")]
@@ -1672,6 +1689,7 @@ fn checkin(c: dutiva_core::CheckinView) -> Checkin {
         day_mode: c.day_mode,
         pending_sync: c.pending_sync,
         refused: c.refused,
+        mode_refused: c.mode_refused,
     }
 }
 
@@ -2804,6 +2822,9 @@ pub struct CharterDraft {
     pub id: String,
     pub body: String,
     pub unsent: bool,
+    /// The unsent copy can no longer be compare-written from the server's
+    /// current draft state.
+    pub conflicted: bool,
     pub currency: String,
     pub findings: Vec<CharterFinding>,
     pub ready: bool,
@@ -2939,6 +2960,7 @@ fn draft_charter_draft(v: dutiva_core::CharterDraftView) -> CharterDraft {
         id: v.id,
         body: v.body,
         unsent: v.unsent,
+        conflicted: v.conflicted,
         currency: v.currency,
         findings: v.findings.into_iter().map(draft_charter_finding).collect(),
         ready: v.ready,
@@ -3697,6 +3719,26 @@ pub struct VoiceCaps {
     pub tts: bool,
 }
 
+/// A server-issued one-use authorization for generated speech. It carries
+/// no text or audio.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct VoicePermit {
+    pub permit_id: String,
+    pub route: String,
+    pub voice: String,
+    pub lang: String,
+    pub expires_in_seconds: u32,
+}
+
+/// Receives generated speech wire bytes as they stream. Return false to
+/// stop reading.
+#[cfg(feature = "wellness")]
+#[uniffi::export(with_foreign)]
+pub trait SpeechChunkListener: Send + Sync {
+    /// One chunk; false stops the stream.
+    fn on_chunk(&self, chunk: Vec<u8>) -> bool;
+}
+
 /// What the app must do next in a voice call. `action` is one of
 /// `open_mic`, `stop_mic`, `cancel_mic` (with `id`, the ear session),
 /// `arm_silence` (`id` the timer, `ms`), `send` (`id` the turn, `text`),
@@ -3799,6 +3841,15 @@ impl VoiceCall {
         Arc::new(Self(std::sync::Mutex::new(dutiva_core::call::Call::new())))
     }
 
+    /// Holds generated reply speech until the reply's final `done` (exact
+    /// server speech's permit boundary).
+    pub fn set_buffer_replies(&self, on: bool) {
+        self.0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .set_buffer_replies(on);
+    }
+
     /// The member started the call.
     pub fn start(&self) -> Vec<CallAction> {
         self.run(dutiva_core::call::CallEvent::Start)
@@ -3839,6 +3890,14 @@ impl VoiceCall {
     /// the server marked it part of a safety reply.
     pub fn reply_delta(&self, turn: u32, text: String, safety: bool) -> Vec<CallAction> {
         self.run(dutiva_core::call::CallEvent::ReplyDelta { turn, text, safety })
+    }
+    /// What streamed of her reply so far is discarded.
+    pub fn reply_restart(&self, turn: u32) -> Vec<CallAction> {
+        self.run(dutiva_core::call::CallEvent::ReplyRestart { turn })
+    }
+    /// Her reply is this whole text instead.
+    pub fn reply_replace(&self, turn: u32, text: String, safety: bool) -> Vec<CallAction> {
+        self.run(dutiva_core::call::CallEvent::ReplyReplace { turn, text, safety })
     }
     /// Her reply is complete, or failed.
     pub fn reply_done(&self, turn: u32, ok: bool) -> Vec<CallAction> {
@@ -8554,6 +8613,206 @@ fn sentinel_membership_out(x: dutiva_core::sentinel::SentinelMembership) -> Sent
     }
 }
 
+/// Managed enrollment and invitation authority for one asset. Database
+/// authority state only: never device, network or execution proof.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SentinelManagedEnrollmentStatus {
+    /// Whether this asset may enroll now.
+    pub enrollable: bool,
+    /// Whether terminal database-authority offboarding has been recorded.
+    pub offboarded: bool,
+    /// `none`, `active`, `expired` or `revoked`.
+    pub enrollment_state: String,
+    /// The active enrollment withdrawal identifier, when one may be withdrawn.
+    pub enrollment_id: Option<String>,
+    /// The active enrollment expiry (RFC 3339), when active.
+    pub enrollment_expires_at: Option<String>,
+    /// `none`, `outstanding`, `expired`, `withdrawn` or `consumed`.
+    pub invitation_state: String,
+    /// The outstanding invitation cancellation identifier, when one may be cancelled.
+    pub invitation_id: Option<String>,
+    /// The outstanding invitation expiry (RFC 3339), when outstanding.
+    pub invitation_expires_at: Option<String>,
+}
+
+#[cfg(feature = "sentinel")]
+fn sentinel_managed_status_out(
+    x: dutiva_core::sentinel::SentinelManagedEnrollmentStatus,
+) -> SentinelManagedEnrollmentStatus {
+    SentinelManagedEnrollmentStatus {
+        enrollable: x.enrollable,
+        offboarded: x.offboarded,
+        enrollment_state: x.enrollment_state,
+        enrollment_id: x.enrollment_id,
+        enrollment_expires_at: x.enrollment_expires_at,
+        invitation_state: x.invitation_state,
+        invitation_id: x.invitation_id,
+        invitation_expires_at: x.invitation_expires_at,
+    }
+}
+
+/// The organization's emergency managed-execution pause state. Database
+/// authority state only: never device stop, rollback, network or execution proof.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SentinelManagedExecutionStatus {
+    /// Whether command admission is paused.
+    pub paused: bool,
+    /// First pause time in epoch microseconds while paused.
+    pub paused_at_epoch_microseconds: Option<i64>,
+}
+
+#[cfg(feature = "sentinel")]
+fn sentinel_managed_execution_status_out(
+    x: dutiva_core::sentinel::SentinelManagedExecutionStatus,
+) -> SentinelManagedExecutionStatus {
+    SentinelManagedExecutionStatus {
+        paused: x.paused,
+        paused_at_epoch_microseconds: x.paused_at_epoch_microseconds,
+    }
+}
+
+/// One managed plan's exact review evidence. Database state only, never
+/// command admission, network delivery, device execution or rollback proof.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SentinelManagedPlan {
+    /// The immutable plan identifier.
+    pub plan_id: String,
+    /// Its asset identifier.
+    pub asset_id: String,
+    /// Its enrollment identifier.
+    pub enrollment_id: String,
+    /// Its grant identifier.
+    pub grant_id: String,
+    /// The plan actor organization-membership row, when still present.
+    pub actor_membership_id: Option<String>,
+    /// The enrolling member organization-membership row, when still present.
+    pub enrolled_by_membership_id: Option<String>,
+    /// The granting member organization-membership row, when still present.
+    pub granted_by_membership_id: Option<String>,
+    /// Enrollment expiry in epoch microseconds.
+    pub enrollment_expires_at_epoch_microseconds: i64,
+    /// Enrollment revocation in epoch microseconds, when revoked.
+    pub enrollment_revoked_at_epoch_microseconds: Option<i64>,
+    /// Grant expiry in epoch microseconds.
+    pub grant_expires_at_epoch_microseconds: i64,
+    /// Grant revocation in epoch microseconds, when revoked.
+    pub grant_revoked_at_epoch_microseconds: Option<i64>,
+    /// The managed capability.
+    pub capability: String,
+    /// The immutable policy version.
+    pub policy_version: u32,
+    /// The immutable parameter-format identifier.
+    pub parameter_format: String,
+    /// The typed operation named by the exact parameter bytes.
+    pub operation: String,
+    /// The service TCP port the operation names.
+    pub service_port: u32,
+    /// The distinct management TCP port the operation preserves.
+    pub management_port: u32,
+    /// Exact operation parameter bytes as lowercase hexadecimal.
+    pub parameters_hex: String,
+    /// SHA-256 of those bytes as lowercase hexadecimal.
+    pub parameters_digest: String,
+    /// Plan creation in epoch microseconds.
+    pub created_at_epoch_microseconds: i64,
+    /// Plan expiry in epoch microseconds.
+    pub expires_at_epoch_microseconds: i64,
+    /// Approval identifier, when approved.
+    pub approval_id: Option<String>,
+    /// Approver organization-membership row, when still present.
+    pub approved_by_membership_id: Option<String>,
+    /// Approval creation in epoch microseconds, when approved.
+    pub approval_created_at_epoch_microseconds: Option<i64>,
+    /// Approval expiry in epoch microseconds, when approved.
+    pub approval_expires_at_epoch_microseconds: Option<i64>,
+    /// Approval withdrawal in epoch microseconds, when withdrawn.
+    pub approval_withdrawn_at_epoch_microseconds: Option<i64>,
+    /// Review reservation in epoch microseconds, when reserved.
+    pub review_reserved_at_epoch_microseconds: Option<i64>,
+}
+
+/// One bounded newest-first page of managed-plan review evidence.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SentinelManagedPlanPage {
+    /// The organization this page belongs to.
+    pub organization_id: String,
+    /// The asset this page belongs to.
+    pub asset_id: String,
+    /// The exact cursor creation time supplied, if any.
+    pub before_created_at_epoch_microseconds: Option<i64>,
+    /// The exact cursor plan id supplied, if any.
+    pub before_id: Option<String>,
+    /// The exact row limit honored by the server.
+    pub limit: u32,
+    /// The next cursor creation time.
+    pub next_before_created_at_epoch_microseconds: Option<i64>,
+    /// The next cursor plan id.
+    pub next_before_id: Option<String>,
+    /// Whether another page exists.
+    pub has_more: bool,
+    /// Rows, newest first.
+    pub rows: Vec<SentinelManagedPlan>,
+}
+
+#[cfg(feature = "sentinel")]
+fn sentinel_managed_plan_out(x: dutiva_core::sentinel::SentinelManagedPlan) -> SentinelManagedPlan {
+    SentinelManagedPlan {
+        plan_id: x.plan_id,
+        asset_id: x.asset_id,
+        enrollment_id: x.enrollment_id,
+        grant_id: x.grant_id,
+        actor_membership_id: x.actor_membership_id,
+        enrolled_by_membership_id: x.enrolled_by_membership_id,
+        granted_by_membership_id: x.granted_by_membership_id,
+        enrollment_expires_at_epoch_microseconds: x.enrollment_expires_at_epoch_microseconds,
+        enrollment_revoked_at_epoch_microseconds: x.enrollment_revoked_at_epoch_microseconds,
+        grant_expires_at_epoch_microseconds: x.grant_expires_at_epoch_microseconds,
+        grant_revoked_at_epoch_microseconds: x.grant_revoked_at_epoch_microseconds,
+        capability: x.capability,
+        policy_version: x.policy_version,
+        parameter_format: x.parameter_format,
+        operation: x.operation,
+        service_port: x.service_port,
+        management_port: x.management_port,
+        parameters_hex: x.parameters_hex,
+        parameters_digest: x.parameters_digest,
+        created_at_epoch_microseconds: x.created_at_epoch_microseconds,
+        expires_at_epoch_microseconds: x.expires_at_epoch_microseconds,
+        approval_id: x.approval_id,
+        approved_by_membership_id: x.approved_by_membership_id,
+        approval_created_at_epoch_microseconds: x.approval_created_at_epoch_microseconds,
+        approval_expires_at_epoch_microseconds: x.approval_expires_at_epoch_microseconds,
+        approval_withdrawn_at_epoch_microseconds: x.approval_withdrawn_at_epoch_microseconds,
+        review_reserved_at_epoch_microseconds: x.review_reserved_at_epoch_microseconds,
+    }
+}
+
+#[cfg(feature = "sentinel")]
+fn sentinel_managed_plan_page_out(
+    x: dutiva_core::sentinel::SentinelManagedPlanPage,
+) -> SentinelManagedPlanPage {
+    SentinelManagedPlanPage {
+        organization_id: x.organization_id,
+        asset_id: x.asset_id,
+        before_created_at_epoch_microseconds: x.before_created_at_epoch_microseconds,
+        before_id: x.before_id,
+        limit: x.limit,
+        next_before_created_at_epoch_microseconds: x.next_before_created_at_epoch_microseconds,
+        next_before_id: x.next_before_id,
+        has_more: x.has_more,
+        rows: x.rows.into_iter().map(sentinel_managed_plan_out).collect(),
+    }
+}
+
+/// A one-use managed-enrollment invitation returned once. Never persisted.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SentinelManagedInvitation {
+    /// The invitation's cancellation identifier.
+    pub id: String,
+    /// The one-use secret to give the enrolling device.
+    pub token: String,
+}
+
 /// An asset in the register (`sentinel_assets`).
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record, Default)]
 pub struct SentinelAsset {
@@ -11860,9 +12119,10 @@ pub struct OpsWorkflowRun {
 
 #[cfg(feature = "library")]
 pub use dutiva_core::shelf::{
-    ShelfBox, ShelfChapter, ShelfCollection, ShelfEdit, ShelfFile, ShelfFilter, ShelfFragment,
-    ShelfHit, ShelfImport, ShelfItem, ShelfPiece, ShelfPosition, ShelfSettings, ShelfSpan,
-    ShelfStream, ShelfUsage,
+    LibraryDevice, LibraryDeviceRegistration, LibraryHostedUpload, LibraryHostedUsage,
+    LibraryMetadataSync, LibrarySignOutSummary, ShelfBox, ShelfChapter, ShelfCollection, ShelfEdit,
+    ShelfFile, ShelfFilter, ShelfFragment, ShelfHit, ShelfImport, ShelfItem, ShelfPiece,
+    ShelfPosition, ShelfSettings, ShelfSpan, ShelfStream, ShelfUsage,
 };
 #[cfg(feature = "library")]
 pub use dutiva_core::shelf_own::{OwnSite, OwnSync};
@@ -12034,6 +12294,90 @@ pub struct ShelfCollection {
     /// How many items it holds.
     pub items: u32,
 }
+/// A Library hosted sync device, after its ciphertext label opened on this
+/// device. The server never receives the label or key in the clear.
+#[cfg(feature = "library")]
+#[uniffi::remote(Record)]
+pub struct LibraryDevice {
+    /// Its stable client-generated id (a UUID).
+    pub id: String,
+    /// The member-facing device label.
+    pub label: String,
+    /// When the server first registered it, RFC 3339.
+    pub registered_at: String,
+    /// Whether the server has revoked it.
+    pub revoked: bool,
+}
+/// This vault's durable hosted device registration state. `registered` is
+/// false while the first ciphertext may still need its exact network retry.
+#[cfg(feature = "library")]
+#[uniffi::remote(Record)]
+pub struct LibraryDeviceRegistration {
+    /// Its stable client-generated id (a UUID).
+    pub id: String,
+    /// The member-facing device label, opened locally.
+    pub label: String,
+    /// Whether the server has answered this exact registration successfully.
+    pub registered: bool,
+}
+
+/// What a safe Library sign-out confirmation must distinguish. Counts cover
+/// items in the vault, including Recently deleted until its purge; waiting
+/// work is the number of distinct hosted sync, upload, rewrite or object
+/// cleanup units still owed. Nothing here causes deletion.
+#[cfg(feature = "library")]
+#[uniffi::remote(Record)]
+pub struct LibrarySignOutSummary {
+    /// Items kept only on this device.
+    pub device_items: u32,
+    /// Items kept through the person's own storage.
+    pub own_items: u32,
+    /// Items chosen for Dutiva-hosted encrypted sync.
+    pub synced_items: u32,
+    /// Distinct hosted sync/upload/rewrite/cleanup units still owed.
+    pub waiting_work: u32,
+}
+
+/// What one hosted collection/item metadata-sync pass did. Server revisions,
+/// not device clocks, decide the order these counts describe.
+#[cfg(feature = "library")]
+#[uniffi::remote(Record)]
+pub struct LibraryMetadataSync {
+    /// Remote collection/item changes applied or reconciled locally.
+    pub pulled: u32,
+    /// Local collection/item writes admitted by the server.
+    pub pushed: u32,
+    /// Writes first refused because the server had newer state; each was
+    /// reconciled by reading that state before any retry.
+    pub conflicts: u32,
+}
+/// The server-maintained hosted storage gauge a member may read. The server
+/// remains the enforcement boundary; this is a snapshot for presentation, not
+/// permission to upload.
+#[cfg(feature = "library")]
+#[uniffi::remote(Record)]
+pub struct LibraryHostedUsage {
+    /// The account's synced ciphertext allowance in decimal bytes.
+    pub allowance_bytes: u64,
+    /// Deduplicated sealed chunk bytes currently counted by the server ledger.
+    pub stored_bytes: u64,
+    /// Sealed item/collection record bytes currently stored, measured
+    /// separately and not yet charged against the allowance.
+    pub metadata_bytes: u64,
+    /// When the server ledger last changed this gauge, RFC 3339.
+    pub updated_at: String,
+}
+
+/// One hosted item upload waiting on object work. Empty `chunks` means the
+/// manifest is ready to commit.
+#[cfg(feature = "library")]
+#[uniffi::remote(Record)]
+pub struct LibraryHostedUpload {
+    /// The item whose chunks are uploading.
+    pub item_id: String,
+    /// Sealed chunk file names, each `<chunk id>.chunk`.
+    pub chunks: Vec<String>,
+}
 /// A top-level box of an MP4 file, as its header says.
 #[cfg(feature = "library")]
 #[uniffi::remote(Record)]
@@ -12078,6 +12422,9 @@ pub struct ShelfSettings {
     /// (an exported PNG then shows the same image but may differ byte for
     /// byte from the one kept). Off until they agree.
     pub png_pixels: bool,
+    /// Whether hosted chunks for an item over 100 MB may upload on a metered
+    /// network. Off until the person says otherwise on this device.
+    pub large_uploads_on_metered: bool,
 }
 /// What the library holds on this device.
 #[cfg(feature = "library")]
@@ -12467,6 +12814,15 @@ impl CareersCore {
     /// Everything the candidate has here, as one JSON file (offline).
     pub fn careers_export(&self) -> Result<String> {
         Ok(self.0.careers_export()?)
+    }
+    /// Accepts the authoritative server row for one conflicted candidate row;
+    /// the singleton agent-settings row may pass an empty id.
+    pub fn careers_use_server_row(&self, kind: String, id: String) -> Result<()> {
+        Ok(self.0.careers_use_server_row(&kind, &id)?)
+    }
+    /// Reapplies one conflicted local row over the authoritative revision last read.
+    pub fn careers_keep_local_row(&self, kind: String, id: String) -> Result<()> {
+        Ok(self.0.careers_keep_local_row(&kind, &id)?)
     }
     /// Deletes the candidate's profile and its applications (online).
     pub fn careers_delete_profile(&self) -> Result<()> {
@@ -13044,6 +13400,14 @@ impl PressCore {
     pub fn press_delete_record(&self, kind: String, id: String) -> Result<()> {
         Ok(self.0.press_delete_record(&kind, &id)?)
     }
+
+    pub fn press_use_server_row(&self, kind: String, id: String) -> Result<()> {
+        Ok(self.0.press_use_server_row(&kind, &id)?)
+    }
+
+    pub fn press_keep_local_row(&self, kind: String, id: String) -> Result<()> {
+        Ok(self.0.press_keep_local_row(&kind, &id)?)
+    }
     pub fn press_suggestions(&self) -> Result<Vec<PressSuggestion>> {
         Ok(self.0.press_suggestions()?)
     }
@@ -13423,6 +13787,124 @@ impl SentinelCore {
     pub fn sentinel_delete_asset(&self, id: String) -> Result<()> {
         Ok(self.0.sentinel_delete_asset(&id)?)
     }
+    /// The organization's emergency managed-execution pause state (online).
+    /// Database authority state only, never device stop, rollback, network or
+    /// execution proof.
+    pub fn sentinel_managed_execution_status(&self) -> Result<SentinelManagedExecutionStatus> {
+        Ok(sentinel_managed_execution_status_out(
+            self.0.sentinel_managed_execution_status()?,
+        ))
+    }
+    /// Sets the organization's emergency managed-execution pause state
+    /// (online, owner/admin). Repeating the same state is exact; database
+    /// authority only, never device or execution proof.
+    pub fn sentinel_managed_set_execution_paused(&self, paused: bool) -> Result<()> {
+        Ok(self.0.sentinel_managed_set_execution_paused(paused)?)
+    }
+    /// One asset's managed enrollment and invitation authority (online).
+    /// Database authority state only, never device or execution proof.
+    pub fn sentinel_managed_enrollment_status(
+        &self,
+        asset_id: String,
+    ) -> Result<SentinelManagedEnrollmentStatus> {
+        Ok(sentinel_managed_status_out(
+            self.0.sentinel_managed_enrollment_status(&asset_id)?,
+        ))
+    }
+    /// Mints a one-use managed-enrollment invitation (online). Its secret is
+    /// returned once and never persisted.
+    pub fn sentinel_managed_invite(&self, asset_id: String) -> Result<SentinelManagedInvitation> {
+        let x = self.0.sentinel_managed_invite(&asset_id)?;
+        Ok(SentinelManagedInvitation {
+            id: x.id,
+            token: x.token,
+        })
+    }
+    /// Cancels an outstanding managed-enrollment invitation (online).
+    pub fn sentinel_managed_withdraw_invitation(
+        &self,
+        asset_id: String,
+        invitation_id: String,
+    ) -> Result<()> {
+        Ok(self
+            .0
+            .sentinel_managed_withdraw_invitation(&asset_id, &invitation_id)?)
+    }
+    /// Revokes an active managed enrollment (online). Authority reduction
+    /// only; never uninstall, rollback or device evidence.
+    pub fn sentinel_managed_revoke_enrollment(
+        &self,
+        asset_id: String,
+        enrollment_id: String,
+    ) -> Result<()> {
+        Ok(self
+            .0
+            .sentinel_managed_revoke_enrollment(&asset_id, &enrollment_id)?)
+    }
+    /// Offboards a host or device from managed authority (online). Terminal
+    /// database-authority reduction only; never uninstall, rollback, network
+    /// delivery, device or execution evidence.
+    pub fn sentinel_managed_offboard_asset(&self, asset_id: String) -> Result<()> {
+        Ok(self.0.sentinel_managed_offboard_asset(&asset_id)?)
+    }
+    /// Reads one bounded page of managed-plan review evidence (online,
+    /// owner/admin). Strict shape, cursor, parameter and digest validation
+    /// happens in the core; evidence only, never execution proof.
+    pub fn sentinel_managed_plan_page(
+        &self,
+        asset_id: String,
+        before_epoch: Option<i64>,
+        before_id: Option<String>,
+        limit: u32,
+    ) -> Result<SentinelManagedPlanPage> {
+        Ok(sentinel_managed_plan_page_out(
+            self.0.sentinel_managed_plan_page(
+                &asset_id,
+                before_epoch,
+                before_id.as_deref(),
+                limit,
+            )?,
+        ))
+    }
+    /// Approves one reviewed managed plan exactly (online, owner/admin).
+    /// Deterministic plan-expiry binding makes retry exact; evidence only,
+    /// never dispatch or execution proof.
+    pub fn sentinel_managed_approve_plan(
+        &self,
+        plan_id: String,
+        parameters_digest: String,
+        expires_at_epoch_microseconds: i64,
+    ) -> Result<String> {
+        Ok(self.0.sentinel_managed_approve_plan(
+            &plan_id,
+            &parameters_digest,
+            expires_at_epoch_microseconds,
+        )?)
+    }
+    /// Reserves one approved managed plan for review exactly (online,
+    /// owner/admin). Evidence only, never command admission, dispatch, network
+    /// or execution proof.
+    pub fn sentinel_managed_reserve_review(
+        &self,
+        plan_id: String,
+        parameters_digest: String,
+    ) -> Result<()> {
+        Ok(self
+            .0
+            .sentinel_managed_reserve_review(&plan_id, &parameters_digest)?)
+    }
+    /// Withdraws one managed plan approval exactly (online, owner/admin).
+    /// Database-authority reduction only, never command recall, network or
+    /// rollback proof.
+    pub fn sentinel_managed_withdraw_approval(&self, plan_id: String) -> Result<()> {
+        Ok(self.0.sentinel_managed_withdraw_approval(&plan_id)?)
+    }
+    /// Exports this organization's managed-audit evidence from genesis as one
+    /// JSON array of exact server pages (online, owner/admin). Every hash and
+    /// chain link is verified first; evidence only, never network or execution proof.
+    pub fn sentinel_managed_audit_export_json(&self) -> Result<String> {
+        Ok(self.0.sentinel_managed_audit_export_json()?)
+    }
     /// An asset's verification challenges, newest first (offline).
     pub fn sentinel_verifications(&self, asset_id: String) -> Result<Vec<SentinelVerification>> {
         Ok(self
@@ -13706,6 +14188,14 @@ impl SentinelCore {
     /// Forgets a memory (offline, queued).
     pub fn sentinel_delete_memory(&self, id: String) -> Result<()> {
         Ok(self.0.sentinel_delete_memory(&id)?)
+    }
+    /// Accepts the authoritative server row for one conflicted estate record.
+    pub fn sentinel_use_server_row(&self, kind: String, id: String) -> Result<()> {
+        Ok(self.0.sentinel_use_server_row(&kind, &id)?)
+    }
+    /// Reapplies one conflicted local change over the authoritative revision last read; a conflicted delete is reapplied as a delete.
+    pub fn sentinel_keep_local_row(&self, kind: String, id: String) -> Result<()> {
+        Ok(self.0.sentinel_keep_local_row(&kind, &id)?)
     }
     /// Deletes the member's own account (online, `sentinel-bot`'s `delete-account`), then wipes this device. Their memberships and conversations go with it; each organization's estate stays with the organization. Refused while they are an organization's last owner.
     pub fn sentinel_delete_account(&self) -> Result<()> {
@@ -14070,6 +14560,14 @@ impl OpsCore {
     /// Deletes any record by its kind (`company`, `contact`, `opportunity`, `activity`, `comms_draft`, `comms_log`, `task`, `plan`, `plan_step`, `workflow`, `approval`, `document`, `document_link`, `knowledge`, `entity`, `party`, `account`, `movement`, `holding`, `deal`, `commitment`, `capital_call`, `finance_decision`, `gov_record`, `gov_decision`, `officer`, `shareholder`, `filing`, `notification`) (offline, queued), by the module's delete floor. A document's version is never deleted but with its document; what the server writes is not deleted here.
     pub fn ops_delete_record(&self, kind: String, id: String) -> Result<()> {
         Ok(self.0.ops_delete_record(&kind, &id)?)
+    }
+    /// Accepts the authoritative server copy for one conflicted mutable record, or the server's deletion of it.
+    pub fn ops_use_server_row(&self, kind: String, id: String) -> Result<()> {
+        Ok(self.0.ops_use_server_row(&kind, &id)?)
+    }
+    /// Reapplies this device's conflicting mutation over the server revision read with the conflict, as a new operation. A conflicted deletion is reapplied as a deletion.
+    pub fn ops_keep_local_row(&self, kind: String, id: String) -> Result<()> {
+        Ok(self.0.ops_keep_local_row(&kind, &id)?)
     }
     /// The member's notifications, newest first (offline).
     pub fn ops_notifications(&self) -> Result<Vec<OpsNotification>> {
@@ -15795,11 +16293,13 @@ impl InvestCore {
     pub fn delete_scenario(&self, id: String) -> Result<()> {
         Ok(self.0.delete_scenario(&id)?)
     }
-    /// This year's realized gains on sales, as CSV text, in `now`'s
-    /// calendar year (RFC 3339 with the device's offset).
+    /// This year's realized gains on sales, as CSV text, in the calendar
+    /// year of the device's current IANA time zone. `now` supplies the
+    /// instant (the current UTC instant when empty); its numeric offset does
+    /// not override the device zone.
     ///
     /// # Errors
-    /// A bad time; a store failure.
+    /// A bad time or unavailable time zone; a store failure.
     pub fn realized_csv(&self, now: String) -> Result<String> {
         Ok(self.0.realized_csv(&now)?)
     }
@@ -15971,6 +16471,15 @@ impl InvestCore {
     /// `Rejected` (`no_draft`), the online errors.
     pub fn discard_charter_draft(&self) -> Result<()> {
         Ok(self.0.discard_charter_draft()?)
+    }
+    /// Accepts the server's current draft state, dropping this device's
+    /// unsent working copy only after the server has been read.
+    ///
+    /// # Errors
+    /// The online errors; a store failure; `Rejected("sync_conflict")` when
+    /// a newer local edit arrived while the server was being read.
+    pub fn accept_server_charter_draft(&self) -> Result<()> {
+        Ok(self.0.accept_server_charter_draft()?)
     }
     /// Tally interviews the holder on one article of the draft.
     ///
@@ -16712,6 +17221,22 @@ impl WellnessCore {
         )?))
     }
 
+    /// Accepts the authoritative check-in content copy last read after a conflict.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` when the day is missing, not conflicted, or unread since refusal.
+    pub fn checkin_use_server_content(&self, day: String) -> Result<()> {
+        Ok(self.0.checkin_use_server_content(&day)?)
+    }
+
+    /// Reapplies the conflicted local check-in content over the authoritative revision last read.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` under the same conditions as `checkin_use_server_content`.
+    pub fn checkin_keep_local_content(&self, day: String) -> Result<()> {
+        Ok(self.0.checkin_keep_local_content(&day)?)
+    }
+
     /// The guided-exercise catalogue.
     ///
     /// # Errors
@@ -17226,7 +17751,7 @@ impl WellnessCore {
         Ok(self.0.notes()?)
     }
 
-    /// A thread's notes, oldest first; older with `before`.
+    /// A thread's notes, oldest first; older with `before` (`created_at|id`, or a legacy bare timestamp).
     ///
     /// # Errors
     /// `InvalidPost`, the online errors.
@@ -17477,6 +18002,24 @@ impl WellnessCore {
         Ok(self.0.pair_guide_line(&id, sign_id.as_deref())?)
     }
 
+    /// Accepts the authoritative guide copy last read after a compare-write conflict.
+    ///
+    /// # Errors
+    /// `InvalidGuide` when the line is missing, not conflicted, or no
+    /// post-refusal pull has read the server state.
+    pub fn guide_use_server_line(&self, id: String) -> Result<()> {
+        Ok(self.0.guide_use_server_line(&id)?)
+    }
+
+    /// Reapplies the conflicted local guide mutation over the authoritative revision last read.
+    ///
+    /// # Errors
+    /// `InvalidGuide` when the line is missing, not conflicted, or no
+    /// post-refusal pull has read the server state.
+    pub fn guide_keep_local_line(&self, id: String) -> Result<()> {
+        Ok(self.0.guide_keep_local_line(&id)?)
+    }
+
     /// The glance for the seven days ending `today`.
     ///
     /// # Errors
@@ -17501,8 +18044,10 @@ impl WellnessCore {
     }
 
     /// "Your days": earlier days with a check-in, a habit kept or a journal
-    /// entry, and today for its entries; newest first. `offset_minutes` is
-    /// the member's offset east of UTC.
+    /// entry, and today for its entries; newest first. Captured member-local
+    /// days are immutable history. Legacy rows use the device's IANA calendar
+    /// rules where available; `offset_minutes` is only the portable fallback
+    /// east of UTC.
     ///
     /// # Errors
     /// `InvalidCheckin` for a malformed day or offset.
@@ -17553,6 +18098,22 @@ impl WellnessCore {
     /// `InvalidCheckin` for an entry that is gone.
     pub fn delete_journal_entry(&self, id: String) -> Result<()> {
         Ok(self.0.delete_journal_entry(&id)?)
+    }
+
+    /// Accepts the authoritative journal copy last read for a conflicted entry.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` when the row is missing, not conflicted, or unread since refusal.
+    pub fn journal_use_server_row(&self, id: String) -> Result<()> {
+        Ok(self.0.journal_use_server_row(&id)?)
+    }
+
+    /// Reapplies the conflicting local journal mutation over the read server revision.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` when the row is missing, not conflicted, or unread since refusal.
+    pub fn journal_keep_local_row(&self, id: String) -> Result<()> {
+        Ok(self.0.journal_keep_local_row(&id)?)
     }
 
     /// This week's Sunday letter; on a Sunday with `write`, Mira writes it.
@@ -17609,6 +18170,24 @@ impl WellnessCore {
         Ok(self.0.remove_record_item(&id)?)
     }
 
+    /// Accepts the authoritative record row last read after a compare-write conflict.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` when the row is missing, not conflicted, or no
+    /// post-refusal pull has read the server state.
+    pub fn record_use_server_row(&self, id: String) -> Result<()> {
+        Ok(self.0.record_use_server_row(&id)?)
+    }
+
+    /// Reapplies the visible local record mutation over the authoritative revision last read.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` when the row is missing, not conflicted, or no
+    /// post-refusal pull has read the server state.
+    pub fn record_keep_local_row(&self, id: String) -> Result<()> {
+        Ok(self.0.record_keep_local_row(&id)?)
+    }
+
     /// The name on the member's account, if they gave one.
     ///
     /// # Errors
@@ -17644,6 +18223,75 @@ impl WellnessCore {
     /// `InvalidMessage` for nothing to say; the online errors.
     pub fn synthesize(&self, text: String, lang: String) -> Result<Vec<u8>> {
         Ok(self.0.synthesize(&text, &lang)?)
+    }
+
+    /// Issues a one-use permit for generated speech from a trusted generated
+    /// text identity.
+    ///
+    /// # Errors
+    /// `InvalidMessage` for malformed input; the online errors.
+    pub fn voice_permit(
+        &self,
+        trusted_text_id: String,
+        route: String,
+        lang: String,
+    ) -> Result<VoicePermit> {
+        let permit = self.0.voice_permit(&trusted_text_id, &route, &lang)?;
+        Ok(VoicePermit {
+            permit_id: permit.permit_id,
+            route: permit.route,
+            voice: permit.voice,
+            lang: permit.lang,
+            expires_in_seconds: permit.expires_in_seconds,
+        })
+    }
+
+    /// Generated speech authorized by a one-use permit.
+    ///
+    /// # Errors
+    /// `InvalidMessage` for malformed input; `Rejected` for a refused permit;
+    /// the online errors.
+    pub fn synthesize_with_permit(
+        &self,
+        text: String,
+        lang: String,
+        permit: VoicePermit,
+    ) -> Result<Vec<u8>> {
+        let permit = dutiva_core::voice::VoicePermit {
+            permit_id: permit.permit_id,
+            route: permit.route,
+            voice: permit.voice,
+            lang: permit.lang,
+            expires_in_seconds: permit.expires_in_seconds,
+        };
+        Ok(self.0.synthesize_with_permit(&text, &lang, &permit)?)
+    }
+
+    /// Generated speech authorized by a one-use permit, streamed to
+    /// `listener` as the route's wire bytes. False when the listener stopped
+    /// the stream.
+    ///
+    /// # Errors
+    /// As `synthesize_with_permit`.
+    pub fn synthesize_with_permit_stream(
+        &self,
+        text: String,
+        lang: String,
+        permit: VoicePermit,
+        listener: Arc<dyn SpeechChunkListener>,
+    ) -> Result<bool> {
+        let permit = dutiva_core::voice::VoicePermit {
+            permit_id: permit.permit_id,
+            route: permit.route,
+            voice: permit.voice,
+            lang: permit.lang,
+            expires_in_seconds: permit.expires_in_seconds,
+        };
+        Ok(self
+            .0
+            .synthesize_with_permit_stream(&text, &lang, &permit, &mut |chunk| {
+                listener.on_chunk(chunk.to_vec())
+            })?)
     }
 
     /// How many pages, record items and check-ins Mira may read, on this
@@ -17686,6 +18334,30 @@ impl WellnessCore {
     /// failure.
     pub fn set_journey_privacy(&self, part: String, allowed: bool) -> Result<()> {
         Ok(self.0.set_journey_privacy(&part, allowed)?)
+    }
+
+    /// The server refusal currently held for one journey-consent part.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` when the part is unknown or the product has no journey.
+    pub fn journey_sync_error(&self, part: String) -> Result<Option<String>> {
+        Ok(self.0.journey_sync_error(&part)?)
+    }
+
+    /// Device-local reconciliation; its privacy consequences follow the same rules as a switch.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` when the part is unknown, missing, not conflicted, or unread.
+    pub fn journey_use_server_part(&self, part: String) -> Result<()> {
+        Ok(self.0.journey_use_server_part(&part)?)
+    }
+
+    /// Reapplies the conflicted local journey-consent choice over the authoritative revision last read.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` under the same conditions as `journey_use_server_part`.
+    pub fn journey_keep_local_part(&self, part: String) -> Result<()> {
+        Ok(self.0.journey_keep_local_part(&part)?)
     }
 
     /// Whether Mira may use services outside Canada (online).
@@ -17820,6 +18492,39 @@ impl WellnessCore {
         Ok(self.0.remove_habit(&id)?)
     }
 
+    /// Accepts the authoritative habit copy last read for a conflicted row.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` when the row is missing, not conflicted, or unread since refusal.
+    pub fn habit_use_server_row(&self, id: String) -> Result<()> {
+        Ok(self.0.habit_use_server_row(&id)?)
+    }
+
+    /// Reapplies the conflicting local habit mutation over the read server revision.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` when the row is missing, not conflicted, unread since refusal,
+    /// or would reopen an archived server habit.
+    pub fn habit_keep_local_row(&self, id: String) -> Result<()> {
+        Ok(self.0.habit_keep_local_row(&id)?)
+    }
+
+    /// Accepts the authoritative tick state last read for a conflicted habit/day.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` when the state is missing, not conflicted, or unread since refusal.
+    pub fn habit_tick_use_server(&self, id: String, day: String) -> Result<()> {
+        Ok(self.0.habit_tick_use_server(&id, &day)?)
+    }
+
+    /// Reapplies the conflicting local tick over the read server state revision.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` when the state is missing, not conflicted, or unread since refusal.
+    pub fn habit_tick_keep_local(&self, id: String, day: String) -> Result<()> {
+        Ok(self.0.habit_tick_keep_local(&id, &day)?)
+    }
+
     /// Puts a line in the provider notes, or takes it out (s9, s5, s8).
     ///
     /// # Errors
@@ -17902,6 +18607,22 @@ impl WellnessCore {
         Ok(checkin(self.0.set_day_mode(&day, mode.as_deref())?))
     }
 
+    /// Accepts the authoritative day mode last read after a conflict, including a cleared mode.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` when the day is missing, not conflicted, or unread since refusal.
+    pub fn checkin_use_server_mode(&self, day: String) -> Result<()> {
+        Ok(self.0.checkin_use_server_mode(&day)?)
+    }
+
+    /// Reapplies the conflicted local day mode over the authoritative revision last read.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` under the same conditions as `checkin_use_server_mode`.
+    pub fn checkin_keep_local_mode(&self, day: String) -> Result<()> {
+        Ok(self.0.checkin_keep_local_mode(&day)?)
+    }
+
     /// Adds a line Mira proposed, in the member's final words; returns its id.
     ///
     /// # Errors
@@ -17948,7 +18669,7 @@ impl WellnessCore {
         Ok(self.0.mira_thread()?)
     }
 
-    /// A page of the conversation, oldest first.
+    /// A page of the conversation, oldest first; older with `before` (`created_at|id`, or a legacy bare timestamp).
     ///
     /// # Errors
     /// As `mira_thread`.
@@ -19031,6 +19752,16 @@ impl HrCore {
         })
     }
 
+    /// Accepts the authoritative server row for one conflicted mutable record.
+    pub fn hr_use_server_row(&self, kind: String, id: String) -> Result<()> {
+        Ok(self.0.hr_use_server_row(&kind, &id)?)
+    }
+
+    /// Reapplies one conflicted local change over the authoritative revision last read.
+    pub fn hr_keep_local_row(&self, kind: String, id: String) -> Result<()> {
+        Ok(self.0.hr_keep_local_row(&kind, &id)?)
+    }
+
     /// The person's choices for this app's assistant.
     pub fn agent_settings(&self) -> Result<AgentSettings> {
         Ok(self.0.agent_settings()?)
@@ -19181,6 +19912,153 @@ impl LibraryCore {
         Ok(Arc::new(Self(core)))
     }
 
+    /// Opens Dutiva Library against its Supabase project. Until a
+    /// founder-authorized project exists, callers use a disposable local
+    /// project's URL and anon key.
+    ///
+    /// # Errors
+    /// As [`LibraryCore::open`].
+    #[uniffi::constructor]
+    pub fn open_hosted(
+        db_path: String,
+        key: Vec<u8>,
+        library_key: Vec<u8>,
+        url: String,
+        anon_key: String,
+    ) -> Result<Arc<Self>> {
+        let key: [u8; 32] = key.try_into().map_err(|_| DutivaError::StoreLocked)?;
+        let library_key: [u8; 32] = library_key
+            .try_into()
+            .map_err(|_| DutivaError::StoreLocked)?;
+        let core = dutiva_core::LibraryCore::open_hosted(
+            Path::new(&db_path),
+            &key,
+            &library_key,
+            &url,
+            &anon_key,
+        )?;
+        Ok(Arc::new(Self(core)))
+    }
+
+    /// Starts a sign-in code for the member's email.
+    pub fn request_code(&self, email: String) -> Result<()> {
+        Ok(self.0.request_code(&email)?)
+    }
+
+    /// Verifies the emailed sign-in code.
+    pub fn verify_code(&self, email: String, code: String) -> Result<()> {
+        Ok(self.0.verify_code(&email, &code)?)
+    }
+
+    /// Accepts the emailed sign-in link's landing URL.
+    pub fn accept_link(&self, url: String) -> Result<()> {
+        Ok(self.0.accept_link(&url)?)
+    }
+
+    /// The signed-in email, if there is one. Works offline.
+    pub fn signed_in_email(&self) -> Result<Option<String>> {
+        Ok(self.0.signed_in_email()?)
+    }
+
+    /// Counts what a safe sign-out confirmation must distinguish. Works
+    /// offline and never decides deletion.
+    pub fn library_sign_out_summary(&self) -> Result<LibrarySignOutSummary> {
+        Ok(self.0.library_sign_out_summary()?)
+    }
+
+    /// Ends this hosted sign-in without erasing the library.
+    pub fn library_sign_out(&self) -> Result<()> {
+        Ok(self.0.library_sign_out()?)
+    }
+
+    /// Erases the hosted account, wipes this device's vault, and rekeys it;
+    /// the caller must persist the fresh recovery key and remove sealed files.
+    pub fn library_erase_account(&self) -> Result<()> {
+        Ok(self.0.library_erase_account()?)
+    }
+
+    /// Registers this device for Library's hosted ciphertext sync and
+    /// returns its stable opaque device id.
+    pub fn library_register_device(&self, label: String) -> Result<String> {
+        Ok(self.0.library_register_device(&label)?)
+    }
+
+    /// This vault's durable hosted device registration state. Works offline.
+    pub fn library_device_registration(&self) -> Result<Option<LibraryDeviceRegistration>> {
+        Ok(self.0.library_device_registration()?)
+    }
+
+    /// Reads hosted devices with their ciphertext labels opened locally.
+    pub fn library_devices(&self) -> Result<Vec<LibraryDevice>> {
+        Ok(self.0.library_devices()?)
+    }
+
+    /// Renames one active hosted device through ciphertext-only exact retry.
+    pub fn library_rename_device(&self, device_id: String, label: String) -> Result<()> {
+        Ok(self.0.library_rename_device(&device_id, &label)?)
+    }
+
+    /// Revokes another active hosted device's current registration through exact retry.
+    pub fn library_revoke_device(&self, device_id: String) -> Result<()> {
+        Ok(self.0.library_revoke_device(&device_id)?)
+    }
+
+    /// Reads the server-maintained hosted storage gauge for member-facing
+    /// presentation. The server remains the upload enforcement boundary.
+    pub fn library_hosted_usage(&self) -> Result<LibraryHostedUsage> {
+        Ok(self.0.library_hosted_usage()?)
+    }
+
+    /// Synchronizes collection and item metadata with the hosted Library backend.
+    /// Object bytes for a dirty item must be committed before its item upsert.
+    pub fn library_sync_metadata(&self) -> Result<LibraryMetadataSync> {
+        Ok(self.0.library_sync_metadata()?)
+    }
+
+    /// Prepares hosted object manifests and names the sealed chunk files the
+    /// client still needs to hand to `library_hosted_put`.
+    pub fn library_hosted_uploads(&self) -> Result<Vec<LibraryHostedUpload>> {
+        Ok(self.0.library_hosted_uploads()?)
+    }
+
+    /// Marks one declared chunk complete when the hosted server already ledgers its object.
+    pub fn library_hosted_complete_present(&self, item_id: String, name: String) -> Result<bool> {
+        Ok(self.0.library_hosted_complete_present(&item_id, &name)?)
+    }
+
+    /// Uploads or completes one sealed chunk for a synced item.
+    pub fn library_hosted_put(
+        &self,
+        item_id: String,
+        name: String,
+        bytes: Vec<u8>,
+        unmetered: bool,
+    ) -> Result<()> {
+        Ok(self
+            .0
+            .library_hosted_put(&item_id, &name, &bytes, unmetered)?)
+    }
+
+    /// Commits every fully uploaded hosted manifest.
+    pub fn library_hosted_commit_uploads(&self) -> Result<u32> {
+        Ok(self.0.library_hosted_commit_uploads()?)
+    }
+
+    /// Downloads and authenticates one hosted sealed chunk for the client to write.
+    pub fn library_hosted_download(&self, item_id: String, name: String) -> Result<Vec<u8>> {
+        Ok(self.0.library_hosted_download(&item_id, &name)?)
+    }
+
+    /// Confirms written hosted sealed bytes before their generation length is used again.
+    pub fn library_hosted_downloaded(
+        &self,
+        item_id: String,
+        name: String,
+        bytes: Vec<u8>,
+    ) -> Result<()> {
+        Ok(self.0.library_hosted_downloaded(&item_id, &name, &bytes)?)
+    }
+
     /// The library key encoded as the person's recovery code.
     pub fn shelf_recovery_code(&self) -> Result<String> {
         Ok(self.0.shelf_recovery_code()?)
@@ -19260,6 +20138,10 @@ impl LibraryCore {
     /// pixels.
     pub fn shelf_set_png_pixels(&self, agreed: bool) -> Result<ShelfSettings> {
         Ok(self.0.shelf_set_png_pixels(agreed)?)
+    }
+    /// Records whether large hosted uploads may use a metered network.
+    pub fn shelf_set_large_uploads_on_metered(&self, allowed: bool) -> Result<ShelfSettings> {
+        Ok(self.0.shelf_set_large_uploads_on_metered(allowed)?)
     }
     /// Every file the library keeps on this device.
     pub fn shelf_files(&self) -> Result<Vec<String>> {

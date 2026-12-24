@@ -380,8 +380,8 @@ abstract final class InvestTrades {
     'Gains de l’année sur les ventes',
   ); // [FR self-authored]
   static const gainsHint = Msg(
-    'Each sale against what a unit had cost, as a CSV for your records or your accountant.',
-    'Chaque vente par rapport au coût d’une unité, en CSV pour vos dossiers ou votre comptable.',
+    'Each sale against what a unit had cost, as a CSV for your records or your accountant. The year follows this device’s current time zone; check it before relying on the export.',
+    'Chaque vente par rapport au coût d’une unité, en CSV pour vos dossiers ou votre comptable. L’année suit le fuseau horaire actuel de cet appareil. Vérifiez-le avant d’utiliser l’export.',
   ); // [FR self-authored]
   static const gainsExport = Msg('Share the CSV', 'Partager le CSV'); // [FR self-authored]
   static const gainsNone = Msg(

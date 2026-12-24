@@ -180,6 +180,26 @@ pub enum CallEvent {
         /// from here on.
         safety: bool,
     },
+    /// What streamed of her reply so far is discarded; the reply starts over.
+    /// Buffered exact speech has not been spoken yet, so this makes its
+    /// accumulated bytes match the server artifact. Unbuffered speech keeps
+    /// its existing sentence-at-a-time behavior.
+    ReplyRestart {
+        /// The turn.
+        turn: u32,
+    },
+    /// Her reply is this text instead (the server's guard or final filing
+    /// replaced what streamed). Buffered exact speech uses this whole final
+    /// artifact; unbuffered speech keeps its existing sentence-at-a-time
+    /// behavior.
+    ReplyReplace {
+        /// The turn.
+        turn: u32,
+        /// The whole reply.
+        text: String,
+        /// The server marked the replacement a safety reply.
+        safety: bool,
+    },
     /// Her reply is complete, or failed.
     ReplyDone {
         /// The turn.
@@ -324,6 +344,9 @@ pub struct Call {
     turn: Option<Turn>,
     no_speech: u8,
     next: u32,
+    /// Generated replies are held until the server's final `done`, so a
+    /// one-use exact-speech permit can bind the whole trusted reply.
+    buffer_replies: bool,
 }
 
 impl Default for Call {
@@ -350,7 +373,16 @@ impl Call {
             turn: None,
             no_speech: 0,
             next: 0,
+            buffer_replies: false,
         }
+    }
+
+    /// Holds generated reply speech until the reply's final `done`. Exact
+    /// server speech needs this: its permit binds the whole trusted reply,
+    /// never an unverified streaming prefix. Platform/device speech keeps
+    /// the default sentence-at-a-time behavior.
+    pub fn set_buffer_replies(&mut self, on: bool) {
+        self.buffer_replies = on;
     }
 
     /// What the strip shows.
@@ -488,6 +520,28 @@ impl Call {
         }
     }
 
+    fn reply_restart(&mut self, turn: u32) {
+        let Some(t) = self.turn.as_mut().filter(|t| t.id == turn) else {
+            return;
+        };
+        if self.buffer_replies && !t.done && !t.silenced {
+            t.buffer.clear();
+            t.safety = false;
+        }
+    }
+
+    fn reply_replace(&mut self, turn: u32, text: String, safety: bool) {
+        let Some(t) = self.turn.as_mut().filter(|t| t.id == turn) else {
+            return;
+        };
+        if self.buffer_replies && !t.done && !t.silenced {
+            t.buffer = text;
+            // A final filing's unmarked `replace` does not launder away a
+            // safety mark the streamed reply already carried.
+            t.safety |= safety;
+        }
+    }
+
     /// What her reply and her voice did.
     fn reply(&mut self, event: CallEvent, out: &mut Vec<CallEffect>) {
         match event {
@@ -507,7 +561,9 @@ impl Call {
                 // Once marked, the reply stays a safety reply.
                 t.safety |= safety;
                 t.buffer.push_str(&text);
-                while let Some((said, used)) = next_sentence(&t.buffer) {
+                while !self.buffer_replies
+                    && let Some((said, used)) = next_sentence(&t.buffer)
+                {
                     t.buffer.drain(..used);
                     t.pending += 1;
                     t.queued_any = true;
@@ -517,6 +573,10 @@ impl Call {
                         safety: t.safety,
                     });
                 }
+            }
+            CallEvent::ReplyRestart { turn } => self.reply_restart(turn),
+            CallEvent::ReplyReplace { turn, text, safety } => {
+                self.reply_replace(turn, text, safety);
             }
             CallEvent::ReplyDone { turn, ok } => {
                 let Some(t) = self.turn.as_mut().filter(|t| t.id == turn) else {
@@ -1262,6 +1322,71 @@ mod tests {
         let mut plain = Call::new();
         let fx = plain.handle(CallEvent::Greet { text: "  ".into() });
         assert!(opened(&fx).is_some() && spoken(&fx).is_empty());
+    }
+
+    #[test]
+    fn exact_server_replies_wait_for_the_final_reply() {
+        let (mut c, mic) = started();
+        c.set_buffer_replies(true);
+        c.handle(heard(mic, "How was my week?", true));
+        let fx = c.handle(CallEvent::EarEnded { session: mic });
+        let (turn, _) = sent(&fx).unwrap();
+        let fx = c.handle(CallEvent::ReplyDelta {
+            turn,
+            text: "It was **steady**. You".into(),
+            safety: false,
+        });
+        assert_eq!(spoken(&fx), Vec::<String>::new());
+        let fx = c.handle(CallEvent::ReplyRestart { turn });
+        assert_eq!(spoken(&fx), Vec::<String>::new());
+        let fx = c.handle(CallEvent::ReplyDelta {
+            turn,
+            text: "Discarded tool-round words. ".into(),
+            safety: false,
+        });
+        assert_eq!(spoken(&fx), Vec::<String>::new());
+        // The filed artifact, not an unverified streamed prefix, is what a
+        // permit may bind.
+        let fx = c.handle(CallEvent::ReplyReplace {
+            turn,
+            text: "It was **steady**. You kept one habit".into(),
+            safety: false,
+        });
+        assert_eq!(spoken(&fx), Vec::<String>::new());
+        assert_eq!(c.view().state, CallState::Thinking);
+        let fx = c.handle(CallEvent::ReplyDone { turn, ok: true });
+        assert_eq!(spoken(&fx), ["It was steady. You kept one habit"]);
+        c.handle(CallEvent::SpeechStarted { turn });
+        assert_eq!(c.view().state, CallState::Speaking);
+        let fx = c.handle(CallEvent::SpeechEnded {
+            turn,
+            finished: true,
+        });
+        assert!(opened(&fx).is_some());
+    }
+
+    #[test]
+    fn an_unmarked_final_replacement_keeps_the_replys_safety_mark() {
+        let (mut c, mic) = started();
+        c.set_buffer_replies(true);
+        c.handle(heard(mic, "I feel unsafe", true));
+        let fx = c.handle(CallEvent::EarEnded { session: mic });
+        let (turn, _) = sent(&fx).unwrap();
+        c.handle(CallEvent::ReplyDelta {
+            turn,
+            text: "You matter. ".into(),
+            safety: true,
+        });
+        c.handle(CallEvent::ReplyReplace {
+            turn,
+            text: "You matter. Call or text 9-8-8.".into(),
+            safety: false,
+        });
+        let fx = c.handle(CallEvent::ReplyDone { turn, ok: true });
+        assert!(
+            fx.iter()
+                .any(|e| matches!(e, CallEffect::Speak { safety: true, .. }))
+        );
     }
 
     #[test]

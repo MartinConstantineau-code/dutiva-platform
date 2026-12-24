@@ -1,4 +1,5 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
+import { readTextAtMost } from '../_shared/httpBody.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { verifyDutivaSignature } from './verify-signature.ts'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
@@ -39,6 +40,10 @@ interface IntegrationRow {
   secret_ref: string | null
 }
 
+/* Hard outer transport bound for one integration event payload. This is an edge-memory
+   ceiling, not input policy. */
+export const INTEGRATION_WEBHOOK_REQUEST_LIMIT = 1024 * 1024
+
 const handler = async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) })
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
@@ -50,7 +55,8 @@ const handler = async (req: Request) => {
   const key = new URL(req.url).pathname.split('/').filter(Boolean).pop() ?? ''
   if (!/^[a-f0-9]{32,64}$/i.test(key)) return json({ error: 'Not found' }, 404)
 
-  const rawBody = await req.text()
+  const rawBody = await readTextAtMost(req, INTEGRATION_WEBHOOK_REQUEST_LIMIT)
+  if (rawBody === null) return json({ error: 'request_too_large' }, 413)
   const sigHeader = req.headers.get('X-Dutiva-Signature') ?? ''
 
   const service = createClient(supabaseUrl, serviceRoleKey)

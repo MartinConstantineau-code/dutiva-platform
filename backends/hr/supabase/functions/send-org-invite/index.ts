@@ -1,4 +1,5 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
+import { readJsonObjectResultAtMost } from '../_shared/httpBody.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { resendSend } from '../_shared/resendSend.ts'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
@@ -33,6 +34,11 @@ interface InvitationRow {
   expires_at: string
 }
 
+/* Hard outer transport bound for this endpoint's JSON envelope. Legitimate
+   fields are bounded by the endpoint's own validation; this is an
+   edge-memory ceiling, not input policy. */
+export const SEND_ORG_INVITE_REQUEST_LIMIT = 64 * 1024
+
 const handler = async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) })
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
@@ -55,12 +61,10 @@ const handler = async (req: Request) => {
   const caller = userData?.user
   if (userError || !caller) return json({ error: 'Invalid user token' }, 401)
 
-  let body: { invitationId?: string }
-  try {
-    body = await req.json()
-  } catch {
-    return json({ error: 'Invalid JSON body' }, 400)
-  }
+  const read = await readJsonObjectResultAtMost(req, SEND_ORG_INVITE_REQUEST_LIMIT)
+  if (read.kind === 'too_large') return json({ error: 'request_too_large' }, 413)
+  if (read.kind === 'bad_json') return json({ error: 'Invalid JSON body' }, 400)
+  const body = read.value as { invitationId?: string }
   const invitationId = body.invitationId ?? ''
   if (!UUID_RE.test(invitationId)) return json({ error: 'invitationId must be a uuid' }, 400)
 

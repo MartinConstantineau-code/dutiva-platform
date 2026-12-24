@@ -19,7 +19,6 @@
 -- on the native app reaches Tally's context once it reads
 -- invest_memory_items.
 
-begin;
 
 -- ---------- 1. the table -----------------------------------------------------
 
@@ -296,5 +295,3 @@ create trigger invest_memories_mirror_insert after insert on public.invest_memor
   for each row execute function public.invest_memories_mirror_insert();
 create trigger invest_memories_mirror_delete after delete on public.invest_memories
   for each row execute function public.invest_memories_mirror_delete();
-
-commit;

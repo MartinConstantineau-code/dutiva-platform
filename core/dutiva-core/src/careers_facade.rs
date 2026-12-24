@@ -137,6 +137,13 @@ delegate_product! {
     pub fn careers_apply(&self, posting_id: &str, cover_letter: Option<String>, resume: &str, today: &str) -> Result<String>;
     /// Withdraws an application that is still open.
     pub fn careers_withdraw(&self, id: &str) -> Result<()>;
+    /// Accepts the authoritative server row for one conflicted candidate row
+    /// (`profile`, `application`, `agent_settings` or `agent_application`;
+    /// the singleton settings row may pass an empty id).
+    pub fn careers_use_server_row(&self, kind: &str, id: &str) -> Result<()>;
+    /// Reapplies one conflicted local row over the authoritative revision last
+    /// read, with the same kind and id rules as `careers_use_server_row`.
+    pub fn careers_keep_local_row(&self, kind: &str, id: &str) -> Result<()>;
     /// Everything the candidate has here, as one JSON document.
     pub fn careers_export(&self) -> Result<String>;
     /// Deletes the candidate's profile and this device's copy.

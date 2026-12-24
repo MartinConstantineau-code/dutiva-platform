@@ -389,6 +389,9 @@ abstract class HrCore implements RustOpaqueInterface {
   /// Whether the signed-in person is Dutiva staff (online).
   Future<bool> hrIsStaff();
 
+  /// Reapplies one conflicted local change over the authoritative revision last read.
+  Future<void> hrKeepLocalRow({required String kind, required String id});
+
   /// Keeps an organization its owner asked to delete, before its purge.
   Future<HrDoor> hrKeepOrganization({required String organizationId});
 
@@ -549,6 +552,9 @@ abstract class HrCore implements RustOpaqueInterface {
 
   /// The team (online).
   Future<List<HrTeamMember>> hrTeam();
+
+  /// Accepts the authoritative server row for one conflicted mutable record.
+  Future<void> hrUseServerRow({required String kind, required String id});
 
   /// Takes a document back from its signers (online).
   Future<void> hrVoidSignature({required String id});

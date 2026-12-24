@@ -14,6 +14,7 @@
 // on Today opens one read here.
 
 import 'package:dutiva_bridge/wellness.dart';
+import 'package:dutiva_design/copy_text.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';
@@ -449,7 +450,7 @@ class _ReadCard extends StatelessWidget {
                 )
               else ...[
                 const SizedBox(height: WellnessSpace.sm),
-                SelectableText(r.body, style: TextStyle(color: t.text1, height: 1.6)),
+                CopyableText(r.body, style: TextStyle(color: t.text1, height: 1.6)),
                 const SizedBox(height: WellnessSpace.sm),
                 Wrap(
                   spacing: WellnessSpace.sm,

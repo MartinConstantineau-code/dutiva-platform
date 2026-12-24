@@ -1,4 +1,5 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
+import { readTextAtMost } from '../_shared/httpBody.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import type { Database } from '../_shared/database.types.ts'
@@ -296,6 +297,10 @@ async function dualWriteOrganizationBilling(
   })
 }
 
+/* Hard outer transport bound for one Stripe event object. This is an edge-memory
+   ceiling, not input policy. */
+export const STRIPE_WEBHOOK_REQUEST_LIMIT = 1024 * 1024
+
 Deno.serve(async (req: Request) => {
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 })
 
@@ -307,7 +312,8 @@ Deno.serve(async (req: Request) => {
     return json({ error: 'Webhook not configured.' }, 503)
   }
 
-  const body = await req.text()
+  const body = await readTextAtMost(req, STRIPE_WEBHOOK_REQUEST_LIMIT)
+  if (body === null) return json({ error: 'request_too_large' }, 413)
   const sig = req.headers.get('stripe-signature') ?? ''
 
   const valid = await verifyStripeSignature(body, sig, webhookSecret)

@@ -17,9 +17,11 @@ secret_detection:
 
 # AGENTS.md's gates. Two kinds of job:
 #
-# - The light checks below run on GitLab's shared runners: seconds to a few
-#   minutes. They run in branch and merge-request pipelines; browser-vault
-#   runs only when its vault/passkey inputs change. Jobs need the explicit
+# - The light checks below are untagged jobs for shared or project runners:
+#   seconds to a few minutes. They run in branch and merge-request pipelines;
+#   the browser-vault
+#   and own-transport jobs run only when their regression inputs change. Jobs
+#   need the explicit
 #   rules below: without them GitLab silently excludes no-rule jobs from
 #   merge-request pipelines, leaving a green but empty pipeline.
 # - The full gates (`gates-rust`, `gates-dart`) run `tool/gates.sh`, the
@@ -66,6 +68,36 @@ adr-links:
   script:
   - dart tool/check_docs.dart --adr-links-only
 
+# The acceptance matrix is historical evidence, but its independent anchor
+# identity must not be diluted by omitted or substituted rows. These checks are
+# seconds-long Python contracts and therefore run on shared runners rather than
+# waiting for the optional local gates runner.
+acceptance-index:
+  rules: *branch-or-merge-request
+  stage: test
+  image: python:3.13.5
+  script:
+  - python3 tool/check_acceptance_index.py --matrix-only
+  - python3 tool/test_acceptance_index.py
+
+# Pure dart:io static/generated-file contracts. They are invoked directly
+# rather than through `dart run` because this image does not resolve the
+# Flutter workspace. Flutter-dependent generation checks remain in the full
+# gates on the local runner.
+dart-static-contracts:
+  rules: *branch-or-merge-request
+  stage: test
+  image: dart:3.14.3
+  script:
+  # check_pwa reads the staged PNG inventory through git.
+  - apt-get update -qq && apt-get install -y -qq git > /dev/null
+  - dart tool/check_docs.dart
+  - dart tool/gen_tokens.dart --check
+  - dart tool/gen_mira.dart --check
+  - dart tool/fr_review.dart --check
+  - dart tool/check_pwa.dart
+  - dart tool/frb_pool.dart --check
+
 # ADR-0037 fixture suites: one job per toolchain, no duplicate Node imports.
 sentinel-management-contract:
   rules: *branch-or-merge-request
@@ -79,6 +111,7 @@ sentinel-python-contracts:
   stage: test
   image: python:3.13.5
   script:
+  - python3 -m pip install --quiet --user --no-warn-script-location --root-user-action=ignore cryptography==51.0.1
   - bash tool/sentinel_validate.sh python
 
 sentinel-node-contracts:
@@ -122,19 +155,55 @@ wording:
 # vault/passkey surface because the image is large.
 browser-vault:
   stage: test
-  image: mcr.microsoft.com/playwright/python:v1.65.3-noble
+  image: mcr.microsoft.com/playwright/python:v1.66.1-noble
   rules:
   - changes:
     - .gitlab-ci.yml
     - apps/invest/test/browser_vault.py
+    - apps/invest/test/browser_vault_matrix.py
+    - tool/test_cross_product_browser_isolation.py
     - apps/invest/web/index.html
     - apps/invest/web/passkey_lock.js
     - apps/invest/web/vault_passkey.js
     - apps/*/web/vault_store.js
+    - packages/dutiva_web/lib/src/web_vault_common.dart
     - packages/dutiva_web/lib/src/web_vault_web.dart
   script:
-  - python3 -m pip install --quiet --user --no-warn-script-location --root-user-action=ignore playwright==1.65.3
+  - python3 -m pip install --quiet --user --no-warn-script-location --root-user-action=ignore playwright==1.66.1
   - python3 apps/invest/test/browser_vault.py
+  - python3 apps/invest/test/browser_vault_matrix.py
+  - python3 tool/test_cross_product_browser_isolation.py
+
+# ADR-0008's exact embedded browser transport, with synthetic loopback
+# fixtures only. The pinned image carries matching Chromium and WebKit
+# binaries; scoped to the worker/transport regression inputs because the
+# image is large.
+browser-own-transport:
+  stage: test
+  image: mcr.microsoft.com/playwright/python:v1.66.1-noble
+  rules:
+  - changes:
+    - .gitlab-ci.yml
+    - core/dutiva-core/src/own_transport_worker.js
+    - tool/test_own_transport_browser.py
+  script:
+  - python3 -m pip install --quiet --user --no-warn-script-location --root-user-action=ignore playwright==1.66.1
+  - python3 tool/test_own_transport_browser.py --browser chromium
+  - python3 tool/test_own_transport_browser.py --browser webkit
+  - python3 tool/test_own_transport_browser.py --browser firefox
+
+# The same worker under Node's adapter-shaped harness: quick lifecycle
+# evidence without waiting for the optional local runner.
+own-transport-node:
+  stage: test
+  image: node:22.16.0
+  rules:
+  - changes:
+    - .gitlab-ci.yml
+    - core/dutiva-core/src/own_transport_worker.js
+    - tool/test_own_transport_lifecycle.mjs
+  script:
+  - node --test tool/test_own_transport_lifecycle.mjs
 
 # The core's exported data: what the products' servers are checked
 # against. A stale export means the server and the core disagree, so the
@@ -226,6 +295,20 @@ secret-detection-enforce:
         sys.exit(1)
     print('secret detection: no findings')
     PY
+
+# Required regression execution for shared core changes, even before a
+# local full-platform runner is provisioned.
+core-regressions:
+  stage: gates
+  image: rust:1.100.1
+  rules:
+  - changes:
+    - .gitlab-ci.yml
+    - Cargo.toml
+    - Cargo.lock
+    - core/**/*
+  script:
+  - cargo test --locked -p dutiva-core --features all-products,preview --lib
 
 # The full gates, on the project's own runner (no CI minutes). The runner
 # is a shell executor on the WSL machine with the README's toolchain, so
@@ -322,11 +405,10 @@ backend-scratch-sql:
     PGDATABASE: postgres
   parallel:
     matrix:
-    - PRODUCT: [invest, wellness, ops, press, sentinel]
+    - PRODUCT: [invest, wellness, ops, press, sentinel, library]
   before_script:
   - apt-get update -qq && apt-get install -y -qq postgresql-client
-  - for i in $(seq 1 60); do pg_isready -h postgres -p 5432 && break; sleep 1; done
-  - pg_isready -h postgres -p 5432
+  - bash tool/wait_postgres.sh postgres 5432 postgres postgres
   script:
   - |
     # Override inherited database settings, including PG* credentials.
@@ -337,14 +419,59 @@ backend-scratch-sql:
     case "$PRODUCT" in
       invest) scratch node backends/invest/scripts/test-rls.mjs ;;
       wellness) scratch node backends/wellness/scripts/test-db.mjs ;;
-      ops|press|sentinel)
+      ops|press|sentinel|library)
         scratch createdb backend_test
         scratch psql -X -v ON_ERROR_STOP=1 -d backend_test -f "backends/$PRODUCT/supabase/tests/${PRODUCT}_test.sql"
+        if [ "$PRODUCT" = library ]; then
+          scratch createdb backend_storage_test
+          scratch psql -X -v ON_ERROR_STOP=1 -d backend_storage_test -f backends/library/supabase/tests/library_storage_test.sql
+          scratch createdb backend_sync_test
+          scratch psql -X -v ON_ERROR_STOP=1 -d backend_sync_test -f backends/library/supabase/tests/library_sync_test.sql
+          scratch createdb backend_export_test
+          scratch psql -X -v ON_ERROR_STOP=1 -d backend_export_test -f backends/library/supabase/tests/library_export_erasure_test.sql
+          scratch createdb backend_lifecycle_test
+          scratch psql -X -v ON_ERROR_STOP=1 -d backend_lifecycle_test -f backends/library/supabase/tests/library_lifecycle_test.sql
+          scratch createdb backend_recovery_test
+          scratch psql -X -v ON_ERROR_STOP=1 -d backend_recovery_test -f backends/library/supabase/tests/library_recovery_key_test.sql
+          scratch bash backends/library/supabase/tests/library_migration_rollback.sh
+          scratch bash backends/library/supabase/tests/library_quota_race.sh
+          scratch bash backends/library/supabase/tests/library_sync_race.sh
+          scratch createdb backend_metadata_usage_test
+          scratch psql -X -v ON_ERROR_STOP=1 -d backend_metadata_usage_test -f backends/library/supabase/tests/library_metadata_usage_test.sql
+          scratch bash backends/library/supabase/tests/library_metadata_usage_race.sh
+        fi
         ;;
       *) exit 1 ;;
     esac
 
-# These three products and the Press newsroom have source-owned Deno tasks
+# Backend static contracts are seconds-long Python checks, so they must not
+# wait for the optional local gates runner. They pin the reviewed deployment
+# authentication boundary and migration-runner transaction ownership on every
+# branch and merge-request pipeline.
+backend-static-contracts:
+  rules: *branch-or-merge-request
+  stage: test
+  image: python:3.13.5
+  script:
+  - python3 tool/backend_edge_config_test.py
+  - python3 tool/sentinel_config_test.py
+  - python3 tool/press_ops_migration_contract_test.py
+  - python3 tool/hr_migration_contract_test.py
+  - python3 tool/invest_migration_contract_test.py
+  - python3 tool/wellness_migration_contract_test.py
+  - python3 tool/library_migration_contract_test.py
+  - python3 tool/migration_contract_scanner_test.py
+  - python3 tool/request_envelope_contract_test.py
+  - python3 tool/sentinel_migration_contract_test.py
+  - python3 tool/check_cross_product_isolation.py
+  - python3 tool/cross_product_isolation_test.py
+  - python3 tool/check_backend_project_isolation.py
+  - python3 tool/backend_project_isolation_test.py
+  - python3 tool/check_copyable_text.py
+  - python3 tool/check_copyable_text_test.py
+  - python3 tool/ci_static_contracts_test.py
+
+# These products and the Press newsroom have source-owned Deno tasks
 # and lockfiles. Tests run without real service credentials or network
 # permissions. HR, Invest and Wellness use their explicit lock/import surfaces
 # below rather than the products' task files.
@@ -356,7 +483,7 @@ backend-deno-contracts:
     entrypoint: [""]
   parallel:
     matrix:
-    - PRODUCT: [ops, press, sentinel]
+    - PRODUCT: [ops, press, sentinel, library]
   script:
   - cd "backends/$PRODUCT/supabase/functions"
   - deno --version
@@ -381,7 +508,7 @@ backend-hr-deno:
   - cd backends/hr/supabase/functions
   - entrypoints=$(find . -mindepth 2 -maxdepth 2 -name index.ts | sort | tr '\n' ' ')
   - env -i PATH="$PATH" HOME="$HOME" DENO_DIR=/tmp/backend-deno deno check $entrypoints
-  - env -i PATH="$PATH" HOME="$HOME" DENO_DIR=/tmp/backend-deno deno test --allow-env --allow-read=. _shared/cloudOff_test.ts
+  - env -i PATH="$PATH" HOME="$HOME" DENO_DIR=/tmp/backend-deno deno test --allow-env --allow-read=. --allow-net=127.0.0.1 _shared/cloudOff_test.ts _shared/modelUpstreamRedirect_test.ts _shared/httpBody_test.ts _shared/requestEnvelope_test.ts support-attachment-scan/scanUrl_test.ts
 
 # Invest and Wellness keep their canonical Deno lockfiles at the repository
 # root because their functions' test suites are broader than the app-shell
@@ -401,20 +528,6 @@ backend-product-deno:
   - env -i PATH="$PATH" HOME="$HOME" DENO_DIR=/tmp/backend-deno deno test --allow-all --import-map=../../tool/backend-deno-imports.json --lock="../../tool/backend-deno-$PRODUCT.lock" supabase/functions/
   - env -i PATH="$PATH" HOME="$HOME" DENO_DIR=/tmp/backend-deno deno check --import-map=../../tool/backend-deno-imports.json --lock="../../tool/backend-deno-$PRODUCT.lock" $entrypoints
 
-# Sentinel's edge-function contracts use the function tree's own pinned Deno
-# lockfile; tier-1 probe transport regressions live there, not in the native
-# management fixtures.
-backend-sentinel-deno:
-  rules: *branch-or-merge-request
-  stage: test
-  image:
-    name: denoland/deno:2.9.9
-    entrypoint: [""]
-  script:
-  - cd backends/sentinel/supabase/functions
-  - deno task test
-  - deno task check
-
 # HR's migration archaeology and erasure invariants replay on the disposable
 # service only. The Python helper strips unavailable hosted extensions locally;
 # it never connects to production or writes Supabase's migration ledger.
@@ -431,8 +544,7 @@ backend-hr-sql:
     POSTGRES_PASSWORD: postgres
   before_script:
   - apt-get update -qq && apt-get install -y -qq postgresql-client
-  - for i in $(seq 1 60); do pg_isready -h postgres -p 5432 -U postgres && break; sleep 1; done
-  - pg_isready -h postgres -p 5432 -U postgres
+  - PGPASSWORD=postgres bash tool/wait_postgres.sh postgres 5432 postgres postgres
   script:
   - |
     scratch() {
@@ -441,9 +553,12 @@ backend-hr-sql:
     scratch createdb backend_verify
     scratch createdb backend_candidates
     scratch createdb backend_hiring
+    scratch createdb backend_proposals
     scratch env PGDATABASE=backend_verify python3 tool/backend_hr_apply_sql.py verify
     scratch env PGDATABASE=backend_candidates python3 tool/backend_hr_apply_sql.py candidate-reservations
     scratch env PGDATABASE=backend_hiring psql -X -v ON_ERROR_STOP=1 -f backends/hr/supabase/tests/hiring_rls_and_membership_expiry.test.sql
+    scratch env PGDATABASE=backend_proposals psql -X -v ON_ERROR_STOP=1 -f backends/hr/supabase/tests/advisor_agent_proposals.test.sql
+    scratch env PGDATABASE=backend_proposals bash backends/hr/supabase/tests/advisor_proposal_race.sh
 
 # HR's Vitest contracts and attachment-scanner harness run without the React
 # app, production credentials or network services beyond package installation.
@@ -471,6 +586,7 @@ backend-hr-legacy-boundary:
   image: python:3.13.5
   script:
   - python3 backends/hr/scripts/check_legacy_boundary.py
+  - python3 backends/hr/scripts/check_legacy_boundary_test.py
 
 # These two HR/Careers Node suites use only Node built-ins and local
 # TypeScript with type-only external imports. They need neither the React
@@ -482,9 +598,20 @@ backend-hr-authority:
   script:
   - env -i PATH="$PATH" HOME="$HOME" node --experimental-strip-types --test backends/hr/scripts/test-advisor-validation.mjs backends/hr/scripts/test-candidate-submission-outcome.mjs
 
+# Deployment-input immutability: executable evidence that dirty or
+# unversioned sibling source cannot be treated as a production revision.
+deploy-immutability:
+  rules: *branch-or-merge-request
+  stage: test
+  image: python:3.13.5
+  script:
+  - python3 tool/test_deploy_immutability.py
+  - python3 -m unittest tool/test_vercel_deploy.py
+
 # Production web deployment from committed source. It stays inert until the
 # project's protected CI/CD variables are set (docs/wiki/Build-and-Toolchain.md):
-# DUTIVA_WEB_DEPLOY=1 enables it on main, DUTIVA_DEPLOY_GIT_TOKEN reads the
+# DUTIVA_WEB_DEPLOY=1 and DUTIVA_LOCAL_RUNNER=1 enable it on main;
+# DUTIVA_DEPLOY_GIT_TOKEN reads the
 # three sibling React repositories, VERCEL_TOKEN deploys the one Vercel
 # project, and every product's public SUPABASE_URL/ANON_KEY pair builds its
 # browser app. The local runner has Flutter, Rust, Node and the model-fetch
@@ -493,16 +620,19 @@ backend-hr-authority:
 # the assembled output first.
 deploy-web-production:
   stage: deploy
+  # One production web deployment at a time: two manual runs may never race
+  # and let the older assembled output finish last.
+  resource_group: production-web
   tags: [dutiva-local]
   rules:
-  - if: '$CI_COMMIT_BRANCH == "main" && $DUTIVA_WEB_DEPLOY == "1"'
+  - if: '$CI_COMMIT_BRANCH == "main" && $DUTIVA_WEB_DEPLOY == "1" && $DUTIVA_LOCAL_RUNNER == "1"'
     when: manual
   # A shell runner can reuse its build directory; the sibling-source clones
   # are generated inputs, so start them fresh.
   script:
   - rm -rf .deploy-src
   - mkdir -p .deploy-src
-  - git clone --depth 1 "https://oauth2:${DUTIVA_DEPLOY_GIT_TOKEN}@gitlab.com/dutiva-canada/hr.git" .deploy-src/hr
-  - git clone --depth 1 "https://oauth2:${DUTIVA_DEPLOY_GIT_TOKEN}@gitlab.com/dutiva-canada/wellness.git" .deploy-src/wellness
-  - git clone --depth 1 "https://oauth2:${DUTIVA_DEPLOY_GIT_TOKEN}@gitlab.com/dutiva-canada/invest.git" .deploy-src/invest
+  - bash tool/checkout_pinned_source.sh hr "${DUTIVA_DEPLOY_HR_SHA:-}" "https://oauth2:${DUTIVA_DEPLOY_GIT_TOKEN}@gitlab.com/dutiva-canada/hr.git" ".deploy-src/hr"
+  - bash tool/checkout_pinned_source.sh wellness "${DUTIVA_DEPLOY_WELLNESS_SHA:-}" "https://oauth2:${DUTIVA_DEPLOY_GIT_TOKEN}@gitlab.com/dutiva-canada/wellness.git" ".deploy-src/wellness"
+  - bash tool/checkout_pinned_source.sh invest "${DUTIVA_DEPLOY_INVEST_SHA:-}" "https://oauth2:${DUTIVA_DEPLOY_GIT_TOKEN}@gitlab.com/dutiva-canada/invest.git" ".deploy-src/invest"
   - tool/deploy_web.sh --build all --sites all --react .deploy-src/hr --wellness-site .deploy-src/wellness --invest-site .deploy-src/invest --prod

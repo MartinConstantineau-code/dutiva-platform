@@ -58,6 +58,17 @@ pub struct VoiceCaps {
     pub tts: bool,
 }
 
+/// A server-issued one-use authorization for generated speech. It carries
+/// no text or audio.
+#[derive(Debug, Clone)]
+pub struct VoicePermit {
+    pub permit_id: String,
+    pub route: String,
+    pub voice: String,
+    pub lang: String,
+    pub expires_in_seconds: u32,
+}
+
 /// What the app must do next in a voice call. `action` is one of
 /// `open_mic`, `stop_mic`, `cancel_mic` (with `id`, the ear session),
 /// `arm_silence` (`id` the timer, `ms`), `send` (`id` the turn, `text`),
@@ -163,6 +174,16 @@ impl VoiceCall {
         }
     }
 
+    /// Holds generated reply speech until the reply's final `done` (exact
+    /// server speech's permit boundary).
+    #[frb(sync)]
+    pub fn set_buffer_replies(&self, on: bool) {
+        self.inner
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .set_buffer_replies(on);
+    }
+
     /// The member started the call.
     #[frb(sync)]
     pub fn start(&self) -> Vec<CallAction> {
@@ -211,6 +232,16 @@ impl VoiceCall {
     #[frb(sync)]
     pub fn reply_delta(&self, turn: u32, text: String, safety: bool) -> Vec<CallAction> {
         self.run(dutiva_core::call::CallEvent::ReplyDelta { turn, text, safety })
+    }
+    /// What streamed of her reply so far is discarded.
+    #[frb(sync)]
+    pub fn reply_restart(&self, turn: u32) -> Vec<CallAction> {
+        self.run(dutiva_core::call::CallEvent::ReplyRestart { turn })
+    }
+    /// Her reply is this whole text instead.
+    #[frb(sync)]
+    pub fn reply_replace(&self, turn: u32, text: String, safety: bool) -> Vec<CallAction> {
+        self.run(dutiva_core::call::CallEvent::ReplyReplace { turn, text, safety })
     }
     /// Her reply is complete, or failed.
     #[frb(sync)]
@@ -281,6 +312,11 @@ impl VoiceCall {
     }
 
     #[frb(sync)]
+    pub fn set_buffer_replies(&self, on: bool) {
+        let _ = on;
+    }
+
+    #[frb(sync)]
     pub fn start(&self) -> Vec<CallAction> {
         Vec::new()
     }
@@ -316,6 +352,16 @@ impl VoiceCall {
     }
     #[frb(sync)]
     pub fn reply_delta(&self, turn: u32, text: String, safety: bool) -> Vec<CallAction> {
+        let _ = (turn, text, safety);
+        Vec::new()
+    }
+    #[frb(sync)]
+    pub fn reply_restart(&self, turn: u32) -> Vec<CallAction> {
+        let _ = turn;
+        Vec::new()
+    }
+    #[frb(sync)]
+    pub fn reply_replace(&self, turn: u32, text: String, safety: bool) -> Vec<CallAction> {
         let _ = (turn, text, safety);
         Vec::new()
     }

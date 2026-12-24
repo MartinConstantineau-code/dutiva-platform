@@ -1,6 +1,6 @@
 import { describe, it } from '@std/testing/bdd'
 import { expect } from '@std/expect'
-import { secretEquals } from './secretEqual.ts'
+import { rotatingSecrets, secretEquals, secretEqualsAny } from './secretEqual.ts'
 
 describe('secretEquals', () => {
   it('accepts an exact match only', () => {
@@ -21,5 +21,25 @@ describe('secretEquals', () => {
   it('handles unicode and case sensitivity', () => {
     expect(secretEquals('clé-secrète', 'clé-secrète')).toBe(true)
     expect(secretEquals('Secret', 'secret')).toBe(false)
+  })
+})
+
+describe('rotatingSecrets and secretEqualsAny', () => {
+  it('requires the active secret and keeps one optional previous secret', () => {
+    expect(rotatingSecrets(undefined, 'previous')).toBeNull()
+    expect(rotatingSecrets('', 'previous')).toBeNull()
+    expect(rotatingSecrets('active')).toEqual(['active'])
+    expect(rotatingSecrets('active', '')).toEqual(['active'])
+    expect(rotatingSecrets('active', 'previous')).toEqual(['active', 'previous'])
+  })
+
+  it('accepts either configured rotation secret without accepting another', () => {
+    const secrets = rotatingSecrets('active', 'previous')
+    expect(secrets).not.toBeNull()
+    expect(secretEqualsAny('active', secrets!)).toBe(true)
+    expect(secretEqualsAny('previous', secrets!)).toBe(true)
+    expect(secretEqualsAny('other', secrets!)).toBe(false)
+    expect(secretEqualsAny('', secrets!)).toBe(false)
+    expect(secretEqualsAny('active', [])).toBe(false)
   })
 })

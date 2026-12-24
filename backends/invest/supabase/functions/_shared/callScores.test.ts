@@ -38,29 +38,29 @@ const now = new Date("2026-02-01T00:00:00Z");
 
 Deno.test("call scoring: a buy is measured against the benchmark and doing nothing", () => {
   const s = scoreShape(base, 1, snaps(110, 204), now)!;
-  assertEquals(s.symbol_return_pct, 10);
-  assertEquals(s.benchmark_return_pct, 2);
-  assertEquals(s.excess_vs_benchmark_pct, 8);
-  assertEquals(s.excess_vs_doing_nothing_pct, 10);
+  assertEquals(s.symbol_return_pct, "10");
+  assertEquals(s.benchmark_return_pct, "2");
+  assertEquals(s.excess_vs_benchmark_pct, "8");
+  assertEquals(s.excess_vs_doing_nothing_pct, "10");
   assertEquals(s.reasons, ["entry_open"]);
 });
 
 Deno.test("call scoring: an exit is credited when the symbol falls", () => {
   const s = scoreShape({ ...base, stance: "exit" }, 1, snaps(90, 196), now)!;
-  assertEquals(s.symbol_return_pct, -10);
-  assertEquals(s.benchmark_return_pct, -2);
-  assertEquals(s.excess_vs_benchmark_pct, 12);
-  assertEquals(s.excess_vs_doing_nothing_pct, 10);
+  assertEquals(s.symbol_return_pct, "-10");
+  assertEquals(s.benchmark_return_pct, "-2");
+  assertEquals(s.excess_vs_benchmark_pct, "12");
+  assertEquals(s.excess_vs_doing_nothing_pct, "10");
 });
 
 Deno.test("call scoring: a partial trim is proportional to the sold share", () => {
   const s = scoreShape(
-    { ...base, stance: "trim", size: { sellQuantity: 1, positionQuantity: 4 } },
+    { ...base, stance: "trim", size: { sellQuantity: "1", positionQuantity: "4" } },
     1,
     snaps(90, 200),
     now,
   )!;
-  assertEquals(s.excess_vs_doing_nothing_pct, 2.5);
+  assertEquals(s.excess_vs_doing_nothing_pct, "2.5");
 });
 
 Deno.test("call scoring: a missing close does not invent a score", () => {

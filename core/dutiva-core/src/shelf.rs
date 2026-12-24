@@ -25,16 +25,19 @@
 //!   read whole through [`LibraryCore::shelf_original`].
 //! - **Deleting** moves an item to Recently deleted for [`KEEP_DELETED_DAYS`]
 //!   days; [`LibraryCore::shelf_sweep`] removes what is older, and deleting from
-//!   there is final. Both return the files the app removes: a chunk goes
-//!   only when no manifest left lists it (every manifest is on this
-//!   device: there is no sync yet).
+//!   there is final. Both return the files the app removes: locally a chunk
+//!   goes only when no manifest or import left on this device lists it;
+//!   hosted object deletion is separately ordered by the server's live
+//!   references and durable cleanup evidence.
 //! - **Recompaction** (ADR-0029, step 4): while the device is charging,
 //!   on an unmetered network and idle, [`LibraryCore::shelf_recompact_due`] names
 //!   chunks to try; each is rewritten at zstd's high level when that saves
 //!   2% (checked before it is handed out), the app replaces the file, and
-//!   [`LibraryCore::shelf_recompact_kept`] records the new size and, for `own`,
-//!   makes the rewritten object an upload again. The app only reports the
-//!   device's state; the core decides.
+//!   [`LibraryCore::shelf_recompact_kept`] records the new size. For `own`,
+//!   that makes the rewritten object an upload again; for `synced`, the
+//!   durable rewrite operation is exactly signed, written and completed
+//!   against the hosted backend before the local size changes. The app only
+//!   reports the device's state; the core decides.
 //! - **Search** runs on the device: an FTS5 index in the encrypted store.
 
 use std::collections::{HashMap, HashSet};
@@ -48,6 +51,7 @@ use uuid::Uuid;
 use crate::api::{Core, now_rfc3339};
 use crate::error::{CoreError, Result};
 use crate::shelf_crypt::{self, CHUNK, Header, SecretKey, TAG};
+use crate::shelf_hosted::valid_presigned_object_url;
 use crate::shelf_key::KeyProblem;
 #[cfg(feature = "shelf_own")]
 use crate::shelf_own::{OwnSite, OwnSync};
@@ -55,9 +59,10 @@ use crate::shelf_pack::{self, Keys, Manifest, Packer, Transform};
 use crate::shelf_transform;
 
 pub use dutiva_types::shelf::{
-    ShelfChapter, ShelfCollection, ShelfEdit, ShelfFile, ShelfFilter, ShelfFragment, ShelfHit,
-    ShelfImport, ShelfItem, ShelfPiece, ShelfPosition, ShelfSettings, ShelfSpan, ShelfStream,
-    ShelfUsage,
+    LibraryDevice, LibraryDeviceRegistration, LibraryHostedUpload, LibraryHostedUsage,
+    LibraryMetadataSync, LibrarySignOutSummary, ShelfChapter, ShelfCollection, ShelfEdit,
+    ShelfFile, ShelfFilter, ShelfFragment, ShelfHit, ShelfImport, ShelfItem, ShelfPiece,
+    ShelfPosition, ShelfSettings, ShelfSpan, ShelfStream, ShelfUsage,
 };
 
 /// `shelf@2` names its chunks by it; `shelf_own` reuses it in keys.
@@ -96,7 +101,7 @@ pub const KEEP_DELETED_DAYS: i64 = 30;
 /// A thumbnail's longest side, in pixels.
 pub const THUMB_SIDE: u32 = 320;
 
-fn invalid(code: &str) -> CoreError {
+pub(crate) fn invalid(code: &str) -> CoreError {
     CoreError::InvalidShelf(code.into())
 }
 
@@ -635,6 +640,17 @@ pub(crate) struct Shelf {
     pub(crate) own_s3: Mutex<Option<std::sync::Arc<dyn crate::shelf_s3::S3>>>,
     #[cfg(feature = "shelf_own")]
     pub(crate) own_sync: Mutex<()>,
+    /// The Dutiva-hosted network sequence allowed to run at a time. Metadata
+    /// pull/push is server-ordered, and object-session mutation/download
+    /// confirmation must not race the metadata writes that depend on it.
+    pub(crate) hosted_sync: Mutex<()>,
+    /// Hosted object-session preparation/upload/commit steps. Each network
+    /// step is idempotent, but one guard keeps manifest expiry replacement
+    /// from racing another use of the old manifest.
+    pub(crate) hosted_upload: Mutex<()>,
+    /// Hosted device inventory mutations. A durable exact operation must not
+    /// race a second operation for the same device in this vault.
+    pub(crate) hosted_devices: Mutex<()>,
 }
 
 /// An item's format, `shelf@1` header, wrapped file key and sealed
@@ -684,6 +700,150 @@ const KEY_CHECK_PENDING: &str = "shelf_key_check_pending";
 
 /// The meta row that says the person agreed to keep PNGs as pixels.
 const PNG_PIXELS: &str = "shelf_png_pixels";
+/// The meta row that says hosted chunks for large items may use a metered
+/// network on this device.
+const LARGE_UPLOADS_ON_METERED: &str = "shelf_large_uploads_on_metered";
+/// ADR-0028's large-upload threshold, in decimal bytes as Library displays
+/// sizes. Strictly over this size waits for an unmetered network by default.
+pub(crate) const LARGE_UPLOAD_BYTES: u64 = 100_000_000;
+
+/// Hosted registration's durable exact-retry state. The ciphertext is made
+/// once before the first network call: a random nonce regenerated on retry
+/// would look like a different device to the server.
+pub(crate) const HOSTED_DEVICE_ID: &str = "library_hosted_device_id";
+const HOSTED_DEVICE_LABEL: &str = "library_hosted_device_label";
+const HOSTED_DEVICE_CIPHER: &str = "library_hosted_device_cipher";
+const HOSTED_DEVICE_REGISTERED: &str = "library_hosted_device_registered";
+const HOSTED_DEVICE_RENAME_PREFIX: &str = "library_hosted_device_rename:";
+const HOSTED_DEVICE_REVOKE_PREFIX: &str = "library_hosted_device_revoke:";
+const MAX_DEVICE_LABEL: usize = 80;
+
+#[derive(serde::Serialize, serde::Deserialize)]
+struct HostedDeviceRenameOp {
+    v: u8,
+    operation_id: String,
+    label: String,
+    ciphertext: String,
+}
+
+#[derive(serde::Serialize, serde::Deserialize)]
+struct HostedDeviceRevokeOp {
+    v: u8,
+    operation_id: String,
+}
+
+fn valid_device_label(label: &str) -> Result<&str> {
+    let label = label.trim();
+    if label.is_empty() {
+        return Err(invalid("bad_label"));
+    }
+    if chars(label) > MAX_DEVICE_LABEL {
+        return Err(invalid("too_long"));
+    }
+    Ok(label)
+}
+
+fn seal_hosted_device_label(key: &SecretKey, id: &str, label: &str) -> Result<String> {
+    let ad = format!("dutiva library hosted device v1:{id}");
+    let plain = serde_json::to_vec(&serde_json::json!({
+        "v": 1,
+        "label": label,
+    }))?;
+    let sealed = crate::shelf_seal::seal(key, &ad, &plain)
+        .ok_or_else(|| CoreError::Store("random".into()))?;
+    Ok(base64(&sealed))
+}
+
+/// Opens one durable hosted-device ciphertext and proves its versioned label.
+/// Registration never certifies stored bytes it cannot authenticate.
+fn open_hosted_device_label(key: &SecretKey, id: &str, cipher: &str) -> Result<String> {
+    let sealed = unbase64(cipher).ok_or_else(|| invalid("unreadable"))?;
+    let ad = format!("dutiva library hosted device v1:{id}");
+    let plain = crate::shelf_seal::open(key, &ad, &sealed).ok_or_else(|| invalid("unreadable"))?;
+    let record: serde_json::Value =
+        serde_json::from_slice(&plain).map_err(|_| invalid("unreadable"))?;
+    let label = record["label"]
+        .as_str()
+        .filter(|_| record["v"] == 1)
+        .filter(|label| !label.is_empty() && chars(label) <= MAX_DEVICE_LABEL)
+        .ok_or_else(|| invalid("unreadable"))?;
+    Ok(label.to_owned())
+}
+
+fn parse_hosted_device_rename(
+    key: &SecretKey,
+    target_device_id: &str,
+    text: &str,
+) -> Result<HostedDeviceRenameOp> {
+    let op: HostedDeviceRenameOp = serde_json::from_str(text).map_err(|_| invalid("unreadable"))?;
+    if op.v != 1
+        || Uuid::parse_str(&op.operation_id).is_err()
+        || valid_device_label(&op.label).is_err()
+        || open_hosted_device_label(key, target_device_id, &op.ciphertext)? != op.label
+    {
+        return Err(invalid("unreadable"));
+    }
+    Ok(op)
+}
+
+fn parse_hosted_device_revoke(text: &str) -> Result<HostedDeviceRevokeOp> {
+    let op: HostedDeviceRevokeOp = serde_json::from_str(text).map_err(|_| invalid("unreadable"))?;
+    if op.v != 1 || Uuid::parse_str(&op.operation_id).is_err() {
+        return Err(invalid("unreadable"));
+    }
+    Ok(op)
+}
+
+fn hosted_collection_dirty(
+    conn: &rusqlite::Connection,
+    id: &str,
+    name: &str,
+    created_at: &str,
+    stamp: &str,
+    deleted: bool,
+) -> Result<()> {
+    conn.execute(
+        "INSERT INTO shelf_hosted_collections \
+         (id, name, created_at, dirty, deleted, local_stamp) \
+         VALUES (?1, ?2, ?3, 1, ?4, ?5) \
+         ON CONFLICT (id) DO UPDATE SET \
+           name = excluded.name, created_at = excluded.created_at, \
+           dirty = 1, deleted = excluded.deleted, local_stamp = excluded.local_stamp",
+        params![id, name, created_at, i64::from(deleted), stamp],
+    )?;
+    Ok(())
+}
+
+fn hosted_item_dirty(
+    conn: &rusqlite::Connection,
+    id: &str,
+    stamp: &str,
+    server_delete: i64,
+    include_departed: bool,
+) -> Result<()> {
+    let (synced, state_exists): (bool, bool) = conn.query_row(
+        "SELECT \
+           EXISTS (SELECT 1 FROM shelf_items WHERE id = ?1 AND place = 'synced'), \
+           EXISTS (SELECT 1 FROM shelf_hosted_items WHERE id = ?1)",
+        [id],
+        |r| Ok((r.get(0)?, r.get(1)?)),
+    )?;
+    if server_delete == 0 {
+        // A hosted state row must never become a reason to re-upload a device
+        // copy. Only the item's current `synced` place (or an explicit move
+        // back, which updates the place before marking it) can dirty an upsert.
+        if !synced {
+            return Ok(());
+        }
+    } else if !synced && !state_exists && !include_departed {
+        return Ok(());
+    }
+    conn.execute(
+        "INSERT INTO shelf_hosted_items (id, dirty, deleted, local_stamp)          VALUES (?1, 1, ?2, ?3)          ON CONFLICT (id) DO UPDATE SET            dirty = 1, deleted = excluded.deleted, local_stamp = excluded.local_stamp",
+        params![id, server_delete, stamp],
+    )?;
+    Ok(())
+}
 
 fn parse_id(id: &str) -> Result<Uuid> {
     Uuid::parse_str(id).map_err(|_| invalid("not_found"))
@@ -703,6 +863,75 @@ pub(crate) fn unhex(s: &str) -> Option<Vec<u8>> {
         .step_by(2)
         .map(|i| s.get(i..i + 2).and_then(|h| u8::from_str_radix(h, 16).ok()))
         .collect()
+}
+
+/// Standard base64, padded, for Library's hosted ciphertext transport.
+pub(crate) fn base64(bytes: &[u8]) -> String {
+    const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for chunk in bytes.chunks(3) {
+        let a = u32::from(chunk[0]);
+        let b = u32::from(*chunk.get(1).unwrap_or(&0));
+        let c = u32::from(*chunk.get(2).unwrap_or(&0));
+        let bits = (a << 16) | (b << 8) | c;
+        out.push(ALPHABET[(bits >> 18) as usize & 63] as char);
+        out.push(ALPHABET[(bits >> 12) as usize & 63] as char);
+        out.push(if chunk.len() > 1 {
+            ALPHABET[(bits >> 6) as usize & 63] as char
+        } else {
+            '='
+        });
+        out.push(if chunk.len() > 2 {
+            ALPHABET[bits as usize & 63] as char
+        } else {
+            '='
+        });
+    }
+    out
+}
+
+/// Standard padded base64's inverse, accepting only its canonical form.
+pub(crate) fn unbase64(text: &str) -> Option<Vec<u8>> {
+    if !text.len().is_multiple_of(4) {
+        return None;
+    }
+    let value = |b: u8| -> Option<u32> {
+        match b {
+            b'A'..=b'Z' => Some(u32::from(b - b'A')),
+            b'a'..=b'z' => Some(u32::from(b - b'a') + 26),
+            b'0'..=b'9' => Some(u32::from(b - b'0') + 52),
+            b'+' => Some(62),
+            b'/' => Some(63),
+            _ => None,
+        }
+    };
+    let mut out = Vec::with_capacity(text.len() / 4 * 3);
+    for chunk in text.as_bytes().chunks(4) {
+        if chunk[2] == b'=' && chunk[3] != b'=' {
+            return None;
+        }
+        let padding = if chunk[3] == b'=' {
+            if chunk[2] == b'=' { 2 } else { 1 }
+        } else {
+            0
+        };
+        if chunk[..4 - padding].contains(&b'=') {
+            return None;
+        }
+        let a = value(chunk[0])?;
+        let b = value(chunk[1])?;
+        let c = if padding >= 2 { 0 } else { value(chunk[2])? };
+        let d = if padding >= 1 { 0 } else { value(chunk[3])? };
+        let bits = (a << 18) | (b << 12) | (c << 6) | d;
+        out.push(u8::try_from((bits >> 16) & 0xff).ok()?);
+        if padding < 2 {
+            out.push(u8::try_from((bits >> 8) & 0xff).ok()?);
+        }
+        if padding < 1 {
+            out.push(u8::try_from(bits & 0xff).ok()?);
+        }
+    }
+    (base64(&out) == text).then_some(out)
 }
 
 fn chars(s: &str) -> usize {
@@ -765,6 +994,16 @@ pub(crate) fn next_at(conn: &rusqlite::Connection, table: &str, id: &str) -> Str
             std::cmp::max(now, p + time::Duration::nanoseconds(1))
         });
     at.format(&Rfc3339).unwrap_or_default()
+}
+
+/// The smallest truthful stamp for a collection/item forget made now, using
+/// the same causal rule as the person-hosted mirror but without depending on
+/// that optional feature.
+pub(crate) fn forget_stamp(conn: &rusqlite::Connection, id: &str) -> String {
+    let (table, bare) = id
+        .strip_prefix("coll:")
+        .map_or(("shelf_items", id), |bare| ("shelf_collections", bare));
+    next_at(conn, table, bare)
 }
 
 fn purge_at(deleted_at: &str) -> Option<String> {
@@ -871,7 +1110,14 @@ fn pack_problem(p: shelf_pack::PackProblem) -> CoreError {
 /// Library's, and Library's own state; it never dereferences to the whole
 /// monolithic core.
 pub(crate) struct LibraryCoreRef<'a> {
-    core: &'a Core,
+    pub(crate) core: &'a Core,
+}
+
+#[derive(Debug, Clone)]
+pub(crate) struct HostedRewrite {
+    operation_id: String,
+    sealed_len: u32,
+    ciphertext: Vec<u8>,
 }
 
 impl LibraryCoreRef<'_> {
@@ -906,6 +1152,15 @@ impl LibraryCore {
     /// As [`Core::open`]; `InvalidShelf("wrong_key")` when the library key
     /// is not the one this library's items were sealed under.
     pub fn open(db_path: &std::path::Path, key: &[u8; 32], library_key: &[u8; 32]) -> Result<Self> {
+        let (store, library_key) = Self::open_store(db_path, key, library_key)?;
+        Self::with_store(store, library_key.expose())
+    }
+
+    fn open_store(
+        db_path: &std::path::Path,
+        key: &[u8; 32],
+        library_key: &[u8; 32],
+    ) -> Result<(crate::store::Store, SecretKey)> {
         let library_key = SecretKey::from_bytes(*library_key);
         let derived = crate::shelf_key::store_key(&library_key);
         let store = match crate::store::Store::open(db_path, &derived) {
@@ -925,7 +1180,7 @@ impl LibraryCore {
             }
             Err(e) => return Err(e),
         };
-        Self::with_store(store, library_key.expose())
+        Ok((store, library_key))
     }
 
     fn probe_matches(key: &SecretKey, check: &str) -> bool {
@@ -980,12 +1235,324 @@ impl LibraryCore {
     }
 
     pub(crate) fn with_store(store: crate::store::Store, library_key: &[u8; 32]) -> Result<Self> {
+        Self::with_store_remote(
+            store,
+            library_key,
+            Box::new(crate::offline::Offline("library")),
+        )
+    }
+
+    pub(crate) fn with_store_remote(
+        store: crate::store::Store,
+        library_key: &[u8; 32],
+        remote: Box<dyn crate::remote::Remote>,
+    ) -> Result<Self> {
         let key = SecretKey::from_bytes(*library_key);
         Self::validate_library_key(&store, &key)?;
-        let core = Core::with_store(store, Box::new(crate::offline::Offline("library")));
+        let mut core = Core::with_store(store, remote);
+        // A Library vault can hold the only copy of `device` items and of
+        // chunks still waiting to sync. Another account must never make
+        // sign-in erase them; safe sign-out is an explicit later flow.
+        core.protect_local_data_on_owner_change();
         *lock(&core.shelf.pack) = Some(Keys::derive(&key));
         *lock(&core.shelf.key) = Some(key);
         Ok(Self { core })
+    }
+
+    /// Opens Dutiva Library against its Supabase project. The project holds
+    /// ciphertext sync state only; the unwrapped library key never leaves
+    /// this device. Until a founder-authorized project exists, callers pass
+    /// a disposable local project's URL and anon key.
+    ///
+    /// # Errors
+    /// As [`LibraryCore::open`].
+    pub fn open_hosted(
+        db_path: &std::path::Path,
+        key: &[u8; 32],
+        library_key: &[u8; 32],
+        url: &str,
+        anon_key: &str,
+    ) -> Result<Self> {
+        let (store, library_key) = Self::open_store(db_path, key, library_key)?;
+        Self::with_store_remote(
+            store,
+            library_key.expose(),
+            Box::new(crate::supabase::Supabase::library(url, anon_key)),
+        )
+    }
+
+    /// Starts a sign-in code for the member's email. Library sign-up is
+    /// self-serve; storage quota and ciphertext sync remain server-enforced.
+    ///
+    /// # Errors
+    /// `Offline` or `Rejected` as the auth server answers.
+    pub fn request_code(&self, email: &str) -> Result<()> {
+        self.core.request_code(email)
+    }
+
+    /// Verifies the emailed sign-in code and keeps its session in this
+    /// product's encrypted vault.
+    ///
+    /// # Errors
+    /// `Rejected` for a wrong or expired code; a store or network failure.
+    pub fn verify_code(&self, email: &str, code: &str) -> Result<()> {
+        self.core.verify_code(email, code)
+    }
+
+    /// Accepts the emailed sign-in link's landing URL.
+    ///
+    /// # Errors
+    /// `Rejected` when the URL carries no usable session or the server
+    /// refuses it.
+    pub fn accept_link(&self, url: &str) -> Result<()> {
+        self.core.accept_link(url)
+    }
+
+    /// The signed-in email, if there is one. Works offline.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn signed_in_email(&self) -> Result<Option<String>> {
+        self.core.signed_in_email()
+    }
+
+    /// Counts what a safe sign-out confirmation must distinguish. Works
+    /// offline and never decides deletion.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn library_sign_out_summary(&self) -> Result<LibrarySignOutSummary> {
+        self.borrow().library_sign_out_summary()
+    }
+
+    /// Ends this hosted sign-in without erasing the library. Device-only,
+    /// own-storage, synced and not-yet-synced content all remain in the
+    /// encrypted vault; the device registration remains exact-retry evidence
+    /// for a later same-account sign-in. The current auth session is revoked
+    /// server-side first; if that effect is uncertain, the local session is
+    /// kept so sign-out can be retried.
+    ///
+    /// # Errors
+    /// `Offline` for an uncertain network effect, or a store/server failure.
+    /// An already absent session is already signed out and returns `Ok`.
+    pub fn library_sign_out(&self) -> Result<()> {
+        self.borrow().library_sign_out()
+    }
+
+    /// Erases Library's hosted account and this device's encrypted vault
+    /// state. The server removes ciphertext objects, product rows and the Auth
+    /// identity under the durable exact operation id. Once that operation is
+    /// committed or accepted, the vault is wiped and re-encrypted under a
+    /// fresh random library key. The caller must persist that fresh key (the
+    /// bytes decoded from `shelf_recovery_code`) and remove the external
+    /// sealed chunk files, which are app/platform storage outside the SQLite
+    /// vault. If cleanup remains server-owned or device cleanup is incomplete,
+    /// the call returns `Rejected("delete_incomplete")`. A pre-commit refusal
+    /// or uncertain network effect forgets nothing and can be retried exactly.
+    /// Copies on other devices or already in the person's own storage are not
+    /// deleted by this call.
+    ///
+    /// # Errors
+    /// `SignedOut` when sign-in is needed, `InvalidShelf` when the vault is not
+    /// Library's or erasure is busy, `Offline` for an uncertain network effect,
+    /// `Rejected` for the server's stable refusal or post-commit incomplete cleanup, or
+    /// a store/server failure.
+    pub fn library_erase_account(&self) -> Result<()> {
+        self.borrow().library_erase_account()
+    }
+
+    /// Registers this device for Library's hosted ciphertext sync and
+    /// returns its stable opaque device id. `label` is encrypted under the
+    /// library key before it leaves the device; the first ciphertext is
+    /// kept in the encrypted vault so an uncertain network retry is exact.
+    ///
+    /// # Errors
+    /// `bad_label` for an empty label, `too_long` past 80 characters,
+    /// `device_conflict` when a different label is offered for this vault's
+    /// registered device, `incompatible_devices` when the account's device
+    /// ciphertext does not authenticate under this vault's key, `SignedOut`
+    /// when sign-in is needed, `Offline` for
+    /// an uncertain network effect, `Rejected` for the server's stable
+    /// refusal, or a store/server failure.
+    pub fn library_register_device(&self, label: &str) -> Result<String> {
+        self.borrow().library_register_device(label)
+    }
+
+    /// This vault's durable hosted device registration state, including a
+    /// registration whose first exact network retry is still owed. Works
+    /// offline; `registered` distinguishes that owed retry from server
+    /// evidence. The label never leaves the device in clear text.
+    ///
+    /// # Errors
+    /// `unreadable` when the encrypted registration state does not
+    /// authenticate or decode, or a store failure.
+    pub fn library_device_registration(&self) -> Result<Option<LibraryDeviceRegistration>> {
+        self.borrow().library_device_registration()
+    }
+
+    /// Reads the server-maintained hosted storage gauge for member-facing
+    /// presentation. The server remains the upload enforcement boundary; this
+    /// snapshot never authorizes an upload by itself.
+    ///
+    /// # Errors
+    /// `SignedOut` when sign-in is needed, `Offline` for an uncertain network
+    /// effect, or a store/server failure.
+    pub fn library_hosted_usage(&self) -> Result<LibraryHostedUsage> {
+        self.borrow().library_hosted_usage()
+    }
+
+    /// Reads the member's hosted devices and opens their ciphertext labels
+    /// with this vault's library key. The server transports ciphertext only.
+    ///
+    /// # Errors
+    /// `SignedOut` when sign-in is needed, `Offline` for an uncertain network
+    /// effect, `unreadable` when a row's ciphertext does not authenticate
+    /// under this vault's key, or a store/server failure.
+    pub fn library_devices(&self) -> Result<Vec<LibraryDevice>> {
+        self.borrow().library_devices()
+    }
+
+    /// Replaces one active hosted device's label with ciphertext sealed under
+    /// this library key. The operation is durable before its first network
+    /// send and replayed byte-for-byte after an uncertain answer.
+    ///
+    /// # Errors
+    /// `SignedOut` when sign-in is needed, `device_not_registered` before this
+    /// device's completed registration, `busy` while another device mutation
+    /// runs, `bad_label`/`too_long` for a bad label, `invalid_device` for a
+    /// malformed target, and `Offline` while the server effect is uncertain.
+    pub fn library_rename_device(&self, device_id: &str, label: &str) -> Result<()> {
+        self.borrow().library_rename_device(device_id, label)
+    }
+
+    /// Revokes another active hosted device's current registration through
+    /// exact retry. This is inventory/access housekeeping only: it does not
+    /// erase that device's files, revoke its auth session or change the
+    /// library key shared by hosted devices.
+    ///
+    /// # Errors
+    /// `SignedOut` when sign-in is needed, `device_not_registered` before this
+    /// device's completed registration, `busy` while another device mutation
+    /// runs, `invalid_device` for a malformed target or this device itself,
+    /// and `Offline` while the server effect is uncertain.
+    pub fn library_revoke_device(&self, device_id: &str) -> Result<()> {
+        self.borrow().library_revoke_device(device_id)
+    }
+
+    /// Synchronizes collection and item metadata with the hosted Library
+    /// backend. Collections go before items because item records carry
+    /// memberships; an item upsert waits for its committed object manifest.
+    /// Recently deleted is carried in the item upsert, moving away is an
+    /// encrypted remove tomb state, and deleting for good is an encrypted
+    /// erase tomb state.
+    ///
+    /// # Errors
+    /// `SignedOut` when sign-in is needed, `device_not_registered` before
+    /// hosted device registration, `name_taken` when applying a remote row
+    /// would violate the local collection-name rule, `missing_collection`
+    /// or `sync_conflict` when the feed names state this vault cannot safely
+    /// resolve, `unreadable` for ciphertext that does not authenticate or
+    /// decode, `Offline` for an uncertain network effect, or a store/server
+    /// failure.
+    pub fn library_sync_metadata(&self) -> Result<LibraryMetadataSync> {
+        self.borrow().library_sync_metadata()
+    }
+
+    /// Prepares hosted object manifests for `synced` items with local
+    /// metadata work or unfinished upload evidence, then names each sealed
+    /// chunk file the app still needs to hand to
+    /// [`LibraryCore::library_hosted_put`]. A clean item pulled from the feed
+    /// is not re-admitted merely because this device received it. An item
+    /// with an empty chunk list
+    /// is ready for [`LibraryCore::library_hosted_commit_uploads`]. The app
+    /// carries ciphertext bytes only; every authenticated hosted-storage
+    /// decision stays here.
+    ///
+    /// # Errors
+    /// `SignedOut` when sign-in is needed, `device_not_registered` before
+    /// hosted device registration, `Offline` for an uncertain network effect,
+    /// `Rejected` for the server's stable refusal, `InvalidShelf` for corrupt
+    /// local shelf state, or a store/server failure.
+    pub fn library_hosted_uploads(&self) -> Result<Vec<LibraryHostedUpload>> {
+        self.borrow().library_hosted_uploads()
+    }
+
+    /// Marks one declared chunk complete when the hosted server's ledger
+    /// already has its object. This is the receiving-device path for ciphertext
+    /// another device uploaded: no plaintext or ciphertext bytes are needed
+    /// here, and a later download still authenticates the object under this
+    /// library key before use. Returns `false` when the server does not yet
+    /// have the object.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `bad_name`, `not_found`, `not_synced`, `not_supported`
+    /// or corrupt local upload state; `SignedOut` when sign-in is needed;
+    /// `device_not_registered` before registration; `Offline` for an uncertain
+    /// network effect; `Rejected` for the server's stable refusal; or a
+    /// store/server failure.
+    pub fn library_hosted_complete_present(&self, item_id: &str, name: &str) -> Result<bool> {
+        self.borrow().library_hosted_complete_present(item_id, name)
+    }
+
+    /// Uploads or completes one sealed chunk for a `synced` item. The bytes
+    /// are first proven to open to the keyed chunk id their file name claims;
+    /// corrupt local bytes are never certified to the hosted ledger. When the
+    /// network is metered, an item over 100 MB stops before signing or object
+    /// network use unless the person has allowed large uploads there.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `bad_name`, `not_found`, `not_synced`, `not_supported`,
+    /// `deleted` or `unreadable`; `SignedOut` when sign-in is needed;
+    /// `device_not_registered` before registration; `Offline` for an uncertain
+    /// network/object effect; `Rejected` for the server's stable refusal; or a
+    /// store/server failure.
+    pub fn library_hosted_put(
+        &self,
+        item_id: &str,
+        name: &str,
+        bytes: &[u8],
+        unmetered: bool,
+    ) -> Result<()> {
+        self.borrow()
+            .library_hosted_put(item_id, name, bytes, unmetered)
+    }
+
+    /// Commits every fully uploaded hosted manifest. Commit is idempotent;
+    /// the number returned is only manifests newly confirmed in this pass.
+    ///
+    /// # Errors
+    /// `SignedOut` when sign-in is needed, `device_not_registered` before
+    /// hosted device registration, `Offline` for an uncertain network effect,
+    /// `Rejected` for the server's stable refusal, or a store/server failure.
+    pub fn library_hosted_commit_uploads(&self) -> Result<u32> {
+        self.borrow().library_hosted_commit_uploads()
+    }
+
+    /// Downloads one hosted ciphertext chunk for a `synced` item and proves
+    /// it opens to the keyed chunk id its file name claims. The app writes
+    /// the returned bytes under the same name, then confirms them with
+    /// [`LibraryCore::library_hosted_downloaded`].
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `bad_name`, `not_found`, `not_synced`, `not_supported`
+    /// or `unreadable`; `SignedOut` when sign-in is needed;
+    /// `device_not_registered` before registration; `Offline` for an uncertain
+    /// object read; `Rejected` for the server's stable refusal; `Server` for
+    /// a malformed/substituted object answer or a server failure.
+    pub fn library_hosted_download(&self, item_id: &str, name: &str) -> Result<Vec<u8>> {
+        self.borrow().library_hosted_download(item_id, name)
+    }
+
+    /// Confirms ciphertext bytes the app wrote after
+    /// [`LibraryCore::library_hosted_download`]. The core proves them again
+    /// before updating the local generation length used by later uploads.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `bad_name`, `not_found`, `not_synced`, `not_supported`
+    /// or `unreadable`, or a store failure.
+    pub fn library_hosted_downloaded(&self, item_id: &str, name: &str, bytes: &[u8]) -> Result<()> {
+        self.borrow()
+            .library_hosted_downloaded(item_id, name, bytes)
     }
 
     pub(crate) fn borrow(&self) -> LibraryCoreRef<'_> {
@@ -1339,6 +1906,15 @@ impl LibraryCore {
         self.borrow().shelf_set_png_pixels(agreed)
     }
 
+    /// Records whether hosted chunks for items over 100 MB may upload on a
+    /// metered network from this device. Items already kept stay queued.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_library")`; a store failure.
+    pub fn shelf_set_large_uploads_on_metered(&self, allowed: bool) -> Result<ShelfSettings> {
+        self.borrow().shelf_set_large_uploads_on_metered(allowed)
+    }
+
     /// A book's chapters in reading order, from its whole file: EPUB's
     /// spine, each chapter's heading and paragraphs.
     ///
@@ -1397,10 +1973,11 @@ impl LibraryCore {
     /// server to forget it.
     ///
     /// # Errors
-    /// `InvalidShelf`: `not_found`, `bad_place`, `not_supported` (`synced`,
-    /// or a `shelf@1` item, whose one file has no remote upload path).
-    /// `Rejected("not_set")` when `own` isn't set up.
-    #[cfg(feature = "shelf_own")]
+    /// `InvalidShelf`: `not_found`, `bad_place`, `not_supported` (`own` in a
+    /// core built without that client, or a `shelf@1` item, whose one file
+    /// has no remote chunk upload path). `Rejected("not_set")` when `own`
+    /// isn't set up.
+    #[cfg(feature = "shelf")]
     pub fn shelf_set_place(&self, id: &str, place: &str) -> Result<ShelfItem> {
         self.borrow().shelf_set_place(id, place)
     }
@@ -1733,6 +2310,730 @@ impl LibraryCoreRef<'_> {
             .ok_or_else(|| invalid("not_library"))
     }
 
+    pub(crate) fn library_sign_out_summary(&self) -> Result<LibrarySignOutSummary> {
+        self.shelf_product()?;
+        let db = self.db();
+        let (device, own, synced) = db.conn.query_row(
+            "SELECT \
+             count(*) FILTER (WHERE place = 'device'), \
+             count(*) FILTER (WHERE place = 'own'), \
+             count(*) FILTER (WHERE place = 'synced') \
+             FROM shelf_items",
+            [],
+            |r| {
+                Ok((
+                    r.get::<_, i64>(0)?,
+                    r.get::<_, i64>(1)?,
+                    r.get::<_, i64>(2)?,
+                ))
+            },
+        )?;
+        let waiting: i64 = db.conn.query_row(
+            "SELECT \
+             (SELECT count(*) FROM shelf_hosted_collections WHERE dirty = 1) + \
+             (SELECT count(*) FROM shelf_hosted_items WHERE dirty = 1) + \
+             (SELECT count(*) FROM shelf_hosted_items \
+             WHERE dirty = 0 AND server_revision IS NOT NULL AND object_cleanup_done = 0) + \
+             (SELECT count(*) FROM shelf_hosted_uploads WHERE committed = 0) + \
+             (SELECT count(*) FROM shelf_hosted_rewrites)",
+            [],
+            |r| r.get(0),
+        )?;
+        Ok(LibrarySignOutSummary {
+            device_items: u32::try_from(device).unwrap_or(u32::MAX),
+            own_items: u32::try_from(own).unwrap_or(u32::MAX),
+            synced_items: u32::try_from(synced).unwrap_or(u32::MAX),
+            waiting_work: u32::try_from(waiting).unwrap_or(u32::MAX),
+        })
+    }
+
+    pub(crate) fn library_sign_out(&self) -> Result<()> {
+        self.shelf_product()?;
+        self.core.end_session_preserving_data()
+    }
+
+    /// Erases the hosted account through its durable exact operation, then
+    /// wipes this vault. A pending or post-commit cleanup failure is already
+    /// server-owned erasure work, so the device still forgets its copy and the
+    /// caller receives the platform's stable `delete_incomplete` state.
+    pub(crate) fn library_erase_account(&self) -> Result<()> {
+        self.shelf_product()?;
+        let operation = self.core.erasure_operation_id()?;
+        // Hold the hosted sequences for the whole server operation and local
+        // wipe. Otherwise a background metadata/object/device completion could
+        // write rows back into the vault after `sign_out` erased them. Taking
+        // the outer sequence before the upload guard follows every hosted
+        // operation's existing lock order.
+        // A receiving transfer holds its secret while adoption waits for the
+        // sync and key-lifecycle sequences, so this guard must be outermost
+        // here. The plaintext manifest/recompaction guards then serialize
+        // reads and rewrite handoff with the wipe instead of letting erased
+        // library state survive in memory.
+        let mut transfer = lock(&self.shelf_state().transfer);
+        #[cfg(feature = "shelf_own")]
+        let _own_sequence = lock(&self.shelf_state().own_sync);
+        #[cfg(feature = "shelf_own")]
+        let mut own_s3 = lock(&self.shelf_state().own_s3);
+        let _hosted_sequence = lock(&self.shelf_state().hosted_sync);
+        let _hosted_uploads = lock(&self.shelf_state().hosted_upload);
+        let _hosted_devices = lock(&self.shelf_state().hosted_devices);
+        let mut manifests = lock(&self.shelf_state().manifests);
+        let mut recompacted = lock(&self.shelf_state().recompacted);
+        let _key_lifecycle = lock(&self.shelf_state().key_lifecycle);
+        // Keep these held for the whole operation as well: merely checking
+        // them would let a new import/read start after the check and lose its
+        // in-memory/plaintext boundary underneath the wipe.
+        let imports = lock(&self.shelf_state().imports);
+        let streams = lock(&self.shelf_state().streams);
+        if !imports.is_empty() || !streams.is_empty() {
+            return Err(invalid("busy"));
+        }
+        let erased = self
+            .core
+            .erasure_call(|token| self.core.remote.library_erase_account(token, &operation));
+        let mut wipe = |core: &Self| -> Result<()> {
+            core.core.sign_out()?;
+            transfer.take();
+            manifests.clear();
+            recompacted.clear();
+            #[cfg(feature = "shelf_own")]
+            own_s3.take();
+            // Erasure must not leave this device's library key able to open a
+            // copy of the wiped vault. The vault is empty now, so the same
+            // atomic empty-vault rekey path moves it to a fresh random key.
+            let key = SecretKey::generate().map_err(|_| CoreError::Store("random".into()))?;
+            core.shelf_rekey_empty(key)
+        };
+        let incomplete = || CoreError::Rejected("delete_incomplete".into());
+        match erased {
+            Ok(true) => match wipe(self) {
+                Ok(()) => Ok(()),
+                // The account is already erased server-side. A local cleanup
+                // failure must stay in the platform's stable post-commit state
+                // so the app still removes every ciphertext file it can reach.
+                Err(_) => Err(incomplete()),
+            },
+            Ok(false) => {
+                let _ = wipe(self);
+                Err(incomplete())
+            }
+            Err(CoreError::Server(code)) if code == "erasure_incomplete" => {
+                let _ = wipe(self);
+                Err(incomplete())
+            }
+            Err(err) => Err(err),
+        }
+    }
+
+    /// Proves the account's existing device ciphertext belongs to this
+    /// vault's library key before hosted registration may write. A network
+    /// or session failure stays retryable; ciphertext that does not open is
+    /// a distinct incompatibility because the row may belong to an
+    /// independently keyed vault or be damaged.
+    fn ensure_hosted_device_key_compatible(&self) -> Result<()> {
+        if let Err(err) = self.library_devices() {
+            if matches!(&err, CoreError::InvalidShelf(code) if code == "unreadable") {
+                return Err(invalid("incompatible_devices"));
+            }
+            return Err(err);
+        }
+        Ok(())
+    }
+
+    /// Registers this vault's durable hosted device id. The encrypted label
+    /// is generated before the first network call that carries it and reused
+    /// byte-for-byte on retry; the server sees only its ciphertext. Only
+    /// authoritative revocation evidence retires that exact retry and starts a
+    /// fresh replacement identity.
+    pub(crate) fn library_register_device(&self, label: &str) -> Result<String> {
+        self.library_register_device_inner(label, 0)
+    }
+
+    fn library_register_device_inner(&self, label: &str, recovery_attempts: u8) -> Result<String> {
+        self.shelf_product()?;
+        let label = valid_device_label(label)?;
+
+        let (existing_id, existing_label, existing_cipher, existing_registered) = {
+            let db = self.db();
+            (
+                db.meta_get(HOSTED_DEVICE_ID)?,
+                db.meta_get(HOSTED_DEVICE_LABEL)?,
+                db.meta_get(HOSTED_DEVICE_CIPHER)?,
+                db.meta_get(HOSTED_DEVICE_REGISTERED)?,
+            )
+        };
+        let mut key_lifecycle = None;
+        let mut compatibility_proven = false;
+        let (device_id, ciphertext, already_registered) =
+            if let (Some(id), Some(saved_label), Some(cipher)) =
+                (existing_id, existing_label, existing_cipher)
+            {
+                Uuid::parse_str(&id).map_err(|_| invalid("unreadable"))?;
+                if saved_label != label {
+                    return Err(invalid("device_conflict"));
+                }
+                if open_hosted_device_label(&self.library_key()?, &id, &cipher)? != label {
+                    return Err(invalid("unreadable"));
+                }
+                (id, cipher, existing_registered.as_deref() == Some("1"))
+            } else {
+                // A partial triplet cannot represent a sent registration: the
+                // complete ciphertext is always written before its first
+                // registration network use. Prove key compatibility before
+                // creating that durable identity, since
+                // adopting the right key later must not inherit ciphertext sealed
+                // under the wrong one. The key lifecycle is serialized only
+                // until that evidence exists: once the triplet is durable,
+                // adoption itself fails closed, so the network registration
+                // need not hold up key recovery or transfer work.
+                key_lifecycle = Some(match self.shelf_state().key_lifecycle.try_lock() {
+                    Ok(guard) => guard,
+                    Err(std::sync::TryLockError::Poisoned(poisoned)) => poisoned.into_inner(),
+                    Err(std::sync::TryLockError::WouldBlock) => return Err(invalid("busy")),
+                });
+                self.ensure_hosted_device_key_compatible()?;
+                compatibility_proven = true;
+                let id = Uuid::new_v4().hyphenated().to_string();
+                let key = self.library_key()?;
+                let cipher = seal_hosted_device_label(&key, &id, label)?;
+                let db = self.db();
+                let tx = db.conn.unchecked_transaction()?;
+                for (meta_key, value) in [
+                    (HOSTED_DEVICE_ID, id.as_str()),
+                    (HOSTED_DEVICE_LABEL, label),
+                    (HOSTED_DEVICE_CIPHER, cipher.as_str()),
+                ] {
+                    tx.execute(
+                        "INSERT INTO meta (key, value) VALUES (?1, ?2) \
+                         ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+                        params![meta_key, value],
+                    )?;
+                }
+                tx.execute(
+                    "DELETE FROM meta WHERE key = ?1",
+                    [HOSTED_DEVICE_REGISTERED],
+                )?;
+                tx.commit()?;
+                (id, cipher, false)
+            };
+        drop(key_lifecycle);
+        if already_registered {
+            return Ok(device_id);
+        }
+
+        // Before a first successful registration, prove every device row
+        // already on the account opens under this vault's library key. An
+        // independently keyed fresh vault must never become another hosted
+        // writer merely because it can sign in: its later labels/metadata
+        // would be unreadable to the library's real devices. Rows sealed
+        // under the same key do not block a distinct transferred device.
+        if !compatibility_proven {
+            self.ensure_hosted_device_key_compatible()?;
+        }
+        // Inventory itself is server evidence: a first registration whose
+        // answer was lost may already be present. If that read reconciled the
+        // durable marker (including an authenticated rename made meanwhile),
+        // no stale registration ciphertext may be sent again.
+        if self.db().meta_get(HOSTED_DEVICE_REGISTERED)?.as_deref() == Some("1") {
+            return Ok(device_id);
+        }
+        if !self.registration_matches(&device_id, &ciphertext)? {
+            return self.restart_device_registration(label, recovery_attempts);
+        }
+
+        self.send_hosted_device_registration(label, &device_id, &ciphertext, recovery_attempts)
+    }
+
+    fn send_hosted_device_registration(
+        &self,
+        label: &str,
+        device_id: &str,
+        ciphertext: &str,
+        recovery_attempts: u8,
+    ) -> Result<String> {
+        let mut session = self.core.fresh_session()?;
+        let sent = match self.core.remote.library_register_device(
+            &session.access_token,
+            &session.user_id,
+            device_id,
+            ciphertext,
+        ) {
+            Ok(()) => Ok(()),
+            Err(CoreError::SignedOut) => {
+                session = self.core.renew(&session)?;
+                self.core.remote.library_register_device(
+                    &session.access_token,
+                    &session.user_id,
+                    device_id,
+                    ciphertext,
+                )
+            }
+            Err(err) => Err(err),
+        };
+        if let Err(err) = sent {
+            // A rename can land between the pre-write inventory proof and an
+            // exact registration retry, making that byte-for-byte retry a
+            // ciphertext conflict even though the original registration did
+            // land. Re-read server evidence before failing: authenticated
+            // inventory for this device is proof of registration, while an
+            // unreadable row remains an incompatibility rather than success.
+            if matches!(&err, CoreError::Rejected(code) if code == "device_conflict") {
+                let proven = self
+                    .library_devices()
+                    .is_ok_and(|rows| rows.iter().any(|row| row.id == device_id && !row.revoked));
+                if proven {
+                    return Ok(device_id.to_owned());
+                }
+            }
+            if matches!(&err, CoreError::Rejected(code) if code == "device_revoked")
+                && self.library_devices().is_ok()
+                && !self.registration_matches(device_id, ciphertext)?
+            {
+                return self.restart_device_registration(label, recovery_attempts);
+            }
+            return Err(err);
+        }
+        // A second device can race the first check. Re-read after the write
+        // before marking registration complete. When this proof cannot finish,
+        // exact retry remains safe because the ciphertext is unchanged; when it
+        // proves revocation, the revoked id is already a terminal registration
+        // identity and only a replacement may continue.
+        self.ensure_hosted_device_key_compatible()?;
+        if !self.registration_matches(device_id, ciphertext)? {
+            return self.restart_device_registration(label, recovery_attempts);
+        }
+        self.db().meta_set(HOSTED_DEVICE_REGISTERED, Some("1"))?;
+        Ok(device_id.to_owned())
+    }
+
+    fn registration_matches(&self, device_id: &str, ciphertext: &str) -> Result<bool> {
+        let db = self.db();
+        Ok(db.meta_get(HOSTED_DEVICE_ID)?.as_deref() == Some(device_id)
+            && db.meta_get(HOSTED_DEVICE_CIPHER)?.as_deref() == Some(ciphertext))
+    }
+
+    fn restart_device_registration(&self, label: &str, recovery_attempts: u8) -> Result<String> {
+        if recovery_attempts >= 8 {
+            return Err(invalid("busy"));
+        }
+        self.library_register_device_inner(label, recovery_attempts + 1)
+    }
+
+    /// This vault's durable registration state. A complete ciphertext can be
+    /// owed its first exact retry, so presence alone is not server evidence;
+    /// the separate completion marker is. Partial state never represents a
+    /// network send and is replaced by registration.
+    pub(crate) fn library_device_registration(&self) -> Result<Option<LibraryDeviceRegistration>> {
+        self.shelf_product()?;
+        let (id, saved_label, cipher, registered) = {
+            let db = self.db();
+            let (Some(id), Some(saved_label), Some(cipher)) = (
+                db.meta_get(HOSTED_DEVICE_ID)?,
+                db.meta_get(HOSTED_DEVICE_LABEL)?,
+                db.meta_get(HOSTED_DEVICE_CIPHER)?,
+            ) else {
+                return Ok(None);
+            };
+            (
+                id,
+                saved_label,
+                cipher,
+                db.meta_get(HOSTED_DEVICE_REGISTERED)?.as_deref() == Some("1"),
+            )
+        };
+        Uuid::parse_str(&id).map_err(|_| invalid("unreadable"))?;
+        let label = open_hosted_device_label(&self.library_key()?, &id, &cipher)?;
+        if label != saved_label {
+            return Err(invalid("unreadable"));
+        }
+        Ok(Some(LibraryDeviceRegistration {
+            id,
+            label,
+            registered,
+        }))
+    }
+
+    fn send_hosted_device_rename(
+        &self,
+        caller_device_id: &str,
+        target_device_id: &str,
+        op: &HostedDeviceRenameOp,
+    ) -> Result<()> {
+        let mut session = self.core.fresh_session()?;
+        match self.core.remote.library_rename_device(
+            &session.access_token,
+            caller_device_id,
+            &op.operation_id,
+            target_device_id,
+            &op.ciphertext,
+        ) {
+            Ok(()) => Ok(()),
+            Err(CoreError::SignedOut) => {
+                session = self.core.renew(&session)?;
+                self.core.remote.library_rename_device(
+                    &session.access_token,
+                    caller_device_id,
+                    &op.operation_id,
+                    target_device_id,
+                    &op.ciphertext,
+                )
+            }
+            Err(err) => Err(err),
+        }
+    }
+
+    fn finish_hosted_device_rename(
+        &self,
+        current_device_id: &str,
+        target_device_id: &str,
+        op: &HostedDeviceRenameOp,
+    ) -> Result<()> {
+        let meta_key = format!("{HOSTED_DEVICE_RENAME_PREFIX}{target_device_id}");
+        if target_device_id != current_device_id {
+            return self.db().meta_set(&meta_key, None);
+        }
+        let db = self.db();
+        let tx = db.conn.unchecked_transaction()?;
+        for (key, value) in [
+            (HOSTED_DEVICE_LABEL, op.label.as_str()),
+            (HOSTED_DEVICE_CIPHER, op.ciphertext.as_str()),
+        ] {
+            tx.execute(
+                "INSERT INTO meta (key, value) VALUES (?1, ?2)                  ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+                params![key, value],
+            )?;
+        }
+        tx.execute("DELETE FROM meta WHERE key = ?1", [meta_key])?;
+        tx.commit()?;
+        Ok(())
+    }
+
+    fn send_hosted_device_revoke(
+        &self,
+        caller_device_id: &str,
+        target_device_id: &str,
+        op: &HostedDeviceRevokeOp,
+    ) -> Result<()> {
+        let mut session = self.core.fresh_session()?;
+        match self.core.remote.library_revoke_device(
+            &session.access_token,
+            caller_device_id,
+            &op.operation_id,
+            target_device_id,
+        ) {
+            Ok(()) => Ok(()),
+            Err(CoreError::SignedOut) => {
+                session = self.core.renew(&session)?;
+                self.core.remote.library_revoke_device(
+                    &session.access_token,
+                    caller_device_id,
+                    &op.operation_id,
+                    target_device_id,
+                )
+            }
+            Err(err) => Err(err),
+        }
+    }
+
+    /// Revokes another active hosted device through exact retry. Revocation is
+    /// deliberately access housekeeping, not key-compromise remediation:
+    /// device ids are client-generated, Auth sessions are account-level and
+    /// hosted devices share the library key.
+    pub(crate) fn library_revoke_device(&self, device_id: &str) -> Result<()> {
+        self.shelf_product()?;
+        Uuid::parse_str(device_id).map_err(|_| invalid("invalid_device"))?;
+        let registration = self
+            .library_device_registration()?
+            .filter(|registration| registration.registered)
+            .ok_or_else(|| invalid("device_not_registered"))?;
+        if device_id == registration.id {
+            return Err(invalid("invalid_device"));
+        }
+        let _devices = match self.shelf_state().hosted_devices.try_lock() {
+            Ok(guard) => guard,
+            Err(std::sync::TryLockError::Poisoned(poisoned)) => poisoned.into_inner(),
+            Err(std::sync::TryLockError::WouldBlock) => return Err(invalid("busy")),
+        };
+        let meta_key = format!("{HOSTED_DEVICE_REVOKE_PREFIX}{device_id}");
+        let existing = {
+            let db = self.db();
+            db.meta_get(&meta_key)?
+        };
+        let op = if let Some(text) = existing {
+            parse_hosted_device_revoke(&text)?
+        } else {
+            let op = HostedDeviceRevokeOp {
+                v: 1,
+                operation_id: Uuid::new_v4().hyphenated().to_string(),
+            };
+            let text = serde_json::to_string(&op)?;
+            self.db().meta_set(&meta_key, Some(&text))?;
+            op
+        };
+
+        let sent = self.send_hosted_device_revoke(&registration.id, device_id, &op);
+        if let Err(err) = sent {
+            // A definite permanent refusal means this operation did not land.
+            // Keeping it would block later access housekeeping even though no
+            // uncertain server effect remains to reconcile.
+            if matches!(
+                err,
+                CoreError::Rejected(ref code)
+                    if matches!(
+                        code.as_str(),
+                        "device_revoked" | "device_not_registered" | "invalid_device"
+                    )
+            ) {
+                self.db().meta_set(&meta_key, None)?;
+            }
+            return Err(err);
+        }
+        self.db().meta_set(&meta_key, None)
+    }
+
+    /// Renames one active hosted device through ciphertext-only exact retry.
+    /// If an earlier uncertain operation is durable, that operation is first
+    /// replayed byte-for-byte; only after it is reconciled can a newer label
+    /// become a second, explicitly ordered operation.
+    pub(crate) fn library_rename_device(&self, device_id: &str, label: &str) -> Result<()> {
+        self.shelf_product()?;
+        Uuid::parse_str(device_id).map_err(|_| invalid("invalid_device"))?;
+        let label = valid_device_label(label)?;
+        let registration = self
+            .library_device_registration()?
+            .filter(|registration| registration.registered)
+            .ok_or_else(|| invalid("device_not_registered"))?;
+        let _devices = match self.shelf_state().hosted_devices.try_lock() {
+            Ok(guard) => guard,
+            Err(std::sync::TryLockError::Poisoned(poisoned)) => poisoned.into_inner(),
+            Err(std::sync::TryLockError::WouldBlock) => return Err(invalid("busy")),
+        };
+        let key = self.library_key()?;
+        let meta_key = format!("{HOSTED_DEVICE_RENAME_PREFIX}{device_id}");
+
+        loop {
+            let existing = {
+                let db = self.db();
+                db.meta_get(&meta_key)?
+            };
+            let pending = match existing {
+                Some(text) => Some(parse_hosted_device_rename(&key, device_id, &text)?),
+                None => None,
+            };
+            let op = if let Some(op) = pending {
+                op
+            } else {
+                let op = HostedDeviceRenameOp {
+                    v: 1,
+                    operation_id: Uuid::new_v4().hyphenated().to_string(),
+                    label: label.to_owned(),
+                    ciphertext: seal_hosted_device_label(&key, device_id, label)?,
+                };
+                let text = serde_json::to_string(&op)?;
+                self.db().meta_set(&meta_key, Some(&text))?;
+                op
+            };
+
+            let sent = self.send_hosted_device_rename(&registration.id, device_id, &op);
+            if let Err(err) = sent {
+                // A definite permanent refusal means this operation did not
+                // land. Keeping it would block every later correction even
+                // though there is no uncertain server effect left to reconcile.
+                if matches!(
+                    err,
+                    CoreError::Rejected(ref code)
+                        if matches!(
+                            code.as_str(),
+                            "device_revoked" | "device_not_registered" | "invalid_device"
+                        )
+                ) {
+                    self.db().meta_set(&meta_key, None)?;
+                }
+                return Err(err);
+            }
+
+            self.finish_hosted_device_rename(&registration.id, device_id, &op)?;
+            if op.label == label {
+                return Ok(());
+            }
+            // The recovered operation belonged to an earlier requested label.
+            // Its effect is now certain, so continue by creating the caller's
+            // newer operation in a strictly later network position.
+        }
+    }
+
+    /// Reads the hosted usage gauge through the current session, renewing an
+    /// expired access token once as every hosted read does.
+    pub(crate) fn library_hosted_usage(&self) -> Result<LibraryHostedUsage> {
+        self.shelf_product()?;
+        let mut session = self.core.fresh_session()?;
+        match self.core.remote.library_hosted_usage(&session.access_token) {
+            Ok(usage) => Ok(usage),
+            Err(CoreError::SignedOut) => {
+                session = self.core.renew(&session)?;
+                self.core.remote.library_hosted_usage(&session.access_token)
+            }
+            Err(err) => Err(err),
+        }
+    }
+
+    /// Every hosted device row, paged by immutable device id until the
+    /// server's terminal empty page. The display order is applied locally.
+    fn library_device_rows(&self) -> Result<Vec<crate::remote::LibraryDeviceRow>> {
+        let mut rows = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut after: Option<String> = None;
+        let mut session = self.core.fresh_session()?;
+        loop {
+            let page = match self
+                .core
+                .remote
+                .library_devices(&session.access_token, after.as_deref())
+            {
+                Ok(page) => page,
+                Err(CoreError::SignedOut) => {
+                    session = self.core.renew(&session)?;
+                    self.core
+                        .remote
+                        .library_devices(&session.access_token, after.as_deref())?
+                }
+                Err(err) => return Err(err),
+            };
+            if page.is_empty() {
+                break;
+            }
+            for row in page {
+                let valid_key = Uuid::parse_str(&row.device_id).is_ok()
+                    && !row.device_id.bytes().any(|byte| byte.is_ascii_uppercase());
+                let valid_times = crate::supabase::rfc3339_cursor(&row.registered_at)
+                    && row
+                        .revoked_at
+                        .as_deref()
+                        .is_none_or(crate::supabase::rfc3339_cursor);
+                if !valid_key || !valid_times {
+                    return Err(invalid("unreadable"));
+                }
+                if !seen.insert(row.device_id.clone())
+                    || after
+                        .as_deref()
+                        .is_some_and(|cursor| row.device_id.as_str() <= cursor)
+                {
+                    return Err(invalid("unreadable"));
+                }
+                after = Some(row.device_id.clone());
+                rows.push(row);
+            }
+        }
+        rows.sort_by(|a, b| {
+            (a.registered_at.as_str(), a.device_id.as_str())
+                .cmp(&(b.registered_at.as_str(), b.device_id.as_str()))
+        });
+        Ok(rows)
+    }
+
+    /// Reads hosted devices and opens each ciphertext label locally. One
+    /// malformed or wrongly-keyed row fails closed rather than being shown
+    /// as a trustworthy device.
+    pub(crate) fn library_devices(&self) -> Result<Vec<LibraryDevice>> {
+        self.shelf_product()?;
+        // Inventory normally only reads, but an authenticated remote rename of
+        // this device reconciles local registration state. Serialize that
+        // reconciliation with rename itself so an inventory snapshot taken
+        // just before a successful rename cannot later write the old label
+        // back over its local completion.
+        let _devices = self
+            .shelf_state()
+            .hosted_devices
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let rows = self.library_device_rows()?;
+        let key = self.library_key()?;
+        let registration = self.library_device_registration()?;
+        let mut current_server = None;
+        let mut devices = Vec::with_capacity(rows.len());
+        for row in rows {
+            Uuid::parse_str(&row.device_id).map_err(|_| invalid("unreadable"))?;
+            let hex_text = row
+                .label_ciphertext
+                .strip_prefix("\\x")
+                .or_else(|| row.label_ciphertext.strip_prefix("\\X"))
+                .ok_or_else(|| invalid("unreadable"))?;
+            let sealed = unhex(hex_text).ok_or_else(|| invalid("unreadable"))?;
+            let ad = format!("dutiva library hosted device v1:{}", row.device_id);
+            let plain =
+                crate::shelf_seal::open(&key, &ad, &sealed).ok_or_else(|| invalid("unreadable"))?;
+            let record: serde_json::Value =
+                serde_json::from_slice(&plain).map_err(|_| invalid("unreadable"))?;
+            let label = record["label"]
+                .as_str()
+                .filter(|_| record["v"] == 1)
+                .filter(|label| !label.is_empty() && chars(label) <= MAX_DEVICE_LABEL)
+                .ok_or_else(|| invalid("unreadable"))?;
+            if registration
+                .as_ref()
+                .is_some_and(|registration| registration.id == row.device_id)
+            {
+                current_server =
+                    Some((base64(&sealed), label.to_owned(), row.revoked_at.is_some()));
+            }
+            devices.push(LibraryDevice {
+                id: row.device_id,
+                label: label.to_owned(),
+                registered_at: row.registered_at,
+                revoked: row.revoked_at.is_some(),
+            });
+        }
+
+        // A rename or revocation may have been made from another key-holding
+        // device. Once an inventory row authenticates under this library key it
+        // is the server evidence for this device's registration state. An
+        // active row's ciphertext is adopted locally so a later exact
+        // registration retry does not offer stale pre-rename ciphertext as a
+        // conflict; a revoked row retires the registration triplet because the
+        // server will never re-register that revoked id. Hosted content state
+        // and durable exact operation ids deliberately stay: the library key
+        // and account did not change, and receipts remain user-scoped exact
+        // retry evidence for a replacement registration.
+        if let (Some(registration), Some((ciphertext, label, revoked))) =
+            (registration, current_server)
+        {
+            if revoked {
+                let db = self.db();
+                let tx = db.conn.unchecked_transaction()?;
+                for key in [
+                    HOSTED_DEVICE_ID,
+                    HOSTED_DEVICE_LABEL,
+                    HOSTED_DEVICE_CIPHER,
+                    HOSTED_DEVICE_REGISTERED,
+                ] {
+                    tx.execute("DELETE FROM meta WHERE key = ?1", [key])?;
+                }
+                tx.commit()?;
+            } else {
+                let saved_ciphertext = self.db().meta_get(HOSTED_DEVICE_CIPHER)?;
+                if saved_ciphertext.as_deref() != Some(ciphertext.as_str())
+                    || registration.label != label
+                    || !registration.registered
+                {
+                    let db = self.db();
+                    let tx = db.conn.unchecked_transaction()?;
+                    for (key, value) in [
+                        (HOSTED_DEVICE_LABEL, label.as_str()),
+                        (HOSTED_DEVICE_CIPHER, ciphertext.as_str()),
+                        (HOSTED_DEVICE_REGISTERED, "1"),
+                    ] {
+                        tx.execute(
+                            "INSERT INTO meta (key, value) VALUES (?1, ?2)                              ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+                            params![key, value],
+                        )?;
+                    }
+                    tx.commit()?;
+                }
+            }
+        }
+        Ok(devices)
+    }
+
     // ── recovery and device transfer ─────────────────────────────────
 
     fn shelf_empty(&self) -> Result<bool> {
@@ -1744,6 +3045,11 @@ impl LibraryCoreRef<'_> {
             "shelf_chunks",
             "shelf_own_items",
             "shelf_own_tombs",
+            "shelf_hosted_collections",
+            "shelf_hosted_items",
+            "shelf_hosted_uploads",
+            "shelf_hosted_upload_chunks",
+            "shelf_hosted_rewrites",
         ] {
             let rows: i64 = db.conn.query_row(
                 &format!("SELECT EXISTS(SELECT 1 FROM {table} LIMIT 1)"),
@@ -1754,13 +3060,40 @@ impl LibraryCoreRef<'_> {
                 return Ok(false);
             }
         }
-        Ok(true)
+        let cursor: i64 = db.conn.query_row(
+            "SELECT cursor FROM shelf_hosted_cursor WHERE one = 1",
+            [],
+            |r| r.get(0),
+        )?;
+        if cursor != 0 {
+            return Ok(false);
+        }
+        // Device registration ciphertext is key-bound network evidence even
+        // before its completion marker: rekeying would orphan an exact retry
+        // or make a sent row unreadable. Signing in alone does not count;
+        // the owner marker is not sealed under the library key.
+        let registration: i64 = db.conn.query_row(
+            "SELECT EXISTS(SELECT 1 FROM meta WHERE key IN (?1, ?2, ?3, ?4))",
+            params![
+                HOSTED_DEVICE_ID,
+                HOSTED_DEVICE_LABEL,
+                HOSTED_DEVICE_CIPHER,
+                HOSTED_DEVICE_REGISTERED
+            ],
+            |r| r.get(0),
+        )?;
+        Ok(registration == 0)
     }
 
     fn shelf_adopt_key(&self, key: SecretKey) -> Result<()> {
         self.shelf_product()?;
         #[cfg(feature = "shelf_own")]
         let _own_sync = match self.shelf_state().own_sync.try_lock() {
+            Ok(guard) => guard,
+            Err(std::sync::TryLockError::Poisoned(poisoned)) => poisoned.into_inner(),
+            Err(std::sync::TryLockError::WouldBlock) => return Err(invalid("busy")),
+        };
+        let _hosted_sync = match self.shelf_state().hosted_sync.try_lock() {
             Ok(guard) => guard,
             Err(std::sync::TryLockError::Poisoned(poisoned)) => poisoned.into_inner(),
             Err(std::sync::TryLockError::WouldBlock) => return Err(invalid("busy")),
@@ -1774,6 +3107,13 @@ impl LibraryCoreRef<'_> {
         if !self.shelf_empty()? {
             return Err(invalid("not_empty"));
         }
+        self.shelf_rekey_empty(key)
+    }
+
+    /// Moves a proven-empty vault to `key`, leaving the one-open recovery
+    /// probe if the exact rekey/promotion sequence is interrupted. Callers
+    /// own the lifecycle and sync serialization that proves the vault empty.
+    fn shelf_rekey_empty(&self, key: SecretKey) -> Result<()> {
         // The vault is empty, so moving its SQLCipher key under the newly
         // adopted library key rewrites no item metadata. Stage the probe
         // first: if the rekey lands and the promotion cannot, the next
@@ -2177,15 +3517,29 @@ impl LibraryCoreRef<'_> {
 
     pub(crate) fn shelf_settings(&self) -> Result<ShelfSettings> {
         self.shelf_product()?;
+        let png_pixels = self.db().meta_get(PNG_PIXELS)?.as_deref() == Some("1");
+        let large_uploads_on_metered =
+            self.db().meta_get(LARGE_UPLOADS_ON_METERED)?.as_deref() == Some("1");
         Ok(ShelfSettings {
             can_transform: shelf_transform::CAN_ENCODE,
-            png_pixels: self.db().meta_get(PNG_PIXELS)?.as_deref() == Some("1"),
+            png_pixels,
+            large_uploads_on_metered,
         })
     }
 
     pub(crate) fn shelf_set_png_pixels(&self, agreed: bool) -> Result<ShelfSettings> {
         self.shelf_product()?;
         self.db().meta_set(PNG_PIXELS, agreed.then_some("1"))?;
+        self.shelf_settings()
+    }
+
+    pub(crate) fn shelf_set_large_uploads_on_metered(
+        &self,
+        allowed: bool,
+    ) -> Result<ShelfSettings> {
+        self.shelf_product()?;
+        self.db()
+            .meta_set(LARGE_UPLOADS_ON_METERED, allowed.then_some("1"))?;
         self.shelf_settings()
     }
 
@@ -2306,6 +3660,7 @@ impl LibraryCoreRef<'_> {
                 "UPDATE shelf_text SET title = ?2, meta = ?3 WHERE item_id = ?1",
                 params![id, title, meta],
             )?;
+            hosted_item_dirty(&tx, id, &at, 0, false)?;
             tx.commit()?;
         }
         self.shelf_item(id)?.ok_or_else(|| invalid("not_found"))
@@ -2322,7 +3677,9 @@ impl LibraryCoreRef<'_> {
             0.0
         };
         let at = next_at(&self.db().conn, "shelf_items", id);
-        let n = self.db().conn.execute(
+        let db = self.db();
+        let tx = db.conn.unchecked_transaction()?;
+        let n = tx.execute(
             "UPDATE shelf_items SET locator = ?2, fraction = ?3, left_at = ?4, \
              updated_at = ?4 WHERE id = ?1",
             params![id, locator, fraction, at],
@@ -2330,22 +3687,28 @@ impl LibraryCoreRef<'_> {
         if n == 0 {
             return Err(invalid("not_found"));
         }
+        hosted_item_dirty(&tx, id, &at, 0, false)?;
+        tx.commit()?;
         Ok(())
     }
 
-    #[cfg(feature = "shelf_own")]
+    #[cfg(feature = "shelf")]
     pub(crate) fn shelf_set_place(&self, id: &str, place: &str) -> Result<ShelfItem> {
         self.shelf_product()?;
         match place {
-            "device" | "own" => {}
-            "synced" => return Err(invalid("not_supported")),
+            "device" | "own" | "synced" => {}
             _ => return Err(invalid("bad_place")),
         }
         if place == "own" {
+            #[cfg(feature = "shelf_own")]
             self.shelf_own()?
                 .ok_or_else(|| CoreError::Rejected("not_set".into()))?;
+            #[cfg(not(feature = "shelf_own"))]
+            return Err(invalid("not_supported"));
+        }
+        if matches!(place, "own" | "synced") {
             // Only `shelf@2` items: a `shelf@1` item's one sealed file
-            // has no remote upload path (`shelf@2` chunks have).
+            // has no remote chunk upload path.
             let format: Option<i64> = self
                 .db()
                 .conn
@@ -2365,12 +3728,22 @@ impl LibraryCoreRef<'_> {
         {
             let db = self.db();
             let tx = db.conn.unchecked_transaction()?;
+            let old_place: Option<String> = tx
+                .query_row("SELECT place FROM shelf_items WHERE id = ?1", [id], |r| {
+                    r.get(0)
+                })
+                .optional()?;
             let n = tx.execute(
                 "UPDATE shelf_items SET place = ?2, updated_at = ?3 WHERE id = ?1",
                 params![id, place, at],
             )?;
             if n == 0 {
                 return Err(invalid("not_found"));
+            }
+            if place == "synced" {
+                hosted_item_dirty(&tx, id, &at, 0, false)?;
+            } else if old_place.as_deref() == Some("synced") {
+                hosted_item_dirty(&tx, id, &at, 1, true)?;
             }
             #[cfg(feature = "shelf_own")]
             if mirror {
@@ -2387,7 +3760,9 @@ impl LibraryCoreRef<'_> {
     pub(crate) fn shelf_delete(&self, id: &str) -> Result<()> {
         self.shelf_product()?;
         let at = next_at(&self.db().conn, "shelf_items", id);
-        let n = self.db().conn.execute(
+        let db = self.db();
+        let tx = db.conn.unchecked_transaction()?;
+        let n = tx.execute(
             "UPDATE shelf_items SET deleted_at = ?2, updated_at = ?2 \
              WHERE id = ?1 AND deleted_at IS NULL",
             params![id, at],
@@ -2395,6 +3770,8 @@ impl LibraryCoreRef<'_> {
         if n == 0 {
             return Err(invalid("not_found"));
         }
+        hosted_item_dirty(&tx, id, &at, 0, false)?;
+        tx.commit()?;
         Ok(())
     }
 
@@ -2402,10 +3779,14 @@ impl LibraryCoreRef<'_> {
         self.shelf_product()?;
         self.deleted_only(id)?;
         let at = next_at(&self.db().conn, "shelf_items", id);
-        self.db().conn.execute(
+        let db = self.db();
+        let tx = db.conn.unchecked_transaction()?;
+        tx.execute(
             "UPDATE shelf_items SET deleted_at = NULL, updated_at = ?2 WHERE id = ?1",
             params![id, at],
         )?;
+        hosted_item_dirty(&tx, id, &at, 0, false)?;
+        tx.commit()?;
         Ok(())
     }
 
@@ -2547,6 +3928,7 @@ impl LibraryCoreRef<'_> {
                         own_chunks.get(id).map_or("[]", String::as_str),
                     ],
                 )?;
+                hosted_item_dirty(&tx, id, &next_at(&tx, "shelf_items", id), 2, false)?;
                 tx.execute("DELETE FROM shelf_text WHERE item_id = ?1", [id])?;
                 tx.execute("DELETE FROM shelf_items WHERE id = ?1", [id])?;
             }
@@ -2695,24 +4077,36 @@ impl LibraryCoreRef<'_> {
         if taken {
             return Err(invalid("name_taken"));
         }
-        let id = if let Some(id) = id {
-            let at = next_at(&self.db().conn, "shelf_collections", id);
-            let n = self.db().conn.execute(
-                "UPDATE shelf_collections SET name = ?2, updated_at = ?3 WHERE id = ?1",
-                params![id, name, at],
-            )?;
-            if n == 0 {
-                return Err(invalid("not_found"));
-            }
-            id.to_owned()
-        } else {
-            let id = Uuid::new_v4().to_string();
-            let now = now_rfc3339();
-            self.db().conn.execute(
-                "INSERT INTO shelf_collections (id, name, created_at, updated_at) \
-                 VALUES (?1, ?2, ?3, ?3)",
-                params![id, name, now],
-            )?;
+        let id = {
+            let db = self.db();
+            let tx = db.conn.unchecked_transaction()?;
+            let id = if let Some(id) = id {
+                let at = next_at(&tx, "shelf_collections", id);
+                let created: String = tx
+                    .query_row(
+                        "SELECT created_at FROM shelf_collections WHERE id = ?1",
+                        [id],
+                        |r| r.get(0),
+                    )
+                    .map_err(|_| invalid("not_found"))?;
+                tx.execute(
+                    "UPDATE shelf_collections SET name = ?2, updated_at = ?3 WHERE id = ?1",
+                    params![id, name, at],
+                )?;
+                hosted_collection_dirty(&tx, id, &name, &created, &at, false)?;
+                id.to_owned()
+            } else {
+                let id = Uuid::new_v4().to_string();
+                let now = now_rfc3339();
+                tx.execute(
+                    "INSERT INTO shelf_collections (id, name, created_at, updated_at) \
+                     VALUES (?1, ?2, ?3, ?3)",
+                    params![id, name, now],
+                )?;
+                hosted_collection_dirty(&tx, &id, &name, &now, &now, false)?;
+                id
+            };
+            tx.commit()?;
             id
         };
         self.shelf_collections()?
@@ -2727,17 +4121,39 @@ impl LibraryCoreRef<'_> {
         let mirror = self.shelf_own()?.is_some();
         let db = self.db();
         let tx = db.conn.unchecked_transaction()?;
-        let exists: bool = tx.query_row(
-            "SELECT EXISTS (SELECT 1 FROM shelf_collections WHERE id = ?1)",
-            [id],
-            |r| r.get(0),
-        )?;
-        if !exists {
+        let existing: Option<(String, String)> = tx
+            .query_row(
+                "SELECT name, created_at FROM shelf_collections WHERE id = ?1",
+                [id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .ok();
+        let Some((name, created)) = existing else {
             return Err(invalid("not_found"));
-        }
+        };
+        let tomb_at = forget_stamp(&tx, id);
         #[cfg(feature = "shelf_own")]
         if mirror {
             crate::shelf_own::queue_forget(&tx, &format!("coll:{id}"), "[]")?;
+        }
+        hosted_collection_dirty(&tx, id, &name, &created, &tomb_at, true)?;
+        // Membership is part of each item record. Losing the collection row
+        // changes those records too; without the same atomic dirtying, a
+        // hosted item admitted after the collection delete could forever
+        // name a collection its replicas can no longer apply.
+        let item_ids: Vec<String> = {
+            let mut stmt =
+                tx.prepare("SELECT item_id FROM shelf_members WHERE collection_id = ?1")?;
+            stmt.query_map([id], |r| r.get(0))?
+                .collect::<rusqlite::Result<_>>()?
+        };
+        for item in &item_ids {
+            let item_at = next_at(&tx, "shelf_items", item);
+            tx.execute(
+                "UPDATE shelf_items SET updated_at = ?2 WHERE id = ?1",
+                params![item, item_at],
+            )?;
+            hosted_item_dirty(&tx, item, &item_at, 0, false)?;
         }
         tx.execute("DELETE FROM shelf_collections WHERE id = ?1", [id])?;
         tx.commit()?;
@@ -2761,22 +4177,26 @@ impl LibraryCoreRef<'_> {
         if !both {
             return Err(invalid("not_found"));
         }
+        let at = next_at(&db.conn, "shelf_items", item);
+        let tx = db.conn.unchecked_transaction()?;
         if member {
-            db.conn.execute(
+            tx.execute(
                 "INSERT OR IGNORE INTO shelf_members (collection_id, item_id) VALUES (?1, ?2)",
                 params![collection, item],
             )?;
         } else {
-            db.conn.execute(
+            tx.execute(
                 "DELETE FROM shelf_members WHERE collection_id = ?1 AND item_id = ?2",
                 params![collection, item],
             )?;
         }
         // The item's collections are part of its record: it is news.
-        db.conn.execute(
+        tx.execute(
             "UPDATE shelf_items SET updated_at = ?2 WHERE id = ?1",
-            params![item, next_at(&db.conn, "shelf_items", item)],
+            params![item, at],
         )?;
+        hosted_item_dirty(&tx, item, &at, 0, false)?;
+        tx.commit()?;
         Ok(())
     }
 
@@ -2848,18 +4268,266 @@ impl LibraryCoreRef<'_> {
         if !(charging && unmetered && idle_secs >= RECOMPACT_IDLE_SECS) {
             return Ok(Vec::new());
         }
-        let db = self.db();
-        let mut stmt = db
-            .conn
-            .prepare("SELECT id FROM shelf_chunks WHERE packed = 0 ORDER BY id LIMIT ?1")?;
-        let ids: Vec<Vec<u8>> = stmt
-            .query_map([RECOMPACT_BATCH], |r| r.get(0))?
-            .collect::<rusqlite::Result<_>>()?;
+        let ids: Vec<Vec<u8>> = {
+            let db = self.db();
+            let mut stmt = db
+                .conn
+                .prepare("SELECT id FROM shelf_chunks WHERE packed = 0 ORDER BY id LIMIT ?1")?;
+            stmt.query_map([RECOMPACT_BATCH], |r| r.get(0))?
+                .collect::<rusqlite::Result<_>>()?
+        };
+        // A hosted chunk may rewrite only after at least one clean admitted
+        // item gives the server a live reference to it. Before that point a
+        // rewrite could deadlock the first upload: the server would have no
+        // reference to rewrite, while the rewrite row would block the object
+        // manifest that creates that reference. A row already handed out stays
+        // due so crash recovery can finish its exact operation.
+        let mut blocked = HashSet::new();
+        for id in ids.iter().filter_map(|id| ChunkId::try_from(&id[..]).ok()) {
+            if self.synced_chunk_protected(&id)?
+                && self.hosted_rewrite(&id)?.is_none()
+                && !self.synced_chunk_rewrite_ready(&id)?
+            {
+                blocked.insert(id);
+            }
+        }
         Ok(ids
             .iter()
             .filter_map(|id| ChunkId::try_from(&id[..]).ok())
+            .filter(|id| !blocked.contains(id))
             .map(|id| chunk_file(&id))
             .collect())
+    }
+
+    pub(crate) fn hosted_rewrite(&self, id: &ChunkId) -> Result<Option<HostedRewrite>> {
+        let row: Option<(String, i64, Vec<u8>)> = self
+            .db()
+            .conn
+            .query_row(
+                "SELECT operation_id, sealed_len, ciphertext \
+                 FROM shelf_hosted_rewrites WHERE chunk_id = ?1",
+                params![&id[..]],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
+            .optional()?;
+        let Some((operation_id, sealed_len, ciphertext)) = row else {
+            return Ok(None);
+        };
+        let sealed_len =
+            u32::try_from(sealed_len).map_err(|_| CoreError::Store("bad_rewrite".into()))?;
+        if Uuid::parse_str(&operation_id).is_err()
+            || ciphertext.len() != usize::try_from(sealed_len).unwrap_or(0)
+        {
+            return Err(CoreError::Store("bad_rewrite".into()));
+        }
+        Ok(Some(HostedRewrite {
+            operation_id,
+            sealed_len,
+            ciphertext,
+        }))
+    }
+
+    fn synced_items_with_chunk(&self, id: &ChunkId) -> Result<Vec<String>> {
+        let items: Vec<String> = {
+            let db = self.db();
+            let mut stmt = db
+                .conn
+                .prepare("SELECT id FROM shelf_items WHERE place = 'synced' AND format = 2")?;
+            stmt.query_map([], |r| r.get(0))?
+                .collect::<rusqlite::Result<_>>()?
+        };
+        let mut out = Vec::new();
+        for item in items {
+            if self
+                .manifest(&item)
+                .is_ok_and(|manifest| manifest.chunks.iter().any(|(chunk, _)| chunk == id))
+            {
+                out.push(item);
+            }
+        }
+        Ok(out)
+    }
+
+    fn synced_chunk_protected(&self, id: &ChunkId) -> Result<bool> {
+        Ok(!self.synced_items_with_chunk(id)?.is_empty())
+    }
+
+    fn synced_chunk_rewrite_ready(&self, id: &ChunkId) -> Result<bool> {
+        for item in self.synced_items_with_chunk(id)? {
+            let upload_committed: Option<i64> = self
+                .db()
+                .conn
+                .query_row(
+                    "SELECT committed FROM shelf_hosted_uploads WHERE item_id = ?1",
+                    [&item],
+                    |r| r.get(0),
+                )
+                .optional()?;
+            if upload_committed == Some(0) {
+                continue;
+            }
+            let state: Option<(i64, i64, Option<i64>)> = self
+                .db()
+                .conn
+                .query_row(
+                    "SELECT dirty, deleted, server_revision \
+                     FROM shelf_hosted_items WHERE id = ?1",
+                    [&item],
+                    |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+                )
+                .optional()?;
+            if let Some((0, 0, Some(_))) = state {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    fn hosted_recompact_chunk(
+        &self,
+        name: &str,
+        id: &ChunkId,
+        sealed: &[u8],
+    ) -> Result<Option<ShelfFile>> {
+        // Rewrite creation and object-upload preparation are mutually exclusive
+        // through the same hosted sequence locks their network completion uses.
+        let _hosted_sequence = lock(&self.shelf_state().hosted_sync);
+        let _one_at_a_time = lock(&self.shelf_state().hosted_upload);
+        if let Some(rewrite) = self.hosted_rewrite(id)? {
+            // The durable replacement is authority after a crash. Returning it
+            // also repairs a missing or partly written chunk file before the
+            // exact server operation is retried.
+            shelf_pack::open_chunk(&self.pack_keys()?, id, &rewrite.ciphertext)
+                .map_err(|_| CoreError::Store("bad_rewrite".into()))?;
+            lock(&self.shelf_state().recompacted).insert(*id, rewrite.sealed_len);
+            return Ok(Some(ShelfFile {
+                name: name.to_owned(),
+                bytes: rewrite.ciphertext,
+            }));
+        }
+        if !self.synced_chunk_rewrite_ready(id)? {
+            return Err(invalid("not_supported"));
+        }
+        let better = shelf_pack::recompact(&self.pack_keys()?, id, sealed)
+            .map_err(|_| invalid("unreadable"))?;
+        let Some(bytes) = better else {
+            self.db().conn.execute(
+                "UPDATE shelf_chunks SET packed = 1, sealed_len = ?2 WHERE id = ?1",
+                params![&id[..], i64::try_from(sealed.len()).unwrap_or(i64::MAX)],
+            )?;
+            return Ok(None);
+        };
+        let sealed_len = u32::try_from(bytes.len()).map_err(|_| invalid("unreadable"))?;
+        if !(43..=262_186).contains(&sealed_len) {
+            return Err(invalid("unreadable"));
+        }
+        let operation_id = Uuid::new_v4().hyphenated().to_string();
+        // The operation id and exact replacement bytes are durable before the
+        // file is handed to the app and before any rewrite network call. This
+        // is the crash boundary that makes the later server operation exact.
+        self.db().conn.execute(
+            "INSERT INTO shelf_hosted_rewrites \
+             (chunk_id, operation_id, sealed_len, ciphertext) VALUES (?1, ?2, ?3, ?4)",
+            params![&id[..], operation_id, i64::from(sealed_len), bytes],
+        )?;
+        lock(&self.shelf_state().recompacted).insert(*id, sealed_len);
+        let bytes = self
+            .hosted_rewrite(id)?
+            .ok_or_else(|| CoreError::Store("bad_rewrite".into()))?
+            .ciphertext;
+        Ok(Some(ShelfFile {
+            name: name.to_owned(),
+            bytes,
+        }))
+    }
+
+    fn terminal_hosted_rewrite(error: &CoreError) -> bool {
+        matches!(
+            error,
+            CoreError::Rejected(code)
+                if code == "rewrite_cancelled"
+                    || code == "rewrite_expired"
+                    || code == "rewrite_incomplete"
+                    || code == "rewrite_size_conflict"
+        )
+    }
+
+    fn rotate_hosted_rewrite(&self, id: &ChunkId) -> Result<()> {
+        let operation_id = Uuid::new_v4().hyphenated().to_string();
+        self.db().conn.execute(
+            "UPDATE shelf_hosted_rewrites SET operation_id = ?2 WHERE chunk_id = ?1",
+            params![&id[..], operation_id],
+        )?;
+        Ok(())
+    }
+
+    fn hosted_upload_rewrite(&self, id: &ChunkId, rewrite: &HostedRewrite) -> Result<()> {
+        let _hosted_sequence = lock(&self.shelf_state().hosted_sync);
+        let _one_at_a_time = lock(&self.shelf_state().hosted_upload);
+        shelf_pack::open_chunk(&self.pack_keys()?, id, &rewrite.ciphertext)
+            .map_err(|_| CoreError::Store("bad_rewrite".into()))?;
+        let device_id = self.hosted_device_id()?;
+        let mut session = self.core.fresh_session()?;
+        let chunk_hex = hex(id);
+        let signed = match self.hosted_call(&mut session, |token| {
+            self.core.remote.library_sign_rewrite(
+                token,
+                &device_id,
+                &rewrite.operation_id,
+                &chunk_hex,
+                rewrite.sealed_len,
+            )
+        }) {
+            Ok(signed) => signed,
+            Err(error) if matches!(&error, CoreError::Rejected(code) if code == "invalid_rewrite") =>
+            {
+                // The server already holds an equal or smaller valid generation.
+                // Missing only additional compression is not an integrity failure;
+                // the local rewritten copy can be recorded without another object.
+                return Ok(());
+            }
+            Err(error) if matches!(&error, CoreError::Rejected(code) if code == "operation_conflict") =>
+            {
+                // A completion answer can be lost after the server finishes. In
+                // that case signing the same operation is a conflict; completion
+                // is the exact read/retry that proves which side of the boundary
+                // the operation reached.
+                let completed = self.hosted_call(&mut session, |token| {
+                    self.core.remote.library_complete_rewrite(
+                        token,
+                        &device_id,
+                        &rewrite.operation_id,
+                        &chunk_hex,
+                    )
+                })?;
+                return if completed == rewrite.sealed_len {
+                    Ok(())
+                } else {
+                    Err(CoreError::Server("bad_response".into()))
+                };
+            }
+            Err(error) => return Err(error),
+        };
+        if signed.declared_sealed_bytes != rewrite.sealed_len
+            || !valid_presigned_object_url(&signed.url)
+        {
+            return Err(CoreError::Server("bad_response".into()));
+        }
+        self.core
+            .remote
+            .library_put_object(&signed.url, &rewrite.ciphertext)?;
+        let completed = self.hosted_call(&mut session, |token| {
+            self.core.remote.library_complete_rewrite(
+                token,
+                &device_id,
+                &rewrite.operation_id,
+                &chunk_hex,
+            )
+        })?;
+        if completed != rewrite.sealed_len {
+            return Err(CoreError::Server("bad_response".into()));
+        }
+        Ok(())
     }
 
     pub(crate) fn shelf_recompact_chunk(
@@ -2869,6 +4537,19 @@ impl LibraryCoreRef<'_> {
     ) -> Result<Option<ShelfFile>> {
         self.shelf_product()?;
         let id = self.held_chunk(name)?;
+        let protected = self.synced_chunk_protected(&id)?;
+        if protected {
+            return self.hosted_recompact_chunk(name, &id, sealed);
+        }
+        if self.hosted_rewrite(&id)?.is_some() {
+            // The chunk is no longer hosted-live here. A signing operation left
+            // on the server expires or is lifecycle-cancelled; locally the file
+            // now follows the ordinary device/own recompaction path.
+            self.db().conn.execute(
+                "DELETE FROM shelf_hosted_rewrites WHERE chunk_id = ?1",
+                params![&id[..]],
+            )?;
+        }
         let better = shelf_pack::recompact(&self.pack_keys()?, &id, sealed)
             .map_err(|_| invalid("unreadable"))?;
         let Some(bytes) = better else {
@@ -2894,6 +4575,38 @@ impl LibraryCoreRef<'_> {
         let len = lock(&self.shelf_state().recompacted)
             .remove(&id)
             .ok_or_else(|| invalid("not_found"))?;
+        if self.synced_chunk_protected(&id)? {
+            let rewrite = self
+                .hosted_rewrite(&id)?
+                .ok_or_else(|| CoreError::Store("bad_rewrite".into()))?;
+            if rewrite.sealed_len != len {
+                return Err(CoreError::Store("bad_rewrite".into()));
+            }
+            match self.hosted_upload_rewrite(&id, &rewrite) {
+                Ok(()) => {}
+                Err(error) if Self::terminal_hosted_rewrite(&error) => {
+                    self.rotate_hosted_rewrite(&id)?;
+                    return Err(error);
+                }
+                Err(error) => return Err(error),
+            }
+            let db = self.db();
+            let tx = db.conn.unchecked_transaction()?;
+            tx.execute(
+                "UPDATE shelf_chunks SET packed = 1, sealed_len = ?2, remote = 0 WHERE id = ?1",
+                params![&id[..], i64::from(len)],
+            )?;
+            tx.execute(
+                "DELETE FROM shelf_hosted_rewrites WHERE chunk_id = ?1",
+                params![&id[..]],
+            )?;
+            tx.commit()?;
+            return Ok(());
+        }
+        self.db().conn.execute(
+            "DELETE FROM shelf_hosted_rewrites WHERE chunk_id = ?1",
+            params![&id[..]],
+        )?;
         self.db().conn.execute(
             "UPDATE shelf_chunks SET packed = 1, sealed_len = ?2, remote = 0 WHERE id = ?1",
             params![&id[..], i64::from(len)],
@@ -3249,6 +4962,4741 @@ mod tests {
             CoreError::InvalidShelf(c) => c,
             other => panic!("not a shelf refusal: {other:?}"),
         }
+    }
+
+    #[derive(Clone)]
+    struct HostedRow {
+        kind: String,
+        ciphertext: String,
+        tombstoned: bool,
+        revision: u64,
+    }
+
+    struct HostedReceipt {
+        outcome: crate::remote::LibraryHostedWriteOutcome,
+    }
+
+    struct HostedUpload {
+        item_id: String,
+        expected_chunks: u32,
+        total_sealed_bytes: u64,
+        manifest_id: String,
+        committed: bool,
+        declarations: std::collections::BTreeMap<String, u32>,
+    }
+
+    struct HostedRewriteOp {
+        chunk_id: String,
+        sealed_bytes: u32,
+        state: String,
+    }
+
+    #[derive(Default)]
+    struct HostedServer {
+        revision: u64,
+        rows: std::collections::BTreeMap<String, HostedRow>,
+        receipts: HashMap<String, HostedReceipt>,
+        write_calls: Vec<crate::remote::LibraryHostedWrite>,
+        offline_before_apply: usize,
+        offline_after_apply: usize,
+        signed_out_feeds: usize,
+        device_rejections: usize,
+        concurrent_write: Option<(String, String, String, bool)>,
+        uploads: std::collections::BTreeMap<String, HostedUpload>,
+        upload_operations: HashMap<String, String>,
+        objects: HashMap<String, Vec<u8>>,
+        pending_objects: HashMap<String, Vec<u8>>,
+        open_calls: usize,
+        add_calls: usize,
+        sign_calls: usize,
+        put_calls: usize,
+        complete_calls: usize,
+        commit_calls: usize,
+        download_calls: usize,
+        get_calls: usize,
+        delete_item_calls: Vec<String>,
+        delete_item_pending: HashMap<String, u64>,
+        cleanup_status_calls: Vec<Vec<String>>,
+        rewrite_ops: HashMap<String, HostedRewriteOp>,
+        pending_rewrite_objects: HashMap<String, Vec<u8>>,
+        rewrite_sign_calls: usize,
+        rewrite_complete_calls: usize,
+        offline_after_rewrite_sign: usize,
+        offline_after_rewrite_complete: usize,
+        offline_after_open: usize,
+        offline_after_add: usize,
+        offline_after_put: usize,
+        offline_after_complete: usize,
+        offline_after_commit: usize,
+        expired_manifests: HashSet<String>,
+        erasure_calls: Vec<(String, String)>,
+        erasure_operations: HashSet<String>,
+        erasure_finished: bool,
+        erasure_incomplete_failures: usize,
+        erasure_offline_after_apply: usize,
+        erasure_precommit_refusals: usize,
+        refresh_signed_out: bool,
+        usage_stored_bytes: u64,
+        usage_metadata_bytes: u64,
+        usage_calls: Vec<String>,
+        usage_signed_out: usize,
+    }
+
+    type DeviceRenameCalls = std::sync::Arc<Mutex<Vec<(String, String, String, String)>>>;
+    type DeviceRevokeCalls = std::sync::Arc<Mutex<Vec<(String, String, String)>>>;
+
+    #[derive(Default)]
+    struct AuthFake {
+        requested: Mutex<Vec<String>>,
+        registration_calls: std::sync::Arc<Mutex<Vec<(String, String)>>>,
+        registration_failures: std::sync::Arc<Mutex<usize>>,
+        device_rows: std::sync::Arc<Mutex<Vec<crate::remote::LibraryDeviceRow>>>,
+        device_read_afters: std::sync::Arc<Mutex<Vec<Option<String>>>>,
+        registration_race_rows: std::sync::Arc<Mutex<Vec<crate::remote::LibraryDeviceRow>>>,
+        registration_conflicts: std::sync::Arc<Mutex<usize>>,
+        registration_revoked_refusals: std::sync::Arc<Mutex<usize>>,
+        rename_calls: DeviceRenameCalls,
+        rename_failures: std::sync::Arc<Mutex<usize>>,
+        rename_after_apply_failures: std::sync::Arc<Mutex<usize>>,
+        revoke_calls: DeviceRevokeCalls,
+        revoke_failures: std::sync::Arc<Mutex<usize>>,
+        revoke_after_apply_failures: std::sync::Arc<Mutex<usize>>,
+        revoke_refusals: std::sync::Arc<Mutex<usize>>,
+        sign_out_calls: std::sync::Arc<Mutex<Vec<String>>>,
+        sign_out_failures: std::sync::Arc<Mutex<usize>>,
+        sign_out_refusals: std::sync::Arc<Mutex<usize>>,
+        hosted: std::sync::Arc<Mutex<HostedServer>>,
+    }
+
+    impl crate::remote::Remote for AuthFake {
+        fn domain(&self) -> &'static str {
+            "library"
+        }
+
+        fn request_code(&self, email: &str) -> Result<()> {
+            lock(&self.requested).push(email.to_owned());
+            Ok(())
+        }
+
+        fn verify_code(&self, email: &str, code: &str) -> Result<crate::remote::Session> {
+            if code != "123456" {
+                return Err(CoreError::Rejected("otp_expired".into()));
+            }
+            Ok(crate::remote::Session {
+                access_token: "access".into(),
+                refresh_token: "refresh".into(),
+                expires_at: OffsetDateTime::now_utc().unix_timestamp() + 3600,
+                user_id: if email.starts_with("other") {
+                    "other-user"
+                } else {
+                    "user"
+                }
+                .into(),
+                email: email.into(),
+            })
+        }
+
+        fn get_user(&self, access_token: &str) -> Result<crate::remote::AuthUser> {
+            (access_token == "access")
+                .then(|| crate::remote::AuthUser {
+                    id: "user".into(),
+                    email: "ada@maple.ca".into(),
+                })
+                .ok_or(CoreError::SignedOut)
+        }
+
+        fn refresh(&self, refresh_token: &str) -> Result<crate::remote::Session> {
+            if lock(&self.hosted).refresh_signed_out {
+                return Err(CoreError::SignedOut);
+            }
+            (refresh_token == "refresh")
+                .then(|| crate::remote::Session {
+                    access_token: "renewed".into(),
+                    refresh_token: "renewed-refresh".into(),
+                    expires_at: OffsetDateTime::now_utc().unix_timestamp() + 3600,
+                    user_id: "user".into(),
+                    email: "ada@maple.ca".into(),
+                })
+                .ok_or(CoreError::SignedOut)
+        }
+
+        fn sign_out(&self, access_token: &str) -> Result<()> {
+            lock(&self.sign_out_calls).push(access_token.to_owned());
+            let mut failures = lock(&self.sign_out_failures);
+            if *failures > 0 {
+                *failures -= 1;
+                return Err(CoreError::Offline);
+            }
+            drop(failures);
+            let mut refusals = lock(&self.sign_out_refusals);
+            if *refusals > 0 {
+                *refusals -= 1;
+                return Err(CoreError::SignedOut);
+            }
+            drop(refusals);
+            (access_token == "access" || access_token == "renewed")
+                .then_some(())
+                .ok_or(CoreError::SignedOut)
+        }
+
+        fn record_cash(&self, _: &str, _: &crate::ledger::PendingCash) -> Result<()> {
+            Err(CoreError::Offline)
+        }
+
+        fn fetch_accounts(&self, _: &str) -> Result<Vec<crate::ledger::ServerAccount>> {
+            Err(CoreError::Offline)
+        }
+
+        fn fetch_cash_events(
+            &self,
+            _: &str,
+            _: u32,
+        ) -> Result<Vec<crate::ledger::ServerCashEvent>> {
+            Err(CoreError::Offline)
+        }
+
+        fn library_register_device(
+            &self,
+            _: &str,
+            _: &str,
+            device_id: &str,
+            label_ciphertext_base64: &str,
+        ) -> Result<()> {
+            lock(&self.registration_calls)
+                .push((device_id.to_owned(), label_ciphertext_base64.to_owned()));
+            let mut failures = lock(&self.registration_failures);
+            if *failures > 0 {
+                *failures -= 1;
+                return Err(CoreError::Offline);
+            }
+            let mut revoked_refusals = lock(&self.registration_revoked_refusals);
+            if *revoked_refusals > 0 {
+                *revoked_refusals -= 1;
+                drop(revoked_refusals);
+                if let Some(bytes) = unbase64(label_ciphertext_base64) {
+                    lock(&self.device_rows).push(crate::remote::LibraryDeviceRow {
+                        device_id: device_id.to_owned(),
+                        label_ciphertext: format!("\\x{}", hex(&bytes)),
+                        registered_at: "2026-12-18T12:00:00+00:00".into(),
+                        revoked_at: Some("2026-12-19T12:00:00+00:00".into()),
+                    });
+                }
+                return Err(CoreError::Rejected("device_revoked".into()));
+            }
+            drop(revoked_refusals);
+            let raced = lock(&self.registration_race_rows).clone();
+            if !raced.is_empty() {
+                let mut rows = lock(&self.device_rows);
+                for row in raced {
+                    if !rows
+                        .iter()
+                        .any(|existing| existing.device_id == row.device_id)
+                    {
+                        rows.push(row);
+                    }
+                }
+            }
+            let mut conflicts = lock(&self.registration_conflicts);
+            if *conflicts > 0 {
+                *conflicts -= 1;
+                return Err(CoreError::Rejected("device_conflict".into()));
+            }
+            Ok(())
+        }
+
+        fn library_rename_device(
+            &self,
+            _: &str,
+            caller_device_id: &str,
+            operation_id: &str,
+            target_device_id: &str,
+            label_ciphertext_base64: &str,
+        ) -> Result<()> {
+            lock(&self.rename_calls).push((
+                caller_device_id.to_owned(),
+                operation_id.to_owned(),
+                target_device_id.to_owned(),
+                label_ciphertext_base64.to_owned(),
+            ));
+            let mut failures = lock(&self.rename_failures);
+            if *failures > 0 {
+                *failures -= 1;
+                return Err(CoreError::Offline);
+            }
+            drop(failures);
+            if let Some(bytes) = unbase64(label_ciphertext_base64)
+                && let Some(row) = lock(&self.device_rows)
+                    .iter_mut()
+                    .find(|row| row.device_id == target_device_id)
+            {
+                row.label_ciphertext = format!("\\x{}", hex(&bytes));
+            }
+            let mut after = lock(&self.rename_after_apply_failures);
+            if *after > 0 {
+                *after -= 1;
+                return Err(CoreError::Offline);
+            }
+            Ok(())
+        }
+
+        fn library_revoke_device(
+            &self,
+            _: &str,
+            caller_device_id: &str,
+            operation_id: &str,
+            target_device_id: &str,
+        ) -> Result<()> {
+            lock(&self.revoke_calls).push((
+                caller_device_id.to_owned(),
+                operation_id.to_owned(),
+                target_device_id.to_owned(),
+            ));
+            let mut failures = lock(&self.revoke_failures);
+            if *failures > 0 {
+                *failures -= 1;
+                return Err(CoreError::Offline);
+            }
+            drop(failures);
+            let mut refusals = lock(&self.revoke_refusals);
+            if *refusals > 0 {
+                *refusals -= 1;
+                return Err(CoreError::Rejected("device_revoked".into()));
+            }
+            drop(refusals);
+            let mut after = lock(&self.revoke_after_apply_failures);
+            if *after > 0 {
+                *after -= 1;
+                return Err(CoreError::Offline);
+            }
+            Ok(())
+        }
+
+        fn library_devices(
+            &self,
+            _: &str,
+            after_device_id: Option<&str>,
+        ) -> Result<Vec<crate::remote::LibraryDeviceRow>> {
+            lock(&self.device_read_afters).push(after_device_id.map(str::to_owned));
+            let mut rows = lock(&self.device_rows).clone();
+            rows.sort_by(|a, b| a.device_id.cmp(&b.device_id));
+            Ok(rows
+                .into_iter()
+                .filter(|row| after_device_id.is_none_or(|after| row.device_id.as_str() > after))
+                .take(500)
+                .collect())
+        }
+
+        fn library_hosted_usage(
+            &self,
+            access_token: &str,
+        ) -> Result<dutiva_types::shelf::LibraryHostedUsage> {
+            let mut server = lock(&self.hosted);
+            server.usage_calls.push(access_token.to_owned());
+            if server.usage_signed_out > 0 {
+                server.usage_signed_out -= 1;
+                return Err(CoreError::SignedOut);
+            }
+            Ok(dutiva_types::shelf::LibraryHostedUsage {
+                allowance_bytes: 5_000_000_000,
+                stored_bytes: server.usage_stored_bytes,
+                metadata_bytes: server.usage_metadata_bytes,
+                updated_at: "2026-12-19T00:00:00Z".into(),
+            })
+        }
+
+        fn library_erase_account(&self, access_token: &str, operation_id: &str) -> Result<bool> {
+            let mut server = lock(&self.hosted);
+            server
+                .erasure_calls
+                .push((access_token.to_owned(), operation_id.to_owned()));
+            if access_token.is_empty() && !server.erasure_operations.contains(operation_id) {
+                return Err(CoreError::SignedOut);
+            }
+            if server.erasure_precommit_refusals > 0 {
+                server.erasure_precommit_refusals -= 1;
+                return Err(CoreError::Rejected("rate_limited".into()));
+            }
+            let first = server.erasure_operations.insert(operation_id.to_owned());
+            if first && server.erasure_offline_after_apply > 0 {
+                server.erasure_offline_after_apply -= 1;
+                return Err(CoreError::Offline);
+            }
+            if server.erasure_incomplete_failures > 0 {
+                server.erasure_incomplete_failures -= 1;
+                return Err(CoreError::Server("erasure_incomplete".into()));
+            }
+            Ok(server.erasure_finished)
+        }
+
+        fn library_sync_write(
+            &self,
+            _: &str,
+            _: &str,
+            write: &crate::remote::LibraryHostedWrite,
+        ) -> Result<crate::remote::LibraryHostedWriteOutcome> {
+            let mut server = lock(&self.hosted);
+            server.write_calls.push(write.clone());
+            if let Some(receipt) = server.receipts.get(&write.operation_id) {
+                return Ok(receipt.outcome.clone());
+            }
+            match write.target_kind.as_str() {
+                "collection" if write.manifest_id.is_none() => {}
+                "item" => {
+                    if write.write_kind == "upsert" {
+                        let Some(manifest_id) = write.manifest_id.as_deref() else {
+                            return Err(CoreError::Server("bad_response".into()));
+                        };
+                        let valid = server.uploads.get(manifest_id).is_some_and(|upload| {
+                            upload.committed && upload.item_id == write.target_id
+                        });
+                        if !valid {
+                            return Err(CoreError::Rejected("upload_incomplete".into()));
+                        }
+                    } else if write.write_kind != "delete" || write.manifest_id.is_some() {
+                        return Err(CoreError::Server("bad_response".into()));
+                    }
+                }
+                _ => return Err(CoreError::Server("bad_response".into())),
+            }
+            if server.offline_before_apply > 0 {
+                server.offline_before_apply -= 1;
+                return Err(CoreError::Offline);
+            }
+            if let Some((id, kind, ciphertext, tombstoned)) = server.concurrent_write.take() {
+                server.revision += 1;
+                let revision = server.revision;
+                server.rows.insert(
+                    id.clone(),
+                    HostedRow {
+                        kind,
+                        ciphertext,
+                        tombstoned,
+                        revision,
+                    },
+                );
+            }
+            let current = server.rows.get(&write.target_id).map(|row| row.revision);
+            let outcome = if write.base_revision == current {
+                server.revision += 1;
+                let revision = server.revision;
+                server.rows.insert(
+                    write.target_id.clone(),
+                    HostedRow {
+                        kind: write.target_kind.clone(),
+                        ciphertext: write.ciphertext_base64.clone(),
+                        tombstoned: write.write_kind == "delete",
+                        revision,
+                    },
+                );
+                crate::remote::LibraryHostedWriteOutcome {
+                    outcome: "applied".into(),
+                    server_revision: Some(revision),
+                }
+            } else {
+                crate::remote::LibraryHostedWriteOutcome {
+                    outcome: "conflict".into(),
+                    server_revision: None,
+                }
+            };
+            server.receipts.insert(
+                write.operation_id.clone(),
+                HostedReceipt {
+                    outcome: outcome.clone(),
+                },
+            );
+            if outcome.outcome == "applied" && server.offline_after_apply > 0 {
+                server.offline_after_apply -= 1;
+                return Err(CoreError::Offline);
+            }
+            Ok(outcome)
+        }
+
+        fn library_sync_feed(
+            &self,
+            _: &str,
+            _: &str,
+            cursor: u64,
+            limit: u32,
+        ) -> Result<crate::remote::LibraryHostedFeedPage> {
+            let mut server = lock(&self.hosted);
+            if server.signed_out_feeds > 0 {
+                server.signed_out_feeds -= 1;
+                return Err(CoreError::SignedOut);
+            }
+            if server.device_rejections > 0 {
+                server.device_rejections -= 1;
+                return Err(CoreError::Rejected("device_not_registered".into()));
+            }
+            let mut ordered: Vec<(&String, &HostedRow)> = server
+                .rows
+                .iter()
+                .filter(|(_, row)| row.revision > cursor)
+                .collect();
+            ordered.sort_by_key(|(_, row)| row.revision);
+            let rows: Vec<crate::remote::LibraryHostedFeedRow> = ordered
+                .into_iter()
+                .take(limit as usize)
+                .map(|(id, row)| crate::remote::LibraryHostedFeedRow {
+                    target_kind: row.kind.clone(),
+                    target_id: id.clone(),
+                    record_version: if row.kind == "item" { 2 } else { 1 },
+                    ciphertext_base64: row.ciphertext.clone(),
+                    tombstoned: row.tombstoned,
+                    server_revision: row.revision,
+                    server_updated_at: "2026-12-18T00:00:00Z".into(),
+                })
+                .collect();
+            let next = rows.last().map_or(cursor, |row| row.server_revision);
+            Ok(crate::remote::LibraryHostedFeedPage {
+                complete: rows.len() < limit as usize,
+                rows,
+                cursor: next,
+            })
+        }
+
+        fn library_open_upload(
+            &self,
+            _: &str,
+            _: &str,
+            operation_id: &str,
+            item_id: &str,
+            expected_chunks: u32,
+            total_sealed_bytes: u64,
+        ) -> Result<crate::remote::LibraryHostedManifest> {
+            let mut server = lock(&self.hosted);
+            server.open_calls += 1;
+            if let Some(manifest_id) = server.upload_operations.get(operation_id) {
+                let existing = &server.uploads[manifest_id];
+                if existing.item_id != item_id
+                    || existing.expected_chunks != expected_chunks
+                    || existing.total_sealed_bytes != total_sealed_bytes
+                {
+                    return Err(CoreError::Rejected("operation_conflict".into()));
+                }
+                return Ok(crate::remote::LibraryHostedManifest {
+                    manifest_id: existing.manifest_id.clone(),
+                    state: if existing.committed {
+                        "committed"
+                    } else if server.expired_manifests.contains(&existing.manifest_id) {
+                        "aborted"
+                    } else {
+                        "open"
+                    }
+                    .into(),
+                });
+            }
+            let manifest_id = uuid::Uuid::new_v5(
+                &uuid::Uuid::NAMESPACE_URL,
+                format!("hosted-upload-test-{operation_id}").as_bytes(),
+            )
+            .hyphenated()
+            .to_string();
+            server.uploads.insert(
+                manifest_id.clone(),
+                HostedUpload {
+                    item_id: item_id.into(),
+                    expected_chunks,
+                    total_sealed_bytes,
+                    manifest_id: manifest_id.clone(),
+                    committed: false,
+                    declarations: std::collections::BTreeMap::new(),
+                },
+            );
+            server
+                .upload_operations
+                .insert(operation_id.into(), manifest_id.clone());
+            if server.offline_after_open > 0 {
+                server.offline_after_open -= 1;
+                return Err(CoreError::Offline);
+            }
+            Ok(crate::remote::LibraryHostedManifest {
+                manifest_id,
+                state: "open".into(),
+            })
+        }
+
+        fn library_add_manifest_chunks(
+            &self,
+            _: &str,
+            _: &str,
+            manifest_id: &str,
+            chunks: &[crate::remote::LibraryHostedChunkDecl],
+        ) -> Result<u32> {
+            let mut server = lock(&self.hosted);
+            server.add_calls += 1;
+            let expired = server.expired_manifests.contains(manifest_id);
+            let upload = server
+                .uploads
+                .get_mut(manifest_id)
+                .ok_or_else(|| CoreError::Rejected("manifest_expired".into()))?;
+            if upload.committed || expired {
+                return Err(CoreError::Rejected(
+                    if upload.committed {
+                        "manifest_not_open"
+                    } else {
+                        "manifest_expired"
+                    }
+                    .into(),
+                ));
+            }
+            let mut inserted = 0;
+            for chunk in chunks {
+                match upload.declarations.get(&chunk.chunk_id) {
+                    Some(prior) if *prior != chunk.sealed_bytes => {
+                        return Err(CoreError::Rejected("shape_changed".into()));
+                    }
+                    Some(_) => {}
+                    None => {
+                        upload
+                            .declarations
+                            .insert(chunk.chunk_id.clone(), chunk.sealed_bytes);
+                        inserted += 1;
+                    }
+                }
+            }
+            if server.offline_after_add > 0 {
+                server.offline_after_add -= 1;
+                return Err(CoreError::Offline);
+            }
+            Ok(inserted)
+        }
+
+        fn library_sign_rewrite(
+            &self,
+            _: &str,
+            _: &str,
+            operation_id: &str,
+            chunk_id: &str,
+            sealed_bytes: u32,
+        ) -> Result<crate::remote::LibraryHostedRewriteSign> {
+            let mut server = lock(&self.hosted);
+            server.rewrite_sign_calls += 1;
+            let current_len = server
+                .objects
+                .get(chunk_id)
+                .map(|bytes| bytes.len() as u32)
+                .ok_or_else(|| CoreError::Rejected("chunk_not_found".into()))?;
+            if server
+                .rewrite_ops
+                .values()
+                .any(|op| op.chunk_id == chunk_id && op.state == "signing")
+                && !server.rewrite_ops.contains_key(operation_id)
+            {
+                return Err(CoreError::Rejected("rewrite_in_progress".into()));
+            }
+            if let Some(op) = server.rewrite_ops.get(operation_id) {
+                if op.chunk_id != chunk_id || op.sealed_bytes != sealed_bytes {
+                    return Err(CoreError::Rejected("operation_conflict".into()));
+                }
+                return match op.state.as_str() {
+                    "completed" => Err(CoreError::Rejected("operation_conflict".into())),
+                    "cancelled" => Err(CoreError::Rejected("rewrite_cancelled".into())),
+                    _ => {
+                        if server.offline_after_rewrite_sign > 0 {
+                            server.offline_after_rewrite_sign -= 1;
+                            return Err(CoreError::Offline);
+                        }
+                        Ok(crate::remote::LibraryHostedRewriteSign {
+                            url: format!(
+                                "https://objects.test/rewrite/{operation_id}?signature=test"
+                            ),
+                            object_key: format!(
+                                "owner/user/chunks/{chunk_id}/rewrite/{operation_id}"
+                            ),
+                            declared_sealed_bytes: sealed_bytes,
+                        })
+                    }
+                };
+            }
+            if sealed_bytes >= current_len {
+                return Err(CoreError::Rejected("invalid_rewrite".into()));
+            }
+            server.rewrite_ops.insert(
+                operation_id.into(),
+                HostedRewriteOp {
+                    chunk_id: chunk_id.into(),
+                    sealed_bytes,
+                    state: "signing".into(),
+                },
+            );
+            if server.offline_after_rewrite_sign > 0 {
+                server.offline_after_rewrite_sign -= 1;
+                return Err(CoreError::Offline);
+            }
+            Ok(crate::remote::LibraryHostedRewriteSign {
+                url: format!("https://objects.test/rewrite/{operation_id}?signature=test"),
+                object_key: format!("owner/user/chunks/{chunk_id}/rewrite/{operation_id}"),
+                declared_sealed_bytes: sealed_bytes,
+            })
+        }
+
+        fn library_complete_rewrite(
+            &self,
+            _: &str,
+            _: &str,
+            operation_id: &str,
+            chunk_id: &str,
+        ) -> Result<u32> {
+            let mut server = lock(&self.hosted);
+            server.rewrite_complete_calls += 1;
+            let op = server
+                .rewrite_ops
+                .get(operation_id)
+                .ok_or_else(|| CoreError::Rejected("operation_not_found".into()))?;
+            if op.chunk_id != chunk_id {
+                return Err(CoreError::Rejected("operation_conflict".into()));
+            }
+            if op.state == "completed" {
+                return Ok(op.sealed_bytes);
+            }
+            if op.state == "cancelled" {
+                return Err(CoreError::Rejected("rewrite_cancelled".into()));
+            }
+            let bytes = server
+                .pending_rewrite_objects
+                .get(operation_id)
+                .cloned()
+                .ok_or_else(|| CoreError::Rejected("rewrite_incomplete".into()))?;
+            if bytes.len() as u32 != op.sealed_bytes {
+                return Err(CoreError::Rejected("rewrite_size_conflict".into()));
+            }
+            let len = bytes.len() as u32;
+            server.objects.insert(chunk_id.into(), bytes);
+            server
+                .rewrite_ops
+                .get_mut(operation_id)
+                .ok_or_else(|| CoreError::Server("bad_response".into()))?
+                .state = "completed".into();
+            if server.offline_after_rewrite_complete > 0 {
+                server.offline_after_rewrite_complete -= 1;
+                return Err(CoreError::Offline);
+            }
+            Ok(len)
+        }
+
+        fn library_sign_upload(
+            &self,
+            _: &str,
+            _: &str,
+            manifest_id: &str,
+            chunk_id: &str,
+        ) -> Result<crate::remote::LibraryHostedUploadSign> {
+            let mut server = lock(&self.hosted);
+            server.sign_calls += 1;
+            let upload = server
+                .uploads
+                .get(manifest_id)
+                .ok_or_else(|| CoreError::Rejected("manifest_expired".into()))?;
+            if upload.committed || server.expired_manifests.contains(manifest_id) {
+                return Err(CoreError::Rejected(
+                    if upload.committed {
+                        "manifest_not_open"
+                    } else {
+                        "manifest_expired"
+                    }
+                    .into(),
+                ));
+            }
+            if !upload.declarations.contains_key(chunk_id) {
+                return Err(CoreError::Rejected("chunk_not_declared".into()));
+            }
+            if let Some(bytes) = server.objects.get(chunk_id) {
+                return Ok(crate::remote::LibraryHostedUploadSign {
+                    already_present: true,
+                    url: None,
+                    sealed_bytes: bytes.len() as u32,
+                });
+            }
+            Ok(crate::remote::LibraryHostedUploadSign {
+                already_present: false,
+                url: Some(format!(
+                    "https://objects.test/upload/{manifest_id}/{chunk_id}?signature=test"
+                )),
+                sealed_bytes: 0,
+            })
+        }
+
+        fn library_put_object(&self, url: &str, bytes: &[u8]) -> Result<()> {
+            let mut server = lock(&self.hosted);
+            server.put_calls += 1;
+            let chunk_id = url
+                .split('/')
+                .next_back()
+                .and_then(|tail| tail.split('?').next())
+                .ok_or_else(|| CoreError::Server("bad_object_url".into()))?;
+            if url.contains("/rewrite/") {
+                server
+                    .pending_rewrite_objects
+                    .insert(chunk_id.to_owned(), bytes.to_vec());
+            } else {
+                server
+                    .pending_objects
+                    .insert(chunk_id.to_owned(), bytes.to_vec());
+            }
+            if server.offline_after_put > 0 {
+                server.offline_after_put -= 1;
+                return Err(CoreError::Offline);
+            }
+            Ok(())
+        }
+
+        fn library_item_cleanup_status(
+            &self,
+            _: &str,
+            _: &str,
+            item_ids: &[String],
+        ) -> Result<Vec<crate::remote::LibraryHostedItemCleanupStatus>> {
+            let mut server = lock(&self.hosted);
+            server.cleanup_status_calls.push(item_ids.to_vec());
+            Ok(item_ids
+                .iter()
+                .map(|item_id| crate::remote::LibraryHostedItemCleanupStatus {
+                    item_id: item_id.clone(),
+                    item_remaining: server
+                        .delete_item_pending
+                        .get(item_id)
+                        .copied()
+                        .unwrap_or(0),
+                })
+                .collect())
+        }
+
+        fn library_delete_item_chunks(
+            &self,
+            _: &str,
+            _: &str,
+            item_id: &str,
+        ) -> Result<crate::remote::LibraryHostedObjectCleanup> {
+            let mut server = lock(&self.hosted);
+            server.delete_item_calls.push(item_id.to_owned());
+            let before = server
+                .delete_item_pending
+                .get(item_id)
+                .copied()
+                .unwrap_or(0);
+            let item_remaining = before.saturating_sub(1);
+            server
+                .delete_item_pending
+                .insert(item_id.to_owned(), item_remaining);
+            Ok(crate::remote::LibraryHostedObjectCleanup { item_remaining })
+        }
+
+        fn library_sign_download(
+            &self,
+            _: &str,
+            _: &str,
+            chunk_id: &str,
+        ) -> Result<crate::remote::LibraryHostedDownloadSign> {
+            let mut server = lock(&self.hosted);
+            server.download_calls += 1;
+            let bytes = server
+                .objects
+                .get(chunk_id)
+                .ok_or_else(|| CoreError::Rejected("chunk_not_found".into()))?;
+            Ok(crate::remote::LibraryHostedDownloadSign {
+                url: format!("https://objects.test/download/{chunk_id}?signature=test"),
+                sealed_bytes: bytes.len() as u32,
+            })
+        }
+
+        fn library_get_object(&self, url: &str) -> Result<Vec<u8>> {
+            let mut server = lock(&self.hosted);
+            server.get_calls += 1;
+            let chunk_id = url
+                .split('/')
+                .next_back()
+                .and_then(|tail| tail.split('?').next())
+                .ok_or_else(|| CoreError::Server("bad_object_url".into()))?;
+            server
+                .objects
+                .get(chunk_id)
+                .cloned()
+                .ok_or_else(|| CoreError::Server("object_http_404".into()))
+        }
+
+        fn library_complete_chunk(
+            &self,
+            _: &str,
+            _: &str,
+            manifest_id: &str,
+            chunk_id: &str,
+        ) -> Result<u32> {
+            let mut server = lock(&self.hosted);
+            server.complete_calls += 1;
+            let upload = server
+                .uploads
+                .get(manifest_id)
+                .ok_or_else(|| CoreError::Rejected("manifest_expired".into()))?;
+            if server.expired_manifests.contains(manifest_id) {
+                return Err(CoreError::Rejected("manifest_expired".into()));
+            }
+            let declared = *upload
+                .declarations
+                .get(chunk_id)
+                .ok_or_else(|| CoreError::Rejected("chunk_not_declared".into()))?;
+            if let Some(bytes) = server.objects.get(chunk_id) {
+                if server.offline_after_complete > 0 {
+                    server.offline_after_complete -= 1;
+                    return Err(CoreError::Offline);
+                }
+                return Ok(bytes.len() as u32);
+            }
+            if upload.committed {
+                return Err(CoreError::Rejected("manifest_not_open".into()));
+            }
+            let bytes = server
+                .pending_objects
+                .get(chunk_id)
+                .ok_or_else(|| CoreError::Rejected("upload_incomplete".into()))?
+                .clone();
+            if bytes.len() as u32 != declared {
+                return Err(CoreError::Rejected("upload_incomplete".into()));
+            }
+            server.objects.insert(chunk_id.into(), bytes.clone());
+            if server.offline_after_complete > 0 {
+                server.offline_after_complete -= 1;
+                return Err(CoreError::Offline);
+            }
+            Ok(bytes.len() as u32)
+        }
+
+        fn library_commit_upload(&self, _: &str, _: &str, manifest_id: &str) -> Result<()> {
+            let mut server = lock(&self.hosted);
+            server.commit_calls += 1;
+            let expired = server.expired_manifests.contains(manifest_id);
+            let (already_committed, complete) = {
+                let upload = server
+                    .uploads
+                    .get(manifest_id)
+                    .ok_or_else(|| CoreError::Rejected("manifest_expired".into()))?;
+                (
+                    upload.committed,
+                    upload
+                        .declarations
+                        .keys()
+                        .all(|chunk| server.objects.contains_key(chunk))
+                        && upload.declarations.len() == upload.expected_chunks as usize,
+                )
+            };
+            if !already_committed {
+                if expired {
+                    return Err(CoreError::Rejected("manifest_expired".into()));
+                }
+                if !complete {
+                    return Err(CoreError::Rejected("upload_incomplete".into()));
+                }
+                server
+                    .uploads
+                    .get_mut(manifest_id)
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))?
+                    .committed = true;
+            }
+            if server.offline_after_commit > 0 {
+                server.offline_after_commit -= 1;
+                return Err(CoreError::Offline);
+            }
+            Ok(())
+        }
+
+        #[cfg(feature = "memory")]
+        fn push_memory(
+            &self,
+            _: &str,
+            _: &crate::memory::MemoryOp,
+        ) -> Result<Option<crate::memory::MemoryReceipt>> {
+            Err(CoreError::Offline)
+        }
+
+        #[cfg(feature = "memory")]
+        fn fetch_memory_changes(
+            &self,
+            _: &str,
+            _: i64,
+            _: u32,
+        ) -> Result<crate::memory::MemoryPull> {
+            Err(CoreError::Offline)
+        }
+
+        #[cfg(feature = "checkin")]
+        fn push_checkin(&self, _: &str, _: &crate::checkin::CheckinPush) -> Result<i64> {
+            Err(CoreError::Offline)
+        }
+
+        #[cfg(feature = "checkin")]
+        fn fetch_checkins(
+            &self,
+            _: &str,
+            _: u32,
+            _: &[String],
+        ) -> Result<(
+            Vec<crate::checkin::ServerCheckin>,
+            Vec<crate::checkin::ServerCheckinState>,
+        )> {
+            Err(CoreError::Offline)
+        }
+    }
+
+    fn hosted_core_with_server(hosted: std::sync::Arc<Mutex<HostedServer>>) -> LibraryCore {
+        let fake = AuthFake {
+            hosted,
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        core.library_register_device("Ada’s hosted laptop").unwrap();
+        core
+    }
+
+    fn hosted_sync_core() -> (LibraryCore, std::sync::Arc<Mutex<HostedServer>>) {
+        let hosted = std::sync::Arc::new(Mutex::new(HostedServer::default()));
+        let core = hosted_core_with_server(hosted.clone());
+        (core, hosted)
+    }
+
+    fn sealed_collection(core: &LibraryCore, id: &str, name: &str, updated_at: &str) -> String {
+        let record = crate::shelf_record::CollRecord {
+            v: 1,
+            id: id.into(),
+            name: name.into(),
+            created_at: "2026-12-18T00:00:00Z".into(),
+            updated_at: updated_at.into(),
+        };
+        let plain = crate::shelf_record::record_json(&record).unwrap();
+        let sealed = crate::shelf_seal::seal(
+            &core.borrow().library_key().unwrap(),
+            "shelf@own coll",
+            &plain,
+        )
+        .unwrap();
+        base64(&sealed)
+    }
+
+    fn insert_remote_collection(
+        core: &LibraryCore,
+        hosted: &Mutex<HostedServer>,
+        id: &str,
+        name: &str,
+        updated_at: &str,
+        tombstoned: bool,
+    ) -> u64 {
+        let ciphertext = sealed_collection(core, id, name, updated_at);
+        let mut server = lock(hosted);
+        server.revision += 1;
+        let revision = server.revision;
+        server.rows.insert(
+            id.into(),
+            HostedRow {
+                kind: "collection".into(),
+                ciphertext,
+                tombstoned,
+                revision,
+            },
+        );
+        revision
+    }
+
+    fn hosted_shelf_row_count(core: &LibraryCore) -> i64 {
+        core.borrow()
+            .db()
+            .conn
+            .query_row("SELECT count(*) FROM shelf_items", [], |row| row.get(0))
+            .unwrap()
+    }
+
+    #[test]
+    fn hosted_usage_reads_the_server_gauge_and_renews_an_expired_token() {
+        let (core, hosted) = hosted_sync_core();
+        {
+            let mut server = lock(&hosted);
+            server.usage_stored_bytes = 12_345;
+            server.usage_metadata_bytes = 678;
+            server.usage_signed_out = 1;
+        }
+
+        let usage = core.library_hosted_usage().unwrap();
+
+        assert_eq!(usage.allowance_bytes, 5_000_000_000);
+        assert_eq!(usage.stored_bytes, 12_345);
+        assert_eq!(usage.metadata_bytes, 678);
+        assert_eq!(usage.updated_at, "2026-12-19T00:00:00Z");
+        assert_eq!(lock(&hosted).usage_calls, ["access", "renewed"]);
+    }
+
+    #[test]
+    fn hosted_signed_in_unregistered_erasure_wipes_the_device_vault() {
+        let hosted = std::sync::Arc::new(Mutex::new(HostedServer::default()));
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(AuthFake {
+                hosted: hosted.clone(),
+                ..AuthFake::default()
+            }),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let (_item, _files) = keep(&core, "erase.txt", b"erase me");
+        lock(&hosted).erasure_finished = true;
+
+        core.library_erase_account().unwrap();
+
+        assert_eq!(hosted_shelf_row_count(&core), 0);
+        assert_eq!(core.signed_in_email().unwrap(), None);
+        assert_eq!(lock(&hosted).erasure_calls.len(), 1);
+    }
+
+    #[test]
+    fn hosted_finished_erasure_wipes_the_device_vault() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, _files) = keep(&core, "erase.txt", b"erase me");
+        lock(&hosted).erasure_finished = true;
+        core.shelf_pieces(&item.id).unwrap();
+        assert!(!lock(&core.borrow().shelf_state().manifests).is_empty());
+        let before = core.shelf_recovery_code().unwrap();
+
+        core.library_erase_account().unwrap();
+
+        assert!(lock(&core.borrow().shelf_state().manifests).is_empty());
+        assert_ne!(core.shelf_recovery_code().unwrap(), before);
+
+        assert_eq!(hosted_shelf_row_count(&core), 0);
+        assert_eq!(core.signed_in_email().unwrap(), None);
+        assert!(core.library_device_registration().unwrap().is_none());
+        let calls = &lock(&hosted).erasure_calls;
+        assert_eq!(calls.len(), 1);
+        assert_eq!(calls[0].0, "access");
+        Uuid::parse_str(&calls[0].1).unwrap();
+    }
+
+    #[cfg(feature = "shelf_own")]
+    struct ErasureS3;
+
+    #[cfg(feature = "shelf_own")]
+    impl crate::shelf_s3::S3 for ErasureS3 {
+        fn put(&self, _key: &str, _bytes: &[u8]) -> Result<()> {
+            Err(CoreError::Offline)
+        }
+
+        fn get(&self, _key: &str, _from: Option<u64>) -> Result<Vec<u8>> {
+            Err(CoreError::Offline)
+        }
+
+        fn check(&self) -> Result<()> {
+            Err(CoreError::Offline)
+        }
+
+        fn list(&self, _prefix: &str) -> Result<Vec<String>> {
+            Err(CoreError::Offline)
+        }
+
+        fn delete(&self, _key: &str) -> Result<()> {
+            Err(CoreError::Offline)
+        }
+    }
+
+    #[test]
+    fn hosted_finished_erasure_clears_waiting_secret_and_own_client() {
+        let hosted = std::sync::Arc::new(Mutex::new(HostedServer::default()));
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(AuthFake {
+                hosted: hosted.clone(),
+                ..AuthFake::default()
+            }),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        core.shelf_transfer_begin().unwrap();
+        core.library_register_device("Ada’s hosted laptop").unwrap();
+        #[cfg(feature = "shelf_own")]
+        core.borrow().set_own_s3(std::sync::Arc::new(ErasureS3));
+        lock(&hosted).erasure_finished = true;
+        assert!(lock(&core.borrow().shelf_state().transfer).is_some());
+        #[cfg(feature = "shelf_own")]
+        assert!(lock(&core.borrow().shelf_state().own_s3).is_some());
+
+        core.library_erase_account().unwrap();
+
+        assert!(lock(&core.borrow().shelf_state().transfer).is_none());
+        #[cfg(feature = "shelf_own")]
+        assert!(lock(&core.borrow().shelf_state().own_s3).is_none());
+    }
+
+    #[test]
+    fn hosted_pending_erasure_wipes_without_claiming_success() {
+        let (core, _hosted) = hosted_sync_core();
+        let (_item, _files) = keep(&core, "pending.txt", b"pending erasure");
+
+        let before = core.shelf_recovery_code().unwrap();
+        let err = core.library_erase_account().unwrap_err();
+
+        assert!(
+            matches!(err, CoreError::Rejected(error_code) if error_code == "delete_incomplete")
+        );
+        assert_ne!(core.shelf_recovery_code().unwrap(), before);
+        assert_eq!(hosted_shelf_row_count(&core), 0);
+        assert_eq!(core.signed_in_email().unwrap(), None);
+    }
+
+    #[test]
+    fn hosted_postcommit_erasure_failure_wipes_without_claiming_success() {
+        let (core, hosted) = hosted_sync_core();
+        let (_item, _files) = keep(&core, "failure.txt", b"failure erasure");
+        lock(&hosted).erasure_incomplete_failures = 1;
+
+        let err = core.library_erase_account().unwrap_err();
+
+        assert!(
+            matches!(err, CoreError::Rejected(error_code) if error_code == "delete_incomplete")
+        );
+        assert_eq!(hosted_shelf_row_count(&core), 0);
+        assert_eq!(core.signed_in_email().unwrap(), None);
+    }
+
+    #[test]
+    fn hosted_erasure_refuses_an_open_import_before_any_network_effect() {
+        let (core, hosted) = hosted_sync_core();
+        let import = core.shelf_import_begin("open.txt", 4, b"open").unwrap();
+
+        let err = core.library_erase_account().unwrap_err();
+
+        assert!(matches!(err, CoreError::InvalidShelf(error_code) if error_code == "busy"));
+        assert_eq!(lock(&hosted).erasure_calls.len(), 0);
+        core.shelf_import_cancel(&import.id);
+        assert_eq!(
+            core.signed_in_email().unwrap().as_deref(),
+            Some("ada@maple.ca")
+        );
+    }
+
+    #[test]
+    fn hosted_precommit_erasure_refusal_forgets_nothing() {
+        let (core, hosted) = hosted_sync_core();
+        let (_item, _files) = keep(&core, "keep.txt", b"keep erasure");
+        lock(&hosted).erasure_precommit_refusals = 1;
+
+        let err = core.library_erase_account().unwrap_err();
+
+        assert!(matches!(err, CoreError::Rejected(error_code) if error_code == "rate_limited"));
+        assert_eq!(hosted_shelf_row_count(&core), 1);
+        assert_eq!(
+            core.signed_in_email().unwrap().as_deref(),
+            Some("ada@maple.ca")
+        );
+    }
+
+    #[test]
+    fn hosted_uncertain_erasure_retries_the_same_operation_before_wiping() {
+        let (core, hosted) = hosted_sync_core();
+        let (_item, _files) = keep(&core, "retry.txt", b"retry erasure");
+        {
+            let mut server = lock(&hosted);
+            server.erasure_offline_after_apply = 1;
+            server.erasure_finished = true;
+        }
+
+        assert!(matches!(
+            core.library_erase_account().unwrap_err(),
+            CoreError::Offline
+        ));
+        assert_eq!(hosted_shelf_row_count(&core), 1);
+        core.library_erase_account().unwrap();
+        assert_eq!(hosted_shelf_row_count(&core), 0);
+        let calls = &lock(&hosted).erasure_calls;
+        assert_eq!(calls.len(), 2);
+        assert_eq!(calls[0].1, calls[1].1);
+    }
+
+    #[test]
+    fn hosted_erasure_retry_uses_its_operation_receipt_when_the_session_is_gone() {
+        let (core, hosted) = hosted_sync_core();
+        {
+            let mut server = lock(&hosted);
+            server.erasure_offline_after_apply = 1;
+            server.erasure_finished = true;
+        }
+        assert!(matches!(
+            core.library_erase_account().unwrap_err(),
+            CoreError::Offline
+        ));
+        let mut session = crate::api::load_session(&core.borrow().db())
+            .unwrap()
+            .unwrap();
+        session.expires_at = OffsetDateTime::now_utc().unix_timestamp() - 1;
+        crate::api::save_test_session(&core.borrow().db(), &session).unwrap();
+        lock(&hosted).refresh_signed_out = true;
+
+        core.library_erase_account().unwrap();
+
+        let calls = &lock(&hosted).erasure_calls;
+        assert_eq!(calls.len(), 2);
+        assert_eq!(calls[0].0, "access");
+        assert_eq!(calls[1].0, "");
+        assert_eq!(calls[0].1, calls[1].1);
+        assert_eq!(hosted_shelf_row_count(&core), 0);
+    }
+
+    #[test]
+    fn hosted_item_mutations_mark_sync_state_atomically() {
+        let core = library();
+        let (item, _) = keep(&core, "note.txt", b"hosted dirty state");
+        let count: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT count(*) FROM shelf_hosted_items", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(count, 0);
+
+        core.shelf_set_place(&item.id, "synced").unwrap();
+        let first: (i64, i64, String) = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT dirty, deleted, local_stamp FROM shelf_hosted_items WHERE id = ?1",
+                [&item.id],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
+            .unwrap();
+        assert_eq!((first.0, first.1), (1, 0));
+
+        core.shelf_update(
+            &item.id,
+            dutiva_types::shelf::ShelfEdit {
+                title: "Renamed".into(),
+                tags: Vec::new(),
+                notes: String::new(),
+                author: None,
+            },
+        )
+        .unwrap();
+        let second: String = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT local_stamp FROM shelf_hosted_items WHERE id = ?1",
+                [&item.id],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert!(second >= first.2);
+
+        let coll = core.shelf_save_collection(None, "Hosted").unwrap();
+        core.shelf_set_in_collection(&item.id, &coll.id, true)
+            .unwrap();
+        core.shelf_set_left_off(&item.id, "chapter:1", 0.5).unwrap();
+        core.shelf_delete(&item.id).unwrap();
+        let soft: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT deleted FROM shelf_hosted_items WHERE id = ?1",
+                [&item.id],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(soft, 0, "Recently deleted remains an item-record upsert");
+
+        core.shelf_set_place(&item.id, "device").unwrap();
+        let departed: (i64, i64) = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT dirty, deleted FROM shelf_hosted_items WHERE id = ?1",
+                [&item.id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap();
+        assert_eq!(departed, (1, 1));
+
+        core.shelf_delete_forever(&item.id).unwrap();
+        let erased: (i64, i64) = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT dirty, deleted FROM shelf_hosted_items WHERE id = ?1",
+                [&item.id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap();
+        assert_eq!(erased, (1, 2));
+    }
+
+    #[test]
+    fn hosted_collection_push_retries_the_exact_uncertain_write() {
+        let (core, hosted) = hosted_sync_core();
+        let collection = core.shelf_save_collection(None, "Letters").unwrap();
+        lock(&hosted).offline_after_apply = 1;
+
+        assert!(matches!(
+            core.library_sync_metadata(),
+            Err(CoreError::Offline)
+        ));
+        let first = lock(&hosted).write_calls.clone();
+        assert_eq!(first.len(), 1);
+
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!(sync.pushed, 1);
+        assert_eq!(sync.conflicts, 0);
+        let calls = lock(&hosted).write_calls.clone();
+        assert_eq!(calls.len(), 2);
+        assert_eq!(calls[0], calls[1]);
+        assert_eq!(calls[0].target_id, collection.id);
+        assert_eq!(calls[0].write_kind, "upsert");
+
+        let borrowed = core.borrow();
+        let db = borrowed.db();
+        let (dirty, revision): (i64, i64) = db
+            .conn
+            .query_row(
+                "SELECT dirty, server_revision FROM shelf_hosted_collections WHERE id = ?1",
+                [&collection.id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap();
+        assert_eq!(dirty, 0);
+        assert_eq!(revision, 1);
+    }
+
+    #[test]
+    fn hosted_collection_newer_mutation_survives_an_uncertain_older_write() {
+        let (core, hosted) = hosted_sync_core();
+        let collection = core.shelf_save_collection(None, "First name").unwrap();
+        lock(&hosted).offline_after_apply = 1;
+        assert!(matches!(
+            core.library_sync_metadata(),
+            Err(CoreError::Offline)
+        ));
+
+        core.shelf_save_collection(Some(&collection.id), "Second name")
+            .unwrap();
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!((sync.pushed, sync.conflicts), (2, 0));
+        assert_eq!(core.shelf_collections().unwrap()[0].name, "Second name");
+
+        let calls = lock(&hosted).write_calls.clone();
+        assert_eq!(calls.len(), 3);
+        assert_eq!(calls[0], calls[1]);
+        assert_ne!(calls[1].operation_id, calls[2].operation_id);
+        assert_eq!(calls[2].base_revision, Some(1));
+        let server = lock(&hosted);
+        let row = server.rows.get(&collection.id).unwrap();
+        assert_eq!(row.revision, 2);
+        assert!(!row.tombstoned);
+    }
+
+    #[test]
+    fn hosted_collection_sync_renews_once_after_an_expired_session() {
+        let (core, hosted) = hosted_sync_core();
+        core.shelf_save_collection(None, "Letters").unwrap();
+        lock(&hosted).signed_out_feeds = 1;
+
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!((sync.pushed, sync.conflicts), (1, 0));
+    }
+
+    #[test]
+    fn hosted_collection_pull_applies_remote_upsert_and_delete_idempotently() {
+        let (core, hosted) = hosted_sync_core();
+        let id = Uuid::new_v4().hyphenated().to_string();
+        insert_remote_collection(
+            &core,
+            &hosted,
+            &id,
+            "Remote shelf",
+            "2026-12-18T00:00:01Z",
+            false,
+        );
+
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!((sync.pulled, sync.pushed, sync.conflicts), (1, 0, 0));
+        let collections = core.shelf_collections().unwrap();
+        assert_eq!(collections.len(), 1);
+        assert_eq!(collections[0].name, "Remote shelf");
+        assert_eq!(core.library_sync_metadata().unwrap().pulled, 0);
+
+        insert_remote_collection(
+            &core,
+            &hosted,
+            &id,
+            "Remote shelf",
+            "2026-12-18T00:00:02Z",
+            true,
+        );
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!(sync.pulled, 1);
+        assert_eq!(core.shelf_collections().unwrap().len(), 0);
+        assert_eq!(core.library_sync_metadata().unwrap().pulled, 0);
+    }
+
+    #[test]
+    fn hosted_collection_conflict_rebases_with_a_new_operation() {
+        let (core, hosted) = hosted_sync_core();
+        let collection = core.shelf_save_collection(None, "Local name").unwrap();
+        let concurrent =
+            sealed_collection(&core, &collection.id, "Remote name", "2026-12-18T00:00:01Z");
+        lock(&hosted).concurrent_write = Some((
+            collection.id.clone(),
+            "collection".into(),
+            concurrent,
+            false,
+        ));
+
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!((sync.pulled, sync.pushed, sync.conflicts), (1, 1, 1));
+        let collections = core.shelf_collections().unwrap();
+        assert_eq!(collections.len(), 1);
+        assert_eq!(collections[0].name, "Local name");
+
+        let calls = lock(&hosted).write_calls.clone();
+        assert_eq!(calls.len(), 2);
+        assert_ne!(calls[0].operation_id, calls[1].operation_id);
+        assert_eq!(calls[0].base_revision, None);
+        assert_eq!(calls[1].base_revision, Some(1));
+    }
+
+    #[test]
+    fn hosted_collection_sync_fails_closed_on_tampered_ciphertext_then_recovers() {
+        let (core, hosted) = hosted_sync_core();
+        let id = Uuid::new_v4().hyphenated().to_string();
+        insert_remote_collection(
+            &core,
+            &hosted,
+            &id,
+            "Remote shelf",
+            "2026-12-18T00:00:01Z",
+            false,
+        );
+        let valid = {
+            let mut server = lock(&hosted);
+            let row = server.rows.get_mut(&id).unwrap();
+            let mut bad = row.ciphertext.clone();
+            let first = bad.remove(0);
+            bad.insert(0, if first == 'A' { 'B' } else { 'A' });
+            std::mem::replace(&mut row.ciphertext, bad)
+        };
+
+        assert_eq!(
+            code(core.library_sync_metadata().unwrap_err()),
+            "unreadable"
+        );
+        let cursor: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT cursor FROM shelf_hosted_cursor", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(cursor, 0);
+        lock(&hosted).rows.get_mut(&id).unwrap().ciphertext = valid;
+        assert_eq!(core.library_sync_metadata().unwrap().pulled, 1);
+    }
+
+    #[test]
+    fn hosted_metadata_sync_fails_closed_on_a_malformed_item_feed_row() {
+        let (core, hosted) = hosted_sync_core();
+        let item = Uuid::new_v4().hyphenated().to_string();
+        {
+            let mut server = lock(&hosted);
+            server.revision = 1;
+            server.rows.insert(
+                item,
+                HostedRow {
+                    kind: "item".into(),
+                    ciphertext: "AAAA".into(),
+                    tombstoned: false,
+                    revision: 1,
+                },
+            );
+        }
+
+        assert_eq!(
+            code(core.library_sync_metadata().unwrap_err()),
+            "unreadable"
+        );
+        let cursor: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT cursor FROM shelf_hosted_cursor", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(cursor, 0);
+    }
+
+    #[test]
+    fn hosted_collection_delete_cannot_cancel_a_prepared_uncertain_write() {
+        let (core, hosted) = hosted_sync_core();
+        let coll = core.shelf_save_collection(None, "Letters").unwrap();
+        lock(&hosted).offline_before_apply = 1;
+        assert!(matches!(
+            core.library_sync_metadata(),
+            Err(CoreError::Offline)
+        ));
+        core.shelf_delete_collection(&coll.id).unwrap();
+
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!((sync.pushed, sync.conflicts), (2, 0));
+        let calls = lock(&hosted).write_calls.clone();
+        assert_eq!(calls.len(), 3);
+        assert_eq!(calls[0], calls[1]);
+        assert_eq!(calls[1].write_kind, "upsert");
+        assert_eq!(calls[2].write_kind, "delete");
+    }
+
+    #[test]
+    fn hosted_collection_deleted_before_first_admission_sends_nothing() {
+        let (core, hosted) = hosted_sync_core();
+        let collection = core.shelf_save_collection(None, "Temporary").unwrap();
+        core.shelf_delete_collection(&collection.id).unwrap();
+
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!((sync.pulled, sync.pushed, sync.conflicts), (0, 0, 0));
+        assert_eq!(lock(&hosted).write_calls.len(), 0);
+        let count: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT count(*) FROM shelf_hosted_collections", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        assert_eq!(count, 0);
+    }
+
+    fn hosted_prepare_item(
+        core: &LibraryCore,
+    ) -> (ShelfItem, Files, crate::shelf::LibraryHostedUpload) {
+        let (item, files) = keep(
+            core,
+            "hosted.txt",
+            b"hosted ciphertext object upload test bytes",
+        );
+        core.shelf_set_place(&item.id, "synced").unwrap();
+        let jobs = core.library_hosted_uploads().unwrap();
+        assert_eq!(jobs.len(), 1);
+        assert_eq!(jobs[0].item_id, item.id);
+        let mut expected: Vec<String> = files
+            .keys()
+            .filter_map(|name| name.strip_suffix(".chunk").map(|_| name.clone()))
+            .collect();
+        expected.sort();
+        assert_eq!(jobs[0].chunks, expected);
+        assert_ne!(jobs[0].chunks.len(), 0);
+        (item, files, jobs.into_iter().next().unwrap())
+    }
+
+    fn hosted_put_job(
+        core: &LibraryCore,
+        item: &ShelfItem,
+        files: &Files,
+        job: &crate::shelf::LibraryHostedUpload,
+    ) {
+        for name in &job.chunks {
+            core.library_hosted_put(&item.id, name, &files[name], true)
+                .unwrap();
+        }
+    }
+
+    #[test]
+    fn hosted_large_uploads_wait_for_metered_permission() {
+        let (core, hosted) = hosted_sync_core();
+        let (large, large_files) = keep(
+            &core,
+            "hosted-large.txt",
+            b"hosted large upload network rule bytes",
+        );
+        core.borrow()
+            .db()
+            .conn
+            .execute(
+                "UPDATE shelf_items SET size = ?1 WHERE id = ?2",
+                params![i64::try_from(LARGE_UPLOAD_BYTES + 1).unwrap(), large.id],
+            )
+            .unwrap();
+        core.shelf_set_place(&large.id, "synced").unwrap();
+        let jobs = core.library_hosted_uploads().unwrap();
+        let first = jobs[0].chunks[0].clone();
+        let before = {
+            let server = lock(&hosted);
+            (server.sign_calls, server.put_calls, server.complete_calls)
+        };
+        assert!(matches!(
+            core.library_hosted_put(&large.id, &first, &large_files[&first], false),
+            Err(CoreError::InvalidShelf(ref failure_code)) if failure_code == "large_upload_waits"
+        ));
+        let after = {
+            let server = lock(&hosted);
+            (server.sign_calls, server.put_calls, server.complete_calls)
+        };
+        assert_eq!(after, before);
+
+        let (small, small_files) = keep(
+            &core,
+            "hosted-small.txt",
+            b"hosted small upload network rule bytes",
+        );
+        core.shelf_set_place(&small.id, "synced").unwrap();
+        let small_job = core
+            .library_hosted_uploads()
+            .unwrap()
+            .into_iter()
+            .find(|job| job.item_id == small.id)
+            .unwrap();
+        let small_first = small_job.chunks[0].clone();
+        core.library_hosted_put(&small.id, &small_first, &small_files[&small_first], false)
+            .unwrap();
+
+        assert!(
+            core.shelf_set_large_uploads_on_metered(true)
+                .unwrap()
+                .large_uploads_on_metered
+        );
+        let before_consent_put = lock(&hosted).put_calls;
+        core.library_hosted_put(&large.id, &first, &large_files[&first], false)
+            .unwrap();
+        assert_eq!(lock(&hosted).put_calls, before_consent_put + 1);
+
+        assert!(
+            !core
+                .shelf_set_large_uploads_on_metered(false)
+                .unwrap()
+                .large_uploads_on_metered
+        );
+        let (boundary, boundary_files) = keep(
+            &core,
+            "hosted-boundary.txt",
+            b"hosted exact boundary network rule bytes",
+        );
+        core.borrow()
+            .db()
+            .conn
+            .execute(
+                "UPDATE shelf_items SET size = ?1 WHERE id = ?2",
+                params![i64::try_from(LARGE_UPLOAD_BYTES).unwrap(), boundary.id],
+            )
+            .unwrap();
+        core.shelf_set_place(&boundary.id, "synced").unwrap();
+        let boundary_jobs = core
+            .library_hosted_uploads()
+            .unwrap()
+            .into_iter()
+            .find(|job| job.item_id == boundary.id)
+            .unwrap();
+        let boundary_first = boundary_jobs.chunks[0].clone();
+        core.library_hosted_put(
+            &boundary.id,
+            &boundary_first,
+            &boundary_files[&boundary_first],
+            false,
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn hosted_item_sync_waits_for_committed_objects_then_pushes_exact_metadata() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+
+        assert!(matches!(
+            core.library_sync_metadata(),
+            Err(CoreError::Server(ref refusal)) if refusal == "upload_incomplete"
+        ));
+        assert_eq!(lock(&hosted).write_calls.len(), 0);
+
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!((sync.pulled, sync.pushed, sync.conflicts), (0, 1, 0));
+
+        let calls = lock(&hosted).write_calls.clone();
+        assert_eq!(calls.len(), 1);
+        assert_eq!(calls[0].target_kind, "item");
+        assert_eq!(calls[0].target_id, item.id);
+        assert_eq!(calls[0].write_kind, "upsert");
+        assert!(calls[0].manifest_id.is_some());
+        let dirty: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT dirty FROM shelf_hosted_items WHERE id = ?1",
+                [&item.id],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(dirty, 0);
+    }
+
+    #[test]
+    fn hosted_item_waiting_objects_does_not_block_an_independent_item() {
+        let (core, hosted) = hosted_sync_core();
+        let (waiting, _, _) = hosted_prepare_item(&core);
+        let (ready, files) = keep(
+            &core,
+            "ready-independent.txt",
+            b"ready independent hosted item bytes",
+        );
+        core.shelf_set_place(&ready.id, "synced").unwrap();
+        let jobs = core.library_hosted_uploads().unwrap();
+        assert_eq!(jobs.len(), 2);
+        let ready_job = jobs
+            .into_iter()
+            .find(|job| job.item_id == ready.id)
+            .unwrap();
+        hosted_put_job(&core, &ready, &files, &ready_job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+
+        assert!(matches!(
+            core.library_sync_metadata(),
+            Err(CoreError::Server(ref refusal)) if refusal == "upload_incomplete"
+        ));
+        let calls = lock(&hosted).write_calls.clone();
+        assert_eq!(calls.len(), 1);
+        assert_eq!(calls[0].target_id, ready.id);
+        let states: Vec<(String, i64)> = core
+            .borrow()
+            .db()
+            .conn
+            .prepare("SELECT id, dirty FROM shelf_hosted_items ORDER BY id")
+            .unwrap()
+            .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .unwrap();
+        assert_eq!(states.len(), 2);
+        assert_eq!(
+            states
+                .iter()
+                .find(|(id, _)| id == &waiting.id)
+                .map(|(_, dirty)| *dirty),
+            Some(1)
+        );
+        assert_eq!(
+            states
+                .iter()
+                .find(|(id, _)| id == &ready.id)
+                .map(|(_, dirty)| *dirty),
+            Some(0)
+        );
+    }
+
+    #[test]
+    fn hosted_pulled_live_item_without_cleanup_evidence_makes_no_cleanup_call() {
+        let (first, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&first);
+        hosted_put_job(&first, &item, &files, &job);
+        assert_eq!(first.library_hosted_commit_uploads().unwrap(), 1);
+        first.library_sync_metadata().unwrap();
+        assert_eq!(lock(&hosted).delete_item_calls.len(), 0);
+
+        let second = hosted_core_with_server(hosted.clone());
+        assert_eq!(second.library_sync_metadata().unwrap().pulled, 1);
+        assert_eq!(
+            lock(&hosted).cleanup_status_calls,
+            vec![vec![item.id.clone()]]
+        );
+        assert_eq!(lock(&hosted).delete_item_calls.len(), 0);
+    }
+
+    #[test]
+    fn hosted_pulled_live_item_with_cleanup_evidence_calls_cleanup() {
+        let (first, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&first);
+        hosted_put_job(&first, &item, &files, &job);
+        assert_eq!(first.library_hosted_commit_uploads().unwrap(), 1);
+        first.library_sync_metadata().unwrap();
+
+        lock(&hosted).delete_item_pending.insert(item.id.clone(), 1);
+        let second = hosted_core_with_server(hosted.clone());
+        assert_eq!(second.library_sync_metadata().unwrap().pulled, 1);
+        assert_eq!(
+            lock(&hosted).cleanup_status_calls,
+            vec![vec![item.id.clone()]]
+        );
+        assert_eq!(lock(&hosted).delete_item_calls, vec![item.id.clone()]);
+        let done: i64 = second
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT object_cleanup_done FROM shelf_hosted_items WHERE id = ?1",
+                [&item.id],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(done, 1);
+    }
+
+    #[test]
+    fn hosted_live_item_cleanup_completion_keeps_upload_evidence() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+
+        core.library_sync_metadata().unwrap();
+        assert_eq!(lock(&hosted).delete_item_calls.len(), 0);
+        core.borrow()
+            .db()
+            .conn
+            .execute(
+                "UPDATE shelf_hosted_items SET object_cleanup_done = 0 WHERE id = ?1",
+                [&item.id],
+            )
+            .unwrap();
+
+        lock(&hosted).delete_item_pending.insert(item.id.clone(), 1);
+        core.library_sync_metadata().unwrap();
+        assert_eq!(lock(&hosted).delete_item_calls, vec![item.id.clone()]);
+        let state: (i64, i64) = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT object_cleanup_done,                   (SELECT count(*) FROM shelf_hosted_uploads WHERE item_id = ?1)                   FROM shelf_hosted_items WHERE id = ?1",
+                [&item.id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap();
+        assert_eq!(state, (1, 1));
+
+        core.library_sync_metadata().unwrap();
+        assert_eq!(lock(&hosted).delete_item_calls.len(), 1);
+    }
+
+    #[test]
+    fn hosted_item_remove_after_committed_objects_still_leaves_cleanup_evidence() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        core.shelf_set_place(&item.id, "device").unwrap();
+
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!(sync.pushed, 1);
+        let calls = lock(&hosted).write_calls.clone();
+        assert_eq!(calls.len(), 1);
+        assert_eq!(calls[0].target_kind, "item");
+        assert_eq!(calls[0].write_kind, "delete");
+        assert_eq!(lock(&hosted).delete_item_calls, vec![item.id.clone()]);
+    }
+
+    #[test]
+    fn hosted_item_object_cleanup_retries_until_server_reports_item_complete() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        core.shelf_set_place(&item.id, "device").unwrap();
+        lock(&hosted).delete_item_pending.insert(item.id.clone(), 2);
+
+        core.library_sync_metadata().unwrap();
+        let state: (i64, usize) = (
+            core.borrow()
+                .db()
+                .conn
+                .query_row(
+                    "SELECT object_cleanup_done FROM shelf_hosted_items WHERE id = ?1",
+                    [&item.id],
+                    |r| r.get(0),
+                )
+                .unwrap(),
+            lock(&hosted).delete_item_calls.len(),
+        );
+        assert_eq!(state, (0, 1));
+
+        core.library_sync_metadata().unwrap();
+        let done: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT object_cleanup_done FROM shelf_hosted_items WHERE id = ?1",
+                [&item.id],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(done, 1);
+        assert_eq!(lock(&hosted).delete_item_calls.len(), 2);
+
+        core.library_sync_metadata().unwrap();
+        assert_eq!(lock(&hosted).delete_item_calls.len(), 2);
+    }
+
+    #[test]
+    fn hosted_item_return_after_cleanup_uses_a_fresh_upload_and_reopens_cleanup() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        core.library_sync_metadata().unwrap();
+
+        core.shelf_set_place(&item.id, "device").unwrap();
+        core.library_sync_metadata().unwrap();
+        assert_eq!(lock(&hosted).delete_item_calls.len(), 1);
+        let missing_uploads: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT count(*) FROM shelf_hosted_uploads WHERE item_id = ?1",
+                [&item.id],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(missing_uploads, 0);
+
+        core.shelf_set_place(&item.id, "synced").unwrap();
+        let jobs = core.library_hosted_uploads().unwrap();
+        assert_eq!(jobs.len(), 1);
+        hosted_put_job(&core, &item, &files, &jobs[0]);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        core.library_sync_metadata().unwrap();
+        let done: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT object_cleanup_done FROM shelf_hosted_items WHERE id = ?1",
+                [&item.id],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(done, 1);
+        assert_eq!(lock(&hosted).delete_item_calls.len(), 1);
+
+        core.shelf_set_place(&item.id, "device").unwrap();
+        core.library_sync_metadata().unwrap();
+        assert_eq!(lock(&hosted).delete_item_calls.len(), 2);
+    }
+
+    #[test]
+    fn hosted_item_push_retries_the_exact_uncertain_write() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        lock(&hosted).offline_after_apply = 1;
+
+        assert!(matches!(
+            core.library_sync_metadata(),
+            Err(CoreError::Offline)
+        ));
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!(sync.pushed, 1);
+        let calls = lock(&hosted).write_calls.clone();
+        assert_eq!(calls.len(), 2);
+        assert_eq!(calls[0].operation_id, calls[1].operation_id);
+        assert_eq!(calls[0].ciphertext_base64, calls[1].ciphertext_base64);
+        assert_eq!(calls[0].manifest_id, calls[1].manifest_id);
+    }
+
+    fn push_one_hosted_item(
+        core: &LibraryCore,
+        hosted: &Mutex<HostedServer>,
+    ) -> (ShelfItem, crate::remote::LibraryHostedWrite) {
+        let (item, files, job) = hosted_prepare_item(core);
+        hosted_put_job(core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        assert_eq!(core.library_sync_metadata().unwrap().pushed, 1);
+        let write = lock(hosted)
+            .write_calls
+            .iter()
+            .find(|write| write.target_kind == "item")
+            .cloned()
+            .unwrap();
+        (item, write)
+    }
+
+    fn insert_hosted_write_row(
+        hosted: &Mutex<HostedServer>,
+        write: &crate::remote::LibraryHostedWrite,
+    ) {
+        let mut server = lock(hosted);
+        server.revision += 1;
+        let revision = server.revision;
+        server.rows.insert(
+            write.target_id.clone(),
+            HostedRow {
+                kind: write.target_kind.clone(),
+                ciphertext: write.ciphertext_base64.clone(),
+                tombstoned: write.write_kind == "delete",
+                revision,
+            },
+        );
+    }
+
+    #[test]
+    fn hosted_complete_present_is_false_until_the_server_ledgers_the_chunk() {
+        let (core, _hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        let name = job.chunks[0].clone();
+
+        assert!(
+            !core
+                .library_hosted_complete_present(&item.id, &name)
+                .unwrap()
+        );
+        core.library_hosted_put(&item.id, &name, &files[&name], true)
+            .unwrap();
+        assert!(
+            core.library_hosted_complete_present(&item.id, &name)
+                .unwrap()
+        );
+    }
+
+    #[test]
+    fn hosted_item_pull_applies_a_sealed_record_without_object_bytes() {
+        let hosted = std::sync::Arc::new(Mutex::new(HostedServer::default()));
+        let first = hosted_core_with_server(hosted.clone());
+        let (item, _write) = push_one_hosted_item(&first, &hosted);
+        let second = hosted_core_with_server(hosted.clone());
+
+        let sync = second.library_sync_metadata().unwrap();
+        assert_eq!((sync.pulled, sync.pushed, sync.conflicts), (1, 0, 0));
+        let pulled = second.shelf_item(&item.id).unwrap().unwrap();
+        assert_eq!(pulled.place, "synced");
+        assert_eq!(pulled.title, item.title);
+        let chunk_state: (i64, i64) = second
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT count(*), sum(remote) FROM shelf_chunks", [], |r| {
+                Ok((r.get(0)?, r.get(1)?))
+            })
+            .unwrap();
+        assert!(chunk_state.0 > 0);
+        assert_eq!(chunk_state.0, chunk_state.1);
+
+        // Clean pulled metadata already has server-committed ciphertext, so
+        // receiving it must not create a duplicate upload session at all.
+        assert_eq!(second.library_hosted_uploads().unwrap(), Vec::new());
+
+        // When this device later changes the record, however, its metadata
+        // write needs a committed manifest it may name. The byte-less
+        // completion path uses the server ledger for ciphertext another device
+        // already uploaded, without downloading or reuploading those bytes.
+        second
+            .shelf_update(
+                &item.id,
+                dutiva_types::shelf::ShelfEdit {
+                    title: "Edited on the receiving device".into(),
+                    tags: Vec::new(),
+                    notes: String::new(),
+                    author: None,
+                },
+            )
+            .unwrap();
+        let jobs = second.library_hosted_uploads().unwrap();
+        assert_eq!(jobs.len(), 1);
+        assert_ne!(jobs[0].chunks.len(), 0);
+        let puts_before = lock(&hosted).put_calls;
+        for name in &jobs[0].chunks {
+            assert!(
+                second
+                    .library_hosted_complete_present(&item.id, name)
+                    .unwrap()
+            );
+        }
+        assert_eq!(second.library_hosted_commit_uploads().unwrap(), 1);
+        assert_eq!(second.library_hosted_uploads().unwrap(), Vec::new());
+        assert_eq!(lock(&hosted).put_calls, puts_before);
+        assert_eq!(second.library_sync_metadata().unwrap().pushed, 1);
+    }
+
+    #[test]
+    fn hosted_item_pull_preserves_a_valid_local_chunk_generation_length() {
+        let plain = vec![b'x'; 150_000];
+        let (first, first_hosted) = hosted_sync_core();
+        let (first_item, first_files) = keep(&first, "same.bin", &plain);
+        first.shelf_set_place(&first_item.id, "synced").unwrap();
+        let jobs = first.library_hosted_uploads().unwrap();
+        hosted_put_job(&first, &first_item, &first_files, &jobs[0]);
+        assert_eq!(first.library_hosted_commit_uploads().unwrap(), 1);
+        assert_eq!(first.library_sync_metadata().unwrap().pushed, 1);
+        let write = lock(&first_hosted)
+            .write_calls
+            .iter()
+            .find(|write| write.target_kind == "item")
+            .cloned()
+            .unwrap();
+
+        let (second, second_hosted) = hosted_sync_core();
+        let (_, second_files) = keep(&second, "same.bin", &plain);
+        let name = second_files
+            .keys()
+            .find(|name| name.strip_suffix(".chunk").is_some())
+            .cloned()
+            .unwrap();
+        let rewritten = second
+            .shelf_recompact_chunk(&name, &second_files[&name])
+            .unwrap()
+            .expect("the compressible fixture must have a smaller generation");
+        assert_ne!(rewritten.bytes.len(), second_files[&name].len());
+        second.shelf_recompact_kept(&name).unwrap();
+        let chunk_bytes = unhex(name.strip_suffix(".chunk").unwrap()).unwrap();
+        let local_len: i64 = second
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT sealed_len FROM shelf_chunks WHERE id = ?1",
+                [&chunk_bytes[..]],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(local_len, i64::try_from(rewritten.bytes.len()).unwrap());
+
+        insert_hosted_write_row(&second_hosted, &write);
+        assert_eq!(second.library_sync_metadata().unwrap().pulled, 1);
+        let after: i64 = second
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT sealed_len FROM shelf_chunks WHERE id = ?1",
+                [&chunk_bytes[..]],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(after, local_len);
+    }
+
+    #[test]
+    fn hosted_item_remove_moves_other_devices_back_to_device() {
+        let (first, first_hosted) = hosted_sync_core();
+        let (item, upsert) = push_one_hosted_item(&first, &first_hosted);
+        let (second, second_hosted) = hosted_sync_core();
+        insert_hosted_write_row(&second_hosted, &upsert);
+        assert_eq!(second.library_sync_metadata().unwrap().pulled, 1);
+
+        first.shelf_set_place(&item.id, "device").unwrap();
+        assert_eq!(first.library_sync_metadata().unwrap().pushed, 1);
+        let delete = lock(&first_hosted).write_calls.last().cloned().unwrap();
+        assert_eq!(delete.write_kind, "delete");
+        insert_hosted_write_row(&second_hosted, &delete);
+
+        assert_eq!(second.library_sync_metadata().unwrap().pulled, 1);
+        let moved = second.shelf_item(&item.id).unwrap().unwrap();
+        assert_eq!(moved.place, "device");
+    }
+
+    #[test]
+    fn hosted_item_device_copy_edits_do_not_silently_resync_after_removal() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        assert_eq!(core.library_sync_metadata().unwrap().pushed, 1);
+        core.shelf_set_place(&item.id, "device").unwrap();
+        assert_eq!(core.library_sync_metadata().unwrap().pushed, 1);
+
+        core.shelf_update(
+            &item.id,
+            dutiva_types::shelf::ShelfEdit {
+                title: "Device-only edit".into(),
+                tags: Vec::new(),
+                notes: String::new(),
+                author: None,
+            },
+        )
+        .unwrap();
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!((sync.pulled, sync.pushed), (0, 0));
+
+        core.shelf_set_place(&item.id, "synced").unwrap();
+        let jobs = core.library_hosted_uploads().unwrap();
+        assert_eq!(jobs.len(), 1);
+        hosted_put_job(&core, &item, &files, &jobs[0]);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        assert_eq!(core.library_sync_metadata().unwrap().pushed, 1);
+        let write = lock(&hosted).write_calls.last().cloned().unwrap();
+        assert_eq!(write.write_kind, "upsert");
+    }
+
+    #[test]
+    fn hosted_item_erase_removes_the_record_on_other_devices() {
+        let (first, first_hosted) = hosted_sync_core();
+        let (item, upsert) = push_one_hosted_item(&first, &first_hosted);
+        let (second, second_hosted) = hosted_sync_core();
+        insert_hosted_write_row(&second_hosted, &upsert);
+        assert_eq!(second.library_sync_metadata().unwrap().pulled, 1);
+
+        first.shelf_delete(&item.id).unwrap();
+        first.shelf_delete_forever(&item.id).unwrap();
+        assert_eq!(first.library_sync_metadata().unwrap().pushed, 1);
+        let delete = lock(&first_hosted).write_calls.last().cloned().unwrap();
+        assert_eq!(delete.write_kind, "delete");
+        insert_hosted_write_row(&second_hosted, &delete);
+
+        assert_eq!(second.library_sync_metadata().unwrap().pulled, 1);
+        assert!(second.shelf_item(&item.id).unwrap().is_none());
+    }
+
+    #[test]
+    fn hosted_metadata_push_orders_collections_before_dependent_items() {
+        let (core, hosted) = hosted_sync_core();
+        let collection = core.shelf_save_collection(None, "Hosted shelf").unwrap();
+        let (item, files, job) = hosted_prepare_item(&core);
+        core.shelf_set_in_collection(&item.id, &collection.id, true)
+            .unwrap();
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!(sync.pushed, 2);
+        let kinds: Vec<String> = lock(&hosted)
+            .write_calls
+            .iter()
+            .map(|write| write.target_kind.clone())
+            .collect();
+        assert_eq!(kinds, ["collection", "item"]);
+
+        let item_write = lock(&hosted)
+            .write_calls
+            .iter()
+            .find(|write| write.target_kind == "item")
+            .cloned()
+            .unwrap();
+        let collection_write = lock(&hosted)
+            .write_calls
+            .iter()
+            .find(|write| write.target_kind == "collection")
+            .cloned()
+            .unwrap();
+        let (second, second_hosted) = hosted_sync_core();
+        insert_hosted_write_row(&second_hosted, &collection_write);
+        insert_hosted_write_row(&second_hosted, &item_write);
+        assert_eq!(second.library_sync_metadata().unwrap().pulled, 2);
+        let members: i64 = second
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT count(*) FROM shelf_members WHERE collection_id = ?1 AND item_id = ?2",
+                [&collection.id, &item.id],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(members, 1);
+    }
+
+    #[test]
+    fn hosted_item_conflict_rebases_with_a_new_operation() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        core.shelf_update(
+            &item.id,
+            dutiva_types::shelf::ShelfEdit {
+                title: "Local item".into(),
+                tags: Vec::new(),
+                notes: String::new(),
+                author: None,
+            },
+        )
+        .unwrap();
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        let record = core.borrow().item_record(&item.id).unwrap();
+        let plain = crate::shelf_record::record_json(&record).unwrap();
+        let sealed = crate::shelf_seal::seal(
+            &core.borrow().library_key().unwrap(),
+            "shelf@own item",
+            &plain,
+        )
+        .unwrap();
+        lock(&hosted).concurrent_write =
+            Some((item.id.clone(), "item".into(), base64(&sealed), false));
+
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!((sync.pulled, sync.pushed, sync.conflicts), (1, 1, 1));
+        let calls: Vec<crate::remote::LibraryHostedWrite> = lock(&hosted)
+            .write_calls
+            .iter()
+            .filter(|write| write.target_kind == "item")
+            .cloned()
+            .collect();
+        assert_eq!(calls.len(), 2);
+        assert_ne!(calls[0].operation_id, calls[1].operation_id);
+        assert_eq!(calls[0].base_revision, None);
+        assert_eq!(calls[1].base_revision, Some(1));
+        assert_eq!(
+            core.shelf_item(&item.id).unwrap().unwrap().title,
+            "Local item"
+        );
+    }
+
+    #[test]
+    fn hosted_item_newer_mutation_survives_an_uncertain_older_write() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        lock(&hosted).offline_after_apply = 1;
+        assert!(matches!(
+            core.library_sync_metadata(),
+            Err(CoreError::Offline)
+        ));
+
+        core.shelf_update(
+            &item.id,
+            dutiva_types::shelf::ShelfEdit {
+                title: "Newer local title".into(),
+                tags: Vec::new(),
+                notes: String::new(),
+                author: None,
+            },
+        )
+        .unwrap();
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!(sync.pushed, 2);
+        let calls = lock(&hosted).write_calls.clone();
+        assert_eq!(calls.len(), 3);
+        assert_eq!(calls[0].operation_id, calls[1].operation_id);
+        assert_eq!(calls[0].ciphertext_base64, calls[1].ciphertext_base64);
+        assert_ne!(calls[1].operation_id, calls[2].operation_id);
+        assert_ne!(calls[1].ciphertext_base64, calls[2].ciphertext_base64);
+    }
+
+    #[test]
+    fn hosted_item_recently_deleted_is_an_item_record_upsert() {
+        let (first, first_hosted) = hosted_sync_core();
+        let (item, upsert) = push_one_hosted_item(&first, &first_hosted);
+        let (second, second_hosted) = hosted_sync_core();
+        insert_hosted_write_row(&second_hosted, &upsert);
+        assert_eq!(second.library_sync_metadata().unwrap().pulled, 1);
+
+        first.shelf_delete(&item.id).unwrap();
+        assert_eq!(first.library_sync_metadata().unwrap().pushed, 1);
+        let write = lock(&first_hosted).write_calls.last().cloned().unwrap();
+        assert_eq!(write.write_kind, "upsert");
+        insert_hosted_write_row(&second_hosted, &write);
+        assert_eq!(second.library_sync_metadata().unwrap().pulled, 1);
+        let pulled = second.shelf_item(&item.id).unwrap().unwrap();
+        assert!(pulled.deleted_at.is_some());
+        assert_eq!(pulled.place, "synced");
+
+        first.shelf_restore(&item.id).unwrap();
+        assert_eq!(first.library_sync_metadata().unwrap().pushed, 1);
+        let restore = lock(&first_hosted).write_calls.last().cloned().unwrap();
+        assert_eq!(restore.write_kind, "upsert");
+    }
+
+    #[test]
+    fn hosted_item_rejected_stale_manifest_rotates_for_object_reupload() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        let (stale_manifest, first_operation): (String, String) = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT manifest_id, operation_id FROM shelf_hosted_uploads",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap();
+        lock(&hosted).uploads.remove(&stale_manifest);
+
+        assert!(matches!(
+            core.library_sync_metadata(),
+            Err(CoreError::Rejected(ref refusal)) if refusal == "upload_incomplete"
+        ));
+        let (rotated_operation, manifest, committed, commit_started): (
+            String,
+            Option<String>,
+            i64,
+            i64,
+        ) = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT operation_id, manifest_id, committed, commit_started FROM shelf_hosted_uploads",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+            )
+            .unwrap();
+        assert_ne!(rotated_operation, first_operation);
+        assert!(manifest.is_none());
+        assert_eq!(committed, 0);
+        assert_eq!(commit_started, 0);
+
+        let jobs = core.library_hosted_uploads().unwrap();
+        assert_eq!(jobs.len(), 1);
+        hosted_put_job(&core, &item, &files, &jobs[0]);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        assert_eq!(core.library_sync_metadata().unwrap().pushed, 1);
+        let (second_operation, second_manifest): (String, String) = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT operation_id, manifest_id FROM shelf_hosted_uploads",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap();
+        assert_eq!(rotated_operation, second_operation);
+        assert_ne!(stale_manifest, second_manifest);
+    }
+
+    #[test]
+    fn hosted_item_recently_deleted_still_completes_its_first_object_upload() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        core.shelf_delete(&item.id).unwrap();
+
+        assert_eq!(core.library_hosted_uploads().unwrap()[0].chunks, job.chunks);
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!(sync.pushed, 1);
+        let write = lock(&hosted).write_calls.last().cloned().unwrap();
+        assert_eq!(write.write_kind, "upsert");
+    }
+
+    #[test]
+    fn hosted_collection_delete_marks_member_items_for_metadata_resync() {
+        let (core, hosted) = hosted_sync_core();
+        let collection = core.shelf_save_collection(None, "Temporary shelf").unwrap();
+        let (item, files, job) = hosted_prepare_item(&core);
+        core.shelf_set_in_collection(&item.id, &collection.id, true)
+            .unwrap();
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        assert_eq!(core.library_sync_metadata().unwrap().pushed, 2);
+
+        core.shelf_delete_collection(&collection.id).unwrap();
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!(sync.pushed, 2);
+        let writes = lock(&hosted).write_calls.clone();
+        let delete_at = writes
+            .iter()
+            .position(|write| write.target_kind == "collection" && write.write_kind == "delete")
+            .unwrap();
+        let item_at = writes
+            .iter()
+            .position(|write| {
+                write.target_kind == "item"
+                    && write.write_kind == "upsert"
+                    && write.operation_id != writes[1].operation_id
+            })
+            .unwrap();
+        assert!(delete_at < item_at);
+        let item_write = &writes[item_at];
+        let sealed = unbase64(&item_write.ciphertext_base64).unwrap();
+        let plain = crate::shelf_seal::open(
+            &core.borrow().library_key().unwrap(),
+            "shelf@own item",
+            &sealed,
+        )
+        .unwrap();
+        let plain = crate::shelf_record::record_opened(&plain).unwrap();
+        let record: crate::shelf_record::ItemRecord = serde_json::from_slice(&plain).unwrap();
+        assert_eq!(record.colls, Vec::<String>::new());
+    }
+
+    #[test]
+    fn hosted_item_erase_cannot_silently_overwrite_a_dirty_replica() {
+        let (first, first_hosted) = hosted_sync_core();
+        let (item, upsert) = push_one_hosted_item(&first, &first_hosted);
+        let (second, second_hosted) = hosted_sync_core();
+        insert_hosted_write_row(&second_hosted, &upsert);
+        assert_eq!(second.library_sync_metadata().unwrap().pulled, 1);
+        second
+            .shelf_update(
+                &item.id,
+                dutiva_types::shelf::ShelfEdit {
+                    title: "Dirty local copy".into(),
+                    tags: Vec::new(),
+                    notes: String::new(),
+                    author: None,
+                },
+            )
+            .unwrap();
+
+        first.shelf_delete(&item.id).unwrap();
+        first.shelf_delete_forever(&item.id).unwrap();
+        assert_eq!(first.library_sync_metadata().unwrap().pushed, 1);
+        let erase = lock(&first_hosted).write_calls.last().cloned().unwrap();
+        insert_hosted_write_row(&second_hosted, &erase);
+        let before: i64 = second
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT cursor FROM shelf_hosted_cursor", [], |r| r.get(0))
+            .unwrap();
+
+        assert_eq!(
+            code(second.library_sync_metadata().unwrap_err()),
+            "sync_conflict"
+        );
+        let after: i64 = second
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT cursor FROM shelf_hosted_cursor", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(after, before);
+        assert_eq!(
+            second.shelf_item(&item.id).unwrap().unwrap().title,
+            "Dirty local copy"
+        );
+
+        // The person can still explicitly choose the destructive resolution.
+        // That delete is a new exact operation; it is not the erased server's
+        // write blindly overwriting the dirty replica.
+        second.shelf_delete(&item.id).unwrap();
+        second.shelf_delete_forever(&item.id).unwrap();
+        let sync = second.library_sync_metadata().unwrap();
+        assert_eq!(sync.pushed, 1);
+        assert!(second.shelf_item(&item.id).unwrap().is_none());
+    }
+
+    #[test]
+    fn hosted_object_upload_declares_uploads_and_commits_idempotently() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        let unique = lock(&hosted)
+            .uploads
+            .values()
+            .next()
+            .unwrap()
+            .declarations
+            .len();
+        assert_eq!(unique, job.chunks.len());
+
+        hosted_put_job(&core, &item, &files, &job);
+        let ready = core.library_hosted_uploads().unwrap();
+        assert_eq!(ready.len(), 1);
+        assert_eq!(ready[0].chunks, Vec::<String>::new());
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 0);
+        assert_eq!(core.library_hosted_uploads().unwrap(), Vec::new());
+    }
+
+    #[test]
+    fn hosted_object_download_returns_only_authenticated_ciphertext() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        let first = job.chunks[0].clone();
+
+        let downloaded = core.library_hosted_download(&item.id, &first).unwrap();
+        assert_eq!(downloaded, files[&first]);
+        core.library_hosted_downloaded(&item.id, &first, &downloaded)
+            .unwrap();
+        assert_eq!(lock(&hosted).download_calls, 1);
+        assert_eq!(lock(&hosted).get_calls, 1);
+
+        let mut damaged = downloaded.clone();
+        let last = damaged.len() - 1;
+        damaged[last] ^= 1;
+        assert!(matches!(
+            core.library_hosted_downloaded(&item.id, &first, &damaged),
+            Err(CoreError::InvalidShelf(ref problem)) if problem == "unreadable"
+        ));
+    }
+
+    #[test]
+    fn hosted_downloaded_generation_updates_the_local_sealed_length() {
+        let (core, hosted) = hosted_sync_core();
+        let plain = vec![b'x'; 150_000];
+        let (item, files) = keep(&core, "generation.bin", &plain);
+        core.shelf_set_place(&item.id, "synced").unwrap();
+        let jobs = core.library_hosted_uploads().unwrap();
+        hosted_put_job(&core, &item, &files, &jobs[0]);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        let first = jobs[0].chunks[0].clone();
+        let chunk_id = first.strip_suffix(".chunk").unwrap().to_owned();
+        let chunk_bytes = unhex(&chunk_id).unwrap();
+        let chunk = ChunkId::try_from(&chunk_bytes[..]).unwrap();
+        let rewritten = crate::shelf_pack::recompact(
+            &core.borrow().pack_keys().unwrap(),
+            &chunk,
+            &files[&first],
+        )
+        .unwrap()
+        .expect("the compressible fixture must have a smaller generation");
+        assert_ne!(rewritten.len(), files[&first].len());
+        lock(&hosted)
+            .objects
+            .insert(chunk_id.clone(), rewritten.clone());
+
+        let downloaded = core.library_hosted_download(&item.id, &first).unwrap();
+        assert_eq!(downloaded, rewritten);
+        core.library_hosted_downloaded(&item.id, &first, &downloaded)
+            .unwrap();
+        let len: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT sealed_len FROM shelf_chunks WHERE id = ?1",
+                [&chunk[..]],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(len, i64::try_from(rewritten.len()).unwrap());
+    }
+
+    #[test]
+    fn hosted_object_download_refuses_a_substituted_object() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        let first = job.chunks[0].clone();
+        let chunk_id = first.strip_suffix(".chunk").unwrap().to_owned();
+        let mut substituted = lock(&hosted).objects[&chunk_id].clone();
+        let last = substituted.len() - 1;
+        substituted[last] ^= 1;
+        lock(&hosted).objects.insert(chunk_id, substituted);
+
+        assert!(matches!(
+            core.library_hosted_download(&item.id, &first),
+            Err(CoreError::Server(ref problem)) if problem == "bad_response"
+        ));
+    }
+
+    #[test]
+    fn hosted_open_upload_exact_retry_reuses_the_operation() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, _files) = keep(&core, "retry.txt", b"open upload exact retry bytes");
+        core.shelf_set_place(&item.id, "synced").unwrap();
+        lock(&hosted).offline_after_open = 1;
+        assert!(matches!(
+            core.library_hosted_uploads(),
+            Err(CoreError::Offline)
+        ));
+        assert_eq!(lock(&hosted).open_calls, 1);
+        assert_eq!(lock(&hosted).uploads.len(), 1);
+
+        let jobs = core.library_hosted_uploads().unwrap();
+        assert_eq!(jobs.len(), 1);
+        let server = lock(&hosted);
+        assert_eq!(server.open_calls, 2);
+        assert_eq!(server.uploads.len(), 1);
+        let operation_count: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT count(*) FROM shelf_hosted_uploads", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        assert_eq!(operation_count, 1);
+    }
+
+    #[test]
+    fn hosted_uncertain_object_put_retries_deterministically() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        let first = job.chunks[0].clone();
+        lock(&hosted).offline_after_put = 1;
+        assert!(matches!(
+            core.library_hosted_put(&item.id, &first, &files[&first], true),
+            Err(CoreError::Offline)
+        ));
+        assert_eq!(lock(&hosted).put_calls, 1);
+
+        core.library_hosted_put(&item.id, &first, &files[&first], true)
+            .unwrap();
+        assert_eq!(lock(&hosted).put_calls, 2);
+    }
+
+    #[test]
+    fn hosted_uncertain_chunk_completion_deduplicates_the_retry() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        let first = job.chunks[0].clone();
+        lock(&hosted).offline_after_complete = 1;
+        assert!(matches!(
+            core.library_hosted_put(&item.id, &first, &files[&first], true),
+            Err(CoreError::Offline)
+        ));
+        let chunk_id = first.strip_suffix(".chunk").unwrap().to_owned();
+        assert!(lock(&hosted).objects.contains_key(&chunk_id));
+
+        core.library_hosted_put(&item.id, &first, &files[&first], true)
+            .unwrap();
+        let server = lock(&hosted);
+        assert_eq!(server.put_calls, 1);
+        assert!(server.complete_calls >= 2);
+    }
+
+    #[test]
+    fn hosted_uncertain_commit_retries_the_same_manifest() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        hosted_put_job(&core, &item, &files, &job);
+        lock(&hosted).offline_after_commit = 1;
+        assert!(matches!(
+            core.library_hosted_commit_uploads(),
+            Err(CoreError::Offline)
+        ));
+        assert!(
+            lock(&hosted)
+                .uploads
+                .values()
+                .all(|upload| upload.committed)
+        );
+
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        assert_eq!(lock(&hosted).commit_calls, 2);
+    }
+
+    #[test]
+    fn hosted_uncertain_commit_removal_still_leaves_cleanup_evidence() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        hosted_put_job(&core, &item, &files, &job);
+        lock(&hosted).offline_after_commit = 1;
+        assert!(matches!(
+            core.library_hosted_commit_uploads(),
+            Err(CoreError::Offline)
+        ));
+        core.shelf_set_place(&item.id, "device").unwrap();
+
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!(sync.pushed, 1);
+        let calls = lock(&hosted).write_calls.clone();
+        assert_eq!(calls.len(), 1);
+        assert_eq!(calls[0].target_kind, "item");
+        assert_eq!(calls[0].write_kind, "delete");
+    }
+
+    #[test]
+    fn hosted_manifest_expiry_rotates_to_a_new_operation() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        let manifest_id: String = core
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT manifest_id FROM shelf_hosted_uploads", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        lock(&hosted).expired_manifests.insert(manifest_id);
+        let first = job.chunks[0].clone();
+
+        core.library_hosted_put(&item.id, &first, &files[&first], true)
+            .unwrap();
+        assert_eq!(lock(&hosted).uploads.len(), 2);
+        let operation_ids: Vec<String> = core
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT operation_id FROM shelf_hosted_uploads", [], |r| {
+                r.get(0)
+            })
+            .map(|one| vec![one])
+            .unwrap();
+        assert_eq!(operation_ids.len(), 1);
+    }
+
+    #[test]
+    fn hosted_open_of_a_swept_upload_rotates_the_operation() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files) = keep(&core, "swept.txt", b"swept open upload exact retry bytes");
+        core.shelf_set_place(&item.id, "synced").unwrap();
+        lock(&hosted).offline_after_open = 1;
+        assert!(matches!(
+            core.library_hosted_uploads(),
+            Err(CoreError::Offline)
+        ));
+        let first_operation: String = core
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT operation_id FROM shelf_hosted_uploads", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        let swept_manifest = lock(&hosted).uploads.keys().next().unwrap().clone();
+        lock(&hosted).expired_manifests.insert(swept_manifest);
+
+        let jobs = core.library_hosted_uploads().unwrap();
+        assert_eq!(jobs.len(), 1);
+        let second_operation: String = core
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT operation_id FROM shelf_hosted_uploads", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        assert_ne!(first_operation, second_operation);
+        assert_eq!(lock(&hosted).uploads.len(), 2);
+        let first = jobs[0].chunks[0].clone();
+        core.library_hosted_put(&item.id, &first, &files[&first], true)
+            .unwrap();
+    }
+
+    #[test]
+    fn hosted_upload_refuses_corrupt_chunk_bytes_before_network() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        let first = job.chunks[0].clone();
+        let mut damaged = files[&first].clone();
+        let last = damaged.len() - 1;
+        damaged[last] ^= 1;
+        let before = lock(&hosted).sign_calls;
+
+        assert!(matches!(
+            core.library_hosted_put(&item.id, &first, &damaged, true),
+            Err(CoreError::InvalidShelf(error_code)) if error_code == "unreadable"
+        ));
+        assert_eq!(lock(&hosted).sign_calls, before);
+    }
+
+    fn hosted_rewrite_fixture() -> (
+        LibraryCore,
+        std::sync::Arc<Mutex<HostedServer>>,
+        Files,
+        String,
+        ShelfFile,
+        String,
+        String,
+    ) {
+        let (core, hosted) = hosted_sync_core();
+        let plain = prose(200_000);
+        let (item, files) = keep(&core, "hosted-retry.txt", &plain);
+        core.shelf_set_place(&item.id, "synced").unwrap();
+        let jobs = core.library_hosted_uploads().unwrap();
+        let job = jobs.into_iter().next().unwrap();
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        core.library_sync_metadata().unwrap();
+        let name = job.chunks[0].clone();
+        let rewritten = core
+            .shelf_recompact_chunk(&name, &files[&name])
+            .unwrap()
+            .expect("the compressible fixture must have a smaller generation");
+        let chunk_hex = name.strip_suffix(".chunk").unwrap().to_owned();
+        let chunk_bytes = unhex(&chunk_hex).unwrap();
+        let operation_id: String = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT operation_id FROM shelf_hosted_rewrites WHERE chunk_id = ?1",
+                [&chunk_bytes[..]],
+                |r| r.get(0),
+            )
+            .unwrap();
+        (
+            core,
+            hosted,
+            files,
+            name,
+            rewritten,
+            chunk_hex,
+            operation_id,
+        )
+    }
+
+    fn hosted_rewrite_operation(core: &LibraryCore, chunk_hex: &str) -> String {
+        let chunk_bytes = unhex(chunk_hex).unwrap();
+        core.borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT operation_id FROM shelf_hosted_rewrites WHERE chunk_id = ?1",
+                [&chunk_bytes[..]],
+                |r| r.get(0),
+            )
+            .unwrap()
+    }
+
+    #[test]
+    fn hosted_synced_chunk_recompaction_uses_the_hosted_rewrite_path() {
+        let (core, hosted) = hosted_sync_core();
+        let plain = prose(200_000);
+        let (item, mut files) = keep(&core, "hosted-packed.txt", &plain);
+        core.shelf_set_place(&item.id, "synced").unwrap();
+        let jobs = core.library_hosted_uploads().unwrap();
+        let job = jobs.into_iter().next().unwrap();
+        for name in &job.chunks {
+            core.library_hosted_put(&item.id, name, &files[name], true)
+                .unwrap();
+        }
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        core.library_sync_metadata().unwrap();
+
+        let name = job.chunks[0].clone();
+        assert!(
+            core.shelf_recompact_due(true, true, u32::MAX)
+                .unwrap()
+                .contains(&name)
+        );
+        let original_len = files[&name].len();
+        let rewritten = core
+            .shelf_recompact_chunk(&name, &files[&name])
+            .unwrap()
+            .expect("the compressible fixture must have a smaller generation");
+        assert!(rewritten.bytes.len() < original_len);
+        let chunk_hex = name.strip_suffix(".chunk").unwrap().to_owned();
+        let chunk_bytes = unhex(&chunk_hex).unwrap();
+        let (operation_id, stored_len): (String, i64) = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT operation_id, sealed_len FROM shelf_hosted_rewrites WHERE chunk_id = ?1",
+                [&chunk_bytes[..]],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap();
+        assert!(Uuid::parse_str(&operation_id).is_ok());
+        assert_eq!(stored_len, i64::try_from(rewritten.bytes.len()).unwrap());
+
+        files.insert(name.clone(), rewritten.bytes.clone());
+        core.shelf_recompact_kept(&name).unwrap();
+        assert_eq!(lock(&hosted).rewrite_sign_calls, 1);
+        assert_eq!(lock(&hosted).rewrite_complete_calls, 1);
+        assert_eq!(
+            lock(&hosted).objects.get(&chunk_hex),
+            Some(&rewritten.bytes)
+        );
+        let state: (i64, i64, i64) = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT packed, sealed_len,                  (SELECT count(*) FROM shelf_hosted_rewrites WHERE chunk_id = ?1)                  FROM shelf_chunks WHERE id = ?1",
+                [&chunk_bytes[..]],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
+            .unwrap();
+        assert_eq!(state.0, 1);
+        assert_eq!(state.1, i64::try_from(rewritten.bytes.len()).unwrap());
+        assert_eq!(state.2, 0);
+        assert_eq!(read_back(&core, &item, &files), plain);
+    }
+
+    #[test]
+    fn hosted_rewrite_state_is_erased_with_its_unreferenced_chunk() {
+        let (core, _hosted, _files, _name, _rewritten, chunk_hex, _operation_id) =
+            hosted_rewrite_fixture();
+        let item_id: String = core
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT id FROM shelf_items", [], |r| r.get(0))
+            .unwrap();
+        core.shelf_delete(&item_id).unwrap();
+        core.shelf_delete_forever(&item_id).unwrap();
+
+        let chunk_bytes = unhex(&chunk_hex).unwrap();
+        let rows: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT count(*) FROM shelf_hosted_rewrites WHERE chunk_id = ?1",
+                [&chunk_bytes[..]],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(rows, 0);
+    }
+
+    #[test]
+    fn hosted_rewrite_blocks_object_upload_shape_until_completed() {
+        let (core, _hosted, _files, _name, _rewritten, _chunk_hex, _operation_id) =
+            hosted_rewrite_fixture();
+        let item_id: String = core
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT id FROM shelf_items", [], |r| r.get(0))
+            .unwrap();
+
+        // A clean admitted item is not re-admitted just because it is synced.
+        // Once local metadata work does need an object manifest, the pending
+        // rewrite still blocks byte-length certification until it completes.
+        assert_eq!(core.library_hosted_uploads().unwrap(), Vec::new());
+        core.shelf_update(
+            &item_id,
+            dutiva_types::shelf::ShelfEdit {
+                title: "Rewrite pending edit".into(),
+                tags: Vec::new(),
+                notes: String::new(),
+                author: None,
+            },
+        )
+        .unwrap();
+        assert!(matches!(
+            core.library_hosted_uploads(),
+            Err(CoreError::InvalidShelf(ref error_code)) if error_code == "not_supported"
+        ));
+    }
+
+    #[test]
+    fn hosted_rewrite_recovers_exactly_after_a_lost_completion_answer() {
+        let (core, hosted, mut files, name, rewritten, chunk_hex, operation_id) =
+            hosted_rewrite_fixture();
+        lock(&hosted).offline_after_rewrite_complete = 1;
+
+        assert!(matches!(
+            core.shelf_recompact_kept(&name),
+            Err(CoreError::Offline)
+        ));
+        assert_eq!(
+            lock(&hosted).objects.get(&chunk_hex),
+            Some(&rewritten.bytes),
+            "the server completed before its answer was lost"
+        );
+        assert_eq!(hosted_rewrite_operation(&core, &chunk_hex), operation_id);
+
+        // A crash drops the in-memory recompacted map. The durable row alone
+        // hands back the exact replacement bytes even when the chunk file is
+        // unavailable, so the app passes no bytes here.
+        let recovered = core
+            .shelf_recompact_chunk(&name, &[])
+            .unwrap()
+            .expect("the durable rewrite must be recoverable");
+        assert_eq!(recovered.bytes, rewritten.bytes);
+        files.insert(name.clone(), recovered.bytes);
+        core.shelf_recompact_kept(&name).unwrap();
+
+        let server = lock(&hosted);
+        assert_eq!(server.rewrite_sign_calls, 2);
+        assert_eq!(server.rewrite_complete_calls, 2);
+        assert_eq!(server.objects.get(&chunk_hex), Some(&rewritten.bytes));
+        drop(server);
+        let remaining: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT count(*) FROM shelf_hosted_rewrites", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        assert_eq!(remaining, 0);
+    }
+
+    #[test]
+    fn hosted_rewrite_retries_the_same_generation_after_a_lost_put_answer() {
+        let (core, hosted, mut files, name, rewritten, chunk_hex, operation_id) =
+            hosted_rewrite_fixture();
+        lock(&hosted).offline_after_put = 1;
+
+        assert!(matches!(
+            core.shelf_recompact_kept(&name),
+            Err(CoreError::Offline)
+        ));
+        assert_ne!(
+            lock(&hosted).objects.get(&chunk_hex).map(Vec::len),
+            Some(rewritten.bytes.len())
+        );
+        assert_eq!(hosted_rewrite_operation(&core, &chunk_hex), operation_id);
+
+        let recovered = core
+            .shelf_recompact_chunk(&name, &[])
+            .unwrap()
+            .expect("the durable rewrite must be recoverable");
+        files.insert(name.clone(), recovered.bytes);
+        core.shelf_recompact_kept(&name).unwrap();
+
+        let server = lock(&hosted);
+        assert_eq!(server.rewrite_sign_calls, 2);
+        assert_eq!(server.rewrite_complete_calls, 1);
+        assert_eq!(server.objects.get(&chunk_hex), Some(&rewritten.bytes));
+        assert_eq!(server.rewrite_ops[&operation_id].state, "completed");
+    }
+
+    #[test]
+    fn hosted_rewrite_reuses_the_operation_after_a_lost_sign_answer() {
+        let (core, hosted, mut files, name, rewritten, chunk_hex, operation_id) =
+            hosted_rewrite_fixture();
+        lock(&hosted).offline_after_rewrite_sign = 1;
+
+        assert!(matches!(
+            core.shelf_recompact_kept(&name),
+            Err(CoreError::Offline)
+        ));
+        assert_eq!(hosted_rewrite_operation(&core, &chunk_hex), operation_id);
+
+        let recovered = core
+            .shelf_recompact_chunk(&name, &[])
+            .unwrap()
+            .expect("the durable rewrite must be recoverable");
+        files.insert(name.clone(), recovered.bytes);
+        core.shelf_recompact_kept(&name).unwrap();
+        let server = lock(&hosted);
+        assert_eq!(server.rewrite_sign_calls, 2);
+        assert_eq!(server.rewrite_complete_calls, 1);
+        assert_eq!(server.objects.get(&chunk_hex), Some(&rewritten.bytes));
+    }
+
+    #[test]
+    fn hosted_rewrite_rotates_only_after_definitive_terminal_server_evidence() {
+        let (core, hosted, mut files, name, rewritten, chunk_hex, operation_id) =
+            hosted_rewrite_fixture();
+        lock(&hosted).rewrite_ops.insert(
+            operation_id.clone(),
+            HostedRewriteOp {
+                chunk_id: chunk_hex.clone(),
+                sealed_bytes: rewritten.bytes.len() as u32,
+                state: "cancelled".into(),
+            },
+        );
+
+        assert!(matches!(
+            core.shelf_recompact_kept(&name),
+            Err(CoreError::Rejected(ref refusal)) if refusal == "rewrite_cancelled"
+        ));
+        let rotated = hosted_rewrite_operation(&core, &chunk_hex);
+        assert_ne!(rotated, operation_id);
+
+        let recovered = core
+            .shelf_recompact_chunk(&name, &[])
+            .unwrap()
+            .expect("the rotated operation keeps the same ciphertext");
+        assert_eq!(recovered.bytes, rewritten.bytes);
+        files.insert(name.clone(), recovered.bytes);
+        core.shelf_recompact_kept(&name).unwrap();
+        assert_eq!(lock(&hosted).rewrite_ops[&rotated].state, "completed");
+    }
+
+    #[test]
+    fn hosted_rewrite_defers_to_another_devices_signing_operation() {
+        let (core, hosted, _files, name, rewritten, chunk_hex, operation_id) =
+            hosted_rewrite_fixture();
+        lock(&hosted).rewrite_ops.insert(
+            Uuid::new_v4().hyphenated().to_string(),
+            HostedRewriteOp {
+                chunk_id: chunk_hex.clone(),
+                sealed_bytes: rewritten.bytes.len() as u32,
+                state: "signing".into(),
+            },
+        );
+
+        assert!(matches!(
+            core.shelf_recompact_kept(&name),
+            Err(CoreError::Rejected(ref refusal)) if refusal == "rewrite_in_progress"
+        ));
+        assert_eq!(hosted_rewrite_operation(&core, &chunk_hex), operation_id);
+    }
+
+    #[test]
+    fn hosted_rewrite_accepts_an_equal_or_smaller_server_generation() {
+        let (core, hosted, mut files, name, rewritten, chunk_hex, _operation_id) =
+            hosted_rewrite_fixture();
+        lock(&hosted)
+            .objects
+            .insert(chunk_hex.clone(), rewritten.bytes.clone());
+
+        files.insert(name.clone(), rewritten.bytes.clone());
+        core.shelf_recompact_kept(&name).unwrap();
+        assert_eq!(lock(&hosted).rewrite_sign_calls, 1);
+        assert_eq!(lock(&hosted).rewrite_complete_calls, 0);
+        let len: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT sealed_len FROM shelf_chunks WHERE id = ?1",
+                [&unhex(&chunk_hex).unwrap()[..]],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(len, i64::try_from(rewritten.bytes.len()).unwrap());
+    }
+
+    #[test]
+    fn synced_chunks_are_not_recompacted_before_hosted_rewrite_sync() {
+        let (core, _hosted) = hosted_sync_core();
+        let (item, files) = keep(&core, "packed.txt", b"chunks must stay stable while hosted");
+        let before = core.shelf_recompact_due(true, true, u32::MAX).unwrap();
+        assert!(before.iter().any(|name| files.contains_key(name)));
+
+        core.shelf_set_place(&item.id, "synced").unwrap();
+        let after = core.shelf_recompact_due(true, true, u32::MAX).unwrap();
+        assert!(after.iter().all(|name| !files.contains_key(name)));
+    }
+
+    #[test]
+    fn hosted_sign_in_is_library_scoped_and_kept_in_the_vault() {
+        let fake = AuthFake::default();
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        assert_eq!(core.signed_in_email().unwrap(), None);
+        core.request_code("ada@maple.ca").unwrap();
+        assert!(core.verify_code("ada@maple.ca", "000000").is_err());
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        assert_eq!(
+            core.signed_in_email().unwrap().as_deref(),
+            Some("ada@maple.ca")
+        );
+        core.accept_link(
+            "https://library.dutiva.ca/app#access_token=access&refresh_token=refresh&expires_in=3600",
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn another_library_account_is_refused_without_erasing_this_vault() {
+        let fake = AuthFake::default();
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        let (item, files) = keep(&core, "only-copy.txt", b"the only copy stays");
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+
+        assert!(matches!(
+            core.verify_code("other@maple.ca", "123456"),
+            Err(CoreError::Rejected(reason)) if reason == "different_account"
+        ));
+        assert_eq!(
+            core.signed_in_email().unwrap().as_deref(),
+            Some("ada@maple.ca")
+        );
+        assert_eq!(
+            core.shelf_item(&item.id).unwrap().unwrap().file_name,
+            "only-copy.txt"
+        );
+        assert_eq!(read_back(&core, &item, &files), b"the only copy stays");
+
+        // The same person can still return after their session expires.
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        assert_eq!(
+            core.shelf_item(&item.id).unwrap().unwrap().file_name,
+            "only-copy.txt"
+        );
+    }
+
+    #[test]
+    fn hosted_base64_is_the_canonical_padded_form() {
+        assert_eq!(base64(b""), "");
+        assert_eq!(base64(b"f"), "Zg==");
+        assert_eq!(base64(b"fo"), "Zm8=");
+        assert_eq!(base64(b"foo"), "Zm9v");
+        assert_eq!(base64(&[0xff, 0xfe, 0x80]), "//6A");
+        assert_eq!(unbase64("Zm9v"), Some(b"foo".to_vec()));
+        assert_eq!(
+            unbase64(
+                "Zm9v
+"
+            ),
+            None
+        );
+        assert_eq!(unbase64("Zm9!"), None);
+        assert_eq!(unbase64("Zh=="), None);
+    }
+
+    #[test]
+    fn hosted_device_registration_reuses_its_first_ciphertext_exactly() {
+        let path =
+            std::env::temp_dir().join(format!("dutiva-library-device-{}.db", Uuid::new_v4()));
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let failures = std::sync::Arc::new(Mutex::new(0usize));
+        let fake = AuthFake {
+            registration_calls: calls.clone(),
+            registration_failures: failures.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open(&path, &[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        assert_eq!(
+            code(core.library_register_device("   ").unwrap_err()),
+            "bad_label"
+        );
+        *lock(&failures) = 1;
+        assert!(matches!(
+            core.library_register_device("Ada’s hosted laptop"),
+            Err(CoreError::Offline)
+        ));
+        let pending = core.library_device_registration().unwrap().unwrap();
+        assert!(!pending.registered);
+        assert_eq!(pending.label, "Ada’s hosted laptop");
+        let device = pending.id;
+        drop(core);
+
+        // Reopening the vault must recover the exact pre-network ciphertext,
+        // not encrypt the same label under a fresh random nonce.
+        let fake = AuthFake {
+            registration_calls: calls.clone(),
+            registration_failures: failures.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open(&path, &[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        assert_eq!(
+            core.library_register_device("Ada’s hosted laptop").unwrap(),
+            device
+        );
+        let recovered = core.library_device_registration().unwrap().unwrap();
+        assert!(recovered.registered);
+        assert_eq!(recovered.id, device);
+        assert_eq!(recovered.label, "Ada’s hosted laptop");
+        // Server evidence is durable too: asking again does not register the
+        // same device twice or spend another network call.
+        assert_eq!(
+            core.library_register_device("Ada’s hosted laptop").unwrap(),
+            device
+        );
+        Uuid::parse_str(&device).unwrap();
+        assert!(device.contains('-'));
+        let calls = lock(&calls).clone();
+        assert_eq!(calls.len(), 2);
+        assert!(calls.iter().all(|call| call == &calls[0]));
+        assert_eq!(calls[0].0, device);
+        let ciphertext = &calls[0].1;
+        assert_eq!(ciphertext.len() % 4, 0);
+        assert!(
+            ciphertext
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'/' | b'='))
+        );
+        assert!(!ciphertext.contains("Ada"));
+        assert_eq!(
+            code(
+                core.library_register_device("A different laptop")
+                    .unwrap_err()
+            ),
+            "device_conflict"
+        );
+        drop(core);
+        let _ = std::fs::remove_file(&path);
+        let _ = std::fs::remove_file(format!("{}-wal", path.display()));
+        let _ = std::fs::remove_file(format!("{}-shm", path.display()));
+    }
+
+    #[test]
+    fn hosted_registration_refuses_a_tampered_saved_ciphertext() {
+        let path =
+            std::env::temp_dir().join(format!("dutiva-library-device-bad-{}.db", Uuid::new_v4()));
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            registration_calls: calls.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open(&path, &[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let device = core.library_register_device("Validation laptop").unwrap();
+        assert_eq!(lock(&calls).len(), 1);
+
+        {
+            let db = core.core.db();
+            let mut cipher = db.meta_get(HOSTED_DEVICE_CIPHER).unwrap().unwrap();
+            let replacement = if cipher.starts_with('A') { 'B' } else { 'A' };
+            cipher.replace_range(..1, &replacement.to_string());
+            db.meta_set(HOSTED_DEVICE_CIPHER, Some(&cipher)).unwrap();
+            db.meta_set(HOSTED_DEVICE_REGISTERED, None).unwrap();
+        }
+
+        assert_eq!(
+            code(
+                core.library_register_device("Validation laptop")
+                    .unwrap_err()
+            ),
+            "unreadable"
+        );
+        assert_eq!(
+            code(core.library_device_registration().unwrap_err()),
+            "unreadable"
+        );
+        assert_eq!(lock(&calls).len(), 1);
+        Uuid::parse_str(&device).unwrap();
+        drop(core);
+        let _ = std::fs::remove_file(&path);
+        let _ = std::fs::remove_file(format!("{}-wal", path.display()));
+        let _ = std::fs::remove_file(format!("{}-shm", path.display()));
+    }
+
+    #[test]
+    fn hosted_device_rename_seals_and_updates_current_registration() {
+        let rename_calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            rename_calls: rename_calls.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let device = core.library_register_device("Ada’s hosted laptop").unwrap();
+
+        core.library_rename_device(&device, "Ada’s office laptop")
+            .unwrap();
+
+        let registration = core.library_device_registration().unwrap().unwrap();
+        assert_eq!(registration.id, device);
+        assert_eq!(registration.label, "Ada’s office laptop");
+        assert!(registration.registered);
+        let calls = lock(&rename_calls).clone();
+        assert_eq!(calls.len(), 1);
+        let (caller, operation, target, ciphertext) = &calls[0];
+        assert_eq!(caller, &device);
+        assert_eq!(target, &device);
+        Uuid::parse_str(operation).unwrap();
+        assert!(!ciphertext.contains("Ada"));
+        assert_eq!(
+            open_hosted_device_label(&core.borrow().library_key().unwrap(), &device, ciphertext)
+                .unwrap(),
+            "Ada’s office laptop"
+        );
+        assert!(
+            core.borrow()
+                .db()
+                .meta_get(&format!("{HOSTED_DEVICE_RENAME_PREFIX}{device}"))
+                .unwrap()
+                .is_none()
+        );
+        assert_eq!(
+            code(core.library_rename_device(&device, "   ").unwrap_err()),
+            "bad_label"
+        );
+        assert_eq!(lock(&rename_calls).len(), 1);
+    }
+
+    #[test]
+    fn hosted_device_registration_accepts_inventory_evidence_before_retry() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let failures = std::sync::Arc::new(Mutex::new(1usize));
+        let fake = AuthFake {
+            device_rows: rows.clone(),
+            registration_calls: calls.clone(),
+            registration_failures: failures,
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        assert!(matches!(
+            core.library_register_device("Ada’s hosted laptop"),
+            Err(CoreError::Offline)
+        ));
+        assert_eq!(lock(&calls).len(), 1);
+        let device = core
+            .borrow()
+            .db()
+            .meta_get(HOSTED_DEVICE_ID)
+            .unwrap()
+            .unwrap();
+        let cipher = core
+            .borrow()
+            .db()
+            .meta_get(HOSTED_DEVICE_CIPHER)
+            .unwrap()
+            .unwrap();
+        // The first network effect landed although its answer was lost. When
+        // the compatibility read sees that row, it is already server evidence;
+        // registration must not send a duplicate mutation merely to learn it.
+        lock(&rows).push(crate::remote::LibraryDeviceRow {
+            device_id: device.clone(),
+            label_ciphertext: format!("\\x{}", hex(&unbase64(&cipher).unwrap())),
+            registered_at: "2026-12-18T12:00:00+00:00".into(),
+            revoked_at: None,
+        });
+
+        assert_eq!(
+            core.library_register_device("Ada’s hosted laptop").unwrap(),
+            device
+        );
+        assert_eq!(lock(&calls).len(), 1);
+        assert!(
+            core.library_device_registration()
+                .unwrap()
+                .unwrap()
+                .registered
+        );
+    }
+
+    fn hosted_inventory_row(
+        core: &LibraryCore,
+        device_id: &str,
+        label: &str,
+        registered_at: &str,
+    ) -> crate::remote::LibraryDeviceRow {
+        let key = core.borrow().library_key().unwrap();
+        let cipher = seal_hosted_device_label(&key, device_id, label).unwrap();
+        crate::remote::LibraryDeviceRow {
+            device_id: device_id.into(),
+            label_ciphertext: format!("\\x{}", hex(&unbase64(&cipher).unwrap())),
+            registered_at: registered_at.into(),
+            revoked_at: None,
+        }
+    }
+
+    #[test]
+    fn a_capped_hosted_device_inventory_still_lists_every_device() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let reads = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(AuthFake {
+                device_rows: rows.clone(),
+                device_read_afters: reads.clone(),
+                ..AuthFake::default()
+            }),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let target = "ffffffff-ffff-4fff-bfff-ffffffffffff";
+        for index in 0usize..=500 {
+            let id = if index == 500 {
+                target.to_owned()
+            } else {
+                format!("00000000-0000-4000-8000-{index:012x}")
+            };
+            let registered = format!("2026-12-19T00:{:02}:{:02}Z", index / 60, index % 60);
+            lock(&rows).push(hosted_inventory_row(
+                &core,
+                &id,
+                &format!("Hosted device {index}"),
+                &registered,
+            ));
+        }
+
+        let devices = core.library_devices().unwrap();
+        assert_eq!(devices.len(), 501);
+        assert!(devices.iter().any(|row| row.id == target));
+        assert_eq!(
+            devices.first().map(|row| row.id.as_str()),
+            Some("00000000-0000-4000-8000-000000000000")
+        );
+        assert!(
+            lock(&reads)
+                .iter()
+                .any(|after| after.as_deref() == Some(target)),
+            "the terminal empty-page read is required"
+        );
+    }
+
+    #[test]
+    fn malformed_hosted_device_paging_evidence_fails_closed() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(AuthFake {
+                device_rows: rows.clone(),
+                ..AuthFake::default()
+            }),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        lock(&rows).push(hosted_inventory_row(
+            &core,
+            "00000000-0000-4000-8000-0000000000AA",
+            "Uppercase evidence",
+            "2026-12-19T00:00:00Z",
+        ));
+        assert_eq!(code(core.library_devices().unwrap_err()), "unreadable");
+    }
+
+    #[test]
+    fn duplicated_hosted_device_paging_evidence_fails_closed() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(AuthFake {
+                device_rows: rows.clone(),
+                ..AuthFake::default()
+            }),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let duplicated = "00000000-0000-4000-8000-0000000000d1";
+        for index in 0usize..2 {
+            lock(&rows).push(hosted_inventory_row(
+                &core,
+                duplicated,
+                &format!("Duplicate {index}"),
+                "2026-12-19T00:00:00Z",
+            ));
+        }
+        assert_eq!(code(core.library_devices().unwrap_err()), "unreadable");
+    }
+
+    #[test]
+    fn hosted_device_revocation_uses_one_durable_exact_operation() {
+        let revoke_calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(AuthFake {
+                revoke_calls: revoke_calls.clone(),
+                ..AuthFake::default()
+            }),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let device = core.library_register_device("Ada’s hosted laptop").unwrap();
+        let target = "00000000-0000-0000-0000-000000000102";
+
+        core.library_revoke_device(target).unwrap();
+
+        let calls = lock(&revoke_calls).clone();
+        assert_eq!(calls.len(), 1);
+        assert_eq!(calls[0].0, device);
+        Uuid::parse_str(&calls[0].1).unwrap();
+        assert_eq!(calls[0].2, target);
+        assert!(
+            core.borrow()
+                .db()
+                .meta_get(&format!("{HOSTED_DEVICE_REVOKE_PREFIX}{target}"))
+                .unwrap()
+                .is_none()
+        );
+        assert_eq!(
+            code(core.library_revoke_device(&device).unwrap_err()),
+            "invalid_device"
+        );
+        assert_eq!(lock(&revoke_calls).len(), 1);
+    }
+
+    #[test]
+    fn hosted_device_revocation_recovers_uncertain_effect_exactly() {
+        let path =
+            std::env::temp_dir().join(format!("dutiva-library-revoke-{}.db", Uuid::new_v4()));
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let after_apply = std::sync::Arc::new(Mutex::new(1usize));
+        let fake = AuthFake {
+            revoke_calls: calls.clone(),
+            revoke_after_apply_failures: after_apply.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open(&path, &[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        core.library_register_device("Ada’s hosted laptop").unwrap();
+        let target = "00000000-0000-0000-0000-000000000102";
+        assert!(matches!(
+            core.library_revoke_device(target),
+            Err(CoreError::Offline)
+        ));
+        assert!(
+            core.borrow()
+                .db()
+                .meta_get(&format!("{HOSTED_DEVICE_REVOKE_PREFIX}{target}"))
+                .unwrap()
+                .is_some()
+        );
+        drop(core);
+
+        let core = LibraryCore::with_store_remote(
+            Store::open(&path, &[1; 32]).unwrap(),
+            &LIB,
+            Box::new(AuthFake {
+                revoke_calls: calls.clone(),
+                revoke_after_apply_failures: after_apply,
+                ..AuthFake::default()
+            }),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        core.library_revoke_device(target).unwrap();
+
+        let calls = lock(&calls).clone();
+        assert_eq!(calls.len(), 2);
+        assert_eq!(
+            calls[0], calls[1],
+            "uncertain revocation retry must be exact"
+        );
+        assert!(
+            core.borrow()
+                .db()
+                .meta_get(&format!("{HOSTED_DEVICE_REVOKE_PREFIX}{target}"))
+                .unwrap()
+                .is_none()
+        );
+        drop(core);
+        let _ = std::fs::remove_file(&path);
+        let _ = std::fs::remove_file(format!("{}-wal", path.display()));
+        let _ = std::fs::remove_file(format!("{}-shm", path.display()));
+    }
+
+    #[test]
+    fn hosted_device_revocation_definite_refusal_does_not_block_later_cleanup() {
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let refusals = std::sync::Arc::new(Mutex::new(1usize));
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(AuthFake {
+                revoke_calls: calls.clone(),
+                revoke_refusals: refusals,
+                ..AuthFake::default()
+            }),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        core.library_register_device("Ada’s hosted laptop").unwrap();
+        let target = "00000000-0000-0000-0000-000000000102";
+
+        assert!(matches!(
+            core.library_revoke_device(target),
+            Err(CoreError::Rejected(ref rejection)) if rejection == "device_revoked"
+        ));
+        core.library_revoke_device(target).unwrap();
+
+        let calls = lock(&calls).clone();
+        assert_eq!(calls.len(), 2);
+        assert_ne!(
+            calls[0].1, calls[1].1,
+            "a definite pre-commit refusal is not replayed as if uncertain"
+        );
+    }
+
+    #[test]
+    fn hosted_device_inventory_adopts_an_authenticated_remote_rename() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            device_rows: rows.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let device = core.library_register_device("Ada’s hosted laptop").unwrap();
+        let original = core
+            .borrow()
+            .db()
+            .meta_get(HOSTED_DEVICE_CIPHER)
+            .unwrap()
+            .unwrap();
+        lock(&rows).push(crate::remote::LibraryDeviceRow {
+            device_id: device.clone(),
+            label_ciphertext: format!("\\x{}", hex(&unbase64(&original).unwrap())),
+            registered_at: "2026-12-18T12:00:00+00:00".into(),
+            revoked_at: None,
+        });
+
+        let key = core.borrow().library_key().unwrap();
+        let renamed = seal_hosted_device_label(&key, &device, "Renamed elsewhere").unwrap();
+        lock(&rows)[0].label_ciphertext = format!("\\x{}", hex(&unbase64(&renamed).unwrap()));
+        let devices = core.library_devices().unwrap();
+        assert_eq!(devices.len(), 1);
+        assert_eq!(devices[0].label, "Renamed elsewhere");
+        let registration = core.library_device_registration().unwrap().unwrap();
+        assert_eq!(registration.label, "Renamed elsewhere");
+        assert!(registration.registered);
+        assert_eq!(
+            core.borrow()
+                .db()
+                .meta_get(HOSTED_DEVICE_CIPHER)
+                .unwrap()
+                .as_deref(),
+            Some(renamed.as_str())
+        );
+    }
+
+    #[test]
+    fn hosted_device_inventory_retires_revoked_registration_for_replacement() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let registration_calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            device_rows: rows.clone(),
+            registration_calls: registration_calls.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let device = core.library_register_device("Ada’s hosted laptop").unwrap();
+        let original = core
+            .borrow()
+            .db()
+            .meta_get(HOSTED_DEVICE_CIPHER)
+            .unwrap()
+            .unwrap();
+        lock(&rows).push(crate::remote::LibraryDeviceRow {
+            device_id: device.clone(),
+            label_ciphertext: format!("\\x{}", hex(&unbase64(&original).unwrap())),
+            registered_at: "2026-12-18T12:00:00+00:00".into(),
+            revoked_at: None,
+        });
+        assert!(
+            core.library_device_registration()
+                .unwrap()
+                .unwrap()
+                .registered
+        );
+
+        lock(&rows)[0].revoked_at = Some("2026-12-19T12:00:00+00:00".into());
+        let devices = core.library_devices().unwrap();
+        assert_eq!(devices.len(), 1);
+        assert!(devices[0].revoked);
+        assert!(core.library_device_registration().unwrap().is_none());
+        assert_eq!(
+            code(core.library_sync_metadata().unwrap_err()),
+            "device_not_registered"
+        );
+
+        let replacement = core
+            .library_register_device("Ada’s replacement laptop")
+            .unwrap();
+        assert_ne!(replacement, device);
+        assert!(
+            core.library_device_registration()
+                .unwrap()
+                .unwrap()
+                .registered
+        );
+        let calls = lock(&registration_calls).clone();
+        assert_eq!(calls.len(), 2);
+        assert_eq!(calls[1].0, replacement);
+    }
+
+    #[test]
+    fn revoked_exact_registration_is_replaced_before_network_retry() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let registration_calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            device_rows: rows.clone(),
+            registration_calls: registration_calls.clone(),
+            registration_failures: std::sync::Arc::new(Mutex::new(1)),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        assert!(matches!(
+            core.library_register_device("Ada’s hosted laptop"),
+            Err(CoreError::Offline)
+        ));
+        let device = core
+            .borrow()
+            .db()
+            .meta_get(HOSTED_DEVICE_ID)
+            .unwrap()
+            .unwrap();
+        let original = core
+            .borrow()
+            .db()
+            .meta_get(HOSTED_DEVICE_CIPHER)
+            .unwrap()
+            .unwrap();
+        lock(&rows).push(crate::remote::LibraryDeviceRow {
+            device_id: device.clone(),
+            label_ciphertext: format!("\\x{}", hex(&unbase64(&original).unwrap())),
+            registered_at: "2026-12-18T12:00:00+00:00".into(),
+            revoked_at: Some("2026-12-19T12:00:00+00:00".into()),
+        });
+
+        let replacement = core.library_register_device("Ada’s hosted laptop").unwrap();
+        assert_ne!(replacement, device);
+        assert!(
+            core.library_device_registration()
+                .unwrap()
+                .unwrap()
+                .registered
+        );
+        let calls = lock(&registration_calls).clone();
+        assert_eq!(calls.len(), 2);
+        assert_eq!(calls[1].0, replacement);
+    }
+
+    #[test]
+    fn registration_device_revoked_rejection_recovers_with_replacement() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let registration_calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let registration_revoked_refusals = std::sync::Arc::new(Mutex::new(1usize));
+        let fake = AuthFake {
+            device_rows: rows.clone(),
+            registration_calls: registration_calls.clone(),
+            registration_failures: std::sync::Arc::new(Mutex::new(1)),
+            registration_revoked_refusals,
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        assert!(matches!(
+            core.library_register_device("Ada’s hosted laptop"),
+            Err(CoreError::Offline)
+        ));
+        let device = core
+            .borrow()
+            .db()
+            .meta_get(HOSTED_DEVICE_ID)
+            .unwrap()
+            .unwrap();
+
+        let replacement = core.library_register_device("Ada’s hosted laptop").unwrap();
+        assert_ne!(replacement, device);
+        assert!(
+            core.library_device_registration()
+                .unwrap()
+                .unwrap()
+                .registered
+        );
+        assert!(
+            lock(&rows)
+                .iter()
+                .any(|row| row.device_id == device && row.revoked_at.is_some())
+        );
+        let calls = lock(&registration_calls).clone();
+        assert_eq!(calls.len(), 3);
+        assert_eq!(calls[1].0, device);
+        assert_eq!(calls[2].0, replacement);
+    }
+
+    #[test]
+    fn registration_revoked_after_write_recovers_with_replacement() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let race_rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let registration_calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            device_rows: rows.clone(),
+            registration_race_rows: race_rows.clone(),
+            registration_calls: registration_calls.clone(),
+            registration_failures: std::sync::Arc::new(Mutex::new(1)),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        assert!(matches!(
+            core.library_register_device("Ada’s hosted laptop"),
+            Err(CoreError::Offline)
+        ));
+        let device = core
+            .borrow()
+            .db()
+            .meta_get(HOSTED_DEVICE_ID)
+            .unwrap()
+            .unwrap();
+        let original = core
+            .borrow()
+            .db()
+            .meta_get(HOSTED_DEVICE_CIPHER)
+            .unwrap()
+            .unwrap();
+        lock(&race_rows).push(crate::remote::LibraryDeviceRow {
+            device_id: device.clone(),
+            label_ciphertext: format!("\\x{}", hex(&unbase64(&original).unwrap())),
+            registered_at: "2026-12-18T12:00:00+00:00".into(),
+            revoked_at: Some("2026-12-19T12:00:00+00:00".into()),
+        });
+
+        let replacement = core.library_register_device("Ada’s hosted laptop").unwrap();
+        assert_ne!(replacement, device);
+        assert!(
+            core.library_device_registration()
+                .unwrap()
+                .unwrap()
+                .registered
+        );
+        let calls = lock(&registration_calls).clone();
+        assert_eq!(calls.len(), 3);
+        assert_eq!(calls[1].0, device);
+        assert_eq!(calls[2].0, replacement);
+    }
+
+    #[test]
+    fn hosted_device_rejection_reconciles_revoked_inventory() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let hosted = std::sync::Arc::new(Mutex::new(HostedServer {
+            device_rejections: 1,
+            ..HostedServer::default()
+        }));
+        let fake = AuthFake {
+            device_rows: rows.clone(),
+            hosted,
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let device = core.library_register_device("Ada’s hosted laptop").unwrap();
+        let original = core
+            .borrow()
+            .db()
+            .meta_get(HOSTED_DEVICE_CIPHER)
+            .unwrap()
+            .unwrap();
+        lock(&rows).push(crate::remote::LibraryDeviceRow {
+            device_id: device,
+            label_ciphertext: format!("\\x{}", hex(&unbase64(&original).unwrap())),
+            registered_at: "2026-12-18T12:00:00+00:00".into(),
+            revoked_at: Some("2026-12-19T12:00:00+00:00".into()),
+        });
+
+        assert!(matches!(
+            core.library_sync_metadata(),
+            Err(CoreError::Rejected(ref rejection)) if rejection == "device_not_registered"
+        ));
+        assert!(core.library_device_registration().unwrap().is_none());
+        assert_eq!(
+            code(core.library_sync_metadata().unwrap_err()),
+            "device_not_registered"
+        );
+    }
+
+    #[test]
+    fn renewed_hosted_device_rejection_reconciles_revoked_inventory() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let hosted = std::sync::Arc::new(Mutex::new(HostedServer {
+            signed_out_feeds: 1,
+            device_rejections: 1,
+            ..HostedServer::default()
+        }));
+        let fake = AuthFake {
+            device_rows: rows.clone(),
+            hosted,
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let device = core.library_register_device("Ada’s hosted laptop").unwrap();
+        let original = core
+            .borrow()
+            .db()
+            .meta_get(HOSTED_DEVICE_CIPHER)
+            .unwrap()
+            .unwrap();
+        lock(&rows).push(crate::remote::LibraryDeviceRow {
+            device_id: device,
+            label_ciphertext: format!("\\x{}", hex(&unbase64(&original).unwrap())),
+            registered_at: "2026-12-18T12:00:00+00:00".into(),
+            revoked_at: Some("2026-12-19T12:00:00+00:00".into()),
+        });
+
+        assert!(matches!(
+            core.library_sync_metadata(),
+            Err(CoreError::Rejected(ref rejection)) if rejection == "device_not_registered"
+        ));
+        assert!(core.library_device_registration().unwrap().is_none());
+    }
+
+    #[test]
+    fn hosted_device_rejection_without_inventory_row_preserves_exact_registration() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let hosted = std::sync::Arc::new(Mutex::new(HostedServer {
+            device_rejections: 1,
+            ..HostedServer::default()
+        }));
+        let registration_failures = std::sync::Arc::new(Mutex::new(1usize));
+        let fake = AuthFake {
+            device_rows: rows,
+            hosted,
+            registration_failures: registration_failures.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        assert!(matches!(
+            core.library_register_device("Ada’s hosted laptop"),
+            Err(CoreError::Offline)
+        ));
+        assert!(
+            !core
+                .library_device_registration()
+                .unwrap()
+                .unwrap()
+                .registered
+        );
+
+        assert!(matches!(
+            core.library_sync_metadata(),
+            Err(CoreError::Rejected(ref rejection)) if rejection == "device_not_registered"
+        ));
+        let registration = core.library_device_registration().unwrap().unwrap();
+        assert!(!registration.registered);
+        assert_eq!(registration.label, "Ada’s hosted laptop");
+    }
+
+    #[test]
+    fn hosted_device_rename_recovers_before_a_newer_label_exactly() {
+        let path =
+            std::env::temp_dir().join(format!("dutiva-library-rename-{}.db", Uuid::new_v4()));
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let after_apply = std::sync::Arc::new(Mutex::new(1usize));
+        let fake = AuthFake {
+            rename_calls: calls.clone(),
+            rename_after_apply_failures: after_apply.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open(&path, &[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let device = core.library_register_device("Ada’s hosted laptop").unwrap();
+        assert!(matches!(
+            core.library_rename_device(&device, "First rename"),
+            Err(CoreError::Offline)
+        ));
+        assert_eq!(
+            core.library_device_registration().unwrap().unwrap().label,
+            "Ada’s hosted laptop"
+        );
+        drop(core);
+
+        let fake = AuthFake {
+            rename_calls: calls.clone(),
+            rename_after_apply_failures: after_apply,
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open(&path, &[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.library_rename_device(&device, "Final rename").unwrap();
+
+        let registration = core.library_device_registration().unwrap().unwrap();
+        assert_eq!(registration.label, "Final rename");
+        let calls = lock(&calls).clone();
+        assert_eq!(calls.len(), 3);
+        assert_eq!(
+            calls[0], calls[1],
+            "uncertain rename retry must be byte-for-byte"
+        );
+        assert_ne!(
+            calls[1].1, calls[2].1,
+            "the newer label is a later operation"
+        );
+        assert_ne!(
+            calls[1].3, calls[2].3,
+            "the newer label has its own ciphertext"
+        );
+        assert!(
+            calls
+                .iter()
+                .all(|call| call.0 == device && call.2 == device)
+        );
+        let key = core.borrow().library_key().unwrap();
+        assert_eq!(
+            open_hosted_device_label(&key, &device, &calls[0].3).unwrap(),
+            "First rename"
+        );
+        assert_eq!(
+            open_hosted_device_label(&key, &device, &calls[2].3).unwrap(),
+            "Final rename"
+        );
+        drop(core);
+        let _ = std::fs::remove_file(&path);
+        let _ = std::fs::remove_file(format!("{}-wal", path.display()));
+        let _ = std::fs::remove_file(format!("{}-shm", path.display()));
+    }
+
+    #[test]
+    fn library_sign_out_summary_distinguishes_places_and_waiting_work() {
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(AuthFake::default()),
+        )
+        .unwrap();
+        let mut files = Files::new();
+        let device_item = keep_into(&core, "device.txt", b"device only", &mut files);
+        let own_item = keep_into(&core, "own.txt", b"own storage", &mut files);
+        let synced_item = keep_into(&core, "synced.txt", b"dutiva sync", &mut files);
+        core.borrow()
+            .db()
+            .conn
+            .execute(
+                "UPDATE shelf_items SET place = 'own' WHERE id = ?1",
+                [&own_item.id],
+            )
+            .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        core.library_register_device("Ada’s hosted laptop").unwrap();
+        core.shelf_set_place(&synced_item.id, "synced").unwrap();
+        core.borrow()
+            .db()
+            .conn
+            .execute(
+                "INSERT INTO shelf_hosted_uploads \
+                 (item_id, operation_id, expected_chunks, total_sealed_bytes) \
+                 VALUES (?1, '00000000-0000-4000-8000-000000000001', 0, 0)",
+                [&synced_item.id],
+            )
+            .unwrap();
+
+        let summary = core.library_sign_out_summary().unwrap();
+        assert_eq!(summary.device_items, 1);
+        assert_eq!(summary.own_items, 1);
+        assert_eq!(summary.synced_items, 1);
+        assert_eq!(summary.waiting_work, 2);
+        assert_eq!(device_item.place, "device");
+    }
+
+    #[test]
+    fn library_sign_out_preserves_the_vault_and_registration() {
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            sign_out_calls: calls.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let device = core.library_register_device("Ada’s hosted laptop").unwrap();
+        let mut files = Files::new();
+        let item = keep_into(&core, "keep.txt", b"still here", &mut files);
+
+        core.library_sign_out().unwrap();
+
+        assert_eq!(core.signed_in_email().unwrap(), None);
+        assert_eq!(
+            core.library_device_registration().unwrap().unwrap().id,
+            device
+        );
+        assert_eq!(
+            core.shelf_item(&item.id).unwrap().unwrap().file_name,
+            "keep.txt"
+        );
+        assert_eq!(lock(&calls).as_slice(), &["access"]);
+        // Signing out again is already the terminal state, not a failure.
+        core.library_sign_out().unwrap();
+        assert_eq!(lock(&calls).len(), 1);
+        // Preserving the owner marker still fails closed for another account:
+        // safe sign-out must never become a way to overwrite a library that
+        // may hold the only copy.
+        assert!(matches!(
+            core.verify_code("other@maple.ca", "123456").unwrap_err(),
+            CoreError::Rejected(ref refusal) if refusal == "different_account"
+        ));
+    }
+
+    #[test]
+    fn library_sign_out_renews_an_expired_access_token_before_revocation() {
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            sign_out_calls: calls.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let mut session = crate::api::load_session(&core.borrow().db())
+            .unwrap()
+            .unwrap();
+        session.expires_at = OffsetDateTime::now_utc().unix_timestamp() - 1;
+        crate::api::save_test_session(&core.borrow().db(), &session).unwrap();
+
+        core.library_sign_out().unwrap();
+
+        assert_eq!(lock(&calls).as_slice(), &["renewed"]);
+        assert_eq!(core.signed_in_email().unwrap(), None);
+    }
+
+    #[test]
+    fn library_sign_out_renews_when_the_access_token_is_refused() {
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            sign_out_calls: calls.clone(),
+            sign_out_refusals: std::sync::Arc::new(Mutex::new(1)),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+
+        core.library_sign_out().unwrap();
+
+        assert_eq!(lock(&calls).as_slice(), &["access", "renewed"]);
+        assert_eq!(core.signed_in_email().unwrap(), None);
+    }
+
+    #[test]
+    fn library_sign_out_keeps_the_session_when_a_fresh_token_is_still_refused() {
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            sign_out_calls: calls.clone(),
+            sign_out_refusals: std::sync::Arc::new(Mutex::new(2)),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+
+        assert!(matches!(
+            core.library_sign_out().unwrap_err(),
+            CoreError::Server(ref err) if err == "sign_out_refused"
+        ));
+        assert_eq!(
+            core.signed_in_email().unwrap().as_deref(),
+            Some("ada@maple.ca")
+        );
+        assert_eq!(lock(&calls).as_slice(), &["access", "renewed"]);
+    }
+
+    #[test]
+    fn library_sign_out_accepts_an_already_revoked_refresh_token() {
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            sign_out_calls: calls.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let mut session = crate::api::load_session(&core.borrow().db())
+            .unwrap()
+            .unwrap();
+        session.expires_at = OffsetDateTime::now_utc().unix_timestamp() - 1;
+        session.refresh_token = "stale".into();
+        crate::api::save_test_session(&core.borrow().db(), &session).unwrap();
+
+        core.library_sign_out().unwrap();
+
+        assert!(lock(&calls).is_empty());
+        assert_eq!(core.signed_in_email().unwrap(), None);
+    }
+
+    #[test]
+    fn library_sign_out_keeps_the_session_when_revocation_is_uncertain() {
+        let failures = std::sync::Arc::new(Mutex::new(1usize));
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            sign_out_calls: calls.clone(),
+            sign_out_failures: failures,
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+
+        assert!(matches!(
+            core.library_sign_out().unwrap_err(),
+            CoreError::Offline
+        ));
+        assert_eq!(
+            core.signed_in_email().unwrap().as_deref(),
+            Some("ada@maple.ca")
+        );
+
+        core.library_sign_out().unwrap();
+        assert_eq!(core.signed_in_email().unwrap(), None);
+        assert_eq!(lock(&calls).len(), 2);
+    }
+
+    #[test]
+    fn hosted_registration_refuses_an_independently_keyed_device_inventory() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            device_rows: rows.clone(),
+            registration_calls: calls.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+
+        let foreign_id = Uuid::new_v4().hyphenated().to_string();
+        let foreign_key = SecretKey::from_bytes([8; 32]);
+        let label_ad = format!("dutiva library hosted device v1:{foreign_id}");
+        let sealed_label = crate::shelf_seal::seal(
+            &foreign_key,
+            &label_ad,
+            &serde_json::to_vec(&serde_json::json!({
+                "v": 1,
+                "label": "A differently keyed tablet",
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        lock(&rows).push(crate::remote::LibraryDeviceRow {
+            device_id: foreign_id,
+            label_ciphertext: format!("\\x{}", hex(&sealed_label)),
+            registered_at: "2026-12-18T12:00:00+00:00".into(),
+            revoked_at: None,
+        });
+
+        assert_eq!(
+            code(core.library_register_device("This browser").unwrap_err()),
+            "incompatible_devices"
+        );
+        assert!(lock(&calls).is_empty());
+        assert!(core.library_device_registration().unwrap().is_none());
+
+        // Because no wrongly keyed durable registration was written first,
+        // adopting the account library's real recovery key leaves this empty
+        // vault able to activate as a distinct compatible device.
+        let recovery = crate::shelf_key::recovery_code(&SecretKey::from_bytes([8; 32]));
+        core.shelf_adopt_recovery_code(&recovery).unwrap();
+        assert!(core.library_register_device("This browser").is_ok());
+        assert_eq!(lock(&calls).len(), 1);
+    }
+
+    #[test]
+    fn hosted_device_registration_conflict_accepts_authenticated_inventory_evidence() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let raced = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let conflicts = std::sync::Arc::new(Mutex::new(1usize));
+        let fake = AuthFake {
+            device_rows: rows,
+            registration_race_rows: raced.clone(),
+            registration_calls: calls.clone(),
+            registration_conflicts: conflicts.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        assert!(matches!(
+            core.library_register_device("Ada’s hosted laptop"),
+            Err(CoreError::Rejected(failure_code)) if failure_code == "device_conflict"
+        ));
+        let device = core
+            .borrow()
+            .db()
+            .meta_get(HOSTED_DEVICE_ID)
+            .unwrap()
+            .unwrap();
+        let cipher = core
+            .borrow()
+            .db()
+            .meta_get(HOSTED_DEVICE_CIPHER)
+            .unwrap()
+            .unwrap();
+        // A rename or same-key registration can land between the pre-write
+        // inventory proof and the byte-for-byte retry. The retry then
+        // conflicts, but the authenticated row itself proves registration.
+        lock(&raced).push(crate::remote::LibraryDeviceRow {
+            device_id: device.clone(),
+            label_ciphertext: format!("\\x{}", hex(&unbase64(&cipher).unwrap())),
+            registered_at: "2026-12-18T12:00:00+00:00".into(),
+            revoked_at: None,
+        });
+        *lock(&conflicts) = 1;
+
+        assert_eq!(
+            core.library_register_device("Ada’s hosted laptop").unwrap(),
+            device
+        );
+        assert_eq!(lock(&calls).len(), 2);
+        assert!(
+            core.library_device_registration()
+                .unwrap()
+                .unwrap()
+                .registered
+        );
+    }
+
+    #[test]
+    fn hosted_registration_rechecks_device_keys_after_a_racing_registration() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let raced = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            device_rows: rows,
+            registration_race_rows: raced.clone(),
+            registration_calls: calls.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+
+        let foreign_id = Uuid::new_v4().hyphenated().to_string();
+        let foreign_key = SecretKey::from_bytes([8; 32]);
+        let label_ad = format!("dutiva library hosted device v1:{foreign_id}");
+        let sealed_label = crate::shelf_seal::seal(
+            &foreign_key,
+            &label_ad,
+            &serde_json::to_vec(&serde_json::json!({
+                "v": 1,
+                "label": "A racing differently keyed tablet",
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        lock(&raced).push(crate::remote::LibraryDeviceRow {
+            device_id: foreign_id,
+            label_ciphertext: format!("\\x{}", hex(&sealed_label)),
+            registered_at: "2026-12-18T12:00:00+00:00".into(),
+            revoked_at: None,
+        });
+
+        assert_eq!(
+            code(core.library_register_device("This browser").unwrap_err()),
+            "incompatible_devices"
+        );
+        let registration = core.library_device_registration().unwrap().unwrap();
+        assert!(!registration.registered);
+        assert_eq!(lock(&calls).len(), 1);
+
+        // The owed exact retry must not continue into an inventory this key
+        // cannot read; it fails before another network registration call.
+        assert_eq!(
+            code(core.library_register_device("This browser").unwrap_err()),
+            "incompatible_devices"
+        );
+        assert_eq!(lock(&calls).len(), 1);
+    }
+
+    #[test]
+    fn hosted_devices_open_only_authenticated_ciphertext_labels() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            device_rows: rows.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+
+        let id = Uuid::new_v4().hyphenated().to_string();
+        let key = SecretKey::from_bytes(LIB);
+        let ad = format!("dutiva library hosted device v1:{id}");
+        let sealed = crate::shelf_seal::seal(
+            &key,
+            &ad,
+            &serde_json::to_vec(&serde_json::json!({
+                "v": 1,
+                "label": "Ada’s hosted laptop",
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        lock(&rows).push(crate::remote::LibraryDeviceRow {
+            device_id: id.clone(),
+            label_ciphertext: format!("\\x{}", hex(&sealed)),
+            registered_at: "2026-12-17T12:00:00+00:00".into(),
+            revoked_at: None,
+        });
+        let devices = core.library_devices().unwrap();
+        assert_eq!(
+            devices,
+            vec![LibraryDevice {
+                id: id.clone(),
+                label: "Ada’s hosted laptop".into(),
+                registered_at: "2026-12-17T12:00:00+00:00".into(),
+                revoked: false,
+            }]
+        );
+
+        lock(&rows)[0].label_ciphertext = format!("\\x{}00", hex(&sealed));
+        assert_eq!(code(core.library_devices().unwrap_err()), "unreadable");
     }
 
     /// A zip with stored entries, in the order given.
@@ -3757,6 +10205,126 @@ mod tests {
     }
 
     #[test]
+    fn hosted_sign_in_alone_does_not_block_key_adoption() {
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &[7; 32],
+            Box::new(AuthFake::default()),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let recovery = crate::shelf_key::recovery_code(&SecretKey::from_bytes([8; 32]));
+
+        core.shelf_adopt_recovery_code(&recovery).unwrap();
+
+        assert_eq!(core.shelf_recovery_code().unwrap(), recovery);
+        assert_eq!(
+            core.signed_in_email().unwrap().as_deref(),
+            Some("ada@maple.ca")
+        );
+    }
+
+    #[test]
+    fn hosted_registration_refuses_to_race_key_adoption() {
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &[7; 32],
+            Box::new(AuthFake::default()),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let _key_lifecycle = lock(&core.core.shelf.key_lifecycle);
+
+        assert_eq!(
+            code(
+                core.library_register_device("Ada’s hosted laptop")
+                    .unwrap_err()
+            ),
+            "busy"
+        );
+    }
+
+    #[test]
+    fn hosted_device_registration_counts_as_library_content_for_adoption() {
+        let (core, _hosted) = hosted_sync_core();
+        let recovery = crate::shelf_key::recovery_code(&SecretKey::from_bytes([8; 32]));
+
+        assert_eq!(
+            code(core.shelf_adopt_recovery_code(&recovery).unwrap_err()),
+            "not_empty"
+        );
+    }
+
+    #[test]
+    fn hosted_sync_cursor_counts_as_library_content_for_adoption() {
+        let target =
+            LibraryCore::with_store(Store::open_in_memory(&[1; 32]).unwrap(), &[7; 32]).unwrap();
+        target
+            .core
+            .db()
+            .conn
+            .execute("UPDATE shelf_hosted_cursor SET cursor = 1", [])
+            .unwrap();
+        let recovery = crate::shelf_key::recovery_code(&SecretKey::from_bytes([8; 32]));
+
+        assert_eq!(
+            code(target.shelf_adopt_recovery_code(&recovery).unwrap_err()),
+            "not_empty"
+        );
+    }
+
+    #[test]
+    fn hosted_collection_sync_state_counts_as_library_content_for_adoption() {
+        let source = library();
+        let recovery = source.shelf_recovery_code().unwrap();
+        let target =
+            LibraryCore::with_store(Store::open_in_memory(&[1; 32]).unwrap(), &[7; 32]).unwrap();
+        let coll = target.shelf_save_collection(None, "Letters").unwrap();
+        target.shelf_delete_collection(&coll.id).unwrap();
+        assert_eq!(
+            code(target.shelf_adopt_recovery_code(&recovery).unwrap_err()),
+            "not_empty"
+        );
+    }
+
+    #[test]
+    fn hosted_item_and_upload_evidence_count_as_library_content_for_adoption() {
+        let source = library();
+        let recovery = source.shelf_recovery_code().unwrap();
+        let target =
+            LibraryCore::with_store(Store::open_in_memory(&[1; 32]).unwrap(), &[7; 32]).unwrap();
+        target
+            .core
+            .db()
+            .conn
+            .execute(
+                "INSERT INTO shelf_hosted_items (id, dirty, deleted, local_stamp)                 VALUES ('00000000-0000-4000-8000-000000000099', 1, 2, '2026-12-01T00:00:00Z')",
+                [],
+            )
+            .unwrap();
+        assert_eq!(
+            code(target.shelf_adopt_recovery_code(&recovery).unwrap_err()),
+            "not_empty"
+        );
+
+        let target =
+            LibraryCore::with_store(Store::open_in_memory(&[1; 32]).unwrap(), &[7; 32]).unwrap();
+        target
+            .core
+            .db()
+            .conn
+            .execute(
+                "INSERT INTO shelf_hosted_uploads                 (item_id, operation_id, expected_chunks, total_sealed_bytes)                 VALUES ('00000000-0000-4000-8000-000000000099',                 '00000000-0000-4000-8000-000000000001', 1, 43)",
+                [],
+            )
+            .unwrap();
+        assert_eq!(
+            code(target.shelf_adopt_recovery_code(&recovery).unwrap_err()),
+            "not_empty"
+        );
+    }
+
+    #[test]
     fn transfer_never_replaces_a_library_that_holds_anything() {
         let source = library();
         let target =
@@ -4260,6 +10828,7 @@ mod tests {
         let s = core.shelf_settings().unwrap();
         assert!(!s.png_pixels);
         assert_eq!(s.can_transform, cfg!(feature = "shelf_jxl"));
+        assert!(!s.large_uploads_on_metered);
         assert!(core.shelf_set_png_pixels(true).unwrap().png_pixels);
         assert!(core.shelf_settings().unwrap().png_pixels);
         assert!(!core.shelf_set_png_pixels(false).unwrap().png_pixels);

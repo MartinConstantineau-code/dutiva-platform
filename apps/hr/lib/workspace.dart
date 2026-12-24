@@ -214,6 +214,19 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     unawaited(sync());
   }
 
+  /// Resolves one sync conflict through the core, rereads the workspace at
+  /// once for screens that use its cache, then sends a reapplied change.
+  Future<void> resolveConflict(String kind, String id, {required bool useServer}) async {
+    if (useServer) {
+      await core.useServerRow(kind, id);
+    } else {
+      await core.keepLocalRow(kind, id);
+    }
+    await _readLocal();
+    notifyListeners();
+    unawaited(sync());
+  }
+
   /// People still employed: the headcount templates apply to.
   int get headcount => people.where((p) => p.status != 'terminated').length;
 
@@ -336,9 +349,15 @@ class Workspace extends ChangeNotifier implements AssistantHost {
 
   /// Deletes the member's account online, then wipes this device. Throws
   /// the core's [Failure] (`last_owner` while one open organization has no
-  /// other active owner).
+  /// other active owner); post-commit `delete_incomplete` wipes too because
+  /// the account is already closed.
   Future<void> deleteAccount() async {
-    await core.deleteAccount();
+    try {
+      await core.deleteAccount();
+    } on Failure catch (f) {
+      if (f.code == 'delete_incomplete') _signedOut();
+      rethrow;
+    }
     _signedOut();
   }
 
@@ -458,6 +477,7 @@ Msg ruleMessage(Failure f) {
     'not_allowed' => HrAccess.ruleNotAllowed,
     'too_long' => HrAccess.ruleTooLong,
     'bad_manager' => HrAccess.ruleBadManager,
+    'not_conflicted' => HrAccess.conflictResolved,
     'application_withdrawn' => HrHiring.withdrawnNote,
     'bad_status' => HrHiring.badStatus,
     _ => HrAccess.ruleGeneric,

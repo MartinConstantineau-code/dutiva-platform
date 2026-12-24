@@ -39,17 +39,14 @@
 
 use std::sync::Arc;
 
-use chacha20poly1305::KeyInit;
-use chacha20poly1305::aead::{Aead, Payload};
-use chacha20poly1305::{Key, XChaCha20Poly1305, XNonce};
 use rusqlite::params;
-use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
 
 use crate::error::{CoreError, Result};
 use crate::shelf::lock;
 use crate::shelf_crypt::SecretKey;
+use crate::shelf_record::{CollRecord, ItemRecord, record_json, record_opened};
 use crate::shelf_s3::{HttpS3, S3};
 
 /// Meta keys for the person's own storage: the secret stays in the
@@ -67,57 +64,6 @@ pub use dutiva_types::shelf_own::{OwnSite, OwnSync};
 
 /// A chunk file the app hands [`LibraryCore::shelf_own_put`] to send.
 pub(crate) const OWN_CHUNK_DIR: &str = "chunks";
-
-/// The sealed item record: `v` pins the shape.
-#[derive(Serialize, Deserialize)]
-struct ItemRecord {
-    v: u8,
-    id: String,
-    kind: String,
-    mime: String,
-    playable: bool,
-    title: String,
-    file_name: String,
-    size: u64,
-    format: u8,
-    transform: i64,
-    header: String,
-    wrapped_key: String,
-    manifest: Option<String>,
-    thumbnail: Option<String>,
-    tags: String,
-    notes: String,
-    author: Option<String>,
-    pages: Option<u32>,
-    locator: Option<String>,
-    fraction: Option<f64>,
-    left_at: Option<String>,
-    added_at: String,
-    updated_at: String,
-    deleted_at: Option<String>,
-    /// `shelf_text`: title, meta (author) and body.
-    text_title: String,
-    text_meta: String,
-    text_body: String,
-    /// `(chunk id hex, sealed len)` in manifest order (version 1).
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    chunks: Vec<(String, u32)>,
-    /// Sealed lengths in manifest order (version 2): the manifest already
-    /// carries the ids, so carrying them again doubled a large film's record.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    chunk_lens: Vec<u32>,
-    /// Collection ids this item is in.
-    colls: Vec<String>,
-}
-
-#[derive(Serialize, Deserialize)]
-struct CollRecord {
-    v: u8,
-    id: String,
-    name: String,
-    created_at: String,
-    updated_at: String,
-}
 
 impl crate::shelf::LibraryCoreRef<'_> {
     pub(crate) fn shelf_own(&self) -> Result<Option<OwnSite>> {
@@ -520,113 +466,8 @@ impl crate::shelf::LibraryCoreRef<'_> {
         Ok(true)
     }
 
-    #[allow(clippy::too_many_lines)] // the record is one field list in storage order
     fn own_item_record(&self, id: &str) -> Result<ItemRecord> {
-        // Manifest first: `db` is a mutex and `manifest` locks it too.
-        let chunk_ids: Vec<crate::shelf::ChunkId> = self
-            .manifest(id)
-            .ok()
-            .map_or_default(|m| m.chunks.iter().map(|c| c.0).collect());
-        let db = self.db();
-        let r = db
-            .conn
-            .query_row(
-                "SELECT kind, mime, playable, title, file_name, size, format, transform, header, \
-             wrapped_key, manifest, thumbnail, tags, notes, author, pages, locator, fraction, \
-             left_at, added_at, updated_at, deleted_at FROM shelf_items WHERE id = ?1",
-                [id],
-                |r| {
-                    Ok((
-                        r.get::<_, String>(0)?,
-                        r.get::<_, String>(1)?,
-                        r.get::<_, i64>(2)?,
-                        r.get::<_, String>(3)?,
-                        r.get::<_, String>(4)?,
-                        r.get::<_, i64>(5)?,
-                        r.get::<_, i64>(6)?,
-                        r.get::<_, i64>(7)?,
-                        r.get::<_, Vec<u8>>(8)?,
-                        r.get::<_, Vec<u8>>(9)?,
-                        r.get::<_, Option<Vec<u8>>>(10)?,
-                        r.get::<_, Option<Vec<u8>>>(11)?,
-                        r.get::<_, String>(12)?,
-                        r.get::<_, String>(13)?,
-                        r.get::<_, Option<String>>(14)?,
-                        r.get::<_, Option<i64>>(15)?,
-                        r.get::<_, Option<String>>(16)?,
-                        r.get::<_, Option<f64>>(17)?,
-                        r.get::<_, Option<String>>(18)?,
-                        r.get::<_, String>(19)?,
-                        r.get::<_, String>(20)?,
-                        r.get::<_, Option<String>>(21)?,
-                    ))
-                },
-            )
-            .map_err(|_| invalid("not_found"))?;
-        let (title, meta, body): (String, String, String) = db
-            .conn
-            .query_row(
-                "SELECT title, meta, body FROM shelf_text WHERE item_id = ?1",
-                [id],
-                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
-            )
-            .unwrap_or_default();
-        let colls: Vec<String> = {
-            let mut stmt = db
-                .conn
-                .prepare("SELECT collection_id FROM shelf_members WHERE item_id = ?1")?;
-            stmt.query_map([id], |r| r.get(0))?
-                .collect::<rusqlite::Result<_>>()?
-        };
-        // The record carries each chunk's sealed length, not the plaintext
-        // length its manifest carries; a pulled device otherwise counts and
-        // recompacts by the wrong size.
-        let chunk_lens: Vec<u32> = chunk_ids
-            .iter()
-            .map(|id| {
-                let len = db
-                    .conn
-                    .query_row(
-                        "SELECT sealed_len FROM shelf_chunks WHERE id = ?1",
-                        params![&id[..]],
-                        |r| r.get::<_, i64>(0),
-                    )
-                    .unwrap_or_default();
-                u32::try_from(len).unwrap_or_default()
-            })
-            .collect();
-        Ok(ItemRecord {
-            v: 2,
-            id: id.to_owned(),
-            kind: r.0,
-            mime: r.1,
-            playable: r.2 != 0,
-            title: r.3,
-            file_name: r.4,
-            size: u64::try_from(r.5).unwrap_or(0),
-            format: u8::try_from(r.6).unwrap_or(1),
-            transform: r.7,
-            header: crate::shelf::hex(&r.8),
-            wrapped_key: crate::shelf::hex(&r.9),
-            manifest: r.10.as_deref().map(crate::shelf::hex),
-            thumbnail: r.11.as_deref().map(crate::shelf::hex),
-            tags: r.12,
-            notes: r.13,
-            author: r.14,
-            pages: r.15.and_then(|p| u32::try_from(p).ok()),
-            locator: r.16,
-            fraction: r.17,
-            left_at: r.18,
-            added_at: r.19,
-            updated_at: r.20,
-            deleted_at: r.21,
-            text_title: title,
-            text_meta: meta,
-            text_body: body,
-            chunks: Vec::new(),
-            chunk_lens,
-            colls,
-        })
+        self.item_record(id)
     }
 
     fn own_push_colls(&self, s3: &dyn S3) -> Result<u32> {
@@ -900,81 +741,10 @@ impl crate::shelf::LibraryCoreRef<'_> {
     }
 
     fn own_apply_item(&self, rec: &ItemRecord) -> Result<()> {
-        if !(1..=2).contains(&rec.v) {
-            return Err(invalid("unreadable"));
-        }
-        // Version 2 records name each chunk once, in the sealed manifest;
-        // the list alongside it is only the sealed lengths in the same order.
-        // Read them before taking the database guard (`Manifest::open` is
-        // pure cryptography, while `self.manifest` would need the guard).
-        let chunks: Vec<(Vec<u8>, u32)> = if rec.v == 1 {
-            rec.chunks
-                .iter()
-                .filter_map(|(id, len)| crate::shelf::unhex(id).map(|id| (id, *len)))
-                .collect()
-        } else {
-            let sealed = rec
-                .manifest
-                .as_deref()
-                .and_then(crate::shelf::unhex)
-                .ok_or_else(|| invalid("unreadable"))?;
-            let wrapped = crate::shelf::unhex(&rec.wrapped_key).unwrap_or_default();
-            let item = uuid::Uuid::parse_str(&rec.id).map_err(|_| invalid("unreadable"))?;
-            let file_key = self.file_key(&rec.id, &wrapped)?;
-            let manifest = crate::shelf_pack::Manifest::open(&sealed, &file_key, &item)
-                .map_err(|_| invalid("unreadable"))?;
-            if manifest.chunks.len() != rec.chunk_lens.len() {
-                return Err(invalid("unreadable"));
-            }
-            manifest
-                .chunks
-                .iter()
-                .zip(&rec.chunk_lens)
-                .map(|((id, _), len)| (id.to_vec(), *len))
-                .collect()
-        };
+        let chunks = self.item_record_chunks(rec)?;
         let db = self.db();
         let tx = db.conn.unchecked_transaction()?;
-        tx.execute("DELETE FROM shelf_text WHERE item_id = ?1", [&rec.id])?;
-        tx.execute("DELETE FROM shelf_members WHERE item_id = ?1", [&rec.id])?;
-        tx.execute(
-            "INSERT OR REPLACE INTO shelf_items (id, kind, mime, playable, title, file_name, \
-             size, place, header, wrapped_key, tags, notes, author, pages, thumbnail, locator, \
-             fraction, left_at, added_at, updated_at, deleted_at, format, manifest, transform) \
-             VALUES (?1,?2,?3,?4,?5,?6,?7,'own',?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19,?20,?21,?22,?23)",
-            params![
-                rec.id, rec.kind, rec.mime, i64::from(rec.playable), rec.title, rec.file_name,
-                i64::try_from(rec.size).unwrap_or(i64::MAX),
-                crate::shelf::unhex(&rec.header).unwrap_or_default(),
-                crate::shelf::unhex(&rec.wrapped_key).unwrap_or_default(),
-                rec.tags, rec.notes, rec.author, rec.pages.map(i64::from),
-                rec.thumbnail.as_deref().and_then(crate::shelf::unhex),
-                rec.locator, rec.fraction, rec.left_at, rec.added_at, rec.updated_at,
-                rec.deleted_at, i64::from(rec.format),
-                rec.manifest.as_deref().and_then(crate::shelf::unhex), rec.transform,
-            ],
-        )?;
-        tx.execute(
-            "INSERT INTO shelf_text (item_id, title, meta, body) VALUES (?1, ?2, ?3, ?4)",
-            params![rec.id, rec.text_title, rec.text_meta, rec.text_body],
-        )?;
-        for coll in &rec.colls {
-            // A collection deleted newer than this record stays deleted;
-            // its id is not a reason to reject the whole item.
-            tx.execute(
-                "INSERT OR IGNORE INTO shelf_members (collection_id, item_id) \
-                 SELECT ?1, ?2 WHERE EXISTS \
-                 (SELECT 1 FROM shelf_collections WHERE id = ?1)",
-                params![coll, rec.id],
-            )?;
-        }
-        for (id, len) in chunks {
-            tx.execute(
-                "INSERT INTO shelf_chunks (id, sealed_len, remote) VALUES (?1, ?2, 1) \
-                 ON CONFLICT (id) DO UPDATE SET remote = 1, sealed_len = ?2",
-                params![id, i64::from(len)],
-            )?;
-        }
+        crate::shelf_record::write_item_record(&tx, rec, "own", &chunks)?;
         tx.commit()?;
         lock(&self.shelf_state().manifests).remove(&rec.id);
         Ok(())
@@ -1308,82 +1078,18 @@ pub(crate) fn queue_forget(conn: &rusqlite::Connection, id: &str, chunks: &str) 
 /// action causally after the state they acted on; it does not borrow time
 /// past any genuinely later edit.
 pub(crate) fn forget_at(conn: &rusqlite::Connection, id: &str) -> String {
-    let (table, bare) = id
-        .strip_prefix("coll:")
-        .map_or(("shelf_items", id), |bare| ("shelf_collections", bare));
-    let previous: Option<String> = conn
-        .query_row(
-            &format!("SELECT updated_at FROM {table} WHERE id = ?1"),
-            [bare],
-            |r| r.get(0),
-        )
-        .ok();
-    let now = OffsetDateTime::now_utc();
-    let at = previous
-        .and_then(|p| OffsetDateTime::parse(&p, &Rfc3339).ok())
-        .map_or(now, |p| {
-            std::cmp::max(now, p + time::Duration::nanoseconds(1))
-        });
-    at.format(&Rfc3339).unwrap_or_default()
-}
-
-/// A record's plaintext before sealing. JSON is compressible, and the
-/// hex inside it carries only half its entropy in a byte, so a large
-/// film's manifest would otherwise cross the member-endpoint response
-/// ceiling. `1` marks zstd; an uncompressed record still starts with `{`.
-fn record_json<T: Serialize>(record: &T) -> Result<Vec<u8>> {
-    let json = serde_json::to_vec(record)?;
-    let compressed = zstd::bulk::compress(&json, 3).map_err(|_| CoreError::Store("zstd".into()))?;
-    if compressed.len() + 1 < json.len() {
-        Ok([&[1], compressed.as_slice()].concat())
-    } else {
-        Ok(json)
-    }
-}
-
-/// `record_json`'s inverse. The authenticated encryption has already
-/// proven this came from a key holder before anything decompresses.
-fn record_opened(plain: &[u8]) -> Result<Vec<u8>> {
-    if plain.first() == Some(&1) {
-        // 128 MiB is past a 64 GiB item's manifest encoded as hex. This
-        // is a memory ceiling, not a security boundary: the plaintext was
-        // authenticated before decompression.
-        zstd::bulk::decompress(&plain[1..], 128 * 1024 * 1024).map_err(|_| invalid("unreadable"))
-    } else {
-        Ok(plain.to_vec())
-    }
+    crate::shelf::forget_stamp(conn, id)
 }
 
 /// Seals `plain` under the library key: `nonce (24) ‖ ciphertext`,
 /// XChaCha20-Poly1305 with `ad` bound — the same construction `shelf@2`
 /// uses, for the records `own` keeps.
 fn seal(key: &SecretKey, ad: &str, plain: &[u8]) -> Result<Vec<u8>> {
-    let mut nonce = [0u8; 24];
-    getrandom::fill(&mut nonce).map_err(|_| CoreError::Store("random".into()))?;
-    let ct = XChaCha20Poly1305::new(&Key::from(*key.expose()))
-        .encrypt(
-            &XNonce::from(nonce),
-            Payload {
-                msg: plain,
-                aad: ad.as_bytes(),
-            },
-        )
-        .map_err(|_| invalid("unreadable"))?;
-    Ok([nonce.as_slice(), &ct].concat())
+    crate::shelf_seal::seal(key, ad, plain).ok_or_else(|| CoreError::Store("random".into()))
 }
 
 fn open(key: &SecretKey, ad: &str, sealed: &[u8]) -> Result<Vec<u8>> {
-    let (nonce, ct) = sealed.split_at(24.min(sealed.len()));
-    let nonce: &[u8; 24] = nonce.try_into().map_err(|_| invalid("unreadable"))?;
-    XChaCha20Poly1305::new(&Key::from(*key.expose()))
-        .decrypt(
-            &XNonce::from(*nonce),
-            Payload {
-                msg: ct,
-                aad: ad.as_bytes(),
-            },
-        )
-        .map_err(|_| invalid("unreadable"))
+    crate::shelf_seal::open(key, ad, sealed).ok_or_else(|| invalid("unreadable"))
 }
 
 /// `updated_at` as the sortable, URL-safe stamp a key carries. Seconds

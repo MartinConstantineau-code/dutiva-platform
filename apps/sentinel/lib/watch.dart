@@ -251,7 +251,26 @@ class _Suggestion extends StatelessWidget {
         children: [
           Quiet(context.t(SentinelFindings.suggestionKinds[s.kind] ?? SentinelCommon.none)),
           Text(inLang(context, s.titleEn, s.titleFr)),
-          SyncLine(pending: s.pendingSync, error: s.syncError),
+          SyncLine(
+            pending: s.pendingSync,
+            error: s.syncError,
+            useServerKey: ValueKey('use-server-suggestion-${s.id}'),
+            tryDeviceKey: ValueKey('try-device-suggestion-${s.id}'),
+            onUseServer: () async {
+              await attempt(
+                context,
+                workspace,
+                () => workspace.core.useServerRow('suggestion', s.id),
+              );
+            },
+            onTryDevice: () async {
+              await attempt(
+                context,
+                workspace,
+                () => workspace.core.keepLocalRow('suggestion', s.id),
+              );
+            },
+          ),
           Wrap(
             spacing: Space.sm,
             children: [

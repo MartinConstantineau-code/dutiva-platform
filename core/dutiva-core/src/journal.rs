@@ -22,12 +22,12 @@
 
 use rusqlite::{OptionalExtension, params};
 use serde::Deserialize;
-use time::{Date, OffsetDateTime, Weekday};
+use time::{Date, Duration, OffsetDateTime, Weekday};
 use uuid::Uuid;
 
 use crate::days::JournalEntry;
 use crate::error::{CoreError, Result};
-use crate::store::Store;
+use crate::store::{SQLITE_NEW_UUID, Store};
 use crate::wellness_work::WellnessCoreRef;
 
 pub use dutiva_types::wellness::Letter;
@@ -46,8 +46,17 @@ pub struct JournalPush {
     pub shared_at: Option<String>,
     /// RFC 3339.
     pub created_at: String,
+    /// The member-local calendar day captured when the entry was written.
+    /// Null only for rows written before this contract existed.
+    pub local_day: Option<String>,
     /// RFC 3339.
     pub updated_at: String,
+    /// Durable idempotence identity for this exact revision.
+    pub operation_id: String,
+    /// The authoritative server revision this write is based on. `None`
+    /// means no server base is known: either a genuinely new row or a row
+    /// written before this metadata existed.
+    pub base_revision: Option<i64>,
     /// Deleted: the server drops it.
     pub deleted: bool,
     /// Whether Mira may read it now: the member's choice, and the
@@ -71,8 +80,13 @@ pub struct ServerJournalEntry {
     pub shared_with_mira_at: Option<String>,
     /// RFC 3339.
     pub created_at: String,
+    /// The member-local calendar day captured when the entry was written.
+    #[serde(default)]
+    pub local_day: Option<String>,
     /// RFC 3339.
     pub updated_at: String,
+    /// The server-issued admission revision.
+    pub sync_revision: i64,
 }
 
 /// One row of the server's `portal_mira_letters`, as read.
@@ -122,22 +136,28 @@ pub fn letter_week_key(day: Date) -> String {
 impl Store {
     fn add_entry(&self, body: &str) -> Result<String> {
         let id = Uuid::new_v4().to_string();
+        let operation_id = Uuid::new_v4().to_string();
         let now = stamp(OffsetDateTime::now_utc());
+        let local_day = crate::member_zone::local_day_now();
         self.conn.execute(
-            "INSERT INTO journal_entries (id, body, created_at, updated_at, revision)
-             VALUES (?1, ?2, ?3, ?3, 1)",
-            params![id, body, now],
+            "INSERT INTO journal_entries
+               (id, body, created_at, local_day, updated_at, revision, sync_op_id)
+             VALUES (?1, ?2, ?3, ?4, ?3, 1, ?5)",
+            params![id, body, now, local_day, operation_id],
         )?;
         Ok(id)
     }
 
     fn change_entry(&self, id: &str, set: &str, value: &dyn rusqlite::ToSql) -> Result<()> {
+        let operation_id = Uuid::new_v4().to_string();
         let n = self.conn.execute(
             &format!(
-                "UPDATE journal_entries SET {set}, revision = revision + 1, error = NULL
+                "UPDATE journal_entries SET {set}, revision = revision + 1,
+                   error = CASE WHEN error IN ('sync_conflict', 'key_conflict') THEN error ELSE NULL END,
+                   sync_op_id = CASE WHEN error IN ('sync_conflict', 'key_conflict') THEN sync_op_id ELSE ?3 END
                  WHERE id = ?1 AND deleted = 0"
             ),
-            params![id, value],
+            params![id, value, operation_id],
         )?;
         if n == 0 {
             return Err(CoreError::InvalidCheckin);
@@ -146,10 +166,22 @@ impl Store {
     }
 
     fn queued_entries(&self) -> Result<Vec<Queued<JournalPush>>> {
+        // Rows pulled from the server have no operation identity until the
+        // member changes them. Assign and persist one before the first send;
+        // a lost response then retries the same admission rather than making
+        // a new one.
+        self.conn.execute(
+            &format!(
+                "UPDATE journal_entries SET sync_op_id = {SQLITE_NEW_UUID}
+                 WHERE revision > sent AND error IS NULL AND sync_op_id IS NULL"
+            ),
+            [],
+        )?;
         let may_read = self.journey_allowed("journal")?;
         self.conn
             .prepare(
-                "SELECT revision, id, body, shared_at, created_at, updated_at, deleted, embed
+                "SELECT revision, id, body, shared_at, created_at, local_day, updated_at,
+                        sync_op_id, deleted, embed, server_revision
                  FROM journal_entries WHERE revision > sent AND error IS NULL
                  ORDER BY created_at, id",
             )?
@@ -162,10 +194,13 @@ impl Store {
                         body: r.get(2)?,
                         shared_at: shared_at.clone(),
                         created_at: r.get(4)?,
-                        updated_at: r.get(5)?,
-                        deleted: r.get(6)?,
+                        local_day: r.get(5)?,
+                        updated_at: r.get(6)?,
+                        operation_id: r.get(7)?,
+                        base_revision: r.get(10)?,
+                        deleted: r.get(8)?,
                         mira_may_read: shared_at.is_some() && may_read,
-                        embed: r.get(7)?,
+                        embed: r.get(9)?,
                     },
                 })
             })?
@@ -173,13 +208,27 @@ impl Store {
             .map_err(Into::into)
     }
 
-    fn entry_sent(&self, id: &str, revision: i64, error: Option<&str>) -> Result<()> {
+    fn entry_sent(
+        &self,
+        id: &str,
+        revision: i64,
+        error: Option<&str>,
+        server_revision: Option<i64>,
+    ) -> Result<()> {
         self.conn.execute(
             "UPDATE journal_entries SET sent = max(sent, ?2),
                error = CASE WHEN revision = ?2 THEN ?3 ELSE error END,
-               embed = CASE WHEN revision = ?2 AND ?3 IS NULL THEN 0 ELSE embed END
+               server_revision = CASE WHEN ?4 IS NOT NULL THEN ?4 ELSE server_revision END,
+               embed = CASE WHEN revision = ?2 AND ?3 IS NULL THEN 0 ELSE embed END,
+               server_copy_read = CASE WHEN revision = ?2 AND ?3 IS NULL THEN 0 ELSE server_copy_read END,
+               server_copy_body = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_body END,
+               server_copy_shared_at = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_shared_at END,
+               server_copy_created_at = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_created_at END,
+               server_copy_local_day = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_local_day END,
+               server_copy_updated_at = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_updated_at END,
+               server_copy_revision = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_revision END
              WHERE id = ?1",
-            params![id, revision, error],
+            params![id, revision, error, server_revision],
         )?;
         // A delete the server has: nothing left to keep.
         self.conn.execute(
@@ -199,19 +248,183 @@ impl Store {
                 continue;
             }
             tx.execute(
-                "INSERT INTO journal_entries (id, body, shared_at, created_at, updated_at)
-                 VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT (id) DO NOTHING",
+                "INSERT INTO journal_entries
+                   (id, body, shared_at, created_at, local_day, updated_at, server_revision)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ON CONFLICT (id) DO NOTHING",
                 params![
                     e.id,
                     e.body,
                     e.shared_with_mira_at,
                     e.created_at,
-                    e.updated_at
+                    e.local_day,
+                    e.updated_at,
+                    e.sync_revision
+                ],
+            )?;
+        }
+
+        // A refused compare-write keeps the member's local row as the visible
+        // copy. Keep the authoritative row beside it, device-local only, so an
+        // explicit resolution can either rebase the local words or accept the
+        // server's row without another network read. The read marker matters:
+        // an absent copy is proof of server deletion only after this pull.
+        let conflicted: Vec<String> = tx
+            .prepare(
+                "SELECT id FROM journal_entries
+                 WHERE error IN ('sync_conflict', 'key_conflict')",
+            )?
+            .query_map([], |r| r.get(0))?
+            .collect::<std::result::Result<_, _>>()?;
+        for id in conflicted {
+            let server = entries.iter().find(|row| row.id == id);
+            if let Some(server) = server {
+                tx.execute(
+                    "UPDATE journal_entries SET server_copy_read = 1,
+                       server_copy_body = ?2, server_copy_shared_at = ?3,
+                       server_copy_created_at = ?4, server_copy_local_day = ?5,
+                       server_copy_updated_at = ?6, server_copy_revision = ?7
+                     WHERE id = ?1",
+                    params![
+                        id,
+                        server.body,
+                        server.shared_with_mira_at,
+                        server.created_at,
+                        server.local_day,
+                        server.updated_at,
+                        server.sync_revision
+                    ],
+                )?;
+            } else {
+                tx.execute(
+                    "UPDATE journal_entries SET server_copy_read = 1,
+                       server_copy_body = NULL, server_copy_shared_at = NULL,
+                       server_copy_created_at = NULL, server_copy_local_day = NULL,
+                       server_copy_updated_at = NULL, server_copy_revision = NULL
+                     WHERE id = ?1",
+                    [id],
+                )?;
+            }
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Replaces one conflicted local journal row with the authoritative copy
+    /// last read, or removes it when the server no longer has it. Returns
+    /// false when the row is missing, not conflicted, or no post-refusal pull
+    /// has read the server state.
+    pub(crate) fn journal_use_server_row(&self, id: &str) -> Result<bool> {
+        let tx = self.conn.unchecked_transaction()?;
+        let current = tx
+            .query_row(
+                "SELECT error, server_copy_read, server_copy_body, server_copy_shared_at,
+                        server_copy_created_at, server_copy_local_day, server_copy_updated_at,
+                        server_copy_revision
+                 FROM journal_entries WHERE id = ?1",
+                [id],
+                |r| {
+                    Ok((
+                        r.get::<_, Option<String>>(0)?,
+                        r.get::<_, i64>(1)?,
+                        r.get::<_, Option<String>>(2)?,
+                        r.get::<_, Option<String>>(3)?,
+                        r.get::<_, Option<String>>(4)?,
+                        r.get::<_, Option<String>>(5)?,
+                        r.get::<_, Option<String>>(6)?,
+                        r.get::<_, Option<i64>>(7)?,
+                    ))
+                },
+            )
+            .optional()?;
+        let Some((error, copy_read, body, shared_at, created_at, local_day, updated_at, revision)) =
+            current
+        else {
+            return Ok(false);
+        };
+        if !matches!(error.as_deref(), Some("sync_conflict" | "key_conflict")) || copy_read != 1 {
+            return Ok(false);
+        }
+        if body.is_none() {
+            tx.execute("DELETE FROM journal_entries WHERE id = ?1", [id])?;
+        } else {
+            let (Some(body), Some(created_at), Some(updated_at), Some(revision)) =
+                (body, created_at, updated_at, revision)
+            else {
+                return Ok(false);
+            };
+            tx.execute(
+                "UPDATE journal_entries SET body = ?2, shared_at = ?3, created_at = ?4,
+                   local_day = ?5, updated_at = ?6, deleted = 0, embed = 0,
+                   revision = 0, sent = 0, error = NULL, sync_op_id = NULL,
+                   server_revision = ?7, server_copy_read = 0,
+                   server_copy_body = NULL, server_copy_shared_at = NULL,
+                   server_copy_created_at = NULL, server_copy_local_day = NULL,
+                   server_copy_updated_at = NULL, server_copy_revision = NULL
+                 WHERE id = ?1",
+                params![
+                    id, body, shared_at, created_at, local_day, updated_at, revision
                 ],
             )?;
         }
         tx.commit()?;
-        Ok(())
+        Ok(true)
+    }
+
+    /// Requeues the conflicted local journal mutation as a new deliberate
+    /// mutation on top of the authoritative revision last read. Returns false
+    /// under the same conditions as [`Store::journal_use_server_row`].
+    pub(crate) fn journal_keep_local_row(&self, id: &str) -> Result<bool> {
+        let tx = self.conn.unchecked_transaction()?;
+        let current = tx
+            .query_row(
+                "SELECT error, server_copy_read, server_copy_body, server_copy_revision,
+                        revision, deleted
+                 FROM journal_entries WHERE id = ?1",
+                [id],
+                |r| {
+                    Ok((
+                        r.get::<_, Option<String>>(0)?,
+                        r.get::<_, i64>(1)?,
+                        r.get::<_, Option<String>>(2)?,
+                        r.get::<_, Option<i64>>(3)?,
+                        r.get::<_, i64>(4)?,
+                        r.get::<_, i64>(5)?,
+                    ))
+                },
+            )
+            .optional()?;
+        let Some((error, copy_read, server_body, server_revision, revision, deleted)) = current
+        else {
+            return Ok(false);
+        };
+        if !matches!(error.as_deref(), Some("sync_conflict" | "key_conflict")) || copy_read != 1 {
+            return Ok(false);
+        }
+        if deleted == 1 && server_body.is_none() {
+            // The server already reached the same end state. Keeping this
+            // device's deletion therefore resolves rather than retrying a
+            // delete that can never compare-write again.
+            tx.execute("DELETE FROM journal_entries WHERE id = ?1", [id])?;
+            tx.commit()?;
+            return Ok(true);
+        }
+        tx.execute(
+            "UPDATE journal_entries SET revision = ?2, error = NULL,
+               server_revision = ?3, sync_op_id = ?4,
+               server_copy_read = 0, server_copy_body = NULL,
+               server_copy_shared_at = NULL, server_copy_created_at = NULL,
+               server_copy_local_day = NULL, server_copy_updated_at = NULL,
+               server_copy_revision = NULL
+             WHERE id = ?1",
+            params![
+                id,
+                revision + 1,
+                server_revision,
+                Uuid::new_v4().to_string()
+            ],
+        )?;
+        tx.commit()?;
+        Ok(true)
     }
 
     fn letter(&self, week_key: &str) -> Result<Option<Letter>> {
@@ -309,6 +522,36 @@ impl WellnessCoreRef<'_> {
         self.db().change_entry(id, "deleted = ?2", &true)
     }
 
+    /// Accepts the authoritative journal copy last read for one conflicted
+    /// entry, or the server's deletion of it.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] when the row is missing, not conflicted,
+    /// or the server state has not been read since the refusal.
+    pub(crate) fn journal_use_server_row(&self, id: &str) -> Result<()> {
+        self.journal_product()?;
+        if self.db().journal_use_server_row(id)? {
+            Ok(())
+        } else {
+            Err(CoreError::InvalidCheckin)
+        }
+    }
+
+    /// Reapplies this device's conflicting journal mutation over the server
+    /// revision read with the conflict, as a new operation.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] when the row is missing, not conflicted,
+    /// or the server state has not been read since the refusal.
+    pub(crate) fn journal_keep_local_row(&self, id: &str) -> Result<()> {
+        self.journal_product()?;
+        if self.db().journal_keep_local_row(id)? {
+            Ok(())
+        } else {
+            Err(CoreError::InvalidCheckin)
+        }
+    }
+
     /// This week's Sunday letter: the one kept, or, on a Sunday with
     /// `write`, a new one Mira writes now (in `lang`). `None` when there is
     /// none, and quietly when the server cannot be reached.
@@ -401,10 +644,28 @@ impl WellnessCoreRef<'_> {
         // Bound first: the store's lock is released before each push.
         let entries = self.db().queued_entries()?;
         for q in entries {
-            let sent =
-                self.with_renewal(session, |t| self.remote.push_journal_entry(t, &q.item))?;
-            self.db()
-                .entry_sent(&q.item.id, q.revision, sent.as_deref())?;
+            let sent = match self
+                .remote
+                .push_journal_entry(&session.access_token, &q.item)
+            {
+                Err(CoreError::SignedOut) => {
+                    *session = self.renew(session)?;
+                    self.remote
+                        .push_journal_entry(&session.access_token, &q.item)
+                }
+                other => other,
+            };
+            match sent {
+                Ok(server_revision) => {
+                    self.db()
+                        .entry_sent(&q.item.id, q.revision, None, Some(server_revision))?;
+                }
+                Err(CoreError::Rejected(code)) => {
+                    self.db()
+                        .entry_sent(&q.item.id, q.revision, Some(&code), None)?;
+                }
+                Err(error) => return Err(error),
+            }
         }
         let entries = match self.remote.fetch_journal(&session.access_token) {
             Err(CoreError::SignedOut) => {
@@ -480,8 +741,89 @@ Write Mira's weekly letter: three short paragraphs — what the week held (name 
         Ok(Some(body.to_owned()))
     }
 
+    /// Shared journal rows with each row's effective member-local day. Captured
+    /// days are immutable history; only legacy rows use the explicit calendar
+    /// zone, with the old UTC prefix retained for a malformed/unconvertible
+    /// instant.
+    fn journal_rows_in_member_days(
+        rows: Vec<(Option<String>, String, String)>,
+        from: &str,
+        to: &str,
+        zone: Option<&jiff::tz::TimeZone>,
+    ) -> Vec<(String, String, String)> {
+        let mut out = Vec::new();
+        for (captured, created_at, body) in rows {
+            let day = captured
+                .or_else(|| {
+                    zone.and_then(|zone| crate::member_zone::rfc3339_day_in_zone(&created_at, zone))
+                })
+                .unwrap_or_else(|| {
+                    created_at
+                        .get(..10)
+                        .unwrap_or(created_at.as_str())
+                        .to_owned()
+                });
+            if day.as_str() >= from && day.as_str() <= to {
+                out.push((day, created_at, body));
+            }
+        }
+        out.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+        out
+    }
+
+    /// Shared journal rows in one calendar window. SQL cannot apply the
+    /// zone's historical rules, but the member-local day of a real instant is
+    /// never more than a day away from its UTC date. A two-day widened UTC
+    /// scan keeps the weekly read bounded; exact conversion still decides
+    /// inclusion and ordering.
+    fn shared_journal_rows_in_member_days(
+        conn: &rusqlite::Connection,
+        from: &str,
+        to: &str,
+        zone: Option<&jiff::tz::TimeZone>,
+    ) -> Result<Vec<(String, String, String)>> {
+        let scan_from = shift_day(from, -2)?;
+        let scan_to = shift_day(to, 2)?;
+        let mut stmt = conn.prepare(
+            "SELECT local_day, created_at, body
+             FROM journal_entries
+             WHERE deleted = 0 AND shared_at IS NOT NULL
+               AND (
+                 (local_day IS NOT NULL AND local_day BETWEEN ?1 AND ?2)
+                 OR (local_day IS NULL AND substr(created_at, 1, 10) BETWEEN ?3 AND ?4)
+               )",
+        )?;
+        let rows = stmt.query_map(params![from, to, scan_from, scan_to], |r| {
+            Ok((
+                r.get::<_, Option<String>>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+            ))
+        })?;
+        let mut raw_rows = Vec::new();
+        for row in rows {
+            raw_rows.push(row?);
+        }
+        Ok(Self::journal_rows_in_member_days(raw_rows, from, to, zone))
+    }
+
     /// The week's lines as the letter is told them (see [`Core::letter_ask`]).
     fn week_lines(&self, from: &str, to: &str, fr: bool) -> Result<Vec<String>> {
+        let zone = crate::member_zone::system_zone();
+        self.week_lines_in_zone(from, to, fr, zone.as_ref())
+    }
+
+    /// The week's lines with the device calendar zone explicit in tests.
+    /// Captured journal days are immutable history; only legacy rows without
+    /// one need conversion, and that conversion uses the zone's historical
+    /// rules rather than a UTC prefix or today's fixed offset.
+    fn week_lines_in_zone(
+        &self,
+        from: &str,
+        to: &str,
+        fr: bool,
+        zone: Option<&jiff::tz::TimeZone>,
+    ) -> Result<Vec<String>> {
         let words = |scale: [&'static str; 5], n: i64| {
             usize::try_from(n - 1)
                 .ok()
@@ -550,16 +892,9 @@ Write Mira's weekly letter: three short paragraphs — what the week held (name 
                 }
             }
             if open("journal")? {
-                let mut stmt = db.conn.prepare(
-                    "SELECT substr(created_at, 1, 10), body FROM journal_entries
-                     WHERE deleted = 0 AND shared_at IS NOT NULL
-                       AND substr(created_at, 1, 10) BETWEEN ?1 AND ?2 ORDER BY created_at",
-                )?;
-                let rows = stmt.query_map(params![from, to], |r| {
-                    Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
-                })?;
-                for row in rows {
-                    let (d, body) = row?;
+                let journal_rows =
+                    Self::shared_journal_rows_in_member_days(&db.conn, from, to, zone)?;
+                for (d, _, body) in journal_rows {
                     let body: String = body.chars().take(600).collect();
                     lines.push(if fr {
                         format!("{d} — page du journal : « {body} »")
@@ -579,6 +914,18 @@ fn parse_day(today: &str) -> Result<Date> {
         time::macros::format_description!("[year]-[month]-[day]"),
     )
     .map_err(|_| CoreError::InvalidCheckin)
+}
+
+fn shift_day(day: &str, days: i64) -> Result<String> {
+    let day = parse_day(day)?;
+    let shifted = if days >= 0 {
+        day.checked_add(Duration::days(days))
+    } else {
+        day.checked_sub(Duration::days(-days))
+    };
+    shifted
+        .map(|day| day.to_string())
+        .ok_or(CoreError::InvalidCheckin)
 }
 
 // ── Mira's suggestions (ADR-0034) ────────────────────────────────────
@@ -749,6 +1096,82 @@ mod tests {
         assert!(clean_body(&"x".repeat(MAX_BODY + 1)).is_err());
     }
 
+    use crate::Core;
+
+    fn wellness_core() -> Core {
+        Core::with_store(
+            Store::open_in_memory(&[3; 32]).unwrap(),
+            Box::new(crate::offline::Offline("wellness")),
+        )
+    }
+
+    #[test]
+    fn legacy_journal_week_lines_follow_historical_iana_rules() {
+        let core = wellness_core();
+        let page = core.wellness().add_journal_entry("A summer night").unwrap();
+        core.wellness().share_journal_entry(&page, true).unwrap();
+        {
+            let store = core.db();
+            store
+                .conn
+                .execute(
+                    "UPDATE journal_entries SET created_at = '2026-03-08T04:30:00Z',
+                       local_day = NULL WHERE id = ?1",
+                    [&page],
+                )
+                .unwrap();
+        }
+        let toronto = jiff::tz::TimeZone::get("America/Toronto").unwrap();
+        let lines = core
+            .wellness()
+            .week_lines_in_zone("2026-03-07", "2026-03-13", false, Some(&toronto))
+            .unwrap();
+        assert!(
+            lines
+                .iter()
+                .any(|line| line.starts_with("2026-03-07 — journal page")),
+            "{lines:?}"
+        );
+        assert!(
+            !lines
+                .iter()
+                .any(|line| line.starts_with("2026-03-08 — journal page")),
+            "{lines:?}"
+        );
+    }
+
+    #[test]
+    fn captured_journal_days_stay_immutable_in_week_lines() {
+        let core = wellness_core();
+        let page = core
+            .wellness()
+            .add_journal_entry("A captured night")
+            .unwrap();
+        core.wellness().share_journal_entry(&page, true).unwrap();
+        {
+            let store = core.db();
+            store
+                .conn
+                .execute(
+                    "UPDATE journal_entries SET created_at = '2026-06-01T04:30:00Z',
+                       local_day = '2026-05-30' WHERE id = ?1",
+                    [&page],
+                )
+                .unwrap();
+        }
+        let toronto = jiff::tz::TimeZone::get("America/Toronto").unwrap();
+        let lines = core
+            .wellness()
+            .week_lines_in_zone("2026-05-30", "2026-06-06", false, Some(&toronto))
+            .unwrap();
+        assert!(
+            lines
+                .iter()
+                .any(|line| line.starts_with("2026-05-30 — journal page")),
+            "{lines:?}"
+        );
+    }
+
     #[cfg(all(
         feature = "agent",
         feature = "reminders",
@@ -783,6 +1206,7 @@ mod tests {
                 day_mode: None,
                 pending_sync: false,
                 refused: None,
+                mode_refused: None,
             }
         }
 

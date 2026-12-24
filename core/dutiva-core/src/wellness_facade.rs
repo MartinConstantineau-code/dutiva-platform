@@ -33,7 +33,7 @@ use crate::record::RecordItem;
 use crate::reminders::ReminderPrefs;
 use crate::safety::CrisisSignal;
 use crate::topics::{RankedPost, TopicView};
-use crate::voice::VoiceCaps;
+use crate::voice::{VoiceCaps, VoicePermit};
 
 /// Wellness' owned product core. Thread-safe; hold one for the app's lifetime.
 pub struct WellnessCore {
@@ -419,6 +419,21 @@ delegate! {
         sensory_load: Option<u8>,
         mira_reads: bool,
     ) -> Result<CheckinView>;
+    /// Accepts the authoritative check-in content copy last read after a
+    /// compare-write conflict. Device-local reconciliation only; the
+    /// independent day-mode group is untouched.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] when the day is malformed, missing, not
+    /// conflicted, or the server state has not been read since the refusal.
+    pub fn checkin_use_server_content(&self, day: &str) -> Result<()>;
+    /// Reapplies this device's conflicting check-in content over the server
+    /// revision read with the conflict, as a new operation.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] under the same conditions as
+    /// [`WellnessCore::checkin_use_server_content`].
+    pub fn checkin_keep_local_content(&self, day: &str) -> Result<()>;
     /// The guided-exercise catalogue.
     ///
     /// # Errors
@@ -561,7 +576,9 @@ delegate! {
     /// The online and store errors.
     pub fn following_feed(&self, today: &str) -> Result<Vec<FeedItem>>;
     /// Following's next older page: thirty posts before `before`, still
-    /// in posting order. One tap asks for one page; it never loads itself.
+    /// in posting order. `before` is the oldest visible post's composite
+    /// `published_at|id` cursor; a bare timestamp keeps timestamp-only
+    /// semantics. One tap asks for one page; it never loads itself.
     ///
     /// # Errors
     /// The online and store errors.
@@ -701,7 +718,10 @@ delegate! {
     /// [`CoreError::Store`].
     pub fn set_handle_muted(&self, handle: &str, muted: bool) -> Result<()>;
     /// A room's threads, pinned first then newest, 30 at a time; older ones
-    /// with `before` (a thread's `published_at`).
+    /// with `before` (a thread's composite `published_at|id|pinned` cursor,
+    /// with an empty `published_at` for an unpublished author-visible row;
+    /// legacy two-part or bare timestamp cursors keep their compatibility
+    /// boundaries).
     ///
     /// # Errors
     /// The online errors.
@@ -805,7 +825,8 @@ delegate! {
     /// # Errors
     /// The online errors.
     pub fn notes(&self) -> Result<NotesInbox>;
-    /// A thread's notes, 150 at a time, oldest first; older with `before`.
+    /// A thread's notes, 150 at a time, oldest first; older with `before`
+    /// (`created_at|id` of the oldest visible note, or a legacy bare timestamp).
     ///
     /// # Errors
     /// [`CoreError::InvalidPost`] for a thread that is not there; the
@@ -970,6 +991,18 @@ delegate! {
     /// [`CoreError::InvalidGuide`] unless the line is a live move in s5 and
     /// the sign a live sign in s5.
     pub fn pair_guide_line(&self, id: &str, sign_id: Option<&str>) -> Result<()>;
+    /// Accepts the authoritative guide copy last read after a compare-write conflict.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidGuide`] when the line is missing, not conflicted,
+    /// or no post-refusal pull has read the server state.
+    pub fn guide_use_server_line(&self, id: &str) -> Result<()>;
+    /// Reapplies the conflicted local guide mutation over the authoritative revision last read.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidGuide`] when the line is missing, not conflicted,
+    /// or no post-refusal pull has read the server state.
+    pub fn guide_keep_local_line(&self, id: &str) -> Result<()>;
     /// The glance for the seven days ending `today` (the member's own day).
     ///
     /// # Errors
@@ -978,7 +1011,9 @@ delegate! {
     /// "Your days": the days before `today` that have a check-in, a habit
     /// kept or a journal entry, and today when it has an entry (today's
     /// check-in has its own card above), newest first, at most `count`.
-    /// An entry's day is the member's own: `offset_minutes` east of UTC.
+    /// An entry's captured member-local day is immutable history. Legacy rows
+    /// without one use the device's IANA calendar rules where available;
+    /// `offset_minutes` east of UTC is only the portable fallback.
     ///
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for a malformed day or offset; any
@@ -1011,6 +1046,20 @@ delegate! {
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for an entry that is gone.
     pub fn delete_journal_entry(&self, id: &str) -> Result<()>;
+    /// Accepts the authoritative journal copy last read for one conflicted
+    /// entry, or the server's deletion of it.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] when the row is missing, not conflicted,
+    /// or the server state has not been read since the refusal.
+    pub fn journal_use_server_row(&self, id: &str) -> Result<()>;
+    /// Reapplies this device's conflicting journal mutation over the server
+    /// revision read with the conflict, as a new operation.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] when the row is missing, not conflicted,
+    /// or the server state has not been read since the refusal.
+    pub fn journal_keep_local_row(&self, id: &str) -> Result<()>;
     /// This week's Sunday letter: the one kept, or, on a Sunday with
     /// `write`, a new one Mira writes now (in `lang`). `None` when there is
     /// none, and quietly when the server cannot be reached.
@@ -1046,6 +1095,18 @@ delegate! {
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for an item that is gone.
     pub fn remove_record_item(&self, id: &str) -> Result<()>;
+    /// Accepts the authoritative record row last read after a compare-write conflict.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] when the row is missing, not conflicted,
+    /// or no post-refusal pull has read the server state.
+    pub fn record_use_server_row(&self, id: &str) -> Result<()>;
+    /// Reapplies the visible local record mutation over the authoritative revision last read.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] when the row is missing, not conflicted,
+    /// or no post-refusal pull has read the server state.
+    pub fn record_keep_local_row(&self, id: &str) -> Result<()>;
     /// The name the member gave their account, for the provider notes.
     /// `None` when they gave none.
     ///
@@ -1079,10 +1140,56 @@ delegate! {
     /// say, or another product; `Server` (`voice_not_configured`) when the
     /// service has no voice; the online errors.
     pub fn synthesize(&self, text: &str, lang: &str) -> Result<Vec<u8>>;
+    /// Issues the server-bound one-use permit for a trusted generated-text
+    /// identity. The client supplies no text, voice or safety verdict.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMessage`] for malformed input; `Server`
+    /// (`bad_response`) for a malformed answer; `Rejected` for the server's
+    /// refusal; the online errors.
+    pub fn voice_permit(
+        &self,
+        trusted_text_id: &str,
+        route: &str,
+        lang: &str,
+    ) -> Result<VoicePermit>;
+    /// Generated speech authorized by a one-use permit. The bytes are the
+    /// route's wire format (NDJSON parts or legacy provider audio).
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMessage`] for malformed input or a
+    /// permit/language mismatch; `Rejected` (`voice_permit_refused`) when
+    /// the server refuses the permit; the online errors.
+    pub fn synthesize_with_permit(
+        &self,
+        text: &str,
+        lang: &str,
+        permit: &VoicePermit,
+    ) -> Result<Vec<u8>>;
+    /// Generated speech authorized by a one-use permit, streamed as the
+    /// route's wire bytes. `false` from the chunk callback stops reading and
+    /// returns `false`; `true` means the answer ended whole.
+    ///
+    /// # Errors
+    /// As [`WellnessCore::synthesize_with_permit`].
+    pub fn synthesize_with_permit_stream(
+        &self,
+        text: &str,
+        lang: &str,
+        permit: &VoicePermit,
+        on_chunk: &mut dyn FnMut(&[u8]) -> bool,
+    ) -> Result<bool>;
     pub fn shared_with_mira_count(&self) -> Result<u32>;
     pub fn stop_sharing_everything(&self) -> Result<u32>;
     pub fn journey_privacy(&self) -> Result<JourneyPrivacy>;
     pub fn set_journey_privacy(&self, part: &str, allowed: bool) -> Result<()>;
+    /// The server refusal currently held for one journey-consent part; transport state, not copy.
+    pub fn journey_sync_error(&self, part: &str) -> Result<Option<String>>;
+    /// Accepts the authoritative journey-consent choice last read after a compare-write conflict.
+    /// Device-local reconciliation; its privacy consequences follow the same rules as a switch.
+    pub fn journey_use_server_part(&self, part: &str) -> Result<()>;
+    /// Reapplies the conflicted local journey-consent choice over the authoritative revision last read.
+    pub fn journey_keep_local_part(&self, part: &str) -> Result<()>;
     pub fn cloud_ai_consent(&self) -> Result<bool>;
     pub fn set_cloud_ai_consent(&self, on: bool) -> Result<()>;
     /// Makes what review let through findable by Mira, as the web's desk
@@ -1163,6 +1270,34 @@ delegate! {
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for a habit that is gone.
     pub fn remove_habit(&self, id: &str) -> Result<()>;
+    /// Accepts the authoritative habit copy last read for one conflicted row,
+    /// or the server's removal of it.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] when the row is missing, not conflicted,
+    /// or the server state has not been read since the refusal.
+    pub fn habit_use_server_row(&self, id: &str) -> Result<()>;
+    /// Reapplies this device's conflicting habit mutation over the server
+    /// revision read with the conflict, as a new operation.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] when the row is missing, not conflicted,
+    /// unread since the refusal, or would reopen an archived server habit.
+    pub fn habit_keep_local_row(&self, id: &str) -> Result<()>;
+    /// Accepts the authoritative tick state last read for one conflicted
+    /// habit/day, including an intentionally absent tick.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] when the state is missing, not conflicted,
+    /// or the server state has not been read since the refusal.
+    pub fn habit_tick_use_server(&self, id: &str, day: &str) -> Result<()>;
+    /// Reapplies this device's conflicting tick over the server state revision
+    /// read with the conflict, as a new operation.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] when the state is missing, not conflicted,
+    /// or the server state has not been read since the refusal.
+    pub fn habit_tick_keep_local(&self, id: &str, day: &str) -> Result<()>;
     /// Puts a line in the provider notes, or takes it out (s9, s5, s8).
     ///
     /// # Errors
@@ -1207,6 +1342,21 @@ delegate! {
     /// [`CoreError::InvalidGuide`] for `s6` or an unknown section.
     pub fn set_guide_section_shared(&self, section: &str, shared: bool) -> Result<()>;
     pub fn set_day_mode(&self, day: &str, mode: Option<&str>) -> Result<CheckinView>;
+    /// Accepts the authoritative day mode last read after a compare-write
+    /// conflict, including an authoritative cleared mode. Device-local
+    /// reconciliation only; the independent content group is untouched.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] when the day is malformed, missing, not
+    /// conflicted, or the server state has not been read since the refusal.
+    pub fn checkin_use_server_mode(&self, day: &str) -> Result<()>;
+    /// Reapplies this device's conflicting day mode over the server revision
+    /// read with the conflict, as a new operation.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] under the same conditions as
+    /// [`WellnessCore::checkin_use_server_mode`].
+    pub fn checkin_keep_local_mode(&self, day: &str) -> Result<()>;
     pub fn keep_mira_guide_line(&self, message_id: &str, index: u32, body: &str) -> Result<String>;
     /// Mira's greeting for the member arriving on Today: one short line,
     /// or `None` when she has nothing (the app then shows its own line).
@@ -1257,7 +1407,8 @@ delegate! {
     /// without Mira.
     pub fn mira_thread(&self) -> Result<String>;
     /// A page of the conversation, oldest first: the newest messages, or
-    /// those before `before` (a message's `created_at`).
+    /// those before `before` (`created_at|id` of the oldest visible message,
+    /// or a legacy bare timestamp).
     ///
     /// # Errors
     /// As [`Core::mira_thread`].

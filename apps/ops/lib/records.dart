@@ -51,6 +51,9 @@ class RecordsScreen extends StatelessWidget {
                   ].join(' · '),
                   pending: d.pendingSync,
                   error: d.syncError,
+                  workspace: w,
+                  kind: 'document',
+                  id: d.id,
                   onTap: () => open(context, DocumentForm(workspace: w, document: d)),
                 ),
             ],
@@ -77,6 +80,9 @@ class RecordsScreen extends StatelessWidget {
                   ].join(' · '),
                   pending: k.pendingSync,
                   error: k.syncError,
+                  workspace: w,
+                  kind: 'knowledge',
+                  id: k.id,
                   onTap: () => open(context, KnowledgeForm(workspace: w, entry: k)),
                 ),
             ],
@@ -298,7 +304,34 @@ class _DocumentFormState extends State<DocumentForm> {
                 key: ValueKey('link-${l.id}'),
                 contentPadding: EdgeInsets.zero,
                 title: Text(w.titleOf(l.entityType, l.entityId) ?? ''),
-                subtitle: Text(context.t(OpsTables.names[l.entityType] ?? OpsDocuments.links)),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(context.t(OpsTables.names[l.entityType] ?? OpsDocuments.links)),
+                    SyncLine(
+                      pending: l.pendingSync,
+                      error: l.syncError,
+                      useServerKey: ValueKey('use-server-document-link-${l.id}'),
+                      tryDeviceKey: ValueKey('try-device-document-link-${l.id}'),
+                      onUseServer: () async {
+                        if (await attempt(
+                          context,
+                          () => w.core.useServerRow('document_link', l.id),
+                        )) {
+                          await w.changed();
+                        }
+                      },
+                      onTryDevice: () async {
+                        if (await attempt(
+                          context,
+                          () => w.core.keepLocalRow('document_link', l.id),
+                        )) {
+                          await w.changed();
+                        }
+                      },
+                    ),
+                  ],
+                ),
                 trailing: w.deletesKind('document_link')
                     ? IconButton(
                         key: ValueKey('unlink-${l.id}'),

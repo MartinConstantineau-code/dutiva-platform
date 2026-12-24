@@ -30,7 +30,6 @@
 //! client-generated id. Orders' verdicts remain the server's.
 
 use std::collections::HashMap;
-use std::str::FromStr;
 
 use rusqlite::{Connection, OptionalExtension, params};
 use rust_decimal::{Decimal, RoundingStrategy};
@@ -38,7 +37,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use time::format_description::well_known::Rfc3339;
 use time::macros::format_description;
-use time::{Date, Duration, OffsetDateTime};
+use time::{Date, Duration, OffsetDateTime, UtcOffset};
 use uuid::Uuid;
 
 use crate::api::{load_session, now_rfc3339};
@@ -47,7 +46,7 @@ use crate::error::{CoreError, Result};
 use crate::ledger::InvestCoreRef;
 use crate::money::{parse_cash_amount, to_wire};
 use crate::portfolio::Shocks;
-use crate::row_sync::{RejectedRowWrite, ServerTombstone, server_wins};
+use crate::row_sync::RejectedRowWrite;
 use crate::store::Store;
 
 /// Orders the device reads, newest first (the web reads as many).
@@ -138,6 +137,9 @@ pub struct ServerFill {
     pub quantity: String,
     /// The price per unit.
     pub price: String,
+    /// The execution-time quote currency for `price` and `avg_cost_at_fill`;
+    /// none only on rows written before the server preserved it.
+    pub currency: Option<String>,
     /// What each unit had cost before this fill (a sale's gain counts
     /// against it).
     pub avg_cost_at_fill: Option<String>,
@@ -408,22 +410,14 @@ fn iso(t: OffsetDateTime) -> String {
 }
 
 fn dec(s: &str) -> Option<Decimal> {
-    Decimal::from_str(s.trim()).ok()
+    crate::money::parse_decimal_exact(s.trim())
 }
 
-/// A number the holder typed: positive, a `.` or a lone `,` as the
-/// decimal mark, spaces as thousands separators.
+/// A number the holder typed: positive, through the shared strict
+/// member-decimal conversion. Ambiguous grouping is never guessed.
 fn typed_number(input: &str) -> Option<Decimal> {
-    let s: String = input
-        .chars()
-        .filter(|c| !c.is_whitespace() && *c != '\u{202f}')
-        .collect();
-    let s = if s.contains('.') {
-        s.replace(',', "")
-    } else {
-        s.replace(',', ".")
-    };
-    let v = Decimal::from_str(&s).ok()?;
+    let s = crate::money::normalize_member_number(input, true)?;
+    let v = crate::money::parse_decimal_exact(&s)?;
     (v > Decimal::ZERO && v <= Decimal::from(MAX_NUMBER)).then(|| v.normalize())
 }
 
@@ -491,7 +485,7 @@ fn shocks_of(v: &Value) -> Vec<Shock> {
                 let pct = pct
                     .as_str()
                     .and_then(dec)
-                    .or_else(|| Decimal::from_str(&pct.to_string()).ok())?;
+                    .or_else(|| crate::money::parse_decimal_exact(&pct.to_string()))?;
                 let fx = s.get("kind").and_then(Value::as_str) == Some("fx");
                 Some(Shock {
                     symbol,
@@ -514,9 +508,8 @@ fn checked_shocks(shocks: &[Shock]) -> Result<Shocks> {
         } else {
             checked_symbol(&s.symbol).map_err(|_| CoreError::Rejected("invalid_shock".into()))?
         };
-        let raw = s.pct.trim().trim_end_matches('%').replace(',', ".");
-        let pct = Decimal::from_str(raw.trim())
-            .ok()
+        let raw = s.pct.trim().trim_end_matches('%').trim();
+        let pct = crate::money::parse_member_decimal(raw)
             .filter(|p| p.abs() <= Decimal::from(1000))
             .ok_or_else(|| CoreError::Rejected("invalid_shock".into()))?;
         out.push((symbol, pct, s.fx));
@@ -544,7 +537,7 @@ fn break_of(v: &Value) -> TradeBreak {
     };
     let pct = |k: &str| {
         v.get(k)
-            .and_then(|x| Decimal::from_str(&x.to_string()).ok())
+            .and_then(|x| crate::money::parse_decimal_exact(&x.to_string()))
             .map(signed_pct)
     };
     TradeBreak {
@@ -616,39 +609,78 @@ fn refusal(body: &Value) -> CoreError {
     )
 }
 
+/// One timestamp in the export RPC's contracted UTC RFC 3339 shape. The
+/// shared loose `instant` helper also accepts bare dates for other server
+/// rows; a financial export must not silently turn that malformed shape into
+/// midnight UTC.
+fn export_instant(s: &str) -> Option<OffsetDateTime> {
+    let parsed = OffsetDateTime::parse(s, &Rfc3339).ok()?;
+    (parsed.offset() == UtcOffset::UTC).then_some(parsed)
+}
+
 /// The year's realized gains on sales as the web's CSV
 /// (`PortfolioTools.tsx`, `exportCsv`): sells only, each against what a
-/// unit had cost before it, in the holder's calendar year (`now`'s
-/// offset).
-fn realized_csv(fills: &[ServerFill], now: OffsetDateTime) -> String {
-    let mut rows =
-        vec!["order_id,quantity,price,avg_cost_at_fill,realized_pnl,filled_at".to_string()];
+/// unit had cost before it, in the holder's IANA calendar year.
+fn realized_csv(fills: &[ServerFill], year: i32, zone: &jiff::tz::TimeZone) -> Result<String> {
+    let mut rows = vec![
+        "order_id,quantity,price,avg_cost_at_fill,realized_pnl,filled_at,currency".to_string(),
+    ];
     let mut sells: Vec<&ServerFill> = fills
         .iter()
         .filter(|f| f.side.as_deref() == Some("sell") && f.avg_cost_at_fill.is_some())
-        .filter(|f| {
-            instant(&f.filled_at).is_some_and(|t| t.to_offset(now.offset()).year() == now.year())
-        })
         .collect();
     sells.sort_by(|a, b| a.filled_at.cmp(&b.filled_at).then_with(|| a.id.cmp(&b.id)));
     for f in sells {
-        let avg = f.avg_cost_at_fill.as_deref().unwrap_or_default();
-        let pnl = dec(&f.price)
-            .zip(dec(avg))
-            .zip(dec(&f.quantity))
-            .and_then(|((p, a), q)| p.checked_sub(a)?.checked_mul(q))
-            .map_or_default(money);
-        rows.push(format!(
-            "{},{},{},{},{},{}",
-            f.order_id.as_deref().unwrap_or_default(),
-            f.quantity.trim(),
-            f.price.trim(),
-            avg.trim(),
-            pnl,
-            f.filled_at
-        ));
+        let filled = export_instant(&f.filled_at)
+            .ok_or_else(|| CoreError::Server("bad_realized_fill".into()))?;
+        if crate::member_zone::year_at_unix_nanos(filled.unix_timestamp_nanos(), zone) != Some(year)
+        {
+            continue;
+        }
+        let avg_text = f.avg_cost_at_fill.as_deref().unwrap_or_default();
+        let currency = f
+            .currency
+            .as_deref()
+            .map(str::trim)
+            .filter(|c| !c.is_empty())
+            .ok_or_else(|| CoreError::Server("bad_realized_fill".into()))?;
+        let quantity =
+            dec(&f.quantity).ok_or_else(|| CoreError::Server("bad_realized_fill".into()))?;
+        let price = dec(&f.price).ok_or_else(|| CoreError::Server("bad_realized_fill".into()))?;
+        let avg = dec(avg_text).ok_or_else(|| CoreError::Server("bad_realized_fill".into()))?;
+        if quantity <= Decimal::ZERO || price < Decimal::ZERO || avg < Decimal::ZERO {
+            return Err(CoreError::Server("bad_realized_fill".into()));
+        }
+        let pnl = price
+            .checked_sub(avg)
+            .and_then(|difference| difference.checked_mul(quantity))
+            .map(money)
+            .ok_or_else(|| CoreError::Server("bad_realized_fill".into()))?;
+        rows.push(
+            [
+                f.order_id.as_deref().unwrap_or_default(),
+                f.quantity.trim(),
+                f.price.trim(),
+                avg_text.trim(),
+                &pnl,
+                &f.filled_at,
+                currency,
+            ]
+            .map(csv_field)
+            .join(","),
+        );
     }
-    rows.join("\n")
+    let mut csv = rows.join("\r\n");
+    csv.push_str("\r\n");
+    Ok(csv)
+}
+
+fn csv_field(value: &str) -> String {
+    if value.contains([',', '"', '\r', '\n']) {
+        format!("\"{}\"", value.replace('"', "\"\""))
+    } else {
+        value.to_owned()
+    }
 }
 
 // ── the device's copy ─────────────────────────────────────────────────
@@ -779,8 +811,8 @@ impl Store {
         {
             let mut ins = tx.prepare(
                 "INSERT OR REPLACE INTO order_fills (id, order_id, account_id, asset_class, symbol,
-                   side, quantity, price, avg_cost_at_fill, filled_at)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
+                   side, quantity, price, currency, avg_cost_at_fill, filled_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
             )?;
             for f in s.fills.iter().take(FILLS_KEPT as usize) {
                 ins.execute(params![
@@ -792,6 +824,7 @@ impl Store {
                     f.side,
                     f.quantity,
                     f.price,
+                    f.currency,
                     f.avg_cost_at_fill,
                     f.filled_at
                 ])?;
@@ -919,7 +952,7 @@ impl Store {
     fn fills(&self) -> Result<Vec<ServerFill>> {
         let mut stmt = self.conn.prepare(
             "SELECT id, order_id, account_id, asset_class, symbol, side, quantity, price,
-               avg_cost_at_fill, filled_at FROM order_fills ORDER BY filled_at, id",
+               currency, avg_cost_at_fill, filled_at FROM order_fills ORDER BY filled_at, id",
         )?;
         let rows = stmt
             .query_map([], |r| {
@@ -932,8 +965,9 @@ impl Store {
                     side: r.get(5)?,
                     quantity: r.get(6)?,
                     price: r.get(7)?,
-                    avg_cost_at_fill: r.get(8)?,
-                    filled_at: r.get(9)?,
+                    currency: r.get(8)?,
+                    avg_cost_at_fill: r.get(9)?,
+                    filled_at: r.get(10)?,
                 })
             })?
             .collect::<std::result::Result<Vec<_>, _>>()?;
@@ -1207,23 +1241,6 @@ impl Store {
     }
 }
 
-fn stamp_map(rows: &[Value], key: &str, stamp: &str) -> HashMap<String, String> {
-    rows.iter()
-        .filter_map(|r| {
-            Some((
-                r.get(key)?.as_str()?.to_owned(),
-                r.get(stamp)?.as_str()?.to_owned(),
-            ))
-        })
-        .collect()
-}
-
-fn tombstone_map(rows: &[ServerTombstone]) -> HashMap<String, String> {
-    rows.iter()
-        .map(|t| (t.row_id.clone(), t.deleted_at.clone()))
-        .collect()
-}
-
 fn parsed<T: for<'de> Deserialize<'de>>(v: Value) -> Result<T> {
     serde_json::from_value(v).map_err(|_| CoreError::Server("bad_response".into()))
 }
@@ -1277,10 +1294,10 @@ impl InvestCoreRef<'_> {
         }
     }
 
-    /// Pushes member-owned row writes whose conflicts this layer owns,
-    /// newest stamp winning and the server winning ties. Verdict-producing
-    /// operations never use this path. Returns confirmed pushes; rows the
-    /// server's newer state superseded are cleared but not counted.
+    /// Pushes member-owned row writes to the server's atomic admission RPC.
+    /// The server's admission order is the conflict order; no device clock is
+    /// compared. Verdict-producing operations never use this path. Returns
+    /// confirmed pushes and definitive rejections.
     pub(crate) fn push_row_sync(&self, session: &mut crate::remote::Session) -> Result<(u32, u32)> {
         if self.remote.domain() != "invest" {
             return Ok((0, 0));
@@ -1288,58 +1305,14 @@ impl InvestCoreRef<'_> {
         let ops = self.db().pending_row_ops()?;
         let mut pushed = 0;
         let mut rejected = 0;
-        let mut rows: HashMap<String, HashMap<String, String>> = HashMap::new();
-        let mut tombs: HashMap<String, HashMap<String, String>> = HashMap::new();
         for op in ops {
-            if !rows.contains_key(&op.table) {
-                let fetched = self.row_online(session, |token| {
-                    self.remote.fetch_sync_rows(token, &op.table)
-                })?;
-                rows.insert(op.table.clone(), stamp_map(&fetched, "id", "updated_at"));
-                let fetched_tombs = self.row_online(session, |token| {
-                    self.remote.fetch_sync_tombstones(token, &op.table)
-                })?;
-                tombs.insert(op.table.clone(), tombstone_map(&fetched_tombs));
-            }
-            let row_stamp = rows.get(&op.table).and_then(|m| m.get(&op.row_id)).cloned();
-            let tomb_stamp = tombs
-                .get(&op.table)
-                .and_then(|m| m.get(&op.row_id))
-                .cloned();
-            let server_stamp = [row_stamp, tomb_stamp]
-                .into_iter()
-                .flatten()
-                .reduce(|a, b| if server_wins(&b, &a) { b } else { a })
-                .unwrap_or_default();
-            if !server_stamp.is_empty() && server_wins(&server_stamp, &op.write_at) {
-                self.db().row_op_done(op.seq)?;
-                continue;
-            }
-
+            let body: Value = serde_json::from_str(&op.body)
+                .map_err(|_| CoreError::Server("bad_row_outbox".into()))?;
             self.db().row_op_attempted(op.seq)?;
-            let sent = if op.op == "upsert" {
-                let body: Value = serde_json::from_str(&op.body)
-                    .map_err(|_| CoreError::Server("bad_row_outbox".into()))?;
-                self.row_online(session, |token| {
-                    self.remote.upsert_sync_row(token, &op.table, &body)
-                })
-            } else {
-                let user_id = session.user_id.clone();
-                self.row_online(session, |token| {
-                    self.remote.delete_sync_row(token, &op.table, &op.row_id)
-                })
-                .and_then(|()| {
-                    self.row_online(session, |token| {
-                        self.remote.put_sync_tombstone(
-                            token,
-                            &user_id,
-                            &op.table,
-                            &op.row_id,
-                            &op.write_at,
-                        )
-                    })
-                })
-            };
+            let sent = self.row_online(session, |token| {
+                self.remote
+                    .write_sync_row(token, &op.op_id, &op.table, &op.row_id, &op.op, &body)
+            });
             match sent {
                 Ok(()) => {
                     self.db().row_op_done(op.seq)?;
@@ -1892,8 +1865,7 @@ impl InvestCoreRef<'_> {
             .0
             .iter()
             .map(|(m, p, fx)| {
-                let pct = p.to_string().parse::<f64>().unwrap_or(0.0);
-                json!({ "match": m, "pct": pct, "kind": if *fx { "fx" } else { "price" } })
+                json!({ "match": m, "pct": p.to_string(), "kind": if *fx { "fx" } else { "price" } })
             })
             .collect();
         let id = Uuid::new_v4().to_string();
@@ -1943,11 +1915,13 @@ impl InvestCoreRef<'_> {
     }
 
     /// This year's realized gains on sales as CSV text (the web's
-    /// `realized-pnl-<year>.csv`), in the holder's calendar year: `now`
-    /// with its offset (the device's clock, UTC, when empty).
+    /// `realized-pnl-<year>.csv`), in the holder's IANA calendar year. The
+    /// device's zone supplies the calendar rules; refusing to guess is safer
+    /// than silently exporting the wrong tax year.
     ///
     /// # Errors
-    /// [`CoreError::InvalidMessage`] for a bad time; a store failure.
+    /// [`CoreError::InvalidMessage`] for a bad time or unavailable time zone;
+    /// a store failure.
     pub(crate) fn realized_csv(&self, now: &str) -> Result<String> {
         self.trades_only()?;
         let now = if now.is_empty() {
@@ -1955,7 +1929,36 @@ impl InvestCoreRef<'_> {
         } else {
             OffsetDateTime::parse(now.trim(), &Rfc3339).map_err(|_| CoreError::InvalidMessage)?
         };
-        Ok(realized_csv(&self.db().fills()?, now))
+        let zone = crate::member_zone::system_zone().ok_or(CoreError::InvalidMessage)?;
+        let year = crate::member_zone::year_at_unix_nanos(now.unix_timestamp_nanos(), &zone)
+            .ok_or(CoreError::InvalidMessage)?;
+        // Only the explicitly seeded preview may export local sample rows.
+        #[cfg(feature = "preview")]
+        if self.db().meta_get("invest.preview")?.as_deref() == Some("1") {
+            return realized_csv(&self.db().fills()?, year, &zone);
+        }
+        let (start, end) =
+            crate::member_zone::year_bounds(year, &zone).ok_or(CoreError::InvalidMessage)?;
+        let fills =
+            self.trades_online(|token, _| self.remote.fetch_realized_fills(token, &start, &end))?;
+        for f in &fills {
+            if Uuid::parse_str(&f.id).is_err()
+                || f.order_id
+                    .as_deref()
+                    .is_some_and(|id| Uuid::parse_str(id).is_err())
+                || dec(&f.quantity).is_none()
+                || dec(&f.price).is_none()
+                || f.avg_cost_at_fill.as_deref().and_then(dec).is_none()
+                || f.currency
+                    .as_deref()
+                    .map(str::trim)
+                    .is_none_or(str::is_empty)
+                || export_instant(&f.filled_at).is_none()
+            {
+                return Err(CoreError::Server("bad_realized_fill".into()));
+            }
+        }
+        realized_csv(&fills, year, &zone)
     }
 }
 
@@ -2077,9 +2080,9 @@ impl InvestCoreRef<'_> {
                 let Some(symbol) = m.subject.as_deref() else {
                     continue;
                 };
-                let (Some(share), Ok(limit)) = (
-                    m.now.as_deref().and_then(|n| Decimal::from_str(n).ok()),
-                    Decimal::from_str(&m.limit),
+                let (Some(share), Some(limit)) = (
+                    m.now.as_deref().and_then(dec),
+                    crate::money::parse_decimal_exact(&m.limit),
                 ) else {
                     continue;
                 };
@@ -2090,7 +2093,7 @@ impl InvestCoreRef<'_> {
                     .holdings
                     .iter()
                     .filter(|h| h.symbol == symbol)
-                    .filter_map(|h| Some((h, Decimal::from_str(&h.quantity).ok()?)))
+                    .filter_map(|h| Some((h, dec(&h.quantity)?)))
                     .max_by(|a, b| a.1.cmp(&b.1))
                 else {
                     continue;
@@ -2184,6 +2187,7 @@ impl InvestCoreRef<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::str::FromStr;
     fn order(id: &str, status: &str, created: &str) -> ServerOrder {
         ServerOrder {
             id: id.into(),
@@ -2227,9 +2231,32 @@ mod tests {
             side: Some(side.into()),
             quantity: qty.into(),
             price: price.into(),
+            currency: Some("CAD".into()),
             avg_cost_at_fill: Some(avg.into()),
             filled_at: at.into(),
         }
+    }
+
+    #[test]
+    fn ambiguous_shock_commas_are_never_reinterpreted() {
+        for pct in ["1,234", "1,23,4"] {
+            let result = checked_shocks(&[Shock {
+                symbol: "XEQT".into(),
+                pct: pct.into(),
+                fx: false,
+            }]);
+            assert!(
+                matches!(result, Err(CoreError::Rejected(ref code)) if code == "invalid_shock"),
+                "accepted {pct:?}: {result:?}"
+            );
+        }
+        let valid = checked_shocks(&[Shock {
+            symbol: "XEQT".into(),
+            pct: "-12,5%".into(),
+            fx: false,
+        }])
+        .unwrap();
+        assert_eq!(valid.0[0].1.to_string(), "-12.5");
     }
 
     fn at(s: &str) -> OffsetDateTime {
@@ -2294,6 +2321,14 @@ mod tests {
     }
 
     #[test]
+    fn csv_fields_escape_delimiters_and_quotes() {
+        assert_eq!(csv_field("plain"), "plain");
+        assert_eq!(csv_field("a,b"), "\"a,b\"");
+        assert_eq!(csv_field("a\"b"), "\"a\"\"b\"");
+        assert_eq!(csv_field("a\nb"), "\"a\nb\"");
+    }
+
+    #[test]
     fn the_csv_has_this_years_sales_only_in_the_holders_year() {
         let fills = vec![
             fill("f1", "o1", "sell", "2", "40", "30", "2026-03-01T10:00:00Z"),
@@ -2311,14 +2346,270 @@ mod tests {
             ),
             fill("f4", "o4", "sell", "1", "10", "5", "2025-06-01T10:00:00Z"),
         ];
-        let now = OffsetDateTime::parse("2026-12-31T23:30:00-05:00", &Rfc3339).unwrap();
-        let csv = realized_csv(&fills, now);
+        let zone = jiff::tz::TimeZone::get("America/Toronto").unwrap();
+        let csv = realized_csv(&fills, 2026, &zone).unwrap();
         assert_eq!(
             csv,
-            "order_id,quantity,price,avg_cost_at_fill,realized_pnl,filled_at\n\
-             o1,2,40,30,20.00,2026-03-01T10:00:00Z\n\
-             o3,1,10,12.5,-2.50,2027-01-01T03:00:00Z"
+            "order_id,quantity,price,avg_cost_at_fill,realized_pnl,filled_at,currency\r\n\
+             o1,2,40,30,20.00,2026-03-01T10:00:00Z,CAD\r\n\
+             o3,1,10,12.5,-2.50,2027-01-01T03:00:00Z,CAD\r\n"
         );
+    }
+
+    #[test]
+    fn the_csv_carries_every_fill_across_the_count_matrix() {
+        // Issue #4's count matrix: 0, 1, 500, 1000 and 2001 in-year sales each
+        // render exactly once, in filled_at order, with exact decimal text on
+        // the first and last rows. Buys and out-of-year sales never count.
+        let zone = jiff::tz::TimeZone::get("America/Toronto").unwrap();
+        for count in [0usize, 1, 500, 1000, 2001] {
+            let mut fills: Vec<ServerFill> = (0..count)
+                .map(|i| {
+                    fill(
+                        &format!("f{i:05}"),
+                        &format!("o{i:05}"),
+                        "sell",
+                        "1.50000000",
+                        "10.25",
+                        "9.75",
+                        &format!(
+                            "2026-01-{:02}T{:02}:{:02}:00Z",
+                            2 + i / 1440,
+                            (i / 60) % 24,
+                            i % 60
+                        ),
+                    )
+                })
+                .collect();
+            fills.push(fill(
+                "fb",
+                "ob",
+                "buy",
+                "1",
+                "10",
+                "9",
+                "2026-03-01T10:00:00Z",
+            ));
+            fills.push(fill(
+                "fo",
+                "oo",
+                "sell",
+                "1",
+                "10",
+                "9",
+                "2024-03-01T10:00:00Z",
+            ));
+            let csv = realized_csv(&fills, 2026, &zone).unwrap();
+            let rows: Vec<&str> = csv.trim_end_matches("\r\n").split("\r\n").collect();
+            assert_eq!(
+                rows.len(),
+                count + 1,
+                "count {count}: the header plus every in-year sale"
+            );
+            if count == 0 {
+                continue;
+            }
+            assert_eq!(
+                rows[1], "o00000,1.50000000,10.25,9.75,0.75,2026-01-02T00:00:00Z,CAD",
+                "count {count} first row"
+            );
+            let last = count - 1;
+            assert_eq!(
+                rows[count],
+                format!(
+                    "o{last:05},1.50000000,10.25,9.75,0.75,2026-01-{:02}T{:02}:{:02}:00Z,CAD",
+                    2 + last / 1440,
+                    (last / 60) % 24,
+                    last % 60
+                ),
+                "count {count} last row"
+            );
+        }
+    }
+
+    #[test]
+    fn the_csv_year_boundary_follows_iana_dst_rules() {
+        // Sydney is UTC+11 on New Year's Day but UTC+10 in June. A fixed
+        // current winter offset would put this sale in the wrong tax year.
+        let fills = vec![
+            fill("f1", "o1", "sell", "1", "10", "8", "2025-12-31T13:30:00Z"),
+            fill(
+                "f2",
+                "o2",
+                "sell",
+                "1",
+                "10",
+                "8",
+                "2025-12-31T12:59:59.999999999Z",
+            ),
+        ];
+        let zone = jiff::tz::TimeZone::get("Australia/Sydney").unwrap();
+        let csv = realized_csv(&fills, 2026, &zone).unwrap();
+        assert!(csv.contains("\no1,"), "{csv}");
+        assert!(!csv.contains("\no2,"), "{csv}");
+    }
+
+    #[test]
+    fn the_csv_year_boundary_follows_date_line_zones() {
+        let fills = vec![
+            // Exactly the first local instant of 2026 in Kiritimati (UTC+14).
+            fill("f1", "o1", "sell", "1", "10", "8", "2025-12-31T10:00:00Z"),
+            // One nanosecond before that local midnight is still 2025.
+            fill(
+                "f2",
+                "o2",
+                "sell",
+                "1",
+                "10",
+                "8",
+                "2025-12-31T09:59:59.999999999Z",
+            ),
+            // Exactly the first local instant of 2026 in Pago Pago (UTC-11).
+            fill("f3", "o3", "sell", "1", "10", "8", "2026-01-01T11:00:00Z"),
+            // One nanosecond before that local midnight is still 2025.
+            fill(
+                "f4",
+                "o4",
+                "sell",
+                "1",
+                "10",
+                "8",
+                "2026-01-01T10:59:59.999999999Z",
+            ),
+        ];
+        let kiritimati = jiff::tz::TimeZone::get("Pacific/Kiritimati").unwrap();
+        let csv = realized_csv(&fills, 2026, &kiritimati).unwrap();
+        assert!(csv.contains("\no1,"), "{csv}");
+        assert!(!csv.contains("\no2,"), "{csv}");
+        assert!(csv.contains("\no3,"), "{csv}");
+        assert!(csv.contains("\no4,"), "{csv}");
+
+        let pago_pago = jiff::tz::TimeZone::get("Pacific/Pago_Pago").unwrap();
+        let csv = realized_csv(&fills, 2026, &pago_pago).unwrap();
+        assert!(!csv.contains("\no1,"), "{csv}");
+        assert!(!csv.contains("\no2,"), "{csv}");
+        assert!(csv.contains("\no3,"), "{csv}");
+        assert!(!csv.contains("\no4,"), "{csv}");
+    }
+
+    #[test]
+    fn the_csv_year_end_follows_date_line_zones() {
+        let fills = vec![
+            // The last local nanosecond of 2026 in Kiritimati.
+            fill(
+                "f1",
+                "o1",
+                "sell",
+                "1",
+                "10",
+                "8",
+                "2026-12-31T09:59:59.999999999Z",
+            ),
+            // The first local instant of 2027 there.
+            fill("f2", "o2", "sell", "1", "10", "8", "2026-12-31T10:00:00Z"),
+            // The last local nanosecond of 2026 in Pago Pago.
+            fill(
+                "f3",
+                "o3",
+                "sell",
+                "1",
+                "10",
+                "8",
+                "2027-01-01T10:59:59.999999999Z",
+            ),
+            // The first local instant of 2027 there.
+            fill("f4", "o4", "sell", "1", "10", "8", "2027-01-01T11:00:00Z"),
+        ];
+        let kiritimati = jiff::tz::TimeZone::get("Pacific/Kiritimati").unwrap();
+        let csv = realized_csv(&fills, 2026, &kiritimati).unwrap();
+        assert!(csv.contains("\no1,"), "{csv}");
+        assert!(!csv.contains("\no2,"), "{csv}");
+        assert!(!csv.contains("\no3,"), "{csv}");
+        assert!(!csv.contains("\no4,"), "{csv}");
+
+        let pago_pago = jiff::tz::TimeZone::get("Pacific/Pago_Pago").unwrap();
+        let csv = realized_csv(&fills, 2026, &pago_pago).unwrap();
+        assert!(csv.contains("\no1,"), "{csv}");
+        assert!(csv.contains("\no2,"), "{csv}");
+        assert!(csv.contains("\no3,"), "{csv}");
+        assert!(!csv.contains("\no4,"), "{csv}");
+    }
+
+    #[test]
+    fn an_unrepresentable_export_gain_is_not_a_blank_cell() {
+        let fills = vec![fill(
+            "f1",
+            "o1",
+            "sell",
+            "79228162514264337593543950335",
+            "3",
+            "1",
+            "2026-03-01T10:00:00Z",
+        )];
+        let zone = jiff::tz::TimeZone::get("America/Toronto").unwrap();
+        let error = realized_csv(&fills, 2026, &zone).unwrap_err();
+        assert!(matches!(
+            error,
+            CoreError::Server(ref code) if code == "bad_realized_fill"
+        ));
+    }
+
+    #[test]
+    fn an_exactly_representable_maximum_export_gain_still_exports() {
+        let fills = vec![fill(
+            "f1",
+            "o1",
+            "sell",
+            "79228162514264337593543950335",
+            "2",
+            "1",
+            "2026-03-01T10:00:00Z",
+        )];
+        let zone = jiff::tz::TimeZone::get("America/Toronto").unwrap();
+        let csv = realized_csv(&fills, 2026, &zone).unwrap();
+        assert!(csv.contains("\no1,"), "{csv}");
+        assert!(!csv.contains(",,"), "{csv}");
+    }
+
+    #[test]
+    fn a_bare_or_non_utc_export_date_is_not_accepted_as_a_timestamp() {
+        for at in ["2026-03-01", "2026-03-01T10:00:00+01:00"] {
+            let fills = vec![fill("f1", "o1", "sell", "1", "3", "1", at)];
+            let zone = jiff::tz::TimeZone::get("America/Toronto").unwrap();
+            let error = realized_csv(&fills, 2026, &zone).unwrap_err();
+            assert!(
+                matches!(
+                    error,
+                    CoreError::Server(ref code) if code == "bad_realized_fill"
+                ),
+                "accepted {at:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn negative_or_zero_export_quantities_and_negative_amounts_are_refused() {
+        for (quantity, price, avg) in [
+            ("0", "3", "1"),
+            ("-1", "3", "1"),
+            ("1", "-3", "1"),
+            ("1", "3", "-1"),
+        ] {
+            let fills = vec![fill(
+                "f1",
+                "o1",
+                "sell",
+                quantity,
+                price,
+                avg,
+                "2026-03-01T10:00:00Z",
+            )];
+            let zone = jiff::tz::TimeZone::get("America/Toronto").unwrap();
+            assert!(
+                realized_csv(&fills, 2026, &zone).is_err(),
+                "accepted quantity={quantity} price={price} avg={avg}"
+            );
+        }
     }
 
     #[test]
@@ -2372,6 +2663,13 @@ mod tests {
         // The ceiling is allowed, one cent past it is not.
         assert!(typed_number("1000000000000").is_some());
         assert_eq!(typed_number("1000000000000.01"), None);
+        assert_eq!(typed_number("0.12345678901234567890123456789"), None);
+        assert_eq!(typed_number("0.12345678901234567890123456780"), None);
+        assert_eq!(
+            typed_number("0.1234567890123456789012345678").map(|v| v.to_string()),
+            Some("0.1234567890123456789012345678".into())
+        );
+        assert_eq!(dec("150.123456789012345678901234567"), None);
         assert_eq!(typed_number(""), None);
         assert_eq!(typed_number("abc"), None);
         assert!(matches!(
@@ -2394,6 +2692,17 @@ mod tests {
         assert_eq!(
             typed_number("1,234.50").map(|d| d.to_string()),
             Some("1234.5".into())
+        );
+        for bad in ["1,234", "1,2.50", "1 2 3", "1,23,456.78"] {
+            assert_eq!(typed_number(bad), None, "accepted {bad:?}");
+        }
+        assert_eq!(
+            typed_number("1 234").map(|d| d.to_string()),
+            Some("1234".into())
+        );
+        assert_eq!(
+            typed_number("0,123").map(|d| d.to_string()),
+            Some("0.123".into())
         );
         assert_eq!(typed_number("0"), None);
         assert_eq!(typed_number("-3"), None);
@@ -2537,6 +2846,7 @@ mod assistant {
                         ],
                     })),
                     last_evaluated_at: Some("2026-11-20T06:00:00Z".into()),
+                    sync_revision: Some(1),
                 }],
                 decisions: vec![ServerDecision {
                     id: "d1".into(),
@@ -2621,15 +2931,25 @@ mod row_sync_tests {
 
     use crate::remote::{AuthUser, Session};
     use crate::store::Store;
+    use std::collections::HashSet;
     use std::sync::{Arc, Mutex};
+
+    const SERVER_STAMP: &str = "server-admission";
 
     #[derive(Clone, Default)]
     struct RowFake {
         rows: Arc<Mutex<HashMap<(String, String), Value>>>,
         tombs: Arc<Mutex<HashMap<(String, String), String>>>,
+        operations: Arc<Mutex<HashSet<String>>>,
         upserts: Arc<Mutex<Vec<(String, String)>>>,
         deletes: Arc<Mutex<Vec<(String, String)>>>,
+        realized_fills: Arc<Mutex<Vec<ServerFill>>>,
+        realized_tokens: Arc<Mutex<Vec<String>>>,
+        realized_offline: Arc<Mutex<bool>>,
+        refreshes: Arc<Mutex<u32>>,
+        refresh_fails: Arc<Mutex<bool>>,
         fail_next_upsert: Arc<Mutex<Option<CoreError>>>,
+        drop_next_response: Arc<Mutex<bool>>,
     }
 
     impl crate::remote::Remote for RowFake {
@@ -2649,7 +2969,17 @@ mod row_sync_tests {
         }
 
         fn refresh(&self, _: &str) -> Result<Session> {
-            Err(CoreError::SignedOut)
+            *self.refreshes.lock().unwrap() += 1;
+            if *self.refresh_fails.lock().unwrap() {
+                return Err(CoreError::SignedOut);
+            }
+            Ok(Session {
+                access_token: "rotated".into(),
+                refresh_token: "next-refresh".into(),
+                expires_at: OffsetDateTime::now_utc().unix_timestamp() + 3600,
+                user_id: "user".into(),
+                email: "member@example.com".into(),
+            })
         }
 
         fn record_cash(&self, _: &str, _: &crate::ledger::PendingCash) -> Result<()> {
@@ -2691,86 +3021,85 @@ mod row_sync_tests {
         }
 
         #[cfg(feature = "checkin")]
-        fn push_checkin(&self, _: &str, _: &crate::checkin::CheckinPush) -> Result<()> {
-            Ok(())
+        fn push_checkin(&self, _: &str, _: &crate::checkin::CheckinPush) -> Result<i64> {
+            Ok(0)
         }
 
         #[cfg(feature = "checkin")]
-        fn fetch_checkins(&self, _: &str, _: u32) -> Result<Vec<crate::checkin::ServerCheckin>> {
-            Ok(Vec::new())
+        fn fetch_checkins(
+            &self,
+            _: &str,
+            _: u32,
+            _: &[String],
+        ) -> Result<(
+            Vec<crate::checkin::ServerCheckin>,
+            Vec<crate::checkin::ServerCheckinState>,
+        )> {
+            Ok((Vec::new(), Vec::new()))
         }
 
-        fn fetch_sync_rows(&self, _: &str, table: &str) -> Result<Vec<Value>> {
-            Ok(self
-                .rows
-                .lock()
-                .unwrap()
-                .iter()
-                .filter(|((t, _), _)| t == table)
-                .map(|((_, id), row)| {
-                    json!({ "id": id, "updated_at": row.get("updated_at").cloned().unwrap_or_default() })
-                })
-                .collect())
-        }
-
-        fn upsert_sync_row(&self, _: &str, table: &str, row: &Value) -> Result<()> {
-            if let Some(e) = self.fail_next_upsert.lock().unwrap().take() {
-                return Err(e);
+        fn fetch_realized_fills(&self, token: &str, _: &str, _: &str) -> Result<Vec<ServerFill>> {
+            self.realized_tokens.lock().unwrap().push(token.into());
+            if *self.realized_offline.lock().unwrap() {
+                return Err(CoreError::Offline);
             }
-            let id = row["id"].as_str().unwrap().to_owned();
-            self.upserts
-                .lock()
-                .unwrap()
-                .push((table.to_owned(), id.clone()));
-            self.rows
-                .lock()
-                .unwrap()
-                .insert((table.to_owned(), id), row.clone());
-            Ok(())
+            Ok(self.realized_fills.lock().unwrap().clone())
         }
 
-        fn delete_sync_row(&self, _: &str, table: &str, id: &str) -> Result<()> {
-            self.deletes
-                .lock()
-                .unwrap()
-                .push((table.to_owned(), id.to_owned()));
-            self.rows
-                .lock()
-                .unwrap()
-                .remove(&(table.to_owned(), id.to_owned()));
-            Ok(())
-        }
-
-        fn fetch_sync_tombstones(
+        fn write_sync_row(
             &self,
             _: &str,
-            table: &str,
-        ) -> Result<Vec<crate::row_sync::ServerTombstone>> {
-            Ok(self
-                .tombs
-                .lock()
-                .unwrap()
-                .iter()
-                .filter(|((t, _), _)| t == table)
-                .map(|((_, id), deleted_at)| crate::row_sync::ServerTombstone {
-                    row_id: id.clone(),
-                    deleted_at: deleted_at.clone(),
-                })
-                .collect())
-        }
-
-        fn put_sync_tombstone(
-            &self,
-            _: &str,
-            _: &str,
+            operation_id: &str,
             table: &str,
             row_id: &str,
-            deleted_at: &str,
+            op: &str,
+            body: &Value,
         ) -> Result<()> {
-            self.tombs
+            if op == "upsert"
+                && let Some(e) = self.fail_next_upsert.lock().unwrap().take()
+            {
+                return Err(e);
+            }
+            if !self
+                .operations
                 .lock()
                 .unwrap()
-                .insert((table.to_owned(), row_id.to_owned()), deleted_at.to_owned());
+                .insert(operation_id.to_owned())
+            {
+                return Ok(());
+            }
+            if op == "upsert" {
+                self.upserts
+                    .lock()
+                    .unwrap()
+                    .push((table.to_owned(), row_id.to_owned()));
+                let mut stored = body.clone();
+                stored["updated_at"] = json!(SERVER_STAMP);
+                self.rows
+                    .lock()
+                    .unwrap()
+                    .insert((table.to_owned(), row_id.to_owned()), stored);
+                self.tombs
+                    .lock()
+                    .unwrap()
+                    .remove(&(table.to_owned(), row_id.to_owned()));
+            } else {
+                self.deletes
+                    .lock()
+                    .unwrap()
+                    .push((table.to_owned(), row_id.to_owned()));
+                self.rows
+                    .lock()
+                    .unwrap()
+                    .remove(&(table.to_owned(), row_id.to_owned()));
+                self.tombs
+                    .lock()
+                    .unwrap()
+                    .insert((table.to_owned(), row_id.to_owned()), SERVER_STAMP.into());
+            }
+            if std::mem::take(&mut *self.drop_next_response.lock().unwrap()) {
+                return Err(CoreError::Offline);
+            }
             Ok(())
         }
     }
@@ -2801,6 +3130,109 @@ mod row_sync_tests {
         ops[0].clone()
     }
 
+    fn export_fill() -> ServerFill {
+        ServerFill {
+            id: "10000000-0000-4000-8000-000000000001".into(),
+            order_id: Some("10000000-0000-4000-8000-000000000002".into()),
+            account_id: Some("10000000-0000-4000-8000-000000000003".into()),
+            asset_class: Some("etf".into()),
+            symbol: Some("XEQT".into()),
+            side: Some("sell".into()),
+            quantity: "1".into(),
+            price: "3".into(),
+            currency: Some("USD".into()),
+            avg_cost_at_fill: Some("1".into()),
+            filled_at: "2026-03-01T10:00:00Z".into(),
+        }
+    }
+
+    fn expire_saved_session(core: &crate::Core, mut session: Session) {
+        session.expires_at = OffsetDateTime::now_utc().unix_timestamp() - 1;
+        core.db()
+            .meta_set("session", Some(&serde_json::to_string(&session).unwrap()))
+            .unwrap();
+    }
+
+    #[test]
+    fn an_expired_export_token_is_renewed_before_rows_are_read() {
+        let (core, fake, session) = row_core();
+        expire_saved_session(&core, session);
+        *fake.realized_fills.lock().unwrap() = vec![export_fill()];
+        let csv = core.invest().realized_csv("2026-06-01T12:00:00Z").unwrap();
+        assert!(
+            csv.lines().any(|row| row
+                == "10000000-0000-4000-8000-000000000002,1,3,1,2.00,2026-03-01T10:00:00Z,USD"),
+            "{csv}"
+        );
+        assert_eq!(*fake.refreshes.lock().unwrap(), 1);
+        assert_eq!(fake.realized_tokens.lock().unwrap().as_slice(), ["rotated"]);
+    }
+
+    #[test]
+    fn an_offline_export_answer_shares_no_partial_csv() {
+        let (core, fake, _session) = row_core();
+        *fake.realized_offline.lock().unwrap() = true;
+        *fake.realized_fills.lock().unwrap() = vec![export_fill()];
+        let error = core
+            .invest()
+            .realized_csv("2026-06-01T12:00:00Z")
+            .unwrap_err();
+        assert!(matches!(error, CoreError::Offline));
+    }
+
+    #[test]
+    fn a_failed_export_token_renewal_shares_no_partial_csv() {
+        let (core, fake, session) = row_core();
+        expire_saved_session(&core, session);
+        *fake.refresh_fails.lock().unwrap() = true;
+        *fake.realized_fills.lock().unwrap() = vec![export_fill()];
+        let error = core
+            .invest()
+            .realized_csv("2026-06-01T12:00:00Z")
+            .unwrap_err();
+        assert!(matches!(error, CoreError::SignedOut));
+        assert!(fake.realized_tokens.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn malformed_server_realized_fills_fail_closed_before_csv() {
+        let (core, fake, _session) = row_core();
+        let fill = |quantity: &str, at: &str| ServerFill {
+            id: "10000000-0000-4000-8000-000000000001".into(),
+            order_id: Some("10000000-0000-4000-8000-000000000002".into()),
+            account_id: Some("10000000-0000-4000-8000-000000000003".into()),
+            asset_class: Some("etf".into()),
+            symbol: Some("XEQT".into()),
+            side: Some("sell".into()),
+            quantity: quantity.into(),
+            price: "3".into(),
+            currency: Some("USD".into()),
+            avg_cost_at_fill: Some("1".into()),
+            filled_at: at.into(),
+        };
+        let mut missing_currency = fill("1", "2026-03-01T10:00:00Z");
+        missing_currency.currency = None;
+        let mut blank_currency = fill("1", "2026-03-01T10:00:00Z");
+        blank_currency.currency = Some("  ".into());
+        for bad in [
+            fill("79228162514264337593543950335", "2026-03-01T10:00:00Z"),
+            fill("1", "2026-03-01"),
+            fill("-1", "2026-03-01T10:00:00Z"),
+            missing_currency,
+            blank_currency,
+        ] {
+            *fake.realized_fills.lock().unwrap() = vec![bad];
+            let error = core
+                .invest()
+                .realized_csv("2026-06-01T12:00:00Z")
+                .unwrap_err();
+            assert!(matches!(
+                error,
+                CoreError::Server(ref failure_code) if failure_code == "bad_realized_fill"
+            ));
+        }
+    }
+
     #[test]
     fn a_watch_is_local_first_and_pushes_with_the_same_id() {
         let (core, fake, mut session) = row_core();
@@ -2821,7 +3253,7 @@ mod row_sync_tests {
             .cloned()
             .unwrap();
         assert_eq!(row["symbol"], "XEQT");
-        assert_eq!(row["updated_at"], op.write_at);
+        assert_eq!(row["updated_at"], SERVER_STAMP);
     }
 
     #[test]
@@ -2851,12 +3283,12 @@ mod row_sync_tests {
                 .unwrap()
                 .get(&("invest_watchlist".into(), id))
                 .cloned(),
-            Some(op.write_at)
+            Some(SERVER_STAMP.into())
         );
     }
 
     #[test]
-    fn a_newer_server_row_wins_without_sending_the_stale_write() {
+    fn server_rows_are_never_compared_with_the_device_clock() {
         let (core, fake, mut session) = row_core();
         core.invest().watch("XEQT", "etf").unwrap();
         let op = only_row_op(&core);
@@ -2871,48 +3303,8 @@ mod row_sync_tests {
         );
 
         let (pushed, _) = core.invest().push_row_sync(&mut session).unwrap();
-        assert_eq!(pushed, 0);
-        assert_eq!(core.db().pending_row_ops().unwrap(), Vec::new());
-        assert!(fake.upserts.lock().unwrap().is_empty());
-    }
-
-    #[test]
-    fn an_equal_server_stamp_wins_the_tie() {
-        let (core, fake, mut session) = row_core();
-        core.invest().watch("XEQT", "etf").unwrap();
-        let op = only_row_op(&core);
-        fake.rows.lock().unwrap().insert(
-            ("invest_watchlist".into(), op.row_id.clone()),
-            json!({
-                "id": op.row_id,
-                "asset_class": "etf",
-                "symbol": "XEQT",
-                "updated_at": op.write_at,
-            }),
-        );
-
-        let (pushed, _) = core.invest().push_row_sync(&mut session).unwrap();
-        assert_eq!(pushed, 0);
-        assert!(fake.upserts.lock().unwrap().is_empty());
-    }
-
-    #[test]
-    fn an_older_server_row_loses_to_the_device_write() {
-        let (core, fake, mut session) = row_core();
-        core.invest().watch("XEQT", "etf").unwrap();
-        let op = only_row_op(&core);
-        fake.rows.lock().unwrap().insert(
-            ("invest_watchlist".into(), op.row_id.clone()),
-            json!({
-                "id": op.row_id,
-                "asset_class": "etf",
-                "symbol": "XEQT",
-                "updated_at": "2000-01-01T00:00:00Z",
-            }),
-        );
-
-        let (pushed, _) = core.invest().push_row_sync(&mut session).unwrap();
         assert_eq!(pushed, 1);
+        assert_eq!(core.db().pending_row_ops().unwrap(), Vec::new());
         assert_eq!(fake.upserts.lock().unwrap().len(), 1);
     }
     #[test]
@@ -2952,7 +3344,7 @@ mod row_sync_tests {
     }
 
     #[test]
-    fn a_newer_server_tombstone_wins_without_recreating_the_row() {
+    fn server_tombstones_are_never_compared_with_the_device_clock() {
         let (core, fake, mut session) = row_core();
         core.invest().watch("XEQT", "etf").unwrap();
         let op = only_row_op(&core);
@@ -2962,8 +3354,27 @@ mod row_sync_tests {
         );
 
         let (pushed, _) = core.invest().push_row_sync(&mut session).unwrap();
-        assert_eq!(pushed, 0);
-        assert!(fake.upserts.lock().unwrap().is_empty());
+        assert_eq!(pushed, 1);
+        assert_eq!(fake.upserts.lock().unwrap().len(), 1);
+        assert_eq!(core.db().pending_row_ops().unwrap(), Vec::new());
+    }
+
+    #[test]
+    fn a_lost_response_retries_the_same_operation_without_applying_twice() {
+        let (core, fake, mut session) = row_core();
+        core.invest().watch("XEQT", "etf").unwrap();
+        *fake.drop_next_response.lock().unwrap() = true;
+
+        assert!(matches!(
+            core.invest().push_row_sync(&mut session),
+            Err(CoreError::Offline)
+        ));
+        assert_eq!(core.db().pending_row_ops().unwrap().len(), 1);
+        assert_eq!(fake.upserts.lock().unwrap().len(), 1);
+
+        let (pushed, _) = core.invest().push_row_sync(&mut session).unwrap();
+        assert_eq!(pushed, 1);
+        assert_eq!(fake.upserts.lock().unwrap().len(), 1);
         assert_eq!(core.db().pending_row_ops().unwrap(), Vec::new());
     }
 
@@ -3026,6 +3437,32 @@ mod row_sync_tests {
         assert_eq!(row["shocks"][0]["match"], "XEG");
         assert_eq!(row["shocks"][0]["kind"], "price");
     }
+    #[test]
+    fn a_scenario_keeps_member_decimal_precision_on_the_wire() {
+        let (core, fake, mut session) = row_core();
+        let pct = "10.123456789012345678901234567";
+        core.invest()
+            .save_scenario(
+                "Exact shock",
+                &[Shock {
+                    symbol: "XEG".into(),
+                    pct: pct.into(),
+                    fx: false,
+                }],
+            )
+            .unwrap();
+        let op = only_row_op(&core);
+        core.invest().push_row_sync(&mut session).unwrap();
+        let row = fake
+            .rows
+            .lock()
+            .unwrap()
+            .get(&("invest_stress_scenarios".into(), op.row_id))
+            .cloned()
+            .unwrap();
+        assert_eq!(row["shocks"][0]["pct"], serde_json::json!(pct));
+    }
+
     #[test]
     fn a_recurring_contribution_is_local_first_and_replays_whole() {
         let (core, fake, mut session) = row_core();

@@ -34,7 +34,7 @@ export interface PlannedSignal {
   assetClass: AssetClass | null;
   ruleIdent: string;
   ruleTitle: string;
-  observed: number;
+  observed: string;
   score: number;
   dedupeKey: string;
   inFeed: boolean;
@@ -43,9 +43,9 @@ export interface PlannedSignal {
     title: string;
     metric: string;
     op: string;
-    value: number;
-    value2?: number;
-    observed: number;
+    value: number | string;
+    value2?: number | string;
+    observed: string;
     symbol: string | null;
   };
 }
@@ -237,7 +237,7 @@ export function planRun(input: RunInput): RunPlan {
     rule: StrategyRule,
     symbol: string | null,
     assetClass: AssetClass | null,
-    observed: number,
+    observed: string,
   ) => {
     const sev = rule.type === "signal" ? rule.severity : "alert";
     /* Severity is the stored signal kind: an insight feeds Today's
@@ -275,7 +275,7 @@ export function planRun(input: RunInput): RunPlan {
     rule: StrategyRule & { type: "order_proposal" },
     symbol: string,
     assetClass: AssetClass,
-    observed: number,
+    observed: string,
     ctx: MetricContext,
   ) => {
     plan.ruleHits[ruleIdent(rule)] = (plan.ruleHits[ruleIdent(rule)] ?? 0) + 1;

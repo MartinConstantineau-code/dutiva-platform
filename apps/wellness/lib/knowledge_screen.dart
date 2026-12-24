@@ -8,6 +8,7 @@
 // sources themselves. Nothing here is applied to the member.
 
 import 'package:dutiva_bridge/wellness.dart';
+import 'package:dutiva_design/copy_text.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';
@@ -267,7 +268,7 @@ class KnowledgeTopicScreen extends StatelessWidget {
                 if (para.trim().isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: WellnessSpace.md),
-                    child: SelectableText(
+                    child: CopyableText(
                       para.trim(),
                       style: TextStyle(color: t.text1, height: 1.75),
                     ),

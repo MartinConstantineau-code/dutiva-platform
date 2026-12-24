@@ -26,8 +26,13 @@ dependencies:
     path: ../../packages/dutiva_device_ai
   dutiva_design:
     path: ../../packages/dutiva_design
+  # Owner-only plaintext export files on shared desktop filesystems.
+  dutiva_files:
+    path: ../../packages/dutiva_files
   dutiva_l10n:
     path: ../../packages/dutiva_l10n
+  dutiva_vault:
+    path: ../../packages/dutiva_vault
   # The browser's copy of the estate (ADR-0008): window lock, OPFS bytes,
   # WebCrypto-wrapped key, shared with the other apps.
   dutiva_web:
@@ -37,7 +42,6 @@ dependencies:
   # Importing a scan report the organization ran, and saving the export.
   file_selector: ^1.1.0
   # The estate copy's key lives in the platform's secure store.
-  flutter_secure_storage: ^11.2.0
   lucide_icons_flutter: ^4.0.2
   material_ui: ^1.11.1
   # Where the encrypted copy lives on a device.
@@ -48,6 +52,7 @@ dependencies:
   url_launcher: ^6.3.3
 
 dev_dependencies:
+  file_selector_platform_interface: ^2.7.0
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0

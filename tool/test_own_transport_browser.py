@@ -1,7 +1,8 @@
 """Browser execution checks for the exact embedded own-endpoint transport worker.
 
 Loopback-only synthetic fixtures. The browser never needs a real provider,
-member content or credentials. Run with `--browser chromium` or `--browser webkit`.
+member content or credentials. Run with `--browser chromium`, `--browser webkit`
+or `--browser firefox`.
 """
 
 import argparse
@@ -81,6 +82,7 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == '/direct':
             self.server.seen = {
                 'authorization': self.headers.get('Authorization'),
+                'apikey': self.headers.get('apikey'),
                 'body': body.decode(),
                 'cookie': self.headers.get('Cookie'),
                 'referer': self.headers.get('Referer'),
@@ -182,7 +184,7 @@ def evaluate(page, source_port):
       requestId: thisRequestId,
       url,
       method: extras.method ?? 'POST',
-      headers: extras.headers ?? {authorization: 'Bearer fixture-only', 'content-type': 'text/plain'},
+      headers: extras.headers ?? {authorization: 'Bearer fixture-only', apikey: 'anon-fixture-only', 'content-type': 'text/plain'},
       body: extras.body === null ? undefined : (extras.body ?? body),
       kind: extras.kind,
     });
@@ -296,6 +298,7 @@ def run(browser_name, executable=None):
         seen = getattr(source, 'seen', {})
         direct_ok = (
             seen.get('authorization') == 'Bearer fixture-only'
+            and seen.get('apikey') == 'anon-fixture-only'
             and seen.get('body') == 'synthetic-only'
             and not seen.get('cookie')
             and not seen.get('referer')
@@ -326,7 +329,7 @@ def run(browser_name, executable=None):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--browser', choices=['chromium', 'webkit'], default='chromium')
+    parser.add_argument('--browser', choices=['chromium', 'webkit', 'firefox'], default='chromium')
     parser.add_argument('--executable')
     args = parser.parse_args()
     raise SystemExit(0 if run(args.browser, args.executable) else 1)

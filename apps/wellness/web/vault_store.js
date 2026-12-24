@@ -267,7 +267,7 @@
     /** Forgets the vault and its key on this browser. */
     async function forget() {
       var dir = await navigator.storage.getDirectory();
-      try { await dir.removeEntry(file); } catch (e) { /* none saved */ }
+      try { await dir.removeEntry(file); } catch (e) { if (e.name !== 'NotFoundError') throw e; }
       var db = await idb(name);
       try {
         await request(db, 'readwrite', function (s) { return s.delete('db'); });

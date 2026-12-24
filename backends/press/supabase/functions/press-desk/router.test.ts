@@ -407,6 +407,27 @@ describe('press-desk: run-all', () => {
     expect(users).toHaveLength(100)
   })
 
+  it('finishes an orphaned personal attachment cleanup before sweeping', async () => {
+    const h = deskHarness({ PRESS_SWEEP_SECRET: 's3cret' })
+    h.db.rpcs['press_acquire_lock'] = () => true
+    h.db.rpcs['press_release_lock'] = () => null
+    h.db.objects['press-chat-attachments/orphan.png'] = {
+      bytes: new Uint8Array([1]),
+      contentType: 'image/png',
+    }
+    h.db.seed('press_erasure_cleanups', {
+      erased_user_id: '00000000-0000-0000-0000-000000000099',
+      bucket: 'press-chat-attachments',
+      storage_keys: ['orphan.png'],
+      attempts: 0,
+    })
+    const r = await call(h, { action: 'run-all' }, null, secret)
+    expect(r.body).toMatchObject({ erasure: { pending: 1, finished: 1, failed: 0 } })
+    expect(h.db.removedObjects).toEqual(['press-chat-attachments/orphan.png'])
+    expect(h.db.rows('press_erasure_cleanups')).toHaveLength(0)
+    expect(h.db.objects['press-chat-attachments/orphan.png']).toBeUndefined()
+  })
+
   it('purges a due closing organization and its exact files before sweeping', async () => {
     const h = deskHarness({ PRESS_SWEEP_SECRET: 's3cret' })
     h.db.rpcs['press_acquire_lock'] = () => true

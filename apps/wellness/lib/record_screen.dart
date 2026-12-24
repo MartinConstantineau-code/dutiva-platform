@@ -18,6 +18,7 @@ import 'guide_screen.dart';
 import 'mira.dart';
 import 'sections.dart';
 import 'strings.dart';
+import 'sync_state_line.dart';
 import 'vault.dart';
 
 /// Opens Your record; [highlight] marks the item a guide line links to.
@@ -379,6 +380,14 @@ class _RecordScreenState extends State<RecordScreen> {
                         padding: const EdgeInsets.only(top: WellnessSpace.xs),
                         child: Text(details, style: TextStyle(color: t.text2, height: 1.5)),
                       ),
+                    SyncStateLine(
+                      stateKey: ValueKey('record-sync-state-${r.id}'),
+                      pendingSync: r.pendingSync,
+                      syncError: r.syncError,
+                      pendingMessage: WellnessRecord.syncPending,
+                      conflictMessage: WellnessRecord.syncConflict,
+                      refusedMessage: WellnessRecord.syncRefused,
+                    ),
                   ],
                 ),
               ),

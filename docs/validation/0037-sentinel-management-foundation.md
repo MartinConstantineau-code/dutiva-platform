@@ -555,3 +555,80 @@ remaining dependency-ordered work and release acceptance gates.
 
 See the [integration handoff](0037-sentinel-integration-handoff.md) for
 consolidated evidence, exact commands and remaining release gates.
+
+## Twenty-fourth tranche: inert backend authority chain validated
+
+The candidate SQL was reconciled with the consolidated Sentinel backend and
+integrated as migrations 0015–0020. Validation first reproduced a real
+candidate defect: migration 0015 could not apply because its public-key
+alteration was split into an invalid fragment and a duplicated trailing
+constraint. The migration was repaired before integration. The public RPC
+surface was also corrected to Sentinel's established boundary: privileged
+implementations live in `sentinel_private`; public entry points are narrow
+security-invoker wrappers. Without that correction the existing Sentinel
+invariant rejected four security-definer functions callable through the
+exposed schema.
+
+Migration 0019 closes the generic-service fabrication gap for the inert
+authority records: plans, approvals and approval withdrawals are now created
+only through authenticated RPCs that derive the actor from `auth.uid()`, bind
+the exact enrollment/grant/plan/digest, lock parent-to-child, enforce current
+owner/admin membership, expiry, revocation and ambiguous-enrollment checks,
+and keep withdrawal/revocation idempotent. The broad service role retains no
+direct insert/update/delete privilege on managed authority tables and no
+proof-bearing invitation consumption grant. Clients have no direct table
+privilege.
+
+Disposable PostgreSQL 18 evidence: the complete `sentinel_test.sql` migration
+and regression chain passed, including the new final-state managed-authority
+tests. `managed_race.sh` then passed in the same disposable database: eight
+concurrent sessions racing one invitation produced exactly one enrollment,
+and concurrent grant revocation/plan creation committed one revocation while
+no resulting plan could subsequently be reserved for review. This is real
+PostgreSQL concurrency evidence, not a mock. Migration 0020 and
+`managed_erasure_test.sql` also passed: verified account erasure removes the
+erased grantee's inert grant chain, pseudonymizes other managed-authority
+personnel fields with a non-member nil marker, preserves another member's
+grant, and verifies that no managed authority field still names the erased
+member. Active audit retention and offboarding/rotation semantics remain
+unresolved release blockers.
+
+The boundary remains inert. There is no trusted enrollment HTTP endpoint,
+TLS/rate-limit enforcement, dedicated scoped database principal, actual
+proof-of-possession wiring, typed immutable policy registry, operation
+parameters, signed command admission, signer trust, rollout budget,
+protected audit, dispatch/execution recheck, reconciliation, device agent or
+native adapter. SQL cannot verify Ed25519; the JavaScript proof service is
+still an injected-RPC fixture. No production migration, endpoint deployment,
+client security change or managed execution occurred.
+
+## Twenty-fifth tranche: expanded disposable native firewall evidence
+
+`tool/sentinel_linux_firewall_lab.py` still confines every mutation to a
+fresh Linux user/network namespace and refuses the parent namespace, any
+non-loopback interface or a nonempty starting ruleset. It now runs eight
+native scenarios rather than the original three: parent refusal, baseline
+loopback connectivity, exact apply/evidence/rollback, invalid nftables input
+refused before kernel mutation, management-port-blocking input refused before
+apply, abrupt helper-process termination after a real applied mutation, an
+injected partial firewall state followed by the same abrupt termination, and
+a fault-injected extra rule that removes the loopback management path.
+
+The interruption scenarios integrate the durable journal fixture with actual
+kernel observation. An applied rule is reconciled only when exact service-drop
+evidence exists and no extra rule is present. The partial and management-loss
+states remain `unknown`, cannot be closed as success, block retry and are
+rolled back while service and management connectivity are restored and no
+policy state remains.
+
+On this disposable Linux runner, `unshare`, `ip`, `nft`, Python and Rust are
+available. Strict mode executed all eight native tests with zero skips. The
+companion checks passed 64 Python fixture tests, 47 Node fixture/service
+tests and the 12 Rust `sentinel_management.rs` tests. This replaces the
+earlier local result in which nftables and Rust were unavailable. It remains
+laboratory evidence only: no external network path, Windows/macOS host,
+production adapter crash, kernel/power interruption, persistent offboarding,
+independent remote observation, production privilege boundary, signed
+dispatch or client device was involved. The partial state is deliberately
+injected; it is not claimed to be a naturally occurring kernel fault. No host
+or production firewall was changed.

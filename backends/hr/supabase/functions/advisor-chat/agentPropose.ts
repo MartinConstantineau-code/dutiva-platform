@@ -17,7 +17,11 @@
 
 import { AGENT_TOOLS, findCatalogTool } from './agentCatalog.ts'
 import type { AgentCatalogTool } from './agentCatalog.ts'
-import { postChatCompletion, resolveApiKey } from '../_shared/modelUpstream.ts'
+import {
+  postChatCompletion,
+  readUpstreamJson,
+  resolveApiKey,
+} from '../_shared/modelUpstream.ts'
 
 export interface ProposedActionDraft {
   toolId: string
@@ -277,7 +281,7 @@ export async function extractActions(
       temperature: 0,
     })
     if (!upstream.ok) return none
-    const completion = (await upstream.json()) as {
+    const completion = (await readUpstreamJson(upstream)) as {
       choices?: { message?: { content?: unknown } }[]
       usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number }
     }

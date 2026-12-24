@@ -43,6 +43,7 @@ returns boolean language sql stable security definer set search_path = public as
 $$;
 
 \ir ../migrations/0265_advisor_agent_proposal_authorization.sql
+\ir ../migrations/0298_advisor_execution_recovery.sql
 
 create or replace function pg_temp.as_user(uid uuid) returns void language plpgsql as $$
 begin
@@ -106,6 +107,28 @@ insert into public.advisor_agent_proposals(
   'tasks.create','record','{"title":"Synthetic task"}',repeat('a',64),repeat('b',64)
 );
 
+-- An executing row is a recoverable claim, not a terminal receipt. It must
+-- retain its execution start and actor; terminal rows remain consumed/failed.
+select pg_temp.expect_error($q$insert into public.advisor_agent_proposals(
+  organization_id,requested_by_user_id,tool_id,action_kind,payload,payload_digest,authorization_revision,
+  status,consumed_at,consumed_by_user_id
+) values (
+  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','11111111-1111-4111-8111-111111111111',
+  'tasks.create','record','{}',repeat('9',64),repeat('8',64),
+  'executing',now(),'11111111-1111-4111-8111-111111111111'
+)$q$);
+insert into public.advisor_agent_proposals(
+  id,organization_id,requested_by_user_id,tool_id,action_kind,payload,payload_digest,authorization_revision,
+  status,consumed_at,consumed_by_user_id,execution_started_at,execution_lease_at
+) values (
+  '66666666-6666-4666-8666-666666666666',
+  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','11111111-1111-4111-8111-111111111111',
+  'tasks.create','record','{"title":"Recovery synthetic"}',repeat('7',64),repeat('6',64),
+  'executing',now(),'11111111-1111-4111-8111-111111111111',now(),now()
+);
+insert into public.advisor_agent_execution_tokens(proposal_id,organization_id,user_id)
+values ('66666666-6666-4666-8666-666666666666','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','11111111-1111-4111-8111-111111111111');
+
 -- Malformed identities are impossible even for the service role.
 select pg_temp.expect_error($q$insert into public.advisor_agent_proposals(
   organization_id,requested_by_user_id,tool_id,action_kind,payload,payload_digest,authorization_revision
@@ -136,6 +159,7 @@ select pg_temp.expect_error($q$insert into public.advisor_agent_proposals(
 select pg_temp.expect_error($q$update public.advisor_agent_proposals
   set payload='{"title":"altered"}'
  where organization_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'$q$);
+select pg_temp.expect_error($q$select * from public.advisor_agent_execution_tokens$q$);
 
 select pg_temp.as_user('22222222-2222-4222-8222-222222222222');
 do $$

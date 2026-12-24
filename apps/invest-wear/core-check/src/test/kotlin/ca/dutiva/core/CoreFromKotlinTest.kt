@@ -47,6 +47,7 @@ class CoreFromKotlinTest {
             assertEquals(6, all.size)
             assertEquals(1, all.count { !it.confirmed })
             assertEquals(1, core.memoriesDueForReview().size)
+            assertNull(core.journeySyncError("mood_chart"))
             assertFailsWith<DutivaException.SignedOut> { core.sync() }
         }
     }
@@ -61,6 +62,8 @@ class CoreFromKotlinTest {
             assertFalse(saved.miraReads)
             assertEquals("A slow start.", saved.note)
             assertTrue(saved.pendingSync)
+            assertNull(saved.refused)
+            assertNull(saved.modeRefused)
             assertEquals(2u.toUByte(), core.checkin("2026-11-11")?.mood)
             assertEquals(1, core.recentCheckins().size)
             assertFailsWith<DutivaException.InvalidCheckin> {
@@ -72,6 +75,10 @@ class CoreFromKotlinTest {
             assertFailsWith<DutivaException.InvalidCheckin> {
                 core.saveCheckin("2026-11-11", null, null, null, 6u, true)
             }
+            assertFailsWith<DutivaException.InvalidCheckin> { core.checkinUseServerContent("2026-11-11") }
+            assertFailsWith<DutivaException.InvalidCheckin> { core.checkinKeepLocalContent("2026-11-11") }
+            assertFailsWith<DutivaException.InvalidCheckin> { core.checkinUseServerMode("2026-11-11") }
+            assertFailsWith<DutivaException.InvalidCheckin> { core.checkinKeepLocalMode("2026-11-11") }
         }
     }
 
@@ -199,7 +206,16 @@ class CoreFromKotlinTest {
             assertFalse(core.hideBots())
             val walk = core.addHabit("Walk")
             core.setHabitDone(walk, "2026-11-11", true)
-            assertTrue(core.habits("2026-11-11").single().done)
+            val habitRow = core.habits("2026-11-11").single()
+            assertTrue(habitRow.done)
+            assertTrue(habitRow.habitPendingSync)
+            assertEquals(null, habitRow.habitSyncError)
+            assertTrue(habitRow.tickPendingSync)
+            assertEquals(null, habitRow.tickSyncError)
+            assertFailsWith<DutivaException.InvalidCheckin> { core.habitUseServerRow(walk) }
+            assertFailsWith<DutivaException.InvalidCheckin> { core.habitKeepLocalRow(walk) }
+            assertFailsWith<DutivaException.InvalidCheckin> { core.habitTickUseServer(walk, "2026-11-11") }
+            assertFailsWith<DutivaException.InvalidCheckin> { core.habitTickKeepLocal(walk, "2026-11-11") }
             assertEquals(1u, core.glance("2026-11-11").keeps)
             assertEquals(1u, core.providerNote("2026-11-11", 30u).habits.single().days)
             val page = core.addJournalEntry("  A page  ")
@@ -331,6 +347,22 @@ class CoreFromKotlinTest {
         // A pack with no approved recipe reports no voice.
         assertEquals("", voicePackVoice("june@1", null))
         assertEquals(listOf("no recipe"), voiceRecipeProblems(null, "june@1"))
+        // Exact server speech waits for the final filed replacement.
+        VoiceCall().use { call ->
+            call.setBufferReplies(true)
+            val mic = call.start().last()
+            call.heard(mic.id, "How was my week?", true)
+            val send = call.earEnded(mic.id).first()
+            assertEquals(emptyList(), call.replyDelta(send.id, "A streamed prefix. ", false))
+            call.replyRestart(send.id)
+            assertEquals(emptyList(), call.replyDelta(send.id, "Discarded. ", false))
+            assertEquals(
+                emptyList(),
+                call.replyReplace(send.id, "It was **steady**. You kept one habit", false),
+            )
+            val speak = call.replyDone(send.id, true).single()
+            assertEquals("It was steady. You kept one habit", speak.text)
+        }
         // The server's mark makes every later sentence of a reply a safety one.
         VoiceCall().use { call ->
             val mic = call.start().last()

@@ -28,8 +28,6 @@
    - Long text and document/knowledge tags carried their bounds in the core
      alone. The database now carries the same ceilings. */
 
-begin;
-
 -- ── AI usage reservations ─────────────────────────────────────────────────
 
 alter table public.ai_usage_claims
@@ -900,6 +898,3 @@ revoke all on function ops_private.ops_document_version_guard() from public, ano
 grant execute on function ops_private.ops_document_version_number() to authenticated, service_role;
 grant execute on function ops_private.ops_document_version_current() to authenticated, service_role;
 grant execute on function ops_private.ops_document_version_guard() to authenticated, service_role;
-
-
-commit;

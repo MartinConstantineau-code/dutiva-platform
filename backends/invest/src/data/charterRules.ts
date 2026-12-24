@@ -7,6 +7,7 @@
  * Defaults are templates to edit, never advice — the holder signs them.
  */
 import type { Archetype, ThesisIntent } from "./types.ts";
+import { decimalText } from "./fx.ts";
 import type {
   CharterAccount,
   CharterBody,
@@ -294,12 +295,13 @@ export function compileClause(text: string): CompiledClause {
   const subject = SUBJECTS.find(([re]) => re.test(s))?.[1];
   if (!subject) return { kind: "none", missing: "subject" };
   const raw = num[1];
-  const value = Number(
-    raw
-      .replace(/[$\s]/g, "")
-      .replace(/,(?=\d{3}\b)/g, "")
-      .replace(",", "."),
-  );
+  const cleaned = raw
+    .replace(/[$\s]/g, "")
+    .replace(/,(?=\d{3}\b)/g, "")
+    .replace(",", ".");
+  const exact = decimalText(cleaned);
+  const numeric = exact === null ? NaN : Number(exact);
+  const value = Number.isFinite(numeric) && decimalText(numeric) === exact ? numeric : NaN;
   const word = (num[2] ?? "").toLowerCase();
   const unit: ClauseUnit | null = /%|percent|pour/.test(word)
     ? "pct"

@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'adaptive.dart';
 import 'community_screen.dart';
+import 'conversation_merge.dart';
 import 'core_port.dart';
 import 'failures.dart';
 import 'live.dart';
@@ -424,6 +425,13 @@ class NoteThreadScreen extends StatefulWidget {
 
 class _NoteThreadScreenState extends State<NoteThreadScreen> {
   NoteThreadView? _view;
+  List<NoteMessage> _messages = const [];
+  bool _hasMore = false;
+
+  /// Once backward paging reaches the oldest row, continuous refreshes do
+  /// not reopen history; a page with no overlap cannot prove continuity.
+  bool _historyComplete = false;
+  bool _loadingEarlier = false;
   final _reported = <String>{};
   final _appealed = <String>{};
 
@@ -493,9 +501,54 @@ class _NoteThreadScreenState extends State<NoteThreadScreen> {
   Future<void> _load() async {
     try {
       final v = await widget.core.noteThread(widget.threadId);
-      if (mounted) setState(() => _view = v);
+      if (mounted) {
+        setState(() {
+          final visible = <String>{for (final m in _messages) m.id};
+          final continuous = _messages.isEmpty || v.messages.any((m) => visible.contains(m.id));
+          _view = v;
+          _messages = mergeConversationLatest(
+            current: _messages,
+            latest: v.messages,
+            id: (m) => m.id,
+            createdAt: (m) => m.createdAt,
+          );
+          if (!continuous) _historyComplete = false;
+          if (!v.hasMore) _historyComplete = true;
+          _hasMore = !_historyComplete && v.hasMore;
+        });
+      }
     } on Failure {
       if (mounted) setState(() => _problem = WellnessCommunity.noteErrUnavailable);
+    }
+  }
+
+  Future<void> _loadEarlier() async {
+    final v = _view;
+    if (v == null || !_hasMore || _loadingEarlier) return;
+    final visible = _messages.firstOrNull;
+    if (visible == null) return;
+    setState(() => _loadingEarlier = true);
+    try {
+      final page = await widget.core.noteThread(
+        widget.threadId,
+        before: '${visible.createdAt}|${visible.id}',
+      );
+      if (mounted) {
+        setState(() {
+          final seen = <String>{for (final m in _messages) m.id};
+          final fresh = <NoteMessage>[];
+          for (final m in page.messages) {
+            if (seen.add(m.id)) fresh.add(m);
+          }
+          _messages = [...fresh, ..._messages];
+          if (!page.hasMore || page.messages.isEmpty) _historyComplete = true;
+          _hasMore = !_historyComplete && page.hasMore;
+        });
+      }
+    } on Failure catch (f) {
+      if (mounted) showFailure(context, f);
+    } finally {
+      if (mounted) setState(() => _loadingEarlier = false);
     }
   }
 
@@ -594,7 +647,21 @@ class _NoteThreadScreenState extends State<NoteThreadScreen> {
                             context.t(WellnessCommunity.noteThreadNote),
                             style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
                           ),
-                          for (final m in v.messages)
+                          if (_hasMore)
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: TextButton(
+                                key: const ValueKey('note-earlier'),
+                                onPressed: _loadingEarlier ? null : _loadEarlier,
+                                child: _loadingEarlier
+                                    ? const SizedBox.square(
+                                        dimension: 18,
+                                        child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+                                      )
+                                    : Text(context.t(WellnessCommunity.earlierNotes)),
+                              ),
+                            ),
+                          for (final m in _messages)
                             Align(
                               alignment: m.mine
                                   ? AlignmentDirectional.centerEnd

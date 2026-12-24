@@ -98,6 +98,9 @@ class _HomeScreenState extends State<HomeScreen> {
       subtitle: taskLine(context, w, t),
       pending: t.pendingSync,
       error: t.syncError,
+      workspace: w,
+      kind: 'task',
+      id: t.id,
       onTap: () => open(context, TaskForm(workspace: w, task: t)),
     );
     final unread = [

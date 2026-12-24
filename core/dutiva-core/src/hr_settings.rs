@@ -227,28 +227,75 @@ impl HrCoreRef<'_> {
     ///
     /// # Errors
     /// `Offline`, `SignedOut`; `InvalidHr("not_allowed")`.
+    fn hr_invitation_rows(&self, org: Uuid, access_token: &str) -> Result<Vec<Value>> {
+        let mut rows = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut after = String::new();
+        loop {
+            let mut path = format!(
+                "/rest/v1/organization_invitations?select=id,email,role,expires_at,created_at&organization_id=eq.{org}&status=eq.pending&order=id.asc&limit=500"
+            );
+            if !after.is_empty() {
+                path.push_str("&id=gt.");
+                path.push_str(&after);
+            }
+            let page = self.remote.get_rows(access_token, &path)?;
+            let Some(page) = page.as_array() else {
+                return Err(CoreError::Server("bad_response".into()));
+            };
+            if page.is_empty() {
+                break;
+            }
+            for row in page {
+                let id = row
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+                let created_at = row
+                    .get("created_at")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+                if Uuid::parse_str(id).is_err()
+                    || id.bytes().any(|byte| byte.is_ascii_uppercase())
+                    || !crate::supabase::rfc3339_cursor(created_at)
+                {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                if !seen.insert(id.to_owned()) || (!after.is_empty() && id <= after.as_str()) {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                id.clone_into(&mut after);
+                rows.push(row.clone());
+            }
+        }
+        rows.sort_by(|a, b| {
+            (
+                b["created_at"].as_str().unwrap_or_default(),
+                b["id"].as_str().unwrap_or_default(),
+            )
+                .cmp(&(
+                    a["created_at"].as_str().unwrap_or_default(),
+                    a["id"].as_str().unwrap_or_default(),
+                ))
+        });
+        Ok(rows)
+    }
+
     pub(crate) fn hr_invitations(&self) -> Result<Vec<HrInvitation>> {
         let (m, session) = self.team_admin()?;
         let org = Uuid::parse_str(&m.organization_id).map_err(|_| invalid("no_organization"))?;
-        let rows = self.remote.get_rows(
-            &session.access_token,
-            &format!(
-                "/rest/v1/organization_invitations?select=id,email,role,expires_at\
-                 &organization_id=eq.{org}&status=eq.pending&order=created_at.desc"
-            ),
-        )?;
-        Ok(rows.as_array().map_or_else(Vec::new, |a| {
-            a.iter()
-                .filter_map(|r| {
-                    Some(HrInvitation {
-                        id: s(r, "id")?,
-                        email: s(r, "email").unwrap_or_default(),
-                        role: s(r, "role").unwrap_or_default(),
-                        expires_at: s(r, "expires_at"),
-                    })
+        let rows = self.hr_invitation_rows(org, &session.access_token)?;
+        Ok(rows
+            .iter()
+            .filter_map(|r| {
+                Some(HrInvitation {
+                    id: s(r, "id")?,
+                    email: s(r, "email").unwrap_or_default(),
+                    role: s(r, "role").unwrap_or_default(),
+                    expires_at: s(r, "expires_at"),
                 })
-                .collect()
-        }))
+            })
+            .collect())
     }
 
     /// Invites someone (online): the invitation, then its email. Returns

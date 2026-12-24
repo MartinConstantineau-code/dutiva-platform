@@ -314,6 +314,8 @@ export interface InvestCharter {
   userId: string;
   version: number;
   status: CharterStatus;
+  /** Server-owned mutable-draft admission revision, when the row has one. */
+  syncRevision?: string | null;
   body: CharterBody;
   rulesPack: string;
   /** What changed and why — required from v2 on (A10.3). */
@@ -340,12 +342,18 @@ export type DecisionOutcome = "as_expected" | "partly" | "not_as_expected";
     (tier_cap, unchecked, drawdown_sell) trigger the cooling-off; the
     guardrail keys are passable at once with a reason (A8.4). */
 export type PlanBreak =
-  | { key: "tier_cap"; symbol: string; tier: Tier; limitPct: number; afterPct: number }
+  | {
+      key: "tier_cap";
+      symbol: string;
+      tier: Tier;
+      limitPct: number | string;
+      afterPct: number | string;
+    }
   | { key: "unchecked"; symbol: string }
-  | { key: "drawdown_sell"; precommitmentId: string; drawdownPct: number }
+  | { key: "drawdown_sell"; precommitmentId: string; drawdownPct: number | string }
   | { key: "monthly_limit"; limit: number; used: number }
-  | { key: "momentum"; symbol: string; days: number; risePct: number; rosePct: number }
-  | { key: "momentum_unknown"; symbol: string; days: number; risePct: number }
+  | { key: "momentum"; symbol: string; days: number; risePct: number | string; rosePct: number | string }
+  | { key: "momentum_unknown"; symbol: string; days: number; risePct: number | string }
   | { key: "headline"; symbol: string; hours: number }
   | { key: "quiet_hours"; from: string; to: string };
 
@@ -382,7 +390,7 @@ export interface CharterDecision {
   /** The breaks behind an override, or a review's results. */
   breaks: PlanBreak[];
   /** The order an override let through, for a localized title. */
-  trade: { side: "buy" | "sell"; quantity: number; symbol: string } | null;
+  trade: { side: "buy" | "sell"; quantity: string; symbol: string } | null;
   results: ReviewAnswers;
   createdAt: string;
 }

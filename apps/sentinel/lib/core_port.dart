@@ -35,6 +35,11 @@ export 'package:dutiva_bridge/sentinel.dart'
         SentinelImport,
         SentinelIntelItem,
         SentinelInvite,
+        SentinelManagedEnrollmentStatus,
+        SentinelManagedExecutionStatus,
+        SentinelManagedInvitation,
+        SentinelManagedPlan,
+        SentinelManagedPlanPage,
         SentinelMembership,
         SentinelMemory,
         SentinelOwnModel,
@@ -90,6 +95,54 @@ abstract interface class CorePort {
   Future<List<SentinelAddressProof>> addressProofs(String assetId);
   Future<SentinelChallenge> startVerification(String assetId, String method);
   Future<SentinelVerifyOutcome> checkVerification(String assetId);
+
+  /// Emergency managed-execution pause state (online). Database authority
+  /// state only, never device stop, rollback, network or execution proof.
+  Future<SentinelManagedExecutionStatus> managedExecutionStatus();
+
+  /// Sets the emergency managed-execution pause state (online). Repeating
+  /// the same state is exact. Database authority only, never device stop,
+  /// rollback, network or execution proof.
+  Future<void> setManagedExecutionPaused(bool paused);
+
+  /// Managed enrollment authority (online). Database state only, never
+  /// device, network or execution proof.
+  Future<SentinelManagedEnrollmentStatus> managedEnrollmentStatus(String assetId);
+  Future<SentinelManagedInvitation> managedInvite(String assetId);
+  Future<void> withdrawManagedInvitation(String assetId, String invitationId);
+  Future<void> revokeManagedEnrollment(String assetId, String enrollmentId);
+
+  /// Terminally reduces managed authority and archives the server-admitted
+  /// asset. Never uninstall, rollback, network or execution evidence.
+  Future<void> offboardManagedAsset(String assetId);
+
+  /// One bounded newest-first page of exact managed-plan review evidence
+  /// (online). Database evidence only, never command admission, dispatch,
+  /// network, device, rollback or execution proof.
+  Future<SentinelManagedPlanPage> managedPlanPage(
+    String assetId, {
+    int? beforeEpoch,
+    String? beforeId,
+    int limit = 20,
+  });
+
+  /// Approves one exactly reviewed managed plan (online). The expiry is the
+  /// plan's immutable expiry, making a lost response exactly retryable.
+  /// Database authority evidence only, never dispatch or execution proof.
+  Future<String> approveManagedPlan(SentinelManagedPlan plan);
+
+  /// Reserves one exactly approved managed plan for review (online). Exact
+  /// retry is reconciliation only. Review evidence only, never command
+  /// admission, dispatch, network, device execution or rollback proof.
+  Future<void> reserveManagedPlanReview(SentinelManagedPlan plan);
+
+  /// Withdraws one managed-plan approval (online). Exact retry is safe.
+  /// Database-authority reduction only, never command recall or rollback proof.
+  Future<void> withdrawManagedPlanApproval(SentinelManagedPlan plan);
+
+  /// Verified managed-audit evidence pages as JSON (online). Database evidence
+  /// only, never network, device, rollback or execution proof.
+  Future<String> managedAuditExportJson();
   Future<SentinelGate> gate(String assetId, String checkKind);
 
   Future<List<SentinelCheck>> checks();
@@ -161,6 +214,12 @@ abstract interface class CorePort {
   Future<List<SentinelMemory>> memories();
   Future<String> saveMemory(SentinelMemory m);
   Future<void> deleteMemory(String id);
+
+  /// Accepts the authoritative server copy for one conflicted record.
+  Future<void> useServerRow(String kind, String id);
+
+  /// Reapplies this device's conflicting change over the server's revision.
+  Future<void> keepLocalRow(String kind, String id);
 
   /// Deletes the member's own account (online), then this device's copy.
   Future<void> deleteAccount();
@@ -255,6 +314,54 @@ class BridgeCore implements CorePort {
   @override
   Future<SentinelVerifyOutcome> checkVerification(String assetId) =>
       _core.sentinelCheckVerification(assetId: assetId);
+
+  @override
+  Future<SentinelManagedExecutionStatus> managedExecutionStatus() =>
+      _core.sentinelManagedExecutionStatus();
+  @override
+  Future<void> setManagedExecutionPaused(bool paused) =>
+      _core.sentinelManagedSetExecutionPaused(paused: paused);
+  @override
+  Future<SentinelManagedEnrollmentStatus> managedEnrollmentStatus(String assetId) =>
+      _core.sentinelManagedEnrollmentStatus(assetId: assetId);
+  @override
+  Future<SentinelManagedInvitation> managedInvite(String assetId) =>
+      _core.sentinelManagedInvite(assetId: assetId);
+  @override
+  Future<void> withdrawManagedInvitation(String assetId, String invitationId) =>
+      _core.sentinelManagedWithdrawInvitation(assetId: assetId, invitationId: invitationId);
+  @override
+  Future<void> revokeManagedEnrollment(String assetId, String enrollmentId) =>
+      _core.sentinelManagedRevokeEnrollment(assetId: assetId, enrollmentId: enrollmentId);
+  @override
+  Future<void> offboardManagedAsset(String assetId) =>
+      _core.sentinelManagedOffboardAsset(assetId: assetId);
+  @override
+  Future<SentinelManagedPlanPage> managedPlanPage(
+    String assetId, {
+    int? beforeEpoch,
+    String? beforeId,
+    int limit = 20,
+  }) => _core.sentinelManagedPlanPage(
+    assetId: assetId,
+    beforeEpoch: beforeEpoch,
+    beforeId: beforeId,
+    limit: limit,
+  );
+  @override
+  Future<String> approveManagedPlan(SentinelManagedPlan plan) => _core.sentinelManagedApprovePlan(
+    planId: plan.planId,
+    parametersDigest: plan.parametersDigest,
+    expiresAtEpochMicroseconds: plan.expiresAtEpochMicroseconds,
+  );
+  @override
+  Future<void> reserveManagedPlanReview(SentinelManagedPlan plan) => _core
+      .sentinelManagedReserveReview(planId: plan.planId, parametersDigest: plan.parametersDigest);
+  @override
+  Future<void> withdrawManagedPlanApproval(SentinelManagedPlan plan) =>
+      _core.sentinelManagedWithdrawApproval(planId: plan.planId);
+  @override
+  Future<String> managedAuditExportJson() => _core.sentinelManagedAuditExportJson();
   @override
   Future<SentinelGate> gate(String assetId, String checkKind) =>
       _core.sentinelGate(assetId: assetId, checkKind: checkKind);
@@ -387,6 +494,12 @@ class BridgeCore implements CorePort {
   Future<String> saveMemory(SentinelMemory m) => _core.sentinelSaveMemory(m: m);
   @override
   Future<void> deleteMemory(String id) => _core.sentinelDeleteMemory(id: id);
+  @override
+  Future<void> useServerRow(String kind, String id) =>
+      _core.sentinelUseServerRow(kind: kind, id: id);
+  @override
+  Future<void> keepLocalRow(String kind, String id) =>
+      _core.sentinelKeepLocalRow(kind: kind, id: id);
   @override
   Future<void> deleteAccount() => _core.sentinelDeleteAccount();
 

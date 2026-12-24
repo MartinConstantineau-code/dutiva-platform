@@ -5,39 +5,38 @@
  * inputs available here.
  */
 import type { CallPosition } from "./calls.ts";
+import { decCmp, decDiv, decMul, decRound, decSub } from "./fx.ts";
 
 export interface CallTaxEstimate {
   /** Units the sell draft would use. */
-  quantity: number;
+  quantity: string;
   /** Estimated capital gain (positive) or loss (negative), in the book's base currency. */
-  estimatedGainBase: number | null;
+  estimatedGainBase: string | null;
   baseCurrency: string;
   /** The same estimate in the listing currency when cost and price are comparable there. */
-  estimatedGainListing: number | null;
+  estimatedGainListing: string | null;
   listingCurrency: string;
   /** The 61-day superficial-loss window around the sale date, shown only for a loss. */
   superficialLossWindow: { start: string; end: string } | null;
 }
 
-const round = (n: number, places = 2) => {
-  const scale = 10 ** places;
-  return Math.round((n + Number.EPSILON) * scale) / scale;
-};
-
 export function estimateCallTax(args: {
   held: boolean;
   accountType: string | null;
-  sellQuantity: number | null;
+  sellQuantity: string | null;
   position: CallPosition | null;
   listingCurrency: string;
-  price: number | null;
-  priceBase: number | null;
+  price: string | null;
+  priceBase: string | null;
   baseCurrency: string;
   now: Date;
 }): CallTaxEstimate | null {
   const { held, accountType, sellQuantity, position, listingCurrency, price, priceBase, now } =
     args;
-  if (!held || accountType !== "nonreg" || !sellQuantity || !position) return null;
+  if (
+    !held || accountType !== "nonreg" || !sellQuantity || decCmp(sellQuantity, "0") <= 0 ||
+    !position
+  ) return null;
   const quantity = sellQuantity;
   const costListing =
     position.accountAvgCostListing ??
@@ -45,18 +44,22 @@ export function estimateCallTax(args: {
     position.avgCostListing ??
     (position.currency === listingCurrency ? position.avgCost : null);
   const gainListing =
-    price !== null && costListing !== null ? round((price - costListing) * quantity, 2) : null;
+    price !== null && costListing !== null
+      ? decRound(decMul(decSub(price, costListing), quantity), 2)
+      : null;
   const costBasePerUnit =
-    position.accountCostBase != null && position.accountQuantity
-      ? position.accountCostBase / position.accountQuantity
-      : position.costBase !== null && position.quantity > 0
-        ? position.costBase / position.quantity
+    position.accountCostBase != null &&
+      position.accountQuantity &&
+      decCmp(position.accountQuantity, "0") > 0
+      ? decDiv(position.accountCostBase, position.accountQuantity)
+      : position.costBase !== null && decCmp(position.quantity, "0") > 0
+        ? decDiv(position.costBase, position.quantity)
         : null;
   const gainBase =
     priceBase !== null && costBasePerUnit !== null
-      ? round((priceBase - costBasePerUnit) * quantity, 2)
+      ? decRound(decMul(decSub(priceBase, costBasePerUnit), quantity), 2)
       : null;
-  const loss = (gainBase ?? gainListing ?? 0) < 0;
+  const loss = decCmp(gainBase ?? gainListing ?? "0", "0") < 0;
   const dayMs = 86_400_000;
   return {
     quantity,

@@ -1,7 +1,14 @@
 import { finalizeAiUsage, type UsageDbClient } from '../_shared/aiUsage.ts'
 import { reportAdvisorOverageMeter } from '../_shared/advisorOverageMeter.ts'
 import { readStripeSecretKey } from '../_shared/stripeSecret.ts'
-import { postChatCompletion, resolveApiKey, routeBodyExtras, routeMaxTokens } from '../_shared/modelUpstream.ts'
+import {
+  postChatCompletion,
+  readUpstreamErrorText,
+  readUpstreamJson,
+  resolveApiKey,
+  routeBodyExtras,
+  routeMaxTokens,
+} from '../_shared/modelUpstream.ts'
 import type { UpstreamMessage } from '../_shared/modelUpstream.ts'
 import type {
   ChatMessage,
@@ -210,10 +217,10 @@ export async function requestCompletion(
       typeof route.config?.timeout_ms === 'number' ? route.config.timeout_ms : undefined,
     )
     if (!upstream.ok) {
-      const errText = await upstream.text()
+      const errText = await readUpstreamErrorText(upstream)
       throw new Error(`Upstream ${upstream.status}: ${errText.slice(0, 500)}`)
     }
-    return { completion: await upstream.json(), latencyMs: Date.now() - started }
+    return { completion: (await readUpstreamJson(upstream)) as Completion, latencyMs: Date.now() - started }
   } catch (error) {
     return recordUpstreamError(adminClient, claimId, started, error)
   }

@@ -41,6 +41,7 @@ import {
   parseInvestChatAction,
   parseVoiceLine,
   postChatCompletion,
+  readInvestModelJson,
   proseLevels,
   REACTION_VOCABULARY,
   ReplyContractError,
@@ -54,6 +55,7 @@ import {
   WRITE_EVENT_VOCABULARY,
 } from "../_shared/chat.ts";
 import { digestLinkWord, shapeChatContext } from "../_shared/context.ts";
+import { providerBaseUrl } from "../_shared/providerEndpointUrl.ts";
 import { SYSTEM_DIGEST, SYSTEM_DIGEST_LINKS, SYSTEM_VOICE } from "../_shared/ambient.ts";
 import { replyVoiceIssues } from "../_shared/plainVoice.ts";
 import { DEPTH_MAX_SENTENCES, isDepthAsk } from "../_shared/depth.ts";
@@ -77,6 +79,7 @@ import { gateClauseActions, interviewOpening } from "../_shared/charterClause.ts
 import { interviewMode, interviewSystemBlock } from "../../../src/data/charterInterview.ts";
 import { loadCharters } from "../_shared/charter.ts";
 import { normalizeBody } from "../../../src/data/charterRules.ts";
+import { decDiv, decimalText, decMul, decRound, decSub } from "../../../src/data/fx.ts";
 import {
   aiSpendReport,
   type CeilingDeps,
@@ -141,6 +144,7 @@ import { persistGuidanceDocuments } from "../_shared/guidanceDocuments.ts";
 import { fetchSecGuidanceDocument } from "../_shared/secGuidance.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { GENAI_OFF } from "../../../src/data/genai.ts";
+import { readJsonObjectAtMost } from "../_shared/httpBody.ts";
 
 const ROUTE_CHAT = "invest_ai";
 const ROUTE_VISION = "invest_ai_vision";
@@ -162,6 +166,12 @@ const MODEL_ACTIONS = new Set([
 /* The edge function's wall clock — 150 s on Supabase's free plan, 400 s
    on paid. Every model call and the draft batch finish inside it. */
 const EDGE_WALL_MS = Number(Deno.env.get("EDGE_WALL_MS") ?? "") || 150_000;
+
+/** Hard outer transport bound for one Tally request envelope. The useful
+    payload is at most one attachment whose existing base64 cap is
+    6,000,000 characters plus bounded text and small routing fields; this
+    is an edge-memory ceiling, not a message-length policy. */
+export const INVEST_AI_REQUEST_LIMIT = 8 * 1024 * 1024;
 
 /* Burst and daily ceilings on model calls, per holder, across routes. */
 const USAGE_BURST_PER_MIN = 8;
@@ -251,8 +261,11 @@ async function callVisionModel(
     return await bedrockConverseImage(p, prompt, imageDataUrl, MAX_TOKENS.vision, timeout);
   }
   const key = p.apiKeyEnv ? Deno.env.get(p.apiKeyEnv) : undefined;
-  const res = await fetch(`${p.endpoint.replace(/\/$/, "")}/v1/chat/completions`, {
+  const endpoint = providerBaseUrl(p.endpoint);
+  if (!endpoint) throw new Error("provider_endpoint_invalid");
+  const res = await fetch(`${endpoint}/v1/chat/completions`, {
     method: "POST",
+    redirect: "error",
     headers: {
       "content-type": "application/json",
       ...(key ? { authorization: `Bearer ${key}` } : {}),
@@ -262,7 +275,7 @@ async function callVisionModel(
       model: p.model,
       temperature: 0.1,
       max_tokens: MAX_TOKENS.vision,
-      ...routingPrefs(p.endpoint),
+      ...routingPrefs(endpoint),
       messages: [
         {
           role: "user",
@@ -276,7 +289,10 @@ async function callVisionModel(
   });
   const latencyMs = Date.now() - started;
   if (!res.ok) throw new Error(`vision_http_${res.status}`);
-  const j = await res.json();
+  const j = (await readInvestModelJson(res)) as {
+    choices?: { message?: { content?: unknown } }[];
+    usage?: { prompt_tokens?: unknown; completion_tokens?: unknown };
+  };
   const text = j?.choices?.[0]?.message?.content;
   if (typeof text !== "string") throw new Error("vision_empty");
   const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
@@ -600,10 +616,12 @@ async function resolveProviders(
         continue;
       }
     }
+    const endpoint = p.kind === "bedrock" ? p.endpoint : providerBaseUrl(p.endpoint);
+    if (!endpoint) continue;
     out.push({
       id: p.id,
       kind: String(p.kind ?? "cloud"),
-      endpoint: p.endpoint,
+      endpoint,
       model: p.model,
       apiKeyEnv: p.api_key_env,
       requiresConsent: r.requires_consent,
@@ -1810,10 +1828,12 @@ async function fileDraft(
       /* The day's own move is the metric every drift rule reaches for —
          compute it so a day_change_pct rule or prose figure traces to a
          supplied number instead of the model's arithmetic. */
-      const px = ctxNum(snap.price);
-      const pc = ctxNum(snap.prevClose);
-      if (px !== null && pc !== null && pc !== 0) {
-        context.dayChangePct = Number((((px - pc) / pc) * 100).toFixed(4));
+      const px = decimalText(snap.price);
+      const pc = decimalText(snap.prevClose);
+      if (px !== null && pc !== null && pc !== "0") {
+        context.dayChangePct = Number(
+          decRound(decMul(decSub(decDiv(px, pc), "1"), "100"), 4),
+        );
       }
       /* price rules compare against the quote as-is — label its currency
          so a CAD avgCost is never filed as a threshold on a USD quote. */
@@ -2055,7 +2075,7 @@ async function fileDraft(
   /* Rules left out because they were already true — kept on the card so
      the reviewer sees which level it was and today's number, not just a
      count. */
-  const droppedRules: (StrategyRule & { bucket: string; observed: number })[] = [];
+  const droppedRules: (StrategyRule & { bucket: string; observed: number | string })[] = [];
   const PCT_MAX: Record<string, number> = {
     day_change_pct: 60,
     vs_ma50: 150,
@@ -2069,21 +2089,21 @@ async function fileDraft(
     const o = (r ?? {}) as Record<string, unknown>;
     const metric = String(o.metric ?? "");
     const op = String(o.op ?? "");
-    const value = Number(o.value);
+    const value = decimalText(o.value);
     const title = String(o.title ?? "")
       .trim()
       .slice(0, 120);
-    if (!RULE_METRICS.has(metric) || !RULE_OPS.has(op) || !Number.isFinite(value) || !title) {
+    if (!RULE_METRICS.has(metric) || !RULE_OPS.has(op) || value === null || !title) {
       return null;
     }
-    const value2 = Number(o.value2);
+    const value2 = decimalText(o.value2);
     return {
       type: "signal",
       severity: "insight",
       metric: metric as StrategyRule["metric"],
       op: op as StrategyRule["op"],
       value,
-      ...(op === "between" && Number.isFinite(value2) ? { value2 } : {}),
+      ...(op === "between" && value2 !== null ? { value2 } : {}),
       /* 'a drop of more than -5%' reads the wrong direction — the rule
          means 'moves below -5%', the words should say 'more than 5%'. */
       title: title
@@ -2116,18 +2136,18 @@ async function fileDraft(
             droppedRules.push({
               ...rule,
               bucket,
-              observed: Number(observed.toFixed(4)),
+              observed,
             });
             continue;
           } else {
             const bound = PCT_MAX[rule.metric];
-            if (bound !== undefined && Math.abs(rule.value) > bound) {
+            if (bound !== undefined && Math.abs(Number(rule.value)) > bound) {
               rulesImplausible++;
             }
-            if (rule.metric === "unrealized_gain_pct" && rule.value < -100) {
+            if (rule.metric === "unrealized_gain_pct" && Number(rule.value) < -100) {
               rulesImplausible++;
             }
-            if (rule.op === "gt" && rule.value > 0 && INVERTED_PCT.has(rule.metric)) {
+            if (rule.op === "gt" && Number(rule.value) > 0 && INVERTED_PCT.has(rule.metric)) {
               rulesInverted++;
             }
           }
@@ -2882,7 +2902,7 @@ async function reverseApplied(
         const msg = error.message ?? "";
         return {
           ok: false,
-          reason: ["invalid_kind", "amount_nonpositive", "account_not_found", "overdraft"].includes(msg)
+          reason: ["invalid_kind", "amount_nonpositive", "invalid_amount", "account_not_found", "overdraft"].includes(msg)
             ? msg
             : "ledger_write_failed",
         };
@@ -3120,7 +3140,7 @@ async function weeklyIdeas(
     sb.auth.admin.getUserById(userId),
   ]);
   const internal =
-    accessRow?.role === "admin" || isInternalDutivaAccount(authUser?.user?.email ?? null);
+    accessRow?.role === "admin" || isInternalDutivaAccount(authUser?.user);
   if (!internal) return json({ error: "forbidden" }, 403);
 
   const since = new Date(Date.now() - 7 * 86_400_000).toISOString();
@@ -3420,7 +3440,8 @@ export async function investAiHandler(req: Request, client?: SupabaseClient): Pr
   if (req.method === "OPTIONS") return corsPreflight();
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   const sb = client ?? serviceClient();
-  const body = await req.json().catch(() => ({}));
+  const body = await readJsonObjectAtMost(req, INVEST_AI_REQUEST_LIMIT);
+  if (body === null) return json({ error: "request_too_large" }, 413);
   const preaction = String(body.action ?? "chat");
   if (
     preaction === "weekly-ideas" &&
@@ -3459,7 +3480,7 @@ export async function investAiHandler(req: Request, client?: SupabaseClient): Pr
     .select("prefs")
     .eq("user_id", me.id)
     .maybeSingle();
-  const internal = access.role === "admin" || isInternalDutivaAccount(me.email);
+  const internal = access.role === "admin" || isInternalDutivaAccount(me);
   // Consent is asked for, never assumed — the internal tier widens what
   // Tally may propose, not where a holder's book is sent.
   const consent = (prof?.prefs as Record<string, unknown> | null)?.cloudConsent === true;

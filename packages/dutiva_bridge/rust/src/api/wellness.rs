@@ -8,7 +8,7 @@ use crate::api::core::{
     ChatLine, Failure, FailureKind, LocalProposal, Memory, NewMemory, OwnModel, SyncResult,
     assistant_event, memory,
 };
-use crate::api::wellness_voice::{CrisisSignal, VoiceCaps};
+use crate::api::wellness_voice::{CrisisSignal, VoiceCaps, VoicePermit};
 use crate::frb_generated::StreamSink;
 use flutter_rust_bridge::frb;
 use std::path::Path;
@@ -172,12 +172,12 @@ pub struct _MiraSource {
     pub source_url: Option<String>,
 }
 
-/// A page of the conversation, oldest first.
+/// A page of the conversation, oldest first; older with `before` (`created_at|id`, or a legacy bare timestamp).
 #[frb(mirror(MiraPage))]
 pub struct _MiraPage {
     /// The messages, oldest first.
     pub messages: Vec<MiraMessage>,
-    /// Earlier messages exist: ask again with `before` = the first one's time.
+    /// Earlier messages exist: ask again with `before` = the first one's `created_at|id`.
     pub has_more: bool,
 }
 
@@ -227,6 +227,8 @@ pub struct _GuideLine {
     pub still_true_due: bool,
     /// Saved here; the server does not have this version yet.
     pub pending_sync: bool,
+    /// The server's durable refusal code for this version, when one exists.
+    pub sync_error: Option<String>,
     /// What it points at: `practice`, `exercise`, `path`, `read`, `habit`
     /// or `record`, with [`GuideLine::link_ref`].
     pub link_type: Option<String>,
@@ -434,7 +436,7 @@ pub struct _NoteThreadView {
     pub blocked: bool,
     /// The notes, oldest first.
     pub messages: Vec<NoteMessage>,
-    /// Older notes exist (ask with `before` = the first one's time).
+    /// Older notes exist (ask with `before` = the first one's `created_at|id`).
     pub has_more: bool,
 }
 
@@ -462,6 +464,14 @@ pub struct _Habit {
     pub done: bool,
     /// Saved here; the server does not have this version yet.
     pub pending_sync: bool,
+    /// The habit row itself is waiting here.
+    pub habit_pending_sync: bool,
+    /// The habit row's durable refusal transport code, when one exists.
+    pub habit_sync_error: Option<String>,
+    /// This day's tick row is waiting here.
+    pub tick_pending_sync: bool,
+    /// The tick row's durable refusal transport code, when one exists.
+    pub tick_sync_error: Option<String>,
 }
 
 /// One day of the week strip.
@@ -506,6 +516,8 @@ pub struct _JournalEntry {
     pub created_at: String,
     /// Saved here; the server does not have this version yet.
     pub pending_sync: bool,
+    /// The server's durable refusal code for this version, when one exists.
+    pub sync_error: Option<String>,
 }
 
 /// One item on the record.
@@ -527,6 +539,8 @@ pub struct _RecordItem {
     pub created_at: String,
     /// Saved here; the server does not have this version yet.
     pub pending_sync: bool,
+    /// The server's durable refusal code for this version, when one exists.
+    pub sync_error: Option<String>,
 }
 
 /// A milestone the member marked in Story.
@@ -1460,8 +1474,11 @@ pub struct Checkin {
     pub day_mode: Option<String>,
     /// Saved here; the server does not have this version yet.
     pub pending_sync: bool,
-    /// The server refused this version, with its code; saving again retries.
+    /// The server refused this content version, with its code; saving again retries.
     pub refused: Option<String>,
+    /// The server refused the day-mode version, with its code. Transport state,
+    /// never member-facing copy.
+    pub mode_refused: Option<String>,
 }
 
 #[cfg(feature = "wellness")]
@@ -1476,6 +1493,7 @@ pub(crate) fn checkin(c: dutiva_core::CheckinView) -> Checkin {
         day_mode: c.day_mode,
         pending_sync: c.pending_sync,
         refused: c.refused,
+        mode_refused: c.mode_refused,
     }
 }
 
@@ -1806,7 +1824,9 @@ impl WellnessCore {
         text: String,
         lang: String,
         sink: StreamSink<AssistantEvent>,
+        cancel_token: Option<String>,
     ) -> Result<(), Failure> {
+        let _cancel_guard = dutiva_core::own_transport_cancel_guard(cancel_token);
         self.0
             .assistant_own_send(thread_id.as_deref(), &text, &lang, &mut |e| {
                 sink.add(assistant_event(e)).is_ok()
@@ -1908,6 +1928,16 @@ impl WellnessCore {
             sensory_load,
             mira_reads,
         )?))
+    }
+    /// Accepts the authoritative check-in content copy last read after a conflict.
+    #[cfg(feature = "wellness")]
+    pub fn checkin_use_server_content(&self, day: String) -> Result<(), Failure> {
+        Ok(self.0.checkin_use_server_content(&day)?)
+    }
+    /// Reapplies the conflicted local check-in content over the authoritative revision last read.
+    #[cfg(feature = "wellness")]
+    pub fn checkin_keep_local_content(&self, day: String) -> Result<(), Failure> {
+        Ok(self.0.checkin_keep_local_content(&day)?)
     }
     /// The guided-exercise catalogue.
     #[cfg(feature = "wellness")]
@@ -2371,7 +2401,7 @@ impl WellnessCore {
     pub fn notes(&self) -> Result<NotesInbox, Failure> {
         Ok(self.0.notes()?)
     }
-    /// A thread's notes, oldest first; older with `before`.
+    /// A thread's notes, oldest first; older with `before` (`created_at|id`, or a legacy bare timestamp).
     #[cfg(feature = "wellness")]
     pub fn note_thread(
         &self,
@@ -2567,6 +2597,16 @@ impl WellnessCore {
     pub fn pair_guide_line(&self, id: String, sign_id: Option<String>) -> Result<(), Failure> {
         Ok(self.0.pair_guide_line(&id, sign_id.as_deref())?)
     }
+    /// Accepts the authoritative guide copy last read after a compare-write conflict.
+    #[cfg(feature = "wellness")]
+    pub fn guide_use_server_line(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.guide_use_server_line(&id)?)
+    }
+    /// Reapplies the conflicted local guide mutation over the authoritative revision last read.
+    #[cfg(feature = "wellness")]
+    pub fn guide_keep_local_line(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.guide_keep_local_line(&id)?)
+    }
     /// The glance for the seven days ending `today`.
     #[cfg(feature = "wellness")]
     pub fn glance(&self, today: String) -> Result<Glance, Failure> {
@@ -2588,8 +2628,10 @@ impl WellnessCore {
         })
     }
     /// "Your days": earlier days with a check-in, a habit kept or a journal
-    /// entry, and today for its entries; newest first. `offset_minutes` is
-    /// the member's offset east of UTC.
+    /// entry, and today for its entries; newest first. Captured member-local
+    /// days are immutable history. Legacy rows use the device's IANA calendar
+    /// rules where available; `offset_minutes` is only the portable fallback
+    /// east of UTC.
     #[cfg(feature = "wellness")]
     pub fn your_days(
         &self,
@@ -2623,6 +2665,16 @@ impl WellnessCore {
     #[cfg(feature = "wellness")]
     pub fn delete_journal_entry(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.delete_journal_entry(&id)?)
+    }
+    /// Accepts the authoritative journal copy last read for a conflicted entry.
+    #[cfg(feature = "wellness")]
+    pub fn journal_use_server_row(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.journal_use_server_row(&id)?)
+    }
+    /// Reapplies the conflicting local journal mutation over the read server revision.
+    #[cfg(feature = "wellness")]
+    pub fn journal_keep_local_row(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.journal_keep_local_row(&id)?)
     }
     /// This week's Sunday letter; on a Sunday with `write`, Mira writes it.
     #[cfg(feature = "wellness")]
@@ -2662,6 +2714,16 @@ impl WellnessCore {
     pub fn remove_record_item(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.remove_record_item(&id)?)
     }
+    /// Accepts the authoritative record row last read after a compare-write conflict.
+    #[cfg(feature = "wellness")]
+    pub fn record_use_server_row(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.record_use_server_row(&id)?)
+    }
+    /// Reapplies the visible local record mutation over the authoritative revision last read.
+    #[cfg(feature = "wellness")]
+    pub fn record_keep_local_row(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.record_keep_local_row(&id)?)
+    }
     /// The name on the member's account, if they gave one.
     #[cfg(feature = "wellness")]
     pub fn member_name(&self) -> Result<Option<String>, Failure> {
@@ -2692,6 +2754,66 @@ impl WellnessCore {
     pub fn synthesize(&self, text: String, lang: String) -> Result<Vec<u8>, Failure> {
         Ok(self.0.synthesize(&text, &lang)?)
     }
+    /// Issues a one-use permit for generated speech from a trusted generated
+    /// text identity.
+    #[cfg(feature = "wellness")]
+    pub fn voice_permit(
+        &self,
+        trusted_text_id: String,
+        route: String,
+        lang: String,
+    ) -> Result<VoicePermit, Failure> {
+        let permit = self.0.voice_permit(&trusted_text_id, &route, &lang)?;
+        Ok(VoicePermit {
+            permit_id: permit.permit_id,
+            route: permit.route,
+            voice: permit.voice,
+            lang: permit.lang,
+            expires_in_seconds: permit.expires_in_seconds,
+        })
+    }
+    /// Generated speech authorized by a one-use permit.
+    #[cfg(feature = "wellness")]
+    pub fn synthesize_with_permit(
+        &self,
+        text: String,
+        lang: String,
+        permit: VoicePermit,
+    ) -> Result<Vec<u8>, Failure> {
+        let permit = dutiva_core::voice::VoicePermit {
+            permit_id: permit.permit_id,
+            route: permit.route,
+            voice: permit.voice,
+            lang: permit.lang,
+            expires_in_seconds: permit.expires_in_seconds,
+        };
+        Ok(self.0.synthesize_with_permit(&text, &lang, &permit)?)
+    }
+    /// Generated speech authorized by a one-use permit, streamed as the
+    /// route's wire bytes. `false` when the stream is cancelled.
+    #[cfg(feature = "wellness")]
+    pub fn synthesize_with_permit_stream(
+        &self,
+        text: String,
+        lang: String,
+        permit: VoicePermit,
+        sink: StreamSink<Vec<u8>>,
+        cancel_token: Option<String>,
+    ) -> Result<bool, Failure> {
+        let _cancel_guard = dutiva_core::own_transport_cancel_guard(cancel_token);
+        let permit = dutiva_core::voice::VoicePermit {
+            permit_id: permit.permit_id,
+            route: permit.route,
+            voice: permit.voice,
+            lang: permit.lang,
+            expires_in_seconds: permit.expires_in_seconds,
+        };
+        Ok(self
+            .0
+            .synthesize_with_permit_stream(&text, &lang, &permit, &mut |chunk| {
+                sink.add(chunk.to_vec()).is_ok()
+            })?)
+    }
     /// How many pages, record items and check-ins Mira may read, on this
     /// device (S7: the count includes check-ins, and a part whose
     /// journey switch is off counts nothing).
@@ -2714,6 +2836,21 @@ impl WellnessCore {
     #[cfg(feature = "wellness")]
     pub fn set_journey_privacy(&self, part: String, allowed: bool) -> Result<(), Failure> {
         Ok(self.0.set_journey_privacy(&part, allowed)?)
+    }
+    /// The server refusal currently held for one journey-consent part.
+    #[cfg(feature = "wellness")]
+    pub fn journey_sync_error(&self, part: String) -> Result<Option<String>, Failure> {
+        Ok(self.0.journey_sync_error(&part)?)
+    }
+    /// Accepts the authoritative journey-consent choice last read after a conflict.
+    #[cfg(feature = "wellness")]
+    pub fn journey_use_server_part(&self, part: String) -> Result<(), Failure> {
+        Ok(self.0.journey_use_server_part(&part)?)
+    }
+    /// Reapplies the conflicted local journey-consent choice as a new operation.
+    #[cfg(feature = "wellness")]
+    pub fn journey_keep_local_part(&self, part: String) -> Result<(), Failure> {
+        Ok(self.0.journey_keep_local_part(&part)?)
     }
     /// Whether Mira may use services outside Canada (online).
     #[cfg(feature = "wellness")]
@@ -2807,6 +2944,26 @@ impl WellnessCore {
     pub fn remove_habit(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.remove_habit(&id)?)
     }
+    /// Accepts the authoritative habit copy last read for a conflicted row.
+    #[cfg(feature = "wellness")]
+    pub fn habit_use_server_row(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.habit_use_server_row(&id)?)
+    }
+    /// Reapplies the conflicting local habit mutation over the read server revision.
+    #[cfg(feature = "wellness")]
+    pub fn habit_keep_local_row(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.habit_keep_local_row(&id)?)
+    }
+    /// Accepts the authoritative tick state last read for a conflicted habit/day.
+    #[cfg(feature = "wellness")]
+    pub fn habit_tick_use_server(&self, id: String, day: String) -> Result<(), Failure> {
+        Ok(self.0.habit_tick_use_server(&id, &day)?)
+    }
+    /// Reapplies the conflicting local tick over the read server state revision.
+    #[cfg(feature = "wellness")]
+    pub fn habit_tick_keep_local(&self, id: String, day: String) -> Result<(), Failure> {
+        Ok(self.0.habit_tick_keep_local(&id, &day)?)
+    }
     /// Puts a line in the provider notes, or takes it out (s9, s5, s8).
     #[cfg(feature = "wellness")]
     pub fn set_guide_line_provider(&self, id: String, include: bool) -> Result<(), Failure> {
@@ -2865,6 +3022,16 @@ impl WellnessCore {
     pub fn set_day_mode(&self, day: String, mode: Option<String>) -> Result<Checkin, Failure> {
         Ok(checkin(self.0.set_day_mode(&day, mode.as_deref())?))
     }
+    /// Accepts the authoritative day mode last read after a conflict, including a cleared mode.
+    #[cfg(feature = "wellness")]
+    pub fn checkin_use_server_mode(&self, day: String) -> Result<(), Failure> {
+        Ok(self.0.checkin_use_server_mode(&day)?)
+    }
+    /// Reapplies the conflicted local day mode over the authoritative revision last read.
+    #[cfg(feature = "wellness")]
+    pub fn checkin_keep_local_mode(&self, day: String) -> Result<(), Failure> {
+        Ok(self.0.checkin_keep_local_mode(&day)?)
+    }
     /// Adds a line Mira proposed, in the member's final words; returns its id.
     #[cfg(feature = "wellness")]
     pub fn keep_mira_guide_line(
@@ -2899,7 +3066,7 @@ impl WellnessCore {
     pub fn mira_thread(&self) -> Result<String, Failure> {
         Ok(self.0.mira_thread()?)
     }
-    /// A page of the conversation, oldest first.
+    /// A page of the conversation, oldest first; older with `before` (`created_at|id`, or a legacy bare timestamp).
     #[cfg(feature = "wellness")]
     pub fn mira_messages(
         &self,
@@ -2918,7 +3085,9 @@ impl WellnessCore {
         message: String,
         lang: String,
         sink: StreamSink<MiraEvent>,
+        cancel_token: Option<String>,
     ) -> Result<(), Failure> {
+        let _cancel_guard = dutiva_core::own_transport_cancel_guard(cancel_token);
         self.0.mira_send(&thread_id, &message, &lang, &mut |e| {
             sink.add(mira_event(e)).is_ok()
         })?;
@@ -2997,7 +3166,9 @@ impl WellnessCore {
         lang: String,
         photos: Vec<Vec<u8>>,
         sink: StreamSink<MiraEvent>,
+        cancel_token: Option<String>,
     ) -> Result<(), Failure> {
+        let _cancel_guard = dutiva_core::own_transport_cancel_guard(cancel_token);
         self.0
             .mira_send_with_photos(&thread_id, &message, &lang, &photos, &mut |e| {
                 sink.add(mira_event(e)).is_ok()
@@ -3120,7 +3291,9 @@ impl WellnessCore {
         thread_id: String,
         force: bool,
         sink: StreamSink<MiraEvent>,
+        cancel_token: Option<String>,
     ) -> Result<MiraRetry, Failure> {
+        let _cancel_guard = dutiva_core::own_transport_cancel_guard(cancel_token);
         Ok(
             match self
                 .0

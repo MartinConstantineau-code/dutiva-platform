@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { readJsonObjectAtMost } from '../_shared/httpBody.ts'
 import type { Database } from '../_shared/database.types.ts'
 import { parseAttachments } from '../_shared/modelUpstream.ts'
 import type {
@@ -64,13 +65,15 @@ export async function authenticateRequest(
   }
 }
 
+/* Hard outer transport bound for one Advisor turn. The largest legitimate
+   payload is four image data URLs just under their existing
+   7,000,000-character caps plus bounded document text and routing fields.
+   This is an edge-memory ceiling, not an attachment policy. */
+export const ADVISOR_CHAT_REQUEST_LIMIT = 32 * 1024 * 1024
+
 export async function readChatRequest(req: Request): Promise<ChatRequest | Response> {
-  let body: Record<string, unknown> = {}
-  try {
-    body = await req.json()
-  } catch {
-    body = {}
-  }
+  const body = await readJsonObjectAtMost(req, ADVISOR_CHAT_REQUEST_LIMIT)
+  if (body === null) return json({ error: 'request_too_large' }, 413)
   const message = typeof body.message === 'string' ? body.message.trim() : ''
   const parsed = parseAttachments(body.attachments)
   if ('error' in parsed) {

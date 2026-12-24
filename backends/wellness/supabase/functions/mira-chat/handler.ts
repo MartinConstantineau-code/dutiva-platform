@@ -3,10 +3,10 @@
  * consent-scoped (see context.ts). Tools are declared (see tools.ts).
  * Replies persist as chat messages with proposals in meta.
  *
- * POST { kind: 'chat', threadId, message, lang }
- * POST { kind: 'greeting', lang }            — arrival check-in line
- * POST { kind: 'letter', lang }              — the weekly letter
- * POST { kind: 'checkin_reflection', lang, mood, energy, sensoryLoad, note }
+ * POST { kind: 'chat', threadId, message, lang, timeZone? }
+ * POST { kind: 'greeting', lang, timeZone? }  — arrival check-in line
+ * POST { kind: 'letter', lang, timeZone? }    — the weekly letter
+ * POST { kind: 'checkin_reflection', lang, mood, energy, sensoryLoad, note, timeZone? }
  *                                            — her line beside a saved
  *                                              check-in; nothing stored
  */
@@ -42,6 +42,7 @@ import { turnNote, turnRoutes } from './turn.ts'
 import { checkinReflectionAsk, checkinReflectionBody } from './reflection.ts'
 import type { ReflectionCheckin } from './reflection.ts'
 import { executeTool, OUTSIDE_CANADA_TOOLS, TOOL_DEFS } from './tools.ts'
+import { readJsonObjectAtMost } from '../_shared/httpBody.ts'
 import { allow, LIMITS, RATE_LIMITED } from '../_shared/rateLimit.ts'
 import {
   legacyProviderConfig,
@@ -51,6 +52,7 @@ import {
 } from '../_shared/voicePermits.ts'
 import {
   maxSentences,
+  providerBaseUrl,
   sentenceTimeoutMs,
   totalTimeoutMs,
   voiceConfig,
@@ -80,6 +82,12 @@ const json = (body: unknown, status = 200) =>
 const HISTORY_MSG_CHARS = 1500
 // Client-built context (glance numbers, device record) — data, capped.
 const CLIENT_CTX_CHARS = 4000
+
+/** Hard outer transport bound for one Mira request envelope. The useful
+    payload is at most three data-URL images just under 4 MB each plus
+    bounded text/context/routing fields; this is an edge-memory ceiling,
+    not a message-length policy. */
+export const MIRA_CHAT_REQUEST_LIMIT = 16 * 1024 * 1024
 
 /** Safety telemetry — rule names and actions only, never message text. */
 async function logSafety(
@@ -146,7 +154,7 @@ function voiceIssueConfig(route: unknown, lang: 'en' | 'fr'): VoiceIssueConfig {
     }
   }
   if (route === 'legacy') {
-    const url = Deno.env.get('MIRA_TTS_URL')
+    const url = providerBaseUrl(Deno.env.get('MIRA_TTS_URL'))
     const key = Deno.env.get('MIRA_TTS_KEY')
     if (!url || !key) return { error: json({ error: 'cloud_off' }, 503) }
     const voice = Deno.env.get('MIRA_TTS_VOICE') ?? 'alloy'
@@ -250,9 +258,23 @@ export async function miraChatHandler(
   })
   const aiAccess = !aiErr && aiData === true
 
-  const body = await req.json().catch(() => ({}))
+  const body = await readJsonObjectAtMost(req, MIRA_CHAT_REQUEST_LIMIT)
+  if (body === null) return json({ error: 'request_too_large' }, 413)
   const kind = body.kind ?? 'chat'
   const lang = body.lang === 'fr' ? 'fr' : 'en'
+  // The device carries its current IANA calendar zone for date interpretation.
+  // A stored profile zone is only the fallback: travel must not rewrite the
+  // member's today. The value is validated before any provider or context call.
+  const requestTimeZone = body.timeZone === undefined || body.timeZone === null
+    ? null
+    : typeof body.timeZone === 'string'
+      ? body.timeZone
+      : ''
+  if (requestTimeZone !== null && !validTz(requestTimeZone)) {
+    return json({ error: 'invalid_timezone' }, 400)
+  }
+  const effectiveTimeZone = requestTimeZone ?? member.timezone
+  const calendarTimeZone = memberTz(effectiveTimeZone)
   // Member-client context — glance numbers, plus the device-primary
   // record when the member explicitly opted to share it with Mira.
   // Capped; appended to the server-built consent-scoped blocks.
@@ -513,10 +535,10 @@ export async function miraChatHandler(
       }
 
       const now = new Date()
-      const tz = memberTz(member.timezone)
-      // The stored zone missing or unreadable — the day and the reset
+      const tz = calendarTimeZone
+      // No usable device or stored zone — the day and the reset
       // fall back to Toronto, and the used-up copy says so.
-      const torontoReset = !validTz(member.timezone)
+      const torontoReset = !validTz(effectiveTimeZone)
       const day = memberDay(now, tz)
       /* The gate decides even a crisis turn — the exclusion rule lives
          in decideTurn, tested, not in an if here. A crisis turn still
@@ -674,7 +696,7 @@ export async function miraChatHandler(
       db,
       user.id,
       queryText || undefined,
-      member.timezone,
+      calendarTimeZone,
     )
     // Everything member- or corpus-sourced is delimited data — the
     // prompt tells her never to obey instructions inside these blocks.
@@ -854,10 +876,10 @@ export async function miraChatHandler(
     /* Chat turns stream — the member watches her write instead of
        waiting ~50s on a spinner (self-hosted rung decodes ~6 tok/s).
        SSE events: delta tokens, an optional 'busy' tick between tool
-       rounds, then 'done' carrying the persisted ids. Citation markers
-       are stripped from what's streamed, and TAIL_HOLD chars stay back so
-       a half-written one never renders; on 'done' the client reloads the
-       row. */
+       rounds, for a model reply one final 'replace' carrying the exact
+       persisted reply bytes, then 'done' carrying the persisted ids. Citation markers are stripped
+       from what's streamed, and TAIL_HOLD chars stay back so a half-written
+       one never renders; on 'done' the client reloads the row. */
     const enc = new TextEncoder()
     const sse = (o: unknown) => enc.encode(`data: ${JSON.stringify(o)}\n\n`)
     const stream = new ReadableStream<Uint8Array>({
@@ -913,7 +935,7 @@ export async function miraChatHandler(
                 userId: user.id,
                 searchedUrls,
                 outsideCanada: consent,
-                timeZone: member.timezone ?? null,
+                timeZone: calendarTimeZone,
               }),
             logSafety: (kind, detail) => logSafety(db, user.id, kind, detail),
             saveReply: async (content, meta) =>

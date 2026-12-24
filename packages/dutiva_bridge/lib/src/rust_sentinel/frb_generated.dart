@@ -68,7 +68,7 @@ class RustLibSentinel
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -785276168;
+  int get rustContentHash => -1625562677;
 
   static const kDefaultExternalLibraryLoaderConfig = ExternalLibraryLoaderConfig(
     stem: 'dutiva_bridge',
@@ -333,8 +333,80 @@ abstract class RustLibSentinelApi extends BaseApi {
     required SentinelCore that,
   });
 
+  Future<void> crateApiSentinelSentinelCoreSentinelKeepLocalRow({
+    required SentinelCore that,
+    required String kind,
+    required String id,
+  });
+
   Future<SentinelDoor> crateApiSentinelSentinelCoreSentinelLeaveOrganization({
     required SentinelCore that,
+  });
+
+  Future<String> crateApiSentinelSentinelCoreSentinelManagedApprovePlan({
+    required SentinelCore that,
+    required String planId,
+    required String parametersDigest,
+    required int expiresAtEpochMicroseconds,
+  });
+
+  Future<String> crateApiSentinelSentinelCoreSentinelManagedAuditExportJson({
+    required SentinelCore that,
+  });
+
+  Future<SentinelManagedEnrollmentStatus>
+  crateApiSentinelSentinelCoreSentinelManagedEnrollmentStatus({
+    required SentinelCore that,
+    required String assetId,
+  });
+
+  Future<SentinelManagedExecutionStatus>
+  crateApiSentinelSentinelCoreSentinelManagedExecutionStatus({required SentinelCore that});
+
+  Future<SentinelManagedInvitation> crateApiSentinelSentinelCoreSentinelManagedInvite({
+    required SentinelCore that,
+    required String assetId,
+  });
+
+  Future<void> crateApiSentinelSentinelCoreSentinelManagedOffboardAsset({
+    required SentinelCore that,
+    required String assetId,
+  });
+
+  Future<SentinelManagedPlanPage> crateApiSentinelSentinelCoreSentinelManagedPlanPage({
+    required SentinelCore that,
+    required String assetId,
+    int? beforeEpoch,
+    String? beforeId,
+    required int limit,
+  });
+
+  Future<void> crateApiSentinelSentinelCoreSentinelManagedReserveReview({
+    required SentinelCore that,
+    required String planId,
+    required String parametersDigest,
+  });
+
+  Future<void> crateApiSentinelSentinelCoreSentinelManagedRevokeEnrollment({
+    required SentinelCore that,
+    required String assetId,
+    required String enrollmentId,
+  });
+
+  Future<void> crateApiSentinelSentinelCoreSentinelManagedSetExecutionPaused({
+    required SentinelCore that,
+    required bool paused,
+  });
+
+  Future<void> crateApiSentinelSentinelCoreSentinelManagedWithdrawApproval({
+    required SentinelCore that,
+    required String planId,
+  });
+
+  Future<void> crateApiSentinelSentinelCoreSentinelManagedWithdrawInvitation({
+    required SentinelCore that,
+    required String assetId,
+    required String invitationId,
   });
 
   Future<List<SentinelMembership>> crateApiSentinelSentinelCoreSentinelMemberships({
@@ -443,6 +515,12 @@ abstract class RustLibSentinelApi extends BaseApi {
 
   Future<List<SentinelFinding>> crateApiSentinelSentinelCoreSentinelTriageQueue({
     required SentinelCore that,
+  });
+
+  Future<void> crateApiSentinelSentinelCoreSentinelUseServerRow({
+    required SentinelCore that,
+    required String kind,
+    required String id,
   });
 
   Future<List<SentinelVerification>> crateApiSentinelSentinelCoreSentinelVerifications({
@@ -2213,6 +2291,38 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
       const TaskConstMeta(debugName: "SentinelCore_sentinel_invites", argNames: ["that"]);
 
   @override
+  Future<void> crateApiSentinelSentinelCoreSentinelKeepLocalRow({
+    required SentinelCore that,
+    required String kind,
+    required String id,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSentinelCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(kind, serializer);
+          sse_encode_String(id, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 56, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        constMeta: kCrateApiSentinelSentinelCoreSentinelKeepLocalRowConstMeta,
+        argValues: [that, kind, id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSentinelSentinelCoreSentinelKeepLocalRowConstMeta =>
+      const TaskConstMeta(
+        debugName: "SentinelCore_sentinel_keep_local_row",
+        argNames: ["that", "kind", "id"],
+      );
+
+  @override
   Future<SentinelDoor> crateApiSentinelSentinelCoreSentinelLeaveOrganization({
     required SentinelCore that,
   }) {
@@ -2224,7 +2334,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 56, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 57, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_sentinel_door,
@@ -2244,6 +2354,390 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
       );
 
   @override
+  Future<String> crateApiSentinelSentinelCoreSentinelManagedApprovePlan({
+    required SentinelCore that,
+    required String planId,
+    required String parametersDigest,
+    required int expiresAtEpochMicroseconds,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSentinelCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(planId, serializer);
+          sse_encode_String(parametersDigest, serializer);
+          sse_encode_CastedPrimitive_i_64(expiresAtEpochMicroseconds, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 58, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
+        constMeta: kCrateApiSentinelSentinelCoreSentinelManagedApprovePlanConstMeta,
+        argValues: [that, planId, parametersDigest, expiresAtEpochMicroseconds],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSentinelSentinelCoreSentinelManagedApprovePlanConstMeta =>
+      const TaskConstMeta(
+        debugName: "SentinelCore_sentinel_managed_approve_plan",
+        argNames: ["that", "planId", "parametersDigest", "expiresAtEpochMicroseconds"],
+      );
+
+  @override
+  Future<String> crateApiSentinelSentinelCoreSentinelManagedAuditExportJson({
+    required SentinelCore that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSentinelCore(
+            that,
+            serializer,
+          );
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 59, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
+        constMeta: kCrateApiSentinelSentinelCoreSentinelManagedAuditExportJsonConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSentinelSentinelCoreSentinelManagedAuditExportJsonConstMeta =>
+      const TaskConstMeta(
+        debugName: "SentinelCore_sentinel_managed_audit_export_json",
+        argNames: ["that"],
+      );
+
+  @override
+  Future<SentinelManagedEnrollmentStatus>
+  crateApiSentinelSentinelCoreSentinelManagedEnrollmentStatus({
+    required SentinelCore that,
+    required String assetId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSentinelCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(assetId, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 60, port: port_);
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_sentinel_managed_enrollment_status,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiSentinelSentinelCoreSentinelManagedEnrollmentStatusConstMeta,
+        argValues: [that, assetId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSentinelSentinelCoreSentinelManagedEnrollmentStatusConstMeta =>
+      const TaskConstMeta(
+        debugName: "SentinelCore_sentinel_managed_enrollment_status",
+        argNames: ["that", "assetId"],
+      );
+
+  @override
+  Future<SentinelManagedExecutionStatus>
+  crateApiSentinelSentinelCoreSentinelManagedExecutionStatus({required SentinelCore that}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSentinelCore(
+            that,
+            serializer,
+          );
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 61, port: port_);
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_sentinel_managed_execution_status,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiSentinelSentinelCoreSentinelManagedExecutionStatusConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSentinelSentinelCoreSentinelManagedExecutionStatusConstMeta =>
+      const TaskConstMeta(
+        debugName: "SentinelCore_sentinel_managed_execution_status",
+        argNames: ["that"],
+      );
+
+  @override
+  Future<SentinelManagedInvitation> crateApiSentinelSentinelCoreSentinelManagedInvite({
+    required SentinelCore that,
+    required String assetId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSentinelCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(assetId, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 62, port: port_);
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_sentinel_managed_invitation,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiSentinelSentinelCoreSentinelManagedInviteConstMeta,
+        argValues: [that, assetId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSentinelSentinelCoreSentinelManagedInviteConstMeta =>
+      const TaskConstMeta(
+        debugName: "SentinelCore_sentinel_managed_invite",
+        argNames: ["that", "assetId"],
+      );
+
+  @override
+  Future<void> crateApiSentinelSentinelCoreSentinelManagedOffboardAsset({
+    required SentinelCore that,
+    required String assetId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSentinelCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(assetId, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 63, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        constMeta: kCrateApiSentinelSentinelCoreSentinelManagedOffboardAssetConstMeta,
+        argValues: [that, assetId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSentinelSentinelCoreSentinelManagedOffboardAssetConstMeta =>
+      const TaskConstMeta(
+        debugName: "SentinelCore_sentinel_managed_offboard_asset",
+        argNames: ["that", "assetId"],
+      );
+
+  @override
+  Future<SentinelManagedPlanPage> crateApiSentinelSentinelCoreSentinelManagedPlanPage({
+    required SentinelCore that,
+    required String assetId,
+    int? beforeEpoch,
+    String? beforeId,
+    required int limit,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSentinelCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(assetId, serializer);
+          sse_encode_opt_CastedPrimitive_i_64(beforeEpoch, serializer);
+          sse_encode_opt_String(beforeId, serializer);
+          sse_encode_u_32(limit, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 64, port: port_);
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_sentinel_managed_plan_page,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiSentinelSentinelCoreSentinelManagedPlanPageConstMeta,
+        argValues: [that, assetId, beforeEpoch, beforeId, limit],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSentinelSentinelCoreSentinelManagedPlanPageConstMeta =>
+      const TaskConstMeta(
+        debugName: "SentinelCore_sentinel_managed_plan_page",
+        argNames: ["that", "assetId", "beforeEpoch", "beforeId", "limit"],
+      );
+
+  @override
+  Future<void> crateApiSentinelSentinelCoreSentinelManagedReserveReview({
+    required SentinelCore that,
+    required String planId,
+    required String parametersDigest,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSentinelCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(planId, serializer);
+          sse_encode_String(parametersDigest, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 65, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        constMeta: kCrateApiSentinelSentinelCoreSentinelManagedReserveReviewConstMeta,
+        argValues: [that, planId, parametersDigest],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSentinelSentinelCoreSentinelManagedReserveReviewConstMeta =>
+      const TaskConstMeta(
+        debugName: "SentinelCore_sentinel_managed_reserve_review",
+        argNames: ["that", "planId", "parametersDigest"],
+      );
+
+  @override
+  Future<void> crateApiSentinelSentinelCoreSentinelManagedRevokeEnrollment({
+    required SentinelCore that,
+    required String assetId,
+    required String enrollmentId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSentinelCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(assetId, serializer);
+          sse_encode_String(enrollmentId, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 66, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        constMeta: kCrateApiSentinelSentinelCoreSentinelManagedRevokeEnrollmentConstMeta,
+        argValues: [that, assetId, enrollmentId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSentinelSentinelCoreSentinelManagedRevokeEnrollmentConstMeta =>
+      const TaskConstMeta(
+        debugName: "SentinelCore_sentinel_managed_revoke_enrollment",
+        argNames: ["that", "assetId", "enrollmentId"],
+      );
+
+  @override
+  Future<void> crateApiSentinelSentinelCoreSentinelManagedSetExecutionPaused({
+    required SentinelCore that,
+    required bool paused,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSentinelCore(
+            that,
+            serializer,
+          );
+          sse_encode_bool(paused, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 67, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        constMeta: kCrateApiSentinelSentinelCoreSentinelManagedSetExecutionPausedConstMeta,
+        argValues: [that, paused],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSentinelSentinelCoreSentinelManagedSetExecutionPausedConstMeta =>
+      const TaskConstMeta(
+        debugName: "SentinelCore_sentinel_managed_set_execution_paused",
+        argNames: ["that", "paused"],
+      );
+
+  @override
+  Future<void> crateApiSentinelSentinelCoreSentinelManagedWithdrawApproval({
+    required SentinelCore that,
+    required String planId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSentinelCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(planId, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 68, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        constMeta: kCrateApiSentinelSentinelCoreSentinelManagedWithdrawApprovalConstMeta,
+        argValues: [that, planId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSentinelSentinelCoreSentinelManagedWithdrawApprovalConstMeta =>
+      const TaskConstMeta(
+        debugName: "SentinelCore_sentinel_managed_withdraw_approval",
+        argNames: ["that", "planId"],
+      );
+
+  @override
+  Future<void> crateApiSentinelSentinelCoreSentinelManagedWithdrawInvitation({
+    required SentinelCore that,
+    required String assetId,
+    required String invitationId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSentinelCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(assetId, serializer);
+          sse_encode_String(invitationId, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 69, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        constMeta: kCrateApiSentinelSentinelCoreSentinelManagedWithdrawInvitationConstMeta,
+        argValues: [that, assetId, invitationId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSentinelSentinelCoreSentinelManagedWithdrawInvitationConstMeta =>
+      const TaskConstMeta(
+        debugName: "SentinelCore_sentinel_managed_withdraw_invitation",
+        argNames: ["that", "assetId", "invitationId"],
+      );
+
+  @override
   Future<List<SentinelMembership>> crateApiSentinelSentinelCoreSentinelMemberships({
     required SentinelCore that,
   }) {
@@ -2255,7 +2749,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 57, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 70, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_sentinel_membership,
@@ -2283,7 +2777,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 58, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 71, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_sentinel_memory,
@@ -2311,7 +2805,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 59, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 72, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_sentinel_posture_mark,
@@ -2341,7 +2835,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_opt_String(assetId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 60, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 73, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_sentinel_probe_run,
@@ -2373,7 +2867,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(userId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 61, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 74, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSentinelRemoveMemberConstMeta,
@@ -2403,7 +2897,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(typedName, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 62, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 75, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSentinelRequestDeletionConstMeta,
@@ -2433,7 +2927,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(id, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 63, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 76, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSentinelRevokeRiskAcceptConstMeta,
@@ -2461,7 +2955,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 64, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 77, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_sentinel_risk_accept,
@@ -2487,7 +2981,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 65, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 78, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_String,
@@ -2517,7 +3011,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_sentinel_asset(a, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 66, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 79, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSentinelSaveAssetConstMeta,
@@ -2544,7 +3038,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_sentinel_attestation(a, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 67, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 80, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSentinelSaveAttestationConstMeta,
@@ -2574,7 +3068,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_sentinel_check(c, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 68, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 81, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSentinelSaveCheckConstMeta,
@@ -2601,7 +3095,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_sentinel_memory(m, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 69, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 82, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSentinelSaveMemoryConstMeta,
@@ -2628,7 +3122,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_box_autoadd_sentinel_watch_item(w, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 70, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 83, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSentinelSaveWatchItemConstMeta,
@@ -2658,7 +3152,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_list_agent_cap(caps, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 71, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 84, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_agent_cap,
@@ -2693,7 +3187,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
           );
           sse_encode_String(userId, serializer);
           sse_encode_String(role, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 72, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 85, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSentinelSetRoleConstMeta,
@@ -2722,7 +3216,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_u_32(tier, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 73, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 86, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSentinelSetScanCeilingConstMeta,
@@ -2754,7 +3248,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
           );
           sse_encode_String(assetId, serializer);
           sse_encode_String(method, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 74, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 87, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_sentinel_challenge,
@@ -2785,7 +3279,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 75, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 88, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_sentinel_suggestion,
@@ -2813,7 +3307,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 76, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 89, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_sentinel_sweep_run,
@@ -2841,7 +3335,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 77, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 90, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_sentinel_team_member,
@@ -2875,7 +3369,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
           sse_encode_String(id, serializer);
           sse_encode_String(status, serializer);
           sse_encode_String(note, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 78, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 91, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSentinelTriageConstMeta,
@@ -2902,7 +3396,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 79, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 92, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_sentinel_finding,
@@ -2919,6 +3413,38 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
       const TaskConstMeta(debugName: "SentinelCore_sentinel_triage_queue", argNames: ["that"]);
 
   @override
+  Future<void> crateApiSentinelSentinelCoreSentinelUseServerRow({
+    required SentinelCore that,
+    required String kind,
+    required String id,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSentinelCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(kind, serializer);
+          sse_encode_String(id, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 93, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        constMeta: kCrateApiSentinelSentinelCoreSentinelUseServerRowConstMeta,
+        argValues: [that, kind, id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSentinelSentinelCoreSentinelUseServerRowConstMeta =>
+      const TaskConstMeta(
+        debugName: "SentinelCore_sentinel_use_server_row",
+        argNames: ["that", "kind", "id"],
+      );
+
+  @override
   Future<List<SentinelVerification>> crateApiSentinelSentinelCoreSentinelVerifications({
     required SentinelCore that,
     required String assetId,
@@ -2932,7 +3458,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(assetId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 80, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 94, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_sentinel_verification,
@@ -2961,7 +3487,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 81, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 95, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSentinelVigilBrainConstMeta,
@@ -2994,7 +3520,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
           sse_encode_String(text, serializer);
           sse_encode_String(reply, serializer);
           sse_encode_list_String(fileNames, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 82, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 96, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_sentinel_vigil_reply,
@@ -3033,7 +3559,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
           sse_encode_String(text, serializer);
           sse_encode_String(lang, serializer);
           sse_encode_list_sentinel_attachment(files, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 83, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 97, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_sentinel_vigil_turn,
@@ -3066,7 +3592,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(threadId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 84, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 98, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_sentinel_vigil_message,
@@ -3097,7 +3623,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 85, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 99, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_box_autoadd_sentinel_own_model,
@@ -3129,7 +3655,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
           );
           sse_encode_String(url, serializer);
           sse_encode_opt_String(key, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 86, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 100, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_String,
@@ -3168,7 +3694,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
           sse_encode_String(text, serializer);
           sse_encode_String(lang, serializer);
           sse_encode_list_sentinel_attachment(files, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 87, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 101, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_sentinel_vigil_reply,
@@ -3198,7 +3724,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 88, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 102, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_sentinel_vigil_thread,
@@ -3226,7 +3752,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 89, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 103, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_sentinel_watch_item,
@@ -3256,7 +3782,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(now, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 90, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 104, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_sentinel_watch_summary,
@@ -3289,7 +3815,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(id, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 91, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 105, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSentinelWithdrawInviteConstMeta,
@@ -3319,7 +3845,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(organizationId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 92, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 106, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSetSentinelActiveOrganizationConstMeta,
@@ -3349,7 +3875,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             serializer,
           );
           sse_encode_String(brain, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 93, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 107, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSetSentinelVigilBrainConstMeta,
@@ -3383,7 +3909,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
           sse_encode_String(url, serializer);
           sse_encode_String(model, serializer);
           sse_encode_opt_String(key, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 94, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 108, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSetSentinelVigilOwnModelConstMeta,
@@ -3409,7 +3935,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 95, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 109, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreSignOutConstMeta,
@@ -3432,7 +3958,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 96, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 110, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_String,
@@ -3458,7 +3984,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 97, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 111, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_sync_result,
@@ -3484,7 +4010,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 98, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 112, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_CastedPrimitive_u_64, decodeErrorData: null),
         constMeta: kCrateApiSentinelSentinelCoreVaultChangesConstMeta,
@@ -3507,7 +4033,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 99, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 113, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_prim_u_8_strict,
@@ -3539,7 +4065,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
           );
           sse_encode_String(email, serializer);
           sse_encode_String(code, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 100, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 114, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCoreVerifyCodeConstMeta,
@@ -3561,7 +4087,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(address, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 101)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 115)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_bool, decodeErrorData: null),
         constMeta: kCrateApiSentinelSentinelAddressPublicConstMeta,
@@ -3580,7 +4106,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 102, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 116, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_sentinel_asset, decodeErrorData: null),
         constMeta: kCrateApiSentinelSentinelAssetDefaultConstMeta,
@@ -3599,7 +4125,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 103, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 117, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_sentinel_attestation, decodeErrorData: null),
         constMeta: kCrateApiSentinelSentinelAttestationDefaultConstMeta,
@@ -3623,7 +4149,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(kind, serializer);
           sse_encode_String(input, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 104)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 118)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiSentinelSentinelCanonicalIdentifierConstMeta,
@@ -3642,7 +4168,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 105, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 119, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_sentinel_check, decodeErrorData: null),
         constMeta: kCrateApiSentinelSentinelCheckDefaultConstMeta,
@@ -3662,7 +4188,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(kind, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 106)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 120)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_u_32, decodeErrorData: null),
         constMeta: kCrateApiSentinelSentinelCheckTierConstMeta,
@@ -3681,7 +4207,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 107, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 121, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_sentinel_memory, decodeErrorData: null),
         constMeta: kCrateApiSentinelSentinelMemoryDefaultConstMeta,
@@ -3701,7 +4227,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_u_32(score, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 108)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 122)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: null),
         constMeta: kCrateApiSentinelSentinelPostureBandConstMeta,
@@ -3722,7 +4248,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(from, serializer);
           sse_encode_String(to, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 109)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 123)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_bool, decodeErrorData: null),
         constMeta: kCrateApiSentinelSentinelTriageAllowedConstMeta,
@@ -3741,7 +4267,7 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 110, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 124, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_sentinel_watch_item, decodeErrorData: null),
         constMeta: kCrateApiSentinelSentinelWatchItemDefaultConstMeta,
@@ -3776,6 +4302,12 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return SentinelCoreImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
+  int dco_decode_CastedPrimitive_i_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    throw UnimplementedError('Not implemented in this codec, please use the other one');
   }
 
   @protected
@@ -3952,6 +4484,12 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
   }
 
   @protected
+  PlatformInt64 dco_decode_i_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dcoDecodeI64(raw);
+  }
+
+  @protected
   List<String> dco_decode_list_String(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_String).toList();
@@ -4066,6 +4604,12 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
   }
 
   @protected
+  List<SentinelManagedPlan> dco_decode_list_sentinel_managed_plan(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_sentinel_managed_plan).toList();
+  }
+
+  @protected
   List<SentinelMembership> dco_decode_list_sentinel_membership(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_sentinel_membership).toList();
@@ -4141,6 +4685,12 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
   List<SentinelWatchItem> dco_decode_list_sentinel_watch_item(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_sentinel_watch_item).toList();
+  }
+
+  @protected
+  int? dco_decode_opt_CastedPrimitive_i_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_CastedPrimitive_i_64(raw);
   }
 
   @protected
@@ -4461,6 +5011,99 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
       email: dco_decode_String(arr[1]),
       role: dco_decode_String(arr[2]),
       expiresAt: dco_decode_opt_String(arr[3]),
+    );
+  }
+
+  @protected
+  SentinelManagedEnrollmentStatus dco_decode_sentinel_managed_enrollment_status(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 8) throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+    return SentinelManagedEnrollmentStatus(
+      enrollable: dco_decode_bool(arr[0]),
+      offboarded: dco_decode_bool(arr[1]),
+      enrollmentState: dco_decode_String(arr[2]),
+      enrollmentId: dco_decode_opt_String(arr[3]),
+      enrollmentExpiresAt: dco_decode_opt_String(arr[4]),
+      invitationState: dco_decode_String(arr[5]),
+      invitationId: dco_decode_opt_String(arr[6]),
+      invitationExpiresAt: dco_decode_opt_String(arr[7]),
+    );
+  }
+
+  @protected
+  SentinelManagedExecutionStatus dco_decode_sentinel_managed_execution_status(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2) throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return SentinelManagedExecutionStatus(
+      paused: dco_decode_bool(arr[0]),
+      pausedAtEpochMicroseconds: dco_decode_opt_CastedPrimitive_i_64(arr[1]),
+    );
+  }
+
+  @protected
+  SentinelManagedInvitation dco_decode_sentinel_managed_invitation(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2) throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return SentinelManagedInvitation(
+      id: dco_decode_String(arr[0]),
+      token: dco_decode_String(arr[1]),
+    );
+  }
+
+  @protected
+  SentinelManagedPlan dco_decode_sentinel_managed_plan(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 27) throw Exception('unexpected arr length: expect 27 but see ${arr.length}');
+    return SentinelManagedPlan(
+      planId: dco_decode_String(arr[0]),
+      assetId: dco_decode_String(arr[1]),
+      enrollmentId: dco_decode_String(arr[2]),
+      grantId: dco_decode_String(arr[3]),
+      actorMembershipId: dco_decode_opt_String(arr[4]),
+      enrolledByMembershipId: dco_decode_opt_String(arr[5]),
+      grantedByMembershipId: dco_decode_opt_String(arr[6]),
+      enrollmentExpiresAtEpochMicroseconds: dco_decode_CastedPrimitive_i_64(arr[7]),
+      enrollmentRevokedAtEpochMicroseconds: dco_decode_opt_CastedPrimitive_i_64(arr[8]),
+      grantExpiresAtEpochMicroseconds: dco_decode_CastedPrimitive_i_64(arr[9]),
+      grantRevokedAtEpochMicroseconds: dco_decode_opt_CastedPrimitive_i_64(arr[10]),
+      capability: dco_decode_String(arr[11]),
+      policyVersion: dco_decode_u_32(arr[12]),
+      parameterFormat: dco_decode_String(arr[13]),
+      operation: dco_decode_String(arr[14]),
+      servicePort: dco_decode_u_32(arr[15]),
+      managementPort: dco_decode_u_32(arr[16]),
+      parametersHex: dco_decode_String(arr[17]),
+      parametersDigest: dco_decode_String(arr[18]),
+      createdAtEpochMicroseconds: dco_decode_CastedPrimitive_i_64(arr[19]),
+      expiresAtEpochMicroseconds: dco_decode_CastedPrimitive_i_64(arr[20]),
+      approvalId: dco_decode_opt_String(arr[21]),
+      approvedByMembershipId: dco_decode_opt_String(arr[22]),
+      approvalCreatedAtEpochMicroseconds: dco_decode_opt_CastedPrimitive_i_64(arr[23]),
+      approvalExpiresAtEpochMicroseconds: dco_decode_opt_CastedPrimitive_i_64(arr[24]),
+      approvalWithdrawnAtEpochMicroseconds: dco_decode_opt_CastedPrimitive_i_64(arr[25]),
+      reviewReservedAtEpochMicroseconds: dco_decode_opt_CastedPrimitive_i_64(arr[26]),
+    );
+  }
+
+  @protected
+  SentinelManagedPlanPage dco_decode_sentinel_managed_plan_page(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 9) throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
+    return SentinelManagedPlanPage(
+      organizationId: dco_decode_String(arr[0]),
+      assetId: dco_decode_String(arr[1]),
+      beforeCreatedAtEpochMicroseconds: dco_decode_opt_CastedPrimitive_i_64(arr[2]),
+      beforeId: dco_decode_opt_String(arr[3]),
+      limit: dco_decode_u_32(arr[4]),
+      nextBeforeCreatedAtEpochMicroseconds: dco_decode_opt_CastedPrimitive_i_64(arr[5]),
+      nextBeforeId: dco_decode_opt_String(arr[6]),
+      hasMore: dco_decode_bool(arr[7]),
+      rows: dco_decode_list_sentinel_managed_plan(arr[8]),
     );
   }
 
@@ -4828,6 +5471,13 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
   }
 
   @protected
+  int sse_decode_CastedPrimitive_i_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_64(deserializer);
+    return inner.toInt();
+  }
+
+  @protected
   int sse_decode_CastedPrimitive_u_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_u_64(deserializer);
@@ -5023,6 +5673,12 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
   int sse_decode_i_32(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getInt32();
+  }
+
+  @protected
+  PlatformInt64 sse_decode_i_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getPlatformInt64();
   }
 
   @protected
@@ -5239,6 +5895,18 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
   }
 
   @protected
+  List<SentinelManagedPlan> sse_decode_list_sentinel_managed_plan(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <SentinelManagedPlan>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_sentinel_managed_plan(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<SentinelMembership> sse_decode_list_sentinel_membership(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -5392,6 +6060,17 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
       ans_.add(sse_decode_sentinel_watch_item(deserializer));
     }
     return ans_;
+  }
+
+  @protected
+  int? sse_decode_opt_CastedPrimitive_i_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_CastedPrimitive_i_64(deserializer));
+    } else {
+      return null;
+    }
   }
 
   @protected
@@ -5850,6 +6529,144 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
   }
 
   @protected
+  SentinelManagedEnrollmentStatus sse_decode_sentinel_managed_enrollment_status(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_enrollable = sse_decode_bool(deserializer);
+    var var_offboarded = sse_decode_bool(deserializer);
+    var var_enrollmentState = sse_decode_String(deserializer);
+    var var_enrollmentId = sse_decode_opt_String(deserializer);
+    var var_enrollmentExpiresAt = sse_decode_opt_String(deserializer);
+    var var_invitationState = sse_decode_String(deserializer);
+    var var_invitationId = sse_decode_opt_String(deserializer);
+    var var_invitationExpiresAt = sse_decode_opt_String(deserializer);
+    return SentinelManagedEnrollmentStatus(
+      enrollable: var_enrollable,
+      offboarded: var_offboarded,
+      enrollmentState: var_enrollmentState,
+      enrollmentId: var_enrollmentId,
+      enrollmentExpiresAt: var_enrollmentExpiresAt,
+      invitationState: var_invitationState,
+      invitationId: var_invitationId,
+      invitationExpiresAt: var_invitationExpiresAt,
+    );
+  }
+
+  @protected
+  SentinelManagedExecutionStatus sse_decode_sentinel_managed_execution_status(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_paused = sse_decode_bool(deserializer);
+    var var_pausedAtEpochMicroseconds = sse_decode_opt_CastedPrimitive_i_64(deserializer);
+    return SentinelManagedExecutionStatus(
+      paused: var_paused,
+      pausedAtEpochMicroseconds: var_pausedAtEpochMicroseconds,
+    );
+  }
+
+  @protected
+  SentinelManagedInvitation sse_decode_sentinel_managed_invitation(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_id = sse_decode_String(deserializer);
+    var var_token = sse_decode_String(deserializer);
+    return SentinelManagedInvitation(id: var_id, token: var_token);
+  }
+
+  @protected
+  SentinelManagedPlan sse_decode_sentinel_managed_plan(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_planId = sse_decode_String(deserializer);
+    var var_assetId = sse_decode_String(deserializer);
+    var var_enrollmentId = sse_decode_String(deserializer);
+    var var_grantId = sse_decode_String(deserializer);
+    var var_actorMembershipId = sse_decode_opt_String(deserializer);
+    var var_enrolledByMembershipId = sse_decode_opt_String(deserializer);
+    var var_grantedByMembershipId = sse_decode_opt_String(deserializer);
+    var var_enrollmentExpiresAtEpochMicroseconds = sse_decode_CastedPrimitive_i_64(deserializer);
+    var var_enrollmentRevokedAtEpochMicroseconds = sse_decode_opt_CastedPrimitive_i_64(
+      deserializer,
+    );
+    var var_grantExpiresAtEpochMicroseconds = sse_decode_CastedPrimitive_i_64(deserializer);
+    var var_grantRevokedAtEpochMicroseconds = sse_decode_opt_CastedPrimitive_i_64(deserializer);
+    var var_capability = sse_decode_String(deserializer);
+    var var_policyVersion = sse_decode_u_32(deserializer);
+    var var_parameterFormat = sse_decode_String(deserializer);
+    var var_operation = sse_decode_String(deserializer);
+    var var_servicePort = sse_decode_u_32(deserializer);
+    var var_managementPort = sse_decode_u_32(deserializer);
+    var var_parametersHex = sse_decode_String(deserializer);
+    var var_parametersDigest = sse_decode_String(deserializer);
+    var var_createdAtEpochMicroseconds = sse_decode_CastedPrimitive_i_64(deserializer);
+    var var_expiresAtEpochMicroseconds = sse_decode_CastedPrimitive_i_64(deserializer);
+    var var_approvalId = sse_decode_opt_String(deserializer);
+    var var_approvedByMembershipId = sse_decode_opt_String(deserializer);
+    var var_approvalCreatedAtEpochMicroseconds = sse_decode_opt_CastedPrimitive_i_64(deserializer);
+    var var_approvalExpiresAtEpochMicroseconds = sse_decode_opt_CastedPrimitive_i_64(deserializer);
+    var var_approvalWithdrawnAtEpochMicroseconds = sse_decode_opt_CastedPrimitive_i_64(
+      deserializer,
+    );
+    var var_reviewReservedAtEpochMicroseconds = sse_decode_opt_CastedPrimitive_i_64(deserializer);
+    return SentinelManagedPlan(
+      planId: var_planId,
+      assetId: var_assetId,
+      enrollmentId: var_enrollmentId,
+      grantId: var_grantId,
+      actorMembershipId: var_actorMembershipId,
+      enrolledByMembershipId: var_enrolledByMembershipId,
+      grantedByMembershipId: var_grantedByMembershipId,
+      enrollmentExpiresAtEpochMicroseconds: var_enrollmentExpiresAtEpochMicroseconds,
+      enrollmentRevokedAtEpochMicroseconds: var_enrollmentRevokedAtEpochMicroseconds,
+      grantExpiresAtEpochMicroseconds: var_grantExpiresAtEpochMicroseconds,
+      grantRevokedAtEpochMicroseconds: var_grantRevokedAtEpochMicroseconds,
+      capability: var_capability,
+      policyVersion: var_policyVersion,
+      parameterFormat: var_parameterFormat,
+      operation: var_operation,
+      servicePort: var_servicePort,
+      managementPort: var_managementPort,
+      parametersHex: var_parametersHex,
+      parametersDigest: var_parametersDigest,
+      createdAtEpochMicroseconds: var_createdAtEpochMicroseconds,
+      expiresAtEpochMicroseconds: var_expiresAtEpochMicroseconds,
+      approvalId: var_approvalId,
+      approvedByMembershipId: var_approvedByMembershipId,
+      approvalCreatedAtEpochMicroseconds: var_approvalCreatedAtEpochMicroseconds,
+      approvalExpiresAtEpochMicroseconds: var_approvalExpiresAtEpochMicroseconds,
+      approvalWithdrawnAtEpochMicroseconds: var_approvalWithdrawnAtEpochMicroseconds,
+      reviewReservedAtEpochMicroseconds: var_reviewReservedAtEpochMicroseconds,
+    );
+  }
+
+  @protected
+  SentinelManagedPlanPage sse_decode_sentinel_managed_plan_page(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_organizationId = sse_decode_String(deserializer);
+    var var_assetId = sse_decode_String(deserializer);
+    var var_beforeCreatedAtEpochMicroseconds = sse_decode_opt_CastedPrimitive_i_64(deserializer);
+    var var_beforeId = sse_decode_opt_String(deserializer);
+    var var_limit = sse_decode_u_32(deserializer);
+    var var_nextBeforeCreatedAtEpochMicroseconds = sse_decode_opt_CastedPrimitive_i_64(
+      deserializer,
+    );
+    var var_nextBeforeId = sse_decode_opt_String(deserializer);
+    var var_hasMore = sse_decode_bool(deserializer);
+    var var_rows = sse_decode_list_sentinel_managed_plan(deserializer);
+    return SentinelManagedPlanPage(
+      organizationId: var_organizationId,
+      assetId: var_assetId,
+      beforeCreatedAtEpochMicroseconds: var_beforeCreatedAtEpochMicroseconds,
+      beforeId: var_beforeId,
+      limit: var_limit,
+      nextBeforeCreatedAtEpochMicroseconds: var_nextBeforeCreatedAtEpochMicroseconds,
+      nextBeforeId: var_nextBeforeId,
+      hasMore: var_hasMore,
+      rows: var_rows,
+    );
+  }
+
+  @protected
   SentinelMembership sse_decode_sentinel_membership(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_organizationId = sse_decode_String(deserializer);
@@ -6284,6 +7101,12 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
   }
 
   @protected
+  void sse_encode_CastedPrimitive_i_64(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_64(sseEncodeCastedPrimitiveI64(self), serializer);
+  }
+
+  @protected
   void sse_encode_CastedPrimitive_u_64(int self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_u_64(sseEncodeCastedPrimitiveU64(self), serializer);
@@ -6451,6 +7274,12 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
   void sse_encode_i_32(int self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putInt32(self);
+  }
+
+  @protected
+  void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putPlatformInt64(self);
   }
 
   @protected
@@ -6631,6 +7460,18 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
   }
 
   @protected
+  void sse_encode_list_sentinel_managed_plan(
+    List<SentinelManagedPlan> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_sentinel_managed_plan(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_sentinel_membership(
     List<SentinelMembership> self,
     SseSerializer serializer,
@@ -6768,6 +7609,16 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_sentinel_watch_item(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_CastedPrimitive_i_64(int? self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_CastedPrimitive_i_64(self, serializer);
     }
   }
 
@@ -7058,6 +7909,91 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
     sse_encode_String(self.email, serializer);
     sse_encode_String(self.role, serializer);
     sse_encode_opt_String(self.expiresAt, serializer);
+  }
+
+  @protected
+  void sse_encode_sentinel_managed_enrollment_status(
+    SentinelManagedEnrollmentStatus self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bool(self.enrollable, serializer);
+    sse_encode_bool(self.offboarded, serializer);
+    sse_encode_String(self.enrollmentState, serializer);
+    sse_encode_opt_String(self.enrollmentId, serializer);
+    sse_encode_opt_String(self.enrollmentExpiresAt, serializer);
+    sse_encode_String(self.invitationState, serializer);
+    sse_encode_opt_String(self.invitationId, serializer);
+    sse_encode_opt_String(self.invitationExpiresAt, serializer);
+  }
+
+  @protected
+  void sse_encode_sentinel_managed_execution_status(
+    SentinelManagedExecutionStatus self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bool(self.paused, serializer);
+    sse_encode_opt_CastedPrimitive_i_64(self.pausedAtEpochMicroseconds, serializer);
+  }
+
+  @protected
+  void sse_encode_sentinel_managed_invitation(
+    SentinelManagedInvitation self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.id, serializer);
+    sse_encode_String(self.token, serializer);
+  }
+
+  @protected
+  void sse_encode_sentinel_managed_plan(SentinelManagedPlan self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.planId, serializer);
+    sse_encode_String(self.assetId, serializer);
+    sse_encode_String(self.enrollmentId, serializer);
+    sse_encode_String(self.grantId, serializer);
+    sse_encode_opt_String(self.actorMembershipId, serializer);
+    sse_encode_opt_String(self.enrolledByMembershipId, serializer);
+    sse_encode_opt_String(self.grantedByMembershipId, serializer);
+    sse_encode_CastedPrimitive_i_64(self.enrollmentExpiresAtEpochMicroseconds, serializer);
+    sse_encode_opt_CastedPrimitive_i_64(self.enrollmentRevokedAtEpochMicroseconds, serializer);
+    sse_encode_CastedPrimitive_i_64(self.grantExpiresAtEpochMicroseconds, serializer);
+    sse_encode_opt_CastedPrimitive_i_64(self.grantRevokedAtEpochMicroseconds, serializer);
+    sse_encode_String(self.capability, serializer);
+    sse_encode_u_32(self.policyVersion, serializer);
+    sse_encode_String(self.parameterFormat, serializer);
+    sse_encode_String(self.operation, serializer);
+    sse_encode_u_32(self.servicePort, serializer);
+    sse_encode_u_32(self.managementPort, serializer);
+    sse_encode_String(self.parametersHex, serializer);
+    sse_encode_String(self.parametersDigest, serializer);
+    sse_encode_CastedPrimitive_i_64(self.createdAtEpochMicroseconds, serializer);
+    sse_encode_CastedPrimitive_i_64(self.expiresAtEpochMicroseconds, serializer);
+    sse_encode_opt_String(self.approvalId, serializer);
+    sse_encode_opt_String(self.approvedByMembershipId, serializer);
+    sse_encode_opt_CastedPrimitive_i_64(self.approvalCreatedAtEpochMicroseconds, serializer);
+    sse_encode_opt_CastedPrimitive_i_64(self.approvalExpiresAtEpochMicroseconds, serializer);
+    sse_encode_opt_CastedPrimitive_i_64(self.approvalWithdrawnAtEpochMicroseconds, serializer);
+    sse_encode_opt_CastedPrimitive_i_64(self.reviewReservedAtEpochMicroseconds, serializer);
+  }
+
+  @protected
+  void sse_encode_sentinel_managed_plan_page(
+    SentinelManagedPlanPage self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.organizationId, serializer);
+    sse_encode_String(self.assetId, serializer);
+    sse_encode_opt_CastedPrimitive_i_64(self.beforeCreatedAtEpochMicroseconds, serializer);
+    sse_encode_opt_String(self.beforeId, serializer);
+    sse_encode_u_32(self.limit, serializer);
+    sse_encode_opt_CastedPrimitive_i_64(self.nextBeforeCreatedAtEpochMicroseconds, serializer);
+    sse_encode_opt_String(self.nextBeforeId, serializer);
+    sse_encode_bool(self.hasMore, serializer);
+    sse_encode_list_sentinel_managed_plan(self.rows, serializer);
   }
 
   @protected
@@ -7601,9 +8537,114 @@ class SentinelCoreImpl extends RustOpaque implements SentinelCore {
   Future<List<SentinelInvite>> sentinelInvites() =>
       RustLibSentinel.instance.api.crateApiSentinelSentinelCoreSentinelInvites(that: this);
 
+  /// Reapplies one conflicted local change over the authoritative revision last read; a conflicted delete is reapplied as a delete.
+  Future<void> sentinelKeepLocalRow({required String kind, required String id}) => RustLibSentinel
+      .instance
+      .api
+      .crateApiSentinelSentinelCoreSentinelKeepLocalRow(that: this, kind: kind, id: id);
+
   /// Leaves the active organization (online); its estate leaves this device, with the member's own memories and conversations in it.
   Future<SentinelDoor> sentinelLeaveOrganization() => RustLibSentinel.instance.api
       .crateApiSentinelSentinelCoreSentinelLeaveOrganization(that: this);
+
+  /// Approves one reviewed managed plan exactly (online, owner/admin). Deterministic plan-expiry binding makes retry exact; evidence only, never dispatch or execution proof.
+  Future<String> sentinelManagedApprovePlan({
+    required String planId,
+    required String parametersDigest,
+    required int expiresAtEpochMicroseconds,
+  }) => RustLibSentinel.instance.api.crateApiSentinelSentinelCoreSentinelManagedApprovePlan(
+    that: this,
+    planId: planId,
+    parametersDigest: parametersDigest,
+    expiresAtEpochMicroseconds: expiresAtEpochMicroseconds,
+  );
+
+  /// Exports this organization's managed-audit evidence from genesis as one JSON array of exact server pages (online, owner/admin). Every hash and chain link is verified first; evidence only, never network or execution proof.
+  Future<String> sentinelManagedAuditExportJson() => RustLibSentinel.instance.api
+      .crateApiSentinelSentinelCoreSentinelManagedAuditExportJson(that: this);
+
+  /// One asset's managed enrollment and invitation authority (online). Database authority state only, never device or execution proof.
+  Future<SentinelManagedEnrollmentStatus> sentinelManagedEnrollmentStatus({
+    required String assetId,
+  }) => RustLibSentinel.instance.api.crateApiSentinelSentinelCoreSentinelManagedEnrollmentStatus(
+    that: this,
+    assetId: assetId,
+  );
+
+  /// The organization's emergency managed-execution pause state (online). Database authority state only, never device stop, rollback, network or execution proof.
+  Future<SentinelManagedExecutionStatus> sentinelManagedExecutionStatus() => RustLibSentinel
+      .instance
+      .api
+      .crateApiSentinelSentinelCoreSentinelManagedExecutionStatus(that: this);
+
+  /// Mints a one-use managed-enrollment invitation (online). Its secret is returned once and never persisted.
+  Future<SentinelManagedInvitation> sentinelManagedInvite({required String assetId}) =>
+      RustLibSentinel.instance.api.crateApiSentinelSentinelCoreSentinelManagedInvite(
+        that: this,
+        assetId: assetId,
+      );
+
+  /// Offboards a host or device from managed authority (online). Terminal database-authority reduction only; never uninstall, rollback, network delivery, device or execution evidence.
+  Future<void> sentinelManagedOffboardAsset({required String assetId}) => RustLibSentinel
+      .instance
+      .api
+      .crateApiSentinelSentinelCoreSentinelManagedOffboardAsset(that: this, assetId: assetId);
+
+  /// Reads one bounded page of managed-plan review evidence (online, owner/admin). Strict shape, cursor, parameter and digest validation happens in the core; evidence only, never execution proof.
+  Future<SentinelManagedPlanPage> sentinelManagedPlanPage({
+    required String assetId,
+    int? beforeEpoch,
+    String? beforeId,
+    required int limit,
+  }) => RustLibSentinel.instance.api.crateApiSentinelSentinelCoreSentinelManagedPlanPage(
+    that: this,
+    assetId: assetId,
+    beforeEpoch: beforeEpoch,
+    beforeId: beforeId,
+    limit: limit,
+  );
+
+  /// Reserves one approved managed plan for review exactly (online, owner/admin). Evidence only, never command admission, dispatch, network or execution proof.
+  Future<void> sentinelManagedReserveReview({
+    required String planId,
+    required String parametersDigest,
+  }) => RustLibSentinel.instance.api.crateApiSentinelSentinelCoreSentinelManagedReserveReview(
+    that: this,
+    planId: planId,
+    parametersDigest: parametersDigest,
+  );
+
+  /// Revokes an active managed enrollment (online). Authority reduction only; never uninstall, rollback or device evidence.
+  Future<void> sentinelManagedRevokeEnrollment({
+    required String assetId,
+    required String enrollmentId,
+  }) => RustLibSentinel.instance.api.crateApiSentinelSentinelCoreSentinelManagedRevokeEnrollment(
+    that: this,
+    assetId: assetId,
+    enrollmentId: enrollmentId,
+  );
+
+  /// Sets the organization's emergency managed-execution pause state (online, owner/admin). Repeating the same state is exact; database authority only, never device or execution proof.
+  Future<void> sentinelManagedSetExecutionPaused({required bool paused}) => RustLibSentinel
+      .instance
+      .api
+      .crateApiSentinelSentinelCoreSentinelManagedSetExecutionPaused(that: this, paused: paused);
+
+  /// Withdraws one managed plan approval exactly (online, owner/admin). Database-authority reduction only, never command recall, network or rollback proof.
+  Future<void> sentinelManagedWithdrawApproval({required String planId}) => RustLibSentinel
+      .instance
+      .api
+      .crateApiSentinelSentinelCoreSentinelManagedWithdrawApproval(that: this, planId: planId);
+
+  /// Cancels an outstanding managed-enrollment invitation (online).
+  Future<void> sentinelManagedWithdrawInvitation({
+    required String assetId,
+    required String invitationId,
+  }) => RustLibSentinel.instance.api.crateApiSentinelSentinelCoreSentinelManagedWithdrawInvitation(
+    that: this,
+    assetId: assetId,
+    invitationId: invitationId,
+  );
 
   /// The organizations this member belongs to, as last read (offline).
   Future<List<SentinelMembership>> sentinelMemberships() =>
@@ -7717,6 +8758,12 @@ class SentinelCoreImpl extends RustOpaque implements SentinelCore {
   /// The triage queue Watch shows: open findings not yet acknowledged (reopened, then new), worst first (offline).
   Future<List<SentinelFinding>> sentinelTriageQueue() =>
       RustLibSentinel.instance.api.crateApiSentinelSentinelCoreSentinelTriageQueue(that: this);
+
+  /// Accepts the authoritative server row for one conflicted estate record.
+  Future<void> sentinelUseServerRow({required String kind, required String id}) => RustLibSentinel
+      .instance
+      .api
+      .crateApiSentinelSentinelCoreSentinelUseServerRow(that: this, kind: kind, id: id);
 
   /// An asset's verification challenges, newest first (offline).
   Future<List<SentinelVerification>> sentinelVerifications({required String assetId}) =>

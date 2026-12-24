@@ -1,4 +1,5 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
+import { readJsonObjectAtMost } from '../_shared/httpBody.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { parseSlotIndex } from '../_shared/scheduledCalls.ts'
 import { createCalendarEvent, parseServiceAccountKey } from '../_shared/googleCalendar.ts'
@@ -37,6 +38,11 @@ const CALL_DESCRIPTION_TEMPLATE = (reference: string, ticketUrl: string) =>
   `Dutiva support call for ticket ${reference}.\n\n${ticketUrl}\n\n` +
   'Dutiva provides practical HR workflow support and compliance-oriented guidance. It does not provide legal advice.'
 
+/* Hard outer transport bound for this endpoint's JSON envelope. Legitimate
+   fields are bounded by the endpoint's own validation; this is an
+   edge-memory ceiling, not input policy. */
+export const SUPPORT_CONFIRM_CALL_REQUEST_LIMIT = 64 * 1024
+
 const handler = async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) })
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
@@ -59,12 +65,8 @@ const handler = async (req: Request) => {
   const user = userData?.user
   if (userError || !user) return json({ error: 'Invalid user token' }, 401)
 
-  let body: Record<string, unknown> = {}
-  try {
-    body = await req.json()
-  } catch {
-    body = {}
-  }
+  const body = await readJsonObjectAtMost(req, SUPPORT_CONFIRM_CALL_REQUEST_LIMIT)
+  if (body === null) return json({ error: 'request_too_large' }, 413)
   const ticketId = typeof body.ticket_id === 'string' ? body.ticket_id : ''
   if (!ticketId) return json({ error: 'ticket_id is required' }, 422)
 

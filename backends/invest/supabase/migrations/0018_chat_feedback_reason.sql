@@ -4,10 +4,7 @@
 -- wrong figure from a confusing sentence. The reason rides beside the
 -- up/down flag; 'helpful' stays up with no reason.
 
-begin;
 
 alter table public.invest_chat_messages
   add column if not exists feedback_reason text
   check (feedback_reason in ('incorrect', 'unclear', 'risky'));
-
-commit;

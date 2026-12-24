@@ -276,6 +276,19 @@ delegate_product! {
     /// `InvalidOps` (`not_allowed`, `immutable`, `not_found`,
     /// `no_organization`).
     pub fn ops_delete_record(&self, kind: &str, id: &str) -> Result<()>;
+    /// Accepts the authoritative server copy for one conflicted mutable
+    /// record, or the server's deletion of it.
+    ///
+    /// # Errors
+    /// `InvalidOps` (`bad_kind`, `not_conflicted`, `no_organization`).
+    pub fn ops_use_server_row(&self, kind: &str, id: &str) -> Result<()>;
+    /// Reapplies this device's conflicting mutation over the server revision
+    /// read with the conflict, as a new operation. A conflicted deletion is
+    /// reapplied as a deletion.
+    ///
+    /// # Errors
+    /// `InvalidOps` (`bad_kind`, `not_conflicted`, `no_organization`).
+    pub fn ops_keep_local_row(&self, kind: &str, id: &str) -> Result<()>;
     /// The member's notifications, newest first (offline).
     ///
     /// # Errors
@@ -1019,7 +1032,8 @@ delegate_product! {
     ///
     /// # Errors
     /// `Rejected` (`not_in_tier` for a viewer or a consultant, `not_pending`,
-    /// `not_found`, `bad_params`, `unknown_tool`, `not_a_commit`); `Offline`.
+    /// `not_found`, `bad_params`, `unknown_tool`, `not_a_commit`); `Server`
+    /// (`execution_in_progress` while its lease is still uncertain); `Offline`.
     pub fn ops_helm_confirm(&self, proposal_id: &str) -> Result<OpsHelmSettled>;
     /// Dismisses one of Helm's proposals (online, `dismiss-proposal`): a
     /// member's own, or an organization-wide one unless they are a viewer or

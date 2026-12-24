@@ -471,7 +471,16 @@ class Book extends ChangeNotifier implements AssistantHost {
 
   /// Erases the account on the server, then this device forgets it all.
   Future<void> deleteAccount() async {
-    await _core.deleteAccount();
+    try {
+      await _core.deleteAccount();
+    } on Failure catch (f) {
+      if (f.code == 'delete_incomplete') await _forgetAccount();
+      rethrow;
+    }
+    await _forgetAccount();
+  }
+
+  Future<void> _forgetAccount() async {
     email = null;
     syncFailure = null;
     await _reload();
@@ -542,6 +551,15 @@ class Book extends ChangeNotifier implements AssistantHost {
     await _online(_core.discardCharterDraft);
   }
 
+  /// Uses the server's current draft version, dropping only this device's
+  /// unsent working copy after the server has been read.
+  Future<void> acceptServerCharterDraft() async {
+    _draftSave?.cancel();
+    await _online(_core.acceptServerCharterDraft);
+    draftSaveFailure = null;
+    notifyListeners();
+  }
+
   /// Conversations that are interviews on a Charter article: every turn
   /// carries the article (the server decides the mode from it). Kept for
   /// this session.
@@ -573,14 +591,14 @@ class Book extends ChangeNotifier implements AssistantHost {
   /// The book under [shocks], on this device; nothing is sent or kept.
   Future<Stress> stress(List<StressShock> shocks) => _core.stress(shocks);
 
-  /// This year's gains on sales as CSV, in the holder's own calendar year.
+  /// This year's gains on sales as CSV, in this device's IANA calendar year.
   Future<String> realizedCsv() => _core.realizedCsv(_localNow());
 
   /// Words in a reason, as the server counts them.
   int reasonWords(String text) => _core.reasonWords(text);
 
-  /// Now with the device's offset (RFC 3339), so "this year" is the
-  /// holder's.
+  /// Now with the device's offset (RFC 3339). The core applies the
+  /// device's IANA zone; this numeric offset does not choose the year.
   String _localNow() {
     final d = _clock();
     final o = d.timeZoneOffset;

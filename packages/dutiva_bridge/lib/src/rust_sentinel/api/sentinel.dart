@@ -8,8 +8,8 @@ import 'core.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `sentinel_asset_in`, `sentinel_asset_out`, `sentinel_attestation_in`, `sentinel_attestation_out`, `sentinel_check_in`, `sentinel_check_out`, `sentinel_control_out`, `sentinel_door_out`, `sentinel_finding_out`, `sentinel_membership_out`, `sentinel_memory_in`, `sentinel_memory_out`, `sentinel_risk_accept_out`, `sentinel_suggestion_out`, `sentinel_watch_item_in`, `sentinel_watch_item_out`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+// These functions are ignored because they are not marked as `pub`: `sentinel_asset_in`, `sentinel_asset_out`, `sentinel_attestation_in`, `sentinel_attestation_out`, `sentinel_check_in`, `sentinel_check_out`, `sentinel_control_out`, `sentinel_door_out`, `sentinel_finding_out`, `sentinel_managed_execution_status_out`, `sentinel_managed_plan_out`, `sentinel_managed_plan_page_out`, `sentinel_managed_status_out`, `sentinel_membership_out`, `sentinel_memory_in`, `sentinel_memory_out`, `sentinel_risk_accept_out`, `sentinel_suggestion_out`, `sentinel_watch_item_in`, `sentinel_watch_item_out`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
 /// An asset's identifier in the canonical form the server keeps (ADR-0024).
 String sentinelCanonicalIdentifier({required String kind, required String input}) => RustLibSentinel
@@ -222,8 +222,67 @@ abstract class SentinelCore implements RustOpaqueInterface {
   /// The invitations waiting to be claimed (online): an owner's or admin's view.
   Future<List<SentinelInvite>> sentinelInvites();
 
+  /// Reapplies one conflicted local change over the authoritative revision last read; a conflicted delete is reapplied as a delete.
+  Future<void> sentinelKeepLocalRow({required String kind, required String id});
+
   /// Leaves the active organization (online); its estate leaves this device, with the member's own memories and conversations in it.
   Future<SentinelDoor> sentinelLeaveOrganization();
+
+  /// Approves one reviewed managed plan exactly (online, owner/admin). Deterministic plan-expiry binding makes retry exact; evidence only, never dispatch or execution proof.
+  Future<String> sentinelManagedApprovePlan({
+    required String planId,
+    required String parametersDigest,
+    required int expiresAtEpochMicroseconds,
+  });
+
+  /// Exports this organization's managed-audit evidence from genesis as one JSON array of exact server pages (online, owner/admin). Every hash and chain link is verified first; evidence only, never network or execution proof.
+  Future<String> sentinelManagedAuditExportJson();
+
+  /// One asset's managed enrollment and invitation authority (online). Database authority state only, never device or execution proof.
+  Future<SentinelManagedEnrollmentStatus> sentinelManagedEnrollmentStatus({
+    required String assetId,
+  });
+
+  /// The organization's emergency managed-execution pause state (online). Database authority state only, never device stop, rollback, network or execution proof.
+  Future<SentinelManagedExecutionStatus> sentinelManagedExecutionStatus();
+
+  /// Mints a one-use managed-enrollment invitation (online). Its secret is returned once and never persisted.
+  Future<SentinelManagedInvitation> sentinelManagedInvite({required String assetId});
+
+  /// Offboards a host or device from managed authority (online). Terminal database-authority reduction only; never uninstall, rollback, network delivery, device or execution evidence.
+  Future<void> sentinelManagedOffboardAsset({required String assetId});
+
+  /// Reads one bounded page of managed-plan review evidence (online, owner/admin). Strict shape, cursor, parameter and digest validation happens in the core; evidence only, never execution proof.
+  Future<SentinelManagedPlanPage> sentinelManagedPlanPage({
+    required String assetId,
+    int? beforeEpoch,
+    String? beforeId,
+    required int limit,
+  });
+
+  /// Reserves one approved managed plan for review exactly (online, owner/admin). Evidence only, never command admission, dispatch, network or execution proof.
+  Future<void> sentinelManagedReserveReview({
+    required String planId,
+    required String parametersDigest,
+  });
+
+  /// Revokes an active managed enrollment (online). Authority reduction only; never uninstall, rollback or device evidence.
+  Future<void> sentinelManagedRevokeEnrollment({
+    required String assetId,
+    required String enrollmentId,
+  });
+
+  /// Sets the organization's emergency managed-execution pause state (online, owner/admin). Repeating the same state is exact; database authority only, never device or execution proof.
+  Future<void> sentinelManagedSetExecutionPaused({required bool paused});
+
+  /// Withdraws one managed plan approval exactly (online, owner/admin). Database-authority reduction only, never command recall, network or rollback proof.
+  Future<void> sentinelManagedWithdrawApproval({required String planId});
+
+  /// Cancels an outstanding managed-enrollment invitation (online).
+  Future<void> sentinelManagedWithdrawInvitation({
+    required String assetId,
+    required String invitationId,
+  });
 
   /// The organizations this member belongs to, as last read (offline).
   Future<List<SentinelMembership>> sentinelMemberships();
@@ -296,6 +355,9 @@ abstract class SentinelCore implements RustOpaqueInterface {
 
   /// The triage queue Watch shows: open findings not yet acknowledged (reopened, then new), worst first (offline).
   Future<List<SentinelFinding>> sentinelTriageQueue();
+
+  /// Accepts the authoritative server row for one conflicted estate record.
+  Future<void> sentinelUseServerRow({required String kind, required String id});
 
   /// An asset's verification challenges, newest first (offline).
   Future<List<SentinelVerification>> sentinelVerifications({required String assetId});
@@ -1497,6 +1559,362 @@ class SentinelInvite {
           email == other.email &&
           role == other.role &&
           expiresAt == other.expiresAt;
+}
+
+/// Managed enrollment and invitation authority for one asset. Database
+/// authority state only: never device, network or execution proof.
+class SentinelManagedEnrollmentStatus {
+  /// Whether this asset may enroll now.
+  final bool enrollable;
+
+  /// Whether terminal database-authority offboarding has been recorded.
+  final bool offboarded;
+
+  /// `none`, `active`, `expired` or `revoked`.
+  final String enrollmentState;
+
+  /// The active enrollment withdrawal identifier, when one may be withdrawn.
+  final String? enrollmentId;
+
+  /// The active enrollment expiry (RFC 3339), when active.
+  final String? enrollmentExpiresAt;
+
+  /// `none`, `outstanding`, `expired`, `withdrawn` or `consumed`.
+  final String invitationState;
+
+  /// The outstanding invitation cancellation identifier, when one may be cancelled.
+  final String? invitationId;
+
+  /// The outstanding invitation expiry (RFC 3339), when outstanding.
+  final String? invitationExpiresAt;
+
+  const SentinelManagedEnrollmentStatus({
+    required this.enrollable,
+    required this.offboarded,
+    required this.enrollmentState,
+    this.enrollmentId,
+    this.enrollmentExpiresAt,
+    required this.invitationState,
+    this.invitationId,
+    this.invitationExpiresAt,
+  });
+
+  @override
+  int get hashCode =>
+      enrollable.hashCode ^
+      offboarded.hashCode ^
+      enrollmentState.hashCode ^
+      enrollmentId.hashCode ^
+      enrollmentExpiresAt.hashCode ^
+      invitationState.hashCode ^
+      invitationId.hashCode ^
+      invitationExpiresAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelManagedEnrollmentStatus &&
+          runtimeType == other.runtimeType &&
+          enrollable == other.enrollable &&
+          offboarded == other.offboarded &&
+          enrollmentState == other.enrollmentState &&
+          enrollmentId == other.enrollmentId &&
+          enrollmentExpiresAt == other.enrollmentExpiresAt &&
+          invitationState == other.invitationState &&
+          invitationId == other.invitationId &&
+          invitationExpiresAt == other.invitationExpiresAt;
+}
+
+/// The organization's emergency managed-execution pause state. Database
+/// authority state only: never device stop, rollback, network or execution proof.
+class SentinelManagedExecutionStatus {
+  /// Whether command admission is paused.
+  final bool paused;
+
+  /// First pause time in epoch microseconds while paused.
+  final int? pausedAtEpochMicroseconds;
+
+  const SentinelManagedExecutionStatus({required this.paused, this.pausedAtEpochMicroseconds});
+
+  @override
+  int get hashCode => paused.hashCode ^ pausedAtEpochMicroseconds.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelManagedExecutionStatus &&
+          runtimeType == other.runtimeType &&
+          paused == other.paused &&
+          pausedAtEpochMicroseconds == other.pausedAtEpochMicroseconds;
+}
+
+/// A one-use managed-enrollment invitation returned once. Never persisted.
+class SentinelManagedInvitation {
+  /// The invitation's cancellation identifier.
+  final String id;
+
+  /// The one-use secret to give the enrolling device.
+  final String token;
+
+  const SentinelManagedInvitation({required this.id, required this.token});
+
+  @override
+  int get hashCode => id.hashCode ^ token.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelManagedInvitation &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          token == other.token;
+}
+
+/// One managed plan's exact review evidence. Database state only, never
+/// command admission, network delivery, device execution or rollback proof.
+class SentinelManagedPlan {
+  /// The immutable plan identifier.
+  final String planId;
+
+  /// Its asset identifier.
+  final String assetId;
+
+  /// Its enrollment identifier.
+  final String enrollmentId;
+
+  /// Its grant identifier.
+  final String grantId;
+
+  /// The plan actor organization-membership row, when still present.
+  final String? actorMembershipId;
+
+  /// The enrolling member organization-membership row, when still present.
+  final String? enrolledByMembershipId;
+
+  /// The granting member organization-membership row, when still present.
+  final String? grantedByMembershipId;
+
+  /// Enrollment expiry in epoch microseconds.
+  final int enrollmentExpiresAtEpochMicroseconds;
+
+  /// Enrollment revocation in epoch microseconds, when revoked.
+  final int? enrollmentRevokedAtEpochMicroseconds;
+
+  /// Grant expiry in epoch microseconds.
+  final int grantExpiresAtEpochMicroseconds;
+
+  /// Grant revocation in epoch microseconds, when revoked.
+  final int? grantRevokedAtEpochMicroseconds;
+
+  /// The managed capability.
+  final String capability;
+
+  /// The immutable policy version.
+  final int policyVersion;
+
+  /// The immutable parameter-format identifier.
+  final String parameterFormat;
+
+  /// The typed operation named by the exact parameter bytes.
+  final String operation;
+
+  /// The service TCP port the operation names.
+  final int servicePort;
+
+  /// The distinct management TCP port the operation preserves.
+  final int managementPort;
+
+  /// Exact operation parameter bytes as lowercase hexadecimal.
+  final String parametersHex;
+
+  /// SHA-256 of those bytes as lowercase hexadecimal.
+  final String parametersDigest;
+
+  /// Plan creation in epoch microseconds.
+  final int createdAtEpochMicroseconds;
+
+  /// Plan expiry in epoch microseconds.
+  final int expiresAtEpochMicroseconds;
+
+  /// Approval identifier, when approved.
+  final String? approvalId;
+
+  /// Approver organization-membership row, when still present.
+  final String? approvedByMembershipId;
+
+  /// Approval creation in epoch microseconds, when approved.
+  final int? approvalCreatedAtEpochMicroseconds;
+
+  /// Approval expiry in epoch microseconds, when approved.
+  final int? approvalExpiresAtEpochMicroseconds;
+
+  /// Approval withdrawal in epoch microseconds, when withdrawn.
+  final int? approvalWithdrawnAtEpochMicroseconds;
+
+  /// Review reservation in epoch microseconds, when reserved.
+  final int? reviewReservedAtEpochMicroseconds;
+
+  const SentinelManagedPlan({
+    required this.planId,
+    required this.assetId,
+    required this.enrollmentId,
+    required this.grantId,
+    this.actorMembershipId,
+    this.enrolledByMembershipId,
+    this.grantedByMembershipId,
+    required this.enrollmentExpiresAtEpochMicroseconds,
+    this.enrollmentRevokedAtEpochMicroseconds,
+    required this.grantExpiresAtEpochMicroseconds,
+    this.grantRevokedAtEpochMicroseconds,
+    required this.capability,
+    required this.policyVersion,
+    required this.parameterFormat,
+    required this.operation,
+    required this.servicePort,
+    required this.managementPort,
+    required this.parametersHex,
+    required this.parametersDigest,
+    required this.createdAtEpochMicroseconds,
+    required this.expiresAtEpochMicroseconds,
+    this.approvalId,
+    this.approvedByMembershipId,
+    this.approvalCreatedAtEpochMicroseconds,
+    this.approvalExpiresAtEpochMicroseconds,
+    this.approvalWithdrawnAtEpochMicroseconds,
+    this.reviewReservedAtEpochMicroseconds,
+  });
+
+  @override
+  int get hashCode =>
+      planId.hashCode ^
+      assetId.hashCode ^
+      enrollmentId.hashCode ^
+      grantId.hashCode ^
+      actorMembershipId.hashCode ^
+      enrolledByMembershipId.hashCode ^
+      grantedByMembershipId.hashCode ^
+      enrollmentExpiresAtEpochMicroseconds.hashCode ^
+      enrollmentRevokedAtEpochMicroseconds.hashCode ^
+      grantExpiresAtEpochMicroseconds.hashCode ^
+      grantRevokedAtEpochMicroseconds.hashCode ^
+      capability.hashCode ^
+      policyVersion.hashCode ^
+      parameterFormat.hashCode ^
+      operation.hashCode ^
+      servicePort.hashCode ^
+      managementPort.hashCode ^
+      parametersHex.hashCode ^
+      parametersDigest.hashCode ^
+      createdAtEpochMicroseconds.hashCode ^
+      expiresAtEpochMicroseconds.hashCode ^
+      approvalId.hashCode ^
+      approvedByMembershipId.hashCode ^
+      approvalCreatedAtEpochMicroseconds.hashCode ^
+      approvalExpiresAtEpochMicroseconds.hashCode ^
+      approvalWithdrawnAtEpochMicroseconds.hashCode ^
+      reviewReservedAtEpochMicroseconds.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelManagedPlan &&
+          runtimeType == other.runtimeType &&
+          planId == other.planId &&
+          assetId == other.assetId &&
+          enrollmentId == other.enrollmentId &&
+          grantId == other.grantId &&
+          actorMembershipId == other.actorMembershipId &&
+          enrolledByMembershipId == other.enrolledByMembershipId &&
+          grantedByMembershipId == other.grantedByMembershipId &&
+          enrollmentExpiresAtEpochMicroseconds == other.enrollmentExpiresAtEpochMicroseconds &&
+          enrollmentRevokedAtEpochMicroseconds == other.enrollmentRevokedAtEpochMicroseconds &&
+          grantExpiresAtEpochMicroseconds == other.grantExpiresAtEpochMicroseconds &&
+          grantRevokedAtEpochMicroseconds == other.grantRevokedAtEpochMicroseconds &&
+          capability == other.capability &&
+          policyVersion == other.policyVersion &&
+          parameterFormat == other.parameterFormat &&
+          operation == other.operation &&
+          servicePort == other.servicePort &&
+          managementPort == other.managementPort &&
+          parametersHex == other.parametersHex &&
+          parametersDigest == other.parametersDigest &&
+          createdAtEpochMicroseconds == other.createdAtEpochMicroseconds &&
+          expiresAtEpochMicroseconds == other.expiresAtEpochMicroseconds &&
+          approvalId == other.approvalId &&
+          approvedByMembershipId == other.approvedByMembershipId &&
+          approvalCreatedAtEpochMicroseconds == other.approvalCreatedAtEpochMicroseconds &&
+          approvalExpiresAtEpochMicroseconds == other.approvalExpiresAtEpochMicroseconds &&
+          approvalWithdrawnAtEpochMicroseconds == other.approvalWithdrawnAtEpochMicroseconds &&
+          reviewReservedAtEpochMicroseconds == other.reviewReservedAtEpochMicroseconds;
+}
+
+/// One bounded newest-first page of managed-plan review evidence.
+class SentinelManagedPlanPage {
+  /// The organization this page belongs to.
+  final String organizationId;
+
+  /// The asset this page belongs to.
+  final String assetId;
+
+  /// The exact cursor creation time supplied, if any.
+  final int? beforeCreatedAtEpochMicroseconds;
+
+  /// The exact cursor plan id supplied, if any.
+  final String? beforeId;
+
+  /// The exact row limit honored by the server.
+  final int limit;
+
+  /// The next cursor creation time.
+  final int? nextBeforeCreatedAtEpochMicroseconds;
+
+  /// The next cursor plan id.
+  final String? nextBeforeId;
+
+  /// Whether another page exists.
+  final bool hasMore;
+
+  /// Rows, newest first.
+  final List<SentinelManagedPlan> rows;
+
+  const SentinelManagedPlanPage({
+    required this.organizationId,
+    required this.assetId,
+    this.beforeCreatedAtEpochMicroseconds,
+    this.beforeId,
+    required this.limit,
+    this.nextBeforeCreatedAtEpochMicroseconds,
+    this.nextBeforeId,
+    required this.hasMore,
+    required this.rows,
+  });
+
+  @override
+  int get hashCode =>
+      organizationId.hashCode ^
+      assetId.hashCode ^
+      beforeCreatedAtEpochMicroseconds.hashCode ^
+      beforeId.hashCode ^
+      limit.hashCode ^
+      nextBeforeCreatedAtEpochMicroseconds.hashCode ^
+      nextBeforeId.hashCode ^
+      hasMore.hashCode ^
+      rows.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelManagedPlanPage &&
+          runtimeType == other.runtimeType &&
+          organizationId == other.organizationId &&
+          assetId == other.assetId &&
+          beforeCreatedAtEpochMicroseconds == other.beforeCreatedAtEpochMicroseconds &&
+          beforeId == other.beforeId &&
+          limit == other.limit &&
+          nextBeforeCreatedAtEpochMicroseconds == other.nextBeforeCreatedAtEpochMicroseconds &&
+          nextBeforeId == other.nextBeforeId &&
+          hasMore == other.hasMore &&
+          rows == other.rows;
 }
 
 /// One of the member's organizations, as last read.

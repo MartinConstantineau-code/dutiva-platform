@@ -8,9 +8,10 @@ import 'background_sync.dart';
 import 'bubble_view.dart';
 
 import 'package:dutiva_device_ai/dutiva_device_ai.dart' show PlatformDeviceAi, embeddingModels;
+import 'package:dutiva_vault/dutiva_vault.dart';
 import 'package:dutiva_web/browser_bar.dart';
-
-import 'dart:math';
+import 'package:dutiva_web/web_vault.dart'
+    show VaultRecoveryButton, VaultSaveWarning, WebVaultOpenFailure, WebVaultUnsupportedFailure;
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dutiva_access/dutiva_access.dart';
@@ -24,7 +25,6 @@ import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -128,6 +128,16 @@ Future<void> main() async {
   );
   // The look while the app is closed, scheduled where the member turned it on.
   await initBackgroundLook(backgroundSyncDispatcher);
+  Future<void> quarantineDeviceCopy() async {
+    final server = serverFor(
+      savedUrl: prefs.ownServer?.url,
+      savedKey: prefs.ownServer?.key,
+      defaultUrl: _supabaseUrl,
+      defaultKey: _anonKey,
+    );
+    await quarantineNativeVault(await deviceVaultPath(vaultFileName(server.own)));
+  }
+
   // Switching servers (ADR-0012) opens the app again from a new boot. The
   // vault on the old server is closed first: nothing of it (a held turn's
   // retry, a sync, Mira's timers) runs on against the server left behind.
@@ -140,6 +150,7 @@ Future<void> main() async {
         boot: current = _boot(prefs),
         prefs: prefs,
         address: kIsWeb ? Uri.base : null,
+        quarantineDeviceCopy: kIsWeb ? null : quarantineDeviceCopy,
       ),
     ),
   );
@@ -228,16 +239,7 @@ Future<Vault> _open(OwnServer? own) async {
     await vault.load();
     return vault;
   }
-  const storage = FlutterSecureStorage();
-  var hex = await storage.read(key: _keyName);
-  if (hex == null || hex.length != 64) {
-    final rng = Random.secure();
-    hex = List.generate(32, (_) => rng.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
-    await storage.write(key: _keyName, value: hex);
-  }
-  final key = Uint8List.fromList(
-    List.generate(32, (i) => int.parse(hex!.substring(i * 2, i * 2 + 2), radix: 16)),
-  );
+  final key = await nativeVaultKey(keyName: _keyName);
   final dir = await getApplicationSupportDirectory();
   final core = await WellnessCore.openWellness(
     dbPath: '${dir.path}/${vaultFileName(server.own)}',
@@ -275,6 +277,7 @@ class WellnessApp extends StatefulWidget {
     this.unlock = deviceUnlock,
     this.address,
     this.places,
+    this.quarantineDeviceCopy,
   });
 
   /// Where the member is, in the browser's address bar and tab title; a
@@ -289,6 +292,10 @@ class WellnessApp extends StatefulWidget {
 
   /// How the app lock asks the device (a fake in tests).
   final Unlocker unlock;
+
+  /// Moves this device's unreadable encrypted copy aside, without deleting
+  /// it. Null in the browser and in tests outside native recovery.
+  final Future<void> Function()? quarantineDeviceCopy;
 
   /// The clock, for tests.
   final DateTime Function()? now;
@@ -356,11 +363,15 @@ class _WellnessAppState extends State<WellnessApp> {
             // the app (a sheet, a dialog, Pause, a call) is covered too.
             // On a computer the key in focus shows a ring.
             child: HighContrastTheme(
-              child: _LockGate(
-                boot: widget.boot,
-                prefs: prefs,
-                unlock: widget.unlock,
-                child: FocusRingLayer(child: child!),
+              child: FocusRingLayer(
+                child: VaultSaveWarning(
+                  child: _LockGate(
+                    boot: widget.boot,
+                    prefs: prefs,
+                    unlock: widget.unlock,
+                    child: child!,
+                  ),
+                ),
               ),
             ),
           ),
@@ -379,7 +390,7 @@ class _WellnessAppState extends State<WellnessApp> {
       if (snap.hasError) {
         // The failure's type and message only: never keys or memories.
         debugPrint('wellness: startup failed: ${snap.error.runtimeType}: ${snap.error}');
-        return _BootError(error: snap.error!);
+        return _BootError(error: snap.error!, quarantineDeviceCopy: widget.quarantineDeviceCopy);
       }
       if (!snap.hasData) return const _Opening();
       return _Root(vault: snap.data!, now: widget.now, address: widget.address, places: _places);
@@ -595,14 +606,31 @@ class _OpeningState extends State<_Opening> {
 }
 
 class _BootError extends StatelessWidget {
-  const _BootError({required this.error});
+  const _BootError({required this.error, this.quarantineDeviceCopy});
   final Object error;
+  final Future<void> Function()? quarantineDeviceCopy;
+
+  Future<void> _resetDeviceCopy(BuildContext context) async {
+    await quarantineDeviceCopy!();
+    if (!context.mounted) return;
+    AppRestart.maybeOf(context)?.call();
+  }
+
+  String? get vaultName => switch (error) {
+    WebVaultOpenFailure(:final vaultName) => vaultName,
+    _ => null,
+  };
 
   @override
   Widget build(BuildContext context) {
     final msg = switch (error) {
       _NotConfigured() => S.errConfig,
       VaultOpenElsewhere() => S.errOpenElsewhere,
+      WebVaultUnsupportedFailure() => FrameText.browserCopyUnsupported,
+      WebVaultOpenFailure() => FrameText.browserCopyNotOpened,
+      NativeKeyStoreFailure() => FrameText.keyStoreNotUsed,
+      Failure(kind: FailureKind.storeLocked) when quarantineDeviceCopy != null =>
+        FrameText.deviceCopyNotOpened,
       Failure f => failureMessage(f),
       _ => S.errStore,
     };
@@ -612,7 +640,23 @@ class _BootError extends StatelessWidget {
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(WellnessSpace.xl),
-            child: Text(context.t(msg), textAlign: TextAlign.center),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(context.t(msg), textAlign: TextAlign.center),
+                if (vaultName != null &&
+                    error is! _NotConfigured &&
+                    error is! VaultOpenElsewhere) ...[
+                  const SizedBox(height: WellnessSpace.xl),
+                  VaultRecoveryButton(vaultName: vaultName!),
+                ],
+                if (error case Failure(kind: FailureKind.storeLocked)
+                    when quarantineDeviceCopy != null) ...[
+                  const SizedBox(height: WellnessSpace.xl),
+                  DeviceVaultRecoveryButton(reset: () => _resetDeviceCopy(context)),
+                ],
+              ],
+            ),
           ),
         ),
       ),

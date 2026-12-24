@@ -1,6 +1,7 @@
 // One sentence per failure, in the member's language.
 
 import 'package:dutiva_bridge/invest.dart';
+import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/invest.dart';
 
 import 'strings.dart';
@@ -36,5 +37,6 @@ Msg failureMessage(Failure f) => switch (f.kind) {
   FailureKind.invalidSentinel => investGenericError,
   FailureKind.invalidCareers => investGenericError,
   FailureKind.invalidShelf => investGenericError,
+  FailureKind.rejected when f.code == 'delete_incomplete' => ErasureText.serverFinishing,
   FailureKind.rejected => investErrorMessage(f.code),
 };

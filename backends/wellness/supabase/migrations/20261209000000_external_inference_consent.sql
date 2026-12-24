@@ -10,7 +10,6 @@
 -- corpus and private retrieval routes yet, so they remain ineligible on
 -- the mixed mira_embed route altogether.
 
-begin;
 
 update public.portal_ai_routes r
    set requires_consent = true
@@ -52,5 +51,3 @@ begin
   return null;
 end;
 $$;
-
-commit;

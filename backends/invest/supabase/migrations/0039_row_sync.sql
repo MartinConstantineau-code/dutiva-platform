@@ -3,7 +3,6 @@
 -- stamp on rows that can change. Native writes carry the writing device's
 -- updated_at; web writes that do not touch it are stamped here.
 
-begin;
 
 create table if not exists public.invest_sync_tombstones (
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
@@ -64,5 +63,3 @@ drop trigger if exists invest_scenarios_sync_stamp on public.invest_stress_scena
 create trigger invest_scenarios_sync_stamp
   before insert or update on public.invest_stress_scenarios
   for each row execute function public.invest_row_sync_stamp();
-
-commit;

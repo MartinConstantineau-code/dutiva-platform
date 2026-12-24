@@ -3,7 +3,6 @@
 -- unscanned thesis draft. Themes have holder-editable rows, with the
 -- engine's defaults used only when the holder has none yet.
 
-begin;
 
 alter table public.agent_suggestions drop constraint agent_suggestions_kind_check;
 alter table public.agent_suggestions
@@ -54,5 +53,3 @@ create policy invest_idea_themes_self on public.invest_idea_themes
     and (select public.invest_is_internal())
   );
 revoke all on public.invest_idea_themes from anon;
-
-commit;

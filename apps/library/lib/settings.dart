@@ -15,6 +15,7 @@ import 'key.dart';
 import 'app.dart';
 import 'assistant.dart';
 import 'deleted.dart';
+import 'hosted.dart';
 import 'own.dart';
 import 'ui.dart';
 import 'workspace.dart';
@@ -84,6 +85,16 @@ class SettingsScreen extends StatelessWidget {
                       )
                     : const SizedBox.shrink(),
               ),
+              if (workspace.fileCleanupFailed)
+                ListTile(
+                  key: const ValueKey('file-cleanup-failed'),
+                  leading: Icon(
+                    LucideIcons.triangleAlert,
+                    color: DutivaTokens.of(context).status('partial'),
+                  ),
+                  title: Text(context.t(LibraryCommon.fileCleanupFailed)),
+                  subtitle: Text(context.t(LibraryCommon.fileCleanupFailedBody)),
+                ),
               if (workspace.settings?.canTransform ?? false)
                 SwitchListTile.adaptive(
                   key: const ValueKey('png-pixels'),
@@ -95,6 +106,37 @@ class SettingsScreen extends StatelessWidget {
                     Feel.selection();
                     workspace.setPngPixels(v);
                   },
+                ),
+              if (workspace.hostedOffered && workspace.settings != null)
+                SwitchListTile.adaptive(
+                  key: const ValueKey('large-uploads-metered'),
+                  secondary: const Icon(LucideIcons.cloud),
+                  title: Text(context.t(LibraryCommon.largeUploadsOnMetered)),
+                  subtitle: Text(context.t(LibraryCommon.largeUploadsOnMeteredBody)),
+                  value: workspace.settings!.largeUploadsOnMetered,
+                  onChanged: (v) {
+                    Feel.selection();
+                    workspace.setLargeUploadsOnMetered(v);
+                  },
+                ),
+              if (workspace.hostedOffered)
+                ListTile(
+                  key: const ValueKey('hosted-sync'),
+                  leading: const Icon(LucideIcons.cloud),
+                  title: Text(context.t(LibraryCommon.hostedSync)),
+                  subtitle: Text(
+                    workspace.hostedActive
+                        ? context.tf(LibraryCommon.hostedSignedIn, {
+                            'email': workspace.hostedEmail!,
+                          })
+                        : workspace.hostedEmail != null
+                        ? context.t(LibraryCommon.hostedPending)
+                        : context.t(LibraryCommon.hostedSyncHint),
+                  ),
+                  trailing: const Icon(LucideIcons.chevronRight),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => HostedScreen(workspace: workspace)),
+                  ),
                 ),
               // The `own` place: a server the person runs (ADR-0028,
               // decision 14). Set up, tested, synced or forgotten here.

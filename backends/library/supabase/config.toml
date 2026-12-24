@@ -1,0 +1,26 @@
+# Library's local backend configuration. No hosted project exists yet; this
+# local id is not production evidence. The founder must create the Canada
+# project and reconcile this value before any deployment.
+project_id = "library-local"
+
+
+# Sign-in is a copied one-time code, not a browser-only magic link: the same
+# activation path works in the web app and future native shells. One bilingual
+# template is used because Supabase Auth carries no member locale at this step.
+[auth.email.template.magic_link]
+subject = "Your Dutiva Library sign-in code / Votre code Bibliothèque Dutiva"
+content_path = "./supabase/templates/magic_link.html"
+
+# Library functions verify the member JWT themselves through Supabase Auth
+# before using service-role RPCs. Keep gateway JWT verification enabled.
+[functions.library-storage]
+verify_jwt = true
+
+[functions.library-sync]
+verify_jwt = true
+
+# The lifecycle sweep is internal scheduler input only. The gateway cannot use
+# a member JWT for it; the handler authenticates its own secret before any
+# database or object-store work.
+[functions.library-sweep]
+verify_jwt = false

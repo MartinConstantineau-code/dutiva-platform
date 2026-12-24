@@ -144,6 +144,12 @@ export async function runChatTurn(d: ChatTurnDeps): Promise<{ served: boolean }>
       safety: 'legal_limit',
       ...(d.allowance ? { allowance: d.allowance } : {}),
     })
+    // A legal-limit answer is fixed server text, not a safety fallback:
+    // like the other fixed non-crisis replies it may carry trusted speech
+    // authority, while model text the guard replaced never may.
+    if (saved.id) {
+      await Promise.resolve(d.recordTrustedText?.(text, saved.id)).catch(() => undefined)
+    }
     emit({ type: 'done', messageId: saved.id, proposals: [] })
     return { served: false }
   }
@@ -286,8 +292,7 @@ export async function runChatTurn(d: ChatTurnDeps): Promise<{ served: boolean }>
     !d.crisis &&
     !d.markCrisis &&
     guard.action === 'pass' &&
-    guard.violations.length === 0 &&
-    !fin.reshaped
+    guard.violations.length === 0
   ) {
     await Promise.resolve(d.recordTrustedText?.(cleanContent, saved.id)).catch(() => undefined)
   }

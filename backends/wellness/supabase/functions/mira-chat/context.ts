@@ -5,7 +5,7 @@
  * Nothing else exists for her.
  */
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2'
-import { dayKeyIn, daysAgoLabel } from './day.ts'
+import { dayKeyAt, dayKeyIn, daysAgoLabel } from './day.ts'
 import { knowledgeBlock, knowledgeEntries, knowledgeSources } from './knowledge.ts'
 import type { KnowledgeHit, KnowledgeSource } from './knowledge.ts'
 import { embed } from './providers.ts'
@@ -36,7 +36,7 @@ export async function buildContext(
     db.from('portal_checkins').select('day, mood, energy, note, day_mode').eq('user_id', userId).eq('mira_reads', true).gte('day', sinceKey).order('day', { ascending: false }),
     db.from('portal_habits').select('id, name').eq('user_id', userId).is('archived_at', null),
     db.from('portal_habit_logs').select('habit_id, day').eq('user_id', userId).gte('day', sinceKey),
-    db.from('portal_journal_entries').select('body, created_at').eq('user_id', userId).not('shared_with_mira_at', 'is', null).order('created_at', { ascending: false }).limit(10),
+    db.from('portal_journal_entries').select('body, created_at, local_day').eq('user_id', userId).not('shared_with_mira_at', 'is', null).order('created_at', { ascending: false }).limit(10),
     db.from('portal_health_items').select('kind, title, detail, occurred_on').eq('user_id', userId).eq('mira_shared', true).order('created_at', { ascending: false }).limit(25),
     // Member reads only — corpus chunks are far too large to fetch
     // wholesale; semantic retrieval reaches them via the rpc below.
@@ -103,7 +103,7 @@ export async function buildContext(
   if (habitLines.length) blocks.push(`HABITS:\n${habitLines.join('\n')}`)
 
   const shared = readableEntries.map(
-    (e) => `- "${e.body.slice(0, 500)}" (${e.created_at.slice(0, 10)})`,
+    (e) => `- "${e.body.slice(0, 500)}" (${typeof e.local_day === 'string' && e.local_day ? e.local_day : dayKeyAt(String(e.created_at ?? ''), timeZone)})`,
   )
   if (shared.length) blocks.push(`JOURNAL EXCERPTS THE MEMBER EXPLICITLY SHARED:\n${shared.join('\n')}`)
 

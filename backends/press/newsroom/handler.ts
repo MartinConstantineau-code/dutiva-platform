@@ -19,6 +19,7 @@ import {
   renderRelease,
   renderUnavailable,
 } from './render.ts'
+import { readTextResponseAtMost } from '../supabase/functions/_shared/httpBody.ts'
 
 export interface NewsroomEnv {
   /** PRESS_SUPABASE_URL: the Press project's URL. */
@@ -184,8 +185,8 @@ async function rpc(env: NewsroomEnv, fn: string, args: Record<string, string>): 
       await res.body?.cancel()
       return { ok: false }
     }
-    const text = await res.text()
-    if (text.length > MAX_BYTES) return { ok: false }
+    const text = await readTextResponseAtMost(res, MAX_BYTES)
+    if (text === null) return { ok: false }
     return { ok: true, value: text.trim() === '' ? null : JSON.parse(text) }
   } catch {
     return { ok: false }

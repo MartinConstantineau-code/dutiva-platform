@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:dutiva_vault/dutiva_vault.dart';
+
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTabBar;
 import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -8,7 +10,8 @@ import 'package:dutiva_ops/app.dart';
 import 'package:dutiva_ops/core_port.dart';
 import 'package:dutiva_ops/ui.dart' as ui;
 import 'package:dutiva_ops/workspace.dart';
-import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere;
+import 'package:dutiva_web/web_vault.dart'
+    show VaultOpenElsewhere, WebVaultOpenFailure, WebVaultUnsupportedFailure;
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -173,6 +176,27 @@ Future<FakeCore> seeded({String role = 'owner', List<String> granted = const []}
   return core;
 }
 
+OpsCompany companyCopy(OpsCompany c, {String? name, bool? pendingSync, String? syncError}) =>
+    OpsCompany(
+      id: c.id,
+      name: name ?? c.name,
+      domain: c.domain,
+      kind: c.kind,
+      notesEn: c.notesEn,
+      notesFr: c.notesFr,
+      createdAt: c.createdAt,
+      pendingSync: pendingSync ?? c.pendingSync,
+      syncError: syncError,
+    );
+
+/// Marks the seeded company conflicted, with the server's copy held beside it.
+void conflictCompany(FakeCore core) {
+  final local = core.companyList.singleWhere((c) => c.id == 'co-1');
+  core.serverCompanyRows['co-1'] = companyCopy(local, name: 'Server Birch', pendingSync: false);
+  final at = core.companyList.indexWhere((c) => c.id == 'co-1');
+  core.companyList[at] = companyCopy(local, pendingSync: false, syncError: 'sync_conflict');
+}
+
 void main() {
   group('the shell', () {
     testWidgets('a phone has the bottom bar with the five destinations, each empty', (
@@ -231,6 +255,122 @@ void main() {
       expect(text(OpsCommon.openElsewhere, french: true), findsOneWidget);
       expect(text(OpsCommon.useHere, french: true), findsOneWidget);
     });
+  });
+
+  testWidgets('an unreadable browser copy offers a confirmed fresh start', (tester) async {
+    final boot = Future<Workspace>.error(WebVaultOpenFailure(vaultName: 'ops', cause: 'unreadable'))
+      ..ignore();
+    await tester.pumpWidget(OpsApp(boot: boot, prefs: Prefs()));
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyNotOpened.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsOneWidget);
+  });
+
+  testWidgets('an unreadable browser copy offers a confirmed fresh start in French', (
+    tester,
+  ) async {
+    final boot = Future<Workspace>.error(WebVaultOpenFailure(vaultName: 'ops', cause: 'unreadable'))
+      ..ignore();
+    await tester.pumpWidget(
+      OpsApp(
+        boot: boot,
+        prefs: Prefs(locale: supportedLocales.last),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyNotOpened.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsOneWidget);
+  });
+
+  testWidgets('an unreadable device copy offers a confirmed fresh start', (tester) async {
+    var resets = 0;
+    final boot = Future<Workspace>.error(
+      const Failure(kind: FailureKind.storeLocked, code: 'wrong_key'),
+    )..ignore();
+    await tester.pumpWidget(
+      OpsApp(boot: boot, prefs: Prefs(), resetDeviceCopy: () async => resets++),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.deviceCopyNotOpened.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('start-fresh-device')));
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.startFreshDeviceBody.en), findsOneWidget);
+    await tester.tap(find.text(FrameText.cancel.en));
+    await tester.pumpAndSettle();
+    expect(resets, 0);
+
+    await tester.tap(find.byKey(const ValueKey('start-fresh-device')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(FrameText.startFreshDevice.en).last);
+    await tester.pumpAndSettle();
+    expect(resets, 1);
+  });
+
+  testWidgets('an unreadable device copy offers a fresh start in French', (tester) async {
+    final boot = Future<Workspace>.error(
+      const Failure(kind: FailureKind.storeLocked, code: 'wrong_key'),
+    )..ignore();
+    await tester.pumpWidget(
+      OpsApp(
+        boot: boot,
+        prefs: Prefs(locale: supportedLocales.last),
+        resetDeviceCopy: () async {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.deviceCopyNotOpened.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsOneWidget);
+  });
+
+  testWidgets('a key-store failure never offers a fresh start', (tester) async {
+    final boot = Future<Workspace>.error(
+      const NativeKeyStoreFailure('read', 'secret_service_unavailable'),
+    )..ignore();
+    await tester.pumpWidget(OpsApp(boot: boot, prefs: Prefs(), resetDeviceCopy: () async {}));
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.keyStoreNotUsed.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsNothing);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+  });
+
+  testWidgets('a key-store failure never offers a fresh start in French', (tester) async {
+    final boot = Future<Workspace>.error(
+      const NativeKeyStoreFailure('read', 'secret_service_unavailable'),
+    )..ignore();
+    await tester.pumpWidget(
+      OpsApp(
+        boot: boot,
+        prefs: Prefs(locale: supportedLocales.last),
+        resetDeviceCopy: () async {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.keyStoreNotUsed.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsNothing);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+  });
+
+  testWidgets('an unsupported browser setup never offers a fresh start', (tester) async {
+    final boot = Future<Workspace>.error(const WebVaultUnsupportedFailure())..ignore();
+    await tester.pumpWidget(OpsApp(boot: boot, prefs: Prefs()));
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyUnsupported.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+  });
+
+  testWidgets('an unsupported browser setup never offers a fresh start in French', (tester) async {
+    final boot = Future<Workspace>.error(const WebVaultUnsupportedFailure())..ignore();
+    await tester.pumpWidget(
+      OpsApp(
+        boot: boot,
+        prefs: Prefs(locale: supportedLocales.last),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyUnsupported.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
   });
 
   group('signing in and the door', () {
@@ -470,6 +610,54 @@ void main() {
       expect(core.contactList.firstWhere((c) => c.id == dupe.id).mergedIntoId, 'ct-1');
       expect(key('contact-${dupe.id}'), findsNothing);
       expect(key('contact-ct-1'), findsOneWidget);
+    });
+
+    testWidgets('a conflicted company can be cancelled, then resolved with the server copy', (
+      tester,
+    ) async {
+      final core = await seeded();
+      conflictCompany(core);
+      await pumpApp(tester, core: core);
+      await goTo(tester, OpsCommon.relationships);
+
+      expect(text(OpsCommon.conflict), findsOneWidget);
+      await tap(tester, 'use-server-company-co-1');
+      expect(text(OpsCommon.useServerVersionBody), findsOneWidget);
+      await tap(tester, 'use-server-confirm-cancel');
+      expect(text(OpsCommon.conflict), findsOneWidget);
+      expect(core.companyList.singleWhere((c) => c.id == 'co-1').name, 'Birch Supply');
+
+      await tap(tester, 'use-server-company-co-1');
+      await tap(tester, 'use-server-confirm-confirm');
+      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(text(OpsCommon.conflict), findsNothing);
+      expect(core.companyList.singleWhere((c) => c.id == 'co-1').name, 'Server Birch');
+      expect(find.text('Server Birch', skipOffstage: false), findsWidgets);
+      expect(core.serverCompanyRows.containsKey('co-1'), isFalse);
+    });
+
+    testWidgets('a conflicted company can retry the device change, in French', (tester) async {
+      final core = await seeded();
+      conflictCompany(core);
+      await pumpApp(tester, core: core, french: true);
+      await goTo(tester, OpsCommon.relationships, french: true);
+
+      expect(text(OpsCommon.conflict, french: true), findsOneWidget);
+      await tap(tester, 'try-device-company-co-1');
+      expect(text(OpsCommon.tryDeviceChangeBody, french: true), findsOneWidget);
+      await tap(tester, 'try-device-confirm-cancel');
+      expect(text(OpsCommon.conflict, french: true), findsOneWidget);
+
+      await tap(tester, 'try-device-company-co-1');
+      await tap(tester, 'try-device-confirm-confirm');
+      await tester.pumpAndSettle();
+      expect(text(OpsCommon.conflict, french: true), findsNothing);
+      final company = core.companyList.singleWhere((c) => c.id == 'co-1');
+      expect(company.name, 'Birch Supply');
+      expect(company.pendingSync, isTrue);
+      expect(company.syncError, isNull);
+      expect(core.serverCompanyRows.containsKey('co-1'), isFalse);
     });
 
     testWidgets('an opportunity needs a company, moves stage, and stays won', (tester) async {
@@ -1524,6 +1712,19 @@ void main() {
       expect(text(OpsCommon.signInTitle), findsOneWidget);
     });
 
+    testWidgets('incomplete account deletion signs out and says the server is finishing', (
+      tester,
+    ) async {
+      final core = await pumpApp(tester, size: laptop);
+      core.deleteIncomplete = true;
+      await tap(tester, 'open-settings');
+      await tap(tester, 'delete-account');
+      await tap(tester, 'delete-account-confirm');
+      expect(core.accountDeleted, isTrue);
+      expect(text(OpsCommon.signInTitle), findsOneWidget);
+      expect(find.text(ErasureText.serverFinishing.en), findsOneWidget);
+    });
+
     testWidgets('language and theme change at once and are kept', (tester) async {
       final kept = <String, String?>{};
       final prefs = Prefs(write: (k, v) async => kept[k] = v);
@@ -1537,6 +1738,23 @@ void main() {
       await tester.pumpAndSettle();
       expect(kept, {'ops.language': 'fr', 'ops.theme': 'dark'});
     });
+  });
+
+  test('incomplete account deletion signs the workspace out and stays an error', () async {
+    final core = FakeCore(signedIn: 'ada@maple.ca', organization: 'Maple Works')
+      ..deleteIncomplete = true;
+    final workspace = Workspace(core);
+    await workspace.load();
+
+    Object? failure;
+    try {
+      await workspace.deleteAccount();
+    } on Failure catch (f) {
+      failure = f;
+    }
+    expect((failure as Failure?)?.code, 'delete_incomplete');
+    expect(workspace.email, isNull);
+    expect(workspace.stage, Stage.signedOut);
   });
 
   group('the catalogue', () {

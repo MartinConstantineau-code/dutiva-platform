@@ -17,7 +17,7 @@ import 'applications.dart';
 import 'assessment.dart';
 import 'care.dart' show MemoryScreen;
 import 'core_port.dart';
-import 'records.dart' show ChoiceField, DateField, SaveBar, SyncLine;
+import 'records.dart' show ChoiceField, DateField, SaveBar, SyncLine, resolveConflict;
 import 'screens.dart';
 import 'sections.dart';
 import 'sign_in.dart' show FormError;
@@ -152,7 +152,13 @@ class _RecordsScreenState extends State<RecordsScreen> {
                           ].join(' · '),
                           style: TextStyle(color: t.text2),
                         ),
-                        SyncLine(pending: r.pendingSync, error: r.syncError),
+                        SyncLine(
+                          pending: r.pendingSync,
+                          error: r.syncError,
+                          workspace: widget.workspace,
+                          kind: spec.kind,
+                          id: r.id,
+                        ),
                       ],
                     ),
                     trailing: Icon(LucideIcons.chevronRight, color: t.text3),
@@ -308,7 +314,38 @@ class _RecordFormState extends State<RecordForm> {
           ? SaveBar(saveKey: const ValueKey('save-record'), onSave: _save)
           : null,
       children: [
-        if (r != null) SyncLine(pending: r.pendingSync, error: r.syncError),
+        if (r != null)
+          SyncLine(
+            pending: r.pendingSync,
+            error: r.syncError,
+            workspace: widget.workspace,
+            kind: spec.kind,
+            id: r.id,
+            onUseServer: () async {
+              if (await resolveConflict(
+                    context,
+                    widget.workspace,
+                    spec.kind,
+                    r.id,
+                    useServer: true,
+                  ) &&
+                  context.mounted) {
+                Navigator.of(context).pop();
+              }
+            },
+            onTryDevice: () async {
+              if (await resolveConflict(
+                    context,
+                    widget.workspace,
+                    spec.kind,
+                    r.id,
+                    useServer: false,
+                  ) &&
+                  context.mounted) {
+                Navigator.of(context).pop();
+              }
+            },
+          ),
         if (!widget.workspace.writes)
           Quiet(context.t(HrAccess.readOnly))
         else if (spec.insertOnly && r != null)

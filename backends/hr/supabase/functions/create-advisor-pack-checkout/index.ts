@@ -1,4 +1,6 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
+import { readJsonObjectResultAtMost, readProviderJsonAtMost } from '../_shared/httpBody.ts'
+import { providerFetch } from '../_shared/providerFetch.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { bypassesPaywall } from '../_shared/adminAccess.ts'
 import { readStripeSecretKey, stripeSecretDiagnostic } from '../_shared/stripeSecret.ts'
@@ -32,16 +34,24 @@ function normalizePack(value: unknown): 50 | 200 | null {
 
 async function stripePost(path: string, params: Record<string, string>, secretKey: string) {
   const body = new URLSearchParams(params).toString()
-  const res = await fetch(`https://api.stripe.com/v1${path}`, {
+  const res = await providerFetch(`https://api.stripe.com/v1${path}`, {
     method: 'POST',
+    redirect: 'error',
     headers: {
       Authorization: `Bearer ${secretKey}`,
       'Content-Type': 'application/x-www-form-urlencoded',
     },
     body,
   })
-  return res.json() as Promise<{ id?: string; url?: string; error?: { message?: string } }>
+  const parsed = await readProviderJsonAtMost(res)
+  if (parsed === null) throw new Error('Stripe response invalid')
+  return parsed as { id?: string; url?: string; error?: { message?: string } }
 }
+
+/* Hard outer transport bound for this endpoint's JSON envelope. Legitimate
+   fields are bounded by the endpoint's own validation; this is an
+   edge-memory ceiling, not input policy. */
+export const CREATE_ADVISOR_PACK_CHECKOUT_REQUEST_LIMIT = 64 * 1024
 
 const handler = async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) })
@@ -84,12 +94,10 @@ const handler = async (req: Request) => {
     })
   }
 
-  let body: { pack?: unknown }
-  try {
-    body = await req.json()
-  } catch {
-    return json({ error: 'Invalid body.' }, 400)
-  }
+  const read = await readJsonObjectResultAtMost(req, CREATE_ADVISOR_PACK_CHECKOUT_REQUEST_LIMIT)
+  if (read.kind === 'too_large') return json({ error: 'request_too_large' }, 413)
+  if (read.kind === 'bad_json') return json({ error: 'Invalid body.' }, 400)
+  const body = read.value as { pack?: unknown }
 
   const pack = normalizePack(body.pack)
   if (!pack) return json({ error: 'Invalid pack.' }, 400)

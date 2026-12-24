@@ -2,6 +2,8 @@
    refusal `{error: <code>}` the native core maps to its own {en, fr} words.
    Server strings are never shown to a person as an error. (Press's.) */
 
+import { readJsonObjectAtMost } from './httpBody.ts'
+
 export function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -32,16 +34,14 @@ export function bearer(req: Request): string {
 
 export type Body = Record<string, unknown>
 
-/** The JSON object a POST carries, or a 400/405 to send back. */
-export async function readBody(req: Request): Promise<Body | Response> {
+/** The JSON object a POST carries within its endpoint's transport ceiling,
+    or a 400/405/413 to send back. */
+export async function readBody(req: Request, maxBytes: number): Promise<Body | Response> {
   if (req.method !== 'POST') return fail('method_not_allowed', 405)
-  try {
-    const parsed = await req.json()
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return fail('bad_json', 400)
-    return parsed as Body
-  } catch {
-    return fail('bad_json', 400)
-  }
+  const read = await readJsonObjectAtMost(req, maxBytes)
+  if (read.kind === 'too_large') return fail('request_too_large', 413)
+  if (read.kind === 'bad_json') return fail('bad_json', 400)
+  return read.value
 }
 
 /** The code a PostgREST error carries: a guard's own (SQLSTATE P0001, the

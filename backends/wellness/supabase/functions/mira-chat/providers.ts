@@ -14,6 +14,7 @@ import {
   isPuter,
   MODEL_TIMEOUT_MS,
   providerHeaders,
+  providerHttpEndpoint,
   providerRoute,
   puterUsage,
   routingPrefs,
@@ -21,11 +22,24 @@ import {
   resolveProviders,
   type Provider,
 } from '../_shared/providerChain.ts'
+import { readJsonResponseAtMost } from '../_shared/httpBody.ts'
 import { bedrockCredentials, bedrockEmbed, converseStream } from './bedrock.ts'
 import { bedrockCanadaError, type EmbedInputType } from './bedrockConverse.ts'
 
 export { resolveProviders }
 export type { Provider }
+
+/* Outer transport ceiling for one model-provider response. Routed Mira
+   replies request at most 450 tokens and embeddings are small numeric
+   arrays; 1 MiB is generous edge-memory headroom, not output policy. */
+export const MIRA_MODEL_RESPONSE_LIMIT = 1024 * 1024
+
+async function readProviderJson(res: Response): Promise<unknown> {
+  const read = await readJsonResponseAtMost(res, MIRA_MODEL_RESPONSE_LIMIT)
+  if (read.kind === 'too_large') throw new Error('model_response_too_large')
+  if (read.kind === 'bad_json') throw new Error('model_response_bad_json')
+  return read.value
+}
 
 export interface ToolCall {
   id: string
@@ -80,10 +94,13 @@ async function callBedrock(
 
 async function callModel(p: Provider, messages: ChatMessage[], tools: unknown[]): Promise<ModelReply> {
   if (p.kind === 'bedrock') return callBedrock(p, messages, tools, null)
-  if (isPuter(p.endpoint)) {
-    const res = await fetch(`${p.endpoint.replace(/\/$/, '')}/drivers/call`, {
+  const endpoint = providerHttpEndpoint(p)
+  if (!endpoint) throw new Error('provider_endpoint_invalid')
+  if (isPuter(endpoint)) {
+    const res = await fetch(`${endpoint}/drivers/call`, {
       method: 'POST',
       headers: providerHeaders(p),
+      redirect: 'error',
       signal: AbortSignal.timeout(MODEL_TIMEOUT_MS),
       body: JSON.stringify({
         interface: 'puter-chat-completion',
@@ -97,7 +114,15 @@ async function callModel(p: Provider, messages: ChatMessage[], tools: unknown[])
       }),
     })
     if (!res.ok) throw new Error(`model_http_${res.status}`)
-    const body = await res.json()
+    const body = (await readProviderJson(res)) as {
+      result?: {
+        message?: {
+          content?: unknown
+          tool_calls?: { id: string; function: { name: string; arguments: string } }[]
+        }
+        usage?: Record<string, unknown>
+      }
+    }
     const msg = body?.result?.message ?? {}
     const toolCalls: ToolCall[] = (msg.tool_calls ?? []).map(
       (c: { id: string; function: { name: string; arguments: string } }) => ({
@@ -106,11 +131,16 @@ async function callModel(p: Provider, messages: ChatMessage[], tools: unknown[])
         args: parseArgs(c.function.arguments),
       }),
     )
-    return { content: msg.content ?? '', toolCalls, usage: puterUsage(body?.result?.usage) }
+    return {
+      content: typeof msg.content === 'string' ? msg.content : '',
+      toolCalls,
+      usage: puterUsage(body?.result?.usage),
+    }
   }
-  const res = await fetch(`${p.endpoint.replace(/\/$/, '')}/v1/chat/completions`, {
+  const res = await fetch(`${endpoint}/v1/chat/completions`, {
     method: 'POST',
     headers: providerHeaders(p),
+    redirect: 'error',
     // max_tokens bounds the decode side — uncapped, a long generation
     // at ~6 tok/s eats the entire call budget before the abort lands.
     body: JSON.stringify({
@@ -118,12 +148,20 @@ async function callModel(p: Provider, messages: ChatMessage[], tools: unknown[])
       messages,
       tools: tools.length ? tools : undefined,
       max_tokens: 450,
-      ...routingPrefs(p.endpoint),
+      ...routingPrefs(endpoint),
     }),
     signal: AbortSignal.timeout(MODEL_TIMEOUT_MS),
   })
   if (!res.ok) throw new Error(`model_http_${res.status}`)
-  const body = await res.json()
+  const body = (await readProviderJson(res)) as {
+    choices?: {
+      message?: {
+        content?: unknown
+        tool_calls?: { id: string; function: { name: string; arguments: string } }[]
+      }
+    }[]
+    usage?: { prompt_tokens?: number; completion_tokens?: number }
+  }
   const choice = body.choices?.[0]?.message ?? {}
   const toolCalls: ToolCall[] = (choice.tool_calls ?? []).map(
     (c: { id: string; function: { name: string; arguments: string } }) => ({
@@ -132,7 +170,11 @@ async function callModel(p: Provider, messages: ChatMessage[], tools: unknown[])
       args: parseArgs(c.function.arguments),
     }),
   )
-  return { content: choice.content ?? '', toolCalls, usage: body.usage ?? undefined }
+  return {
+    content: typeof choice.content === 'string' ? choice.content : '',
+    toolCalls,
+    usage: body.usage ?? undefined,
+  }
 }
 
 /** Streaming variant — reads the provider's SSE feed, accumulating
@@ -145,22 +187,25 @@ async function callModelStream(
   tools: unknown[],
   onDelta: ((acc: ModelReply) => void) | null,
 ): Promise<ModelReply> {
+  if (p.kind === 'bedrock') return callBedrock(p, messages, tools, onDelta)
+  const endpoint = providerHttpEndpoint(p)
+  if (!endpoint) throw new Error('provider_endpoint_invalid')
   /* The driver wire is request/response — no SSE to forward. One call,
      one delta: the reply arrives whole rather than typing out. */
-  if (isPuter(p.endpoint)) {
+  if (isPuter(endpoint)) {
     const reply = await callModel(p, messages, tools)
     onDelta?.(reply)
     return reply
   }
-  if (p.kind === 'bedrock') return callBedrock(p, messages, tools, onDelta)
   // A stall timer, not a total deadline: the first token gets the full
   // model budget (prefill on a long prompt is slow), then every chunk
   // resets a shorter idle window. A healthy 450-token reply at ~4 tok/s
   // used to be killed at 90s mid-sentence.
   const stall = stallTimer(MODEL_TIMEOUT_MS, STREAM_IDLE_MS)
-  const res = await fetch(`${p.endpoint.replace(/\/$/, '')}/v1/chat/completions`, {
+  const res = await fetch(`${endpoint}/v1/chat/completions`, {
     method: 'POST',
     headers: providerHeaders(p),
+    redirect: 'error',
     body: JSON.stringify({
       model: p.model,
       messages,
@@ -170,7 +215,7 @@ async function callModelStream(
       // Ollama omits the usage chunk on streams unless asked — without
       // it telemetry loses prompt/completion counts for every call.
       stream_options: { include_usage: true },
-      ...routingPrefs(p.endpoint),
+      ...routingPrefs(endpoint),
     }),
     signal: stall.signal,
   })
@@ -183,6 +228,7 @@ async function callModelStream(
   const reader = res.body.getReader()
   const dec = new TextDecoder()
   let buf = ''
+  let received = 0
   for (;;) {
     let step: ReadableStreamReadResult<Uint8Array>
     try {
@@ -194,6 +240,12 @@ async function callModelStream(
     const { done, value } = step
     if (done) break
     stall.bump()
+    received += value.byteLength
+    if (received > MIRA_MODEL_RESPONSE_LIMIT) {
+      stall.done()
+      await reader.cancel().catch(() => {})
+      throw new Error('model_response_too_large')
+    }
     buf += dec.decode(value, { stream: true })
     let cut: number
     while ((cut = buf.indexOf('\n\n')) >= 0) {
@@ -357,14 +409,18 @@ async function embedAttempt(
     const creds = bedrockCredentials(p, env)
     return await bedrockEmbed(p, creds, text, inputType, AbortSignal.timeout(EMBED_TIMEOUT_MS))
   }
-  const res = await fetch(`${p.endpoint.replace(/\/$/, '')}/v1/embeddings`, {
+  const endpoint = providerHttpEndpoint(p)
+  if (!endpoint) throw new Error('provider_endpoint_invalid')
+  const res = await fetch(`${endpoint}/v1/embeddings`, {
     method: 'POST',
     headers: providerHeaders(p),
+    redirect: 'error',
     body: JSON.stringify({ model: p.model, input: text }),
     signal: AbortSignal.timeout(EMBED_TIMEOUT_MS),
   })
   if (!res.ok) throw new Error(`embed_http_${res.status}`)
-  const vector = (await res.json()).data?.[0]?.embedding
+  const body = (await readProviderJson(res)) as { data?: { embedding?: unknown }[] }
+  const vector = body.data?.[0]?.embedding
   if (!Array.isArray(vector)) throw new Error('embed_empty')
   return { vector: vector as number[] }
 }

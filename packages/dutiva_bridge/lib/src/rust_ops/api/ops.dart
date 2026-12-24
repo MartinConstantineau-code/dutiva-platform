@@ -342,6 +342,9 @@ abstract class OpsCore implements RustOpaqueInterface {
     String? accessExpiresAt,
   });
 
+  /// Reapplies this device's conflicting mutation over the server revision read with the conflict, as a new operation. A conflicted deletion is reapplied as a deletion.
+  Future<void> opsKeepLocalRow({required String kind, required String id});
+
   /// The knowledge entries, by title (offline).
   Future<List<OpsKnowledgeEntry>> opsKnowledge();
 
@@ -536,6 +539,9 @@ abstract class OpsCore implements RustOpaqueInterface {
     String? country,
     String? defaultLocale,
   });
+
+  /// Accepts the authoritative server copy for one conflicted mutable record, or the server's deletion of it.
+  Future<void> opsUseServerRow({required String kind, required String id});
 
   /// Withdraws an open invitation (online; owners and admins).
   Future<void> opsWithdrawInvitation({required String id});

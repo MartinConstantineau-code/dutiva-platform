@@ -75,6 +75,15 @@ abstract final class LibraryShelf {
     'On this device only, encrypted',
     'Sur cet appareil seulement, chiffré',
   ); // [FR self-authored]
+  // Dutiva-hosted encrypted sync (ADR-0028, decision 7).
+  static const keptSynced = Msg(
+    'With Dutiva sync, encrypted',
+    'Avec la synchronisation Dutiva, chiffré',
+  ); // [FR self-authored]
+  static const moveToSynced = Msg(
+    'Keep with Dutiva sync',
+    'Garder avec la synchronisation Dutiva',
+  ); // [FR self-authored]
   // The `own` place (ADR-0028, decision 14): the person's own server.
   static const keptOwn = Msg(
     'On your own server, encrypted',
@@ -202,4 +211,21 @@ abstract final class LibraryShelf {
     'Delete “{title}” for good? It can’t be brought back.',
     'Supprimer « {title} » définitivement? Il ne pourra pas être récupéré.',
   );
+
+  // Hosted device revocation.
+  static const revokeDevice = Msg('Revoke device', 'Révoquer l’appareil'); // [FR self-authored]
+  static const revokeDeviceTitle = Msg('Revoke {name}?', 'Révoquer {name}?'); // [FR self-authored]
+  static const revokeDeviceBody = Msg(
+    // [FR self-authored]
+    'Revoking stops this registration from syncing or using hosted storage. Files already on the device are not erased, its sign-in is not revoked, and the shared library key does not change.',
+    'La révocation empêche cet enregistrement de se synchroniser ou d’utiliser le stockage hébergé. Les fichiers déjà présents sur l’appareil ne sont pas effacés, sa connexion n’est pas révoquée et la clé partagée de la bibliothèque ne change pas.',
+  );
+  static const revokeDeviceConfirm = Msg(
+    'Revoke registration',
+    'Révoquer l’enregistrement',
+  ); // [FR self-authored]
+  static const deviceRegistrationRevoked = Msg(
+    'Device registration revoked',
+    'Enregistrement de l’appareil révoqué',
+  ); // [FR self-authored]
 }

@@ -125,9 +125,29 @@ abstract final class SentinelRules {
       'Une organisation garde au moins un propriétaire. Nommez-en d’abord un autre.',
     ), // [FR self-authored]
     'not_found': Msg('That’s no longer here.', 'Cela n’est plus ici.'), // [FR self-authored]
+    'not_conflicted': Msg(
+      'That conflict was already resolved.',
+      'Ce conflit a déjà été résolu.',
+    ), // [FR self-authored]
     'no_organization': Msg(
       'Name your organization first.',
       'Nommez d’abord votre organisation.',
+    ), // [FR self-authored]
+    'bad_managed_status': Msg(
+      'The server sent managed-protection state Sentinel can’t read. Try again later.',
+      'Le serveur a envoyé un état de protection gérée que Sentinel ne peut pas lire. Réessayez plus tard.',
+    ), // [FR self-authored]
+    'managed_state_changed': Msg(
+      'That managed-protection state already changed. Check it again.',
+      'Cet état de protection gérée a déjà changé. Vérifiez-le de nouveau.',
+    ), // [FR self-authored]
+    'bad_managed_plan_page': Msg(
+      'The server sent managed-plan evidence Sentinel can’t read. Try again later.',
+      'Le serveur a envoyé des preuves de plan géré que Sentinel ne peut pas lire. Réessayez plus tard.',
+    ), // [FR self-authored]
+    'bad_managed_audit_export': Msg(
+      'The server sent managed-audit evidence Sentinel can’t verify. Nothing was saved.',
+      'Le serveur a envoyé des preuves d’audit géré que Sentinel ne peut pas vérifier. Rien n’a été enregistré.',
     ), // [FR self-authored]
     'rate_limited': Msg(
       'Too soon. Try again in a few minutes.',

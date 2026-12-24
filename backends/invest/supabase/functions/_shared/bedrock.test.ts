@@ -5,6 +5,7 @@
  */
 import { assertEquals, assert, assertStringIncludes } from "jsr:@std/assert";
 import {
+  BEDROCK_TEXT_RESPONSE_LIMIT,
   bedrockCanadaModelOk,
   bedrockConverse,
   bedrockConverseImage,
@@ -150,12 +151,10 @@ function fakeWire(events: Record<string, unknown>[]): BedrockWire {
     streamText: async function* () {
       for (const e of events) yield e;
     },
-    invokeImage: async () => ({
-      output: {
-        message: { content: [{ text: '{"positions":[{"symbol":"XEQT.TO","quantity":"10"}]}' }] },
-      },
-      usage: { inputTokens: 120, outputTokens: 30 },
-    }),
+    streamImage: async function* () {
+      yield { contentBlockDelta: { delta: { text: '{"positions":[{"symbol":"XEQT.TO","quantity":"10"}]}' } } };
+      yield { metadata: { usage: { inputTokens: 120, outputTokens: 30 } } };
+    },
   };
 }
 
@@ -178,6 +177,61 @@ Deno.test("bedrock converse: deltas join into the reply, usage and TTFT recorded
   assert(r.ttftMs !== null && r.ttftMs >= 0);
 });
 
+Deno.test("bedrock converse: over-limit model text fails closed", async () => {
+  const over = "x".repeat(BEDROCK_TEXT_RESPONSE_LIMIT + 1);
+  let err = "";
+  try {
+    await bedrockConverse(
+      PROVIDER,
+      "sys",
+      "hello",
+      700,
+      5000,
+      fakeWire([{ contentBlockDelta: { delta: { text: over } } }]),
+    );
+  } catch (e) {
+    err = e instanceof Error ? e.message : "";
+  }
+  assertEquals(err, "model_response_too_large");
+});
+
+Deno.test("bedrock converse: the exact model-text ceiling remains accepted", async () => {
+  const exact = "x".repeat(BEDROCK_TEXT_RESPONSE_LIMIT);
+  const r = await bedrockConverse(
+    PROVIDER,
+    "sys",
+    "hello",
+    700,
+    5000,
+    fakeWire([{ contentBlockDelta: { delta: { text: exact } } }]),
+  );
+  assertEquals(r.text.length, BEDROCK_TEXT_RESPONSE_LIMIT);
+});
+
+Deno.test("bedrock vision: over-limit streamed model text fails closed", async () => {
+  const over = "x".repeat(BEDROCK_TEXT_RESPONSE_LIMIT + 1);
+  const wire: BedrockWire = {
+    streamText: async function* () {},
+    streamImage: async function* () {
+      yield { contentBlockDelta: { delta: { text: over } } };
+    },
+  };
+  let err = "";
+  try {
+    await bedrockConverseImage(
+      PROVIDER,
+      "extract",
+      "data:image/png;base64,iVBORw0KGgo=",
+      800,
+      5000,
+      wire,
+    );
+  } catch (e) {
+    err = e instanceof Error ? e.message : "";
+  }
+  assertEquals(err, "model_response_too_large");
+});
+
 Deno.test("bedrock converse: an empty stream is model_empty, like every rung", async () => {
   let err = "";
   try {
@@ -190,9 +244,27 @@ Deno.test("bedrock converse: an empty stream is model_empty, like every rung", a
 
 Deno.test("bedrock vision: image block goes in, JSON text comes out", async () => {
   const dataUrl = "data:image/png;base64,iVBORw0KGgo=";
-  const r = await bedrockConverseImage(PROVIDER, "extract", dataUrl, 800, 5000, fakeWire([]));
+  let seen: Parameters<BedrockWire["streamImage"]>[0] | null = null;
+  const base = fakeWire([]);
+  const wire: BedrockWire = {
+    streamText: base.streamText,
+    streamImage: async function* (args) {
+      seen = args;
+      yield { contentBlockDelta: { delta: { text: '{"positions":[{"symbol":"XEQT.TO","quantity":"10"}]}' } } };
+      yield { metadata: { usage: { inputTokens: 120, outputTokens: 30 } } };
+    },
+  };
+  const r = await bedrockConverseImage(PROVIDER, "extract", dataUrl, 800, 5000, wire);
   assertStringIncludes(r.text, "XEQT.TO");
   assertEquals(r.promptTokens, 120);
+  const sent = seen as Parameters<BedrockWire["streamImage"]>[0] | null;
+  assertEquals(sent?.inferenceConfig, { maxTokens: 800, temperature: 0.1 });
+  assertEquals(sent?.messages[0].content[0], { text: "extract" });
+  const image = sent?.messages[0].content[1].image as
+    | { format?: string; source?: { bytes?: Uint8Array } }
+    | undefined;
+  assertEquals(image?.format, "png");
+  assertEquals(image?.source?.bytes?.length, 8);
   let err = "";
   try {
     await bedrockConverseImage(
@@ -576,7 +648,7 @@ Deno.test("bedrock converse: a timed-out stream is closed via return()", async (
   };
   const wire: BedrockWire = {
     streamText: () => iterable,
-    invokeImage: () => new Promise(() => {}),
+    streamImage: async function* () {},
   };
   try {
     await bedrockConverse(PROVIDER, "sys", "hello", 700, 60, wire);
@@ -596,7 +668,7 @@ Deno.test("bedrock converse: a stalled stream is model_timeout inside the budget
       yield { contentBlockDelta: { delta: { text: '{"en":"Hi' } } };
       await new Promise(() => {}); // never resolves — a silent upstream
     },
-    invokeImage: () => new Promise(() => {}),
+    streamImage: async function* () {},
   };
   const t0 = Date.now();
   const outcome = await Promise.race([

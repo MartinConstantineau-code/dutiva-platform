@@ -1,0 +1,19 @@
+# Supabase CLI project root for Invest.
+project_id = "agzqfnalvgzlyhclwllm"
+
+# invest-bot authenticates every member action itself and authenticates the
+# sweep with its in-band secret. It must stay reachable with an expired or
+# deleted member JWT so a durable erasure operation receipt can finish after
+# a lost response; the gateway must not turn that recovery into a generic 401.
+[functions.invest-bot]
+verify_jwt = false
+
+# invest-invite is the one public signed-out write; it grants no access and
+# authenticates nothing by member JWT.
+[functions.invest-invite]
+verify_jwt = false
+
+# invest-sweep-health is the deliberately public dead-man's-switch read; it
+# exposes only sweep freshness/counts, never member data.
+[functions.invest-sweep-health]
+verify_jwt = false

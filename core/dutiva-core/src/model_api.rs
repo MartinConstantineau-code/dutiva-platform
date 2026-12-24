@@ -12,6 +12,45 @@ use crate::error::{CoreError, Result};
 use crate::host::private_host;
 use crate::safety::{CrisisSignal, crisis_signal, crisis_window};
 
+fn valid_port(port: &str) -> bool {
+    !port.is_empty()
+        && port.bytes().all(|b| b.is_ascii_digit())
+        && port.parse::<u32>().is_ok_and(|p| (1..=65_535).contains(&p))
+}
+
+/// Whether an authority has a nonempty host, no userinfo, and at most one
+/// valid numeric port. IPv6 hosts must use their bracketed form.
+pub(crate) fn valid_authority(authority: &str) -> bool {
+    if authority.is_empty()
+        || authority.contains('@')
+        || authority.contains(char::is_whitespace)
+        || authority.contains('\\')
+    {
+        return false;
+    }
+    if let Some(v6) = authority.strip_prefix('[') {
+        let Some((host, rest)) = v6.split_once(']') else {
+            return false;
+        };
+        return !host.is_empty()
+            && (rest.is_empty() || rest.strip_prefix(':').is_some_and(valid_port));
+    }
+    match authority.rsplit_once(':') {
+        None => !authority.is_empty(),
+        Some((host, port)) => !host.is_empty() && !host.contains(':') && valid_port(port),
+    }
+}
+
+/// The host of an authority already accepted by [`valid_authority`].
+pub(crate) fn authority_host(authority: &str) -> &str {
+    if let Some(v6) = authority.strip_prefix('[') {
+        return v6.split(']').next().unwrap_or("");
+    }
+    authority
+        .rsplit_once(':')
+        .map_or(authority, |(host, _)| host)
+}
+
 /// The base address of a model server, if it is private: `http` or
 /// `https`, on localhost, a loopback or link-local address, a home
 /// network's (10/8, 172.16/12, 192.168/16, `fc00::/7`) or a `.local` name.
@@ -29,26 +68,10 @@ pub fn private_endpoint(url: &str) -> Result<String> {
         return Err(CoreError::Rejected("bad_address".into()));
     }
     let authority = rest.split(['/', '?', '#']).next().unwrap_or_default();
-    if authority.is_empty() || authority.contains('@') {
+    if !valid_authority(authority) {
         return Err(CoreError::Rejected("bad_address".into()));
     }
-    let host = if let Some(v6) = authority.strip_prefix('[') {
-        v6.split(']')
-            .next()
-            .unwrap_or_default()
-            .to_ascii_lowercase()
-    } else {
-        authority
-            .rsplit_once(':')
-            .map_or(authority, |(h, port)| {
-                if port.chars().all(|c| c.is_ascii_digit()) {
-                    h
-                } else {
-                    authority
-                }
-            })
-            .to_ascii_lowercase()
-    };
+    let host = authority_host(authority).to_ascii_lowercase();
     if !private_host(&host) {
         return Err(CoreError::Rejected("not_private".into()));
     }
@@ -212,10 +235,7 @@ pub fn chat_base(url: &str) -> Result<(String, bool)> {
         .split_once("://")
         .ok_or_else(|| CoreError::Rejected("bad_address".into()))?;
     let authority = rest.split(['/', '?', '#']).next().unwrap_or_default();
-    if authority.is_empty()
-        || authority.contains(['@', ' '])
-        || u.contains(['?', '#'])
-        || !matches!(scheme, "http" | "https")
+    if !valid_authority(authority) || u.contains(['?', '#']) || !matches!(scheme, "http" | "https")
     {
         return Err(CoreError::Rejected("bad_address".into()));
     }
@@ -224,17 +244,7 @@ pub fn chat_base(url: &str) -> Result<(String, bool)> {
     if scheme == "http" && !private {
         return Err(CoreError::Rejected("not_private".into()));
     }
-    let host = authority
-        .rsplit_once(':')
-        .map_or(authority, |(h, p)| {
-            if p.chars().all(|c| c.is_ascii_digit()) {
-                h
-            } else {
-                authority
-            }
-        })
-        .trim_start_matches('[')
-        .trim_end_matches(']');
+    let host = authority_host(authority);
     let cloud = !private && !private_host(host);
     let has_path = rest.len() > authority.len();
     let base = format!(

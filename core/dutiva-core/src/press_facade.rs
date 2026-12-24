@@ -264,6 +264,11 @@ delegate_product! {
     /// pitch once sent is kept (`sent_kept`). A list takes its members with
     /// it.
     pub fn press_delete_record(&self, kind: &str, id: &str) -> Result<()>;
+    /// Accepts the authoritative server row for one conflicted desk record.
+    pub fn press_use_server_row(&self, kind: &str, id: &str) -> Result<()>;
+    /// Reapplies one conflicted local change over the authoritative revision
+    /// last read; a conflicted delete is reapplied as a delete.
+    pub fn press_keep_local_row(&self, kind: &str, id: &str) -> Result<()>;
     /// The active organization's public newsroom address in `lang`
     /// (`/newsroom/<org>` or `/fr/salle-de-presse/<org>`), or of one of its
     /// releases when `release_id` is given and that release is in the

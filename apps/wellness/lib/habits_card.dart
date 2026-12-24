@@ -15,6 +15,7 @@ import 'adaptive.dart';
 import 'failures.dart';
 import 'sections.dart';
 import 'strings.dart';
+import 'sync_state_line.dart';
 import 'vault.dart';
 
 class HabitsCard extends StatefulWidget {
@@ -153,46 +154,77 @@ class _HabitsCardState extends State<HabitsCard> with AutomaticKeepAliveClientMi
       child: Row(
         children: [
           Expanded(
-            child: Semantics(
-              label: context.tf(h.done ? WellnessToday.habitUnmark : WellnessToday.habitMarkDone, {
-                'name': h.name,
-              }),
-              checked: h.done,
-              child: InkWell(
-                key: ValueKey('habit-tick-${h.id}'),
-                borderRadius: BorderRadius.circular(WellnessRadii.control),
-                onTap: () {
-                  Feel.selection();
-                  _write(() => widget.vault.setHabitDone(h.id, !h.done));
-                },
-                child: Container(
-                  constraints: const BoxConstraints(minHeight: wellnessMinTarget),
-                  padding: const EdgeInsets.symmetric(vertical: WellnessSpace.sm),
-                  child: Row(
-                    children: [
-                      Icon(
-                        h.done ? LucideIcons.circleCheck : LucideIcons.circle,
-                        size: 22,
-                        color: h.done ? t.signal : t.text3,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  label: context.tf(
+                    h.done ? WellnessToday.habitUnmark : WellnessToday.habitMarkDone,
+                    {'name': h.name},
+                  ),
+                  checked: h.done,
+                  child: InkWell(
+                    key: ValueKey('habit-tick-${h.id}'),
+                    borderRadius: BorderRadius.circular(WellnessRadii.control),
+                    onTap: () {
+                      Feel.selection();
+                      _write(() => widget.vault.setHabitDone(h.id, !h.done));
+                    },
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: wellnessMinTarget),
+                      padding: const EdgeInsets.symmetric(vertical: WellnessSpace.sm),
+                      child: Row(
+                        children: [
+                          Icon(
+                            h.done ? LucideIcons.circleCheck : LucideIcons.circle,
+                            size: 22,
+                            color: h.done ? t.signal : t.text3,
+                          ),
+                          const SizedBox(width: WellnessSpace.md),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(small ?? h.name, style: TextStyle(color: t.text1)),
+                                if (small != null)
+                                  Text(
+                                    '${h.name} · ${context.t(WellnessGuide.smallCounts)}',
+                                    style: TextStyle(
+                                      color: t.text3,
+                                      fontSize: WellnessTypeScale.label,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: WellnessSpace.md),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(small ?? h.name, style: TextStyle(color: t.text1)),
-                            if (small != null)
-                              Text(
-                                '${h.name} · ${context.t(WellnessGuide.smallCounts)}',
-                                style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
+                if (h.habitSyncError != null || h.habitPendingSync)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 34),
+                    child: SyncStateLine(
+                      stateKey: ValueKey('habit-sync-state-${h.id}'),
+                      pendingSync: h.habitPendingSync,
+                      syncError: h.habitSyncError,
+                      conflictMessage: WellnessToday.habitSyncConflict,
+                      refusedMessage: WellnessToday.habitSyncRefused,
+                    ),
+                  ),
+                if (h.tickSyncError != null || h.tickPendingSync)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 34),
+                    child: SyncStateLine(
+                      stateKey: ValueKey('habit-tick-sync-state-${h.id}'),
+                      pendingSync: h.tickPendingSync,
+                      syncError: h.tickSyncError,
+                      conflictMessage: WellnessToday.habitTickSyncConflict,
+                      refusedMessage: WellnessToday.habitTickSyncRefused,
+                    ),
+                  ),
+              ],
             ),
           ),
           if (widget.vault.hasModes)

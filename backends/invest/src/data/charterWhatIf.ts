@@ -15,14 +15,15 @@
  * schemas) is refused. Nothing writes back: a what-if is read-only.
  */
 import {
-  blendedReturn,
-  fundedRatio,
-  futureValue,
+  blendedReturnExact,
+  fundedRatioExact,
+  futureValueExact,
   goalMix,
   riskRead,
-  yearsUntil,
+  yearsUntilExact,
 } from "./charterMath.ts";
 import { DRAFTABLE, numericValue, valueMatchesSchema } from "./charterDraft.ts";
+import { decAdd, decCmp, decDiv, decMul, decSub, decimalText } from "./fx.ts";
 import type { CharterBody, CharterGoal } from "./charterTypes.ts";
 
 export const WHAT_IF_LEVERS = [
@@ -46,7 +47,7 @@ export interface WhatIfContext {
   /** The normalized draft-or-signed body. */
   body: CharterBody;
   /** What's invested — feeds the binding profile, as in charterEval. */
-  investable: number | null;
+  investable: number | string | null;
   /** The book's base currency — the card's money unit. */
   currency?: string;
   now?: Date;
@@ -137,6 +138,9 @@ function resolveGoal(goals: CharterGoal[], asked: string) {
   return { missing: true };
 }
 
+const decimalInput = (value: unknown): string | null =>
+  typeof value === "number" || typeof value === "string" ? decimalText(value) : null;
+
 /* The lever writes ONE goal field — or, for feePct, nothing on the goal
    at all (the drag nets out of the blended return instead). The value
    to write is validated here; applying it stays the caller's. */
@@ -149,14 +153,19 @@ function leverValue(
   if (lever === "monthlyContribution") {
     /* "Set to" a number, or "change by" one — {"change": -200}. The
        field's own schema judges the value the goal would carry. */
-    let next = numericValue(value);
+    let next = decimalInput(value);
     if (value && typeof value === "object" && !Array.isArray(value)) {
       const v = value as Record<string, unknown>;
-      if ("change" in v) next = g.monthlyContribution + numericValue(v.change);
-      else if ("set" in v) next = numericValue(v.set);
+      const current = decimalText(g.monthlyContribution);
+      const change = decimalInput(v.change);
+      const set = decimalInput(v.set);
+      if ("change" in v) {
+        next = current !== null && change !== null ? decAdd(current, change) : null;
+      } else if ("set" in v) next = set;
     }
-    if (!Number.isFinite(next) || !valueMatchesSchema(schema, next)) return { ok: false };
-    return { ok: true, write: next };
+    const n = next === null ? NaN : numericValue(next);
+    if (!Number.isFinite(n) || !valueMatchesSchema(schema, n)) return { ok: false };
+    return { ok: true, write: n };
   }
   if (lever === "targetDate") {
     const s = typeof value === "string" ? value.trim() : "";
@@ -165,7 +174,8 @@ function leverValue(
     if (!valueMatchesSchema(schema, s) || Number.isNaN(Date.parse(s))) return { ok: false };
     return { ok: true, write: s };
   }
-  const n = numericValue(value);
+  const exact = decimalInput(value);
+  const n = exact === null ? NaN : numericValue(exact);
   if (!Number.isFinite(n) || !valueMatchesSchema(schema, n)) return { ok: false };
   return { ok: true, write: n, ...(lever === "feePct" ? { dragAfter: n } : {}) };
 }
@@ -181,8 +191,10 @@ function measuredFeeDrag(body: CharterBody): { drag: number | null; missing: str
   if (c.fxCostPct === null || !Number.isFinite(c.fxCostPct)) {
     missing.push("costsRisks.fxCostPct");
   }
+  const mer = decimalText(c.weightedMerPct);
+  const fx = decimalText(c.fxCostPct);
   return {
-    drag: missing.length ? null : (c.weightedMerPct as number) + (c.fxCostPct as number),
+    drag: missing.length || mer === null || fx === null ? null : Number(decAdd(mer, fx)),
     missing,
   };
 }
@@ -215,23 +227,31 @@ function sideOf(
   profile: string,
   now: Date,
 ): WhatIfSide {
-  const n = yearsUntil(g.targetDate, now) ?? 0;
+  const n = yearsUntilExact(g.targetDate, now) ?? "0";
   const mix = goalMix(g, profile as never, now);
   const cases = SCENARIOS.map((scenario) => {
-    const returnPct = blendedReturn(mix, body.assumptions, scenario) - drag;
-    const projected = futureValue(
-      g.assignedBalance,
-      g.monthlyContribution * 12,
-      returnPct / 100,
-      n,
-    );
-    const ratio = fundedRatio(g, returnPct, now);
+    const blended = blendedReturnExact(mix, body.assumptions, scenario);
+    const returnExact = blended === null ? null : decSub(blended, decimalText(drag) ?? "0");
+    const yearlyExact = decimalText(g.monthlyContribution);
+    const targetExact = decimalText(g.targetReal);
+    const projectedExact = returnExact === null || yearlyExact === null
+      ? null
+      : futureValueExact(
+        g.assignedBalance,
+        decMul(yearlyExact, "12"),
+        decDiv(returnExact, "100"),
+        n,
+      );
+    const ratioExact = returnExact === null ? null : fundedRatioExact(g, returnExact, now);
+    const projected = projectedExact === null ? NaN : Number(projectedExact);
     return {
       scenario,
-      returnPct,
+      returnPct: returnExact === null ? NaN : Number(returnExact),
       projected,
-      fundedRatio: ratio ?? 0,
-      gap: (g.targetReal as number) - projected,
+      fundedRatio: ratioExact === null ? 0 : Number(ratioExact),
+      gap: targetExact === null || projectedExact === null
+        ? NaN
+        : Number(decSub(targetExact, projectedExact)),
     };
   });
   return {

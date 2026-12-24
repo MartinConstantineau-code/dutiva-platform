@@ -85,6 +85,30 @@ abstract final class HrAccess {
     'Not saved on the server. {reason} Edit it to try again.',
     'Non enregistré sur le serveur. {reason} Modifiez-le pour réessayer.',
   );
+  static const conflict = Msg(
+    'Dutiva has a newer version of this record.',
+    'Dutiva a une version plus récente de ce dossier.',
+  ); // [FR self-authored]
+  static const useServerVersion = Msg(
+    'Use Dutiva’s version',
+    'Utiliser la version de Dutiva',
+  ); // [FR self-authored]
+  static const tryDeviceChange = Msg(
+    'Try this device’s change again',
+    'Réessayer le changement de cet appareil',
+  ); // [FR self-authored]
+  static const useServerVersionBody = Msg(
+    'The version already accepted by Dutiva replaces the conflicting change on this device, or removes it if Dutiva no longer has that record.',
+    'La version déjà acceptée par Dutiva remplace le changement en conflit sur cet appareil, ou le supprime si Dutiva n’a plus ce dossier.',
+  ); // [FR self-authored]
+  static const tryDeviceChangeBody = Msg(
+    'Dutiva is asked to apply this device’s change over the newer version it has.',
+    'Dutiva est invité à appliquer le changement de cet appareil plutôt que la version plus récente qu’il détient.',
+  ); // [FR self-authored]
+  static const conflictResolved = Msg(
+    'That conflict was already resolved.',
+    'Ce conflit était déjà réglé.',
+  ); // [FR self-authored]
 
   /// Why the server refused a change, in words: never the raw code.
   static const refusedRole = Msg(

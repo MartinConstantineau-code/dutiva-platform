@@ -13,6 +13,7 @@
  */
 
 import type { FetchImpl } from './deps.ts'
+import { readJsonResponseAtMost } from './httpBody.ts'
 
 export interface UpstreamProvider {
   base_url: string | null
@@ -41,6 +42,34 @@ export function resolveApiKey(
   const key = envGet(ref)
   if (!key) return { missingSecret: ref }
   return { apiKey: key }
+}
+
+function loopbackHostname(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/\.$/, '')
+  if (host === 'localhost' || host === '[::1]' || host === '::1') return true
+  const parts = host.split('.')
+  return parts.length === 4 && parts.every((part) => /^\d+$/.test(part)) &&
+    Number(parts[0]) === 127 && parts.every((part) => Number(part) <= 255)
+}
+
+/** A provider base URL that may receive organization content or a bearer.
+    HTTPS outside loopback-only validation; no userinfo, query, fragment or
+    surrounding whitespace may smuggle another authority into the row. */
+export function modelProviderBaseUrl(raw: string | null | undefined): string | null {
+  const url = raw ?? ''
+  if (!url || url.trim() !== url) return null
+  let parsed: URL
+  try {
+    parsed = new URL(url)
+  } catch {
+    return null
+  }
+  const authority = /^[A-Za-z][A-Za-z0-9+.-]*:\/\/([^/?#]+)/.exec(url)?.[1]
+  if (!authority || authority.includes('@')) return null
+  if (parsed.username || parsed.password || parsed.search || parsed.hash) return null
+  if (parsed.protocol === 'https:') return url.replace(/\/+$/, '')
+  if (parsed.protocol !== 'http:' || !loopbackHostname(parsed.hostname)) return null
+  return url.replace(/\/+$/, '')
 }
 
 export function chatCompletionsUrl(baseUrl: string): string {
@@ -82,6 +111,11 @@ export interface Completion {
   totalTokens: number | null
 }
 
+/* Hard outer transport bound for one non-streamed completion response.
+   Ordinary replies are orders of magnitude smaller; this is an edge-memory
+   ceiling for a malformed, compromised or hostile upstream, not output policy. */
+export const MODEL_UPSTREAM_RESPONSE_LIMIT = 1024 * 1024
+
 export type CompletionResult = { ok: true; completion: Completion } | {
   ok: false
   error: 'upstream' | 'timeout'
@@ -97,7 +131,7 @@ export async function complete(
   timeoutMs: number,
   fetchImpl: FetchImpl = fetch,
 ): Promise<CompletionResult> {
-  const base = (provider.base_url ?? '').trim()
+  const base = modelProviderBaseUrl(provider.base_url)
   if (!base) return { ok: false, error: 'upstream' }
   const headers: Record<string, string> = { 'Content-Type': 'application/json' }
   if (apiKey) headers['Authorization'] = `Bearer ${apiKey}`
@@ -107,6 +141,9 @@ export async function complete(
       method: 'POST',
       headers,
       body: JSON.stringify({ ...body, stream: false }),
+      // The configured provider authority must answer itself: a redirect
+      // must never carry organization context or its bearer key elsewhere.
+      redirect: 'error',
       signal: AbortSignal.timeout(timeoutMs),
     })
   } catch (e) {
@@ -120,7 +157,9 @@ export async function complete(
     return { ok: false, error: 'upstream', status: res.status }
   }
   try {
-    const payload = (await res.json()) as {
+    const read = await readJsonResponseAtMost(res, MODEL_UPSTREAM_RESPONSE_LIMIT)
+    if (read.kind !== 'ok') return { ok: false, error: 'upstream' }
+    const payload = read.value as {
       choices?: { message?: { content?: unknown; reasoning_content?: unknown } }[]
       usage?: { prompt_tokens?: unknown; completion_tokens?: unknown; total_tokens?: unknown }
     }

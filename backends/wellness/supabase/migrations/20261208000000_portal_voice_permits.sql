@@ -5,7 +5,6 @@
 -- consumption are service-role-only RPCs; neither table nor function is a
 -- client API.
 
-begin;
 
 create table public.portal_voice_permits (
   id uuid primary key,
@@ -376,5 +375,3 @@ $$;
 
 revoke all on function public.erase_member(uuid) from public, anon, authenticated;
 grant execute on function public.erase_member(uuid) to service_role;
-
-commit;

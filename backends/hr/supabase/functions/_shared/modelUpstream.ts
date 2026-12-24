@@ -4,15 +4,18 @@
  * Every dutiva-* function that completes against `ai_model_routes` /
  * `ai_model_providers` calls `{base_url}/chat/completions`. Until now each
  * function carried its own copy of that call — and each copy required a
- * bearer secret, which ruled out the local/LAN providers the route table
- * already allows (`provider_type` 'local' / 'custom': Ollama, LM Studio,
- * llama.cpp, vLLM — docs/LOCAL_INFERENCE.md §7 shape (a), "completion-only
- * local": RAG, prompts and metering stay server-side, only this POST goes to
- * the tenant endpoint).
+ * bearer secret, which ruled out keyless providers the route table already
+ * allows (`provider_type` 'local' / 'custom': tenant-controlled
+ * OpenAI-compatible endpoints in the docs/LOCAL_INFERENCE.md §7 shape (a),
+ * "completion-only local": RAG, prompts and metering stay server-side,
+ * only this POST goes to the tenant endpoint). The endpoint still must be
+ * valid HTTPS outside loopback-only disposable validation.
  *
  * Kept dependency-free (no npm:/jsr: imports, no Deno globals) so the pure
  * parts are unit-testable under Vitest — the functions inject `Deno.env.get`.
  */
+
+import { readJsonAtMost, readTextAtMost } from './httpBody.ts'
 
 /* ── Types ─────────────────────────────────────────────────────────────── */
 
@@ -67,6 +70,34 @@ export const IMAGE_MIME_ALLOWLIST = new Set(['image/png', 'image/jpeg', 'image/w
 
 /* ── Provider plumbing ─────────────────────────────────────────────────── */
 
+function loopbackHostname(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/\.$/, '')
+  if (host === 'localhost' || host === '[::1]' || host === '::1') return true
+  const parts = host.split('.')
+  return parts.length === 4 && parts.every((part) => /^\d+$/.test(part)) &&
+    Number(parts[0]) === 127 && parts.every((part) => Number(part) <= 255)
+}
+
+/** A provider base URL that may receive member content or a bearer. HTTPS
+ *  outside loopback-only validation; no userinfo, query, fragment or
+ *  surrounding whitespace may smuggle another authority into the row. */
+export function modelProviderBaseUrl(raw: string | null | undefined): string | null {
+  const url = raw ?? ''
+  if (!url || url.trim() !== url) return null
+  let parsed: URL
+  try {
+    parsed = new URL(url)
+  } catch {
+    return null
+  }
+  const authority = /^[A-Za-z][A-Za-z0-9+.-]*:\/\/([^/?#]+)/.exec(url)?.[1]
+  if (!authority || authority.includes('@')) return null
+  if (parsed.username || parsed.password || parsed.search || parsed.hash) return null
+  if (parsed.protocol === 'https:') return url.replace(/\/+$/, '')
+  if (parsed.protocol !== 'http:' || !loopbackHostname(parsed.hostname)) return null
+  return url.replace(/\/+$/, '')
+}
+
 /** `{base}/chat/completions` — tolerates a configured trailing slash and a
  *  `/v1`-style root, which is what every local server exposes. */
 export function chatCompletionsUrl(baseUrl: string): string {
@@ -100,6 +131,15 @@ export function upstreamHeaders(apiKey: string | null): Record<string, string> {
 }
 
 export const DEFAULT_UPSTREAM_TIMEOUT_MS = 120_000
+
+/* Hard outer transport bound for one completion response, plain or SSE.
+   Current routed replies are orders of magnitude smaller; this is an edge
+   memory/cost ceiling for a malformed, compromised or hostile upstream, not
+   output-length policy. */
+export const MODEL_UPSTREAM_RESPONSE_LIMIT = 1024 * 1024
+/* Error details are only logged/metered as a short prefix. This bounds the
+   body read while preserving that diagnostic. */
+export const MODEL_UPSTREAM_ERROR_LIMIT = 16 * 1024
 
 /** Provider params a route's `config.params` may forward verbatim into the
  *  chat/completions body — model behaviour knobs only (reasoning effort,
@@ -144,12 +184,17 @@ export async function postChatCompletion(
   body: Record<string, unknown>,
   timeoutMs: number = DEFAULT_UPSTREAM_TIMEOUT_MS,
 ): Promise<Response> {
-  const base = (provider.base_url ?? '').trim()
-  if (!base) throw new Error('provider has no base_url')
+  if (!(provider.base_url ?? '').trim()) throw new Error('provider has no base_url')
+  const base = modelProviderBaseUrl(provider.base_url)
+  if (!base) throw new Error('provider_endpoint_invalid')
   return await fetch(chatCompletionsUrl(base), {
     method: 'POST',
     headers: upstreamHeaders(apiKey),
     body: JSON.stringify(body),
+    // A provider answer must come from the configured authority itself. A
+    // redirected POST could otherwise carry member prompt content — and a
+    // bearer key where one is configured — to a host no route selected.
+    redirect: 'error',
     signal: AbortSignal.timeout(timeoutMs),
   })
 }
@@ -218,6 +263,23 @@ export function createSseDeltaParser(
   }
 }
 
+/** Reads a bounded upstream error body for diagnostics. An oversized body is
+    itself the diagnostic; it is never buffered whole for a slice. */
+export async function readUpstreamErrorText(upstream: Response): Promise<string> {
+  const text = await readTextAtMost(upstream, MODEL_UPSTREAM_ERROR_LIMIT)
+  return text ?? '[upstream error body exceeded its byte ceiling]'
+}
+
+/** Reads one non-streamed completion JSON body within the outer transport
+    ceiling. Malformed, oversized and unreadable bodies all throw so callers
+    keep their existing upstream-failure path. */
+export async function readUpstreamJson(upstream: Response): Promise<unknown> {
+  const read = await readJsonAtMost(upstream, MODEL_UPSTREAM_RESPONSE_LIMIT)
+  if (read.kind === 'too_large') throw new Error('upstream response exceeded its byte ceiling')
+  if (read.kind === 'bad_json') throw new Error('upstream response was not valid JSON')
+  return read.value
+}
+
 /**
  * Read an upstream response to completion — streamed or plain JSON —
  * forwarding each reply piece to `onDelta` and each reasoning piece to
@@ -233,7 +295,7 @@ export async function readUpstreamCompletion(
 ): Promise<{ text: string; reasoning: string }> {
   const contentType = upstream.headers.get('content-type') ?? ''
   if (!contentType.includes('text/event-stream') || !upstream.body) {
-    const payload = (await upstream.json()) as {
+    const payload = (await readUpstreamJson(upstream)) as {
       choices?: { message?: { content?: string; reasoning_content?: string } }[]
     }
     const message = payload.choices?.[0]?.message ?? {}
@@ -246,9 +308,15 @@ export async function readUpstreamCompletion(
   const parser = createSseDeltaParser(onDelta, onReasoning)
   const reader = upstream.body.getReader()
   const decoder = new TextDecoder()
+  let received = 0
   for (;;) {
     const { done, value } = await reader.read()
     if (done) break
+    received += value.byteLength
+    if (received > MODEL_UPSTREAM_RESPONSE_LIMIT) {
+      await reader.cancel().catch(() => {})
+      throw new Error('upstream stream exceeded its byte ceiling')
+    }
     parser.push(decoder.decode(value, { stream: true }))
   }
   parser.push(decoder.decode())

@@ -19,7 +19,7 @@
  */
 import { execFile, execFileSync } from 'node:child_process'
 import { promisify } from 'node:util'
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -149,8 +149,18 @@ try {
   for (const f of readdirSync(dir)
     .filter((f) => f.endsWith('.sql') && !f.endsWith('.test.sql'))
     .sort()) {
+    const cutoverFixture = join(testsDir, 'memory_consent_cutover_fixture.sql')
+    const cutoverVerify = join(testsDir, 'memory_consent_cutover_verify.sql')
+    if (f === '20261207000000_portal_memory_consent_v2.sql' && existsSync(cutoverFixture)) {
+      process.stdout.write('loading memory consent cutover fixture\n')
+      psql(cutoverFixture)
+    }
     process.stdout.write(`applying ${f}\n`)
     psql(join(dir, f))
+    if (f === '20261207000000_portal_memory_consent_v2.sql' && existsSync(cutoverVerify)) {
+      process.stdout.write('running memory consent cutover verification\n')
+      psql(cutoverVerify)
+    }
   }
 
   for (const f of readdirSync(testDir)
@@ -159,6 +169,25 @@ try {
     process.stdout.write(`running ${f}\n`)
     psql(join(testDir, f))
   }
+  // A writer in another database session commits while erasure is waiting
+  // for the journal table lock. The purge must include that row: the race
+  // is exactly the old gap between the row purge and the auth-user delete.
+  psql(join(testsDir, 'erasure_race_setup.sql'))
+  const eraseWriter = psqlFileAsync(join(testsDir, 'erasure_race_writer.sql'))
+  await wait(150)
+  const eraseResult = psqlFileAsync(join(testsDir, 'erasure_race_erase.sql'))
+  await Promise.all([eraseWriter, eraseResult])
+  const eraseRemaining = psqlQuiet(
+    "select (select count(*) from public.portal_journal_entries " +
+      "where user_id = '00000000-0000-4000-8000-00000000e711') || '|' || " +
+      "(select count(*) from auth.users where id = '00000000-0000-4000-8000-00000000e711') || '|' || " +
+      "(select count(*) from public.portal_erasure_cleanups where erased_user_id = '00000000-0000-4000-8000-00000000e711')",
+  )
+  if (eraseRemaining !== '0|0|1') {
+    throw new Error(`atomic erasure race failed: ${eraseRemaining}`)
+  }
+  process.stdout.write('atomic erasure concurrency passed\n')
+
   // Two independent database sessions race the same positive grant. The
   // account/row locks serialize them; the second observes the advanced
   // revision and is recorded stale rather than restoring authorization.
@@ -220,6 +249,73 @@ try {
     )
   }
   process.stdout.write('voice permit concurrency passed\n')
+
+  // Two independent database sessions act as two devices. A test-only pause
+  // trigger widens the admission window without changing facts. First they
+  // retry exactly the same operation in flight; then distinct edits race with
+  // skewed caller stamps; finally a delete races an update. The assertions
+  // are ordering-independent but forbid resurrection or a partial tombstone.
+  psql(join(testsDir, 'journal_sync_race_setup.sql'))
+  const journalA = psqlFileAsync(join(testsDir, 'journal_sync_race_a.sql'))
+  const journalB = psqlFileAsync(join(testsDir, 'journal_sync_race_b.sql'))
+  const [journalAOut, journalBOut] = await Promise.all([journalA, journalB])
+
+  // Guide operations share the receipt ledger but had no operation lock before
+  // exact receipts. Race them as freshly started sessions so receipt lookup and
+  // insertion overlap without relying on the preceding journal timing.
+  const guideA = psqlFileAsync(join(testsDir, 'guide_receipt_race_a.sql'))
+  const guideB = psqlFileAsync(join(testsDir, 'guide_receipt_race_b.sql'))
+  await Promise.all([guideA, guideB])
+
+  const sameA = journalAOut.stdout.trim().split(/\n/).find((line) => line.startsWith('{'))
+  const sameB = journalBOut.stdout.trim().split(/\n/).find((line) => line.startsWith('{'))
+  if (!sameA || sameA !== sameB) {
+    throw new Error(`journal same-operation race returned different receipts: ${sameA} vs ${sameB}`)
+  }
+  const sameState = psqlQuiet(
+    "select (select count(*) from public.portal_journal_entries where id = '00000000-0000-4000-8000-000000000311' and body = 'race-same-operation') || '|' || " +
+      "(select count(*) from public.portal_member_sync_operations where user_id = '00000000-0000-4000-8000-0000000000c1' and operation_id = '10000000-0000-4000-8000-0000000003a1')",
+  )
+  if (sameState !== '1|1') {
+    throw new Error(`journal same-operation race state failed: ${sameState}`)
+  }
+
+  const distinctState = psqlQuiet(
+    "select (select body || '|' || sync_revision from public.portal_journal_entries where id = '00000000-0000-4000-8000-000000000312') || '|' || " +
+      "(select count(*) from public.portal_member_sync_operations where user_id = '00000000-0000-4000-8000-0000000000c1' and row_id = '00000000-0000-4000-8000-000000000312') || '|' || " +
+      "(select max((result->>'revision')::bigint) from public.portal_member_sync_operations where user_id = '00000000-0000-4000-8000-0000000000c1' and row_id = '00000000-0000-4000-8000-000000000312')",
+  )
+  const distinctMatch = /^(race-device-[ab])\|(\d+)\|2\|(\d+)$/.exec(distinctState)
+  if (!distinctMatch || distinctMatch[2] !== distinctMatch[3]) {
+    throw new Error(`journal concurrent-device ordering failed: ${distinctState}`)
+  }
+
+  const deleteState = psqlQuiet(
+    "select (select count(*) from public.portal_journal_entries where id = '00000000-0000-4000-8000-000000000313') || '|' || " +
+      "(select count(*) from public.portal_sync_tombstones where user_id = '00000000-0000-4000-8000-0000000000c1' and row_id = '00000000-0000-4000-8000-000000000313') || '|' || " +
+      "(select count(*) from public.portal_member_sync_operations where user_id = '00000000-0000-4000-8000-0000000000c1' and operation_id = '10000000-0000-4000-8000-0000000003a3') || '|' || " +
+      "(select coalesce(max((result->>'revision')::bigint), 0) from public.portal_member_sync_operations where user_id = '00000000-0000-4000-8000-0000000000c1' and operation_id = '10000000-0000-4000-8000-0000000003a3') || '|' || " +
+      "(select coalesce(max((result->>'revision')::bigint), 0) from public.portal_member_sync_operations where user_id = '00000000-0000-4000-8000-0000000000c1' and operation_id = '10000000-0000-4000-8000-0000000003b3')",
+  )
+  const deleteMatch = /^(\d+)\|(\d+)\|(\d+)\|(\d+)\|(\d+)$/.exec(deleteState)
+  if (
+    !deleteMatch ||
+    deleteMatch[1] !== '0' ||
+    deleteMatch[2] !== '1' ||
+    deleteMatch[3] !== '1' ||
+    BigInt(deleteMatch[4]) <= BigInt(deleteMatch[5])
+  ) {
+    throw new Error(`journal delete/update atomicity failed: ${deleteState}`)
+  }
+
+  const guideReceiptState = psqlQuiet(
+    "select (select count(*) from public.portal_member_sync_operations where user_id = '00000000-0000-4000-8000-0000000000c1' and operation_id = '10000000-0000-4000-8000-0000000003c1') || '|' || " +
+      "(select count(*) from public.portal_guide_sections where user_id = '00000000-0000-4000-8000-0000000000c1' and section = 's1' and mira_shared_at = '2026-01-01T00:00:00Z'::timestamptz)",
+  )
+  if (guideReceiptState !== '1|1') {
+    throw new Error(`guide same-operation race state failed: ${guideReceiptState}`)
+  }
+  process.stdout.write('journal and guide server-ordered sync concurrency passed\n')
   process.stdout.write('test:db passed\n')
 } finally {
   if (ownServer) {

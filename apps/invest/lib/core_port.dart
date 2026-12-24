@@ -170,6 +170,7 @@ abstract interface class CorePort {
   Future<CharterDraft> editCharterDraft(String op, String path, String value, String now);
   Future<void> saveCharterDraft();
   Future<void> discardCharterDraft();
+  Future<void> acceptServerCharterDraft();
   Future<TallySent> tallyInterview(String? threadId, String text, String lang, String article);
 
   // Your data: a copy of everything, and erasing the account.
@@ -516,6 +517,8 @@ class RustCore implements CorePort {
   Future<void> saveCharterDraft() => _core.saveCharterDraft();
   @override
   Future<void> discardCharterDraft() => _core.discardCharterDraft();
+  @override
+  Future<void> acceptServerCharterDraft() => _core.acceptServerCharterDraft();
   @override
   Future<TallySent> tallyInterview(String? threadId, String text, String lang, String article) =>
       _core.tallyInterview(threadId: threadId, text: text, lang: lang, article: article);
