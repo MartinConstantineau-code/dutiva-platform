@@ -3230,6 +3230,55 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('published_at|id` cursor', core_doc)
         self.assertIn('following_pool(max_age, lim, p_before, p_before_id)', backend_doc)
 
+    def test_sweep_scans_page_completely_by_keyset(self):
+        sweep = (ROOT / 'backends' / 'ops' / 'supabase' / 'functions' / 'ops-sweep' / 'sweep.ts').read_text()
+        scan_test = (ROOT / 'backends' / 'ops' / 'supabase' / 'functions' / 'ops-sweep' / 'scanPaging.test.ts').read_text()
+        drafting = (ROOT / 'backends' / 'ops' / 'supabase' / 'functions' / 'ops-ai' / 'drafting.ts').read_text()
+        drafting_test = (ROOT / 'backends' / 'ops' / 'supabase' / 'functions' / 'ops-ai' / 'draftingPaging.test.ts').read_text()
+        fetchall = (ROOT / 'backends' / 'hr' / 'supabase' / 'functions' / 'record-score-snapshots' / 'fetchAll.ts').read_text()
+        fetchall_test = (ROOT / 'backends' / 'hr' / 'supabase' / 'functions' / 'record-score-snapshots' / 'fetchAll.test.ts').read_text()
+        validation = (ROOT / 'docs' / 'validation' / '0249-sweep-scan-keyset-paging.md').read_text()
+
+        for needle in (
+            'export async function scan(',
+            '.limit(PAGE)',
+            'q = q.gt(' + "'id', after)",
+            "'id, member_id, kind, dedupe_key'",
+            "'id, organization_id, content_hash'",
+            "'id, organization_id, name, company_id'",
+        ):
+            self.assertIn(needle, sweep)
+        self.assertNotIn('.range(from, from + PAGE - 1)', sweep)
+        for needle in (
+            'a row deleted mid-scan does not hide the rows behind it',
+            'a reminders scan paging past one thousand rows completes ok',
+        ):
+            self.assertIn(needle, scan_test)
+        for needle in (
+            '.limit(1000)',
+            'read_failed:finance_commitments',
+        ):
+            self.assertIn(needle, drafting)
+        self.assertNotIn('.range(from, from + 999)', drafting)
+        self.assertIn('a commitment deleted mid-scan does not hide the rows behind it', drafting_test)
+        for needle in (
+            '.limit(PAGE)',
+            'query = query.gt(' + "'id', after)",
+        ):
+            self.assertIn(needle, fetchall)
+        self.assertNotIn('.range(from, from + PAGE - 1)', fetchall)
+        for needle in (
+            'a row deleted mid-scan does not hide the rows behind it',
+            'a quiet table is read in full',
+        ):
+            self.assertIn(needle, fetchall_test)
+        for needle in (
+            'sweep scan keyset paging',
+            '6/6 compile-valid product mutations',
+            'synthetic and disposable',
+        ):
+            self.assertIn(needle, validation)
+
     def test_press_pending_suggestions_page_completely_by_keyset(self):
         press = (ROOT / 'core' / 'dutiva-core' / 'src' / 'press.rs').read_text()
         supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()

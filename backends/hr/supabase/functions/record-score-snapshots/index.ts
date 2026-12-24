@@ -1,8 +1,8 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import type { SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import { SCORE_FORMULA_VERSION, computeOrgScore } from './scoring.ts'
 import { secretEquals } from '../_shared/secretEqual.ts'
+import { fetchAll } from './fetchAll.ts'
 
 /**
  * record-score-snapshots — the scheduled compliance-score snapshot job
@@ -54,45 +54,6 @@ function isAuthorizedTrigger(req: Request): boolean {
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
   const secretKey = Deno.env.get('SUPABASE_SECRET_KEY') ?? ''
   return (serviceKey !== '' && secretEquals(token, serviceKey)) || (secretKey !== '' && secretEquals(token, secretKey))
-}
-
-const PAGE = 1000
-
-/** PostgREST/Postgres codes for a relation that does not exist (yet). */
-function isMissingTable(error: { code?: string } | null): boolean {
-  return error?.code === 'PGRST205' || error?.code === '42P01'
-}
-
-/**
- * Fetch ALL rows of a select, page by page — never trust one un-ranged
- * read. `optionalTable` treats a missing relation as zero rows: the
- * function can be deployed ahead of the migration that creates a table
- * (hr_obligations, 0069), and one missing optional table must degrade
- * that component to null — not fail every org in the sweep.
- */
-async function fetchAll<T>(
-  supabase: SupabaseClient,
-  table: string,
-  columns: string,
-  organizationId: string | null,
-  { optionalTable = false } = {},
-): Promise<T[]> {
-  const rows: T[] = []
-  for (let from = 0; ; from += PAGE) {
-    let query = supabase
-      .from(table)
-      .select(columns)
-      .order('id')
-      .range(from, from + PAGE - 1)
-    if (organizationId !== null) query = query.eq('organization_id', organizationId)
-    const { data, error } = await query
-    if (error) {
-      if (optionalTable && isMissingTable(error)) return rows
-      throw error
-    }
-    rows.push(...((data ?? []) as T[]))
-    if ((data ?? []).length < PAGE) return rows
-  }
 }
 
 Deno.serve(async (req) => {

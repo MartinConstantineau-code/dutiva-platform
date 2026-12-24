@@ -128,7 +128,12 @@ and speech compositions, Flutter analysis/tests, binding checks, migration
 contracts, static contracts, generated-artifact checks, browser matrices and
 the native Linux runtime drill.
 
-Controlled-pipeline and issue evidence: pending final recording.
+Controlled-pipeline and issue evidence: pipeline
+[3244841341](https://gitlab.com/martin.constantineau/dutiva-platform/-/pipelines/3244841341)
+passed 39/39 executable jobs on commit
+`6d423e24812200ed31655d33cbe91d6f7f984ddf` (manual voice jobs not run);
+the ephemeral runner was paused/inactive afterwards. Issue #3 evidence note:
+`4570507387`.
 
 
 ## Boundary
