@@ -381,11 +381,21 @@ $inner
 </section>''';
 }
 
-/// A titled section of the page.
-String section(Lang l, Msg title, String inner, {Msg? intro, String? id, bool tint = false}) =>
+/// A titled section of the page. [titleSuffix] is trusted HTML placed
+/// inside the heading after the title — a section-wide chip, for instance,
+/// said once here instead of repeated on every row below.
+String section(
+  Lang l,
+  Msg title,
+  String inner, {
+  Msg? intro,
+  String? id,
+  bool tint = false,
+  String? titleSuffix,
+}) =>
     '''<section class="band${tint ? ' tint' : ''}"${id == null ? '' : ' id="$id"'}>
 <div class="wrap">
-<h2>${esc(title.of(l))}</h2>
+<h2>${esc(title.of(l))}${titleSuffix ?? ''}</h2>
 ${intro == null ? '' : '<p class="intro">${esc(intro.of(l))}</p>'}
 $inner
 </div>

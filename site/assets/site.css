@@ -765,6 +765,12 @@ img.fi:not(.tile),
   gap: var(--space-xs) var(--space-sm);
 }
 
+/* A section-wide chip said once in the heading, beside the title. */
+h2 .chip {
+  vertical-align: middle;
+  margin-left: var(--space-xs);
+}
+
 .preview-note {
   font-size: var(--size-body-small) !important;
   color: var(--text3) !important;

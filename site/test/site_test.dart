@@ -495,22 +495,30 @@ void main() {
       }
     });
 
-    test('every app in development is labelled so, once: by its chip on the side pages', () {
+    test('every app in development is labelled so, once a page, never repeated per item', () {
       final dev = Stage.development.label!;
       for (final l in Lang.values) {
         for (final side in Side.values) {
           final t = mainText(fileFor(side.path.of(l)));
-          final inDev = listedFor(side).where((p) => p.stage == Stage.development);
-          expect(
-            dev.of(l).allMatches(t).length,
-            greaterThanOrEqualTo(inDev.length - (side == Side.organizations ? 1 : 0)),
-            reason: side.name,
-          );
-          // The cards' chips say it; the opening doesn't repeat it (the
-          // founder, 2026-11-30: status shown once, quietly).
-          final line = stageLine(listedFor(side));
-          if (line != null) expect(t, isNot(contains(line.of(l))), reason: side.name);
+          if (allInDevelopment) {
+            // Uniform: the stage line says it once for everything shown on
+            // the page, and no card or row repeats the chip (the founder,
+            // 2026-12-23: better than repeating it a million times).
+            final line = stageLine(const [...products, careers, library])!;
+            expect(t, contains(line.of(l)), reason: side.name);
+            expect(t, isNot(contains(dev.of(l))), reason: '${side.name} repeats the stage');
+          } else {
+            // Mixed: the per-item chips return, and the line names them.
+            final inDev = listedFor(side).where((p) => p.stage == Stage.development);
+            expect(
+              dev.of(l).allMatches(t).length,
+              greaterThanOrEqualTo(inDev.length - (side == Side.organizations ? 1 : 0)),
+              reason: side.name,
+            );
+          }
         }
+        // A product's own page always says it once, in its eyebrow — a
+        // reader can land there directly.
         for (final p in products.where((p) => p.stage == Stage.development)) {
           expect(body(p, l), contains(dev.of(l)), reason: p.id);
         }
@@ -817,12 +825,19 @@ void main() {
         for (final c in cards) {
           expect(c, contains(earlyPreview.of(l)), reason: c.substring(0, 80));
         }
+        // The bundles' early preview is said once, in the section's heading
+        // (the founder, 2026-12-23), never repeated on every row.
+        expect(
+          h,
+          contains('<span class="chip early">${earlyPreview.of(l)}</span></h2>'),
+          reason: 'the Bundles heading carries the chip',
+        );
         final rows = RegExp(r'<tr class="bundle-row"><th scope="row">([\s\S]*?)</th>')
             .allMatches(h)
             .toList();
         expect(rows.length, shownBundles.length);
         for (final r in rows) {
-          expect(r[1], contains(earlyPreview.of(l)));
+          expect(r[1], isNot(contains(earlyPreview.of(l))));
         }
       }
       expect(mainText('plans.html'), contains('you can’t buy one yet'));

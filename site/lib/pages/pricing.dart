@@ -710,7 +710,7 @@ String _bundleTable(Lang l, List<Bundle> items) {
             : ((_toCents(b.separately!) - _toCents(b.yearly!)) * 100 / _toCents(b.separately!))
                   .round();
         final saving = '$pct${l.french ? '\u00a0%' : '%'}';
-        return '<tr class="bundle-row"><th scope="row">${esc(b.name.of(l))} ${chip(l, earlyPreview, 'early')}</th>'
+        return '<tr class="bundle-row"><th scope="row">${esc(b.name.of(l))}</th>'
             '<td>${esc(b.includes.of(l))}</td>'
             '<td>$price</td><td>$apart</td><td>$saving</td></tr>';
       })
@@ -757,6 +757,10 @@ final plansPage = Page(
       ),
       // Said once for every app's plans below (the 2026-11-30 audit).
       '<div class="wrap">${notice(l, previewNote)}</div>',
+      // And the apps' stage said once for every product below, in place of
+      // a chip on each group (the founder, 2026-12-23).
+      if (stageLine(ladders.map((x) => x.product)) case final line?)
+        '<div class="wrap"><p class="platform-stage fine">${esc(line.of(l))}</p></div>',
       '<nav class="wrap plans-jump" aria-label="${esc(const Msg('Find a product’s plans', 'Trouver les forfaits d’un produit').of(l))}">'
           '${ladders.map((x) => '<a href="#plan-${x.product.id}">${esc(navLabel(x.product).of(l))}</a>').join()}'
           '</nav>',
@@ -787,6 +791,7 @@ final plansPage = Page(
           l,
           const Msg('Bundles', 'Forfaits groupés'),
           '${_bundleTable(l, shown)}\n<p class="fine">${esc(const Msg('Bundles are paid once a year. You get a separate code for each app, so every app keeps its own account and nothing is shared between them. Like the plans, bundles are an early preview: you can’t buy one yet.', 'Les forfaits groupés se paient une fois par année. Vous recevez un code distinct pour chaque application : chacune garde son propre compte et rien n’est partagé entre elles. Comme les forfaits, c’est un aperçu : vous ne pouvez pas encore en acheter un.').of(l))}</p>',
+          titleSuffix: ' ${chip(l, earlyPreview, 'early')}',
           intro: const Msg(
             'If you use more than one app, a bundle costs less than paying for each.',
             'Si vous utilisez plus d’une application, un forfait groupé coûte moins cher que '

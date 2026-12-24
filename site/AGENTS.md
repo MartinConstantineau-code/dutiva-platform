@@ -14,18 +14,25 @@ its own subdomain at `/app` (`hr.`, `careers.`, `invest.`, `wellness.`).
 Every app is in development (the founder, 2026-11-29), and the pages are
 written to stay true when one launches: an app's status lives only in its
 switches in `lib/products.dart`. `stage` (`Stage.development` or
-`Stage.live`) gives the **In development** chip, the eyebrow's middle, the
-one line about stage (`stageLine`) on pages whose apps carry no chip (About,
-the assistants, What's new, security; the side pages' cards say it, so their
-openings don't, the founder, 2026-11-30) and a product page's "where
-it stands" line; `access` says how to get in (**Open to sign up**, **By
-invitation**, **No sign-in yet**); `previewNote` says what an app keeps
-where a reader should know before trying it (Press, Ops and Sentinel save
-to the organization's account; Library keeps files on the device). Write
+`Stage.live`) gives the eyebrow's middle and a product page's "where
+it stands" line; while every app shares the stage (`allInDevelopment`),
+the **In development** chips stay off the rows, cards and group headings
+and the one line about stage (`stageLine`) says it once a page instead —
+the home, the two sides and the plans catalogue included (the founder,
+2026-12-23: better than repeating it a million times). The day stages
+differ, the per-item chips return and the mixed line names the marked
+apps; a product's own page always says it once in the eyebrow, since a
+reader can land there directly. `access` says how to get in (**Open to
+sign up**, **By invitation**, **No sign-in yet**) — it differs app to app,
+so its chip stays per item in every state; `previewNote` says what an app
+keeps where a reader should know before trying it (Press, Ops and Sentinel
+save to the organization's account; Library keeps files on the device). Write
 the words around them so they read the same either way: no "today", "early
 build" or "coming" in prose; flip `stage` to `Stage.live` and nothing else
 needs editing. Plans and bundles not on sale yet carry **Early preview**
-(`earlyPreview`, ADR-0033), which is about the price, not the app.
+(`earlyPreview`, ADR-0033), which is about the price, not the app — on the
+bundles table it is said once in the section's heading, not on every row
+(the founder, 2026-12-23).
 
 **Product pages are short** (the founder, 2026-11-29): what the app is, its key points, how to start and where it stands; the rest of the tour goes in one fold at the end, `everything(l, [...])` in `lib/site.dart` (a `<details>` that opens without a script). A link to something inside the fold points to a page of its own instead (every product's **See plans** goes to its own pricing URL). **About** is the company's own page (`lib/pages/about.dart`), in the company's voice, with no personal presence.
 
@@ -151,9 +158,10 @@ promise itself. The current production copy must qualify future-state
 claims until ADR-0002 / ADR-0035 and the implementation support a shared
 store, one identity and the promised access/sync/output behavior. The
 product cards carry the canonical names of docs/brand/product-names.md
-(Ops, never a hybrid); keep every current route. The home uses a single
-compact shared development notice derived from the product stages; the
-full product pages retain their chips.
+(Ops, never a hybrid); keep every current route. Every page that shows
+the apps uses a single compact shared development notice derived from the
+product stages (`stageLine`); a product page's own status lives in its
+eyebrow.
 
 Each product has a canonical `<product path>/pricing` and
 `<French product path>/tarifs`, linked from its own page and the all-plan

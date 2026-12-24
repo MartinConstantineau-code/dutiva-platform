@@ -347,10 +347,19 @@ Msg sideAndStatus(Product p, {Msg? access, List<Msg> extra = const []}) {
   return Msg(parts((m) => m.en).join(' · '), parts((m) => m.fr).join(' · '));
 }
 
-/// A product's chips: its stage (while in development), then how to get in.
+/// Whether every listed product is still in development. While it is, the
+/// stage is said once a page by [stageLine] and the per-item chips carry
+/// only how to get in, which genuinely differs app to app (the founder,
+/// 2026-12-23: better than repeating it a million times). The day one app
+/// opens, the stage chips return per item and the mixed stage line names
+/// them — nothing else needs editing.
+bool get allInDevelopment =>
+    [...products, careers, library].every((p) => p.stage == Stage.development);
+
+/// A product's chips: its stage where stages differ, then how to get in.
 String productChips(Lang l, Product p) {
   final s = p.stage.label;
-  return s == null
+  return s == null || allInDevelopment
       ? '<span class="chip-row">${chip(l, p.access.label, p.access.kind)}</span>'
       : chips(l, s, p.access.label, p.access.kind);
 }

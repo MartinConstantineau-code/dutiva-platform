@@ -40,8 +40,8 @@ final youPage = Page(
           'Chacune est en français et en anglais, avec son propre compte et ses propres '
               'dossiers : rien ne passe de l’une à l’autre sans que vous l’envoyiez.',
         ),
-        // Each app's card carries its stage, so the opening doesn't say it
-        // again (the 2026-11-30 audit: status shown once, quietly).
+        // The stage is said once for everything on the page, just below,
+        // not repeated on every card (the founder, 2026-12-23).
       ],
       aside: mockPair(l, wellnessMock, investMock),
       actions: [
@@ -52,6 +52,8 @@ final youPage = Page(
         ), // [FR self-authored]
       ].join(),
     ),
+    if (stageLine(const [...products, careers, library]) case final youLine?)
+      '<div class="wrap"><p class="platform-stage fine">${esc(youLine.of(l))}</p></div>',
     section(
       l,
       const Msg('The apps', 'Les applications'), // [FR self-authored]
@@ -145,7 +147,8 @@ final organizationsPage = Page(
                 'et en anglais. Chacune a sa propre connexion pour votre équipe : commencez par '
                 'celle dont vous avez besoin maintenant, et ajoutez les autres plus tard.',
           ),
-          // Each app's card carries its stage (the 2026-11-30 audit).
+          // The stage is said once for everything on the page, just below,
+          // not repeated on every card (the founder, 2026-12-23).
         ],
         aside: mockPair(l, hrMock, pressMock),
         actions: [
@@ -160,6 +163,8 @@ final organizationsPage = Page(
           ), // [FR self-authored]
         ].join(),
       ),
+      if (stageLine(const [...products, careers, library]) case final orgLine?)
+        '<div class="wrap"><p class="platform-stage fine">${esc(orgLine.of(l))}</p></div>',
       section(
         l,
         const Msg('Start with HR', 'Commencez par les RH'), // [FR self-authored]
