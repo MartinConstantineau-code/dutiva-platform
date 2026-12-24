@@ -31,7 +31,17 @@ not resolve automatically:
    `main`'s Yahoo expectation-research fetch path; and
 2. new expectation/calls fixtures used numeric literals where the branch's
    hardened exact-decimal types require decimal strings, and omitted the
-   confirmed-email fact required by the hardened internal-tier boundary.
+   confirmed-email fact required by the hardened internal-tier boundary; and
+3. `main`'s three new migration files carried their own `begin;`/`commit;`
+   transaction control, which the consolidated platform migration contract
+   forbids because transaction ownership belongs to the migration runner.
+
+The first canonical full-gates attempt on the integrated tree reached the
+Invest migration contract and failed exactly on those six transaction-control
+statements. That invalid-but-useful reproduction log is
+`/home/ubuntu/merge-main-gates.log`, SHA-256
+`66a4635859d5d53af24e90cfc24b2130d7c13a4b8df794364fa807eb34cb441e`, rc1. It
+is not a final gates pass.
 
 ## Root cause
 
@@ -82,6 +92,14 @@ Invest's Flutter bridge, all-products Kotlin/Swift UniFFI surfaces and
 product-only Invest Kotlin surface were regenerated. The French review
 catalogue was regenerated at 6,140 strings.
 
+The three main-side migration files no longer carry `begin;`/`commit;`; their
+schema statements are unchanged. This is an integration correction before the
+first integrated deployment of those files, not a migration-prefix rewrite
+and not a weakening of the migration contract. If any environment has already
+applied the main-side files, the transaction-control removal creates no schema
+difference to reapply; production migration-ledger compatibility remains part
+of release verification rather than something assumed here.
+
 `tool/ci_static_contracts_test.py` now has an executable Invest migration
 prefix uniqueness contract.
 
@@ -94,8 +112,8 @@ temporary duplicate-prefix migration made exactly the new uniqueness contract
 fail (`75 != 74`); the file was removed before final validation.
 
 Final static contracts:
-`/home/ubuntu/merge-static-final.log`, SHA-256
-`8a04e328a407bc5c54a32c4688819cc47cd5fa7a6eef1710cf85fe72654a574b`, rc0,
+`/home/ubuntu/merge-static-final2.log`, SHA-256
+`0d53e5d23b60e0f31d17c6ce0a0b542e05bd87b0a1759699e4c0ee7a86516938`, rc0,
 86/86 tests.
 
 Integrated Invest Deno evidence:
@@ -106,8 +124,14 @@ runs were not accepted as final evidence: the first exposed numeric fixture
 types, and the second exposed the missing confirmed-email fixture fact. Both
 defects were corrected in fixtures without weakening product types.
 
+
+Invest migration transaction contract:
+`/home/ubuntu/merge-invest-migration-contract.log`, SHA-256
+`ca7cf589e9fbdbea677be5eeac731d8155fd889f5954af0f6ab7426a9dd5b3ea`, rc0,
+both transaction-boundary tests passed after the correction.
+
 Disposable PostgreSQL 18 Invest migration/RLS evidence:
-`/home/ubuntu/merge-invest-sql.log`, SHA-256
+`/home/ubuntu/merge-invest-sql-final.log`, SHA-256
 `760f2342593d85344a561009e84c2bbd87b76e54a2d084a0ecc30840d802e99e`, rc0.
 The complete 0001–0074 chain applied in order, including the main 0052–0054
 expectation migrations and the renumbered remediation migrations; RLS

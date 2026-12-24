@@ -3,7 +3,6 @@
 -- market/issuer evidence only: no holder thesis, position, note, or account
 -- fact. Internal holders read; the service role writes.
 
-begin;
 
 create table if not exists public.invest_guidance_documents (
   id text not null,
@@ -34,5 +33,3 @@ create policy invest_guidance_documents_internal_read
 
 revoke all on public.invest_guidance_documents from anon;
 revoke insert, update, delete on public.invest_guidance_documents from authenticated;
-
-commit;

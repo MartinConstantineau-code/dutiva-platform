@@ -93,7 +93,7 @@ ending `== all gates passed` with browser recovery coverage 24, historical
 partial coverage 9, unsupported-setup coverage 24, partial-erasure coverage 3
 and save-retry coverage 24.
 
-Controlled pipeline: [3244169744](https://gitlab.com/martin.constantineau/dutiva-platform/-/pipelines/3244169744) succeeded on commit `88ce8f248ec15b31f759519827c15a2cecbe12e9` with 39 successful executable jobs; the two manual voice jobs were not run. The ephemeral Docker runner was then paused/inactive. Issue evidence: pending final posting.
+Controlled pipeline: [3244169744](https://gitlab.com/martin.constantineau/dutiva-platform/-/pipelines/3244169744) succeeded on commit `88ce8f248ec15b31f759519827c15a2cecbe12e9` with 39 successful executable jobs; the two manual voice jobs were not run. The ephemeral Docker runner was then paused/inactive. Issue evidence: [issue #3 note 4569349087](https://gitlab.com/martin.constantineau/dutiva-platform/-/issues/3#note_4569349087).
 
 Conforming PostgreSQL/PostgREST cannot produce this malformed shape for these
 ordinary collection/RPC membership endpoints. As with validation 0238, the

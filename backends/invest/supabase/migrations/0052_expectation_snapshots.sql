@@ -3,7 +3,6 @@
 -- shared market data only: no holder thesis, position, note, or account fact.
 -- Internal holders read; the service role writes.
 
-begin;
 
 create table if not exists public.invest_expectation_snapshots (
   asset_class text not null check (asset_class in ('equity','etf','crypto','bond','cash','other')),
@@ -79,5 +78,3 @@ create policy invest_expectation_outcomes_internal_read
 
 revoke all on public.invest_expectation_outcomes from anon;
 revoke insert, update, delete on public.invest_expectation_outcomes from authenticated;
-
-commit;

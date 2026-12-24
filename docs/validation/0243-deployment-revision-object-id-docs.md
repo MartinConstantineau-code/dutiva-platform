@@ -48,6 +48,12 @@ and a static documentation assertion, the final static and documentation
 validation above is the applicable additional evidence; no product runtime
 assertion was weakened or skipped.
 
+Controlled pipeline: [3244169744](https://gitlab.com/martin.constantineau/dutiva-platform/-/pipelines/3244169744)
+succeeded on commit `88ce8f248ec15b31f759519827c15a2cecbe12e9` with 39
+successful executable jobs; the two manual voice jobs were not run. The
+ephemeral Docker runner was then paused/inactive. Issue evidence:
+[issue #1 note 4569349128](https://gitlab.com/martin.constantineau/dutiva-platform/-/issues/1#note_4569349128).
+
 ## Boundaries
 
 This is not staging deployment evidence, release-input review, protected
