@@ -216,7 +216,13 @@ cross-product browser recovery matrix and Linux native runtime evidence. An
 intervening `/home/ubuntu/merge-main-gates-final2.log` rc127 was a harness
 invocation from the wrong working directory and is not product evidence.
 
-Controlled pipeline and issue evidence: pending final recording.
+Controlled pipeline evidence: pipeline
+[3244455887](https://gitlab.com/martin.constantineau/dutiva-platform/-/pipelines/3244455887)
+succeeded on commit `439b7180e2626f700e8e01fdbcf7fdac21cbf5a7` with 39/39
+successful executable jobs; manual `voice-tuning` and `voice-local` were not
+run. Ephemeral Docker runner `61880346` was paused/inactive afterward. Issue
+evidence is [issue #1 note 4569841604](https://gitlab.com/martin.constantineau/dutiva-platform/-/issues/1#note_4569841604)
+with the cross-reference [issue #3 note 4569842765](https://gitlab.com/martin.constantineau/dutiva-platform/-/issues/3#note_4569842765).
 
 ## Boundaries
 
