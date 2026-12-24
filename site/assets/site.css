@@ -1091,19 +1091,31 @@ h2 .chip {
   }
 }
 
-/* HR's comparison is long: where it fits the window, its plan names stay
-   in view under the header as the rows go by. */
+/* A long comparison is easier to read when its plan names stay in view
+   under the header as the rows go by. Only where the window is wide enough
+   for the whole table: narrower windows keep the sideways scroll, which a
+   sticky row would not survive. */
 @media (min-width: 1024px) {
-  .table-wrap:has(> .hr-compare) {
+  .table-wrap:has(> .compare) {
     overflow: visible;
   }
 
-  .table-wrap table.compare.hr-compare thead th {
+  .table-wrap table.compare thead th {
     position: sticky;
     top: 64px;
     z-index: 2;
     background: var(--floor);
     box-shadow: 0 1px 0 var(--line);
+  }
+
+  /* Inside a product's quick view the panel is an overlay of its own: the
+     table keeps its sideways scroll instead. */
+  .quick-all .table-wrap:has(> .compare) {
+    overflow-x: auto;
+  }
+
+  .quick-all .table-wrap table.compare thead th {
+    position: static;
   }
 }
 
@@ -1688,6 +1700,16 @@ svg.fi {
 
   .cards.plans {
     grid-template-columns: repeat(4, 1fr);
+  }
+
+  /* Fewer plans take their own width: a simple product's two or three
+     cards fill the row instead of leaving half of it empty. */
+  .cards.plans:has(> li:nth-child(3):last-child) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .cards.plans:has(> li:nth-child(2):last-child) {
+    grid-template-columns: repeat(2, 1fr);
   }
 
   /* Five cards read as three, then two wider ones: no row with a gap. */
@@ -2573,7 +2595,8 @@ svg.fi {
 .evidence .review { display: inline-block; padding: var(--space-xs) var(--space-sm); font-size: var(--size-label-small); background: var(--gold-soft); color: var(--warn); margin-top: var(--space-sm); font-weight: 650; }
 
 /* Portfolio rows and product relationships: fewer boxes, clearer hierarchy. */
-#products, .plan-anchor { scroll-margin-top: 90px; }
+/* A jumped-to band clears the fixed header: its heading reads whole. */
+#products, .plan-anchor, .band[id] { scroll-margin-top: 90px; }
 .provenance-note { border-left: 3px solid var(--signal); padding: var(--space-lg); background: var(--panel); }
 .hero:has(.product-preview) ~ .band:not(.tint) > .wrap > .cards:not(.plans):not(.products) > .card {
   border: 0; border-radius: 0; border-top: 1px solid var(--line-strong); background: transparent; box-shadow: none; padding-inline: 0;

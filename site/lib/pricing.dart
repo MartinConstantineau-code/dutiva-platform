@@ -109,9 +109,12 @@ String priceHtml(Plan p, Lang l) {
   }
   final monthly = '<p class="price">$amount<span class="per">${esc(_perMonth.of(l))}</span></p>';
   if (p.free) return monthly;
+  // The two-months-free arithmetic is said once a page, in the quiet money
+  // line above the cards (the founder, 2026-12-24); the card carries only
+  // what differs — the price itself.
   final year = const Msg(
-    'or {y} a year, two months free',
-    'ou {y} par année, deux mois gratuits',
+    'or {y} a year',
+    'ou {y} par année',
   ).of(l).replaceAll('{y}', formatMoney(p.yearly, 'CAD', french: l.french));
   return '$monthly\n<p class="fine">${esc(year)}</p>';
 } // [FR self-authored]

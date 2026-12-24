@@ -426,8 +426,8 @@ String _pricingHero(Lang l, Product p) => hero(
   lead: [
     p.oneLine,
     const Msg(
-      'Prices are in Canadian dollars, before tax.',
-      'Les prix sont en dollars canadiens, avant taxes.',
+      'Prices are in Canadian dollars, before tax. Paying for a year gets you two months free.',
+      'Les prix sont en dollars canadiens, avant taxes. Payer à l’année vous donne deux mois gratuits.',
     ),
   ],
   actions:
@@ -440,6 +440,23 @@ String _pricingHero(Lang l, Product p) => hero(
 
 String _pricingNotice(Lang l, Product p) =>
     '<div class="wrap">${productChips(l, p)}${notice(l, previewNote)}</div>';
+
+/// Where to jump on a dedicated pricing page, which scrolls far (the
+/// founder, 2026-12-24). The labels are short forms of the section titles
+/// they land on, so the arrival reads as the same place.
+String _pricingJumpNav(Lang l, Product p) {
+  final items = [
+    ('#differences', const Msg('What changes', 'Ce qui change')),
+    ('#comparison', const Msg('What each plan includes', 'Ce que comprend chaque forfait')),
+    if (p.id == 'hr') ...[
+      ('#templates', const Msg('Templates', 'Modèles')),
+      ('#faq', const Msg('Questions', 'Questions')),
+    ],
+  ];
+  return '<nav class="wrap plans-jump" aria-label="${esc(const Msg('On this page', 'Sur cette page').of(l))}">'
+      '${items.map((x) => '<a href="${x.$1}">${esc(x.$2.of(l))}</a>').join()}'
+      '</nav>';
+} // [FR self-authored]
 
 String _hiddenPricing(Lang l, Product p) =>
     '${_pricingHero(l, p)}<div class="wrap"><p>${esc(const Msg('Its plans aren’t listed yet.', 'Ses forfaits ne sont pas encore présentés.').of(l))}</p></div>';
@@ -467,14 +484,16 @@ Page productPricingPage(Ladder ladder) {
         : [
             _pricingHero(l, p),
             _pricingNotice(l, p),
+            _pricingJumpNav(l, p),
             _wrapBand(
               '${planCards(l, ladder.plans)}${ladder.extras.map((m) => '<p class="fine">${moneyText(m, l)}</p>').join()}',
             ),
-            section(l, _differenceHeading, _differences(l, ladder)),
+            section(l, _differenceHeading, _differences(l, ladder), id: 'differences'),
             section(
               l,
               const Msg('What each plan includes', 'Ce que comprend chaque forfait'),
               comparisonLegend(l) + comparisonTable(l, ladder, _comparisonFor(p.id)),
+              id: 'comparison',
             ),
           ].join('\n'),
   );
@@ -501,6 +520,7 @@ final pricingPage = Page(
       : [
           _pricingHero(l, hr),
           _pricingNotice(l, hr),
+          _pricingJumpNav(l, hr),
           '<div class="wrap"><p class="fine">${esc(const Msg('No contracts and no setup fees. If you cancel, you keep your plan until the end of what you’ve paid for.', 'Pas de contrat et pas de frais d’installation. Si vous annulez, vous gardez le forfait jusqu’à la fin de la période payée.').of(l))}</p></div>',
           // No plan card has a button while every plan is an early preview
           // (the founder, 2026-11-26); the notice above says so once, and each
@@ -525,10 +545,9 @@ final pricingPage = Page(
           '<div class="wrap">${'<ul class="chips">${const [
             Msg('No setup fees', 'Aucuns frais d’installation'),
             Msg('Cancel anytime', 'Annulation en tout temps'),
-            Msg('Yearly: two months free', 'Annuel : deux mois gratuits'), // [FR self-authored]
             Msg('Built in Ottawa', 'Conçu à Ottawa'), // [FR self-authored]
           ].map((m) => '<li class="chip">${esc(m.of(l))}</li>').join()}</ul>'}</div>',
-          section(l, _differenceHeading, _differences(l, hrLadder)),
+          section(l, _differenceHeading, _differences(l, hrLadder), id: 'differences'),
           section(
             l,
             const Msg(
@@ -541,6 +560,7 @@ final pricingPage = Page(
               'Sur un forfait payant, vos questions de soutien vont directement aux personnes qui '
                   'conçoivent Dutiva.',
             ),
+            id: 'comparison',
           ),
           section(
             l,
@@ -555,8 +575,14 @@ final pricingPage = Page(
                   'et Scale et Partner les ont tous.',
             ), // [FR self-authored]
             tint: true,
+            id: 'templates',
           ),
-          section(l, const Msg('Common questions', 'Questions fréquentes'), _faqCards(l, _hrFaq)),
+          section(
+            l,
+            const Msg('Common questions', 'Questions fréquentes'),
+            _faqCards(l, _hrFaq),
+            id: 'faq',
+          ),
           _wrapBand(
             '<h2>${esc(const Msg('Still deciding?', 'Vous hésitez encore ?').of(l))}</h2>\n'
             '<p class="intro">${esc(const Msg('If something here doesn’t fit how you work, tell us. These plans aren’t final, and we’d rather hear it now.', 'Si quelque chose ici ne convient pas à votre façon de travailler, dites-le-nous. Ces forfaits ne sont pas définitifs, et nous préférons le savoir maintenant.').of(l))}</p>\n' // [FR self-authored]
@@ -749,16 +775,17 @@ final plansPage = Page(
         lead: const [
           Msg(
             'Paid plans are for when you need more: more people, more storage or more assistant '
-                'replies. Prices are in Canadian dollars, before tax, and paying for a year gets '
-                'you two months free.',
+                'replies.',
             'Les forfaits payants servent quand il vous en faut plus : plus de personnes, plus de '
-                'stockage ou plus de réponses de l’assistant. Les prix sont en dollars canadiens, '
-                'avant taxes, et payer à l’année vous donne deux mois gratuits.',
+                'stockage ou plus de réponses de l’assistant.',
           ),
         ],
       ),
       // Said once for every app's plans below (the 2026-11-30 audit).
       '<div class="wrap">${notice(l, previewNote)}</div>',
+      // The money facts, said once here instead of in the lead and on every
+      // card (the founder, 2026-12-24).
+      '<div class="wrap"><p class="fine">${esc(const Msg('Prices are in Canadian dollars, before tax, and paying for a year gets you two months free.', 'Les prix sont en dollars canadiens, avant taxes, et payer à l’année vous donne deux mois gratuits.').of(l))}</p></div>',
       // And the apps' stage said once for every product below, in place of
       // a chip on each group (the founder, 2026-12-23).
       if (stageLine(ladders.map((x) => x.product)) case final line?)
@@ -766,6 +793,11 @@ final plansPage = Page(
       '<nav class="wrap plans-jump" aria-label="${esc(const Msg('Find a product’s plans', 'Trouver les forfaits d’un produit').of(l))}">'
           '${ladders.map((x) => '<a href="#plan-${x.product.id}">${esc(navLabel(x.product).of(l))}</a>').join()}'
           '</nav>',
+      // A signpost to what the long scroll would otherwise hide until its
+      // end (the founder, 2026-12-24).
+      if (shown.isNotEmpty)
+        '<div class="wrap"><p class="fine">${esc(const Msg('Using more than one app?', 'Vous utilisez plus d’une application ?').of(l))} '
+            '<a href="#bundles">${esc(const Msg('Bundles cost less', 'Les forfaits groupés coûtent moins cher').of(l))}</a>.</p></div>', // [FR self-authored]
       section(
         l,
         const Msg(
@@ -800,6 +832,7 @@ final plansPage = Page(
                 'chacune à part.',
           ),
           tint: true,
+          id: 'bundles',
         ), // [FR self-authored]
     ].join('\n');
   },
