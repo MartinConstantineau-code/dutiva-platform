@@ -475,10 +475,9 @@ impl Kind {
     }
 
     /// What the sync reads of the server's rows, past the organization: the
-    /// pending review queue, the latest few runs, everything else whole.
+    /// latest few runs; every other kind is whole or has its own complete scan.
     fn read_filter(self) -> &'static str {
         match self {
-            Self::Suggestion => "&status=eq.pending&order=created_at.desc&limit=200",
             Self::DeskRun => "&order=created_at.desc&limit=10",
             _ => "",
         }
@@ -2727,6 +2726,58 @@ impl PressCoreRef<'_> {
         Ok(pushed)
     }
 
+    /// Reads the whole pending review queue in backward composite
+    /// `created_at`/`id` keyset pages. Only an empty page proves completion;
+    /// malformed or repeated server evidence fails closed rather than
+    /// silently dropping pending suggestions during the replacing sync.
+    fn press_suggestion_rows(&self, session: &mut Session, org_id: &Uuid) -> Result<Vec<Value>> {
+        let mut rows = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut cursor: Option<(String, String)> = None;
+        loop {
+            let mut path = format!(
+                "/rest/v1/press_suggestions?select=*&org_id=eq.{org_id}&status=eq.pending&order=created_at.desc,id.desc&limit=200"
+            );
+            if let Some((created_at, id)) = cursor.as_ref() {
+                if !crate::supabase::valid_backward_key(created_at, id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                crate::supabase::push_backward_key_filter_on(
+                    &mut path,
+                    "created_at",
+                    created_at,
+                    id,
+                );
+            }
+            let answer = self.press_call(session, |t| self.remote.get_rows(t, &path))?;
+            let Some(page) = answer.as_array() else {
+                return Err(CoreError::Server("bad_response".into()));
+            };
+            if page.is_empty() {
+                break;
+            }
+            for row in page {
+                let Some(id) = row.get("id").and_then(Value::as_str) else {
+                    return Err(CoreError::Server("bad_response".into()));
+                };
+                let Some(created_at) = row.get("created_at").and_then(Value::as_str) else {
+                    return Err(CoreError::Server("bad_response".into()));
+                };
+                if !crate::supabase::valid_backward_key(created_at, id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                if !seen.insert(id.to_owned())
+                    || !crate::supabase::backward_key_is_before(cursor.as_ref(), created_at, id)
+                {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                cursor = Some((created_at.to_owned(), id.to_owned()));
+                rows.push(row.clone());
+            }
+        }
+        Ok(rows)
+    }
+
     /// Sends what is queued for the active organization, then reads its
     /// desk again. A refusal stays on its row with the server's code.
     pub(crate) fn sync_press(&self, session: &mut Session) -> Result<u32> {
@@ -2744,7 +2795,9 @@ impl PressCoreRef<'_> {
         let pushed = self.push_press_rows(session, &org, &user)?;
         let org_id = Uuid::parse_str(&org).map_err(|_| invalid("bad_organization"))?;
         for kind in Kind::ALL {
-            let rows = if kind.read_filter().is_empty() {
+            let rows = if matches!(kind, Kind::Suggestion) {
+                self.press_suggestion_rows(session, &org_id)?
+            } else if kind.read_filter().is_empty() {
                 // PostgREST caps one answer; a desk's mentions or list members
                 // can be far past it. Read every page in id order, keyset
                 // rather than offset so a row written during the read cannot
@@ -2764,7 +2817,9 @@ impl PressCoreRef<'_> {
                         keyset
                     );
                     let page = self.press_call(session, |t| self.remote.get_rows(t, &path))?;
-                    let page = page.as_array().cloned().unwrap_or_default();
+                    let Some(page) = page.as_array() else {
+                        return Err(CoreError::Server("bad_response".into()));
+                    };
                     if page.is_empty() {
                         break;
                     }
@@ -2781,7 +2836,7 @@ impl PressCoreRef<'_> {
                             return Err(CoreError::Server("bad_pagination".into()));
                         }
                         next = Some(id.to_owned());
-                        rows.push(row);
+                        rows.push(row.clone());
                     }
                     after = next.ok_or_else(|| CoreError::Server("bad_response".into()))?;
                 }
@@ -2793,7 +2848,9 @@ impl PressCoreRef<'_> {
                     kind.read_filter()
                 );
                 let rows = self.press_call(session, |t| self.remote.get_rows(t, &path))?;
-                rows.as_array().cloned().unwrap_or_default()
+                rows.as_array()
+                    .cloned()
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))?
             };
             self.db().press_apply(kind, &org, &rows)?;
         }
@@ -2810,6 +2867,25 @@ mod tests {
     use std::sync::{Arc, Mutex};
 
     const USER: &str = "6f1c1f9e-3b55-4d8a-9a52-0c7d1f0d4a11";
+
+    fn percent_decoded(input: &str) -> String {
+        let bytes = input.as_bytes();
+        let mut out = Vec::with_capacity(bytes.len());
+        let mut index = 0;
+        while index < bytes.len() {
+            if bytes[index] == b'%' && index + 2 < bytes.len() {
+                let hex = std::str::from_utf8(&bytes[index + 1..index + 3]).unwrap_or_default();
+                if let Ok(value) = u8::from_str_radix(hex, 16) {
+                    out.push(value);
+                    index += 3;
+                    continue;
+                }
+            }
+            out.push(bytes[index]);
+            index += 1;
+        }
+        String::from_utf8_lossy(&out).into_owned()
+    }
 
     /// Press's project, as far as the door and the sync reach it.
     #[derive(Default)]
@@ -2830,6 +2906,8 @@ mod tests {
         patches: Vec<(String, Value)>,
         /// Every table read path.
         reads: Vec<String>,
+        /// Collection reads malformed into an object instead of an array, by table.
+        object_reads: std::collections::BTreeSet<String>,
         /// Refuse account deletion once with this code.
         delete_account_refusal: Option<String>,
         /// Closing state and purge day, by organization.
@@ -2842,6 +2920,60 @@ mod tests {
 
     #[derive(Clone, Default)]
     struct Fake(Arc<Mutex<Server>>);
+
+    fn fake_suggestion_page(s: &Server, path: &str) -> Value {
+        let decoded = percent_decoded(path);
+        let org = decoded
+            .split("org_id=eq.")
+            .nth(1)
+            .unwrap()
+            .split('&')
+            .next()
+            .unwrap();
+        let limit = decoded
+            .split('&')
+            .find_map(|part| part.strip_prefix("limit="))
+            .and_then(|n| n.parse::<usize>().ok())
+            .unwrap_or(usize::MAX);
+        let mut rows: Vec<Value> =
+            s.tables
+                .get("press_suggestions")
+                .map_or_else(Vec::new, |rows| {
+                    rows.values()
+                        .filter(|row| {
+                            row["org_id"] == json!(org) && row["status"] == json!("pending")
+                        })
+                        .cloned()
+                        .collect()
+                });
+        rows.sort_by(|a, b| {
+            let key = |row: &Value| {
+                (
+                    row["created_at"].as_str().unwrap_or_default().to_owned(),
+                    row["id"].as_str().unwrap_or_default().to_owned(),
+                )
+            };
+            key(b).cmp(&key(a))
+        });
+        let time_mark = "created_at.lt.\"";
+        if let Some(mark) = decoded.find(time_mark) {
+            let rest = &decoded[mark + time_mark.len()..];
+            let created = rest.split('"').next().unwrap_or_default().to_owned();
+            let id_mark = decoded
+                .find("id.lt.\"")
+                .unwrap_or_else(|| panic!("missing backward suggestion id cursor: {decoded}"));
+            let rest = &decoded[id_mark + "id.lt.\"".len()..];
+            let id = rest.split('"').next().unwrap_or_default().to_owned();
+            rows.retain(|row| {
+                (
+                    row["created_at"].as_str().unwrap_or_default().to_owned(),
+                    row["id"].as_str().unwrap_or_default().to_owned(),
+                ) < (created.clone(), id.clone())
+            });
+        }
+        rows.truncate(limit.min(500));
+        Value::Array(rows)
+    }
 
     impl Remote for Fake {
         fn domain(&self) -> &'static str {
@@ -3139,6 +3271,12 @@ mod tests {
                 .next()
                 .unwrap();
             s.reads.push(path.to_owned());
+            if s.object_reads.contains(table) {
+                return Ok(json!({}));
+            }
+            if table == "press_suggestions" && path.contains("status=eq.pending") {
+                return Ok(fake_suggestion_page(&s, path));
+            }
             let org = path
                 .split("org_id=eq.")
                 .nth(1)
@@ -4630,6 +4768,157 @@ mod tests {
         assert_eq!(error_code, "bad_pagination");
     }
 
+    #[test]
+    fn a_limited_pending_suggestion_review_still_lists_every_pending_suggestion() {
+        let fake = Fake::default();
+        let (core, org) = desk(&fake);
+        let oldest = "00000000-0000-4000-8000-000000000001";
+        {
+            let mut server = fake.0.lock().unwrap();
+            let rows = server.tables.entry("press_suggestions".into()).or_default();
+            for index in 0usize..=200 {
+                let id = format!("00000000-0000-4000-8000-{:012x}", index + 1);
+                let created = format!("2026-12-19T00:{:02}:{:02}Z", index / 60, index % 60);
+                rows.insert(
+                    format!("fixture-{index}"),
+                    json!({"id": id, "org_id": org, "kind": "memory", "title_en": format!("Suggestion {index}"),
+                           "title_fr": format!("Suggestion {index}"), "payload": {}, "source": "model",
+                           "status": "pending", "created_at": created}),
+                );
+            }
+        }
+
+        core.sync().unwrap();
+        let suggestions = core.press().press_suggestions().unwrap();
+
+        assert_eq!(suggestions.len(), 201);
+        assert!(suggestions.iter().any(|suggestion| suggestion.id == oldest));
+        assert!(
+            fake.0
+                .lock()
+                .unwrap()
+                .reads
+                .iter()
+                .any(|path| path.starts_with("/rest/v1/press_suggestions?")
+                    && path.contains(&format!("id.lt.%22{oldest}%22"))),
+            "the terminal empty-page read after the oldest cursor is required"
+        );
+    }
+
+    #[test]
+    fn malformed_press_suggestion_paging_evidence_fails_closed() {
+        let fake = Fake::default();
+        let (core, org) = desk(&fake);
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("press_suggestions".into())
+            .or_default()
+            .insert(
+                "bad".into(),
+                json!({"id": "00000000-0000-4000-8000-0000000000aa", "org_id": org,
+                       "kind": "memory", "title_en": "Bad", "title_fr": "Bad", "payload": {},
+                       "source": "model", "status": "pending", "created_at": "not-a-time"}),
+            );
+
+        let Err(CoreError::Server(failure)) = core.sync() else {
+            panic!("malformed suggestion paging evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+    }
+
+    #[test]
+    fn duplicated_press_suggestion_paging_evidence_fails_closed() {
+        let fake = Fake::default();
+        let (core, org) = desk(&fake);
+        let duplicated = "00000000-0000-4000-8000-0000000000d1";
+        {
+            let mut server = fake.0.lock().unwrap();
+            let rows = server.tables.entry("press_suggestions".into()).or_default();
+            for key in ["a", "b"] {
+                rows.insert(
+                    key.into(),
+                    json!({"id": duplicated, "org_id": org, "kind": "memory",
+                           "title_en": "Duplicate", "title_fr": "Duplicate", "payload": {},
+                           "source": "model", "status": "pending",
+                           "created_at": "2026-12-19T00:00:00Z"}),
+                );
+            }
+        }
+
+        let Err(CoreError::Server(failure)) = core.sync() else {
+            panic!("duplicated suggestion paging evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_pagination");
+    }
+
+    #[test]
+    fn a_malformed_press_collection_shape_fails_closed_without_replacing_local_rows() {
+        let fake = Fake::default();
+        let (core, org) = desk(&fake);
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("press_mentions".into())
+            .or_default()
+            .insert(
+                "m".into(),
+                json!({"id": "00000000-0000-4000-8000-000000000101", "org_id": org,
+                       "url": "https://example.ca/story", "title": "Story", "outlet": "Example",
+                       "published_at": "2026-12-19T00:00:00Z", "created_at": "2026-12-19T00:00:00Z"}),
+            );
+        core.sync().unwrap();
+        assert_eq!(core.press().press_mentions().unwrap().len(), 1);
+        fake.0
+            .lock()
+            .unwrap()
+            .object_reads
+            .insert("press_mentions".into());
+
+        let Err(CoreError::Server(failure)) = core.sync() else {
+            panic!("malformed collection shape did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+        assert_eq!(core.press().press_mentions().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_malformed_filtered_press_collection_shape_fails_closed_without_replacing_local_rows() {
+        let fake = Fake::default();
+        let (core, org) = desk(&fake);
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("press_desk_runs".into())
+            .or_default()
+            .insert(
+                "run".into(),
+                json!({"id": "00000000-0000-4000-8000-000000000102", "org_id": org,
+                       "kind": "feeds", "status": "ok", "feeds_polled": 1, "items_added": 0,
+                       "prompts_checked": 0, "created_at": "2026-12-19T00:00:00Z"}),
+            );
+        core.sync().unwrap();
+        assert_eq!(core.press().press_desk_runs().unwrap().len(), 1);
+        fake.0
+            .lock()
+            .unwrap()
+            .object_reads
+            .insert("press_desk_runs".into());
+
+        let Err(CoreError::Server(failure)) = core.sync() else {
+            panic!("malformed filtered collection shape did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+        assert_eq!(core.press().press_desk_runs().unwrap().len(), 1);
+    }
+
     fn desk(fake: &Fake) -> (Core, String) {
         let core = core(fake);
         core.press().press_create_organization("Maple").unwrap();
@@ -5177,7 +5466,8 @@ mod tests {
             .insert(
                 sid.clone(),
                 json!({"id": sid, "org_id": org, "kind": "brief", "title_en": "Prep",
-                       "title_fr": "Préparer", "payload": {}, "source": "model", "status": "pending"}),
+                       "title_fr": "Préparer", "payload": {}, "source": "model", "status": "pending",
+                       "created_at": "2026-11-23T10:00:00Z"}),
             );
         core.sync().unwrap();
         assert_eq!(core.press().press_suggestions().unwrap().len(), 1);
@@ -5746,7 +6036,8 @@ mod tests {
         fake.0.lock().unwrap().tables.entry("press_suggestions".into()).or_default().insert(
             sid.clone(),
             json!({"id": sid, "org_id": org, "kind": "memory", "title_en": "Remember the embargo",
-                   "title_fr": "Retenir l’embargo", "payload": {}, "source": "model", "status": "pending"}),
+                   "title_fr": "Retenir l’embargo", "payload": {}, "source": "model", "status": "pending",
+                   "created_at": "2026-11-23T10:00:00Z"}),
         );
         core.sync().unwrap();
         core.agent_set_level("prepare").unwrap();

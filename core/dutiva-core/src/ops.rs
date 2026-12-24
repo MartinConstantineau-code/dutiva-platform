@@ -3569,7 +3569,9 @@ impl OpsCoreRef<'_> {
                 let _ = write!(path, "&id=gt.{after}");
             }
             let rows = self.ops_call(session, |t| self.remote.get_rows(t, &path))?;
-            let rows = rows.as_array().cloned().unwrap_or_default();
+            let Some(rows) = rows.as_array() else {
+                return Err(CoreError::Server("bad_response".into()));
+            };
             if rows.is_empty() {
                 return Ok(out);
             }
@@ -3586,7 +3588,7 @@ impl OpsCoreRef<'_> {
                     return Err(CoreError::Server("bad_pagination".into()));
                 }
                 next = Some(id.to_owned());
-                out.push(row);
+                out.push(row.clone());
             }
             after = next.ok_or_else(|| CoreError::Server("bad_response".into()))?;
         }
@@ -4038,6 +4040,8 @@ pub(crate) mod testkit {
         pub log: Vec<String>,
         /// Exact collection read paths, for paging evidence.
         pub read_paths: Vec<String>,
+        /// Collection reads malformed into an object instead of an array, by table.
+        pub object_reads: std::collections::BTreeSet<String>,
         /// Every patch's fields, by table.
         pub patches: Vec<(String, Value)>,
         /// Every inserted or upserted row as the core sent it, by table.
@@ -5153,6 +5157,9 @@ pub(crate) mod testkit {
             let table = table_of(path);
             s.log.push(format!("get {table}"));
             s.read_paths.push(path.to_owned());
+            if s.object_reads.contains(&table) {
+                return Ok(json!({}));
+            }
             if table == "organizations" {
                 let ids = path
                     .split("id=in.(")
@@ -7389,6 +7396,40 @@ mod tests {
             panic!("duplicated paging key did not fail closed")
         };
         assert_eq!(failure, "bad_pagination");
+    }
+
+    #[test]
+    fn a_malformed_ops_collection_shape_fails_closed_without_replacing_local_rows() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let me = core.ops().ops_my_member_id().unwrap().unwrap();
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("notifications".into())
+            .or_default()
+            .insert(
+                "n".into(),
+                json!({"id": "00000000-0000-4000-8000-000000000103", "organization_id": org,
+                   "member_id": me, "kind": "task_due", "title_en": "A task is due",
+                   "title_fr": "Une tâche est due", "body_en": "", "body_fr": "",
+                   "route_link": "/work", "read_at": null, "created_at": "2026-11-23T09:00:00Z"}),
+            );
+        core.sync().unwrap();
+        assert_eq!(core.ops().ops_notifications().unwrap().len(), 1);
+        fake.0
+            .lock()
+            .unwrap()
+            .object_reads
+            .insert("notifications".into());
+
+        let Err(CoreError::Server(failure)) = core.sync() else {
+            panic!("malformed collection shape did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+        assert_eq!(core.ops().ops_notifications().unwrap().len(), 1);
     }
 
     #[test]

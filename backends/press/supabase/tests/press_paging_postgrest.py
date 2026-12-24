@@ -38,6 +38,8 @@ CAP = 500
 TARGET = "00000000-0000-4000-8000-000000001000"
 INVITATION_ROWS = 501
 INVITATION_TARGET = f"00000000-0000-4000-8000-{500:012x}"
+SUGGESTION_ROWS = 201
+SUGGESTION_TARGET = "00000000-0000-4000-8000-000000000001"
 
 
 def free_port() -> int:
@@ -280,6 +282,22 @@ def insert_mentions(pg_port: int):
             + ",".join(invitations[start:start + 100]),
         )
 
+    suggestions = []
+    for index in range(SUGGESTION_ROWS):
+        row_id = f"00000000-0000-4000-8000-{index + 1:012x}"
+        created = f"2026-12-19T00:{index // 60:02}:{index % 60:02}+00"
+        suggestions.append(
+            f"('{row_id}', '{ORG_ID}', 'memory', 'Suggestion {index}', 'Suggestion {index}', "
+            f"'{{}}'::jsonb, 'model', 'pending', null, '{created}')"
+        )
+    for start in range(0, len(suggestions), 100):
+        psql(
+            pg_port,
+            "-c",
+            "insert into public.press_suggestions (id, org_id, kind, title_en, title_fr, payload, source, status, dedupe_key, created_at) values "
+            + ",".join(suggestions[start:start + 100]),
+        )
+
 
 def main():
     if not shutil.which("docker"):
@@ -366,6 +384,22 @@ def main():
             print(f"press direct capped invitations: {json.dumps(direct_invitations, sort_keys=True)}")
             if status != 200 or direct_invitations["rows"] != CAP or direct_invitations["target_present"]:
                 raise RuntimeError(f"direct capped invitation boundary did not hold: {direct_invitations!r}")
+            status, suggestion_rows = request(
+                rest_port,
+                token,
+                "GET",
+                f"press_suggestions?select=*&org_id=eq.{ORG_ID}&status=eq.pending&order=created_at.desc,id.desc&limit=200",
+            )
+            direct_suggestions = {
+                "status": status,
+                "rows": len(suggestion_rows) if isinstance(suggestion_rows, list) else None,
+                "target_present": isinstance(suggestion_rows, list) and any(
+                    row.get("id") == SUGGESTION_TARGET for row in suggestion_rows
+                ),
+            }
+            print(f"press direct limited suggestions: {json.dumps(direct_suggestions, sort_keys=True)}")
+            if status != 200 or direct_suggestions["rows"] != 200 or direct_suggestions["target_present"]:
+                raise RuntimeError(f"direct limited suggestion boundary did not hold: {direct_suggestions!r}")
 
             gateway_port = free_port()
             CoreGateway.postgrest_port = rest_port
@@ -380,6 +414,7 @@ def main():
                         "--features", "press", "--",
                         Path(core_dir) / "press.db", f"http://127.0.0.1:{gateway_port}", EMAIL, TARGET,
                         INVITATION_TARGET,
+                        SUGGESTION_TARGET,
                     ])
                 lines = [line for line in probe.stdout.splitlines() if line.strip()]
                 result = json.loads(lines[-1])
@@ -389,6 +424,8 @@ def main():
                     "target_present": True,
                     "invitation_rows": INVITATION_ROWS,
                     "invitation_target_present": True,
+                    "suggestion_rows": SUGGESTION_ROWS,
+                    "suggestion_target_present": True,
                 }
                 if result != expected:
                     raise RuntimeError(f"press paging boundary failure: {result!r} != {expected!r}")

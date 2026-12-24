@@ -2324,7 +2324,7 @@ class CiStaticContractsTest(unittest.TestCase):
             self.assertIn(needle, harness)
         self.assertIn('clean python3 backends/press/supabase/tests/press_paging_postgrest.py', backend)
         self.assertIn('empty page ends the read, and malformed or duplicated key evidence fails', core_doc)
-        self.assertIn('only an empty page ends the read, and malformed or duplicated key evidence', sync_doc)
+        self.assertIn('only an empty page ends the read. The response itself must be an array', sync_doc)
         for needle in (
             '500-row server cap',
             'terminal empty-page read',
@@ -3051,6 +3051,42 @@ class CiStaticContractsTest(unittest.TestCase):
             self.assertIn(needle, validation)
         self.assertIn('backward composite published-at/id keyset pages', wiki)
 
+    def test_press_pending_suggestions_page_completely_by_keyset(self):
+        press = (ROOT / 'core' / 'dutiva-core' / 'src' / 'press.rs').read_text()
+        supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'press_paging_probe.rs').read_text()
+        harness = (ROOT / 'backends' / 'press' / 'supabase' / 'tests' / 'press_paging_postgrest.py').read_text()
+        validation = (ROOT / 'docs' / 'validation' / '0237-press-suggestion-keyset-paging.md').read_text()
+        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+
+        for needle in (
+            'fn press_suggestion_rows(&self, session: &mut Session, org_id: &Uuid)',
+            'order=created_at.desc,id.desc&limit=200',
+            'push_backward_key_filter_on(',
+            'a_limited_pending_suggestion_review_still_lists_every_pending_suggestion',
+            'malformed_press_suggestion_paging_evidence_fails_closed',
+            'duplicated_press_suggestion_paging_evidence_fails_closed',
+        ):
+            self.assertIn(needle, press)
+        self.assertIn('feature = "press_workspace"', supabase)
+        for needle in ('suggestion_rows', 'suggestion_target_present', 'press_suggestions()?'):
+            self.assertIn(needle, probe)
+        for needle in (
+            'SUGGESTION_ROWS = 201',
+            'press direct limited suggestions',
+            '"suggestion_rows": SUGGESTION_ROWS',
+        ):
+            self.assertIn(needle, harness)
+        for needle in (
+            'Press pending-suggestion keyset paging',
+            'not snapshot isolation',
+            'synthetic and disposable',
+        ):
+            self.assertIn(needle, validation)
+        self.assertIn('backward composite created-at/id keyset pages', core_doc)
+        self.assertIn('`created_at`/`id` keyset pages', sync_doc)
+
     def test_ops_and_sentinel_memberships_carry_agent_ceilings(self):
         ops = (ROOT / 'core' / 'dutiva-core' / 'src' / 'ops.rs').read_text()
         ops_work = (ROOT / 'core' / 'dutiva-core' / 'src' / 'ops_work.rs').read_text()
@@ -3258,6 +3294,33 @@ class CiStaticContractsTest(unittest.TestCase):
             'uniform quoted single encoding',
             'sync: complete',
             'single-encoded comma',
+        ):
+            self.assertIn(needle, validation)
+
+
+    def test_replacement_collection_shape_fails_closed(self):
+        press = (ROOT / 'core' / 'dutiva-core' / 'src' / 'press.rs').read_text()
+        ops = (ROOT / 'core' / 'dutiva-core' / 'src' / 'ops.rs').read_text()
+        careers = (ROOT / 'core' / 'dutiva-core' / 'src' / 'careers.rs').read_text()
+        hr = (ROOT / 'core' / 'dutiva-core' / 'src' / 'hr_work.rs').read_text()
+        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+        validation = (ROOT / 'docs' / 'validation' / '0238-malformed-collection-shape-fail-closed.md').read_text()
+
+        self.assertIn('let Some(page) = page.as_array() else {', press)
+        self.assertIn('ok_or_else(|| CoreError::Server("bad_response".into()))?', press)
+        self.assertIn('let Some(rows) = rows.as_array() else {', ops)
+        self.assertIn('rows.as_array()\n            .cloned()\n            .ok_or_else', careers)
+        self.assertIn('let Some(page) = page.as_array() else {', hr)
+        for needle in (
+            'The response itself must be an array',
+            'malformed collection shape',
+            'closed as `bad_response`',
+        ):
+            self.assertIn(needle, sync_doc)
+        for needle in (
+            '5/5 regressions pass',
+            'intermediary-corrupted response evidence',
+            'as_array().cloned().unwrap_or_default()',
         ):
             self.assertIn(needle, validation)
 

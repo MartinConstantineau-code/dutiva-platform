@@ -128,7 +128,11 @@ Canonical full-gates evidence:
 `d5ce8c559279ed01bf2ae6bdae3307eb918224e76bc70f9f9f54152f62a8ca74`, rc0,
 ending `== all gates passed`.
 
-Controlled pipeline and issue evidence: pending final recording.
+Controlled pipeline evidence: pipeline `3243683694` succeeded with 39/39
+successful executable jobs; manual `voice-tuning` and `voice-local` were not
+run. The initial shared-runner attempt failed through runner quota before the
+controlled ephemeral-runner retry; the runner was paused/inactive afterward.
+Issue evidence is issue #3 note `4568291325`.
 
 ## Boundary
 

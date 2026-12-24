@@ -1247,7 +1247,9 @@ impl CareersCoreRef<'_> {
             }
             other => other,
         }?;
-        Ok(rows.as_array().cloned().unwrap_or_default())
+        rows.as_array()
+            .cloned()
+            .ok_or_else(|| CoreError::Server("bad_response".into()))
     }
 
     /// Reads every row of an id-ordered query. Only an empty keyset page proves
@@ -1540,6 +1542,8 @@ mod tests {
     struct Server {
         tables: BTreeMap<String, BTreeMap<String, Value>>,
         reads: Vec<String>,
+        /// Collection reads malformed into an object instead of an array, by table.
+        object_reads: std::collections::BTreeSet<String>,
         refuse_insert: Option<String>,
         /// Every function call, by name, with its body.
         calls: Vec<(String, Value)>,
@@ -1640,6 +1644,9 @@ mod tests {
                 .next()
                 .unwrap()
                 .to_owned();
+            if s.object_reads.contains(&table) {
+                return Ok(json!({}));
+            }
             let rows = s.tables.get(&table).cloned().unwrap_or_default();
             let limit = param(path, "limit")
                 .and_then(|n| n.parse::<usize>().ok())
@@ -1995,6 +2002,45 @@ mod tests {
         let core = core(&fake);
         let out: Value = serde_json::from_str(&core.careers().careers_export().unwrap()).unwrap();
         assert_eq!(out["applications"].as_array().unwrap().len(), 501);
+    }
+
+    #[test]
+    fn a_malformed_careers_collection_shape_fails_closed_without_replacing_local_rows() {
+        let fake = Fake::default();
+        seed_postings(&fake);
+        let core = core(&fake);
+        core.sync().unwrap();
+        core.careers().careers_save_profile(me()).unwrap();
+        let application = core
+            .careers()
+            .careers_apply("p1", None, "", "2026-11-23")
+            .unwrap();
+        core.sync().unwrap();
+        assert!(
+            core.careers()
+                .careers_applications()
+                .unwrap()
+                .iter()
+                .any(|row| row.id == application)
+        );
+        fake.0
+            .lock()
+            .unwrap()
+            .object_reads
+            .insert("candidate_applications".into());
+
+        let Err(CoreError::Server(failure)) = core.sync() else {
+            panic!("malformed collection shape did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+        assert!(
+            core.careers()
+                .careers_applications()
+                .unwrap()
+                .iter()
+                .any(|row| row.id == application)
+        );
     }
 
     #[test]

@@ -316,11 +316,12 @@ Careers' public postings, candidate-owned applications and export collections
 are replacement-cache reads in ascending id keyset pages. HR organization
 collections use the same ascending id keyset rule. PostgREST may cap one
 response below the requested page size, so a short page is not completion:
-only an explicit empty page ends the read. Every row key must be present and
-well formed (UUID-shaped in HR), and duplicated cursor evidence fails closed
-as `bad_pagination` rather than silently replacing local history with partial
-server state. Local ordering remains a presentation concern because every row
-is read before the cache is replaced.
+only an explicit empty page ends the read. The response itself must be an
+array; a malformed object or scalar fails closed as `bad_response`. Every row
+key must be present and well formed (UUID-shaped in HR), and duplicated cursor
+evidence fails closed as `bad_pagination` rather than silently replacing local
+history with partial server state. Local ordering remains a presentation
+concern because every row is read before the cache is replaced.
 
 ## HR employer application-status writes
 
@@ -517,19 +518,28 @@ server-authoritative admission rather than silent whole-row overwrite:
 
 Ordinary uncapped desk collections are read in keyset pages ordered by id
 because PostgREST can cap one response below the client's requested page size;
-only an empty page ends the read, and malformed or duplicated key evidence
-fails closed rather than replacing the desk with partial history. Live
-disposable PostgREST evidence covers exact replay, revision advance,
-`sync_conflict`, preservation of the newer server row, and complete reads past
-a lower server row cap.
+only an empty page ends the read. The response itself must be an array, and
+malformed collection shape or malformed/duplicated key evidence fails closed
+rather than replacing the desk with partial history. Live disposable PostgREST
+evidence covers exact replay, revision advance, `sync_conflict`, preservation
+of the newer server row, and complete reads past a lower server row cap.
+
+The server-written pending review queue is filtered and newest-first rather
+than an ordinary ascending-id collection. It is read in backward composite
+`created_at`/`id` keyset pages until an empty page proves completion; malformed
+shape or malformed/duplicated key evidence fails closed before partial pages
+can replace the local review queue. The sweep's explicitly latest-few desk
+runs remain deliberately bounded, but even those filtered collection responses
+must be arrays and otherwise fail closed.
 
 ## Ops capped collection reads
 
 Ops organization collections are replacement-cache reads in ascending id
 keyset pages. PostgREST may cap one response below the requested page size, so
-only an explicit empty page proves completion. UUID keys are validated for
-every page, and malformed or duplicated cursor evidence fails closed rather
-than silently truncating the organization's local copy.
+only an explicit empty page proves completion. The response itself must be an
+array; malformed collection shape fails closed as `bad_response`. UUID keys
+are validated for every page, and malformed or duplicated cursor evidence
+fails closed rather than silently truncating the organization's local copy.
 
 ## Cancelling a pending entry
 

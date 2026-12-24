@@ -2104,7 +2104,9 @@ impl HrCoreRef<'_> {
                     }
                     other => other,
                 }?;
-                let page = page.as_array().cloned().unwrap_or_default();
+                let Some(page) = page.as_array() else {
+                    return Err(CoreError::Server("bad_response".into()));
+                };
                 if paged && page.is_empty() {
                     break;
                 }
@@ -2121,7 +2123,7 @@ impl HrCoreRef<'_> {
                         return Err(CoreError::Server("bad_pagination".into()));
                     }
                     next = Some(id.to_owned());
-                    rows.push(row);
+                    rows.push(row.clone());
                 }
                 if !paged {
                     break;
@@ -2169,6 +2171,8 @@ mod tests {
         invites: u32,
         /// Every path a sync read.
         reads: Vec<String>,
+        /// Collection reads malformed into an object instead of an array, by table.
+        object_reads: std::collections::BTreeSet<String>,
         /// Files stored, by path, with their sizes.
         uploads: BTreeMap<String, usize>,
         /// Export claims made, and whether the next is refused.
@@ -2744,6 +2748,9 @@ mod tests {
                 .split('?')
                 .next()
                 .unwrap_or_default();
+            if s.object_reads.contains(table) {
+                return Ok(json!({}));
+            }
             if table == "organizations" {
                 let id = path
                     .split("id=eq.")
@@ -3485,6 +3492,39 @@ mod tests {
             "the terminal empty-page read is required: {reads:?}"
         );
         assert!(reads.iter().all(|p| !p.contains("offset=")), "{reads:?}");
+    }
+
+    #[test]
+    fn a_malformed_hr_collection_shape_fails_closed_without_replacing_local_rows() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        let org = fake.0.lock().unwrap().orgs[0].0.clone();
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("employees".into())
+            .or_default()
+            .insert(
+                "employee".into(),
+                json!({"id": "eeeeeeee-0000-4000-8000-000000000104", "organization_id": org,
+                       "name": "Ada", "jurisdiction": "Ontario", "status": "active"}),
+            );
+        core.sync().unwrap();
+        assert_eq!(core.hr().hr_people().unwrap().len(), 1);
+        fake.0
+            .lock()
+            .unwrap()
+            .object_reads
+            .insert("employees".into());
+
+        let Err(CoreError::Server(failure)) = core.sync() else {
+            panic!("malformed collection shape did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+        assert_eq!(core.hr().hr_people().unwrap().len(), 1);
     }
 
     #[test]

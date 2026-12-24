@@ -4116,14 +4116,14 @@ pub(crate) fn logic_query_value(v: &str) -> String {
     format!("%22{}%22", query_value(v))
 }
 
-#[cfg(any(feature = "community", feature = "mira"))]
+#[cfg(any(feature = "community", feature = "mira", feature = "press_workspace"))]
 pub(crate) fn valid_backward_key(created_at: &str, id: &str) -> bool {
     rfc3339_cursor(created_at)
         && uuid::Uuid::parse_str(id).is_ok()
         && id.bytes().all(|byte| !byte.is_ascii_uppercase())
 }
 
-#[cfg(any(feature = "community", feature = "mira"))]
+#[cfg(any(feature = "community", feature = "mira", feature = "press_workspace"))]
 pub(crate) fn backward_key_is_before(
     previous: Option<&(String, String)>,
     created_at: &str,
@@ -4156,7 +4156,7 @@ pub(crate) fn push_backward_key_filter(path: &mut String, created_at: &str, id: 
     push_backward_key_filter_on(path, "created_at", created_at, id);
 }
 
-#[cfg(any(feature = "community", feature = "mira"))]
+#[cfg(any(feature = "community", feature = "mira", feature = "press_workspace"))]
 pub(crate) fn push_backward_key_filter_on(
     path: &mut String,
     time_column: &str,
