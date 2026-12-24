@@ -50,8 +50,8 @@ const _questions = [
   Card(
     Msg('Can I use Dutiva as an individual?', 'Puis-je utiliser Dutiva à titre personnel ?'),
     Msg(
-      'Yes. Santé, Investissement, Archive and Carrières are made for you personally — you’ll find them in the Personal section.',
-      'Oui. Santé, Investissement, Archive et Carrières sont conçus pour vous — vous les trouverez dans la section personnelle.',
+      'Yes. Santé, Investissement, Archive and Carrières are made for you personally — you’ll find them under For you.',
+      'Oui. Santé, Investissement, Archive et Carrières sont conçus pour vous — vous les trouverez dans la section Pour vous.',
     ),
   ),
   Card(
@@ -129,7 +129,7 @@ ${button(Side.you.path.of(l), const Msg('Explore Personal', 'Explorer la section
 </div></div></section>''',
     '''<section class="platform-trust"><div class="wrap">
 <h2>${_t(l, const Msg('Your records. Your control.', 'Vos données. Votre contrôle.'))}</h2>
-<ul>${const [Msg('Built in Canada, designed for Canadian privacy law.', 'Conçu au Canada, pensé pour les lois canadiennes sur la vie privée.'), Msg('Your local records are encrypted.', 'Vos dossiers locaux sont chiffrés.'), Msg('See where your records live, and take them with you.', 'Voyez où vos dossiers sont gardés, et emportez-les avec vous.')].map((m) => '<li>${_icon(_check)}<span>${_t(l, m)}</span></li>').join('')}
+<ul>${const [Msg('Built in Canada, designed for Canadian privacy law.', 'Conçu au Canada, pensé pour les lois canadiennes sur la vie privée.'), Msg('See where your records live, and take them with you.', 'Voyez où vos dossiers sont gardés, et emportez-les avec vous.')].map((m) => '<li>${_icon(_check)}<span>${_t(l, m)}</span></li>').join('')}
 <li><a href="${Chrome.securityPath.of(l)}">${_t(l, Chrome.security)} ${_icon(_arrow)}</a></li></ul>
 </div></section>''',
     '''<section class="platform-faq" id="platform-faq"><div class="wrap">

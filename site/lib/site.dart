@@ -195,12 +195,14 @@ String renderPage(
   String alt(Lang x) =>
       '<link rel="alternate" hreflang="${x.htmlLang}" href="$origin${page.path.of(x)}">';
 
-  // One platform navigation; Personal is a first-class direct destination.
+  // One platform navigation; the individual side is a first-class direct
+  // destination, labelled as the side itself is ("For you"): "Personnel"
+  // would collide with Dutiva Personnel, the HR product (2026-12-24).
   String navItem(Msg label, Msg to, bool current) =>
       '<li><a href="${to.of(l)}"${current ? ' aria-current="page"' : ''}>${esc(label.of(l))}</a></li>';
   final nav = [
     navItem(const Msg('Products', 'Produits'), const Msg('/#products', '/fr#products'), false),
-    navItem(const Msg('Personal', 'Personnel'), Side.you.path, page.side == Side.you),
+    navItem(const Msg('For you', 'Pour vous'), Side.you.path, page.side == Side.you),
     navItem(
       const Msg('Pricing', 'Tarifs'),
       const Msg('/plans', '/fr/forfaits'),
