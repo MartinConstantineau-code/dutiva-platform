@@ -1,8 +1,9 @@
 # Surgical site deployment — 2026-12-23 (verification record)
 
 **Status: live in production.** dutiva.ca serves the store-first editorial
-redesign (branch `design/store-first-landing-review`, head `e747f6c2`) as of
-2026-12-23 ~22:30 EST.
+redesign (branch `design/store-first-landing-review`, head `301c17d1`,
+including the founder's final "delivering practical products and services"
+edit, redeployed by the same incremental path) as of 2026-12-23 ~23:59 EST.
 
 ## Why the deploy did not use `tool/deploy_web.sh`
 
