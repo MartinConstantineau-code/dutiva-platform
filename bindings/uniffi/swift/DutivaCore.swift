@@ -5297,7 +5297,7 @@ public protocol InvestCoreProtocol: AnyObject, Sendable {
      * # Errors
      * A bad time or unavailable time zone; a store failure.
      */
-    func realizedCsv(now: String) throws  -> String
+    func realizedCsv(now: String, zone: String) throws  -> String
 
     /**
      * Words in a reason, as the server counts them.
@@ -7123,12 +7123,13 @@ open func portfolio()throws  -> Portfolio  {
      * # Errors
      * A bad time or unavailable time zone; a store failure.
      */
-open func realizedCsv(now: String)throws  -> String  {
+open func realizedCsv(now: String, zone: String)throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_investcore_realized_csv(
             self.uniffiCloneHandle(),
-        FfiConverterString.lower(now),uniffiCallStatus
+        FfiConverterString.lower(now),
+        FfiConverterString.lower(zone),uniffiCallStatus
     )
 })
 }
@@ -82850,7 +82851,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_investcore_portfolio() != 7493) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_investcore_realized_csv() != 43554) {
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_realized_csv() != 19972) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_investcore_reason_words() != 17116) {

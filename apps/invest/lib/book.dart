@@ -591,8 +591,10 @@ class Book extends ChangeNotifier implements AssistantHost {
   /// The book under [shocks], on this device; nothing is sent or kept.
   Future<Stress> stress(List<StressShock> shocks) => _core.stress(shocks);
 
-  /// This year's gains on sales as CSV, in this device's IANA calendar year.
-  Future<String> realizedCsv() => _core.realizedCsv(_localNow());
+  /// This year's gains on sales as CSV, in [zone]'s IANA calendar year
+  /// (empty for this device's zone — the member's explicit export-time
+  /// choice otherwise, never stored).
+  Future<String> realizedCsv({String zone = ''}) => _core.realizedCsv(_localNow(), zone);
 
   /// Words in a reason, as the server counts them.
   int reasonWords(String text) => _core.reasonWords(text);

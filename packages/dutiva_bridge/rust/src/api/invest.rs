@@ -2917,15 +2917,16 @@ impl InvestCore {
         Ok(self.0.delete_scenario(&id)?)
     }
     /// This year's realized gains on sales, as CSV text, in the calendar
-    /// year of the device's current IANA time zone. `now` supplies the
-    /// instant (the current UTC instant when empty); its numeric offset does
-    /// not override the device zone.
+    /// year of `zone`: empty uses the device's current IANA zone, anything
+    /// else must name an IANA zone — the member's explicit export-time
+    /// choice. `now` supplies the instant (the current UTC instant when
+    /// empty); its numeric offset does not override the export zone.
     ///
     /// # Errors
-    /// A bad time or unavailable time zone; a store failure.
+    /// A bad time or an unknown or unavailable time zone; a store failure.
     #[cfg(feature = "invest")]
-    pub fn realized_csv(&self, now: String) -> Result<String, Failure> {
-        Ok(self.0.realized_csv(&now)?)
+    pub fn realized_csv(&self, now: String, zone: String) -> Result<String, Failure> {
+        Ok(self.0.realized_csv(&now, &zone)?)
     }
     /// The Charter as of `now` (RFC 3339; empty for the device's clock).
     ///

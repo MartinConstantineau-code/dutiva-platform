@@ -250,6 +250,54 @@ void main() {
     expect(find.text(InvestTrades.gainsNone.fr), findsOneWidget);
   });
 
+  testWidgets('the export zone defaults to the device and the choice reaches the core', (
+    tester,
+  ) async {
+    final core = FakeCore();
+    await pumpApp(tester, core: core, language: 'fr');
+    await openTradesTab(tester, french: true);
+    final zoneButton = find.byKey(const ValueKey('gains-zone'));
+    await tester.scrollUntilVisible(zoneButton, 200, scrollable: find.byType(Scrollable).last);
+    expect(find.text(InvestTrades.gainsZoneDevice.fr), findsOneWidget);
+    await tapKey(tester, 'gains-share');
+    expect(core.realizedZone, '');
+
+    await tapKey(tester, 'gains-zone');
+    await tester.pumpAndSettle();
+    expect(find.text(InvestTrades.gainsZoneTitle.fr), findsOneWidget);
+    expect(find.text(InvestTrades.gainsZoneBody.fr), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('gains-zone-field')), 'America/Winnipeg');
+    await tapKey(tester, 'gains-zone-use');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('America/Winnipeg'), findsOneWidget);
+    await tapKey(tester, 'gains-share');
+    expect(core.realizedZone, 'America/Winnipeg');
+
+    await tapKey(tester, 'gains-zone');
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'gains-zone-device');
+    await tester.pumpAndSettle();
+    expect(find.text(InvestTrades.gainsZoneDevice.fr), findsOneWidget);
+    await tapKey(tester, 'gains-share');
+    expect(core.realizedZone, '');
+  });
+
+  testWidgets('an unrecognized export zone says so in French instead of sharing', (tester) async {
+    final core = FakeCore()..realizedFailsInvalid = true;
+    await pumpApp(tester, core: core, language: 'fr');
+    await openTradesTab(tester, french: true);
+    final zoneButton = find.byKey(const ValueKey('gains-zone'));
+    await tester.scrollUntilVisible(zoneButton, 200, scrollable: find.byType(Scrollable).last);
+    await tapKey(tester, 'gains-zone');
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('gains-zone-field')), 'Mars/Olympus');
+    await tapKey(tester, 'gains-zone-use');
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'gains-share');
+    await tester.pumpAndSettle();
+    expect(find.text(InvestTrades.gainsZoneInvalid.fr), findsOneWidget);
+  });
+
   testWidgets('the gains copy says the device time zone chooses the export year', (tester) async {
     final core = FakeCore();
     await pumpApp(tester, core: core, language: 'fr');

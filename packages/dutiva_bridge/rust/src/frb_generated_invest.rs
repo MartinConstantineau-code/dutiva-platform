@@ -4268,6 +4268,7 @@ fn wire__crate__api__invest__InvestCore_realized_csv_impl(
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<InvestCore>,
             >>::sse_decode(&mut deserializer);
             let api_now = <String>::sse_decode(&mut deserializer);
+            let api_zone = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -4285,8 +4286,11 @@ fn wire__crate__api__invest__InvestCore_realized_csv_impl(
                         }
                     }
                     let api_that_guard = api_that_guard.unwrap();
-                    let output_ok =
-                        crate::api::invest::InvestCore::realized_csv(&*api_that_guard, api_now)?;
+                    let output_ok = crate::api::invest::InvestCore::realized_csv(
+                        &*api_that_guard,
+                        api_now,
+                        api_zone,
+                    )?;
                     std::result::Result::Ok(output_ok)
                 })())
             }

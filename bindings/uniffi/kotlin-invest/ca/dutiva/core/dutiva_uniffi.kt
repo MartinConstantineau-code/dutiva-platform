@@ -1246,7 +1246,7 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_investcore_portfolio(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_realized_csv(`ptr`: Long,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_realized_csv(`ptr`: Long,`now`: RustBuffer.ByValue,`zone`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_investcore_reason_words(`ptr`: Long,`text`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Int
@@ -1787,7 +1787,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_portfolio() and 0xFFFF) != 7493) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_realized_csv() and 0xFFFF) != 43554) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_realized_csv() and 0xFFFF) != 19972) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_reason_words() and 0xFFFF) != 17116) {
@@ -3479,7 +3479,7 @@ public interface InvestCoreInterface {
      * # Errors
      * A bad time or unavailable time zone; a store failure.
      */
-    fun `realizedCsv`(`now`: kotlin.String): kotlin.String
+    fun `realizedCsv`(`now`: kotlin.String, `zone`: kotlin.String): kotlin.String
 
     /**
      * Words in a reason, as the server counts them.
@@ -5714,14 +5714,15 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * # Errors
      * A bad time or unavailable time zone; a store failure.
      */
-    @Throws(DutivaException::class)override fun `realizedCsv`(`now`: kotlin.String): kotlin.String {
+    @Throws(DutivaException::class)override fun `realizedCsv`(`now`: kotlin.String, `zone`: kotlin.String): kotlin.String {
             return FfiConverterString.lift(
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_realized_csv(
         it,
 
-        FfiConverterString.lower(`now`),_status)
+        FfiConverterString.lower(`now`),
+        FfiConverterString.lower(`zone`),_status)
 }
     }
     )

@@ -107,7 +107,7 @@ abstract interface class CorePort {
   Future<Stress> stress(List<StressShock> shocks);
   Future<void> saveScenario(String name, List<StressShock> shocks);
   Future<void> deleteScenario(String id);
-  Future<String> realizedCsv(String now);
+  Future<String> realizedCsv(String now, String zone);
   int reasonWords(String text);
 
   // Tally (Invest; a crisis turn never leaves the device).
@@ -414,7 +414,7 @@ class RustCore implements CorePort {
   @override
   Future<void> deleteScenario(String id) => _core.deleteScenario(id: id);
   @override
-  Future<String> realizedCsv(String now) => _core.realizedCsv(now: now);
+  Future<String> realizedCsv(String now, String zone) => _core.realizedCsv(now: now, zone: zone);
   @override
   int reasonWords(String text) => _core.reasonWords(text: text);
 

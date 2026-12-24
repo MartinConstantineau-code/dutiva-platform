@@ -3296,6 +3296,28 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn("mutations", doc)
         self.assertIn("synthetic", doc.lower())
 
+    def test_export_zone_override_contracts(self):
+        root = Path(__file__).resolve().parent.parent
+        trades = (root / "core/dutiva-core/src/trades.rs").read_text()
+        facade = (root / "core/dutiva-core/src/invest_facade.rs").read_text()
+        bridge = (root / "packages/dutiva_bridge/rust/src/api/invest.rs").read_text()
+        uniffi = (root / "bindings/uniffi/src/lib.rs").read_text()
+        screen = (root / "apps/invest/lib/trades_screen.dart").read_text()
+        catalog = (root / "packages/dutiva_l10n/lib/src/invest/trades.dart").read_text()
+        tests = (root / "apps/invest/test/trades_test.dart").read_text()
+        doc = (root / "docs/validation/0251-invest-export-zone-override.md").read_text()
+        self.assertIn("fn export_zone(zone: &str)", trades)
+        self.assertIn("the_export_zone_override_chooses_the_calendar_year", trades)
+        self.assertIn("an_unknown_export_zone_fails_closed_before_rows_are_read", trades)
+        self.assertIn("pub fn realized_csv(&self, now: &str, zone: &str)", facade)
+        self.assertIn("pub fn realized_csv(&self, now: String, zone: String)", bridge)
+        self.assertIn("pub fn realized_csv(&self, now: String, zone: String)", uniffi)
+        self.assertIn("gainsZoneInvalid", catalog)
+        self.assertIn("gains-zone-field", screen)
+        self.assertIn("America/Winnipeg", tests)
+        self.assertIn("never stored", doc)
+        self.assertIn("member override", doc)
+
     def test_press_pending_suggestions_page_completely_by_keyset(self):
         press = (ROOT / 'core' / 'dutiva-core' / 'src' / 'press.rs').read_text()
         supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
