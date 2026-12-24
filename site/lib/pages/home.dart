@@ -115,7 +115,7 @@ ${stageLine([...products, careers, library]) == null ? '' : '<p class="platform-
 <h2>${_t(l, const Msg('Proof, not promises', 'Des preuves, pas des promesses'))}</h2>
 <div class="platform-values">
 ${_value(l, _doc, const Msg('Citations you can verify', 'Des références vérifiables'), const Msg('Dutiva Personnel cites applicable Canadian employment laws in its guidance.', 'Dutiva Personnel cite les lois canadiennes applicables en emploi dans ses orientations.'))}
-${_value(l, _language, const Msg('English and Québec French', 'Anglais et français québécois'), const Msg('Two languages, considered from the start.', 'Deux langues, pensées dès le départ.'))}
+${_value(l, _language, const Msg('English and Québec French', 'Anglais et français québécois'), const Msg('Two languages, from the start.', 'Deux langues, dès le départ.'))}
 ${_value(l, _device, const Msg('Your records, on your device', 'Vos dossiers, sur votre appareil'), const Msg('Local records are encrypted.', 'Les dossiers locaux sont chiffrés.'))}
 </div></div></section>''',
     '''<section class="platform-personal" id="personal"><div class="wrap"><div class="platform-personal-panel">
