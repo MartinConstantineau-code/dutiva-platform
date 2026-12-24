@@ -757,15 +757,16 @@ delegate_product! {
     /// The online errors.
     pub fn delete_scenario(&self, id: &str) -> Result<()>;
     /// This year's realized gains on sales as CSV text (the web's
-    /// `realized-pnl-<year>.csv`), in the calendar year of the device's
-    /// current IANA time zone. `now` supplies the instant (the device's clock,
-    /// or the current UTC instant when empty); its numeric offset does not
-    /// override the device zone.
+    /// `realized-pnl-<year>.csv`), in the calendar year of `zone`: empty uses
+    /// the device's current IANA zone, anything else must name an IANA zone —
+    /// the member's explicit choice at export time, never stored. `now`
+    /// supplies the instant (the device's clock, or the current UTC instant
+    /// when empty); its numeric offset does not override the export zone.
     ///
     /// # Errors
-    /// [`CoreError::InvalidMessage`] for a bad time or unavailable time zone;
-    /// a store failure.
-    pub fn realized_csv(&self, now: &str) -> Result<String>;
+    /// [`CoreError::InvalidMessage`] for a bad time or an unknown or
+    /// unavailable time zone; a store failure.
+    pub fn realized_csv(&self, now: &str, zone: &str) -> Result<String>;
     /// The Charter as of `now` (RFC 3339; the device's clock when empty).
     ///
     /// # Errors

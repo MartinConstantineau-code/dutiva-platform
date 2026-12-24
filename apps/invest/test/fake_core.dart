@@ -1796,9 +1796,15 @@ class FakeCore implements CorePort {
     kept.removeWhere((s) => s.id == id);
   }
 
+  String realizedZone = '';
+  bool realizedFailsInvalid = false;
+
   @override
-  Future<String> realizedCsv(String now) async =>
-      'order_id,quantity,price,avg_cost_at_fill,realized_pnl,filled_at,currency\r\n';
+  Future<String> realizedCsv(String now, String zone) async {
+    realizedZone = zone;
+    if (realizedFailsInvalid) throw const Failure(kind: FailureKind.invalidMessage, code: '');
+    return 'order_id,quantity,price,avg_cost_at_fill,realized_pnl,filled_at,currency\r\n';
+  }
 
   @override
   int reasonWords(String text) => text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;

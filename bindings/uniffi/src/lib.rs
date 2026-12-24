@@ -16300,8 +16300,8 @@ impl InvestCore {
     ///
     /// # Errors
     /// A bad time or unavailable time zone; a store failure.
-    pub fn realized_csv(&self, now: String) -> Result<String> {
-        Ok(self.0.realized_csv(&now)?)
+    pub fn realized_csv(&self, now: String, zone: String) -> Result<String> {
+        Ok(self.0.realized_csv(&now, &zone)?)
     }
     /// The Charter as of `now` (RFC 3339; empty for the device's clock).
     ///

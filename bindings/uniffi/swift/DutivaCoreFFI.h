@@ -1705,7 +1705,7 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_investcore_portfolio(uint64_t ptr, Rus
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_INVESTCORE_REALIZED_CSV
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_INVESTCORE_REALIZED_CSV
-RustBuffer uniffi_dutiva_uniffi_fn_method_investcore_realized_csv(uint64_t ptr, RustBuffer now, RustCallStatus *_Nonnull out_status
+RustBuffer uniffi_dutiva_uniffi_fn_method_investcore_realized_csv(uint64_t ptr, RustBuffer now, RustBuffer zone, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_INVESTCORE_REASON_WORDS

@@ -472,13 +472,14 @@ abstract class InvestCore implements RustOpaqueInterface {
       RustLibInvest.instance.api.crateApiInvestInvestCorePreview();
 
   /// This year's realized gains on sales, as CSV text, in the calendar
-  /// year of the device's current IANA time zone. `now` supplies the
-  /// instant (the current UTC instant when empty); its numeric offset does
-  /// not override the device zone.
+  /// year of `zone`: empty uses the device's current IANA zone, anything
+  /// else must name an IANA zone — the member's explicit export-time
+  /// choice. `now` supplies the instant (the current UTC instant when
+  /// empty); its numeric offset does not override the export zone.
   ///
   /// # Errors
-  /// A bad time or unavailable time zone; a store failure.
-  Future<String> realizedCsv({required String now});
+  /// A bad time or an unknown or unavailable time zone; a store failure.
+  Future<String> realizedCsv({required String now, required String zone});
 
   /// Words in a reason, as the server counts them.
   int reasonWords({required String text});

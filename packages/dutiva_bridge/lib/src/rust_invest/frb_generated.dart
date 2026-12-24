@@ -432,6 +432,7 @@ abstract class RustLibInvestApi extends BaseApi {
   Future<String> crateApiInvestInvestCoreRealizedCsv({
     required InvestCore that,
     required String now,
+    required String zone,
   });
 
   int crateApiInvestInvestCoreReasonWords({required InvestCore that, required String text});
@@ -3063,6 +3064,7 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
   Future<String> crateApiInvestInvestCoreRealizedCsv({
     required InvestCore that,
     required String now,
+    required String zone,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -3073,18 +3075,19 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
             serializer,
           );
           sse_encode_String(now, serializer);
+          sse_encode_String(zone, serializer);
           pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 81, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiInvestInvestCoreRealizedCsvConstMeta,
-        argValues: [that, now],
+        argValues: [that, now, zone],
         apiImpl: this,
       ),
     );
   }
 
   TaskConstMeta get kCrateApiInvestInvestCoreRealizedCsvConstMeta =>
-      const TaskConstMeta(debugName: "InvestCore_realized_csv", argNames: ["that", "now"]);
+      const TaskConstMeta(debugName: "InvestCore_realized_csv", argNames: ["that", "now", "zone"]);
 
   @override
   int crateApiInvestInvestCoreReasonWords({required InvestCore that, required String text}) {
@@ -12979,14 +12982,17 @@ class InvestCoreImpl extends RustOpaque implements InvestCore {
       RustLibInvest.instance.api.crateApiInvestInvestCorePortfolio(that: this);
 
   /// This year's realized gains on sales, as CSV text, in the calendar
-  /// year of the device's current IANA time zone. `now` supplies the
-  /// instant (the current UTC instant when empty); its numeric offset does
-  /// not override the device zone.
+  /// year of `zone`: empty uses the device's current IANA zone, anything
+  /// else must name an IANA zone — the member's explicit export-time
+  /// choice. `now` supplies the instant (the current UTC instant when
+  /// empty); its numeric offset does not override the export zone.
   ///
   /// # Errors
-  /// A bad time or unavailable time zone; a store failure.
-  Future<String> realizedCsv({required String now}) =>
-      RustLibInvest.instance.api.crateApiInvestInvestCoreRealizedCsv(that: this, now: now);
+  /// A bad time or an unknown or unavailable time zone; a store failure.
+  Future<String> realizedCsv({required String now, required String zone}) => RustLibInvest
+      .instance
+      .api
+      .crateApiInvestInvestCoreRealizedCsv(that: this, now: now, zone: zone);
 
   /// Words in a reason, as the server counts them.
   int reasonWords({required String text}) =>

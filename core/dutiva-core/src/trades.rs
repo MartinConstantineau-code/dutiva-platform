@@ -621,6 +621,17 @@ fn export_instant(s: &str) -> Option<OffsetDateTime> {
 /// The year's realized gains on sales as the web's CSV
 /// (`PortfolioTools.tsx`, `exportCsv`): sells only, each against what a
 /// unit had cost before it, in the holder's IANA calendar year.
+/// The export's calendar zone: empty chooses the device's zone; anything
+/// else must name a valid IANA zone. The choice is explicit at export time —
+/// it is never stored, so it is never member data the vault must hold.
+fn export_zone(zone: &str) -> Result<jiff::tz::TimeZone> {
+    let name = zone.trim();
+    if name.is_empty() {
+        return crate::member_zone::system_zone().ok_or(CoreError::InvalidMessage);
+    }
+    jiff::tz::TimeZone::get(name).map_err(|_| CoreError::InvalidMessage)
+}
+
 fn realized_csv(fills: &[ServerFill], year: i32, zone: &jiff::tz::TimeZone) -> Result<String> {
     let mut rows = vec![
         "order_id,quantity,price,avg_cost_at_fill,realized_pnl,filled_at,currency".to_string(),
@@ -1915,21 +1926,24 @@ impl InvestCoreRef<'_> {
     }
 
     /// This year's realized gains on sales as CSV text (the web's
-    /// `realized-pnl-<year>.csv`), in the holder's IANA calendar year. The
-    /// device's zone supplies the calendar rules; refusing to guess is safer
-    /// than silently exporting the wrong tax year.
+    /// `realized-pnl-<year>.csv`), in the holder's IANA calendar year. `zone`
+    /// chooses the calendar rules: empty uses the device's zone, anything
+    /// else must name an IANA zone — the member's explicit export-time
+    /// choice, because the right tax-year zone is the member's call, never
+    /// the tool's guess. Refusing to guess is safer than silently exporting
+    /// the wrong tax year.
     ///
     /// # Errors
-    /// [`CoreError::InvalidMessage`] for a bad time or unavailable time zone;
-    /// a store failure.
-    pub(crate) fn realized_csv(&self, now: &str) -> Result<String> {
+    /// [`CoreError::InvalidMessage`] for a bad time, an unknown or
+    /// unavailable time zone; a store failure.
+    pub(crate) fn realized_csv(&self, now: &str, zone: &str) -> Result<String> {
         self.trades_only()?;
         let now = if now.is_empty() {
             OffsetDateTime::now_utc()
         } else {
             OffsetDateTime::parse(now.trim(), &Rfc3339).map_err(|_| CoreError::InvalidMessage)?
         };
-        let zone = crate::member_zone::system_zone().ok_or(CoreError::InvalidMessage)?;
+        let zone = export_zone(zone)?;
         let year = crate::member_zone::year_at_unix_nanos(now.unix_timestamp_nanos(), &zone)
             .ok_or(CoreError::InvalidMessage)?;
         // Only the explicitly seeded preview may export local sample rows.
@@ -3146,6 +3160,87 @@ mod row_sync_tests {
         }
     }
 
+    #[test]
+    fn the_export_zone_override_chooses_the_calendar_year() {
+        // One sale exactly at the year boundary: in Toronto it is still 2026,
+        // in Kiritimati already 2027. The member's explicit zone choice at
+        // export time decides — the tool never guesses.
+        let boundary = ServerFill {
+            id: "10000000-0000-4000-8000-000000000001".into(),
+            order_id: Some("10000000-0000-4000-8000-000000000002".into()),
+            account_id: Some("10000000-0000-4000-8000-000000000003".into()),
+            asset_class: Some("etf".into()),
+            symbol: Some("XEQT".into()),
+            side: Some("sell".into()),
+            quantity: "1".into(),
+            price: "3".into(),
+            currency: Some("USD".into()),
+            avg_cost_at_fill: Some("1".into()),
+            // 2027-01-01T04:00:00Z is 23:00 on 2026-12-31 in Toronto
+            // (still 2026) but 18:00 on 2027-01-01 in Kiritimati (2027).
+            filled_at: "2027-01-01T04:00:00Z".into(),
+        };
+        let (core, fake, _session) = row_core();
+        *fake.realized_fills.lock().unwrap() = vec![boundary];
+        let toronto = core
+            .invest()
+            .realized_csv("2026-06-01T12:00:00Z", "America/Toronto")
+            .unwrap();
+        assert!(
+            toronto
+                .lines()
+                .any(|row| row.starts_with("10000000-0000-4000-8000-000000000002,")),
+            "Toronto keeps the 2026 sale in the 2026 export: {toronto}"
+        );
+        // In Kiritimati the same instant is already 2027, so the 2026 export
+        // (the year of `now` in that zone) carries no sale row.
+        let (core2, fake2, _session2) = row_core();
+        *fake2.realized_fills.lock().unwrap() = vec![ServerFill {
+            filled_at: "2027-01-01T04:00:00Z".into(),
+            ..export_fill()
+        }];
+        let kiritimati = core2
+            .invest()
+            .realized_csv("2026-06-01T12:00:00Z", "Pacific/Kiritimati")
+            .unwrap();
+        assert!(
+            !kiritimati
+                .lines()
+                .any(|row| row.starts_with("10000000-0000-4000-8000-000000000002,")),
+            "Kiritimati puts the sale in 2027, outside the export: {kiritimati}"
+        );
+    }
+
+    #[test]
+    fn an_unknown_export_zone_fails_closed_before_rows_are_read() {
+        let (core, fake, _session) = row_core();
+        *fake.realized_fills.lock().unwrap() = vec![export_fill()];
+        let error = core
+            .invest()
+            .realized_csv("2026-06-01T12:00:00Z", "Mars/Olympus_Mons")
+            .unwrap_err();
+        assert!(matches!(error, CoreError::InvalidMessage));
+        assert!(
+            fake.realized_tokens.lock().unwrap().is_empty(),
+            "no server read happened for a bad zone"
+        );
+    }
+
+    #[test]
+    fn whitespace_only_export_zone_falls_back_to_the_device_zone() {
+        let (core, fake, _session) = row_core();
+        *fake.realized_fills.lock().unwrap() = vec![export_fill()];
+        let csv = core
+            .invest()
+            .realized_csv("2026-06-01T12:00:00Z", "  ")
+            .unwrap();
+        assert!(
+            csv.lines()
+                .any(|row| row.starts_with("10000000-0000-4000-8000-000000000002,")),
+            "{csv}"
+        );
+    }
+
     fn expire_saved_session(core: &crate::Core, mut session: Session) {
         session.expires_at = OffsetDateTime::now_utc().unix_timestamp() - 1;
         core.db()
@@ -3158,7 +3253,10 @@ mod row_sync_tests {
         let (core, fake, session) = row_core();
         expire_saved_session(&core, session);
         *fake.realized_fills.lock().unwrap() = vec![export_fill()];
-        let csv = core.invest().realized_csv("2026-06-01T12:00:00Z").unwrap();
+        let csv = core
+            .invest()
+            .realized_csv("2026-06-01T12:00:00Z", "")
+            .unwrap();
         assert!(
             csv.lines().any(|row| row
                 == "10000000-0000-4000-8000-000000000002,1,3,1,2.00,2026-03-01T10:00:00Z,USD"),
@@ -3175,7 +3273,7 @@ mod row_sync_tests {
         *fake.realized_fills.lock().unwrap() = vec![export_fill()];
         let error = core
             .invest()
-            .realized_csv("2026-06-01T12:00:00Z")
+            .realized_csv("2026-06-01T12:00:00Z", "")
             .unwrap_err();
         assert!(matches!(error, CoreError::Offline));
     }
@@ -3188,7 +3286,7 @@ mod row_sync_tests {
         *fake.realized_fills.lock().unwrap() = vec![export_fill()];
         let error = core
             .invest()
-            .realized_csv("2026-06-01T12:00:00Z")
+            .realized_csv("2026-06-01T12:00:00Z", "")
             .unwrap_err();
         assert!(matches!(error, CoreError::SignedOut));
         assert!(fake.realized_tokens.lock().unwrap().is_empty());
@@ -3224,7 +3322,7 @@ mod row_sync_tests {
             *fake.realized_fills.lock().unwrap() = vec![bad];
             let error = core
                 .invest()
-                .realized_csv("2026-06-01T12:00:00Z")
+                .realized_csv("2026-06-01T12:00:00Z", "")
                 .unwrap_err();
             assert!(matches!(
                 error,
