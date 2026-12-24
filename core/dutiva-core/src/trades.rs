@@ -2357,6 +2357,77 @@ mod tests {
     }
 
     #[test]
+    fn the_csv_carries_every_fill_across_the_count_matrix() {
+        // Issue #4's count matrix: 0, 1, 500, 1000 and 2001 in-year sales each
+        // render exactly once, in filled_at order, with exact decimal text on
+        // the first and last rows. Buys and out-of-year sales never count.
+        let zone = jiff::tz::TimeZone::get("America/Toronto").unwrap();
+        for count in [0usize, 1, 500, 1000, 2001] {
+            let mut fills: Vec<ServerFill> = (0..count)
+                .map(|i| {
+                    fill(
+                        &format!("f{i:05}"),
+                        &format!("o{i:05}"),
+                        "sell",
+                        "1.50000000",
+                        "10.25",
+                        "9.75",
+                        &format!(
+                            "2026-01-{:02}T{:02}:{:02}:00Z",
+                            2 + i / 1440,
+                            (i / 60) % 24,
+                            i % 60
+                        ),
+                    )
+                })
+                .collect();
+            fills.push(fill(
+                "fb",
+                "ob",
+                "buy",
+                "1",
+                "10",
+                "9",
+                "2026-03-01T10:00:00Z",
+            ));
+            fills.push(fill(
+                "fo",
+                "oo",
+                "sell",
+                "1",
+                "10",
+                "9",
+                "2024-03-01T10:00:00Z",
+            ));
+            let csv = realized_csv(&fills, 2026, &zone).unwrap();
+            let rows: Vec<&str> = csv.trim_end_matches("\r\n").split("\r\n").collect();
+            assert_eq!(
+                rows.len(),
+                count + 1,
+                "count {count}: the header plus every in-year sale"
+            );
+            if count == 0 {
+                continue;
+            }
+            assert_eq!(
+                rows[1], "o00000,1.50000000,10.25,9.75,0.75,2026-01-02T00:00:00Z,CAD",
+                "count {count} first row"
+            );
+            let last = count - 1;
+            assert_eq!(
+                rows[count],
+                format!(
+                    "o{last:05},1.50000000,10.25,9.75,0.75,2026-01-{:02}T{:02}:{:02}:00Z,CAD",
+                    2 + last / 1440,
+                    (last / 60) % 24,
+                    last % 60
+                ),
+                "count {count} last row"
+            );
+        }
+    }
+
+    #[test]
     fn the_csv_year_boundary_follows_iana_dst_rules() {
         // Sydney is UTC+11 on New Year's Day but UTC+10 in June. A fixed
         // current winter offset would put this sale in the wrong tax year.

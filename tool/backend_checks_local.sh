@@ -45,6 +45,7 @@ case "$mode" in
     clean python3 backends/invest/supabase/tests/split_postgrest.py
     clean python3 backends/invest/supabase/tests/internal_tier_postgrest.py
     clean python3 backends/invest/supabase/tests/realized_export_postgrest_auth.py
+    clean python3 backends/invest/supabase/tests/realized_export_matrix_postgrest.py
     ;;
   invest-browser-export)
     require python3

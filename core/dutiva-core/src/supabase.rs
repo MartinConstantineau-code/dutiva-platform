@@ -5927,6 +5927,56 @@ mod tests {
 
     #[cfg(feature = "trades")]
     #[test]
+    fn realized_export_parse_carries_every_fill_across_the_count_matrix() {
+        // The single-JSON snapshot RPC has no page boundary, so the transport
+        // risk is scale: 0, 1, 500, 1000 and 2001 fills must each parse
+        // completely with exact decimal text on the first and last rows.
+        for count in [0usize, 1, 500, 1000, 2001] {
+            let response = json!(
+                (0..count)
+                    .map(|i| json!({
+                        "id": format!("10000000-0000-4000-8000-{i:012}"),
+                        "order_id": format!("20000000-0000-4000-8000-{i:012}"),
+                        "account_id": "10000000-0000-4000-8000-000000000003",
+                        "asset_class": "etf",
+                        "symbol": "XEQT.TO",
+                        "side": "sell",
+                        "quantity": format!("1.{:08}", 50_000_000 + i),
+                        "price": "40.125",
+                        "currency": "USD",
+                        "avg_cost_at_fill": "30.00",
+                        "filled_at": "2026-03-01T10:00:00.000000Z"
+                    }))
+                    .collect::<Vec<_>>()
+            );
+            let (url, _rx) = serve_once(200, &response);
+            let remote = Supabase::new(&url, "anon");
+            let fills = crate::remote::Remote::fetch_realized_fills(
+                &remote,
+                "token",
+                "2026-01-01T00:00:00Z",
+                "2027-01-01T00:00:00Z",
+            )
+            .unwrap();
+            assert_eq!(fills.len(), count, "count {count}");
+            if count == 0 {
+                continue;
+            }
+            assert_eq!(fills[0].quantity, "1.50000000", "count {count}");
+            assert_eq!(fills[0].price, "40.125");
+            assert_eq!(fills[0].avg_cost_at_fill.as_deref(), Some("30.00"));
+            let last = count - 1;
+            assert_eq!(
+                fills[last].quantity,
+                format!("1.{:08}", 50_000_000 + last),
+                "count {count} last quantity"
+            );
+            assert_eq!(fills[last].currency.as_deref(), Some("USD"));
+        }
+    }
+
+    #[cfg(feature = "trades")]
+    #[test]
     fn realized_export_server_cap_is_a_stable_refusal() {
         let (url, _rx) = serve_once(
             400,

@@ -3279,6 +3279,23 @@ class CiStaticContractsTest(unittest.TestCase):
         ):
             self.assertIn(needle, validation)
 
+    def test_realized_export_count_matrix_contracts(self):
+        root = Path(__file__).resolve().parent.parent
+        trades = (root / "core/dutiva-core/src/trades.rs").read_text()
+        supabase = (root / "core/dutiva-core/src/supabase.rs").read_text()
+        fixture = (
+            root / "backends/invest/supabase/tests/realized_export_matrix_postgrest.py"
+        ).read_text()
+        doc = (root / "docs/validation/0250-invest-realized-export-count-matrix.md").read_text()
+        self.assertIn("the_csv_carries_every_fill_across_the_count_matrix", trades)
+        self.assertIn("0usize, 1, 500, 1000, 2001", trades)
+        self.assertIn("realized_export_parse_carries_every_fill_across_the_count_matrix", supabase)
+        self.assertIn("COUNTS = [0, 1, 500, 1000, 2001]", fixture)
+        self.assertIn("disposable", fixture)
+        self.assertIn("fill-count matrix", doc)
+        self.assertIn("mutations", doc)
+        self.assertIn("synthetic", doc.lower())
+
     def test_press_pending_suggestions_page_completely_by_keyset(self):
         press = (ROOT / 'core' / 'dutiva-core' / 'src' / 'press.rs').read_text()
         supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
