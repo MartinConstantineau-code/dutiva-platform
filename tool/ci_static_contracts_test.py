@@ -2695,6 +2695,230 @@ class CiStaticContractsTest(unittest.TestCase):
         ):
             self.assertIn(needle, validation)
 
+    def test_blocked_members_page_completely_by_blocked_id_keyset(self):
+        notes = (ROOT / 'core' / 'dutiva-core' / 'src' / 'notes.rs').read_text()
+        api = (ROOT / 'core' / 'dutiva-core' / 'src' / 'api.rs').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_blocked_members_paging_probe.rs').read_text()
+        harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'blocked_members_paging_postgrest.py').read_text()
+        validation = (ROOT / 'docs' / 'validation' / '0227-blocked-member-keyset-paging.md').read_text()
+
+        for needle in (
+            'fn blocked_member_rows(&self, me: &str)',
+            'order=blocked_id.asc&limit=500',
+            '&blocked_id=gt.',
+            'fn valid_uuid_key(id: &str) -> bool',
+            'bad_pagination',
+        ):
+            self.assertIn(needle, notes)
+        for needle in (
+            'a_capped_notes_inbox_still_lists_every_blocked_member',
+            'malformed_blocked_member_evidence_fails_closed',
+            'duplicated_blocked_member_evidence_fails_closed',
+            'note_block_rows',
+            'note_block_cap',
+        ):
+            self.assertIn(needle, api)
+        for needle in (
+            'blocked_count',
+            'target_present',
+            'core.notes()?',
+        ):
+            self.assertIn(needle, probe)
+        for needle in (
+            'PGRST_DB_MAX_ROWS',
+            'blocked-member direct capped fixture',
+            '"blocked_count": BLOCK_TOTAL',
+            'blocked-member paging PostgreSQL/PostgREST integration passed',
+        ):
+            self.assertIn(needle, harness)
+        for needle in (
+            'blocked-member keyset paging',
+            'not snapshot isolation',
+            'synthetic and',
+        ):
+            self.assertIn(needle, validation)
+
+    def test_note_requests_page_completely_by_created_id_keyset(self):
+        notes = (ROOT / 'core' / 'dutiva-core' / 'src' / 'notes.rs').read_text()
+        api = (ROOT / 'core' / 'dutiva-core' / 'src' / 'api.rs').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_note_requests_paging_probe.rs').read_text()
+        harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'note_requests_paging_postgrest.py').read_text()
+        validation = (ROOT / 'docs' / 'validation' / '0228-note-request-keyset-paging.md').read_text()
+
+        for needle in (
+            'fn note_request_side_rows(&self, column: &str, me: &str)',
+            'order=created_at.desc,id.desc&limit=500',
+            'push_backward_key_filter(&mut path, created_at, id)',
+            'bad_pagination',
+        ):
+            self.assertIn(needle, notes)
+        for needle in (
+            'a_capped_notes_inbox_still_lists_every_note_request',
+            'malformed_note_request_evidence_fails_closed',
+            'duplicated_note_request_evidence_fails_closed',
+            'note_request_rows',
+            'note_request_cap',
+        ):
+            self.assertIn(needle, api)
+        for needle in (
+            'incoming_count',
+            'target_present',
+            'core.notes()?',
+        ):
+            self.assertIn(needle, probe)
+        for needle in (
+            'PGRST_DB_MAX_ROWS',
+            'note-request direct capped fixture',
+            '"incoming_count": REQUEST_TOTAL',
+            'note-request paging PostgreSQL/PostgREST integration passed',
+        ):
+            self.assertIn(needle, harness)
+        for needle in (
+            'private-note request keyset paging',
+            'not snapshot isolation',
+            'unique synthetic sender pairs',
+        ):
+            self.assertIn(needle, validation)
+
+    def test_invitations_page_completely_by_id_keyset(self):
+        press = (ROOT / 'core' / 'dutiva-core' / 'src' / 'press.rs').read_text()
+        ops = (ROOT / 'core' / 'dutiva-core' / 'src' / 'ops.rs').read_text()
+        hr = (ROOT / 'core' / 'dutiva-core' / 'src' / 'hr_settings.rs').read_text()
+        hr_fake = (ROOT / 'core' / 'dutiva-core' / 'src' / 'hr_work.rs').read_text()
+        press_harness = (ROOT / 'backends' / 'press' / 'supabase' / 'tests' / 'press_paging_postgrest.py').read_text()
+        ops_harness = (ROOT / 'backends' / 'ops' / 'supabase' / 'tests' / 'ops_paging_postgrest.py').read_text()
+        hr_harness = (ROOT / 'backends' / 'hr' / 'supabase' / 'tests' / 'hr_careers_paging_postgrest.py').read_text()
+        validation = (ROOT / 'docs' / 'validation' / '0229-invitation-keyset-paging.md').read_text()
+        wiki = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+
+        for source, helper, regression in (
+            (press, 'fn press_invitation_rows(&self, org: Uuid)', 'a_capped_press_invitation_page_still_lists_every_invitation'),
+            (ops, 'fn ops_invitation_rows(&self, org: Uuid)', 'a_capped_ops_invitation_page_still_lists_every_invitation'),
+        ):
+            for needle in (
+                helper,
+                'order=id.asc&limit=500',
+                '&id=gt.',
+                'bad_pagination',
+                regression,
+            ):
+                self.assertIn(needle, source)
+        for needle in (
+            'fn hr_invitation_rows(&self, org: Uuid, access_token: &str)',
+            'order=id.asc&limit=500',
+            '&id=gt.',
+            'bad_pagination',
+        ):
+            self.assertIn(needle, hr)
+        for needle in (
+            'a_capped_hr_invitation_page_still_lists_every_invitation',
+            'malformed_hr_invitation_evidence_fails_closed',
+            'duplicated_hr_invitation_evidence_fails_closed',
+        ):
+            self.assertIn(needle, hr_fake)
+        for harness, direct, expected in (
+            (press_harness, 'press direct capped invitations', '"invitation_rows": INVITATION_ROWS'),
+            (ops_harness, 'ops direct capped invitations', '"invitation_rows": INVITATION_ROWS'),
+            (hr_harness, 'organization_invitations', '"invitation_rows": INVITATION_ROWS'),
+        ):
+            self.assertIn('PGRST_DB_MAX_ROWS', harness)
+            self.assertIn(direct, harness)
+            self.assertIn(expected, harness)
+        for needle in (
+            'invitation keyset paging',
+            'not snapshot isolation',
+            "Sentinel's separate invitation read is validated independently",
+        ):
+            self.assertIn(needle, validation)
+        self.assertIn('open invitations are read in complete ascending id keyset pages', wiki)
+
+    def test_sentinel_invitations_page_completely_by_id_keyset(self):
+        book = (ROOT / 'core' / 'dutiva-core' / 'src' / 'sentinel_book.rs').read_text()
+        tests = (ROOT / 'core' / 'dutiva-core' / 'src' / 'sentinel_tests.rs').read_text()
+        live_probe = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
+        harness = (ROOT / 'backends' / 'sentinel' / 'supabase' / 'tests' / 'sentinel_invitations_paging_postgrest.py').read_text()
+        validation = (ROOT / 'docs' / 'validation' / '0230-sentinel-invitation-keyset-paging.md').read_text()
+        wiki = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+
+        for needle in (
+            'fn sentinel_invitation_rows(&self, org: Uuid)',
+            'order=id.asc&limit=500',
+            'path.push_str("&id=gt.");',
+            'bad_pagination',
+        ):
+            self.assertIn(needle, book)
+        for needle in (
+            'a_capped_sentinel_invitation_list_still_lists_every_open_invitation',
+            'malformed_sentinel_invitation_evidence_fails_closed',
+            'duplicated_sentinel_invitation_evidence_fails_closed',
+            'page.into_iter().take(limit.min(500)).collect()',
+        ):
+            self.assertIn(needle, tests)
+        for needle in (
+            'sentinel_live_open_invitation_paging',
+            'SENTINEL_LIVE_INVITATION_ROWS',
+            'SENTINEL_LIVE_INVITATION_TARGET_PRESENT',
+        ):
+            self.assertIn(needle, live_probe)
+        for needle in (
+            'PGRST_DB_MAX_ROWS=500',
+            'sentinel_live_open_invitation_paging',
+            'SENTINEL INVITATION PAGING POSTGREST PASSED',
+        ):
+            self.assertIn(needle, harness)
+        for needle in (
+            'Sentinel open-invitation keyset paging',
+            'not snapshot isolation',
+            'synthetic and disposable',
+        ):
+            self.assertIn(needle, validation)
+        self.assertIn('open invitations read in complete ascending id keyset pages', wiki)
+
+    def test_library_devices_page_completely_by_id_keyset(self):
+        remote = (ROOT / 'core' / 'dutiva-core' / 'src' / 'remote.rs').read_text()
+        transport = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
+        shelf = (ROOT / 'core' / 'dutiva-core' / 'src' / 'shelf.rs').read_text()
+        harness = (ROOT / 'backends' / 'library' / 'supabase' / 'tests' / 'library_device_paging_postgrest.py').read_text()
+        validation = (ROOT / 'docs' / 'validation' / '0231-library-device-keyset-paging.md').read_text()
+        wiki = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+
+        for needle in (
+            'after_device_id: Option<&str>',
+            'ascending device-id page',
+        ):
+            self.assertIn(needle, remote)
+        for needle in (
+            'order=device_id.asc&limit=500',
+            '&device_id=gt.',
+            'library_live_device_inventory_paging',
+            'LIBRARY_LIVE_DEVICE_ROWS',
+            'LIBRARY_LIVE_DEVICE_TARGET_PRESENT',
+            'LIBRARY_LIVE_DEVICE_PAGING_PASSED',
+        ):
+            self.assertIn(needle, transport)
+        for needle in (
+            'fn library_device_rows(&self)',
+            'after_device_id.map(str::to_owned)',
+            '.take(500)',
+            'a_capped_hosted_device_inventory_still_lists_every_device',
+            'malformed_hosted_device_paging_evidence_fails_closed',
+            'duplicated_hosted_device_paging_evidence_fails_closed',
+        ):
+            self.assertIn(needle, shelf)
+        for needle in (
+            'library_live_device_inventory_paging',
+            'LIBRARY DEVICE PAGING POSTGREST PASSED',
+            'LIBRARY_AUTH_DB_URL',
+        ):
+            self.assertIn(needle, harness)
+        for needle in (
+            'Library hosted-device keyset paging',
+            'not snapshot isolation',
+            'synthetic and disposable',
+        ):
+            self.assertIn(needle, validation)
+        self.assertIn('complete ascending device-id keyset pages', wiki)
+
     def test_conversation_pages_merge_continuously_by_message_id(self):
         merge = (ROOT / 'apps' / 'wellness' / 'lib' / 'conversation_merge.dart').read_text()
         mira = (ROOT / 'apps' / 'wellness' / 'lib' / 'mira.dart').read_text()

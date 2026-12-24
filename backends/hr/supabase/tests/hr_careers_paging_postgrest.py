@@ -39,6 +39,8 @@ CAP = 500
 EMPLOYEE_TARGET = f"11111111-0000-4000-8000-{1000:012x}"
 POSTING_TARGET = f"22222222-0000-4000-8000-{1000:012x}"
 APPLICATION_TARGET = f"bbbbbbbb-0000-4000-8000-{500:012x}"
+INVITATION_ROWS = 501
+INVITATION_TARGET = f"cccccccc-0000-4000-8000-{500:012x}"
 
 
 def free_port() -> int:
@@ -266,10 +268,18 @@ def insert_fixture_rows(pg_port: int):
         row_id = f"bbbbbbbb-0000-4000-8000-{index:012x}"
         posting_id = f"22222222-0000-4000-8000-{index:012x}"
         applications.append(f"('{row_id}', '{PROFILE_ID}', '{posting_id}')")
+    invitations = []
+    for index in range(INVITATION_ROWS):
+        row_id = f"cccccccc-0000-4000-8000-{index:012x}"
+        invitations.append(
+            f"('{row_id}', '{ORG_ID}', 'invitee-{index}@test.dev', 'member', 'pending', "
+            f"'2027-01-02T00:00:00+00', '2026-12-19T00:{index // 60:02}:{index % 60:02}+00')"
+        )
     for values, statement in (
         (employees, "insert into public.employees (id, organization_id, name, status) values"),
         (postings, "insert into public.hr_job_postings (id, organization_id, title, department, location, type, description, work_sample_scenario, status, posted_date, closing_date, slug) values"),
         (applications, "insert into public.candidate_applications (id, candidate_id, job_posting_id) values"),
+        (invitations, "insert into public.organization_invitations (id, organization_id, email, role, status, expires_at, created_at) values"),
     ):
         for start in range(0, len(values), 100):
             seed.append(statement + "\n" + ",\n".join(values[start:start + 100]) + ";")
@@ -364,6 +374,11 @@ def main() -> int:
                     APPLICATION_TARGET,
                     APPLICATION_ROWS,
                 ),
+                "organization_invitations": (
+                    f"organization_invitations?select=id,email,role,expires_at,created_at&organization_id=eq.{ORG_ID}&status=eq.pending&order=id.asc&limit=500",
+                    INVITATION_TARGET,
+                    INVITATION_ROWS,
+                ),
             }
             direct = {}
             for table, (path, target, _rows) in direct_checks.items():
@@ -382,13 +397,18 @@ def main() -> int:
             gateway = http.server.ThreadingHTTPServer(("127.0.0.1", gateway_port), CoreGateway)
             thread = threading.Thread(target=gateway.serve_forever, daemon=True)
             thread.start()
-            hr = run_core_example("hr-paging-probe", gateway_port, EMPLOYEE_TARGET)
+            hr = run_core_example("hr-paging-probe", gateway_port, EMPLOYEE_TARGET, INVITATION_TARGET)
             print(f"hr core paging probe: {json.dumps(hr, sort_keys=True)}")
             careers = run_core_example(
                 "careers-paging-probe", gateway_port, POSTING_TARGET, APPLICATION_TARGET
             )
             print(f"careers core paging probe: {json.dumps(careers, sort_keys=True)}")
-            expected_hr = {"people_rows": EMPLOYEE_ROWS, "target_present": True}
+            expected_hr = {
+                "people_rows": EMPLOYEE_ROWS,
+                "target_present": True,
+                "invitation_rows": INVITATION_ROWS,
+                "invitation_target_present": True,
+            }
             expected_careers = {
                 "posting_rows": POSTING_ROWS,
                 "posting_target_present": True,

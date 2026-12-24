@@ -28,6 +28,8 @@ struct Server {
     refuse: Option<(String, String)>,
     /// Every write: (method, table or path, body).
     writes: Vec<(String, String, Value)>,
+    /// Every row-read path.
+    reads: Vec<String>,
     /// Every function called: its name and body.
     calls: Vec<(String, Value)>,
     /// Admit a risk accept, then lose its response once.
@@ -498,7 +500,8 @@ impl Remote for Fake {
         }
     }
     fn get_rows(&self, _: &str, path: &str) -> Result<Value> {
-        let s = self.0.lock().unwrap();
+        let mut s = self.0.lock().unwrap();
+        s.reads.push(path.to_owned());
         let table = table_of(path);
         if table == "organizations" {
             let ids = path
@@ -513,6 +516,36 @@ impl Remote for Fake {
             return Ok(Value::Array(ids));
         }
         let org = param(path, "organization_id");
+        if table == "org_invites" {
+            let after = path
+                .split(['?', '&'])
+                .find_map(|part| part.strip_prefix("id=gt."))
+                .unwrap_or_default();
+            let limit = path
+                .split(['?', '&'])
+                .find_map(|part| part.strip_prefix("limit="))
+                .and_then(|value| value.parse::<usize>().ok())
+                .unwrap_or(usize::MAX);
+            return Ok(Value::Array(s.tables.get(&table).map_or_else(
+                Vec::new,
+                |rows| {
+                    let mut page: Vec<Value> = rows
+                        .values()
+                        .filter(|row| {
+                            org.is_none_or(|o| row["organization_id"] == json!(o))
+                                && (!path.contains("accepted_at=is.null")
+                                    || row.get("accepted_at").is_none_or(Value::is_null))
+                        })
+                        .filter(|row| {
+                            after.is_empty() || row["id"].as_str().unwrap_or_default() > after
+                        })
+                        .cloned()
+                        .collect();
+                    page.sort_by(|a, b| a["id"].as_str().cmp(&b["id"].as_str()));
+                    page.into_iter().take(limit.min(500)).collect()
+                },
+            )));
+        }
         Ok(Value::Array(s.tables.get(&table).map_or_else(
             Vec::new,
             |rows| {
@@ -815,6 +848,73 @@ fn the_door_makes_an_organization_and_its_creator_owns_it() {
         core.sentinel().sentinel_team().unwrap()[0].email,
         "ada@maple.ca"
     );
+}
+
+fn seed_open_invitation(fake: &Fake, org: &str, key: &str, id: &str, index: usize) {
+    fake.0.lock().unwrap().tables
+        .entry("org_invites".into())
+        .or_default()
+        .insert(
+            key.into(),
+            json!({"id": id, "organization_id": org, "email": format!("invite-{index:03}@example.test"),
+                   "role": if index.is_multiple_of(5) { "admin" } else { "member" },
+                   "expires_at": "2027-01-02T00:00:00Z", "invited_by": USER,
+                   "created_at": format!("2026-12-19T00:{:02}:{:02}Z", index / 60, index % 60),
+                   "accepted_at": null}),
+        );
+}
+
+#[test]
+fn a_capped_sentinel_invitation_list_still_lists_every_open_invitation() {
+    let (fake, core, org) = member("owner");
+    let target = "00000000-0000-4000-8000-0000000001f4";
+    for index in 0..=500 {
+        let id = if index == 500 {
+            target.to_owned()
+        } else {
+            format!("00000000-0000-4000-8000-{index:012x}")
+        };
+        seed_open_invitation(&fake, &org, &format!("row-{index}"), &id, index);
+    }
+    let invitations = core.sentinel().sentinel_invites().unwrap();
+    assert_eq!(invitations.len(), 501);
+    assert!(invitations.iter().any(|row| row.id == target));
+    assert_eq!(
+        invitations.first().map(|row| row.id.as_str()),
+        Some("00000000-0000-4000-8000-000000000000")
+    );
+    assert!(
+        fake.0
+            .lock()
+            .unwrap()
+            .reads
+            .iter()
+            .any(|path| path.starts_with("/rest/v1/org_invites?")
+                && path.contains(&format!("id=gt.{target}"))),
+        "the terminal empty-page read is required"
+    );
+}
+
+#[test]
+fn malformed_sentinel_invitation_evidence_fails_closed() {
+    let (fake, core, org) = member("owner");
+    seed_open_invitation(&fake, &org, "bad", "not-a-uuid", 0);
+    assert!(matches!(
+        core.sentinel().sentinel_invites(),
+        Err(CoreError::Server(error_code)) if error_code == "bad_response"
+    ));
+}
+
+#[test]
+fn duplicated_sentinel_invitation_evidence_fails_closed() {
+    let (fake, core, org) = member("owner");
+    let duplicated = "00000000-0000-4000-8000-0000000000d1";
+    seed_open_invitation(&fake, &org, "a", duplicated, 0);
+    seed_open_invitation(&fake, &org, "b", duplicated, 1);
+    assert!(matches!(
+        core.sentinel().sentinel_invites(),
+        Err(CoreError::Server(error_code)) if error_code == "bad_pagination"
+    ));
 }
 
 fn empty_managed_status() -> Value {

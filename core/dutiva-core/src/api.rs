@@ -1066,6 +1066,14 @@ mod tests {
         #[cfg(feature = "community")]
         note_thread_cap: Mutex<Option<usize>>,
         #[cfg(feature = "community")]
+        note_block_rows: Mutex<Vec<serde_json::Value>>,
+        #[cfg(feature = "community")]
+        note_block_cap: Mutex<Option<usize>>,
+        #[cfg(feature = "community")]
+        note_request_rows: Mutex<Vec<serde_json::Value>>,
+        #[cfg(feature = "community")]
+        note_request_cap: Mutex<Option<usize>>,
+        #[cfg(feature = "community")]
         note_reads: Mutex<Vec<String>>,
         /// Server-held Mira conversations and messages for inbox-preview
         /// paging regressions.
@@ -1287,7 +1295,7 @@ mod tests {
             .and_then(|value| value.parse::<usize>().ok())
             .unwrap_or(usize::MAX);
         for part in decoded.split(['?', '&']) {
-            for column in ["id", "member_a", "member_b"] {
+            for column in ["id", "member_a", "member_b", "sender_id", "recipient_id"] {
                 if let Some(wanted) = part.strip_prefix(&format!("{column}=eq.")) {
                     rows.retain(|row| row[column].as_str() == Some(wanted));
                 }
@@ -1320,6 +1328,33 @@ mod tests {
             let rest = &decoded[mark + "&created_at=lt.".len()..];
             let before = rest.split('&').next().unwrap_or_default();
             rows.retain(|row| row["created_at"].as_str().unwrap_or_default() < before);
+        }
+        rows.truncate(limit.min(cap));
+        serde_json::json!(rows)
+    }
+
+    #[cfg(feature = "community")]
+    fn fake_single_key_page(
+        mut rows: Vec<serde_json::Value>,
+        path: &str,
+        cap: usize,
+        column: &str,
+    ) -> serde_json::Value {
+        let decoded = percent_decoded(path);
+        let limit = decoded
+            .split(['?', '&'])
+            .find_map(|part| part.strip_prefix("limit="))
+            .and_then(|value| value.parse::<usize>().ok())
+            .unwrap_or(usize::MAX);
+        rows.sort_by(|a, b| {
+            let key = |row: &serde_json::Value| row[column].as_str().unwrap_or_default().to_owned();
+            key(a).cmp(&key(b))
+        });
+        let marker = format!("{column}=gt.");
+        if let Some(mark) = decoded.find(&marker) {
+            let rest = &decoded[mark + marker.len()..];
+            let after = rest.split('&').next().unwrap_or_default();
+            rows.retain(|row| row[column].as_str().unwrap_or_default() > after);
         }
         rows.truncate(limit.min(cap));
         serde_json::json!(rows)
@@ -2124,7 +2159,14 @@ mod tests {
             if path.starts_with("/rest/v1/community_note_") {
                 self.0.note_reads.lock().unwrap().push(path.to_owned());
                 if path.starts_with("/rest/v1/community_note_requests?") {
-                    return Ok(serde_json::json!([]));
+                    let cap = self
+                        .0
+                        .note_request_cap
+                        .lock()
+                        .unwrap()
+                        .unwrap_or(usize::MAX);
+                    let rows = self.0.note_request_rows.lock().unwrap().clone();
+                    return Ok(fake_keyset_page(rows, path, cap));
                 }
                 if path.starts_with("/rest/v1/community_note_threads?") {
                     let cap = self.0.note_thread_cap.lock().unwrap().unwrap_or(usize::MAX);
@@ -2132,7 +2174,9 @@ mod tests {
                     return Ok(fake_keyset_page(rows, path, cap));
                 }
                 if path.starts_with("/rest/v1/community_note_blocks?") {
-                    return Ok(serde_json::json!([]));
+                    let cap = self.0.note_block_cap.lock().unwrap().unwrap_or(usize::MAX);
+                    let rows = self.0.note_block_rows.lock().unwrap().clone();
+                    return Ok(fake_single_key_page(rows, path, cap, "blocked_id"));
                 }
                 if path.starts_with("/rest/v1/community_note_messages?") {
                     let cap = self.0.note_page_cap.lock().unwrap().unwrap_or(usize::MAX);
@@ -4584,6 +4628,188 @@ mod tests {
 
         let Err(CoreError::Server(failure)) = phone.wellness().notes() else {
             panic!("duplicated note-thread evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_pagination");
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn a_capped_notes_inbox_still_lists_every_blocked_member() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+        let target = "ffffffff-ffff-4fff-8fff-ffffffffffff";
+        for i in 0..150 {
+            fake.note_block_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "blocked_id": format!("00000000-0000-4000-8000-{:012x}", i + 1),
+                    "blocked_handle": format!("blocked-{i}"),
+                }));
+        }
+        fake.note_block_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "blocked_id": target,
+                "blocked_handle": "blocked-target",
+            }));
+        *fake.note_block_cap.lock().unwrap() = Some(100);
+
+        let inbox = phone.wellness().notes().unwrap();
+
+        assert_eq!(inbox.blocked.len(), 151);
+        assert!(
+            inbox.blocked.iter().any(|member| member.key == target),
+            "the capped blocked-member list must still include every server-held row"
+        );
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn a_capped_notes_inbox_still_lists_every_note_request() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+        let target = "dddddddd-0000-4000-8000-000000000000";
+        fake.note_request_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "id": target,
+                "sender_id": "u2",
+                "recipient_id": "u1",
+                "sender_handle": "sam",
+                "body": "target request",
+                "status": "pending",
+                "created_at": "2026-12-18T23:00:00Z",
+            }));
+        for i in 0..150 {
+            fake.note_request_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "id": format!("dddddddd-0000-4000-8000-{:012x}", i + 1),
+                    "sender_id": "u2",
+                    "recipient_id": "u1",
+                    "sender_handle": "sam",
+                    "body": format!("request {i}"),
+                    "status": "pending",
+                    "created_at": format!("2026-12-19T{:02}:{:02}:00Z", i / 60, i % 60),
+                }));
+        }
+        *fake.note_request_cap.lock().unwrap() = Some(100);
+
+        let inbox = phone.wellness().notes().unwrap();
+
+        assert_eq!(inbox.incoming.len(), 151);
+        assert!(
+            inbox.incoming.iter().any(|request| request.id == target),
+            "the capped request list must still include the oldest server-held request"
+        );
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn malformed_note_request_evidence_fails_closed() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+        fake.note_request_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "id": "not-a-uuid",
+                "sender_id": "u2",
+                "recipient_id": "u1",
+                "sender_handle": "sam",
+                "body": "malformed",
+                "status": "pending",
+                "created_at": "2026-12-19T00:00:00Z",
+            }));
+
+        let Err(CoreError::Server(failure)) = phone.wellness().notes() else {
+            panic!("malformed note-request evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn duplicated_note_request_evidence_fails_closed() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+        for _ in 0..2 {
+            fake.note_request_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "id": "dddddddd-0000-4000-8000-000000000001",
+                    "sender_id": "u2",
+                    "recipient_id": "u1",
+                    "sender_handle": "sam",
+                    "body": "duplicate",
+                    "status": "pending",
+                    "created_at": "2026-12-19T00:00:00Z",
+                }));
+        }
+
+        let Err(CoreError::Server(failure)) = phone.wellness().notes() else {
+            panic!("duplicated note-request evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_pagination");
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn malformed_blocked_member_evidence_fails_closed() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+        fake.note_block_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "blocked_id": "not-a-uuid",
+                "blocked_handle": "blocked",
+            }));
+
+        let Err(CoreError::Server(failure)) = phone.wellness().notes() else {
+            panic!("malformed blocked-member evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn duplicated_blocked_member_evidence_fails_closed() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+        for _ in 0..2 {
+            fake.note_block_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "blocked_id": "00000000-0000-4000-8000-000000000001",
+                    "blocked_handle": "blocked",
+                }));
+        }
+
+        let Err(CoreError::Server(failure)) = phone.wellness().notes() else {
+            panic!("duplicated blocked-member evidence did not fail closed")
         };
 
         assert_eq!(failure, "bad_pagination");

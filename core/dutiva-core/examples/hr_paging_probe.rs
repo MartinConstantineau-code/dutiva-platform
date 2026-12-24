@@ -14,15 +14,19 @@ fn main() -> Result<(), Box<dyn Error>> {
     let base = args.next().ok_or("base URL missing")?;
     let email = args.next().ok_or("email missing")?;
     let target = args.next().ok_or("employee target missing")?;
+    let invitation_target = args.next().ok_or("invitation target missing")?;
     let core = HrCore::open(Path::new(&db), &[9u8; 32], &base, "anon-test-key")?;
     core.verify_code(&email, "123456")?;
     core.sync()?;
     let people = core.hr_people()?;
+    let invitations = core.hr_invitations()?;
     println!(
         "{}",
         serde_json::json!({
             "people_rows": people.len(),
             "target_present": people.iter().any(|row| row.id == target),
+            "invitation_rows": invitations.len(),
+            "invitation_target_present": invitations.iter().any(|row| row.id == invitation_target),
         })
     );
     Ok(())

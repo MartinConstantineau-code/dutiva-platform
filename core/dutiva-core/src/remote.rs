@@ -274,14 +274,19 @@ pub trait Remote: Send + Sync {
         Err(crate::CoreError::Offline)
     }
 
-    /// Reads Library's registered devices for the signed-in member. RLS is
-    /// the visibility boundary; ciphertext labels stay opaque here.
+    /// Reads one ascending device-id page of Library's registered devices for
+    /// the signed-in member. RLS is the visibility boundary; ciphertext labels
+    /// stay opaque here.
     ///
     /// # Errors
     /// See the trait's error contract.
     #[cfg(feature = "shelf")]
-    fn library_devices(&self, access_token: &str) -> Result<Vec<LibraryDeviceRow>> {
-        let _ = access_token;
+    fn library_devices(
+        &self,
+        access_token: &str,
+        after_device_id: Option<&str>,
+    ) -> Result<Vec<LibraryDeviceRow>> {
+        let _ = (access_token, after_device_id);
         Err(crate::CoreError::Offline)
     }
 

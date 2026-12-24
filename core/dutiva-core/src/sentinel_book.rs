@@ -17,7 +17,7 @@ use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
 
 use crate::api::now_rfc3339;
-use crate::error::Result;
+use crate::error::{CoreError, Result};
 use crate::sentinel::{
     CONFLICT_DELETE, DELETED, Kind, SENTINEL_ASSET_KINDS, SENTINEL_ATTESTATION_DAYS,
     SENTINEL_CHECK_KINDS, SENTINEL_CLAIMS, SENTINEL_MAX_PORTS, SENTINEL_RISK_ACCEPT_MAX_DAYS,
@@ -1458,6 +1458,63 @@ impl SentinelCoreRef<'_> {
             .collect())
     }
 
+    /// Every open invitation row, paging by the immutable primary key until
+    /// the server's empty terminal page. Display order is applied locally.
+    fn sentinel_invitation_rows(&self, org: Uuid) -> Result<Vec<Value>> {
+        let mut rows = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut after = String::new();
+        let mut session = self.fresh_session()?;
+        loop {
+            let mut path = format!(
+                "/rest/v1/org_invites?select=id,email,role,expires_at,created_at&organization_id=eq.{org}&accepted_at=is.null&order=id.asc&limit=500"
+            );
+            if !after.is_empty() {
+                path.push_str("&id=gt.");
+                path.push_str(&after);
+            }
+            let answer = self.sentinel_call(&mut session, |t| self.remote.get_rows(t, &path))?;
+            let Some(page) = answer.as_array() else {
+                return Err(CoreError::Server("bad_response".into()));
+            };
+            if page.is_empty() {
+                break;
+            }
+            for row in page {
+                let id = row
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+                let created_at = row
+                    .get("created_at")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+                if Uuid::parse_str(id).is_err()
+                    || id.bytes().any(|byte| byte.is_ascii_uppercase())
+                    || !crate::supabase::rfc3339_cursor(created_at)
+                {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                if !seen.insert(id.to_owned()) || (!after.is_empty() && id <= after.as_str()) {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                id.clone_into(&mut after);
+                rows.push(row.clone());
+            }
+        }
+        rows.sort_by(|a, b| {
+            (
+                a["created_at"].as_str().unwrap_or_default(),
+                a["id"].as_str().unwrap_or_default(),
+            )
+                .cmp(&(
+                    b["created_at"].as_str().unwrap_or_default(),
+                    b["id"].as_str().unwrap_or_default(),
+                ))
+        });
+        Ok(rows)
+    }
+
     /// The invitations waiting to be claimed (online): an owner's or
     /// admin's view.
     ///
@@ -1466,12 +1523,8 @@ impl SentinelCoreRef<'_> {
     pub(crate) fn sentinel_invites(&self) -> Result<Vec<SentinelInvite>> {
         let m = self.sentinel_admin()?;
         let org = Uuid::parse_str(&m.organization_id).map_err(|_| invalid("bad_organization"))?;
-        let path = format!(
-            "/rest/v1/org_invites?select=id,email,role,expires_at&organization_id=eq.{org}&accepted_at=is.null&order=created_at"
-        );
-        let mut session = self.fresh_session()?;
-        let rows = self.sentinel_call(&mut session, |t| self.remote.get_rows(t, &path))?;
-        Ok(items(&rows)
+        let rows = self.sentinel_invitation_rows(org)?;
+        Ok(rows
             .iter()
             .map(|r| SentinelInvite {
                 id: str_of(r, "id"),

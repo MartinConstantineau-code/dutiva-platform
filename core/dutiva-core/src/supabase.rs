@@ -1017,11 +1017,17 @@ impl Remote for Supabase {
     }
 
     #[cfg(feature = "shelf")]
-    fn library_devices(&self, access_token: &str) -> Result<Vec<crate::remote::LibraryDeviceRow>> {
-        self.get(
-            "/rest/v1/shelf_devices?select=device_id,label_ciphertext,registered_at,revoked_at&order=registered_at.asc,device_id.asc",
-            access_token,
-        )
+    fn library_devices(
+        &self,
+        access_token: &str,
+        after_device_id: Option<&str>,
+    ) -> Result<Vec<crate::remote::LibraryDeviceRow>> {
+        let mut path = "/rest/v1/shelf_devices?select=device_id,label_ciphertext,registered_at,revoked_at&order=device_id.asc&limit=500".to_owned();
+        if let Some(after) = after_device_id {
+            path.push_str("&device_id=gt.");
+            path.push_str(after);
+        }
+        self.get(&path, access_token)
     }
 
     #[cfg(feature = "shelf")]
@@ -6026,6 +6032,43 @@ mod tests {
     #[cfg(feature = "sentinel")]
     #[test]
     #[ignore = "needs Sentinel's disposable PostgreSQL/PostgREST harness"]
+    fn sentinel_live_open_invitation_paging() {
+        let core = sentinel_live_core();
+        core.sentinel_create_organization("Live invitation paging")
+            .unwrap();
+        for index in 0usize..=500 {
+            let role = if index.is_multiple_of(5) {
+                "admin"
+            } else {
+                "member"
+            };
+            core.sentinel_invite(&format!("invite-{index:03}@example.test"), role)
+                .unwrap();
+        }
+        let invitations = core.sentinel_invites().unwrap();
+        println!("SENTINEL_LIVE_INVITATION_ROWS={}", invitations.len());
+        println!(
+            "SENTINEL_LIVE_INVITATION_TARGET_PRESENT={}",
+            invitations
+                .iter()
+                .any(|row| row.email == "invite-500@example.test")
+        );
+        assert_eq!(invitations.len(), 501);
+        assert!(
+            invitations
+                .iter()
+                .any(|row| row.email == "invite-500@example.test")
+        );
+        assert_eq!(
+            invitations.first().map(|row| row.email.as_str()),
+            Some("invite-000@example.test")
+        );
+        println!("SENTINEL_LIVE_OPEN_INVITATION_PAGING_PASSED");
+    }
+
+    #[cfg(feature = "sentinel")]
+    #[test]
+    #[ignore = "needs Sentinel's disposable PostgreSQL/PostgREST harness"]
     fn sentinel_live_managed_execution_pause() {
         let core = sentinel_live_core();
         let initial = core.sentinel_managed_execution_status().unwrap();
@@ -6380,6 +6423,109 @@ mod tests {
                 .iter()
                 .any(|row| row.id == second_device && row.label == "Live validation tablet final")
         );
+    }
+
+    #[cfg(feature = "shelf")]
+    #[test]
+    #[ignore = "needs Library's disposable local Supabase stack; run tool evidence script"]
+    fn library_live_device_inventory_paging() {
+        let api = std::env::var("LIBRARY_AUTH_API_URL").expect("LIBRARY_AUTH_API_URL");
+        let anon = std::env::var("LIBRARY_AUTH_ANON_KEY").expect("LIBRARY_AUTH_ANON_KEY");
+        let mailpit = std::env::var("LIBRARY_AUTH_MAILPIT_URL").expect("LIBRARY_AUTH_MAILPIT_URL");
+        let db_url = std::env::var("LIBRARY_AUTH_DB_URL").expect("LIBRARY_AUTH_DB_URL");
+        let email = format!(
+            "library-paging-{}@example.ca",
+            uuid::Uuid::new_v4().simple()
+        );
+        let db = std::env::temp_dir().join(format!(
+            "dutiva-library-paging-{}.db",
+            uuid::Uuid::new_v4().simple()
+        ));
+        let core = crate::shelf::LibraryCore::open_hosted(
+            std::path::Path::new(&db.to_string_lossy().into_owned()),
+            &[1; 32],
+            &[9; 32],
+            &api,
+            &anon,
+        )
+        .unwrap();
+        library_accept_next_sign_in_code(&core, &api, &anon, &mailpit, &email);
+        core.library_register_device("Live paging laptop").unwrap();
+        let session = crate::api::load_session(&core.borrow().db())
+            .unwrap()
+            .unwrap();
+        let key = core.borrow().library_key().unwrap();
+        let target = "ffffffff-ffff-4fff-bfff-ffffffffffff";
+        let mut values = Vec::new();
+        for index in 0usize..=999 {
+            let device_id = if index == 999 {
+                target.to_owned()
+            } else {
+                format!("00000000-0000-4000-8000-{index:012x}")
+            };
+            let ad = format!("dutiva library hosted device v1:{device_id}");
+            let plain = serde_json::to_vec(&serde_json::json!({
+                "v": 1,
+                "label": format!("Synthetic device {index}"),
+            }))
+            .unwrap();
+            let sealed = crate::shelf_seal::seal(&key, &ad, &plain).unwrap();
+            let ciphertext = crate::store::hex(&sealed);
+            let minute = index / 60;
+            let second = index % 60;
+            let registered = format!(
+                "2027-01-01T{:02}:{:02}:{:02}Z",
+                minute / 60,
+                minute % 60,
+                second
+            );
+            values.push(format!(
+                "('{}','{}',decode('{}','hex'),'{}',null)",
+                session.user_id, device_id, ciphertext, registered
+            ));
+        }
+        let sql = format!(
+            "insert into public.shelf_devices
+  (user_id,device_id,label_ciphertext,registered_at,revoked_at)
+values
+  {};
+",
+            values.join(
+                ",
+  "
+            )
+        );
+        let sql_path = std::env::temp_dir().join(format!(
+            "dutiva-library-devices-{}.sql",
+            uuid::Uuid::new_v4().simple()
+        ));
+        std::fs::write(&sql_path, sql).unwrap();
+        let output = std::process::Command::new("psql")
+            .arg("-X")
+            .arg("-v")
+            .arg("ON_ERROR_STOP=1")
+            .arg("-f")
+            .arg(&sql_path)
+            .arg(&db_url)
+            .output()
+            .unwrap();
+        let _ = std::fs::remove_file(&sql_path);
+        assert!(
+            output.status.success(),
+            "synthetic device fixture failed: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+
+        let devices = core.library_devices().unwrap();
+        println!("LIBRARY_LIVE_DEVICE_ROWS={}", devices.len());
+        println!(
+            "LIBRARY_LIVE_DEVICE_TARGET_PRESENT={}",
+            devices.iter().any(|row| row.id == target)
+        );
+        assert_eq!(devices.len(), 1001);
+        assert!(devices.iter().any(|row| row.id == target));
+        assert_eq!(devices.last().map(|row| row.id.as_str()), Some(target));
+        println!("LIBRARY_LIVE_DEVICE_PAGING_PASSED");
     }
 
     #[cfg(feature = "shelf")]

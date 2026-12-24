@@ -126,7 +126,10 @@ Canonical full gates: `/home/ubuntu/thread-list-gates-main.log`, SHA-256
 `all gates passed`, including the required browser matrices and native Linux
 runtime drill.
 
-Controlled pipeline and issue evidence: pending final recording.
+Controlled pipeline: [3242480561](https://gitlab.com/martin.constantineau/dutiva-platform/-/pipelines/3242480561)
+passed 39/39 executable jobs; manual `voice-tuning`/`voice-local` were not
+run. Issue evidence is posted at
+[issue #3 note 4566088372](https://gitlab.com/martin.constantineau/dutiva-platform/-/issues/3#note_4566088372).
 
 ## Boundary
 

@@ -2877,6 +2877,60 @@ impl LibraryCoreRef<'_> {
         }
     }
 
+    /// Every hosted device row, paged by immutable device id until the
+    /// server's terminal empty page. The display order is applied locally.
+    fn library_device_rows(&self) -> Result<Vec<crate::remote::LibraryDeviceRow>> {
+        let mut rows = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut after: Option<String> = None;
+        let mut session = self.core.fresh_session()?;
+        loop {
+            let page = match self
+                .core
+                .remote
+                .library_devices(&session.access_token, after.as_deref())
+            {
+                Ok(page) => page,
+                Err(CoreError::SignedOut) => {
+                    session = self.core.renew(&session)?;
+                    self.core
+                        .remote
+                        .library_devices(&session.access_token, after.as_deref())?
+                }
+                Err(err) => return Err(err),
+            };
+            if page.is_empty() {
+                break;
+            }
+            for row in page {
+                let valid_key = Uuid::parse_str(&row.device_id).is_ok()
+                    && !row.device_id.bytes().any(|byte| byte.is_ascii_uppercase());
+                let valid_times = crate::supabase::rfc3339_cursor(&row.registered_at)
+                    && row
+                        .revoked_at
+                        .as_deref()
+                        .is_none_or(crate::supabase::rfc3339_cursor);
+                if !valid_key || !valid_times {
+                    return Err(invalid("unreadable"));
+                }
+                if !seen.insert(row.device_id.clone())
+                    || after
+                        .as_deref()
+                        .is_some_and(|cursor| row.device_id.as_str() <= cursor)
+                {
+                    return Err(invalid("unreadable"));
+                }
+                after = Some(row.device_id.clone());
+                rows.push(row);
+            }
+        }
+        rows.sort_by(|a, b| {
+            (a.registered_at.as_str(), a.device_id.as_str())
+                .cmp(&(b.registered_at.as_str(), b.device_id.as_str()))
+        });
+        Ok(rows)
+    }
+
     /// Reads hosted devices and opens each ciphertext label locally. One
     /// malformed or wrongly-keyed row fails closed rather than being shown
     /// as a trustworthy device.
@@ -2892,15 +2946,7 @@ impl LibraryCoreRef<'_> {
             .hosted_devices
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
-        let mut session = self.core.fresh_session()?;
-        let rows = match self.core.remote.library_devices(&session.access_token) {
-            Ok(rows) => rows,
-            Err(CoreError::SignedOut) => {
-                session = self.core.renew(&session)?;
-                self.core.remote.library_devices(&session.access_token)?
-            }
-            Err(err) => return Err(err),
-        };
+        let rows = self.library_device_rows()?;
         let key = self.library_key()?;
         let registration = self.library_device_registration()?;
         let mut current_server = None;
@@ -5005,6 +5051,7 @@ mod tests {
         registration_calls: std::sync::Arc<Mutex<Vec<(String, String)>>>,
         registration_failures: std::sync::Arc<Mutex<usize>>,
         device_rows: std::sync::Arc<Mutex<Vec<crate::remote::LibraryDeviceRow>>>,
+        device_read_afters: std::sync::Arc<Mutex<Vec<Option<String>>>>,
         registration_race_rows: std::sync::Arc<Mutex<Vec<crate::remote::LibraryDeviceRow>>>,
         registration_conflicts: std::sync::Arc<Mutex<usize>>,
         registration_revoked_refusals: std::sync::Arc<Mutex<usize>>,
@@ -5139,7 +5186,15 @@ mod tests {
             drop(revoked_refusals);
             let raced = lock(&self.registration_race_rows).clone();
             if !raced.is_empty() {
-                lock(&self.device_rows).extend(raced);
+                let mut rows = lock(&self.device_rows);
+                for row in raced {
+                    if !rows
+                        .iter()
+                        .any(|existing| existing.device_id == row.device_id)
+                    {
+                        rows.push(row);
+                    }
+                }
             }
             let mut conflicts = lock(&self.registration_conflicts);
             if *conflicts > 0 {
@@ -5216,8 +5271,19 @@ mod tests {
             Ok(())
         }
 
-        fn library_devices(&self, _: &str) -> Result<Vec<crate::remote::LibraryDeviceRow>> {
-            Ok(lock(&self.device_rows).clone())
+        fn library_devices(
+            &self,
+            _: &str,
+            after_device_id: Option<&str>,
+        ) -> Result<Vec<crate::remote::LibraryDeviceRow>> {
+            lock(&self.device_read_afters).push(after_device_id.map(str::to_owned));
+            let mut rows = lock(&self.device_rows).clone();
+            rows.sort_by(|a, b| a.device_id.cmp(&b.device_id));
+            Ok(rows
+                .into_iter()
+                .filter(|row| after_device_id.is_none_or(|after| row.device_id.as_str() > after))
+                .take(500)
+                .collect())
         }
 
         fn library_hosted_usage(
@@ -8482,6 +8548,115 @@ mod tests {
                 .unwrap()
                 .registered
         );
+    }
+
+    fn hosted_inventory_row(
+        core: &LibraryCore,
+        device_id: &str,
+        label: &str,
+        registered_at: &str,
+    ) -> crate::remote::LibraryDeviceRow {
+        let key = core.borrow().library_key().unwrap();
+        let cipher = seal_hosted_device_label(&key, device_id, label).unwrap();
+        crate::remote::LibraryDeviceRow {
+            device_id: device_id.into(),
+            label_ciphertext: format!("\\x{}", hex(&unbase64(&cipher).unwrap())),
+            registered_at: registered_at.into(),
+            revoked_at: None,
+        }
+    }
+
+    #[test]
+    fn a_capped_hosted_device_inventory_still_lists_every_device() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let reads = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(AuthFake {
+                device_rows: rows.clone(),
+                device_read_afters: reads.clone(),
+                ..AuthFake::default()
+            }),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let target = "ffffffff-ffff-4fff-bfff-ffffffffffff";
+        for index in 0usize..=500 {
+            let id = if index == 500 {
+                target.to_owned()
+            } else {
+                format!("00000000-0000-4000-8000-{index:012x}")
+            };
+            let registered = format!("2026-12-19T00:{:02}:{:02}Z", index / 60, index % 60);
+            lock(&rows).push(hosted_inventory_row(
+                &core,
+                &id,
+                &format!("Hosted device {index}"),
+                &registered,
+            ));
+        }
+
+        let devices = core.library_devices().unwrap();
+        assert_eq!(devices.len(), 501);
+        assert!(devices.iter().any(|row| row.id == target));
+        assert_eq!(
+            devices.first().map(|row| row.id.as_str()),
+            Some("00000000-0000-4000-8000-000000000000")
+        );
+        assert!(
+            lock(&reads)
+                .iter()
+                .any(|after| after.as_deref() == Some(target)),
+            "the terminal empty-page read is required"
+        );
+    }
+
+    #[test]
+    fn malformed_hosted_device_paging_evidence_fails_closed() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(AuthFake {
+                device_rows: rows.clone(),
+                ..AuthFake::default()
+            }),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        lock(&rows).push(hosted_inventory_row(
+            &core,
+            "00000000-0000-4000-8000-0000000000AA",
+            "Uppercase evidence",
+            "2026-12-19T00:00:00Z",
+        ));
+        assert_eq!(code(core.library_devices().unwrap_err()), "unreadable");
+    }
+
+    #[test]
+    fn duplicated_hosted_device_paging_evidence_fails_closed() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(AuthFake {
+                device_rows: rows.clone(),
+                ..AuthFake::default()
+            }),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let duplicated = "00000000-0000-4000-8000-0000000000d1";
+        for index in 0usize..2 {
+            lock(&rows).push(hosted_inventory_row(
+                &core,
+                duplicated,
+                &format!("Duplicate {index}"),
+                "2026-12-19T00:00:00Z",
+            ));
+        }
+        assert_eq!(code(core.library_devices().unwrap_err()), "unreadable");
     }
 
     #[test]

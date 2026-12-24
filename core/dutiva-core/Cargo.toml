@@ -70,6 +70,16 @@ name = "wellness-row-sync-probe"
 path = "examples/wellness_row_sync_probe.rs"
 required-features = ["wellness"]
 
+[[example]]
+name = "wellness-blocked-members-paging-probe"
+path = "examples/wellness_blocked_members_paging_probe.rs"
+required-features = ["wellness"]
+
+[[example]]
+name = "wellness-note-requests-paging-probe"
+path = "examples/wellness_note_requests_paging_probe.rs"
+required-features = ["wellness"]
+
 [features]
 # Every device class picks only what fits it. A watch build is
 # `--no-default-features --features store,sync`. Each feature pulls in

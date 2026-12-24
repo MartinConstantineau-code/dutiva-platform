@@ -102,6 +102,10 @@ impl ThreadRow {
     }
 }
 
+fn valid_uuid_key(id: &str) -> bool {
+    uuid::Uuid::parse_str(id).is_ok() && id.bytes().all(|byte| !byte.is_ascii_uppercase())
+}
+
 fn check_body(body: &str) -> Result<&str> {
     let b = body.trim();
     if b.is_empty() || b.chars().count() > MAX_POST {
@@ -205,6 +209,81 @@ impl WellnessCoreRef<'_> {
         Ok(rows)
     }
 
+    fn blocked_member_rows(&self, me: &str) -> Result<Vec<BlockRow>> {
+        let mut rows = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut cursor: Option<String> = None;
+        loop {
+            let mut path = format!(
+                "/rest/v1/community_note_blocks?select=blocked_id,blocked_handle&blocker_id=eq.{me}&order=blocked_id.asc&limit=500"
+            );
+            if let Some(id) = cursor.as_ref() {
+                if !valid_uuid_key(id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                path.push_str("&blocked_id=gt.");
+                path.push_str(id);
+            }
+            let page: Vec<BlockRow> = self.rows(&path)?;
+            if page.is_empty() {
+                break;
+            }
+            for row in page {
+                if !valid_uuid_key(&row.blocked_id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                if !seen.insert(row.blocked_id.clone())
+                    || cursor
+                        .as_ref()
+                        .is_some_and(|previous| row.blocked_id.as_str() <= previous.as_str())
+                {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                cursor = Some(row.blocked_id.clone());
+                rows.push(row);
+            }
+        }
+        Ok(rows)
+    }
+
+    fn note_request_side_rows(&self, column: &str, me: &str) -> Result<Vec<RequestRow>> {
+        let mut rows = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut cursor: Option<(String, String)> = None;
+        loop {
+            let mut path = format!(
+                "/rest/v1/community_note_requests?select=id,sender_id,recipient_id,sender_handle,body,status,thread_id,created_at,media_path&{column}=eq.{me}&order=created_at.desc,id.desc&limit=500"
+            );
+            if let Some((created_at, id)) = cursor.as_ref() {
+                if !crate::supabase::valid_backward_key(created_at, id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                crate::supabase::push_backward_key_filter(&mut path, created_at, id);
+            }
+            let page: Vec<RequestRow> = self.rows(&path)?;
+            if page.is_empty() {
+                break;
+            }
+            for row in page {
+                if !crate::supabase::valid_backward_key(&row.created_at, &row.id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                if !seen.insert(row.id.clone())
+                    || !crate::supabase::backward_key_is_before(
+                        cursor.as_ref(),
+                        &row.created_at,
+                        &row.id,
+                    )
+                {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                cursor = Some((row.created_at.clone(), row.id.clone()));
+                rows.push(row);
+            }
+        }
+        Ok(rows)
+    }
+
     /// The notes inbox: requests waiting, the member's own refused or
     /// expired ones, conversations newest first, and who they blocked.
     ///
@@ -213,11 +292,11 @@ impl WellnessCoreRef<'_> {
     pub(crate) fn notes(&self) -> Result<NotesInbox> {
         self.community_ready()?;
         let me = self.me_id()?;
-        let reqs: Vec<RequestRow> = self.rows(&format!(
-            "/rest/v1/community_note_requests?select=id,sender_id,recipient_id,sender_handle,body,\
-             status,thread_id,created_at,media_path&or=(sender_id.eq.{me},recipient_id.eq.{me})\
-             &order=created_at.desc&limit=50"
-        ))?;
+        let mut reqs = self.note_request_side_rows("sender_id", &me)?;
+        reqs.extend(self.note_request_side_rows("recipient_id", &me)?);
+        reqs.sort_by(|a, b| {
+            (b.created_at.as_str(), b.id.as_str()).cmp(&(a.created_at.as_str(), a.id.as_str()))
+        });
         let view = |r: RequestRow| NoteRequest {
             id: r.id,
             sender_handle: r.sender_handle,
@@ -260,9 +339,7 @@ impl WellnessCoreRef<'_> {
             })
             .collect();
         threads.sort_by(|a, b| b.last_at.cmp(&a.last_at));
-        let blocked: Vec<BlockRow> = self.rows(&format!(
-            "/rest/v1/community_note_blocks?select=blocked_id,blocked_handle&blocker_id=eq.{me}"
-        ))?;
+        let blocked: Vec<BlockRow> = self.blocked_member_rows(&me)?;
         Ok(NotesInbox {
             incoming,
             sent,

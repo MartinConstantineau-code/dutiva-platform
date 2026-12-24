@@ -2581,25 +2581,72 @@ impl OpsCoreRef<'_> {
     ///
     /// # Errors
     /// `InvalidOps("not_allowed")`; the remote's errors.
+    fn ops_invitation_rows(&self, org: Uuid) -> Result<Vec<Value>> {
+        let mut rows = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut after = String::new();
+        let mut session = self.fresh_session()?;
+        loop {
+            let mut path = format!(
+                "/rest/v1/org_invites?select=id,email,role,granted_modules,access_expires_at,expires_at,created_at&organization_id=eq.{org}&accepted_at=is.null&order=id.asc&limit=500"
+            );
+            if !after.is_empty() {
+                let _ = write!(path, "&id=gt.{after}");
+            }
+            let page = self
+                .ops_call(&mut session, |t| self.remote.get_rows(t, &path))
+                .map_err(refused_as_ops)?;
+            let Some(page) = page.as_array() else {
+                return Err(CoreError::Server("bad_response".into()));
+            };
+            if page.is_empty() {
+                break;
+            }
+            for row in page {
+                let id = row
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+                let created_at = row
+                    .get("created_at")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+                if Uuid::parse_str(id).is_err()
+                    || id.bytes().any(|byte| byte.is_ascii_uppercase())
+                    || !crate::supabase::rfc3339_cursor(created_at)
+                {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                if !seen.insert(id.to_owned()) || (!after.is_empty() && id <= after.as_str()) {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                id.clone_into(&mut after);
+                rows.push(row.clone());
+            }
+        }
+        rows.sort_by(|a, b| {
+            (
+                b["created_at"].as_str().unwrap_or_default(),
+                b["id"].as_str().unwrap_or_default(),
+            )
+                .cmp(&(
+                    a["created_at"].as_str().unwrap_or_default(),
+                    a["id"].as_str().unwrap_or_default(),
+                ))
+        });
+        Ok(rows)
+    }
+
     pub(crate) fn ops_invitations(&self) -> Result<Vec<OpsInvitation>> {
         let m = self.ops_active()?;
         if !m.manages() {
             return Err(invalid("not_allowed"));
         }
         let org = Uuid::parse_str(&m.organization_id).map_err(|_| invalid("bad_organization"))?;
-        let path = format!(
-            "/rest/v1/org_invites?select=id,email,role,granted_modules,access_expires_at,expires_at,created_at\
-             &organization_id=eq.{org}&accepted_at=is.null&order=created_at.desc"
-        );
-        let mut session = self.fresh_session()?;
-        let rows = self
-            .ops_call(&mut session, |t| self.remote.get_rows(t, &path))
-            .map_err(refused_as_ops)?;
+        let rows = self.ops_invitation_rows(org)?;
         Ok(rows
-            .as_array()
             .into_iter()
-            .flatten()
-            .filter_map(|r| serde_json::from_value(prepared(Kind::Member, r.clone())).ok())
+            .filter_map(|r| serde_json::from_value(prepared(Kind::Member, r)).ok())
             .collect())
     }
 
@@ -7206,6 +7253,104 @@ mod tests {
             "the terminal empty-page read is required: {:?}",
             s.read_paths
         );
+    }
+
+    #[test]
+    fn a_capped_ops_invitation_page_still_lists_every_invitation() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let target = format!("00000000-0000-4000-8000-{:012x}", 500);
+        {
+            let mut server = fake.0.lock().unwrap();
+            let rows = server.tables.entry("org_invites".into()).or_default();
+            for index in 0..=500 {
+                let id = format!("00000000-0000-4000-8000-{index:012x}");
+                rows.insert(
+                    id.clone(),
+                    json!({
+                        "id": id,
+                        "organization_id": org,
+                        "email": format!("invitee-{index}@example.ca"),
+                        "role": "member",
+                        "granted_modules": [],
+                        "access_expires_at": null,
+                        "expires_at": "2027-01-02T00:00:00Z",
+                        "created_at": format!("2026-12-19T00:{:02}:{:02}Z", index / 60, index % 60),
+                        "accepted_at": null,
+                    }),
+                );
+            }
+        }
+
+        let invitations = core.ops().ops_invitations().unwrap();
+
+        assert_eq!(invitations.len(), 501);
+        assert!(invitations.iter().any(|row| row.id == target));
+        assert_eq!(
+            invitations.first().map(|row| row.id.as_str()),
+            Some(target.as_str())
+        );
+        let terminal = format!("id=gt.{target}");
+        assert!(
+            fake.0
+                .lock()
+                .unwrap()
+                .read_paths
+                .iter()
+                .any(|path| path.starts_with("/rest/v1/org_invites?") && path.contains(&terminal)),
+            "the terminal empty-page read is required"
+        );
+    }
+
+    #[test]
+    fn malformed_ops_invitation_evidence_fails_closed() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("org_invites".into())
+            .or_default()
+            .insert(
+                "bad".into(),
+                json!({"id": "not-a-uuid", "organization_id": org, "email": "bad@example.ca",
+                   "role": "member", "granted_modules": [], "access_expires_at": null,
+                   "expires_at": "2027-01-02T00:00:00Z", "created_at": "2026-12-19T00:00:00Z",
+                   "accepted_at": null}),
+            );
+
+        let Err(CoreError::Server(failure)) = core.ops().ops_invitations() else {
+            panic!("malformed Ops invitation evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+    }
+
+    #[test]
+    fn duplicated_ops_invitation_evidence_fails_closed() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let duplicated = "00000000-0000-4000-8000-0000000000d1";
+        {
+            let mut server = fake.0.lock().unwrap();
+            let rows = server.tables.entry("org_invites".into()).or_default();
+            for key in ["a", "b"] {
+                rows.insert(
+                    key.into(),
+                    json!({"id": duplicated, "organization_id": org, "email": format!("{key}@example.ca"),
+                           "role": "member", "granted_modules": [], "access_expires_at": null,
+                           "expires_at": "2027-01-02T00:00:00Z", "created_at": "2026-12-19T00:00:00Z",
+                           "accepted_at": null}),
+                );
+            }
+        }
+
+        let Err(CoreError::Server(failure)) = core.ops().ops_invitations() else {
+            panic!("duplicated Ops invitation evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_pagination");
     }
 
     #[test]

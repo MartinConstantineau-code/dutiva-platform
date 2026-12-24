@@ -2772,11 +2772,36 @@ mod tests {
                 }));
             }
             if table == "organization_invitations" {
-                return Ok(Value::Array(
-                    s.tables
-                        .get(table)
-                        .map_or_else(Vec::new, |r| r.values().cloned().collect()),
-                ));
+                let org = path
+                    .split("organization_id=eq.")
+                    .nth(1)
+                    .map(|rest| rest.split('&').next().unwrap_or_default());
+                let after = path
+                    .split(['?', '&'])
+                    .find_map(|part| part.strip_prefix("id=gt."))
+                    .unwrap_or_default();
+                let limit = path
+                    .split(['?', '&'])
+                    .find_map(|part| part.strip_prefix("limit="))
+                    .and_then(|value| value.parse::<usize>().ok())
+                    .unwrap_or(usize::MAX);
+                return Ok(Value::Array(s.tables.get(table).map_or_else(
+                    Vec::new,
+                    |rows| {
+                        let mut page: Vec<Value> = rows
+                            .values()
+                            .filter(|row| {
+                                org.is_none_or(|org| row["organization_id"].as_str() == Some(org))
+                            })
+                            .filter(|row| {
+                                after.is_empty() || row["id"].as_str().unwrap_or_default() > after
+                            })
+                            .cloned()
+                            .collect();
+                        page.sort_by(|a, b| a["id"].as_str().cmp(&b["id"].as_str()));
+                        page.into_iter().take(limit.min(500)).collect()
+                    },
+                )));
             }
             if table == "law_updates" {
                 assert!(path.contains("event_type=eq.change"));
@@ -2864,6 +2889,9 @@ mod tests {
             }
             let mut row = row.clone();
             row["id"] = json!(id);
+            if table == "organization_invitations" && row.get("created_at").is_none() {
+                row["created_at"] = json!("2026-12-19T00:00:00Z");
+            }
             rows.insert(id, row);
             Ok(())
         }
@@ -6026,6 +6054,109 @@ Leave: two weeks.
             core.hr().hr_organization().unwrap().sync_error.as_deref(),
             Some("sync_conflict")
         );
+    }
+
+    #[test]
+    fn a_capped_hr_invitation_page_still_lists_every_invitation() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        let org = fake.0.lock().unwrap().orgs[0].0.clone();
+        let target = format!("00000000-0000-4000-8000-{:012x}", 500);
+        {
+            let mut server = fake.0.lock().unwrap();
+            let rows = server
+                .tables
+                .entry("organization_invitations".into())
+                .or_default();
+            for index in 0..=500 {
+                let id = format!("00000000-0000-4000-8000-{index:012x}");
+                rows.insert(
+                    id.clone(),
+                    json!({
+                        "id": id,
+                        "organization_id": org,
+                        "email": format!("invitee-{index}@example.ca"),
+                        "role": "member",
+                        "status": "pending",
+                        "expires_at": "2027-01-02T00:00:00Z",
+                        "created_at": format!("2026-12-19T00:{:02}:{:02}Z", index / 60, index % 60),
+                    }),
+                );
+            }
+        }
+
+        let invitations = core.hr().hr_invitations().unwrap();
+
+        assert_eq!(invitations.len(), 501);
+        assert!(invitations.iter().any(|row| row.id == target));
+        assert_eq!(
+            invitations.first().map(|row| row.id.as_str()),
+            Some(target.as_str())
+        );
+        let terminal = format!("id=gt.{target}");
+        assert!(
+            fake.0.lock().unwrap().reads.iter().any(|path| path
+                .starts_with("/rest/v1/organization_invitations?")
+                && path.contains(&terminal)),
+            "the terminal empty-page read is required"
+        );
+    }
+
+    #[test]
+    fn malformed_hr_invitation_evidence_fails_closed() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        let org = fake.0.lock().unwrap().orgs[0].0.clone();
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("organization_invitations".into())
+            .or_default()
+            .insert(
+                "bad".into(),
+                json!({"id": "not-a-uuid", "organization_id": org, "email": "bad@example.ca",
+                       "role": "member", "status": "pending", "expires_at": "2027-01-02T00:00:00Z",
+                       "created_at": "2026-12-19T00:00:00Z"}),
+            );
+
+        let Err(CoreError::Server(failure)) = core.hr().hr_invitations() else {
+            panic!("malformed HR invitation evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+    }
+
+    #[test]
+    fn duplicated_hr_invitation_evidence_fails_closed() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        let org = fake.0.lock().unwrap().orgs[0].0.clone();
+        let duplicated = "00000000-0000-4000-8000-0000000000d1";
+        {
+            let mut server = fake.0.lock().unwrap();
+            let rows = server
+                .tables
+                .entry("organization_invitations".into())
+                .or_default();
+            for key in ["a", "b"] {
+                rows.insert(
+                    key.into(),
+                    json!({"id": duplicated, "organization_id": org, "email": format!("{key}@example.ca"),
+                           "role": "member", "status": "pending", "expires_at": "2027-01-02T00:00:00Z",
+                           "created_at": "2026-12-19T00:00:00Z"}),
+                );
+            }
+        }
+
+        let Err(CoreError::Server(failure)) = core.hr().hr_invitations() else {
+            panic!("duplicated HR invitation evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_pagination");
     }
 
     #[test]

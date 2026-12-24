@@ -36,6 +36,8 @@ ORG_ID = "56565656-5656-4565-8656-565656565656"
 ROWS = 1001
 CAP = 500
 TARGET = "00000000-0000-4000-8000-000000001000"
+INVITATION_ROWS = 501
+INVITATION_TARGET = f"00000000-0000-4000-8000-{500:012x}"
 
 
 def free_port() -> int:
@@ -263,6 +265,20 @@ def insert_mentions(pg_port: int):
             "insert into public.press_mentions (id, org_id, created_by, source, title, url, sentiment) values "
             + ",".join(values[start:start + 100]),
         )
+    invitations = []
+    for index in range(INVITATION_ROWS):
+        row_id = f"00000000-0000-4000-8000-{index:012x}"
+        invitations.append(
+            f"('{row_id}', '{ORG_ID}', 'invitee-{index}@test.dev', 'member', '{USER_ID}', "
+            f"'2026-12-19T00:{index // 60:02}:{index % 60:02}+00')"
+        )
+    for start in range(0, len(invitations), 100):
+        psql(
+            pg_port,
+            "-c",
+            "insert into public.press_invitations (id, org_id, email, role, invited_by, created_at) values "
+            + ",".join(invitations[start:start + 100]),
+        )
 
 
 def main():
@@ -334,6 +350,22 @@ def main():
             }, sort_keys=True))
             if status != 200 or direct_rows != CAP or direct_target:
                 raise RuntimeError("direct capped PostgREST boundary did not hold")
+            status, invitation_rows = request(
+                rest_port,
+                token,
+                "GET",
+                f"press_invitations?select=id,email,role,created_at&org_id=eq.{ORG_ID}&claimed_at=is.null&order=id.asc&limit=500",
+            )
+            direct_invitations = {
+                "status": status,
+                "rows": len(invitation_rows) if isinstance(invitation_rows, list) else None,
+                "target_present": isinstance(invitation_rows, list) and any(
+                    row.get("id") == INVITATION_TARGET for row in invitation_rows
+                ),
+            }
+            print(f"press direct capped invitations: {json.dumps(direct_invitations, sort_keys=True)}")
+            if status != 200 or direct_invitations["rows"] != CAP or direct_invitations["target_present"]:
+                raise RuntimeError(f"direct capped invitation boundary did not hold: {direct_invitations!r}")
 
             gateway_port = free_port()
             CoreGateway.postgrest_port = rest_port
@@ -347,12 +379,19 @@ def main():
                         "-p", "dutiva-core", "--example", "press-paging-probe",
                         "--features", "press", "--",
                         Path(core_dir) / "press.db", f"http://127.0.0.1:{gateway_port}", EMAIL, TARGET,
+                        INVITATION_TARGET,
                     ])
                 lines = [line for line in probe.stdout.splitlines() if line.strip()]
                 result = json.loads(lines[-1])
                 print(f"press paging core: {json.dumps(result, sort_keys=True)}")
-                if result.get("mention_rows") != ROWS or result.get("target_present") is not True:
-                    raise RuntimeError(f"press paging boundary failure: {result}")
+                expected = {
+                    "mention_rows": ROWS,
+                    "target_present": True,
+                    "invitation_rows": INVITATION_ROWS,
+                    "invitation_target_present": True,
+                }
+                if result != expected:
+                    raise RuntimeError(f"press paging boundary failure: {result!r} != {expected!r}")
             finally:
                 gateway.shutdown()
                 gateway.server_close()
