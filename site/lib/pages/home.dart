@@ -43,8 +43,8 @@ const _questions = [
   Card(
     Msg('What is Dutiva?', 'Qu’est-ce que Dutiva ?'),
     Msg(
-      'A Canadian software company, making tools for organizations and for individuals. Everything is bilingual, and privacy is part of the design from the start.',
-      'Une entreprise de logiciels du Canada, qui conçoit des outils pour les organisations et les particuliers. Tout est bilingue, et la vie privée fait partie de la conception dès le départ.',
+      'A Canadian software company, making products and services for organizations and for individuals. Everything is bilingual, and privacy is part of the design from the start. AI assists in the products, and people are there when you need them.',
+      'Une entreprise de logiciels du Canada, qui conçoit des produits et des services pour les organisations et les particuliers. Tout est bilingue, et la vie privée fait partie de la conception dès le départ. L’IA assiste dans les produits, et des personnes sont là quand vous en avez besoin.',
     ),
   ),
   Card(
@@ -84,7 +84,7 @@ Page homePage(Map<String, String> assets) => Page(
     'Dutiva | La clarté pour les décisions qui comptent',
   ),
   description: const Msg(
-    'Thoughtfully designed tools for organizations and individuals, built in Canada with privacy at their core: HR, communications, operations, security, wellbeing, careers, an investment journal and personal files, in English and French.',
+    'Thoughtfully designed products and services for organizations and individuals, built in Canada with privacy at their core: HR, communications, operations, security, wellbeing, careers, an investment journal and personal files, in English and French.',
     'Des outils soigneusement conçus pour les organisations et les particuliers, bâtis au Canada, la vie privée au cœur de leur conception : RH, communications, opérations, sécurité, mieux-être, carrières, placements et fichiers personnels.',
   ),
   jsonLd: (l) => jsonEncode({

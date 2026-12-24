@@ -159,7 +159,7 @@ final aboutPage = Page(
     'À propos de Dutiva — applications canadiennes pour organisations et personnes | Dutiva',
   ), // [FR self-authored]
   description: const Msg(
-    'Dutiva Canada Inc., Ottawa: thoughtfully designed tools for organizations and individuals, '
+    'Dutiva Canada Inc., Ottawa: thoughtfully designed products and services for organizations and individuals, '
         'in English and French — what we make, what we hold to, how it’s built and the public record.',
     // [FR self-authored]
     'Dutiva Canada Inc., Ottawa : des outils soigneusement conçus pour les organisations et les '
