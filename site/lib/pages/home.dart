@@ -29,10 +29,13 @@ String _portfolioRow(Lang l, Product p) =>
     '<p>${esc(p.oneLine.of(l))}</p>${productChips(l, p)}</div>'
     '<span aria-hidden="true" class="portfolio-arrow">→</span></a></li>';
 
+// The completeness link: true today (the organizations page already lists
+// Santé beyond the column) and durable when the rows become a featured
+// subset as the suite grows (the founder, 2026-12-24).
 String _portfolioGroup(Lang l, Side side) {
   final products = listedFor(side).where((p) => side == Side.you || !p.offeredByOrganizations);
   return '<div class="portfolio-group"><div class="portfolio-heading">'
-      '<h3>${esc(side.label.of(l))}</h3><a href="${side.path.of(l)}">${esc(const Msg('Explore', 'Découvrir').of(l))}</a>'
+      '<h3>${esc(side.label.of(l))}</h3><a href="${side.path.of(l)}">${esc(const Msg('See all', 'Tout voir').of(l))}</a>'
       '</div><ul class="portfolio-list">${products.map((p) => _portfolioRow(l, p)).join('\n')}</ul></div>';
 }
 
