@@ -105,7 +105,13 @@ Canonical full-gates evidence:
 0232-0233, including the required browser matrices and native Linux runtime
 drill.
 
-Controlled pipeline and issue evidence: pending final recording.
+Controlled pipeline:
+[`3243066999`](https://gitlab.com/martin.constantineau/dutiva-platform/-/pipelines/3243066999)
+passed 39/39 executable jobs; manual `voice-tuning` and `voice-local` were
+not run. Docker Hub rate-limited image pulls after local cache pruning;
+the exact pinned images were restored through the immutable mirror digests
+and only those infrastructure-failed jobs were retried. Issue evidence is posted as issue #3 note
+`4567188504`.
 
 ## Boundary
 

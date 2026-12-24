@@ -707,6 +707,78 @@ impl WellnessCoreRef<'_> {
         Ok(())
     }
 
+    fn shared_checkin_rows(&self, cutoff: &str) -> Result<Vec<SharedCheckin>> {
+        let mut rows = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut cursor: Option<(String, String)> = None;
+        loop {
+            let mut path = format!(
+                "/rest/v1/community_checkins?select=id,user_id,handle_text,mood,line,status,created_at,published_at&created_at=gt.{}&order=created_at.desc,id.desc&limit=200",
+                path_value(cutoff)
+            );
+            if let Some((created_at, id)) = cursor.as_ref() {
+                if !crate::supabase::valid_backward_key(created_at, id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                crate::supabase::push_backward_key_filter(&mut path, created_at, id);
+            }
+            let answer = self.online_call(|t| self.remote.get_rows(t, &path))?;
+            let page: Vec<SharedCheckin> = serde_json::from_value(answer)
+                .map_err(|_| CoreError::Server("bad_response".into()))?;
+            if page.is_empty() {
+                break;
+            }
+            for row in page {
+                if !crate::supabase::valid_backward_key(&row.created_at, &row.id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                if !seen.insert(row.id.clone())
+                    || !crate::supabase::backward_key_is_before(
+                        cursor.as_ref(),
+                        &row.created_at,
+                        &row.id,
+                    )
+                {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                cursor = Some((row.created_at.clone(), row.id.clone()));
+                rows.push(row);
+            }
+        }
+        Ok(rows)
+    }
+
+    fn checkin_hold_ids(&self, ids: &[String]) -> Result<std::collections::HashSet<String>> {
+        let mut held = std::collections::HashSet::new();
+        for chunk in ids.chunks(100) {
+            let list = chunk.join(",");
+            let rows = self.online_call(|t| {
+                self.remote.get_rows(
+                    t,
+                    &format!(
+                        "/rest/v1/community_checkin_holds?select=checkin_id&checkin_id=in.({list})"
+                    ),
+                )
+            })?;
+            let Some(page) = rows.as_array() else {
+                return Err(CoreError::Server("bad_response".into()));
+            };
+            for row in page {
+                let Some(checkin_id) = row["checkin_id"].as_str() else {
+                    return Err(CoreError::Server("bad_response".into()));
+                };
+                if uuid::Uuid::parse_str(checkin_id).is_err()
+                    || checkin_id.bytes().any(|byte| byte.is_ascii_uppercase())
+                    || !chunk.iter().any(|id| id == checkin_id)
+                {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                held.insert(checkin_id.to_owned());
+            }
+        }
+        Ok(held)
+    }
+
     /// Today's shared check-in row: the member's own shared circle first,
     /// then the fresh published circles newest first. Rows older than 24
     /// hours are out by rule; opened rings are kept on this device only.
@@ -719,40 +791,10 @@ impl WellnessCoreRef<'_> {
         let cutoff = (time::OffsetDateTime::now_utc() - time::Duration::hours(24))
             .format(&time::format_description::well_known::Rfc3339)
             .unwrap_or_default();
-        let rows = self.online_call(|t| {
-            self.remote.get_rows(
-                t,
-                &format!(
-                    "/rest/v1/community_checkins?select=id,user_id,handle_text,mood,line,status,created_at,published_at&created_at=gt.{}&order=created_at.desc&limit=100",
-                    path_value(&cutoff)
-                ),
-            )
-        })?;
-        let mut items: Vec<SharedCheckin> =
-            serde_json::from_value(rows).map_err(|_| CoreError::Server("bad_response".into()))?;
+        let mut items = self.shared_checkin_rows(&cutoff)?;
         let opened = self.opened_checkins()?;
-        let ids = items
-            .iter()
-            .map(|c| c.id.clone())
-            .collect::<Vec<_>>()
-            .join(",");
-        let held_rows = if ids.is_empty() {
-            Value::Array(vec![])
-        } else {
-            self.online_call(|t| {
-                self.remote.get_rows(
-                    t,
-                    &format!(
-                        "/rest/v1/community_checkin_holds?select=checkin_id&checkin_id=in.({ids})"
-                    ),
-                )
-            })?
-        };
-        let held: Vec<String> = held_rows.as_array().map_or_default(|a| {
-            a.iter()
-                .filter_map(|r| r["checkin_id"].as_str().map(str::to_owned))
-                .collect()
-        });
+        let ids = items.iter().map(|c| c.id.clone()).collect::<Vec<_>>();
+        let held = self.checkin_hold_ids(&ids)?;
         for c in &mut items {
             c.mine = c.user_id.as_deref() == Some(me.as_str());
             c.opened = opened.contains(&c.id);

@@ -71,6 +71,11 @@ path = "examples/wellness_saved_posts_paging_probe.rs"
 required-features = ["wellness"]
 
 [[example]]
+name = "wellness-shared-checkins-paging-probe"
+path = "examples/wellness_shared_checkins_paging_probe.rs"
+required-features = ["wellness"]
+
+[[example]]
 name = "wellness-row-sync-probe"
 path = "examples/wellness_row_sync_probe.rs"
 required-features = ["wellness"]

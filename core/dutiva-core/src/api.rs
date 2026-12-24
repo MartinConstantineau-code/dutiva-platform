@@ -1085,6 +1085,15 @@ mod tests {
         community_hold_rows: Mutex<Vec<serde_json::Value>>,
         #[cfg(feature = "community")]
         community_save_reads: Mutex<Vec<String>>,
+        /// Server-held shared check-ins, their hold flags and every scan path.
+        #[cfg(feature = "community")]
+        community_checkin_rows: Mutex<Vec<serde_json::Value>>,
+        #[cfg(feature = "community")]
+        community_checkin_hold_rows: Mutex<Vec<serde_json::Value>>,
+        #[cfg(feature = "community")]
+        community_checkin_reads: Mutex<Vec<String>>,
+        #[cfg(feature = "community")]
+        community_checkin_hold_reads: Mutex<Vec<String>>,
         /// Server-held Mira conversations and messages for inbox-preview
         /// paging regressions.
         #[cfg(feature = "mira")]
@@ -1310,6 +1319,9 @@ mod tests {
                     rows.retain(|row| row[column].as_str() == Some(wanted));
                 }
             }
+            if let Some(wanted) = part.strip_prefix("created_at=gt.") {
+                rows.retain(|row| row["created_at"].as_str().unwrap_or_default() > wanted);
+            }
         }
         rows.sort_by(|a, b| {
             let key = |row: &serde_json::Value| {
@@ -1372,7 +1384,46 @@ mod tests {
 
     #[cfg(feature = "community")]
     impl Shared {
+        fn fake_shared_checkin_page(&self, path: &str) -> serde_json::Value {
+            self.0
+                .community_checkin_reads
+                .lock()
+                .unwrap()
+                .push(path.to_owned());
+            let rows = self.0.community_checkin_rows.lock().unwrap().clone();
+            fake_keyset_page(rows, path, usize::MAX)
+        }
+
+        fn fake_shared_checkin_hold_page(&self, path: &str) -> serde_json::Value {
+            self.0
+                .community_checkin_hold_reads
+                .lock()
+                .unwrap()
+                .push(path.to_owned());
+            let decoded = percent_decoded(path);
+            let mut rows = self.0.community_checkin_hold_rows.lock().unwrap().clone();
+            if let Some(mark) = decoded.find("checkin_id=in.(") {
+                let rest = &decoded[mark + "checkin_id=in.(".len()..];
+                let end = rest.find(')').unwrap_or(rest.len());
+                let ids: Vec<&str> = rest[..end].split(',').collect();
+                rows.retain(|row| {
+                    row["checkin_id"]
+                        .as_str()
+                        .is_some_and(|checkin_id| ids.contains(&checkin_id))
+                });
+            }
+            serde_json::json!(rows)
+        }
+
         fn community_rows(&self, path: &str) -> Option<Result<serde_json::Value>> {
+            #[cfg(feature = "community")]
+            if path.starts_with("/rest/v1/community_checkins?") {
+                return Some(Ok(self.fake_shared_checkin_page(path)));
+            }
+            #[cfg(feature = "community")]
+            if path.starts_with("/rest/v1/community_checkin_holds?") {
+                return Some(Ok(self.fake_shared_checkin_hold_page(path)));
+            }
             #[cfg(feature = "community")]
             if path.starts_with("/rest/v1/community_saves?") {
                 self.0
@@ -7227,6 +7278,101 @@ mod tests {
             phone.wellness().live_watch("member", Some("u2")),
             Err(CoreError::InvalidPost)
         ));
+    }
+
+    #[cfg(feature = "community")]
+    fn push_shared_checkin(fake: &Fake, id: &str, created_at: &str, mood: &str) {
+        fake.community_checkin_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "id": id,
+                "user_id": "writer",
+                "handle_text": "writer",
+                "mood": mood,
+                "line": null,
+                "status": "published",
+                "created_at": created_at,
+                "published_at": created_at,
+            }));
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn a_capped_shared_checkin_row_still_lists_every_fresh_checkin() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let oldest = "00000000-0000-4000-8000-000000000001";
+        let newest = "ffffffff-ffff-4fff-bfff-ffffffffffff";
+        let start = time::OffsetDateTime::now_utc() - time::Duration::hours(2);
+        for index in 0usize..=100 {
+            let id = if index == 100 {
+                newest.to_owned()
+            } else {
+                format!("00000000-0000-4000-8000-{:012x}", index + 1)
+            };
+            let created = (start
+                + time::Duration::seconds(i64::try_from(index).unwrap_or_default()))
+            .format(&time::format_description::well_known::Rfc3339)
+            .unwrap_or_default();
+            push_shared_checkin(&fake, &id, &created, "steady");
+        }
+
+        let checkins = phone.wellness().shared_checkins().unwrap();
+
+        assert_eq!(checkins.len(), 101);
+        assert!(checkins.iter().any(|row| row.id == oldest));
+        assert_eq!(checkins.first().map(|row| row.id.as_str()), Some(newest));
+        assert!(
+            fake.community_checkin_reads
+                .lock()
+                .unwrap()
+                .iter()
+                .any(|path| path.contains(&format!("id.lt.%22{oldest}%22"))),
+            "the terminal empty-page read after the oldest cursor is required"
+        );
+        assert_eq!(
+            fake.community_checkin_hold_reads.lock().unwrap().len(),
+            2,
+            "101 check-in ids require two bounded hold-evidence reads"
+        );
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn malformed_shared_checkin_paging_evidence_fails_closed() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        push_shared_checkin(
+            &fake,
+            "00000000-0000-4000-8000-0000000000aa",
+            "not-a-time",
+            "steady",
+        );
+
+        let Err(CoreError::Server(failure)) = phone.wellness().shared_checkins() else {
+            panic!("malformed shared-checkin paging evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn duplicated_shared_checkin_paging_evidence_fails_closed() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let duplicated = "00000000-0000-4000-8000-0000000000d1";
+        let created = now_rfc3339();
+        for _ in 0..2 {
+            push_shared_checkin(&fake, duplicated, &created, "steady");
+        }
+
+        let Err(CoreError::Server(failure)) = phone.wellness().shared_checkins() else {
+            panic!("duplicated shared-checkin paging evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_pagination");
     }
 
     #[cfg(feature = "community")]

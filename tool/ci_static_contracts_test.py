@@ -2964,6 +2964,50 @@ class CiStaticContractsTest(unittest.TestCase):
             self.assertIn(needle, validation)
         self.assertIn('complete ascending post-id keyset pages', wiki)
 
+    def test_shared_checkins_page_completely_and_batch_hold_reads(self):
+        community = (ROOT / 'core' / 'dutiva-core' / 'src' / 'community.rs').read_text()
+        api = (ROOT / 'core' / 'dutiva-core' / 'src' / 'api.rs').read_text()
+        harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'shared_checkins_paging_postgrest.py').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_shared_checkins_paging_probe.rs').read_text()
+        validation = (ROOT / 'docs' / 'validation' / '0234-shared-checkin-keyset-paging.md').read_text()
+        wiki = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+
+        for needle in (
+            'fn shared_checkin_rows(&self, cutoff: &str)',
+            'order=created_at.desc,id.desc&limit=200',
+            'push_backward_key_filter(&mut path, created_at, id)',
+            'fn checkin_hold_ids(&self, ids: &[String])',
+            'for chunk in ids.chunks(100)',
+        ):
+            self.assertIn(needle, community)
+        for needle in (
+            'a_capped_shared_checkin_row_still_lists_every_fresh_checkin',
+            'malformed_shared_checkin_paging_evidence_fails_closed',
+            'duplicated_shared_checkin_paging_evidence_fails_closed',
+            'community_checkin_hold_reads',
+        ):
+            self.assertIn(needle, api)
+        for needle in (
+            'shared-checkin paging PostgreSQL/PostgREST integration passed',
+            'wellness-shared-checkins-paging-probe',
+            'PGRST_DB_MAX_ROWS=100',
+            '"checkin_count": TOTAL',
+        ):
+            self.assertIn(needle, harness)
+        for needle in (
+            'core.shared_checkins()',
+            '"checkin_count": rows.len()',
+            '"boundary_holds"',
+        ):
+            self.assertIn(needle, probe)
+        for needle in (
+            'Wellness shared-checkin keyset paging',
+            'not snapshot isolation',
+            'synthetic and disposable',
+        ):
+            self.assertIn(needle, validation)
+        self.assertIn('backward composite created-at/id keyset pages', wiki)
+
     def test_sentinel_estate_reads_page_completely_by_id(self):
         sentinel = (ROOT / 'core' / 'dutiva-core' / 'src' / 'sentinel.rs').read_text()
         tests = (ROOT / 'core' / 'dutiva-core' / 'src' / 'sentinel_tests.rs').read_text()
