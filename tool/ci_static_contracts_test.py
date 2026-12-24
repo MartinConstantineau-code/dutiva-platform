@@ -1699,7 +1699,7 @@ class CiStaticContractsTest(unittest.TestCase):
 
     def test_invest_split_execution_uses_atomic_fixed_precision_database_rpc(self):
         handler = (ROOT / 'backends/invest/supabase/functions/invest-bot/handler.ts').read_text()
-        migration = (ROOT / 'backends/invest/supabase/migrations/0070_split_position_bounds.sql').read_text()
+        migration = (ROOT / 'backends/invest/supabase/migrations/0073_split_position_bounds.sql').read_text()
         rls = (ROOT / 'backends/invest/supabase/tests/rls_enumeration.sql').read_text()
         runner = (ROOT / 'backends/invest/scripts/test-rls.mjs').read_text()
         backend = (ROOT / 'tool/backend_checks_local.sh').read_text()
@@ -2165,7 +2165,7 @@ class CiStaticContractsTest(unittest.TestCase):
         supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
         probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'invest_row_sync_probe.rs').read_text()
         harness = (ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'row_sync_postgrest.py').read_text()
-        migration = (ROOT / 'backends' / 'invest' / 'supabase' / 'migrations' / '0071_invest_market_news_latest_rpc.sql').read_text()
+        migration = (ROOT / 'backends' / 'invest' / 'supabase' / 'migrations' / '0074_invest_market_news_latest_rpc.sql').read_text()
         core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
         sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
 
@@ -3440,6 +3440,14 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('the organization, member, role and module fields their contracts require', sync_doc)
         self.assertIn('5/5 valid real public-core reproductions', validation)
         self.assertIn('unknown-role forward compatibility', validation)
+
+    def test_invest_migration_numeric_prefixes_are_unique(self):
+        migrations = ROOT / 'backends' / 'invest' / 'supabase' / 'migrations'
+        prefixes = [path.name[:4] for path in migrations.glob('*.sql')]
+        self.assertEqual(len(prefixes), len(set(prefixes)))
+        self.assertIn('0052_expectation_snapshots.sql', {path.name for path in migrations.glob('*.sql')})
+        self.assertIn('0055_realized_export_snapshot.sql', {path.name for path in migrations.glob('*.sql')})
+        self.assertIn('0074_invest_market_news_latest_rpc.sql', {path.name for path in migrations.glob('*.sql')})
 
     def test_dependency_security_gate_cannot_be_skipped(self):
         gates = (ROOT / 'tool' / 'gates.sh').read_text()

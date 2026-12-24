@@ -589,7 +589,7 @@ local records intact.
 ## Invest internal-tier confirmed identity
 
 Invest's ADR-0036 call and research-idea surfaces are internal-tier only.
-Migration `0066_internal_tier_confirmed_identity.sql` makes the database
+Migration `0069_internal_tier_confirmed_identity.sql` makes the database
 predicate use the current server-side auth identity: either the caller has
 the deliberate admin grant, or its current `auth.users` address is a
 confirmed `@dutiva.ca` address. A bearer token's stale `email` claim is not
@@ -774,7 +774,7 @@ Invest erasure is the authenticated `POST /functions/v1/invest-bot`
 `{ action: "delete-account" }` call. Chat bytes are outside Postgres, so
 the function first removes the caller's deterministic `chat/<uid>` storage
 prefix and stops before touching the account when that fails. Migration
-`0054_atomic_account_erasure.sql` then performs the database erasure in
+`0057_atomic_account_erasure.sql` then performs the database erasure in
 one `invest_erase_account` transaction (with its 0055 operation receipt): it locks every member-keyed table,
 refuses any unknown public table carrying `user_id` as a schema gap,
 deletes the rows and the `auth.users` identity together, verifies that no
@@ -1081,7 +1081,7 @@ repo owns only the client contract. The feed-specific rules are:
   boundary (never zero or negative, at most 1,000,000,000,000, and at most
   28 fractional digits, including trailing zeros past that width) for
   quantities, prices and split ratios because the
-  edge is not the trust boundary. Migration `0068_fill_numeric_bounds`
+  edge is not the trust boundary. Migration `0071_fill_numeric_bounds`
   repeats magnitude and precision validation for fill quantity/price and
   exact fixed-precision/nonnegative/finite validation for settlement
   numerics
@@ -1090,7 +1090,7 @@ repo owns only the client contract. The feed-specific rules are:
   fixed-precision client cannot represent. Refusals stay stable as
   `invalid_quantity`, `invalid_price`, `invalid_ratio` or
   `invalid_settlement`.
-  Migration `0070_split_position_bounds` moves split execution into the
+  Migration `0073_split_position_bounds` moves split execution into the
   service-only `invest_apply_split` transaction. The RPC locks the account
   and position in settlement order, requires exactly one matching position
   (an asset-class ambiguity fails closed), repeats the positive member-ratio
@@ -1106,7 +1106,7 @@ repo owns only the client contract. The feed-specific rules are:
   1,000,000,000 and at most two fractional digits, including trailing zeros
   past cents. `record-cash` and assistant-created recurring contributions
   repeat that boundary before ledger arithmetic or row insertion. Migration
-  `0069_member_cash_amount_bounds` repeats it inside `invest_post_cash` and
+  `0072_member_cash_amount_bounds` repeats it inside `invest_post_cash` and
   `invest_post_cash_once`, and constrains direct recurring-contribution row
   writes. Existing rows whose extra fractional digits are only zeros are
   canonicalized without changing value; truly invalid rows fail validation
@@ -1122,10 +1122,10 @@ repo owns only the client contract. The feed-specific rules are:
   passes through a JSON float.
 - **Replicated member rows are server-ordered.** Invest migration
   `0039_row_sync` adds the watchlist, recurring-contribution and scenario
-  tombstone ledger; `0053_server_ordered_row_sync` makes server stamps and
-  `sync_revision` the only ordering authority; `0062_row_sync_exact_receipts`
+  tombstone ledger; `0056_server_ordered_row_sync` makes server stamps and
+  `sync_revision` the only ordering authority; `0065_row_sync_exact_receipts`
   binds retry receipts to exact mutation facts; and
-  `0065_row_sync_admission_serialization` serializes independent admissions
+  `0068_row_sync_admission_serialization` serializes independent admissions
   for one member row before mutation, keeps legacy direct row writes in the
   same atomic tombstone boundary, and keeps tombstone stamps/revisions
   server-owned while preserving the legacy upsert path without letting a
@@ -1133,6 +1133,74 @@ repo owns only the client contract. The feed-specific rules are:
   never decide conflicts.
 - **The server computes balances** and writes `balance_after`. The
   device only shows them.
+- **Invest expectation research is deterministic before it is modelled.**
+  Market sync keeps estimate inputs in `invest_market_snapshots.fundamentals`
+  as one dated scrape-owned snapshot, refreshed best-effort and bounded per
+  sweep. The public analysis page wins field by field, key statistics fill
+  gaps, and the cookie/crumb quoteSummary payload already used for asset
+  identity fills omitted inputs; `estimatesSource` records which of those
+  Yahoo surfaces contributed rather than hiding the mixed provenance.
+  `reverseImpliedShadow`, `bankResidualIncomeShadow`,
+  `insurerResidualIncomeShadow`, `reitDistributionShadow`,
+  `cyclicalNormalizedEarningsShadow` and `deepGapShadow` there are transitional
+  shadow artifacts only; call evaluation reads none of them. Bank-shaped
+  equities additionally carry the deterministic
+  `bank_residual_income_shadow_v1` artifact and insurer-shaped equities the
+  deterministic `insurer_residual_income_shadow_v1` artifact: dated Yahoo
+  inputs are translated through explicit residual-income assumptions into
+  required return on equity, never fair value, a target,
+  evidence, or proof about bank/insurer operations, while the owner-cash-flow
+  model remains unsupported for those shapes. REIT-shaped equities carry
+  `reit_distribution_shadow_v1`, translating visible distribution yield into
+  required perpetual distribution growth without treating distributions as
+  FFO/AFFO or proving payout safety. Deep-cyclical equities carry
+  `cyclical_normalized_earnings_shadow_v1`, translating market value over at
+  least four years of consistently denominated average accounting earnings
+  into required perpetual normalized-earnings growth without claiming the
+  window spans a full cycle or that accounting earnings are cash flow. Supported
+  operating companies additionally carry the deterministic
+  `deep_gap_shadow_v2` artifact: dated revenue-growth inputs are translated
+  through visible margin and cash-conversion scenario assumptions into a
+  low-confidence owner-cash-flow evidence range, then compared with the
+  reverse-implied requirement using combined uncertainty. The cautious case
+  applies bounded five-year margin/conversion compression; the base and strong
+  cases assume stable economics rather than inventing improvement. It is never
+  direct cash-flow evidence, proof, a probability, or a call input. Successful
+  estimate refreshes also write the
+  first frozen row for that date/model into `invest_expectation_snapshots`;
+  `invest_expectation_outcomes` later measures those frozen rows at 1, 3, 6
+  and 12 months against `XEQT.TO` as research-only calibration evidence,
+  including CAD-normalized returns when dated FX history is available.
+  `invest_expectation_calibration_reports` stores the derived daily aggregate:
+  coverage by model/version and benchmark-adjusted outcome buckets by shallow
+  or deep model, gap, confidence and horizon; shallow confidence is explicitly
+  `unscored` rather than borrowing the reverse-implied input-fit confidence.
+  It is generated deterministically
+  from bounded frozen rows, carries explicit research-only limitations, and is
+  internal-read/service-write like the source rows. The internal `invest-ai`
+  calls read returns the newest same-version report as a server-written JSON
+  envelope (`calibrationReport`) beside calls and scores. A read failure or a
+  malformed/non-research report is explicit, never silently treated as a good
+  report; the device caches the envelope as opaque evidence and does not
+  recompute any aggregate or activation rule from it. None of these tables
+  contains holder-private positions, theses or notes, and none changes a
+  stance. Equity calls use only the shallow expectation gap as
+  positioning evidence: a fragile gap stops a fresh entry, a favorable one only
+  supports it, and unknown inputs are named missing. Weekly internal ideas
+  receive the same deterministic rows before the model turn; their payloads
+  carry curated expectation and evidence-input fields, while advice-like
+  wording and citations outside the supplied rows are rejected. Official SEC
+  8-K guidance excerpts, verified cross-listed Canadian SEC 8-K/6-K excerpts,
+  and issuer-verified Canadian GlobeNewswire guidance excerpts may ground
+  model-proposed guidance atoms, but atoms survive only when deterministic
+  validation proves their citations, shape, independence, horizon, units and
+  explicit excerpt numbers. Accepted official document excerpts persist in
+  shared internal `invest_guidance_documents` rows with source and extractor
+  provenance. When guidance and consensus are commensurate, deterministic code
+  may add a low-confidence guidance-minus-consensus divergence atom; it is a
+  cited comparison input, never independent evidence, a score, or a call gate.
+  PR Newswire, Business Wire and SEDAR+ are not scraped; they require
+  authorized full-text access before ingestion.
 
 ## Configuration
 
@@ -1161,13 +1229,14 @@ configuration drift.
 
 As of 2026-12-06:
 
-- **Invest's backend implementation is present, but live rollout is not
-  verified here.** The Invest repository carries `record-cash` with
-  `opId` handling in `invest-bot`, the memory vault in migration
-  `0030_invest_memory_vault`, its housekeeping schedule in `0034`, and
-  `invest-ai` reading `invest_memory_items`. Confirming that these
-  migrations and functions are applied/deployed, then running a sync with
-  an invited signed-in holder, remains open.
+- **Invest's backend implementation is present in `backends/invest`, but
+  live rollout is not verified here.** The canonical tree carries
+  `record-cash` with `opId` handling in `invest-bot`, the memory vault in
+  migration `0030_invest_memory_vault`, its housekeeping schedule in `0034`,
+  and `invest-ai` reading `invest_memory_items`. The legacy Invest
+  repository is historical reference only. Confirming that these migrations
+  and functions are applied/deployed, then running a sync with an invited
+  signed-in holder, remains open.
 - **Wellness's memory vault is live.** `portal_memory_items` has been
   applied since 2026-11-20 and `mira-chat` reads
   `portal_memory_context`. The housekeeping and device-token migrations

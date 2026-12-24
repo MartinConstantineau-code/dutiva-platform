@@ -1,4 +1,4 @@
--- 0058_charter_draft_sync — server-authoritative Charter draft writes.
+-- 0061_charter_draft_sync — server-authoritative Charter draft writes.
 --
 -- A draft is one mutable document shared by the holder's devices. Direct
 -- PostgREST writes were whole-row last-writer-wins: a device saving a body

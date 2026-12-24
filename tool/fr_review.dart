@@ -69,6 +69,7 @@ const _sources = [
   'packages/dutiva_l10n/lib/src/invest/thesis.dart',
   'packages/dutiva_l10n/lib/src/invest/trades.dart',
   'packages/dutiva_l10n/lib/src/invest/tally.dart',
+  'packages/dutiva_l10n/lib/src/invest/expectations.dart',
   'packages/dutiva_l10n/lib/src/invest/charter.dart',
   'packages/dutiva_l10n/lib/src/invest/agent.dart',
   'apps/invest/lib/strings.dart',

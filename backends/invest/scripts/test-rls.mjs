@@ -181,11 +181,11 @@ try {
     const cashVerify = join(testsDir, "cash_amount_cutover_verify.sql");
     const positionFixture = join(testsDir, "position_numeric_cutover_fixture.sql");
     const positionVerify = join(testsDir, "position_numeric_cutover_verify.sql");
-    if (f === "0069_member_cash_amount_bounds.sql" && existsSync(cashFixture)) {
+    if (f === "0072_member_cash_amount_bounds.sql" && existsSync(cashFixture)) {
       process.stdout.write("loading cash amount cutover fixture\n");
       psql(cashFixture);
     }
-    if (f === "0070_split_position_bounds.sql" && existsSync(positionFixture)) {
+    if (f === "0073_split_position_bounds.sql" && existsSync(positionFixture)) {
       process.stdout.write("loading position numeric cutover fixture\n");
       psql(positionFixture);
     }
@@ -195,11 +195,11 @@ try {
       process.stdout.write("running memory consent cutover verification\n");
       psql(cutoverVerify);
     }
-    if (f === "0069_member_cash_amount_bounds.sql" && existsSync(cashVerify)) {
+    if (f === "0072_member_cash_amount_bounds.sql" && existsSync(cashVerify)) {
       process.stdout.write("running cash amount cutover verification\n");
       psql(cashVerify);
     }
-    if (f === "0070_split_position_bounds.sql" && existsSync(positionVerify)) {
+    if (f === "0073_split_position_bounds.sql" && existsSync(positionVerify)) {
       process.stdout.write("running position numeric cutover verification\n");
       psql(positionVerify);
     }

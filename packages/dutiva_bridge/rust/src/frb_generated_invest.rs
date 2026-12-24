@@ -9349,12 +9349,14 @@ impl SseDecode for crate::api::invest::InvestCalls {
         let mut var_scores = <Vec<crate::api::invest::InvestCallScore>>::sse_decode(deserializer);
         let mut var_ideaThemes = <Vec<String>>::sse_decode(deserializer);
         let mut var_ideaThemesCustomized = <bool>::sse_decode(deserializer);
+        let mut var_calibrationReportJson = <Option<String>>::sse_decode(deserializer);
         let mut var_readAt = <Option<String>>::sse_decode(deserializer);
         return crate::api::invest::InvestCalls {
             current: var_current,
             scores: var_scores,
             idea_themes: var_ideaThemes,
             idea_themes_customized: var_ideaThemesCustomized,
+            calibration_report_json: var_calibrationReportJson,
             read_at: var_readAt,
         };
     }
@@ -13355,6 +13357,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::invest::InvestCalls {
             self.scores.into_into_dart().into_dart(),
             self.idea_themes.into_into_dart().into_dart(),
             self.idea_themes_customized.into_into_dart().into_dart(),
+            self.calibration_report_json.into_into_dart().into_dart(),
             self.read_at.into_into_dart().into_dart(),
         ]
         .into_dart()
@@ -15323,6 +15326,7 @@ impl SseEncode for crate::api::invest::InvestCalls {
         <Vec<crate::api::invest::InvestCallScore>>::sse_encode(self.scores, serializer);
         <Vec<String>>::sse_encode(self.idea_themes, serializer);
         <bool>::sse_encode(self.idea_themes_customized, serializer);
+        <Option<String>>::sse_encode(self.calibration_report_json, serializer);
         <Option<String>>::sse_encode(self.read_at, serializer);
     }
 }

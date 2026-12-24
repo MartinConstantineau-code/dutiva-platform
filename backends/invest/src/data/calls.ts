@@ -11,6 +11,7 @@
  * so the holder can see whether it helps.
  */
 import type { AssetClass, InvestThesis, MarketSnapshot } from "./types.ts";
+import { assessExpectations } from "./expectations.ts";
 import type { CharterBody, RegisteredAccount, Sleeve, Tier, TierCaps } from "./charterTypes.ts";
 import { DEFAULT_TIERS, sleeveOf, tierOf } from "./charterRules.ts";
 import { estimateCallTax, type CallTaxEstimate } from "./callTax.ts";
@@ -39,6 +40,8 @@ export type CallReasonCode =
   | "no_budget"
   | "no_account"
   | "missing_data"
+  | "expectations_stretched"
+  | "expectations_supportive"
   | "uptrend"
   | "downtrend"
   | "stretched"
@@ -627,6 +630,16 @@ export function computeCall(input: CallInput): Call {
   if (decText(snap.ma200) === null) missing.push("ma200");
   if (decText(snap.ma50) === null) missing.push("ma50");
 
+  /* Positioning evidence, never thesis evidence: a fragile gap blocks a
+     fresh entry; a favorable one only supports it. */
+  const expectations = input.assetClass === "equity" ? assessExpectations(snap.fundamentals) : null;
+  if (input.assetClass === "equity") {
+    if (!expectations || expectations.expectationGap === "unknown") missing.push("estimates");
+    if (expectations?.expectationGap === "fragile") {
+      return notNow("expectations_stretched", expectations.expectationScore);
+    }
+  }
+
   /* Size (decision 5): the cost cap, then the sleeve, then the account's cash. */
   const limits: { bound: CallSize["bound"]; v: string }[] = [];
   if (book !== null) {
@@ -654,6 +667,9 @@ export function computeCall(input: CallInput): Call {
     input.assetClass === "crypto",
   );
   reasons.push(...entry.reasons);
+  if (expectations?.expectationGap === "favorable") {
+    reasons.push({ code: "expectations_supportive", value: expectations.expectationScore });
+  }
   if (entry.tranches.length === 0) return notNow("missing_data");
   if (entry.tranches.some((t) => t.open && positive(t.quantity))) {
     reasons.push({ code: "entry_open" });

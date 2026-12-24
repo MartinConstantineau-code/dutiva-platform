@@ -1,4 +1,4 @@
--- 0060_charter_confirm_commit — atomic, state-checked stress-edit confirmation.
+-- 0063_charter_confirm_commit — atomic, state-checked stress-edit confirmation.
 --
 -- Confirmation is a lifecycle commit, not two independent row updates. The
 -- state check and row lock make a withdraw that wins first end the operation;

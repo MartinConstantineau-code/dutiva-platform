@@ -1,4 +1,4 @@
--- 0059_charter_sign_commit — atomic, serialized Charter signing.
+-- 0062_charter_sign_commit — atomic, serialized Charter signing.
 --
 -- The edge function reads and lints the draft, but the lifecycle commit must
 -- be one database transaction. Direct PostgREST updates could supersede the

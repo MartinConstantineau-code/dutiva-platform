@@ -1117,6 +1117,14 @@ void main() {
       expect(written[themeKey], isNull);
     });
 
+    testWidgets('French phone bottom navigation uses the compact Today label', (tester) async {
+      await pumpApp(tester, size: const Size(390, 860), language: 'fr');
+      final nav = find.byType(NavigationBar);
+      expect(find.descendant(of: nav, matching: find.text('Auj.')), findsOneWidget);
+      expect(find.descendant(of: nav, matching: find.text('Aujourd’hui')), findsNothing);
+      expect(find.text(S.todayTab.fr), findsWidgets);
+    });
+
     testWidgets('display density and holding groups are chosen in Your plan', (tester) async {
       final (_, prefs, written) = await pumpApp(tester);
       await openYou(tester);

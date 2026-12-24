@@ -289,6 +289,37 @@ insert into public.invest_benchmark_marks (symbol, mark_date, close)
 values ('XEQT.TO', '2026-11-01', 26.0)
 on conflict do nothing;
 
+insert into public.invest_expectation_snapshots (
+  asset_class, symbol, as_of, model_version, inputs, implied, evidence, assessment
+) values (
+  'equity', 'VRT', '2026-11-01', 'expectation_research_v1',
+  '{"quotePrice":100}'::jsonb, '{"status":"cash_generative","confidence":"low"}'::jsonb,
+  '{"atoms":[]}'::jsonb, '{"shallow":{"expectationGap":"balanced"}}'::jsonb
+) on conflict do nothing;
+
+insert into public.invest_expectation_outcomes (
+  asset_class, symbol, as_of, model_version, horizon_months, expectation_gap,
+  implied_status, confidence, benchmark_symbol, issued_mark, closing_mark
+) values (
+  'equity', 'VRT', '2026-11-01', 'expectation_research_v1', 1, 'balanced',
+  'cash_generative', 'low', 'XEQT.TO', 100, 101
+) on conflict do nothing;
+
+insert into public.invest_guidance_documents (
+  id, extractor_version, asset_class, symbol, source, title, url, published_at, excerpt
+) values (
+  'guidance:VRT:test-document', 'guidance_excerpt_v1', 'equity', 'VRT', 'sec_edgar',
+  'SEC 8-K guidance exhibit, 2026-11-01', 'https://www.sec.gov/example.htm', '2026-11-01T00:00:00Z',
+  'We expect fiscal 2027 revenue growth of 12% to 14%.'
+) on conflict do nothing;
+
+insert into public.invest_expectation_calibration_reports (
+  as_of, report_version, report
+) values (
+  '2026-12-16', 'expectation_calibration_report_v1',
+  '{"activation":"research_only","snapshotCount":1,"outcomeCount":1,"coverage":[],"buckets":[]}'::jsonb
+) on conflict do nothing;
+
 insert into public.profiles (user_id)
 values ('11111111-1111-4111-8111-111111111111')
 on conflict (user_id) do nothing;
@@ -1477,6 +1508,19 @@ begin
   perform rlstest.expect('external holder reads no idea themes', n = 0, format('%s rows', n));
   select count(*) into n from public.agent_suggestions where kind = 'idea';
   perform rlstest.expect('external holder reads no idea cards', n = 0, format('%s rows', n));
+  select count(*) into n from public.invest_expectation_snapshots;
+  perform rlstest.expect('external holder reads no expectation snapshots', n = 0, format('%s rows', n));
+  select count(*) into n from public.invest_expectation_outcomes;
+  perform rlstest.expect('external holder reads no expectation outcomes', n = 0, format('%s rows', n));
+  select count(*) into n from public.invest_guidance_documents;
+  perform rlstest.expect('external holder reads no guidance documents', n = 0, format('%s rows', n));
+  select count(*) into n from public.invest_expectation_calibration_reports;
+  perform rlstest.expect('external holder reads no calibration reports', n = 0, format('%s rows', n));
+  perform rlstest.expect_err('external holder cannot write an expectation snapshot',
+    $t$insert into public.invest_expectation_snapshots
+      (asset_class, symbol, as_of, model_version, inputs, implied, evidence, assessment)
+      values ('equity', 'VRT', '2026-11-02', 'expectation_research_v1', '{}', '{}', '{}', '{}')$t$,
+    '42501');
 end $$;
 reset role;
 
@@ -1494,6 +1538,33 @@ begin
   perform rlstest.expect('internal holder reads only their own themes', n = 1, format('%s rows', n));
   select count(*) into n from public.agent_suggestions where kind = 'idea';
   perform rlstest.expect('internal holder reads only their own idea card', n = 1, format('%s rows', n));
+  select count(*) into n from public.invest_expectation_snapshots;
+  perform rlstest.expect('internal holder reads shared expectation snapshots', n = 1, format('%s rows', n));
+  select count(*) into n from public.invest_expectation_outcomes;
+  perform rlstest.expect('internal holder reads shared expectation outcomes', n = 1, format('%s rows', n));
+  select count(*) into n from public.invest_guidance_documents;
+  perform rlstest.expect('internal holder reads shared guidance documents', n = 1, format('%s rows', n));
+  select count(*) into n from public.invest_expectation_calibration_reports;
+  perform rlstest.expect('internal holder reads shared calibration reports', n = 1, format('%s rows', n));
+  perform rlstest.expect_err('internal holder cannot write a calibration report',
+    $t$insert into public.invest_expectation_calibration_reports
+      (as_of, report_version, report)
+      values ('2026-12-17', 'expectation_calibration_report_v1', '{"activation":"research_only"}'::jsonb)$t$,
+    '42501');
+  perform rlstest.expect_err('internal holder cannot write a guidance document',
+    $t$insert into public.invest_guidance_documents
+      (id, extractor_version, asset_class, symbol, source, title, url, published_at, excerpt)
+      values ('guidance:VRT:member-write', 'guidance_excerpt_v1', 'equity', 'VRT', 'sec_edgar',
+              'member write', 'https://www.sec.gov/member.htm', '2026-11-01T00:00:00Z',
+              'We expect revenue growth of 12%.')$t$,
+    '42501');
+  perform rlstest.expect_err('internal holder cannot write an expectation outcome',
+    $t$insert into public.invest_expectation_outcomes
+      (asset_class, symbol, as_of, model_version, horizon_months, expectation_gap,
+       implied_status, confidence, benchmark_symbol, issued_mark, closing_mark)
+      values ('equity', 'VRT', '2026-11-01', 'expectation_research_v1', 3, 'balanced',
+              'cash_generative', 'low', 'XEQT.TO', 100, 102)$t$,
+    '42501');
 end $$;
 reset role;
 
@@ -1507,6 +1578,14 @@ begin
   perform rlstest.expect('stranger reads no calls', n = 0, format('%s rows', n));
   select count(*) into n from public.invest_idea_themes;
   perform rlstest.expect('stranger reads no idea themes', n = 0, format('%s rows', n));
+  select count(*) into n from public.invest_expectation_snapshots;
+  perform rlstest.expect('stranger reads no expectation snapshots', n = 0, format('%s rows', n));
+  select count(*) into n from public.invest_expectation_outcomes;
+  perform rlstest.expect('stranger reads no expectation outcomes', n = 0, format('%s rows', n));
+  select count(*) into n from public.invest_guidance_documents;
+  perform rlstest.expect('stranger reads no guidance documents', n = 0, format('%s rows', n));
+  select count(*) into n from public.invest_expectation_calibration_reports;
+  perform rlstest.expect('stranger reads no calibration reports', n = 0, format('%s rows', n));
 end $$;
 reset role;
 

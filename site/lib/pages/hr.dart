@@ -47,6 +47,33 @@ String _plansHtml(Lang l) =>
     '${esc(const Msg('See every plan, including Scale and Partner', 'Voir tous les forfaits, dont Scale et Partner').of(l))}' // [FR self-authored]
     '</a></p>';
 
+/// Catalogue scope, distinct from legal validation. ROE is preparation, not filing.
+String _coverageTable(Lang l) {
+  const headings = [
+    Msg('Jurisdiction', 'Compétence'),
+    Msg('Hiring', 'Embauche'),
+    Msg('Discipline', 'Discipline'),
+    Msg('Termination', 'Cessation'),
+    Msg('ROE preparation', 'Préparation du RE'),
+  ];
+  const jurisdictions = [
+    Msg('Ontario · ESA', 'Ontario · LNE'),
+    Msg('Québec · ALS', 'Québec · LNT'),
+    Msg('Federal · CLC', 'Fédéral · CCT'),
+  ];
+  final mapped = esc(const Msg('Mapped', 'Associé').of(l));
+  final rows = jurisdictions
+      .map(
+        (j) =>
+            '<tr><th scope="row">${esc(j.of(l))}</th>${List.filled(4, '<td>$mapped</td>').join()}</tr>',
+      )
+      .join();
+  return '<div class="table-wrap" tabindex="0" role="region" aria-label="${esc(const Msg('Catalogue scope', 'Portée du catalogue').of(l))}"><table><thead><tr>'
+      '${headings.map((h) => '<th scope="col">${esc(h.of(l))}</th>').join()}'
+      '</tr></thead><tbody>$rows</tbody></table></div>'
+      '<p class="fine">${esc(const Msg('ROE preparation is not filing. Review jurisdiction and source applicability for each situation.', 'La préparation du RE ne constitue pas sa transmission. Vérifiez la compétence et la pertinence des sources pour chaque situation.').of(l))}</p>';
+} // [FR self-authored]
+
 final hrPage = Page(
   app: 'hr',
   path: hr.path,
@@ -80,19 +107,15 @@ final hrPage = Page(
         mark: null,
         eyebrow: sideAndStatus(hr),
         title: const Msg(
-          'HR answers for Canadian employers, and the documents to go with them.',
+          'Every document. Grounded in law.',
           // [FR self-authored]
-          'Des réponses RH pour les employeurs canadiens, et les documents qui vont avec.',
+          'Chaque document. Fondé sur la loi.',
         ),
         lead: [
           const Msg(
-            'Ask an HR question, get grounded guidance, and leave with a document ready for '
-                'review. In English and French, with a person to talk to when you need one.',
-            // [FR self-authored] (the second sentence: HR's "human support on demand")
-            'Posez une question RH, obtenez des conseils ancrés dans les lois applicables et '
-                'repartez avec un document prêt à réviser. En français et en anglais, avec une '
-                'personne à qui parler au besoin.',
-          ),
+            'Canadian HR compliance that cites the statute, not just the province. Draft documents for review, in English and Québec French.',
+            'La conformité RH au Canada qui cite la loi, pas seulement la province. Préparez des documents à réviser, en anglais et en français québécois.',
+          ), // [FR self-authored]
           Msg(from, from),
         ],
         actions: [
@@ -100,6 +123,10 @@ final hrPage = Page(
             hrApp,
             const Msg('Create your workspace', 'Créer votre espace de travail').of(l),
             primary: true,
+          ),
+          button(
+            const Msg('/templates', '/fr/modeles').of(l),
+            const Msg('Browse templates', 'Parcourir les modèles').of(l),
           ),
           button(hrApp, const Msg('Sign in', 'Se connecter').of(l)),
           button(
@@ -143,6 +170,22 @@ final hrPage = Page(
             ),
           ),
         ]),
+      ),
+      section(
+        l,
+        const Msg('Coverage you can inspect', 'Une couverture que vous pouvez consulter'),
+        _coverageTable(l),
+        intro: const Msg(
+          'The template catalogue covers Ontario, Québec and federally regulated workplaces. A mapped record does not guarantee legal suitability.',
+          'Le catalogue de modèles couvre l’Ontario, le Québec et les milieux de travail sous réglementation fédérale. Une fiche associée ne garantit pas la pertinence juridique.',
+        ),
+      ),
+      section(
+        l,
+        const Msg('Trust begins at the source', 'La confiance commence à la source'),
+        '<div class="provenance-note"><p>${esc(const Msg('Verify the statute, jurisdiction and section behind guidance before using a draft. The illustration above links directly to Ontario’s official legislation. Document review remains with you.', 'Vérifiez la loi, la compétence et la disposition qui sous-tendent les conseils avant d’utiliser un brouillon. L’illustration ci-dessus renvoie directement à la loi officielle de l’Ontario. La révision du document vous revient.').of(l))}</p>'
+        '<div class="actions">${button(const Msg('/templates', '/fr/modeles').of(l), const Msg('Inspect the template catalogue', 'Examiner le catalogue de modèles').of(l))}</div></div>',
+        tint: true,
       ),
       everything(l, [
         section(

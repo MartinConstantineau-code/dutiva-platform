@@ -55,6 +55,7 @@ String _hero(Lang l, Product p, Msg title, List<Msg> lead) => hero(
   lead: lead,
   actions:
       _tryButton(l, p) +
+      productPlansLink(l, p) +
       button(
         'mailto:support@dutiva.ca?subject=${Uri.encodeComponent(p.name.of(l))}',
         const Msg('Write to us', 'Nous écrire').of(l), // [FR self-authored]
@@ -262,8 +263,8 @@ final pressPage = Page(
       l,
       press,
       const Msg(
-        'A press desk for your organization, in English and French.',
-        'Un bureau de presse pour votre organisation, en français et en anglais.', // [FR self-authored]
+        'Good communication starts with a good desk',
+        'Toute bonne communication commence au bureau de presse', // [FR self-authored]
       ),
       const [
         Msg(
@@ -326,8 +327,8 @@ final opsPage = Page(
       l,
       ops,
       const Msg(
-        'The records your business runs on, in one place.',
-        'Les dossiers sur lesquels repose votre entreprise, au même endroit.', // [FR self-authored]
+        'Every part of your business, in order',
+        'Chaque aspect de votre entreprise, bien organisé', // [FR self-authored]
       ),
       const [
         Msg(
@@ -390,9 +391,9 @@ final sentinelPage = Page(
       l,
       sentinel,
       const Msg(
-        'Know what your organization owns, and what the checks find.',
+        'Know your assets. See what needs attention.',
         // [FR self-authored]
-        'Sachez ce que votre organisation possède, et ce que les vérifications trouvent.',
+        'Connaissez vos actifs. Repérez ce qui exige votre attention.',
       ),
       const [
         Msg(

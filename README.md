@@ -186,6 +186,9 @@ cd packages/dutiva_bridge && flutter_rust_bridge_codegen generate && cd ../.. &&
 cargo build -p dutiva-uniffi
 cargo run -p dutiva-uniffi-bindgen -- generate --library target/debug/libdutiva_uniffi.so --language kotlin --out-dir bindings/uniffi/kotlin
 cargo run -p dutiva-uniffi-bindgen -- generate --library target/debug/libdutiva_uniffi.so --language swift --out-dir bindings/uniffi/swift
+cargo build -p dutiva-uniffi --no-default-features --features invest,preview   # Invest Wear's product-only binding
+cargo run -p dutiva-uniffi-bindgen -- generate --library target/debug/libdutiva_uniffi.so --language kotlin --out-dir bindings/uniffi/kotlin-invest
+cargo build -p dutiva-uniffi   # restore the all-products host library before the Kotlin/Swift checks
 cd apps/invest-wear && DUTIVA_LIB_DIR=../../target/debug ./gradlew :core-check:test   # Kotlin on the JVM
 DUTIVA_LIB_DIR=target/debug bindings/uniffi/swift-check/run.sh                          # Swift (Linux or macOS)
 cd apps/invest-wear && ./gradlew :app:assembleDebug       # Wear OS APK (Android SDK + cargo-ndk; builds the core per ABI)

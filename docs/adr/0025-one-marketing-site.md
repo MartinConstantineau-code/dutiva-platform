@@ -124,3 +124,24 @@ holds; until then the site deploys to a preview address.
 - The site cannot take a form until a product's backend offers it one;
   every self-serve step happens in the product's own app.
 - A seventh product adds a page and a row in `lib/products.dart`.
+
+
+## Amendment — 2026-12-23 (founder-approved marketing redesign)
+
+- The corporate homepage presents Dutiva as an eight-product ecosystem.
+  HR is the featured example, not the identity of the parent brand. Each
+  standalone product has its own bilingual marketing page, distinct
+  illustrative preview and route to its app and applicable plans.
+- Keep the full existing pricing architecture on `/pricing` and `/plans`
+  (and their French counterparts): every tier, feature row, explanation,
+  access qualifier and proposed-price notice remains. Product-specific
+  plan anchors and responsive styling aid navigation without changing
+  prices or entitlements.
+- Novera is the approved bilingual **marketing** name for Invest, at
+  `/novera` and `/fr/novera`. Previous Invest landing paths permanently
+  redirect; the internal product ID, application URL, backend and app
+  strings are unchanged by this site-only change.
+- Illustrations are fictional, not screenshots or live app data. The HR
+  example links to the official statute and explicitly requires review.
+  Preserve independent product access, current availability and privacy
+  boundaries. No additional JavaScript, tracking or cross-product login.

@@ -1,4 +1,4 @@
--- 0061_charter_lifecycle_receipts — durable exact retries for lifecycle actions.
+-- 0064_charter_lifecycle_receipts — durable exact retries for lifecycle actions.
 --
 -- A lifecycle action commits its database effect and its receipt in one
 -- transaction. The receipt's request is the client-owned mutation input; the

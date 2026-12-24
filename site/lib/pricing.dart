@@ -687,8 +687,8 @@ const bundles = [
   Bundle(
     name: Msg('Personal Pass', 'Laissez-passer personnel'),
     includes: Msg(
-      'Wellness Plus, Invest Plus, Library 200 GB and Careers Plus.',
-      'Mieux-être Plus, Placements Plus, Bibliothèque 200 Go et Carrières Plus.',
+      'Wellness Plus, Novera Plus, Library 200 GB and Careers Plus.',
+      'Mieux-être Plus, Novera Plus, Bibliothèque 200 Go et Carrières Plus.',
     ),
     needs: _personal,
     yearly: '219',
