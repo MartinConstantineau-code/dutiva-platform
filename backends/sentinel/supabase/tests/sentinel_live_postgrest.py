@@ -86,6 +86,8 @@ DENO = Path(shutil.which("deno") or "/home/ubuntu/toolchain/deno/deno")
 class SupabaseShapeProxy(BaseHTTPRequestHandler):
     """Test-only `/rest/v1` adapter in front of bare PostgREST."""
 
+    rest_paths = []
+
     def do_GET(self):
         if self.path.startswith("/auth/v1/user"):
             token = (self.headers.get("authorization") or "").removeprefix("Bearer ")
@@ -108,6 +110,8 @@ class SupabaseShapeProxy(BaseHTTPRequestHandler):
         self.forward()
 
     def forward(self):
+        if self.path.startswith("/rest/v1/organizations?"):
+            type(self).rest_paths.append(self.path)
         length = int(self.headers.get("content-length") or "0")
         body = self.rfile.read(length) if length else None
         path = self.path

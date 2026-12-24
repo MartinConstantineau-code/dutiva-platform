@@ -20,6 +20,15 @@ fn main() -> Result<(), Box<dyn Error>> {
     core.sync()?;
     let notifications = core.ops_notifications()?;
     let invitations = core.ops_invitations()?;
+    let memberships = core.ops_memberships()?;
+    let mut missing_ceilings = 0usize;
+    for membership in &memberships {
+        core.set_ops_active_organization(&membership.organization_id)?;
+        let caps = core.ops_agent_ceiling()?;
+        if caps.len() == 8 && caps.iter().all(|cap| cap.level == "off") {
+            missing_ceilings += 1;
+        }
+    }
     println!(
         "{}",
         serde_json::json!({
@@ -27,6 +36,8 @@ fn main() -> Result<(), Box<dyn Error>> {
             "target_present": notifications.iter().any(|row| row.id == target),
             "invitation_rows": invitations.len(),
             "invitation_target_present": invitations.iter().any(|row| row.id == invitation_target),
+            "membership_rows": memberships.len(),
+            "missing_ceilings": missing_ceilings,
         })
     );
     Ok(())

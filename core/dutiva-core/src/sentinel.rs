@@ -3074,17 +3074,10 @@ impl SentinelCoreRef<'_> {
                 })
                 .collect()
         });
-        if !memberships.is_empty() {
-            let ids = memberships
-                .iter()
-                .map(|m| m.organization_id.as_str())
-                .collect::<Vec<_>>()
-                .join(",");
-            let path = format!("/rest/v1/organizations?select=id,agent_ceiling&id=in.({ids})");
-            let ceiling_rows = self.sentinel_call(session, |t| self.remote.get_rows(t, &path))?;
-            for r in ceiling_rows.as_array().into_iter().flatten() {
-                if let Some(org) = r.get("id").and_then(Value::as_str) {
-                    self.agent_store_org_ceiling(org, &r["agent_ceiling"])?;
+        if let Some(rows) = rows.as_array() {
+            for row in rows {
+                if let Some(org) = row.get("organization_id").and_then(Value::as_str) {
+                    self.agent_store_org_ceiling(org, &row["agent_ceiling"])?;
                 }
             }
         }

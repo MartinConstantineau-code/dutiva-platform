@@ -1459,6 +1459,45 @@ mod tests {
     }
 
     #[test]
+    fn organization_ceilings_arrive_with_ops_memberships() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        let orgs: Vec<String> = {
+            let mut server = fake.0.lock().unwrap();
+            (0usize..=1000)
+                .map(|index| {
+                    let org = format!("00000000-0000-4000-8000-{:012x}", index + 1);
+                    server.orgs.insert(org.clone(), format!("Fixture {index}"));
+                    server.add_member(&org, USER, "member");
+                    org
+                })
+                .collect()
+        };
+
+        core.ops().ops_door().unwrap();
+
+        let missing = orgs
+            .iter()
+            .filter(|org| {
+                core.ops().set_ops_active_organization(org).unwrap();
+                let caps = core.ops().ops_agent_ceiling().unwrap();
+                caps.len() == crate::agent::KINDS.len() && caps.iter().all(|cap| cap.level == "off")
+            })
+            .count();
+        assert_eq!(missing, 0, "capped ceiling evidence must not be incomplete");
+        assert!(
+            !fake
+                .0
+                .lock()
+                .unwrap()
+                .read_paths
+                .iter()
+                .any(|path| path.starts_with("/rest/v1/organizations?")),
+            "the memberships RPC carries the ceiling; no capped dependent read remains"
+        );
+    }
+
+    #[test]
     #[cfg(feature = "agent")]
     fn the_organizations_ceiling_lowers_helm() {
         use crate::agent::AgentCap;

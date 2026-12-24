@@ -6069,6 +6069,30 @@ mod tests {
     #[cfg(feature = "sentinel")]
     #[test]
     #[ignore = "needs Sentinel's disposable PostgreSQL/PostgREST harness"]
+    fn sentinel_live_membership_ceiling() {
+        let core = sentinel_live_core();
+        core.sentinel_door().unwrap();
+        let memberships = core.sentinel_memberships().unwrap();
+        let mut missing = 0usize;
+        for membership in &memberships {
+            core.set_sentinel_active_organization(&membership.organization_id)
+                .unwrap();
+            let caps = core.sentinel_agent_ceiling().unwrap();
+            if caps.len() == crate::agent::KINDS.len() && caps.iter().all(|cap| cap.level == "off")
+            {
+                missing += 1;
+            }
+        }
+        println!("SENTINEL_LIVE_MEMBERSHIP_ROWS={}", memberships.len());
+        println!("SENTINEL_LIVE_MEMBERSHIP_MISSING_CEILINGS={missing}");
+        assert_eq!(memberships.len(), 1001);
+        assert_eq!(missing, 0);
+        println!("SENTINEL_LIVE_MEMBERSHIP_CEILING_PASSED");
+    }
+
+    #[cfg(feature = "sentinel")]
+    #[test]
+    #[ignore = "needs Sentinel's disposable PostgreSQL/PostgREST harness"]
     fn sentinel_live_estate_paging() {
         let core = sentinel_live_core();
         let sync = core.sync().unwrap();

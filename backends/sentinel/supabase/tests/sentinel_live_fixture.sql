@@ -72,6 +72,7 @@
 \ir ../migrations/0068_loopback_rollback_policy.sql
 \ir ../migrations/0069_execution_channel_recheck.sql
 \ir ../migrations/0070_enrollment_status_verifier.sql
+\ir ../migrations/0071_membership_agent_ceiling.sql
 
 do $$ begin
   create role authenticator noinherit;

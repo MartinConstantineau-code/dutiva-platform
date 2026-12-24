@@ -98,7 +98,11 @@ Canonical full-gates evidence:
 ending `== all gates passed`, including the required browser matrices and
 native Linux runtime drill.
 
-Controlled pipeline and issue evidence: pending final recording.
+Controlled pipeline:
+[`3243321121`](https://gitlab.com/martin.constantineau/dutiva-platform/-/pipelines/3243321121)
+passed 39/39 executable jobs; manual `voice-tuning` and `voice-local` were not
+run. The ephemeral runner is paused/inactive. Issue evidence is posted at
+[issue #3 note 4567609021](https://gitlab.com/martin.constantineau/dutiva-platform/-/issues/3#note_4567609021).
 
 ## Boundary
 

@@ -3008,6 +3008,54 @@ class CiStaticContractsTest(unittest.TestCase):
             self.assertIn(needle, validation)
         self.assertIn('backward composite created-at/id keyset pages', wiki)
 
+    def test_ops_and_sentinel_memberships_carry_agent_ceilings(self):
+        ops = (ROOT / 'core' / 'dutiva-core' / 'src' / 'ops.rs').read_text()
+        ops_work = (ROOT / 'core' / 'dutiva-core' / 'src' / 'ops_work.rs').read_text()
+        sentinel = (ROOT / 'core' / 'dutiva-core' / 'src' / 'sentinel.rs').read_text()
+        sentinel_tests = (ROOT / 'core' / 'dutiva-core' / 'src' / 'sentinel_tests.rs').read_text()
+        ops_migration = (ROOT / 'backends' / 'ops' / 'supabase' / 'migrations' / '0018_membership_agent_ceiling.sql').read_text()
+        sentinel_migration = (ROOT / 'backends' / 'sentinel' / 'supabase' / 'migrations' / '0071_membership_agent_ceiling.sql').read_text()
+        ops_harness = (ROOT / 'backends' / 'ops' / 'supabase' / 'tests' / 'ops_paging_postgrest.py').read_text()
+        sentinel_harness = (ROOT / 'backends' / 'sentinel' / 'supabase' / 'tests' / 'sentinel_membership_ceiling_postgrest.py').read_text()
+        validation = (ROOT / 'docs' / 'validation' / '0235-membership-agent-ceiling-completeness.md').read_text()
+        wiki = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+
+        self.assertNotIn('/rest/v1/organizations?select=id,agent_ceiling', ops)
+        self.assertNotIn('/rest/v1/organizations?select=id,agent_ceiling', sentinel)
+        self.assertIn('organization_ceilings_arrive_with_ops_memberships', ops_work)
+        self.assertIn('organization_ceilings_arrive_with_sentinel_memberships', sentinel_tests)
+        for needle in (
+            'create or replace function ops_private.ops_memberships()',
+            "'agent_ceiling', case when m.access_expires_at is not null",
+            "coalesce(o.agent_ceiling, '{}'::jsonb)",
+        ):
+            self.assertIn(needle, ops_migration)
+        for needle in (
+            'create or replace function sentinel_private.sentinel_memberships()',
+            "'agent_ceiling', coalesce(o.agent_ceiling, '{}'::jsonb)",
+        ):
+            self.assertIn(needle, sentinel_migration)
+        for needle in (
+            '"membership_rows": 1001',
+            '"missing_ceilings": 0',
+            'organization_reads != 0',
+        ):
+            self.assertIn(needle, ops_harness)
+        for needle in (
+            'PGRST_DB_MAX_ROWS={CAP}',
+            'sentinel_live_membership_ceiling',
+            'SENTINEL_LIVE_ORGANIZATION_DEPENDENT_READS',
+        ):
+            self.assertIn(needle, sentinel_harness)
+        for needle in (
+            'organization ceilings arrive with memberships',
+            'synthetic and disposable',
+            'not deploy a migration',
+        ):
+            self.assertIn(needle, validation)
+        self.assertIn('`ops_memberships` carrying each organization ceiling', wiki)
+        self.assertIn('`sentinel_memberships` carrying each organization ceiling', wiki)
+
     def test_sentinel_estate_reads_page_completely_by_id(self):
         sentinel = (ROOT / 'core' / 'dutiva-core' / 'src' / 'sentinel.rs').read_text()
         tests = (ROOT / 'core' / 'dutiva-core' / 'src' / 'sentinel_tests.rs').read_text()

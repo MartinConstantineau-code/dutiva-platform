@@ -132,6 +132,7 @@ class CoreGateway(http.server.BaseHTTPRequestHandler):
     """Supabase-shaped loopback gateway in front of bare PostgREST."""
 
     postgrest_port = 0
+    organization_reads = []
     server_version = "DutivaOpsFixture/1"
     protocol_version = "HTTP/1.1"
 
@@ -212,6 +213,8 @@ class CoreGateway(http.server.BaseHTTPRequestHandler):
         length = int(self.headers.get("content-length") or 0)
         body = self.rfile.read(length) if length else None
         target_path = self.path[len(prefix):]
+        if target_path.startswith("/organizations?"):
+            type(self).organization_reads.append(target_path)
         headers = {}
         for name in ("authorization", "content-type", "accept", "prefer"):
             value = self.headers.get(name)
@@ -244,7 +247,7 @@ class CoreGateway(http.server.BaseHTTPRequestHandler):
 def insert_fixture_rows(pg_port: int):
     seed = [
         f"insert into auth.users (id, email) values ('{USER_ID}', '{EMAIL}');",
-        f"insert into public.organizations (id, name, created_by) values ('{ORG_ID}', 'Fixture Ops', '{USER_ID}');",
+        f"insert into public.organizations (id, name, created_by) values ('{ORG_ID}', 'AAA Fixture Ops', '{USER_ID}');",
         "insert into public.organization_members (id, organization_id, user_id, role) values "
         f"('{MEMBER_ID}', '{ORG_ID}', '{USER_ID}', 'owner');",
     ]
@@ -261,6 +264,29 @@ def insert_fixture_rows(pg_port: int):
             + ",\n".join(notifications[start:start + 100])
             + ";"
         )
+    ceiling_organizations = []
+    ceiling_members = []
+    for index in range(1000):
+        org_id = f"10000000-0000-4000-8000-{index:012x}"
+        member_id = f"20000000-0000-4000-8000-{index:012x}"
+        ceiling_organizations.append(
+            f"('{org_id}', 'Ceiling Fixture {index:04}', '{USER_ID}')"
+        )
+        ceiling_members.append(
+            f"('{member_id}', '{org_id}', '{USER_ID}', 'owner')"
+        )
+    for start in range(0, len(ceiling_organizations), 100):
+        seed.append(
+            "insert into public.organizations (id, name, created_by) values\n"
+            + ",\n".join(ceiling_organizations[start:start + 100])
+            + ";"
+        )
+        seed.append(
+            "insert into public.organization_members (id, organization_id, user_id, role) values\n"
+            + ",\n".join(ceiling_members[start:start + 100])
+            + ";"
+        )
+
     invitations = []
     for index in range(INVITATION_ROWS):
         row_id = f"00000000-0000-4000-8000-{index:012x}"
@@ -386,8 +412,12 @@ def main() -> int:
                 "target_present": True,
                 "invitation_rows": INVITATION_ROWS,
                 "invitation_target_present": True,
+                "membership_rows": 1001,
+                "missing_ceilings": 0,
             }
-            if core != expected:
+            organization_reads = len(CoreGateway.organization_reads)
+            print(f"ops organization ceiling dependent reads: {organization_reads}")
+            if core != expected or organization_reads != 0:
                 print(f"ops paging boundary failure: {core!r}")
                 return 1
             print("ops paging probe passed")

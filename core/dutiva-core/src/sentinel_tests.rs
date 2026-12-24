@@ -557,6 +557,7 @@ impl Remote for Fake {
                 .unwrap_or_default()
                 .split(',')
                 .filter(|id| !id.is_empty())
+                .take(1000)
                 .map(|id| json!({"id": id, "agent_ceiling": {}}))
                 .collect();
             return Ok(Value::Array(ids));
@@ -3214,6 +3215,48 @@ mod assistant {
             calls
                 .iter()
                 .any(|(n, b)| n == "sentinel-ai" && b["suggestion_id"] == json!(check))
+        );
+    }
+
+    #[test]
+    fn organization_ceilings_arrive_with_sentinel_memberships() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        let orgs: Vec<String> = {
+            let mut server = fake.0.lock().unwrap();
+            (0usize..=1000)
+                .map(|index| {
+                    let org = format!("00000000-0000-4000-8000-{:012x}", index + 1);
+                    server
+                        .orgs
+                        .push((org.clone(), format!("Fixture {index}"), "member".into(), 1));
+                    org
+                })
+                .collect()
+        };
+
+        core.sentinel().sentinel_door().unwrap();
+
+        let missing = orgs
+            .iter()
+            .filter(|org| {
+                core.sentinel()
+                    .set_sentinel_active_organization(org)
+                    .unwrap();
+                let caps = core.sentinel().sentinel_agent_ceiling().unwrap();
+                caps.len() == crate::agent::KINDS.len() && caps.iter().all(|cap| cap.level == "off")
+            })
+            .count();
+        assert_eq!(missing, 0, "capped ceiling evidence must not be incomplete");
+        assert!(
+            !fake
+                .0
+                .lock()
+                .unwrap()
+                .reads
+                .iter()
+                .any(|path| path.starts_with("/rest/v1/organizations?")),
+            "the memberships RPC carries the ceiling; no capped dependent read remains"
         );
     }
 
