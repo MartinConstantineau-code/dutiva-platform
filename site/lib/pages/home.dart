@@ -71,8 +71,8 @@ const _questions = [
   Card(
     Msg('How does HR compliance guidance work?', 'Comment fonctionne l’aide à la conformité RH ?'),
     Msg(
-      'HR cites statutes in supported jurisdictions. Review its guidance for your situation.',
-      'RH cite les lois des juridictions prises en charge. Vérifiez les orientations selon votre situation.',
+      'Dutiva Personnel cites statutes in supported jurisdictions. Review its guidance for your situation.',
+      'Dutiva Personnel cite les lois des juridictions prises en charge. Vérifiez les orientations selon votre situation.',
     ),
   ),
 ]; // [FR self-authored]
@@ -98,7 +98,7 @@ Page homePage(Map<String, String> assets) => Page(
   }),
   body: (l) => [
     '''<section class="platform-hero"><div class="wrap">
-<p class="platform-audience">${_t(l, const Msg('Dutiva · Canadian technology', 'Dutiva · Technologie canadienne'))}</p>
+<p class="platform-audience">${_t(l, const Msg('Dutiva · Canadian software', 'Dutiva · Logiciels canadiens'))}</p>
 <h1><span>${_t(l, const Msg('Clarity for the decisions', 'La clarté pour les décisions'))}</span> <span class="platform-accent">${_t(l, const Msg('that matter', 'qui comptent'))}</span></h1>
 <p class="platform-lead">${_t(l, const Msg('When it matters most.', 'Quand ça compte le plus.'))}</p>
 <div class="actions">${button('#products', const Msg('Begin', 'Commencer').of(l), primary: true)}${button(const Msg('/plans', '/fr/forfaits').of(l), const Msg('Plans and pricing', 'Forfaits et tarifs').of(l))}</div>
@@ -120,7 +120,7 @@ ${_value(l, _device, const Msg('Your records, on your device', 'Vos dossiers, su
 </div></div></section>''',
     '''<section class="platform-personal" id="personal"><div class="wrap"><div class="platform-personal-panel">
 <div><p class="platform-personal-label">${_icon(_person)}${_t(l, const Msg('Personal', 'Personnel'))}</p>
-<h2>${_t(l, const Msg('Everything personal, in good order too.', 'Tout ce qui compte pour vous, en bon ordre aussi.'))}</h2>
+<h2>${_t(l, const Msg('Everything personal. In good order.', 'Tout ce qui compte pour vous. En bon ordre.'))}</h2>
 <p>${_t(l, const Msg('Your journal, your portfolio, your files and your career. Private to you.', 'Votre journal, votre portefeuille, vos fichiers et votre carrière. Privés, et à vous seul.'))}</p>
 <p class="platform-personal-apps">${[
       for (final a in const [wellness, invest, library, careers]) '<a href="${esc(a.path.of(l))}">${esc(a.name.of(l).replaceFirst('Dutiva ', ''))}</a>',
@@ -129,7 +129,7 @@ ${button(Side.you.path.of(l), const Msg('Explore Personal', 'Explorer la section
 </div></div></section>''',
     '''<section class="platform-trust"><div class="wrap">
 <h2>${_t(l, const Msg('Your records. Your control.', 'Vos données. Votre contrôle.'))}</h2>
-<ul>${const [Msg('Built in Canada, with Canadian privacy requirements in mind.', 'Conçu au Canada, en tenant compte des exigences canadiennes en matière de vie privée.'), Msg('Your local records are encrypted.', 'Vos dossiers locaux sont chiffrés.'), Msg('Review each product’s storage and export options.', 'Consultez les options de stockage et d’exportation de chaque produit.')].map((m) => '<li>${_icon(_check)}<span>${_t(l, m)}</span></li>').join('')}
+<ul>${const [Msg('Built in Canada, designed for Canadian privacy law.', 'Conçu au Canada, pensé pour les lois canadiennes sur la vie privée.'), Msg('Your local records are encrypted.', 'Vos dossiers locaux sont chiffrés.'), Msg('See where your records live, and take them with you.', 'Voyez où vos dossiers sont gardés, et emportez-les avec vous.')].map((m) => '<li>${_icon(_check)}<span>${_t(l, m)}</span></li>').join('')}
 <li><a href="${Chrome.securityPath.of(l)}">${_t(l, Chrome.security)} ${_icon(_arrow)}</a></li></ul>
 </div></section>''',
     '''<section class="platform-faq" id="platform-faq"><div class="wrap">
