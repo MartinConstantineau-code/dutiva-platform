@@ -67,4 +67,10 @@ issue #4 is unaffected by this evidence.
 `== all gates passed`, including the gate-wired disposable PostgreSQL/PostgREST
 fill-count matrix fixture inside `invest-postgrest` mode.
 
-Controlled-pipeline and issue evidence: pending final recording.
+Controlled-pipeline and issue evidence: pipeline
+[3245030938](https://gitlab.com/martin.constantineau/dutiva-platform/-/pipelines/3245030938)
+passed 39/39 executable jobs on commit
+`93a05b9f` (manual voice jobs not run);
+the ephemeral runner was paused/inactive afterwards. Issue #4 closing evidence note:
+`4570824062`; the issue is closed with the founder zone-policy question recorded
+as an open product-policy decision outside the written acceptance.
