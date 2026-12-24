@@ -1377,23 +1377,40 @@ impl PressCoreRef<'_> {
         let rows = self.press_call(session, |t| {
             self.remote.rpc(t, "press_memberships", &json!({}))
         })?;
-        let memberships: Vec<PressMembership> = rows.as_array().map_or_else(Vec::new, |rows| {
-            rows.iter()
-                .filter_map(|r| {
-                    Some(PressMembership {
-                        organization_id: r.get("organization_id")?.as_str()?.to_owned(),
-                        name: r["name"].as_str()?.to_owned(),
-                        slug: r["slug"].as_str().unwrap_or("").to_owned(),
-                        role: r.get("role")?.as_str()?.to_owned(),
-                        closing: r["closing"].as_bool().unwrap_or(false),
-                        purge_after: r["purge_after"].as_str().map(str::to_owned),
-                    })
-                })
-                .collect()
-        });
+        let Some(rows) = rows.as_array() else {
+            return Err(CoreError::Server("bad_response".into()));
+        };
+        let mut memberships = Vec::new();
+        for r in rows {
+            let required = |key: &str| {
+                r.get(key)
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))
+            };
+            let closing = match r.get("closing") {
+                Some(Value::Bool(value)) => *value,
+                _ => return Err(CoreError::Server("bad_response".into())),
+            };
+            if !matches!(r.get("purge_after"), Some(Value::Null | Value::String(_))) {
+                return Err(CoreError::Server("bad_response".into()));
+            }
+            if !matches!(r.get("agent_ceiling"), Some(Value::Object(_))) {
+                return Err(CoreError::Server("bad_response".into()));
+            }
+            memberships.push(PressMembership {
+                organization_id: required("organization_id")?.to_owned(),
+                name: required("name")?.to_owned(),
+                slug: required("slug")?.to_owned(),
+                role: required("role")?.to_owned(),
+                closing,
+                purge_after: r["purge_after"].as_str().map(str::to_owned),
+            });
+            required("newsroom_email")?;
+            required("website")?;
+        }
         self.db().press_replace_memberships(&memberships)?;
         // Each organization's newsroom contact, as last read.
-        for r in rows.as_array().into_iter().flatten() {
+        for r in rows {
             if let Some(org) = r.get("organization_id").and_then(Value::as_str) {
                 let email = r["newsroom_email"].as_str().unwrap_or("");
                 self.db().meta_set(
@@ -2908,6 +2925,8 @@ mod tests {
         reads: Vec<String>,
         /// Collection reads malformed into an object instead of an array, by table.
         object_reads: std::collections::BTreeSet<String>,
+        /// Collection reads carrying rows missing required fields, by table or RPC.
+        malformed_rows: std::collections::BTreeSet<String>,
         /// Refuse account deletion once with this code.
         delete_account_refusal: Option<String>,
         /// Closing state and purge day, by organization.
@@ -3046,6 +3065,12 @@ mod tests {
         #[allow(clippy::too_many_lines)] // the fake server mirrors each RPC explicitly
         fn rpc(&self, _: &str, name: &str, args: &Value) -> Result<Value> {
             let mut s = self.0.lock().unwrap();
+            if name == "press_memberships" && s.object_reads.contains(name) {
+                return Ok(json!({}));
+            }
+            if name == "press_memberships" && s.malformed_rows.contains(name) {
+                return Ok(json!([{"organization_id": "dddddddd-0000-4000-8000-0000000000aa"}]));
+            }
             match name {
                 "claim_press_invitations" => {
                     s.claimed += 1;
@@ -4853,6 +4878,46 @@ mod tests {
         };
 
         assert_eq!(failure, "bad_pagination");
+    }
+
+    #[test]
+    fn a_malformed_press_membership_row_fails_closed_without_replacing_local_rows() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.press().press_create_organization("Maple").unwrap();
+        assert_eq!(core.press().press_memberships().unwrap().len(), 1);
+        fake.0
+            .lock()
+            .unwrap()
+            .malformed_rows
+            .insert("press_memberships".into());
+
+        let Err(CoreError::Server(failure)) = core.press().press_door() else {
+            panic!("malformed Press membership row evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+        assert_eq!(core.press().press_memberships().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_malformed_press_membership_shape_fails_closed_without_replacing_local_rows() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.press().press_create_organization("Maple").unwrap();
+        assert_eq!(core.press().press_memberships().unwrap().len(), 1);
+        fake.0
+            .lock()
+            .unwrap()
+            .object_reads
+            .insert("press_memberships".into());
+
+        let Err(CoreError::Server(failure)) = core.press().press_door() else {
+            panic!("malformed Press membership evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+        assert_eq!(core.press().press_memberships().unwrap().len(), 1);
     }
 
     #[test]

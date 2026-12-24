@@ -151,7 +151,8 @@ table, not this page, when a version moves.
   source input is checked as one immutable committed revision: the
   platform repository, HR's React repository and each product site
   repository must be clean git worktrees, and the script records their
-  exact 40-character revisions in `build/deploy/source-revisions.env`
+  exact full 40- or 64-character commit object IDs in
+  `build/deploy/source-revisions.env`
   after assembly. React and product-site builds carry source markers in
   the ignored `build/deploy-inputs/` tree: assembly refuses a missing
   marker, a dirty-source production build, a revision mismatch, or files

@@ -108,7 +108,10 @@ Canonical full-gates evidence shared by validations 0237 and 0238:
 `/home/ubuntu/0237-0238-gates-main.log`, SHA-256
 `e2362c7810f6aa06ce9710b7f32acfbad526fa9c8629586c725f48c3c1cc385b`, rc0, ending `== all gates passed`.
 
-Controlled pipeline and issue evidence: pending final recording.
+Controlled pipeline evidence: pipeline `3243861154` succeeded with 39/39
+successful executable jobs; manual `voice-tuning` and `voice-local` were not
+run. The controlled ephemeral runner was paused/inactive afterward. Issue
+evidence is issue #3 note `4568650060`.
 
 ## Boundary
 

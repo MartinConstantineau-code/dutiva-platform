@@ -118,9 +118,11 @@ struct OrgName {
     name: Option<String>,
 }
 
-fn parse_memberships(rows: &Value) -> Vec<HrMembership> {
-    let rows: Vec<MembershipRow> = serde_json::from_value(rows.clone()).unwrap_or_default();
-    rows.into_iter()
+fn parse_memberships(rows: &Value) -> Result<Vec<HrMembership>> {
+    let rows: Vec<MembershipRow> = serde_json::from_value(rows.clone())
+        .map_err(|_| CoreError::Server("bad_response".into()))?;
+    Ok(rows
+        .into_iter()
         .filter_map(|r| {
             Some(HrMembership {
                 role: HrRole::from_code(&r.role)?,
@@ -130,7 +132,7 @@ fn parse_memberships(rows: &Value) -> Vec<HrMembership> {
                 access_expires_at: r.access_expires_at,
             })
         })
-        .collect()
+        .collect())
 }
 
 // ---------------------------------------------------------------- records
@@ -538,9 +540,10 @@ impl Kind {
     /// jurisdictions HR covers (the web's filter, `monitoringCoverage.ts`).
     fn filter(self, org: &Uuid, user: &Uuid) -> String {
         match self {
-            Self::LawUpdate => "&event_type=eq.change&jurisdiction=in.(Ontario,Quebec,Federal)\
-                 &order=detected_at.desc&limit=50"
-                .to_owned(),
+            Self::LawUpdate => format!(
+                "&event_type=eq.change&jurisdiction=in.(Ontario,Quebec,Federal)\
+                 &order=id.asc&limit={SYNC_PAGE}"
+            ),
             Self::Organization => format!("&id=eq.{org}"),
             Self::Screening | Self::WorkSample | Self::Interview | Self::Authenticity => {
                 format!("&hr_candidates.organization_id=eq.{org}&order=id.asc&limit={SYNC_PAGE}")
@@ -1549,7 +1552,10 @@ impl HrCoreRef<'_> {
             }
             other => other,
         }?;
-        let memberships = parse_memberships(&rows);
+        if !rows.is_array() {
+            return Err(CoreError::Server("bad_response".into()));
+        }
+        let memberships = parse_memberships(&rows)?;
         self.db().replace_memberships(&memberships)?;
         Ok(if memberships.is_empty() {
             HrDoor::NeedsOrganization
@@ -2082,7 +2088,7 @@ impl HrCoreRef<'_> {
                     &user
                 ),
             );
-            let paged = !matches!(kind, Kind::Organization | Kind::LawUpdate);
+            let paged = !matches!(kind, Kind::Organization);
             let mut rows = Vec::new();
             let mut seen = std::collections::HashSet::new();
             let mut after = String::new();
@@ -2173,6 +2179,8 @@ mod tests {
         reads: Vec<String>,
         /// Collection reads malformed into an object instead of an array, by table.
         object_reads: std::collections::BTreeSet<String>,
+        /// Collection reads carrying rows missing required fields, by table.
+        malformed_rows: std::collections::BTreeSet<String>,
         /// Files stored, by path, with their sizes.
         uploads: BTreeMap<String, usize>,
         /// Export claims made, and whether the next is refused.
@@ -2731,6 +2739,17 @@ mod tests {
         fn get_rows(&self, _: &str, path: &str) -> Result<Value> {
             let mut s = self.0.lock().unwrap();
             s.reads.push(path.to_owned());
+            let table = path
+                .trim_start_matches("/rest/v1/")
+                .split('?')
+                .next()
+                .unwrap_or_default();
+            if s.object_reads.contains(table) {
+                return Ok(json!({}));
+            }
+            if s.malformed_rows.contains(table) {
+                return Ok(json!([{"organization_id": "dddddddd-0000-4000-8000-0000000000aa"}]));
+            }
             if path.starts_with("/rest/v1/organization_members") {
                 assert!(path.contains(&format!("user_id=eq.{USER}")));
                 return Ok(Value::Array(
@@ -2742,14 +2761,6 @@ mod tests {
                         })
                         .collect(),
                 ));
-            }
-            let table = path
-                .trim_start_matches("/rest/v1/")
-                .split('?')
-                .next()
-                .unwrap_or_default();
-            if s.object_reads.contains(table) {
-                return Ok(json!({}));
             }
             if table == "organizations" {
                 let id = path
@@ -2812,10 +2823,45 @@ mod tests {
             }
             if table == "law_updates" {
                 assert!(path.contains("event_type=eq.change"));
+                let after = path
+                    .split(['?', '&'])
+                    .find_map(|part| part.strip_prefix("id=gt."))
+                    .unwrap_or_default();
+                let limit = path
+                    .split(['?', '&'])
+                    .find_map(|part| part.strip_prefix("limit="))
+                    .and_then(|value| value.parse::<usize>().ok())
+                    .unwrap_or(usize::MAX);
+                let mut rows: Vec<Value> = s.tables.get(table).map_or_else(Vec::new, |rows| {
+                    rows.values()
+                        .filter(|row| {
+                            row["event_type"]
+                                .as_str()
+                                .is_none_or(|kind| kind == "change")
+                        })
+                        .filter(|row| {
+                            row["jurisdiction"].as_str().is_none_or(|jurisdiction| {
+                                matches!(jurisdiction, "Ontario" | "Quebec" | "Federal")
+                            })
+                        })
+                        .filter(|row| {
+                            after.is_empty() || row["id"].as_str().unwrap_or_default() > after
+                        })
+                        .cloned()
+                        .collect()
+                });
+                if path.contains("order=id.asc") {
+                    rows.sort_by(|a, b| a["id"].as_str().cmp(&b["id"].as_str()));
+                } else {
+                    rows.sort_by(|a, b| {
+                        b["detected_at"]
+                            .as_str()
+                            .cmp(&a["detected_at"].as_str())
+                            .then_with(|| b["id"].as_str().cmp(&a["id"].as_str()))
+                    });
+                }
                 return Ok(Value::Array(
-                    s.tables
-                        .get(table)
-                        .map_or_else(Vec::new, |r| r.values().cloned().collect()),
+                    rows.into_iter().take(limit.min(500)).collect(),
                 ));
             }
             if table == "candidate_applications" && !path.contains("organization_id=eq.") {
@@ -3492,6 +3538,141 @@ mod tests {
             "the terminal empty-page read is required: {reads:?}"
         );
         assert!(reads.iter().all(|p| !p.contains("offset=")), "{reads:?}");
+    }
+
+    #[test]
+    fn a_limited_law_update_review_still_lists_every_change() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        {
+            let mut state = fake.0.lock().unwrap();
+            let rows = state.tables.entry("law_updates".into()).or_default();
+            for index in 0usize..=50 {
+                let id = format!("dddddddd-0000-4000-8000-{index:012x}");
+                let day = 19 - index / 24;
+                let hour = index % 24;
+                rows.insert(
+                    id.clone(),
+                    json!({"id": id, "jurisdiction": "Ontario", "law_name": format!("Law {index}"),
+                           "url": "https://example.ca/law", "event_type": "change",
+                           "review_status": "machine_curated",
+                           "detected_at": format!("2026-12-{day:02}T{hour:02}:00:00Z")}),
+                );
+            }
+        }
+
+        core.sync().unwrap();
+
+        let laws = core.hr().hr_law_updates("en").unwrap();
+        assert_eq!(laws.len(), 51);
+        assert!(
+            laws.iter()
+                .any(|row| row.id == "dddddddd-0000-4000-8000-000000000032")
+        );
+        let reads = &fake.0.lock().unwrap().reads;
+        let terminal = "id=gt.dddddddd-0000-4000-8000-000000000032";
+        assert!(
+            reads
+                .iter()
+                .any(|path| path.starts_with("/rest/v1/law_updates?") && path.contains(terminal)),
+            "the terminal empty-page read is required: {reads:?}"
+        );
+        assert!(
+            reads.iter().all(|path| !path.contains("offset=")),
+            "{reads:?}"
+        );
+    }
+
+    #[test]
+    fn malformed_law_update_paging_evidence_fails_closed() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("law_updates".into())
+            .or_default()
+            .insert(
+                "bad".into(),
+                json!({"id": "not-a-uuid", "jurisdiction": "Ontario", "law_name": "Malformed",
+                       "url": "https://example.ca/law", "event_type": "change",
+                       "review_status": "machine_curated", "detected_at": "2026-12-19T00:00:00Z"}),
+            );
+
+        let Err(CoreError::Server(failure)) = core.sync() else {
+            panic!("malformed law-update paging evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+    }
+
+    #[test]
+    fn duplicated_law_update_paging_evidence_fails_closed() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        let duplicated = "dddddddd-0000-4000-8000-0000000000d1";
+        {
+            let mut state = fake.0.lock().unwrap();
+            let rows = state.tables.entry("law_updates".into()).or_default();
+            for key in ["a", "b"] {
+                rows.insert(
+                    key.into(),
+                    json!({"id": duplicated, "jurisdiction": "Ontario", "law_name": "Duplicate",
+                           "url": "https://example.ca/law", "event_type": "change",
+                           "review_status": "machine_curated", "detected_at": "2026-12-19T00:00:00Z"}),
+                );
+            }
+        }
+
+        let Err(CoreError::Server(failure)) = core.sync() else {
+            panic!("duplicated law-update paging evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_pagination");
+    }
+
+    #[test]
+    fn a_malformed_hr_membership_row_fails_closed_without_replacing_local_rows() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        assert_eq!(core.hr().hr_memberships().unwrap().len(), 1);
+        fake.0
+            .lock()
+            .unwrap()
+            .malformed_rows
+            .insert("organization_members".into());
+
+        let Err(CoreError::Server(failure)) = core.hr().hr_door() else {
+            panic!("malformed HR membership row evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+        assert_eq!(core.hr().hr_memberships().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_malformed_hr_membership_shape_fails_closed_without_replacing_local_rows() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        assert_eq!(core.hr().hr_memberships().unwrap().len(), 1);
+        fake.0
+            .lock()
+            .unwrap()
+            .object_reads
+            .insert("organization_members".into());
+
+        let Err(CoreError::Server(failure)) = core.hr().hr_door() else {
+            panic!("malformed HR membership evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+        assert_eq!(core.hr().hr_memberships().unwrap().len(), 1);
     }
 
     #[test]
@@ -5523,7 +5704,8 @@ Leave: two weeks.
             .or_default()
             .insert(
                 "l1".into(),
-                json!({"id": "l1", "jurisdiction": "Ontario", "law_name": "ESA", "url": "https://x",
+                json!({"id": "dddddddd-0000-4000-8000-0000000000a1", "jurisdiction": "Ontario",
+                       "law_name": "ESA", "url": "https://x",
                        "ai_analysis_fr": "Changement", "review_status": "machine_curated",
                        "detected_at": "2026-11-20T00:00:00Z"}),
             );
@@ -6566,7 +6748,7 @@ Leave: two weeks.
             {"organization_id": "o2", "role": "emperor"},
             {"organization_id": "o3", "role": "consultant", "granted_modules": ["cases"]}
         ]);
-        let m = parse_memberships(&rows);
+        let m = parse_memberships(&rows).unwrap();
         assert_eq!(m.len(), 2);
         assert_eq!(m[0].organization_name, "Acme");
         assert!(m[0].writes());

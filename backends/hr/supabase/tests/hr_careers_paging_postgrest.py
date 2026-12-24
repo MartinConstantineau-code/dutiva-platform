@@ -21,6 +21,7 @@ import subprocess
 import tempfile
 import threading
 import time
+from datetime import datetime, timedelta, timezone
 import urllib.error
 import urllib.request
 
@@ -41,6 +42,9 @@ POSTING_TARGET = f"22222222-0000-4000-8000-{1000:012x}"
 APPLICATION_TARGET = f"bbbbbbbb-0000-4000-8000-{500:012x}"
 INVITATION_ROWS = 501
 INVITATION_TARGET = f"cccccccc-0000-4000-8000-{500:012x}"
+LAW_ROWS = 501
+LAW_TARGET = f"dddddddd-0000-4000-8000-{500:012x}"
+LAW_EXPLICIT_CAP = 50
 
 
 def free_port() -> int:
@@ -268,6 +272,16 @@ def insert_fixture_rows(pg_port: int):
         row_id = f"bbbbbbbb-0000-4000-8000-{index:012x}"
         posting_id = f"22222222-0000-4000-8000-{index:012x}"
         applications.append(f"('{row_id}', '{PROFILE_ID}', '{posting_id}')")
+    laws = []
+    law_start = datetime(2026, 12, 1, tzinfo=timezone.utc)
+    for index in range(LAW_ROWS):
+        row_id = f"dddddddd-0000-4000-8000-{index:012x}"
+        detected = law_start + timedelta(minutes=LAW_ROWS - 1 - index)
+        stamp = detected.isoformat().replace("+00:00", "+00")
+        laws.append(
+            f"('{row_id}', 'Ontario', 'Law {index}', 'https://example.ca/law-{index}', "
+            f"'change', 'machine_curated', '{stamp}')"
+        )
     invitations = []
     for index in range(INVITATION_ROWS):
         row_id = f"cccccccc-0000-4000-8000-{index:012x}"
@@ -280,6 +294,7 @@ def insert_fixture_rows(pg_port: int):
         (postings, "insert into public.hr_job_postings (id, organization_id, title, department, location, type, description, work_sample_scenario, status, posted_date, closing_date, slug) values"),
         (applications, "insert into public.candidate_applications (id, candidate_id, job_posting_id) values"),
         (invitations, "insert into public.organization_invitations (id, organization_id, email, role, status, expires_at, created_at) values"),
+        (laws, "insert into public.law_updates (id, jurisdiction, law_name, url, event_type, review_status, detected_at) values"),
     ):
         for start in range(0, len(values), 100):
             seed.append(statement + "\n" + ",\n".join(values[start:start + 100]) + ";")
@@ -391,13 +406,34 @@ def main() -> int:
                 if status != 200 or direct[table]["rows"] != CAP or direct[table]["target_present"]:
                     raise RuntimeError(f"direct capped {table} fixture invalid: {direct[table]!r}")
             print(f"hr/careers direct capped fixture: {json.dumps(direct, sort_keys=True)}")
+            law_path = (
+                "law_updates?select=id,jurisdiction,law_name,url,reference_url,change_summary,"
+                "ai_analysis_en,ai_analysis_fr,review_status,detected_at"
+                "&event_type=eq.change&jurisdiction=in.(Ontario,Quebec,Federal)"
+                "&order=detected_at.desc&limit=50"
+            )
+            status, rows = request(rest_port, token, "GET", law_path)
+            direct_law = {
+                "status": status,
+                "rows": len(rows) if isinstance(rows, list) else None,
+                "target_present": isinstance(rows, list) and any(row.get("id") == LAW_TARGET for row in rows),
+            }
+            if (
+                status != 200
+                or direct_law["rows"] != LAW_EXPLICIT_CAP
+                or direct_law["target_present"]
+            ):
+                raise RuntimeError(f"direct explicitly capped law fixture invalid: {direct_law!r}")
+            print(f"hr direct explicit law fixture: {json.dumps(direct_law, sort_keys=True)}")
 
             gateway_port = free_port()
             CoreGateway.postgrest_port = rest_port
             gateway = http.server.ThreadingHTTPServer(("127.0.0.1", gateway_port), CoreGateway)
             thread = threading.Thread(target=gateway.serve_forever, daemon=True)
             thread.start()
-            hr = run_core_example("hr-paging-probe", gateway_port, EMPLOYEE_TARGET, INVITATION_TARGET)
+            hr = run_core_example(
+                "hr-paging-probe", gateway_port, EMPLOYEE_TARGET, INVITATION_TARGET, LAW_TARGET
+            )
             print(f"hr core paging probe: {json.dumps(hr, sort_keys=True)}")
             careers = run_core_example(
                 "careers-paging-probe", gateway_port, POSTING_TARGET, APPLICATION_TARGET
@@ -408,6 +444,8 @@ def main() -> int:
                 "target_present": True,
                 "invitation_rows": INVITATION_ROWS,
                 "invitation_target_present": True,
+                "law_rows": LAW_ROWS,
+                "law_target_present": True,
             }
             expected_careers = {
                 "posting_rows": POSTING_ROWS,

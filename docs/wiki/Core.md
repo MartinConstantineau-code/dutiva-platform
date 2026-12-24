@@ -1626,7 +1626,7 @@ organization's records the member may read, not one person's.
 
 | `hr_flow_start(slug, lang)` / `hr_flow_run(id, lang)` / `hr_flow_runs(lang)` | A workflow run on this device: where it stands (the step drawn, progress, the path so far, an ending's figures or score); the runs, newest first. | `InvalidHr` (`no_flow`, `not_found`) |
 | `hr_flow_answer(id, answer, lang)` / `hr_flow_back(id, lang)` / `forget_hr_flow_run(id)` | Answers the step (a choice's id, a number as typed, nothing past a task); goes back; forgets. An answer that leads nowhere leaves the run where it is. | `InvalidHr("bad_answer")` |
-| `hr_law_updates(lang)` | The watched laws' changes, newest first, with Dutiva's analysis in the member's language and whether a person has reviewed it. | `Store` |
+| `hr_law_updates(lang)` | The watched laws' changes, newest first, with Dutiva's analysis in the member's language and whether a person has reviewed it; sync reads the filtered feed completely in ascending id keyset pages before the replacement cache is written. | `Store` |
 
 | `hr_records(kind, person_id)` / `hr_save_record(kind, id, person_id, values)` | A schema-driven kind's records (one person's, when given), newest first by its date; a new record or a change, checked against the kind's schema and queued. | `InvalidHr` (`no_kind`, `missing_answers`, `too_long`, `bad_date`, `bad_number`, `bad_status`, `bad_email`, `bad_person`, `not_allowed`) |
 

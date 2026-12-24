@@ -3053,32 +3053,46 @@ impl SentinelCoreRef<'_> {
         let rows = self.sentinel_call(session, |t| {
             self.remote.rpc(t, "sentinel_memberships", &json!({}))
         })?;
-        let memberships: Vec<SentinelMembership> = rows.as_array().map_or_else(Vec::new, |rows| {
-            rows.iter()
-                .filter_map(|r| {
-                    Some(SentinelMembership {
-                        organization_id: r.get("organization_id")?.as_str()?.to_owned(),
-                        name: r.get("name")?.as_str()?.to_owned(),
-                        role: r.get("role")?.as_str()?.to_owned(),
-                        scan_max_tier: r
-                            .get("scan_max_tier")
-                            .and_then(Value::as_u64)
-                            .and_then(|t| u32::try_from(t).ok())
-                            .unwrap_or(0)
-                            .min(2),
-                        deletion_requested_at: r
-                            .get("deletion_requested_at")
-                            .and_then(Value::as_str)
-                            .map(str::to_owned),
-                    })
-                })
-                .collect()
-        });
-        if let Some(rows) = rows.as_array() {
-            for row in rows {
-                if let Some(org) = row.get("organization_id").and_then(Value::as_str) {
-                    self.agent_store_org_ceiling(org, &row["agent_ceiling"])?;
-                }
+        let Some(rows) = rows.as_array() else {
+            return Err(CoreError::Server("bad_response".into()));
+        };
+        let mut memberships = Vec::new();
+        for r in rows {
+            let required = |key: &str| {
+                r.get(key)
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))
+            };
+            if !matches!(
+                r.get("deletion_requested_at"),
+                Some(Value::Null | Value::String(_))
+            ) {
+                return Err(CoreError::Server("bad_response".into()));
+            }
+            if !matches!(r.get("agent_ceiling"), Some(Value::Object(_))) {
+                return Err(CoreError::Server("bad_response".into()));
+            }
+            let tier = r
+                .get("scan_max_tier")
+                .and_then(Value::as_u64)
+                .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+            let tier = u32::try_from(tier)
+                .map_err(|_| CoreError::Server("bad_response".into()))?
+                .min(2);
+            memberships.push(SentinelMembership {
+                organization_id: required("organization_id")?.to_owned(),
+                name: required("name")?.to_owned(),
+                role: required("role")?.to_owned(),
+                scan_max_tier: tier,
+                deletion_requested_at: r
+                    .get("deletion_requested_at")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned),
+            });
+        }
+        for row in rows {
+            if let Some(org) = row.get("organization_id").and_then(Value::as_str) {
+                self.agent_store_org_ceiling(org, &row["agent_ceiling"])?;
             }
         }
         self.db().sentinel_replace_memberships(&memberships)?;

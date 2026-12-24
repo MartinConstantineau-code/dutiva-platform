@@ -310,12 +310,29 @@ copy requeues the same local facts as a new operation over the authoritative
 revision last read. Reapplying is deliberate, not another automatic retry of
 the refused operation; it therefore mints a new operation id.
 
+## Organization membership reads
+
+The organizational door reads are replacement and routing evidence, not ordinary
+optional lists: HR/Careers read `organization_members`, while Press, Ops and
+Sentinel read their product membership RPC. A conforming empty array remains
+meaningful evidence that the signed-in member has no organization. A malformed
+non-array response is not equivalent evidence: the door read fails closed as
+`bad_response` before cached memberships, organization ceilings or contact
+metadata are replaced. Rows inside a conforming array must also carry the
+the organization, member, role and module fields their contracts require; malformed rows fail closed
+rather than being skipped or defaulted. Ops applies the same outer-shape and
+row-shape rules when its team RPC replaces the cached member list. This
+prevents corrupted transport evidence from being reinterpreted as lost
+membership, authorization or team state.
+
 ## HR and Careers capped collection reads
 
 Careers' public postings, candidate-owned applications and export collections
 are replacement-cache reads in ascending id keyset pages. HR organization
-collections use the same ascending id keyset rule. PostgREST may cap one
-response below the requested page size, so a short page is not completion:
+collections and the watched-law change feed use the same ascending id keyset
+rule (the feed is global reference data cached for the active organization;
+local presentation remains newest first). PostgREST may cap one response below
+the requested page size, so a short page is not completion:
 only an explicit empty page ends the read. The response itself must be an
 array; a malformed object or scalar fails closed as `bad_response`. Every row
 key must be present and well formed (UUID-shaped in HR), and duplicated cursor

@@ -1,7 +1,7 @@
 //! Sentinel's core against a fake server (ADR-0024): the door, the rules,
 //! what leaves the device and what the server's rows become.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex};
 
 use serde_json::{Value, json};
@@ -30,6 +30,10 @@ struct Server {
     writes: Vec<(String, String, Value)>,
     /// Every row-read path.
     reads: Vec<String>,
+    /// Membership reads malformed into an object instead of an array.
+    object_reads: BTreeSet<String>,
+    /// Membership reads carrying rows missing required fields.
+    malformed_rows: BTreeSet<String>,
     /// Every function called: its name and body.
     calls: Vec<(String, Value)>,
     /// Admit a risk accept, then lose its response once.
@@ -456,6 +460,12 @@ impl Remote for Fake {
         s.calls.push((name.to_owned(), args.clone()));
         if let Some(out) = managed_rpc(&mut s, name, args) {
             return out;
+        }
+        if name == "sentinel_memberships" && s.object_reads.contains(name) {
+            return Ok(json!({}));
+        }
+        if name == "sentinel_memberships" && s.malformed_rows.contains(name) {
+            return Ok(json!([{"organization_id": "dddddddd-0000-4000-8000-0000000000aa"}]));
         }
         match name {
             "sentinel_claim_invitations" => Ok(json!(0)),
@@ -4218,4 +4228,50 @@ fn managed_execution_pause_status_and_control_fail_closed() {
         ),
         "admin_only"
     );
+}
+
+#[test]
+fn a_malformed_sentinel_membership_shape_fails_closed_without_replacing_local_rows() {
+    let fake = Fake::default();
+    let core = core(&fake);
+    core.sentinel()
+        .sentinel_create_organization("Maple")
+        .unwrap();
+    core.sentinel().sentinel_door().unwrap();
+    assert_eq!(core.sentinel().sentinel_memberships().unwrap().len(), 1);
+    fake.0
+        .lock()
+        .unwrap()
+        .object_reads
+        .insert("sentinel_memberships".into());
+
+    let Err(CoreError::Server(failure)) = core.sentinel().sentinel_door() else {
+        panic!("malformed Sentinel membership evidence did not fail closed")
+    };
+
+    assert_eq!(failure, "bad_response");
+    assert_eq!(core.sentinel().sentinel_memberships().unwrap().len(), 1);
+}
+
+#[test]
+fn a_malformed_sentinel_membership_row_fails_closed_without_replacing_local_rows() {
+    let fake = Fake::default();
+    let core = core(&fake);
+    core.sentinel()
+        .sentinel_create_organization("Maple")
+        .unwrap();
+    core.sentinel().sentinel_door().unwrap();
+    assert_eq!(core.sentinel().sentinel_memberships().unwrap().len(), 1);
+    fake.0
+        .lock()
+        .unwrap()
+        .malformed_rows
+        .insert("sentinel_memberships".into());
+
+    let Err(CoreError::Server(failure)) = core.sentinel().sentinel_door() else {
+        panic!("malformed Sentinel membership row evidence did not fail closed")
+    };
+
+    assert_eq!(failure, "bad_response");
+    assert_eq!(core.sentinel().sentinel_memberships().unwrap().len(), 1);
 }

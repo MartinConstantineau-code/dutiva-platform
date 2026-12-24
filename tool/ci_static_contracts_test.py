@@ -164,6 +164,9 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('--object-format="$format"', checkout)
         self.assertIn('cat-file -t "$sha")" != commit', checkout)
         self.assertEqual(ci.count('bash tool/checkout_pinned_source.sh'), 3)
+        wiki = (ROOT / 'docs' / 'wiki' / 'Build-and-Toolchain.md').read_text()
+        self.assertIn('exact full 40- or 64-character commit object IDs', wiki)
+        self.assertNotIn('exact 40-character revisions', wiki)
 
     def test_source_owned_deno_contract_is_not_duplicated(self):
         ci = (ROOT / '.gitlab-ci.yml').read_text()
@@ -3323,6 +3326,120 @@ class CiStaticContractsTest(unittest.TestCase):
             'as_array().cloned().unwrap_or_default()',
         ):
             self.assertIn(needle, validation)
+
+
+    def test_hr_law_updates_page_completely_by_keyset(self):
+        hr = (ROOT / 'core' / 'dutiva-core' / 'src' / 'hr_work.rs').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'hr_paging_probe.rs').read_text()
+        harness = (ROOT / 'backends' / 'hr' / 'supabase' / 'tests' / 'hr_careers_paging_postgrest.py').read_text()
+        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+        validation = (ROOT / 'docs' / 'validation' / '0239-hr-law-update-keyset-paging.md').read_text()
+
+        self.assertIn('&order=id.asc&limit={SYNC_PAGE}', hr)
+        self.assertIn('let paged = !matches!(kind, Kind::Organization);', hr)
+        self.assertNotIn('Kind::Organization | Kind::LawUpdate', hr)
+        for needle in (
+            'a_limited_law_update_review_still_lists_every_change',
+            'malformed_law_update_paging_evidence_fails_closed',
+            'duplicated_law_update_paging_evidence_fails_closed',
+        ):
+            self.assertIn(needle, hr)
+        for needle in ('law_rows', 'law_target_present', 'hr_law_updates("en")?'):
+            self.assertIn(needle, probe)
+        for needle in (
+            'LAW_ROWS = 501',
+            'LAW_EXPLICIT_CAP = 50',
+            'insert into public.law_updates',
+            'direct explicit law fixture',
+        ):
+            self.assertIn(needle, harness)
+        self.assertIn('ascending id keyset pages before the replacement cache is written', core_doc)
+        self.assertIn('watched-law change feed use the same ascending id keyset', sync_doc)
+        for needle in ('50 of 51', 'law_rows:50', 'not snapshot isolation'):
+            self.assertIn(needle, validation)
+
+
+    def test_organization_membership_shape_fails_closed(self):
+        hr = (ROOT / 'core' / 'dutiva-core' / 'src' / 'hr_work.rs').read_text()
+        press = (ROOT / 'core' / 'dutiva-core' / 'src' / 'press.rs').read_text()
+        ops = (ROOT / 'core' / 'dutiva-core' / 'src' / 'ops.rs').read_text()
+        sentinel = (ROOT / 'core' / 'dutiva-core' / 'src' / 'sentinel.rs').read_text()
+        sentinel_tests = (ROOT / 'core' / 'dutiva-core' / 'src' / 'sentinel_tests.rs').read_text()
+        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+        validation = (ROOT / 'docs' / 'validation' / '0240-membership-shape-fail-closed.md').read_text()
+
+        self.assertIn('if !rows.is_array() {', hr)
+        for source in (press, ops, sentinel):
+            self.assertIn('let Some(rows) = rows.as_array() else {', source)
+            self.assertIn('return Err(CoreError::Server("bad_response".into()));', source)
+        self.assertNotIn('rows.as_array().map_or_else(Vec::new, |rows| {', press)
+        self.assertNotIn('rows.as_array().map_or_else(Vec::new, |rows| {', ops)
+        self.assertNotIn('rows.as_array().map_or_else(Vec::new, |rows| {', sentinel)
+        for needle in (
+            'a_malformed_hr_membership_shape_fails_closed_without_replacing_local_rows',
+            'a_malformed_press_membership_shape_fails_closed_without_replacing_local_rows',
+            'a_malformed_ops_membership_shape_fails_closed_without_replacing_local_rows',
+            'a_malformed_sentinel_membership_shape_fails_closed_without_replacing_local_rows',
+        ):
+            self.assertIn(needle, hr + press + ops + sentinel_tests)
+        self.assertIn('malformed', sync_doc)
+        self.assertIn('not equivalent evidence', sync_doc)
+        self.assertIn('fails closed as', sync_doc)
+        self.assertIn('before cached memberships', sync_doc)
+        for needle in ('Four real public-core regressions failed', 'A conforming empty array still means'):
+            self.assertIn(needle, validation)
+
+
+    def test_ops_team_shape_fails_closed(self):
+        ops = (ROOT / 'core' / 'dutiva-core' / 'src' / 'ops.rs').read_text()
+        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+        validation = (ROOT / 'docs' / 'validation' / '0241-ops-team-shape-fail-closed.md').read_text()
+
+        self.assertIn('let Some(rows) = rows.as_array() else {', ops)
+        self.assertIn('a_malformed_ops_team_shape_fails_closed_without_replacing_local_rows', ops)
+        self.assertNotIn('.as_array()\n            .into_iter()\n            .flatten()', ops)
+        self.assertIn('team RPC', sync_doc)
+        self.assertIn('team state', sync_doc)
+        self.assertIn('malformed', validation)
+        self.assertIn('team response', validation)
+        self.assertIn('cached member list', validation)
+
+
+    def test_organization_membership_rows_fail_closed(self):
+        hr = (ROOT / 'core' / 'dutiva-core' / 'src' / 'hr_work.rs').read_text()
+        press = (ROOT / 'core' / 'dutiva-core' / 'src' / 'press.rs').read_text()
+        ops = (ROOT / 'core' / 'dutiva-core' / 'src' / 'ops.rs').read_text()
+        sentinel = (ROOT / 'core' / 'dutiva-core' / 'src' / 'sentinel.rs').read_text()
+        sentinel_tests = (ROOT / 'core' / 'dutiva-core' / 'src' / 'sentinel_tests.rs').read_text()
+        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+        validation = (ROOT / 'docs' / 'validation' / '0242-membership-row-shape-fail-closed.md').read_text()
+
+        self.assertIn('fn parse_memberships(rows: &Value) -> Result<Vec<HrMembership>>', hr)
+        self.assertIn('map_err(|_| CoreError::Server("bad_response".into()))?;', hr)
+        self.assertNotIn('serde_json::from_value(rows.clone()).unwrap_or_default()', hr)
+        for source in (press, ops, sentinel):
+            self.assertIn('let mut memberships = Vec::new();', source)
+            self.assertIn('required("organization_id")?', source)
+        self.assertIn('Some(Value::Bool(value)) => *value,', press)
+        self.assertIn('Some(Value::Bool(value)) => Ok(*value),', ops)
+        self.assertIn('Some(Value::Null | Value::String(_))', ops + sentinel)
+        self.assertIn('Some(Value::Object(_))', press + ops + sentinel)
+        self.assertIn('for key in [', ops)
+        for needle in ('"member_id"', '"user_id"', '"display_name"', '"joined_at"'):
+            self.assertIn(needle, ops)
+        for needle in (
+            'a_malformed_hr_membership_row_fails_closed_without_replacing_local_rows',
+            'a_malformed_press_membership_row_fails_closed_without_replacing_local_rows',
+            'a_malformed_ops_membership_row_fails_closed_without_replacing_local_rows',
+            'a_malformed_ops_team_row_fails_closed_without_replacing_local_rows',
+            'a_malformed_sentinel_membership_row_fails_closed_without_replacing_local_rows',
+        ):
+            self.assertIn(needle, hr + press + ops + sentinel_tests)
+        self.assertIn('malformed rows fail closed', sync_doc)
+        self.assertIn('the organization, member, role and module fields their contracts require', sync_doc)
+        self.assertIn('5/5 valid real public-core reproductions', validation)
+        self.assertIn('unknown-role forward compatibility', validation)
 
     def test_dependency_security_gate_cannot_be_skipped(self):
         gates = (ROOT / 'tool' / 'gates.sh').read_text()

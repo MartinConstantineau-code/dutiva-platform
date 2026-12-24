@@ -2133,51 +2133,62 @@ impl OpsCoreRef<'_> {
         let rows = self.ops_call(session, |t| {
             self.remote.rpc(t, "ops_memberships", &json!({}))
         })?;
-        let memberships: Vec<OpsMembership> = rows.as_array().map_or_else(Vec::new, |rows| {
-            rows.iter()
-                .filter_map(|r| {
-                    let text = |k: &str| {
-                        r.get(k)
-                            .and_then(Value::as_str)
-                            .unwrap_or_default()
-                            .to_owned()
-                    };
-                    Some(OpsMembership {
-                        organization_id: r.get("organization_id")?.as_str()?.to_owned(),
-                        member_id: text("member_id"),
-                        name: r.get("name")?.as_str()?.to_owned(),
-                        legal_name: text("legal_name"),
-                        country: text("country"),
-                        default_locale: text("default_locale"),
-                        role: r.get("role")?.as_str()?.to_owned(),
-                        granted_modules: r
-                            .get("granted_modules")
-                            .and_then(Value::as_array)
-                            .map_or_else(Vec::new, |a| {
-                                a.iter()
-                                    .filter_map(Value::as_str)
-                                    .map(str::to_owned)
-                                    .collect()
-                            }),
-                        access_expires_at: r
-                            .get("access_expires_at")
-                            .and_then(Value::as_str)
-                            .map(str::to_owned),
-                        expired: r.get("expired").and_then(Value::as_bool) == Some(true),
-                        closing: r.get("closing").and_then(Value::as_bool) == Some(true),
-                        purge_after: r
-                            .get("purge_after")
-                            .and_then(Value::as_str)
-                            .map(str::to_owned),
-                    })
-                })
-                .collect()
-        });
-        if let Some(rows) = rows.as_array() {
-            for row in rows {
-                if let Some(org) = row.get("organization_id").and_then(Value::as_str) {
-                    self.agent_store_org_ceiling(org, &row["agent_ceiling"])?;
+        let Some(rows) = rows.as_array() else {
+            return Err(CoreError::Server("bad_response".into()));
+        };
+        let mut memberships = Vec::new();
+        for r in rows {
+            let required = |key: &str| {
+                r.get(key)
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))
+            };
+            let Some(modules) = r.get("granted_modules").and_then(Value::as_array) else {
+                return Err(CoreError::Server("bad_response".into()));
+            };
+            let mut granted_modules = Vec::new();
+            for module in modules {
+                let Some(module) = module.as_str() else {
+                    return Err(CoreError::Server("bad_response".into()));
+                };
+                granted_modules.push(module.to_owned());
+            }
+            let flag = |key: &str| match r.get(key) {
+                Some(Value::Bool(value)) => Ok(*value),
+                _ => Err(CoreError::Server("bad_response".into())),
+            };
+            for key in ["access_expires_at", "purge_after"] {
+                if !matches!(r.get(key), Some(Value::Null | Value::String(_))) {
+                    return Err(CoreError::Server("bad_response".into()));
                 }
+            }
+            if !matches!(r.get("agent_ceiling"), Some(Value::Object(_))) {
+                return Err(CoreError::Server("bad_response".into()));
+            }
+            memberships.push(OpsMembership {
+                organization_id: required("organization_id")?.to_owned(),
+                member_id: required("member_id")?.to_owned(),
+                name: required("name")?.to_owned(),
+                legal_name: required("legal_name")?.to_owned(),
+                country: required("country")?.to_owned(),
+                default_locale: required("default_locale")?.to_owned(),
+                role: required("role")?.to_owned(),
+                granted_modules,
+                access_expires_at: r
+                    .get("access_expires_at")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned),
+                expired: flag("expired")?,
+                closing: flag("closing")?,
+                purge_after: r
+                    .get("purge_after")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned),
+            });
+        }
+        for row in rows {
+            if let Some(org) = row.get("organization_id").and_then(Value::as_str) {
+                self.agent_store_org_ceiling(org, &row["agent_ceiling"])?;
             }
         }
         self.db().ops_replace_memberships(&memberships)?;
@@ -2200,10 +2211,37 @@ impl OpsCoreRef<'_> {
         }
         let org_id = Uuid::parse_str(org).map_err(|_| invalid("bad_organization"))?;
         let rows = self.ops_rpc_in(session, "ops_team", &json!({ "p_org": org_id.to_string() }))?;
+        let Some(rows) = rows.as_array() else {
+            return Err(CoreError::Server("bad_response".into()));
+        };
+        for row in rows {
+            for key in [
+                "member_id",
+                "user_id",
+                "email",
+                "display_name",
+                "role",
+                "joined_at",
+            ] {
+                if row.get(key).and_then(Value::as_str).is_none() {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+            }
+            let Some(modules) = row.get("granted_modules").and_then(Value::as_array) else {
+                return Err(CoreError::Server("bad_response".into()));
+            };
+            if modules.iter().any(|module| module.as_str().is_none()) {
+                return Err(CoreError::Server("bad_response".into()));
+            }
+            if !matches!(
+                row.get("access_expires_at"),
+                Some(Value::Null | Value::String(_))
+            ) {
+                return Err(CoreError::Server("bad_response".into()));
+            }
+        }
         let rows: Vec<Value> = rows
-            .as_array()
-            .into_iter()
-            .flatten()
+            .iter()
             .map(|r| {
                 let mut r = r.clone();
                 if let Some(o) = r.as_object_mut()
@@ -4042,6 +4080,8 @@ pub(crate) mod testkit {
         pub read_paths: Vec<String>,
         /// Collection reads malformed into an object instead of an array, by table.
         pub object_reads: std::collections::BTreeSet<String>,
+        /// Collection reads carrying rows missing required fields, by table or RPC.
+        pub malformed_rows: std::collections::BTreeSet<String>,
         /// Every patch's fields, by table.
         pub patches: Vec<(String, Value)>,
         /// Every inserted or upserted row as the core sent it, by table.
@@ -4876,6 +4916,12 @@ pub(crate) mod testkit {
                     return Err(CoreError::Offline);
                 }
                 return out;
+            }
+            if matches!(name, "ops_memberships" | "ops_team") && s.object_reads.contains(name) {
+                return Ok(json!({}));
+            }
+            if matches!(name, "ops_memberships" | "ops_team") && s.malformed_rows.contains(name) {
+                return Ok(json!([{"organization_id": "dddddddd-0000-4000-8000-0000000000aa"}]));
             }
             match name {
                 "ops_claim_invitations" => {
@@ -7396,6 +7442,86 @@ mod tests {
             panic!("duplicated paging key did not fail closed")
         };
         assert_eq!(failure, "bad_pagination");
+    }
+
+    #[test]
+    fn a_malformed_ops_team_row_fails_closed_without_replacing_local_rows() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.ops().ops_create_organization("Maple").unwrap();
+        assert_eq!(core.ops().ops_team().unwrap().len(), 1);
+        fake.0
+            .lock()
+            .unwrap()
+            .malformed_rows
+            .insert("ops_team".into());
+
+        let Err(CoreError::Server(failure)) = core.ops().ops_door() else {
+            panic!("malformed Ops team row evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+        assert_eq!(core.ops().ops_team().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_malformed_ops_team_shape_fails_closed_without_replacing_local_rows() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.ops().ops_create_organization("Maple").unwrap();
+        assert_eq!(core.ops().ops_team().unwrap().len(), 1);
+        fake.0
+            .lock()
+            .unwrap()
+            .object_reads
+            .insert("ops_team".into());
+
+        let Err(CoreError::Server(failure)) = core.ops().ops_door() else {
+            panic!("malformed Ops team evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+        assert_eq!(core.ops().ops_team().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_malformed_ops_membership_row_fails_closed_without_replacing_local_rows() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.ops().ops_create_organization("Maple").unwrap();
+        assert_eq!(core.ops().ops_memberships().unwrap().len(), 1);
+        fake.0
+            .lock()
+            .unwrap()
+            .malformed_rows
+            .insert("ops_memberships".into());
+
+        let Err(CoreError::Server(failure)) = core.ops().ops_door() else {
+            panic!("malformed Ops membership row evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+        assert_eq!(core.ops().ops_memberships().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_malformed_ops_membership_shape_fails_closed_without_replacing_local_rows() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.ops().ops_create_organization("Maple").unwrap();
+        assert_eq!(core.ops().ops_memberships().unwrap().len(), 1);
+        fake.0
+            .lock()
+            .unwrap()
+            .object_reads
+            .insert("ops_memberships".into());
+
+        let Err(CoreError::Server(failure)) = core.ops().ops_door() else {
+            panic!("malformed Ops membership evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+        assert_eq!(core.ops().ops_memberships().unwrap().len(), 1);
     }
 
     #[test]
