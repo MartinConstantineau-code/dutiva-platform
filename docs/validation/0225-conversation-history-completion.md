@@ -129,7 +129,9 @@ Documentation validation on the transferred tree:
 `/home/ubuntu/conversation-pages-docs-main.log`, SHA-256
 `843e2494915d774c36c17785968bb4ace147246868e56dfef0c1d9db6ed2e0fc`, rc0, `check_docs: clean`.
 
-Canonical full gates, controlled pipeline and issue evidence remain to be
+Canonical full gates on the transferred tree:
+`/home/ubuntu/conversation-pages-gates-main.log`, SHA-256 `6c286608dfe4ce169d82396f21b3e685e0edf12edee52a470d28870b570d6121`, rc0,
+`all gates passed`. Controlled pipeline and issue evidence remain to be
 recorded before closure.
 
 ## Boundary
