@@ -2445,6 +2445,52 @@ class CiStaticContractsTest(unittest.TestCase):
         ):
             self.assertIn(needle, validation)
 
+    def test_memory_pull_completes_monotonic_change_sequence_pages(self):
+        api = (ROOT / 'core' / 'dutiva-core' / 'src' / 'api.rs').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_memory_paging_probe.rs').read_text()
+        harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'memory_paging_postgrest.py').read_text()
+        backend = (ROOT / 'tool' / 'backend_checks_local.sh').read_text()
+        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+        validation = (ROOT / 'docs' / 'validation' / '0220-memory-change-sequence-pagination.md').read_text()
+
+        pull = api[api.index('fn pull_memories'):api.index('fn erasure_operation_id')]
+        for needle in (
+            'if page.rows.is_empty() {',
+            'if row.change_seq <= previous {',
+            'return Err(CoreError::Server("bad_pagination".into()))',
+        ):
+            self.assertIn(needle, pull)
+        for needle in (
+            'the_memory_pull_reads_past_the_servers_row_ceiling',
+            'the terminal empty-page memory pull is required',
+            'duplicated_memory_pull_sequence_evidence_fails_closed',
+        ):
+            self.assertIn(needle, api)
+        self.assertNotIn('if count < crate::memory::PAGE as usize {', pull)
+        for needle in ('memory_rows', 'target_present', 'memories()?'):
+            self.assertIn(needle, probe)
+        for needle in (
+            'ROWS = 503',
+            'CAP = 400',
+            'PGRST_DB_MAX_ROWS={CAP}',
+            'portal_memory_v2_changes',
+            'memory_rows',
+            'target_present',
+        ):
+            self.assertIn(needle, harness)
+        self.assertIn('clean python3 backends/wellness/supabase/tests/memory_paging_postgrest.py', backend)
+        self.assertIn('monotonic change-sequence evidence validated before application', core_doc)
+        self.assertIn('only an explicit empty page completes the pull', sync_doc)
+        self.assertIn('Non-monotonic or duplicated sequence evidence fails closed', sync_doc)
+        for needle in (
+            '400-row transport cap',
+            '{"memory_rows": 503, "target_present": true}',
+            'terminal empty-page request',
+            '2/2 detected',
+        ):
+            self.assertIn(needle, validation)
+
     def test_keyset_logic_tree_cursors_quote_punctuation(self):
         supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
         account = (ROOT / 'core' / 'dutiva-core' / 'src' / 'account.rs').read_text()

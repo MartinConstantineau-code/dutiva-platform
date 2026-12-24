@@ -675,8 +675,10 @@ memory changes after refreshing the cash ledger
   withdrawal or deletion stays locally suppressed and visible as needing
   review rather than being silently reversed.
 - **Pull:** the cursor is the last monotonic `change_seq` applied, kept
-  in `meta`; the pull also carries the account consent epoch. Pages of
-  500 are applied in one transaction each, until a short page.
+  in `meta`; the pull also carries the account consent epoch. Pages of at
+  most 500 are applied in one transaction each. PostgREST can cap one response
+  below the requested page size; only an explicit empty page completes the pull.
+  Non-monotonic or duplicated sequence evidence fails closed instead of risking a repeated or partial cursor.
 - **Merging:** a row the server sends replaces the device's copy. The
   device's own unsent changes are then laid back over it, so a pull
   never undoes an edit or a consent withdrawal still in the queue. A

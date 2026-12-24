@@ -679,12 +679,18 @@ impl Core {
                 }
                 other => other?,
             };
-            let count = page.rows.len();
-            self.db()
-                .apply_memory_changes(self.domain(), &page.rows, page.epoch)?;
-            if count < crate::memory::PAGE as usize {
+            if page.rows.is_empty() {
                 return Ok(());
             }
+            let mut previous = since_seq;
+            for row in &page.rows {
+                if row.change_seq <= previous {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                previous = row.change_seq;
+            }
+            self.db()
+                .apply_memory_changes(self.domain(), &page.rows, page.epoch)?;
         }
     }
 
@@ -889,6 +895,10 @@ mod tests {
         memories: Mutex<Vec<crate::memory::ServerMemory>>,
         /// The server clock: every memory write ticks it.
         clock: Mutex<u32>,
+        /// Optional lower row ceiling the transport enforces on one memory page,
+        /// and every pull cursor/limit requested.
+        memory_page_cap: Mutex<Option<usize>>,
+        memory_pulls: Mutex<Vec<(i64, u32)>>,
         /// Apply the next memory op but report Offline.
         lose_next_memory_response: Mutex<bool>,
         /// The project has no memory vault yet (its table and functions
@@ -3544,8 +3554,10 @@ mod tests {
                 .filter(|m| m.change_seq > since_seq)
                 .cloned()
                 .collect();
+            self.0.memory_pulls.lock().unwrap().push((since_seq, limit));
             rows.sort_by_key(|m| m.change_seq);
-            rows.truncate(limit as usize);
+            let cap = self.0.memory_page_cap.lock().unwrap().unwrap_or(usize::MAX);
+            rows.truncate((limit as usize).min(cap));
             Ok(crate::memory::MemoryPull {
                 epoch: *self.0.memory_epoch.lock().unwrap(),
                 rows,
@@ -4131,6 +4143,44 @@ mod tests {
         // Nothing new: the next sync pulls nothing and changes nothing.
         phone.sync().unwrap();
         assert_eq!(phone.memories().unwrap().len(), n);
+    }
+
+    #[cfg(feature = "memory")]
+    #[test]
+    fn the_memory_pull_reads_past_the_servers_row_ceiling() {
+        let (phone, fake) = signed_in();
+        *fake.memory_page_cap.lock().unwrap() = Some(400);
+        let n = crate::memory::PAGE as usize + 3;
+        for i in 0..n {
+            fake.propose(&format!("cap{i:04}"), "A proposal");
+        }
+
+        phone.sync().unwrap();
+
+        assert_eq!(phone.memories().unwrap().len(), n);
+        let pulls = fake.memory_pulls.lock().unwrap().clone();
+        let terminal = i64::try_from(n).unwrap();
+        assert!(
+            pulls.iter().any(|(since, _)| *since == terminal),
+            "the terminal empty-page memory pull is required: {pulls:?}"
+        );
+    }
+
+    #[cfg(feature = "memory")]
+    #[test]
+    fn duplicated_memory_pull_sequence_evidence_fails_closed() {
+        let (phone, fake) = signed_in();
+        for i in 0..3 {
+            fake.propose(&format!("duplicated-sequence-{i}"), "A proposal");
+        }
+        fake.memories.lock().unwrap()[2].change_seq = 2;
+
+        let Err(CoreError::Server(failure)) = phone.sync() else {
+            panic!("duplicated memory sequence evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_pagination");
+        assert_eq!(phone.memories().unwrap(), Vec::new());
     }
 
     #[test]

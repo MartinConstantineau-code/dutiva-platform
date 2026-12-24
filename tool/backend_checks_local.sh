@@ -80,7 +80,9 @@ case "$mode" in
     require python3
     require docker
     require psql
+    require cargo
     clean python3 backends/wellness/supabase/tests/member_row_sync_postgrest.py
+    clean python3 backends/wellness/supabase/tests/memory_paging_postgrest.py
     ;;
   library-supabase)
     require python3
