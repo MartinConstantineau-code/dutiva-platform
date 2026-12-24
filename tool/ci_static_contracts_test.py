@@ -3054,6 +3054,47 @@ class CiStaticContractsTest(unittest.TestCase):
             self.assertIn(needle, validation)
         self.assertIn('backward composite published-at/id keyset pages', wiki)
 
+    def test_thread_replies_page_completely_by_created_keyset(self):
+        community = (ROOT / 'core' / 'dutiva-core' / 'src' / 'community.rs').read_text()
+        api = (ROOT / 'core' / 'dutiva-core' / 'src' / 'api.rs').read_text()
+        harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'thread_paging_postgrest.py').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_thread_paging_probe.rs').read_text()
+        validation = (ROOT / 'docs' / 'validation' / '0245-thread-reply-keyset-paging.md').read_text()
+        wiki = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+
+        for needle in (
+            'fn thread_reply_rows(&self, post_id: &str)',
+            'order=created_at.desc,id.desc&limit={REPLY_PAGE}',
+            'push_backward_key_filter(&mut path, created_at, id)',
+        ):
+            self.assertIn(needle, community)
+        for needle in (
+            'thread_reply_paging_reads_every_reply',
+            'malformed_thread_reply_paging_evidence_fails_closed',
+            'duplicated_thread_reply_paging_evidence_fails_closed',
+            'community_thread_reply_reads',
+        ):
+            self.assertIn(needle, api)
+        for needle in (
+            'thread paging PostgreSQL/PostgREST integration passed',
+            'wellness-thread-paging-probe',
+            '"reply_count": TOTAL',
+        ):
+            self.assertIn(needle, harness)
+        for needle in (
+            'core.thread(&parent)',
+            '"reply_count": replies.len()',
+            '"oldest_first"',
+        ):
+            self.assertIn(needle, probe)
+        for needle in (
+            'Wellness thread-reply keyset paging',
+            'not snapshot',
+            'synthetic and disposable',
+        ):
+            self.assertIn(needle, validation)
+        self.assertIn('backward composite created-at/id keyset pages', wiki)
+
     def test_press_pending_suggestions_page_completely_by_keyset(self):
         press = (ROOT / 'core' / 'dutiva-core' / 'src' / 'press.rs').read_text()
         supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()

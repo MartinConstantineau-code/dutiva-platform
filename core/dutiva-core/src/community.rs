@@ -1137,6 +1137,52 @@ impl WellnessCoreRef<'_> {
         Ok(posts)
     }
 
+    /// Reads every visible reply in backward composite `created_at`/`id`
+    /// keyset pages. Only an empty page proves completion; malformed or
+    /// repeated server evidence fails closed rather than silently dropping
+    /// replies behind a transport row cap.
+    fn thread_reply_rows(&self, post_id: &str) -> Result<Vec<Post>> {
+        const COLS: &str = "id,space_id,parent_id,handle_text,body,status,status_reason,is_bot,is_prompt,pinned,author_id,created_at,published_at,edited_at,media_path,topics,hard_topic,kind,milestone_on";
+        let mut rows = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut cursor: Option<(String, String)> = None;
+        loop {
+            let mut path = format!(
+                "/rest/v1/community_posts?select={COLS}&parent_id=eq.{}&order=created_at.desc,id.desc&limit={REPLY_PAGE}",
+                path_value(post_id)
+            );
+            if let Some((created_at, id)) = cursor.as_ref() {
+                if !crate::supabase::valid_backward_key(created_at, id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                crate::supabase::push_backward_key_filter(&mut path, created_at, id);
+            }
+            let answer = self.online_call(|t| self.remote.get_rows(t, &path))?;
+            let page: Vec<Post> = serde_json::from_value(answer)
+                .map_err(|_| CoreError::Server("bad_response".into()))?;
+            if page.is_empty() {
+                break;
+            }
+            for post in page {
+                if !crate::supabase::valid_backward_key(&post.created_at, &post.id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                if !seen.insert(post.id.clone())
+                    || !crate::supabase::backward_key_is_before(
+                        cursor.as_ref(),
+                        &post.created_at,
+                        &post.id,
+                    )
+                {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                cursor = Some((post.created_at.clone(), post.id.clone()));
+                rows.push(post);
+            }
+        }
+        Ok(rows)
+    }
+
     /// A thread: its first post and its replies, oldest first.
     ///
     /// # Errors
@@ -1147,10 +1193,7 @@ impl WellnessCoreRef<'_> {
         let first = self
             .online_call(|t| self.remote.fetch_post(t, post_id))?
             .ok_or(CoreError::InvalidPost)?;
-        let mut replies = self.online_call(|t| {
-            self.remote
-                .fetch_posts(t, &first.space_id, Some(post_id), None, REPLY_PAGE)
-        })?;
+        let mut replies = self.thread_reply_rows(post_id)?;
         replies.reverse();
         let me = self.member_id()?;
         let mut first = [first];

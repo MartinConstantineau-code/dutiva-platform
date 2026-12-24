@@ -81,6 +81,11 @@ path = "examples/wellness_profile_paging_probe.rs"
 required-features = ["wellness"]
 
 [[example]]
+name = "wellness-thread-paging-probe"
+path = "examples/wellness_thread_paging_probe.rs"
+required-features = ["wellness"]
+
+[[example]]
 name = "wellness-row-sync-probe"
 path = "examples/wellness_row_sync_probe.rs"
 required-features = ["wellness"]
