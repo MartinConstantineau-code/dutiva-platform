@@ -140,9 +140,9 @@ class Chrome {
     '© 2026 Dutiva Canada Inc. Tous droits réservés.',
   );
   static const built = Msg(
-    'Canadian software for organizations and individuals. Made in Ottawa.',
+    'Canadian software, made in Ottawa.',
     // [FR self-authored]
-    'Des logiciels canadiens pour les organisations et les particuliers. Conçus à Ottawa.',
+    'Des logiciels canadiens, conçus à Ottawa.',
   );
   static const siteNote = Msg(
     'This site sets no cookies and runs no trackers.',
