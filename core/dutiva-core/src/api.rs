@@ -1064,6 +1064,8 @@ mod tests {
         #[cfg(feature = "community")]
         note_page_cap: Mutex<Option<usize>>,
         #[cfg(feature = "community")]
+        note_thread_cap: Mutex<Option<usize>>,
+        #[cfg(feature = "community")]
         note_reads: Mutex<Vec<String>>,
         /// Server-held Mira conversations and messages for inbox-preview
         /// paging regressions.
@@ -1071,6 +1073,8 @@ mod tests {
         chat_thread_rows: Mutex<Vec<serde_json::Value>>,
         #[cfg(feature = "mira")]
         chat_message_rows: Mutex<Vec<serde_json::Value>>,
+        #[cfg(feature = "mira")]
+        chat_thread_cap: Mutex<Option<usize>>,
         /// Calls for the cash ledger (accounts or events).
         ledger_reads: Mutex<u32>,
         /// The portfolio the server holds, how the next read fails
@@ -1282,6 +1286,13 @@ mod tests {
             .find_map(|part| part.strip_prefix("limit="))
             .and_then(|value| value.parse::<usize>().ok())
             .unwrap_or(usize::MAX);
+        for part in decoded.split(['?', '&']) {
+            for column in ["id", "member_a", "member_b"] {
+                if let Some(wanted) = part.strip_prefix(&format!("{column}=eq.")) {
+                    rows.retain(|row| row[column].as_str() == Some(wanted));
+                }
+            }
+        }
         rows.sort_by(|a, b| {
             let key = |row: &serde_json::Value| {
                 (
@@ -2116,9 +2127,9 @@ mod tests {
                     return Ok(serde_json::json!([]));
                 }
                 if path.starts_with("/rest/v1/community_note_threads?") {
-                    return Ok(serde_json::json!(
-                        self.0.note_thread_rows.lock().unwrap().clone()
-                    ));
+                    let cap = self.0.note_thread_cap.lock().unwrap().unwrap_or(usize::MAX);
+                    let rows = self.0.note_thread_rows.lock().unwrap().clone();
+                    return Ok(fake_keyset_page(rows, path, cap));
                 }
                 if path.starts_with("/rest/v1/community_note_blocks?") {
                     return Ok(serde_json::json!([]));
@@ -2132,9 +2143,9 @@ mod tests {
             #[cfg(feature = "mira")]
             if path.starts_with("/rest/v1/portal_chat_") {
                 if path.starts_with("/rest/v1/portal_chat_threads?") {
-                    return Ok(serde_json::json!(
-                        self.0.chat_thread_rows.lock().unwrap().clone()
-                    ));
+                    let cap = self.0.chat_thread_cap.lock().unwrap().unwrap_or(usize::MAX);
+                    let rows = self.0.chat_thread_rows.lock().unwrap().clone();
+                    return Ok(fake_keyset_page(rows, path, cap));
                 }
                 if path.starts_with("/rest/v1/portal_chat_messages?") {
                     let rows = self.0.chat_message_rows.lock().unwrap().clone();
@@ -4361,6 +4372,66 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "mira")]
+    #[test]
+    fn a_capped_mira_inbox_still_lists_every_thread() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+        let target = "cccccccc-0000-4000-8000-000000000000";
+        fake.chat_thread_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "id": target,
+                "title": "conversation",
+                "created_at": "2026-12-18T23:00:00Z",
+            }));
+        for i in 0..150 {
+            fake.chat_thread_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "id": format!("cccccccc-0000-4000-8000-{:012x}", i + 1),
+                    "title": "conversation",
+                    "created_at": format!("2026-12-19T{:02}:{:02}:00Z", i / 60, i % 60),
+                }));
+        }
+        *fake.chat_thread_cap.lock().unwrap() = Some(100);
+
+        let inbox = phone.wellness().mira_threads().unwrap();
+
+        assert_eq!(inbox.len(), 151);
+        assert!(
+            inbox.iter().any(|thread| thread.id == target),
+            "the capped Mira thread list must still include the oldest server-held thread"
+        );
+    }
+
+    #[cfg(feature = "mira")]
+    #[test]
+    fn malformed_mira_thread_list_evidence_fails_closed() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+        fake.chat_thread_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "id": "not-a-uuid",
+                "title": "conversation",
+                "created_at": "2026-12-19T00:00:00Z",
+            }));
+
+        let Err(CoreError::Server(failure)) = phone.wellness().mira_threads() else {
+            panic!("malformed Mira-thread evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+    }
+
     #[cfg(feature = "community")]
     #[test]
     fn a_capped_notes_inbox_still_finds_each_threads_latest_note() {
@@ -4368,7 +4439,12 @@ mod tests {
         *fake.wellness.lock().unwrap() = true;
         let phone = Core::in_memory(Box::new(Shared(fake.clone())));
         phone.verify_code("m@example.ca", "123456").unwrap();
-        for (id, other) in [("nt1", "sam"), ("nt2", "lee")] {
+        let note_one = "eeeeeeee-0000-4000-8000-0000000000b1";
+        let note_two = "eeeeeeee-0000-4000-8000-0000000000b2";
+        for (id, other, created_at) in [
+            (note_one, "sam", "2026-12-19T00:00:00Z"),
+            (note_two, "lee", "2026-12-19T01:00:00Z"),
+        ] {
             fake.note_thread_rows
                 .lock()
                 .unwrap()
@@ -4377,7 +4453,8 @@ mod tests {
                     "member_a": "u1",
                     "member_b": "u2",
                     "handle_a": "mine",
-                    "handle_b": other
+                    "handle_b": other,
+                    "created_at": created_at
                 }));
         }
         for i in 0..500 {
@@ -4386,7 +4463,7 @@ mod tests {
                 .unwrap()
                 .push(serde_json::json!({
                     "id": format!("00000000-0000-4000-8000-{i:012x}"),
-                    "thread_id": "nt1",
+                    "thread_id": note_one,
                     "author_id": "u2",
                     "created_at": format!("2026-12-20T02:{:02}:{:02}Z", i / 60, i % 60),
                 }));
@@ -4396,7 +4473,7 @@ mod tests {
             .unwrap()
             .push(serde_json::json!({
                 "id": "00000000-0000-4000-8000-000000000501",
-                "thread_id": "nt2",
+                "thread_id": note_two,
                 "author_id": "u2",
                 "created_at": "2026-12-20T01:00:00Z",
             }));
@@ -4405,7 +4482,7 @@ mod tests {
         let second = inbox
             .threads
             .iter()
-            .find(|thread| thread.id == "nt2")
+            .find(|thread| thread.id == note_two)
             .unwrap();
 
         assert_eq!(
@@ -4413,6 +4490,103 @@ mod tests {
             Some("2026-12-20T01:00:00Z"),
             "the capped global preview must not hide the other thread's latest note"
         );
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn a_capped_notes_inbox_still_lists_every_note_thread() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+        let target = "eeeeeeee-0000-4000-8000-000000000000";
+        fake.note_thread_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "id": target,
+                "member_a": "u1",
+                "member_b": "u2",
+                "handle_a": "mine",
+                "handle_b": "sam",
+                "created_at": "2026-12-18T23:00:00Z"
+            }));
+        for i in 0..150 {
+            fake.note_thread_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "id": format!("eeeeeeee-0000-4000-8000-{:012x}", i + 1),
+                    "member_a": "u1",
+                    "member_b": "u2",
+                    "handle_a": "mine",
+                    "handle_b": "sam",
+                    "created_at": format!("2026-12-19T{:02}:{:02}:00Z", i / 60, i % 60),
+                }));
+        }
+        *fake.note_thread_cap.lock().unwrap() = Some(100);
+
+        let inbox = phone.wellness().notes().unwrap();
+
+        assert_eq!(inbox.threads.len(), 151);
+        assert!(
+            inbox.threads.iter().any(|thread| thread.id == target),
+            "the capped thread list must still include the oldest server-held thread"
+        );
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn malformed_note_thread_list_evidence_fails_closed() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+        fake.note_thread_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "id": "not-a-uuid",
+                "member_a": "u1",
+                "member_b": "u2",
+                "handle_a": "mine",
+                "handle_b": "sam",
+                "created_at": "2026-12-19T00:00:00Z"
+            }));
+
+        let Err(CoreError::Server(failure)) = phone.wellness().notes() else {
+            panic!("malformed note-thread evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn duplicated_note_thread_list_evidence_fails_closed() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+        for _ in 0..2 {
+            fake.note_thread_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "id": "eeeeeeee-0000-4000-8000-000000000001",
+                    "member_a": "u1",
+                    "member_b": "u2",
+                    "handle_a": "mine",
+                    "handle_b": "sam",
+                    "created_at": "2026-12-19T00:00:00Z"
+                }));
+        }
+
+        let Err(CoreError::Server(failure)) = phone.wellness().notes() else {
+            panic!("duplicated note-thread evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_pagination");
     }
 
     #[cfg(feature = "community")]

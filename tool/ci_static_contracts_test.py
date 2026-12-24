@@ -2644,6 +2644,57 @@ class CiStaticContractsTest(unittest.TestCase):
         ):
             self.assertIn(needle, validation)
 
+    def test_thread_lists_page_completely_by_created_id_keyset(self):
+        notes = (ROOT / 'core' / 'dutiva-core' / 'src' / 'notes.rs').read_text()
+        mira = (ROOT / 'core' / 'dutiva-core' / 'src' / 'mira.rs').read_text()
+        api = (ROOT / 'core' / 'dutiva-core' / 'src' / 'api.rs').read_text()
+        harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'thread_list_paging_postgrest.py').read_text()
+        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        validation = (ROOT / 'docs' / 'validation' / '0226-thread-list-keyset-paging.md').read_text()
+
+        for needle in (
+            'fn note_thread_side_rows(&self, column: &str, me: &str)',
+            'created_at&{column}=eq.{me}&order=created_at.desc,id.desc&limit=500',
+            'self.note_thread_side_rows("member_a", &me)?',
+            'self.note_thread_side_rows("member_b", &me)?',
+        ):
+            self.assertIn(needle, notes)
+        for needle in (
+            '/rest/v1/portal_chat_threads?select=id,title,created_at&order=created_at.desc,id.desc&limit=400',
+            'push_backward_key_filter(&mut path, created_at, id)',
+            'backward_key_is_before(cursor.as_ref(), created_at, id)',
+        ):
+            self.assertIn(needle, mira)
+        for source in (notes, mira):
+            self.assertIn('valid_backward_key', source)
+            self.assertIn('bad_pagination', source)
+        for needle in (
+            'a_capped_notes_inbox_still_lists_every_note_thread',
+            'a_capped_mira_inbox_still_lists_every_thread',
+            'malformed_note_thread_list_evidence_fails_closed',
+            'malformed_mira_thread_list_evidence_fails_closed',
+            'duplicated_note_thread_list_evidence_fails_closed',
+            'note_thread_cap',
+            'chat_thread_cap',
+        ):
+            self.assertIn(needle, api)
+        for needle in (
+            'PGRST_DB_MAX_ROWS',
+            'note thread direct capped fixture',
+            'mira thread direct capped fixture',
+            '"thread_count": THREAD_TOTAL',
+            'thread-list paging PostgreSQL/PostgREST integration passed',
+        ):
+            self.assertIn(needle, harness)
+        self.assertIn('conversation list itself is read in complete newest-first `(created_at, id)` keyset pages', core_doc)
+        for needle in (
+            'thread-list keyset paging',
+            '41',
+            'not snapshot isolation',
+            'synthetic and disposable',
+        ):
+            self.assertIn(needle, validation)
+
     def test_conversation_pages_merge_continuously_by_message_id(self):
         merge = (ROOT / 'apps' / 'wellness' / 'lib' / 'conversation_merge.dart').read_text()
         mira = (ROOT / 'apps' / 'wellness' / 'lib' / 'mira.dart').read_text()

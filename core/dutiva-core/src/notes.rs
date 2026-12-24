@@ -61,6 +61,8 @@ struct ThreadRow {
     member_b: String,
     handle_a: String,
     handle_b: String,
+    #[serde(default)]
+    created_at: String,
 }
 
 #[derive(Deserialize)]
@@ -165,6 +167,44 @@ impl WellnessCoreRef<'_> {
         Ok(latest)
     }
 
+    fn note_thread_side_rows(&self, column: &str, me: &str) -> Result<Vec<ThreadRow>> {
+        let mut rows = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut cursor: Option<(String, String)> = None;
+        loop {
+            let mut path = format!(
+                "/rest/v1/community_note_threads?select=id,member_a,member_b,handle_a,handle_b,created_at&{column}=eq.{me}&order=created_at.desc,id.desc&limit=500"
+            );
+            if let Some((created_at, id)) = cursor.as_ref() {
+                if !crate::supabase::valid_backward_key(created_at, id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                crate::supabase::push_backward_key_filter(&mut path, created_at, id);
+            }
+            let page: Vec<ThreadRow> = self.rows(&path)?;
+            if page.is_empty() {
+                break;
+            }
+            for row in page {
+                if !crate::supabase::valid_backward_key(&row.created_at, &row.id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                if !seen.insert(row.id.clone())
+                    || !crate::supabase::backward_key_is_before(
+                        cursor.as_ref(),
+                        &row.created_at,
+                        &row.id,
+                    )
+                {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                cursor = Some((row.created_at.clone(), row.id.clone()));
+                rows.push(row);
+            }
+        }
+        Ok(rows)
+    }
+
     /// The notes inbox: requests waiting, the member's own refused or
     /// expired ones, conversations newest first, and who they blocked.
     ///
@@ -194,10 +234,11 @@ impl WellnessCoreRef<'_> {
                 sent.push(view(r));
             }
         }
-        let threads: Vec<ThreadRow> = self.rows(&format!(
-            "/rest/v1/community_note_threads?select=id,member_a,member_b,handle_a,handle_b\
-             &or=(member_a.eq.{me},member_b.eq.{me})&order=created_at.desc"
-        ))?;
+        let mut threads = self.note_thread_side_rows("member_a", &me)?;
+        threads.extend(self.note_thread_side_rows("member_b", &me)?);
+        threads.sort_by(|a, b| {
+            (b.created_at.as_str(), b.id.as_str()).cmp(&(a.created_at.as_str(), a.id.as_str()))
+        });
         let latest: Vec<MessageRow> = if threads.is_empty() {
             Vec::new()
         } else {
@@ -238,7 +279,7 @@ impl WellnessCoreRef<'_> {
 
     fn thread_row(&self, thread_id: &str) -> Result<ThreadRow> {
         let rows: Vec<ThreadRow> = self.rows(&format!(
-            "/rest/v1/community_note_threads?select=id,member_a,member_b,handle_a,handle_b&id=eq.{}",
+            "/rest/v1/community_note_threads?select=id,member_a,member_b,handle_a,handle_b,created_at&id=eq.{}",
             crate::community::path_value(thread_id)
         ))?;
         rows.into_iter().next().ok_or(CoreError::InvalidPost)
@@ -530,6 +571,7 @@ mod tests {
             member_b: "b".into(),
             handle_a: "ana".into(),
             handle_b: "bo".into(),
+            created_at: "2026-12-19T00:00:00Z".into(),
         };
         assert_eq!(t.other("a"), ("b", "bo"));
         assert_eq!(t.other("b"), ("a", "ana"));

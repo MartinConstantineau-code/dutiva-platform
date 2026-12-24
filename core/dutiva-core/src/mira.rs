@@ -580,6 +580,47 @@ impl WellnessCoreRef<'_> {
         Ok(id)
     }
 
+    fn remote_mira_thread_rows(&self) -> Result<Value> {
+        let mut rows = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut cursor: Option<(String, String)> = None;
+        loop {
+            let mut path =
+                "/rest/v1/portal_chat_threads?select=id,title,created_at&order=created_at.desc,id.desc&limit=400"
+                    .to_owned();
+            if let Some((created_at, id)) = cursor.as_ref() {
+                if !crate::supabase::valid_backward_key(created_at, id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                crate::supabase::push_backward_key_filter(&mut path, created_at, id);
+            }
+            let page = self.online(|t| self.remote.get_rows(t, &path))?;
+            let Some(page_rows) = page.as_array() else {
+                return Err(CoreError::Server("bad_response".into()));
+            };
+            if page_rows.is_empty() {
+                break;
+            }
+            for row in page_rows {
+                let (Some(id), Some(created_at)) = (row["id"].as_str(), row["created_at"].as_str())
+                else {
+                    return Err(CoreError::Server("bad_response".into()));
+                };
+                if !crate::supabase::valid_backward_key(created_at, id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                if !seen.insert(id.to_owned())
+                    || !crate::supabase::backward_key_is_before(cursor.as_ref(), created_at, id)
+                {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                cursor = Some((created_at.to_owned(), id.to_owned()));
+                rows.push(row.clone());
+            }
+        }
+        Ok(json!(rows))
+    }
+
     /// The member's conversations, most recently active first, each with a
     /// preview of its newest message.
     ///
@@ -590,12 +631,7 @@ impl WellnessCoreRef<'_> {
         if self.thinks_here() {
             return self.local_mira_threads();
         }
-        let threads = self.online(|t| {
-            self.remote.get_rows(
-                t,
-                "/rest/v1/portal_chat_threads?select=id,title,created_at&order=created_at.desc",
-            )
-        })?;
+        let threads = self.remote_mira_thread_rows()?;
         let ids: Vec<&str> = threads
             .as_array()
             .into_iter()
