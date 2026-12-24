@@ -207,10 +207,44 @@ void main() {
 
     await conversation.load();
     expect(conversation.messages.map((m) => m.id), [olderId, newerId]);
+    expect(conversation.hasMore, isFalse);
 
     core.miraLog.insert(0, conversation.messages.first);
     await conversation.load();
     expect(conversation.messages.map((m) => m.id), [olderId, newerId]);
+  });
+
+  testWidgets('a Mira refresh after a page-sized jump does not hide older history', (tester) async {
+    const firstId = '00000000-0000-4000-8000-000000000001';
+    const arrivingOlderId = '00000000-0000-4000-8000-000000000002';
+    const arrivingNewestId = '00000000-0000-4000-8000-000000000003';
+    MiraMessage message(String id, String createdAt) => MiraMessage(
+      imageCount: 0,
+      id: id,
+      role: 'mira',
+      content: 'Message $id.',
+      createdAt: createdAt,
+      proposals: const [],
+      sources: const [],
+    );
+    final core = FakeCore()..miraLog.add(message(firstId, '2026-11-10T09:00:00Z'));
+    final conversation = MiraConversation(core, preview: false);
+    addTearDown(conversation.dispose);
+
+    await conversation.load();
+    expect(conversation.hasMore, isFalse);
+
+    core.miraLog
+      ..clear()
+      ..addAll([
+        message(arrivingOlderId, '2026-11-10T09:01:00Z'),
+        message(arrivingNewestId, '2026-11-10T09:02:00Z'),
+      ]);
+    core.miraHasMore = true;
+    await conversation.load();
+
+    expect(conversation.messages.map((m) => m.id), [firstId, arrivingOlderId, arrivingNewestId]);
+    expect(conversation.hasMore, isTrue);
   });
 
   testWidgets('a stale earlier Mira page is not applied to another thread', (tester) async {
@@ -252,6 +286,116 @@ void main() {
     expect(conversation.threadId, 'other-thread');
     expect(conversation.messages.map((m) => m.id), [newerId]);
     expect(conversation.hasMore, isTrue);
+  });
+
+  testWidgets('a held earlier Mira page overlapping a refresh is shown once', (tester) async {
+    const olderId = '00000000-0000-4000-8000-000000000001';
+    const overlapId = '00000000-0000-4000-8000-000000000002';
+    const newestId = '00000000-0000-4000-8000-000000000003';
+    MiraMessage message(String id, String createdAt) => MiraMessage(
+      imageCount: 0,
+      id: id,
+      role: 'mira',
+      content: 'Message $id.',
+      createdAt: createdAt,
+      proposals: const [],
+      sources: const [],
+    );
+    final older = message(olderId, '2026-11-10T09:00:00Z');
+    final overlap = message(overlapId, '2026-11-10T09:01:00Z');
+    final newest = message(newestId, '2026-11-10T09:02:00Z');
+    final core = FakeCore()
+      ..miraHasMore = true
+      ..miraLog.add(newest);
+    final conversation = MiraConversation(core, preview: false);
+    addTearDown(conversation.dispose);
+
+    await conversation.load();
+    final earlierGate = Completer<MiraPage>();
+    core.nextMiraPage = earlierGate.future;
+    final earlier = conversation.loadEarlier();
+
+    final refreshGate = Completer<MiraPage>();
+    core.nextMiraPage = refreshGate.future;
+    final refresh = conversation.load();
+    refreshGate.complete(MiraPage(messages: [overlap, newest], hasMore: true));
+    await refresh;
+    earlierGate.complete(MiraPage(messages: [older, overlap], hasMore: false));
+    await earlier;
+
+    expect(conversation.messages.map((m) => m.id), [olderId, overlapId, newestId]);
+  });
+
+  testWidgets('a Mira refresh does not drop the boundary newest pages move past', (tester) async {
+    const olderId = '00000000-0000-4000-8000-000000000001';
+    const boundaryId = '00000000-0000-4000-8000-000000000002';
+    const newestId = '00000000-0000-4000-8000-000000000003';
+    const arrivingId = '00000000-0000-4000-8000-000000000004';
+    MiraMessage message(String id, String createdAt) => MiraMessage(
+      imageCount: 0,
+      id: id,
+      role: 'mira',
+      content: 'Message $id.',
+      createdAt: createdAt,
+      proposals: const [],
+      sources: const [],
+    );
+    final older = message(olderId, '2026-11-10T09:00:00Z');
+    final boundary = message(boundaryId, '2026-11-10T09:01:00Z');
+    final newest = message(newestId, '2026-11-10T09:02:00Z');
+    final arriving = message(arrivingId, '2026-11-10T09:03:00Z');
+    final core = FakeCore()
+      ..miraHasMore = true
+      ..miraLog.addAll([boundary, newest])
+      ..earlierMiraLog.add(older);
+    final conversation = MiraConversation(core, preview: false);
+    addTearDown(conversation.dispose);
+
+    await conversation.load();
+    await conversation.loadEarlier();
+    expect(conversation.messages.map((m) => m.id), [olderId, boundaryId, newestId]);
+
+    core.miraLog
+      ..clear()
+      ..addAll([newest, arriving]);
+    await conversation.load();
+
+    expect(conversation.messages.map((m) => m.id), [olderId, boundaryId, newestId, arrivingId]);
+  });
+
+  testWidgets('a Mira refresh does not keep a row the newest page shows was taken back', (
+    tester,
+  ) async {
+    const olderId = '00000000-0000-4000-8000-000000000001';
+    const boundaryId = '00000000-0000-4000-8000-000000000002';
+    const newestId = '00000000-0000-4000-8000-000000000003';
+    MiraMessage message(String id, String createdAt) => MiraMessage(
+      imageCount: 0,
+      id: id,
+      role: 'mira',
+      content: 'Message $id.',
+      createdAt: createdAt,
+      proposals: const [],
+      sources: const [],
+    );
+    final older = message(olderId, '2026-11-10T09:00:00Z');
+    final boundary = message(boundaryId, '2026-11-10T09:01:00Z');
+    final newest = message(newestId, '2026-11-10T09:02:00Z');
+    final core = FakeCore()
+      ..miraHasMore = true
+      ..miraLog.addAll([boundary, newest])
+      ..earlierMiraLog.add(older);
+    final conversation = MiraConversation(core, preview: false);
+    addTearDown(conversation.dispose);
+
+    await conversation.load();
+    await conversation.loadEarlier();
+    core.miraLog
+      ..clear()
+      ..addAll([older, boundary]);
+    await conversation.load();
+
+    expect(conversation.messages.map((m) => m.id), [olderId, boundaryId]);
   });
 
   group('where Mira thinks', () {

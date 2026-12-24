@@ -353,7 +353,16 @@ The web's `/community`, in its words (`WellnessCommunity`):
   watch the server's Realtime channel (`live_watch`) and fetch again when
   it says something changed. While the channel is down, refused or lost,
   they poll every 45 seconds (a room only while its tab shows) and try the
-  channel again. Not yet run against Wellness's Realtime.
+  channel again. Where the member explicitly paged older Mira or note
+  history, refreshes merge with the open history by `(created_at, id)` and
+  message id: rows evicted only because the fixed-size newest page moved
+  forward stay continuous, rows inside the page's authoritative coverage
+  follow the server exactly, overlap is shown once, and a page belonging to
+  another conversation is never applied. Once Mira or note backward paging has
+  reached the oldest row, a continuous refresh does not offer the older
+  page again; if a refresh shares no row with the open history, backward
+  paging stays available because continuity is not proven. Not yet run
+  against Wellness's Realtime.
 - **Editing and appeals:** the member's own post has Edit (a sheet; the
   server decides again, and a post waiting for a person says it cannot be
   edited now). A refused, removed, hidden or expired post, note or note

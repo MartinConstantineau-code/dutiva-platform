@@ -13,6 +13,7 @@ import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_l10n/wellness.dart';
 import 'package:flutter/widgets.dart';
 
+import 'conversation_merge.dart';
 import 'core_port.dart';
 import 'mira_device.dart';
 
@@ -121,8 +122,8 @@ class MiraConversation extends ChangeNotifier {
     if (status == MiraStatus.sending) await stop();
     threadId = null;
     messages = const [];
-    _earlier = const [];
     hasMore = false;
+    _historyComplete = false;
     feedback = const {};
     photos = const [];
     error = null;
@@ -132,17 +133,32 @@ class MiraConversation extends ChangeNotifier {
 
   /// The member's answers on Mira's replies, by message id.
   Map<String, String> feedback = const {};
-  List<MiraMessage> _earlier = const [];
 
-  /// Latest pages can reach backward over an explicitly loaded page after
-  /// a take-back deletes newer turns; the overlap is shown once.
-  List<MiraMessage> _withEarlier(List<MiraMessage> latest) {
-    final latestIds = latest.map((m) => m.id).toSet();
-    _earlier = _earlier.where((m) => !latestIds.contains(m.id)).toList(growable: false);
-    return [..._earlier, ...latest];
+  /// A newest page is authoritative from its first row forward; rows older
+  /// than that stay open rather than falling out of the fixed-size page.
+  List<MiraMessage> _withEarlier(List<MiraMessage> latest) => mergeConversationLatest(
+    current: messages,
+    latest: latest,
+    id: (m) => m.id,
+    createdAt: (m) => m.createdAt,
+  );
+
+  void _showNewestPage(MiraPage page) {
+    final visible = <String>{for (final m in messages) m.id};
+    final continuous = messages.isEmpty || page.messages.any((m) => visible.contains(m.id));
+    messages = _withEarlier(page.messages);
+    // Without one shared row, rows between the open history and this page
+    // may never have been seen; backward paging must stay available.
+    if (!continuous) _historyComplete = false;
+    if (!page.hasMore) _historyComplete = true;
+    hasMore = !_historyComplete && page.hasMore;
   }
 
   bool hasMore = false;
+
+  /// Once backward paging reaches the oldest row, newer refreshes cannot
+  /// reopen history: conversation rows only grow at the newest end.
+  bool _historyComplete = false;
   bool loadingEarlier = false;
   MiraStatus status = MiraStatus.idle;
 
@@ -266,8 +282,7 @@ class MiraConversation extends ChangeNotifier {
       threadId ??= thread;
       final page = await _core.miraMessages(thread);
       if (gen != _loadGen || threadId != thread) return;
-      messages = _withEarlier(page.messages);
-      hasMore = page.hasMore;
+      _showNewestPage(page);
       // The conversation shows now; the thumbs follow when they come.
       status = MiraStatus.idle;
       notifyListeners();
@@ -402,8 +417,8 @@ class MiraConversation extends ChangeNotifier {
     if (status == MiraStatus.sending || id == threadId) return;
     threadId = id;
     messages = const [];
-    _earlier = const [];
     hasMore = false;
+    _historyComplete = false;
     feedback = const {};
     await load();
   }
@@ -429,7 +444,6 @@ class MiraConversation extends ChangeNotifier {
     if (id == threadId) {
       threadId = null;
       messages = const [];
-      _earlier = const [];
       unsent = null;
       await load();
     }
@@ -479,9 +493,14 @@ class MiraConversation extends ChangeNotifier {
       final first = messages.first;
       final page = await _core.miraMessages(thread, before: '${first.createdAt}|${first.id}');
       if (threadId != thread) return;
-      _earlier = [...page.messages, ..._earlier];
-      messages = [...page.messages, ...messages];
-      hasMore = page.hasMore;
+      final seen = <String>{for (final m in messages) m.id};
+      final fresh = <MiraMessage>[];
+      for (final m in page.messages) {
+        if (seen.add(m.id)) fresh.add(m);
+      }
+      messages = [...fresh, ...messages];
+      if (!page.hasMore || page.messages.isEmpty) _historyComplete = true;
+      hasMore = !_historyComplete && page.hasMore;
     } on Failure catch (f) {
       error = miraFailure(f);
     } finally {
@@ -854,8 +873,7 @@ class MiraConversation extends ChangeNotifier {
     final page = thread == null || failed ? null : await _tryPage(thread);
     // The member opened another thread meanwhile: this page isn't its.
     if (page != null && threadId == thread) {
-      messages = _withEarlier(page.messages);
-      hasMore = page.hasMore;
+      _showNewestPage(page);
     }
     pendingText = null;
     streamed = '';
@@ -903,8 +921,7 @@ class MiraConversation extends ChangeNotifier {
     final thread = threadId;
     final page = thread == null ? null : await _tryPage(thread);
     if (page != null) {
-      messages = _withEarlier(page.messages);
-      hasMore = page.hasMore;
+      _showNewestPage(page);
     }
     notifyListeners();
   }

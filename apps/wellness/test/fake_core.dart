@@ -2564,6 +2564,7 @@ class FakeCore implements CorePort {
   );
   final List<NoteMessage> noteLog = [];
   final List<NoteMessage> earlierNoteLog = [];
+  Future<NoteThreadView>? nextNoteThread;
   final List<String> noteBefores = [];
   bool noteHasMore = false;
   final List<String> requested = [];
@@ -2577,6 +2578,11 @@ class FakeCore implements CorePort {
   @override
   Future<NoteThreadView> noteThread(String threadId, {String? before}) async {
     noteBefores.add(before ?? '');
+    final pending = nextNoteThread;
+    if (pending != null) {
+      nextNoteThread = null;
+      return await pending;
+    }
     return NoteThreadView(
       otherHandle: 'sam',
       blocked: blocked,

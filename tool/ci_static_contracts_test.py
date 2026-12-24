@@ -2547,9 +2547,9 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn("ValueKey('note-earlier')", note_ui)
         self.assertIn("'${visible.createdAt}|${visible.id}'", note_ui)
         self.assertIn("'${first.createdAt}|${first.id}'", mira_ui)
-        self.assertIn('List<MiraMessage> _earlier', mira_ui)
+        self.assertIn('mergeConversationLatest(', mira_ui)
         self.assertIn('messages = _withEarlier(page.messages)', mira_ui)
-        self.assertIn('latestIds.contains', mira_ui)
+        self.assertIn('current: messages,', mira_ui)
         self.assertIn(
             "final page = await _core.miraMessages(thread, before: '${first.createdAt}|${first.id}');"
             '\n      if (threadId != thread) return;',
@@ -2641,6 +2641,92 @@ class CiStaticContractsTest(unittest.TestCase):
             'server-held Mira',
             'not snapshot isolation',
             'synthetic and disposable',
+        ):
+            self.assertIn(needle, validation)
+
+    def test_conversation_pages_merge_continuously_by_message_id(self):
+        merge = (ROOT / 'apps' / 'wellness' / 'lib' / 'conversation_merge.dart').read_text()
+        mira = (ROOT / 'apps' / 'wellness' / 'lib' / 'mira.dart').read_text()
+        notes = (ROOT / 'apps' / 'wellness' / 'lib' / 'notes_screen.dart').read_text()
+        app_test = (ROOT / 'apps' / 'wellness' / 'test' / 'app_test.dart').read_text()
+        mira_test = (ROOT / 'apps' / 'wellness' / 'test' / 'mira_data_test.dart').read_text()
+        wiki = (ROOT / 'docs' / 'wiki' / 'Wellness-App.md').read_text()
+        overlap_validation = (ROOT / 'docs' / 'validation' / '0223-conversation-overlap-pagination.md').read_text()
+        continuity_validation = (ROOT / 'docs' / 'validation' / '0224-conversation-page-continuity.md').read_text()
+
+        for needle in (
+            'List<T> mergeConversationLatest<T>',
+            'final latestIds = latest.map(id).toSet();',
+            'if (_compareRows(row, first, id, createdAt) < 0) retained.add(row);',
+            'return [...retained, ...latest]..sort(',
+        ):
+            self.assertIn(needle, merge)
+        self.assertIn('current: messages,', mira)
+        self.assertIn('final fresh = <MiraMessage>[];', mira)
+        self.assertIn('messages = [...fresh, ...messages];', mira)
+        self.assertIn('current: _messages,', notes)
+        self.assertIn('final fresh = <NoteMessage>[];', notes)
+        self.assertIn('_messages = [...fresh, ..._messages];', notes)
+        self.assertIn('for (final m in _messages)', notes)
+        self.assertIn('a held earlier note page overlapping a refresh is shown once', app_test)
+        self.assertIn('a note refresh does not drop the boundary newest pages move past', app_test)
+        self.assertIn('a held earlier Mira page overlapping a refresh is shown once', mira_test)
+        self.assertIn('a Mira refresh does not drop the boundary newest pages move past', mira_test)
+        self.assertIn('a Mira refresh does not keep a row the newest page shows was taken back', mira_test)
+        self.assertIn('fixed-size newest page moved', wiki)
+        self.assertIn('overlap is shown once', wiki)
+        for needle in (
+            'conversation overlap pagination',
+            'shown once',
+            'not snapshot isolation',
+            'synthetic in-memory fixtures',
+        ):
+            self.assertIn(needle, overlap_validation)
+        for needle in (
+            'conversation page continuity',
+            'mergeConversationLatest',
+            'not snapshot isolation',
+            'synthetic in-memory fixtures',
+        ):
+            self.assertIn(needle, continuity_validation)
+
+    def test_conversation_history_completion_tracks_open_history_continuity(self):
+        mira = (ROOT / 'apps' / 'wellness' / 'lib' / 'mira.dart').read_text()
+        notes = (ROOT / 'apps' / 'wellness' / 'lib' / 'notes_screen.dart').read_text()
+        mira_test = (ROOT / 'apps' / 'wellness' / 'test' / 'mira_data_test.dart').read_text()
+        app_test = (ROOT / 'apps' / 'wellness' / 'test' / 'app_test.dart').read_text()
+        wiki = (ROOT / 'docs' / 'wiki' / 'Wellness-App.md').read_text()
+        validation = (ROOT / 'docs' / 'validation' / '0225-conversation-history-completion.md').read_text()
+
+        for needle in (
+            'void _showNewestPage(MiraPage page)',
+            'final continuous = messages.isEmpty || page.messages.any((m) => visible.contains(m.id));',
+            'if (!continuous) _historyComplete = false;',
+            'if (!page.hasMore) _historyComplete = true;',
+            'hasMore = !_historyComplete && page.hasMore;',
+            'if (!page.hasMore || page.messages.isEmpty) _historyComplete = true;',
+        ):
+            self.assertIn(needle, mira)
+        self.assertEqual(mira.count('_historyComplete = false;'), 4)
+        for needle in (
+            'final continuous = _messages.isEmpty || v.messages.any((m) => visible.contains(m.id));',
+            'if (!continuous) _historyComplete = false;',
+            'if (!v.hasMore) _historyComplete = true;',
+            '_hasMore = !_historyComplete && v.hasMore;',
+            'if (!page.hasMore || page.messages.isEmpty) _historyComplete = true;',
+            '_hasMore = !_historyComplete && page.hasMore;',
+        ):
+            self.assertIn(needle, notes)
+        self.assertIn('Mira pages earlier messages with a composite cursor', mira_test)
+        self.assertIn('a Mira refresh after a page-sized jump does not hide older history', mira_test)
+        self.assertIn('a note thread pages its earlier messages', app_test)
+        self.assertIn('a note refresh after a page-sized jump does not hide older history', app_test)
+        self.assertIn('continuity is not proven', wiki)
+        for needle in (
+            'conversation history completion',
+            'property of the open history',
+            'page-sized jump',
+            'synthetic in-memory fixtures',
         ):
             self.assertIn(needle, validation)
 

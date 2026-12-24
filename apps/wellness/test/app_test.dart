@@ -3949,6 +3949,174 @@ void main() {
       expect(find.text('The earlier note.'), findsOneWidget);
       expect(find.text('The newest note.'), findsOneWidget);
       expect(find.byKey(const ValueKey('note-earlier')), findsNothing);
+
+      core.noteLog.insert(0, core.earlierNoteLog.first);
+      core.live['note_thread:t1']!.add(LiveEvent.changed);
+      await tester.pumpAndSettle();
+      expect(find.text('The earlier note.'), findsOneWidget);
+      expect(find.text('The newest note.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('note-earlier')), findsNothing);
+    });
+
+    testWidgets('a held earlier note page overlapping a refresh is shown once', (tester) async {
+      const newestId = '00000000-0000-4000-8000-000000000003';
+      NoteMessage message(String id, String body, String createdAt, {bool mine = false}) =>
+          NoteMessage(
+            id: id,
+            handleText: mine ? 'quiet river' : 'sam',
+            body: body,
+            status: 'published',
+            mine: mine,
+            createdAt: createdAt,
+          );
+      final older = message('n0', 'The older note.', '2026-11-10T09:00:00Z');
+      final overlap = message('n1', 'The overlapping note.', '2026-11-10T09:01:00Z');
+      final newest = message(
+        newestId,
+        'The newest overlapping note.',
+        '2026-11-10T09:02:00Z',
+        mine: true,
+      );
+      final core = FakeCore()
+        ..me = active
+        ..noteHasMore = true
+        ..inbox = NotesInbox(
+          incoming: const [],
+          sent: const [],
+          threads: const [NoteThread(id: 't1', otherHandle: 'sam', lastFromThem: true)],
+          blocked: const [],
+        )
+        ..noteLog.add(newest);
+      await pumpApp(tester, core: core);
+      await goTo(tester, S.placeTalk);
+      await tester.tap(find.byKey(const ValueKey('thread-t1')));
+      await tester.pumpAndSettle();
+
+      final earlierGate = Completer<NoteThreadView>();
+      core.nextNoteThread = earlierGate.future;
+      await tester.tap(find.byKey(const ValueKey('note-earlier')));
+      await tester.pump();
+
+      final refreshGate = Completer<NoteThreadView>();
+      core.nextNoteThread = refreshGate.future;
+      core.live['note_thread:t1']!.add(LiveEvent.changed);
+      await tester.pump();
+      refreshGate.complete(
+        NoteThreadView(
+          otherHandle: 'sam',
+          blocked: false,
+          messages: [overlap, newest],
+          hasMore: true,
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      earlierGate.complete(
+        NoteThreadView(
+          otherHandle: 'sam',
+          blocked: false,
+          messages: [older, overlap],
+          hasMore: false,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('The older note.'), findsOneWidget);
+      expect(find.text('The overlapping note.'), findsOneWidget);
+      expect(find.text('The newest overlapping note.'), findsOneWidget);
+    });
+
+    testWidgets('a note refresh does not drop the boundary newest pages move past', (tester) async {
+      NoteMessage message(String id, String body, String createdAt, {bool mine = false}) =>
+          NoteMessage(
+            id: id,
+            handleText: mine ? 'quiet river' : 'sam',
+            body: body,
+            status: 'published',
+            mine: mine,
+            createdAt: createdAt,
+          );
+      final older = message('n0', 'The oldest retained note.', '2026-11-10T09:00:00Z');
+      final boundary = message('n1', 'The boundary note.', '2026-11-10T09:01:00Z');
+      final newest = message('n2', 'The newest retained note.', '2026-11-10T09:02:00Z', mine: true);
+      final arriving = message('n3', 'The arriving note.', '2026-11-10T09:03:00Z');
+      final core = FakeCore()
+        ..me = active
+        ..noteHasMore = true
+        ..inbox = NotesInbox(
+          incoming: const [],
+          sent: const [],
+          threads: const [NoteThread(id: 't1', otherHandle: 'sam', lastFromThem: true)],
+          blocked: const [],
+        )
+        ..noteLog.addAll([boundary, newest])
+        ..earlierNoteLog.add(older);
+      await pumpApp(tester, core: core);
+      await goTo(tester, S.placeTalk);
+      await tester.tap(find.byKey(const ValueKey('thread-t1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('note-earlier')));
+      await tester.pumpAndSettle();
+      expect(find.text('The boundary note.'), findsOneWidget);
+
+      core.noteLog
+        ..clear()
+        ..addAll([newest, arriving]);
+      core.live['note_thread:t1']!.add(LiveEvent.changed);
+      await tester.pumpAndSettle();
+
+      expect(find.text('The oldest retained note.'), findsOneWidget);
+      expect(find.text('The boundary note.'), findsOneWidget);
+      expect(find.text('The newest retained note.'), findsOneWidget);
+      expect(find.text('The arriving note.'), findsOneWidget);
+    });
+
+    testWidgets('a note refresh after a page-sized jump does not hide older history', (
+      tester,
+    ) async {
+      NoteMessage message(String id, String body, String createdAt, {bool mine = false}) =>
+          NoteMessage(
+            id: id,
+            handleText: mine ? 'quiet river' : 'sam',
+            body: body,
+            status: 'published',
+            mine: mine,
+            createdAt: createdAt,
+          );
+      final first = message('n0', 'The first note.', '2026-11-10T09:00:00Z');
+      final arrivingOlder = message('n1', 'The arriving older note.', '2026-11-10T09:01:00Z');
+      final arrivingNewest = message(
+        'n2',
+        'The arriving newest note.',
+        '2026-11-10T09:02:00Z',
+        mine: true,
+      );
+      final core = FakeCore()
+        ..me = active
+        ..inbox = NotesInbox(
+          incoming: const [],
+          sent: const [],
+          threads: const [NoteThread(id: 't1', otherHandle: 'sam', lastFromThem: true)],
+          blocked: const [],
+        )
+        ..noteLog.add(first);
+      await pumpApp(tester, core: core);
+      await goTo(tester, S.placeTalk);
+      await tester.tap(find.byKey(const ValueKey('thread-t1')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('note-earlier')), findsNothing);
+
+      core.noteLog
+        ..clear()
+        ..addAll([arrivingOlder, arrivingNewest]);
+      core.noteHasMore = true;
+      core.live['note_thread:t1']!.add(LiveEvent.changed);
+      await tester.pumpAndSettle();
+
+      expect(find.text('The first note.'), findsOneWidget);
+      expect(find.text('The arriving older note.'), findsOneWidget);
+      expect(find.text('The arriving newest note.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('note-earlier')), findsOneWidget);
     });
 
     testWidgets('a note: theirs reported, mine hidden and appealed', (tester) async {
