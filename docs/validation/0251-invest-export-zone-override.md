@@ -80,4 +80,10 @@ Kotlin and Swift binding checks, the regenerated-binding parity gates, all
 Flutter app matrices and browser matrices, and the native Linux runtime
 drill.
 
-Controlled-pipeline and issue evidence: pending final recording.
+Controlled-pipeline and issue evidence: pipeline
+[3245184775](https://gitlab.com/martin.constantineau/dutiva-platform/-/pipelines/3245184775)
+passed all executable jobs on commit
+`fb95a3ba` (manual voice jobs not run; browser-vault-family jobs not in
+this pipeline per their change-scoped rules); the ephemeral runner was
+paused/inactive afterwards. Merge request: !190. Issue #4 cross-reference
+note records the founder-settled decision.
