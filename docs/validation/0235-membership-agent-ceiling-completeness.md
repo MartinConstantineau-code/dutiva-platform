@@ -147,7 +147,15 @@ ending `== all gates passed` after the complete required Rust, Flutter,
 dependency-security, WASM, binding, browser-matrix, filesystem, migration,
 static-contract and native-linux runtime sequence.
 
-Controlled pipeline and issue evidence: pending final recording.
+Controlled pipeline:
+[3243506205](https://gitlab.com/martin.constantineau/dutiva-platform/-/pipelines/3243506205),
+39/39 executable jobs passed; manual `voice-tuning` and `voice-local` were not
+run. The first attempt hit the expected shared-runner quota refusal, was
+retried on the ephemeral runner, and the runner was paused/inactivated after
+the successful run.
+
+Issue evidence: posted on
+[issue #3](https://gitlab.com/martin.constantineau/dutiva-platform/-/issues/3#note_4567968997).
 
 ## Boundary
 

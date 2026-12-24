@@ -4153,9 +4153,23 @@ pub(crate) fn parse_backward_before(before: &str) -> std::result::Result<Backwar
 
 #[cfg(any(feature = "community", feature = "mira"))]
 pub(crate) fn push_backward_key_filter(path: &mut String, created_at: &str, id: &str) {
-    path.push_str("&or=(created_at.lt.");
+    push_backward_key_filter_on(path, "created_at", created_at, id);
+}
+
+#[cfg(any(feature = "community", feature = "mira"))]
+pub(crate) fn push_backward_key_filter_on(
+    path: &mut String,
+    time_column: &str,
+    created_at: &str,
+    id: &str,
+) {
+    path.push_str("&or=(");
+    path.push_str(time_column);
+    path.push_str(".lt.");
     path.push_str(&logic_query_value(created_at));
-    path.push_str(",and(created_at.eq.");
+    path.push_str(",and(");
+    path.push_str(time_column);
+    path.push_str(".eq.");
     path.push_str(&logic_query_value(created_at));
     path.push_str(",id.lt.");
     path.push_str(&logic_query_value(id));

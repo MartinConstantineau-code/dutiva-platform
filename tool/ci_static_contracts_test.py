@@ -3008,6 +3008,49 @@ class CiStaticContractsTest(unittest.TestCase):
             self.assertIn(needle, validation)
         self.assertIn('backward composite created-at/id keyset pages', wiki)
 
+    def test_profile_posts_page_completely_by_published_keyset(self):
+        community = (ROOT / 'core' / 'dutiva-core' / 'src' / 'community.rs').read_text()
+        api = (ROOT / 'core' / 'dutiva-core' / 'src' / 'api.rs').read_text()
+        harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'profile_paging_postgrest.py').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_profile_paging_probe.rs').read_text()
+        validation = (ROOT / 'docs' / 'validation' / '0236-profile-keyset-paging.md').read_text()
+        wiki = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+
+        for needle in (
+            'fn profile_post_rows(&self, handle: &str)',
+            'order=published_at.desc,id.desc&limit=200',
+            'push_backward_key_filter_on(',
+            '"published_at"',
+        ):
+            self.assertIn(needle, community)
+        for needle in (
+            'a_limited_handle_profile_still_lists_every_shared_post',
+            'malformed_profile_paging_evidence_fails_closed',
+            'duplicated_profile_paging_evidence_fails_closed',
+            'community_profile_post_reads',
+        ):
+            self.assertIn(needle, api)
+        for needle in (
+            'profile paging PostgreSQL/PostgREST integration passed',
+            'wellness-profile-paging-probe',
+            '"post_count": TOTAL',
+            'community_profile_page',
+        ):
+            self.assertIn(needle, harness)
+        for needle in (
+            'core.profile("writer")',
+            '"post_count": profile.posts.len()',
+            '"newest_first"',
+        ):
+            self.assertIn(needle, probe)
+        for needle in (
+            'Wellness profile keyset paging',
+            'not snapshot isolation',
+            'synthetic and disposable',
+        ):
+            self.assertIn(needle, validation)
+        self.assertIn('backward composite published-at/id keyset pages', wiki)
+
     def test_ops_and_sentinel_memberships_carry_agent_ceilings(self):
         ops = (ROOT / 'core' / 'dutiva-core' / 'src' / 'ops.rs').read_text()
         ops_work = (ROOT / 'core' / 'dutiva-core' / 'src' / 'ops_work.rs').read_text()

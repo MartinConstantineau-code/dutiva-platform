@@ -898,6 +898,59 @@ impl WellnessCoreRef<'_> {
         }
     }
 
+    /// Reads every published top-level post on one handle's profile in
+    /// backward composite `published_at`/`id` keyset pages. Only an empty
+    /// page proves completion; malformed or repeated server evidence fails
+    /// closed rather than silently truncating the profile.
+    fn profile_post_rows(&self, handle: &str) -> Result<Vec<Post>> {
+        let mut rows = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut cursor: Option<(String, String)> = None;
+        loop {
+            let mut path = format!(
+                "/rest/v1/community_posts?select=id,space_id,parent_id,handle_text,body,status,status_reason,is_bot,is_prompt,pinned,author_id,created_at,published_at,edited_at,media_path,topics,hard_topic,kind,milestone_on&handle_text=ilike.{}&status=eq.published&parent_id=is.null&order=published_at.desc,id.desc&limit=200",
+                path_value(&like_escape(handle))
+            );
+            if let Some((published_at, id)) = cursor.as_ref() {
+                if !crate::supabase::valid_backward_key(published_at, id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                crate::supabase::push_backward_key_filter_on(
+                    &mut path,
+                    "published_at",
+                    published_at,
+                    id,
+                );
+            }
+            let answer = self.online_call(|t| self.remote.get_rows(t, &path))?;
+            let page: Vec<Post> = serde_json::from_value(answer)
+                .map_err(|_| CoreError::Server("bad_response".into()))?;
+            if page.is_empty() {
+                break;
+            }
+            for post in page {
+                let Some(published_at) = post.published_at.clone() else {
+                    return Err(CoreError::Server("bad_response".into()));
+                };
+                if !crate::supabase::valid_backward_key(&published_at, &post.id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                if !seen.insert(post.id.clone())
+                    || !crate::supabase::backward_key_is_before(
+                        cursor.as_ref(),
+                        &published_at,
+                        &post.id,
+                    )
+                {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                cursor = Some((published_at, post.id.clone()));
+                rows.push(post);
+            }
+        }
+        Ok(rows)
+    }
+
     /// Takes the member's own shared check-in down before the row fades.
     ///
     /// # Errors
@@ -933,17 +986,7 @@ impl WellnessCoreRef<'_> {
             .ok_or(CoreError::InvalidPost)?;
         let me = self.member_id()?;
         let h = row["handle"].as_str().unwrap_or(handle).to_owned();
-        let rows = self.online_call(|t| {
-            self.remote.get_rows(
-                t,
-                &format!(
-                    "/rest/v1/community_posts?select=id,space_id,parent_id,handle_text,body,status,status_reason,is_bot,is_prompt,pinned,author_id,created_at,published_at,edited_at,media_path,topics,hard_topic,kind,milestone_on&handle_text=ilike.{}&status=eq.published&parent_id=is.null&order=published_at.desc&limit=100",
-                    path_value(&like_escape(&h))
-                ),
-            )
-        })?;
-        let mut posts: Vec<Post> =
-            serde_json::from_value(rows).map_err(|_| CoreError::Server("bad_response".into()))?;
+        let mut posts = self.profile_post_rows(&h)?;
         mark_mine(&mut posts, &me);
         self.enrich_actions(&mut posts)?;
         for p in &mut posts {

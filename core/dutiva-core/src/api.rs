@@ -1085,6 +1085,9 @@ mod tests {
         community_hold_rows: Mutex<Vec<serde_json::Value>>,
         #[cfg(feature = "community")]
         community_save_reads: Mutex<Vec<String>>,
+        /// Every profile post-scan path requested.
+        #[cfg(feature = "community")]
+        community_profile_post_reads: Mutex<Vec<String>>,
         /// Server-held shared check-ins, their hold flags and every scan path.
         #[cfg(feature = "community")]
         community_checkin_rows: Mutex<Vec<serde_json::Value>>,
@@ -1356,6 +1359,47 @@ mod tests {
     }
 
     #[cfg(feature = "community")]
+    fn fake_composite_key_page(
+        mut rows: Vec<serde_json::Value>,
+        path: &str,
+        time_column: &str,
+    ) -> serde_json::Value {
+        let decoded = percent_decoded(path);
+        let limit = decoded
+            .split(['?', '&'])
+            .find_map(|part| part.strip_prefix("limit="))
+            .and_then(|value| value.parse::<usize>().ok())
+            .unwrap_or(usize::MAX);
+        rows.sort_by(|a, b| {
+            let key = |row: &serde_json::Value| {
+                (
+                    row[time_column].as_str().unwrap_or_default().to_owned(),
+                    row["id"].as_str().unwrap_or_default().to_owned(),
+                )
+            };
+            key(b).cmp(&key(a))
+        });
+        let time_mark = format!("{time_column}.lt.\"");
+        if let Some(mark) = decoded.find(&time_mark) {
+            let rest = &decoded[mark + time_mark.len()..];
+            let created = rest.split('\"').next().unwrap_or_default().to_owned();
+            let id_mark = decoded
+                .find("id.lt.\"")
+                .unwrap_or_else(|| panic!("missing backward profile id cursor: {decoded}"));
+            let rest = &decoded[id_mark + "id.lt.\"".len()..];
+            let id = rest.split('\"').next().unwrap_or_default().to_owned();
+            rows.retain(|row| {
+                (
+                    row[time_column].as_str().unwrap_or_default().to_owned(),
+                    row["id"].as_str().unwrap_or_default().to_owned(),
+                ) < (created.clone(), id.clone())
+            });
+        }
+        rows.truncate(limit);
+        serde_json::json!(rows)
+    }
+
+    #[cfg(feature = "community")]
     fn fake_single_key_page(
         mut rows: Vec<serde_json::Value>,
         path: &str,
@@ -1383,7 +1427,21 @@ mod tests {
     }
 
     #[cfg(feature = "community")]
+    fn fake_community_profile_page(args: &serde_json::Value) -> serde_json::Value {
+        serde_json::json!([{
+            "handle": args["p_handle"].as_str().unwrap_or_default(),
+            "about": "",
+            "following": false,
+            "mine": false,
+        }])
+    }
+
+    #[cfg(feature = "community")]
     impl Shared {
+        fn knowledge_pending(&self) -> serde_json::Value {
+            serde_json::json!(*self.0.knowledge_pending.lock().unwrap())
+        }
+
         fn fake_shared_checkin_page(&self, path: &str) -> serde_json::Value {
             self.0
                 .community_checkin_reads
@@ -1468,6 +1526,26 @@ mod tests {
             if path.starts_with("/rest/v1/community_posts?") {
                 let decoded = percent_decoded(path);
                 let mut rows = self.0.community_post_rows.lock().unwrap().clone();
+                if decoded.contains("handle_text=ilike.") && decoded.contains("parent_id=is.null") {
+                    self.0
+                        .community_profile_post_reads
+                        .lock()
+                        .unwrap()
+                        .push(path.to_owned());
+                    let handle = decoded
+                        .split(['?', '&'])
+                        .find_map(|part| part.strip_prefix("handle_text=ilike."))
+                        .unwrap_or_default()
+                        .to_owned();
+                    rows.retain(|row| {
+                        row["handle_text"]
+                            .as_str()
+                            .is_some_and(|text| text.eq_ignore_ascii_case(&handle))
+                            && row["status"].as_str() == Some("published")
+                            && row["parent_id"].is_null()
+                    });
+                    return Some(Ok(fake_composite_key_page(rows, path, "published_at")));
+                }
                 if let Some(mark) = decoded.find("id=in.(") {
                     let rest = &decoded[mark + "id=in.(".len()..];
                     let end = rest.find(')').unwrap_or(rest.len());
@@ -2366,9 +2444,7 @@ mod tests {
             #[cfg(not(feature = "charter"))]
             let _ = &args;
             match name {
-                "knowledge_index_pending" => {
-                    Ok(serde_json::json!(*self.0.knowledge_pending.lock().unwrap()))
-                }
+                "knowledge_index_pending" => Ok(self.knowledge_pending()),
                 #[cfg(feature = "charter")]
                 "invest_charter_draft_sync_write" => {
                     if *self.0.charter_writes_fail.lock().unwrap() {
@@ -2460,6 +2536,8 @@ mod tests {
                     }
                     Ok(result)
                 }
+                #[cfg(feature = "community")]
+                "community_profile_page" => Ok(fake_community_profile_page(args)),
                 _ => Err(CoreError::Offline),
             }
         }
@@ -7370,6 +7448,112 @@ mod tests {
 
         let Err(CoreError::Server(failure)) = phone.wellness().shared_checkins() else {
             panic!("duplicated shared-checkin paging evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_pagination");
+    }
+
+    #[cfg(feature = "community")]
+    fn push_profile_post(fake: &Fake, id: &str, published_at: &str, body: &str) {
+        fake.community_post_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "id": id,
+                "space_id": "00000000-0000-4000-8000-00000000aaaa",
+                "parent_id": null,
+                "handle_text": "writer",
+                "body": body,
+                "status": "published",
+                "status_reason": null,
+                "is_bot": false,
+                "is_prompt": false,
+                "pinned": false,
+                "author_id": "u2",
+                "created_at": published_at,
+                "published_at": published_at,
+                "edited_at": null,
+                "media_path": null,
+                "topics": [],
+                "hard_topic": false,
+                "kind": "post",
+                "milestone_on": null,
+            }));
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn a_limited_handle_profile_still_lists_every_shared_post() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let oldest = "00000000-0000-4000-8000-000000000001";
+        let newest = "00000000-0000-4000-8000-0000000000c9";
+        for index in 0usize..=200 {
+            let id = format!("00000000-0000-4000-8000-{:012x}", index + 1);
+            let published = format!("2026-12-19T00:{:02}:{:02}Z", index / 60, index % 60);
+            push_profile_post(&fake, &id, &published, &format!("profile post {index}"));
+        }
+
+        let profile = match phone.wellness().profile("writer") {
+            Ok(profile) => profile,
+            Err(error) => panic!(
+                "profile paging failed: {error:?}; reads={:?}",
+                fake.community_profile_post_reads.lock().unwrap()
+            ),
+        };
+
+        assert_eq!(profile.posts.len(), 201);
+        assert!(profile.posts.iter().any(|post| post.id == oldest));
+        assert_eq!(
+            profile.posts.first().map(|post| post.id.as_str()),
+            Some(newest)
+        );
+        assert!(
+            fake.community_profile_post_reads
+                .lock()
+                .unwrap()
+                .iter()
+                .any(|path| path.contains(&format!("id.lt.%22{oldest}%22"))),
+            "the terminal empty-page read after the oldest cursor is required"
+        );
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn malformed_profile_paging_evidence_fails_closed() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        push_profile_post(
+            &fake,
+            "00000000-0000-4000-8000-0000000000aa",
+            "not-a-time",
+            "bad evidence",
+        );
+
+        let Err(CoreError::Server(failure)) = phone.wellness().profile("writer") else {
+            panic!("malformed profile paging evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn duplicated_profile_paging_evidence_fails_closed() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let duplicated = "00000000-0000-4000-8000-0000000000d1";
+        for _ in 0..2 {
+            push_profile_post(
+                &fake,
+                duplicated,
+                "2026-12-19T00:00:00Z",
+                "duplicated evidence",
+            );
+        }
+
+        let Err(CoreError::Server(failure)) = phone.wellness().profile("writer") else {
+            panic!("duplicated profile paging evidence did not fail closed")
         };
 
         assert_eq!(failure, "bad_pagination");
