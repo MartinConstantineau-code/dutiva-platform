@@ -104,7 +104,12 @@ Final documentation validation:
 `fea991dd5f26af37345604d60d50b132249cf7da3b42cc5246dd1a0a15d130b8`, rc0: `check_docs: clean
 (417 Markdown files)`.
 
-Controlled-pipeline and issue evidence: pending final recording.
+Controlled-pipeline and issue evidence: pipeline
+[3244920434](https://gitlab.com/martin.constantineau/dutiva-platform/-/pipelines/3244920434)
+passed 39/39 executable jobs on commit
+`e6318466` (manual voice jobs not run);
+the ephemeral runner was paused/inactive afterwards. Issue #3 evidence note:
+`4570624213`.
 
 ## Mutation evidence
 
