@@ -109,7 +109,7 @@ Page homePage(Map<String, String> assets) => Page(
     '''<section class="band portfolio-band" id="products"><div class="wrap">
 <div class="portfolio-intro"><div><p class="eyebrow">${_t(l, const Msg('The Dutiva suite', 'La suite Dutiva'))}</p>
 <h2>${_t(l, const Msg('Different needs. One standard.', 'Des besoins différents. Une même exigence.'))}</h2></div>
-<p>${_t(l, const Msg('Purpose-built products. Distinct identities. Designed in Canada.', 'Des produits spécialisés. Des identités distinctes. Conçus au Canada.'))}</p></div>
+<p>${_t(l, const Msg('Purpose-built. Distinct identities. Designed in Canada.', 'Spécialisés. Des identités distinctes. Conçus au Canada.'))}</p></div>
 <div class="portfolio-grid">${_portfolioGroup(l, Side.organizations)}${_portfolioGroup(l, Side.you)}</div>
 <div class="platform-store">${_icon(_store)}<div><strong>${_t(l, const Msg('One sign-in. One store.', 'Une connexion. Un registre.'))}</strong><p>${_t(l, const Msg('Access remains scoped by product. Private records stay private.', 'Les accès restent propres à chaque produit. Les dossiers privés restent privés.'))}</p></div></div>
 ${stageLine([...products, careers, library]) == null ? '' : '<p class="platform-stage fine">${_t(l, stageLine([...products, careers, library])!)}</p>'}
