@@ -424,6 +424,9 @@ class NoteThreadScreen extends StatefulWidget {
 
 class _NoteThreadScreenState extends State<NoteThreadScreen> {
   NoteThreadView? _view;
+  List<NoteMessage> _earlier = const [];
+  bool _hasMore = false;
+  bool _loadingEarlier = false;
   final _reported = <String>{};
   final _appealed = <String>{};
 
@@ -492,10 +495,43 @@ class _NoteThreadScreenState extends State<NoteThreadScreen> {
 
   Future<void> _load() async {
     try {
+      final first = _view == null;
       final v = await widget.core.noteThread(widget.threadId);
-      if (mounted) setState(() => _view = v);
+      if (mounted) {
+        setState(() {
+          _view = v;
+          if (first) {
+            _earlier = const [];
+            _hasMore = v.hasMore;
+          }
+        });
+      }
     } on Failure {
       if (mounted) setState(() => _problem = WellnessCommunity.noteErrUnavailable);
+    }
+  }
+
+  Future<void> _loadEarlier() async {
+    final v = _view;
+    if (v == null || !_hasMore || _loadingEarlier) return;
+    final visible = _earlier.isNotEmpty ? _earlier.first : v.messages.firstOrNull;
+    if (visible == null) return;
+    setState(() => _loadingEarlier = true);
+    try {
+      final page = await widget.core.noteThread(
+        widget.threadId,
+        before: '${visible.createdAt}|${visible.id}',
+      );
+      if (mounted) {
+        setState(() {
+          _earlier = [...page.messages, ..._earlier];
+          _hasMore = page.hasMore;
+        });
+      }
+    } on Failure catch (f) {
+      if (mounted) showFailure(context, f);
+    } finally {
+      if (mounted) setState(() => _loadingEarlier = false);
     }
   }
 
@@ -594,7 +630,21 @@ class _NoteThreadScreenState extends State<NoteThreadScreen> {
                             context.t(WellnessCommunity.noteThreadNote),
                             style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
                           ),
-                          for (final m in v.messages)
+                          if (_hasMore)
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: TextButton(
+                                key: const ValueKey('note-earlier'),
+                                onPressed: _loadingEarlier ? null : _loadEarlier,
+                                child: _loadingEarlier
+                                    ? const SizedBox.square(
+                                        dimension: 18,
+                                        child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+                                      )
+                                    : Text(context.t(WellnessCommunity.earlierNotes)),
+                              ),
+                            ),
+                          for (final m in [..._earlier, ...v.messages])
                             Align(
                               alignment: m.mine
                                   ? AlignmentDirectional.centerEnd

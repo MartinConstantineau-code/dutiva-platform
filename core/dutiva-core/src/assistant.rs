@@ -329,7 +329,7 @@ impl Store {
             .optional()?)
     }
 
-    fn assistant_add(
+    pub(crate) fn assistant_add(
         &self,
         thread: &str,
         role: &str,

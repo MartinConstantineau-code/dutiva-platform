@@ -820,7 +820,8 @@ delegate! {
     /// # Errors
     /// The online errors.
     pub fn notes(&self) -> Result<NotesInbox>;
-    /// A thread's notes, 150 at a time, oldest first; older with `before`.
+    /// A thread's notes, 150 at a time, oldest first; older with `before`
+    /// (`created_at|id` of the oldest visible note, or a legacy bare timestamp).
     ///
     /// # Errors
     /// [`CoreError::InvalidPost`] for a thread that is not there; the
@@ -1401,7 +1402,8 @@ delegate! {
     /// without Mira.
     pub fn mira_thread(&self) -> Result<String>;
     /// A page of the conversation, oldest first: the newest messages, or
-    /// those before `before` (a message's `created_at`).
+    /// those before `before` (`created_at|id` of the oldest visible message,
+    /// or a legacy bare timestamp).
     ///
     /// # Errors
     /// As [`Core::mira_thread`].

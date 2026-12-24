@@ -19,6 +19,7 @@ import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart' show ConversationText;
 import 'package:dutiva_l10n/wellness.dart';
 import 'package:dutiva_wellness/main.dart';
+import 'package:dutiva_wellness/mira.dart';
 import 'package:dutiva_wellness/mira_data_screen.dart';
 import 'package:dutiva_wellness/mira_thinks.dart';
 import 'package:dutiva_wellness/own_server.dart';
@@ -164,6 +165,95 @@ double contrast(Color a, Color b) {
 }
 
 void main() {
+  testWidgets('Mira pages earlier messages with a composite cursor', (tester) async {
+    const newerId = '00000000-0000-4000-8000-000000000002';
+    const olderId = '00000000-0000-4000-8000-000000000001';
+    const at = '2026-11-10T09:00:00Z';
+    final core = FakeCore()
+      ..miraHasMore = true
+      ..miraLog.add(
+        const MiraMessage(
+          imageCount: 0,
+          id: newerId,
+          role: 'member',
+          content: 'The newest message.',
+          createdAt: at,
+          proposals: [],
+          sources: [],
+        ),
+      )
+      ..earlierMiraLog.add(
+        const MiraMessage(
+          imageCount: 0,
+          id: olderId,
+          role: 'mira',
+          content: 'The equal-time earlier message.',
+          createdAt: at,
+          proposals: [],
+          sources: [],
+        ),
+      );
+    final conversation = MiraConversation(core, preview: false);
+    addTearDown(conversation.dispose);
+
+    await conversation.load();
+    expect(conversation.messages.map((m) => m.id), [newerId]);
+    expect(conversation.hasMore, isTrue);
+    await conversation.loadEarlier();
+
+    expect(core.miraBefores, ['', '$at|$newerId']);
+    expect(conversation.messages.map((m) => m.id), [olderId, newerId]);
+    expect(conversation.hasMore, isFalse);
+
+    await conversation.load();
+    expect(conversation.messages.map((m) => m.id), [olderId, newerId]);
+
+    core.miraLog.insert(0, conversation.messages.first);
+    await conversation.load();
+    expect(conversation.messages.map((m) => m.id), [olderId, newerId]);
+  });
+
+  testWidgets('a stale earlier Mira page is not applied to another thread', (tester) async {
+    const newerId = '00000000-0000-4000-8000-000000000002';
+    const olderId = '00000000-0000-4000-8000-000000000001';
+    const at = '2026-11-10T09:00:00Z';
+    const newer = MiraMessage(
+      imageCount: 0,
+      id: newerId,
+      role: 'member',
+      content: 'The newest message.',
+      createdAt: at,
+      proposals: [],
+      sources: [],
+    );
+    const older = MiraMessage(
+      imageCount: 0,
+      id: olderId,
+      role: 'mira',
+      content: 'A held earlier page.',
+      createdAt: at,
+      proposals: [],
+      sources: [],
+    );
+    final core = FakeCore()
+      ..miraHasMore = true
+      ..miraLog.add(newer);
+    final conversation = MiraConversation(core, preview: false);
+    addTearDown(conversation.dispose);
+
+    await conversation.load();
+    final gate = Completer<MiraPage>();
+    core.nextMiraPage = gate.future;
+    final earlier = conversation.loadEarlier();
+    await conversation.switchTo('other-thread');
+    gate.complete(MiraPage(messages: const [older], hasMore: false));
+    await earlier;
+
+    expect(conversation.threadId, 'other-thread');
+    expect(conversation.messages.map((m) => m.id), [newerId]);
+    expect(conversation.hasMore, isTrue);
+  });
+
   group('where Mira thinks', () {
     for (final (size, french, theme) in [
       (phone, false, ThemeMode.light),

@@ -482,7 +482,7 @@ abstract class WellnessCore implements RustOpaqueInterface {
     required CrisisSignal signal,
   });
 
-  /// A page of the conversation, oldest first.
+  /// A page of the conversation, oldest first; older with `before` (`created_at|id`, or a legacy bare timestamp).
   Future<MiraPage> miraMessages({required String threadId, String? before});
 
   /// A new conversation (the newest is reused while empty); its id.
@@ -539,7 +539,7 @@ abstract class WellnessCore implements RustOpaqueInterface {
   /// Muted handles, on the device.
   Future<List<String>> mutedHandles();
 
-  /// A thread's notes, oldest first; older with `before`.
+  /// A thread's notes, oldest first; older with `before` (`created_at|id`, or a legacy bare timestamp).
   Future<NoteThreadView> noteThread({required String threadId, String? before});
 
   /// The notes inbox.
@@ -2588,12 +2588,12 @@ class MiraMessage {
           sources == other.sources;
 }
 
-/// A page of the conversation, oldest first.
+/// A page of the conversation, oldest first; older with `before` (`created_at|id`, or a legacy bare timestamp).
 class MiraPage {
   /// The messages, oldest first.
   final List<MiraMessage> messages;
 
-  /// Earlier messages exist: ask again with `before` = the first one's time.
+  /// Earlier messages exist: ask again with `before` = the first one's `created_at|id`.
   final bool hasMore;
 
   const MiraPage({required this.messages, required this.hasMore});
@@ -3064,7 +3064,7 @@ class NoteThreadView {
   /// The notes, oldest first.
   final List<NoteMessage> messages;
 
-  /// Older notes exist (ask with `before` = the first one's time).
+  /// Older notes exist (ask with `before` = the first one's `created_at|id`).
   final bool hasMore;
 
   const NoteThreadView({

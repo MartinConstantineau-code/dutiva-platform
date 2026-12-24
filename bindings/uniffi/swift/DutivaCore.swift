@@ -19734,7 +19734,7 @@ public protocol WellnessCoreProtocol: AnyObject, Sendable {
     func miraHoldUnsent(threadId: String, message: String, lang: String, photos: [Data], signal: CrisisSignal) throws 
     
     /**
-     * A page of the conversation, oldest first.
+     * A page of the conversation, oldest first; older with `before` (`created_at|id`, or a legacy bare timestamp).
      *
      * # Errors
      * As `mira_thread`.
@@ -19824,7 +19824,7 @@ public protocol WellnessCoreProtocol: AnyObject, Sendable {
     func mutedHandles() throws  -> [String]
     
     /**
-     * A thread's notes, oldest first; older with `before`.
+     * A thread's notes, oldest first; older with `before` (`created_at|id`, or a legacy bare timestamp).
      *
      * # Errors
      * `InvalidPost`, the online errors.
@@ -22476,7 +22476,7 @@ open func miraHoldUnsent(threadId: String, message: String, lang: String, photos
 }
     
     /**
-     * A page of the conversation, oldest first.
+     * A page of the conversation, oldest first; older with `before` (`created_at|id`, or a legacy bare timestamp).
      *
      * # Errors
      * As `mira_thread`.
@@ -22661,7 +22661,7 @@ open func mutedHandles()throws  -> [String]  {
 }
     
     /**
-     * A thread's notes, oldest first; older with `before`.
+     * A thread's notes, oldest first; older with `before` (`created_at|id`, or a legacy bare timestamp).
      *
      * # Errors
      * `InvalidPost`, the online errors.
@@ -45890,7 +45890,7 @@ public func FfiConverterTypeMiraMessage_lower(_ value: MiraMessage) -> RustBuffe
 
 
 /**
- * A page of the conversation, oldest first.
+ * A page of the conversation, oldest first; older with `before` (`created_at|id`, or a legacy bare timestamp).
  */
 public struct MiraPage: Equatable, Hashable {
     /**
@@ -45898,7 +45898,7 @@ public struct MiraPage: Equatable, Hashable {
      */
     public var messages: [MiraMessage]
     /**
-     * Earlier messages exist: ask again with `before` = the first one's time.
+     * Earlier messages exist: ask again with `before` = the first one's `created_at|id`.
      */
     public var hasMore: Bool
 
@@ -45909,7 +45909,7 @@ public struct MiraPage: Equatable, Hashable {
          * The messages, oldest first.
          */messages: [MiraMessage], 
         /**
-         * Earlier messages exist: ask again with `before` = the first one's time.
+         * Earlier messages exist: ask again with `before` = the first one's `created_at|id`.
          */hasMore: Bool) {
         self.messages = messages
         self.hasMore = hasMore
@@ -47512,7 +47512,7 @@ public struct NoteThreadView: Equatable, Hashable {
      */
     public var messages: [NoteMessage]
     /**
-     * Older notes exist (ask with `before` = the first one's time).
+     * Older notes exist (ask with `before` = the first one's `created_at|id`).
      */
     public var hasMore: Bool
 
@@ -47529,7 +47529,7 @@ public struct NoteThreadView: Equatable, Hashable {
          * The notes, oldest first.
          */messages: [NoteMessage], 
         /**
-         * Older notes exist (ask with `before` = the first one's time).
+         * Older notes exist (ask with `before` = the first one's `created_at|id`).
          */hasMore: Bool) {
         self.otherHandle = otherHandle
         self.blocked = blocked
@@ -84905,7 +84905,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_mira_hold_unsent() != 20867) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_mira_messages() != 38894) {
+    if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_mira_messages() != 32668) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_mira_new_thread() != 51685) {
@@ -84938,7 +84938,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_muted_handles() != 20878) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_note_thread() != 55495) {
+    if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_note_thread() != 54103) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_notes() != 57972) {

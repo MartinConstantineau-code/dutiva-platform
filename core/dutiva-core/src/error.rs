@@ -30,8 +30,8 @@ pub enum CoreError {
     #[error("invalid_checkin")]
     InvalidCheckin,
     /// A message to Mira that cannot be sent: empty, over 4,000
-    /// characters, an unknown language, a proposal that is not pending, or
-    /// a product without Mira.
+    /// characters, an unknown language, a malformed conversation cursor, a
+    /// proposal that is not pending, or a product without Mira.
     #[error("invalid_message")]
     InvalidMessage,
     /// A field-guide change that breaks its rules: an unknown section, a
@@ -47,7 +47,8 @@ pub enum CoreError {
     InvalidPractice,
     /// A community post or report the rules refuse before sending: empty
     /// or over 1,200 characters, an unknown report reason, a long note, a
-    /// post that is not there, or a product without a community.
+    /// post that is not there, a malformed note cursor, or a product without
+    /// a community.
     #[error("invalid_post")]
     InvalidPost,
     /// A topic key outside the fixed list, or a source that is not

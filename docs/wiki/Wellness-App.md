@@ -70,7 +70,7 @@ conversations still are.
 | `checkin_card.dart` | The check-in on Home ([below](#the-check-in)), with the day's mode once day modes have lines. |
 | `pause_screen.dart`, `practices_screen.dart`, `paths_card.dart`, `today_more.dart` | The pauses, the guided practices, and paths (on Story); the pause tiles and "From the library" at Home's end. |
 | `community_screen.dart` | All rooms, a room, a thread, `PostCard` (with its room's name in the stream), the `Composer`, the support card, reporting, and `wordsInCrisis`. |
-| `notes_screen.dart` | The notes inbox (Talk's body, under its lead) and a note conversation. |
+| `notes_screen.dart` | The notes inbox (Talk's body, under its lead) and a note conversation, including earlier messages on request. |
 | `mira.dart`, `mira_screen.dart` | `MiraConversation` (the thread, the draft, the turn in flight, Stop) and its screen. |
 | `reach_988.dart` | `Text988`, a line of text with each "9-8-8" in it a link, and `reach988`, the sheet it opens: call or text the line, or how else to reach it where the device can't place a call. Under Mira's conversation, on the hard-day card, under a pause and at the foot of the library and the Knowledge Centre. |
 | `guide_screen.dart`, `hard_day_screen.dart` | The field guide and the hard-day card. |

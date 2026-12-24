@@ -201,7 +201,8 @@ impl WellnessCoreRef<'_> {
         rows.into_iter().next().ok_or(CoreError::InvalidPost)
     }
 
-    /// A thread's notes, 150 at a time, oldest first; older with `before`.
+    /// A thread's notes, 150 at a time, oldest first; older with `before`
+    /// (`created_at|id` of the oldest visible note, or a legacy bare timestamp).
     ///
     /// # Errors
     /// [`CoreError::InvalidPost`] for a thread that is not there; the
@@ -212,19 +213,66 @@ impl WellnessCoreRef<'_> {
         before: Option<&str>,
     ) -> Result<NoteThreadView> {
         self.community_ready()?;
+        let first_before = before
+            .map(crate::supabase::parse_backward_before)
+            .transpose()
+            .map_err(|()| CoreError::InvalidPost)?;
         let me = self.me_id()?;
         let t = self.thread_row(thread_id)?;
         let (other_id, other_handle) = t.other(&me);
-        let mut path = format!(
-            "/rest/v1/community_note_messages?select=*&thread_id=eq.{}&order=created_at.desc&limit={NOTE_PAGE}",
-            crate::community::path_value(thread_id)
-        );
-        if let Some(b) = before {
-            path.push_str("&created_at=lt.");
-            path.push_str(&crate::community::path_value(b));
+        let wanted = NOTE_PAGE as usize + 1;
+        let mut rows = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut cursor: Option<(String, String)> = None;
+        while rows.len() < wanted {
+            let remaining = wanted - rows.len();
+            let mut path = format!(
+                "/rest/v1/community_note_messages?select=*&thread_id=eq.{}&order=created_at.desc,id.desc&limit={remaining}",
+                crate::community::path_value(thread_id)
+            );
+            if let Some((created_at, id)) = cursor.as_ref() {
+                if !crate::supabase::valid_backward_key(created_at, id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                crate::supabase::push_backward_key_filter(&mut path, created_at, id);
+            } else {
+                match first_before.as_ref() {
+                    Some(crate::supabase::BackwardBefore::Key { created_at, id }) => {
+                        crate::supabase::push_backward_key_filter(&mut path, created_at, id);
+                    }
+                    Some(crate::supabase::BackwardBefore::Timestamp(b)) => {
+                        path.push_str("&created_at=lt.");
+                        path.push_str(&crate::community::path_value(b));
+                    }
+                    None => {}
+                }
+            }
+            let page: Vec<MessageRow> = self.rows(&path)?;
+            if page.is_empty() {
+                break;
+            }
+            for row in page {
+                if !crate::supabase::valid_backward_key(&row.created_at, &row.id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                if !seen.insert(row.id.clone())
+                    || !crate::supabase::backward_key_is_before(
+                        cursor.as_ref(),
+                        &row.created_at,
+                        &row.id,
+                    )
+                {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                cursor = Some((row.created_at.clone(), row.id.clone()));
+                rows.push(row);
+                if rows.len() == wanted {
+                    break;
+                }
+            }
         }
-        let mut rows: Vec<MessageRow> = self.rows(&path)?;
-        let has_more = rows.len() >= NOTE_PAGE as usize;
+        let has_more = rows.len() > NOTE_PAGE as usize;
+        rows.truncate(NOTE_PAGE as usize);
         rows.reverse();
         let blocks: Vec<BlockRow> = self.rows(&format!(
             "/rest/v1/community_note_blocks?select=blocked_id,blocked_handle&blocker_id=eq.{me}"

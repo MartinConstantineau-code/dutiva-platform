@@ -246,11 +246,13 @@ impl ServerJourneyPrivacy {
     }
 }
 
-/// One queued journey-consent admission.
 #[cfg(feature = "journal")]
 type JourneyCopyRow = (Option<String>, i64, Option<i64>, Option<i64>);
+#[cfg(feature = "journal")]
 type JourneyCopyStateRow = (Option<String>, i64, Option<i64>, Option<i64>, i64);
 
+/// One queued journey-consent admission.
+#[cfg(feature = "journal")]
 pub(crate) struct QueuedJourneyPrivacy {
     /// The switch (`mood_chart`, `milestones`, `journal`, or `patterns`).
     pub part: String,

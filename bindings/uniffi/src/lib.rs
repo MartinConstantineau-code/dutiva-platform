@@ -431,12 +431,12 @@ pub struct MiraSource {
     pub source_url: Option<String>,
 }
 
-/// A page of the conversation, oldest first.
+/// A page of the conversation, oldest first; older with `before` (`created_at|id`, or a legacy bare timestamp).
 #[uniffi::remote(Record)]
 pub struct MiraPage {
     /// The messages, oldest first.
     pub messages: Vec<MiraMessage>,
-    /// Earlier messages exist: ask again with `before` = the first one's time.
+    /// Earlier messages exist: ask again with `before` = the first one's `created_at|id`.
     pub has_more: bool,
 }
 
@@ -535,9 +535,10 @@ pub struct PathEnrollment {
     /// RFC 3339.
     pub started_at: String,
     /// RFC 3339, when the last step was checked; `None` while the path
-    /// is active. The finish write carries it, and the read brings it
-    /// back, so a finished path can be dated by its finish, never its
-    /// start. A finished path with no finish date names no moment.
+    /// is active. The server writes it when a path finishes (and clears
+    /// it when one reopens), and the read brings it back, so a finished
+    /// path can be dated by its finish, never its start. A finished
+    /// path with no finish date names no moment.
     pub finished_at: Option<String>,
 }
 
@@ -694,7 +695,7 @@ pub struct NoteThreadView {
     pub blocked: bool,
     /// The notes, oldest first.
     pub messages: Vec<NoteMessage>,
-    /// Older notes exist (ask with `before` = the first one's time).
+    /// Older notes exist (ask with `before` = the first one's `created_at|id`).
     pub has_more: bool,
 }
 
@@ -17746,7 +17747,7 @@ impl WellnessCore {
         Ok(self.0.notes()?)
     }
 
-    /// A thread's notes, oldest first; older with `before`.
+    /// A thread's notes, oldest first; older with `before` (`created_at|id`, or a legacy bare timestamp).
     ///
     /// # Errors
     /// `InvalidPost`, the online errors.
@@ -18664,7 +18665,7 @@ impl WellnessCore {
         Ok(self.0.mira_thread()?)
     }
 
-    /// A page of the conversation, oldest first.
+    /// A page of the conversation, oldest first; older with `before` (`created_at|id`, or a legacy bare timestamp).
     ///
     /// # Errors
     /// As `mira_thread`.

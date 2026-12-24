@@ -239,7 +239,7 @@ Every app and both adapters hold one core object per product per device. Library
 | `search_room(space_id, query)` | Published posts in a room containing the words (two characters or more), newest first, 30 at most. | the online errors |
 | `share_to_square(note)` | Shares a check-in's note to the public square (`source: record_share`); the server decides it like any post. | `InvalidPost` |
 | `notes()` | The notes inbox: incoming pending requests, the member's own refused or expired ones, conversations newest first, blocks. | the online errors |
-| `note_thread(thread_id, before)` | A thread's notes, 150 at a time, oldest first, with the other handle and whether they are blocked. | `InvalidPost` |
+| `note_thread(thread_id, before)` | A thread's notes, 150 at a time, oldest first, with the other handle and whether they are blocked. `before` is the oldest visible note's `created_at|id` cursor; a legacy bare timestamp keeps timestamp-only semantics. Server-capped short pages continue by keyset. | `InvalidPost` |
 | `request_note(post_id, body, media_path)` | Asks to write to a post's author (found by the core, never by the app). | `InvalidPost`, `Rejected` (`tier_gate`, `request_pending`, `unavailable`) |
 | `respond_note(request_id, accept)` | Accepts (the new thread's id) or lets a request go, quietly. | the online errors |
 | `send_note(thread_id, body, media_path)` | Sends a note; the server decides it. | `InvalidPost`, `Rejected` |
@@ -292,7 +292,7 @@ Every app and both adapters hold one core object per product per device. Library
 | `mira_take_back(thread_id, message_id)` | Takes back one of the member's messages and everything after it (her reply, its proposals); returns its words for the composer. | `InvalidMessage` (not the member's), as `mira_thread` |
 | `mira_feedback(message_id, signal)` | `helpful` or `unhelpful` on one of her replies; a second answer replaces the first. | `InvalidMessage`, as `mira_thread` |
 | `mira_feedback_for(message_ids)` | The member's answers on these replies. | as `mira_thread` |
-| `mira_messages(thread_id, before)` | A page of 50 messages, oldest first, with `has_more`; `before` pages back by time. | as `mira_thread` |
+| `mira_messages(thread_id, before)` | A page of 50 messages, oldest first, with `has_more`; `before` is the oldest visible message's `created_at|id` cursor, while a legacy bare timestamp keeps timestamp-only semantics. Server-capped short pages continue by keyset. | as `mira_thread` |
 | `mira_send(thread_id, message, lang, on_event)` | Sends the member's words and streams Mira's reply to `on_event` (false stops reading). True when complete, false when stopped. A failure after the member's message was stored deletes it again. | `InvalidMessage`, `Rejected`, `Server`, `Offline`, `SignedOut` |
 | `mira_send_with_photos(thread_id, message, lang, photos, on_event)` | As `mira_send`, with one to three photos: re-encoded on the device (no metadata), at most 1,024 px, sent as JPEG data URLs with this turn only; the server keeps how many there were (`MiraMessage.image_count`), never the photos. The words may be empty. | `InvalidPhoto` (`type`, `size`, `count`), as `mira_send` |
 | `rename_mira_thread(thread_id, title)` | The conversation's own title (80 at most); empty goes back to "Conversation". | `InvalidMessage`, as `mira_thread` |

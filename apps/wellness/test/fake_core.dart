@@ -271,6 +271,10 @@ class FakeCore implements CorePort {
   /// Mira's side: the conversation, what the next reply streams, and how
   /// the next send fails (the core takes the member's message back).
   final List<MiraMessage> miraLog = [];
+  final List<MiraMessage> earlierMiraLog = [];
+  Future<MiraPage>? nextMiraPage;
+  final List<String> miraBefores = [];
+  bool miraHasMore = false;
 
   /// The vault's held crisis turns (ADR-0005, decision 3), as the core
   /// keeps them: one per thread, a new one replacing the old. Tests seed
@@ -687,7 +691,16 @@ class FakeCore implements CorePort {
   Future<MiraPage> miraMessages(String threadId, {String? before}) async {
     if (_local) return MiraPage(messages: List.of(localLog), hasMore: false);
     if (offline) throw const Failure(kind: FailureKind.offline, code: '');
-    return MiraPage(messages: List.of(miraLog), hasMore: false);
+    miraBefores.add(before ?? '');
+    final pending = nextMiraPage;
+    if (pending != null) {
+      nextMiraPage = null;
+      return await pending;
+    }
+    return MiraPage(
+      messages: List.of(before == null ? miraLog : earlierMiraLog),
+      hasMore: before == null && miraHasMore,
+    );
   }
 
   // The held crisis turn (ADR-0005, decision 3), as the core holds it.
@@ -2550,6 +2563,9 @@ class FakeCore implements CorePort {
     blocked: const [],
   );
   final List<NoteMessage> noteLog = [];
+  final List<NoteMessage> earlierNoteLog = [];
+  final List<String> noteBefores = [];
+  bool noteHasMore = false;
   final List<String> requested = [];
   final List<String> uploads = [];
   final List<(String, bool)> responses = [];
@@ -2559,12 +2575,16 @@ class FakeCore implements CorePort {
   @override
   Future<NotesInbox> notes() async => inbox;
   @override
-  Future<NoteThreadView> noteThread(String threadId, {String? before}) async => NoteThreadView(
-    otherHandle: 'sam',
-    blocked: blocked,
-    messages: List.of(noteLog),
-    hasMore: false,
-  );
+  Future<NoteThreadView> noteThread(String threadId, {String? before}) async {
+    noteBefores.add(before ?? '');
+    return NoteThreadView(
+      otherHandle: 'sam',
+      blocked: blocked,
+      messages: List.of(before == null ? noteLog : earlierNoteLog),
+      hasMore: before == null && noteHasMore,
+    );
+  }
+
   @override
   Future<NoteRequestOutcome> requestNote(String postId, String body, {String? mediaPath}) async {
     if (offline) throw const Failure(kind: FailureKind.offline, code: '');

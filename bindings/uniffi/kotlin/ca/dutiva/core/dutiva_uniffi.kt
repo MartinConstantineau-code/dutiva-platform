@@ -8495,7 +8495,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_mira_hold_unsent() and 0xFFFF) != 20867) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_mira_messages() and 0xFFFF) != 38894) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_mira_messages() and 0xFFFF) != 32668) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_mira_new_thread() and 0xFFFF) != 51685) {
@@ -8528,7 +8528,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_muted_handles() and 0xFFFF) != 20878) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_note_thread() and 0xFFFF) != 55495) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_note_thread() and 0xFFFF) != 54103) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_notes() and 0xFFFF) != 57972) {
@@ -34585,7 +34585,7 @@ public interface WellnessCoreInterface {
     fun `miraHoldUnsent`(`threadId`: kotlin.String, `message`: kotlin.String, `lang`: kotlin.String, `photos`: List<kotlin.ByteArray>, `signal`: CrisisSignal)
     
     /**
-     * A page of the conversation, oldest first.
+     * A page of the conversation, oldest first; older with `before` (`created_at|id`, or a legacy bare timestamp).
      *
      * # Errors
      * As `mira_thread`.
@@ -34675,7 +34675,7 @@ public interface WellnessCoreInterface {
     fun `mutedHandles`(): List<kotlin.String>
     
     /**
-     * A thread's notes, oldest first; older with `before`.
+     * A thread's notes, oldest first; older with `before` (`created_at|id`, or a legacy bare timestamp).
      *
      * # Errors
      * `InvalidPost`, the online errors.
@@ -37921,7 +37921,7 @@ open class WellnessCore: Disposable, AutoCloseable, WellnessCoreInterface
 
     
     /**
-     * A page of the conversation, oldest first.
+     * A page of the conversation, oldest first; older with `before` (`created_at|id`, or a legacy bare timestamp).
      *
      * # Errors
      * As `mira_thread`.
@@ -38161,7 +38161,7 @@ open class WellnessCore: Disposable, AutoCloseable, WellnessCoreInterface
 
     
     /**
-     * A thread's notes, oldest first; older with `before`.
+     * A thread's notes, oldest first; older with `before` (`created_at|id`, or a legacy bare timestamp).
      *
      * # Errors
      * `InvalidPost`, the online errors.
@@ -56701,7 +56701,7 @@ public object FfiConverterTypeMiraMessage: FfiConverterRustBuffer<MiraMessage> {
 
 
 /**
- * A page of the conversation, oldest first.
+ * A page of the conversation, oldest first; older with `before` (`created_at|id`, or a legacy bare timestamp).
  */
 data class MiraPage (
     /**
@@ -56710,7 +56710,7 @@ data class MiraPage (
     var `messages`: List<MiraMessage>
     , 
     /**
-     * Earlier messages exist: ask again with `before` = the first one's time.
+     * Earlier messages exist: ask again with `before` = the first one's `created_at|id`.
      */
     var `hasMore`: kotlin.Boolean
     
@@ -57909,7 +57909,7 @@ data class NoteThreadView (
     var `messages`: List<NoteMessage>
     , 
     /**
-     * Older notes exist (ask with `before` = the first one's time).
+     * Older notes exist (ask with `before` = the first one's `created_at|id`).
      */
     var `hasMore`: kotlin.Boolean
     

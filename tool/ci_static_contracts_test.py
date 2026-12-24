@@ -2491,6 +2491,104 @@ class CiStaticContractsTest(unittest.TestCase):
         ):
             self.assertIn(needle, validation)
 
+    def test_conversation_backward_keyset_pagination(self):
+        notes = (ROOT / 'core' / 'dutiva-core' / 'src' / 'notes.rs').read_text()
+        supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
+        api = (ROOT / 'core' / 'dutiva-core' / 'src' / 'api.rs').read_text()
+        mira = (ROOT / 'core' / 'dutiva-core' / 'src' / 'mira.rs').read_text()
+        probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_conversation_paging_probe.rs').read_text()
+        harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'conversation_paging_postgrest.py').read_text()
+        backend = (ROOT / 'tool' / 'backend_checks_local.sh').read_text()
+        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        note_ui = (ROOT / 'apps' / 'wellness' / 'lib' / 'notes_screen.dart').read_text()
+        mira_ui = (ROOT / 'apps' / 'wellness' / 'lib' / 'mira.dart').read_text()
+        mira_ui_test = (ROOT / 'apps' / 'wellness' / 'test' / 'mira_data_test.dart').read_text()
+        fake_core = (ROOT / 'apps' / 'wellness' / 'test' / 'fake_core.dart').read_text()
+        french_review = (ROOT / 'docs' / 'review' / 'french.md').read_text()
+        validation = (ROOT / 'docs' / 'validation' / '0221-conversation-backward-keyset-pagination.md').read_text()
+        bridge_rust = (ROOT / 'packages' / 'dutiva_bridge' / 'rust' / 'src' / 'api' / 'wellness.rs').read_text()
+        bridge_dart = (ROOT / 'packages' / 'dutiva_bridge' / 'lib' / 'src' / 'rust_wellness' / 'api' / 'wellness.dart').read_text()
+        uniffi = (ROOT / 'bindings' / 'uniffi' / 'src' / 'lib.rs').read_text()
+        kotlin = (ROOT / 'bindings' / 'uniffi' / 'kotlin' / 'ca' / 'dutiva' / 'core' / 'dutiva_uniffi.kt').read_text()
+        swift = (ROOT / 'bindings' / 'uniffi' / 'swift' / 'DutivaCore.swift').read_text()
+
+        for source in (notes, supabase):
+            self.assertIn('order=created_at.desc,id.desc&limit={remaining}', source)
+            self.assertIn('if page.is_empty() {', source)
+            self.assertIn('backward_key_is_before', source)
+            self.assertIn('push_backward_key_filter', source)
+        for needle in (
+            'pub(crate) fn valid_backward_key',
+            'pub(crate) fn backward_key_is_before',
+            'pub(crate) fn parse_backward_before',
+            'pub(crate) fn push_backward_key_filter',
+            'mira_message_pages_read_past_a_lower_transport_cap',
+            'a_composite_mira_before_cursor_includes_an_equal_timestamp_older_row',
+            'malformed_mira_pagination_evidence_fails_closed',
+            'duplicated_mira_pagination_evidence_fails_closed',
+            'out_of_order_mira_pagination_evidence_fails_closed',
+            'noncanonical_mira_pagination_key_evidence_fails_closed',
+        ):
+            self.assertIn(needle, supabase)
+        for needle in (
+            'parse_backward_before(b)',
+            'local_mira_pages_with_a_composite_cursor',
+        ):
+            self.assertIn(needle, mira)
+        for needle in (
+            'a_capped_note_thread_page_still_exposes_older_notes',
+            'a_composite_note_before_cursor_includes_an_equal_timestamp_older_row',
+            'malformed_note_pagination_evidence_fails_closed',
+            'duplicated_note_pagination_evidence_fails_closed',
+        ):
+            self.assertIn(needle, api)
+        self.assertLess(notes.index('parse_backward_before'), notes.index('thread_row(thread_id)'))
+        self.assertIn('fake.note_reads.lock().unwrap().is_empty()', api)
+        self.assertIn("ValueKey('note-earlier')", note_ui)
+        self.assertIn("'${visible.createdAt}|${visible.id}'", note_ui)
+        self.assertIn("'${first.createdAt}|${first.id}'", mira_ui)
+        self.assertIn('List<MiraMessage> _earlier', mira_ui)
+        self.assertIn('messages = _withEarlier(page.messages)', mira_ui)
+        self.assertIn('latestIds.contains', mira_ui)
+        self.assertIn(
+            "final page = await _core.miraMessages(thread, before: '${first.createdAt}|${first.id}');"
+            '\n      if (threadId != thread) return;',
+            mira_ui,
+        )
+        self.assertIn('a stale earlier Mira page is not applied to another thread', mira_ui_test)
+        self.assertIn('nextMiraPage', fake_core)
+        self.assertIn('`WellnessCommunity.earlierNotes` | Show earlier messages | Afficher les messages précédents | Wellness: Community: private notes', french_review)
+        for needle in (
+            'mira_rows',
+            'mira_oldest_present',
+            'note_rows',
+            'note_oldest_present',
+            'note_thread(&note_thread, Some(&note_before))',
+            'remote.mira_messages(&access_token',
+            'Hosted inference is off in a production-shaped binary',
+        ):
+            self.assertIn(needle, probe)
+        for needle in (
+            'MIRA_ROWS = 51',
+            'NOTE_ROWS = 151',
+            'PGRST_DB_MAX_ROWS={MIRA_CAP}',
+            'mira direct capped fixture',
+            'note direct capped fixture',
+        ):
+            self.assertIn(needle, harness)
+        self.assertIn('clean python3 backends/wellness/supabase/tests/conversation_paging_postgrest.py', backend)
+        self.assertIn('Server-capped short pages continue by keyset', core_doc)
+        self.assertIn('created_at|id', core_doc)
+        for surface in (bridge_rust, bridge_dart, uniffi, kotlin, swift):
+            self.assertIn('created_at|id', surface)
+        for needle in (
+            '40-row transport ceiling',
+            'created_at|id',
+            'equal-timestamp',
+            'synthetic and disposable',
+        ):
+            self.assertIn(needle, validation)
+
     def test_keyset_logic_tree_cursors_quote_punctuation(self):
         supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
         account = (ROOT / 'core' / 'dutiva-core' / 'src' / 'account.rs').read_text()

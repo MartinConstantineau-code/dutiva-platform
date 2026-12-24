@@ -73,7 +73,7 @@ fn uuid_cursor(value: &str) -> bool {
         })
 }
 
-fn rfc3339_cursor(value: &str) -> bool {
+pub(crate) fn rfc3339_cursor(value: &str) -> bool {
     time::OffsetDateTime::parse(value, &time::format_description::well_known::Rfc3339).is_ok()
 }
 
@@ -3737,16 +3737,59 @@ impl Remote for Supabase {
         limit: u32,
         before: Option<&str>,
     ) -> Result<Vec<crate::mira::ServerMiraMessage>> {
-        let mut path = format!(
-            "/rest/v1/portal_chat_messages?select=id,role,content,meta,created_at\
-             &thread_id=eq.{}&order=created_at.desc&limit={limit}",
-            query_value(thread_id)
-        );
-        if let Some(b) = before {
-            path.push_str("&created_at=lt.");
-            path.push_str(&query_value(b));
+        let first_before = before
+            .map(parse_backward_before)
+            .transpose()
+            .map_err(|()| CoreError::InvalidMessage)?;
+        let wanted = limit as usize;
+        let mut rows = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut cursor: Option<(String, String)> = None;
+        while rows.len() < wanted {
+            let remaining = wanted - rows.len();
+            let mut path = format!(
+                "/rest/v1/portal_chat_messages?select=id,role,content,meta,created_at\
+                 &thread_id=eq.{}&order=created_at.desc,id.desc&limit={remaining}",
+                query_value(thread_id)
+            );
+            if let Some((created_at, id)) = cursor.as_ref() {
+                if !valid_backward_key(created_at, id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                push_backward_key_filter(&mut path, created_at, id);
+            } else {
+                match first_before.as_ref() {
+                    Some(BackwardBefore::Key { created_at, id }) => {
+                        push_backward_key_filter(&mut path, created_at, id);
+                    }
+                    Some(BackwardBefore::Timestamp(b)) => {
+                        path.push_str("&created_at=lt.");
+                        path.push_str(&query_value(b));
+                    }
+                    None => {}
+                }
+            }
+            let page: Vec<crate::mira::ServerMiraMessage> = self.get(&path, access_token)?;
+            if page.is_empty() {
+                break;
+            }
+            for row in page {
+                if !valid_backward_key(&row.created_at, &row.id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                if !seen.insert(row.id.clone())
+                    || !backward_key_is_before(cursor.as_ref(), &row.created_at, &row.id)
+                {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                cursor = Some((row.created_at.clone(), row.id.clone()));
+                rows.push(row);
+                if rows.len() == wanted {
+                    break;
+                }
+            }
         }
-        self.get(&path, access_token)
+        Ok(rows)
     }
 
     #[cfg(feature = "mira")]
@@ -4063,8 +4106,54 @@ fn query_value(v: &str) -> String {
 /// Encodes one value inside `PostgREST`'s `or`/`and` logic tree. The tree is
 /// parsed after one URL decode, so every value is quoted; its contents keep
 /// ordinary single encoding and are then decoded as data.
-fn logic_query_value(v: &str) -> String {
+pub(crate) fn logic_query_value(v: &str) -> String {
     format!("%22{}%22", query_value(v))
+}
+
+#[cfg(any(feature = "community", feature = "mira"))]
+pub(crate) fn valid_backward_key(created_at: &str, id: &str) -> bool {
+    rfc3339_cursor(created_at)
+        && uuid::Uuid::parse_str(id).is_ok()
+        && id.bytes().all(|byte| !byte.is_ascii_uppercase())
+}
+
+#[cfg(any(feature = "community", feature = "mira"))]
+pub(crate) fn backward_key_is_before(
+    previous: Option<&(String, String)>,
+    created_at: &str,
+    id: &str,
+) -> bool {
+    previous.is_none_or(|(created, key)| (created_at, id) < (created.as_str(), key.as_str()))
+}
+
+#[cfg(any(feature = "community", feature = "mira"))]
+pub(crate) enum BackwardBefore<'a> {
+    Timestamp(&'a str),
+    Key { created_at: &'a str, id: &'a str },
+}
+
+#[cfg(any(feature = "community", feature = "mira"))]
+pub(crate) fn parse_backward_before(before: &str) -> std::result::Result<BackwardBefore<'_>, ()> {
+    if let Some((created_at, id)) = before.split_once('|') {
+        if valid_backward_key(created_at, id) {
+            Ok(BackwardBefore::Key { created_at, id })
+        } else {
+            Err(())
+        }
+    } else {
+        Ok(BackwardBefore::Timestamp(before))
+    }
+}
+
+#[cfg(any(feature = "community", feature = "mira"))]
+pub(crate) fn push_backward_key_filter(path: &mut String, created_at: &str, id: &str) {
+    path.push_str("&or=(created_at.lt.");
+    path.push_str(&logic_query_value(created_at));
+    path.push_str(",and(created_at.eq.");
+    path.push_str(&logic_query_value(created_at));
+    path.push_str(",id.lt.");
+    path.push_str(&logic_query_value(id));
+    path.push_str("))");
 }
 
 #[cfg(test)]
@@ -4151,7 +4240,8 @@ mod tests {
         feature = "journal",
         feature = "practice",
         feature = "trades",
-        feature = "checkups"
+        feature = "checkups",
+        feature = "mira"
     ))]
     fn serve_pages(pages: Vec<Value>) -> (String, std::sync::mpsc::Receiver<(String, Value)>) {
         use std::io::Write as _;
@@ -4214,6 +4304,182 @@ mod tests {
             "updated_at": "2026-01-01T00:00:00Z",
             "sync_revision": 1,
         })
+    }
+
+    #[cfg(feature = "mira")]
+    #[test]
+    fn mira_message_pages_read_past_a_lower_transport_cap() {
+        let row = |index: usize| {
+            json!({
+                "id": format!("00000000-0000-4000-8000-{index:012x}"),
+                "role": if index.is_multiple_of(2) { "member" } else { "mira" },
+                "content": format!("message {index}"),
+                "meta": {},
+                "created_at": format!(
+                    "2026-12-20T{:02}:{:02}:00Z",
+                    (index / 2) / 60,
+                    (index / 2) % 60
+                ),
+            })
+        };
+        let first: Vec<_> = (11..51).rev().map(row).collect();
+        let second: Vec<_> = (0..11).rev().map(row).collect();
+        let (url, rx) = serve_pages(vec![json!(first), json!(second), json!([])]);
+        let remote = Supabase::wellness(&url, "anon");
+
+        let rows = remote.mira_messages("token", "t1", 51, None).unwrap();
+
+        assert_eq!(rows.len(), 51);
+        let (first_request, _) = rx.recv_timeout(Duration::from_secs(2)).unwrap();
+        let (second_request, _) = rx.recv_timeout(Duration::from_secs(2)).unwrap();
+        assert!(first_request.contains("&limit=51"), "{first_request}");
+        assert!(
+            second_request.contains("&or=(created_at.lt."),
+            "{second_request}"
+        );
+        assert!(second_request.contains("id.lt."), "{second_request}");
+        assert!(
+            first_request.contains("order=created_at.desc,id.desc"),
+            "{first_request}"
+        );
+    }
+
+    #[cfg(feature = "mira")]
+    #[test]
+    fn a_composite_mira_before_cursor_includes_an_equal_timestamp_older_row() {
+        let boundary = "2026-12-20T00:00:00Z|00000000-0000-4000-8000-000000000002";
+        let older = json!({
+            "id": "00000000-0000-4000-8000-000000000001",
+            "role": "member",
+            "content": "same-minute older row",
+            "meta": {},
+            "created_at": "2026-12-20T00:00:00Z",
+        });
+        let (url, rx) = serve_pages(vec![json!([older]), json!([])]);
+        let remote = Supabase::wellness(&url, "anon");
+
+        let rows = remote
+            .mira_messages("token", "t1", 51, Some(boundary))
+            .unwrap();
+
+        assert_eq!(rows.len(), 1);
+        let (first_request, _) = rx.recv_timeout(Duration::from_secs(2)).unwrap();
+        assert!(
+            first_request.contains("&or=(created_at.lt."),
+            "{first_request}"
+        );
+        assert!(first_request.contains("id.lt."), "{first_request}");
+        assert!(
+            !first_request.contains("&created_at=lt."),
+            "{first_request}"
+        );
+    }
+
+    #[cfg(feature = "mira")]
+    #[test]
+    fn a_malformed_composite_mira_before_cursor_is_rejected() {
+        let remote = Supabase::wellness("http://127.0.0.1:1", "anon");
+
+        let Err(CoreError::InvalidMessage) =
+            remote.mira_messages("token", "t1", 51, Some("2026-12-20T00:00:00Z|not-a-uuid"))
+        else {
+            panic!("malformed composite Mira cursor was not rejected")
+        };
+    }
+
+    #[cfg(feature = "mira")]
+    #[test]
+    fn malformed_mira_pagination_evidence_fails_closed() {
+        let (url, _rx) = serve_pages(vec![json!([{
+            "id": "not-a-uuid",
+            "role": "member",
+            "content": "malformed",
+            "meta": {},
+            "created_at": "2026-12-20T00:00:00Z",
+        }])]);
+        let remote = Supabase::wellness(&url, "anon");
+
+        let Err(CoreError::Server(failure)) = remote.mira_messages("token", "t1", 51, None) else {
+            panic!("malformed Mira pagination evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+    }
+
+    #[cfg(feature = "mira")]
+    #[test]
+    fn noncanonical_mira_pagination_key_evidence_fails_closed() {
+        let (url, _rx) = serve_pages(vec![json!([{
+            "id": "00000000-0000-4000-8000-00000000000A",
+            "role": "member",
+            "content": "uppercase key evidence",
+            "meta": {},
+            "created_at": "2026-12-20T00:00:00Z",
+        }])]);
+        let remote = Supabase::wellness(&url, "anon");
+
+        let Err(CoreError::Server(failure)) = remote.mira_messages("token", "t1", 51, None) else {
+            panic!("noncanonical Mira pagination evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+    }
+
+    #[cfg(feature = "mira")]
+    #[test]
+    fn duplicated_mira_pagination_evidence_fails_closed() {
+        let row = |created_at: &str| {
+            json!({
+                "id": "00000000-0000-4000-8000-000000000001",
+                "role": "member",
+                "content": "duplicated",
+                "meta": {},
+                "created_at": created_at,
+            })
+        };
+        // Distinct tuples keep the descending-order guard from masking the
+        // duplicate-id regression this test owns.
+        let (url, _rx) = serve_pages(vec![
+            json!([row("2026-12-20T00:01:00Z")]),
+            json!([row("2026-12-20T00:00:00Z")]),
+        ]);
+        let remote = Supabase::wellness(&url, "anon");
+
+        let Err(CoreError::Server(failure)) = remote.mira_messages("token", "t1", 51, None) else {
+            panic!("duplicated Mira pagination evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_pagination");
+    }
+
+    #[cfg(feature = "mira")]
+    #[test]
+    fn out_of_order_mira_pagination_evidence_fails_closed() {
+        let row = |id: &str, created_at: &str| {
+            json!({
+                "id": id,
+                "role": "member",
+                "content": "out of order",
+                "meta": {},
+                "created_at": created_at,
+            })
+        };
+        let older = row(
+            "00000000-0000-4000-8000-000000000001",
+            "2026-12-20T00:00:00Z",
+        );
+        let newer = row(
+            "00000000-0000-4000-8000-000000000002",
+            "2026-12-20T00:01:00Z",
+        );
+        let (url, _rx) = serve_pages(vec![json!([older, newer])]);
+        let remote = Supabase::wellness(&url, "anon");
+
+        let Err(CoreError::Server(failure)) = remote.mira_messages("token", "t1", 51, None) else {
+            panic!("out-of-order Mira pagination evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_pagination");
     }
 
     #[cfg(feature = "journal")]

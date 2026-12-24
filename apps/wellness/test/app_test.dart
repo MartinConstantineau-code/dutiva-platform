@@ -3904,6 +3904,53 @@ void main() {
       expect(find.byKey(const ValueKey('appeal-c0')), findsNothing);
     });
 
+    testWidgets('a note thread pages its earlier messages', (tester) async {
+      final core = FakeCore()
+        ..me = active
+        ..noteHasMore = true
+        ..inbox = NotesInbox(
+          incoming: const [],
+          sent: const [],
+          threads: const [NoteThread(id: 't1', otherHandle: 'sam', lastFromThem: true)],
+          blocked: const [],
+        )
+        ..noteLog.add(
+          const NoteMessage(
+            id: '00000000-0000-4000-8000-000000000001',
+            handleText: 'quiet river',
+            body: 'The newest note.',
+            status: 'published',
+            mine: true,
+            createdAt: '2026-11-10T09:01:00Z',
+          ),
+        )
+        ..earlierNoteLog.add(
+          const NoteMessage(
+            id: 'n0',
+            handleText: 'sam',
+            body: 'The earlier note.',
+            status: 'published',
+            mine: false,
+            createdAt: '2026-11-10T09:00:00Z',
+          ),
+        );
+      await pumpApp(tester, core: core, language: 'fr');
+      await goTo(tester, S.placeTalk);
+      await tester.tap(find.byKey(const ValueKey('thread-t1')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('The newest note.'), findsOneWidget);
+      expect(find.text('The earlier note.'), findsNothing);
+      expect(find.text('Afficher les messages précédents'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('note-earlier')));
+      await tester.pumpAndSettle();
+
+      expect(core.noteBefores, ['', '2026-11-10T09:01:00Z|00000000-0000-4000-8000-000000000001']);
+      expect(find.text('The earlier note.'), findsOneWidget);
+      expect(find.text('The newest note.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('note-earlier')), findsNothing);
+    });
+
     testWidgets('a note: theirs reported, mine hidden and appealed', (tester) async {
       final core = FakeCore()
         ..me = active

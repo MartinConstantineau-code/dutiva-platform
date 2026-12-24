@@ -18750,7 +18750,7 @@ class WellnessCoreImpl extends RustOpaque implements WellnessCore {
     signal: signal,
   );
 
-  /// A page of the conversation, oldest first.
+  /// A page of the conversation, oldest first; older with `before` (`created_at|id`, or a legacy bare timestamp).
   Future<MiraPage> miraMessages({required String threadId, String? before}) => RustLibWellness
       .instance
       .api
@@ -18839,7 +18839,7 @@ class WellnessCoreImpl extends RustOpaque implements WellnessCore {
   Future<List<String>> mutedHandles() =>
       RustLibWellness.instance.api.crateApiWellnessWellnessCoreMutedHandles(that: this);
 
-  /// A thread's notes, oldest first; older with `before`.
+  /// A thread's notes, oldest first; older with `before` (`created_at|id`, or a legacy bare timestamp).
   Future<NoteThreadView> noteThread({required String threadId, String? before}) => RustLibWellness
       .instance
       .api

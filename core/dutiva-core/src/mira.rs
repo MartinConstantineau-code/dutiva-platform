@@ -784,7 +784,8 @@ impl WellnessCoreRef<'_> {
     }
 
     /// A page of the conversation, oldest first: the newest messages, or
-    /// those before `before` (a message's `created_at`).
+    /// those before `before` (`created_at|id` of the oldest visible message,
+    /// or a legacy bare timestamp).
     ///
     /// # Errors
     /// As [`Core::mira_thread`].
@@ -1681,7 +1682,16 @@ impl WellnessCoreRef<'_> {
             })
             .collect();
         let end = match before {
-            Some(b) => all.iter().position(|m| m.id == b).unwrap_or(all.len()),
+            Some(b) => match crate::supabase::parse_backward_before(b) {
+                Ok(crate::supabase::BackwardBefore::Key { id, .. }) => {
+                    all.iter().position(|m| m.id == id).unwrap_or(all.len())
+                }
+                Ok(crate::supabase::BackwardBefore::Timestamp(at)) => all
+                    .iter()
+                    .position(|m| m.created_at.as_str() >= at)
+                    .unwrap_or(all.len()),
+                Err(()) => return Err(CoreError::InvalidMessage),
+            },
             None => all.len(),
         };
         let start = end.saturating_sub(PAGE as usize);
@@ -2495,6 +2505,45 @@ mod tests {
         let older = system.find("calmer when I walk").unwrap();
         let newest = system.find("quarterly budget").unwrap();
         assert!(newest < older);
+    }
+
+    #[test]
+    fn local_mira_pages_with_a_composite_cursor() {
+        let (core, _) = online_core();
+        core.set_assistant_brain("device").unwrap();
+        let thread = core.wellness().mira_thread().unwrap();
+        let plain = plain_id(&thread).unwrap();
+        for index in 0..=PAGE {
+            core.db()
+                .assistant_add(
+                    plain,
+                    if index % 2 == 0 { "user" } else { "assistant" },
+                    &format!("local message {index}"),
+                    false,
+                    None,
+                )
+                .unwrap();
+        }
+
+        let page = core.wellness().mira_messages(&thread, None).unwrap();
+        assert_eq!(page.messages.len(), PAGE as usize);
+        assert!(page.has_more);
+        assert_eq!(page.messages[0].content, "local message 1");
+        let first = page.messages.first().unwrap();
+        let before = format!("{}|{}", first.created_at, first.id);
+        let older = core
+            .wellness()
+            .mira_messages(&thread, Some(&before))
+            .unwrap();
+
+        assert_eq!(older.messages.len(), 1);
+        assert_eq!(older.messages[0].content, "local message 0");
+        assert!(!older.has_more);
+        assert!(matches!(
+            core.wellness()
+                .mira_messages(&thread, Some("2026-12-20T00:00:00Z|not-a-uuid")),
+            Err(CoreError::InvalidMessage)
+        ));
     }
 
     #[test]
