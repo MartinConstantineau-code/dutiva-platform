@@ -136,7 +136,7 @@ void main() {
     }
   });
 
-  test('the platform home treats six views as peers and includes Personal', () {
+  test('the platform home lists every product by audience and includes Personal', () {
     for (final l in Lang.values) {
       final h = html[fileFor(l.french ? '/fr' : '/')]!;
       expect(h, contains('id="products"'));
@@ -147,8 +147,9 @@ void main() {
       expect(h, isNot(contains('featured-preview')));
       expect(h, isNot(contains('data-product="hr"')));
       final views = h.split('id="products"').last.split('</section>').first;
-      expect(RegExp('<a class="platform-card"').allMatches(views).length, 6);
-      for (final p in [hr, press, ops, sentinel, wellness, careers]) {
+      expect(RegExp('<li class="portfolio-row"').allMatches(views).length, 8);
+      expect(views, contains(const Msg('The Dutiva suite', 'La suite Dutiva').of(l)));
+      for (final p in [...products, careers, library]) {
         expect(views, contains('href="${p.path.of(l)}"'), reason: p.id);
       }
       // Novera and Library remain findable from Personal and the footer.
@@ -169,12 +170,7 @@ void main() {
       );
       expect(
         mainText(fileFor(l.french ? '/fr' : '/')),
-        contains(
-          const Msg(
-            'One sign-in. One store. Our goal.',
-            'Une connexion. Un registre. Notre objectif.',
-          ).of(l),
-        ),
+        contains(const Msg('One sign-in. One store.', 'Une connexion. Un registre.').of(l)),
       );
     }
   });

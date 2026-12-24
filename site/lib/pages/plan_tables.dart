@@ -157,7 +157,7 @@ String comparisonLegend(Lang l) =>
     '${esc(const Msg('Included', 'Inclus').of(l))} '
     '<span class="no" aria-hidden="true"></span> ${esc(const Msg('Not included', 'Non inclus').of(l))}</p>';
 
-// --------------------------------------------------------------- Press --
+// --------------------------------------------------------------- Communication --
 
 final _press = [
   const CompareGroup(Msg('The desk', 'Le bureau'), [
@@ -235,7 +235,7 @@ final _press = [
   CompareGroup(_helpHeading, [_help(4)]),
 ]; // [FR self-authored]
 
-// ----------------------------------------------------------------- Ops --
+// ----------------------------------------------------------------- Gestion --
 
 final _ops = [
   const CompareGroup(Msg('Records and work', 'Documents et travail'), [
@@ -319,7 +319,7 @@ final _ops = [
   CompareGroup(_helpHeading, [_help(4)]),
 ]; // [FR self-authored]
 
-// ------------------------------------------------------------- Sentinel --
+// ------------------------------------------------------------- Contrôle --
 
 final _sentinel = [
   const CompareGroup(Msg('Estate and findings', 'Parc et constats'), [
@@ -420,7 +420,7 @@ final _sentinel = [
   CompareGroup(_helpHeading, [_help(4)]),
 ]; // [FR self-authored]
 
-// ------------------------------------------------------------- Wellness --
+// ------------------------------------------------------------- Santé --
 
 final _wellness = [
   const CompareGroup(Msg('Your private record', 'Votre dossier privé'), [
@@ -517,7 +517,7 @@ final _invest = [
   CompareGroup(_helpHeading, [_help(2)]),
 ]; // [FR self-authored]
 
-// -------------------------------------------------------------- Library --
+// -------------------------------------------------------------- Archive --
 
 final _library = [
   CompareGroup(const Msg('Your shelf', 'Votre tablette'), [
@@ -572,7 +572,7 @@ final _library = [
   CompareGroup(_helpHeading, [_help(4)]),
 ]; // [FR self-authored]
 
-// -------------------------------------------------------------- Careers --
+// -------------------------------------------------------------- Carrières --
 
 final _careers = [
   const CompareGroup(Msg('Your search', 'Votre recherche'), [

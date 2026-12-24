@@ -161,7 +161,7 @@ final _help = <Product, (List<_Link>, Msg?)>{
       ),
       _Link(
         Msg('Write to support@dutiva.ca', 'Écrire à support@dutiva.ca'),
-        Msg.same('mailto:support@dutiva.ca?subject=Dutiva%20Wellness'),
+        Msg.same('mailto:support@dutiva.ca?subject=Dutiva%20Sant%C3%A9'),
       ),
     ],
     (_bands['wellness']!).note,

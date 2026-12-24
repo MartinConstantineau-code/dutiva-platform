@@ -10,6 +10,54 @@ and their rationale, and the items that remain founder decisions. It is
 the reading companion for the merge request; the binding decisions are
 amended into [ADR-0025](../adr/0025-one-marketing-site.md).
 
+## Addendum — December 24, 2026: the suite, the rows and the French-first names
+
+Implemented in the same merge request, on the founder's direction of the day:
+
+1. **The portfolio rows return.** The homepage presents the products as
+   the previously approved rows — two groups, "For organizations" and
+   "For you", which the founder approved — under the eyebrow "The Dutiva
+   suite", the heading "Different needs. One standard." and the message
+   "Purpose-built products. Distinct identities. Designed in Canada."
+2. **Two-part product descriptions** (the founder's words): each row
+   pairs a voice line ("Navigate the rules. Build the culture.") with a
+   plain description ("Grounded guidance for the people who make your
+   organization work."). The voice lines were written alongside the
+   names and deliberately echo them ("Your voice. Amplified." for
+   Communication, "Clarity for your wealth." for Investissement).
+   Library's pair — "Your files. Yours alone." — is the editor's draft
+   in the same voice, the one piece of copy awaiting the founder's word.
+   French pairs are self-authored and marked as usual.
+3. **The store strip** reads exactly "One sign-in. One store. / Access
+   remains scoped by product. Private records stay private." The editor
+   notes the tension recorded in item 7 below.
+4. **The stage line** is the founder's sentence, verbatim: "All apps
+   shown here are in active development and will continue to evolve as
+   we build them."
+5. **The French-first rename.** Every product's marketing name is now a
+   French name used identically in both languages: Personnel, Santé,
+   Communication, Carrières, Gestion, Investissement, Contrôle, Archive.
+   This follows the Novera pattern — marketing leads, app internals keep
+   their names until migration — and resolves the Bill 96 question by
+   construction, since the descriptive part of each trademark is French
+   everywhere. docs/brand/product-names.md is amended in the same
+   commit. Dated What's-new entries keep the names of their day.
+6. **Editorial consequences of the rename.** Short forms in running
+   prose are the French words capitalized, in English text too — a
+   deliberate brand voice in the manner of Québec institutions that
+   operate in English. Domain artifacts are untouched: a press release
+   is still a press release, a press kit still a press kit, an HR
+   wellness action plan still a domain artifact.
+7. **Two accuracy notes for the founder.** (a) Dropping "Our goal" from
+   the store strip leaves "One sign-in. One store." reading as a present
+   capability; neither exists yet — the original brief directed that a
+   unified store and single sign-in not be presented as existing. The
+   strip sits under the active-development line, which softens but does
+   not remove the misread. (b) « Personnel » is also the French nav
+   label of the personal section: the HR product's name and the
+   individual audience's label now share a word. Both are presented as
+   directed; either can be adjusted in one line each.
+
 ## What the audit found
 
 The site had already been through three disciplined copy passes

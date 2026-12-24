@@ -667,8 +667,8 @@ const bundles = [
   Bundle(
     name: Msg('Any 2 apps', 'Deux applications au choix'),
     includes: Msg(
-      'Two paid plans from the same side: for you, or for organizations. Any monthly plan counts, HR Scale and Partner too; the Careers 3-month pass doesn’t.',
-      'Deux forfaits payants du même côté : pour vous, ou pour les organisations. Tout forfait mensuel compte, y compris Scale et Partner de RH; le laissez-passer de 3 mois de Carrières, non.',
+      'Two paid plans from the same side: for you, or for organizations. Any monthly plan counts, Personnel Scale and Partner too; the Carrières 3-month pass doesn’t.',
+      'Deux forfaits payants du même côté : pour vous, ou pour les organisations. Tout forfait mensuel compte, y compris Scale et Partner de Personnel; le laissez-passer de 3 mois de Carrières, non.',
     ),
     needs: [],
     minApps: 2,
@@ -687,8 +687,8 @@ const bundles = [
   Bundle(
     name: Msg('Personal Pass', 'Laissez-passer personnel'),
     includes: Msg(
-      'Wellness Plus, Novera Plus, Library 200 GB and Careers Plus.',
-      'Mieux-être Plus, Novera Plus, Bibliothèque 200 Go et Carrières Plus.',
+      'Santé Plus, Investissement Plus, Archive 200 GB and Carrières Plus.',
+      'Santé Plus, Investissement Plus, Archive 200 Go et Carrières Plus.',
     ),
     needs: _personal,
     yearly: '219',
@@ -697,8 +697,8 @@ const bundles = [
   Bundle(
     name: Msg('Business Suite Starter', 'Suite Affaires Starter'),
     includes: Msg(
-      'HR, Press, Ops and Sentinel, all at Starter.',
-      'RH, Presse, Opérations et Sentinel, tous à Starter.',
+      'Personnel, Communication, Gestion and Contrôle, all at Starter.',
+      'Personnel, Communication, Gestion et Contrôle, tous à Starter.',
     ),
     needs: _business,
     yearly: '690',

@@ -18,11 +18,11 @@ final youPage = Page(
     'Dutiva pour vous — mieux-être, portefeuille, fichiers et prochain emploi',
   ), // [FR self-authored]
   description: const Msg(
-    'Canadian apps for people, in English and French: Dutiva Wellness, Dutiva Novera for your '
-        'portfolio, Dutiva Careers for open roles and Dutiva Library for your own files.',
+    'Canadian apps for people, in English and French: Dutiva Santé, Dutiva Investissement for your '
+        'portfolio, Dutiva Carrières for open roles and Dutiva Archive for your own files.',
     // [FR self-authored]
-    'Des applications canadiennes pour les personnes : Dutiva Mieux-être, Dutiva Novera, '
-        'Dutiva Carrières et Dutiva Bibliothèque pour vos propres fichiers.',
+    'Des applications canadiennes pour les personnes : Dutiva Santé, Dutiva Investissement, '
+        'Dutiva Carrières et Dutiva Archive pour vos propres fichiers.',
   ),
   body: (l) => [
     hero(
@@ -48,7 +48,7 @@ final youPage = Page(
         button('#apps', const Msg('See the apps', 'Voir les applications').of(l), primary: true),
         button(
           wellness.app!,
-          const Msg('Sign up for Wellness', 'S’inscrire à Mieux-être').of(l),
+          const Msg('Sign up for Santé', 'S’inscrire à Santé').of(l),
         ), // [FR self-authored]
       ].join(),
     ),
@@ -72,22 +72,22 @@ final youPage = Page(
           ),
         ),
         Card(
-          Msg('If your employer offers Wellness', 'Si votre employeur offre Mieux-être'),
+          Msg('If your employer offers Santé', 'Si votre employeur offre Santé'),
           Msg(
-            'Your employer can offer you Dutiva Wellness, but it never sees your check-ins, '
+            'Your employer can offer you Dutiva Santé, but it never sees your check-ins, '
                 'habits or journal entries.',
             // [FR self-authored]
-            'Votre employeur peut vous offrir Dutiva Mieux-être, mais il ne voit jamais vos '
+            'Votre employeur peut vous offrir Dutiva Santé, mais il ne voit jamais vos '
                 'bilans, vos habitudes ni vos entrées de journal.',
           ),
         ),
         Card(
           Msg('You make the decisions', 'C’est vous qui décidez'),
           Msg(
-            'Mira in Wellness and Tally in Novera can write drafts and point things out, but '
+            'Mira in Santé and Tally in Investissement can write drafts and point things out, but '
                 'what you do with them is up to you.',
             // [FR self-authored]
-            'Mira dans Mieux-être et Tally dans Novera peuvent rédiger et vous signaler des '
+            'Mira dans Santé et Tally dans Investissement peuvent rédiger et vous signaler des '
                 'choses, mais ce que vous en faites ne dépend que de vous.',
           ),
         ),
@@ -221,8 +221,8 @@ ${notice(l, hrDisclaimer)}
         // Whole cards link, like every other card on the page (the
         // 2026-11-30 audit).
         '''<ul class="cards">
-<li class="card product"><a href="${wellness.path.of(l)}"><h3>${esc(const Msg('Offer Dutiva Wellness', 'Offrir Dutiva Mieux-être').of(l))}</h3><p>${esc(const Msg('Give your people a private space to keep track of how they’re doing. You never see their check-ins, habits or journal entries.', 'Offrez à votre personnel un espace privé pour suivre comment il va. Vous ne voyez jamais ses bilans, ses habitudes ni ses entrées de journal.').of(l))}</p><p class="product-area">${esc(navLabel(wellness).of(l))}</p></a></li>
-<li class="card product"><a href="${careers.path.of(l)}"><h3>${esc(const Msg('Hiring', 'Recrutement').of(l))}</h3><p>${esc(const Msg('Post your roles from the same workspace you use for the rest of your HR. People looking for work find them on Dutiva Careers.', 'Publiez vos postes depuis l’espace que vous utilisez pour le reste de vos RH. Les gens qui cherchent un emploi les trouvent sur Dutiva Carrières.').of(l))}</p><p class="product-area">${esc(careers.name.of(l))}</p></a></li>
+<li class="card product"><a href="${wellness.path.of(l)}"><h3>${esc(const Msg('Offer Dutiva Santé', 'Offrir Dutiva Santé').of(l))}</h3><p>${esc(const Msg('Give your people a private space to keep track of how they’re doing. You never see their check-ins, habits or journal entries.', 'Offrez à votre personnel un espace privé pour suivre comment il va. Vous ne voyez jamais ses bilans, ses habitudes ni ses entrées de journal.').of(l))}</p><p class="product-area">${esc(navLabel(wellness).of(l))}</p></a></li>
+<li class="card product"><a href="${careers.path.of(l)}"><h3>${esc(const Msg('Hiring', 'Recrutement').of(l))}</h3><p>${esc(const Msg('Post your roles from the same workspace you use for the rest of your HR. People looking for work find them on Dutiva Carrières.', 'Publiez vos postes depuis l’espace que vous utilisez pour le reste de vos RH. Les gens qui cherchent un emploi les trouvent sur Dutiva Carrières.').of(l))}</p><p class="product-area">${esc(careers.name.of(l))}</p></a></li>
 </ul>''', // [FR self-authored]
       ),
       _closing(

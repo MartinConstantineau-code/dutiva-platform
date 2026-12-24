@@ -6,17 +6,17 @@ Each product is listed by its English name, then its French one. Each app has it
 
 ## For you
 
-- [Dutiva Wellness (Dutiva Mieux-être)](https://dutiva.ca/wellness): Check in each day, keep up your habits and write in a private journal, with Mira keeping track alongside you.
-- [Dutiva Careers (Dutiva Carrières)](https://dutiva.ca/careers): Open roles from Canadian employers hiring through Dutiva. Build your profile once and apply.
-- [Dutiva Novera (Dutiva Novera)](https://dutiva.ca/novera): Write down why you own each investment, and see in plain words whether that reason still holds.
-- [Dutiva Library (Dutiva Bibliothèque)](https://dutiva.ca/library): A private place for your own documents, books, films, music and photos, encrypted on your device.
+- [Dutiva Santé (Dutiva Santé)](https://dutiva.ca/wellness): Habits, journals, and check-ins. No employer access. No judgment.
+- [Dutiva Carrières (Dutiva Carrières)](https://dutiva.ca/careers): Find roles from Canadian employers. Build your profile once. Apply everywhere.
+- [Dutiva Investissement (Dutiva Investissement)](https://dutiva.ca/novera): Track your investments. Understand your thesis. In plain words, always.
+- [Dutiva Archive (Dutiva Archive)](https://dutiva.ca/library): Documents, books, films, music and photos, encrypted on your device.
 
 ## For organizations
 
-- [Dutiva HR (Dutiva RH)](https://dutiva.ca/hr): Ask an HR question, get grounded guidance, and leave with a document ready for review.
-- [Dutiva Press (Dutiva Presse)](https://dutiva.ca/press): A press desk where you plan campaigns, write releases in English and French, keep your media contacts and track your coverage.
-- [Dutiva Ops (Dutiva Opérations)](https://dutiva.ca/ops): One place for the records your organization runs on: contacts, work, documents, finance and governance.
-- [Dutiva Sentinel (Dutiva Sentinel)](https://dutiva.ca/sentinel): Keep a register of what your organization owns, have it checked on a schedule, and read what the checks find.
+- [Dutiva Personnel (Dutiva Personnel)](https://dutiva.ca/hr): Grounded guidance for the people who make your organization work.
+- [Dutiva Communication (Dutiva Communication)](https://dutiva.ca/press): Plan, publish, and listen. From the first draft to the final headline.
+- [Dutiva Gestion (Dutiva Gestion)](https://dutiva.ca/ops): Contacts, finances, governance. All in one place, so you can move with clarity.
+- [Dutiva Contrôle (Dutiva Contrôle)](https://dutiva.ca/sentinel): Asset registers, security checks, and automated audits. Always up to date.
 
 ## Company
 
@@ -26,9 +26,9 @@ Each product is listed by its English name, then its French one. Each app has it
 - [Company: What’s new](https://dutiva.ca/whats-new)
 - [Company: Security and trust](https://dutiva.ca/security)
 - [Company: Contact](https://dutiva.ca/contact)
-- [Privacy and policies: HR policies](https://dutiva.ca/legal)
-- [Privacy and policies: Novera privacy](https://invest.dutiva.ca/legal/privacy)
-- [Privacy and policies: Wellness privacy](https://wellness.dutiva.ca/privacy)
+- [Privacy and policies: Personnel policies](https://dutiva.ca/legal)
+- [Privacy and policies: Investissement privacy](https://invest.dutiva.ca/legal/privacy)
+- [Privacy and policies: Santé privacy](https://wellness.dutiva.ca/privacy)
 - [Privacy and policies: This site’s privacy](https://dutiva.ca/privacy)
 - [Help with every app](https://dutiva.ca/support)
 

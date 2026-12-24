@@ -1,6 +1,6 @@
 // The four pages HR's React build used to serve on dutiva.ca, rebuilt here
 // in the site's own design (ADR-0027, Amended 2026-11-26): contact, service
-// status, the jurisdiction tool and Dutiva Careers. Like every page here
+// status, the jurisdiction tool and Dutiva Carrières. Like every page here
 // they hold no form, set no cookie and run no script of their own: contact
 // is an address, status is what the team reports, and the tool is two
 // questions answered by following links. Their words are ported from HR's
@@ -119,10 +119,10 @@ final helpHubPage = Page(
     'Aide pour chaque application Dutiva | Dutiva',
   ), // [FR self-authored]
   description: const Msg(
-    'Where to get help with each Dutiva app — HR, Wellness, Novera, Careers, Library, '
-        'Press, Ops and Sentinel — and how to reach a person when you need one.',
-    'Où trouver de l’aide pour chaque application Dutiva — RH, Mieux-être, Novera, '
-        'Carrières, Bibliothèque, Presse, Opérations et Sentinel — et comment joindre une personne.',
+    'Where to get help with each Dutiva app — Personnel, Santé, Investissement, Carrières, '
+        'Archive, Communication, Gestion and Contrôle — and how to reach a person when you need one.',
+    'Où trouver de l’aide pour chaque application Dutiva — Personnel, Santé, Investissement, '
+        'Carrières, Archive, Communication, Gestion et Contrôle — et comment joindre une personne.',
   ), // [FR self-authored]
   body: (l) => [
     hero(
@@ -214,7 +214,7 @@ $rows
 </ul>
 <p class="fine">${esc(asOf.of(l))}</p>
 </div>
-<p class="fine">${esc(const Msg('This page doesn’t check our services itself: we update it by hand when something changes. It covers Dutiva HR; Press, Ops, Sentinel and Library aren’t covered yet.', 'Cette page ne vérifie pas elle-même nos services : nous la mettons à jour à la main lorsque quelque chose change. Elle couvre Dutiva RH; Presse, Opérations, Sentinel et Bibliothèque n’y figurent pas encore.').of(l))}</p>
+<p class="fine">${esc(const Msg('This page doesn’t check our services itself: we update it by hand when something changes. It covers Dutiva Personnel; Communication, Gestion, Contrôle and Archive aren’t covered yet.', 'Cette page ne vérifie pas elle-même nos services : nous la mettons à jour à la main lorsque quelque chose change. Elle couvre Dutiva Personnel; Communication, Gestion, Contrôle et Archive n’y figurent pas encore.').of(l))}</p>
 <div class="actions">${button(const Msg('/contact', '/fr/contact').of(l), const Msg('Contact Dutiva support', 'Joindre le soutien de Dutiva').of(l))}</div>
 </div></section>''', // [FR self-authored] (the note and the date)
     ].join('\n');
@@ -404,7 +404,7 @@ final careersPage = Page(
   side: Side.you,
   serifTitles: true,
   title: const Msg(
-    'Dutiva Careers — job openings from Canadian employers',
+    'Dutiva Carrières — job openings from Canadian employers',
     // [FR self-authored]
     'Dutiva Carrières — offres d’emploi d’employeurs canadiens',
   ),
@@ -474,7 +474,7 @@ final careersPage = Page(
         ),
       ]),
       intro: const Msg(
-        'Dutiva Careers is the public job board for employers hiring through Dutiva — candidates '
+        'Dutiva Carrières is the public job board for employers hiring through Dutiva — candidates '
             'see the same active postings the hiring team publishes.',
         'Dutiva Carrières est le tableau public d’offres d’emploi des employeurs qui recrutent '
             'avec Dutiva — les candidats voient les mêmes offres actives que l’équipe de '

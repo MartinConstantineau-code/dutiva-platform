@@ -47,10 +47,13 @@ const changes = [
   _Change(
     '2026-12-23',
     [],
-    Msg('A new tagline, clearer pricing', 'Une nouvelle accroche, des tarifs plus clairs'),
     Msg(
-      'The home has new words — Clarity for the decisions that matter — and presents the products side by side, with personal uses easy to find. Each product now has its own pricing page, with plan differences and the full comparison.',
-      'L’accueil a de nouveaux mots — La clarté pour les décisions qui comptent — et présente les produits côte à côte, les usages personnels bien en évidence. Chaque produit a maintenant sa propre page de tarifs, avec les différences et la comparaison complète.',
+      'A new tagline, new product names, clearer pricing',
+      'Une nouvelle accroche, de nouveaux noms, des tarifs plus clairs',
+    ),
+    Msg(
+      'The home has new words — Clarity for the decisions that matter — and presents the products side by side, with personal uses easy to find. The products have new names, French first and the same in both languages: Personnel, Santé, Communication, Carrières, Gestion, Investissement, Contrôle and Archive. Each product now has its own pricing page, with plan differences and the full comparison.',
+      'L’accueil a de nouveaux mots — La clarté pour les décisions qui comptent — et présente les produits côte à côte, les usages personnels bien en évidence. Les produits portent de nouveaux noms, français d’abord et identiques dans les deux langues : Personnel, Santé, Communication, Carrières, Gestion, Investissement, Contrôle et Archive. Chaque produit a maintenant sa propre page de tarifs, avec les différences et la comparaison complète.',
     ),
   ),
   // [FR self-authored]
@@ -269,8 +272,8 @@ final changesPage = Page(
         ],
       ),
       '<section class="band"><div class="wrap narrow">\n<ol class="timeline">\n$items\n</ol>\n'
-          '<p class="fine">${esc(const Msg('Dutiva HR keeps its own detailed log:', 'Dutiva RH tient aussi son propre journal détaillé :').of(l))} '
-          '<a href="${const Msg('/changelog', '/fr/journal-des-modifications').of(l)}">${esc(const Msg('HR changelog', 'Journal des modifications RH').of(l))}</a>.</p>\n'
+          '<p class="fine">${esc(const Msg('Dutiva Personnel keeps its own detailed log:', 'Dutiva Personnel tient aussi son propre journal détaillé :').of(l))} '
+          '<a href="${const Msg('/changelog', '/fr/journal-des-modifications').of(l)}">${esc(const Msg('Personnel changelog', 'Journal des modifications de Personnel').of(l))}</a>.</p>\n'
           '</div></section>',
     ].join('\n');
   },

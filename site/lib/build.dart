@@ -68,7 +68,7 @@ List<FooterGroup> get footerGroups => [
 ];
 
 /// A product's name in the footer, without the company's name its column
-/// already carries: "HR", "Wellness", "Bibliothèque".
+/// already carries: "Personnel", "Santé", "Archive".
 Msg footerName(Product p) {
   String short(String n) => n.replaceFirst(RegExp(r'^Dutiva '), '').replaceFirst(' Dutiva', '');
   return Msg(short(p.name.en), short(p.name.fr));
@@ -100,12 +100,12 @@ final _companyGroups = [
   FooterGroup(Msg('Privacy and policies', 'Confidentialité et politiques'), [
     // [FR self-authored]
     NavLink(
-      Msg('HR policies', 'Politiques RH'),
+      Msg('Personnel policies', 'Politiques de Personnel'),
       Msg('/legal', '/fr/juridique'),
       mark: 'marks/dutiva.webp',
     ),
     NavLink(
-      Msg('Novera privacy', 'Confidentialité, Novera'),
+      Msg('Investissement privacy', 'Confidentialité, Investissement'),
       Msg(
         'https://invest.dutiva.ca/legal/privacy',
         'https://invest.dutiva.ca/legal/privacy?lang=fr',
@@ -113,7 +113,7 @@ final _companyGroups = [
       mark: 'marks/invest.webp',
     ),
     NavLink(
-      Msg('Wellness privacy', 'Confidentialité, Mieux-être'),
+      Msg('Santé privacy', 'Confidentialité, Santé'),
       Msg('https://wellness.dutiva.ca/privacy', 'https://wellness.dutiva.ca/fr/confidentialite'),
       mark: 'marks/wellness.webp',
     ),

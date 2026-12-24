@@ -10,14 +10,6 @@ String _icon(String path) =>
     'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">$path</svg>';
 
 const _doc = '<path d="M6 3h9l3 3v15H6zM15 3v4h3M9 12h6M9 16h6"/>';
-const _press = '<path d="m4 10 12-5v14L4 14zM4 10H2v4h2M6 15l2 6h3l-2-5M19 8l3-2M19 16l3 2"/>';
-const _core =
-    '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M10 9v11M13 13h5M13 16h5M6 13h1M6 16h1"/>';
-const _shield = '<path d="m12 3 8 3v6c0 5-3.7 7.7-8 9-4.3-1.3-8-4-8-9V6zM8.5 12l2.4 2.4 4.6-4.6"/>';
-const _heart =
-    '<path d="M12 20S3 14.7 3 8.8C3 5.5 7.2 3 10 6l2 2 2-2c2.8-3 7-.5 7 2.8C21 14.7 12 20 12 20z"/>';
-const _career =
-    '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12h18M10 12v3h4v-3"/>';
 const _store =
     '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/>';
 const _language =
@@ -30,72 +22,19 @@ const _arrow = '<path d="M4 12h15m-6-6 6 6-6 6"/>';
 
 String _t(Lang l, Msg text) => esc(text.of(l));
 
-class _View {
-  const _View(this.product, this.name, this.copy, this.icon);
-  final Product product;
-  final Msg name;
-  final Msg copy;
-  final String icon;
+String _portfolioRow(Lang l, Product p) =>
+    '<li class="portfolio-row"><a href="${esc(p.path.of(l))}">'
+    '<img src="{asset:${p.mark}}" alt="" width="48" height="48">'
+    '<div><h3>${esc(p.name.of(l))}</h3><p class="portfolio-tagline">${esc(p.tagline.of(l))}</p>'
+    '<p>${esc(p.oneLine.of(l))}</p>${productChips(l, p)}</div>'
+    '<span aria-hidden="true" class="portfolio-arrow">→</span></a></li>';
+
+String _portfolioGroup(Lang l, Side side) {
+  final products = listedFor(side).where((p) => side == Side.you || !p.offeredByOrganizations);
+  return '<div class="portfolio-group"><div class="portfolio-heading">'
+      '<h3>${esc(side.label.of(l))}</h3><a href="${side.path.of(l)}">${esc(const Msg('Explore', 'Découvrir').of(l))}</a>'
+      '</div><ul class="portfolio-list">${products.map((p) => _portfolioRow(l, p)).join('\n')}</ul></div>';
 }
-
-const _views = [
-  _View(
-    hr,
-    Msg('HR', 'RH'),
-    Msg(
-      'Draft employment documents with ESA, LNT and CLC citations.',
-      'Rédigez des documents d’emploi avec références à la LNE, LNT et CCT.',
-    ),
-    _doc,
-  ),
-  _View(
-    press,
-    Msg('Press', 'Presse'),
-    Msg(
-      'Plan campaigns, draft releases and track coverage.',
-      'Planifiez vos campagnes, rédigez vos communiqués et suivez les retombées.',
-    ),
-    _press,
-  ),
-  _View(
-    ops,
-    Msg('Ops', 'Opérations'),
-    Msg(
-      'Keep contacts, finances and governance records together.',
-      'Réunissez vos contacts, finances et dossiers de gouvernance.',
-    ),
-    _core,
-  ),
-  _View(
-    sentinel,
-    Msg.same('Sentinel'),
-    Msg(
-      'Register assets, schedule checks and document findings.',
-      'Inventoriez vos actifs, planifiez les contrôles et consignez les résultats.',
-    ),
-    _shield,
-  ),
-  _View(
-    wellness,
-    Msg('Wellness', 'Mieux-être'),
-    Msg(
-      'Private wellbeing journals. No employer access.',
-      'Journaux de mieux-être privés. Aucun accès pour les employeurs.',
-    ),
-    _heart,
-  ),
-  _View(
-    careers,
-    Msg('Careers', 'Carrières'),
-    Msg('Publish roles. Find work. Apply.', 'Publiez des postes. Trouvez un emploi. Postulez.'),
-    _career,
-  ),
-]; // [FR self-authored]
-
-String _viewCard(Lang l, _View v) =>
-    '<li><a class="platform-card" href="${esc(v.product.path.of(l))}">'
-    '<span class="platform-icon">${_icon(v.icon)}</span><span class="platform-arrow">${_icon(_arrow)}</span>'
-    '<h3>${_t(l, v.name)}</h3><p>${_t(l, v.copy)}</p></a></li>';
 
 String _value(Lang l, String icon, Msg heading, Msg body) =>
     '<article class="platform-value">${_icon(icon)}<div><h3>${_t(l, heading)}</h3><p>${_t(l, body)}</p></div></article>';
@@ -111,18 +50,15 @@ const _questions = [
   Card(
     Msg('Can I use Dutiva as an individual?', 'Puis-je utiliser Dutiva à titre personnel ?'),
     Msg(
-      'Yes. Wellness, Novera, Library and Careers are made for you personally — you’ll find them in the Personal section.',
-      'Oui. Mieux-être, Novera, Bibliothèque et Carrières sont conçus pour vous — vous les trouverez dans la section personnelle.',
+      'Yes. Santé, Investissement, Archive and Carrières are made for you personally — you’ll find them in the Personal section.',
+      'Oui. Santé, Investissement, Archive et Carrières sont conçus pour vous — vous les trouverez dans la section personnelle.',
     ),
   ),
   Card(
+    Msg('Can my employer read my Santé journal?', 'Mon employeur peut-il lire mon journal Santé ?'),
     Msg(
-      'Can my employer read my Wellness journal?',
-      'Mon employeur peut-il lire mon journal de mieux-être ?',
-    ),
-    Msg(
-      'No. Even when an organization offers Wellness to its people, it never sees their check-ins, habits or journal entries.',
-      'Non. Même lorsqu’une organisation offre Mieux-être à son personnel, elle ne voit jamais ses bilans, ses habitudes ni ses entrées de journal.',
+      'No. Even when an organization offers Santé to its people, it never sees their check-ins, habits or journal entries.',
+      'Non. Même lorsqu’une organisation offre Santé à son personnel, elle ne voit jamais ses bilans, ses habitudes ni ses entrées de journal.',
     ),
   ),
   Card(
@@ -167,16 +103,18 @@ Page homePage(Map<String, String> assets) => Page(
 <p class="platform-lead">${_t(l, const Msg('When it matters most.', 'Quand ça compte le plus.'))}</p>
 <div class="actions">${button('#products', const Msg('Begin', 'Commencer').of(l), primary: true)}${button(const Msg('/plans', '/fr/forfaits').of(l), const Msg('Plans and pricing', 'Forfaits et tarifs').of(l))}</div>
 </div></section>''',
-    '''<section class="platform-views" id="products"><div class="wrap">
-<h2>${_t(l, const Msg('What Dutiva makes', 'Ce que Dutiva conçoit'))}</h2>
-<ul class="platform-grid">${_views.map((v) => _viewCard(l, v)).join('\n')}</ul>
-<div class="platform-store">${_icon(_store)}<div><strong>${_t(l, const Msg('One sign-in. One store. Our goal.', 'Une connexion. Un registre. Notre objectif.'))}</strong><p>${_t(l, const Msg('Access remains scoped by product. Private records remain private.', 'Les accès restent propres à chaque produit. Les dossiers privés restent privés.'))}</p></div></div>
-${stageLine(_views.map((v) => v.product)) == null ? '' : '<p class="platform-stage fine">${_t(l, stageLine(_views.map((v) => v.product))!)}</p>'}
+    '''<section class="band portfolio-band" id="products"><div class="wrap">
+<div class="portfolio-intro"><div><p class="eyebrow">${_t(l, const Msg('The Dutiva suite', 'La suite Dutiva'))}</p>
+<h2>${_t(l, const Msg('Different needs. One standard.', 'Des besoins différents. Une même exigence.'))}</h2></div>
+<p>${_t(l, const Msg('Purpose-built products. Distinct identities. Designed in Canada.', 'Des produits spécialisés. Des identités distinctes. Conçus au Canada.'))}</p></div>
+<div class="portfolio-grid">${_portfolioGroup(l, Side.organizations)}${_portfolioGroup(l, Side.you)}</div>
+<div class="platform-store">${_icon(_store)}<div><strong>${_t(l, const Msg('One sign-in. One store.', 'Une connexion. Un registre.'))}</strong><p>${_t(l, const Msg('Access remains scoped by product. Private records stay private.', 'Les accès restent propres à chaque produit. Les dossiers privés restent privés.'))}</p></div></div>
+${stageLine([...products, careers, library]) == null ? '' : '<p class="platform-stage fine">${_t(l, stageLine([...products, careers, library])!)}</p>'}
 </div></section>''',
     '''<section class="platform-durable"><div class="wrap">
 <h2>${_t(l, const Msg('Proof, not promises', 'Des preuves, pas des promesses'))}</h2>
 <div class="platform-values">
-${_value(l, _doc, const Msg('Citations you can verify', 'Des références vérifiables'), const Msg('HR guidance cites applicable Canadian employment laws.', 'Les orientations RH citent les lois canadiennes applicables en emploi.'))}
+${_value(l, _doc, const Msg('Citations you can verify', 'Des références vérifiables'), const Msg('Dutiva Personnel cites applicable Canadian employment laws in its guidance.', 'Dutiva Personnel cite les lois canadiennes applicables en emploi dans ses orientations.'))}
 ${_value(l, _language, const Msg('English and Québec French', 'Anglais et français québécois'), const Msg('Two languages, considered from the start.', 'Deux langues, pensées dès le départ.'))}
 ${_value(l, _device, const Msg('Your records, on your device', 'Vos dossiers, sur votre appareil'), const Msg('Local records are encrypted. Sync options vary by product.', 'Les dossiers locaux sont chiffrés. Les options de synchronisation varient selon le produit.'))}
 </div></div></section>''',

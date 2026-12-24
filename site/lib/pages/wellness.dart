@@ -1,4 +1,4 @@
-// Dutiva Wellness (Dutiva Mieux-être). Claims follow the Wellness repo's
+// Dutiva Santé. Claims follow the Wellness repo's
 // docs/CANONICAL_FACTS.md, with access as ADR-0011 decided it (open sign-up,
 // the cloud AI by invitation); ported strings come from its
 // src/i18n/messages/landing.ts. Never name a condition or imply a clinical
@@ -17,9 +17,9 @@ const _privacy = Msg(
 
 /// The standing disclaimer, never retyped.
 const wellnessDisclaimer = Msg(
-  'Dutiva Wellness is a self-tracking and reflection tool. It does not provide medical or '
+  'Dutiva Santé is a self-tracking and reflection tool. It does not provide medical or '
       'mental-health advice, diagnosis or treatment — and it is not a crisis service.',
-  'Dutiva Mieux-être est un outil d’autosuivi et de réflexion. Il n’offre ni conseil '
+  'Dutiva Santé est un outil d’autosuivi et de réflexion. Il n’offre ni conseil '
       'médical ou en santé mentale, ni diagnostic, ni traitement — et ce n’est pas un service '
       'de crise.',
 );
@@ -38,9 +38,9 @@ final wellnessPage = Page(
   side: Side.you,
   serifTitles: true,
   title: const Msg(
-    'Dutiva Wellness — a private check-in, habit and journal app',
+    'Dutiva Santé — a private check-in, habit and journal app',
     // [FR self-authored]
-    'Dutiva Mieux-être — une application privée de bilans, d’habitudes et de journal',
+    'Dutiva Santé — une application privée de bilans, d’habitudes et de journal',
   ),
   description: const Msg(
     'Daily check-ins, a habit tracker, a private journal and gentle trends, with Mira, a '
@@ -65,10 +65,10 @@ final wellnessPage = Page(
       title: const Msg('A little space for yourself', 'Un peu d’espace pour soi'),
       lead: const [
         Msg(
-          'Dutiva Wellness is a non-clinical self-tracking space: daily check-ins, habits, a '
+          'Dutiva Santé is a non-clinical self-tracking space: daily check-ins, habits, a '
               'journal, and gentle trends — with Mira, a companion who keeps track alongside '
               'you. Built for busy minds and nonlinear days.',
-          'Dutiva Mieux-être est un espace d’autosuivi non clinique : bilans quotidiens, '
+          'Dutiva Santé est un espace d’autosuivi non clinique : bilans quotidiens, '
               'habitudes, journal et tendances en douceur — avec Mira, un compagnon qui fait le '
               'suivi avec vous. Pensé pour les esprits occupés et les journées qui débordent.',
         ),
@@ -147,10 +147,10 @@ final wellnessPage = Page(
         'The cloud AI is invite-only for now.',
         'L’IA infonuagique est sur invitation pour l’instant.', // [FR self-authored]
       ), Msg(
-        'If an organization offers you Dutiva Wellness, it never sees your check-ins, habits '
+        'If an organization offers you Dutiva Santé, it never sees your check-ins, habits '
             'or journal entries.',
         // [FR self-authored]
-        'Si une organisation vous offre Dutiva Mieux-être, elle ne voit jamais vos bilans, '
+        'Si une organisation vous offre Dutiva Santé, elle ne voit jamais vos bilans, '
             'vos habitudes ni vos entrées de journal.',
       )])}<div class="actions">${button(_app.of(l), const Msg('Sign up', 'S’inscrire').of(l), primary: true)}</div>'
       '${notice(l, wellnessDisclaimer)}'

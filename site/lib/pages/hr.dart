@@ -17,11 +17,11 @@ final hrApp = hr.app!;
 /// HR's legal hub, carried onto this site (hr_pages.dart, ADR-0027).
 const hrLegal = Msg('/legal', '/fr/juridique');
 
-/// The Careers band: HR's own words for its job board (src/seo/routes.ts,
-/// `careers`), pointing at the Careers app (ADR-0026).
+/// The Carrières band: Personnel's own words for its job board (src/seo/routes.ts,
+/// `careers`), pointing at the Carrières app (ADR-0026).
 String careersBand(Lang l) => section(
   l,
-  const Msg('Dutiva Careers', 'Dutiva Carrières'),
+  const Msg.same('Dutiva Carrières'),
   '<p>${esc(const Msg('Browse open roles from Canadian employers hiring through Dutiva. Create a candidate profile and apply with optional AI-assisted resume and interview tools.', 'Parcourez les postes ouverts d’employeurs canadiens qui recrutent avec Dutiva. Créez un profil et postulez avec des outils IA optionnels pour le CV et l’entretien.').of(l))}</p>'
   '<div class="actions">${button(careersApp, const Msg('Browse open roles', 'Parcourir les postes ouverts').of(l))}</div>', // [FR self-authored]
   intro: const Msg(

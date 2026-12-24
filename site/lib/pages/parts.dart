@@ -10,7 +10,7 @@ String _mark(Product p, {int size = 48}) =>
     '<img${p.id == 'hr' ? ' class="tile"' : ''} src="{asset:${p.mark}}" alt="" '
     'width="$size" height="$size">';
 
-/// One app's card, linking to its page (or, for Careers, its app).
+/// One app's card, linking to its page (or, for Carrières, its app).
 String appCard(Lang l, Product p) {
   final external = p.path.of(l).startsWith('http');
   final note = p.previewNote == null

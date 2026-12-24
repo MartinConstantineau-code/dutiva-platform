@@ -1,4 +1,4 @@
-// Dutiva Novera. Claims follow the Invest repo's docs/FACTS.md; ported
+// Dutiva Investissement. Claims follow the Invest repo's docs/FACTS.md; ported
 // strings come from its src/surfaces/landing/messages.ts, src/i18n/common.ts
 // and src/app/Legal.tsx, and the platform's ported catalogue
 // (dutiva_l10n/invest.dart). Vocabulary: "portfolio", never "book".
@@ -25,17 +25,17 @@ final investPage = Page(
   path: invest.path,
   side: Side.you,
   title: const Msg(
-    'Dutiva Novera — an investment journal: know why you own it',
+    'Dutiva Investissement — an investment journal: know why you own it',
     // [FR self-authored]
-    'Dutiva Novera — un journal pour savoir pourquoi vous détenez vos placements',
+    'Dutiva Investissement — un journal pour savoir pourquoi vous détenez vos placements',
   ),
   description: const Msg(
-    'An investment journal: write down why you own each investment, and Dutiva Novera '
+    'An investment journal: write down why you own each investment, and Dutiva Investissement '
         'shows in plain words whether that reason still holds. Invite-only. Not investment '
         'advice.',
     // [FR self-authored]
     'Un journal de placements : notez pourquoi vous détenez chaque placement, et Dutiva '
-        'Novera montre en mots simples si cette raison tient toujours. Sur invitation. Ce '
+        'Investissement montre en mots simples si cette raison tient toujours. Sur invitation. Ce '
         'n’est pas un conseil en placement.',
   ),
   body: (l) => [
@@ -49,9 +49,9 @@ final investPage = Page(
       title: const Msg('Know why you own it', 'Sachez pourquoi vous le détenez'),
       lead: const [
         Msg(
-          'Write down why you own each investment. Dutiva Novera checks in with you and shows, '
+          'Write down why you own each investment. Dutiva Investissement checks in with you and shows, '
               'in plain words, whether that reason still holds.',
-          'Notez pourquoi vous détenez chaque placement. Dutiva Novera fait le point avec vous '
+          'Notez pourquoi vous détenez chaque placement. Dutiva Investissement fait le point avec vous '
               'et montre, en mots simples, si cette raison tient toujours.',
         ),
       ],
@@ -126,8 +126,8 @@ final investPage = Page(
     section(
       l,
       const Msg('Getting in', 'Pour y accéder'), // [FR self-authored]
-      '${lines(l, const [Msg('Dutiva Novera is invite-only. The app and invitation service still use the Invest name. For access, account issues or questions, write to '
-          'support@dutiva.ca.', 'Dutiva Novera est sur invitation seulement. L’application et les invitations utilisent encore le nom Invest. Pour l’accès, les problèmes de compte '
+      '${lines(l, const [Msg('Dutiva Investissement is invite-only. The app and invitation service still use the Invest name. For access, account issues or questions, write to '
+          'support@dutiva.ca.', 'Dutiva Investissement est sur invitation seulement. L’application et les invitations utilisent encore le nom Invest. Pour l’accès, les problèmes de compte '
           'ou les questions, écrivez à support@dutiva.ca.'), Msg('We let people in a few at a time, and a person reads each request. Asking doesn’t '
           'guarantee a spot.', 'Nous accueillons les gens quelques-uns à la fois, et une personne lit chaque '
           'demande. Demander ne garantit pas une place.')])}<div class="actions">${button('$_site/', const Msg('Ask for an invite', 'Demander une invitation').of(l), primary: true)}</div>'
