@@ -137,7 +137,9 @@ grant execute on function ops_private.ops_helm_message_provenance_guard()
 -- Clearing a thread is the member's destructive operation over every row they
 -- own in it, including rows row security currently redacts. PostgreSQL applies
 -- read visibility before a direct member DELETE, so the edge uses this narrow
--- server-verified RPC rather than the member's table delete grant.
+-- server-verified RPC rather than the member's table delete grant. The RPC
+-- keeps the thread-visibility boundary: a thread row security hides is unknown
+-- here too, while a visible thread clears even its redacted message rows.
 create or replace function public.ops_helm_clear_thread(p_org uuid, p_thread uuid)
 returns jsonb
 language plpgsql
@@ -157,6 +159,7 @@ begin
      where organization_id = p_org
        and id = p_thread
        and member_id = v_member
+       and ops_private.ops_helm_source_visible(p_org, source_modules)
   ) then
     return jsonb_build_object('error', 'unknown_thread');
   end if;

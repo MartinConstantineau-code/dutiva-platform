@@ -24,10 +24,10 @@ Migration `0019_helm_transcript_module_provenance.sql`:
 - adds nullable `source_modules` to `helm_threads` and `helm_messages`, constrained to the five Ops modules;
 - adds `ops_private.ops_helm_source_visible`, which fails closed for unknown modules, null array elements and unreachable modules;
 - replaces the member read policies so server rows are visible only while their provenance remains reachable;
-- keeps the delete policies member-scoped and adds server-verified `ops_helm_clear_thread`, because PostgreSQL applies read visibility before a direct member `DELETE`;
+- keeps the delete policies member-scoped and adds server-verified `ops_helm_clear_thread`, because PostgreSQL applies read visibility before a direct member `DELETE`; the operation treats a hidden thread as unknown before deleting any rows;
 - guards authenticated inserts/updates against forged or rewritten provenance.
 
-`ops-ai`'s chat path now copies `loadContext`'s exact reachable module set into the server-created thread and into both persisted messages of the turn. Continuing a thread writes provenance on the new messages for that turn; thread provenance remains the thread's original conservative creation evidence, while message rows carry the turn-by-turn confidentiality boundary. Reads that use the member's database session (`chat_history`, regeneration context and recent-turn crisis checks) are filtered by row security without trusting a client-supplied scope. `chat_clear` instead uses the server-verified `ops_helm_clear_thread` operation after ownership validation, because PostgreSQL's direct member `DELETE` sees only currently visible rows; clearing a thread removes its redacted rows too rather than letting them return if access widens.
+`ops-ai`'s chat path now copies `loadContext`'s exact reachable module set into the server-created thread and into both persisted messages of the turn. Continuing a thread writes provenance on the new messages for that turn; thread provenance remains the thread's original conservative creation evidence, while message rows carry the turn-by-turn confidentiality boundary. Reads that use the member's database session (`chat_history`, regeneration context and recent-turn crisis checks) are filtered by row security without trusting a client-supplied scope. `chat_clear` instead uses the server-verified `ops_helm_clear_thread` operation after ownership validation, because PostgreSQL's direct member `DELETE` sees only currently visible rows. The operation itself applies the same thread-visibility test before deleting, so a direct RPC cannot erase a hidden conversation, while clearing a visible thread removes its redacted rows too rather than letting them return if access widens.
 
 The thread list, chat response and history response now return that server-written provenance. The core copies it into the encrypted `helm_thread` cache when a turn is kept, a thread list is refreshed or history is read again, and preserves it across feedback/undo edits instead of round-tripping messages through the typed app model. Membership replacement mirrors the row-security boundary inside that cached copy: a thread the server would hide leaves whole, while a visible thread keeps only the messages whose provenance remains reachable.
 
@@ -54,7 +54,7 @@ The SQL regression proves that:
 - a consultant narrowed to Relationships cannot read a full-scope or unknown-provenance thread, nor messages with full/unknown provenance, while clean and Relationships-only turns remain visible;
 - widening the grant makes those rows visible again;
 - narrowing it again redacts the same rows again;
-- clearing the visible thread removes redacted rows as well, while another member cannot clear it.
+- clearing the visible thread removes redacted rows as well, while a hidden thread is unknown to the operation and another member cannot clear it.
 
 From `backends/ops/supabase/functions`:
 

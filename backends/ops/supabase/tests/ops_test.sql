@@ -1342,6 +1342,8 @@ insert into public.helm_messages (organization_id, member_id, thread_id, role, c
   (:'maple', :'cora_member', :'cora_helm_thread', 'assistant', 'full-scope answer', '{relationships,work,records,finance,governance}'::text[]);
 insert into public.helm_messages (organization_id, member_id, thread_id, role, content)
   values (:'maple', :'cora_member', :'cora_helm_thread', 'assistant', 'legacy unknown answer');
+insert into public.helm_messages (organization_id, member_id, thread_id, role, content, source_modules)
+  values (:'maple', :'cora_member', :'cora_full_thread', 'assistant', 'hidden full-scope answer', '{relationships,work,records,finance,governance}'::text[]);
 select pg_temp.eq(pg_temp.refused(format(
   'insert into public.helm_messages (organization_id, member_id, thread_id, role, content, source_modules) values (%L, %L, %L, ''assistant'', ''bad'', ''{payroll}''::text[])',
   :'maple', :'cora_member', :'cora_helm_thread'), '23514'), 'refused', 'an unknown provenance module is refused');
@@ -1368,6 +1370,15 @@ select pg_temp.as_user(:'cora');
 select pg_temp.eq((select count(*) from public.helm_threads), 1::bigint, 'narrowing redacts it again');
 select pg_temp.eq((select count(*) from public.helm_messages where thread_id = :'cora_helm_thread'), 2::bigint,
   'and the derived evidence again');
+select pg_temp.eq(public.ops_helm_clear_thread(:'maple', :'cora_full_thread') ->> 'error', 'unknown_thread'::text,
+  'the clear operation refuses a thread row security hides');
+reset role;
+set role service_role;
+select pg_temp.eq((select count(*) from public.helm_messages where thread_id = :'cora_full_thread'), 1::bigint,
+  'and leaves its rows intact');
+reset role;
+set role authenticated;
+select pg_temp.as_user(:'cora');
 select pg_temp.eq(public.ops_helm_clear_thread(:'maple', :'cora_helm_thread'), '{}'::jsonb,
   'clearing a visible thread succeeds through the server-verified operation');
 reset role;
