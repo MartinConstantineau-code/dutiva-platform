@@ -143,8 +143,15 @@ export async function chatThreadDelete(m: Member, body: Body): Promise<Response>
 export async function chatClear(m: Member, body: Body): Promise<Response> {
   const t = await threadOf(m, body.thread_id, true)
   if (t instanceof Response) return t
-  const { error } = await messages(m).delete().eq('thread_id', t!.id).eq('member_id', m.memberId)
-  return error ? fail('write_failed', 500) : json({ cleared: true })
+  const { data, error } = await m.db.rpc('ops_helm_clear_thread', {
+    p_org: m.orgId,
+    p_thread: t!.id,
+  })
+  if (error) return fail('write_failed', 500)
+  const code = (data as Row | null)?.error
+  if (code === 'unknown_thread') return fail('unknown_thread', 404)
+  if (code) return fail(String(code), 403)
+  return json({ cleared: true })
 }
 
 export async function chatHistory(m: Member, body: Body): Promise<Response> {

@@ -777,6 +777,50 @@ describe('ops-ai: threads, history, feedback', () => {
       deleted: true,
     })
   })
+  it('clearing a thread delegates the whole owned transcript to the server operation', async () => {
+    const h = opsHarness()
+    const [thread] = h.db.seed('helm_threads', {
+      organization_id: ORG,
+      member_id: h.people.member.memberId,
+      title: 'Scope notes',
+    })
+    h.db.seed(
+      'helm_messages',
+      {
+        organization_id: ORG,
+        member_id: h.people.member.memberId,
+        thread_id: thread.id,
+        role: 'user',
+        content: 'visible question',
+      },
+      {
+        organization_id: ORG,
+        member_id: h.people.member.memberId,
+        thread_id: thread.id,
+        role: 'assistant',
+        content: 'redacted answer',
+      },
+    )
+    h.db.rpcs['ops_helm_clear_thread'] = (args) => {
+      const rows = h.db.rows('helm_messages')
+      for (const row of rows.filter((m) => m.thread_id === args.p_thread)) {
+        rows.splice(rows.indexOf(row), 1)
+      }
+      return {}
+    }
+
+    const r = await call(h, { kind: 'chat_clear', thread_id: thread.id })
+
+    expect(r.body).toEqual({ cleared: true })
+    expect(h.db.rpcCalls.find((c) => c.fn === 'ops_helm_clear_thread')).toMatchObject({
+      args: { p_org: ORG, p_thread: thread.id },
+      as: 'jwt-member',
+    })
+    expect(h.db.rows('helm_messages')).toHaveLength(0)
+    expect(
+      h.db.writes.filter((w) => w.table === 'helm_messages' && w.op === 'delete'),
+    ).toHaveLength(0)
+  })
   it('writes the reachable module set as conservative transcript provenance', async () => {
     const h = opsHarness()
     h.model.reply(

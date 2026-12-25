@@ -1368,7 +1368,17 @@ select pg_temp.as_user(:'cora');
 select pg_temp.eq((select count(*) from public.helm_threads), 1::bigint, 'narrowing redacts it again');
 select pg_temp.eq((select count(*) from public.helm_messages where thread_id = :'cora_helm_thread'), 2::bigint,
   'and the derived evidence again');
+select pg_temp.eq(public.ops_helm_clear_thread(:'maple', :'cora_helm_thread'), '{}'::jsonb,
+  'clearing a visible thread succeeds through the server-verified operation');
+reset role;
+set role service_role;
+select pg_temp.eq((select count(*) from public.helm_messages where thread_id = :'cora_helm_thread'), 0::bigint,
+  'and removes redacted turns too, so they cannot return when access widens');
+reset role;
+set role authenticated;
 select pg_temp.as_user(:'mo');
+select pg_temp.eq(public.ops_helm_clear_thread(:'maple', :'cora_helm_thread') ->> 'error', 'unknown_thread'::text,
+  'another member cannot clear the thread');
 
 -- ── Reach, enumerated ───────────────────────────────────────────────────────
 
@@ -1431,7 +1441,7 @@ select pg_temp.eq((select string_agg(p.oid::regprocedure::text, ', ' order by p.
   ('agent_ceiling_valid(jsonb), can_delete_module(uuid,text), can_reach_module(uuid,text), can_write_module(uuid,text), '
    'is_ops_admin(uuid), is_ops_member(uuid), ops_cancel_close(uuid), ops_claim_invitations(), '
    'ops_close_org(uuid,text), ops_create_org(text), '
-   'ops_helm_draft_comms(uuid,text,text,text,text,text,uuid), ops_helm_draft_document(uuid,text,text,text,text,uuid), '
+   'ops_helm_clear_thread(uuid,uuid), ops_helm_draft_comms(uuid,text,text,text,text,text,uuid), ops_helm_draft_document(uuid,text,text,text,text,uuid), '
    'ops_helm_draft_plan(uuid,text,jsonb,uuid), '
    'ops_invite(uuid,text,text,text[],timestamp with time zone), ops_is_day(jsonb), '
    'ops_leave_org(uuid), ops_member_id(uuid), ops_memberships(), ops_move_plan_step(uuid,integer), '

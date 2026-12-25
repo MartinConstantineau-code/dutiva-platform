@@ -134,6 +134,46 @@ revoke all on function ops_private.ops_helm_message_provenance_guard()
 grant execute on function ops_private.ops_helm_message_provenance_guard()
   to authenticated, service_role;
 
+-- Clearing a thread is the member's destructive operation over every row they
+-- own in it, including rows row security currently redacts. PostgreSQL applies
+-- read visibility before a direct member DELETE, so the edge uses this narrow
+-- server-verified RPC rather than the member's table delete grant.
+create or replace function public.ops_helm_clear_thread(p_org uuid, p_thread uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_member uuid;
+begin
+  v_member := public.ops_member_id(p_org);
+  if v_member is null then
+    return jsonb_build_object('error', 'not_allowed');
+  end if;
+  if not exists (
+    select 1
+      from public.helm_threads
+     where organization_id = p_org
+       and id = p_thread
+       and member_id = v_member
+  ) then
+    return jsonb_build_object('error', 'unknown_thread');
+  end if;
+
+  delete from public.helm_messages
+   where organization_id = p_org
+     and thread_id = p_thread
+     and member_id = v_member;
+  return '{}'::jsonb;
+end;
+$$;
+
+revoke all on function public.ops_helm_clear_thread(uuid, uuid)
+  from public, anon, authenticated, service_role;
+grant execute on function public.ops_helm_clear_thread(uuid, uuid)
+  to authenticated, service_role;
+
 drop policy if exists "A member keeps their threads" on public.helm_threads;
 create policy "A member reads their threads" on public.helm_threads
   for select to authenticated using (
@@ -155,5 +195,6 @@ create policy "A member reads their messages" on public.helm_messages
     member_id = public.ops_member_id(organization_id)
     and ops_private.ops_helm_source_visible(organization_id, source_modules));
 
--- Deletion stays member-scoped rather than provenance-scoped: clearing or
--- deleting a visible thread must not leave rows the member can no longer read.
+-- Message deletion stays member-scoped, but PostgreSQL still applies read
+-- visibility before a direct DELETE. Clearing therefore goes through the
+-- server-verified operation above, so redacted rows cannot survive and return.
