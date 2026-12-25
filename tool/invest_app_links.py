@@ -87,7 +87,7 @@ def read_json(path: str):
     try:
         with open(path, encoding="utf-8") as f:
             return json.loads(f.read()), "ok"
-    except (OSError, json.JSONDecodeError):
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         return None, "bad"
 
 

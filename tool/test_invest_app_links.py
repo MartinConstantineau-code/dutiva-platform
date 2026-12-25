@@ -82,15 +82,18 @@ def write_site(base: Path, asset_text: str | None, aasa_text: str | None) -> Non
     well_known = base / ".well-known"
     well_known.mkdir(parents=True)
     if asset_text is not None:
-        (well_known / "assetlinks.json").write_text(asset_text)
+        target = well_known / "assetlinks.json"
+        target.write_bytes(asset_text) if isinstance(asset_text, bytes) else target.write_text(asset_text)
     if aasa_text is not None:
-        (well_known / "apple-app-site-association").write_text(aasa_text)
+        target = well_known / "apple-app-site-association"
+        target.write_bytes(aasa_text) if isinstance(aasa_text, bytes) else target.write_text(aasa_text)
 
 
-def run_deploy_validator(base: Path) -> subprocess.CompletedProcess[str]:
+def run_deploy_validator(base: Path, production=True) -> subprocess.CompletedProcess[str]:
     script = (
-        f"root={shlex.quote(str(ROOT))}\n"
-        + "prod=1\n"
+        "set -euo pipefail\n"
+        + f"root={shlex.quote(str(ROOT))}\n"
+        + ("prod=1\n" if production else "prod=\n")
         + deploy_function()
         + f"\nvalidate_invest_app_links {shlex.quote(str(base))}\n"
     )
@@ -111,11 +114,11 @@ def load_live_smoke():
 
 
 class DeployValidatorTest(unittest.TestCase):
-    def validate(self, asset_text: str | None, aasa_text: str | None):
+    def validate(self, asset_text, aasa_text, production=True):
         with tempfile.TemporaryDirectory() as td:
             base = Path(td)
             write_site(base, asset_text, aasa_text)
-            return run_deploy_validator(base)
+            return run_deploy_validator(base, production)
 
     def assert_rejected(self, asset_text: str | None, aasa_text: str | None, needle: str):
         result = self.validate(asset_text, aasa_text)
@@ -171,6 +174,14 @@ class DeployValidatorTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0, result.stderr)
         self.assertIn("assetlinks.json is not valid JSON", result.stderr)
         self.assertNotIn("deferred", result.stderr)
+
+    def test_utf16_placeholder_file_warns_in_preview_instead_of_aborting(self):
+        utf16 = assetlinks(ANDROID_PLACEHOLDER).encode("utf-16")
+        result = self.validate(utf16, aasa(APPLE_PLACEHOLDER), production=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("assetlinks.json is not valid JSON", result.stderr)
+        self.assertIn("warning", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
 
 
 class LiveSmokeTest(unittest.TestCase):
