@@ -3306,6 +3306,7 @@ impl OpsCoreRef<'_> {
         let mut plans_ordered: Vec<String> = Vec::new();
         for (kind, _, _, body, _) in &queued {
             if *kind == Kind::PlanStep
+                && kind_writes(&m, Kind::PlanStep)
                 && !is_deleted(body)
                 && let Some(plan) = body["plan_id"].as_str()
                 && !plans_ordered.iter().any(|p| p == plan)
@@ -5648,7 +5649,7 @@ mod tests {
     use super::*;
     use crate::ops_finance::{OpsEntity, OpsMovement};
     use crate::ops_relationships::{OpsCompany, OpsOpportunity};
-    use crate::ops_work::OpsTask;
+    use crate::ops_work::{OpsPlan, OpsPlanStep, OpsTask};
 
     fn m(role: &str, modules: &[&str], expires: Option<&str>) -> OpsMembership {
         OpsMembership {
@@ -6547,6 +6548,74 @@ mod tests {
             .find(|company| company.id == target)
             .unwrap();
         assert!(!finished.sync.pending);
+    }
+
+    #[test]
+    fn write_permission_reduction_holds_plan_ordering_until_write_power_returns() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let plan = core
+            .ops()
+            .ops_save_plan(&OpsPlan {
+                title: "Open the office".into(),
+                status: "draft".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        let first = core
+            .ops()
+            .ops_save_plan_step(&OpsPlanStep {
+                plan_id: plan.clone(),
+                title: "Sign the lease".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        let second = core
+            .ops()
+            .ops_save_plan_step(&OpsPlanStep {
+                plan_id: plan.clone(),
+                title: "Buy the keys".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        core.ops().ops_move_plan_step(&second, 1).unwrap();
+        assert_eq!(core.ops().ops_plan_steps(&plan).unwrap()[0].id, second);
+
+        become_(&core, &fake, &org, "viewer", &[], None);
+        fake.0.lock().unwrap().log.clear();
+        core.sync().unwrap();
+        assert!(
+            !fake
+                .0
+                .lock()
+                .unwrap()
+                .log
+                .iter()
+                .any(|line| line == "rpc ops_move_plan_step"),
+            "a reduced member must not present the queued order as fresh write authority"
+        );
+        assert!(
+            core.ops()
+                .ops_plan_steps(&plan)
+                .unwrap()
+                .iter()
+                .any(|step| step.id == first && step.sync.pending),
+            "the reorder remains locally pending while writes are reduced"
+        );
+
+        become_(&core, &fake, &org, "owner", &[], None);
+        fake.0.lock().unwrap().log.clear();
+        core.sync().unwrap();
+        assert!(
+            fake.0
+                .lock()
+                .unwrap()
+                .log
+                .iter()
+                .any(|line| line == "rpc ops_move_plan_step"),
+            "restored write power lets the same queued order finish"
+        );
     }
 
     #[test]
