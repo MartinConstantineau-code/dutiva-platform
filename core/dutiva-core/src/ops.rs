@@ -111,6 +111,9 @@ const CASCADE_DELETED: &str = "_cascade_deleted";
 /// Whether the parent's delete is admitted and the next server read decides
 /// this child's fate. Device-local cascade state, never wire data.
 const CASCADE_ADMITTED: &str = "_cascade_delete_admitted";
+/// Whether a quiet task is only the device's preview of a plan activation.
+/// Device-local provenance, never wire data.
+pub(crate) const ACTIVATION_PREVIEW: &str = "_activation_preview";
 
 fn compare_write_kind(kind: Kind) -> bool {
     matches!(kind.access(), Access::Write | Access::Own)
@@ -1253,21 +1256,31 @@ fn ops_apply_cascade_admitted_tx(
     Ok(())
 }
 
-/// Whether a quiet activation-preview task still has its activation pending
-/// or refused. Server-derived tasks carry `on_server`; these previews never
-/// do, but replacement reads must not drop them while the plan's own act is
-/// still unresolved.
+/// Whether a marked activation-preview task still has its activation pending
+/// or refused. Server-derived task rows are not marked: they must refresh,
+/// complete and disappear exactly as the server reads them. A preview also
+/// leaves once the server row for its step exists, even when the local
+/// activation remains refused.
 fn ops_activation_preview_kept_tx(
     tx: &rusqlite::Transaction<'_>,
     org: &str,
     task: &Value,
+    server_rows: &[Value],
 ) -> Result<bool> {
-    if task.get("source_type").and_then(Value::as_str) != Some("plan_step") {
+    if task.get(ACTIVATION_PREVIEW).and_then(Value::as_bool) != Some(true)
+        || task.get("source_type").and_then(Value::as_str) != Some("plan_step")
+    {
         return Ok(false);
     }
     let Some(step_id) = task.get("source_id").and_then(Value::as_str) else {
         return Ok(false);
     };
+    if server_rows.iter().any(|row| {
+        row.get("source_type").and_then(Value::as_str) == Some("plan_step")
+            && row.get("source_id").and_then(Value::as_str) == Some(step_id)
+    }) {
+        return Ok(false);
+    }
     let step = tx
         .query_row(
             "SELECT body FROM ops_records
@@ -2003,7 +2016,7 @@ impl Store {
             if cascade_deleted(&body) && still_on_server {
                 continue;
             }
-            if kind == Kind::Task && ops_activation_preview_kept_tx(&tx, org, &body)? {
+            if kind == Kind::Task && ops_activation_preview_kept_tx(&tx, org, &body, rows)? {
                 continue;
             }
             tx.execute(
@@ -6823,6 +6836,109 @@ mod tests {
                 .get("crm_companies")
                 .is_some_and(|rows| rows.contains_key(&company)),
             "the same deletion finishes after power returns"
+        );
+    }
+
+    #[test]
+    fn server_tasks_refresh_even_while_another_plan_edit_is_refused() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let plan = Uuid::new_v4().to_string();
+        let step = Uuid::new_v4().to_string();
+        let cached = Uuid::new_v4().to_string();
+        core.db()
+            .ops_put_quiet(
+                Kind::Plan,
+                &org,
+                &plan,
+                &json!({"id": plan, "title": "Opening", "status": "active"}),
+            )
+            .unwrap();
+        core.db()
+            .ops_refused(Kind::Plan, &plan, "sync_conflict")
+            .unwrap();
+        core.db()
+            .ops_put_quiet(
+                Kind::Task,
+                &org,
+                &cached,
+                &json!({"id": cached, "organization_id": org, "title": "Server copy",
+                        "status": "open", "source_type": "plan_step", "source_id": step}),
+            )
+            .unwrap();
+
+        core.db().ops_apply(Kind::Task, &org, &[]).unwrap();
+
+        assert!(
+            core.db()
+                .ops_record(Kind::Task, &org, &cached)
+                .unwrap()
+                .is_none(),
+            "an unmarked cached server task must not be kept as a preview"
+        );
+    }
+
+    #[test]
+    fn an_activation_preview_leaves_when_the_server_task_for_its_step_arrives() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let plan = Uuid::new_v4().to_string();
+        let step = Uuid::new_v4().to_string();
+        let preview = Uuid::new_v4().to_string();
+        let server = Uuid::new_v4().to_string();
+        core.db()
+            .ops_put_quiet(
+                Kind::Plan,
+                &org,
+                &plan,
+                &json!({"id": plan, "title": "Opening", "status": "active"}),
+            )
+            .unwrap();
+        core.db()
+            .ops_refused(Kind::Plan, &plan, "sync_conflict")
+            .unwrap();
+        core.db()
+            .ops_put_quiet(
+                Kind::PlanStep,
+                &org,
+                &step,
+                &json!({"id": step, "plan_id": plan, "title": "Open"}),
+            )
+            .unwrap();
+        core.db()
+            .ops_put_quiet(
+                Kind::Task,
+                &org,
+                &preview,
+                &json!({"id": preview, "organization_id": org, "title": "Preview",
+                        "status": "open", "source_type": "plan_step", "source_id": step,
+                        ACTIVATION_PREVIEW: true}),
+            )
+            .unwrap();
+
+        core.db()
+            .ops_apply(
+                Kind::Task,
+                &org,
+                &[
+                    json!({"id": server, "organization_id": org, "title": "Server copy",
+                         "status": "open", "source_type": "plan_step", "source_id": step}),
+                ],
+            )
+            .unwrap();
+
+        assert!(
+            core.db()
+                .ops_record(Kind::Task, &org, &preview)
+                .unwrap()
+                .is_none(),
+            "the authoritative server task replaces the preview even during a conflict"
+        );
+        assert!(
+            core.db()
+                .ops_record(Kind::Task, &org, &server)
+                .unwrap()
+                .is_some()
         );
     }
 

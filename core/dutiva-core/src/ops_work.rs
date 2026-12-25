@@ -430,6 +430,7 @@ impl OpsCoreRef<'_> {
                     "priority": "normal",
                     "source_type": "plan_step",
                     "source_id": s.id,
+                    crate::ops::ACTIVATION_PREVIEW: true,
                     "recurrence": Value::Null,
                     "links": [],
                     "created_at": now,
