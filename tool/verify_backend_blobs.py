@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Verify the pinned backend import against independently read source Git SHA-256 IDs."""
+"""Re-verify the immutable backend import at its recorded verification revision.
+
+The pins prove a historical transfer. They are not a freeze on the living
+`backends/` source of truth: post-cutover fixes intentionally change and add
+backend files, and those changes are verified by the product SQL/Deno gates.
+"""
 import hashlib
 import json
 import re
@@ -7,12 +12,22 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+IMPORT_VERIFICATION_COMMIT = "9374cab5263917857af683e1122b9f9c7a6ee495"
 
 def git(*args):
     return subprocess.check_output(["git", "-C", str(ROOT), *args])
 
 def digest(data):
     return hashlib.sha256(b"blob " + str(len(data)).encode("ascii") + b"\0" + data).hexdigest()
+
+def historical_file(path):
+    try:
+        return git("show", f"{IMPORT_VERIFICATION_COMMIT}:{path}")
+    except subprocess.CalledProcessError:
+        raise SystemExit(
+            "backend import verification revision is unavailable; "
+            "use a clone with the platform history"
+        )
 
 # Exact source-pinned parser and synthetic fixture: reviewed, not real keys.
 PEM_MARKER_EXCEPTIONS = {
@@ -21,8 +36,8 @@ PEM_MARKER_EXCEPTIONS = {
 }
 
 def main():
-    pins = json.loads((ROOT / "backends/sources.json").read_text())
-    inventory = json.loads((ROOT / "backends/source-blobs.json").read_text())
+    pins = json.loads(historical_file("backends/sources.json"))
+    inventory = json.loads(historical_file("backends/source-blobs.json"))
     expected = {}
     counts = {}
     assert inventory["version"] == pins["version"] == 1
@@ -44,7 +59,7 @@ def main():
         counts[source["product"]] = len(source["files"])
 
     actual = {}
-    for entry in git("ls-tree", "-r", "-z", "HEAD", "--", "backends").split(b"\0"):
+    for entry in git("ls-tree", "-r", "-z", IMPORT_VERIFICATION_COMMIT, "--", "backends").split(b"\0"):
         if not entry:
             continue
         header, raw_path = entry.split(b"\t", 1)
@@ -84,6 +99,7 @@ def main():
         matched += 1
     for product, count in counts.items():
         print(f"{product}: {count} expected")
+    print(f"historical import revision {IMPORT_VERIFICATION_COMMIT}")
     print(f"{matched}/{len(expected)} pinned blobs verified; {len(failures)} failures")
     for failure in failures:
         print(failure)

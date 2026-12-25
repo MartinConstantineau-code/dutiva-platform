@@ -1,3 +1,6 @@
+import { readProviderJsonAtMost, readProviderTextAtMost } from './httpBody.ts'
+import { providerFetch } from './providerFetch.ts'
+
 /**
  * Minimal Google Calendar API v3 client for the support call-scheduling flow
  * (TODO.md D3). Service-account JWT-bearer flow (RFC 7523) via Web Crypto —
@@ -94,8 +97,9 @@ async function getAccessToken(key: ServiceAccountKey, scope: string): Promise<st
   )
   const jwt = `${unsigned}.${base64url(signature)}`
 
-  const res = await fetch('https://oauth2.googleapis.com/token', {
+  const res = await providerFetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
+    redirect: 'error',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
       grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
@@ -103,10 +107,10 @@ async function getAccessToken(key: ServiceAccountKey, scope: string): Promise<st
     }),
   })
   if (!res.ok) {
-    throw new Error(`Google token exchange failed: HTTP ${res.status} ${await res.text()}`)
+    throw new Error(`Google token exchange failed: HTTP ${res.status} ${await readProviderTextAtMost(res)}`)
   }
-  const data = (await res.json()) as { access_token?: string }
-  if (!data.access_token) throw new Error('Google token exchange returned no access_token')
+  const data = (await readProviderJsonAtMost(res)) as { access_token?: string } | null
+  if (!data?.access_token) throw new Error('Google token exchange returned no access_token')
   return data.access_token
 }
 
@@ -154,14 +158,16 @@ export async function createCalendarEvent(
   const url =
     `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(input.calendarId)}/events` +
     '?conferenceDataVersion=1&sendUpdates=all'
-  const res = await fetch(url, {
+  const res = await providerFetch(url, {
     method: 'POST',
+    redirect: 'error',
     headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
   if (!res.ok) {
-    throw new Error(`Google Calendar event creation failed: HTTP ${res.status} ${await res.text()}`)
+    throw new Error(`Google Calendar event creation failed: HTTP ${res.status} ${await readProviderTextAtMost(res)}`)
   }
-  const data = (await res.json()) as { id: string; hangoutLink?: string; htmlLink?: string }
+  const data = (await readProviderJsonAtMost(res)) as { id?: string; hangoutLink?: string; htmlLink?: string } | null
+  if (!data?.id) throw new Error('Google Calendar event creation returned no event id')
   return { eventId: data.id, meetLink: data.hangoutLink ?? null, htmlLink: data.htmlLink ?? null }
 }

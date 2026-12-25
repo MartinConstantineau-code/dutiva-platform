@@ -11,7 +11,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'wellness.dart';
 
 // These functions are ignored because they are not marked as `pub`: `call_action`, `ear_failure`, `local_disabled`, `run`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -329,6 +329,16 @@ abstract class VoiceCall implements RustOpaqueInterface {
 
   /// Her reply is complete, or failed.
   List<CallAction> replyDone({required int turn, required bool ok});
+
+  /// Her reply is this whole text instead.
+  List<CallAction> replyReplace({required int turn, required String text, required bool safety});
+
+  /// What streamed of her reply so far is discarded.
+  List<CallAction> replyRestart({required int turn});
+
+  /// Holds generated reply speech until the reply's final `done` (exact
+  /// server speech's permit boundary).
+  void setBufferReplies({required bool on_});
 
   /// A silence timer ran out.
   List<CallAction> silence({required int token});
@@ -865,4 +875,41 @@ class VoiceCaps {
           runtimeType == other.runtimeType &&
           stt == other.stt &&
           tts == other.tts;
+}
+
+/// A server-issued one-use authorization for generated speech. It carries
+/// no text or audio.
+class VoicePermit {
+  final String permitId;
+  final String route;
+  final String voice;
+  final String lang;
+  final int expiresInSeconds;
+
+  const VoicePermit({
+    required this.permitId,
+    required this.route,
+    required this.voice,
+    required this.lang,
+    required this.expiresInSeconds,
+  });
+
+  @override
+  int get hashCode =>
+      permitId.hashCode ^
+      route.hashCode ^
+      voice.hashCode ^
+      lang.hashCode ^
+      expiresInSeconds.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is VoicePermit &&
+          runtimeType == other.runtimeType &&
+          permitId == other.permitId &&
+          route == other.route &&
+          voice == other.voice &&
+          lang == other.lang &&
+          expiresInSeconds == other.expiresInSeconds;
 }

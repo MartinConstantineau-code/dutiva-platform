@@ -1,12 +1,16 @@
 import 'dart:async';
+
+import 'package:dutiva_vault/dutiva_vault.dart';
+
 import 'dart:convert';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dutiva_assistant/dutiva_assistant.dart';
 import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_carry/dutiva_carry.dart';
-import 'package:dutiva_l10n/dutiva_l10n.dart' show CarryText;
+import 'package:dutiva_l10n/dutiva_l10n.dart' show CarryText, FrameText;
 import 'package:dutiva_l10n/wellness.dart';
+import 'package:dutiva_design/copy_text.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_mira/dutiva_mira.dart';
 import 'package:dutiva_wellness/carry_screens.dart';
@@ -16,8 +20,10 @@ import 'package:dutiva_wellness/hard_day_screen.dart';
 import 'package:dutiva_wellness/library_screen.dart';
 import 'package:dutiva_wellness/mira_bubble.dart';
 import 'package:dutiva_wellness/main.dart';
+import 'package:dutiva_web/web_vault.dart' show WebVaultOpenFailure, WebVaultUnsupportedFailure;
 import 'package:dutiva_wellness/mira_screen.dart';
 import 'package:dutiva_wellness/record_screen.dart';
+import 'package:dutiva_wellness/restart.dart';
 import 'package:dutiva_wellness/review_desk.dart';
 import 'package:dutiva_wellness/settings.dart';
 import 'package:dutiva_wellness/strings.dart';
@@ -211,6 +217,176 @@ Future<void> scrollCircles(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
+  testWidgets('an unreadable browser copy offers a confirmed fresh start', (tester) async {
+    final boot = Future<Vault>.error(
+      WebVaultOpenFailure(vaultName: 'wellness', cause: 'unreadable'),
+    )..ignore();
+    await tester.pumpWidget(
+      WellnessApp(
+        boot: boot,
+        prefs: Prefs(themeMode: ThemeMode.light, language: 'en', write: (_, _) async {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyNotOpened.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsOneWidget);
+  });
+
+  testWidgets('an unreadable browser copy offers a confirmed fresh start in French', (
+    tester,
+  ) async {
+    final boot = Future<Vault>.error(
+      WebVaultOpenFailure(vaultName: 'wellness', cause: 'unreadable'),
+    )..ignore();
+    await tester.pumpWidget(
+      WellnessApp(
+        boot: boot,
+        prefs: Prefs(themeMode: ThemeMode.light, language: 'fr', write: (_, _) async {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyNotOpened.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsOneWidget);
+  });
+
+  testWidgets('an unreadable device copy offers a confirmed fresh start', (tester) async {
+    var quarantines = 0;
+    final boot = Future<Vault>.error(
+      const Failure(kind: FailureKind.storeLocked, code: 'wrong_key'),
+    )..ignore();
+    await tester.pumpWidget(
+      WellnessApp(
+        boot: boot,
+        prefs: Prefs(themeMode: ThemeMode.light, language: 'en', write: (_, _) async {}),
+        quarantineDeviceCopy: () async => quarantines++,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.deviceCopyNotOpened.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('start-fresh-device')));
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.startFreshDeviceBody.en), findsOneWidget);
+    await tester.tap(find.text(FrameText.cancel.en));
+    await tester.pumpAndSettle();
+    expect(quarantines, 0);
+
+    await tester.tap(find.byKey(const ValueKey('start-fresh-device')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(FrameText.startFreshDevice.en).last);
+    await tester.pumpAndSettle();
+    expect(quarantines, 1);
+  });
+
+  testWidgets('confirmed native recovery restarts the Wellness boot', (tester) async {
+    var boots = 0;
+    var quarantines = 0;
+    Future<Vault> boot() {
+      boots += 1;
+      if (boots == 1) {
+        return Future<Vault>.error(const Failure(kind: FailureKind.storeLocked, code: 'wrong_key'))
+          ..ignore();
+      }
+      return Future<Vault>.error(StateError('reboot reached'))..ignore();
+    }
+
+    await tester.pumpWidget(
+      RestartHost(
+        builder: () => WellnessApp(
+          boot: boot(),
+          prefs: Prefs(themeMode: ThemeMode.light, language: 'en', write: (_, _) async {}),
+          quarantineDeviceCopy: () async => quarantines++,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('start-fresh-device')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(FrameText.startFreshDevice.en).last);
+    await tester.pumpAndSettle();
+    expect((quarantines, boots), (1, 2));
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsNothing);
+  });
+
+  testWidgets('an unreadable device copy offers a fresh start in French', (tester) async {
+    final boot = Future<Vault>.error(
+      const Failure(kind: FailureKind.storeLocked, code: 'wrong_key'),
+    )..ignore();
+    await tester.pumpWidget(
+      WellnessApp(
+        boot: boot,
+        prefs: Prefs(themeMode: ThemeMode.light, language: 'fr', write: (_, _) async {}),
+        quarantineDeviceCopy: () async {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.deviceCopyNotOpened.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsOneWidget);
+  });
+
+  testWidgets('a key-store failure never offers a fresh start', (tester) async {
+    final boot = Future<Vault>.error(
+      const NativeKeyStoreFailure('read', 'secret_service_unavailable'),
+    )..ignore();
+    await tester.pumpWidget(
+      WellnessApp(
+        boot: boot,
+        prefs: Prefs(themeMode: ThemeMode.light, language: 'en', write: (_, _) async {}),
+        quarantineDeviceCopy: () async {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.keyStoreNotUsed.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsNothing);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+  });
+
+  testWidgets('a key-store failure never offers a fresh start in French', (tester) async {
+    final boot = Future<Vault>.error(
+      const NativeKeyStoreFailure('read', 'secret_service_unavailable'),
+    )..ignore();
+    await tester.pumpWidget(
+      WellnessApp(
+        boot: boot,
+        prefs: Prefs(themeMode: ThemeMode.light, language: 'fr', write: (_, _) async {}),
+        quarantineDeviceCopy: () async {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.keyStoreNotUsed.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsNothing);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+  });
+
+  testWidgets('an unsupported browser setup never offers a fresh start', (tester) async {
+    final boot = Future<Vault>.error(const WebVaultUnsupportedFailure())..ignore();
+    await tester.pumpWidget(
+      WellnessApp(
+        boot: boot,
+        prefs: Prefs(themeMode: ThemeMode.light, language: 'en', write: (_, _) async {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyUnsupported.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+  });
+
+  testWidgets('an unsupported browser setup never offers a fresh start in French', (tester) async {
+    final boot = Future<Vault>.error(const WebVaultUnsupportedFailure())..ignore();
+    await tester.pumpWidget(
+      WellnessApp(
+        boot: boot,
+        prefs: Prefs(themeMode: ThemeMode.light, language: 'fr', write: (_, _) async {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyUnsupported.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+  });
+
   group('sign-in', () {
     testWidgets('back from the mail app with a stale keyboard height, the card still shows', (
       tester,
@@ -531,6 +707,59 @@ void main() {
       expect(find.text(WellnessToday.saveFailed.en), findsOneWidget);
       expect(find.text('Still here.'), findsOneWidget);
       expect(core.checkins, isEmpty);
+    });
+
+    testWidgets('a conflicted check-in is visible without erasing the local version', (
+      tester,
+    ) async {
+      final core = FakeCore()
+        ..checkins['2026-11-10'] = const Checkin(
+          day: '2026-11-10',
+          mood: 2,
+          miraReads: true,
+          note: 'The words here.',
+          pendingSync: true,
+          refused: 'sync_conflict',
+        );
+      final (vault, _) = await pumpApp(tester, core: core, size: laptop);
+      expect(vault.today?.refused, 'sync_conflict');
+      expect(find.byKey(const ValueKey('checkin-content-sync')), findsOneWidget);
+      expect(find.text(WellnessToday.checkinSyncConflict.en), findsOneWidget);
+      expect(find.text(WellnessToday.saveFailed.en), findsNothing);
+      expect(vault.today?.note, 'The words here.');
+      await tap(tester, find.byKey(const ValueKey('checkin-done')));
+      expect(find.byKey(const ValueKey('checkin-content-sync')), findsOneWidget);
+      expect(
+        tester.widget<TextField>(find.byKey(const ValueKey('checkin-note'))).controller!.text,
+        'The words here.',
+      );
+    });
+
+    testWidgets('a conflicted day mode is visible in French without erasing the local choice', (
+      tester,
+    ) async {
+      final core = FakeCore()
+        ..guideLines.add(FakeCore.line('g1', 's4', 'move', 'Un pas dehors.', mode: 'full'))
+        ..checkins['2026-11-10'] = const Checkin(
+          day: '2026-11-10',
+          mood: 3,
+          miraReads: true,
+          dayMode: 'full',
+          pendingSync: true,
+          modeRefused: 'sync_conflict',
+        );
+      final (vault, _) = await pumpApp(tester, core: core, size: laptop, language: 'fr');
+      expect(vault.today?.modeRefused, 'sync_conflict');
+      expect(find.byKey(const ValueKey('checkin-mode-sync')), findsOneWidget);
+      expect(find.text(WellnessToday.dayModeSyncConflict.fr), findsOneWidget);
+      expect(find.text(WellnessToday.saveFailed.fr), findsNothing);
+      expect(vault.today?.dayMode, 'full');
+      await tap(tester, find.byKey(const ValueKey('checkin-done')));
+      expect(find.byKey(const ValueKey('checkin-mode-sync')), findsOneWidget);
+      final chosen = tester.widget<ChoiceChip>(
+        find.widgetWithText(ChoiceChip, WellnessGuide.modes['full']!.fr),
+      );
+      expect(chosen.selected, isTrue);
     });
   });
 
@@ -1230,7 +1459,7 @@ void main() {
     });
 
     testWidgets('the connectivity stream sends it without the screen asking', (tester) async {
-      final conn = StreamController<List<ConnectivityResult>>();
+      final conn = StreamController<List<ConnectivityResult>>.broadcast();
       addTearDown(conn.close);
       final core = FakeCore()
         ..offline = true
@@ -1245,9 +1474,11 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      final syncs = core.syncs;
       core.offline = false;
       conn.add([ConnectivityResult.wifi]);
       await tester.pumpAndSettle();
+      expect(core.syncs, greaterThan(syncs), reason: 'connectivity return syncs the vault too');
       expect(core.miraSendCalls, 1);
       expect(core.heldUnsent, isEmpty);
     });
@@ -1412,14 +1643,14 @@ void main() {
       Actions.invoke(tester.element(find.text('Sleep well')), const ActivateIntent());
       await tester.pumpAndSettle();
       expect(find.byType(LibraryScreen), findsOneWidget);
-      expect(find.byType(SelectableText), findsOneWidget);
+      expect(find.byType(CopyableText), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Sleep well'));
       await tester.pumpAndSettle();
       expect(find.byType(LibraryScreen), findsOneWidget);
-      expect(find.byType(SelectableText), findsOneWidget);
+      expect(find.byType(CopyableText), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
 
@@ -1493,7 +1724,7 @@ void main() {
       await tester.tap(find.text('Bien dormir'));
       await tester.pumpAndSettle();
       expect(find.byType(LibraryScreen), findsOneWidget);
-      expect(find.byType(SelectableText), findsOneWidget);
+      expect(find.byType(CopyableText), findsOneWidget);
       expect(find.text('Une lecture du soir.'), findsOneWidget);
     });
 
@@ -1542,7 +1773,7 @@ void main() {
       // The shelf shows — its ask and the theme chips — but no read is
       // open on it.
       expect(find.text(WellnessLibrary.needTitle.en), findsOneWidget);
-      expect(find.byType(SelectableText), findsNothing);
+      expect(find.byType(CopyableText), findsNothing);
       // ...and the read it does hold is still there to be found.
       await tester.tap(find.byKey(const ValueKey('theme-other')));
       await tester.pumpAndSettle();
@@ -1671,7 +1902,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
       expect(find.byType(LibraryScreen), findsOneWidget);
-      expect(find.byType(SelectableText), findsOneWidget);
+      expect(find.byType(CopyableText), findsOneWidget);
     });
 
     testWidgets('a mouse hover sets the link hot: solid underline, one step darker', (
@@ -1725,6 +1956,46 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('habit-remove-confirm-h0')));
       await tester.pumpAndSettle();
       expect(core.habitRows, isEmpty);
+    });
+
+    testWidgets('a conflicted habit says so without erasing the local version', (tester) async {
+      final core = FakeCore();
+      final id = await core.addHabit('Evening walk');
+      core.habitSyncErrors[id] = 'sync_conflict';
+      await pumpApp(tester, core: core);
+      await scrollTo(tester, find.byKey(ValueKey('habit-sync-state-$id')));
+      expect(find.byKey(ValueKey('habit-sync-state-$id')), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(ValueKey('habit-sync-state-$id'))).data,
+        WellnessToday.habitSyncConflict.en,
+      );
+      expect(find.textContaining('sync_conflict'), findsNothing);
+      expect(find.text('Evening walk'), findsOneWidget);
+      expect(find.text(WellnessToday.syncPending.en), findsNothing);
+    });
+
+    testWidgets('a conflicted habit tick says so in French without erasing the local answer', (
+      tester,
+    ) async {
+      final core = FakeCore();
+      final id = await core.addHabit('Marche du soir');
+      core.habitTicks.add((id, '2026-11-10'));
+      core.tickSyncErrors[(id, '2026-11-10')] = 'sync_conflict';
+      final (vault, _) = await pumpApp(tester, core: core, language: 'fr');
+      expect(vault.habits.single.tickSyncError, 'sync_conflict');
+      expect(vault.habits.single.done, isTrue);
+      await scrollTo(tester, find.byKey(ValueKey('habit-tick-sync-state-$id')));
+      expect(find.byKey(ValueKey('habit-tick-sync-state-$id')), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(ValueKey('habit-tick-sync-state-$id'))).data,
+        WellnessToday.habitTickSyncConflict.fr,
+      );
+      expect(find.textContaining('sync_conflict'), findsNothing);
+      expect(core.habitTicks, contains((id, '2026-11-10')));
+      await tester.tap(find.byKey(ValueKey('habit-tick-sync-state-$id')));
+      await tester.pumpAndSettle();
+      expect(core.habitTicks, contains((id, '2026-11-10')));
+      expect(find.text(WellnessToday.syncPending.fr), findsNothing);
     });
 
     testWidgets('on a low-battery day the small version leads and counts as kept', (tester) async {
@@ -2139,15 +2410,16 @@ void main() {
       await scrollTo(tester, find.byKey(const ValueKey('feed-tabs')));
       await tester.tap(find.text(S.feedFollowing.en));
       await tester.pumpAndSettle();
-      await scrollTo(tester, find.text('The oldest note.'));
-      expect(find.text('The oldest note.'), findsOneWidget);
+      await scrollTo(tester, find.text('The newest note.'));
+      expect(find.text('The newest note.'), findsOneWidget);
       expect(find.text('The middle note.'), findsOneWidget);
-      expect(find.text('The newest note.'), findsNothing);
+      expect(find.text('The oldest note.'), findsNothing);
       await scrollTo(tester, find.byKey(const ValueKey('feed-older')));
       await tester.tap(find.byKey(const ValueKey('feed-older')));
       await tester.pumpAndSettle();
-      await scrollTo(tester, find.text('The newest note.'));
-      expect(find.text('The newest note.'), findsOneWidget);
+      expect(core.followingBefores.last, '2026-11-10T09:00:00Z|c1');
+      await scrollTo(tester, find.text('The oldest note.'));
+      expect(find.text('The oldest note.'), findsOneWidget);
     });
 
     testWidgets('new posts wait behind one quiet line while reading below', (tester) async {
@@ -2399,6 +2671,31 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    testWidgets('a conflicted guide line says so without exposing the server code', (tester) async {
+      final core = FakeCore();
+      final line = await core.addGuideLine('s1', 'Base guide words');
+      core.markGuideConflict(line);
+      await pumpApp(tester, core: core);
+      await openGuide(tester);
+      expect(find.text(WellnessGuide.syncConflict.en), findsOneWidget);
+      expect(find.byKey(ValueKey('guide-sync-state-$line')), findsOneWidget);
+      expect(find.textContaining('sync_conflict'), findsNothing);
+      expect(find.text(WellnessGuide.syncPending.en), findsNothing);
+    });
+
+    testWidgets('a conflicted guide line says so in French', (tester) async {
+      final core = FakeCore();
+      final line = await core.addGuideLine('s1', 'Base guide words');
+      core.markGuideConflict(line);
+      await pumpApp(tester, core: core, language: 'fr');
+      await goTo(tester, S.placeStory, french: true);
+      await tester.tap(find.byKey(const ValueKey('shelf-guide')));
+      await tester.pumpAndSettle();
+      expect(find.text(WellnessGuide.syncConflict.fr), findsOneWidget);
+      expect(find.byKey(ValueKey('guide-sync-state-$line')), findsOneWidget);
+      expect(find.textContaining('sync_conflict'), findsNothing);
+    });
+
     testWidgets('a line links to a pause and opens it in one tap', (tester) async {
       final core = FakeCore();
       await pumpApp(tester, core: core);
@@ -2532,7 +2829,7 @@ void main() {
       expect(core.guideLines.single.providerInclude, isTrue);
       await tester.tap(find.byKey(const ValueKey('provider-note')));
       await tester.pumpAndSettle();
-      final doc = tester.widget<SelectableText>(find.byKey(const ValueKey('provider-doc'))).data!;
+      final doc = tester.widget<Text>(find.byKey(const ValueKey('provider-doc'))).data!;
       expect(doc, contains('humeur moyenne 3,5/5'));
       expect(doc, contains('  - Ask about sleep'));
       expect(doc, contains('  2026-11-09 — "Tired"'));
@@ -3450,6 +3747,84 @@ void main() {
       expect(find.text(WellnessCommunity.searchNone.en), findsOneWidget);
     });
 
+    testWidgets('a room asks for its older page by the composite thread cursor', (tester) async {
+      const stamp = '2026-12-19T00:00:00Z';
+      final core = FakeCore()
+        ..me = active
+        ..posts.addAll([
+          for (var i = 30; i >= 0; i--)
+            FakeCore.postOf(
+              'c${i.toString().padLeft(2, '0')}',
+              'Room thread $i',
+              publishedAt: stamp,
+            ),
+        ]);
+      await pumpApp(tester, core: core);
+      await openRoom(tester);
+
+      final older = find.text(WellnessCommunity.older.en);
+      await scrollTo(tester, older);
+      await tester.tap(older);
+      await tester.pumpAndSettle();
+
+      expect(core.threadBefores.last, '$stamp|c01|false');
+      final cap = find.byKey(const ValueKey('room-threads-cap'));
+      await scrollTo(tester, cap);
+      await tester.tap(cap);
+      await tester.pumpAndSettle();
+      await scrollTo(tester, find.text('Room thread 0'));
+      expect(find.text('Room thread 0'), findsOneWidget);
+    });
+
+    testWidgets('a room keeps pinned overflow visible in its older-page cursor', (tester) async {
+      const stamp = '2026-12-19T00:00:00Z';
+      final core = FakeCore()
+        ..me = active
+        ..posts.addAll([
+          for (var i = 30; i >= 0; i--)
+            FakeCore.postOf(
+              'c${i.toString().padLeft(2, '0')}',
+              'Pinned room thread $i',
+              publishedAt: stamp,
+              pinned: true,
+            ),
+        ]);
+      await pumpApp(tester, core: core);
+      await openRoom(tester);
+
+      final older = find.text(WellnessCommunity.older.en);
+      await scrollTo(tester, older);
+      await tester.tap(older);
+      await tester.pumpAndSettle();
+
+      expect(core.threadBefores.last, '$stamp|c01|true');
+    });
+
+    testWidgets('a room keeps unpublished overflow visible in its older-page cursor', (
+      tester,
+    ) async {
+      final core = FakeCore()
+        ..me = active
+        ..posts.addAll([
+          for (var i = 30; i >= 0; i--)
+            FakeCore.postOf(
+              'c${i.toString().padLeft(2, '0')}',
+              'Held room thread $i',
+              status: 'held',
+              mine: true,
+            ),
+        ]);
+      await pumpApp(tester, core: core);
+      await openRoom(tester);
+
+      final older = find.text(WellnessCommunity.older.en);
+      await scrollTo(tester, older);
+      await tester.tap(older);
+      await tester.pumpAndSettle();
+
+      expect(core.threadBefores.last, '|c01|false');
+    });
+
     testWidgets('a check-in note can also go to the square, never by default', (tester) async {
       final core = FakeCore()..me = active;
       await pumpApp(tester, core: core);
@@ -3608,6 +3983,221 @@ void main() {
       expect(core.appeals, [('post', 'c0')]);
       expect(find.byKey(const ValueKey('appealed-c0')), findsOneWidget);
       expect(find.byKey(const ValueKey('appeal-c0')), findsNothing);
+    });
+
+    testWidgets('a note thread pages its earlier messages', (tester) async {
+      final core = FakeCore()
+        ..me = active
+        ..noteHasMore = true
+        ..inbox = NotesInbox(
+          incoming: const [],
+          sent: const [],
+          threads: const [NoteThread(id: 't1', otherHandle: 'sam', lastFromThem: true)],
+          blocked: const [],
+        )
+        ..noteLog.add(
+          const NoteMessage(
+            id: '00000000-0000-4000-8000-000000000001',
+            handleText: 'quiet river',
+            body: 'The newest note.',
+            status: 'published',
+            mine: true,
+            createdAt: '2026-11-10T09:01:00Z',
+          ),
+        )
+        ..earlierNoteLog.add(
+          const NoteMessage(
+            id: 'n0',
+            handleText: 'sam',
+            body: 'The earlier note.',
+            status: 'published',
+            mine: false,
+            createdAt: '2026-11-10T09:00:00Z',
+          ),
+        );
+      await pumpApp(tester, core: core, language: 'fr');
+      await goTo(tester, S.placeTalk);
+      await tester.tap(find.byKey(const ValueKey('thread-t1')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('The newest note.'), findsOneWidget);
+      expect(find.text('The earlier note.'), findsNothing);
+      expect(find.text('Afficher les messages précédents'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('note-earlier')));
+      await tester.pumpAndSettle();
+
+      expect(core.noteBefores, ['', '2026-11-10T09:01:00Z|00000000-0000-4000-8000-000000000001']);
+      expect(find.text('The earlier note.'), findsOneWidget);
+      expect(find.text('The newest note.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('note-earlier')), findsNothing);
+
+      core.noteLog.insert(0, core.earlierNoteLog.first);
+      core.live['note_thread:t1']!.add(LiveEvent.changed);
+      await tester.pumpAndSettle();
+      expect(find.text('The earlier note.'), findsOneWidget);
+      expect(find.text('The newest note.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('note-earlier')), findsNothing);
+    });
+
+    testWidgets('a held earlier note page overlapping a refresh is shown once', (tester) async {
+      const newestId = '00000000-0000-4000-8000-000000000003';
+      NoteMessage message(String id, String body, String createdAt, {bool mine = false}) =>
+          NoteMessage(
+            id: id,
+            handleText: mine ? 'quiet river' : 'sam',
+            body: body,
+            status: 'published',
+            mine: mine,
+            createdAt: createdAt,
+          );
+      final older = message('n0', 'The older note.', '2026-11-10T09:00:00Z');
+      final overlap = message('n1', 'The overlapping note.', '2026-11-10T09:01:00Z');
+      final newest = message(
+        newestId,
+        'The newest overlapping note.',
+        '2026-11-10T09:02:00Z',
+        mine: true,
+      );
+      final core = FakeCore()
+        ..me = active
+        ..noteHasMore = true
+        ..inbox = NotesInbox(
+          incoming: const [],
+          sent: const [],
+          threads: const [NoteThread(id: 't1', otherHandle: 'sam', lastFromThem: true)],
+          blocked: const [],
+        )
+        ..noteLog.add(newest);
+      await pumpApp(tester, core: core);
+      await goTo(tester, S.placeTalk);
+      await tester.tap(find.byKey(const ValueKey('thread-t1')));
+      await tester.pumpAndSettle();
+
+      final earlierGate = Completer<NoteThreadView>();
+      core.nextNoteThread = earlierGate.future;
+      await tester.tap(find.byKey(const ValueKey('note-earlier')));
+      await tester.pump();
+
+      final refreshGate = Completer<NoteThreadView>();
+      core.nextNoteThread = refreshGate.future;
+      core.live['note_thread:t1']!.add(LiveEvent.changed);
+      await tester.pump();
+      refreshGate.complete(
+        NoteThreadView(
+          otherHandle: 'sam',
+          blocked: false,
+          messages: [overlap, newest],
+          hasMore: true,
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      earlierGate.complete(
+        NoteThreadView(
+          otherHandle: 'sam',
+          blocked: false,
+          messages: [older, overlap],
+          hasMore: false,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('The older note.'), findsOneWidget);
+      expect(find.text('The overlapping note.'), findsOneWidget);
+      expect(find.text('The newest overlapping note.'), findsOneWidget);
+    });
+
+    testWidgets('a note refresh does not drop the boundary newest pages move past', (tester) async {
+      NoteMessage message(String id, String body, String createdAt, {bool mine = false}) =>
+          NoteMessage(
+            id: id,
+            handleText: mine ? 'quiet river' : 'sam',
+            body: body,
+            status: 'published',
+            mine: mine,
+            createdAt: createdAt,
+          );
+      final older = message('n0', 'The oldest retained note.', '2026-11-10T09:00:00Z');
+      final boundary = message('n1', 'The boundary note.', '2026-11-10T09:01:00Z');
+      final newest = message('n2', 'The newest retained note.', '2026-11-10T09:02:00Z', mine: true);
+      final arriving = message('n3', 'The arriving note.', '2026-11-10T09:03:00Z');
+      final core = FakeCore()
+        ..me = active
+        ..noteHasMore = true
+        ..inbox = NotesInbox(
+          incoming: const [],
+          sent: const [],
+          threads: const [NoteThread(id: 't1', otherHandle: 'sam', lastFromThem: true)],
+          blocked: const [],
+        )
+        ..noteLog.addAll([boundary, newest])
+        ..earlierNoteLog.add(older);
+      await pumpApp(tester, core: core);
+      await goTo(tester, S.placeTalk);
+      await tester.tap(find.byKey(const ValueKey('thread-t1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('note-earlier')));
+      await tester.pumpAndSettle();
+      expect(find.text('The boundary note.'), findsOneWidget);
+
+      core.noteLog
+        ..clear()
+        ..addAll([newest, arriving]);
+      core.live['note_thread:t1']!.add(LiveEvent.changed);
+      await tester.pumpAndSettle();
+
+      expect(find.text('The oldest retained note.'), findsOneWidget);
+      expect(find.text('The boundary note.'), findsOneWidget);
+      expect(find.text('The newest retained note.'), findsOneWidget);
+      expect(find.text('The arriving note.'), findsOneWidget);
+    });
+
+    testWidgets('a note refresh after a page-sized jump does not hide older history', (
+      tester,
+    ) async {
+      NoteMessage message(String id, String body, String createdAt, {bool mine = false}) =>
+          NoteMessage(
+            id: id,
+            handleText: mine ? 'quiet river' : 'sam',
+            body: body,
+            status: 'published',
+            mine: mine,
+            createdAt: createdAt,
+          );
+      final first = message('n0', 'The first note.', '2026-11-10T09:00:00Z');
+      final arrivingOlder = message('n1', 'The arriving older note.', '2026-11-10T09:01:00Z');
+      final arrivingNewest = message(
+        'n2',
+        'The arriving newest note.',
+        '2026-11-10T09:02:00Z',
+        mine: true,
+      );
+      final core = FakeCore()
+        ..me = active
+        ..inbox = NotesInbox(
+          incoming: const [],
+          sent: const [],
+          threads: const [NoteThread(id: 't1', otherHandle: 'sam', lastFromThem: true)],
+          blocked: const [],
+        )
+        ..noteLog.add(first);
+      await pumpApp(tester, core: core);
+      await goTo(tester, S.placeTalk);
+      await tester.tap(find.byKey(const ValueKey('thread-t1')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('note-earlier')), findsNothing);
+
+      core.noteLog
+        ..clear()
+        ..addAll([arrivingOlder, arrivingNewest]);
+      core.noteHasMore = true;
+      core.live['note_thread:t1']!.add(LiveEvent.changed);
+      await tester.pumpAndSettle();
+
+      expect(find.text('The first note.'), findsOneWidget);
+      expect(find.text('The arriving older note.'), findsOneWidget);
+      expect(find.text('The arriving newest note.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('note-earlier')), findsOneWidget);
     });
 
     testWidgets('a note: theirs reported, mine hidden and appealed', (tester) async {
@@ -4435,6 +5025,121 @@ void main() {
       expect(find.byKey(const ValueKey('discuss-2026-11-01')), findsOneWidget);
     });
 
+    testWidgets('a conflicted journal page says so without exposing the server code', (
+      tester,
+    ) async {
+      final core = FakeCore()
+        ..dayCards = const [
+          DayCard(day: '2026-11-09', mood: 3, note: 'Long day.', kept: [], entries: []),
+        ]
+        ..entryDay = '2026-11-09';
+      final page = await core.addJournalEntry('A worry about Friday.');
+      core.markJournalConflict(page);
+      await pumpApp(tester, core: core);
+      await goTo(tester, S.placeStory);
+      await scrollTo(tester, find.byKey(const ValueKey('day-2026-11-09')));
+      expect(find.text(WellnessToday.syncConflict.en), findsOneWidget);
+      expect(find.textContaining('sync_conflict'), findsNothing);
+      expect(find.text(WellnessToday.syncPending.en), findsNothing);
+    });
+
+    testWidgets('a conflicted journal page says so in French', (tester) async {
+      final core = FakeCore()
+        ..dayCards = const [
+          DayCard(day: '2026-11-09', mood: 3, note: 'Long day.', kept: [], entries: []),
+        ]
+        ..entryDay = '2026-11-09';
+      final page = await core.addJournalEntry('A worry about Friday.');
+      core.markJournalConflict(page);
+      await pumpApp(tester, core: core, language: 'fr');
+      await goTo(tester, S.placeStory, french: true);
+      await scrollTo(tester, find.byKey(const ValueKey('day-2026-11-09')));
+      expect(find.text(WellnessToday.syncConflict.fr), findsOneWidget);
+      expect(find.textContaining('sync_conflict'), findsNothing);
+    });
+
+    testWidgets('a conflicted record item says so in Your days without exposing the server code', (
+      tester,
+    ) async {
+      final core = FakeCore()
+        ..dayCards = const [
+          DayCard(day: '2026-11-09', mood: 3, note: 'Long day.', kept: [], entries: []),
+        ];
+      final item = await core.addRecordItem(
+        'medication',
+        'Sertraline 50 mg',
+        note: 'Mornings',
+        occurredOn: '2026-11-09',
+      );
+      core.markRecordConflict(item);
+      await pumpApp(tester, core: core);
+      await goTo(tester, S.placeStory);
+      await scrollTo(tester, find.byKey(const ValueKey('day-2026-11-09')));
+      expect(find.text(WellnessRecord.syncConflict.en), findsOneWidget);
+      expect(find.byKey(ValueKey('record-sync-state-$item')), findsOneWidget);
+      expect(find.textContaining('sync_conflict'), findsNothing);
+      expect(find.text(WellnessToday.syncPending.en), findsNothing);
+    });
+
+    testWidgets('a conflicted record item says so in Your record in French', (tester) async {
+      final core = FakeCore();
+      final item = await core.addRecordItem('medication', 'Sertraline 50 mg', note: 'Mornings');
+      core.markRecordConflict(item);
+      await pumpApp(tester, core: core, language: 'fr');
+      await goTo(tester, S.placeStory, french: true);
+      final record = find.byKey(const ValueKey('shelf-record'));
+      await tester.scrollUntilVisible(record, -200);
+      await tester.ensureVisible(record);
+      await tester.pumpAndSettle();
+      await tester.tap(record);
+      await tester.pumpAndSettle();
+      final list = find
+          .descendant(of: find.byType(RecordScreen), matching: find.byType(Scrollable))
+          .first;
+      await tester.scrollUntilVisible(
+        find.byKey(ValueKey('record-sync-state-$item')),
+        200,
+        scrollable: list,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(WellnessRecord.syncConflict.fr), findsOneWidget);
+      expect(find.byKey(ValueKey('record-sync-state-$item')), findsOneWidget);
+      expect(find.textContaining('sync_conflict'), findsNothing);
+    });
+
+    testWidgets('another refused journal page says the version was not erased without the code', (
+      tester,
+    ) async {
+      final core = FakeCore()
+        ..dayCards = const [
+          DayCard(day: '2026-11-09', mood: 3, note: 'Long day.', kept: [], entries: []),
+        ]
+        ..entryDay = '2026-11-09';
+      final page = await core.addJournalEntry('A worry about Friday.');
+      core.markJournalRefused(page);
+      await pumpApp(tester, core: core);
+      await goTo(tester, S.placeStory);
+      await scrollTo(tester, find.byKey(const ValueKey('day-2026-11-09')));
+      expect(find.text(WellnessToday.syncRefused.en), findsOneWidget);
+      expect(find.text(WellnessToday.syncConflict.en), findsNothing);
+      expect(find.textContaining('key_conflict'), findsNothing);
+    });
+
+    testWidgets('an unadmitted journal page says it is waiting to sync', (tester) async {
+      final core = FakeCore()
+        ..dayCards = const [
+          DayCard(day: '2026-11-09', mood: 3, note: 'Long day.', kept: [], entries: []),
+        ]
+        ..entryDay = '2026-11-09';
+      final page = await core.addJournalEntry('A worry about Friday.');
+      core.markJournalPending(page);
+      await pumpApp(tester, core: core);
+      await goTo(tester, S.placeStory);
+      await scrollTo(tester, find.byKey(const ValueKey('day-2026-11-09')));
+      expect(find.text(WellnessToday.syncPending.en), findsOneWidget);
+      expect(find.text(WellnessToday.syncConflict.en), findsNothing);
+    });
+
     testWidgets('a day row groups in French, on a laptop, in the dark', (tester) async {
       final core = FakeCore()
         ..dayCards = const [
@@ -5195,9 +5900,10 @@ void main() {
 
           d.mic.say('I slept badly');
           await tester.pumpAndSettle();
-          expect(core.serverSaid, ['Noted.', 'Walks help you.']);
-          expect(d.playerOut.lines, hasLength(3));
-          expect(core.lines.map((l) => l.exact), [true, true, true]);
+          expect(core.serverSaid, ['Noted. Walks help you.']);
+          expect(core.serverTrusted, everyElement(isNotNull));
+          expect(d.playerOut.lines, hasLength(2));
+          expect(core.lines.map((l) => l.exact), [true, true]);
           expect(d.voiceOut.said, isEmpty);
           expect(d.mic.listening, isTrue);
           await tester.tap(find.byKey(const ValueKey('video-end')));
@@ -5206,6 +5912,30 @@ void main() {
         },
       );
     }
+
+    testWidgets('the exact server voice does not depend on legacy plain-audio TTS', (tester) async {
+      device();
+      final core = june('en')
+        ..voice = const VoiceCaps(stt: true, tts: false)
+        ..miraReply = [delta('Noted. Walks help you.')];
+      await pumpApp(tester, core: core);
+      await openMira(tester);
+      await tester.enterText(find.byKey(const ValueKey('mira-composer')), 'Mornings');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(WellnessMira.send.en));
+      await tester.pumpAndSettle();
+      // Exact server speech is the call's voice; it does not widen the
+      // platform-voice read-aloud contract.
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey<String> &&
+              (w.key! as ValueKey<String>).value.startsWith('mira-read-'),
+        ),
+        findsNothing,
+      );
+      expect(find.byKey(const ValueKey('call-start')), findsOneWidget);
+    });
 
     /// A device whose local June loads, with facts the core accepts.
     const deviceFacts = LocalFacts(
@@ -5253,7 +5983,8 @@ void main() {
         d.mic.say('I slept badly');
         await tester.pumpAndSettle();
         if (fr) {
-          expect(core.serverSaid, ['Noted.', 'Walks help you.']);
+          expect(core.serverSaid, ['Noted. Walks help you.']);
+          expect(core.serverTrusted, everyElement(isNotNull));
           expect(local.said, isEmpty);
         } else {
           expect(core.serverSaid, isEmpty);
@@ -5265,6 +5996,33 @@ void main() {
         if (!fr) expect(local.cancels, greaterThan(0));
       });
     }
+
+    testWidgets('a server-voice call permits only the final filed replacement', (tester) async {
+      final d = device();
+      final core = june('en')
+        ..miraReply = [
+          delta('**Obsolete** streaming words. '),
+          MiraEvent(
+            kind: MiraEventKind.replace,
+            text: '**Final.** Walks help you.',
+            messageId: '',
+            tools: const [],
+            proposals: const [],
+            safety: false,
+          ),
+        ];
+      await pumpApp(tester, core: core);
+      await openMira(tester);
+      await tester.tap(find.byKey(const ValueKey('call-start')));
+      await tester.pumpAndSettle();
+      d.mic.say('I slept badly');
+      await tester.pumpAndSettle();
+      final reply = core.miraLog.lastWhere((m) => m.role == 'mira');
+      expect(core.serverSaid, ['**Final.** Walks help you.']);
+      expect(core.serverTrusted, [reply.id]);
+      await tester.tap(find.byKey(const ValueKey('call-end')));
+      await tester.pumpAndSettle();
+    });
 
     testWidgets('a line June cannot say finishes in captions; the call goes on in her voice', (
       tester,
@@ -5282,14 +6040,12 @@ void main() {
       await tester.pump();
       await tester.pump();
       await runOut(tester);
-      expect(core.serverSaid, ['Noted.', 'Walks help you.']);
-      // Each finished in captions, never in the platform voice.
+      expect(core.serverSaid, ['Noted. Walks help you.']);
+      // It finished in captions, never in the platform voice.
       expect(d.voiceOut.said, isEmpty);
       expect(core.lines.map((l) => (l.caption, l.exact, l.silent)), [
-        ('Noted.', true, false),
-        ('Noted.', false, true),
-        ('Walks help you.', true, false),
-        ('Walks help you.', false, true),
+        ('Noted. Walks help you.', true, false),
+        ('Noted. Walks help you.', false, true),
       ]);
       // Her voice failed: the strip says so (the core's note), not that she
       // is speaking.
@@ -5300,7 +6056,7 @@ void main() {
       core.serverFails = null;
       d.mic.say('Thanks');
       await tester.pumpAndSettle();
-      expect(core.lines.skip(4).map((l) => l.exact), [true, true]);
+      expect(core.lines.skip(2).map((l) => l.exact), [true]);
       await tester.tap(find.byKey(const ValueKey('call-end')));
       await tester.pumpAndSettle();
     });
@@ -5309,16 +6065,27 @@ void main() {
       tester,
     ) async {
       final d = device();
-      final core = june('en')..miraReply = [delta('Noted. '), delta(safety, safety: true)];
+      final core = june('en')
+        ..miraReply = [
+          delta('You matter. ', safety: true),
+          MiraEvent(
+            kind: MiraEventKind.replace,
+            text: safety,
+            messageId: '',
+            tools: const [],
+            proposals: const [],
+            safety: false,
+          ),
+        ];
       await pumpApp(tester, core: core);
       await openMira(tester);
       await tester.tap(find.byKey(const ValueKey('call-start')));
       await tester.pumpAndSettle();
       d.mic.say('I feel unsafe');
       await tester.pumpAndSettle();
-      expect(core.serverSaid, ['Noted.']);
+      expect(core.serverSaid, isEmpty);
       expect(core.recordedSaid, [safety]);
-      expect(d.playerOut.lines, hasLength(2));
+      expect(d.playerOut.lines, hasLength(1));
       expect(d.voiceOut.said, isEmpty);
       await tester.tap(find.byKey(const ValueKey('call-end')));
       await tester.pumpAndSettle();
@@ -5344,11 +6111,11 @@ void main() {
           await tester.pumpAndSettle();
           d.mic.say('I feel unsafe');
           await tester.pumpAndSettle();
-          // Her ordinary sentence is June's; every sentence of the safety
-          // reply is the platform voice's, never the server's.
-          expect(core.serverSaid, ['Noted.']);
+          // Buffered exact speech cannot separate a reply that turns unsafe
+          // mid-stream, so the whole reply stays out of the generated voice.
+          expect(core.serverSaid, isEmpty);
           expect(core.recordedSaid, isEmpty);
-          expect(d.voiceOut.said, ['You matter.', 'Call or text 9 8 8 now.']);
+          expect(d.voiceOut.said, ['Noted. You matter. Call or text 9 8 8 now.']);
           await tester.tap(find.byKey(const ValueKey('call-end')));
           await tester.pumpAndSettle();
         },
@@ -5375,26 +6142,28 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('a pack with no approved recipe reports no voice: her greeting is June’s', (
-      tester,
-    ) async {
-      final d = FakeSpeechDevice(
-        hasVoice: false,
-        hasPlayer: true,
-        pack: fakePack(approved: false, lines: [(WellnessVoice.greeting.en, 'en', false)]),
-      );
-      speechDevice = d;
-      addTearDown(() => speechDevice = const SpeechDevice());
-      final core = june('en');
-      await pumpApp(tester, core: core);
-      await openMira(tester);
-      await tester.tap(find.byKey(const ValueKey('video-start')));
-      await tester.pumpAndSettle();
-      expect(core.recordedSaid, isEmpty);
-      expect(core.serverSaid, [WellnessVoice.greeting.en]);
-      await tester.tap(find.byKey(const ValueKey('video-end')));
-      await tester.pumpAndSettle();
-    });
+    testWidgets(
+      'a pack with no approved recipe reports no voice: an untrusted greeting is captions',
+      (tester) async {
+        final d = FakeSpeechDevice(
+          hasVoice: false,
+          hasPlayer: true,
+          pack: fakePack(approved: false, lines: [(WellnessVoice.greeting.en, 'en', false)]),
+        );
+        speechDevice = d;
+        addTearDown(() => speechDevice = const SpeechDevice());
+        final core = june('en');
+        await pumpApp(tester, core: core);
+        await openMira(tester);
+        await tester.tap(find.byKey(const ValueKey('video-start')));
+        await tester.pumpAndSettle();
+        expect(core.recordedSaid, isEmpty);
+        expect(core.serverSaid, isEmpty);
+        expect(core.serverTrusted, [null]);
+        await tester.tap(find.byKey(const ValueKey('video-end')));
+        await tester.pumpAndSettle();
+      },
+    );
 
     testWidgets(
       'on the platform voice, a safety reply plays from the recording, and the pace stays the '

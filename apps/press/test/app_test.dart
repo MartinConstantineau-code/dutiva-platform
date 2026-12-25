@@ -1,7 +1,9 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTabBar;
+import 'package:dutiva_vault/dutiva_vault.dart';
 import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_assistant/dutiva_assistant.dart' show AgentLogScreen;
 import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:dutiva_files/dutiva_files.dart';
 import 'package:dutiva_l10n/press.dart';
 import 'package:dutiva_press/app.dart';
 import 'package:dutiva_press/assistant.dart';
@@ -11,7 +13,8 @@ import 'package:dutiva_press/paige.dart' as paige;
 import 'package:dutiva_press/settings.dart' as settings;
 import 'package:dutiva_press/workspace.dart';
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
-import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere;
+import 'package:dutiva_web/web_vault.dart'
+    show VaultOpenElsewhere, WebVaultOpenFailure, WebVaultUnsupportedFailure;
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -156,6 +159,124 @@ void main() {
       expect(find.text(PressCommon.useHere.fr), findsOneWidget);
       expect(find.text(PressCommon.storeError.fr), findsNothing);
     });
+  });
+
+  testWidgets('an unreadable browser copy offers a confirmed fresh start', (tester) async {
+    final boot = Future<Workspace>.error(
+      WebVaultOpenFailure(vaultName: 'press', cause: 'unreadable'),
+    )..ignore();
+    await tester.pumpWidget(PressApp(boot: boot, prefs: Prefs()));
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyNotOpened.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsOneWidget);
+  });
+
+  testWidgets('an unreadable browser copy offers a confirmed fresh start in French', (
+    tester,
+  ) async {
+    final boot = Future<Workspace>.error(
+      WebVaultOpenFailure(vaultName: 'press', cause: 'unreadable'),
+    )..ignore();
+    await tester.pumpWidget(
+      PressApp(
+        boot: boot,
+        prefs: Prefs(locale: supportedLocales.last),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyNotOpened.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsOneWidget);
+  });
+
+  testWidgets('an unreadable device copy offers a confirmed fresh start', (tester) async {
+    var resets = 0;
+    final boot = Future<Workspace>.error(
+      const Failure(kind: FailureKind.storeLocked, code: 'wrong_key'),
+    )..ignore();
+    await tester.pumpWidget(
+      PressApp(boot: boot, prefs: Prefs(), resetDeviceCopy: () async => resets++),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.deviceCopyNotOpened.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('start-fresh-device')));
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.startFreshDeviceBody.en), findsOneWidget);
+    await tester.tap(find.text(FrameText.cancel.en));
+    await tester.pumpAndSettle();
+    expect(resets, 0);
+
+    await tester.tap(find.byKey(const ValueKey('start-fresh-device')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(FrameText.startFreshDevice.en).last);
+    await tester.pumpAndSettle();
+    expect(resets, 1);
+  });
+
+  testWidgets('an unreadable device copy offers a fresh start in French', (tester) async {
+    final boot = Future<Workspace>.error(
+      const Failure(kind: FailureKind.storeLocked, code: 'wrong_key'),
+    )..ignore();
+    await tester.pumpWidget(
+      PressApp(
+        boot: boot,
+        prefs: Prefs(locale: supportedLocales.last),
+        resetDeviceCopy: () async {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.deviceCopyNotOpened.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsOneWidget);
+  });
+
+  testWidgets('a key-store failure never offers a fresh start', (tester) async {
+    final boot = Future<Workspace>.error(
+      const NativeKeyStoreFailure('read', 'secret_service_unavailable'),
+    )..ignore();
+    await tester.pumpWidget(PressApp(boot: boot, prefs: Prefs(), resetDeviceCopy: () async {}));
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.keyStoreNotUsed.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsNothing);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+  });
+
+  testWidgets('a key-store failure never offers a fresh start in French', (tester) async {
+    final boot = Future<Workspace>.error(
+      const NativeKeyStoreFailure('read', 'secret_service_unavailable'),
+    )..ignore();
+    await tester.pumpWidget(
+      PressApp(
+        boot: boot,
+        prefs: Prefs(locale: supportedLocales.last),
+        resetDeviceCopy: () async {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.keyStoreNotUsed.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsNothing);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+  });
+
+  testWidgets('an unsupported browser setup never offers a fresh start', (tester) async {
+    final boot = Future<Workspace>.error(const WebVaultUnsupportedFailure())..ignore();
+    await tester.pumpWidget(PressApp(boot: boot, prefs: Prefs()));
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyUnsupported.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+  });
+
+  testWidgets('an unsupported browser setup never offers a fresh start in French', (tester) async {
+    final boot = Future<Workspace>.error(const WebVaultUnsupportedFailure())..ignore();
+    await tester.pumpWidget(
+      PressApp(
+        boot: boot,
+        prefs: Prefs(locale: supportedLocales.last),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyUnsupported.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
   });
 
   group('signing in and the door', () {
@@ -469,6 +590,20 @@ void main() {
       expect(find.text(PressCommon.emailSupport.en), findsOneWidget);
     });
 
+    testWidgets('a copy that cannot be saved is said instead of thrown away silently', (
+      tester,
+    ) async {
+      final before = settings.saveExport;
+      settings.saveExport = (name, json) async => throw const OwnerOnlyFileFailure();
+      addTearDown(() => settings.saveExport = before);
+      await pumpApp(tester);
+      await tap(tester, 'open-settings');
+      await tap(tester, 'export-data');
+      expect(find.text(PressCommon.failed.en), findsOneWidget);
+      expect(find.text(PressCommon.exported.en), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('the data export is saved, and account deletion asks first', (tester) async {
       final saved = <String>[];
       final before = settings.saveExport;
@@ -499,6 +634,19 @@ void main() {
       await tap(tester, 'delete-account-confirm');
       expect(core.signedIn, isNull);
       expect(find.text(PressCommon.signInTitle.en), findsOneWidget);
+    });
+
+    testWidgets('incomplete account deletion signs out and says the server is finishing', (
+      tester,
+    ) async {
+      final core = await pumpApp(tester);
+      core.deleteIncomplete = true;
+      await tap(tester, 'open-settings');
+      await tap(tester, 'delete-account');
+      await tap(tester, 'delete-account-confirm');
+      expect(core.signedIn, isNull);
+      expect(find.text(PressCommon.signInTitle.en), findsOneWidget);
+      expect(find.text(ErasureText.serverFinishing.en), findsOneWidget);
     });
 
     testWidgets('the owner closes the organization by typed name, then keeps it', (tester) async {
@@ -1408,6 +1556,61 @@ void main() {
       await tap(tester, 'calendar-campaign-${core.campaignList.single.id}');
       expect(find.byKey(const ValueKey('campaign-name')), findsOneWidget);
       expect(find.text('Spring launch'), findsWidgets);
+    });
+  });
+
+  group('sync conflicts', () {
+    testWidgets('a phone accepts Dutiva’s version only after confirmation', (tester) async {
+      final core = FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Bakery');
+      core.campaignList.add(
+        const PressCampaign(
+          id: 'campaign-1',
+          name: 'Spring launch',
+          channel: 'mixed',
+          status: 'draft',
+          objective: '',
+          pendingSync: false,
+          syncError: 'sync_conflict',
+        ),
+      );
+      await pumpApp(tester, core: core);
+      await goTo(tester, PressCommon.plan);
+
+      expect(find.text(PressCommon.conflict.en), findsOneWidget);
+      await tap(tester, 'use-server-campaign-campaign-1');
+      expect(find.text(PressCommon.useServerVersionBody.en), findsOneWidget);
+      await tap(tester, 'confirm-cancel');
+      expect(core.resolutions, isEmpty);
+
+      await tap(tester, 'use-server-campaign-campaign-1');
+      await tap(tester, 'confirm-yes');
+      expect(core.resolutions, ['use server campaign campaign-1']);
+      expect(find.text(PressCommon.conflict.en), findsNothing);
+    });
+
+    testWidgets('a French laptop asks before trying this device’s change again', (tester) async {
+      final core = FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Bakery');
+      core.contactList.add(
+        const PressContact(
+          id: 'contact-1',
+          name: 'Jo',
+          beat: '',
+          email: '',
+          note: '',
+          pendingSync: false,
+          syncError: 'key_conflict',
+        ),
+      );
+      await pumpApp(tester, core: core, size: laptop, french: true, theme: ThemeMode.dark);
+      await goTo(tester, PressCommon.media, french: true);
+
+      expect(find.text(PressCommon.conflict.fr), findsOneWidget);
+      await tap(tester, 'try-device-contact-contact-1');
+      expect(find.text(PressCommon.tryDeviceChangeBody.fr), findsOneWidget);
+      await tap(tester, 'confirm-yes');
+      expect(core.resolutions, ['keep local contact contact-1']);
+      expect(find.text(PressCommon.conflict.fr), findsNothing);
+      expect(find.text(PressCommon.pending.fr), findsOneWidget);
     });
   });
 

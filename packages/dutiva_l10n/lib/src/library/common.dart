@@ -69,6 +69,16 @@ abstract final class LibraryCommon {
     'Install the app from the browser’s menu so the browser keeps it, and save a copy of anything you can’t lose.',
     'Installez l’application depuis le menu du navigateur pour qu’il la garde, et enregistrez une copie de ce que vous ne pouvez pas perdre.',
   );
+  static const fileCleanupFailed = Msg(
+    // [FR self-authored]
+    'Some encrypted files could not be removed yet',
+    'Certains fichiers chiffrés n’ont pas encore pu être supprimés',
+  );
+  static const fileCleanupFailedBody = Msg(
+    // [FR self-authored]
+    'The item is no longer in your library. Library will try to remove its encrypted files again when it maintains its files; you do not need to delete it again.',
+    'L’élément ne se trouve plus dans votre bibliothèque. La bibliothèque essaiera de supprimer ses fichiers chiffrés de nouveau lors de l’entretien de ses fichiers; vous n’avez pas à le supprimer de nouveau.',
+  );
   static const keyAgree = Msg('I understand', 'Je comprends'); // [FR self-authored]
 
   // Recovery and device transfer (ADR-0028, decision 3).
@@ -166,6 +176,159 @@ abstract final class LibraryCommon {
     'Cet appareil utilise maintenant la même clé de bibliothèque.',
   ); // [FR self-authored]
 
+  // Dutiva-hosted encrypted sync. It is optional; local-only use and the
+  // person's own server remain first-class (ADR-0028).
+  static const hostedSync = Msg('Dutiva sync', 'Synchronisation Dutiva'); // [FR self-authored]
+  static const hostedSyncHint = Msg(
+    'Sign in to keep encrypted copies on your other devices',
+    'Connectez-vous pour garder des copies chiffrées sur vos autres appareils',
+  ); // [FR self-authored]
+  static const hostedIntro = Msg(
+    'Files are encrypted on this device before they sync. Dutiva cannot open them or reset your library key.',
+    'Les fichiers sont chiffrés sur cet appareil avant la synchronisation. Dutiva ne peut ni les ouvrir ni réinitialiser votre clé de bibliothèque.',
+  ); // [FR self-authored]
+  static const hostedChoice = Msg(
+    'Nothing uploads by itself. Choose Dutiva sync only for each item you want on your other devices.',
+    'Aucun fichier n’est téléversé automatiquement. Choisissez la synchronisation Dutiva seulement pour chaque élément voulu sur vos autres appareils.',
+  ); // [FR self-authored]
+  static const email = Msg('Email', 'Courriel'); // [FR self-authored]
+  static const sendCode = Msg('Email me a code', 'M’envoyer un code'); // [FR self-authored]
+  static const codeTitle = Msg(
+    'Check your email',
+    'Consultez votre courriel',
+  ); // [FR self-authored]
+  static const codeIntro = Msg(
+    'Enter the 6-digit code sent to {email}.',
+    'Entrez le code à 6 chiffres envoyé à {email}.',
+  ); // [FR self-authored]
+  static const code = Msg('Code', 'Code'); // [FR self-authored]
+  static const otherEmail = Msg(
+    'Use another email',
+    'Utiliser un autre courriel',
+  ); // [FR self-authored]
+  static const deviceName = Msg('This device’s name', 'Nom de cet appareil'); // [FR self-authored]
+  static const deviceNameHint = Msg(
+    'Shown only to you on your devices',
+    'Montré seulement à vous sur vos appareils',
+  ); // [FR self-authored]
+  static const thisDevice = Msg('This device', 'Cet appareil'); // [FR self-authored]
+  static const activateHosted = Msg(
+    'Turn on encrypted sync',
+    'Activer la synchronisation chiffrée',
+  ); // [FR self-authored]
+  static const finishHostedSetup = Msg(
+    'Finish this device’s setup',
+    'Terminer la configuration de cet appareil',
+  ); // [FR self-authored]
+  static const hostedOn = Msg(
+    'Encrypted sync is on',
+    'La synchronisation chiffrée est active',
+  ); // [FR self-authored]
+  static const hostedStorage = Msg('Synced storage', 'Stockage synchronisé'); // [FR self-authored]
+  static const hostedStorageLine = Msg(
+    '{used} of {allowance}',
+    '{used} sur {allowance}',
+  ); // [FR self-authored]
+  static const hostedMetadataLine = Msg(
+    'Encrypted records measured separately: {metadata}',
+    'Enregistrements chiffrés mesurés séparément : {metadata}',
+  ); // [FR self-authored]
+  static const hostedStorageUnavailable = Msg(
+    'Synced storage can’t be read right now. Try again shortly.',
+    'Le stockage synchronisé ne peut pas être lu pour le moment. Réessayez dans un moment.',
+  ); // [FR self-authored]
+  static const hostedSignedIn = Msg(
+    'Signed in as {email}',
+    'Session ouverte avec {email}',
+  ); // [FR self-authored]
+  static const hostedDeviceLine = Msg(
+    'This device: {label}',
+    'Cet appareil : {label}',
+  ); // [FR self-authored]
+  static const hostedPending = Msg(
+    'This device’s setup is not finished yet',
+    'La configuration de cet appareil n’est pas encore terminée',
+  ); // [FR self-authored]
+  static const hostedPendingBody = Msg(
+    'Library will finish it with the same encrypted device registration. Nothing is registered twice.',
+    'La bibliothèque la terminera avec le même enregistrement chiffré de l’appareil. Rien n’est enregistré deux fois.',
+  ); // [FR self-authored]
+  static const hostedSyncDone = Msg(
+    'Encrypted sync is up to date.',
+    'La synchronisation chiffrée est à jour.',
+  ); // [FR self-authored]
+  static const hostedSyncWaiting = Msg(
+    'Some encrypted files are still waiting to sync.',
+    'Certains fichiers chiffrés attendent encore la synchronisation.',
+  ); // [FR self-authored]
+  static const hostedLargeWaiting = Msg(
+    'Large files are waiting for Wi-Fi or another unmetered connection.',
+    'Des fichiers volumineux attendent le Wi-Fi ou une autre connexion non mesurée.',
+  ); // [FR self-authored]
+  static const hostedDevicesTitle = Msg(
+    'Devices with this library',
+    'Appareils avec cette bibliothèque',
+  ); // [FR self-authored]
+  static const hostedDeviceRevoked = Msg('Revoked', 'Retiré'); // [FR self-authored]
+  static const hostedDevicesError = Msg(
+    'The device list could not be read.',
+    'La liste des appareils n’a pas pu être lue.',
+  ); // [FR self-authored]
+  static const hostedSignOut = Msg('Sign out', 'Fermer la session'); // [FR self-authored]
+  static const hostedSignOutTitle = Msg(
+    'Sign out of Dutiva sync?',
+    'Fermer la session de synchronisation Dutiva?',
+  ); // [FR self-authored]
+  static const hostedSignOutBody = Msg(
+    'Nothing in this library is deleted. It has {device} on this device only, {own} in your own storage and {synced} in encrypted Dutiva sync; {waiting} sync or cleanup steps are waiting and continue after you sign in again.',
+    'Rien dans cette bibliothèque n’est supprimé. Elle contient {device} seulement sur cet appareil, {own} dans votre propre stockage et {synced} dans la synchronisation chiffrée Dutiva; {waiting} étapes de synchronisation ou de nettoyage attendent et reprennent après votre prochaine connexion.',
+  ); // [FR self-authored]
+  static const hostedSignOutDone = Msg(
+    'Signed out. This library stayed on this device.',
+    'Session fermée. Cette bibliothèque est restée sur cet appareil.',
+  ); // [FR self-authored]
+  static const hostedErase = Msg(
+    'Delete account and library',
+    'Supprimer le compte et la bibliothèque',
+  ); // [FR self-authored]
+  static const hostedEraseTitle = Msg(
+    'Delete the Library account?',
+    'Supprimer le compte Bibliothèque?',
+  ); // [FR self-authored]
+  static const hostedEraseBody = Msg(
+    'This erases your Library account, encrypted Dutiva sync, every library file Library keeps on this device and this device’s key. The library has {device} on this device only, {own} in your own storage and {synced} in encrypted Dutiva sync. Copies already in your own storage or on another device are not deleted there. Copies you exported or opened outside Library are not deleted. This cannot be undone.',
+    'Ceci supprime votre compte Bibliothèque, la synchronisation chiffrée Dutiva, chaque fichier de bibliothèque que Bibliothèque conserve sur cet appareil et la clé de cet appareil. La bibliothèque contient {device} seulement sur cet appareil, {own} dans votre propre stockage et {synced} dans la synchronisation chiffrée Dutiva. Les copies déjà dans votre propre stockage ou sur un autre appareil n’y sont pas supprimées. Les copies que vous avez exportées ou ouvertes hors de Bibliothèque ne sont pas supprimées. Cette action est irréversible.',
+  ); // [FR self-authored]
+  static const hostedEraseDone = Msg(
+    'Your Library account and this device’s library are erased.',
+    'Votre compte Bibliothèque et la bibliothèque de cet appareil sont supprimés.',
+  ); // [FR self-authored]
+  static const hostedEraseServerFinishing = Msg(
+    'This device’s library is erased. Dutiva is finishing server cleanup; you do not need to try again.',
+    'La bibliothèque de cet appareil est supprimée. Dutiva termine le nettoyage du serveur; vous n’avez pas à réessayer.',
+  ); // [FR self-authored]
+  static const hostedEraseDeviceFinishing = Msg(
+    'Account erasure started. Some cleanup on this device could not finish; Library will keep cleaning encrypted files it can reach on this device.',
+    'La suppression du compte a commencé. Une partie du nettoyage sur cet appareil n’a pas pu se terminer; la bibliothèque continuera de nettoyer les fichiers chiffrés qu’elle peut atteindre sur cet appareil.',
+  ); // [FR self-authored]
+  static const itemCountNone = Msg('no items', 'aucun élément'); // [FR self-authored]
+  static const badEmail = Msg(
+    'Enter a valid email.',
+    'Entrez un courriel valide.',
+  ); // [FR self-authored]
+  static const badSignInCode = Msg(
+    'That code didn’t work. Check it, or ask for a new one.',
+    'Ce code n’a pas fonctionné. Vérifiez-le ou demandez-en un nouveau.',
+  ); // [FR self-authored]
+  static const tooMany = Msg(
+    'Too many tries. Wait a little, then try again.',
+    'Trop d’essais. Attendez un peu, puis réessayez.',
+  ); // [FR self-authored]
+  static const sessionEnded = Msg(
+    'Your session has ended — sign in again.',
+    'Votre session est terminée — connectez-vous à nouveau.',
+  ); // [FR self-authored]
+
   // Settings.
   static const appearance = Msg('Appearance', 'Apparence'); // [FR self-authored]
   static const themeSystem = Msg('Device', 'Appareil'); // [FR self-authored]
@@ -190,6 +353,14 @@ abstract final class LibraryCommon {
   static const pngPixelsBody = Msg(
     'Takes less space. A copy you save shows the same image, but may not be the same file byte for byte.',
     'Prend moins de place. Une copie enregistrée montre la même image, mais n’est peut-être pas le même fichier octet pour octet.',
+  ); // [FR self-authored]
+  static const largeUploadsOnMetered = Msg(
+    'Large files on metered networks',
+    'Fichiers volumineux sur connexion mesurée',
+  ); // [FR self-authored]
+  static const largeUploadsOnMeteredBody = Msg(
+    'Files over 100 MB wait for Wi-Fi or another unmetered connection while this is off.',
+    'Les fichiers de plus de 100 Mo attendent le Wi-Fi ou une autre connexion non mesurée lorsque ce réglage est désactivé.',
   ); // [FR self-authored]
   static const itemOne = Msg('{n} item', '{n} élément'); // [FR self-authored]
   static const itemMany = Msg('{n} items', '{n} éléments'); // [FR self-authored]

@@ -1,158 +1,209 @@
-# Sentinel backend migration candidate (not deployed)
+# Sentinel managed-enrollment service candidate (not deployed)
 
-Target: `dutiva-canada/cyber-security`, main at
-`9600b2c4782e225de75c1690ec13abe2861c8165060d129401782eb17b6c50f5`.
-Its current last migration is 0011. The platform branch carries this
-candidate because the backend connector lacks write permission. This
-directory is not a migration source for the platform and no automated
-deployment is configured.
+The inert SQL candidates formerly staged here have graduated into Sentinel's
+backend migration chain as `backends/sentinel/supabase/migrations/0015` through
+`0020`. Their final-state regression is
+`backends/sentinel/supabase/tests/managed_protection_test.sql`, run by
+`sentinel_test.sql`, and their multi-session enrollment/revocation race is
+`backends/sentinel/supabase/tests/managed_race.sh`. The duplicate candidate
+SQL copies were removed deliberately; do not reintroduce a second source of
+truth.
 
-Copy the SQL to `supabase/migrations/0012_managed_protection_foundation.sql`
-and the test to `supabase/tests/managed_protection_test.sql` in a review
-branch of the backend, after rechecking migration order and drift.
-From the backend root, on a fresh disposable PostgreSQL database, run:
+`managed_enrollment_rotation_proof.mjs` is the independent Node fixture for
+rotation: it verifies the canonical V1 envelope, invitation-token digest, both
+public-key fingerprints and both Ed25519 signatures against the same fixed
+cross-runtime vector as the Deno endpoint. It performs no authority decision.
 
-```sh
-createdb sentinel_managed_test
-psql -X -v ON_ERROR_STOP=1 -d sentinel_managed_test \
-  -f supabase/tests/sentinel_test.sql \
-  -f supabase/tests/managed_protection_test.sql
-```
+Current database boundary, still inert:
 
-The candidate test applies and rolls back its migration in the same
-session after the established suite. Add production migration coverage
-to the backend test chain only after review. Do not run against a live
-tenant database. No PostgreSQL binary was available in this environment,
-so syntax, constraints, privileges and tests are **not verified**.
+- administrator-created ten-minute enrollment invitations persist only a
+  SHA-256 token digest;
+- consumption stores a device Ed25519 public key and its bound fingerprint,
+  never private key material, binds the enrollment to its exact invitation and
+  reconciles exact retries without making the invitation reusable;
+- authenticated owners/admins issue and revoke individual grants;
+- the grantee creates exact parameter-bearing digest-bound plans whose bytes
+  are stored, hash-bound and validated against the immutable policy registry;
+  its sole inert schema is the disposable host-firewall laboratory loopback
+  service-drop format, while authenticated owners or admins approve and
+  withdraw those plans;
+- one review reservation is evidence for review only and never permission to
+  execute;
+- public RPCs are security-invoker wrappers over private implementations;
+  the broad service role cannot directly insert or rewrite managed authority
+  records or consume proof-bearing invitations;
+- separate no-login command, receipt and enrollment verifier roles have only
+  their own narrow RPCs; the receipt principal cannot admit commands or inspect
+  signer trust anchors;
+- the verifier endpoints combine instance-local prefilters with database-backed
+  distributed fixed-minute defensive ceilings in separate enrollment, command
+  and receipt buckets; the dispatcher preflight endpoint has its own isolated
+  dispatcher bucket. None is a production rollout budget or WAF policy;
+- proof-bound enrollment renewal now has immutable evidence, atomic lifetime
+  extension and exact-retry reconciliation through the enrollment verifier;
+- administrator-authorized enrollment-key rotation now has one-use digested
+  invitations, dual old/new-key canonical proofs, immutable evidence, atomic
+  key replacement and exact-retry reconciliation through the same verifier.
+  Rotation preserves enrollment identity only; it is not recovery from
+  compromise, cancellation, offboarding, dispatch or execution;
+- owners/admins can explicitly cancel outstanding enrollment and rotation
+  invitations. Cancellation is retry-safe, preserves first-withdrawal actor
+  evidence, prevents later consumption/admission and is pseudonymized by
+  verified account erasure.
+- owners/admins can explicitly cancel nonterminal admitted commands.
+  Cancellation is retry-safe final-state evidence for a future dispatcher,
+  preserves the first cancellation actor/timestamp, refuses cancellation after
+  a terminal outcome, does not claim device stop or rollback, and leaves
+  truthful later terminal receipt evidence admissible.
+- owners/admins can terminally offboard a managed host or device in the
+  database. Offboarding is retry-safe, archives the asset, revokes its
+  enrollments, withdraws outstanding enrollment/rotation invitations, writes
+  membership-only protected audit evidence and prevents the archive marker
+  from being cleared. It is not agent uninstall, compromise recovery, network
+  delivery, device stop/rollback or execution.
+- a separate no-login dispatcher principal can atomically record one
+  first-dispatch claim after revalidating the current authority chain.
+  `claimed`/`already_claimed` make lost-response retries exact, cancellation,
+  pause, revocation, expiry, signer revocation or any receipt outcome refuses
+  a new claim, and partial/unknown outcomes fail closed rather than being
+  automatically retried. The claim is only a database reservation, not network
+  dispatch or device execution.
+- the dispatcher can also recheck a claimed command immediately before
+  execution. `ready` is only a serialized database authority check at that
+  instant; unclaimed, cancelled, paused, revoked, expired or receipt-bearing
+  commands refuse. No execution is performed.
+- for a currently authorized claimed command, the dispatcher can look up the
+  exact signed work package without broad table access. The package carries the
+  canonical envelope, signature, approved parameter bytes and public device /
+  signer keys, but deliberately no asset network identifier. SQL does not
+  verify the signature; the dispatcher must do so before any channel use.
+- the non-deployed `sentinel-managed-dispatch` preflight endpoint demonstrates
+  that ordering: internal-secret caller admission with one optional previous
+  secret during a rotation overlap, distributed/local ceilings,
+  first claim or exact `already_claimed` continuation, exact work-package shape
+  and key-fingerprint validation, canonical signature/payload/freshness
+  verification, then immediate preflight recheck. Its `verified_at_recheck`
+  answer carries no work material and is not dispatch, execution or continuing
+  authority.
+- the shared verifier REST configuration now fails closed unless its base URL
+  is well formed and uses HTTPS outside loopback. Plaintext HTTP is retained
+  only for loopback disposable validation; URL credentials, queries, fragments
+  and non-HTTP schemes are refused. This is source configuration validation,
+  not production TLS termination or deployment evidence.
+- dispatcher claim, recheck and work-lookup RPC outcomes are written to an
+  append-only hash-chained audit table with the machine-boundary principal.
+  Direct table/sequence and audit-writer access are revoked from the exposed
+  roles, update/delete/truncate are refused, and audit failure aborts the
+  dispatcher action. The rows are evidence only and never prove network
+  dispatch, execution, device stop/rollback or data access.
+- tenant owners/admins can export bounded audit pages only for their exact
+  organization, and a separate no-login `sentinel_audit_exporter` principal can
+  use a parallel read-only service RPC without membership. Neither receives
+  table, sequence or audit-writer privileges. The export carries exact resume
+  cursors and independent hash-verification fields;
+  `tool/sentinel_audit_verify.py` independently reproduces every row hash and
+  chain link with Python rather than asking PostgreSQL to check its own
+  evidence. The verifier proves the supplied ordered pages. Migration 0058 adds
+  retry-safe exporter-written completeness-anchor rows: because an anchor's
+  previous-hash link commits the chain head when it is written, a verified
+  export containing that anchor proves continuity through the anchor rather
+  than relying only on the server's transient `has_more` answer. Evidence rows
+  survive estate cascade deletion for service export; production archival
+  credentials, scheduling, immutable transport and retention remain absent.
+- the non-deployed `sentinel-managed-audit-export` endpoint admits only its
+  internal caller secret or one optional previous rotation-overlap secret,
+  uses the dedicated exporter JWT and isolated distributed `audit_export`
+  fixed-minute ceiling, validates the exact bounded
+  request/export-page shape, writes or reconciles the retry-safe completeness
+  anchor only when the caller explicitly asks on a retrieval, and returns one
+  page through the exporter database principal. It performs no independent
+  hash verification and is not an archival schedule, immutable transport or
+  retention policy.
+- the disposable Linux firewall laboratory's durable journal now covers
+  interrupted terminal policy-removal offboarding and a cross-namespace
+  external-network-loss drill: unresolved or unknown ordinary work blocks
+  offboarding, restart recovery never fabricates success, exact retry can
+  finish removal, only exact removal evidence closes the terminal state,
+  later ordinary operations remain blocked, and exact firewall rule bytes
+  cannot close an interrupted external operation while management connectivity
+  is absent. It is not production service uninstall/removal or
+  production external-network evidence.
+- `tool/sentinel_audit_archive.py` is a non-deployed local archival primitive:
+  verified HTTPS outside loopback tests, a per-organization lock, independent
+  page verification before writing, exact response bytes, atomic page/state
+  writes, crash-resume adoption and no endpoint-secret persistence. It requests
+  a completeness anchor on the first retrieval of each run, records the newest
+  verified anchor sequence/hash in versioned cursor state, recovers that
+  metadata when upgrading a version-one state file, and fails closed when a
+  supposedly complete export contains no current verified anchor (newer than the
+  run’s starting cursor, or the unchanged chain head was already that anchor).
+  It is not a production scheduler, immutable object store or retention policy.
 
-Scope: private append-only service records for enrollment, individual
-grants, exact plans, approvals and revocations. Composite foreign keys
-match existing organization/asset isolation. Service role bypasses RLS;
-no client privileges or read policies are granted. The service is not
-yet built, so actor IDs, key fingerprints and expiry fields are storage,
-not authenticated facts. Multiple enrollments may exist per asset; the
-future enrollment service must serialize activation and revocation and
-enforce asset kind, archival, organization deletion and role checks.
-The unique fingerprint prevents reuse while records exist, not after
-estate deletion. Parent cascade and owner/privileged database access
-mean this is not tamper-resistant audit. Approval withdrawal, exact
-payload bytes, trusted signer registry, atomic command/approval
-consumption, concurrency and protected audit are outstanding. Nothing
-here grants authority or connects to execution. Keep read-only probes
-and Vigil verdicts unchanged.
+Disposable PostgreSQL 18 validation passed the complete migration chain, the
+final managed-authority tests, and multi-session invitation, authority,
+cancellation, first-dispatch claim and audit-anchor races. This is not production
+integration evidence and does not authorize managed execution.
 
-Next: implement trusted enrollment and authorization RPC/service paths
-with actual proof of possession, verified inventory, current role and
-server time; test revocation/admission races and tenant isolation in
-PostgreSQL before adding dispatch. Align backend AGENTS and product
-docs with ADR-0037 in the same backend MR. Native execution is a
-separate release gate.
+## Remaining production blockers
 
-## 0013 candidate: review reservation, not command admission
+The JavaScript files in this directory remain reference fixtures, not the
+endpoint implementation. `managed_enrollment_proof.mjs` verifies the V2
+Ed25519 proof over the exact organization, asset, invitation, key fingerprint
+and invitation-token digest. `managed_enrollment_service.mjs` binds that
+verified proof to the consumption RPC arguments and returns generic refusal or
+unavailable results without logging secrets. Their injected-RPC tests are
+fixtures only. The actual non-deployed Deno endpoint is
+`backends/sentinel/supabase/functions/sentinel-managed-enrollment` with exact
+retry consumption in migration 0026 and the dedicated no-login
+`sentinel_enrollment_verifier` role.
 
-Copy `0013_managed_review_reservation.sql` into the backend migration
-directory and `managed_review_reservation_test.sql` into its tests
-directory. Append `-f supabase/tests/managed_review_reservation_test.sql`
-to the same disposable psql test invocation above. The new test reapplies
-both candidate migrations in its own transaction and rolls them back.
+Before any deployed enrollment endpoint or dispatch path:
 
-0013 proposes a service-only function for one immutable plan review
-reservation and append-only approval withdrawal. It checks exact actor and
-digest, current owner/admin roles, active asset/organization, expiries,
-revocations and ambiguous enrollment. It uses parent-to-child locks and
-a unique reservation row. It intentionally refuses non-read-committed
-transactions. PostgreSQL syntax and concurrent lock behavior are untested.
-The initial owner/admin-only restriction is a conservative candidate,
-not a decision to exclude delegated client management in the product.
+1. verify TLS termination/deployment configuration and the reviewed
+   production edge/WAF/rate-budget policy. Source configuration now pins
+   `verify_jwt = false` for every in-band proof/secret-authenticated function
+   because its own secret/proof is the boundary; the endpoints have bounded
+   parsing, instance-local prefilters and database-backed distributed
+   fixed-minute defensive ceilings; and malformed or plaintext non-loopback
+   verifier REST configuration fails closed. None of those facts is production
+   TLS termination or deployment evidence;
+2. provision production verifier JWTs/credentials and operate a reviewed
+   credential-rotation procedure. The internal command, dispatcher-preflight
+   and audit-export endpoints now accept the active shared secret plus one
+   optional `*_SECRET_PREVIOUS` value for a zero-downtime overlap, but this is
+   only a source-tree rotation primitive: production credential custody,
+   provisioning, JWT rotation and retirement schedules remain absent. The
+   broad service role already has no consumption grant;
+3. complete device provisioning hardening, compromise recovery and production
+   service uninstall/removal; proof-bound renewal, administrator-authorized
+   rotation, invitation cancellation, command-cancellation evidence, terminal
+   database offboarding and laboratory policy-removal offboarding are validated
+   non-deployed prerequisites only;
+4. define and evidence production per-capability policy schemas; migration
+   0029's immutable registry and disposable laboratory format are inert
+   prerequisites, not production firewall semantics or executable authority;
+5. implement rollout budgets, production audit-archival credentials,
+   scheduling, immutable transport and retention surfaces, execution-channel
+   routing and explicit unknown-outcome reconciliation before any retry; the
+   inert admission, receipt, cancellation-evidence, first-claim, recheck,
+   work-lookup and preflight boundaries are prerequisites only;
+6. provision production dispatcher credentials/service identity and operate
+   the same reviewed rotation procedure, then make the real channel caller use
+   the verified package plus immediate
+   pre-execution recheck in a production-shaped transport; the non-deployed
+   preflight endpoint demonstrates the ordering but neither dispatches nor
+   executes;
+7. pass the native firewall recovery/rollback laboratory and later release
+   gates in `docs/validation/0037-sentinel-integration-handoff.md`.
 
-The function does not authenticate the actor, validate device proof,
-verify command signatures, establish a current policy revision, check
-rollout or emergency pause, consume an actual execution approval, issue
-commands, or create tamper-resistant audit. It cannot authorize execution.
-Revocation and issuance RPCs, enrollment proof, concurrency and
-authorization tests, signed dispatch and independent evidence are still
-required. The service role can append withdrawals; a future authenticated
-service must validate the withdrawing actor. Parent cascades can remove
-reservation history. Do not expose this function to client roles.
-
-## 0014 candidate: authenticated grant issuance and revocation
-
-Copy the third candidate migration and `managed_grant_authority_test.sql`
-into their corresponding backend directories. Append
-`-f supabase/tests/managed_grant_authority_test.sql` to the same psql
-invocation. It applies all three candidate migrations in a fresh
-transaction and rolls them back. Run earlier candidate tests before this
-one because 0014 removes their direct service grant insert privilege.
-
-0014 derives the issuer and revoker from `auth.uid()`, checks current
-membership under row locks, binds an individual grant to an exact
-asset/enrollment/grantee/capability/version, and checks server time,
-enrollment expiry/revocation and ambiguous enrollment. Revocation is
-append-only and idempotent. Ordinary service-role direct insertion into
-grant and grant-revocation tables is withdrawn. No client can directly
-read or write the private records. Both RPCs are callable by authenticated
-users but refuse callers outside the scoped owner/admin roles.
-
-The initial 24-hour maximum grant lifetime, owner/admin-only actor
-scope and read-committed isolation are provisional candidate choices.
-Policy version is still supplied rather than resolved from a current
-policy registry. There is no enrolled-device proof, current policy
-authority, pause, execution approval, rate limit, durable audit or
-dispatch here. Existing enrollment rows remain synthetic until the
-authenticated proof-of-possession service is implemented. Review the
-role model, lock order, grant duplication, revocation races and RLS
-against actual PostgreSQL before exposing these RPCs. This is not a
-deployed migration or permission to perform any client security change.
-
-## 0015 candidate: enrollment invitation and proof of possession
-
-Copy migration 0015 and its SQL test into the backend's corresponding
-directories, then append the test to the same disposable psql invocation.
-Earlier tests must run first because 0015 removes direct service-role
-enrollment and revocation inserts. The SQL is unexecuted.
-
-The WebCrypto module `managed_enrollment_proof.mjs` verifies Ed25519
-proof over a domain-separated canonical invitation, organization, asset
-and public-key fingerprint. It returns the digest of the separate random
-bearer token and public-key material, not an enrollment verdict. Five
-Node tests passed. A trusted future endpoint must bind the verified
-inputs to the same RPC call; it is not implemented. The SQL trusts that
-endpoint to verify proof; ordinary service role can invoke consumption
-without proof, so it is not a standalone secure production boundary.
-
-The candidate uses ten-minute invitations and 30-day enrollments as
-provisional values, hashed tokens, parent locks, one-time consumption,
-current issuer membership, key fingerprint uniqueness, enrollment
-revocation and withdrawal of outstanding invitations. No private keys
-are provisioned. Production needs a dedicated scoped database principal,
-authenticated and rate-limited endpoint, explicit invitation cancellation,
-key custody/rotation and recovery, actual ownership verification,
-current policy registry, protected audit, concurrent PostgreSQL tests,
-client UX and agent offboarding/uninstall verification. Never log the
-returned invitation token. No SQL or native security changes were made.
-
-## Consolidated enrollment candidate and validation
-
-The unreleased proof format is now V2: the signed LF-terminated message
-also binds the SHA-256 invitation token digest. A V1 signature is not
-accepted. The new `managed_enrollment_service.mjs` binds verified proof
-to the exact five consumption RPC arguments and returns a generic
-refusal/unavailable result without logging secrets. It is tested with
-an injected fake RPC, not a deployed Deno endpoint. Before wiring it
-to an actual database, require TLS, bounded request parsing, rate
-limits, a dedicated scoped principal, independent ownership checks
-and an actual PostgreSQL integration test. The broad service-role
-consume privilege is a production blocker, not a trusted proof
-boundary. Migration 0015 now requires the public key and a matching
-fingerprint; this assumes the earlier candidates have never been
-deployed or populated. Existing records must not be silently migrated.
-The superseded-invitation SQL test now uses its own correct token digest.
+No deployed endpoint, production key, device executor or live client
+change exists. Keep managed execution flags off.
 
 Local validation from the platform root:
+
 `bash tool/sentinel_validate.sh local` (fixtures and optional lab),
 `bash tool/sentinel_validate.sh rust` and
 `bash tool/sentinel_validate.sh native` (strict: no skips).
-The dedicated native CI job is enabled only after provisioning a
-disposable runner tagged sentinel-disposable-lab and setting
-SENTINEL_NATIVE_LAB_RUNNER=1. An absent runner or skipped job is
-not native release evidence.
+The dedicated native CI job is enabled only after provisioning a disposable
+runner tagged sentinel-disposable-lab and setting SENTINEL_NATIVE_LAB_RUNNER=1.
+An absent runner or skipped job is not native release evidence.

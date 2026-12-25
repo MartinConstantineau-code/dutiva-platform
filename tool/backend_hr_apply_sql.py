@@ -264,7 +264,9 @@ def main() -> int:
         for path in migrations:
             psql_file(rewritten_sql(path, tmpdir, baseline_tables))
 
-    if mode == "candidate-reservations":
+    if mode == "schema-only":
+        pass
+    elif mode == "candidate-reservations":
         psql_file(HR / "tests/candidate_submission_reservations.test.sql")
     elif mode == "verify":
         psql_file(HR / "tests/personal_account_erasure.test.sql")
@@ -280,6 +282,16 @@ def main() -> int:
         psql_file(HR / "tests/signing_invite_recovery.test.sql")
         psql_file(HR / "tests/hiring_application_admin_writes.test.sql")
         psql_file(HR / "tests/personal_erasure_predecessor_rows.test.sql")
+        psql_file(HR / "tests/candidate_submission_reservations.test.sql")
+        psql_file(HR / "tests/candidate_row_sync_concurrency.test.sql")
+        psql_file(HR / "tests/hr_application_status_sync.test.sql")
+        psql_file(HR / "tests/hr_compliance_row_sync.test.sql")
+        psql_file(HR / "tests/hr_admin_compliance_row_sync.test.sql")
+        psql_file(HR / "tests/hr_employee_case_row_sync.test.sql")
+        psql_file(HR / "tests/hr_schema_record_row_sync.test.sql")
+        psql_file(HR / "tests/hr_memory_fact_row_sync.test.sql")
+        psql_file(HR / "tests/hr_organization_row_sync.test.sql")
+        psql_file(HR / "tests/hr_document_row_sync.test.sql")
     else:
         print(f"unknown mode {mode!r}", file=sys.stderr)
         return 2

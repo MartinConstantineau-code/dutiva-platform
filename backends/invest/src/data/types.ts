@@ -64,7 +64,7 @@ export interface InvestPosition {
   quantity: string;
   avgCost: string;
   currency: string;
-  targetWeightPct: number | null;
+  targetWeightPct: string | null;
   lastPrice: string | null;
   lastPriceAt: string | null;
   createdAt: string;
@@ -78,14 +78,14 @@ export interface MarketSnapshot {
   prevClose: string | null;
   ma50: string | null;
   ma200: string | null;
-  rsi14: number | null;
-  return7d: number | null;
-  return30d: number | null;
-  vol30d: number | null;
+  rsi14: string | null;
+  return7d: string | null;
+  return30d: string | null;
+  vol30d: string | null;
   week52High: string | null;
   week52Low: string | null;
   fundamentals: Record<string, unknown> | null;
-  closes30d: number[];
+  closes30d: string[];
   source: string; // 'coingecko' | 'yahoo' | 'manual'
   quoteName: string | null;
   userId: string | null; // set on 'manual' rows only
@@ -114,8 +114,8 @@ export interface RuleBase {
   id?: string;
   metric: RuleMetric;
   op: RuleOp;
-  value: number;
-  value2?: number;
+  value: number | string;
+  value2?: number | string;
   title: string;
 }
 
@@ -206,9 +206,11 @@ export interface OrderFill {
   side: "buy" | "sell" | null;
   quantity: string;
   price: string;
+  /** Execution-time quote currency; null only on rows written before it was preserved. */
+  currency: string | null;
   avgCostAtFill: string | null;
   filledAt: string;
-  /** The instrument the fill traded — resolves its currency for P&L. */
+  /** The instrument the fill traded. */
   accountId?: string | null;
   assetClass?: AssetClass | null;
   symbol?: string | null;
@@ -292,7 +294,7 @@ export interface EvalRuleResult {
   ruleIdent: string;
   title: string;
   fired: boolean;
-  observed: number | null;
+  observed: string | number | null;
 }
 
 /**
@@ -485,12 +487,12 @@ export interface InvestGoal {
   title: string;
   metric: GoalMetric;
   op: GoalOp;
-  target: number;
-  baseline: number | null;
+  target: string;
+  baseline: string | null;
   deadline: string | null;
   status: GoalStatus;
   evalDetail: {
-    observed?: number;
+    observed?: string | number;
     lineEn?: string;
     lineFr?: string;
   } | null;

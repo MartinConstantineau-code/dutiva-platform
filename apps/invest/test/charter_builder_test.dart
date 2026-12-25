@@ -5,6 +5,7 @@
 // draft. English and French, light and dark. The rules are the core's
 // (charter_draft.rs).
 
+import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_invest/book.dart';
 import 'package:dutiva_invest/charter_builder.dart';
 import 'package:dutiva_invest/charter_screen.dart';
@@ -187,6 +188,77 @@ void main() {
       expect(find.byKey(const ValueKey('charter-write')), findsOneWidget);
     },
   );
+
+  testWidgets('a save conflict keeps the local copy and offers the server version', (tester) async {
+    final core = FakeCore()
+      ..hasCharter = false
+      ..draftBody = FakeCore.blankBody()
+      ..saveDraftFailure = const Failure(kind: FailureKind.rejected, code: 'sync_conflict');
+    final (book, _, _) = await pumpApp(tester, core: core);
+    await openBuilder(tester, article: 'a1');
+    await tester.enterText(find.byKey(const ValueKey('f-position.takeHomeMonthly')), '5000');
+    await tester.pump();
+    await tester.pump(Book.draftSaveDelay + const Duration(milliseconds: 50));
+    await tester.pumpAndSettle();
+
+    expect(core.draftCalls.where((c) => c.$1 == 'save'), hasLength(1));
+    expect(book.draftSaveFailure?.code, 'sync_conflict');
+    expect(book.draft?.unsent, isTrue);
+    expect(find.text(InvestCharterBuilder.conflictTitle.en), findsOneWidget);
+    expect(find.text(InvestCharterBuilder.conflictBody.en), findsOneWidget);
+    expect(core.draftUnsent, isTrue);
+
+    await tap(tester, find.byKey(const ValueKey('draft-use-server')));
+    expect(find.text(InvestCharterBuilder.useServerTitle.en), findsOneWidget);
+    await tester.tap(find.text(InvestCommon.cancel.en));
+    await tester.pumpAndSettle();
+    expect(core.draftUnsent, isTrue);
+    expect(core.draftCalls.where((c) => c.$1 == 'acceptServer'), isEmpty);
+
+    await tap(tester, find.byKey(const ValueKey('draft-use-server')));
+    await tester.tap(find.text(InvestCharterBuilder.useServer.en).last);
+    await tester.pumpAndSettle();
+    expect(core.draftCalls.where((c) => c.$1 == 'acceptServer'), hasLength(1));
+    expect(core.draftUnsent, isFalse);
+    expect(find.byKey(const ValueKey('draft-conflict')), findsNothing);
+    expect(find.text(InvestCharterBuilder.serverVersionUsed.en), findsOneWidget);
+  });
+
+  testWidgets('a conflict is visible even when sync swallowed the failed write', (tester) async {
+    final core = FakeCore()
+      ..hasCharter = false
+      ..draftBody = FakeCore.blankBody()
+      ..draftUnsent = true
+      ..draftConflicted = true;
+    final (book, _, _) = await pumpApp(tester, core: core);
+    await openBuilder(tester, article: 'a1');
+
+    expect(book.draftSaveFailure, isNull);
+    expect(find.text(InvestCharterBuilder.conflictTitle.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('draft-use-server')), findsOneWidget);
+  });
+
+  testWidgets('the conflict choice is French too', (tester) async {
+    final core = FakeCore()
+      ..hasCharter = false
+      ..draftBody = FakeCore.blankBody()
+      ..saveDraftFailure = const Failure(kind: FailureKind.rejected, code: 'sync_conflict');
+    await pumpApp(tester, core: core, language: 'fr', theme: ThemeMode.dark);
+    await openBuilder(tester, french: true, article: 'a1');
+    await tester.enterText(find.byKey(const ValueKey('f-position.takeHomeMonthly')), '5000');
+    await tester.pump();
+    await tester.pump(Book.draftSaveDelay + const Duration(milliseconds: 50));
+    await tester.pumpAndSettle();
+
+    expect(find.text(InvestCharterBuilder.conflictTitle.fr), findsOneWidget);
+    expect(find.text(InvestCharterBuilder.conflictBody.fr), findsOneWidget);
+    await tap(tester, find.byKey(const ValueKey('draft-use-server')));
+    expect(find.text(InvestCharterBuilder.useServerTitle.fr), findsOneWidget);
+    expect(find.text(InvestCharterBuilder.useServerBody.fr), findsOneWidget);
+    await tester.tap(find.text(InvestCommon.cancel.fr));
+    await tester.pumpAndSettle();
+    expect(core.draftUnsent, isTrue);
+  });
 
   testWidgets('with a Charter in force, Change your Charter starts a draft from it', (
     tester,

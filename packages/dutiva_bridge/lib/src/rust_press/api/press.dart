@@ -171,6 +171,8 @@ abstract class PressCore implements RustOpaqueInterface {
   /// Invites someone by email (online; owners and admins).
   Future<void> pressInvite({required String email, required String role});
 
+  Future<void> pressKeepLocalRow({required String kind, required String id});
+
   /// The desk's keywords (offline).
   Future<List<PressKeyword>> pressKeywords();
 
@@ -381,6 +383,8 @@ abstract class PressCore implements RustOpaqueInterface {
 
   /// Uploads a press-kit asset's checked file (online); its storage key.
   Future<String> pressUploadAssetFile({required String id, required List<int> bytes});
+
+  Future<void> pressUseServerRow({required String kind, required String id});
 
   /// Withdraws an invitation still waiting (online; owners and admins).
   Future<void> pressWithdrawInvitation({required String id});

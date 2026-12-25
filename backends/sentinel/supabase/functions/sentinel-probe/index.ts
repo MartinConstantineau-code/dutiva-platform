@@ -10,8 +10,14 @@ import { liveDeps } from '../_shared/deps.ts'
 import { checkTier } from '../_shared/engine.ts'
 import { fail, isUuid, json } from '../_shared/http.ts'
 import { gate, type GateAsset, type Proof } from '../_shared/probe.ts'
+import { readJsonObjectAtMost } from '../_shared/httpBody.ts'
 import { finishProbe, reserveProbe } from '../_shared/probeAudit.ts'
 import { secretEquals } from '../_shared/secretEqual.ts'
+
+/* Hard outer transport bound for the operator smoke envelope. Legitimate
+   bodies are one asset id and check kind; this is an edge-memory ceiling,
+   not input policy. */
+export const SENTINEL_PROBE_REQUEST_LIMIT = 64 * 1024
 
 Deno.serve(async (req) => {
   const deps = liveDeps()
@@ -20,7 +26,10 @@ Deno.serve(async (req) => {
   if (!secret || !secretEquals(req.headers.get('x-sentinel-sweep-secret') ?? '', secret)) {
     return withCors(req, fail('forbidden', 403))
   }
-  const body = await req.json().catch(() => ({})) as Record<string, unknown>
+  const read = await readJsonObjectAtMost(req, SENTINEL_PROBE_REQUEST_LIMIT)
+  if (read.kind === 'too_large') return withCors(req, fail('request_too_large', 413))
+  if (read.kind === 'bad_json') return withCors(req, fail('bad_request', 400))
+  const body = read.value
   if (
     !isUuid(body.asset_id) ||
     (body.check_kind !== 'http_surface' && body.check_kind !== 'port_surface')

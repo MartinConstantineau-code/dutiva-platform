@@ -9,6 +9,8 @@ import 'package:dutiva_l10n/library.dart';
 import 'package:dutiva_notice/background.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'device_keys.dart';
+
 /// The task the system runs.
 @pragma('vm:entry-point')
 void backgroundLookDispatcher() => serveBackgroundLook(
@@ -18,9 +20,9 @@ void backgroundLookDispatcher() => serveBackgroundLook(
     syncs: false,
     title: LibraryCommon.appName,
     open: () async {
-      final key = await storedKey('dutiva.library.db_key.v1');
-      final items = await storedKey('dutiva.library.items_key.v1');
-      if (key == null || items == null) return null;
+      final key = await legacyLibraryStoreKey();
+      final items = await storedKey(libraryItemsKeyName);
+      if (items == null) return null;
       final dir = await getApplicationSupportDirectory();
       return LibraryCore.openLibrary(dbPath: '${dir.path}/library.db', key: key, libraryKey: items);
     },

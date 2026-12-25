@@ -1796,9 +1796,15 @@ class FakeCore implements CorePort {
     kept.removeWhere((s) => s.id == id);
   }
 
+  String realizedZone = '';
+  bool realizedFailsInvalid = false;
+
   @override
-  Future<String> realizedCsv(String now) async =>
-      'order_id,quantity,price,avg_cost_at_fill,realized_pnl,filled_at';
+  Future<String> realizedCsv(String now, String zone) async {
+    realizedZone = zone;
+    if (realizedFailsInvalid) throw const Failure(kind: FailureKind.invalidMessage, code: '');
+    return 'order_id,quantity,price,avg_cost_at_fill,realized_pnl,filled_at,currency\r\n';
+  }
 
   @override
   int reasonWords(String text) => text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
@@ -2192,6 +2198,8 @@ class FakeCore implements CorePort {
   /// The articles the draft changed from the Charter in force.
   List<String> draftChanged = const [];
   bool draftUnsent = false;
+  bool draftConflicted = false;
+  Failure? saveDraftFailure;
   final draftCalls = <(String, Object?)>[];
 
   static Map<String, dynamic> blankBody() => {
@@ -2337,6 +2345,7 @@ class FakeCore implements CorePort {
       id: 'draft-1',
       body: jsonEncode(b),
       unsent: draftUnsent,
+      conflicted: draftConflicted,
       currency: 'CAD',
       findings: findings,
       ready: !findings.any((f) => f.severity == 'error'),
@@ -2482,7 +2491,12 @@ class FakeCore implements CorePort {
     if (!draftUnsent) return;
     await _online();
     draftCalls.add(('save', null));
+    if (saveDraftFailure case final failure?) {
+      if (failure.code == 'sync_conflict') draftConflicted = true;
+      throw failure;
+    }
     draftUnsent = false;
+    draftConflicted = false;
   }
 
   @override
@@ -2491,6 +2505,15 @@ class FakeCore implements CorePort {
     draftCalls.add(('discard', null));
     draftBody = null;
     draftUnsent = false;
+    draftConflicted = false;
+  }
+
+  @override
+  Future<void> acceptServerCharterDraft() async {
+    await _online();
+    draftCalls.add(('acceptServer', null));
+    draftUnsent = false;
+    draftConflicted = false;
   }
 
   @override
@@ -2508,6 +2531,7 @@ class FakeCore implements CorePort {
   // ── your data ────────────────────────────────────────────────────────
 
   bool erased = false;
+  bool deleteIncomplete = false;
 
   @override
   Future<String> exportData() async => '{"sync":"complete","invest_orders":[]}';
@@ -2517,6 +2541,9 @@ class FakeCore implements CorePort {
     await _online();
     erased = true;
     email = null;
+    if (deleteIncomplete) {
+      throw const Failure(kind: FailureKind.rejected, code: 'delete_incomplete');
+    }
   }
 
   // ── Tally's suggestions (ADR-0034): the queue is the shared stand-in;

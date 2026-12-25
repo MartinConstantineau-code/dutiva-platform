@@ -229,7 +229,139 @@ describe('ops-ai: a commit is a confirm card; it runs only on confirm, as the co
       ['tasks.create', 'executed', card.proposal_id],
     ])
     expect((await call(h, { kind: 'confirm-proposal', proposal_id: card.proposal_id })).body)
-      .toEqual({ error: 'not_pending' })
+      .toEqual({ proposal_id: card.proposal_id, status: 'executed', result: { task_id: task.id } })
+  })
+  it('recovers a lost execution receipt without duplicating the committed write', async () => {
+    const h = opsHarness()
+    const card = await propose(h)
+    let proposalUpdates = 0
+    h.db.failOn = (table, op) => {
+      if (table !== 'helm_proposals' || op !== 'update') return false
+      proposalUpdates += 1
+      return proposalUpdates === 2
+    }
+
+    const first = await call(h, { kind: 'confirm-proposal', proposal_id: card.proposal_id })
+    expect(first.status).toBe(502)
+    expect(h.db.rows('helm_proposals')[0].status).toBe('confirmed')
+    expect(h.db.rows('tasks')).toHaveLength(1)
+
+    const inFlight = await call(h, { kind: 'confirm-proposal', proposal_id: card.proposal_id })
+    expect(inFlight.status).toBe(409)
+    expect(inFlight.body).toEqual({ error: 'execution_in_progress' })
+    expect(h.db.rows('tasks')).toHaveLength(1)
+
+    h.db.failOn = null
+    h.db.rows('helm_proposals')[0].decided_at = new Date(h.clock.now.getTime() - 10 * 60_000)
+      .toISOString()
+    h.db.rows('helm_proposals')[0].execution_lease_at = h.db.rows('helm_proposals')[0].decided_at
+    const second = await call(h, { kind: 'confirm-proposal', proposal_id: card.proposal_id })
+    expect(second.status).toBe(200)
+    expect(second.body.status).toBe('executed')
+    expect(h.db.rows('tasks')).toHaveLength(1)
+    expect(h.db.rows('helm_proposals')[0].status).toBe('executed')
+  })
+  it('recovers a lost update receipt without a second compare-write', async () => {
+    const h = opsHarness()
+    const [task] = h.db.seed('tasks', { organization_id: ORG, title: 'Close the books', status: 'open' })
+    h.model.reply(reply({
+      reply: 'Once you confirm, the task closes.',
+      actions: [{ tool: 'tasks.set_status', params: { task_id: task.id, status: 'done' } }],
+    }))
+    const r = await call(h, { kind: 'chat', message: 'Close the books' })
+    const card = (r.body.actions as Row[])[0]
+    let proposalUpdates = 0
+    h.db.failOn = (table, op) => {
+      if (table !== 'helm_proposals' || op !== 'update') return false
+      proposalUpdates += 1
+      return proposalUpdates === 2
+    }
+
+    const first = await call(h, { kind: 'confirm-proposal', proposal_id: card.proposal_id })
+    expect(first.status).toBe(502)
+    expect(h.db.rows('tasks')[0].status).toBe('done')
+    expect(h.db.rows('ops_row_sync_operations')).toHaveLength(1)
+
+    h.db.failOn = null
+    h.db.rows('helm_proposals')[0].decided_at = new Date(h.clock.now.getTime() - 10 * 60_000)
+      .toISOString()
+    h.db.rows('helm_proposals')[0].execution_lease_at = h.db.rows('helm_proposals')[0].decided_at
+    const second = await call(h, { kind: 'confirm-proposal', proposal_id: card.proposal_id })
+    expect(second.status).toBe(200)
+    expect(second.body.status).toBe('executed')
+    expect(h.db.rows('ops_row_sync_operations')).toHaveLength(1)
+  })
+  it('recovers a lost workflow receipt without duplicating the run or its tasks', async () => {
+    const h = opsHarness()
+    const [workflow] = h.db.seed('workflows', {
+      organization_id: ORG,
+      title: 'Month-end',
+      active: true,
+      steps: [{ title: 'Reconcile' }, { title: 'Report' }],
+    })
+    h.model.reply(reply({
+      reply: 'Once you confirm, the workflow starts.',
+      actions: [{ tool: 'work.start_workflow', params: { workflow_id: workflow.id } }],
+    }))
+    const r = await call(h, { kind: 'chat', message: 'Start month-end' })
+    const card = (r.body.actions as Row[])[0]
+    let proposalUpdates = 0
+    h.db.failOn = (table, op) => {
+      if (table !== 'helm_proposals' || op !== 'update') return false
+      proposalUpdates += 1
+      return proposalUpdates === 2
+    }
+
+    const first = await call(h, { kind: 'confirm-proposal', proposal_id: card.proposal_id })
+    expect(first.status).toBe(502)
+    expect(h.db.rows('workflow_runs')).toHaveLength(1)
+    expect(h.db.rows('tasks')).toHaveLength(2)
+
+    h.db.failOn = null
+    h.db.rows('helm_proposals')[0].decided_at = new Date(h.clock.now.getTime() - 10 * 60_000)
+      .toISOString()
+    h.db.rows('helm_proposals')[0].execution_lease_at = h.db.rows('helm_proposals')[0].decided_at
+    const second = await call(h, { kind: 'confirm-proposal', proposal_id: card.proposal_id })
+    expect(second.status).toBe(200)
+    expect(second.body).toMatchObject({
+      status: 'executed',
+      result: { workflow_run_id: h.db.rows('workflow_runs')[0].id },
+    })
+    expect(h.db.rows('workflow_runs')).toHaveLength(1)
+    expect(h.db.rows('tasks')).toHaveLength(2)
+  })
+  it('recovers a lost plan-activation receipt without reactivating or duplicating tasks', async () => {
+    const h = opsHarness()
+    const [plan] = h.db.seed('plans', { organization_id: ORG, title: 'Open the office', status: 'draft' })
+    h.db.seed('plan_steps', { organization_id: ORG, plan_id: plan.id, position: 1, title: 'Keys' })
+    h.db.seed('plan_steps', { organization_id: ORG, plan_id: plan.id, position: 2, title: 'Lights' })
+    h.model.reply(reply({
+      reply: 'Once you confirm, the plan activates.',
+      actions: [{ tool: 'work.activate_plan', params: { plan_id: plan.id } }],
+    }))
+    const r = await call(h, { kind: 'chat', message: 'Activate the office plan' })
+    const card = (r.body.actions as Row[])[0]
+    let proposalUpdates = 0
+    h.db.failOn = (table, op) => {
+      if (table !== 'helm_proposals' || op !== 'update') return false
+      proposalUpdates += 1
+      return proposalUpdates === 2
+    }
+
+    const first = await call(h, { kind: 'confirm-proposal', proposal_id: card.proposal_id })
+    expect(first.status).toBe(502)
+    expect(h.db.rows('plans')[0].status).toBe('active')
+    expect(h.db.rows('tasks')).toHaveLength(2)
+
+    h.db.failOn = null
+    h.db.rows('helm_proposals')[0].decided_at = new Date(h.clock.now.getTime() - 10 * 60_000)
+      .toISOString()
+    h.db.rows('helm_proposals')[0].execution_lease_at = h.db.rows('helm_proposals')[0].decided_at
+    const second = await call(h, { kind: 'confirm-proposal', proposal_id: card.proposal_id })
+    expect(second.status).toBe(200)
+    expect(second.body).toMatchObject({ status: 'executed', result: { plan_id: plan.id, tasks: 2 } })
+    expect(h.db.rows('ops_row_sync_operations')).toHaveLength(1)
+    expect(h.db.rows('tasks')).toHaveLength(2)
   })
   it('the confirmer’s tier decides: a viewer cannot confirm an org-wide commit', async () => {
     const h = opsHarness()
@@ -805,15 +937,110 @@ describe('ops-ai: delete-account', () => {
       email: 'member@maple.example',
       accepted_at: '2026-11-01T00:00:00Z',
     })
-    const r = await call(h, { kind: 'delete-account' }, 'member')
+    const r = await call(h, {
+      kind: 'delete-account',
+      operationId: '00000000-0000-4000-8000-0000000001aa',
+    }, 'member')
     expect(r.body).toEqual({ deleted: true, closing_org_ids: [] })
+    expect(h.db.rows('ops_erasure_operations')).toEqual([
+      expect.objectContaining({
+        operation_id: '00000000-0000-4000-8000-0000000001aa',
+        erased_user_id: me.userId,
+        status: 'complete',
+      }),
+    ])
     expect(h.db.rows('helm_threads')).toHaveLength(0)
     expect(h.db.rows('organization_members').some((m) => m.user_id === me.userId)).toBe(false)
     expect(h.db.rows('profiles')).toHaveLength(0)
     expect(h.db.rows('org_invites')).toHaveLength(0)
     expect(h.db.deletedUsers).toEqual([me.userId])
-    expect(h.db.removedObjects).toEqual([`helm-chat-attachments/${ORG}/att/1.png`])
+    expect(h.db.removedObjects).toEqual([
+      `helm-chat-attachments/${ORG}/att/1.png`,
+      `helm-chat-attachments/${ORG}/att/1.png`,
+    ])
+    expect(h.db.rows('ops_erasure_cleanups')).toHaveLength(0)
   })
+  it('reports post-commit storage failure without claiming successful deletion', async () => {
+    const h = opsHarness()
+    const me = h.people.member
+    h.db.seed('helm_chat_attachments', {
+      organization_id: ORG,
+      member_id: me.memberId,
+      storage_path: `${ORG}/att/1.png`,
+    })
+    // First pre-commit pass succeeds; the exact post-commit pass fails.
+    h.db.failStorageRemoveOnCalls = new Set([2])
+    const r = await call(h, { kind: 'delete-account' }, 'member')
+    expect(r.status).toBe(502)
+    expect(r.body).toEqual({
+      error: 'delete_incomplete',
+      step: 'storage',
+      accountDeleted: true,
+      recovery: 'server_cleanup_scheduled',
+    })
+    expect(h.db.deletedUsers).toEqual([me.userId])
+    expect(h.db.rows('helm_chat_attachments')).toHaveLength(0)
+    expect(h.db.rows('ops_erasure_cleanups')).toHaveLength(1)
+    expect(h.db.rows('ops_erasure_cleanups')[0].attempts).toBe(1)
+    expect(h.db.rows('ops_erasure_cleanups')[0].last_error).toBe('storage_remove_failed')
+  })
+
+  it('recovers a lost response with only the operation id after auth is gone', async () => {
+    const h = opsHarness()
+    const me = h.people.member
+    h.db.seed('ops_erasure_operations', {
+      operation_id: '00000000-0000-4000-8000-0000000001ab',
+      erased_user_id: me.userId,
+      status: 'account_deleted',
+    })
+    h.db.seed('ops_erasure_cleanups', {
+      erased_user_id: me.userId,
+      bucket: 'helm-chat-attachments',
+      storage_keys: ['legacy/ops-arbitrary.png'],
+      attempts: 0,
+    })
+
+    const r = await call(
+      h,
+      { kind: 'delete-account', operationId: '00000000-0000-4000-8000-0000000001ab' },
+      null,
+    )
+
+    expect(r.status).toBe(200)
+    expect(r.body).toEqual({ deleted: true, replayed: true, closing_org_ids: [] })
+    expect(h.db.removedObjects).toEqual(['helm-chat-attachments/legacy/ops-arbitrary.png'])
+    expect(h.db.rows('ops_erasure_cleanups')).toHaveLength(0)
+    expect(h.db.rows('ops_erasure_operations')[0].status).toBe('complete')
+  })
+
+  it('keeps the cleanup receipt when operation completion cannot be written', async () => {
+    const h = opsHarness()
+    const me = h.people.member
+    h.db.seed('ops_erasure_operations', {
+      operation_id: '00000000-0000-4000-8000-0000000001ac',
+      erased_user_id: me.userId,
+      status: 'account_deleted',
+    })
+    h.db.seed('ops_erasure_cleanups', {
+      erased_user_id: me.userId,
+      bucket: 'helm-chat-attachments',
+      storage_keys: ['legacy/ops-arbitrary.png'],
+      attempts: 0,
+    })
+    h.db.failOn = (table, op) => table === 'ops_erasure_operations' && op === 'update'
+
+    const r = await call(
+      h,
+      { kind: 'delete-account', operationId: '00000000-0000-4000-8000-0000000001ac' },
+      null,
+    )
+
+    expect(r.status).toBe(502)
+    expect(r.body.error).toBe('delete_incomplete')
+    expect(h.db.rows('ops_erasure_cleanups')).toHaveLength(1)
+    expect(h.db.rows('ops_erasure_operations')[0].status).toBe('account_deleted')
+  })
+
   it('an organization left with no member is closed, to be purged in 30 days', async () => {
     const h = opsHarness()
     const owner = h.people.owner

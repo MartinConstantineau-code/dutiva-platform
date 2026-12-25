@@ -19,6 +19,8 @@
 //! - audio for the service is one phrase of 16-bit mono PCM, wrapped as
 //!   WAV here ([`wav`]); nothing is stored, here or on the server.
 
+use serde_json::json;
+
 use crate::error::{CoreError, Result};
 pub use crate::lipsync::{next_sentence, spoken_text};
 use crate::wellness_work::WellnessCoreRef;
@@ -28,6 +30,32 @@ pub const MAX_PCM_BYTES: usize = 60 * 16_000 * 2;
 /// The longest text sent to be spoken (the service's own limit) —
 /// [`crate::pronounce::MAX_SPEAK_CHARS`].
 pub use crate::pronounce::MAX_SPEAK_CHARS;
+
+/// A server-issued one-use authorization for generated speech. It carries
+/// no text or audio: the permit id, route, voice and language the product
+/// server bound to the exact trusted-text digest.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VoicePermit {
+    /// The one-use permit's id.
+    pub permit_id: String,
+    /// Which speech wire it authorizes (`parts` or `legacy`).
+    pub route: String,
+    /// The server-chosen voice it is bound to.
+    pub voice: String,
+    /// The language it is bound to (`en` or `fr`).
+    pub lang: String,
+    /// The server-stated time to live, in seconds.
+    pub expires_in_seconds: u32,
+}
+
+fn uuid_text(id: &str) -> bool {
+    let parts: Vec<&str> = id.split('-').collect();
+    parts.len() == 5
+        && parts
+            .iter()
+            .zip([8_usize, 4, 4, 4, 12])
+            .all(|(part, len)| part.len() == len && part.chars().all(|c| c.is_ascii_hexdigit()))
+}
 
 /// What the product's speech service can do right now.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -356,12 +384,71 @@ impl WellnessCoreRef<'_> {
         }
     }
 
-    fn voice_online<T>(&self, call: impl Fn(&str) -> Result<T>) -> Result<T> {
+    fn voice_online<T>(&self, mut call: impl FnMut(&str) -> Result<T>) -> Result<T> {
         let session = self.fresh_session()?;
         match call(&session.access_token) {
             Err(CoreError::SignedOut) => call(&self.renew(&session)?.access_token),
             other => other,
         }
+    }
+
+    /// Issues the server-bound one-use permit for a trusted generated-text
+    /// identity. The client names no text, voice, safety verdict or provider
+    /// configuration: the product server and its service-only artifact own
+    /// those facts.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMessage`] for another product or malformed input;
+    /// `Server` (`bad_response`) for a malformed answer; `Rejected` for the
+    /// server's refusal; the online errors.
+    pub(crate) fn voice_permit(
+        &self,
+        trusted_text_id: &str,
+        route: &str,
+        lang: &str,
+    ) -> Result<VoicePermit> {
+        self.voice_product()?;
+        if !uuid_text(trusted_text_id)
+            || !matches!(route, "parts" | "legacy")
+            || !matches!(lang, "en" | "fr")
+        {
+            return Err(CoreError::InvalidMessage);
+        }
+        let answer = self.voice_online(|token| {
+            self.remote.call_function(
+                token,
+                "mira-chat",
+                &json!({
+                    "kind": "voice_permit",
+                    "trustedTextId": trusted_text_id,
+                    "route": route,
+                    "lang": lang,
+                }),
+            )
+        })?;
+        let permit_id = answer["permitId"].as_str().unwrap_or_default();
+        let answer_route = answer["route"].as_str().unwrap_or_default();
+        let voice = answer["voice"].as_str().unwrap_or_default();
+        let answer_lang = answer["lang"].as_str().unwrap_or_default();
+        let ttl = answer["expiresInSeconds"].as_u64().unwrap_or_default();
+        if !uuid_text(permit_id)
+            || answer_route != route
+            || answer_lang != lang
+            || voice.is_empty()
+            || voice.len() > 80
+            || voice.chars().any(char::is_whitespace)
+            || !(15..=300).contains(&ttl)
+        {
+            return Err(CoreError::Server("bad_response".into()));
+        }
+        Ok(VoicePermit {
+            permit_id: permit_id.to_owned(),
+            route: route.to_owned(),
+            voice: voice.to_owned(),
+            lang: lang.to_owned(),
+            #[allow(clippy::cast_possible_truncation)] // bounded to 300 above
+            expires_in_seconds: ttl as u32,
+        })
     }
 
     /// What the product's speech service can do (`portal-voice` status).
@@ -431,11 +518,75 @@ impl WellnessCoreRef<'_> {
     /// service has no voice; the online errors.
     pub(crate) fn synthesize(&self, text: &str, lang: &str) -> Result<Vec<u8>> {
         self.voice_product()?;
-        let said: String = spoken_text(text).chars().take(MAX_SPEAK_CHARS).collect();
-        if !matches!(lang, "en" | "fr") || said.is_empty() {
+        let said: String = spoken_text(text);
+        if !matches!(lang, "en" | "fr") || said.is_empty() || said.chars().count() > MAX_SPEAK_CHARS
+        {
             return Err(CoreError::InvalidMessage);
         }
         self.voice_online(|t| self.remote.synthesize(t, &said, lang))
+    }
+
+    /// Generated speech through the product's service, authorized by its
+    /// one-use permit. The permit's language must be this call's language;
+    /// text exactness, voice, route, expiry, consent and entitlement remain
+    /// server-enforced. The returned bytes are the route's wire format —
+    /// NDJSON speech parts for `parts`, provider audio for `legacy`.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMessage`] for another product, malformed input,
+    /// an over-cap text or a permit/language mismatch; `Rejected`
+    /// (`voice_permit_refused`) when the server refuses the permit; the
+    /// online errors.
+    pub(crate) fn synthesize_with_permit(
+        &self,
+        text: &str,
+        lang: &str,
+        permit: &VoicePermit,
+    ) -> Result<Vec<u8>> {
+        let mut out = Vec::new();
+        let done = self.synthesize_with_permit_stream(text, lang, permit, &mut |chunk| {
+            out.extend_from_slice(chunk);
+            true
+        })?;
+        if done {
+            Ok(out)
+        } else {
+            Err(CoreError::Offline)
+        }
+    }
+
+    /// Generated speech through the product's service, authorized by its
+    /// one-use permit and streamed as the route's wire bytes. `false` from
+    /// `on_chunk` stops reading and returns `false`; `true` means the
+    /// answer ended whole.
+    ///
+    /// # Errors
+    /// As [`WellnessCoreRef::synthesize_with_permit`].
+    pub(crate) fn synthesize_with_permit_stream(
+        &self,
+        text: &str,
+        lang: &str,
+        permit: &VoicePermit,
+        on_chunk: &mut dyn FnMut(&[u8]) -> bool,
+    ) -> Result<bool> {
+        self.voice_product()?;
+        // A permit binds the exact generated bytes, markdown included;
+        // `portal-voice` itself applies the shared spoken-form/sentence
+        // pipeline after its digest check. Transforming here would make a
+        // legitimate permit impossible to use.
+        if !matches!(lang, "en" | "fr")
+            || spoken_text(text).is_empty()
+            || text.chars().count() > MAX_SPEAK_CHARS
+            || !uuid_text(&permit.permit_id)
+            || !matches!(permit.route.as_str(), "parts" | "legacy")
+            || permit.lang != lang
+        {
+            return Err(CoreError::InvalidMessage);
+        }
+        self.voice_online(|t| {
+            self.remote
+                .synthesize_with_permit_stream(t, text, lang, permit, on_chunk)
+        })
     }
 }
 

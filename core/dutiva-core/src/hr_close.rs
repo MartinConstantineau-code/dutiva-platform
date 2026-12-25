@@ -153,18 +153,29 @@ impl HrCoreRef<'_> {
     ///
     /// # Errors
     /// `InvalidHr` (`last_owner`); `InvalidHr("not_hr")` outside HR;
-    /// `Offline`, `SignedOut`, `Rejected`, and then nothing here is
-    /// forgotten.
+    /// `Offline`, `SignedOut`, `Rejected`; except for
+    /// `Rejected("delete_incomplete")`, nothing here is forgotten. That
+    /// code is post-commit: the account is already gone, server recovery
+    /// owns the remaining storage, and this device is wiped before the
+    /// error is returned.
     pub(crate) fn hr_delete_account(&self) -> Result<()> {
         self.hr_product()?;
-        let mut session = self.fresh_session()?;
-        if let Some(code) = self.with_renewal(&mut session, |t| {
+        let operation = self.erasure_operation_id()?;
+        let body = json!({ "operationId": operation });
+        let erased = self.erasure_call(|t| {
             self.remote
-                .call_function(t, "delete-personal-account", &json!({}))
+                .call_function(t, "delete-personal-account", &body)
                 .map(|_| ())
-        })? {
+        });
+        if let Err(e) = erased {
+            let CoreError::Rejected(code) = e else {
+                return Err(e);
+            };
             if code == "last_owner" {
                 return Err(invalid("last_owner"));
+            }
+            if code == "delete_incomplete" {
+                self.sign_out()?;
             }
             return Err(CoreError::Rejected(code));
         }

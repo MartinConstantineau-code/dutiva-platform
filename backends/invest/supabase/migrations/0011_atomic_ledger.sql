@@ -13,7 +13,6 @@
 --
 -- Both take the user id as a parameter, so neither is callable by clients.
 
-begin;
 
 create or replace function public.invest_post_cash(
   p_user uuid,
@@ -81,5 +80,3 @@ revoke execute on function public.invest_post_cash(uuid, uuid, text, numeric, te
   from public, anon, authenticated;
 revoke execute on function public.invest_post_recurring(uuid, date, date)
   from public, anon, authenticated;
-
-commit;

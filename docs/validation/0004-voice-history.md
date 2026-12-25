@@ -691,3 +691,164 @@ The founder asked (2026-11-22) that the web app have what the phone has
 - **Open:** a threaded build for slower devices (the page is already
   cross-origin isolated for the core's own worker pool); WebGPU needs
   `q8` GGUF weights, which aren't the approved file.
+
+## Validation repair (2026-12-16): browser voice regression executes
+
+The browser player/capability regression existed but was not executable release
+evidence. Focused default-platform discovery returned `No tests ran` / `No
+tests were found` (exit `79`) because the file is `@TestOn('browser')`; the
+normal package suite passed its `28` VM tests without loading that file. The
+full gates also had no real-Chrome command (`browser_voice_gate_present=false`).
+
+Running the file in real Chrome exposed two defects. First it failed before
+capability evaluation because the test touched the speech singleton before
+initializing Flutter's test binding. After that test correction it failed
+again on a stale expectation: Chrome now truthfully reports the model-backed
+on-device ear for English (`onDeviceEar=true`) while still never offering the
+platform recognizer that sends audio away.
+
+The regression now initializes the test binding, asserts the current
+privacy/capability boundary (platform recognizer refused; English on-device ear
+reported; unsupported German not reported), and keeps the four Web Audio
+queue/cancellation tests. `tool/gates.sh` runs it in real Chrome during the
+full gates and fails when no Chrome executable is available; the toolchain
+documentation names that requirement. Evidence here used Chrome for Testing
+`156.0.8078.47`: all `5/5` browser checks passed.
+
+This proves browser capability reporting and Web Audio queue/callback behaviour
+with silence-level PCM. It does not prove audible output, microphone capture,
+real speech-model execution, browser voices, Firefox/WebKit/mobile-browser
+compatibility, or production deployment.
+
+## Security repair (2026-12-16): server transcription input is bounded
+
+`portal-voice`'s transcription route previously read the member-controlled
+request body with `arrayBuffer()` before any size boundary. A disposable
+handler reproduction sent a tiny body with `content-length` one byte over 25
+MiB and observed `status=200` with one upstream transcription call, proving a
+large or falsely declared body could be copied into edge-function memory and
+forwarded before refusal.
+
+The route now enforces a hard 25 MiB transport ceiling twice: from a numeric
+`content-length` when present, and again while streaming so a missing or false
+length cannot bypass it. Over-limit input returns 413 `audio_too_large` before
+any upstream call. This is not a recording-duration policy; it is an outer
+memory/cost boundary. At 48 kHz, 16-bit mono it still covers more than four
+minutes of audio, far beyond the short dictated phrases the member client sends.
+
+Regression evidence: the same reproduction now returns
+`{"status":413,"upstream":0,"body":"{\"error\":\"audio_too_large\"}"}`.
+Focused Wellness Deno evidence passes `portal-voice` 5/5 suites (16 steps),
+including declared-over-limit refusal, boundary acceptance, and a streamed
+26 MiB body both without a content length and with a false small one, plus a
+real loopback HTTP request whose 26 MiB stream never reached the upstream
+fixture. The full Wellness backend Deno suite passes 32/32 suites (46 steps),
+and every Wellness edge entrypoint type-checks through the canonical
+`wellness-deno` contract. This does not activate a hosted speech provider and
+does not prove upstream/provider production integration.
+
+## Security repair (2026-12-16): speech-provider transport fails closed
+
+`portal-voice` previously trusted the legacy transcription and plain-speech
+provider base URLs as raw configuration. A disposable reproduction configured
+`http://stt.example` and `http://tts.example`; both routes returned
+`status=200` and made one upstream call, so a misconfigured non-loopback
+plaintext address could receive member audio or generated text. The exact-
+speech URL check also accepted credentials, query strings, fragments and
+surrounding whitespace rather than treating them as configuration errors.
+
+Provider base URLs now share one fail-closed rule: they must parse exactly,
+use HTTPS outside loopback, and carry no credentials, query string or
+fragment; plaintext HTTP is allowed only on loopback for local development
+and disposable validation. Invalid configuration is unconfigured, never
+contacted, and not advertised by `action=status`. A valid HTTPS base path
+keeps its prefix and loses only trailing slashes. The same reproduction now
+returns `status=503` with zero upstream calls for both plaintext routes.
+
+A second reproduced status defect is fixed in the same boundary: with valid
+HTTPS URLs but no keys, `action=status` returned
+`{"stt":true,"tts":true,"voices":{}}` even though both routes would refuse.
+It now reports both false unless the valid URL and its key are both present.
+
+A third consistency defect was reproduced from the pre-fix source copy:
+`mira-chat` attempted legacy permit issuance even for plaintext
+`http://tts.example` (`status=403`, `issued=1` with a synthetic null RPC
+result; a real successful RPC would have created the permit). Permit issuance
+now uses the same validated provider base as consumption and returns
+`status=503`, `issued=0` before any database issuance call.
+
+Regression evidence: `portal-voice` passes 6/6 Deno suites (21 steps),
+including plaintext non-loopback STT/TTS refusal before upstream, credential,
+query, fragment, malformed and whitespace-padded rejection, loopback
+compatibility, exact base-path normalization, honest missing-key status, and
+the exact-speech URL boundary. `mira-chat` voice-permit tests pass 3/3,
+including no issuance for the invalid legacy provider. The canonical Wellness
+backend contract passes 34/34 tests (51 steps), and every Wellness edge
+entrypoint type-checks. This does not activate a hosted speech provider and does not prove upstream/provider
+production integration.
+
+## Security repair (2026-12-16): voice request and upstream bodies are bounded
+
+`portal-voice` had two further memory/copying boundaries after the first
+transcription-input repair. A generated-speech request was parsed with
+`req.json()` regardless of size even though the useful envelope is a
+2,000-character-maximum text plus small routing fields. A disposable
+reproduction sent 65,621 bytes of valid JSON with a large irrelevant padding
+field and observed `{"status":200,"upstream":1,"bytes":65621}`. The same
+reproduction now returns `{"status":413,"upstream":0,"bytes":65621}`.
+
+The transcription upstream response was likewise parsed with `res.json()`
+without a byte ceiling or malformed-JSON handling. A pre-fix source-copy
+reproduction returned a valid transcription JSON document over one MiB and
+observed `{"status":200,"bytes":1048587,"error":null}`. The current handler
+returns `{"status":502,"bytes":34,"error":"stt upstream too large"}`. This is
+not a transcript-length product policy; it is an outer edge-memory boundary
+for a text-only response, and malformed JSON is now a controlled 502 upstream
+failure rather than an unhandled edge exception.
+
+The generated-speech envelope is capped at 16 KiB, enough for the
+2,000-character cap in four-byte UTF-8 plus permit, language, voice and
+format fields. Both request-side ceilings use the declared numeric length
+when present and a streaming counter otherwise; neither a missing nor a false
+small length can bypass the cap. The transcription response is capped at
+1 MiB by the same rule. Exact-ceiling valid input remains accepted.
+
+Regression evidence: focused `portal-voice` Deno validation passes 7/7
+suites (27 steps), including declared-over-limit refusal before upstream,
+exact-ceiling request acceptance, false-small-length streamed refusal,
+declared and streamed over-limit transcription-response refusal, malformed
+upstream JSON, and the real loopback HTTP transcription-input boundary. This
+does not activate a hosted speech provider and does not prove upstream or
+production-provider integration.
+
+## Security repair (2026-12-16): Mira request envelopes are bounded
+
+`mira-chat` parsed each member-controlled request with `req.json()` before
+checking the fields inside it. The endpoint already capped message text,
+client context, image count and per-image characters, but none of those caps
+bounded the outer JSON document. A disposable pre-fix reproduction sent a
+valid 17 MiB envelope containing ordinary chat fields plus irrelevant
+padding; parsing reached normal turn logic and returned
+`{"status":503,"bytes":17825832,"body":"{\"error\":\"cloud_off\"}"}` in the
+synthetic no-provider fixture, proving the oversized envelope was accepted as
+input rather than refused at the transport boundary.
+
+`mira-chat` now shares Wellness's bounded body reader with `portal-voice`.
+The outer envelope is capped at 16 MiB, a transport memory ceiling chosen to
+leave room for three member images just under their existing
+4,000,000-character data-URL cap plus bounded text, context and routing
+fields. The declared numeric length is enforced when present and the streamed
+byte count is enforced regardless, so neither an explicit over-limit length
+nor a false small length can pass. Over-limit input is 413
+`request_too_large` before turn limiting, provider resolution or upstream
+model work. A valid envelope exactly at the ceiling still follows the
+ordinary turn path. Malformed JSON, JSON null and JSON arrays normalize to
+the endpoint's existing empty-object validation instead of throwing during
+property access; they do not bypass validation or authorization.
+
+Regression evidence: focused Wellness Deno validation passes 11/11 files
+(27 `portal-voice` steps plus the four `mira-chat` envelope cases): declared
+over-limit refusal before the turn limiter, exact-ceiling acceptance,
+false-small streamed-length refusal, and malformed/non-object ordinary
+validation. This is an edge-memory boundary only; it does not activate a
+hosted model or prove production-provider integration.

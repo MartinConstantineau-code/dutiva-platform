@@ -16,23 +16,28 @@ interface CallRow {
   reasons: { code: string; value?: unknown; limit?: unknown }[];
   entry: {
     n: number;
-    level: number;
+    level: number | string;
     basis: string;
     when: string;
     open: boolean;
-    amountBase: number;
-    quantity: number;
+    amountBase: number | string;
+    quantity: number | string;
   }[];
   exit: {
-    trailingLine: number | null;
-    referenceHigh: number | null;
-    normalDropPct: number;
-    trimAbovePct: number;
-    trimToPct: number;
+    trailingLine: number | string | null;
+    referenceHigh: number | string | null;
+    normalDropPct: number | string;
+    trimAbovePct: number | string;
+    trimToPct: number | string;
     letRun: boolean;
     reviewDate: string | null;
   } | null;
-  size: { budgetBase: number; bound: string; tier: string; sellQuantity: number | null };
+  size: {
+    budgetBase: number | string;
+    bound: string;
+    tier: string;
+    sellQuantity: number | string | null;
+  };
   placement: {
     accountId: string | null;
     accountType: string | null;
@@ -47,16 +52,23 @@ interface CallRow {
   sleeve: string | null;
   benchmark_symbol: string | null;
   benchmark_mark: number | string | null;
+  benchmark_mark_text?: string | null;
   mark: number | string | null;
+  mark_text?: string | null;
   mark_as_of: string | null;
   issued_at: string;
 }
 
+/* Citation tolerance is a guard, not arithmetic: the model sees the exact
+   decimal text in `data`; this numeric set only recognizes the same figure
+   when it is quoted back with ordinary rounding. */
 const nums = (xs: unknown[]): number[] =>
-  xs.filter((x): x is number => typeof x === "number" && Number.isFinite(x));
+  xs.map((x) => (typeof x === "number" || typeof x === "string" ? Number(x) : NaN)).filter(
+    Number.isFinite,
+  );
 
 export function shapeCall(r: CallRow, accountName: (id: string | null) => string | null) {
-  const mark = r.mark === null ? null : Number(r.mark);
+  const mark = r.mark_text ?? r.mark;
   const data = {
     symbol: r.symbol,
     stance: r.stance,
@@ -88,7 +100,7 @@ export function shapeCall(r: CallRow, accountName: (id: string | null) => string
       ? {
           sleeve: r.sleeve,
           symbol: r.benchmark_symbol,
-          closeAtIssue: r.benchmark_mark === null ? null : Number(r.benchmark_mark),
+          closeAtIssue: r.benchmark_mark_text ?? r.benchmark_mark,
         }
       : null,
     usingDefaultCaps: r.defaults_used,
@@ -105,7 +117,7 @@ export function shapeCall(r: CallRow, accountName: (id: string | null) => string
     r.exit?.trimToPct,
     r.size.budgetBase,
     r.size.sellQuantity,
-    r.benchmark_mark === null ? null : Number(r.benchmark_mark),
+    r.benchmark_mark_text ?? r.benchmark_mark,
     ...r.reasons.flatMap((x) => [x.value, x.limit]),
   ]);
   return { data, figures };
@@ -117,7 +129,7 @@ export function callsExecutor(deps: { sb: SupabaseClient; userId: string }): Too
     let q = deps.sb
       .from("invest_calls")
       .select(
-        "symbol, asset_class, stance, reasons, entry, exit, size, placement, sleeve, benchmark_symbol, benchmark_mark, defaults_used, missing, mark, mark_as_of, issued_at",
+        "symbol, asset_class, stance, reasons, entry, exit, size, placement, sleeve, benchmark_symbol, benchmark_mark, benchmark_mark_text:benchmark_mark::text, defaults_used, missing, mark, mark_text:mark::text, mark_as_of, issued_at",
       )
       .eq("user_id", deps.userId)
       .is("superseded_at", null)

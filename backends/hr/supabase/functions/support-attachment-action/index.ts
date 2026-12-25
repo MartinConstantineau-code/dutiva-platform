@@ -1,4 +1,5 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
+import { readJsonObjectAtMost } from '../_shared/httpBody.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
 
@@ -62,6 +63,11 @@ const ALLOWED_MIME = new Set([
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 ])
 
+/* Hard outer transport bound for this endpoint's JSON envelope. Legitimate
+   fields are bounded by the endpoint's own validation; this is an
+   edge-memory ceiling, not input policy. */
+export const SUPPORT_ATTACHMENT_ACTION_REQUEST_LIMIT = 64 * 1024
+
 const handler = async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) })
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
@@ -86,12 +92,8 @@ const handler = async (req: Request) => {
 
   const admin = createClient(supabaseUrl, serviceRoleKey)
 
-  let body: Record<string, unknown> = {}
-  try {
-    body = await req.json()
-  } catch {
-    body = {}
-  }
+  const body = await readJsonObjectAtMost(req, SUPPORT_ATTACHMENT_ACTION_REQUEST_LIMIT)
+  if (body === null) return json({ error: 'request_too_large' }, 413)
   const action = body.action
 
   async function canAccessTicket(ticket: {

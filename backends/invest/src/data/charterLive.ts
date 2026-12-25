@@ -6,32 +6,34 @@
  */
 import type { MarkedPosition } from "./bookkeeping.ts";
 import type { HeldBet } from "./charterLint.ts";
-import type { HeldPosition, LiveBet } from "./charterEval.ts";
+import type { LiveBet } from "./charterEval.ts";
 import type { InvestCharter } from "./charterTypes.ts";
 import { normalizeBody } from "./charterRules.ts";
+import { decAdd, decimalText } from "./fx.ts";
 import type { InvestThesis } from "./types.ts";
 
-export interface CharterLive {
-  positions: HeldPosition[];
+export interface CharterLiveExact {
+  positions: { symbol: string; valueBase: string | null; costBase: string | null }[];
   bets: LiveBet[];
-  /** What's invested, base currency — null when nothing can be priced. */
-  investable: number | null;
-  /** The whole portfolio, cash included — what the rehearsal shows. */
-  portfolioValue: number | null;
+  investable: string | null;
+  portfolioValue: string | null;
 }
 
-export function charterLive(
+/** The marked book in exact decimal text; gates that move money use this shape. */
+export function charterLiveExact(
   marked: MarkedPosition[],
   theses: InvestThesis[],
   totalValue: string | null = null,
-): CharterLive {
+): CharterLiveExact {
   const positions = marked.map((mp) => ({
     symbol: mp.position.symbol,
-    valueBase: mp.valueBase === null ? null : Number(mp.valueBase),
-    costBase: mp.costBase === null ? null : Number(mp.costBase),
+    valueBase: decimalText(mp.valueBase),
+    costBase: decimalText(mp.costBase),
   }));
   const priced = positions.filter((p) => p.valueBase !== null);
-  const investable = priced.length ? priced.reduce((s, p) => s + (p.valueBase as number), 0) : null;
+  const investable = priced.length
+    ? priced.reduce((s, p) => decAdd(s, p.valueBase!), "0")
+    : null;
   const bets = theses.map((x) => ({
     symbol: x.symbol,
     role: x.intent ?? null,
@@ -42,11 +44,11 @@ export function charterLive(
     positions,
     bets,
     investable,
-    portfolioValue: totalValue === null ? investable : Number(totalValue),
+    portfolioValue: decimalText(totalValue) ?? investable,
   };
 }
 
-export const heldBets = (live: CharterLive): HeldBet[] =>
+export const heldBets = (live: CharterLiveExact): HeldBet[] =>
   live.bets.filter((b) =>
     live.positions.some((p) => p.symbol.toUpperCase() === b.symbol.toUpperCase()),
   );
@@ -59,6 +61,7 @@ export function mapCharter(r: Record<string, unknown>): InvestCharter {
     userId: String(r.user_id),
     version: Number(r.version ?? 0),
     status: (r.status as InvestCharter["status"]) ?? "draft",
+    syncRevision: s(r.sync_revision),
     body: normalizeBody(r.body),
     rulesPack: String(r.rules_pack ?? ""),
     changeReason: s(r.change_reason),

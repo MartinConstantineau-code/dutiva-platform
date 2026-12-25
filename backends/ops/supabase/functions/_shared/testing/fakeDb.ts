@@ -45,6 +45,8 @@ export class FakeDb {
   deletedUsers: string[] = []
   buckets: Record<string, string[]> = {}
   removedObjects: string[] = []
+  storageRemoveCalls = 0
+  failStorageRemoveOnCalls = new Set<number>()
   failOn: ((table: string, op: string) => boolean) | null = null
 
   rows(table: string): Row[] {
@@ -70,11 +72,16 @@ export class FakeDb {
     this.rpcCalls.push({ fn, args, as })
     const h = this.rpcs[fn]
     if (!h) return Promise.resolve({ data: null, error: { message: `no rpc ${fn}` } })
-    try {
-      return Promise.resolve({ data: h(args, as), error: null })
-    } catch (e) {
-      return Promise.resolve({ data: null, error: { message: (e as Error).message } })
-    }
+    return Promise.resolve()
+      .then(() => h(args, as))
+      .then((data) => ({ data, error: null }))
+      .catch((e) => {
+        const message = (e as Error).message
+        return {
+          data: null,
+          error: { code: /^[a-z][a-z0-9_]*$/.test(message) ? 'P0001' : undefined, message },
+        }
+      })
   }
 
   auth = {
@@ -123,6 +130,10 @@ export class FakeDb {
         })
       },
       remove: (keys: string[]) => {
+        this.storageRemoveCalls += 1
+        if (this.failStorageRemoveOnCalls.has(this.storageRemoveCalls)) {
+          return Promise.resolve({ data: null, error: { message: 'storage unavailable' } })
+        }
         this.removedObjects.push(...keys.map((k) => `${bucket}/${k}`))
         this.buckets[bucket] = (this.buckets[bucket] ?? []).filter((k) => !keys.includes(k))
         return Promise.resolve({ data: [], error: null })
@@ -528,6 +539,89 @@ export function opsHarness(env: Record<string, string> = {}) {
     status: 'active',
     config: {},
   })
+  db.rpcs['ops_erase_account'] = (args) => {
+    const uid = String(args.p_user)
+    const memberships = db.rows('organization_members').filter((m) => m.user_id === uid)
+    const blocked: string[] = []
+    const emptied: string[] = []
+    for (const membership of memberships) {
+      const orgId = String(membership.organization_id)
+      const org = db.rows('organizations').find((o) => o.id === orgId) ?? {}
+      const others = db.rows('organization_members').filter((m) =>
+        m.organization_id === orgId && m.user_id !== uid
+      )
+      if (others.length === 0) {
+        if (org.closing_requested_at == null) emptied.push(orgId)
+      } else if (
+        membership.role === 'owner' && org.closing_requested_at == null &&
+        !others.some((m) => m.role === 'owner')
+      ) {
+        blocked.push(orgId)
+      }
+    }
+    if (blocked.length > 0) return { error: 'last_owner', org_ids: blocked }
+    const memberIds = memberships.map((m) => String(m.id))
+    const keys = db.rows('helm_chat_attachments')
+      .filter((x) => memberIds.includes(String(x.member_id)))
+      .map((x) => String(x.storage_path ?? ''))
+      .filter((x) => x !== '')
+      .sort()
+    const operationId = typeof args.p_operation_id === 'string' ? args.p_operation_id : null
+    if (operationId) {
+      db.rows('ops_erasure_operations').push({
+        operation_id: operationId,
+        erased_user_id: uid,
+        status: 'account_deleted',
+        created_at: new Date().toISOString(),
+      })
+    }
+    db.rows('ops_erasure_cleanups').push({
+      erased_user_id: uid,
+      bucket: 'helm-chat-attachments',
+      storage_keys: keys,
+      attempts: 0,
+      created_at: new Date().toISOString(),
+    })
+    const user = Object.values(db.users).find((u) => u.id === uid)
+    const email = String(user?.email ?? '').toLowerCase()
+    db.tables['org_invites'] = db.rows('org_invites').filter((x) =>
+      String(x.email ?? '').toLowerCase() !== email
+    )
+    for (const orgId of emptied) {
+      const org = db.rows('organizations').find((o) => o.id === orgId)
+      if (org) {
+        org.closing_requested_at = h.clock.now.toISOString()
+        org.closing_requested_by = null
+        org.purge_after = new Date(h.clock.now.getTime() + 30 * 86_400_000).toISOString()
+      }
+    }
+    for (const table of [
+      'helm_chat_attachments',
+      'helm_memories',
+      'helm_messages',
+      'helm_proposals',
+      'helm_threads',
+      'notifications',
+    ]) {
+      db.tables[table] = db.rows(table).filter((x) => !memberIds.includes(String(x.member_id)))
+    }
+    db.tables['organization_members'] = db.rows('organization_members').filter((x) =>
+      x.user_id !== uid
+    )
+    db.tables['profiles'] = db.rows('profiles').filter((x) => x.id !== uid)
+    for (const table of ['ai_usage_claims', 'ai_telemetry_events']) {
+      for (const row of db.rows(table)) {
+        if (row.user_id === uid) row.user_id = null
+      }
+    }
+    db.deletedUsers.push(uid)
+    return {
+      ok: true,
+      bucket: 'helm-chat-attachments',
+      storage_keys: keys,
+      closing_org_ids: emptied,
+    }
+  }
   db.rpcs['ops_team'] = () =>
     db.rows('organization_members').filter((m) => m.organization_id === ORG).map((m) => ({
       member_id: m.id,
@@ -535,6 +629,77 @@ export function opsHarness(env: Record<string, string> = {}) {
       display_name: '',
       role: m.role,
     }))
+  db.rpcs['ops_row_sync_write'] = async (args, as) => {
+    const table = String(args.p_table ?? '')
+    const rowId = String(args.p_row_id ?? '')
+    const operationId = String(args.p_operation_id ?? '')
+    const orgId = String(args.p_organization_id ?? '')
+    const action = String(args.p_action ?? '')
+    const body = (args.p_body ?? {}) as Row
+    const userId = as == null ? null : db.users[as]?.id ?? null
+    const fingerprint = JSON.stringify([table, rowId, orgId, args.p_base_revision ?? null, action, body])
+    const receipts = db.rows('ops_row_sync_operations')
+    const prior = receipts.find((r) => r.user_id === userId && r.operation_id === operationId)
+    if (prior) {
+      if (prior.request_fingerprint !== fingerprint) throw new Error('key_conflict')
+      return structuredClone(prior.result)
+    }
+    let revision = Number((db.rows(table).find((r) => r.id === rowId)?.sync_revision ?? 0)) + 1
+    if (action === 'insert') {
+      if (db.rows(table).some((r) => r.id === rowId)) throw new Error('key_conflict')
+      const inserted = await db.from(table, as).insert({
+        id: rowId,
+        organization_id: orgId,
+        sync_revision: revision,
+        ...structuredClone(body),
+      }).select('id').single()
+      if (inserted.error || !inserted.data) throw new Error(inserted.error?.message ?? 'write_failed')
+    } else if (action === 'update') {
+      const current = db.rows(table).find((r) => r.id === rowId && r.organization_id === orgId)
+      if (!current) throw new Error('sync_conflict')
+      const updated = await db.from(table, as).update(structuredClone(body)).eq('id', rowId).eq(
+        'organization_id',
+        orgId,
+      ).select('id')
+      if (updated.error) throw new Error(updated.error.message)
+      if (((updated.data ?? []) as Row[]).length === 0) throw new Error('not_allowed')
+      current.sync_revision = revision
+      if (table === 'plans' && body.status === 'active') {
+        for (const step of db.rows('plan_steps').filter((r) => r.plan_id === rowId)) {
+          if (!db.rows('tasks').some((r) => r.source_type === 'plan_step' && r.source_id === step.id)) {
+            db.seed('tasks', {
+              organization_id: orgId,
+              title: step.title,
+              status: 'open',
+              source_type: 'plan_step',
+              source_id: step.id,
+            })
+          }
+        }
+      }
+    } else {
+      throw new Error('bad_sync_write')
+    }
+    const result = {
+      result: 'ok',
+      revision,
+      table,
+      row_id: rowId,
+      organization_id: orgId,
+      action,
+    }
+    receipts.push({
+      user_id: userId,
+      operation_id: operationId,
+      table_name: table,
+      row_id: rowId,
+      organization_id: orgId,
+      request_fingerprint: fingerprint,
+      result,
+      created_at: new Date().toISOString(),
+    })
+    return structuredClone(result)
+  }
   let n = 0
   db.rpcs['ops_claim_ai_usage'] = () => ({ allowed: true, claim_id: `claim-${++n}` })
   const useWriteToken = (args: Row, kind: string, as: string | null): boolean => {
@@ -604,6 +769,31 @@ export function opsHarness(env: Record<string, string> = {}) {
     doc.current_version_id = version.id
     doc.content_hash = hash
     return { document_id: doc.id, version_id: version.id }
+  }
+  db.rpcs['ops_start_workflow'] = (args, as) => {
+    const wf = db.rows('workflows').find((w) => w.id === args.p_workflow)
+    if (!wf) return { error: 'not_found' }
+    const steps = Array.isArray(wf.steps) ? wf.steps as Row[] : []
+    if (steps.length === 0) return { error: 'no_steps' }
+    const [run] = db.seed('workflow_runs', {
+      id: args.p_run_id ?? crypto.randomUUID(),
+      organization_id: wf.organization_id,
+      workflow_id: wf.id,
+      status: 'done',
+      subject_type: args.p_subject_type ?? null,
+      subject_id: args.p_subject_id ?? null,
+    })
+    db.writes.push({ table: 'workflow_runs', op: 'insert', rows: [structuredClone(run)], as })
+    for (const st of steps) {
+      db.seed('tasks', {
+        organization_id: wf.organization_id,
+        title: st.title,
+        status: 'open',
+        source_type: 'workflow_run',
+        source_id: run.id,
+      })
+    }
+    return { id: run.id }
   }
   db.rpcs['ops_fire_workflow'] = (args) => {
     const wf = db.rows('workflows').find((w) => w.id === args.p_workflow)

@@ -33,6 +33,11 @@ export interface ZipDirectory {
 /** Bytes fetched for the end-of-file scan — the EOCD record plus the archive
     comment live within the last 64 KB, and a zip64 EOCD would too. */
 export const ZIP_TAIL_BYTES = 65536
+/* The manifest and one Act's XML are small. These caps are transport/memory
+   ceilings against a hostile or corrupt directory, not statute policy. */
+export const ZIP_CENTRAL_DIRECTORY_LIMIT = 4 * 1024 * 1024
+export const ZIP_ENTRY_COMPRESSED_LIMIT = 4 * 1024 * 1024
+export const ZIP_ENTRY_INFLATED_LIMIT = 8 * 1024 * 1024
 
 function u16(b: Uint8Array, off: number): number {
   return b[off] | (b[off + 1] << 8)
@@ -133,9 +138,15 @@ async function inflateRaw(data: Uint8Array): Promise<Uint8Array> {
   >
   const reader = src.pipeThrough(inflate).getReader()
   const chunks: Uint8Array[] = []
+  let total = 0
   for (;;) {
     const { done, value } = await reader.read()
     if (done) break
+    total += value.byteLength
+    if (total > ZIP_ENTRY_INFLATED_LIMIT) {
+      await reader.cancel().catch(() => {})
+      throw new Error('zipRange: inflated entry exceeded its byte ceiling')
+    }
     chunks.push(value)
   }
   const out = new Uint8Array(chunks.reduce((n, c) => n + c.length, 0))
@@ -161,6 +172,12 @@ export async function readZipEntry(
   if (entry.method !== 0 && entry.method !== 8) {
     throw new Error(`zipRange: unsupported compression method ${entry.method} for ${name}`)
   }
+  if (entry.compressedSize > ZIP_ENTRY_COMPRESSED_LIMIT) {
+    throw new Error(`zipRange: compressed entry exceeded its byte ceiling for ${name}`)
+  }
+  if (entry.uncompressedSize > ZIP_ENTRY_INFLATED_LIMIT) {
+    throw new Error(`zipRange: inflated entry exceeded its byte ceiling for ${name}`)
+  }
   const header = await fetchRange(entry.localHeaderOffset, entry.localHeaderOffset + 29)
   const range = entryDataRange(entry, header)
   const data = await fetchRange(range.start, range.end)
@@ -179,6 +196,9 @@ export async function openRemoteZip(
   const tail = await fetchRange(Math.max(0, fileSize - ZIP_TAIL_BYTES), fileSize - 1)
   const cdLoc = findCentralDirectory(tail, fileSize)
   if (!cdLoc) throw new Error('zipRange: no end-of-central-directory record found')
+  if (cdLoc.cdSize > ZIP_CENTRAL_DIRECTORY_LIMIT) {
+    throw new Error('zipRange: central directory exceeded its byte ceiling')
+  }
   const cd = await fetchRange(cdLoc.cdOffset, cdLoc.cdOffset + cdLoc.cdSize - 1)
   return parseCentralDirectory(cd)
 }

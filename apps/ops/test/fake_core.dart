@@ -90,6 +90,7 @@ class FakeCore extends LocalCore {
   /// Deleting the account is refused: the only owner of an organization
   /// with other members.
   bool lastOwnerOnDelete = false;
+  bool deleteIncomplete = false;
   bool accountDeleted = false;
 
   // Helm.
@@ -961,6 +962,9 @@ class FakeCore extends LocalCore {
     if (lastOwnerOnDelete) throw no('last_owner');
     accountDeleted = true;
     await signOut();
+    if (deleteIncomplete) {
+      throw const Failure(kind: FailureKind.rejected, code: 'delete_incomplete');
+    }
     return const [];
   }
 

@@ -25,7 +25,6 @@
 //! the Invest repo's `docs/EXPERIENCE.md`).
 
 use std::collections::HashMap;
-use std::str::FromStr;
 
 use rusqlite::{OptionalExtension, params};
 use rust_decimal::{Decimal, RoundingStrategy};
@@ -264,7 +263,7 @@ pub struct ValueTrend {
 // ── the rules ─────────────────────────────────────────────────────────
 
 fn dec(s: &str) -> Option<Decimal> {
-    Decimal::from_str(s.trim()).ok()
+    crate::money::parse_decimal_exact(s.trim())
 }
 
 fn money(v: Decimal) -> String {

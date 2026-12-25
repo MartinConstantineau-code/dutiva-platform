@@ -10,7 +10,7 @@
 | `press/` | Press backend and public newsroom handler |
 | `ops/` | Ops backend |
 | `sentinel/` | Sentinel backend |
-| Library | Device-local by current ADR; no new backend is created |
+| `library/` | Library local schema/RLS plus undeployed `library-storage`/`library-sync`/`library-sweep` source; no project, bucket or hosted deployment yet |
 
 Each product keeps its original `supabase/migrations`, `functions`, `tests`, configuration and relative imports. Migration numbers and order are preserved per project. Do not combine migration ledgers, service roles, databases, secrets, authorization policies or model budgets. HR/Careers retains its recorded exception.
 
@@ -20,7 +20,7 @@ Each product keeps its original `supabase/migrations`, `functions`, `tests`, con
 
 `backends/` is now the deployed backend source of truth. Legacy repositories remain historical backend evidence and, for HR/Wellness/Invest, still supply their public React site or fact-sheet inputs to `tool/deploy_web.sh`; they are not where backend fixes are made. Do not archive or delete source repositories until those remaining frontend/content dependencies and preservation decisions are explicitly resolved.
 
-The importer remains useful for audit/re-verification of the original transfer, not for ordinary backend development. It reads tracked Git objects only, checks the pins, path boundaries, expected file counts, conflicting destinations and executable bits, and never overwrites a file or deploys:
+The importer remains useful for audit/re-verification of the original transfer, not for ordinary backend development. `tool/verify_backend_blobs.py` likewise verifies the immutable transferred tree at its recorded verification revision (`9374cab5263917857af683e1122b9f9c7a6ee495`); it is not a freeze on the living backend source. Post-cutover changes intentionally add or modify backend files and are verified by the product SQL/Deno/runtime gates, not by continued byte parity with the import. The importer reads tracked Git objects only, checks the pins, path boundaries, expected file counts, conflicting destinations and executable bits, and never overwrites a file or deploys:
 
 ```sh
 python3 tool/import_backends.py --source-root ../backend-checkouts --verify
@@ -31,7 +31,7 @@ python3 tool/import_backends.py --source-root ../backend-checkouts --verify
 - Never copy live secrets, generated builds, node_modules, database exports, training artifacts or member data into this repository.
 - Check each changed product's database tests on an isolated disposable environment and run its Deno typecheck/lint/tests. Preserve historical migration ordering and already-applied migration identities. Do not run production migrations, change cron schedules or deploy functions merely because source moved or merged.
 - Keep the product's environment templates, deployment manifests, test dependencies, knowledge/eval tooling and legacy public routes required by `tool/deploy_web.sh` accurate. The Invest sweep and Press newsroom routing are already cut over; changes still require host routing and authentication smoke.
-- Library has no new server and the contributions fork remains a development workflow.
+- Library has no Supabase project, deployed edge function or object bucket; `library/` is local disposable-database and loopback-object preparation only. Its authoritative local end-to-end drill is `tool/backend_checks_local.sh library-supabase` (`supabase start` plus a pinned VersityGW S3-compatible container), covering ciphertext upload/sync/export and product-row/object erasure but not production/provider evidence. [Library's founder-action runbook](library/README.md) lists the exact project, bucket, secret, migration, deployment, redirect and launch-review actions without authorizing them. The contributions fork remains a development workflow.
 - No change to database content, credentials, inference activation, legal/privacy gates, or product boundaries is authorized merely by editing backend source.
 
 This is the post-cutover operating tree. Migration or function changes still require their own validation, deployment and post-deploy smoke; import parity alone is never proof of production behavior.

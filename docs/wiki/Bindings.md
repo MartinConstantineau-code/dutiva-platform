@@ -143,9 +143,11 @@ width 80, and the repo's format check is at 100.
   generator.
 - **Every product surface is on its owned product object.** The crate has
   one Cargo feature per product; a native client names only its product plus
-  `preview` when it opens a seeded offline book. The committed Kotlin/Swift
-  sources remain the explicit `all-products,preview` check surface, and the
-  crate's default features match that check surface.
+  `preview` when it opens a seeded offline book. Product-owned foreign
+  callbacks stay behind their product feature too: Wellness's speech-stream
+  listener is not part of Invest Wear's generated surface. The committed
+  Kotlin/Swift sources remain the explicit `all-products,preview` check
+  surface, and the crate's default features match that check surface.
 - **Library's facade records, Wellness's extracted exact-shape records, HR's
   extracted exact-shape records, Careers', Press', Sentinel's, Ops' and
   Invest's exact-shape facade records, the shared assistant-autonomy records and the
@@ -188,6 +190,17 @@ cargo build -p dutiva-uniffi
 ```
 
 The library path is the Linux one; on macOS it is `libdutiva_uniffi.dylib`.
+Invest Wear's product-only Kotlin surface is generated separately after a
+product-feature build:
+
+```bash
+cargo build -p dutiva-uniffi --no-default-features --features invest,preview
+cargo run -p dutiva-uniffi-bindgen -- generate --library target/debug/libdutiva_uniffi.so --language kotlin --out-dir bindings/uniffi/kotlin-invest
+```
+
+That product build overwrites the same host library path, so rebuild the
+default features before regenerating or running the all-products check
+surface.
 
 ## How each binding is checked
 
@@ -236,7 +249,12 @@ decoder's padding the core measured). The method is `finish`, not
 `close`: Kotlin's objects are `AutoCloseable`, and `close` frees them.
 In the Flutter bridge `next_part` is the one call of `SpeechStream`
 that is not sync (it returns a `Future`): measuring a part's skew and
-copying up to a minute of PCM stay off the UI isolate. UniFFI calls
+copying up to a minute of PCM stay off the UI isolate. The generated
+own-model stream calls (including `synthesizeWithPermitStream` and the
+browser-own assistant sends) carry browser stream cancellation to the worker
+transport as generated per-call tokens, so one cancelled stream does not abort
+another concurrent stream; native stream closure reaches Rust directly, and
+UniFFI's listener returning false stops the read. UniFFI calls
 are all blocking, so a Kotlin or Swift client calls `next_part` off its
 main thread; the surface is the same. A part's `track` and `index` go
 back to `LipsyncLine.add_part(track, at, index)` on an exact line

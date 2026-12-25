@@ -13,6 +13,7 @@
  */
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import { cfAccessHeaders } from './cfAccess.ts'
+import { providerBaseUrl } from './providerEndpointUrl.ts'
 
 export interface Provider {
   id: string
@@ -30,6 +31,15 @@ export interface Provider {
   /** The route this rung was resolved under — merged light/chat lists
       keep per-rung telemetry honest instead of logging the caller's. */
   route?: string
+}
+
+/** The validated OpenAI-compatible HTTP endpoint for a provider, or null
+    when the row is not an HTTPS/loopback-validation endpoint. Bedrock rows
+    deliberately return null here because their `endpoint` is an AWS region,
+    not a URL; their callers branch before the HTTP wire. */
+export function providerHttpEndpoint(p: Pick<Provider, 'kind' | 'endpoint'>): string | null {
+  if (p.kind === 'bedrock') return null
+  return providerBaseUrl(p.endpoint)
 }
 
 export async function resolveProviders(
@@ -56,10 +66,12 @@ export async function resolveProviders(
     const p = byId.get(r.provider_id)
     if (!p) continue
     if (r.requires_consent && !hasConsent) continue // consent-gated rung skipped
+    const endpoint = p.kind === 'bedrock' ? p.endpoint : providerBaseUrl(p.endpoint)
+    if (!endpoint) continue
     out.push({
       id: p.id,
       kind: p.kind,
-      endpoint: p.endpoint,
+      endpoint,
       model: p.model,
       apiKeyEnv: p.api_key_env,
       secretKeyEnv: p.secret_key_env ?? null,

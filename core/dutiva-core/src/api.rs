@@ -38,6 +38,11 @@ pub struct SyncReport {
 pub struct Core {
     store: Mutex<Store>,
     pub(crate) remote: Box<dyn Remote>,
+    /// Server-copied products can start a different person from an empty
+    /// database. A product whose local-only records are the only copy
+    /// instead refuses that sign-in; erasing them is never a sign-in side
+    /// effect.
+    wipe_on_owner_change: bool,
     /// The op a sync is sending right now. Set and cleared only while the
     /// store lock is held, so a cancel never races the network call.
     sending: Mutex<Option<String>>,
@@ -88,12 +93,19 @@ impl Core {
         Self {
             store: Mutex::new(store),
             remote,
+            wipe_on_owner_change: true,
             sending: Mutex::new(None),
             #[cfg(feature = "hr_workspace")]
             hr_tray: crate::hr_attach::Tray::default(),
             #[cfg(feature = "shelf")]
             shelf: crate::shelf::Shelf::default(),
         }
+    }
+
+    /// Keeps this device's records when a different account tries to sign
+    /// in: the attempt is refused instead of erasing local-only data.
+    pub(crate) fn protect_local_data_on_owner_change(&mut self) {
+        self.wipe_on_owner_change = false;
     }
 
     /// [`Core::open`] against a Supabase project.
@@ -285,8 +297,10 @@ impl Core {
         self.remote.request_code(email.trim())
     }
 
-    /// Signs in with the emailed code. A different person signing in on
-    /// this device starts from an empty database.
+    /// Signs in with the emailed code. In a server-restorable product a
+    /// different person signing in on this device starts from an empty
+    /// database; a product protecting the only local copy instead refuses
+    /// `different_account`.
     ///
     /// # Errors
     /// [`CoreError::Rejected`] for a wrong or expired code.
@@ -316,13 +330,17 @@ impl Core {
         })
     }
 
-    /// A new person signing in starts from an empty database.
+    /// A new person signing in starts from an empty database only where the
+    /// server copy can restore what was local.
     fn adopt_session(&self, session: &Session) -> Result<()> {
         let db = self.db();
         if db
             .meta_get(OWNER_KEY)?
             .is_some_and(|owner| owner != session.user_id)
         {
+            if !self.wipe_on_owner_change {
+                return Err(CoreError::Rejected("different_account".into()));
+            }
             db.wipe()?;
         }
         db.meta_set(OWNER_KEY, Some(&session.user_id))?;
@@ -344,6 +362,45 @@ impl Core {
     /// Any store failure.
     pub(crate) fn sign_out(&self) -> Result<()> {
         self.db().wipe()
+    }
+
+    /// Ends only the auth session, preserving the vault. The server logout
+    /// is idempotent; when its effect is uncertain the local session stays so
+    /// the person can retry rather than abandoning a possibly live refresh
+    /// token. An already absent server session is the same terminal state.
+    ///
+    /// # Errors
+    /// `Offline`/server failures before local removal, or a store failure.
+    pub(crate) fn end_session_preserving_data(&self) -> Result<()> {
+        let Some(session) = load_session(&self.db())? else {
+            return Ok(());
+        };
+        let session =
+            if session.expires_at - REFRESH_MARGIN_S > OffsetDateTime::now_utc().unix_timestamp() {
+                session
+            } else {
+                match self.renew(&session) {
+                    Ok(next) => next,
+                    Err(CoreError::SignedOut) => return save_session(&self.db(), None),
+                    Err(err) => return Err(err),
+                }
+            };
+        match self.remote.sign_out(&session.access_token) {
+            Ok(()) => save_session(&self.db(), None),
+            Err(CoreError::SignedOut) => match self.renew(&session) {
+                Ok(next) => match self.remote.sign_out(&next.access_token) {
+                    Ok(()) => save_session(&self.db(), None),
+                    // A fresh access token must be accepted. If it is not,
+                    // the refresh token may still be live; keep the local
+                    // session rather than declaring revocation uncertainly.
+                    Err(CoreError::SignedOut) => Err(CoreError::Server("sign_out_refused".into())),
+                    Err(err) => Err(err),
+                },
+                Err(CoreError::SignedOut) => save_session(&self.db(), None),
+                Err(err) => Err(err),
+            },
+            Err(err) => Err(err),
+        }
     }
 
     pub(crate) fn sending_now(&self) -> Option<String> {
@@ -622,12 +679,52 @@ impl Core {
                 }
                 other => other?,
             };
-            let count = page.rows.len();
-            self.db()
-                .apply_memory_changes(self.domain(), &page.rows, page.epoch)?;
-            if count < crate::memory::PAGE as usize {
+            if page.rows.is_empty() {
                 return Ok(());
             }
+            let mut previous = since_seq;
+            for row in &page.rows {
+                if row.change_seq <= previous {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                previous = row.change_seq;
+            }
+            self.db()
+                .apply_memory_changes(self.domain(), &page.rows, page.epoch)?;
+        }
+    }
+
+    /// The stable id one account-erasure attempt carries across retries.
+    /// It is created before the first server call and left in the encrypted
+    /// vault until success or post-commit erasure wipes the vault, so a lost
+    /// response can be reconciled instead of becoming a second operation.
+    pub(crate) fn erasure_operation_id(&self) -> Result<String> {
+        const KEY: &str = "erasure_operation";
+        let db = self.db();
+        if let Some(id) = db.meta_get(KEY)? {
+            return Ok(id);
+        }
+        let id = uuid::Uuid::new_v4().to_string();
+        db.meta_set(KEY, Some(&id))?;
+        Ok(id)
+    }
+
+    /// Calls an account-erasure endpoint, falling back to the operation id
+    /// alone when the session can no longer be renewed. That unauthenticated
+    /// call can only resume the erasure receipt the id names; without the
+    /// receipt the server still answers `SignedOut` and nothing is wiped.
+    pub(crate) fn erasure_call<T>(&self, call: impl Fn(&str) -> Result<T>) -> Result<T> {
+        match self.fresh_session() {
+            Ok(session) => match call(&session.access_token) {
+                Err(CoreError::SignedOut) => match self.renew(&session) {
+                    Ok(next) => call(&next.access_token),
+                    Err(CoreError::SignedOut) => call(""),
+                    Err(e) => Err(e),
+                },
+                other => other,
+            },
+            Err(CoreError::SignedOut) => call(""),
+            Err(e) => Err(e),
         }
     }
 
@@ -746,6 +843,11 @@ fn save_session(db: &Store, session: Option<&Session>) -> Result<()> {
     db.meta_set(SESSION_KEY, json.as_deref())
 }
 
+#[cfg(all(test, any(feature = "shelf", feature = "sentinel")))]
+pub(crate) fn save_test_session(db: &Store, session: &Session) -> Result<()> {
+    save_session(db, Some(session))
+}
+
 pub(crate) fn now_rfc3339() -> String {
     OffsetDateTime::now_utc()
         .format(&time::format_description::well_known::Rfc3339)
@@ -767,6 +869,10 @@ mod tests {
     /// sensory load, note, lang).
     type ReflectionCall = (Option<u8>, Option<u8>, Option<u8>, String, String);
 
+    #[cfg(feature = "journal")]
+    type JourneyOperationReceipts =
+        std::collections::BTreeMap<String, (String, bool, Option<i64>, i64)>;
+
     /// A server that keeps a real balance, applies each op id once, and
     /// can be told to fail the next calls in scripted ways.
     #[derive(Default)]
@@ -780,6 +886,8 @@ mod tests {
         lose_next_response: Mutex<bool>,
         token: Mutex<String>,
         refreshes: Mutex<u32>,
+        /// A member whose refresh token the auth server no longer accepts.
+        refresh_signed_out: Mutex<bool>,
         /// Pause the next `record_cash`: signal `entered`, wait on `resume`.
         pause: Mutex<Option<(mpsc::Sender<()>, mpsc::Receiver<()>)>>,
         /// The server's memory table, tombstones included, under the
@@ -787,6 +895,10 @@ mod tests {
         memories: Mutex<Vec<crate::memory::ServerMemory>>,
         /// The server clock: every memory write ticks it.
         clock: Mutex<u32>,
+        /// Optional lower row ceiling the transport enforces on one memory page,
+        /// and every pull cursor/limit requested.
+        memory_page_cap: Mutex<Option<usize>>,
+        memory_pulls: Mutex<Vec<(i64, u32)>>,
         /// Apply the next memory op but report Offline.
         lose_next_memory_response: Mutex<bool>,
         /// The project has no memory vault yet (its table and functions
@@ -805,12 +917,33 @@ mod tests {
         /// The server's journey switches on the member row.
         #[cfg(feature = "journal")]
         journey_privacy: Mutex<Option<crate::account::JourneyPrivacy>>,
+        /// Apply the next journey-consent write, then drop its response.
+        #[cfg(feature = "journal")]
+        journey_drop_response: Mutex<bool>,
+        /// Durable journey-consent operation receipts:
+        /// operation id, exact mutation facts, and admitted revision.
+        #[cfg(feature = "journal")]
+        journey_ops: Mutex<JourneyOperationReceipts>,
+        /// Authoritative independent journey-consent revisions by part.
+        #[cfg(feature = "journal")]
+        journey_revisions: Mutex<std::collections::BTreeMap<String, i64>>,
         /// The server's `portal_checkins`, by day.
         #[cfg(feature = "checkin")]
         checkins: Mutex<std::collections::BTreeMap<String, crate::checkin::ServerCheckin>>,
         /// Next `push_checkin` outcomes; `None` = behave normally.
         #[cfg(feature = "checkin")]
         checkin_script: Mutex<VecDeque<Option<CoreError>>>,
+        /// Apply the next check-in write, then drop its response.
+        #[cfg(feature = "checkin")]
+        checkin_drop_response: Mutex<bool>,
+        /// Durable check-in content/mode operation receipts.
+        #[cfg(feature = "checkin")]
+        checkin_ops: Mutex<std::collections::BTreeMap<String, i64>>,
+        /// Authoritative independent check-in content and day-mode revisions.
+        #[cfg(feature = "checkin")]
+        checkin_content_revisions: Mutex<std::collections::BTreeMap<String, i64>>,
+        #[cfg(feature = "checkin")]
+        checkin_mode_revisions: Mutex<std::collections::BTreeMap<String, i64>>,
         /// Mira's side: the stored messages (id, role, content, meta), and
         /// what the next reply streams (raw SSE text) or how it fails.
         #[cfg(feature = "mira")]
@@ -831,16 +964,65 @@ mod tests {
         guide_lines: Mutex<std::collections::BTreeMap<String, crate::guide::GuideLinePush>>,
         #[cfg(feature = "guide")]
         guide_shared: Mutex<std::collections::BTreeMap<String, Option<String>>>,
+        /// Apply the next guide write, then drop its response.
+        #[cfg(feature = "guide")]
+        guide_drop_response: Mutex<bool>,
+        /// Durable guide line/section operation receipts and server revisions.
+        #[cfg(feature = "guide")]
+        guide_line_ops: Mutex<std::collections::BTreeMap<String, i64>>,
+        #[cfg(feature = "guide")]
+        guide_line_revisions: Mutex<std::collections::BTreeMap<String, i64>>,
+        #[cfg(feature = "guide")]
+        guide_section_ops: Mutex<std::collections::BTreeMap<String, i64>>,
+        #[cfg(feature = "guide")]
+        guide_section_revisions: Mutex<std::collections::BTreeMap<String, i64>>,
         /// The server's habits (archived ones kept) and ticks (habit, day).
         #[cfg(feature = "habits")]
         habits: Mutex<std::collections::BTreeMap<String, crate::habits::HabitPush>>,
         #[cfg(feature = "habits")]
-        habit_ticks: Mutex<std::collections::BTreeSet<(String, String)>>,
+        habit_ticks: Mutex<std::collections::BTreeMap<(String, String), bool>>,
+        #[cfg(feature = "habits")]
+        habit_tick_revisions: Mutex<std::collections::BTreeMap<(String, String), i64>>,
+        /// Apply the next habit or tick write, then drop its response.
+        #[cfg(feature = "habits")]
+        habit_drop_response: Mutex<bool>,
+        /// Test-only ordinary habit collection truncation, as a capped server
+        /// page can produce. Exact conflict evidence must not depend on it.
+        #[cfg(feature = "habits")]
+        habit_fetch_cap: Mutex<Option<usize>>,
+        /// Exact habit ids the remote read as conflict-resolution evidence.
+        #[cfg(feature = "habits")]
+        targeted_habit_reads: Mutex<Vec<String>>,
+        /// Durable habit/tick operation receipts.
+        #[cfg(feature = "habits")]
+        habit_ops: Mutex<std::collections::BTreeMap<String, i64>>,
+        #[cfg(feature = "habits")]
+        habit_revisions: Mutex<std::collections::BTreeMap<String, i64>>,
         /// The server's journal and record, by id; the letters by week;
         /// what `portal-embed` was asked (action, id); the letter Mira
         /// writes next.
         #[cfg(feature = "journal")]
         journal: Mutex<std::collections::BTreeMap<String, crate::journal::JournalPush>>,
+        /// Apply the next journal write, then drop its response.
+        #[cfg(feature = "journal")]
+        journal_drop_response: Mutex<bool>,
+        /// Durable journal operation receipts and delete-final tombstones.
+        #[cfg(feature = "journal")]
+        journal_ops: Mutex<std::collections::BTreeMap<String, i64>>,
+        #[cfg(feature = "journal")]
+        journal_revisions: Mutex<std::collections::BTreeMap<String, i64>>,
+        #[cfg(feature = "journal")]
+        journal_tombs: Mutex<std::collections::BTreeSet<String>>,
+        /// Apply the next record write, then drop its response.
+        #[cfg(feature = "journal")]
+        record_drop_response: Mutex<bool>,
+        /// Durable record operation receipts and delete-final tombstones.
+        #[cfg(feature = "journal")]
+        record_ops: Mutex<std::collections::BTreeMap<String, i64>>,
+        #[cfg(feature = "journal")]
+        record_revisions: Mutex<std::collections::BTreeMap<String, i64>>,
+        #[cfg(feature = "journal")]
+        record_tombs: Mutex<std::collections::BTreeSet<String>>,
         #[cfg(feature = "journal")]
         record: Mutex<std::collections::BTreeMap<String, crate::record::RecordPush>>,
         #[cfg(feature = "journal")]
@@ -873,6 +1055,59 @@ mod tests {
         submit_answer: Mutex<Option<Result<serde_json::Value>>>,
         #[cfg(feature = "community")]
         submitted: Mutex<Vec<serde_json::Value>>,
+        /// A private-note thread and its server rows, plus the lower row
+        /// ceiling a transport may impose on one page and every read path.
+        #[cfg(feature = "community")]
+        note_thread_rows: Mutex<Vec<serde_json::Value>>,
+        #[cfg(feature = "community")]
+        note_message_rows: Mutex<Vec<serde_json::Value>>,
+        #[cfg(feature = "community")]
+        note_page_cap: Mutex<Option<usize>>,
+        #[cfg(feature = "community")]
+        note_thread_cap: Mutex<Option<usize>>,
+        #[cfg(feature = "community")]
+        note_block_rows: Mutex<Vec<serde_json::Value>>,
+        #[cfg(feature = "community")]
+        note_block_cap: Mutex<Option<usize>>,
+        #[cfg(feature = "community")]
+        note_request_rows: Mutex<Vec<serde_json::Value>>,
+        #[cfg(feature = "community")]
+        note_request_cap: Mutex<Option<usize>>,
+        #[cfg(feature = "community")]
+        note_reads: Mutex<Vec<String>>,
+        /// Server-held community saves/posts/holds for saved-shelf paging
+        /// regressions, plus every save-scan path requested.
+        #[cfg(feature = "community")]
+        community_save_rows: Mutex<Vec<serde_json::Value>>,
+        #[cfg(feature = "community")]
+        community_post_rows: Mutex<Vec<serde_json::Value>>,
+        #[cfg(feature = "community")]
+        community_hold_rows: Mutex<Vec<serde_json::Value>>,
+        #[cfg(feature = "community")]
+        community_save_reads: Mutex<Vec<String>>,
+        /// Every profile post-scan path requested.
+        #[cfg(feature = "community")]
+        community_profile_post_reads: Mutex<Vec<String>>,
+        /// Every thread reply-scan path requested.
+        #[cfg(feature = "community")]
+        community_thread_reply_reads: Mutex<Vec<String>>,
+        /// Server-held shared check-ins, their hold flags and every scan path.
+        #[cfg(feature = "community")]
+        community_checkin_rows: Mutex<Vec<serde_json::Value>>,
+        #[cfg(feature = "community")]
+        community_checkin_hold_rows: Mutex<Vec<serde_json::Value>>,
+        #[cfg(feature = "community")]
+        community_checkin_reads: Mutex<Vec<String>>,
+        #[cfg(feature = "community")]
+        community_checkin_hold_reads: Mutex<Vec<String>>,
+        /// Server-held Mira conversations and messages for inbox-preview
+        /// paging regressions.
+        #[cfg(feature = "mira")]
+        chat_thread_rows: Mutex<Vec<serde_json::Value>>,
+        #[cfg(feature = "mira")]
+        chat_message_rows: Mutex<Vec<serde_json::Value>>,
+        #[cfg(feature = "mira")]
+        chat_thread_cap: Mutex<Option<usize>>,
         /// Calls for the cash ledger (accounts or events).
         ledger_reads: Mutex<u32>,
         /// The portfolio the server holds, how the next read fails
@@ -902,6 +1137,8 @@ mod tests {
         trade_writes: Mutex<Vec<(String, serde_json::Value)>>,
         #[cfg(feature = "trades")]
         bot_answers: Mutex<Vec<(u16, serde_json::Value)>>,
+        #[cfg(feature = "trades")]
+        bot_tokens: Mutex<Vec<String>>,
         /// Tally as the server holds her, and every `invest-ai` call.
         #[cfg(feature = "tally")]
         tally: Mutex<crate::tally::ServerTally>,
@@ -913,6 +1150,14 @@ mod tests {
         /// Draft writes fail as if offline.
         #[cfg(feature = "charter")]
         charter_writes_fail: Mutex<bool>,
+        /// Apply the next draft write, then drop its response.
+        #[cfg(feature = "charter")]
+        lose_next_charter_response: Mutex<bool>,
+        /// Server-owned draft revision and durable write receipts.
+        #[cfg(feature = "charter")]
+        charter_revision: Mutex<i64>,
+        #[cfg(feature = "charter")]
+        charter_operations: Mutex<HashMap<String, (serde_json::Value, serde_json::Value)>>,
         /// The headlines and mutes the server holds, the symbols the last
         /// read asked for, and how the next mute write fails.
         #[cfg(feature = "news")]
@@ -1042,6 +1287,318 @@ mod tests {
 
     struct Shared(Arc<Fake>);
 
+    #[cfg(any(feature = "community", feature = "mira"))]
+    fn percent_decoded(input: &str) -> String {
+        let bytes = input.as_bytes();
+        let mut out = Vec::with_capacity(bytes.len());
+        let mut index = 0;
+        while index < bytes.len() {
+            if bytes[index] == b'%'
+                && index + 2 < bytes.len()
+                && let Ok(value) = u8::from_str_radix(&input[index + 1..index + 3], 16)
+            {
+                out.push(value);
+                index += 3;
+                continue;
+            }
+            out.push(bytes[index]);
+            index += 1;
+        }
+        String::from_utf8(out).unwrap_or_else(|_| input.to_owned())
+    }
+
+    #[cfg(any(feature = "community", feature = "mira"))]
+    fn fake_keyset_page(
+        mut rows: Vec<serde_json::Value>,
+        path: &str,
+        cap: usize,
+    ) -> serde_json::Value {
+        let decoded = percent_decoded(path);
+        let limit = decoded
+            .split(['?', '&'])
+            .find_map(|part| part.strip_prefix("limit="))
+            .and_then(|value| value.parse::<usize>().ok())
+            .unwrap_or(usize::MAX);
+        for part in decoded.split(['?', '&']) {
+            for column in ["id", "member_a", "member_b", "sender_id", "recipient_id"] {
+                if let Some(wanted) = part.strip_prefix(&format!("{column}=eq.")) {
+                    rows.retain(|row| row[column].as_str() == Some(wanted));
+                }
+            }
+            if let Some(wanted) = part.strip_prefix("created_at=gt.") {
+                rows.retain(|row| row["created_at"].as_str().unwrap_or_default() > wanted);
+            }
+        }
+        rows.sort_by(|a, b| {
+            let key = |row: &serde_json::Value| {
+                (
+                    row["created_at"].as_str().unwrap_or_default().to_owned(),
+                    row["id"].as_str().unwrap_or_default().to_owned(),
+                )
+            };
+            key(b).cmp(&key(a))
+        });
+        if let Some(mark) = decoded.find("created_at.lt.\"") {
+            let rest = &decoded[mark + "created_at.lt.\"".len()..];
+            let created = rest.split('\"').next().unwrap_or_default().to_owned();
+            let id_mark = decoded
+                .find("id.lt.\"")
+                .unwrap_or_else(|| panic!("missing backward inbox id cursor: {decoded}"));
+            let rest = &decoded[id_mark + "id.lt.\"".len()..];
+            let id = rest.split('\"').next().unwrap_or_default().to_owned();
+            rows.retain(|row| {
+                (
+                    row["created_at"].as_str().unwrap_or_default().to_owned(),
+                    row["id"].as_str().unwrap_or_default().to_owned(),
+                ) < (created.clone(), id.clone())
+            });
+        } else if let Some(mark) = decoded.find("&created_at=lt.") {
+            let rest = &decoded[mark + "&created_at=lt.".len()..];
+            let before = rest.split('&').next().unwrap_or_default();
+            rows.retain(|row| row["created_at"].as_str().unwrap_or_default() < before);
+        }
+        rows.truncate(limit.min(cap));
+        serde_json::json!(rows)
+    }
+
+    #[cfg(feature = "community")]
+    fn fake_composite_key_page(
+        mut rows: Vec<serde_json::Value>,
+        path: &str,
+        time_column: &str,
+    ) -> serde_json::Value {
+        let decoded = percent_decoded(path);
+        let limit = decoded
+            .split(['?', '&'])
+            .find_map(|part| part.strip_prefix("limit="))
+            .and_then(|value| value.parse::<usize>().ok())
+            .unwrap_or(usize::MAX);
+        rows.sort_by(|a, b| {
+            let key = |row: &serde_json::Value| {
+                (
+                    row[time_column].as_str().unwrap_or_default().to_owned(),
+                    row["id"].as_str().unwrap_or_default().to_owned(),
+                )
+            };
+            key(b).cmp(&key(a))
+        });
+        let time_mark = format!("{time_column}.lt.\"");
+        if let Some(mark) = decoded.find(&time_mark) {
+            let rest = &decoded[mark + time_mark.len()..];
+            let created = rest.split('\"').next().unwrap_or_default().to_owned();
+            let id_mark = decoded
+                .find("id.lt.\"")
+                .unwrap_or_else(|| panic!("missing backward profile id cursor: {decoded}"));
+            let rest = &decoded[id_mark + "id.lt.\"".len()..];
+            let id = rest.split('\"').next().unwrap_or_default().to_owned();
+            rows.retain(|row| {
+                (
+                    row[time_column].as_str().unwrap_or_default().to_owned(),
+                    row["id"].as_str().unwrap_or_default().to_owned(),
+                ) < (created.clone(), id.clone())
+            });
+        }
+        rows.truncate(limit);
+        serde_json::json!(rows)
+    }
+
+    #[cfg(feature = "community")]
+    fn fake_single_key_page(
+        mut rows: Vec<serde_json::Value>,
+        path: &str,
+        cap: usize,
+        column: &str,
+    ) -> serde_json::Value {
+        let decoded = percent_decoded(path);
+        let limit = decoded
+            .split(['?', '&'])
+            .find_map(|part| part.strip_prefix("limit="))
+            .and_then(|value| value.parse::<usize>().ok())
+            .unwrap_or(usize::MAX);
+        rows.sort_by(|a, b| {
+            let key = |row: &serde_json::Value| row[column].as_str().unwrap_or_default().to_owned();
+            key(a).cmp(&key(b))
+        });
+        let marker = format!("{column}=gt.");
+        if let Some(mark) = decoded.find(&marker) {
+            let rest = &decoded[mark + marker.len()..];
+            let after = rest.split('&').next().unwrap_or_default();
+            rows.retain(|row| row[column].as_str().unwrap_or_default() > after);
+        }
+        rows.truncate(limit.min(cap));
+        serde_json::json!(rows)
+    }
+
+    #[cfg(feature = "community")]
+    fn fake_community_profile_page(args: &serde_json::Value) -> serde_json::Value {
+        serde_json::json!([{
+            "handle": args["p_handle"].as_str().unwrap_or_default(),
+            "about": "",
+            "following": false,
+            "mine": false,
+        }])
+    }
+
+    #[cfg(feature = "community")]
+    impl Shared {
+        fn knowledge_pending(&self) -> serde_json::Value {
+            serde_json::json!(*self.0.knowledge_pending.lock().unwrap())
+        }
+
+        fn fake_shared_checkin_page(&self, path: &str) -> serde_json::Value {
+            self.0
+                .community_checkin_reads
+                .lock()
+                .unwrap()
+                .push(path.to_owned());
+            let rows = self.0.community_checkin_rows.lock().unwrap().clone();
+            fake_keyset_page(rows, path, usize::MAX)
+        }
+
+        fn fake_shared_checkin_hold_page(&self, path: &str) -> serde_json::Value {
+            self.0
+                .community_checkin_hold_reads
+                .lock()
+                .unwrap()
+                .push(path.to_owned());
+            let decoded = percent_decoded(path);
+            let mut rows = self.0.community_checkin_hold_rows.lock().unwrap().clone();
+            if let Some(mark) = decoded.find("checkin_id=in.(") {
+                let rest = &decoded[mark + "checkin_id=in.(".len()..];
+                let end = rest.find(')').unwrap_or(rest.len());
+                let ids: Vec<&str> = rest[..end].split(',').collect();
+                rows.retain(|row| {
+                    row["checkin_id"]
+                        .as_str()
+                        .is_some_and(|checkin_id| ids.contains(&checkin_id))
+                });
+            }
+            serde_json::json!(rows)
+        }
+
+        fn community_post_page(&self, path: &str) -> serde_json::Value {
+            let decoded = percent_decoded(path);
+            let mut rows = self.0.community_post_rows.lock().unwrap().clone();
+            if decoded.contains("handle_text=ilike.") && decoded.contains("parent_id=is.null") {
+                self.0
+                    .community_profile_post_reads
+                    .lock()
+                    .unwrap()
+                    .push(path.to_owned());
+                let handle = decoded
+                    .split(['?', '&'])
+                    .find_map(|part| part.strip_prefix("handle_text=ilike."))
+                    .unwrap_or_default()
+                    .to_owned();
+                rows.retain(|row| {
+                    row["handle_text"]
+                        .as_str()
+                        .is_some_and(|text| text.eq_ignore_ascii_case(&handle))
+                        && row["status"].as_str() == Some("published")
+                        && row["parent_id"].is_null()
+                });
+                return fake_composite_key_page(rows, path, "published_at");
+            }
+            if decoded.contains("parent_id=eq.")
+                && decoded.contains("order=created_at.desc,id.desc")
+            {
+                self.0
+                    .community_thread_reply_reads
+                    .lock()
+                    .unwrap()
+                    .push(path.to_owned());
+                let parent = decoded
+                    .split(['?', '&'])
+                    .find_map(|part| part.strip_prefix("parent_id=eq."))
+                    .unwrap_or_default();
+                rows.retain(|row| row["parent_id"].as_str() == Some(parent));
+                return fake_composite_key_page(rows, path, "created_at");
+            }
+            if let Some(mark) = decoded.find("id=in.(") {
+                let rest = &decoded[mark + "id=in.(".len()..];
+                let end = rest.find(')').unwrap_or(rest.len());
+                let ids: Vec<&str> = rest[..end].split(',').collect();
+                rows.retain(|row| row["id"].as_str().is_some_and(|id| ids.contains(&id)));
+            }
+            if decoded.contains("status=eq.published") {
+                rows.retain(|row| row["status"].as_str() == Some("published"));
+            }
+            serde_json::json!(rows)
+        }
+
+        fn community_rows(&self, path: &str) -> Option<Result<serde_json::Value>> {
+            #[cfg(feature = "community")]
+            if path.starts_with("/rest/v1/community_checkins?") {
+                return Some(Ok(self.fake_shared_checkin_page(path)));
+            }
+            #[cfg(feature = "community")]
+            if path.starts_with("/rest/v1/community_checkin_holds?") {
+                return Some(Ok(self.fake_shared_checkin_hold_page(path)));
+            }
+            #[cfg(feature = "community")]
+            if path.starts_with("/rest/v1/community_saves?") {
+                self.0
+                    .community_save_reads
+                    .lock()
+                    .unwrap()
+                    .push(path.to_owned());
+                let decoded = percent_decoded(path);
+                let mut rows = self.0.community_save_rows.lock().unwrap().clone();
+                if let Some(mark) = decoded.find("post_id=in.(") {
+                    let rest = &decoded[mark + "post_id=in.(".len()..];
+                    let end = rest.find(')').unwrap_or(rest.len());
+                    let ids: Vec<&str> = rest[..end].split(',').collect();
+                    rows.retain(|row| {
+                        row["post_id"]
+                            .as_str()
+                            .is_some_and(|post_id| ids.contains(&post_id))
+                    });
+                    return Some(Ok(serde_json::json!(rows)));
+                }
+                if decoded.contains("order=created_at.desc") {
+                    rows.sort_by(|a, b| {
+                        let key = |row: &serde_json::Value| {
+                            (
+                                row["created_at"].as_str().unwrap_or_default().to_owned(),
+                                row["post_id"].as_str().unwrap_or_default().to_owned(),
+                            )
+                        };
+                        key(b).cmp(&key(a))
+                    });
+                    let limit = decoded
+                        .split(['?', '&'])
+                        .find_map(|part| part.strip_prefix("limit="))
+                        .and_then(|value| value.parse::<usize>().ok())
+                        .unwrap_or(usize::MAX);
+                    rows.truncate(limit);
+                    return Some(Ok(serde_json::json!(rows)));
+                }
+                return Some(Ok(fake_single_key_page(rows, path, usize::MAX, "post_id")));
+            }
+            #[cfg(feature = "community")]
+            if path.starts_with("/rest/v1/community_posts?") {
+                return Some(Ok(self.community_post_page(path)));
+            }
+            #[cfg(feature = "community")]
+            if path.starts_with("/rest/v1/community_holds?") {
+                let decoded = percent_decoded(path);
+                let mut rows = self.0.community_hold_rows.lock().unwrap().clone();
+                if let Some(mark) = decoded.find("post_id=in.(") {
+                    let rest = &decoded[mark + "post_id=in.(".len()..];
+                    let end = rest.find(')').unwrap_or(rest.len());
+                    let ids: Vec<&str> = rest[..end].split(',').collect();
+                    rows.retain(|row| {
+                        row["post_id"]
+                            .as_str()
+                            .is_some_and(|post_id| ids.contains(&post_id))
+                    });
+                }
+                return Some(Ok(serde_json::json!(rows)));
+            }
+            None
+        }
+    }
+
     impl Remote for Shared {
         fn domain(&self) -> &'static str {
             if *self.0.wellness.lock().unwrap() {
@@ -1080,6 +1637,9 @@ mod tests {
         }
         fn refresh(&self, _: &str) -> Result<Session> {
             *self.0.refreshes.lock().unwrap() += 1;
+            if *self.0.refresh_signed_out.lock().unwrap() {
+                return Err(CoreError::SignedOut);
+            }
             *self.0.token.lock().unwrap() = "t2".into();
             Ok(Session {
                 access_token: "t2".into(),
@@ -1389,7 +1949,9 @@ mod tests {
                 #[cfg(feature = "checkups")]
                 "invest_goals" => {
                     let mut s = self.0.checkups.lock().unwrap();
-                    let target = row["target"].to_string();
+                    let target = row["target"]
+                        .as_str()
+                        .map_or_else(|| row["target"].to_string(), str::to_owned);
                     let deadline = row["deadline"].as_str().map(str::to_owned);
                     let g = if let Some(id) = id {
                         let g = s
@@ -1540,6 +2102,7 @@ mod tests {
                         eval_state: None,
                         eval_detail: None,
                         last_evaluated_at: None,
+                        sync_revision: Some(1),
                     });
                 }
                 return Ok(row);
@@ -1615,10 +2178,11 @@ mod tests {
         #[cfg(feature = "trades")]
         fn invest_bot(
             &self,
-            _: &str,
+            token: &str,
             body: &serde_json::Value,
         ) -> Result<(u16, serde_json::Value)> {
             let action = body["action"].as_str().unwrap_or_default().to_string();
+            self.0.bot_tokens.lock().unwrap().push(token.to_owned());
             self.0
                 .trade_writes
                 .lock()
@@ -1768,39 +2332,113 @@ mod tests {
         }
 
         #[cfg(feature = "guide")]
-        fn push_day_mode(&self, _: &str, day: &str, mode: Option<&str>) -> Result<()> {
+        fn push_day_mode(
+            &self,
+            _: &str,
+            day: &str,
+            mode: Option<&str>,
+            operation_id: &str,
+            base_revision: Option<i64>,
+        ) -> Result<i64> {
+            if let Some(revision) = self.0.checkin_ops.lock().unwrap().get(operation_id) {
+                return Ok(*revision);
+            }
             let at = self.0.tick();
             let mut rows = self.0.checkins.lock().unwrap();
-            let row = rows
-                .entry(day.into())
-                .or_insert(crate::checkin::ServerCheckin {
-                    day: day.into(),
-                    mood: None,
-                    energy: None,
-                    sensory_load: None,
-                    mira_reads: None,
-                    note: None,
-                    day_mode: None,
-                    updated_at: at.clone(),
-                });
-            if mode.is_none()
-                && row.mood.is_none()
-                && row.energy.is_none()
-                && row.sensory_load.is_none()
-                && row.note.is_none()
-            {
-                return Err(CoreError::Rejected("check_violation".into()));
+            let mut revisions = self.0.checkin_mode_revisions.lock().unwrap();
+            let current = revisions.get(day).copied();
+            if base_revision != current {
+                return Err(CoreError::Rejected("sync_conflict".into()));
             }
-            row.day_mode = mode.map(Into::into);
-            row.updated_at = at;
-            Ok(())
+            if mode.is_none() {
+                if let Some(row) = rows.get_mut(day) {
+                    let has_content = row.mood.is_some()
+                        || row.energy.is_some()
+                        || row.sensory_load.is_some()
+                        || row.note.is_some();
+                    if has_content {
+                        row.day_mode = None;
+                        row.updated_at = at;
+                    } else {
+                        rows.remove(day);
+                    }
+                }
+            } else {
+                let row = rows
+                    .entry(day.into())
+                    .or_insert(crate::checkin::ServerCheckin {
+                        day: day.into(),
+                        mood: None,
+                        energy: None,
+                        sensory_load: None,
+                        mira_reads: None,
+                        note: None,
+                        day_mode: None,
+                        updated_at: at.clone(),
+                    });
+                row.day_mode = mode.map(Into::into);
+                row.updated_at = at;
+            }
+            let revision = current.unwrap_or(0) + 1;
+            revisions.insert(day.into(), revision);
+            self.0
+                .checkin_ops
+                .lock()
+                .unwrap()
+                .insert(operation_id.to_owned(), revision);
+            Ok(revision)
         }
 
         #[cfg(all(feature = "journal", feature = "practice"))]
         /// The export's reads: `portal_checkins` holds [`Fake::export_rows`]
-        /// rows, served at most 1,000 at a time as the server does; every
-        /// other table is empty.
+        /// rows, served at most 500 at a time as a server with a lower row cap
+        /// does; every other table is empty.
         fn get_rows(&self, _: &str, path: &str) -> Result<serde_json::Value> {
+            #[cfg(feature = "community")]
+            if let Some(answer) = self.community_rows(path) {
+                return answer;
+            }
+            #[cfg(feature = "community")]
+            if path.starts_with("/rest/v1/community_note_") {
+                self.0.note_reads.lock().unwrap().push(path.to_owned());
+                if path.starts_with("/rest/v1/community_note_requests?") {
+                    let cap = self
+                        .0
+                        .note_request_cap
+                        .lock()
+                        .unwrap()
+                        .unwrap_or(usize::MAX);
+                    let rows = self.0.note_request_rows.lock().unwrap().clone();
+                    return Ok(fake_keyset_page(rows, path, cap));
+                }
+                if path.starts_with("/rest/v1/community_note_threads?") {
+                    let cap = self.0.note_thread_cap.lock().unwrap().unwrap_or(usize::MAX);
+                    let rows = self.0.note_thread_rows.lock().unwrap().clone();
+                    return Ok(fake_keyset_page(rows, path, cap));
+                }
+                if path.starts_with("/rest/v1/community_note_blocks?") {
+                    let cap = self.0.note_block_cap.lock().unwrap().unwrap_or(usize::MAX);
+                    let rows = self.0.note_block_rows.lock().unwrap().clone();
+                    return Ok(fake_single_key_page(rows, path, cap, "blocked_id"));
+                }
+                if path.starts_with("/rest/v1/community_note_messages?") {
+                    let cap = self.0.note_page_cap.lock().unwrap().unwrap_or(usize::MAX);
+                    let rows = self.0.note_message_rows.lock().unwrap().clone();
+                    return Ok(fake_keyset_page(rows, path, cap));
+                }
+            }
+            #[cfg(feature = "mira")]
+            if path.starts_with("/rest/v1/portal_chat_") {
+                if path.starts_with("/rest/v1/portal_chat_threads?") {
+                    let cap = self.0.chat_thread_cap.lock().unwrap().unwrap_or(usize::MAX);
+                    let rows = self.0.chat_thread_rows.lock().unwrap().clone();
+                    return Ok(fake_keyset_page(rows, path, cap));
+                }
+                if path.starts_with("/rest/v1/portal_chat_messages?") {
+                    let rows = self.0.chat_message_rows.lock().unwrap().clone();
+                    return Ok(fake_keyset_page(rows, path, usize::MAX));
+                }
+            }
             // Only a test that set rows serves them; otherwise a read is
             // offline, as the trait's default (other tests rely on it).
             if *self.0.export_rows.lock().unwrap() == 0 {
@@ -1816,19 +2454,112 @@ mod tests {
                     .and_then(|v| v.parse::<usize>().ok())
             };
             let total = *self.0.export_rows.lock().unwrap();
-            let offset = param("offset=").unwrap_or(0);
-            let limit = param("limit=").unwrap_or(1000).min(1000);
-            let rows: Vec<_> = (offset..total.min(offset + limit))
+            let after = param("id=gt.").map_or(0, |cursor| cursor + 1);
+            let end = total.min(after + 500);
+            let rows: Vec<_> = (after..end)
                 .map(|i| serde_json::json!({ "id": i }))
                 .collect();
             Ok(serde_json::json!(rows))
         }
 
-        fn rpc(&self, _: &str, name: &str, _: &serde_json::Value) -> Result<serde_json::Value> {
+        fn rpc(&self, _: &str, name: &str, args: &serde_json::Value) -> Result<serde_json::Value> {
+            #[cfg(not(feature = "charter"))]
+            let _ = &args;
             match name {
-                "knowledge_index_pending" => {
-                    Ok(serde_json::json!(*self.0.knowledge_pending.lock().unwrap()))
+                "knowledge_index_pending" => Ok(self.knowledge_pending()),
+                #[cfg(feature = "charter")]
+                "invest_charter_draft_sync_write" => {
+                    if *self.0.charter_writes_fail.lock().unwrap() {
+                        return Err(CoreError::Offline);
+                    }
+                    let op = args["p_operation_id"]
+                        .as_str()
+                        .unwrap_or_default()
+                        .to_owned();
+                    let request = serde_json::json!({
+                        "draft_id": args.get("p_draft_id").cloned().unwrap_or(serde_json::Value::Null),
+                        "base_revision": args.get("p_base_revision").cloned().unwrap_or(serde_json::Value::Null),
+                        "body": args.get("p_body").cloned().unwrap_or(serde_json::Value::Null),
+                        "op": args.get("p_op").cloned().unwrap_or(serde_json::Value::Null),
+                    });
+                    if let Some((old_request, old_result)) =
+                        self.0.charter_operations.lock().unwrap().get(&op)
+                    {
+                        if old_request != &request {
+                            return Err(CoreError::Rejected("key_conflict".into()));
+                        }
+                        return Ok(old_result.clone());
+                    }
+                    let write_op = args["p_op"].as_str().unwrap_or_default();
+                    let draft_id = args["p_draft_id"].as_str().map(str::to_owned);
+                    let base = args["p_base_revision"].as_i64();
+                    let mut revision_counter = self.0.charter_revision.lock().unwrap();
+                    let mut charters = self.0.charters.lock().unwrap();
+                    let result = if write_op == "upsert" && draft_id.is_none() {
+                        if charters.charters.iter().any(|c| c.status == "draft") {
+                            return Err(CoreError::Rejected("sync_conflict".into()));
+                        }
+                        *revision_counter += 1;
+                        let revision = *revision_counter;
+                        let id = format!("draft-{revision}");
+                        let body = args["p_body"].clone();
+                        charters.charters.push(crate::charter::ServerCharter {
+                            id: id.clone(),
+                            version: 0,
+                            status: "draft".into(),
+                            body,
+                            change_reason: None,
+                            signed_at: None,
+                            signed_name: None,
+                            stress_edit: false,
+                            effective_at: None,
+                            confirmed_at: None,
+                            eval_state: None,
+                            eval_detail: None,
+                            last_evaluated_at: None,
+                            sync_revision: Some(revision),
+                        });
+                        serde_json::json!({"result":"ok","id":id,"revision":revision,"deleted":false})
+                    } else if let Some(id) = draft_id.clone() {
+                        let Some(index) = charters
+                            .charters
+                            .iter()
+                            .position(|c| c.id == id && c.status == "draft")
+                        else {
+                            return Err(CoreError::Rejected("sync_conflict".into()));
+                        };
+                        if charters.charters[index].sync_revision != base {
+                            return Err(CoreError::Rejected("sync_conflict".into()));
+                        }
+                        *revision_counter += 1;
+                        let revision = *revision_counter;
+                        if write_op == "upsert" {
+                            charters.charters[index].body = args["p_body"].clone();
+                            charters.charters[index].sync_revision = Some(revision);
+                            serde_json::json!({"result":"ok","id":id,"revision":revision,"deleted":false})
+                        } else {
+                            charters.charters.remove(index);
+                            serde_json::json!({"result":"ok","id":id,"revision":revision,"deleted":true})
+                        }
+                    } else {
+                        return Err(CoreError::Rejected("bad_sync_write".into()));
+                    };
+                    drop(charters);
+                    drop(revision_counter);
+                    self.0
+                        .charter_operations
+                        .lock()
+                        .unwrap()
+                        .insert(op, (request, result.clone()));
+                    let mut lose = self.0.lose_next_charter_response.lock().unwrap();
+                    if *lose {
+                        *lose = false;
+                        return Err(CoreError::Offline);
+                    }
+                    Ok(result)
                 }
+                #[cfg(feature = "community")]
+                "community_profile_page" => Ok(fake_community_profile_page(args)),
                 _ => Err(CoreError::Offline),
             }
         }
@@ -1836,7 +2567,7 @@ mod tests {
         #[cfg(feature = "journal")]
         fn call_function(
             &self,
-            _: &str,
+            token: &str,
             name: &str,
             body: &serde_json::Value,
         ) -> Result<serde_json::Value> {
@@ -1846,12 +2577,22 @@ mod tests {
                 .unwrap()
                 .push((name.into(), body.clone()));
             match name {
+                "mira-chat" if body["kind"].as_str() == Some("voice_permit") => {
+                    Ok(serde_json::json!({
+                        "permitId": "11111111-2222-4333-8444-555555555555",
+                        "route": body["route"].as_str().unwrap_or_default(),
+                        "voice": "june@1",
+                        "lang": body["lang"].as_str().unwrap_or_default(),
+                        "expiresInSeconds": 60,
+                    }))
+                }
                 "portal-embed" => {
                     let mut left = self.0.knowledge_pending.lock().unwrap();
                     let done = (*self.0.embed_per_batch.lock().unwrap()).min(*left);
                     *left -= done;
                     Ok(serde_json::json!({ "embedded": done, "failed": 0 }))
                 }
+                "portal-account" if token.is_empty() => Err(CoreError::SignedOut),
                 "portal-account" => Ok(serde_json::json!({ "deleted": true })),
                 _ => Err(CoreError::Rejected("not_found".into())),
             }
@@ -1860,6 +2601,17 @@ mod tests {
         #[cfg(feature = "voice")]
         fn voice_caps(&self, _: &str) -> Result<(bool, bool)> {
             Ok(*self.0.voice.lock().unwrap())
+        }
+
+        #[cfg(feature = "voice")]
+        fn voice_status(&self, _: &str) -> Result<(bool, bool, String, String)> {
+            let (stt, tts) = *self.0.voice.lock().unwrap();
+            Ok((
+                stt,
+                tts,
+                if tts { "june@1".into() } else { String::new() },
+                if tts { "june@1".into() } else { String::new() },
+            ))
         }
 
         #[cfg(feature = "voice")]
@@ -1884,28 +2636,102 @@ mod tests {
             Ok(vec![1, 2, 3])
         }
 
+        #[cfg(feature = "voice")]
+        fn synthesize_with_permit(
+            &self,
+            _: &str,
+            text: &str,
+            _: &str,
+            permit: &crate::voice::VoicePermit,
+        ) -> Result<Vec<u8>> {
+            if !self.0.voice.lock().unwrap().1 {
+                return Err(CoreError::Server("voice_not_configured".into()));
+            }
+            if permit.permit_id != "11111111-2222-4333-8444-555555555555" {
+                return Err(CoreError::Rejected("voice_permit_refused".into()));
+            }
+            self.0.said.lock().unwrap().push(text.into());
+            Ok(if permit.route == "parts" {
+                vec![4, 5, 6]
+            } else {
+                vec![1, 2, 3]
+            })
+        }
+
+        #[cfg(feature = "voice")]
+        fn synthesize_with_permit_stream(
+            &self,
+            access_token: &str,
+            text: &str,
+            lang: &str,
+            permit: &crate::voice::VoicePermit,
+            on_chunk: &mut dyn FnMut(&[u8]) -> bool,
+        ) -> Result<bool> {
+            let bytes = self.synthesize_with_permit(access_token, text, lang, permit)?;
+            Ok(bytes.is_empty() || on_chunk(&bytes))
+        }
+
         #[cfg(feature = "journal")]
-        fn push_journal_entry(&self, _: &str, e: &crate::journal::JournalPush) -> Result<()> {
+        fn push_journal_entry(&self, _: &str, e: &crate::journal::JournalPush) -> Result<i64> {
             let mut rows = self.0.journal.lock().unwrap();
-            if e.deleted {
-                self.0
-                    .embeds
-                    .lock()
-                    .unwrap()
-                    .push(("revoke".into(), e.id.clone()));
-                rows.remove(&e.id);
-                return Ok(());
+            let mut revisions = self.0.journal_revisions.lock().unwrap();
+            let mut tombs = self.0.journal_tombs.lock().unwrap();
+            let mut ops = self.0.journal_ops.lock().unwrap();
+            let drop_response =
+                std::mem::replace(&mut *self.0.journal_drop_response.lock().unwrap(), false);
+            let applied =
+                (|rows: &mut std::collections::BTreeMap<String, crate::journal::JournalPush>| {
+                    if let Some(revision) = ops.get(&e.operation_id) {
+                        return Ok(*revision);
+                    }
+                    let current = revisions.get(&e.id).copied();
+                    if e.deleted {
+                        if current.is_some() && e.base_revision != current {
+                            return Err(CoreError::Rejected("sync_conflict".into()));
+                        }
+                        if current.is_none() && e.base_revision.is_some() && !tombs.contains(&e.id)
+                        {
+                            return Err(CoreError::Rejected("sync_conflict".into()));
+                        }
+                        self.0
+                            .embeds
+                            .lock()
+                            .unwrap()
+                            .push(("revoke".into(), e.id.clone()));
+                        rows.remove(&e.id);
+                        tombs.insert(e.id.clone());
+                        let revision = current.unwrap_or(0) + 1;
+                        revisions.insert(e.id.clone(), revision);
+                        ops.insert(e.operation_id.clone(), revision);
+                        return Ok(revision);
+                    }
+                    if tombs.contains(&e.id) {
+                        return Err(CoreError::Rejected("journal_entry_deleted".into()));
+                    }
+                    if current.is_some() && e.base_revision != current {
+                        return Err(CoreError::Rejected("sync_conflict".into()));
+                    }
+                    if current.is_none() && e.base_revision.is_some() {
+                        return Err(CoreError::Rejected("sync_conflict".into()));
+                    }
+                    rows.insert(e.id.clone(), e.clone());
+                    let revision = current.unwrap_or(0) + 1;
+                    revisions.insert(e.id.clone(), revision);
+                    ops.insert(e.operation_id.clone(), revision);
+                    if e.embed {
+                        let action = if e.mira_may_read { "index" } else { "revoke" };
+                        self.0
+                            .embeds
+                            .lock()
+                            .unwrap()
+                            .push((action.into(), e.id.clone()));
+                    }
+                    Ok(revision)
+                })(&mut rows);
+            if applied.is_ok() && drop_response {
+                return Err(CoreError::Offline);
             }
-            rows.insert(e.id.clone(), e.clone());
-            if e.embed {
-                let action = if e.mira_may_read { "index" } else { "revoke" };
-                self.0
-                    .embeds
-                    .lock()
-                    .unwrap()
-                    .push((action.into(), e.id.clone()));
-            }
-            Ok(())
+            applied
         }
 
         #[cfg(feature = "journal")]
@@ -1921,20 +2747,68 @@ mod tests {
                     body: e.body.clone(),
                     shared_with_mira_at: e.shared_at.clone(),
                     created_at: e.created_at.clone(),
+                    local_day: e.local_day.clone(),
                     updated_at: e.updated_at.clone(),
+                    sync_revision: self
+                        .0
+                        .journal_revisions
+                        .lock()
+                        .unwrap()
+                        .get(&e.id)
+                        .copied()
+                        .unwrap_or(0),
                 })
                 .collect())
         }
 
         #[cfg(feature = "journal")]
-        fn push_record_item(&self, _: &str, i: &crate::record::RecordPush) -> Result<()> {
+        fn push_record_item(&self, _: &str, i: &crate::record::RecordPush) -> Result<i64> {
             let mut rows = self.0.record.lock().unwrap();
-            if i.deleted {
-                rows.remove(&i.id);
-            } else {
-                rows.insert(i.id.clone(), i.clone());
+            let mut revisions = self.0.record_revisions.lock().unwrap();
+            let mut tombs = self.0.record_tombs.lock().unwrap();
+            let mut ops = self.0.record_ops.lock().unwrap();
+            let drop_response =
+                std::mem::replace(&mut *self.0.record_drop_response.lock().unwrap(), false);
+            let applied =
+                (|rows: &mut std::collections::BTreeMap<String, crate::record::RecordPush>| {
+                    if let Some(revision) = ops.get(&i.operation_id) {
+                        return Ok(*revision);
+                    }
+                    let current = revisions.get(&i.id).copied();
+                    if i.deleted {
+                        if current.is_some() && i.base_revision != current {
+                            return Err(CoreError::Rejected("sync_conflict".into()));
+                        }
+                        if current.is_none() && i.base_revision.is_some() && !tombs.contains(&i.id)
+                        {
+                            return Err(CoreError::Rejected("sync_conflict".into()));
+                        }
+                        rows.remove(&i.id);
+                        tombs.insert(i.id.clone());
+                        let revision = current.unwrap_or(0) + 1;
+                        revisions.insert(i.id.clone(), revision);
+                        ops.insert(i.operation_id.clone(), revision);
+                        return Ok(revision);
+                    }
+                    if tombs.contains(&i.id) {
+                        return Err(CoreError::Rejected("member_row_deleted".into()));
+                    }
+                    if current.is_some() && i.base_revision != current {
+                        return Err(CoreError::Rejected("sync_conflict".into()));
+                    }
+                    if current.is_none() && i.base_revision.is_some() {
+                        return Err(CoreError::Rejected("sync_conflict".into()));
+                    }
+                    rows.insert(i.id.clone(), i.clone());
+                    let revision = current.unwrap_or(0) + 1;
+                    revisions.insert(i.id.clone(), revision);
+                    ops.insert(i.operation_id.clone(), revision);
+                    Ok(revision)
+                })(&mut rows);
+            if applied.is_ok() && drop_response {
+                return Err(CoreError::Offline);
             }
-            Ok(())
+            applied
         }
 
         #[cfg(feature = "journal")]
@@ -1953,6 +2827,14 @@ mod tests {
                     occurred_on: i.occurred_on.clone(),
                     mira_shared: i.mira_shared,
                     created_at: i.created_at.clone(),
+                    sync_revision: self
+                        .0
+                        .record_revisions
+                        .lock()
+                        .unwrap()
+                        .get(&i.id)
+                        .copied()
+                        .unwrap_or(0),
                 })
                 .collect())
         }
@@ -1981,27 +2863,80 @@ mod tests {
         }
 
         #[cfg(feature = "habits")]
-        fn push_habit(&self, _: &str, h: &crate::habits::HabitPush) -> Result<()> {
-            self.0
-                .habits
-                .lock()
-                .unwrap()
-                .insert(h.id.clone(), h.clone());
-            Ok(())
+        fn push_habit(&self, _: &str, h: &crate::habits::HabitPush) -> Result<i64> {
+            let drop_response =
+                std::mem::replace(&mut *self.0.habit_drop_response.lock().unwrap(), false);
+            let mut rows = self.0.habits.lock().unwrap();
+            let mut revisions = self.0.habit_revisions.lock().unwrap();
+            let mut ops = self.0.habit_ops.lock().unwrap();
+            let applied = (|| {
+                if let Some(revision) = ops.get(&h.operation_id) {
+                    return Ok(*revision);
+                }
+                let current = revisions.get(&h.id).copied();
+                if current.is_some() && h.base_revision != current {
+                    return Err(CoreError::Rejected("sync_conflict".into()));
+                }
+                if current.is_none() && h.base_revision.is_some() {
+                    return Err(CoreError::Rejected("sync_conflict".into()));
+                }
+                if rows
+                    .get(&h.id)
+                    .and_then(|old| old.archived_at.as_ref())
+                    .is_some()
+                    && h.archived_at.is_none()
+                {
+                    return Err(CoreError::Rejected("habit_archived".into()));
+                }
+                rows.insert(h.id.clone(), h.clone());
+                let revision = current.unwrap_or(0) + 1;
+                revisions.insert(h.id.clone(), revision);
+                ops.insert(h.operation_id.clone(), revision);
+                Ok(revision)
+            })();
+            if applied.is_ok() && drop_response {
+                return Err(CoreError::Offline);
+            }
+            applied
         }
 
         #[cfg(feature = "habits")]
-        fn push_habit_tick(&self, _: &str, id: &str, day: &str, done: bool) -> Result<()> {
-            if !self.0.habits.lock().unwrap().contains_key(id) {
-                return Err(CoreError::Rejected("habit_not_found".into()));
-            }
+        fn push_habit_tick(&self, _: &str, tick: &crate::habits::HabitTickPush) -> Result<i64> {
+            let drop_response =
+                std::mem::replace(&mut *self.0.habit_drop_response.lock().unwrap(), false);
             let mut ticks = self.0.habit_ticks.lock().unwrap();
-            if done {
-                ticks.insert((id.to_owned(), day.to_owned()));
-            } else {
-                ticks.remove(&(id.to_owned(), day.to_owned()));
+            let mut revisions = self.0.habit_tick_revisions.lock().unwrap();
+            let mut ops = self.0.habit_ops.lock().unwrap();
+            let applied = (|| {
+                if let Some(revision) = ops.get(&tick.operation_id) {
+                    return Ok(*revision);
+                }
+                if !self.0.habits.lock().unwrap().contains_key(&tick.habit_id) {
+                    return Err(CoreError::Rejected("habit_not_found".into()));
+                }
+                let key = (tick.habit_id.clone(), tick.day.clone());
+                let current = revisions.get(&key).copied();
+                if current.is_some() && tick.base_revision != current {
+                    return Err(CoreError::Rejected("sync_conflict".into()));
+                }
+                if current.is_none() && tick.base_revision.is_some() {
+                    return Err(CoreError::Rejected("sync_conflict".into()));
+                }
+                let present = ticks.get(&key).copied().unwrap_or(false);
+                let revision = if current.is_none() || present != tick.done {
+                    current.unwrap_or(0) + 1
+                } else {
+                    current.unwrap_or(0)
+                };
+                ticks.insert(key.clone(), tick.done);
+                revisions.insert(key, revision);
+                ops.insert(tick.operation_id.clone(), revision);
+                Ok(revision)
+            })();
+            if applied.is_ok() && drop_response {
+                return Err(CoreError::Offline);
             }
-            Ok(())
+            applied
         }
 
         #[cfg(feature = "habits")]
@@ -2009,11 +2944,13 @@ mod tests {
             &self,
             _: &str,
             since: &str,
+            conflicted_habits: &[String],
+            conflicted_ticks: &[(String, String)],
         ) -> Result<(
             Vec<crate::habits::ServerHabit>,
             Vec<crate::habits::ServerHabitLog>,
         )> {
-            let habits = self
+            let mut habits: Vec<_> = self
                 .0
                 .habits
                 .lock()
@@ -2026,53 +2963,141 @@ mod tests {
                     sort_order: h.sort_order,
                     created_at: h.created_at.clone(),
                     archived_at: h.archived_at.clone(),
+                    sync_revision: self
+                        .0
+                        .habit_revisions
+                        .lock()
+                        .unwrap()
+                        .get(&h.id)
+                        .copied()
+                        .unwrap_or(0),
                 })
                 .collect();
+            if let Some(cap) = *self.0.habit_fetch_cap.lock().unwrap() {
+                habits.truncate(cap);
+            }
+            for id in conflicted_habits {
+                if habits.iter().any(|row| row.id == *id) {
+                    continue;
+                }
+                self.0.targeted_habit_reads.lock().unwrap().push(id.clone());
+                if let Some(h) = self.0.habits.lock().unwrap().get(id) {
+                    habits.push(crate::habits::ServerHabit {
+                        id: h.id.clone(),
+                        name: h.name.clone(),
+                        small_version: h.small_version.clone(),
+                        sort_order: h.sort_order,
+                        created_at: h.created_at.clone(),
+                        archived_at: h.archived_at.clone(),
+                        sync_revision: self
+                            .0
+                            .habit_revisions
+                            .lock()
+                            .unwrap()
+                            .get(&h.id)
+                            .copied()
+                            .unwrap_or(0),
+                    });
+                }
+            }
             let ticks = self
                 .0
                 .habit_ticks
                 .lock()
                 .unwrap()
                 .iter()
-                .filter(|(_, d)| d.as_str() >= since)
-                .map(|(h, d)| crate::habits::ServerHabitLog {
+                .filter(|((h, d), _)| {
+                    d.as_str() >= since
+                        || conflicted_ticks
+                            .iter()
+                            .any(|(habit, day)| habit == h && day == d)
+                })
+                .map(|((h, d), present)| crate::habits::ServerHabitLog {
                     habit_id: h.clone(),
                     day: d.clone(),
+                    present: *present,
+                    sync_revision: self
+                        .0
+                        .habit_tick_revisions
+                        .lock()
+                        .unwrap()
+                        .get(&(h.clone(), d.clone()))
+                        .copied()
+                        .unwrap_or(0),
                 })
                 .collect();
             Ok((habits, ticks))
         }
 
-        fn push_guide_line(&self, _: &str, line: &crate::guide::GuideLinePush) -> Result<()> {
+        fn push_guide_line(&self, _: &str, line: &crate::guide::GuideLinePush) -> Result<i64> {
             // The table's checks.
             if line.section == "s6" && line.source == "mira_proposed" {
                 return Err(CoreError::Rejected("check_violation".into()));
             }
-            self.0
-                .guide_lines
-                .lock()
-                .unwrap()
-                .insert(line.id.clone(), line.clone());
-            Ok(())
+            let mut rows = self.0.guide_lines.lock().unwrap();
+            let mut revisions = self.0.guide_line_revisions.lock().unwrap();
+            let mut ops = self.0.guide_line_ops.lock().unwrap();
+            let drop_response =
+                std::mem::replace(&mut *self.0.guide_drop_response.lock().unwrap(), false);
+            if let Some(revision) = ops.get(&line.operation_id) {
+                return Ok(*revision);
+            }
+            let current = revisions.get(&line.id).copied();
+            if current.is_some() && line.base_revision != current {
+                return Err(CoreError::Rejected("sync_conflict".into()));
+            }
+            if current.is_none() && line.base_revision.is_some() {
+                return Err(CoreError::Rejected("sync_conflict".into()));
+            }
+            rows.insert(line.id.clone(), line.clone());
+            let revision = current.unwrap_or(0) + 1;
+            revisions.insert(line.id.clone(), revision);
+            ops.insert(line.operation_id.clone(), revision);
+            if drop_response {
+                return Err(CoreError::Offline);
+            }
+            Ok(revision)
         }
 
         #[cfg(feature = "guide")]
-        fn push_guide_section(&self, _: &str, section: &str, at: Option<&str>) -> Result<()> {
-            if section == "s6" && at.is_some() {
+        fn push_guide_section(
+            &self,
+            _: &str,
+            section: &crate::guide::GuideSectionPush,
+        ) -> Result<i64> {
+            if section.section == "s6" && section.mira_shared_at.is_some() {
                 return Err(CoreError::Rejected("check_violation".into()));
             }
-            self.0
-                .guide_shared
-                .lock()
-                .unwrap()
-                .insert(section.into(), at.map(Into::into));
-            Ok(())
+            let mut rows = self.0.guide_shared.lock().unwrap();
+            let mut revisions = self.0.guide_section_revisions.lock().unwrap();
+            let mut ops = self.0.guide_section_ops.lock().unwrap();
+            let drop_response =
+                std::mem::replace(&mut *self.0.guide_drop_response.lock().unwrap(), false);
+            if let Some(revision) = ops.get(&section.operation_id) {
+                return Ok(*revision);
+            }
+            let current = revisions.get(&section.section).copied();
+            if current.is_some() && section.base_revision != current {
+                return Err(CoreError::Rejected("sync_conflict".into()));
+            }
+            if current.is_none() && section.base_revision.is_some() {
+                return Err(CoreError::Rejected("sync_conflict".into()));
+            }
+            rows.insert(section.section.clone(), section.mira_shared_at.clone());
+            let revision = current.unwrap_or(0) + 1;
+            revisions.insert(section.section.clone(), revision);
+            ops.insert(section.operation_id.clone(), revision);
+            if drop_response {
+                return Err(CoreError::Offline);
+            }
+            Ok(revision)
         }
 
         #[cfg(feature = "guide")]
         fn fetch_guide(
             &self,
             _: &str,
+            archived_ids: &[String],
         ) -> Result<(
             Vec<crate::guide::ServerGuideLine>,
             Vec<crate::guide::ServerGuideSection>,
@@ -2083,7 +3108,7 @@ mod tests {
                 .lock()
                 .unwrap()
                 .values()
-                .filter(|l| l.archived_at.is_none())
+                .filter(|l| l.archived_at.is_none() || archived_ids.contains(&l.id))
                 .map(|l| crate::guide::ServerGuideLine {
                     id: l.id.clone(),
                     section: l.section.clone(),
@@ -2095,10 +3120,19 @@ mod tests {
                     affirmed_at: l.affirmed_at.clone(),
                     created_at: l.created_at.clone(),
                     updated_at: l.updated_at.clone(),
+                    archived_at: l.archived_at.clone(),
                     link_type: l.link_type.clone(),
                     link_ref: l.link_ref.clone(),
                     pair_id: l.pair_id.clone(),
                     provider_include: l.provider_include,
+                    sync_revision: self
+                        .0
+                        .guide_line_revisions
+                        .lock()
+                        .unwrap()
+                        .get(&l.id)
+                        .copied()
+                        .unwrap_or(0),
                 })
                 .collect();
             let sections = self
@@ -2110,6 +3144,14 @@ mod tests {
                 .map(|(s, at)| crate::guide::ServerGuideSection {
                     section: s.clone(),
                     mira_shared_at: at.clone(),
+                    sync_revision: self
+                        .0
+                        .guide_section_revisions
+                        .lock()
+                        .unwrap()
+                        .get(s)
+                        .copied()
+                        .unwrap_or(0),
                 })
                 .collect();
             Ok((lines, sections))
@@ -2180,6 +3222,51 @@ mod tests {
         }
 
         #[cfg(feature = "practice")]
+        fn write_path_step(
+            &self,
+            _: &str,
+            enrollment_id: &str,
+            position: u32,
+            done: bool,
+        ) -> Result<()> {
+            let mut rows = self.0.rows.lock().unwrap();
+            let row = rows
+                .iter_mut()
+                .find(|r| r.0 == enrollment_id && r.1 == "portal_path_enrollments")
+                .ok_or(CoreError::InvalidPractice)?;
+            if row
+                .2
+                .get("status")
+                .and_then(serde_json::Value::as_str)
+                .unwrap_or("active")
+                != "active"
+                || !(1..=2).contains(&position)
+            {
+                return Err(CoreError::InvalidPractice);
+            }
+            let current: Vec<u32> = row
+                .2
+                .get("done_positions")
+                .and_then(serde_json::Value::as_array)
+                .map_or_default(|positions| {
+                    positions
+                        .iter()
+                        .filter_map(serde_json::Value::as_u64)
+                        .filter_map(|position| u32::try_from(position).ok())
+                        .collect()
+                });
+            let (next, finished) = crate::practice::step_change(&current, position, done, 2);
+            row.2["done_positions"] = serde_json::json!(next);
+            row.2["status"] = serde_json::json!(if finished { "finished" } else { "active" });
+            row.2["finished_at"] = if finished {
+                serde_json::json!("2026-11-11T10:00:00Z")
+            } else {
+                serde_json::Value::Null
+            };
+            Ok(())
+        }
+
+        #[cfg(feature = "practice")]
         fn update_row(
             &self,
             _: &str,
@@ -2201,6 +3288,143 @@ mod tests {
         #[cfg(feature = "community")]
         fn fetch_spaces(&self, _: &str) -> Result<Vec<crate::community::Space>> {
             Ok(Vec::new())
+        }
+
+        #[cfg(feature = "community")]
+        fn fetch_posts(
+            &self,
+            _: &str,
+            space_id: &str,
+            parent: Option<&str>,
+            before: Option<&str>,
+            limit: u32,
+        ) -> Result<Vec<crate::community::Post>> {
+            let mut rows: Vec<serde_json::Value> = self
+                .0
+                .community_post_rows
+                .lock()
+                .unwrap()
+                .iter()
+                .filter(|row| {
+                    row["space_id"].as_str() == Some(space_id)
+                        && match parent {
+                            Some(parent_id) => row["parent_id"].as_str() == Some(parent_id),
+                            None => row["parent_id"].is_null(),
+                        }
+                })
+                .cloned()
+                .collect();
+            rows.sort_by(|a, b| {
+                let key = |row: &serde_json::Value| {
+                    (
+                        row["pinned"].as_bool().unwrap_or(false),
+                        row["published_at"].as_str().unwrap_or_default().to_owned(),
+                        row["id"].as_str().unwrap_or_default().to_owned(),
+                    )
+                };
+                key(b).cmp(&key(a))
+            });
+            if let Some(before) = before {
+                match crate::supabase::parse_room_before(before) {
+                    Ok(crate::supabase::RoomBefore::Timestamp(timestamp)) => {
+                        rows.retain(|row| {
+                            row["pinned"].as_bool() == Some(false)
+                                && row["published_at"].as_str().is_some_and(|published| {
+                                    !published.is_empty() && published < timestamp
+                                })
+                        });
+                    }
+                    Ok(crate::supabase::RoomBefore::Key {
+                        published_at,
+                        id,
+                        pinned,
+                    }) => {
+                        rows.retain(|row| {
+                            let row_pinned = row["pinned"].as_bool().unwrap_or(false);
+                            if row_pinned != pinned {
+                                return pinned && !row_pinned;
+                            }
+                            let published = row["published_at"].as_str().unwrap_or_default();
+                            let row_id = row["id"].as_str().unwrap_or_default();
+                            if let Some(boundary) = published_at {
+                                published.is_empty()
+                                    || (!published.is_empty()
+                                        && (published, row_id) < (boundary, id))
+                            } else {
+                                published.is_empty() && row_id < id
+                            }
+                        });
+                    }
+                    Err(()) => return Err(CoreError::InvalidPost),
+                }
+            }
+            rows.truncate(limit as usize);
+            rows.into_iter()
+                .map(serde_json::from_value)
+                .collect::<std::result::Result<Vec<_>, _>>()
+                .map_err(|_| CoreError::Server("bad_response".into()))
+        }
+
+        #[cfg(feature = "community")]
+        fn fetch_following_pool(
+            &self,
+            _: &str,
+            before: Option<&str>,
+            limit: u32,
+        ) -> Result<Vec<crate::community::Post>> {
+            let mut rows: Vec<serde_json::Value> = self
+                .0
+                .community_post_rows
+                .lock()
+                .unwrap()
+                .iter()
+                .filter(|row| row["parent_id"].is_null())
+                .cloned()
+                .collect();
+            rows.sort_by(|a, b| {
+                let key = |row: &serde_json::Value| {
+                    (
+                        row["published_at"].as_str().unwrap_or_default().to_owned(),
+                        row["id"].as_str().unwrap_or_default().to_owned(),
+                    )
+                };
+                key(b).cmp(&key(a))
+            });
+            if let Some(before) = before {
+                match crate::supabase::parse_backward_before(before) {
+                    Ok(crate::supabase::BackwardBefore::Timestamp(timestamp)) => {
+                        rows.retain(|row| {
+                            row["published_at"].as_str().is_some_and(|published| {
+                                !published.is_empty() && published < timestamp
+                            })
+                        });
+                    }
+                    Ok(crate::supabase::BackwardBefore::Key { created_at, id }) => {
+                        rows.retain(|row| {
+                            let published = row["published_at"].as_str().unwrap_or_default();
+                            let row_id = row["id"].as_str().unwrap_or_default();
+                            !published.is_empty() && (published, row_id) < (created_at, id)
+                        });
+                    }
+                    Err(()) => return Err(CoreError::InvalidPost),
+                }
+            }
+            rows.truncate(limit as usize);
+            rows.into_iter()
+                .map(serde_json::from_value)
+                .collect::<std::result::Result<Vec<_>, _>>()
+                .map_err(|_| CoreError::Server("bad_response".into()))
+        }
+
+        #[cfg(feature = "community")]
+        fn fetch_post(&self, _: &str, post_id: &str) -> Result<Option<crate::community::Post>> {
+            let rows = self.0.community_post_rows.lock().unwrap();
+            rows.iter()
+                .find(|row| row["id"].as_str() == Some(post_id))
+                .cloned()
+                .map(serde_json::from_value)
+                .transpose()
+                .map_err(|_| CoreError::Server("bad_response".into()))
         }
 
         #[cfg(feature = "community")]
@@ -2270,7 +3494,15 @@ mod tests {
                         created_at: format!("2026-11-11T10:{i:02}:00Z"),
                     },
                 )
-                .filter(|m| before.is_none_or(|b| m.created_at.as_str() < b))
+                .filter(|m| {
+                    before.is_none_or(|b| {
+                        if let Some((created, id)) = b.split_once('|') {
+                            (m.created_at.as_str(), m.id.as_str()) < (created, id)
+                        } else {
+                            m.created_at.as_str() < b
+                        }
+                    })
+                })
                 .take(limit as usize)
                 .collect())
         }
@@ -2358,79 +3590,177 @@ mod tests {
         fn fetch_journey_privacy(
             &self,
             token: &str,
-        ) -> Result<Option<crate::account::JourneyPrivacy>> {
+        ) -> Result<Option<crate::account::ServerJourneyPrivacy>> {
             if token != *self.0.token.lock().unwrap() {
                 return Err(CoreError::SignedOut);
             }
-            Ok(Some(
-                self.0
-                    .journey_privacy
-                    .lock()
-                    .unwrap()
-                    .clone()
-                    .unwrap_or_else(crate::account::JourneyPrivacy::all_allowed),
-            ))
+            let privacy = self
+                .0
+                .journey_privacy
+                .lock()
+                .unwrap()
+                .clone()
+                .unwrap_or_else(crate::account::JourneyPrivacy::all_allowed);
+            let held = self.0.journey_revisions.lock().unwrap();
+            let revisions = crate::account::JourneyPrivacyRevisions {
+                mood_chart: held.get("mood_chart").copied(),
+                milestones: held.get("milestones").copied(),
+                journal: held.get("journal").copied(),
+                patterns: held.get("patterns").copied(),
+            };
+            Ok(Some(crate::account::ServerJourneyPrivacy {
+                privacy,
+                revisions,
+            }))
         }
 
         #[cfg(feature = "journal")]
         fn push_journey_privacy(
             &self,
             token: &str,
-            privacy: &crate::account::JourneyPrivacy,
-        ) -> Result<()> {
+            part: &str,
+            allowed: bool,
+            operation_id: &str,
+            base_revision: Option<i64>,
+        ) -> Result<i64> {
             if token != *self.0.token.lock().unwrap() {
                 return Err(CoreError::SignedOut);
             }
-            *self.0.journey_privacy.lock().unwrap() = Some(privacy.clone());
-            Ok(())
+            if !matches!(part, "mood_chart" | "milestones" | "journal" | "patterns") {
+                return Err(CoreError::InvalidCheckin);
+            }
+            if let Some((receipt_part, receipt_allowed, receipt_base, revision)) = self
+                .0
+                .journey_ops
+                .lock()
+                .unwrap()
+                .get(operation_id)
+                .cloned()
+            {
+                if receipt_part == part
+                    && receipt_allowed == allowed
+                    && receipt_base == base_revision
+                {
+                    return Ok(revision);
+                }
+                return Err(CoreError::Rejected("key_conflict".into()));
+            }
+
+            let current = self.0.journey_revisions.lock().unwrap().get(part).copied();
+            if current != base_revision {
+                return Err(CoreError::Rejected("sync_conflict".into()));
+            }
+            let revision = current.unwrap_or(0) + 1;
+
+            let mut privacy = self.0.journey_privacy.lock().unwrap();
+            let mut state = privacy
+                .clone()
+                .unwrap_or_else(crate::account::JourneyPrivacy::all_allowed);
+            match part {
+                "mood_chart" => state.mood_chart = allowed,
+                "milestones" => state.milestones = allowed,
+                "journal" => state.journal = allowed,
+                "patterns" => state.patterns = allowed,
+                _ => return Err(CoreError::InvalidCheckin),
+            }
+            *privacy = Some(state);
+            self.0
+                .journey_revisions
+                .lock()
+                .unwrap()
+                .insert(part.to_owned(), revision);
+            self.0.journey_ops.lock().unwrap().insert(
+                operation_id.to_owned(),
+                (part.to_owned(), allowed, base_revision, revision),
+            );
+            if std::mem::replace(&mut *self.0.journey_drop_response.lock().unwrap(), false) {
+                return Err(CoreError::Offline);
+            }
+            Ok(revision)
         }
 
         #[cfg(feature = "checkin")]
-        fn push_checkin(&self, token: &str, c: &crate::checkin::CheckinPush) -> Result<()> {
+        fn push_checkin(&self, token: &str, c: &crate::checkin::CheckinPush) -> Result<i64> {
             if token != *self.0.token.lock().unwrap() {
                 return Err(CoreError::SignedOut);
             }
             if let Some(Some(e)) = self.0.checkin_script.lock().unwrap().pop_front() {
                 return Err(e);
             }
+            let drop_response =
+                std::mem::replace(&mut *self.0.checkin_drop_response.lock().unwrap(), false);
             let at = self.0.tick();
             let mut rows = self.0.checkins.lock().unwrap();
-            let mode = rows.get(&c.day).and_then(|r| r.day_mode.clone());
-            // The table's check: something must be logged.
-            if c.mood.is_none()
-                && c.energy.is_none()
-                && c.sensory_load.is_none()
-                && c.note.is_none()
-                && mode.is_none()
-            {
-                return Err(CoreError::Rejected("check_violation".into()));
+            let applied =
+                (|rows: &mut std::collections::BTreeMap<String, crate::checkin::ServerCheckin>| {
+                    if let Some(revision) = self.0.checkin_ops.lock().unwrap().get(&c.operation_id)
+                    {
+                        return Ok(*revision);
+                    }
+                    let current = self
+                        .0
+                        .checkin_content_revisions
+                        .lock()
+                        .unwrap()
+                        .get(&c.day)
+                        .copied();
+                    if c.base_revision != current {
+                        return Err(CoreError::Rejected("sync_conflict".into()));
+                    }
+                    let mode = rows.get(&c.day).and_then(|r| r.day_mode.clone());
+                    // The table's check: something must be logged.
+                    if c.mood.is_none()
+                        && c.energy.is_none()
+                        && c.sensory_load.is_none()
+                        && c.note.is_none()
+                        && mode.is_none()
+                    {
+                        return Err(CoreError::Rejected("check_violation".into()));
+                    }
+                    rows.insert(
+                        c.day.clone(),
+                        crate::checkin::ServerCheckin {
+                            day: c.day.clone(),
+                            mood: c.mood,
+                            energy: c.energy,
+                            sensory_load: c.sensory_load,
+                            mira_reads: Some(c.mira_reads),
+                            note: c.note.clone(),
+                            day_mode: mode,
+                            updated_at: at,
+                        },
+                    );
+                    let revision = current.unwrap_or(0) + 1;
+                    self.0
+                        .checkin_content_revisions
+                        .lock()
+                        .unwrap()
+                        .insert(c.day.clone(), revision);
+                    self.0
+                        .checkin_ops
+                        .lock()
+                        .unwrap()
+                        .insert(c.operation_id.clone(), revision);
+                    Ok(revision)
+                })(&mut rows);
+            if applied.is_ok() {
+                // As the real push: the row keeps the member's choice, and
+                // portal-embed is asked what Mira may read now (the day
+                // stands in for the server's row id).
+                #[cfg(feature = "journal")]
+                self.0.embeds.lock().unwrap().push((
+                    if c.mira_may_read {
+                        "index".into()
+                    } else {
+                        "revoke".into()
+                    },
+                    c.day.clone(),
+                ));
+                if drop_response {
+                    return Err(CoreError::Offline);
+                }
             }
-            rows.insert(
-                c.day.clone(),
-                crate::checkin::ServerCheckin {
-                    day: c.day.clone(),
-                    mood: c.mood,
-                    energy: c.energy,
-                    sensory_load: c.sensory_load,
-                    mira_reads: Some(c.mira_reads),
-                    note: c.note.clone(),
-                    day_mode: mode,
-                    updated_at: at,
-                },
-            );
-            // As the real push: the row keeps the member's choice, and
-            // portal-embed is asked what Mira may read now (the day
-            // stands in for the server's row id).
-            #[cfg(feature = "journal")]
-            self.0.embeds.lock().unwrap().push((
-                if c.mira_may_read {
-                    "index".into()
-                } else {
-                    "revoke".into()
-                },
-                c.day.clone(),
-            ));
-            Ok(())
+            applied
         }
 
         #[cfg(feature = "checkin")]
@@ -2438,20 +3768,88 @@ mod tests {
             &self,
             token: &str,
             limit: u32,
-        ) -> Result<Vec<crate::checkin::ServerCheckin>> {
+            conflicted_days: &[String],
+        ) -> Result<(
+            Vec<crate::checkin::ServerCheckin>,
+            Vec<crate::checkin::ServerCheckinState>,
+        )> {
             if token != *self.0.token.lock().unwrap() {
                 return Err(CoreError::SignedOut);
             }
-            Ok(self
-                .0
-                .checkins
-                .lock()
-                .unwrap()
+            let checkins = self.0.checkins.lock().unwrap();
+            let mut rows: Vec<_> = checkins
                 .values()
                 .rev()
                 .take(limit as usize)
                 .cloned()
-                .collect())
+                .collect();
+            for day in conflicted_days {
+                if rows.iter().any(|row| &row.day == day) {
+                    continue;
+                }
+                if let Some(row) = checkins.get(day) {
+                    rows.push(row.clone());
+                }
+            }
+            drop(checkins);
+            let mut days: std::collections::BTreeSet<String> = self
+                .0
+                .checkin_content_revisions
+                .lock()
+                .unwrap()
+                .keys()
+                .cloned()
+                .collect();
+            days.extend(
+                self.0
+                    .checkin_mode_revisions
+                    .lock()
+                    .unwrap()
+                    .keys()
+                    .cloned(),
+            );
+            let mut state_days: Vec<_> = days.into_iter().rev().take(limit as usize).collect();
+            for day in conflicted_days {
+                if state_days.iter().any(|state_day| state_day == day) {
+                    continue;
+                }
+                if self
+                    .0
+                    .checkin_content_revisions
+                    .lock()
+                    .unwrap()
+                    .contains_key(day)
+                    || self
+                        .0
+                        .checkin_mode_revisions
+                        .lock()
+                        .unwrap()
+                        .contains_key(day)
+                {
+                    state_days.push(day.clone());
+                }
+            }
+            let states = state_days
+                .into_iter()
+                .map(|day| crate::checkin::ServerCheckinState {
+                    content_revision: self
+                        .0
+                        .checkin_content_revisions
+                        .lock()
+                        .unwrap()
+                        .get(&day)
+                        .copied(),
+                    mode_revision: self
+                        .0
+                        .checkin_mode_revisions
+                        .lock()
+                        .unwrap()
+                        .get(&day)
+                        .copied(),
+                    day,
+                })
+                .collect();
+            Ok((rows, states))
         }
 
         #[cfg(feature = "memory")]
@@ -2711,8 +4109,10 @@ mod tests {
                 .filter(|m| m.change_seq > since_seq)
                 .cloned()
                 .collect();
+            self.0.memory_pulls.lock().unwrap().push((since_seq, limit));
             rows.sort_by_key(|m| m.change_seq);
-            rows.truncate(limit as usize);
+            let cap = self.0.memory_page_cap.lock().unwrap().unwrap_or(usize::MAX);
+            rows.truncate((limit as usize).min(cap));
             Ok(crate::memory::MemoryPull {
                 epoch: *self.0.memory_epoch.lock().unwrap(),
                 rows,
@@ -2742,7 +4142,20 @@ mod tests {
         assert!(
             reads
                 .iter()
-                .any(|r| r.contains("portal_checkins") && r.contains("offset=1000"))
+                .any(|r| r.contains("portal_checkins") && r.contains("id=gt.999")),
+            "{reads:?}"
+        );
+        assert!(
+            reads
+                .iter()
+                .any(|r| r.contains("portal_checkins") && r.contains("id=gt.1004")),
+            "missing empty-page completion read: {reads:?}"
+        );
+        assert!(
+            reads
+                .iter()
+                .all(|r| !r.contains("offset=") && !r.contains("id=gt.1000")),
+            "{reads:?}"
         );
         // The device's own copy, and whether the last sync went through.
         assert!(copy["on_this_device"]["checkins"].is_array());
@@ -3287,6 +4700,696 @@ mod tests {
         assert_eq!(phone.memories().unwrap().len(), n);
     }
 
+    #[cfg(feature = "memory")]
+    #[test]
+    fn the_memory_pull_reads_past_the_servers_row_ceiling() {
+        let (phone, fake) = signed_in();
+        *fake.memory_page_cap.lock().unwrap() = Some(400);
+        let n = crate::memory::PAGE as usize + 3;
+        for i in 0..n {
+            fake.propose(&format!("cap{i:04}"), "A proposal");
+        }
+
+        phone.sync().unwrap();
+
+        assert_eq!(phone.memories().unwrap().len(), n);
+        let pulls = fake.memory_pulls.lock().unwrap().clone();
+        let terminal = i64::try_from(n).unwrap();
+        assert!(
+            pulls.iter().any(|(since, _)| *since == terminal),
+            "the terminal empty-page memory pull is required: {pulls:?}"
+        );
+    }
+
+    #[cfg(feature = "memory")]
+    #[test]
+    fn duplicated_memory_pull_sequence_evidence_fails_closed() {
+        let (phone, fake) = signed_in();
+        for i in 0..3 {
+            fake.propose(&format!("duplicated-sequence-{i}"), "A proposal");
+        }
+        fake.memories.lock().unwrap()[2].change_seq = 2;
+
+        let Err(CoreError::Server(failure)) = phone.sync() else {
+            panic!("duplicated memory sequence evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_pagination");
+        assert_eq!(phone.memories().unwrap(), Vec::new());
+    }
+
+    #[cfg(feature = "mira")]
+    #[test]
+    fn a_capped_mira_inbox_still_finds_each_threads_latest_message() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+        let thread_one = "cccccccc-0000-4000-8000-0000000000b1";
+        let thread_two = "cccccccc-0000-4000-8000-0000000000b2";
+        for (id, created_at) in [
+            (thread_one, "2026-12-19T00:00:00Z"),
+            (thread_two, "2026-12-19T01:00:00Z"),
+        ] {
+            fake.chat_thread_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "id": id,
+                    "title": "conversation",
+                    "created_at": created_at,
+                }));
+        }
+        for i in 0..400 {
+            fake.chat_message_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "id": format!("bbbbbbbb-0000-4000-8000-{i:012x}"),
+                    "thread_id": thread_one,
+                    "role": "member",
+                    "content": format!("Filler {i}"),
+                    "meta": {},
+                    "created_at": format!("2026-12-20T02:{:02}:{:02}Z", i / 60, i % 60),
+                }));
+        }
+        fake.chat_message_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "id": "bbbbbbbb-0000-4000-8000-000000000401",
+                "thread_id": thread_two,
+                "role": "mira",
+                "content": "The second thread's latest words.",
+                "meta": {},
+                "created_at": "2026-12-20T01:00:00Z",
+            }));
+
+        let inbox = phone.wellness().mira_threads().unwrap();
+        let second = inbox.iter().find(|thread| thread.id == thread_two).unwrap();
+
+        assert_eq!(second.last_at, "2026-12-20T01:00:00Z");
+        assert_eq!(
+            second.preview.as_deref(),
+            Some("The second thread's latest words."),
+            "the capped global preview must not hide the other thread's latest message"
+        );
+    }
+
+    #[cfg(feature = "mira")]
+    #[test]
+    fn a_capped_mira_inbox_still_lists_every_thread() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+        let target = "cccccccc-0000-4000-8000-000000000000";
+        fake.chat_thread_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "id": target,
+                "title": "conversation",
+                "created_at": "2026-12-18T23:00:00Z",
+            }));
+        for i in 0..150 {
+            fake.chat_thread_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "id": format!("cccccccc-0000-4000-8000-{:012x}", i + 1),
+                    "title": "conversation",
+                    "created_at": format!("2026-12-19T{:02}:{:02}:00Z", i / 60, i % 60),
+                }));
+        }
+        *fake.chat_thread_cap.lock().unwrap() = Some(100);
+
+        let inbox = phone.wellness().mira_threads().unwrap();
+
+        assert_eq!(inbox.len(), 151);
+        assert!(
+            inbox.iter().any(|thread| thread.id == target),
+            "the capped Mira thread list must still include the oldest server-held thread"
+        );
+    }
+
+    #[cfg(feature = "mira")]
+    #[test]
+    fn malformed_mira_thread_list_evidence_fails_closed() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+        fake.chat_thread_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "id": "not-a-uuid",
+                "title": "conversation",
+                "created_at": "2026-12-19T00:00:00Z",
+            }));
+
+        let Err(CoreError::Server(failure)) = phone.wellness().mira_threads() else {
+            panic!("malformed Mira-thread evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn a_capped_notes_inbox_still_finds_each_threads_latest_note() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+        let note_one = "eeeeeeee-0000-4000-8000-0000000000b1";
+        let note_two = "eeeeeeee-0000-4000-8000-0000000000b2";
+        for (id, other, created_at) in [
+            (note_one, "sam", "2026-12-19T00:00:00Z"),
+            (note_two, "lee", "2026-12-19T01:00:00Z"),
+        ] {
+            fake.note_thread_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "id": id,
+                    "member_a": "u1",
+                    "member_b": "u2",
+                    "handle_a": "mine",
+                    "handle_b": other,
+                    "created_at": created_at
+                }));
+        }
+        for i in 0..500 {
+            fake.note_message_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "id": format!("00000000-0000-4000-8000-{i:012x}"),
+                    "thread_id": note_one,
+                    "author_id": "u2",
+                    "created_at": format!("2026-12-20T02:{:02}:{:02}Z", i / 60, i % 60),
+                }));
+        }
+        fake.note_message_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "id": "00000000-0000-4000-8000-000000000501",
+                "thread_id": note_two,
+                "author_id": "u2",
+                "created_at": "2026-12-20T01:00:00Z",
+            }));
+
+        let inbox = phone.wellness().notes().unwrap();
+        let second = inbox
+            .threads
+            .iter()
+            .find(|thread| thread.id == note_two)
+            .unwrap();
+
+        assert_eq!(
+            second.last_at.as_deref(),
+            Some("2026-12-20T01:00:00Z"),
+            "the capped global preview must not hide the other thread's latest note"
+        );
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn a_capped_notes_inbox_still_lists_every_note_thread() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+        let target = "eeeeeeee-0000-4000-8000-000000000000";
+        fake.note_thread_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "id": target,
+                "member_a": "u1",
+                "member_b": "u2",
+                "handle_a": "mine",
+                "handle_b": "sam",
+                "created_at": "2026-12-18T23:00:00Z"
+            }));
+        for i in 0..150 {
+            fake.note_thread_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "id": format!("eeeeeeee-0000-4000-8000-{:012x}", i + 1),
+                    "member_a": "u1",
+                    "member_b": "u2",
+                    "handle_a": "mine",
+                    "handle_b": "sam",
+                    "created_at": format!("2026-12-19T{:02}:{:02}:00Z", i / 60, i % 60),
+                }));
+        }
+        *fake.note_thread_cap.lock().unwrap() = Some(100);
+
+        let inbox = phone.wellness().notes().unwrap();
+
+        assert_eq!(inbox.threads.len(), 151);
+        assert!(
+            inbox.threads.iter().any(|thread| thread.id == target),
+            "the capped thread list must still include the oldest server-held thread"
+        );
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn malformed_note_thread_list_evidence_fails_closed() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+        fake.note_thread_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "id": "not-a-uuid",
+                "member_a": "u1",
+                "member_b": "u2",
+                "handle_a": "mine",
+                "handle_b": "sam",
+                "created_at": "2026-12-19T00:00:00Z"
+            }));
+
+        let Err(CoreError::Server(failure)) = phone.wellness().notes() else {
+            panic!("malformed note-thread evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn duplicated_note_thread_list_evidence_fails_closed() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+        for _ in 0..2 {
+            fake.note_thread_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "id": "eeeeeeee-0000-4000-8000-000000000001",
+                    "member_a": "u1",
+                    "member_b": "u2",
+                    "handle_a": "mine",
+                    "handle_b": "sam",
+                    "created_at": "2026-12-19T00:00:00Z"
+                }));
+        }
+
+        let Err(CoreError::Server(failure)) = phone.wellness().notes() else {
+            panic!("duplicated note-thread evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_pagination");
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn a_capped_notes_inbox_still_lists_every_blocked_member() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+        let target = "ffffffff-ffff-4fff-8fff-ffffffffffff";
+        for i in 0..150 {
+            fake.note_block_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "blocked_id": format!("00000000-0000-4000-8000-{:012x}", i + 1),
+                    "blocked_handle": format!("blocked-{i}"),
+                }));
+        }
+        fake.note_block_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "blocked_id": target,
+                "blocked_handle": "blocked-target",
+            }));
+        *fake.note_block_cap.lock().unwrap() = Some(100);
+
+        let inbox = phone.wellness().notes().unwrap();
+
+        assert_eq!(inbox.blocked.len(), 151);
+        assert!(
+            inbox.blocked.iter().any(|member| member.key == target),
+            "the capped blocked-member list must still include every server-held row"
+        );
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn a_capped_notes_inbox_still_lists_every_note_request() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+        let target = "dddddddd-0000-4000-8000-000000000000";
+        fake.note_request_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "id": target,
+                "sender_id": "u2",
+                "recipient_id": "u1",
+                "sender_handle": "sam",
+                "body": "target request",
+                "status": "pending",
+                "created_at": "2026-12-18T23:00:00Z",
+            }));
+        for i in 0..150 {
+            fake.note_request_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "id": format!("dddddddd-0000-4000-8000-{:012x}", i + 1),
+                    "sender_id": "u2",
+                    "recipient_id": "u1",
+                    "sender_handle": "sam",
+                    "body": format!("request {i}"),
+                    "status": "pending",
+                    "created_at": format!("2026-12-19T{:02}:{:02}:00Z", i / 60, i % 60),
+                }));
+        }
+        *fake.note_request_cap.lock().unwrap() = Some(100);
+
+        let inbox = phone.wellness().notes().unwrap();
+
+        assert_eq!(inbox.incoming.len(), 151);
+        assert!(
+            inbox.incoming.iter().any(|request| request.id == target),
+            "the capped request list must still include the oldest server-held request"
+        );
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn malformed_note_request_evidence_fails_closed() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+        fake.note_request_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "id": "not-a-uuid",
+                "sender_id": "u2",
+                "recipient_id": "u1",
+                "sender_handle": "sam",
+                "body": "malformed",
+                "status": "pending",
+                "created_at": "2026-12-19T00:00:00Z",
+            }));
+
+        let Err(CoreError::Server(failure)) = phone.wellness().notes() else {
+            panic!("malformed note-request evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn duplicated_note_request_evidence_fails_closed() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+        for _ in 0..2 {
+            fake.note_request_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "id": "dddddddd-0000-4000-8000-000000000001",
+                    "sender_id": "u2",
+                    "recipient_id": "u1",
+                    "sender_handle": "sam",
+                    "body": "duplicate",
+                    "status": "pending",
+                    "created_at": "2026-12-19T00:00:00Z",
+                }));
+        }
+
+        let Err(CoreError::Server(failure)) = phone.wellness().notes() else {
+            panic!("duplicated note-request evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_pagination");
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn malformed_blocked_member_evidence_fails_closed() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+        fake.note_block_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "blocked_id": "not-a-uuid",
+                "blocked_handle": "blocked",
+            }));
+
+        let Err(CoreError::Server(failure)) = phone.wellness().notes() else {
+            panic!("malformed blocked-member evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn duplicated_blocked_member_evidence_fails_closed() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+        for _ in 0..2 {
+            fake.note_block_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "blocked_id": "00000000-0000-4000-8000-000000000001",
+                    "blocked_handle": "blocked",
+                }));
+        }
+
+        let Err(CoreError::Server(failure)) = phone.wellness().notes() else {
+            panic!("duplicated blocked-member evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_pagination");
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn a_capped_note_thread_page_still_exposes_older_notes() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+        fake.note_thread_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "id": "nt1",
+                "member_a": "u1",
+                "member_b": "u2",
+                "handle_a": "mine",
+                "handle_b": "sam"
+            }));
+        for i in 0..151 {
+            fake.note_message_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "id": format!("00000000-0000-4000-8000-{i:012x}"),
+                    "thread_id": "nt1",
+                    "author_id": if i % 2 == 0 { "u1" } else { "u2" },
+                    "handle_text": if i % 2 == 0 { "mine" } else { "sam" },
+                    "body": format!("note body {i:04}"),
+                    "status": "published",
+                    "created_at": format!("2026-12-20T{:02}:{:02}:00Z", (i / 2) / 60, (i / 2) % 60),
+                }));
+        }
+        *fake.note_page_cap.lock().unwrap() = Some(100);
+
+        let view = phone.wellness().note_thread("nt1", None).unwrap();
+
+        assert_eq!(view.messages.len(), crate::notes::NOTE_PAGE as usize);
+        assert!(view.has_more);
+        let reads: Vec<_> = fake
+            .note_reads
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|path| path.starts_with("/rest/v1/community_note_messages?"))
+            .cloned()
+            .collect();
+        assert_eq!(reads.len(), 2, "{reads:?}");
+        assert!(
+            reads[0].contains("order=created_at.desc,id.desc"),
+            "{}",
+            reads[0]
+        );
+        assert!(reads[1].contains("&or=(created_at.lt."), "{}", reads[1]);
+        assert!(reads[1].contains("id.lt."), "{}", reads[1]);
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn a_composite_note_before_cursor_includes_an_equal_timestamp_older_row() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+        fake.note_thread_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "id": "nt1",
+                "member_a": "u1",
+                "member_b": "u2",
+                "handle_a": "mine",
+                "handle_b": "sam"
+            }));
+        for (id, body) in [
+            ("00000000-0000-4000-8000-000000000001", "same-minute older"),
+            ("00000000-0000-4000-8000-000000000002", "boundary"),
+        ] {
+            fake.note_message_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "id": id,
+                    "thread_id": "nt1",
+                    "author_id": "u2",
+                    "handle_text": "sam",
+                    "body": body,
+                    "status": "published",
+                    "created_at": "2026-12-20T00:00:00Z",
+                }));
+        }
+
+        let view = phone
+            .wellness()
+            .note_thread(
+                "nt1",
+                Some("2026-12-20T00:00:00Z|00000000-0000-4000-8000-000000000002"),
+            )
+            .unwrap();
+
+        assert_eq!(view.messages.len(), 1);
+        assert_eq!(view.messages[0].body, "same-minute older");
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn a_malformed_composite_note_before_cursor_is_rejected() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+
+        let Err(CoreError::InvalidPost) = phone
+            .wellness()
+            .note_thread("nt1", Some("2026-12-20T00:00:00Z|not-a-uuid"))
+        else {
+            panic!("malformed composite note cursor was not rejected")
+        };
+        assert!(fake.note_reads.lock().unwrap().is_empty());
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn malformed_note_pagination_evidence_fails_closed() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+        fake.note_thread_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "id": "nt1",
+                "member_a": "u1",
+                "member_b": "u2",
+                "handle_a": "mine",
+                "handle_b": "sam"
+            }));
+        fake.note_message_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "id": "not-a-uuid",
+                "thread_id": "nt1",
+                "author_id": "u2",
+                "handle_text": "sam",
+                "body": "malformed",
+                "status": "published",
+                "created_at": "2026-12-20T00:00:00Z",
+            }));
+
+        let Err(CoreError::Server(failure)) = phone.wellness().note_thread("nt1", None) else {
+            panic!("malformed note pagination evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn duplicated_note_pagination_evidence_fails_closed() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake.clone())));
+        phone.verify_code("m@example.ca", "123456").unwrap();
+        fake.note_thread_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "id": "nt1",
+                "member_a": "u1",
+                "member_b": "u2",
+                "handle_a": "mine",
+                "handle_b": "sam"
+            }));
+        for created_at in ["2026-12-20T00:01:00Z", "2026-12-20T00:00:00Z"] {
+            fake.note_message_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "thread_id": "nt1",
+                    "author_id": "u2",
+                    "handle_text": "sam",
+                    "body": "duplicated",
+                    "status": "published",
+                    "created_at": created_at,
+                }));
+        }
+
+        let Err(CoreError::Server(failure)) = phone.wellness().note_thread("nt1", None) else {
+            panic!("duplicated note pagination evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_pagination");
+    }
+
     #[test]
     fn a_wrong_code_signs_nobody_in() {
         let fake = Fake::new();
@@ -3451,6 +5554,438 @@ mod tests {
             .unwrap();
     }
 
+    #[cfg(all(feature = "checkin", feature = "guide"))]
+    #[test]
+    fn independent_checkin_content_and_day_mode_writes_do_not_conflict() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        phone
+            .wellness()
+            .save_checkin("2026-11-11", Some(2), None, Some("words"), None, true)
+            .unwrap();
+        laptop
+            .wellness()
+            .set_day_mode("2026-11-11", Some("low"))
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+        let server = fake.checkins.lock().unwrap()["2026-11-11"].clone();
+        assert_eq!(server.mood, Some(2));
+        assert_eq!(server.day_mode.as_deref(), Some("low"));
+        let seen = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(seen.day_mode.as_deref(), Some("low"));
+        assert!(!seen.pending_sync);
+    }
+
+    #[cfg(feature = "checkin")]
+    #[test]
+    fn a_stale_checkin_content_edit_is_refused_without_overwriting_the_server() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        phone
+            .wellness()
+            .save_checkin("2026-11-11", Some(2), None, Some("first"), None, true)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        laptop
+            .wellness()
+            .save_checkin("2026-11-11", Some(3), None, Some("laptop"), None, true)
+            .unwrap();
+        phone
+            .wellness()
+            .save_checkin("2026-11-11", Some(4), None, Some("phone"), None, true)
+            .unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+        assert_eq!(fake.checkins.lock().unwrap()["2026-11-11"].mood, Some(3));
+        let held = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(held.mood, Some(4));
+        assert_eq!(held.refused.as_deref(), Some("sync_conflict"));
+        assert_eq!(held.mode_refused, None);
+        assert!(held.pending_sync);
+        phone.sync().unwrap();
+        assert_eq!(fake.checkins.lock().unwrap()["2026-11-11"].mood, Some(3));
+    }
+
+    #[cfg(all(feature = "checkin", feature = "guide"))]
+    #[test]
+    fn a_stale_day_mode_edit_is_refused_without_false_success() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        phone
+            .wellness()
+            .set_day_mode("2026-11-11", Some("steady"))
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        laptop
+            .wellness()
+            .set_day_mode("2026-11-11", Some("low"))
+            .unwrap();
+        phone
+            .wellness()
+            .set_day_mode("2026-11-11", Some("full"))
+            .unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+        assert_eq!(
+            fake.checkins.lock().unwrap()["2026-11-11"]
+                .day_mode
+                .as_deref(),
+            Some("low")
+        );
+        let held = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(held.day_mode.as_deref(), Some("full"));
+        assert_eq!(held.refused, None);
+        assert_eq!(held.mode_refused.as_deref(), Some("sync_conflict"));
+        assert!(held.pending_sync);
+    }
+
+    #[cfg(all(feature = "checkin", feature = "guide"))]
+    #[test]
+    fn checkin_use_server_resolution_preserves_independent_groups() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        phone
+            .wellness()
+            .save_checkin("2026-11-11", Some(2), None, Some("first"), None, true)
+            .unwrap();
+        phone
+            .wellness()
+            .set_day_mode("2026-11-11", Some("steady"))
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        laptop
+            .wellness()
+            .save_checkin("2026-11-11", Some(3), None, Some("laptop"), None, true)
+            .unwrap();
+        laptop
+            .wellness()
+            .set_day_mode("2026-11-11", Some("low"))
+            .unwrap();
+        phone
+            .wellness()
+            .save_checkin("2026-11-11", Some(4), None, Some("phone"), None, true)
+            .unwrap();
+        phone
+            .wellness()
+            .set_day_mode("2026-11-11", Some("full"))
+            .unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+
+        let held = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(held.refused.as_deref(), Some("sync_conflict"));
+        assert_eq!(held.mode_refused.as_deref(), Some("sync_conflict"));
+
+        phone
+            .wellness()
+            .checkin_use_server_content("2026-11-11")
+            .unwrap();
+        let content = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(content.mood, Some(3));
+        assert_eq!(content.note.as_deref(), Some("laptop"));
+        assert_eq!(content.refused, None);
+        assert_eq!(content.day_mode.as_deref(), Some("full"));
+        assert_eq!(content.mode_refused.as_deref(), Some("sync_conflict"));
+        assert!(content.pending_sync);
+        assert_eq!(fake.checkins.lock().unwrap()["2026-11-11"].mood, Some(3));
+
+        phone
+            .wellness()
+            .checkin_use_server_mode("2026-11-11")
+            .unwrap();
+        let resolved = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(resolved.day_mode.as_deref(), Some("low"));
+        assert_eq!(resolved.mode_refused, None);
+        assert!(!resolved.pending_sync);
+        assert!(
+            phone
+                .wellness()
+                .checkin_use_server_content("2026-11-11")
+                .is_err()
+        );
+    }
+
+    #[cfg(feature = "checkin")]
+    #[test]
+    fn checkin_resolution_reads_a_conflict_outside_the_recent_window() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let old_day = "2025-01-01";
+        phone
+            .wellness()
+            .save_checkin(old_day, Some(2), None, Some("first"), None, true)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        laptop
+            .wellness()
+            .save_checkin(old_day, Some(3), None, Some("laptop"), None, true)
+            .unwrap();
+        phone
+            .wellness()
+            .save_checkin(old_day, Some(4), None, Some("phone"), None, true)
+            .unwrap();
+        laptop.sync().unwrap();
+
+        let template = fake.checkins.lock().unwrap()[old_day].clone();
+        let mut newer = time::Date::from_calendar_date(2027, time::Month::January, 1).unwrap();
+        for revision in 1..=90_i64 {
+            let day = newer.to_string();
+            let mut row = template.clone();
+            row.day = day.clone();
+            fake.checkins.lock().unwrap().insert(day.clone(), row);
+            fake.checkin_content_revisions
+                .lock()
+                .unwrap()
+                .insert(day.clone(), revision);
+            fake.checkin_mode_revisions
+                .lock()
+                .unwrap()
+                .insert(day, revision);
+            newer = newer.next_day().unwrap();
+        }
+
+        phone.sync().unwrap();
+        let held = phone.wellness().checkin(old_day).unwrap().unwrap();
+        assert_eq!(held.refused.as_deref(), Some("sync_conflict"));
+        phone
+            .wellness()
+            .checkin_use_server_content(old_day)
+            .unwrap();
+        let resolved = phone.wellness().checkin(old_day).unwrap().unwrap();
+        assert_eq!(resolved.mood, Some(3));
+        assert_eq!(resolved.note.as_deref(), Some("laptop"));
+        assert_eq!(resolved.refused, None);
+    }
+
+    #[cfg(all(feature = "checkin", feature = "guide"))]
+    #[test]
+    fn checkin_resolution_reads_an_authoritative_content_clear_when_the_row_is_gone() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let day = "2026-11-12";
+        phone
+            .wellness()
+            .save_checkin(day, Some(2), None, Some("first"), None, true)
+            .unwrap();
+        phone.wellness().set_day_mode(day, Some("steady")).unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        laptop
+            .wellness()
+            .save_checkin(day, None, None, None, None, true)
+            .unwrap();
+        phone
+            .wellness()
+            .save_checkin(day, Some(4), None, Some("phone"), None, true)
+            .unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+        laptop.wellness().set_day_mode(day, None).unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+
+        let held = phone.wellness().checkin(day).unwrap().unwrap();
+        assert_eq!(held.refused.as_deref(), Some("sync_conflict"));
+        assert_eq!(held.day_mode, None);
+        phone.wellness().checkin_use_server_content(day).unwrap();
+        assert!(phone.wellness().checkin(day).unwrap().is_none());
+    }
+
+    #[cfg(all(feature = "checkin", feature = "guide"))]
+    #[test]
+    fn checkin_use_server_resolution_accepts_an_authoritative_content_clear() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let day = "2026-11-13";
+        phone
+            .wellness()
+            .save_checkin(day, Some(2), None, Some("first"), None, true)
+            .unwrap();
+        phone.wellness().set_day_mode(day, Some("steady")).unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        laptop
+            .wellness()
+            .save_checkin(day, None, None, None, None, true)
+            .unwrap();
+        phone
+            .wellness()
+            .save_checkin(day, Some(4), None, Some("phone"), None, true)
+            .unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+        laptop.wellness().set_day_mode(day, None).unwrap();
+        phone.wellness().set_day_mode(day, Some("full")).unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+
+        let held = phone.wellness().checkin(day).unwrap().unwrap();
+        assert_eq!(held.refused.as_deref(), Some("sync_conflict"));
+        assert_eq!(held.mode_refused.as_deref(), Some("sync_conflict"));
+        phone.wellness().checkin_use_server_content(day).unwrap();
+        let resolved = phone.wellness().checkin(day).unwrap().unwrap();
+        assert_eq!(resolved.mood, None);
+        assert_eq!(resolved.note, None);
+        assert_eq!(resolved.refused, None);
+        assert_eq!(resolved.day_mode.as_deref(), Some("full"));
+        assert_eq!(resolved.mode_refused.as_deref(), Some("sync_conflict"));
+    }
+
+    #[cfg(feature = "checkin")]
+    #[test]
+    fn checkin_keep_local_content_rebases_the_exact_local_version() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        phone
+            .wellness()
+            .save_checkin("2026-11-11", Some(2), None, Some("first"), None, true)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        laptop
+            .wellness()
+            .save_checkin("2026-11-11", Some(3), None, Some("laptop"), None, true)
+            .unwrap();
+        phone
+            .wellness()
+            .save_checkin("2026-11-11", Some(4), None, Some("phone"), None, true)
+            .unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+        assert_eq!(
+            phone
+                .wellness()
+                .checkin("2026-11-11")
+                .unwrap()
+                .unwrap()
+                .refused
+                .as_deref(),
+            Some("sync_conflict")
+        );
+
+        phone
+            .wellness()
+            .checkin_keep_local_content("2026-11-11")
+            .unwrap();
+        let rebased = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(rebased.mood, Some(4));
+        assert_eq!(rebased.refused, None);
+        assert!(rebased.pending_sync);
+        phone.sync().unwrap();
+        assert_eq!(fake.checkins.lock().unwrap()["2026-11-11"].mood, Some(4));
+        let synced = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(synced.mood, Some(4));
+        assert!(!synced.pending_sync);
+    }
+
+    #[cfg(all(feature = "checkin", feature = "guide"))]
+    #[test]
+    fn day_mode_use_server_resolution_accepts_an_authoritative_clear() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        phone
+            .wellness()
+            .save_checkin("2026-11-11", Some(1), None, Some("content"), None, true)
+            .unwrap();
+        phone
+            .wellness()
+            .set_day_mode("2026-11-11", Some("steady"))
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        laptop.wellness().set_day_mode("2026-11-11", None).unwrap();
+        phone
+            .wellness()
+            .set_day_mode("2026-11-11", Some("full"))
+            .unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+        let held = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(held.day_mode.as_deref(), Some("full"));
+        assert_eq!(held.mode_refused.as_deref(), Some("sync_conflict"));
+
+        phone
+            .wellness()
+            .checkin_use_server_mode("2026-11-11")
+            .unwrap();
+        let resolved = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(resolved.mood, Some(1));
+        assert_eq!(resolved.day_mode, None);
+        assert_eq!(resolved.mode_refused, None);
+        assert!(!resolved.pending_sync);
+        assert_eq!(fake.checkins.lock().unwrap()["2026-11-11"].day_mode, None);
+    }
+
+    #[cfg(all(feature = "checkin", feature = "guide"))]
+    #[test]
+    fn day_mode_keep_local_resolution_rebases_the_exact_local_choice() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        phone
+            .wellness()
+            .set_day_mode("2026-11-11", Some("steady"))
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        laptop
+            .wellness()
+            .set_day_mode("2026-11-11", Some("low"))
+            .unwrap();
+        phone
+            .wellness()
+            .set_day_mode("2026-11-11", Some("full"))
+            .unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+        assert_eq!(
+            phone
+                .wellness()
+                .checkin("2026-11-11")
+                .unwrap()
+                .unwrap()
+                .mode_refused
+                .as_deref(),
+            Some("sync_conflict")
+        );
+
+        phone
+            .wellness()
+            .checkin_keep_local_mode("2026-11-11")
+            .unwrap();
+        let rebased = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(rebased.day_mode.as_deref(), Some("full"));
+        assert_eq!(rebased.mode_refused, None);
+        assert!(rebased.pending_sync);
+        phone.sync().unwrap();
+        assert_eq!(
+            fake.checkins.lock().unwrap()["2026-11-11"]
+                .day_mode
+                .as_deref(),
+            Some("full")
+        );
+        let synced = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(synced.day_mode.as_deref(), Some("full"));
+        assert!(!synced.pending_sync);
+    }
+
     #[cfg(feature = "checkin")]
     #[test]
     fn a_checkin_refused_only_for_a_missing_column_goes_back_in_the_queue() {
@@ -3464,7 +5999,7 @@ mod tests {
         {
             let db = phone.db();
             let q = db.queued_checkins().unwrap().remove(0);
-            db.checkin_sent(&q.push.day, q.revision, Some("PGRST204"))
+            db.checkin_sent(&q.push.day, q.revision, Some("PGRST204"), None)
                 .unwrap();
         }
         assert_eq!(
@@ -3758,6 +6293,659 @@ mod tests {
 
     #[cfg(feature = "guide")]
     #[test]
+    fn a_lost_guide_line_response_does_not_reopen_after_archive() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let line = phone
+            .wellness()
+            .add_guide_line("s1", None, "A note", None)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        phone
+            .wellness()
+            .edit_guide_line(&line, "Edited", "note")
+            .unwrap();
+        *fake.guide_drop_response.lock().unwrap() = true;
+        assert!(matches!(phone.sync(), Err(CoreError::Offline)));
+        assert!(
+            fake.guide_lines.lock().unwrap()[&line]
+                .archived_at
+                .is_none()
+        );
+        *fake.guide_drop_response.lock().unwrap() = false;
+
+        laptop.sync().unwrap();
+        laptop.wellness().remove_guide_line(&line).unwrap();
+        laptop.sync().unwrap();
+        assert!(
+            fake.guide_lines.lock().unwrap()[&line]
+                .archived_at
+                .is_some()
+        );
+
+        phone.sync().unwrap();
+        assert!(
+            fake.guide_lines.lock().unwrap()[&line]
+                .archived_at
+                .is_some(),
+            "the retried original guide-line write must not reopen the archived line"
+        );
+    }
+
+    #[cfg(feature = "guide")]
+    #[test]
+    fn a_lost_section_share_response_does_not_overwrite_a_later_revocation() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        phone
+            .wellness()
+            .set_guide_section_shared("s1", true)
+            .unwrap();
+        *fake.guide_drop_response.lock().unwrap() = true;
+        assert!(matches!(phone.sync(), Err(CoreError::Offline)));
+        assert!(fake.guide_shared.lock().unwrap()["s1"].is_some());
+        *fake.guide_drop_response.lock().unwrap() = false;
+
+        laptop.sync().unwrap();
+        laptop
+            .wellness()
+            .set_guide_section_shared("s1", false)
+            .unwrap();
+        laptop.sync().unwrap();
+        assert!(fake.guide_shared.lock().unwrap()["s1"].is_none());
+
+        phone.sync().unwrap();
+        assert!(
+            fake.guide_shared.lock().unwrap()["s1"].is_none(),
+            "the retried original section share must not overwrite the revocation"
+        );
+    }
+
+    #[cfg(feature = "guide")]
+    #[test]
+    fn a_stale_guide_removal_is_refused_without_overwriting_the_edit() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let line = phone
+            .wellness()
+            .add_guide_line("s1", None, "Base guide words", None)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        phone
+            .wellness()
+            .edit_guide_line(&line, "First admitted guide edit", "note")
+            .unwrap();
+        laptop.wellness().remove_guide_line(&line).unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        let server = fake.guide_lines.lock().unwrap()[&line].clone();
+        assert_eq!(server.body, "First admitted guide edit");
+        assert!(server.archived_at.is_none());
+        assert_eq!(fake.guide_line_ops.lock().unwrap().len(), 2);
+        let (error, base, archived): (Option<String>, Option<i64>, Option<String>) = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT error, server_revision, archived_at FROM guide_lines WHERE id = ?1",
+                    [&line],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(error.as_deref(), Some("sync_conflict"));
+        assert_eq!(base, Some(1));
+        assert!(archived.is_some());
+
+        phone.sync().unwrap();
+        let row = phone
+            .wellness()
+            .guide()
+            .unwrap()
+            .lines
+            .into_iter()
+            .find(|row| row.id == line)
+            .unwrap();
+        assert_eq!(row.body, "First admitted guide edit");
+        assert!(!row.pending_sync);
+    }
+
+    #[cfg(feature = "guide")]
+    #[test]
+    fn a_stale_guide_section_share_is_refused_without_overwriting_the_unshare() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        phone
+            .wellness()
+            .set_guide_section_shared("s1", true)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        phone
+            .wellness()
+            .set_guide_section_shared("s1", false)
+            .unwrap();
+        laptop
+            .wellness()
+            .set_guide_section_shared("s1", true)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        assert!(fake.guide_shared.lock().unwrap()["s1"].is_none());
+        assert_eq!(fake.guide_section_ops.lock().unwrap().len(), 2);
+        let (error, base): (Option<String>, Option<i64>) = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT error, server_revision FROM guide_sections WHERE section = 's1'",
+                    [],
+                    |row| Ok((row.get(0)?, row.get(1)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(error.as_deref(), Some("sync_conflict"));
+        assert_eq!(base, Some(1));
+
+        phone.sync().unwrap();
+        assert!(
+            !phone
+                .wellness()
+                .guide()
+                .unwrap()
+                .shared
+                .iter()
+                .any(|s| s == "s1")
+        );
+    }
+
+    #[cfg(feature = "guide")]
+    #[test]
+    fn a_refused_guide_edit_remains_visibly_pending() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let line = phone
+            .wellness()
+            .add_guide_line("s1", None, "Base guide words", None)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        phone
+            .wellness()
+            .edit_guide_line(&line, "First admitted guide edit", "note")
+            .unwrap();
+        laptop
+            .wellness()
+            .edit_guide_line(&line, "Conflicting laptop guide edit", "note")
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        let row = laptop
+            .wellness()
+            .guide()
+            .unwrap()
+            .lines
+            .into_iter()
+            .find(|row| row.id == line)
+            .unwrap();
+        assert_eq!(row.body, "Conflicting laptop guide edit");
+        assert!(row.pending_sync);
+        assert_eq!(row.sync_error.as_deref(), Some("sync_conflict"));
+        let error: Option<String> = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT error FROM guide_lines WHERE id = ?1",
+                    [&line],
+                    |row| row.get(0),
+                )
+                .unwrap()
+        };
+        assert_eq!(error.as_deref(), Some("sync_conflict"));
+    }
+
+    #[cfg(feature = "guide")]
+    #[test]
+    fn a_conflicted_guide_line_keeps_the_authoritative_copy_for_resolution() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let line = phone
+            .wellness()
+            .add_guide_line("s1", None, "Base guide words", None)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        phone
+            .wellness()
+            .edit_guide_line(&line, "First admitted guide edit", "note")
+            .unwrap();
+        laptop
+            .wellness()
+            .edit_guide_line(&line, "Conflicting laptop guide edit", "note")
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        let (copy_read, copy_body, copy_revision): (i64, Option<String>, Option<i64>) = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT server_copy_read, server_copy_body, server_copy_revision
+                     FROM guide_lines WHERE id = ?1",
+                    [&line],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(copy_read, 1);
+        assert_eq!(copy_body.as_deref(), Some("First admitted guide edit"));
+        assert_eq!(copy_revision, Some(2));
+
+        laptop.wellness().guide_use_server_line(&line).unwrap();
+        let row = laptop
+            .wellness()
+            .guide()
+            .unwrap()
+            .lines
+            .into_iter()
+            .find(|row| row.id == line)
+            .unwrap();
+        assert_eq!(row.body, "First admitted guide edit");
+        assert!(!row.pending_sync);
+        assert_eq!(row.sync_error, None);
+        let (cleared, base): (i64, Option<i64>) = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT server_copy_read, server_revision FROM guide_lines WHERE id = ?1",
+                    [&line],
+                    |row| Ok((row.get(0)?, row.get(1)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(cleared, 0);
+        assert_eq!(base, Some(2));
+    }
+
+    #[cfg(feature = "guide")]
+    #[test]
+    fn a_conflicted_guide_edit_stays_marked_until_keep_local_rebases_it() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let line = phone
+            .wellness()
+            .add_guide_line("s1", None, "Base guide words", None)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        phone
+            .wellness()
+            .edit_guide_line(&line, "First admitted guide edit", "note")
+            .unwrap();
+        laptop
+            .wellness()
+            .edit_guide_line(&line, "Conflicting laptop guide edit", "note")
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        laptop
+            .wellness()
+            .edit_guide_line(&line, "Deliberate laptop guide edit", "note")
+            .unwrap();
+        let conflicted = laptop
+            .wellness()
+            .guide()
+            .unwrap()
+            .lines
+            .into_iter()
+            .find(|row| row.id == line)
+            .unwrap();
+        assert_eq!(conflicted.body, "Deliberate laptop guide edit");
+        assert!(conflicted.pending_sync);
+        assert_eq!(conflicted.sync_error.as_deref(), Some("sync_conflict"));
+
+        let old_operation: String = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT sync_op_id FROM guide_lines WHERE id = ?1",
+                    [&line],
+                    |row| row.get(0),
+                )
+                .unwrap()
+        };
+        laptop.wellness().guide_keep_local_line(&line).unwrap();
+        let (operation, base, local_revision): (String, Option<i64>, i64) = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT sync_op_id, server_revision, revision FROM guide_lines WHERE id = ?1",
+                    [&line],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .unwrap()
+        };
+        assert_ne!(operation, old_operation);
+        assert_eq!(base, Some(2));
+        assert_eq!(local_revision, 3);
+        let pending = laptop
+            .wellness()
+            .guide()
+            .unwrap()
+            .lines
+            .into_iter()
+            .find(|row| row.id == line)
+            .unwrap();
+        assert!(pending.pending_sync);
+        assert_eq!(pending.sync_error, None);
+
+        laptop.sync().unwrap();
+        assert_eq!(
+            fake.guide_lines.lock().unwrap()[&line].body,
+            "Deliberate laptop guide edit"
+        );
+        let row = laptop
+            .wellness()
+            .guide()
+            .unwrap()
+            .lines
+            .into_iter()
+            .find(|row| row.id == line)
+            .unwrap();
+        assert_eq!(row.body, "Deliberate laptop guide edit");
+        assert!(!row.pending_sync);
+        assert_eq!(row.sync_error, None);
+    }
+
+    #[cfg(feature = "guide")]
+    #[test]
+    fn a_conflicted_guide_archive_can_be_kept_as_a_deliberate_new_operation() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let line = phone
+            .wellness()
+            .add_guide_line("s1", None, "Base guide words", None)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        phone
+            .wellness()
+            .edit_guide_line(&line, "First admitted guide edit", "note")
+            .unwrap();
+        laptop.wellness().remove_guide_line(&line).unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        assert!(
+            laptop
+                .wellness()
+                .guide()
+                .unwrap()
+                .lines
+                .iter()
+                .all(|row| row.id != line)
+        );
+        let (local_archived, error, copy_body, copy_revision, local_revision_before): (
+            Option<String>,
+            Option<String>,
+            Option<String>,
+            Option<i64>,
+            i64,
+        ) =
+            {
+                let store = laptop.store.lock().unwrap();
+                store
+                .conn
+                .query_row(
+                    "SELECT archived_at, error, server_copy_body, server_copy_revision, revision
+                     FROM guide_lines WHERE id = ?1",
+                    [&line],
+                    |row| {
+                        Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?, row.get(4)?))
+                    },
+                )
+                .unwrap()
+            };
+        assert!(local_archived.is_some());
+        assert_eq!(error.as_deref(), Some("sync_conflict"));
+        assert_eq!(copy_body.as_deref(), Some("First admitted guide edit"));
+        assert_eq!(copy_revision, Some(2));
+        assert_eq!(local_revision_before, 1);
+
+        laptop.wellness().guide_keep_local_line(&line).unwrap();
+        let (revision, server_revision, error, copy_read): (i64, Option<i64>, Option<String>, i64) = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT revision, server_revision, error, server_copy_read
+                     FROM guide_lines WHERE id = ?1",
+                    [&line],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(
+            (revision, server_revision, error.as_deref(), copy_read),
+            (2, Some(2), None, 0)
+        );
+
+        laptop.sync().unwrap();
+        let server = fake.guide_lines.lock().unwrap()[&line].clone();
+        assert!(server.archived_at.is_some());
+        assert_eq!(server.body, "Base guide words");
+        assert_eq!(fake.guide_line_revisions.lock().unwrap()[&line], 3);
+        let local_rows: i64 = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT count(*) FROM guide_lines WHERE id = ?1",
+                    [&line],
+                    |row| row.get(0),
+                )
+                .unwrap()
+        };
+        assert_eq!(local_rows, 0);
+    }
+
+    #[cfg(feature = "guide")]
+    #[test]
+    fn an_archived_authoritative_guide_line_is_resolution_evidence() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let line = phone
+            .wellness()
+            .add_guide_line("s1", None, "Base guide words", None)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        phone.wellness().remove_guide_line(&line).unwrap();
+        laptop
+            .wellness()
+            .edit_guide_line(&line, "Edited while the server archived it", "note")
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        let (copy_read, copy_body, copy_archived, copy_revision): (
+            i64,
+            Option<String>,
+            Option<String>,
+            Option<i64>,
+        ) = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT server_copy_read, server_copy_body, server_copy_archived_at,
+                            server_copy_revision
+                     FROM guide_lines WHERE id = ?1",
+                    [&line],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(copy_read, 1);
+        assert_eq!(copy_body.as_deref(), Some("Base guide words"));
+        assert!(copy_archived.is_some());
+        assert_eq!(copy_revision, Some(2));
+
+        laptop.wellness().guide_keep_local_line(&line).unwrap();
+        laptop.sync().unwrap();
+        let server = fake.guide_lines.lock().unwrap()[&line].clone();
+        assert_eq!(server.body, "Edited while the server archived it");
+        assert!(server.archived_at.is_none());
+        let row = laptop
+            .wellness()
+            .guide()
+            .unwrap()
+            .lines
+            .into_iter()
+            .find(|row| row.id == line)
+            .unwrap();
+        assert_eq!(row.body, "Edited while the server archived it");
+        assert!(!row.pending_sync);
+        assert_eq!(row.sync_error, None);
+    }
+
+    #[cfg(feature = "guide")]
+    #[test]
+    fn matching_archived_guide_conflicts_resolve_without_a_network_mutation() {
+        for use_server in [true, false] {
+            let fake = Fake::new();
+            let phone = wellness_device(&fake);
+            let laptop = wellness_device(&fake);
+            let line = phone
+                .wellness()
+                .add_guide_line("s1", None, "Guide words both sides archived", None)
+                .unwrap();
+            phone.sync().unwrap();
+            laptop.sync().unwrap();
+            phone.wellness().remove_guide_line(&line).unwrap();
+            laptop.wellness().remove_guide_line(&line).unwrap();
+            phone.sync().unwrap();
+            laptop.sync().unwrap();
+
+            let (error, copy_archived, copy_revision): (
+                Option<String>,
+                Option<String>,
+                Option<i64>,
+            ) = {
+                let store = laptop.store.lock().unwrap();
+                store
+                    .conn
+                    .query_row(
+                        "SELECT error, server_copy_archived_at, server_copy_revision
+                         FROM guide_lines WHERE id = ?1",
+                        [&line],
+                        |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                    )
+                    .unwrap()
+            };
+            assert_eq!(error.as_deref(), Some("sync_conflict"));
+            assert!(copy_archived.is_some());
+            assert_eq!(copy_revision, Some(2));
+            assert_eq!(fake.guide_line_ops.lock().unwrap().len(), 2);
+
+            if use_server {
+                laptop.wellness().guide_use_server_line(&line).unwrap();
+            } else {
+                laptop.wellness().guide_keep_local_line(&line).unwrap();
+            }
+            let local_rows: i64 = {
+                let store = laptop.store.lock().unwrap();
+                store
+                    .conn
+                    .query_row(
+                        "SELECT count(*) FROM guide_lines WHERE id = ?1",
+                        [&line],
+                        |row| row.get(0),
+                    )
+                    .unwrap()
+            };
+            assert_eq!(local_rows, 0);
+            assert_eq!(fake.guide_line_ops.lock().unwrap().len(), 2);
+            assert!(
+                fake.guide_lines.lock().unwrap()[&line]
+                    .archived_at
+                    .is_some()
+            );
+            assert_eq!(fake.guide_line_revisions.lock().unwrap()[&line], 2);
+        }
+    }
+
+    #[cfg(feature = "guide")]
+    #[test]
+    fn a_clean_legacy_guide_line_reconciles_its_server_revision_on_pull() {
+        let fake = Fake::new();
+        let device = wellness_device(&fake);
+        let line = device
+            .wellness()
+            .add_guide_line("s1", None, "Legacy guide words", None)
+            .unwrap();
+        device.sync().unwrap();
+        {
+            let store = device.store.lock().unwrap();
+            store
+                .conn
+                .execute(
+                    "UPDATE guide_lines SET server_revision = NULL WHERE id = ?1",
+                    [&line],
+                )
+                .unwrap();
+        }
+        device.sync().unwrap();
+        let base: Option<i64> = {
+            let store = device.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT server_revision FROM guide_lines WHERE id = ?1",
+                    [&line],
+                    |row| row.get(0),
+                )
+                .unwrap()
+        };
+        assert_eq!(base, Some(1));
+
+        device
+            .wellness()
+            .edit_guide_line(&line, "Rebased guide edit", "note")
+            .unwrap();
+        device.sync().unwrap();
+        assert_eq!(
+            fake.guide_lines.lock().unwrap()[&line].body,
+            "Rebased guide edit"
+        );
+    }
+
+    #[cfg(feature = "guide")]
+    #[test]
     fn the_guide_reaches_another_device_and_a_removal_follows() {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
@@ -3877,6 +7065,73 @@ mod tests {
 
     #[cfg(feature = "guide")]
     #[test]
+    fn a_lost_checkin_response_does_not_overwrite_a_later_day_save() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        phone
+            .wellness()
+            .save_checkin("2026-11-11", None, None, Some("First"), None, true)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        phone
+            .wellness()
+            .save_checkin(
+                "2026-11-11",
+                None,
+                None,
+                Some("Before the drop"),
+                None,
+                true,
+            )
+            .unwrap();
+        *fake.checkin_drop_response.lock().unwrap() = true;
+        assert!(matches!(phone.sync(), Err(CoreError::Offline)));
+        assert_eq!(
+            fake.checkins.lock().unwrap()["2026-11-11"].note.as_deref(),
+            Some("Before the drop")
+        );
+        *fake.checkin_drop_response.lock().unwrap() = false;
+
+        laptop.sync().unwrap();
+        laptop
+            .wellness()
+            .save_checkin("2026-11-11", None, None, Some("Later words"), None, true)
+            .unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+        assert_eq!(
+            fake.checkins.lock().unwrap()["2026-11-11"].note.as_deref(),
+            Some("Later words"),
+            "the retried earlier check-in admission must not overwrite the later one"
+        );
+    }
+
+    #[cfg(feature = "guide")]
+    #[test]
+    fn clearing_a_mode_only_day_removes_the_empty_server_row() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        phone
+            .wellness()
+            .set_day_mode("2026-11-12", Some("full"))
+            .unwrap();
+        phone.sync().unwrap();
+        assert!(fake.checkins.lock().unwrap().contains_key("2026-11-12"));
+
+        phone.wellness().set_day_mode("2026-11-12", None).unwrap();
+        phone.sync().unwrap();
+        assert!(
+            !fake.checkins.lock().unwrap().contains_key("2026-11-12"),
+            "clearing the only thing on the day must not leave or resurrect a mode"
+        );
+        assert!(phone.wellness().checkin("2026-11-12").unwrap().is_none());
+    }
+
+    #[cfg(feature = "guide")]
+    #[test]
     fn the_days_mode_goes_out_alone_and_keeps_the_words() {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
@@ -3910,8 +7165,8 @@ mod tests {
         );
         assert!(!here.pending_sync);
 
-        // A mode alone is a check-in; clearing it is refused by the table
-        // when nothing else was said, and the pull brings back the server's.
+        // A mode alone is a check-in. When clearing it leaves nothing
+        // else on the day, the server row goes too.
         phone
             .wellness()
             .set_day_mode("2026-11-12", Some("full"))
@@ -3919,16 +7174,7 @@ mod tests {
         phone.sync().unwrap();
         phone.wellness().set_day_mode("2026-11-12", None).unwrap();
         phone.sync().unwrap();
-        assert_eq!(
-            phone
-                .wellness()
-                .checkin("2026-11-12")
-                .unwrap()
-                .unwrap()
-                .day_mode
-                .as_deref(),
-            Some("full")
-        );
+        assert!(phone.wellness().checkin("2026-11-12").unwrap().is_none());
         assert!(matches!(
             phone.wellness().set_day_mode("2026-11-12", Some("manic")),
             Err(CoreError::InvalidCheckin)
@@ -4272,6 +7518,599 @@ mod tests {
     }
 
     #[cfg(feature = "community")]
+    fn push_shared_checkin(fake: &Fake, id: &str, created_at: &str, mood: &str) {
+        fake.community_checkin_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "id": id,
+                "user_id": "writer",
+                "handle_text": "writer",
+                "mood": mood,
+                "line": null,
+                "status": "published",
+                "created_at": created_at,
+                "published_at": created_at,
+            }));
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn a_capped_shared_checkin_row_still_lists_every_fresh_checkin() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let oldest = "00000000-0000-4000-8000-000000000001";
+        let newest = "ffffffff-ffff-4fff-bfff-ffffffffffff";
+        let start = time::OffsetDateTime::now_utc() - time::Duration::hours(2);
+        for index in 0usize..=100 {
+            let id = if index == 100 {
+                newest.to_owned()
+            } else {
+                format!("00000000-0000-4000-8000-{:012x}", index + 1)
+            };
+            let created = (start
+                + time::Duration::seconds(i64::try_from(index).unwrap_or_default()))
+            .format(&time::format_description::well_known::Rfc3339)
+            .unwrap_or_default();
+            push_shared_checkin(&fake, &id, &created, "steady");
+        }
+
+        let checkins = phone.wellness().shared_checkins().unwrap();
+
+        assert_eq!(checkins.len(), 101);
+        assert!(checkins.iter().any(|row| row.id == oldest));
+        assert_eq!(checkins.first().map(|row| row.id.as_str()), Some(newest));
+        assert!(
+            fake.community_checkin_reads
+                .lock()
+                .unwrap()
+                .iter()
+                .any(|path| path.contains(&format!("id.lt.%22{oldest}%22"))),
+            "the terminal empty-page read after the oldest cursor is required"
+        );
+        assert_eq!(
+            fake.community_checkin_hold_reads.lock().unwrap().len(),
+            2,
+            "101 check-in ids require two bounded hold-evidence reads"
+        );
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn malformed_shared_checkin_paging_evidence_fails_closed() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        push_shared_checkin(
+            &fake,
+            "00000000-0000-4000-8000-0000000000aa",
+            "not-a-time",
+            "steady",
+        );
+
+        let Err(CoreError::Server(failure)) = phone.wellness().shared_checkins() else {
+            panic!("malformed shared-checkin paging evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn duplicated_shared_checkin_paging_evidence_fails_closed() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let duplicated = "00000000-0000-4000-8000-0000000000d1";
+        let created = now_rfc3339();
+        for _ in 0..2 {
+            push_shared_checkin(&fake, duplicated, &created, "steady");
+        }
+
+        let Err(CoreError::Server(failure)) = phone.wellness().shared_checkins() else {
+            panic!("duplicated shared-checkin paging evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_pagination");
+    }
+
+    #[cfg(feature = "community")]
+    fn push_community_post(
+        fake: &Fake,
+        id: &str,
+        parent_id: Option<&str>,
+        created_at: &str,
+        body: &str,
+    ) {
+        fake.community_post_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "id": id,
+                "space_id": "00000000-0000-4000-8000-00000000aaaa",
+                "parent_id": parent_id,
+                "handle_text": "writer",
+                "body": body,
+                "status": "published",
+                "status_reason": null,
+                "is_bot": false,
+                "is_prompt": false,
+                "pinned": false,
+                "author_id": "u2",
+                "created_at": created_at,
+                "published_at": created_at,
+                "edited_at": null,
+                "media_path": null,
+                "topics": [],
+                "hard_topic": false,
+                "kind": "post",
+                "milestone_on": null,
+            }));
+    }
+
+    #[cfg(feature = "community")]
+    fn push_profile_post(fake: &Fake, id: &str, published_at: &str, body: &str) {
+        push_community_post(fake, id, None, published_at, body);
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn a_composite_room_before_cursor_includes_an_equal_timestamp_older_thread() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let space = "00000000-0000-4000-8000-00000000aaaa";
+        let published = "2026-12-19T00:00:00Z";
+        for index in 0usize..31 {
+            let id = format!("00000000-0000-4000-8000-{:012x}", index + 1);
+            push_community_post(&fake, &id, None, published, &format!("thread {index}"));
+        }
+
+        let first = phone.wellness().threads(space, None).unwrap();
+        assert_eq!(first.len(), 30);
+        let last = first.last().unwrap();
+        let before = format!(
+            "{}|{}|{}",
+            last.published_at.as_deref().unwrap(),
+            last.id,
+            if last.pinned { "true" } else { "false" }
+        );
+        let second = phone.wellness().threads(space, Some(&before)).unwrap();
+
+        assert_eq!(second.len(), 1);
+        let first_ids: std::collections::HashSet<&str> =
+            first.iter().map(|post| post.id.as_str()).collect();
+        assert!(!first_ids.contains(second[0].id.as_str()));
+        assert_eq!(second[0].published_at.as_deref(), Some(published));
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn a_pinned_room_page_boundary_keeps_overflowing_pins_visible() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let space = "00000000-0000-4000-8000-00000000aaaa";
+        let published = "2026-12-19T00:00:00Z";
+        for index in 0usize..31 {
+            let id = format!("00000000-0000-4000-8000-{:012x}", index + 1);
+            push_community_post(
+                &fake,
+                &id,
+                None,
+                published,
+                &format!("pinned thread {index}"),
+            );
+        }
+        for row in fake.community_post_rows.lock().unwrap().iter_mut() {
+            row["pinned"] = serde_json::json!(true);
+        }
+
+        let first = phone.wellness().threads(space, None).unwrap();
+        assert_eq!(first.len(), 30);
+        let last = first.last().unwrap();
+        let before = format!("{}|{}|true", last.published_at.as_deref().unwrap(), last.id);
+        let second = phone.wellness().threads(space, Some(&before)).unwrap();
+
+        assert_eq!(second.len(), 1);
+        assert_eq!(second[0].id, "00000000-0000-4000-8000-000000000001");
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn an_unpublished_room_page_boundary_keeps_overflowing_rows_visible() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let space = "00000000-0000-4000-8000-00000000aaaa";
+        let created = "2026-12-19T00:00:00Z";
+        for index in 0usize..31 {
+            let id = format!("00000000-0000-4000-8000-{:012x}", index + 1);
+            push_community_post(&fake, &id, None, created, &format!("held thread {index}"));
+        }
+        for row in fake.community_post_rows.lock().unwrap().iter_mut() {
+            row["status"] = serde_json::json!("held");
+            row["published_at"] = serde_json::Value::Null;
+        }
+
+        let first = phone.wellness().threads(space, None).unwrap();
+        assert_eq!(first.len(), 30);
+        let last = first.last().unwrap();
+        let before = format!("|{}|false", last.id);
+        let second = phone.wellness().threads(space, Some(&before)).unwrap();
+
+        assert_eq!(second.len(), 1);
+        assert_eq!(second[0].id, "00000000-0000-4000-8000-000000000001");
+        assert_eq!(second[0].published_at, None);
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn a_malformed_composite_room_before_cursor_is_rejected() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let space = "00000000-0000-4000-8000-00000000aaaa";
+
+        let error = phone
+            .wellness()
+            .threads(space, Some("2026-12-19T00:00:00Z|not-a-uuid"))
+            .unwrap_err();
+
+        assert!(matches!(error, CoreError::InvalidPost));
+
+        let error = phone
+            .wellness()
+            .threads(
+                space,
+                Some("2026-12-19T00:00:00Z|00000000-0000-4000-8000-00000000001f|sometimes"),
+            )
+            .unwrap_err();
+
+        assert!(matches!(error, CoreError::InvalidPost));
+    }
+
+    #[cfg(feature = "community")]
+    fn feed_page_posts(items: Vec<crate::moments::FeedItem>) -> Vec<crate::community::Post> {
+        items
+            .into_iter()
+            .filter_map(|item| match item {
+                crate::moments::FeedItem::Post(post) => Some(post.post),
+                _ => None,
+            })
+            .collect()
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn a_composite_following_before_cursor_includes_an_equal_timestamp_older_post() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let published = "2026-12-19T00:00:00Z";
+        for index in 0usize..31 {
+            let id = format!("00000000-0000-4000-8000-{:012x}", index + 1);
+            push_community_post(&fake, &id, None, published, &format!("feed post {index}"));
+        }
+
+        let first = feed_page_posts(
+            phone
+                .wellness()
+                .following_feed_page("2026-12-20", None)
+                .unwrap(),
+        );
+        assert_eq!(first.len(), 30);
+        let last = first.last().unwrap();
+        let before = format!("{}|{}", last.published_at.as_deref().unwrap(), last.id);
+        let second = feed_page_posts(
+            phone
+                .wellness()
+                .following_feed_page("2026-12-20", Some(&before))
+                .unwrap(),
+        );
+
+        assert_eq!(second.len(), 1);
+        let first_ids: std::collections::HashSet<&str> =
+            first.iter().map(|post| post.id.as_str()).collect();
+        assert!(!first_ids.contains(second[0].id.as_str()));
+        assert_eq!(second[0].published_at.as_deref(), Some(published));
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn a_malformed_composite_following_before_cursor_is_rejected() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+
+        let error = phone
+            .wellness()
+            .following_feed_page("2026-12-20", Some("2026-12-19T00:00:00Z|not-a-uuid"))
+            .unwrap_err();
+
+        assert!(matches!(error, CoreError::InvalidPost));
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn a_limited_handle_profile_still_lists_every_shared_post() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let oldest = "00000000-0000-4000-8000-000000000001";
+        let newest = "00000000-0000-4000-8000-0000000000c9";
+        for index in 0usize..=200 {
+            let id = format!("00000000-0000-4000-8000-{:012x}", index + 1);
+            let published = format!("2026-12-19T00:{:02}:{:02}Z", index / 60, index % 60);
+            push_profile_post(&fake, &id, &published, &format!("profile post {index}"));
+        }
+
+        let profile = match phone.wellness().profile("writer") {
+            Ok(profile) => profile,
+            Err(error) => panic!(
+                "profile paging failed: {error:?}; reads={:?}",
+                fake.community_profile_post_reads.lock().unwrap()
+            ),
+        };
+
+        assert_eq!(profile.posts.len(), 201);
+        assert!(profile.posts.iter().any(|post| post.id == oldest));
+        assert_eq!(
+            profile.posts.first().map(|post| post.id.as_str()),
+            Some(newest)
+        );
+        assert!(
+            fake.community_profile_post_reads
+                .lock()
+                .unwrap()
+                .iter()
+                .any(|path| path.contains(&format!("id.lt.%22{oldest}%22"))),
+            "the terminal empty-page read after the oldest cursor is required"
+        );
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn malformed_profile_paging_evidence_fails_closed() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        push_profile_post(
+            &fake,
+            "00000000-0000-4000-8000-0000000000aa",
+            "not-a-time",
+            "bad evidence",
+        );
+
+        let Err(CoreError::Server(failure)) = phone.wellness().profile("writer") else {
+            panic!("malformed profile paging evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn duplicated_profile_paging_evidence_fails_closed() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let duplicated = "00000000-0000-4000-8000-0000000000d1";
+        for _ in 0..2 {
+            push_profile_post(
+                &fake,
+                duplicated,
+                "2026-12-19T00:00:00Z",
+                "duplicated evidence",
+            );
+        }
+
+        let Err(CoreError::Server(failure)) = phone.wellness().profile("writer") else {
+            panic!("duplicated profile paging evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_pagination");
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn thread_reply_paging_reads_every_reply() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let parent = "10000000-0000-4000-8000-000000000000";
+        let oldest = "00000000-0000-4000-8000-000000000001";
+        let newest = "00000000-0000-4000-8000-0000000000c9";
+        push_community_post(
+            &fake,
+            parent,
+            None,
+            "2026-12-19T00:00:00Z",
+            "the first post",
+        );
+        for index in 0usize..=200 {
+            let id = format!("00000000-0000-4000-8000-{:012x}", index + 1);
+            let created = format!("2026-12-19T01:{:02}:{:02}Z", index / 60, index % 60);
+            push_community_post(
+                &fake,
+                &id,
+                Some(parent),
+                &created,
+                &format!("reply {index}"),
+            );
+        }
+
+        let (_, replies) = phone.wellness().thread(parent).unwrap();
+
+        assert_eq!(replies.len(), 201);
+        assert_eq!(replies.first().map(|post| post.id.as_str()), Some(oldest));
+        assert_eq!(replies.last().map(|post| post.id.as_str()), Some(newest));
+        let reads = fake.community_thread_reply_reads.lock().unwrap();
+        assert_eq!(
+            reads.len(),
+            4,
+            "201 replies require two full pages, a one-row page and the terminal empty read"
+        );
+        assert!(
+            reads
+                .iter()
+                .any(|path| path.contains(&format!("id.lt.%22{oldest}%22"))),
+            "the terminal empty-page read after the oldest cursor is required"
+        );
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn malformed_thread_reply_paging_evidence_fails_closed() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let parent = "10000000-0000-4000-8000-000000000000";
+        push_community_post(
+            &fake,
+            parent,
+            None,
+            "2026-12-19T00:00:00Z",
+            "the first post",
+        );
+        push_community_post(
+            &fake,
+            "00000000-0000-4000-8000-000000000001",
+            Some(parent),
+            "not-a-time",
+            "malformed reply",
+        );
+
+        let Err(CoreError::Server(failure)) = phone.wellness().thread(parent) else {
+            panic!("malformed thread reply paging evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn duplicated_thread_reply_paging_evidence_fails_closed() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let parent = "10000000-0000-4000-8000-000000000000";
+        let reply = "00000000-0000-4000-8000-000000000001";
+        push_community_post(
+            &fake,
+            parent,
+            None,
+            "2026-12-19T00:00:00Z",
+            "the first post",
+        );
+        for _ in 0..2 {
+            push_community_post(
+                &fake,
+                reply,
+                Some(parent),
+                "2026-12-19T01:00:00Z",
+                "duplicated",
+            );
+        }
+
+        let Err(CoreError::Server(failure)) = phone.wellness().thread(parent) else {
+            panic!("duplicated thread reply paging evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_pagination");
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn a_capped_saved_post_shelf_still_lists_every_saved_post() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let space = "00000000-0000-4000-8000-00000000aaaa";
+        let oldest = "00000000-0000-4000-8000-000000000001";
+        let highest = "ffffffff-ffff-4fff-bfff-ffffffffffff";
+        for index in 0usize..=200 {
+            let post_id = if index == 200 {
+                highest.to_owned()
+            } else {
+                format!("00000000-0000-4000-8000-{index:012x}")
+            };
+            let created = format!("2026-12-19T00:{:02}:{:02}Z", index / 60, index % 60);
+            fake.community_save_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "post_id": post_id,
+                    "created_at": created,
+                }));
+            fake.community_post_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "id": post_id,
+                    "space_id": space,
+                    "parent_id": null,
+                    "handle_text": "writer",
+                    "body": format!("saved post {index}"),
+                    "status": "published",
+                    "status_reason": null,
+                    "is_bot": false,
+                    "is_prompt": false,
+                    "pinned": false,
+                    "author_id": "u2",
+                    "created_at": created,
+                    "published_at": created,
+                    "edited_at": null,
+                    "media_path": null,
+                    "topics": [],
+                    "hard_topic": false,
+                    "kind": "post",
+                    "milestone_on": null,
+                }));
+        }
+
+        let posts = phone.wellness().saved_posts().unwrap();
+
+        assert_eq!(posts.len(), 201);
+        assert!(posts.iter().any(|post| post.id == oldest));
+        assert_eq!(posts.first().map(|post| post.id.as_str()), Some(highest));
+        assert!(posts.iter().all(|post| post.saved));
+        assert!(
+            fake.community_save_reads
+                .lock()
+                .unwrap()
+                .iter()
+                .any(|path| path.contains(&format!("post_id=gt.{highest}"))),
+            "the terminal empty-page read is required"
+        );
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn malformed_saved_post_paging_evidence_fails_closed() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        fake.community_save_rows
+            .lock()
+            .unwrap()
+            .push(serde_json::json!({
+                "post_id": "00000000-0000-4000-8000-0000000000AA",
+                "created_at": "2026-12-19T00:00:00Z",
+            }));
+
+        let Err(CoreError::Server(failure)) = phone.wellness().saved_posts() else {
+            panic!("malformed saved-post paging evidence did not fail closed")
+        };
+        assert_eq!(failure, "bad_response");
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn duplicated_saved_post_paging_evidence_fails_closed() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        for _ in 0..2 {
+            fake.community_save_rows
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "post_id": "00000000-0000-4000-8000-0000000000d1",
+                    "created_at": "2026-12-19T00:00:00Z",
+                }));
+        }
+
+        let Err(CoreError::Server(failure)) = phone.wellness().saved_posts() else {
+            panic!("duplicated saved-post paging evidence did not fail closed")
+        };
+        assert_eq!(failure, "bad_pagination");
+    }
+
+    #[cfg(feature = "community")]
     #[test]
     fn without_a_square_the_pulse_is_empty() {
         let fake = Fake::new();
@@ -4359,6 +8198,895 @@ mod tests {
         phone.wellness().remove_guide_line(&sign).unwrap();
         let g = phone.wellness().guide().unwrap();
         assert_eq!(g.lines.iter().find(|l| l.id == mv).unwrap().pair_id, None);
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn a_stale_tick_retick_is_refused_without_overwriting_the_untick() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let habit = phone.wellness().add_habit("Stretch").unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        let today = time::OffsetDateTime::now_utc().date().to_string();
+
+        phone
+            .wellness()
+            .set_habit_done(&habit, &today, true)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        assert!(
+            !laptop
+                .wellness()
+                .moments(&today)
+                .unwrap()
+                .iter()
+                .any(|moment| matches!(moment, crate::moments::PrivateMoment::Habits { .. })),
+            "a cleanly synchronized completed habit leaves the feed for the day"
+        );
+        phone
+            .wellness()
+            .set_habit_done(&habit, &today, false)
+            .unwrap();
+        laptop
+            .wellness()
+            .set_habit_done(&habit, &today, true)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        let key = (habit.clone(), today.clone());
+        assert_eq!(fake.habit_ticks.lock().unwrap().get(&key), Some(&false));
+        assert_eq!(
+            fake.habit_tick_revisions.lock().unwrap().get(&key),
+            Some(&2)
+        );
+        assert_eq!(fake.habit_ops.lock().unwrap().len(), 3);
+        let (error, base, done): (Option<String>, Option<i64>, bool) = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT error, server_revision, done FROM habit_logs WHERE habit_id = ?1 AND day = ?2",
+                    [&habit, &today],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(error.as_deref(), Some("sync_conflict"));
+        assert_eq!(base, Some(1));
+        assert!(done);
+        let row = laptop
+            .wellness()
+            .habits(&today)
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == habit)
+            .unwrap();
+        assert!(row.done);
+        assert!(row.pending_sync);
+        assert!(!row.habit_pending_sync);
+        assert_eq!(row.habit_sync_error, None);
+        assert!(row.tick_pending_sync);
+        assert_eq!(row.tick_sync_error.as_deref(), Some("sync_conflict"));
+        assert!(
+            laptop
+                .wellness()
+                .moments(&today)
+                .unwrap()
+                .iter()
+                .any(|moment| matches!(moment, crate::moments::PrivateMoment::Habits { .. })),
+            "a conflicted completed tick keeps its habit visible in the feed"
+        );
+
+        phone.sync().unwrap();
+        let row = phone
+            .wellness()
+            .habits(&today)
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == habit)
+            .unwrap();
+        assert!(!row.done);
+        assert!(!row.pending_sync);
+        assert!(!row.habit_pending_sync);
+        assert_eq!(row.habit_sync_error, None);
+        assert!(!row.tick_pending_sync);
+        assert_eq!(row.tick_sync_error, None);
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn habit_tick_resolution_accepts_server_or_rebases_a_local_answer() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let use_habit = phone.wellness().add_habit("Use server tick").unwrap();
+        let keep_habit = phone.wellness().add_habit("Keep local tick").unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        let today = time::OffsetDateTime::now_utc().date().to_string();
+        let tomorrow =
+            (time::OffsetDateTime::now_utc().date() + time::Duration::days(1)).to_string();
+        for (habit, day) in [(&use_habit, &today), (&keep_habit, &tomorrow)] {
+            phone.wellness().set_habit_done(habit, day, true).unwrap();
+            phone.sync().unwrap();
+            laptop.sync().unwrap();
+            phone.wellness().set_habit_done(habit, day, false).unwrap();
+            laptop.wellness().set_habit_done(habit, day, true).unwrap();
+            phone.sync().unwrap();
+            laptop.sync().unwrap();
+        }
+
+        let use_before = fake.habit_ops.lock().unwrap().len();
+        let copy: (i64, Option<bool>, Option<i64>) = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT tick_copy_read, tick_copy_present, tick_copy_revision
+                     FROM habit_logs WHERE habit_id = ?1 AND day = ?2",
+                    [&use_habit, &today],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(copy, (1, Some(false), Some(2)));
+        laptop
+            .wellness()
+            .habit_tick_use_server(&use_habit, &today)
+            .unwrap();
+        assert_eq!(fake.habit_ops.lock().unwrap().len(), use_before);
+        let row = laptop
+            .wellness()
+            .habits(&today)
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == use_habit)
+            .unwrap();
+        assert!(!row.done);
+        assert!(!row.tick_pending_sync);
+        assert_eq!(row.tick_sync_error, None);
+        laptop.sync().unwrap();
+        assert_eq!(fake.habit_ops.lock().unwrap().len(), use_before);
+
+        let keep_before = fake.habit_ops.lock().unwrap().len();
+        laptop
+            .wellness()
+            .habit_tick_keep_local(&keep_habit, &tomorrow)
+            .unwrap();
+        laptop.sync().unwrap();
+        assert_eq!(fake.habit_ops.lock().unwrap().len(), keep_before + 1);
+        assert_eq!(
+            fake.habit_ticks
+                .lock()
+                .unwrap()
+                .get(&(keep_habit.clone(), tomorrow.clone())),
+            Some(&true)
+        );
+        let row = laptop
+            .wellness()
+            .habits(&tomorrow)
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == keep_habit)
+            .unwrap();
+        assert!(row.done);
+        assert!(!row.tick_pending_sync);
+        assert_eq!(row.tick_sync_error, None);
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn habit_tick_resolution_reads_a_conflict_outside_the_recent_window() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let habit = phone.wellness().add_habit("Old tick").unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        let old_day = "2025-01-01".to_owned();
+        let since = (time::OffsetDateTime::now_utc() - time::Duration::days(14))
+            .date()
+            .to_string();
+        assert!(old_day < since);
+
+        phone
+            .wellness()
+            .set_habit_done(&habit, &old_day, true)
+            .unwrap();
+        phone.sync().unwrap();
+        {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .execute(
+                    "INSERT INTO habit_logs (habit_id, day, done, revision, sent, server_revision)
+                     VALUES (?1, ?2, 1, 1, 1, 1)",
+                    [&habit, &old_day],
+                )
+                .unwrap();
+        }
+        phone
+            .wellness()
+            .set_habit_done(&habit, &old_day, false)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop
+            .wellness()
+            .set_habit_done(&habit, &old_day, true)
+            .unwrap();
+        laptop.sync().unwrap();
+
+        let copy: (i64, Option<bool>, Option<i64>) = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT tick_copy_read, tick_copy_present, tick_copy_revision
+                     FROM habit_logs WHERE habit_id = ?1 AND day = ?2",
+                    [&habit, &old_day],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(copy, (1, Some(false), Some(2)));
+        let before = fake.habit_ops.lock().unwrap().len();
+        laptop
+            .wellness()
+            .habit_tick_use_server(&habit, &old_day)
+            .unwrap();
+        assert_eq!(fake.habit_ops.lock().unwrap().len(), before);
+        let row = laptop
+            .wellness()
+            .habits(&old_day)
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == habit)
+            .unwrap();
+        assert!(!row.done);
+        assert!(!row.tick_pending_sync);
+        assert_eq!(row.tick_sync_error, None);
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn habit_resolution_matching_server_state_reconciles_without_network_mutation() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let habit = phone.wellness().add_habit("Matching walk").unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        phone
+            .wellness()
+            .set_habit_small_version(&habit, "intermediate small")
+            .unwrap();
+        phone.sync().unwrap();
+        phone
+            .wellness()
+            .set_habit_small_version(&habit, "same small")
+            .unwrap();
+        laptop
+            .wellness()
+            .set_habit_small_version(&habit, "same small")
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        let before = fake.habit_ops.lock().unwrap().len();
+        laptop.wellness().habit_keep_local_row(&habit).unwrap();
+        laptop.sync().unwrap();
+        assert_eq!(fake.habit_ops.lock().unwrap().len(), before);
+        let row = laptop
+            .wellness()
+            .habits("2026-01-01")
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == habit)
+            .unwrap();
+        assert_eq!(row.small_version.as_deref(), Some("same small"));
+        assert!(!row.pending_sync);
+
+        let day = time::OffsetDateTime::now_utc().date().to_string();
+        phone.wellness().set_habit_done(&habit, &day, true).unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        phone
+            .wellness()
+            .set_habit_done(&habit, &day, false)
+            .unwrap();
+        phone.sync().unwrap();
+        phone.wellness().set_habit_done(&habit, &day, true).unwrap();
+        laptop
+            .wellness()
+            .set_habit_done(&habit, &day, true)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        let before = fake.habit_ops.lock().unwrap().len();
+        laptop
+            .wellness()
+            .habit_tick_keep_local(&habit, &day)
+            .unwrap();
+        laptop.sync().unwrap();
+        assert_eq!(fake.habit_ops.lock().unwrap().len(), before);
+        let row = laptop
+            .wellness()
+            .habits(&day)
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == habit)
+            .unwrap();
+        assert!(row.done);
+        assert!(!row.tick_pending_sync);
+        assert_eq!(row.tick_sync_error, None);
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn clean_legacy_tick_states_reconcile_their_server_revisions_on_pull() {
+        let fake = Fake::new();
+        let device = wellness_device(&fake);
+        let habit = device.wellness().add_habit("Stretch").unwrap();
+        device.sync().unwrap();
+        let today = time::OffsetDateTime::now_utc().date().to_string();
+        device
+            .wellness()
+            .set_habit_done(&habit, &today, true)
+            .unwrap();
+        device.sync().unwrap();
+
+        let base = |expected| {
+            let base: Option<i64> = {
+                let store = device.store.lock().unwrap();
+                store
+                    .conn
+                    .query_row(
+                        "SELECT server_revision FROM habit_logs WHERE habit_id = ?1 AND day = ?2",
+                        [&habit, &today],
+                        |row| row.get(0),
+                    )
+                    .unwrap()
+            };
+            assert_eq!(base, expected);
+        };
+        let clear_base = || {
+            let store = device.store.lock().unwrap();
+            store
+                .conn
+                .execute(
+                    "UPDATE habit_logs SET server_revision = NULL WHERE habit_id = ?1 AND day = ?2",
+                    [&habit, &today],
+                )
+                .unwrap();
+        };
+
+        clear_base();
+        device.sync().unwrap();
+        base(Some(1));
+        device
+            .wellness()
+            .set_habit_done(&habit, &today, false)
+            .unwrap();
+        device.sync().unwrap();
+        assert_eq!(
+            fake.habit_ticks
+                .lock()
+                .unwrap()
+                .get(&(habit.clone(), today.clone())),
+            Some(&false)
+        );
+
+        clear_base();
+        device.sync().unwrap();
+        base(Some(2));
+        device
+            .wellness()
+            .set_habit_done(&habit, &today, true)
+            .unwrap();
+        device.sync().unwrap();
+        assert_eq!(
+            fake.habit_ticks
+                .lock()
+                .unwrap()
+                .get(&(habit.clone(), today.clone())),
+            Some(&true)
+        );
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn a_lost_tick_response_does_not_resurrect_after_an_untick() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let habit = phone.wellness().add_habit("Stretch").unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        let today = time::OffsetDateTime::now_utc().date().to_string();
+
+        phone
+            .wellness()
+            .set_habit_done(&habit, &today, true)
+            .unwrap();
+        *fake.habit_drop_response.lock().unwrap() = true;
+        assert!(matches!(phone.sync(), Err(CoreError::Offline)));
+        assert_eq!(
+            fake.habit_ticks
+                .lock()
+                .unwrap()
+                .get(&(habit.clone(), today.clone())),
+            Some(&true)
+        );
+        *fake.habit_drop_response.lock().unwrap() = false;
+
+        laptop.sync().unwrap();
+        laptop
+            .wellness()
+            .set_habit_done(&habit, &today, false)
+            .unwrap();
+        laptop.sync().unwrap();
+        assert_eq!(
+            fake.habit_ticks
+                .lock()
+                .unwrap()
+                .get(&(habit.clone(), today.clone())),
+            Some(&false)
+        );
+
+        phone.sync().unwrap();
+        assert_eq!(
+            fake.habit_ticks
+                .lock()
+                .unwrap()
+                .get(&(habit.clone(), today.clone())),
+            Some(&false),
+            "the retried original tick must not apply again after the untick"
+        );
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn a_lost_habit_response_does_not_reopen_after_archive() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let habit = phone.wellness().add_habit("Stretch").unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        phone
+            .wellness()
+            .set_habit_small_version(&habit, "Stand up")
+            .unwrap();
+        *fake.habit_drop_response.lock().unwrap() = true;
+        assert!(matches!(phone.sync(), Err(CoreError::Offline)));
+        assert_eq!(
+            fake.habits.lock().unwrap()[&habit].small_version.as_deref(),
+            Some("Stand up")
+        );
+        *fake.habit_drop_response.lock().unwrap() = false;
+
+        laptop.sync().unwrap();
+        laptop.wellness().remove_habit(&habit).unwrap();
+        laptop.sync().unwrap();
+        assert!(fake.habits.lock().unwrap()[&habit].archived_at.is_some());
+
+        phone.sync().unwrap();
+        assert!(
+            fake.habits.lock().unwrap()[&habit].archived_at.is_some(),
+            "the retried original habit write must not reopen the archived habit"
+        );
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn a_stale_habit_removal_is_refused_without_overwriting_the_small_version() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let habit = phone.wellness().add_habit("Stretch").unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        phone
+            .wellness()
+            .set_habit_small_version(&habit, "One breath")
+            .unwrap();
+        laptop.wellness().remove_habit(&habit).unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        let server = fake.habits.lock().unwrap()[&habit].clone();
+        assert_eq!(server.small_version.as_deref(), Some("One breath"));
+        assert!(server.archived_at.is_none());
+        assert_eq!(fake.habit_ops.lock().unwrap().len(), 2);
+        let (error, base, archived): (Option<String>, Option<i64>, Option<String>) = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT error, server_revision, archived_at FROM habits WHERE id = ?1",
+                    [&habit],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(error.as_deref(), Some("sync_conflict"));
+        assert_eq!(base, Some(1));
+        assert!(archived.is_some());
+
+        phone.sync().unwrap();
+        let row = phone
+            .wellness()
+            .habits("2026-01-01")
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == habit)
+            .unwrap();
+        assert_eq!(row.small_version.as_deref(), Some("One breath"));
+        assert!(!row.pending_sync);
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn a_refused_habit_edit_remains_visibly_pending() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let habit = phone.wellness().add_habit("Stretch").unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        phone
+            .wellness()
+            .set_habit_small_version(&habit, "One breath")
+            .unwrap();
+        laptop
+            .wellness()
+            .set_habit_small_version(&habit, "Stand up")
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        let row = laptop
+            .wellness()
+            .habits("2026-01-01")
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == habit)
+            .unwrap();
+        assert_eq!(row.small_version.as_deref(), Some("Stand up"));
+        assert!(row.pending_sync);
+        assert!(row.habit_pending_sync);
+        assert_eq!(row.habit_sync_error.as_deref(), Some("sync_conflict"));
+        assert!(!row.tick_pending_sync);
+        assert_eq!(row.tick_sync_error, None);
+        let error: Option<String> = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row("SELECT error FROM habits WHERE id = ?1", [&habit], |row| {
+                    row.get(0)
+                })
+                .unwrap()
+        };
+        assert_eq!(error.as_deref(), Some("sync_conflict"));
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn habit_keep_local_fails_closed_when_no_exact_server_base_was_read() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let habit = phone
+            .wellness()
+            .add_habit("Missing authoritative habit")
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        phone
+            .wellness()
+            .set_habit_small_version(&habit, "server before disappearance")
+            .unwrap();
+        laptop.wellness().remove_habit(&habit).unwrap();
+        phone.sync().unwrap();
+        fake.habits.lock().unwrap().remove(&habit);
+        laptop.sync().unwrap();
+        assert!(matches!(
+            laptop.wellness().habit_keep_local_row(&habit),
+            Err(CoreError::InvalidCheckin)
+        ));
+        laptop.wellness().habit_use_server_row(&habit).unwrap();
+        assert!(
+            laptop
+                .wellness()
+                .habits("2026-01-01")
+                .unwrap()
+                .iter()
+                .all(|row| row.id != habit),
+            "accepting authoritative absence removes the local habit projection"
+        );
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn habit_resolution_accepts_server_or_rebases_a_local_edit() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let use_habit = phone.wellness().add_habit("Use server walk").unwrap();
+        let keep_habit = phone.wellness().add_habit("Keep local walk").unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        for (habit, server_small, local_small) in [
+            (&use_habit, "server small", "device small"),
+            (&keep_habit, "server keep small", "device keep small"),
+        ] {
+            phone
+                .wellness()
+                .set_habit_small_version(habit, server_small)
+                .unwrap();
+            laptop
+                .wellness()
+                .set_habit_small_version(habit, local_small)
+                .unwrap();
+            phone.sync().unwrap();
+            laptop.sync().unwrap();
+        }
+
+        let use_before = fake.habit_ops.lock().unwrap().len();
+        let copy: (i64, Option<String>, Option<i64>) = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT habit_copy_read, habit_copy_small_version, habit_copy_revision
+                     FROM habits WHERE id = ?1",
+                    [&use_habit],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(copy, (1, Some("server small".into()), Some(2)));
+        laptop.wellness().habit_use_server_row(&use_habit).unwrap();
+        assert_eq!(fake.habit_ops.lock().unwrap().len(), use_before);
+        let row = laptop
+            .wellness()
+            .habits("2026-01-01")
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == use_habit)
+            .unwrap();
+        assert_eq!(row.small_version.as_deref(), Some("server small"));
+        assert!(!row.pending_sync);
+        assert_eq!(row.habit_sync_error, None);
+        laptop.sync().unwrap();
+        assert_eq!(fake.habit_ops.lock().unwrap().len(), use_before);
+
+        let keep_before = fake.habit_ops.lock().unwrap().len();
+        laptop.wellness().habit_keep_local_row(&keep_habit).unwrap();
+        laptop.sync().unwrap();
+        assert_eq!(fake.habit_ops.lock().unwrap().len(), keep_before + 1);
+        assert_eq!(
+            fake.habits.lock().unwrap()[&keep_habit]
+                .small_version
+                .as_deref(),
+            Some("device keep small")
+        );
+        let row = laptop
+            .wellness()
+            .habits("2026-01-01")
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == keep_habit)
+            .unwrap();
+        assert_eq!(row.small_version.as_deref(), Some("device keep small"));
+        assert!(!row.pending_sync);
+        assert_eq!(row.habit_sync_error, None);
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn habit_resolution_reads_a_conflicted_row_missing_from_the_ordinary_collection() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let habit = phone.wellness().add_habit("Paged walk").unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        phone
+            .wellness()
+            .set_habit_small_version(&habit, "server small")
+            .unwrap();
+        laptop
+            .wellness()
+            .set_habit_small_version(&habit, "device small")
+            .unwrap();
+        phone.sync().unwrap();
+        *fake.habit_fetch_cap.lock().unwrap() = Some(0);
+        laptop.sync().unwrap();
+
+        let copy: (i64, Option<String>, Option<i64>) = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT habit_copy_read, habit_copy_small_version, habit_copy_revision
+                     FROM habits WHERE id = ?1",
+                    [&habit],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(copy, (1, Some("server small".into()), Some(2)));
+        assert_eq!(
+            fake.targeted_habit_reads.lock().unwrap().as_slice(),
+            std::slice::from_ref(&habit)
+        );
+        let before = fake.habit_ops.lock().unwrap().len();
+        laptop.wellness().habit_use_server_row(&habit).unwrap();
+        assert_eq!(fake.habit_ops.lock().unwrap().len(), before);
+        let row = laptop
+            .wellness()
+            .habits("2026-01-01")
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == habit)
+            .unwrap();
+        assert_eq!(row.small_version.as_deref(), Some("server small"));
+        assert!(!row.pending_sync);
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn habit_resolution_restores_or_rebases_a_conflicted_removal() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let use_habit = phone.wellness().add_habit("Restore removed walk").unwrap();
+        let keep_habit = phone.wellness().add_habit("Keep removed walk").unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        for (habit, small) in [
+            (&use_habit, "server breath"),
+            (&keep_habit, "server stretch"),
+        ] {
+            phone
+                .wellness()
+                .set_habit_small_version(habit, small)
+                .unwrap();
+            laptop.wellness().remove_habit(habit).unwrap();
+            phone.sync().unwrap();
+            laptop.sync().unwrap();
+        }
+
+        let use_before = fake.habit_ops.lock().unwrap().len();
+        laptop.wellness().habit_use_server_row(&use_habit).unwrap();
+        assert_eq!(fake.habit_ops.lock().unwrap().len(), use_before);
+        let row = laptop
+            .wellness()
+            .habits("2026-01-01")
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == use_habit)
+            .unwrap();
+        assert_eq!(row.small_version.as_deref(), Some("server breath"));
+        assert!(!row.pending_sync);
+
+        let keep_before = fake.habit_ops.lock().unwrap().len();
+        laptop.wellness().habit_keep_local_row(&keep_habit).unwrap();
+        laptop.sync().unwrap();
+        assert_eq!(fake.habit_ops.lock().unwrap().len(), keep_before + 1);
+        assert!(
+            fake.habits.lock().unwrap()[&keep_habit]
+                .archived_at
+                .is_some()
+        );
+        assert!(
+            laptop
+                .wellness()
+                .habits("2026-01-01")
+                .unwrap()
+                .iter()
+                .all(|row| row.id != keep_habit),
+            "the kept local removal remains archived after reconciliation"
+        );
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn habit_keep_local_cannot_reopen_a_server_archived_habit() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let habit = phone.wellness().add_habit("Archived walk").unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        phone.wellness().remove_habit(&habit).unwrap();
+        laptop
+            .wellness()
+            .set_habit_small_version(&habit, "still active")
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        let copy_archived: Option<String> = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT habit_copy_archived_at FROM habits WHERE id = ?1",
+                    [&habit],
+                    |row| row.get(0),
+                )
+                .unwrap()
+        };
+        assert!(copy_archived.is_some());
+        assert!(matches!(
+            laptop.wellness().habit_keep_local_row(&habit),
+            Err(CoreError::InvalidCheckin)
+        ));
+        let before = fake.habit_ops.lock().unwrap().len();
+        laptop.wellness().habit_use_server_row(&habit).unwrap();
+        assert_eq!(fake.habit_ops.lock().unwrap().len(), before);
+        assert!(
+            laptop
+                .wellness()
+                .habits("2026-01-01")
+                .unwrap()
+                .iter()
+                .all(|row| row.id != habit),
+            "accepting the authoritative archive keeps the habit out of the active list"
+        );
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn a_clean_legacy_habit_reconciles_its_server_revision_on_pull() {
+        let fake = Fake::new();
+        let device = wellness_device(&fake);
+        let habit = device.wellness().add_habit("Stretch").unwrap();
+        device.sync().unwrap();
+        {
+            let store = device.store.lock().unwrap();
+            store
+                .conn
+                .execute(
+                    "UPDATE habits SET server_revision = NULL WHERE id = ?1",
+                    [&habit],
+                )
+                .unwrap();
+        }
+        device.sync().unwrap();
+        let base: Option<i64> = {
+            let store = device.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT server_revision FROM habits WHERE id = ?1",
+                    [&habit],
+                    |row| row.get(0),
+                )
+                .unwrap()
+        };
+        assert_eq!(base, Some(1));
+
+        device
+            .wellness()
+            .set_habit_small_version(&habit, "One breath")
+            .unwrap();
+        device.sync().unwrap();
+        assert_eq!(
+            fake.habits.lock().unwrap()[&habit].small_version.as_deref(),
+            Some("One breath")
+        );
     }
 
     #[cfg(feature = "habits")]
@@ -4459,6 +9187,37 @@ mod tests {
         assert!(phone.wellness().glance("2026-11-20").unwrap().empty);
     }
 
+    #[cfg(feature = "habits")]
+    #[test]
+    fn glance_keeps_distinct_habits_and_excludes_future_days() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let first = phone.wellness().add_habit("Walk").unwrap();
+        let second = phone.wellness().add_habit("Walk").unwrap();
+        for id in [&first, &second] {
+            phone
+                .wellness()
+                .set_habit_done(id, "2026-11-11", true)
+                .unwrap();
+        }
+        phone
+            .wellness()
+            .set_day_mode("2026-11-11", Some("low"))
+            .unwrap();
+        phone
+            .wellness()
+            .set_day_mode("2026-11-12", Some("low"))
+            .unwrap();
+        phone
+            .wellness()
+            .set_habit_done(&first, "2026-11-12", true)
+            .unwrap();
+        let g = phone.wellness().glance("2026-11-11").unwrap();
+        assert_eq!(g.habit_keeps, vec![("Walk".into(), 1), ("Walk".into(), 1)]);
+        assert_eq!(g.keeps, 2);
+        assert_eq!((g.low_days, g.low_kept), (1, 1));
+    }
+
     #[cfg(feature = "checkin")]
     #[test]
     fn the_glance_still_reads_seven_days_with_twelve_weeks_kept() {
@@ -4512,13 +9271,33 @@ mod tests {
             ("A long week.", false, true)
         );
         phone.sync().unwrap();
-        // Written private: nothing asked of portal-embed.
+        // Written private: nothing asked of portal-embed. The write carries
+        // the member-local day captured when the page was written.
         assert_eq!(fake.embeds.lock().unwrap().clone(), Vec::new());
+        assert!(
+            fake.journal.lock().unwrap()[&page]
+                .local_day
+                .as_deref()
+                .is_some_and(|d| d.len() == 10)
+        );
         assert!(!phone.wellness().journal_entries().unwrap()[0].pending_sync);
         phone.wellness().share_journal_entry(&page, true).unwrap();
         phone.sync().unwrap();
         laptop.sync().unwrap();
         assert!(laptop.wellness().journal_entries().unwrap()[0].shared_with_mira);
+        let captured = fake.journal.lock().unwrap()[&page].local_day.clone();
+        let carried: Option<String> = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT local_day FROM journal_entries WHERE id = ?1",
+                    [&page],
+                    |r| r.get(0),
+                )
+                .unwrap()
+        };
+        assert_eq!(carried, captured);
         // A shared entry edited is indexed again; unshared, withdrawn.
         laptop
             .wellness()
@@ -4558,6 +9337,657 @@ mod tests {
 
     #[cfg(feature = "journal")]
     #[test]
+    fn a_lost_journal_write_response_does_not_resurrect_after_a_delete() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let page = phone
+            .wellness()
+            .add_journal_entry("Before the network dropped")
+            .unwrap();
+
+        *fake.journal_drop_response.lock().unwrap() = true;
+        assert!(matches!(phone.sync(), Err(CoreError::Offline)));
+        assert!(fake.journal.lock().unwrap().contains_key(&page));
+        *fake.journal_drop_response.lock().unwrap() = false;
+
+        laptop.sync().unwrap();
+        laptop.wellness().delete_journal_entry(&page).unwrap();
+        laptop.sync().unwrap();
+        assert!(!fake.journal.lock().unwrap().contains_key(&page));
+
+        phone.sync().unwrap();
+        assert!(
+            !fake.journal.lock().unwrap().contains_key(&page),
+            "the retried original admission must not apply again after the delete"
+        );
+        assert_eq!(phone.wellness().journal_entries().unwrap(), Vec::new());
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_stale_journal_edit_is_refused_without_losing_the_local_words() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let page = phone
+            .wellness()
+            .add_journal_entry("The shared first words")
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        phone
+            .wellness()
+            .edit_journal_entry(&page, "Phone offline words")
+            .unwrap();
+        laptop
+            .wellness()
+            .edit_journal_entry(&page, "Laptop offline words")
+            .unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+
+        assert_eq!(
+            fake.journal.lock().unwrap()[&page].body,
+            "Laptop offline words"
+        );
+        let phone_row = phone
+            .wellness()
+            .journal_entries()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == page)
+            .unwrap();
+        assert_eq!(phone_row.body, "Phone offline words");
+        assert!(phone_row.pending_sync);
+        assert_eq!(phone_row.sync_error.as_deref(), Some("sync_conflict"));
+        let day_row = phone
+            .wellness()
+            .your_days("2099-01-01", 7, 0)
+            .unwrap()
+            .into_iter()
+            .flat_map(|day| day.entries)
+            .find(|row| row.id == page)
+            .unwrap();
+        assert_eq!(day_row.sync_error.as_deref(), Some("sync_conflict"));
+        let (error, base): (Option<String>, Option<i64>) = {
+            let store = phone.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT error, server_revision FROM journal_entries WHERE id = ?1",
+                    [&page],
+                    |row| Ok((row.get(0)?, row.get(1)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(error.as_deref(), Some("sync_conflict"));
+        assert_eq!(base, Some(1));
+        assert_eq!(fake.journal_ops.lock().unwrap().len(), 2);
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_conflicted_journal_row_keeps_the_authoritative_copy_for_resolution() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let page = phone
+            .wellness()
+            .add_journal_entry("The shared first words")
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        phone
+            .wellness()
+            .edit_journal_entry(&page, "Phone offline words")
+            .unwrap();
+        laptop
+            .wellness()
+            .edit_journal_entry(&page, "Laptop offline words")
+            .unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+        phone.sync().unwrap();
+
+        let (copy_read, copy_body, copy_revision): (i64, Option<String>, Option<i64>) = {
+            let store = phone.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT server_copy_read, server_copy_body, server_copy_revision
+                     FROM journal_entries WHERE id = ?1",
+                    [&page],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(copy_read, 1);
+        assert_eq!(copy_body.as_deref(), Some("Laptop offline words"));
+        assert_eq!(copy_revision, Some(2));
+
+        phone.wellness().journal_use_server_row(&page).unwrap();
+        let row = phone
+            .wellness()
+            .journal_entries()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == page)
+            .unwrap();
+        assert_eq!(row.body, "Laptop offline words");
+        assert!(!row.pending_sync);
+        assert_eq!(row.sync_error, None);
+        let (cleared, base): (i64, Option<i64>) = {
+            let store = phone.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT server_copy_read, server_revision FROM journal_entries WHERE id = ?1",
+                    [&page],
+                    |row| Ok((row.get(0)?, row.get(1)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(cleared, 0);
+        assert_eq!(base, Some(2));
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_conflicted_journal_edit_stays_marked_until_keep_local_rebases_it() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let page = phone
+            .wellness()
+            .add_journal_entry("The shared first words")
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        phone
+            .wellness()
+            .edit_journal_entry(&page, "Phone offline words")
+            .unwrap();
+        laptop
+            .wellness()
+            .edit_journal_entry(&page, "Laptop offline words")
+            .unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+        phone.sync().unwrap();
+
+        phone
+            .wellness()
+            .edit_journal_entry(&page, "Phone revised words")
+            .unwrap();
+        let conflicted = phone
+            .wellness()
+            .journal_entries()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == page)
+            .unwrap();
+        assert_eq!(conflicted.body, "Phone revised words");
+        assert!(conflicted.pending_sync);
+        assert_eq!(conflicted.sync_error.as_deref(), Some("sync_conflict"));
+
+        let old_operation: String = {
+            let store = phone.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT sync_op_id FROM journal_entries WHERE id = ?1",
+                    [&page],
+                    |row| row.get(0),
+                )
+                .unwrap()
+        };
+        phone.wellness().journal_keep_local_row(&page).unwrap();
+        let (operation, base, local_revision): (String, Option<i64>, i64) = {
+            let store = phone.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT sync_op_id, server_revision, revision FROM journal_entries WHERE id = ?1",
+                    [&page],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .unwrap()
+        };
+        assert_ne!(operation, old_operation);
+        assert_eq!(base, Some(2));
+        assert_eq!(local_revision, 3);
+        let pending = phone
+            .wellness()
+            .journal_entries()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == page)
+            .unwrap();
+        assert!(pending.pending_sync);
+        assert_eq!(pending.sync_error, None);
+
+        phone.sync().unwrap();
+        assert_eq!(
+            fake.journal.lock().unwrap()[&page].body,
+            "Phone revised words"
+        );
+        let row = phone
+            .wellness()
+            .journal_entries()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == page)
+            .unwrap();
+        assert_eq!(row.body, "Phone revised words");
+        assert!(!row.pending_sync);
+        assert_eq!(row.sync_error, None);
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_clean_legacy_journal_row_reconciles_its_server_revision_on_pull() {
+        let fake = Fake::new();
+        let device = wellness_device(&fake);
+        let page = device
+            .wellness()
+            .add_journal_entry("Written before server revisions")
+            .unwrap();
+        device.sync().unwrap();
+        {
+            let store = device.store.lock().unwrap();
+            store
+                .conn
+                .execute(
+                    "UPDATE journal_entries SET server_revision = NULL WHERE id = ?1",
+                    [&page],
+                )
+                .unwrap();
+        }
+
+        device.sync().unwrap();
+        let base: Option<i64> = {
+            let store = device.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT server_revision FROM journal_entries WHERE id = ?1",
+                    [&page],
+                    |row| row.get(0),
+                )
+                .unwrap()
+        };
+        assert_eq!(base, Some(1));
+
+        device
+            .wellness()
+            .edit_journal_entry(&page, "Edited after the upgrade")
+            .unwrap();
+        device.sync().unwrap();
+        assert_eq!(
+            fake.journal.lock().unwrap()[&page].body,
+            "Edited after the upgrade"
+        );
+        let row = device
+            .wellness()
+            .journal_entries()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == page)
+            .unwrap();
+        assert!(!row.pending_sync);
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_lost_record_write_response_does_not_resurrect_after_a_delete() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let item = phone
+            .wellness()
+            .add_record_item("medication", "Vitamin D", None, None)
+            .unwrap();
+
+        *fake.record_drop_response.lock().unwrap() = true;
+        assert!(matches!(phone.sync(), Err(CoreError::Offline)));
+        assert!(fake.record.lock().unwrap().contains_key(&item));
+        *fake.record_drop_response.lock().unwrap() = false;
+
+        laptop.sync().unwrap();
+        laptop.wellness().remove_record_item(&item).unwrap();
+        laptop.sync().unwrap();
+        assert!(!fake.record.lock().unwrap().contains_key(&item));
+
+        phone.sync().unwrap();
+        assert!(
+            !fake.record.lock().unwrap().contains_key(&item),
+            "the retried original record admission must not apply again after the delete"
+        );
+        assert_eq!(phone.wellness().record_items().unwrap(), Vec::new());
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_stale_record_delete_is_refused_without_overwriting_the_shared_row() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let item = phone
+            .wellness()
+            .add_record_item("medication", "Vitamin D", None, None)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        phone.wellness().share_record_item(&item, true).unwrap();
+        laptop.wellness().remove_record_item(&item).unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        assert!(fake.record.lock().unwrap()[&item].mira_shared);
+        assert!(!fake.record_tombs.lock().unwrap().contains(&item));
+        assert_eq!(fake.record_ops.lock().unwrap().len(), 2);
+        let (error, base, deleted): (Option<String>, Option<i64>, bool) = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT error, server_revision, deleted FROM record_items WHERE id = ?1",
+                    [&item],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(error.as_deref(), Some("sync_conflict"));
+        assert_eq!(base, Some(1));
+        assert!(deleted);
+        assert!(
+            !laptop
+                .wellness()
+                .record_items()
+                .unwrap()
+                .iter()
+                .any(|row| row.id == item)
+        );
+
+        phone.sync().unwrap();
+        let row = phone
+            .wellness()
+            .record_items()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == item)
+            .unwrap();
+        assert!(row.mira_shared);
+        assert!(!row.pending_sync);
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_refused_record_share_remains_visibly_pending() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let item = phone
+            .wellness()
+            .add_record_item("medication", "Vitamin D", None, None)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        laptop.wellness().share_record_item(&item, true).unwrap();
+        laptop.sync().unwrap();
+        phone.wellness().share_record_item(&item, true).unwrap();
+        phone.sync().unwrap();
+
+        let row = phone
+            .wellness()
+            .record_items()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == item)
+            .unwrap();
+        assert!(row.mira_shared);
+        assert!(row.pending_sync);
+        assert_eq!(row.sync_error.as_deref(), Some("sync_conflict"));
+        let error: Option<String> = {
+            let store = phone.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT error FROM record_items WHERE id = ?1",
+                    [&item],
+                    |row| row.get(0),
+                )
+                .unwrap()
+        };
+        assert_eq!(error.as_deref(), Some("sync_conflict"));
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_held_record_event_keeps_its_base_when_milestones_are_closed() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let event = phone
+            .wellness()
+            .add_record_item("event", "Surgery", None, None)
+            .unwrap();
+        phone.wellness().share_record_item(&event, true).unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        phone.set_journey_privacy("milestones", false).unwrap();
+        laptop.wellness().share_record_item(&event, false).unwrap();
+        laptop.sync().unwrap();
+        phone.wellness().share_record_item(&event, true).unwrap();
+        phone.sync().unwrap();
+
+        let row = phone
+            .wellness()
+            .record_items()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == event)
+            .unwrap();
+        assert!(row.mira_shared);
+        assert!(row.pending_sync);
+        let (error, base): (Option<String>, Option<i64>) = {
+            let store = phone.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT error, server_revision FROM record_items WHERE id = ?1",
+                    [&event],
+                    |row| Ok((row.get(0)?, row.get(1)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(error.as_deref(), Some("sync_conflict"));
+        assert_eq!(base, Some(1));
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_conflicted_record_row_keeps_the_authoritative_copy_for_resolution() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let item = phone
+            .wellness()
+            .add_record_item("medication", "Vitamin D", Some("morning"), None)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        laptop.wellness().share_record_item(&item, true).unwrap();
+        phone.wellness().share_record_item(&item, false).unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+
+        let shadow: (i64, Option<String>, Option<bool>, Option<i64>) = {
+            let store = phone.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT server_copy_read, server_copy_title,
+                            server_copy_mira_shared, server_copy_revision
+                     FROM record_items WHERE id = ?1",
+                    [&item],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(
+            shadow,
+            (1, Some("Vitamin D".to_string()), Some(true), Some(2))
+        );
+
+        phone.wellness().record_use_server_row(&item).unwrap();
+        let row = phone
+            .wellness()
+            .record_items()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == item)
+            .unwrap();
+        assert!(row.mira_shared);
+        assert!(!row.pending_sync);
+        let remainder: (Option<String>, i64) = {
+            let store = phone.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT error, server_copy_read FROM record_items WHERE id = ?1",
+                    [&item],
+                    |row| Ok((row.get(0)?, row.get(1)?)),
+                )
+                .unwrap()
+        };
+        assert_eq!(remainder, (None, 0));
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_conflicted_record_choice_stays_marked_until_keep_local_rebases_it() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let item = phone
+            .wellness()
+            .add_record_item("medication", "Vitamin D", None, None)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        laptop.wellness().share_record_item(&item, true).unwrap();
+        phone.wellness().share_record_item(&item, false).unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+
+        let row = phone
+            .wellness()
+            .record_items()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == item)
+            .unwrap();
+        assert!(!row.mira_shared);
+        assert!(row.pending_sync);
+
+        let old_operation: String = {
+            let store = phone.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT sync_op_id FROM record_items WHERE id = ?1",
+                    [&item],
+                    |row| row.get(0),
+                )
+                .unwrap()
+        };
+        phone.wellness().record_keep_local_row(&item).unwrap();
+        let (operation, base, local_revision): (String, Option<i64>, i64) = {
+            let store = phone.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT sync_op_id, server_revision, revision FROM record_items WHERE id = ?1",
+                    [&item],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .unwrap()
+        };
+        assert_ne!(operation, old_operation);
+        assert_eq!(base, Some(2));
+        assert_eq!(local_revision, 2);
+
+        phone.sync().unwrap();
+        assert!(!fake.record.lock().unwrap()[&item].mira_shared);
+        let row = phone
+            .wellness()
+            .record_items()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == item)
+            .unwrap();
+        assert!(!row.mira_shared);
+        assert!(!row.pending_sync);
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_clean_legacy_record_row_reconciles_its_server_revision_on_pull() {
+        let fake = Fake::new();
+        let device = wellness_device(&fake);
+        let item = device
+            .wellness()
+            .add_record_item("medication", "Vitamin D", None, None)
+            .unwrap();
+        device.sync().unwrap();
+        {
+            let store = device.store.lock().unwrap();
+            store
+                .conn
+                .execute(
+                    "UPDATE record_items SET server_revision = NULL WHERE id = ?1",
+                    [&item],
+                )
+                .unwrap();
+        }
+        device.sync().unwrap();
+        let base: Option<i64> = {
+            let store = device.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT server_revision FROM record_items WHERE id = ?1",
+                    [&item],
+                    |row| row.get(0),
+                )
+                .unwrap()
+        };
+        assert_eq!(base, Some(1));
+
+        device.wellness().share_record_item(&item, true).unwrap();
+        device.sync().unwrap();
+        assert!(fake.record.lock().unwrap()[&item].mira_shared);
+        let row = device
+            .wellness()
+            .record_items()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == item)
+            .unwrap();
+        assert!(row.mira_shared);
+        assert!(!row.pending_sync);
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
     fn your_days_carry_the_journal_on_the_members_own_day() {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
@@ -4578,6 +10008,70 @@ mod tests {
         let ahead = phone.wellness().your_days(&today, 7, 14 * 60).unwrap();
         assert!(ahead.iter().all(|d| d.day <= today));
         assert!(phone.wellness().your_days(&today, 7, 19 * 60).is_err());
+
+        // A captured day is immutable history: it remains November 10 after
+        // travel or a clock change. A legacy row without that capture is
+        // still shown, but its conversion belongs to the device calendar
+        // rules rather than a fixed current offset.
+        let page = &phone.wellness().journal_entries().unwrap()[0].id.clone();
+        {
+            let store = phone.store.lock().unwrap();
+            store
+                .conn
+                .execute(
+                    "UPDATE journal_entries SET created_at = '2026-11-11T02:30:00Z',
+                       local_day = '2026-11-10' WHERE id = ?1",
+                    [page],
+                )
+                .unwrap();
+        }
+        let days = phone.wellness().your_days("2026-11-11", 7, 0).unwrap();
+        assert!(
+            days.iter()
+                .any(|d| d.day == "2026-11-10" && d.entries.iter().any(|e| &e.id == page))
+        );
+        {
+            let store = phone.store.lock().unwrap();
+            store
+                .conn
+                .execute(
+                    "UPDATE journal_entries SET local_day = NULL WHERE id = ?1",
+                    [page],
+                )
+                .unwrap();
+        }
+        let days = phone.wellness().your_days("2026-11-11", 7, 0).unwrap();
+        assert!(days.iter().any(|d| d.entries.iter().any(|e| &e.id == page)));
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn the_sunday_letter_uses_the_journal_member_day_not_the_utc_prefix() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let page = phone
+            .wellness()
+            .add_journal_entry("A late-night page")
+            .unwrap();
+        phone.wellness().share_journal_entry(&page, true).unwrap();
+        {
+            let store = phone.store.lock().unwrap();
+            store
+                .conn
+                .execute(
+                    "UPDATE journal_entries SET created_at = '2026-11-10T02:30:00Z',
+                       local_day = '2026-11-09' WHERE id = ?1",
+                    [&page],
+                )
+                .unwrap();
+        }
+        let ask = phone
+            .wellness()
+            .letter_ask("2026-11-15", "en")
+            .unwrap()
+            .unwrap();
+        assert!(ask.contains("2026-11-09 — journal page"), "{ask}");
+        assert!(!ask.contains("2026-11-10 — journal page"), "{ask}");
     }
 
     #[cfg(feature = "journal")]
@@ -4758,6 +10252,63 @@ mod tests {
         let invest = Core::in_memory(Box::new(Shared(Fake::new())));
         assert!(matches!(
             invest.wellness().voice_caps(),
+            Err(CoreError::InvalidMessage)
+        ));
+    }
+
+    #[cfg(feature = "voice")]
+    #[test]
+    fn generated_speech_needs_and_consumes_a_server_voice_permit() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        *fake.voice.lock().unwrap() = (true, true);
+        let trusted = "99999999-8888-4777-8666-555555555555";
+        let permit = phone
+            .wellness()
+            .voice_permit(trusted, "parts", "en")
+            .unwrap();
+        assert_eq!(permit.permit_id, "11111111-2222-4333-8444-555555555555");
+        assert_eq!(permit.route, "parts");
+        assert_eq!(permit.voice, "june@1");
+        assert_eq!(permit.lang, "en");
+        assert_eq!(permit.expires_in_seconds, 60);
+        let calls = fake.functions.lock().unwrap();
+        let (_, body) = calls.iter().find(|(name, _)| name == "mira-chat").unwrap();
+        assert_eq!(body["kind"], "voice_permit");
+        assert_eq!(body["trustedTextId"], trusted);
+        assert_eq!(body["route"], "parts");
+        assert_eq!(body["lang"], "en");
+        assert!(body.get("text").is_none());
+        assert!(body.get("voice").is_none());
+        assert!(body.get("safety").is_none());
+        drop(calls);
+
+        assert_eq!(
+            phone
+                .wellness()
+                .synthesize_with_permit("**Rest** now", "en", &permit)
+                .unwrap(),
+            [4, 5, 6]
+        );
+        assert_eq!(fake.said.lock().unwrap()[0], "**Rest** now");
+        assert!(matches!(
+            phone
+                .wellness()
+                .synthesize_with_permit("Rest now", "fr", &permit),
+            Err(CoreError::InvalidMessage)
+        ));
+        let wrong = crate::voice::VoicePermit {
+            permit_id: "11111111-2222-4333-8444-555555555556".into(),
+            ..permit.clone()
+        };
+        assert!(matches!(
+            phone
+                .wellness()
+                .synthesize_with_permit("Rest now", "en", &wrong),
+            Err(CoreError::Rejected(code)) if code == "voice_permit_refused"
+        ));
+        assert!(matches!(
+            phone.wellness().voice_permit("not-a-uuid", "parts", "en"),
             Err(CoreError::InvalidMessage)
         ));
     }
@@ -5444,6 +10995,49 @@ mod tests {
         core.delete_account().unwrap();
         let erased = fake.trade_writes.lock().unwrap().last().unwrap().clone();
         assert_eq!(erased.0, "delete-account");
+        assert!(
+            erased.1["operationId"]
+                .as_str()
+                .is_some_and(|id| !id.is_empty())
+        );
+        assert_eq!(core.signed_in_email().unwrap(), None);
+    }
+
+    #[cfg(all(feature = "journal", feature = "trades"))]
+    #[test]
+    fn an_erasure_retry_uses_its_operation_receipt_when_the_session_is_gone() {
+        let (core, fake) = signed_in();
+        let operation = core.erasure_operation_id().unwrap();
+        let mut session = load_session(&core.db()).unwrap().unwrap();
+        session.expires_at = OffsetDateTime::now_utc().unix_timestamp() - 1;
+        save_session(&core.db(), Some(&session)).unwrap();
+        *fake.refresh_signed_out.lock().unwrap() = true;
+
+        core.delete_account().unwrap();
+
+        let calls = fake.trade_writes.lock().unwrap();
+        assert_eq!(calls.len(), 1);
+        assert_eq!(calls[0].1["operationId"], serde_json::json!(operation));
+        assert_eq!(fake.bot_tokens.lock().unwrap().as_slice(), [""]);
+        assert_eq!(core.signed_in_email().unwrap(), None);
+    }
+
+    #[cfg(all(feature = "journal", feature = "trades"))]
+    #[test]
+    fn an_incomplete_invest_erasure_wipes_the_device_without_claiming_success() {
+        let (core, fake) = signed_in();
+        fake.bot_answers.lock().unwrap().push((
+            502,
+            serde_json::json!({
+                "error": "delete_incomplete",
+                "accountDeleted": true,
+                "recovery": "server_cleanup_scheduled"
+            }),
+        ));
+        assert!(matches!(
+            core.delete_account(),
+            Err(CoreError::Rejected(why)) if why == "delete_incomplete"
+        ));
         assert_eq!(core.signed_in_email().unwrap(), None);
     }
 
@@ -5470,6 +11064,7 @@ mod tests {
             eval_state: (version > 0).then(|| "stress".into()),
             eval_detail: Some(serde_json::json!({ "precommitmentId": "p1", "drawdownPct": 21 })),
             last_evaluated_at: None,
+            sync_revision: Some(1),
         };
         *fake.charters.lock().unwrap() = ServerCharters {
             charters: vec![signed("c1", 1), signed("d", 0)],
@@ -5503,6 +11098,13 @@ mod tests {
         let sent = fake.trade_writes.lock().unwrap().last().unwrap().1.clone();
         assert_eq!(sent["action"], "answer-decision");
         assert_eq!(sent["note"], "Slower than I hoped.");
+        let answer_operation = sent["operationId"].as_str().unwrap().to_owned();
+        assert_ne!(answer_operation, "");
+        core.invest()
+            .answer_decision("dec", "partly", Some("  Slower than I hoped. "))
+            .unwrap();
+        let retry = fake.trade_writes.lock().unwrap().last().unwrap().1.clone();
+        assert_eq!(retry["operationId"], answer_operation);
 
         // A Charter is in force: signing the draft needs the reason.
         assert!(matches!(
@@ -5663,6 +11265,7 @@ mod tests {
                     "goals": [{ "id": "g1", "fundedRatio": 0.82, "requiredPct": 5.4, "basePct": 4.6, "status": "drifting" }],
                 })),
                 last_evaluated_at: None,
+                sync_revision: Some(1),
             }],
             decisions: vec![ServerDecision {
                 id: "r0".into(),
@@ -5716,6 +11319,15 @@ mod tests {
             sent["review"],
             serde_json::json!([{ "id": "f1", "result": "held" }])
         );
+        let review_operation = sent["operationId"].as_str().unwrap().to_owned();
+        assert_ne!(review_operation, "");
+        assert!(sent["baseRevision"].is_i64());
+        assert!(sent["body"].is_object());
+        core.invest()
+            .sign_charter_review(&d.id, "Sam", Some(reason), &[("f1".into(), "held".into())])
+            .unwrap();
+        let retry = fake.trade_writes.lock().unwrap().last().unwrap().1.clone();
+        assert_eq!(retry["operationId"], review_operation);
     }
 
     #[cfg(feature = "charter")]
@@ -5745,6 +11357,7 @@ mod tests {
             .edit_charter_draft("set", "position.takeHomeMonthly", "5 000", now)
             .unwrap();
         assert!(v.unsent);
+        assert!(!v.conflicted);
         assert!(v.body.contains("\"takeHomeMonthly\":5000"));
         // A sync sends it first.
         core.sync().unwrap();
@@ -5766,12 +11379,16 @@ mod tests {
         *fake.charter_writes_fail.lock().unwrap() = false;
         let mid = core.invest().charter_draft(now).unwrap().unwrap();
         assert!(mid.unsent);
+        assert!(!mid.conflicted);
         assert!(mid.body.contains("\"dependants\":2"));
         core.invest().save_charter_draft().unwrap();
         assert_eq!(
             fake.charters.lock().unwrap().charters[0].body["position"]["dependants"],
             2.0
         );
+        let saved = core.invest().charter_draft(now).unwrap().unwrap();
+        assert!(!saved.unsent);
+        assert!(saved.body.contains("\"dependants\":2"));
 
         // Tally's interview carries the article; the server writes the
         // clauses she proposes.
@@ -5791,6 +11408,450 @@ mod tests {
         core.invest().discard_charter_draft().unwrap();
         assert!(core.invest().charter_draft(now).unwrap().is_none());
         assert_eq!(fake.charters.lock().unwrap().charters.len(), 0);
+    }
+
+    #[cfg(feature = "charter")]
+    #[test]
+    fn a_lost_charter_creation_response_replays_the_exact_operation() {
+        let fake = Fake::new();
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        let now = "2026-11-22T12:00:00-05:00";
+        *fake.lose_next_charter_response.lock().unwrap() = true;
+        assert!(matches!(
+            core.invest().start_charter_draft(now),
+            Err(CoreError::Offline)
+        ));
+        assert_eq!(fake.charters.lock().unwrap().charters.len(), 1);
+        assert_eq!(fake.charter_operations.lock().unwrap().len(), 1);
+
+        core.invest().start_charter_draft(now).unwrap();
+        assert_eq!(fake.charters.lock().unwrap().charters.len(), 1);
+        assert_eq!(fake.charter_operations.lock().unwrap().len(), 1);
+    }
+
+    #[cfg(feature = "charter")]
+    #[test]
+    fn a_lost_charter_draft_response_replays_the_exact_operation() {
+        let fake = Fake::new();
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        let now = "2026-11-22T12:00:00-05:00";
+        core.invest().start_charter_draft(now).unwrap();
+        core.invest()
+            .edit_charter_draft("set", "position.takeHomeMonthly", "5 000", now)
+            .unwrap();
+
+        // The server admits the write but the answer never reaches the
+        // device. Retrying must use the receipt, not write the draft twice.
+        *fake.lose_next_charter_response.lock().unwrap() = true;
+        assert!(matches!(
+            core.invest().save_charter_draft(),
+            Err(CoreError::Offline)
+        ));
+        let first_revision = fake.charters.lock().unwrap().charters[0].sync_revision;
+        assert_eq!(fake.charter_operations.lock().unwrap().len(), 2);
+        core.invest().save_charter_draft().unwrap();
+        assert_eq!(fake.charter_operations.lock().unwrap().len(), 2);
+        assert_eq!(
+            fake.charters.lock().unwrap().charters[0].sync_revision,
+            first_revision
+        );
+        assert_eq!(
+            fake.charters.lock().unwrap().charters[0].body["position"]["takeHomeMonthly"],
+            5000.0
+        );
+        assert!(!core.invest().charter_draft(now).unwrap().unwrap().unsent);
+    }
+
+    #[cfg(feature = "charter")]
+    #[test]
+    fn a_stale_charter_save_response_never_rolls_back_a_newer_server_row() {
+        let fake = Fake::new();
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        let now = "2026-11-22T12:00:00-05:00";
+        core.invest().start_charter_draft(now).unwrap();
+        core.invest()
+            .edit_charter_draft("set", "position.takeHomeMonthly", "5 000", now)
+            .unwrap();
+
+        // The first write is admitted, then its response is lost. Before the
+        // exact retry finishes, another write wins and a sync has already put
+        // that newer server truth on this device.
+        *fake.lose_next_charter_response.lock().unwrap() = true;
+        assert!(matches!(
+            core.invest().save_charter_draft(),
+            Err(CoreError::Offline)
+        ));
+        let admitted_revision = fake.charters.lock().unwrap().charters[0]
+            .sync_revision
+            .unwrap();
+        let newer_revision = admitted_revision + 1;
+        let newer_body = {
+            let mut revision_counter = fake.charter_revision.lock().unwrap();
+            *revision_counter = newer_revision;
+            let mut charters = fake.charters.lock().unwrap();
+            charters.charters[0].body["position"]["takeHomeMonthly"] = serde_json::json!(7000.0);
+            charters.charters[0].sync_revision = Some(newer_revision);
+            charters.charters[0].body.clone()
+        };
+        {
+            let db = core.store.lock().unwrap();
+            db.conn
+                .execute(
+                    "UPDATE charters SET body = ?1, sync_revision = ?2",
+                    rusqlite::params![newer_body.to_string(), newer_revision],
+                )
+                .unwrap();
+        }
+
+        // The exact receipt is for the older admitted revision. It is proof
+        // the operation happened, not authority to move the device's newer
+        // server truth backwards or discard the conflicted local copy.
+        assert!(matches!(
+            core.invest().save_charter_draft(),
+            Err(CoreError::Rejected(c)) if c == "sync_conflict"
+        ));
+        let draft = core.invest().charter_draft(now).unwrap().unwrap();
+        assert!(draft.unsent);
+        assert!(draft.conflicted);
+        assert!(draft.body.contains("\"takeHomeMonthly\":5000"));
+        let (row_body, row_revision): (String, i64) = core
+            .store
+            .lock()
+            .unwrap()
+            .conn
+            .query_row("SELECT body, sync_revision FROM charters", [], |r| {
+                Ok((r.get(0)?, r.get(1)?))
+            })
+            .unwrap();
+        let row_body: serde_json::Value = serde_json::from_str(&row_body).unwrap();
+        assert_eq!(row_body["position"]["takeHomeMonthly"], 7000.0);
+        assert_eq!(row_revision, newer_revision);
+    }
+
+    #[cfg(feature = "charter")]
+    #[test]
+    fn a_newer_server_charter_draft_is_not_overwritten() {
+        let fake = Fake::new();
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        let now = "2026-11-22T12:00:00-05:00";
+        core.invest().start_charter_draft(now).unwrap();
+        core.invest()
+            .edit_charter_draft("set", "position.takeHomeMonthly", "5 000", now)
+            .unwrap();
+
+        // Another device saves first. This device's body was made from the
+        // older revision, so admission refuses it rather than replacing the
+        // newer facts.
+        {
+            let mut charters = fake.charters.lock().unwrap();
+            charters.charters[0].body["position"]["takeHomeMonthly"] = serde_json::json!(7000.0);
+            charters.charters[0].sync_revision = Some(99);
+            *fake.charter_revision.lock().unwrap() = 99;
+        }
+        assert!(matches!(
+            core.invest().save_charter_draft(),
+            Err(CoreError::Rejected(c)) if c == "sync_conflict"
+        ));
+        assert_eq!(
+            fake.charters.lock().unwrap().charters[0].body["position"]["takeHomeMonthly"],
+            7000.0
+        );
+        // The local edit is still held explicitly as unsent conflicted work;
+        // it is neither dropped nor silently given overwrite authority.
+        let draft = core.invest().charter_draft(now).unwrap().unwrap();
+        assert!(draft.unsent);
+        assert!(draft.body.contains("\"takeHomeMonthly\":5000"));
+    }
+
+    #[cfg(feature = "charter")]
+    #[test]
+    fn a_synced_newer_server_charter_draft_does_not_become_overwrite_authority() {
+        let fake = Fake::new();
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        let now = "2026-11-22T12:00:00-05:00";
+        core.invest().start_charter_draft(now).unwrap();
+        core.invest()
+            .edit_charter_draft("set", "position.takeHomeMonthly", "5 000", now)
+            .unwrap();
+        {
+            let mut charters = fake.charters.lock().unwrap();
+            charters.charters[0].body["position"]["takeHomeMonthly"] = serde_json::json!(7000.0);
+            charters.charters[0].sync_revision = Some(99);
+            *fake.charter_revision.lock().unwrap() = 99;
+        }
+
+        // Sync reads the newer server row underneath the local edit. The edit
+        // must keep the old base it was made from; otherwise the next save
+        // would silently overwrite the newer server facts.
+        core.sync().unwrap();
+        assert!(matches!(
+            core.invest().save_charter_draft(),
+            Err(CoreError::Rejected(c)) if c == "sync_conflict"
+        ));
+        assert_eq!(
+            fake.charters.lock().unwrap().charters[0].body["position"]["takeHomeMonthly"],
+            7000.0
+        );
+        assert!(core.invest().charter_draft(now).unwrap().unwrap().unsent);
+    }
+
+    #[cfg(feature = "charter")]
+    #[test]
+    fn a_charter_draft_gone_elsewhere_keeps_unsent_work_until_it_is_discarded() {
+        let fake = Fake::new();
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        let now = "2026-11-22T12:00:00-05:00";
+        core.invest().start_charter_draft(now).unwrap();
+        core.invest()
+            .edit_charter_draft("set", "position.takeHomeMonthly", "5 000", now)
+            .unwrap();
+
+        // Another device can sign or discard the same server draft before
+        // this offline edit is admitted. The edit is conflicted work, not
+        // noise to erase merely because its destination is gone.
+        fake.charters.lock().unwrap().charters.clear();
+        core.sync().unwrap();
+        let draft = core.invest().charter_draft(now).unwrap().unwrap();
+        assert!(draft.unsent);
+        assert!(draft.conflicted);
+        assert!(draft.body.contains("\"takeHomeMonthly\":5000"));
+        assert!(matches!(
+            core.invest().save_charter_draft(),
+            Err(CoreError::Rejected(c)) if c == "sync_conflict"
+        ));
+
+        // Discarding is the safe explicit resolution once the server draft is
+        // already gone: it drops only this device's unsent copy.
+        core.invest().discard_charter_draft().unwrap();
+        assert!(core.invest().charter_draft(now).unwrap().is_none());
+    }
+
+    #[cfg(feature = "charter")]
+    #[test]
+    fn a_charter_draft_signed_elsewhere_keeps_the_server_version_and_unsent_copy_separate() {
+        let fake = Fake::new();
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        let now = "2026-11-22T12:00:00-05:00";
+        core.invest().start_charter_draft(now).unwrap();
+        core.invest()
+            .edit_charter_draft("set", "position.takeHomeMonthly", "5 000", now)
+            .unwrap();
+        let base = fake.charters.lock().unwrap().charters[0].sync_revision;
+
+        // Signing elsewhere moves the same server row forward. The device's
+        // Charter copy must remain that signed server truth while the older
+        // offline edit stays a separate unsent working copy.
+        {
+            let mut charters = fake.charters.lock().unwrap();
+            charters.charters[0].status = "signed".into();
+            charters.charters[0].version = 1;
+        }
+        core.sync().unwrap();
+        let status: String = core
+            .store
+            .lock()
+            .unwrap()
+            .conn
+            .query_row("SELECT status FROM charters", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(status, "signed");
+        let draft = core.invest().charter_draft(now).unwrap().unwrap();
+        assert!(draft.unsent);
+        assert!(draft.conflicted);
+        assert!(draft.body.contains("\"takeHomeMonthly\":5000"));
+
+        // Refining the conflicted copy must not lose the base it was made
+        // from merely because the server row is no longer a draft.
+        core.invest()
+            .edit_charter_draft("set", "position.dependants", "2", now)
+            .unwrap();
+        let sidecar: String = core
+            .store
+            .lock()
+            .unwrap()
+            .conn
+            .query_row(
+                "SELECT value FROM meta WHERE key = 'charter.unsent_draft'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        let sidecar: serde_json::Value = serde_json::from_str(&sidecar).unwrap();
+        assert_eq!(sidecar["base_revision"].as_i64(), base);
+        assert!(
+            sidecar["body"]["position"]["takeHomeMonthly"]
+                .as_f64()
+                .is_some()
+        );
+
+        core.invest().discard_charter_draft().unwrap();
+        assert!(core.invest().charter_draft(now).unwrap().is_none());
+        let status: String = core
+            .store
+            .lock()
+            .unwrap()
+            .conn
+            .query_row("SELECT status FROM charters", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(status, "signed");
+    }
+
+    #[cfg(feature = "charter")]
+    #[test]
+    fn accepting_the_server_charter_draft_discards_only_the_conflicted_local_copy() {
+        let fake = Fake::new();
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        let now = "2026-11-22T12:00:00-05:00";
+        core.invest().start_charter_draft(now).unwrap();
+        core.invest()
+            .edit_charter_draft("set", "position.takeHomeMonthly", "5 000", now)
+            .unwrap();
+        {
+            let mut charters = fake.charters.lock().unwrap();
+            charters.charters[0].body["position"]["takeHomeMonthly"] = serde_json::json!(7000.0);
+            charters.charters[0].sync_revision = Some(99);
+            *fake.charter_revision.lock().unwrap() = 99;
+        }
+        core.sync().unwrap();
+        assert!(
+            core.invest()
+                .charter_draft(now)
+                .unwrap()
+                .unwrap()
+                .conflicted
+        );
+        assert!(matches!(
+            core.invest().save_charter_draft(),
+            Err(CoreError::Rejected(c)) if c == "sync_conflict"
+        ));
+
+        // Further work on the conflicted copy never rewrites the newer
+        // server draft held in the row underneath it.
+        core.invest()
+            .edit_charter_draft("set", "position.dependants", "2", now)
+            .unwrap();
+        let row_body: String = core
+            .store
+            .lock()
+            .unwrap()
+            .conn
+            .query_row("SELECT body FROM charters", [], |r| r.get(0))
+            .unwrap();
+        let row_body: serde_json::Value = serde_json::from_str(&row_body).unwrap();
+        assert_eq!(row_body["position"]["takeHomeMonthly"], 7000.0);
+        assert_ne!(row_body["position"]["dependants"], 2.0);
+
+        core.invest().accept_server_charter_draft().unwrap();
+        let draft = core.invest().charter_draft(now).unwrap().unwrap();
+        assert!(!draft.unsent);
+        assert!(!draft.conflicted);
+        assert!(draft.body.contains("\"takeHomeMonthly\":7000"));
+        assert!(!draft.body.contains("\"takeHomeMonthly\":5000"));
+
+        // The accepted server row is writable again from its current base.
+        core.invest()
+            .edit_charter_draft("set", "position.dependants", "2", now)
+            .unwrap();
+        core.invest().save_charter_draft().unwrap();
+        assert_eq!(
+            fake.charters.lock().unwrap().charters[0].body["position"]["dependants"],
+            2.0
+        );
+    }
+
+    #[cfg(feature = "charter")]
+    #[test]
+    fn a_pre_sidecar_unsent_charter_edit_survives_the_upgrade_sync() {
+        let fake = Fake::new();
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        let now = "2026-11-22T12:00:00-05:00";
+        core.invest().start_charter_draft(now).unwrap();
+        core.invest()
+            .edit_charter_draft("set", "position.takeHomeMonthly", "5 000", now)
+            .unwrap();
+
+        // Before the sidecar representation, that edit lived in the draft row
+        // itself. Simulate the upgraded cache exactly: dirty state remains,
+        // the row carries the edit, and no sidecar exists yet.
+        {
+            let db = core.store.lock().unwrap();
+            db.conn
+                .execute(
+                    "UPDATE charters SET body = json_set(body, '$.position.takeHomeMonthly', 5000.0)",
+                    [],
+                )
+                .unwrap();
+            db.conn
+                .execute("DELETE FROM meta WHERE key = 'charter.unsent_draft'", [])
+                .unwrap();
+        }
+        *fake.charter_writes_fail.lock().unwrap() = true;
+        core.sync().unwrap();
+        let draft = core.invest().charter_draft(now).unwrap().unwrap();
+        assert!(draft.unsent);
+        assert!(draft.body.contains("\"takeHomeMonthly\":5000"));
+
+        *fake.charter_writes_fail.lock().unwrap() = false;
+        core.invest().save_charter_draft().unwrap();
+        assert_eq!(
+            fake.charters.lock().unwrap().charters[0].body["position"]["takeHomeMonthly"],
+            5000.0
+        );
+    }
+
+    #[cfg(feature = "charter")]
+    #[test]
+    fn a_pre_revision_cached_charter_draft_cannot_write_blindly() {
+        let fake = Fake::new();
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        let now = "2026-11-22T12:00:00-05:00";
+        core.invest().start_charter_draft(now).unwrap();
+        core.invest()
+            .edit_charter_draft("set", "position.takeHomeMonthly", "5 000", now)
+            .unwrap();
+        core.store
+            .lock()
+            .unwrap()
+            .conn
+            .execute(
+                "UPDATE charters SET body = json_set(body, '$.position.takeHomeMonthly', 5000.0), sync_revision = NULL",
+                [],
+            )
+            .unwrap();
+        core.store
+            .lock()
+            .unwrap()
+            .conn
+            .execute("DELETE FROM meta WHERE key = 'charter.unsent_draft'", [])
+            .unwrap();
+        assert!(matches!(
+            core.invest().save_charter_draft(),
+            Err(CoreError::Rejected(c)) if c == "sync_conflict"
+        ));
+        assert_ne!(
+            fake.charters.lock().unwrap().charters[0].body["position"]["takeHomeMonthly"],
+            5000.0
+        );
     }
 
     #[cfg(feature = "trades")]
@@ -6333,6 +12394,8 @@ mod tests {
             "invalid_date",
         );
         let g = core.invest().save_goal(&goal).unwrap();
+        let (_, sent_goal) = fake.own_writes.lock().unwrap().last().cloned().unwrap();
+        assert_eq!(sent_goal["target"], serde_json::json!(50000));
         let v = core.invest().checkups("en", now).unwrap();
         let made = v.goals.iter().find(|x| x.id == g).unwrap();
         assert_eq!(
@@ -6738,8 +12801,8 @@ mod tests {
         let (_, sent) = fake.own_writes.lock().unwrap().last().cloned().unwrap();
         assert_eq!(sent["rules"][0]["type"], "signal");
         assert_eq!(sent["rules"][0]["severity"], "alert");
-        assert_eq!(sent["rules"][0]["value"], -5);
-        assert_eq!(sent["rules"][1]["value2"], 200.5);
+        assert_eq!(sent["rules"][0]["value"], serde_json::json!(-5));
+        assert_eq!(sent["rules"][1]["value2"], "200.5");
         assert!(sent["rules"][0].get("value2").is_none());
         assert_eq!(
             sent["scope"],
@@ -7033,6 +13096,382 @@ mod tests {
                 .unwrap()
                 .values()
                 .all(|e| e.shared_at.is_none())
+        );
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_lost_journey_consent_response_does_not_reverse_a_later_choice() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        phone.set_journey_privacy("mood_chart", false).unwrap();
+        *fake.journey_drop_response.lock().unwrap() = true;
+        assert!(matches!(phone.sync(), Err(CoreError::Offline)));
+        assert!(
+            !fake
+                .journey_privacy
+                .lock()
+                .unwrap()
+                .as_ref()
+                .unwrap()
+                .mood_chart
+        );
+        *fake.journey_drop_response.lock().unwrap() = false;
+
+        laptop.sync().unwrap();
+        laptop.set_journey_privacy("mood_chart", true).unwrap();
+        laptop.sync().unwrap();
+        assert!(
+            fake.journey_privacy
+                .lock()
+                .unwrap()
+                .as_ref()
+                .unwrap()
+                .mood_chart
+        );
+
+        phone.sync().unwrap();
+        assert!(
+            fake.journey_privacy
+                .lock()
+                .unwrap()
+                .as_ref()
+                .unwrap()
+                .mood_chart,
+            "the retried original withdrawal must not reverse the later consent choice"
+        );
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_stale_journey_switch_is_refused_and_another_part_still_syncs() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+
+        // Establish a server-ordered true base both devices have seen.
+        phone.set_journey_privacy("mood_chart", false).unwrap();
+        phone.sync().unwrap();
+        phone.set_journey_privacy("mood_chart", true).unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        assert_eq!(
+            fake.journey_revisions.lock().unwrap().get("mood_chart"),
+            Some(&2)
+        );
+
+        // From that base, phone closes and reopens before laptop's stale close
+        // reaches the server. The final admitted state is open.
+        phone.set_journey_privacy("mood_chart", false).unwrap();
+        phone.sync().unwrap();
+        phone.set_journey_privacy("mood_chart", true).unwrap();
+        phone.sync().unwrap();
+        assert_eq!(
+            fake.journey_revisions.lock().unwrap().get("mood_chart"),
+            Some(&4)
+        );
+
+        laptop.set_journey_privacy("mood_chart", false).unwrap();
+        laptop.set_journey_privacy("journal", false).unwrap();
+        laptop.sync().unwrap();
+
+        let privacy = fake.journey_privacy.lock().unwrap().clone().unwrap();
+        assert!(
+            privacy.mood_chart,
+            "the stale close must not overwrite the reopened switch"
+        );
+        assert!(
+            !privacy.journal,
+            "the independent journal close still syncs"
+        );
+        assert!(!laptop.journey_privacy().unwrap().mood_chart);
+        assert!(!laptop.journey_privacy().unwrap().journal);
+        assert_eq!(
+            fake.journey_revisions.lock().unwrap().get("mood_chart"),
+            Some(&4),
+            "a refused write must not advance the authoritative revision"
+        );
+        assert_eq!(
+            fake.journey_revisions.lock().unwrap().get("journal"),
+            Some(&1)
+        );
+
+        let (synced, error, base): (i64, Option<String>, Option<i64>) = laptop
+            .db()
+            .conn
+            .query_row(
+                "SELECT synced, error, server_revision FROM journey_privacy WHERE part = 'mood_chart'",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+            )
+            .unwrap();
+        assert_eq!(synced, 0);
+        assert_eq!(error.as_deref(), Some("sync_conflict"));
+        assert_eq!(base, Some(2), "the held close is not silently rebased");
+    }
+
+    #[cfg(feature = "journal")]
+    fn conflicted_journey_switch(fake: &std::sync::Arc<Fake>) -> (Core, Core) {
+        let phone = wellness_device(fake);
+        let laptop = wellness_device(fake);
+        phone.set_journey_privacy("mood_chart", false).unwrap();
+        phone.sync().unwrap();
+        phone.set_journey_privacy("mood_chart", true).unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        phone.set_journey_privacy("mood_chart", false).unwrap();
+        phone.sync().unwrap();
+        phone.set_journey_privacy("mood_chart", true).unwrap();
+        phone.sync().unwrap();
+        laptop.set_journey_privacy("mood_chart", false).unwrap();
+        laptop.sync().unwrap();
+        (phone, laptop)
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_conflicted_journey_switch_exposes_its_transport_state() {
+        let fake = Fake::new();
+        let (_phone, laptop) = conflicted_journey_switch(&fake);
+        assert_eq!(
+            laptop.wellness().journey_sync_error("mood_chart").unwrap(),
+            Some("sync_conflict".to_owned())
+        );
+        assert_eq!(
+            laptop.wellness().journey_sync_error("journal").unwrap(),
+            None
+        );
+        assert!(laptop.wellness().journey_sync_error("everything").is_err());
+
+        laptop
+            .wellness()
+            .journey_use_server_part("mood_chart")
+            .unwrap();
+        assert_eq!(
+            laptop.wellness().journey_sync_error("mood_chart").unwrap(),
+            None
+        );
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_conflicted_journey_switch_keeps_the_authoritative_choice_for_resolution() {
+        let fake = Fake::new();
+        let (_phone, laptop) = conflicted_journey_switch(&fake);
+        let (local_allowed, error, copy_read, copy_allowed, copy_revision): (
+            i64,
+            Option<String>,
+            i64,
+            Option<i64>,
+            Option<i64>,
+        ) = laptop
+            .db()
+            .conn
+            .query_row(
+                "SELECT allowed, error, server_copy_read, server_copy_allowed, server_copy_revision
+                 FROM journey_privacy WHERE part = 'mood_chart'",
+                [],
+                |row| {
+                    Ok((
+                        row.get(0)?,
+                        row.get(1)?,
+                        row.get(2)?,
+                        row.get(3)?,
+                        row.get(4)?,
+                    ))
+                },
+            )
+            .unwrap();
+        assert_eq!(local_allowed, 0);
+        assert_eq!(error.as_deref(), Some("sync_conflict"));
+        assert_eq!(copy_read, 1);
+        assert_eq!(copy_allowed, Some(1));
+        assert_eq!(copy_revision, Some(4));
+
+        laptop
+            .wellness()
+            .journey_use_server_part("mood_chart")
+            .unwrap();
+        let state: (i64, i64, i64, Option<String>, Option<i64>, i64, Option<i64>) = laptop
+            .db()
+            .conn
+            .query_row(
+                "SELECT allowed, synced, revision, error, server_revision,
+                        server_copy_read, server_copy_revision
+                 FROM journey_privacy WHERE part = 'mood_chart'",
+                [],
+                |row| {
+                    Ok((
+                        row.get(0)?,
+                        row.get(1)?,
+                        row.get(2)?,
+                        row.get(3)?,
+                        row.get(4)?,
+                        row.get(5)?,
+                        row.get(6)?,
+                    ))
+                },
+            )
+            .unwrap();
+        assert_eq!(state, (1, 1, 0, None, Some(4), 0, None));
+        assert!(laptop.journey_privacy().unwrap().mood_chart);
+        assert_eq!(
+            fake.journey_revisions.lock().unwrap().get("mood_chart"),
+            Some(&4)
+        );
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_conflicted_journey_switch_can_be_kept_as_a_deliberate_new_operation() {
+        let fake = Fake::new();
+        let (_phone, laptop) = conflicted_journey_switch(&fake);
+        let old_operation: String = laptop
+            .db()
+            .conn
+            .query_row(
+                "SELECT sync_op_id FROM journey_privacy WHERE part = 'mood_chart'",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        laptop
+            .wellness()
+            .journey_keep_local_part("mood_chart")
+            .unwrap();
+        let state: (i64, i64, Option<String>, Option<i64>, String, i64) = laptop
+            .db()
+            .conn
+            .query_row(
+                "SELECT allowed, revision, error, server_revision, sync_op_id, server_copy_read
+                 FROM journey_privacy WHERE part = 'mood_chart'",
+                [],
+                |row| {
+                    Ok((
+                        row.get(0)?,
+                        row.get(1)?,
+                        row.get(2)?,
+                        row.get(3)?,
+                        row.get(4)?,
+                        row.get(5)?,
+                    ))
+                },
+            )
+            .unwrap();
+        assert_eq!(state.0, 0);
+        assert_eq!(state.1, 2);
+        assert_eq!(state.2, None);
+        assert_eq!(state.3, Some(4));
+        assert_ne!(state.4, old_operation);
+        assert_eq!(state.5, 0);
+
+        laptop.sync().unwrap();
+        assert!(
+            !fake
+                .journey_privacy
+                .lock()
+                .unwrap()
+                .clone()
+                .unwrap()
+                .mood_chart
+        );
+        assert_eq!(
+            fake.journey_revisions.lock().unwrap().get("mood_chart"),
+            Some(&5)
+        );
+        let state: (i64, Option<String>, Option<i64>) = laptop
+            .db()
+            .conn
+            .query_row(
+                "SELECT synced, error, server_revision FROM journey_privacy WHERE part = 'mood_chart'",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+            )
+            .unwrap();
+        assert_eq!(state, (1, None, Some(5)));
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_further_conflicted_journey_choice_stays_marked_until_explicit_resolution() {
+        let fake = Fake::new();
+        let (_phone, laptop) = conflicted_journey_switch(&fake);
+        let old_operation: String = laptop
+            .db()
+            .conn
+            .query_row(
+                "SELECT sync_op_id FROM journey_privacy WHERE part = 'mood_chart'",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        laptop.set_journey_privacy("mood_chart", true).unwrap();
+        let (error, operation): (Option<String>, String) = laptop
+            .db()
+            .conn
+            .query_row(
+                "SELECT error, sync_op_id FROM journey_privacy WHERE part = 'mood_chart'",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .unwrap();
+        assert_eq!(error.as_deref(), Some("sync_conflict"));
+        assert_eq!(operation, old_operation);
+        laptop
+            .wellness()
+            .journey_keep_local_part("mood_chart")
+            .unwrap();
+        laptop.sync().unwrap();
+        assert!(
+            fake.journey_privacy
+                .lock()
+                .unwrap()
+                .clone()
+                .unwrap()
+                .mood_chart
+        );
+        assert_eq!(
+            fake.journey_revisions.lock().unwrap().get("mood_chart"),
+            Some(&5)
+        );
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn accepting_an_open_journey_server_choice_reapplies_the_privacy_consequences() {
+        let fake = Fake::new();
+        let (_phone, laptop) = conflicted_journey_switch(&fake);
+        laptop
+            .wellness()
+            .save_checkin("2026-12-22", Some(3), None, None, None, true)
+            .unwrap();
+        laptop.sync().unwrap();
+        let before: i64 = laptop
+            .db()
+            .conn
+            .query_row(
+                "SELECT revision FROM checkins WHERE day = '2026-12-22'",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        laptop
+            .wellness()
+            .journey_use_server_part("mood_chart")
+            .unwrap();
+        let after: i64 = laptop
+            .db()
+            .conn
+            .query_row(
+                "SELECT revision FROM checkins WHERE day = '2026-12-22'",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert!(
+            after > before,
+            "opening the mood chart must requeue its check-in state"
         );
     }
 

@@ -4,9 +4,9 @@
 // - The core seals and opens; the app only keeps the files it is handed,
 //   by the names the core gives: a `shelf@2` chunk the library stores once
 //   (`<id>.chunk`), or an older item's one file (`<item>.shelf`). On a
-//   device they are files in the app's own folder; in a browser, files in
-//   the site's private file system (OPFS). None holds a key or a readable
-//   byte.
+//   device they are owner-only files in the app's own folder on desktop
+//   filesystems; in a browser, files in the site's private file system
+//   (OPFS). None holds a key or a readable byte.
 // - A video, a song or a PDF is opened from a decrypted copy the player
 //   can read: in a browser a Blob the page holds (the browser keeps large
 //   ones on disk) behind a `blob:` address, revoked on close; on a device
@@ -57,6 +57,12 @@ abstract interface class PlainOut {
   Future<bool> saveCopy(Stream<Uint8List> chunks, String mime, String name);
 }
 
+/// Sealed file deletion was attempted and retried, but at least one file
+/// still could not be removed. Library's orphan-file maintenance retries it.
+class ShelfFileDeleteFailure implements Exception {
+  const ShelfFileDeleteFailure();
+}
+
 /// This platform's sealed files.
 ShelfFiles shelfFiles() => platform.shelfFiles();
 
@@ -72,6 +78,12 @@ Future<bool?> storageKept() => platform.storageKept();
 class MemoryFiles implements ShelfFiles {
   final files = <String, Uint8List>{};
 
+  /// The test's one transient storage failure.
+  bool failNextDelete = false;
+
+  /// Files the test keeps failing to delete.
+  final blockedDeletes = <String>{};
+
   @override
   Future<void> put(String name, Uint8List bytes) async => files[name] = bytes;
 
@@ -85,7 +97,14 @@ class MemoryFiles implements ShelfFiles {
   }
 
   @override
-  Future<void> delete(String name) async => files.remove(name);
+  Future<void> delete(String name) async {
+    if (failNextDelete) {
+      failNextDelete = false;
+      throw StateError('delete failed');
+    }
+    if (blockedDeletes.contains(name)) throw StateError('delete blocked');
+    files.remove(name);
+  }
 
   @override
   Future<List<String>> names() async => files.keys.toList();

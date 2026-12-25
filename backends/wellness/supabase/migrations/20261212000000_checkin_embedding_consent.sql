@@ -6,7 +6,6 @@
 -- Mira. The transaction's consent test is the authority; make it the same
 -- rule as every reader.
 
-begin;
 
 create or replace function public.replace_embeddings(
   uid uuid,
@@ -56,5 +55,3 @@ $$;
 
 revoke all on function public.replace_embeddings(uuid, text, uuid, jsonb) from public, anon, authenticated;
 grant execute on function public.replace_embeddings(uuid, text, uuid, jsonb) to service_role;
-
-commit;

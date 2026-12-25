@@ -27,6 +27,28 @@ The core decides, and every app asks it (`voice_listen_route`;
 | `platform` | The platform's own recognizer, which may send audio to Google or Apple: only when the member has said yes to "Let Mira use services outside Canada" (`cloud_ai_consent`). |
 | none | No mic is shown anywhere. |
 
+A `server` transcription body has a hard 25 MiB transport ceiling,
+checked from `content-length` when present and again while streaming so
+a missing or false length cannot bypass it. Larger input is refused with
+413 `audio_too_large` before any upstream call. That ceiling is an
+edge-function memory/cost boundary, not the product's recording-length
+policy; a dictated phrase is far shorter. A generated-speech JSON envelope
+is likewise capped at 16 KiB (enough for the 2,000-character text cap in
+UTF-8 plus its small routing fields) and answered 413 `request_too_large`;
+larger padding cannot consume edge memory before authorization. A
+transcription upstream's JSON is capped at 1 MiB and must parse: oversize or
+malformed JSON is a 502 upstream failure, never an unhandled edge exception.
+
+Every `portal-voice` provider base URL — transcription, legacy speech and
+the exact-speech engine — must parse exactly, use HTTPS outside loopback,
+and carry no credentials, query string or fragment. Plaintext HTTP is
+accepted only on loopback for local development and disposable validation.
+An invalid base URL is treated as unconfigured, is not advertised by
+`action=status`, and is never contacted. Status likewise does not
+advertise transcription or legacy speech without its configured key. Permit
+issuance uses the same validated provider configuration as consumption, so
+an unusable provider produces no permit.
+
 Speaking follows [ADR-0004](../adr/0004-voice-sources.md) (proposed).
 Wellness reports facts for the call's language (`SpeakFacts`, built in
 `Speech`: the recorded pack's voice when the pack has the language, the
@@ -62,12 +84,57 @@ gone from the core and both bindings: nothing asked it.
 |---|---|---|
 | `recorded` | The pack is in the call's voice (`voices_match`) and its recipe is approved; per line, only lines whose key is in the pack. Safety replies: whenever there is such a pack. | Exact |
 | `local` | June on the device (`core/dutiva-speech`, behind `local-voice`): chosen only when the voice `june-pocket@1` is installed and the device check (`voice_local_ok`) passes. No server fallback in that call — two engines are two voices. Safety replies: never. | Exact |
-| `server` | `portal-voice` speaks the language now; its voice is the call's. Never for a safety reply. | Exact |
+| `server` | `portal-voice` has a configured exact-speech voice for the language now (`voices` in its status; independent of the legacy plain-audio `tts` capability), and its voice is the call's. Never for a safety reply. | Exact |
 | `platform` | No June: the device has a voice that needs no network. Safety replies: whenever it has one. | Estimated |
 | `captions` | Always, last. | Silent |
 
 Nothing is recorded or kept. The member starts every listening; the
 microphone is asked for the first time they tap a mic, never at launch.
+
+### Generated-speech authorization
+
+`portal-voice`'s speak routes fail closed without a server-issued,
+one-use permit. `mira-chat` first records the exact final non-safety
+text as a service-only trusted digest (`portal_voice_trusted_texts`).
+Safety, crisis and guard-intervened model text never enter that trust
+store; the explicitly fixed server answers used for a legal limit or a
+shape-reshaped light turn may, because they are server-authored text
+rather than safety fallbacks.
+a persisted chat reply's trusted identity is its message id, while an
+unpersisted greeting, letter or check-in reflection returns a separate
+short-lived `speechTextId`. The member client never supplies text, a
+safety classification or a voice to the permit issuer. It names only
+that trusted identity and route; `mira-chat` chooses the configured
+voice and computes the provider-configuration revision.
+
+The permit (`portal_voice_permits`) binds the member, exact SHA-256
+text digest, language, route (`parts` or legacy audio), voice, provider
+configuration revision, consent generation, expiry and one-use state.
+The tables and RPCs are service-role-only. `portal-voice` recomputes
+the digests from the exact bytes and configuration it would dispatch,
+consumes the permit atomically once, and rechecks expiry, entitlement,
+consent generation and the same exact binding before every sentence of
+multipart speech. A replay, altered text, wrong voice/language/route,
+changed provider configuration, withdrawal or expired permit is
+refused. The digest artifacts never carry text or audio; housekeeping
+and erasure remove their metadata.
+
+This is an authorization boundary, not activation of a June voice
+server. The native core exposes the two halves separately:
+`voice_permit` asks `mira-chat` for the permit bound to a trusted text
+identity, then `synthesize_with_permit` sends the exact generated bytes
+(markdown included), the permit id and the server-chosen voice to
+`portal-voice`. The client never transforms those bytes first:
+`portal-voice` checks the raw digest, then applies the shared
+spoken-form and sentence pipeline before synthesis. The compatibility
+`synthesize` call still sends no permit and fails closed rather than
+treating caller-supplied text as trusted. A persisted chat reply's
+message id is the native client's trusted identity; untrusted fixed or
+device-authored words (the video-call greeting, for example) stay in
+captions unless they are recorded or spoken by the platform voice.
+Speech-specific consent mapping and any separate
+member/device-authored-text policy remain founder/privacy decisions;
+transcription is a separate route.
 
 ### June on the device
 
@@ -257,8 +324,9 @@ emulator. arm64 device numbers remain the real test.
 
 ## Exact speech: the wire format
 
-`portal-voice?action=speak` will answer `application/x-ndjson` (the
-server is not built; the core reads this today, `speech.rs`). One
+`portal-voice?action=speak` answers `application/x-ndjson` for
+`format:"parts"` after the permit check above (the June server itself
+remains reserved; the core reads this format today, `speech.rs`). One
 JSON object per line; each may carry `"v": 1` (another version is
 refused); keys the core does not know are ignored.
 
@@ -307,9 +375,16 @@ line's end (or a change of rate) the track is drained: until its
 timestamp says the last frame was heard, or, with no timestamp, until
 the playback head has passed the last frame and then the known output
 latency; at most the time still to play, that latency and 2 s.
-`played` (line, finished) ends a line once. Elsewhere `caps` reports no
-player, so the app reports no pack and no June. Nothing it plays is
-written anywhere.
+`played` (line, finished) ends a line once. Outside Android and the
+browser, `caps` reports no player, so the app reports no pack and no June.
+Nothing it plays is written anywhere.
+
+`packages/dutiva_voice/test/browser_speech_test.dart` is part of the full
+gates and runs five checks in real Chrome: browser capabilities refuse the
+platform recognizer while allowing the model-backed on-device ear for
+English, ordered playback, cancellation, stop and invalid input. It uses
+silence-level PCM: it proves the browser queue/callback behaviour, not
+audible output, phone microphones, browser voices or the real speech model.
 
 Audio focus is held only while a line is open (`FocusLedger`, pure
 Kotlin, JVM-tested): the first utterance or player line asks for
@@ -378,14 +453,18 @@ travels with the reply:
    platform voice, else captions; never the server or a device engine.
    The app builds no plan of its own for it.
 
-**The server's half (Wellness repo, built 2026-11-13, `04c36a5` on its
-`main`).** `mira-chat`'s `safetyMark` (`supabase/functions/mira-chat/safety.ts`)
-marks the stream: `"safety": true` on every `delta` of a crisis turn
-(`detectCrisis` on the member's words, decided before the model
-answers), on the `delta` that appends the crisis route, and on a
-`replace` whose text is a safety fallback (`stream.ts`). Whether that
-version is deployed is not recorded here. A `replace` in a call is not
-spoken again today (the call speaks the deltas); that is unchanged.
+**The server's half.** `mira-chat`'s `safetyMark`
+(`supabase/functions/mira-chat/safety.ts`) marks the stream:
+`"safety": true` on every `delta` of a crisis turn (`detectCrisis` on
+the member's words, decided before the model answers) and on the final
+`replace` when the reply is a safety reply (`stream.ts`). Every model
+chat reply finishes with one `replace` carrying the exact persisted
+bytes; progressive `delta`s render and feed sentence-at-a-time
+device/platform speech. In an exact product-server call,
+`restart`/`replace` rewrite the buffered reply
+before it is spoken, because the permit must bind the final filed
+artifact. In unbuffered device/platform speech the call keeps its
+existing sentence-at-a-time behavior.
 
 The same `detectCrisis` also runs in the core now (`safety.rs`,
 ADR-0005, decision 3), a pure rule over `src/data/crisis.json` whose
@@ -401,9 +480,15 @@ re-runs the local check on the resend too.
 
 A `recorded` line's parts come from the pack (`recordedSpeech`: its
 track and WAV into a `SpeechStream` in the pack's voice); a `server`
-line's from `portal-voice` (`serverSpeech`: today the whole answer of
-`synthesize` into a `SpeechStream` in the call's voice, then pulled).
-The speaker pulls parts as they are ready (`next_part`, asynchronous:
+line's from `portal-voice` (`serverSpeech`: the exact generated bytes
+under a one-use permit in the call's voice; the answer's wire chunks feed
+a `SpeechStream` as they arrive, so the first sentence need not wait for
+the last one to synthesize, and the stream is then pulled).
+Stopping the speaker, disposing it, or failing an exact line cancels its
+`SpeechParts`: a server stream's subscription is cancelled, which closes the
+native stream and, in a browser, signals the worker transport's generic
+`request` kind so the fetch aborts rather than downloading speech nobody will
+hear. The speaker pulls parts as they are ready (`next_part`, asynchronous:
 the core measures each off the UI isolate; one pull at a time per
 line), gives them to the player, and adds each to the exact line once
 the line is heard, at its start on the line's heard clock (the parts
@@ -536,9 +621,15 @@ when the app returns to the foreground.
 - **Open mic** (the default): she listens; a pause of 2.2 s sends what
   was heard as a normal message in the conversation.
 - **Tap-to-talk:** tap the call, talk, tap again to send.
-- **She speaks sentence by sentence** as her reply streams, and the
-  conversation shows the reply as usual. Tapping while she speaks
-  interrupts her; the mic opens again when she finishes.
+- **She speaks after the reply is final** when June is the product
+  server's voice: a permit binds the whole final reply and its trusted
+  message id, so the call buffers the streamed words and speaks the
+  whole reply once `done` arrives rather than authorizing an unverified
+  prefix. Member-owned `own@1` speech, recordings and platform voices
+  are outside that product-server permit boundary and keep their
+  existing per-sentence behavior. The conversation shows the reply as
+  it streams. Tapping while she speaks interrupts her; the mic opens
+  again when she finishes.
 - **Mute** stops listening at once; nothing heard is kept.
 - **Notes:** a blocked mic, silence twice, an unreachable service, no
   reply within 75 s, or a voice that would not play. Tapping the call

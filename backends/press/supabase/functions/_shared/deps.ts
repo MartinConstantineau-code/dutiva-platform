@@ -37,6 +37,6 @@ export function liveDeps(): Deps | null {
         ...opts,
         global: { headers: { Authorization: `Bearer ${token}` } },
       }),
-    fetch: (input, init) => fetch(input, init),
+    fetch: (input, init) => fetch(input, { redirect: 'error', ...init }),
   }
 }

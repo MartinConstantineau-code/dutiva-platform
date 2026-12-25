@@ -14,10 +14,20 @@ import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/press.dart';
 import 'package:flutter/services.dart';
+import 'package:dutiva_sync/dutiva_sync.dart';
+import 'package:dutiva_vault/dutiva_vault.dart';
 import 'package:dutiva_web/browser_bar.dart';
-import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere, takeOverVault;
+import 'package:dutiva_web/web_vault.dart'
+    show
+        VaultOpenElsewhere,
+        VaultRecoveryButton,
+        WebVaultOpenFailure,
+        WebVaultUnsupportedFailure,
+        VaultSaveWarning,
+        takeOverVault;
 import 'package:material_ui/material_ui.dart';
 
+import 'core_port.dart' show Failure, FailureKind;
 import 'shell.dart';
 import 'sign_in.dart';
 import 'ui.dart';
@@ -95,7 +105,13 @@ class NotConfigured implements Exception {
 }
 
 class PressApp extends StatefulWidget {
-  const PressApp({super.key, required this.boot, required this.prefs, this.places});
+  const PressApp({
+    super.key,
+    required this.boot,
+    required this.prefs,
+    this.places,
+    this.resetDeviceCopy,
+  });
 
   /// The desk, once the core is open.
   final Future<Workspace> boot;
@@ -104,6 +120,10 @@ class PressApp extends StatefulWidget {
   /// Where the person is, in the browser's address bar and tab title; a
   /// test may hand in its own.
   final Places? places;
+
+  /// Complete confirmed recovery for this device's unreadable encrypted copy.
+  /// Null in the browser and in tests that do not exercise native recovery.
+  final Future<void> Function()? resetDeviceCopy;
 
   @override
   State<PressApp> createState() => _PressAppState();
@@ -195,7 +215,7 @@ class _PressAppState extends State<PressApp> {
                 settings: prefs.access,
                 child: AnnotatedRegion<SystemUiOverlayStyle>(
                   value: systemBarsFor(Theme.of(context).brightness),
-                  child: HighContrastTheme(child: child!),
+                  child: HighContrastTheme(child: VaultSaveWarning(child: child!)),
                 ),
               ),
             ),
@@ -219,6 +239,16 @@ class _PressAppState extends State<PressApp> {
             action: PressCommon.useHere,
             onAction: _useHere,
           ),
+          WebVaultUnsupportedFailure() => const _Message(FrameText.browserCopyUnsupported),
+          WebVaultOpenFailure(:final vaultName) => _Message(
+            FrameText.browserCopyNotOpened,
+            recovery: VaultRecoveryButton(vaultName: vaultName),
+          ),
+          NativeKeyStoreFailure() => const _Message(FrameText.keyStoreNotUsed),
+          Failure(kind: FailureKind.storeLocked) when widget.resetDeviceCopy != null => _Message(
+            FrameText.deviceCopyNotOpened,
+            recovery: DeviceVaultRecoveryButton(reset: widget.resetDeviceCopy!),
+          ),
           _ => const _Message(PressCommon.storeError),
         };
       }
@@ -226,16 +256,19 @@ class _PressAppState extends State<PressApp> {
       if (w == null) {
         return const Scaffold(body: Center(child: CircularProgressIndicator.adaptive()));
       }
-      return ListenableBuilder(
-        listenable: w,
-        builder: (context, _) => switch (w.stage) {
-          Stage.opening => const Scaffold(
-            body: Center(child: CircularProgressIndicator.adaptive()),
-          ),
-          Stage.signedOut => SignInScreen(workspace: w),
-          Stage.needsOrganization => OrganizationDoor(workspace: w),
-          Stage.ready => Shell(places: _places, prefs: prefs, workspace: w),
-        },
+      return SyncTriggers(
+        sync: w.sync,
+        child: ListenableBuilder(
+          listenable: w,
+          builder: (context, _) => switch (w.stage) {
+            Stage.opening => const Scaffold(
+              body: Center(child: CircularProgressIndicator.adaptive()),
+            ),
+            Stage.signedOut => SignInScreen(workspace: w),
+            Stage.needsOrganization => OrganizationDoor(workspace: w),
+            Stage.ready => Shell(places: _places, prefs: prefs, workspace: w),
+          },
+        ),
       );
     },
   );
@@ -244,10 +277,11 @@ class _PressAppState extends State<PressApp> {
 void _useHere() => takeOverVault('press');
 
 class _Message extends StatelessWidget {
-  const _Message(this.text, {this.action, this.onAction});
+  const _Message(this.text, {this.action, this.onAction, this.recovery});
   final Msg text;
   final Msg? action;
   final VoidCallback? onAction;
+  final Widget? recovery;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -267,6 +301,7 @@ class _Message extends StatelessWidget {
                   child: Text(context.t(a)),
                 ),
               ],
+              if (recovery case final r?) ...[const SizedBox(height: Space.lg), r],
             ],
           ),
         ),

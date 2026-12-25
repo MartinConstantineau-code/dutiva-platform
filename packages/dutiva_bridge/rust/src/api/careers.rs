@@ -853,6 +853,15 @@ impl CareersCore {
     pub fn careers_withdraw(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.careers_withdraw(&id)?)
     }
+    /// Accepts the authoritative server row for one conflicted candidate row;
+    /// the singleton agent-settings row may pass an empty id.
+    pub fn careers_use_server_row(&self, kind: String, id: String) -> Result<(), Failure> {
+        Ok(self.0.careers_use_server_row(&kind, &id)?)
+    }
+    /// Reapplies one conflicted local row over the authoritative revision last read.
+    pub fn careers_keep_local_row(&self, kind: String, id: String) -> Result<(), Failure> {
+        Ok(self.0.careers_keep_local_row(&kind, &id)?)
+    }
 }
 
 /// A résumé file's words, read into the profile's fields (PDF, Word or

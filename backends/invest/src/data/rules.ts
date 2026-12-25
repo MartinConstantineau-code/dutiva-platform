@@ -19,38 +19,47 @@ export function ruleSig(rule: StrategyRule): string {
 
 /** 'between' is inclusive and order-agnostic (bounds normalize to min/max). */
 export function compareOp(
-  observed: number,
+  observed: number | string,
   op: "lt" | "gt" | "between",
-  value: number,
-  value2?: number,
+  value: number | string,
+  value2?: number | string,
 ): boolean {
-  switch (op) {
-    case "lt":
-      return observed < value;
-    case "gt":
-      return observed > value;
-    case "between": {
-      const lo = Math.min(value, value2 ?? value);
-      const hi = Math.max(value, value2 ?? value);
-      return observed >= lo && observed <= hi;
+  try {
+    switch (op) {
+      case "lt":
+        return decCmp(observed, value) < 0;
+      case "gt":
+        return decCmp(observed, value) > 0;
+      case "between": {
+        const second = value2 ?? value;
+        const lo = decCmp(value, second) <= 0 ? value : second;
+        const hi = decCmp(value, second) <= 0 ? second : value;
+        return decCmp(observed, lo) >= 0 && decCmp(observed, hi) <= 0;
+      }
     }
+  } catch {
+    /* Malformed persisted criteria are unobservable, never a verdict. */
+    return false;
   }
 }
 
 /** Feed ranking score: 50 + distance×50, capped at 100. */
 export function ruleScore(
-  observed: number,
+  observed: number | string,
   op: "lt" | "gt" | "between",
-  value: number,
-  value2?: number,
+  value: number | string,
+  value2?: number | string,
 ): number {
   void value2;
+  const observedNum = Number(observed);
+  const valueNum = Number(value);
+  if (!Number.isFinite(observedNum) || !Number.isFinite(valueNum)) return 50;
   let distance: number;
   if (op === "between") {
     distance = 0; // fired inside the band — nothing "past" a threshold
   } else {
-    const denom = Math.max(Math.abs(value), 1);
-    distance = Math.min(Math.abs(observed - value) / denom, 1);
+    const denom = Math.max(Math.abs(valueNum), 1);
+    distance = Math.min(Math.abs(observedNum - valueNum) / denom, 1);
   }
   return Math.min(100, 50 + distance * 50);
 }
@@ -73,10 +82,10 @@ export interface MetricContext {
   fxRates: FxRates;
 }
 
-function pctChange(numerator: string, denominator: string): number | null {
+function pctChange(numerator: string, denominator: string): string | null {
   try {
     if (decCmp(denominator, "0") === 0) return null;
-    return Number(decMul(decDiv(numerator, denominator), "100"));
+    return decMul(decDiv(numerator, denominator), "100");
   } catch {
     return null;
   }
@@ -115,7 +124,7 @@ export function markCurrency(
  * native units. Returns null when the metric cannot be observed (no mark, no
  * rate, no position) — a null observed never fires a rule.
  */
-export function observeMetric(rule: StrategyRule, ctx: MetricContext): number | null {
+export function observeMetric(rule: StrategyRule, ctx: MetricContext): string | null {
   const { snapshot, position, fxRates, baseCurrency } = ctx;
   switch (rule.metric) {
     case "day_change_pct": {
@@ -129,7 +138,7 @@ export function observeMetric(rule: StrategyRule, ctx: MetricContext): number | 
     case "price": {
       // deliberately NOT FX-converted — "SHOP above 150" means 150 of the
       // quoting currency.
-      return snapshot ? Number(snapshot.price) : null;
+      return snapshot ? snapshot.price : null;
     }
     case "value_floor": {
       if (!position) return null;
@@ -141,7 +150,7 @@ export function observeMetric(rule: StrategyRule, ctx: MetricContext): number | 
         baseCurrency,
         fxRates,
       );
-      return converted === null ? null : Number(converted);
+      return converted;
     }
     case "weight_pct": {
       if (!position || !ctx.markedBookValue || decCmp(ctx.markedBookValue, "0") <= 0) {
@@ -158,7 +167,7 @@ export function observeMetric(rule: StrategyRule, ctx: MetricContext): number | 
         fxRates,
       );
       if (value === null) return null;
-      return Number(decMul(decDiv(value, ctx.markedBookValue), "100"));
+      return decMul(decDiv(value, ctx.markedBookValue), "100");
     }
     case "unrealized_gain_pct": {
       if (!position) return null;
@@ -178,7 +187,7 @@ export function observeMetric(rule: StrategyRule, ctx: MetricContext): number | 
       return pctChange(decSub(lastBase, costBase), costBase);
     }
     case "cash_above": {
-      return ctx.bookCash === null ? null : Number(ctx.bookCash);
+      return ctx.bookCash;
     }
     default:
       /* A metric outside the closed set (model-emitted garbage) is

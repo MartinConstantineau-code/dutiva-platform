@@ -92,7 +92,24 @@ class ProfileScreen extends StatelessWidget {
                 Text(p.name, style: Theme.of(context).textTheme.titleMedium),
                 if (p.headline.isNotEmpty) Text(p.headline),
                 Quiet([p.email, p.location].where((s) => s.isNotEmpty).join(' · ')),
-                SyncLine(pending: p.pendingSync, error: p.syncError),
+                SyncLine(
+                  pending: p.pendingSync,
+                  error: p.syncError,
+                  onUseServer: () async {
+                    await attempt(
+                      context,
+                      workspace,
+                      () => workspace.core.useServerRow('profile', p.id),
+                    );
+                  },
+                  onKeepLocal: () async {
+                    await attempt(
+                      context,
+                      workspace,
+                      () => workspace.core.keepLocalRow('profile', p.id),
+                    );
+                  },
+                ),
               ],
               const SizedBox(height: 12),
               Align(

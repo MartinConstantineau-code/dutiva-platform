@@ -7,8 +7,6 @@
    private implementation. The public wrappers preserve the intentional RPC API
    while the privileged bodies are no longer directly exposed through PostgREST. */
 
-begin;
-
 alter function public.is_sentinel_admin(p_org uuid) set schema sentinel_private;
 
 create or replace function public.is_sentinel_admin(p_org uuid)
@@ -360,5 +358,3 @@ revoke all on function public.sentinel_team(p_org uuid) from anon;
 grant execute on function public.sentinel_team(p_org uuid) to authenticated, service_role;
 
 grant usage on schema sentinel_private to authenticated, service_role;
-
-commit;

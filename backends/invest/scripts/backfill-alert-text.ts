@@ -10,7 +10,11 @@
  * rows already in words rewrite to the same text.
  */
 import { alertText } from "../supabase/functions/invest-bot/handler.ts";
-import type { PlannedSignal } from "../src/data/planRun.ts";
+import {
+  BACKFILL_FETCH_TIMEOUT_MS,
+  forEachPagedBackfillRow,
+  readBackfillError,
+} from "./backfillHttp.ts";
 
 const url = Deno.env.get("SUPABASE_URL");
 const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -32,57 +36,65 @@ interface Row {
   eval_detail: {
     metric: string;
     op: string;
-    value: number;
-    value2?: number;
-    observed: number;
+    value: number | string;
+    value2?: number | string;
+    observed: number | string;
     symbol: string | null;
   } | null;
 }
 
-const res = await fetch(
+const selectUrl =
   `${url}/rest/v1/invest_signals?select=id,symbol,body,eval_detail` +
-    `&kind=eq.alert&status=neq.dismissed&eval_detail=not.is.null`,
-  { headers },
-);
-if (!res.ok) {
-  console.error(`select failed: ${res.status} ${await res.text()}`);
-  Deno.exit(1);
-}
-const rows = (await res.json()) as Row[];
+  `&kind=eq.alert&status=neq.dismissed&eval_detail=not.is.null`;
 
 let rewritten = 0;
 let skipped = 0;
-for (const row of rows) {
-  const d = row.eval_detail;
-  if (!d || typeof d.observed !== "number") {
-    skipped++;
-    continue;
-  }
-  const sig = {
-    symbol: row.symbol,
-    observed: d.observed,
-    evalDetail: d,
-  } as PlannedSignal;
-  const text = alertText(sig);
-  if (row.body === text.en) {
-    skipped++;
-    continue;
-  }
-  const up = await fetch(`${url}/rest/v1/invest_signals?id=eq.${row.id}`, {
-    method: "PATCH",
-    headers,
-    body: JSON.stringify({
-      title: text.en,
-      title_fr: text.fr,
-      body: text.en,
-      body_fr: text.fr,
-    }),
-  });
-  if (!up.ok) {
-    console.error(`update ${row.id} failed: ${up.status} ${await up.text()}`);
-    continue;
-  }
-  rewritten++;
-  console.log(`${row.symbol ?? "?"}: ${text.en}`);
+const rowsRead = await forEachPagedBackfillRow({
+  selectUrl,
+  headers,
+  onRow: async (rowValue) => {
+    const row = rowValue as unknown as Row;
+    const d = row.eval_detail;
+    if (!d || typeof d.observed !== "number") {
+      skipped++;
+      return;
+    }
+    const sig = {
+      symbol: row.symbol,
+      observed: d.observed,
+      evalDetail: d,
+    };
+    const text = alertText(sig);
+    if (row.body === text.en) {
+      skipped++;
+      return;
+    }
+    const up = await fetch(`${url}/rest/v1/invest_signals?id=eq.${row.id}`, {
+      method: "PATCH",
+      redirect: "error",
+      headers,
+      body: JSON.stringify({
+        title: text.en,
+        title_fr: text.fr,
+        body: text.en,
+        body_fr: text.fr,
+      }),
+      signal: AbortSignal.timeout(BACKFILL_FETCH_TIMEOUT_MS),
+    });
+    if (!up.ok) {
+      console.error(
+        `update ${row.id} failed: ${up.status} ${await readBackfillError(up)}`,
+      );
+      return;
+    }
+    rewritten++;
+    console.log(`${row.symbol ?? "?"}: ${text.en}`);
+  },
+});
+if (rowsRead.kind !== "ok") {
+  console.error(rowsRead.detail);
+  Deno.exit(1);
 }
-console.log(`done: ${rewritten} rewritten, ${skipped} already fine, of ${rows.length}`);
+console.log(
+  `done: ${rewritten} rewritten, ${skipped} already fine, of ${rowsRead.rows}`,
+);

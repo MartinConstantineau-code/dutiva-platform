@@ -111,9 +111,21 @@ async function proposalDigest(m: Member, tool: Tool, params: Params): Promise<st
   }))
 }
 
-async function runTool(deps: Deps, m: Member, tool: Tool, params: Params): Promise<ToolResult> {
+async function runTool(
+  deps: Deps,
+  m: Member,
+  tool: Tool,
+  params: Params,
+  execution?: { id: string; at: Date; recovering: boolean },
+): Promise<ToolResult> {
   try {
-    return await tool.run({ m, admin: deps.admin, now: deps.now() }, params)
+    return await tool.run({
+      m,
+      admin: deps.admin,
+      now: execution?.at ?? deps.now(),
+      executionId: execution?.id,
+      recovering: execution?.recovering,
+    }, params)
   } catch {
     return { ok: false, error: 'write_failed' }
   }
@@ -199,6 +211,7 @@ export async function settleActions(
       requested_by_user_id: m.userId,
       action_kind: actionKindOf(tool),
       payload_digest: digest,
+      execution_id: crypto.randomUUID(),
       authorization_revision: authority.revision,
       expires_at: new Date(deps.now().getTime() + 7 * 24 * 60 * 60 * 1000).toISOString(),
     }).select('id').single()
@@ -226,7 +239,7 @@ async function proposalOf(m: Member, id: unknown): Promise<Row | Response> {
   if (!isUuid(id)) return fail('proposal_id_required', 400)
   // On the member's own client: a proposal they can't read is not found.
   const { data, error } = await m.db.from('helm_proposals').select(
-    'id, member_id, tool_id, params, status, origin, requested_by_user_id, payload_digest, expires_at',
+    'id, member_id, tool_id, params, status, origin, requested_by_user_id, payload_digest, expires_at, execution_id, decided_at, execution_lease_at',
   ).eq('id', id).eq('organization_id', m.orgId).maybeSingle()
   if (error) return fail('read_failed', 500)
   if (!data) return fail('not_found', 404)
@@ -243,11 +256,26 @@ export async function confirmProposal(
   if (p instanceof Response) return p
   const id = String(p.id)
   const toolId = String(p.tool_id)
-  if (p.status !== 'proposed') return fail('not_pending', 409)
+  if (p.status === 'executed' || p.status === 'failed') {
+    const result = p.result && typeof p.result === 'object' && !Array.isArray(p.result)
+      ? p.result as Row
+      : {}
+    return json(
+      p.status === 'executed'
+        ? { proposal_id: id, status: p.status, result }
+        : {
+          proposal_id: id,
+          status: p.status,
+          error: typeof result.error === 'string' ? result.error : 'write_failed',
+        },
+    )
+  }
+  if (p.status !== 'proposed' && p.status !== 'confirmed') return fail('not_pending', 409)
+  const recovering = p.status === 'confirmed'
   const stale = typeof p.expires_at !== 'string' ||
     Number.isNaN(new Date(String(p.expires_at)).getTime()) ||
     new Date(String(p.expires_at)).getTime() <= deps.now().getTime()
-  if (stale) {
+  if (stale && !recovering) {
     await audit(deps, m, {
       proposal_id: id,
       tool_id: toolId,
@@ -302,21 +330,65 @@ export async function confirmProposal(
     })
     return fail('payload_mismatch', 409)
   }
-  // The server moves it to confirmed (0005: a member only dismisses), and
-  // only from proposed: two confirms race to one.
-  const { data: moved, error: me } = await deps.admin.from('helm_proposals').update({
-    status: 'confirmed',
-  }).eq('id', id).eq('organization_id', m.orgId).eq('status', 'proposed').select('id')
-  if (me) return fail('write_failed', 500)
-  if (((moved ?? []) as unknown[]).length === 0) return fail('not_pending', 409)
+  if (typeof p.execution_id !== 'string') return fail('execution_unavailable', 500)
+  const executionId = p.execution_id
+  let decidedAt = typeof p.decided_at === 'string' ? new Date(String(p.decided_at)) : null
+  if (recovering) {
+    // A recent confirmed row is another execution in flight, not a crashed
+    // one. Internal commits finish in seconds; five minutes is deliberately
+    // beyond the edge lifetime before a recovery attempt may continue it.
+    const leaseText = typeof p.execution_lease_at === 'string'
+      ? String(p.execution_lease_at)
+      : (typeof p.decided_at === 'string' ? String(p.decided_at) : null)
+    const leaseAt = leaseText ? new Date(leaseText) : null
+    if (leaseAt && !Number.isNaN(leaseAt.getTime()) &&
+      deps.now().getTime() - leaseAt.getTime() < 5 * 60_000) {
+      return fail('execution_in_progress', 409)
+    }
+    // Recovery is itself claimed: lease_at moves only when the exact lease
+    // read above is still current. decided_at stays the execution timestamp,
+    // so retried facts do not drift while concurrent recoveries serialize.
+    let leasedQuery = deps.admin.from('helm_proposals').update({
+      execution_lease_at: deps.now().toISOString(),
+    }).eq('id', id).eq('organization_id', m.orgId).eq('status', 'confirmed')
+    leasedQuery = leaseText == null
+      ? leasedQuery.is('execution_lease_at', null)
+      : leasedQuery.eq('execution_lease_at', leaseText)
+    const { data: leased, error: leaseError } = await leasedQuery.select('id')
+    if (leaseError) return fail('write_failed', 500)
+    if (((leased ?? []) as unknown[]).length === 0) return fail('execution_in_progress', 409)
+  } else {
+    // The server moves it to confirmed (0005: a member only dismisses), and
+    // only from proposed: two confirms race to one.
+    const { data: moved, error: me } = await deps.admin.from('helm_proposals').update({
+      status: 'confirmed',
+      execution_lease_at: deps.now().toISOString(),
+    }).eq('id', id).eq('organization_id', m.orgId).eq('status', 'proposed').select(
+      'id, decided_at',
+    )
+    if (me) return fail('write_failed', 500)
+    if (((moved ?? []) as unknown[]).length === 0) return fail('execution_in_progress', 409)
+    const claimed = ((moved ?? []) as Row[])[0]
+    decidedAt = typeof claimed?.decided_at === 'string'
+      ? new Date(String(claimed.decided_at))
+      : deps.now()
+  }
+  const executionAt = decidedAt && !Number.isNaN(decidedAt.getTime()) ? decidedAt : deps.now()
 
-  const r = await runTool(deps, m, g.tool, g.params)
+  const r = await runTool(deps, m, g.tool, g.params, {
+    id: executionId,
+    at: executionAt,
+    recovering,
+  })
   const status = r.ok ? 'executed' : 'failed'
   const result = r.ok ? (r.result ?? {}) : { error: r.error }
-  await deps.admin.from('helm_proposals').update({ status, result }).eq('id', id).eq(
-    'status',
-    'confirmed',
-  )
+  const { data: receiptRows, error: receiptError } = await deps.admin.from('helm_proposals').update({
+    status,
+    result,
+  }).eq('id', id).eq('status', 'confirmed').select('id')
+  if (receiptError || ((receiptRows ?? []) as unknown[]).length === 0) {
+    return fail('write_failed', 502)
+  }
   await audit(deps, m, { proposal_id: id, tool_id: toolId, params: g.params, outcome: status })
   return json(
     r.ok ? { proposal_id: id, status, result } : { proposal_id: id, status, error: r.error },

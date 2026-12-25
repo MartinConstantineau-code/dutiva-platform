@@ -60,11 +60,12 @@ class _WebFiles implements ShelfFiles {
 
   @override
   Future<void> delete(String name) async {
+    final dir = await _folder();
     try {
-      final dir = await _folder();
       await dir.removeEntry(name).toDart;
-    } on Object {
-      // Already gone.
+    } on Object catch (e) {
+      if (e.isA<web.DOMException>() && (e as web.DOMException).name == 'NotFoundError') return;
+      rethrow;
     }
   }
 

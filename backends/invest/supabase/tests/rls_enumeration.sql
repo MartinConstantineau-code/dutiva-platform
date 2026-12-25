@@ -28,7 +28,8 @@ begin
 end $$;
 
 -- Runs `sql` as the CALLER (invoker — the point of the test). Passes when
--- it raises and `errcode` is null or matches the SQLSTATE.
+-- it raises and `errcode` is null, matches the SQLSTATE, or matches the
+-- message of a domain error raised with `raise exception` (those use P0001).
 grant usage on schema rlstest to public;
 grant execute on all functions in schema rlstest to public;
 
@@ -42,7 +43,7 @@ begin
     perform rlstest.expect(p_label, p_errcode is null, 'no error raised');
   exception when others then
     get stacked diagnostics state = returned_sqlstate, msg = message_text;
-    perform rlstest.expect(p_label, p_errcode is null or state = p_errcode,
+    perform rlstest.expect(p_label, p_errcode is null or state = p_errcode or msg = p_errcode,
       format('%s: %s', state, msg));
   end;
 end $$;
@@ -116,6 +117,20 @@ values ('aaaaaaaa-5555-4555-8555-555555555555',
         '11111111-1111-4111-8111-111111111111', 'Atomic probe', 'paper', 'CAD', 1000)
 on conflict (id) do nothing;
 
+insert into public.invest_accounts (id, user_id, name, kind, base_currency, cash_balance)
+values ('aaaaaaaa-8888-4888-8888-888888888888',
+        '11111111-1111-4111-8111-111111111111', 'Boundary probe', 'paper', 'CAD', 1000000000002)
+on conflict (id) do nothing;
+
+insert into public.invest_orders (id, user_id, account_id, asset_class, symbol, side, quantity, mode, status)
+values ('cccccccc-8888-4888-8888-888888888888',
+        '11111111-1111-4111-8111-111111111111',
+        'aaaaaaaa-8888-4888-8888-888888888888', 'etf', 'BOUND.TO', 'buy', 1000000000000, 'paper', 'draft'),
+       ('cccccccc-9999-4999-8999-999999999999',
+        '11111111-1111-4111-8111-111111111111',
+        'aaaaaaaa-8888-4888-8888-888888888888', 'etf', 'SCALE.TO', 'buy', 1.0000000000000000000000000001, 'paper', 'draft')
+on conflict (id) do nothing;
+
 insert into public.invest_orders (id, user_id, account_id, asset_class, symbol, side, quantity, mode, status)
 values ('cccccccc-5555-4555-8555-555555555555',
         '11111111-1111-4111-8111-111111111111',
@@ -187,6 +202,11 @@ on conflict do nothing;
 insert into public.invest_accounts (id, user_id, name, kind, base_currency, cash_balance)
 values ('aaaaaaaa-9999-4999-8999-999999999999',
         '11111111-1111-4111-8111-111111111111', 'Delete probe', 'paper', 'CAD', 0)
+on conflict (id) do nothing;
+
+insert into public.invest_accounts (id, user_id, name, kind, base_currency, cash_balance)
+values ('aaaaaaaa-7777-4777-8777-777777777777',
+        '11111111-1111-4111-8111-111111111111', 'Cash boundary probe', 'paper', 'CAD', 0)
 on conflict (id) do nothing;
 
 insert into public.invest_recurring_contributions (id, user_id, account_id, amount, cadence, next_run_on)
@@ -347,7 +367,10 @@ declare
   cash numeric;
   cash_text text;
   cash_type text;
+  fill_currency text;
   patch_result text;
+  split_q text;
+  split_c text;
 begin
   select f.balance_after into bal
     from public.invest_execute_fill(
@@ -370,10 +393,116 @@ begin
   select count(*) into n from public.invest_order_fills
     where order_id = 'cccccccc-5555-4555-8555-555555555555';
   perform rlstest.expect('atomic fill writes one fill row', n = 1, n::text);
+  select currency into fill_currency from public.invest_order_fills
+    where order_id = 'cccccccc-5555-4555-8555-555555555555';
+  perform rlstest.expect('atomic fill preserves its execution currency',
+    fill_currency = 'CAD', coalesce(fill_currency, '<null>'));
   select count(*) into n from public.invest_cash_events
     where account_id = 'aaaaaaaa-5555-4555-8555-555555555555'
       and note = 'fill:cccccccc-5555-4555-8555-555555555555';
   perform rlstest.expect('atomic fill writes one cash row', n = 1, n::text);
+
+  select f.balance_after into bal
+    from public.invest_execute_fill(
+      '11111111-1111-4111-8111-111111111111',
+      'cccccccc-8888-4888-8888-888888888888',
+      1000000000000, 1, '2026-12-01T12:00:00Z',
+      'withdrawal', 1000000000000,
+      null, null, null,
+      1000000000000, 1, 1, 'CAD') f;
+  perform rlstest.expect('settlement accepts the exact member magnitude boundary',
+    bal = '2', bal);
+
+  select f.balance_after into bal
+    from public.invest_execute_fill(
+      '11111111-1111-4111-8111-111111111111',
+      'cccccccc-9999-4999-8999-999999999999',
+      1.0000000000000000000000000001, 1, '2026-12-01T12:00:01Z',
+      'withdrawal', 1.0000000000000000000000000001,
+      null, null, null,
+      1.0000000000000000000000000001, 1, 1, 'CAD') f;
+  perform rlstest.expect('settlement accepts exactly 28 fractional digits',
+    bal = '0.9999999999999999999999999999', bal);
+
+  perform rlstest.expect_err('settlement requires the execution currency',
+    $t$select * from public.invest_execute_fill(
+      '11111111-1111-4111-8111-111111111111',
+      'cccccccc-6666-4666-8666-666666666666',
+      2, 1000, '2026-12-01T12:00:00Z',
+      'withdrawal', 2000,
+      null, null, null,
+      2, 1000, 0, null)$t$,
+    'invalid_settlement');
+
+  perform rlstest.expect_err('settlement refuses a nonfinite cash amount',
+    $t$select * from public.invest_execute_fill(
+      '11111111-1111-4111-8111-111111111111',
+      'cccccccc-6666-4666-8666-666666666666',
+      2, 1000, '2026-12-01T12:00:00Z',
+      'withdrawal', 'Infinity',
+      null, null, null,
+      2, 1000, 0, 'CAD')$t$,
+    'invalid_settlement');
+
+  perform rlstest.expect_err('settlement refuses a not-a-number position quantity',
+    $t$select * from public.invest_execute_fill(
+      '11111111-1111-4111-8111-111111111111',
+      'cccccccc-6666-4666-8666-666666666666',
+      2, 1000, '2026-12-01T12:00:00Z',
+      'withdrawal', 2000,
+      null, null, null,
+      'NaN', 1000, 0, 'CAD')$t$,
+    'invalid_settlement');
+
+  perform rlstest.expect_err('settlement refuses quantity above the member boundary',
+    $t$select * from public.invest_execute_fill(
+      '11111111-1111-4111-8111-111111111111',
+      'cccccccc-6666-4666-8666-666666666666',
+      1000000000000.01, 1000, '2026-12-01T12:00:00Z',
+      'withdrawal', 2000,
+      null, null, null,
+      2, 1000, 0, 'CAD')$t$,
+    'invalid_quantity');
+
+  perform rlstest.expect_err('settlement refuses fractional text past 28 digits even with trailing zeros',
+    $t$select * from public.invest_execute_fill(
+      '11111111-1111-4111-8111-111111111111',
+      'cccccccc-6666-4666-8666-666666666666',
+      1.00000000000000000000000000000, 1000, '2026-12-01T12:00:00Z',
+      'withdrawal', 2000,
+      null, null, null,
+      2, 1000, 0, 'CAD')$t$,
+    'invalid_quantity');
+
+  perform rlstest.expect_err('settlement refuses quantity outside fixed precision',
+    $t$select * from public.invest_execute_fill(
+      '11111111-1111-4111-8111-111111111111',
+      'cccccccc-6666-4666-8666-666666666666',
+      1.00000000000000000000000000001, 1000, '2026-12-01T12:00:00Z',
+      'withdrawal', 2000,
+      null, null, null,
+      2, 1000, 0, 'CAD')$t$,
+    'invalid_quantity');
+
+  perform rlstest.expect_err('settlement refuses price above the member boundary',
+    $t$select * from public.invest_execute_fill(
+      '11111111-1111-4111-8111-111111111111',
+      'cccccccc-6666-4666-8666-666666666666',
+      2, 1000000000000.01, '2026-12-01T12:00:00Z',
+      'withdrawal', 2000,
+      null, null, null,
+      2, 1000, 0, 'CAD')$t$,
+    'invalid_price');
+
+  perform rlstest.expect_err('settlement refuses price outside fixed precision',
+    $t$select * from public.invest_execute_fill(
+      '11111111-1111-4111-8111-111111111111',
+      'cccccccc-6666-4666-8666-666666666666',
+      2, 1.00000000000000000000000000001, '2026-12-01T12:00:00Z',
+      'withdrawal', 2000,
+      null, null, null,
+      2, 1000, 0, 'CAD')$t$,
+    'invalid_price');
 
   perform rlstest.expect_err('settlement failure rolls the whole fill back',
     $t$select * from public.invest_execute_fill(
@@ -396,6 +525,18 @@ begin
     where id = 'aaaaaaaa-5555-4555-8555-555555555555';
   perform rlstest.expect('failed settlement writes no cash movement',
     cash = 979.753086421975308644, cash::text);
+
+  perform rlstest.expect_err('mixed position cost currency refuses the fill',
+    $t$select * from public.invest_execute_fill(
+      '11111111-1111-4111-8111-111111111111',
+      'cccccccc-7777-4777-8777-777777777777',
+      1, 9, '2026-12-02T12:00:00Z',
+      'withdrawal', 9,
+      (select id from public.invest_positions
+        where account_id = 'aaaaaaaa-5555-4555-8555-555555555555' and symbol = 'ATOM.TO'),
+      2, 10.123456789012345678,
+      3, 10.123456789012345678, 9, 'USD')$t$,
+    'fill_currency_mismatch');
 
   perform rlstest.expect_err('backdated import cannot precede the position ledger',
     $t$select * from public.invest_execute_fill(
@@ -433,6 +574,237 @@ begin
       '11111111-1111-4111-8111-111111111111',
       'aaaaaaaa-9999-4999-8999-999999999999',
       'deposit', 11, 'idempotent', 'abababab-1111-4111-8111-111111111111')$t$);
+
+  select public.invest_post_cash(
+    '11111111-1111-4111-8111-111111111111',
+    'aaaaaaaa-7777-4777-8777-777777777777',
+    'deposit', 1000000000, 'cash-boundary') into cash;
+  perform rlstest.expect('cash rpc accepts the exact member cash ceiling',
+    cash = 1000000000, cash::text);
+  select public.invest_post_cash(
+    '11111111-1111-4111-8111-111111111111',
+    'aaaaaaaa-7777-4777-8777-777777777777',
+    'deposit', 0.01, 'cash-precision-boundary') into cash;
+  perform rlstest.expect('cash rpc accepts the exact cent precision boundary',
+    cash = 1000000000.01, cash::text);
+
+  perform rlstest.expect_err('cash rpc refuses amount above the member boundary',
+    $t$select public.invest_post_cash(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777',
+      'deposit', 1000000000.01, 'cash-over-max')$t$,
+    'invalid_amount');
+  perform rlstest.expect_err('cash rpc refuses fractional cash past cents',
+    $t$select public.invest_post_cash(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777',
+      'deposit', 1.001, 'cash-over-precision')$t$,
+    'invalid_amount');
+  perform rlstest.expect_err('cash rpc refuses excess fractional text even when zero',
+    $t$select public.invest_post_cash(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777',
+      'deposit', 1.230, 'cash-trailing-precision')$t$,
+    'invalid_amount');
+  perform rlstest.expect_err('cash rpc refuses infinite cash',
+    $t$select public.invest_post_cash(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777',
+      'deposit', 'Infinity', 'cash-infinite')$t$,
+    'invalid_amount');
+  perform rlstest.expect_err('cash rpc refuses not-a-number cash',
+    $t$select public.invest_post_cash(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777',
+      'deposit', 'NaN', 'cash-nan')$t$,
+    'invalid_amount');
+  perform rlstest.expect_err('cash rpc keeps zero cash on its stable refusal',
+    $t$select public.invest_post_cash(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777',
+      'deposit', 0, 'cash-zero')$t$,
+    'amount_nonpositive');
+  perform rlstest.expect_err('cash exact retry repeats the member boundary',
+    $t$select * from public.invest_post_cash_once_exact(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777',
+      'deposit', 1000000000.01, 'cash-once-over-max',
+      'abababab-7777-4777-8777-777777777777')$t$,
+    'invalid_amount');
+  select cash_balance into cash from public.invest_accounts
+    where id = 'aaaaaaaa-7777-4777-8777-777777777777';
+  perform rlstest.expect('refused cash probes write no balance movement',
+    cash = 1000000000.01, cash::text);
+
+  insert into public.invest_recurring_contributions
+    (id, user_id, account_id, amount, cadence, next_run_on)
+  values
+    ('12121212-7777-4777-8777-777777777777',
+     '11111111-1111-4111-8111-111111111111',
+     'aaaaaaaa-7777-4777-8777-777777777777', 1000000000, 'monthly', '2026-12-01'),
+    ('12121212-7778-4778-8778-777777777778',
+     '11111111-1111-4111-8111-111111111111',
+     'aaaaaaaa-7777-4777-8777-777777777777', 0.01, 'weekly', '2026-12-01');
+  select count(*) into n from public.invest_recurring_contributions
+    where id in ('12121212-7777-4777-8777-777777777777',
+                 '12121212-7778-4778-8778-777777777778');
+  perform rlstest.expect('recurring accepts exact magnitude and cent boundaries', n = 2, n::text);
+  perform rlstest.expect_err('recurring refuses amount above the member boundary',
+    $t$insert into public.invest_recurring_contributions
+      (user_id, account_id, amount, cadence, next_run_on)
+    values ('11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', 1000000000.01, 'monthly', '2026-12-01')$t$,
+    '23514');
+  perform rlstest.expect_err('recurring refuses fractional cash past cents',
+    $t$insert into public.invest_recurring_contributions
+      (user_id, account_id, amount, cadence, next_run_on)
+    values ('11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', 1.001, 'monthly', '2026-12-01')$t$,
+    '23514');
+  perform rlstest.expect_err('recurring refuses excess fractional text even when zero',
+    $t$insert into public.invest_recurring_contributions
+      (user_id, account_id, amount, cadence, next_run_on)
+    values ('11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', 1.230, 'monthly', '2026-12-01')$t$,
+    '23514');
+  perform rlstest.expect_err('recurring refuses zero cash',
+    $t$insert into public.invest_recurring_contributions
+      (user_id, account_id, amount, cadence, next_run_on)
+    values ('11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', 0, 'monthly', '2026-12-01')$t$,
+    '23514');
+  perform rlstest.expect_err('recurring refuses infinite cash',
+    $t$insert into public.invest_recurring_contributions
+      (user_id, account_id, amount, cadence, next_run_on)
+    values ('11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', 'Infinity', 'monthly', '2026-12-01')$t$,
+    '23514');
+  perform rlstest.expect_err('recurring refuses not-a-number cash',
+    $t$insert into public.invest_recurring_contributions
+      (user_id, account_id, amount, cadence, next_run_on)
+    values ('11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', 'NaN', 'monthly', '2026-12-01')$t$,
+    '23514');
+
+  perform rlstest.expect_err('position rejects negative quantity',
+    $t$insert into public.invest_positions (user_id, account_id, asset_class, symbol, quantity, avg_cost, currency)
+      values ('11111111-1111-4111-8111-111111111111',
+        'aaaaaaaa-7777-4777-8777-777777777777', 'etf', 'NEGQ.TO', -1, 1, 'CAD')$t$,
+    '23514');
+  perform rlstest.expect_err('position rejects quantity outside fixed precision',
+    $t$insert into public.invest_positions (user_id, account_id, asset_class, symbol, quantity, avg_cost, currency)
+      values ('11111111-1111-4111-8111-111111111111',
+        'aaaaaaaa-7777-4777-8777-777777777777', 'etf', 'Q29.TO', 1.00000000000000000000000000001, 1, 'CAD')$t$,
+    '23514');
+  perform rlstest.expect_err('position rejects excess fractional zeros in quantity text',
+    $t$insert into public.invest_positions (user_id, account_id, asset_class, symbol, quantity, avg_cost, currency)
+      values ('11111111-1111-4111-8111-111111111111',
+        'aaaaaaaa-7777-4777-8777-777777777777', 'etf', 'QZ29.TO', 1.00000000000000000000000000000, 1, 'CAD')$t$,
+    '23514');
+  perform rlstest.expect_err('position rejects not-a-number quantity',
+    $t$insert into public.invest_positions (user_id, account_id, asset_class, symbol, quantity, avg_cost, currency)
+      values ('11111111-1111-4111-8111-111111111111',
+        'aaaaaaaa-7777-4777-8777-777777777777', 'etf', 'QNAN.TO', 'NaN', 1, 'CAD')$t$,
+    '23514');
+  perform rlstest.expect_err('position rejects infinite quantity',
+    $t$insert into public.invest_positions (user_id, account_id, asset_class, symbol, quantity, avg_cost, currency)
+      values ('11111111-1111-4111-8111-111111111111',
+        'aaaaaaaa-7777-4777-8777-777777777777', 'etf', 'QINF.TO', 'Infinity', 1, 'CAD')$t$,
+    '23514');
+  perform rlstest.expect_err('position rejects negative average cost',
+    $t$insert into public.invest_positions (user_id, account_id, asset_class, symbol, quantity, avg_cost, currency)
+      values ('11111111-1111-4111-8111-111111111111',
+        'aaaaaaaa-7777-4777-8777-777777777777', 'etf', 'NEGCOST.TO', 1, -1, 'CAD')$t$,
+    '23514');
+  perform rlstest.expect_err('position rejects average cost outside fixed precision',
+    $t$insert into public.invest_positions (user_id, account_id, asset_class, symbol, quantity, avg_cost, currency)
+      values ('11111111-1111-4111-8111-111111111111',
+        'aaaaaaaa-7777-4777-8777-777777777777', 'etf', 'C29.TO', 1, 1.00000000000000000000000000001, 'CAD')$t$,
+    '23514');
+
+  insert into public.invest_positions (user_id, account_id, asset_class, symbol, quantity, avg_cost, currency)
+  values ('11111111-1111-4111-8111-111111111111',
+    'aaaaaaaa-7777-4777-8777-777777777777', 'etf', 'SPLIT3.TO', 10, 100, 'CAD'),
+         ('11111111-1111-4111-8111-111111111111',
+    'aaaaaaaa-7777-4777-8777-777777777777', 'etf', 'TINYHALF.TO',
+    0.0000000000000000000000000001, 0.01, 'CAD');
+  select f.split_quantity, f.split_avg_cost, f.replayed into split_q, split_c, replay
+    from public.invest_apply_split(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', null, 'SPLIT3.TO', 3,
+      'abababab-0000-4000-8000-000000000051') f;
+  perform rlstest.expect('atomic split applies exact scale28 arithmetic',
+    split_q = '30' and split_c = '33.3333333333333333333333333333' and not replay,
+    format('quantity=%s cost=%s replay=%s', split_q, split_c, replay));
+  select f.split_quantity, f.split_avg_cost, f.replayed into split_q, split_c, replay
+    from public.invest_apply_split(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', null, 'SPLIT3.TO', 3,
+      'abababab-0000-4000-8000-000000000051') f;
+  perform rlstest.expect('exact split retry is a receipt not a second split',
+    split_q = '30' and split_c = '33.3333333333333333333333333333' and replay,
+    format('quantity=%s cost=%s replay=%s', split_q, split_c, replay));
+  select quantity into q from public.invest_positions
+   where account_id = 'aaaaaaaa-7777-4777-8777-777777777777' and symbol = 'SPLIT3.TO';
+  perform rlstest.expect('split retry leaves quantity unchanged', q = 30, q::text);
+
+  select f.split_quantity, f.split_avg_cost, f.replayed into split_q, split_c, replay
+    from public.invest_apply_split(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', null, 'TINYHALF.TO', 0.5,
+      'abababab-0000-4000-8000-000000000052') f;
+  perform rlstest.expect('atomic split rounds exact half away from zero at scale28',
+    split_q = '0.0000000000000000000000000001' and split_c = '0.02' and not replay,
+    format('quantity=%s cost=%s replay=%s', split_q, split_c, replay));
+
+  perform rlstest.expect_err('split rpc refuses zero ratio',
+    $t$select * from public.invest_apply_split(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', null, 'SPLIT3.TO', 0,
+      'abababab-0000-4000-8000-000000000053')$t$,
+    'invalid_ratio');
+  perform rlstest.expect_err('split rpc refuses ratio above member boundary',
+    $t$select * from public.invest_apply_split(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', null, 'SPLIT3.TO', 1000000000000.01,
+      'abababab-0000-4000-8000-000000000053')$t$,
+    'invalid_ratio');
+  perform rlstest.expect_err('split rpc refuses ratio outside fixed precision',
+    $t$select * from public.invest_apply_split(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', null, 'SPLIT3.TO', 1.00000000000000000000000000001,
+      'abababab-0000-4000-8000-000000000053')$t$,
+    'invalid_ratio');
+  perform rlstest.expect_err('split rpc refuses not-a-number ratio',
+    $t$select * from public.invest_apply_split(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', null, 'SPLIT3.TO', 'NaN',
+      'abababab-0000-4000-8000-000000000053')$t$,
+    'invalid_ratio');
+  perform rlstest.expect_err('split rpc refuses a missing operation key',
+    $t$select * from public.invest_apply_split(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', null, 'SPLIT3.TO', 2,
+      null)$t$,
+    'invalid_op_id');
+  perform rlstest.expect_err('split rpc fails closed for a missing position',
+    $t$select * from public.invest_apply_split(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', null, 'ABSENT.TO', 2,
+      'abababab-0000-4000-8000-000000000054')$t$,
+    'position_not_found');
+
+  insert into public.invest_positions (user_id, account_id, asset_class, symbol, quantity, avg_cost, currency)
+  values ('11111111-1111-4111-8111-111111111111',
+    'aaaaaaaa-7777-4777-8777-777777777777', 'etf', 'AMBIG.TO', 1, 1, 'CAD'),
+         ('11111111-1111-4111-8111-111111111111',
+    'aaaaaaaa-7777-4777-8777-777777777777', 'crypto', 'AMBIG.TO', 1, 1, 'CAD');
+  perform rlstest.expect_err('split rpc fails closed when account and symbol are ambiguous',
+    $t$select * from public.invest_apply_split(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', null, 'AMBIG.TO', 2,
+      'abababab-0000-4000-8000-000000000055')$t$,
+    'position_not_found');
 
   perform public.invest_mark_book(
     '11111111-1111-4111-8111-111111111111', 12.34, 'CAD', '2026-12-02');
@@ -666,6 +1038,17 @@ begin
 end $$;
 reset role;
 
+set role authenticated;
+select set_config('request.jwt.claims',
+  '{"role":"authenticated","sub":"11111111-1111-4111-8111-111111111111"}', false);
+select rlstest.expect_err('member direct recurring write repeats the cash precision boundary',
+  $t$insert into public.invest_recurring_contributions
+    (user_id, account_id, amount, cadence, next_run_on)
+  values ('11111111-1111-4111-8111-111111111111',
+    'aaaaaaaa-7777-4777-8777-777777777777', 1.001, 'monthly', '2026-12-01')$t$,
+  '23514');
+reset role;
+
 -- ---------- 6. ledger tables are read-only to clients --------------------------
 set role authenticated;
 select set_config('request.jwt.claims',
@@ -701,6 +1084,12 @@ begin
   perform rlstest.expect_err('client cannot delete a position',
     $t$delete from public.invest_positions
       where user_id = '11111111-1111-4111-8111-111111111111'$t$);
+  perform rlstest.expect_err('member cannot call the atomic split RPC',
+    $t$select * from public.invest_apply_split(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-7777-4777-8777-777777777777', null, 'SPLIT3.TO', 2,
+      'abababab-0000-4000-8000-000000000056')$t$,
+    '42501');
   perform rlstest.expect_err('client cannot write book history',
     $t$insert into public.invest_book_snapshots (user_id, mark_date, value, currency)
       values ('11111111-1111-4111-8111-111111111111', '2026-11-02', 999999, 'CAD')$t$);
@@ -779,16 +1168,11 @@ begin
    where id = 'aaaaaaaa-1111-4111-8111-111111111111' returning cash_balance into ep;
   perform rlstest.expect('client cannot write cash_balance', ep = 1000, ep::text);
 
-  -- Charters: client files and edits drafts; a signed version is a record.
-  insert into public.invest_charters (user_id, version, status, body)
-  values ('11111111-1111-4111-8111-111111111111', 9, 'signed', '{"forged":true}'::jsonb)
-  returning status, version into st, v;
-  perform rlstest.expect('client charter insert is forced to draft v0',
-    st = 'draft' and v = 0, format('status=%s version=%s', st, v));
-  perform rlstest.expect_err('a second draft charter is refused',
+  -- Charters: direct draft writes are closed; admission is the compare-write
+  -- RPC (covered in charter_draft_sync_test.sql). A signed version is a record.
+  perform rlstest.expect_err('client charter insert is closed',
     $t$insert into public.invest_charters (user_id, version, status, body)
-     values ('11111111-1111-4111-8111-111111111111', 9, 'signed', '{"forged":true}'::jsonb)$t$,
-    '23505');
+     values ('11111111-1111-4111-8111-111111111111', 9, 'signed', '{"forged":true}'::jsonb)$t$);
   update public.invest_charters set body = '{"forged":true}'::jsonb
    where id = 'ffffffff-1111-4111-8111-111111111111';
   get diagnostics n = row_count;

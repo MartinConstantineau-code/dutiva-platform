@@ -41,6 +41,7 @@
 use std::collections::HashMap;
 
 use rusqlite::{OptionalExtension, params};
+use rust_decimal::Decimal;
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 use time::format_description::well_known::Rfc3339;
@@ -133,7 +134,7 @@ pub const RULE_CONDITIONS_MAX: usize = 6;
 /// The most tickers one rule watches by name.
 pub const RULE_SYMBOLS_MAX: usize = 50;
 /// The largest threshold a condition takes, either way.
-const RULE_VALUE_MAX: f64 = 1e12;
+const RULE_VALUE_MAX: i64 = 1_000_000_000_000;
 /// The longest ticker the device sends.
 pub(crate) const SYMBOL_MAX: usize = 32;
 const ASSET_CLASSES: &[&str] = &["equity", "etf", "crypto", "bond", "cash", "other"];
@@ -1090,47 +1091,41 @@ fn checked_intent(intent: &str) -> Result<&str> {
 
 /// A threshold as typed, read as Trades reads a number (a `.` or a lone
 /// `,` as the decimal mark, spaces between thousands), but signed (`−3`)
-/// and with a `%` allowed: a finite number within bounds.
-fn typed_threshold(input: &str) -> Option<f64> {
-    let s: String = input
-        .chars()
-        .filter(|c| !c.is_whitespace() && !matches!(c, '\u{a0}' | '\u{202f}' | '%'))
-        .map(|c| if c == '\u{2212}' { '-' } else { c })
-        .collect();
-    let s = if s.contains('.') {
-        s.replace(',', "")
-    } else {
-        s.replace(',', ".")
-    };
-    if s.is_empty() || s.chars().filter(|c| *c == '.').count() > 1 {
+/// and with a `%` allowed: an exact decimal within bounds.
+fn typed_threshold(input: &str) -> Option<Decimal> {
+    let decimal = crate::money::parse_member_decimal(input.trim().trim_end_matches('%').trim())?;
+    if decimal.abs() > Decimal::from(RULE_VALUE_MAX) {
         return None;
     }
-    let ok = s
-        .char_indices()
-        .all(|(i, c)| c.is_ascii_digit() || c == '.' || (c == '-' && i == 0));
-    let v: f64 = if ok { s.parse().ok()? } else { return None };
-    (v.is_finite() && v.abs() <= RULE_VALUE_MAX).then_some(v)
+    Some(decimal)
 }
 
-/// A threshold as the web stores it: a whole number stays whole.
-#[allow(clippy::cast_possible_truncation, clippy::float_cmp)]
-pub(crate) fn number_json(v: f64) -> Value {
-    if v.fract() == 0.0 && v.abs() < 9e15 {
-        json!(v as i64)
-    } else {
-        json!(v)
+/// A member-entered threshold on the wire. Whole values inside the exact
+/// integer range stay numeric JSON so pre-decimal-text native clients can
+/// still read and edit them without any precision loss. Any fraction is
+/// decimal text because binary floating point cannot carry every decimal;
+/// numeric JSON remains readable for old rows.
+pub(crate) fn decimal_json(v: Decimal) -> Value {
+    let v = v.normalize();
+    if v.scale() == 0
+        && let Ok(i) = v.to_string().parse::<i64>()
+        && i.unsigned_abs() <= 9_007_199_254_740_991
+    {
+        return json!(i);
     }
+    json!(v.to_string())
 }
 
-/// A stored threshold as plain text (`150`, `5.5`, `-3`).
-#[allow(clippy::cast_possible_truncation, clippy::float_cmp)]
+/// A stored threshold as plain canonical decimal text (`150`, `5.5`, `-3`).
 fn number_text(v: &Value) -> Option<String> {
-    let n = v.as_f64()?;
-    Some(if n.fract() == 0.0 && n.abs() < 9e15 {
-        format!("{}", n as i64)
-    } else {
-        format!("{n}")
-    })
+    let raw = match v {
+        Value::Number(n) => n.to_string(),
+        Value::String(s) => s.trim().to_owned(),
+        _ => return None,
+    };
+    crate::money::parse_server_decimal(&raw)
+        .ok()
+        .map(|d| d.normalize().to_string())
 }
 
 /// A rule's conditions the app shows, and whether it can change them: a
@@ -1228,12 +1223,12 @@ fn rules_json(input: &[RuleConditionInput], before: &Value) -> Result<Value> {
         });
         r["metric"] = json!(c.metric);
         r["op"] = json!(c.op);
-        r["value"] = number_json(value);
+        r["value"] = decimal_json(value);
         r["title"] = json!(title);
         if let Some(o) = r.as_object_mut() {
             match value2 {
                 Some(v2) => {
-                    o.insert("value2".into(), number_json(v2));
+                    o.insert("value2".into(), decimal_json(v2));
                 }
                 None => {
                     o.remove("value2");
@@ -2716,7 +2711,7 @@ impl InvestCoreRef<'_> {
             "title": title,
             "metric": g.metric,
             "op": g.op,
-            "target": number_json(target),
+            "target": decimal_json(target),
             "deadline": deadline,
         });
         if let Some(id) = &g.id {
@@ -2724,11 +2719,8 @@ impl InvestCoreRef<'_> {
                 .db()
                 .stored_goal(id)?
                 .ok_or_else(|| CoreError::Rejected("goal_not_found".into()))?;
-            let same_target = before
-                .target
-                .trim()
-                .parse::<f64>()
-                .is_ok_and(|t| (t - target).abs() < 1e-9);
+            let same_target =
+                crate::money::parse_server_decimal(before.target.trim()).is_ok_and(|t| t == target);
             let measured_same = before.metric == g.metric
                 && before.op == g.op
                 && same_target
@@ -3251,13 +3243,42 @@ mod tests {
     }
 
     #[test]
+    fn member_thresholds_keep_decimal_precision_as_text() {
+        let precise = "150.12345678901234567890123456";
+        let value = typed_threshold(precise).unwrap();
+        assert_eq!(decimal_json(value), json!(precise));
+        assert_eq!(number_text(&json!(precise)).as_deref(), Some(precise));
+
+        let rules = rules_json(
+            &[RuleConditionInput {
+                id: None,
+                metric: "price".into(),
+                op: "between".into(),
+                value: precise.into(),
+                value2: Some("151.25".into()),
+                title: "Exact band".into(),
+            }],
+            &json!([]),
+        )
+        .unwrap();
+        assert_eq!(rules[0]["value"], json!(precise));
+        assert_eq!(rules[0]["value2"], json!("151.25"));
+    }
+
+    #[test]
     fn a_threshold_reads_as_typed_in_either_language() {
-        assert_eq!(typed_threshold("150"), Some(150.0));
-        assert_eq!(typed_threshold("-5"), Some(-5.0));
-        assert_eq!(typed_threshold("\u{2212}5"), Some(-5.0));
-        assert_eq!(typed_threshold("1\u{202f}234,5"), Some(1234.5));
-        assert_eq!(typed_threshold("12 %"), Some(12.0));
-        assert_eq!(typed_threshold("1,234.5"), Some(1234.5));
+        assert_eq!(typed_threshold("150"), Some(Decimal::new(150, 0)));
+        assert_eq!(typed_threshold("-5"), Some(Decimal::new(-5, 0)));
+        assert_eq!(typed_threshold("\u{2212}5"), Some(Decimal::new(-5, 0)));
+        assert_eq!(
+            typed_threshold("1\u{202f}234,5"),
+            Some(Decimal::new(12345, 1))
+        );
+        assert_eq!(typed_threshold("12 %"), Some(Decimal::new(12, 0)));
+        assert_eq!(typed_threshold("1,234.5"), Some(Decimal::new(12345, 1)));
+        // Three digits after a lone comma may be a fraction or a thousands
+        // group; a rule never guesses which.
+        assert_eq!(typed_threshold("1,234"), None);
         assert_eq!(typed_threshold("$20"), None);
         assert_eq!(typed_threshold("1.2.3"), None);
         assert_eq!(typed_threshold("5-"), None);
@@ -3265,12 +3286,13 @@ mod tests {
         assert_eq!(typed_threshold("1e3"), None);
         assert_eq!(typed_threshold("2000000000000"), None);
         // Stored as the web stores them, shown back plainly.
-        assert_eq!(number_json(150.0), json!(150));
-        assert_eq!(number_json(5.5), json!(5.5));
-        assert_eq!(number_text(&json!(150)).as_deref(), Some("150"));
-        assert_eq!(number_text(&json!(150.0)).as_deref(), Some("150"));
+        assert_eq!(decimal_json(Decimal::new(150, 0)), json!(150));
+        assert_eq!(decimal_json(Decimal::new(55, 1)), json!("5.5"));
+        assert_eq!(number_text(&json!(150)), Some("150".into()));
+        assert_eq!(number_text(&json!(5.5)), Some("5.5".into()));
+        assert_eq!(number_text(&json!("150.0")), Some("150".into()));
         assert_eq!(number_text(&json!(-0.25)).as_deref(), Some("-0.25"));
-        assert_eq!(number_text(&json!("150")), None);
+        assert_eq!(number_text(&json!("not-a-number")), None);
     }
 
     #[test]

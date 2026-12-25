@@ -8,7 +8,13 @@
  */
 import { describe, it } from 'jsr:@std/testing/bdd'
 import { expect } from 'jsr:@std/expect'
-import { handleVoiceRequest } from './handler.ts'
+import {
+  handleVoiceRequest,
+  SPEAK_REQUEST_LIMIT,
+  TTS_AUDIO_RESPONSE_LIMIT,
+  TRANSCRIPTION_AUDIO_LIMIT,
+  TRANSCRIPTION_RESPONSE_LIMIT,
+} from './handler.ts'
 import type { VoiceDeps } from './handler.ts'
 import type { VoiceEngine } from './speech/engine.ts'
 import { testEngine } from './speech/testEngine.ts'
@@ -51,6 +57,25 @@ const lines = async (res: Response) =>
     .trim()
     .split('\n')
     .map((l) => JSON.parse(l) as Record<string, unknown>)
+
+async function withUpstream<T>(
+  run: () => Promise<T>,
+  upstreamResponse: () => Response = () => new Response(JSON.stringify({ text: 'x' }), { status: 200 }),
+): Promise<{ result: T; upstream: number; urls: string[] }> {
+  const original = globalThis.fetch
+  let upstream = 0
+  const urls: string[] = []
+  globalThis.fetch = ((input: RequestInfo | URL, _init?: RequestInit) => {
+    upstream += 1
+    urls.push(String(input))
+    return Promise.resolve(upstreamResponse())
+  }) as typeof fetch
+  try {
+    return { result: await run(), upstream, urls }
+  } finally {
+    globalThis.fetch = original
+  }
+}
 
 describe('auth and the gates before any voice', () => {
   it('no bearer → 401; a stranger → 403; over the limit → 429', async () => {
@@ -110,6 +135,9 @@ describe('the one voice, its languages only', () => {
       noUrl,
       { ...BASE_ENV, MIRA_VOICE_ID: 'June' },
       { ...BASE_ENV, MIRA_VOICE_URL: 'http://voice.example' },
+      { ...BASE_ENV, MIRA_VOICE_URL: 'https://user:pass@voice.example' },
+      { ...BASE_ENV, MIRA_VOICE_URL: 'https://voice.example/?x=1' },
+      { ...BASE_ENV, MIRA_VOICE_URL: ' https://voice.example' },
     ]) {
       const res = await speak({ text: 'Hi.', format: 'parts' }, deps({}, e))
       expect(res.status).toBe(503)
@@ -159,6 +187,330 @@ describe('the stream itself', () => {
     }
     await lines(await speak({ text: 'One. Two.', format: 'parts' }, deps({ engineFor: () => spy })))
     expect(seen).toEqual(['One.', 'Two.'])
+  })
+})
+
+describe('transcription input is bounded before the upstream', () => {
+  const transcribeDeps = (sttUrl = 'https://stt.example') =>
+    deps({}, { MIRA_STT_URL: sttUrl, MIRA_STT_KEY: 'k' })
+
+  const transcribe = (body: BodyInit | ReadableStream<Uint8Array>, headers: Record<string, string> = {}) =>
+    new Request('https://fn.local/?action=transcribe&lang=en', {
+      method: 'POST',
+      headers: {
+        authorization: 'Bearer good',
+        'content-type': 'audio/webm',
+        ...headers,
+      },
+      body,
+      duplex: 'half',
+    } as RequestInit)
+
+  it('a declared over-limit body is refused before any upstream call', async () => {
+    const { result: res, upstream } = await withUpstream(() =>
+      handleVoiceRequest(
+        transcribe('tiny', { 'content-length': String(TRANSCRIPTION_AUDIO_LIMIT + 1) }),
+        transcribeDeps(),
+      )
+    )
+    expect(res.status).toBe(413)
+    expect(await res.json()).toEqual({ error: 'audio_too_large' })
+    expect(upstream).toBe(0)
+  })
+
+  const mibStream = (count: number) => {
+    const mib = new Uint8Array(1024 * 1024)
+    return new ReadableStream<Uint8Array>({
+      start(controller) {
+        for (let i = 0; i < count; i++) controller.enqueue(mib)
+        controller.close()
+      },
+    })
+  }
+
+  it('the declared ceiling is not rejected early', async () => {
+    const { result: res, upstream } = await withUpstream(() =>
+      handleVoiceRequest(
+        transcribe('tiny', { 'content-length': String(TRANSCRIPTION_AUDIO_LIMIT) }),
+        transcribeDeps(),
+      )
+    )
+    expect(res.status).toBe(200)
+    expect(upstream).toBe(1)
+  })
+
+  it('an actual body at the ceiling can still transcribe', async () => {
+    const { result: res, upstream } = await withUpstream(() =>
+      handleVoiceRequest(transcribe(mibStream(25)), transcribeDeps())
+    )
+    expect(res.status).toBe(200)
+    expect(upstream).toBe(1)
+  })
+
+  it('a lying or absent length cannot stream past the same cap', async () => {
+    const lengths: Record<string, string>[] = [{}, { 'content-length': '4' }]
+    for (const headers of lengths) {
+      const { result: res, upstream } = await withUpstream(() =>
+        handleVoiceRequest(transcribe(mibStream(26), headers), transcribeDeps())
+      )
+      expect(res.status).toBe(413)
+      expect(await res.json()).toEqual({ error: 'audio_too_large' })
+      expect(upstream).toBe(0)
+    }
+  })
+
+  it('a real loopback HTTP request over the cap never reaches the upstream', async () => {
+    let upstreamHits = 0
+    const upstreamServer = Deno.serve({ hostname: '127.0.0.1', port: 0 }, () => {
+      upstreamHits += 1
+      return Response.json({ text: 'x' })
+    })
+    const upstreamPort = upstreamServer.addr.transport === 'tcp' ? upstreamServer.addr.port : 0
+    const voiceServer = Deno.serve(
+      { hostname: '127.0.0.1', port: 0 },
+      (request) => handleVoiceRequest(request, transcribeDeps(`http://127.0.0.1:${upstreamPort}`)),
+    )
+    const voicePort = voiceServer.addr.transport === 'tcp' ? voiceServer.addr.port : 0
+    try {
+      const res = await fetch(`http://127.0.0.1:${voicePort}/?action=transcribe&lang=en`, {
+        method: 'POST',
+        headers: { authorization: 'Bearer good', 'content-type': 'audio/webm' },
+        body: mibStream(26),
+        duplex: 'half',
+      } as RequestInit)
+      expect(res.status).toBe(413)
+      expect(await res.json()).toEqual({ error: 'audio_too_large' })
+      expect(upstreamHits).toBe(0)
+    } finally {
+      await voiceServer.shutdown()
+      await upstreamServer.shutdown()
+    }
+  })
+
+  it('a declared over-limit transcription response is an upstream failure', async () => {
+    const { result: res, upstream } = await withUpstream(
+      () => handleVoiceRequest(transcribe('abc'), transcribeDeps()),
+      () =>
+        new Response('x', {
+          status: 200,
+          headers: { 'content-length': String(TRANSCRIPTION_RESPONSE_LIMIT + 1) },
+        }),
+    )
+    expect(res.status).toBe(502)
+    expect(await res.json()).toEqual({ error: 'stt upstream too large' })
+    expect(upstream).toBe(1)
+  })
+
+  it('a false small length cannot stream an over-limit transcription response', async () => {
+    const { result: res } = await withUpstream(
+      () => handleVoiceRequest(transcribe('abc'), transcribeDeps()),
+      () =>
+        new Response('x'.repeat(TRANSCRIPTION_RESPONSE_LIMIT + 1), {
+          status: 200,
+          headers: { 'content-length': '4' },
+        }),
+    )
+    expect(res.status).toBe(502)
+    expect(await res.json()).toEqual({ error: 'stt upstream too large' })
+  })
+
+  it('malformed transcription JSON is an upstream failure, not an edge exception', async () => {
+    const { result: res } = await withUpstream(
+      () => handleVoiceRequest(transcribe('abc'), transcribeDeps()),
+      () => new Response('not json', { status: 200 }),
+    )
+    expect(res.status).toBe(502)
+    expect(await res.json()).toEqual({ error: 'stt upstream invalid' })
+  })
+})
+
+describe('generated-speech request JSON is bounded', () => {
+  const speakTtsDeps = () => deps({}, { MIRA_TTS_URL: 'https://tts.example', MIRA_TTS_KEY: 'k' })
+
+  const speakRequest = (body: BodyInit, headers: Record<string, string> = {}) =>
+    new Request('https://fn.local/?action=speak', {
+      method: 'POST',
+      headers: { authorization: 'Bearer good', 'content-type': 'application/json', ...headers },
+      body,
+    })
+
+  const exactSpeakBody = () => {
+    const base = JSON.stringify({ text: 'Hi.', permitId: PERMIT_ID, pad: '' })
+    const pad = 'x'.repeat(SPEAK_REQUEST_LIMIT - base.length)
+    return base.replace('"pad":""', `"pad":"${pad}"`)
+  }
+
+  it('a declared over-limit JSON body is refused before any upstream call', async () => {
+    const { result: res, upstream } = await withUpstream(() =>
+      handleVoiceRequest(
+        speakRequest('{}', { 'content-length': String(SPEAK_REQUEST_LIMIT + 1) }),
+        speakTtsDeps(),
+      )
+    )
+    expect(res.status).toBe(413)
+    expect(await res.json()).toEqual({ error: 'request_too_large' })
+    expect(upstream).toBe(0)
+  })
+
+  it('a valid envelope exactly at the request ceiling can still speak', async () => {
+    const body = exactSpeakBody()
+    expect(body.length).toBe(SPEAK_REQUEST_LIMIT)
+    const { result: res, upstream } = await withUpstream(() =>
+      handleVoiceRequest(speakRequest(body), speakTtsDeps())
+    )
+    expect(res.status).toBe(200)
+    expect(upstream).toBe(1)
+  })
+
+  it('a false small length cannot stream past the JSON ceiling', async () => {
+    const body = `${exactSpeakBody()} `
+    const { result: res, upstream } = await withUpstream(() =>
+      handleVoiceRequest(
+        speakRequest(body, { 'content-length': '4' }),
+        speakTtsDeps(),
+      )
+    )
+    expect(res.status).toBe(413)
+    expect(await res.json()).toEqual({ error: 'request_too_large' })
+    expect(upstream).toBe(0)
+  })
+})
+
+
+describe('generated-speech upstream audio is bounded', () => {
+  const ttsDeps = () => deps({}, { MIRA_TTS_URL: 'https://tts.example', MIRA_TTS_KEY: 'k' })
+  const mibStream = (count: number) => {
+    const mib = new Uint8Array(1024 * 1024)
+    return new ReadableStream<Uint8Array>({
+      start(controller) {
+        for (let i = 0; i < count; i++) controller.enqueue(mib)
+        controller.close()
+      },
+    })
+  }
+  const speakRequest = () => req({ text: 'Hi.', permitId: PERMIT_ID })
+
+  it('accepts generated audio exactly at the transport ceiling', async () => {
+    const { result: res } = await withUpstream(
+      () => handleVoiceRequest(speakRequest(), ttsDeps()),
+      () => new Response(mibStream(TTS_AUDIO_RESPONSE_LIMIT / (1024 * 1024)), {
+        status: 200,
+        headers: { 'content-type': 'audio/mpeg' },
+      }),
+    )
+    expect(res.status).toBe(200)
+    const bytes = new Uint8Array(await res.arrayBuffer())
+    expect(bytes.byteLength).toBe(TTS_AUDIO_RESPONSE_LIMIT)
+  })
+
+  it('refuses a declared over-ceiling generated-audio body before streaming it', async () => {
+    const { result: res } = await withUpstream(
+      () => handleVoiceRequest(speakRequest(), ttsDeps()),
+      () => new Response('small', {
+        status: 200,
+        headers: { 'content-length': String(TTS_AUDIO_RESPONSE_LIMIT + 1) },
+      }),
+    )
+    expect(res.status).toBe(502)
+    expect(await res.json()).toEqual({ error: 'tts upstream too large' })
+  })
+
+  it('a false small length cannot stream unbounded generated audio', async () => {
+    const { result: res } = await withUpstream(
+      () => handleVoiceRequest(speakRequest(), ttsDeps()),
+      () => new Response(mibStream(TTS_AUDIO_RESPONSE_LIMIT / (1024 * 1024) + 1), {
+        status: 200,
+        headers: { 'content-length': '4', 'content-type': 'audio/mpeg' },
+      }),
+    )
+    expect(res.status).toBe(200)
+    let bytes = 0
+    let failed = false
+    try {
+      const reader = res.body!.getReader()
+      for (;;) {
+        const step = await reader.read()
+        if (step.done) break
+        bytes += step.value.byteLength
+      }
+    } catch {
+      failed = true
+    }
+    expect(failed).toBe(true)
+    expect(bytes).toBe(TTS_AUDIO_RESPONSE_LIMIT)
+  })
+})
+
+describe('legacy speech provider transport fails closed', () => {
+  const ttsDeps = (ttsUrl = 'https://tts.example') =>
+    deps({}, { MIRA_TTS_URL: ttsUrl, MIRA_TTS_KEY: 'k' })
+
+  it('plaintext non-loopback STT and TTS URLs are unconfigured before any upstream call', async () => {
+    for (const action of ['transcribe', 'speak']) {
+      const request = action === 'transcribe'
+        ? new Request('https://fn.local/?action=transcribe&lang=en', {
+          method: 'POST',
+          headers: { authorization: 'Bearer good', 'content-type': 'audio/webm' },
+          body: 'abc',
+        })
+        : req({ text: 'Hi.', permitId: PERMIT_ID })
+      const env: Record<string, string> = action === 'transcribe'
+        ? { MIRA_STT_URL: 'http://stt.example', MIRA_STT_KEY: 'k' }
+        : { MIRA_TTS_URL: 'http://tts.example', MIRA_TTS_KEY: 'k' }
+      const { result: res, upstream } = await withUpstream(() =>
+        handleVoiceRequest(request, deps({}, env))
+      )
+      expect(res.status).toBe(503)
+      expect(await res.json()).toEqual({ error: 'cloud_off' })
+      expect(upstream).toBe(0)
+    }
+  })
+
+  it('credentials, query, fragment, malformed and whitespace-padded provider URLs refuse', async () => {
+    for (const url of [
+      'https://user:pass@tts.example',
+      'https://@tts.example',
+      'https://tts.example/?x=1',
+      'https://tts.example/#fragment',
+      ' https://tts.example',
+      'not-a-url',
+    ]) {
+      const { result: res, upstream } = await withUpstream(() =>
+        speak({ text: 'Hi.' }, ttsDeps(url))
+      )
+      expect(res.status).toBe(503)
+      expect(upstream).toBe(0)
+    }
+  })
+
+  it('status does not advertise a provider whose key is missing', async () => {
+    const res = await handleVoiceRequest(
+      req(null, 'status'),
+      deps({}, { MIRA_STT_URL: 'https://stt.example', MIRA_TTS_URL: 'https://tts.example' }),
+    )
+    expect(await res.json()).toEqual({ stt: false, tts: false, voices: {} })
+  })
+
+  it('status does not advertise an invalid provider as configured', async () => {
+    const res = await handleVoiceRequest(
+      req(null, 'status'),
+      deps({}, {
+        MIRA_STT_URL: 'http://stt.example',
+        MIRA_STT_KEY: 'k',
+        MIRA_TTS_URL: 'https://tts.example/?x=1',
+        MIRA_TTS_KEY: 'k',
+      }),
+    )
+    expect(await res.json()).toEqual({ stt: false, tts: false, voices: {} })
+  })
+
+  it('a valid HTTPS base path is normalized without losing its prefix', async () => {
+    const { result: res, upstream, urls } = await withUpstream(() =>
+      speak({ text: 'Hi.' }, ttsDeps('https://tts.example/base/'))
+    )
+    expect(res.status).toBe(200)
+    expect(upstream).toBe(1)
+    expect(urls).toEqual(['https://tts.example/base/audio/speech'])
   })
 })
 

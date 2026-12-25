@@ -3,7 +3,6 @@
 -- write it back; two accepts could lose one another, and a retried rule_add
 -- appended the same rule again. The function owns the document-level merge;
 -- a deterministic rule id makes the retry a replay.
-begin;
 
 create or replace function public.invest_patch_strategy(
   p_user uuid,
@@ -103,5 +102,3 @@ $$;
 
 revoke execute on function public.invest_patch_strategy(uuid, uuid, text, jsonb, text, jsonb)
   from public, anon, authenticated;
-
-commit;

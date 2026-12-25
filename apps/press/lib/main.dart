@@ -2,15 +2,14 @@ import 'package:dutiva_design/frame.dart' show keepSemanticsOn;
 import 'package:dutiva_design/places.dart' show useAppPathUrls;
 
 import 'dart:async';
-import 'dart:math';
 
 import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_design/wheel_glide.dart';
 import 'package:dutiva_bridge/press.dart';
 import 'package:dutiva_design/hr.dart' show registerHrFontLicenses;
+import 'package:dutiva_vault/dutiva_vault.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -66,7 +65,14 @@ Future<void> main() async {
   // The look while the app is closed, scheduled where the member turned it on.
   await initBackgroundLook(backgroundLookDispatcher, looks: true, app: 'press', task: 'press.look');
   GlideBinding.appReducedMotion = () => prefs.access.reduceMotion;
-  runApp(PressApp(boot: _boot(), prefs: prefs));
+  runApp(
+    DeviceVaultRecoveryScope<Workspace>(
+      boot: _boot,
+      quarantine: () async => quarantineNativeVault(await deviceVaultPath('press.db')),
+      builder: (boot, resetDeviceCopy) =>
+          PressApp(boot: boot, prefs: prefs, resetDeviceCopy: kIsWeb ? null : resetDeviceCopy),
+    ),
+  );
 }
 
 /// Opens the encrypted copy of the desk. The 32-byte key is made once per
@@ -80,16 +86,7 @@ Future<Workspace> _boot() async {
     // The browser keeps the copy and its key its own way (ADR-0008).
     core = await openWebCore(supabaseUrl: _supabaseUrl, anonKey: _anonKey);
   } else {
-    const storage = FlutterSecureStorage();
-    var hex = await storage.read(key: _keyName);
-    if (hex == null || hex.length != 64) {
-      final rng = Random.secure();
-      hex = List.generate(32, (_) => rng.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
-      await storage.write(key: _keyName, value: hex);
-    }
-    final key = Uint8List.fromList(
-      List.generate(32, (i) => int.parse(hex!.substring(i * 2, i * 2 + 2), radix: 16)),
-    );
+    final key = await nativeVaultKey(keyName: _keyName);
     final dir = await getApplicationSupportDirectory();
     core = await PressCore.openPress(
       dbPath: '${dir.path}/press.db',

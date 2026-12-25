@@ -7,7 +7,13 @@
 import { authenticate, requireMember } from '../_shared/auth.ts'
 import type { Deps } from '../_shared/deps.ts'
 import { fail, json, langOf } from '../_shared/http.ts'
-import { deleteAccount } from './account.ts'
+import { readJsonObjectAtMost } from '../_shared/httpBody.ts'
+import {
+  deleteAccount,
+  pressOperationIdFrom,
+  readPressErasureOperation,
+  resumePressErasure,
+} from './account.ts'
 import { uploadAsset } from './assets.ts'
 import {
   chatClear,
@@ -36,6 +42,13 @@ import {
   writeRelease,
 } from './ops.ts'
 import { acceptSuggestion, dismissSuggestion, forgetMemory } from './review.ts'
+
+/** Hard outer transport bound for one Paige/desk request envelope. The
+    largest legitimate payload is four image data URLs just under their
+    existing 7,000,000-character caps plus bounded text/context/routing
+    fields; one press-kit upload is smaller than that. This is an
+    edge-memory ceiling, not a message-length, attachment or file policy. */
+export const PRESS_AI_REQUEST_LIMIT = 32 * 1024 * 1024
 
 export const KINDS = [
   'chat',
@@ -70,22 +83,33 @@ export const KINDS = [
 export async function handle(req: Request, deps: Deps): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response('ok')
   if (req.method !== 'POST') return fail('method_not_allowed', 405)
-  let body: Record<string, unknown>
-  try {
-    const parsed = await req.json()
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return fail('bad_json', 400)
-    body = parsed as Record<string, unknown>
-  } catch {
-    return fail('bad_json', 400)
-  }
+  const read = await readJsonObjectAtMost(req, PRESS_AI_REQUEST_LIMIT)
+  if (read.kind === 'too_large') return fail('request_too_large', 413)
+  if (read.kind === 'bad_json') return fail('bad_json', 400)
+  const body = read.value
   const kind = body.kind === 'feedback' ? 'chat_feedback' : body.kind
   if (typeof kind !== 'string' || !(KINDS as readonly string[]).includes(kind)) {
     return fail('unknown_kind', 400)
   }
 
+  let operationId: string | null = null
+  if (kind === 'delete-account' && body.operationId !== undefined) {
+    operationId = pressOperationIdFrom(body.operationId)
+    if (operationId == null) return fail('invalid_operation_id', 400)
+    const operation = await readPressErasureOperation(deps, operationId)
+    if (operation) {
+      const retrying = await authenticate(req, deps)
+      if (!(retrying instanceof Response) && retrying.userId !== operation.erased_user_id) {
+        return fail('forbidden', 403)
+      }
+      if (operation.status === 'complete') return json({ deleted: true, replayed: true })
+      return await resumePressErasure(deps, operation)
+    }
+  }
+
   const caller = await authenticate(req, deps)
   if (caller instanceof Response) return caller
-  if (kind === 'delete-account') return await deleteAccount(deps, caller)
+  if (kind === 'delete-account') return await deleteAccount(deps, caller, operationId)
 
   const m = await requireMember(caller, body.org_id)
   if (m instanceof Response) return m

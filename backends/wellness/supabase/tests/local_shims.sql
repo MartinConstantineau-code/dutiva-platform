@@ -41,7 +41,7 @@ create or replace function auth.uid() returns uuid
 language sql stable as $$
   select coalesce(
     nullif(current_setting('request.jwt.claim.sub', true), ''),
-    auth.jwt_claims() ->> 'sub')::uuid
+    nullif(auth.jwt_claims() ->> 'sub', ''))::uuid
 $$;
 
 create or replace function auth.role() returns text

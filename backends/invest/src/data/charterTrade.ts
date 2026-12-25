@@ -6,12 +6,13 @@
  * invest-bot's execute-order and the Trades page, so the flag the holder
  * sees and the gate the server applies never disagree.
  */
-import type { CharterLive } from "./charterLive.ts";
+import type { CharterLiveExact } from "./charterLive.ts";
 import type { CharterBody, CharterOverride, PlanBreak } from "./charterTypes.ts";
 import { firedPrecommitment } from "./charterEval.ts";
 import { sleeveOf, tierOf } from "./charterRules.ts";
 import { wordCount } from "./charterSign.ts";
 import { snapshotStale } from "./freshness.ts";
+import { decAdd, decCmp, decDiv, decimalText, decMul, decRound, decSub } from "./fx.ts";
 
 export { wordCount };
 
@@ -27,9 +28,9 @@ export interface TradeCheck {
   side: "buy" | "sell";
   symbol: string;
   /** What the trade moves, base currency — null when it can't be priced. */
-  valueBase: number | null;
-  live: CharterLive;
-  drawdownPct: number | null;
+  valueBase: string | null;
+  live: CharterLiveExact;
+  drawdownPct: number | string | null;
 }
 
 /** The rules this trade breaks — empty when it's part of the plan. */
@@ -50,13 +51,17 @@ export function planBreaks(input: TradeCheck): PlanBreak[] {
   const held = live.positions
     .filter((p) => p.symbol.toUpperCase() === sym)
     // At cost: what was paid, not what it's worth now — drift is the market cap's job.
-    .reduce((s, p) => s + (p.costBase ?? p.valueBase ?? 0), 0);
-  if (input.valueBase !== null && input.valueBase > 0) {
+    .reduce((s, p) => decAdd(s, p.costBase ?? p.valueBase ?? "0"), "0");
+  if (input.valueBase !== null && decCmp(input.valueBase, "0") > 0) {
     // Cash is in the portfolio already, so a buy moves value, it doesn't add it.
-    const whole = live.portfolioValue ?? (live.investable ?? 0) + input.valueBase;
-    if (whole > 0) {
-      const afterPct = ((held + input.valueBase) / whole) * 100;
-      if (afterPct > limitPct) out.push({ key: "tier_cap", symbol: sym, tier, limitPct, afterPct });
+    const whole = live.portfolioValue ?? decAdd(live.investable ?? "0", input.valueBase);
+    if (decCmp(whole, "0") > 0) {
+      const after = decAdd(held, input.valueBase);
+      const afterPct = decMul(decDiv(after, whole), "100");
+      const limit = decimalText(limitPct);
+      if (limit !== null && decCmp(afterPct, limit) > 0) {
+        out.push({ key: "tier_cap", symbol: sym, tier, limitPct: limit, afterPct });
+      }
     }
   }
   const sleeve = sleeveOf(bet?.role);
@@ -67,7 +72,11 @@ export function planBreaks(input: TradeCheck): PlanBreak[] {
 
 /** The holder's own words for these breaks, deepest first: the
     pre-commitment that fired, the sleeve's reason, the rehearsal's reason. */
-export function ownWords(body: CharterBody, breaks: PlanBreak[], live?: CharterLive): string[] {
+export function ownWords(
+  body: CharterBody,
+  breaks: PlanBreak[],
+  live?: CharterLiveExact,
+): string[] {
   const out: string[] = [];
   for (const b of breaks) {
     if (b.key === "drawdown_sell") {
@@ -250,7 +259,7 @@ export interface GuardrailContext {
   /** Server-written override rows this calendar month (holder's zone). */
   overridesThisMonth: number;
   /** The symbol's daily closes, oldest first — null when no row stores any. */
-  closes30d: number[] | null;
+  closes30d: (number | string)[] | null;
   snapshotAsOf: string | null;
   snapshotSource: string | null;
   assetClass: string;
@@ -301,19 +310,24 @@ export function guardrailBreaks(input: {
     if (!ctx.closes30d || ctx.closes30d.length < days + 1 || stale || risePct === null) {
       out.push({ key: "momentum_unknown", symbol: sym, days, risePct: risePct ?? 0 });
     } else {
-      const rose =
-        (ctx.closes30d[ctx.closes30d.length - 1] / ctx.closes30d[ctx.closes30d.length - 1 - days] -
-          1) *
-        100;
-      // Exactly the line counts — the epsilon covers float dust only.
-      if (rose + 1e-9 >= risePct)
-        out.push({
-          key: "momentum",
-          symbol: sym,
-          days,
-          risePct,
-          rosePct: Math.round(rose * 100) / 100,
-        });
+      const latest = decimalText(ctx.closes30d[ctx.closes30d.length - 1]);
+      const past = decimalText(ctx.closes30d[ctx.closes30d.length - 1 - days]);
+      if (latest === null || past === null || decCmp(past, "0") <= 0) {
+        out.push({ key: "momentum_unknown", symbol: sym, days, risePct });
+      } else {
+        const rose = decMul(decSub(decDiv(latest, past), "1"), "100");
+        const limit = decimalText(risePct);
+        // Exactly the line counts; nothing below it is dusted across.
+        if (limit !== null && decCmp(rose, limit) >= 0) {
+          out.push({
+            key: "momentum",
+            symbol: sym,
+            days,
+            risePct: limit,
+            rosePct: decRound(rose, 2),
+          });
+        }
+      }
     }
   }
   if (g.headlineHours !== null && ctx.newsAt && !ctx.dealBreaker) {

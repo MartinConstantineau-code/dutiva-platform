@@ -10,6 +10,9 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LibraryCore>>
 abstract class LibraryCore implements RustOpaqueInterface {
+  /// Accepts the emailed sign-in link's landing URL.
+  Future<void> acceptLink({required String url});
+
   /// Applies a pending proposal, as the person. `Rejected` (`not_found`,
   /// `not_pending`); a refusal from the product's rules comes back on
   /// the proposal (`failed`, with its code).
@@ -75,6 +78,84 @@ abstract class LibraryCore implements RustOpaqueInterface {
   /// Suggests that kind (an action) again.
   Future<AgentSettings> agentUnmute({required String action});
 
+  /// This vault's durable hosted device registration state. Works offline.
+  Future<LibraryDeviceRegistration?> libraryDeviceRegistration();
+
+  /// Reads hosted devices with their ciphertext labels opened locally.
+  Future<List<LibraryDevice>> libraryDevices();
+
+  /// Erases the hosted account, wipes this device's vault, and rekeys it;
+  /// the caller must persist the fresh recovery key and remove sealed files.
+  Future<void> libraryEraseAccount();
+
+  /// Commits every fully uploaded hosted manifest.
+  Future<int> libraryHostedCommitUploads();
+
+  /// Marks one declared chunk complete when the hosted server already ledgers its object.
+  Future<bool> libraryHostedCompletePresent({required String itemId, required String name});
+
+  /// Downloads and authenticates one hosted sealed chunk for the app to write.
+  Future<Uint8List> libraryHostedDownload({required String itemId, required String name});
+
+  /// Confirms written hosted sealed bytes before their generation length is used again.
+  Future<void> libraryHostedDownloaded({
+    required String itemId,
+    required String name,
+    required List<int> bytes,
+  });
+
+  /// Uploads or completes one sealed chunk for a synced item.
+  Future<void> libraryHostedPut({
+    required String itemId,
+    required String name,
+    required List<int> bytes,
+    required bool unmetered,
+  });
+
+  /// Prepares hosted object manifests and names the sealed chunk files the
+  /// app still needs to hand to `library_hosted_put`.
+  Future<List<LibraryHostedUpload>> libraryHostedUploads();
+
+  /// Reads the server-maintained hosted storage gauge for member-facing presentation.
+  /// The server remains the upload enforcement boundary.
+  Future<LibraryHostedUsage> libraryHostedUsage();
+
+  /// Registers this device for Library's hosted ciphertext sync.
+  Future<String> libraryRegisterDevice({required String label});
+
+  /// Renames one active hosted device through ciphertext-only exact retry.
+  Future<void> libraryRenameDevice({required String deviceId, required String label});
+
+  /// Revokes another active hosted device's current registration through exact retry.
+  Future<void> libraryRevokeDevice({required String deviceId});
+
+  /// Ends this hosted sign-in without erasing the library.
+  Future<void> librarySignOut();
+
+  /// Counts what a safe sign-out confirmation must distinguish.
+  Future<LibrarySignOutSummary> librarySignOutSummary();
+
+  /// Synchronizes collection and item metadata with the hosted Library backend.
+  /// Object bytes for a dirty item must be committed before its item upsert.
+  Future<LibraryMetadataSync> librarySyncMetadata();
+
+  /// Opens Dutiva Library against its Supabase project. Until a
+  /// founder-authorized project exists, callers use a disposable local
+  /// project's URL and anon key.
+  static Future<LibraryCore> openHosted({
+    required String dbPath,
+    required List<int> key,
+    required List<int> libraryKey,
+    required String url,
+    required String anonKey,
+  }) => RustLibLibrary.instance.api.crateApiLibraryLibraryCoreOpenHosted(
+    dbPath: dbPath,
+    key: key,
+    libraryKey: libraryKey,
+    url: url,
+    anonKey: anonKey,
+  );
+
   /// Opens Dutiva Library with its store key and item key.
   static Future<LibraryCore> openLibrary({
     required String dbPath,
@@ -85,6 +166,9 @@ abstract class LibraryCore implements RustOpaqueInterface {
     key: key,
     libraryKey: libraryKey,
   );
+
+  /// Starts a sign-in code for the member's email.
+  Future<void> requestCode({required String email});
 
   /// Puts a vault's saved bytes back before it is opened (the browser).
   static Future<void> restoreVaultSnapshot({required String dbPath, required List<int> bytes}) =>
@@ -250,6 +334,9 @@ abstract class LibraryCore implements RustOpaqueInterface {
     required bool member,
   });
 
+  /// Records whether large hosted uploads may use a metered network.
+  Future<ShelfSettings> shelfSetLargeUploadsOnMetered({required bool allowed});
+
   /// Keeps where an item was left off.
   Future<void> shelfSetLeftOff({
     required String id,
@@ -300,6 +387,9 @@ abstract class LibraryCore implements RustOpaqueInterface {
   /// What the library holds on this device.
   Future<ShelfUsage> shelfUsage();
 
+  /// The signed-in email, if there is one.
+  Future<String?> signedInEmail();
+
   /// How many changes the vault has taken since it opened; a new
   /// snapshot is worth keeping when this moves.
   Future<int> vaultChanges();
@@ -307,6 +397,154 @@ abstract class LibraryCore implements RustOpaqueInterface {
   /// The vault's bytes at rest, still encrypted, every change in them,
   /// for the browser to keep between visits (ADR-0008).
   Future<Uint8List> vaultSnapshot();
+
+  /// Verifies the emailed sign-in code.
+  Future<void> verifyCode({required String email, required String code});
+}
+
+class LibraryDevice {
+  final String id;
+  final String label;
+  final String registeredAt;
+  final bool revoked;
+
+  const LibraryDevice({
+    required this.id,
+    required this.label,
+    required this.registeredAt,
+    required this.revoked,
+  });
+
+  @override
+  int get hashCode => id.hashCode ^ label.hashCode ^ registeredAt.hashCode ^ revoked.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LibraryDevice &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          label == other.label &&
+          registeredAt == other.registeredAt &&
+          revoked == other.revoked;
+}
+
+class LibraryDeviceRegistration {
+  final String id;
+  final String label;
+  final bool registered;
+
+  const LibraryDeviceRegistration({
+    required this.id,
+    required this.label,
+    required this.registered,
+  });
+
+  @override
+  int get hashCode => id.hashCode ^ label.hashCode ^ registered.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LibraryDeviceRegistration &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          label == other.label &&
+          registered == other.registered;
+}
+
+class LibraryHostedUpload {
+  final String itemId;
+  final List<String> chunks;
+
+  const LibraryHostedUpload({required this.itemId, required this.chunks});
+
+  @override
+  int get hashCode => itemId.hashCode ^ chunks.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LibraryHostedUpload &&
+          runtimeType == other.runtimeType &&
+          itemId == other.itemId &&
+          chunks == other.chunks;
+}
+
+class LibraryHostedUsage {
+  final int allowanceBytes;
+  final int storedBytes;
+  final int metadataBytes;
+  final String updatedAt;
+
+  const LibraryHostedUsage({
+    required this.allowanceBytes,
+    required this.storedBytes,
+    required this.metadataBytes,
+    required this.updatedAt,
+  });
+
+  @override
+  int get hashCode =>
+      allowanceBytes.hashCode ^ storedBytes.hashCode ^ metadataBytes.hashCode ^ updatedAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LibraryHostedUsage &&
+          runtimeType == other.runtimeType &&
+          allowanceBytes == other.allowanceBytes &&
+          storedBytes == other.storedBytes &&
+          metadataBytes == other.metadataBytes &&
+          updatedAt == other.updatedAt;
+}
+
+class LibraryMetadataSync {
+  final int pulled;
+  final int pushed;
+  final int conflicts;
+
+  const LibraryMetadataSync({required this.pulled, required this.pushed, required this.conflicts});
+
+  @override
+  int get hashCode => pulled.hashCode ^ pushed.hashCode ^ conflicts.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LibraryMetadataSync &&
+          runtimeType == other.runtimeType &&
+          pulled == other.pulled &&
+          pushed == other.pushed &&
+          conflicts == other.conflicts;
+}
+
+class LibrarySignOutSummary {
+  final int deviceItems;
+  final int ownItems;
+  final int syncedItems;
+  final int waitingWork;
+
+  const LibrarySignOutSummary({
+    required this.deviceItems,
+    required this.ownItems,
+    required this.syncedItems,
+    required this.waitingWork,
+  });
+
+  @override
+  int get hashCode =>
+      deviceItems.hashCode ^ ownItems.hashCode ^ syncedItems.hashCode ^ waitingWork.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LibrarySignOutSummary &&
+          runtimeType == other.runtimeType &&
+          deviceItems == other.deviceItems &&
+          ownItems == other.ownItems &&
+          syncedItems == other.syncedItems &&
+          waitingWork == other.waitingWork;
 }
 
 class OwnSite {
@@ -706,11 +944,16 @@ class ShelfPosition {
 class ShelfSettings {
   final bool canTransform;
   final bool pngPixels;
+  final bool largeUploadsOnMetered;
 
-  const ShelfSettings({required this.canTransform, required this.pngPixels});
+  const ShelfSettings({
+    required this.canTransform,
+    required this.pngPixels,
+    required this.largeUploadsOnMetered,
+  });
 
   @override
-  int get hashCode => canTransform.hashCode ^ pngPixels.hashCode;
+  int get hashCode => canTransform.hashCode ^ pngPixels.hashCode ^ largeUploadsOnMetered.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -718,7 +961,8 @@ class ShelfSettings {
       other is ShelfSettings &&
           runtimeType == other.runtimeType &&
           canTransform == other.canTransform &&
-          pngPixels == other.pngPixels;
+          pngPixels == other.pngPixels &&
+          largeUploadsOnMetered == other.largeUploadsOnMetered;
 }
 
 class ShelfSpan {

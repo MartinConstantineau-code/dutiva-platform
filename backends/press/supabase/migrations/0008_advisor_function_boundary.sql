@@ -7,8 +7,6 @@
    private implementation. The public wrappers preserve the intentional RPC API
    while the privileged bodies are no longer directly exposed through PostgREST. */
 
-begin;
-
 alter function public.press_slug(text) set search_path = public;
 
 alter function public.claim_press_invitations() set schema press_private;
@@ -258,5 +256,3 @@ revoke all on function public.press_set_role(p_org uuid, p_user uuid, p_role tex
 grant execute on function public.press_set_role(p_org uuid, p_user uuid, p_role text) to authenticated, service_role;
 
 grant usage on schema press_private to anon, authenticated, service_role;
-
-commit;

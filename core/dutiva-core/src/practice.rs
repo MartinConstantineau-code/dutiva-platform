@@ -18,7 +18,7 @@
 //! and they are never stored.
 
 use serde::Deserialize;
-use serde_json::{Value, json};
+use serde_json::json;
 
 use crate::error::{CoreError, Result};
 use crate::wellness_work::WellnessCoreRef;
@@ -270,16 +270,13 @@ impl WellnessCoreRef<'_> {
         if !path.steps.iter().any(|s| s.position == position) {
             return Err(CoreError::InvalidPractice);
         }
-        let total = u32::try_from(path.steps.len()).unwrap_or(u32::MAX);
-        let (next, finished) = step_change(&e.done_positions, position, done, total);
-        let fields = if finished {
-            json!({ "done_positions": next, "status": "finished", "finished_at": now(), "updated_at": now() })
-        } else {
-            json!({ "done_positions": next, "status": "active", "finished_at": Value::Null, "updated_at": now() })
-        };
         self.online_call(|t| {
             self.remote
-                .update_row(t, "portal_path_enrollments", enrollment_id, &fields)
+                .write_path_step(t, enrollment_id, position, done)
+        })
+        .map_err(|error| match error {
+            CoreError::Rejected(code) if code == "invalid_practice" => CoreError::InvalidPractice,
+            other => other,
         })
     }
 

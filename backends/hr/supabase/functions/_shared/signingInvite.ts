@@ -87,6 +87,30 @@ export function renderSigningInviteEmail(ctx: {
   }
 }
 
+async function sha256Hex(text: string): Promise<string> {
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
+  return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+/** Resend keeps an idempotency key for 24 hours. The initial invite has one
+    stable operation identity per recipient and exact email content, so a retry
+    after a lost provider response or local receipt write cannot send a second
+    copy. A reminder is one operation per recipient/content/UTC day: a later
+    reminder is deliberate new mail, while same-day recovery remains
+    idempotent. */
+export async function signingInviteIdempotencyKey(
+  row: Pick<RecipientRow, 'id' | 'email'>,
+  reminder: boolean,
+  content: { subject: string; text: string },
+  now = new Date(),
+): Promise<string> {
+  const contentHash = await sha256Hex(
+    [row.email.trim().toLowerCase(), content.subject, content.text].join('\n'),
+  )
+  const day = reminder ? `/${now.toISOString().slice(0, 10)}` : ''
+  return `${reminder ? 'signing-reminder' : 'signing-invite'}/${row.id}/${contentHash}${day}`
+}
+
 export type RecipientRow = {
   id: string
   name: string
@@ -94,6 +118,9 @@ export type RecipientRow = {
   signing_order: number
   signing_token: string | null
   token_expires_at: string | null
+  last_invite_sent_at?: string | null
+  initial_invite_started_at?: string | null
+  initial_invite_operation_key?: string | null
 }
 
 export function filterTurnRecipients<T extends { signing_order: number }>(
@@ -106,14 +133,9 @@ export function filterTurnRecipients<T extends { signing_order: number }>(
 }
 
 export async function sendInviteToRecipient(
-  admin: {
-    from: (table: string) => {
-      update: (patch: Record<string, unknown>) => {
-        eq: (col: string, val: string) => PromiseLike<{ error: { message: string } | null }>
-      }
-      insert: (row: Record<string, unknown>) => PromiseLike<{ error: { message: string } | null }>
-    }
-  },
+  // Structural PostgREST client. The helper is shared by tests and edge
+  // functions, so this stays narrower than importing the runtime client type.
+  admin: { from: (table: string) => any },
   opts: {
     apiKey: string
     from: string
@@ -145,38 +167,119 @@ export async function sendInviteToRecipient(
     actorLabel: opts.reminder ? undefined : opts.actorLabel,
     reminder: opts.reminder,
   })
+  const reminder = opts.reminder === true
+  const initial = !reminder
+  const completionText = opts.row.last_invite_sent_at ? String(opts.row.last_invite_sent_at) : null
+  const reservationText = opts.row.initial_invite_started_at
+    ? String(opts.row.initial_invite_started_at)
+    : null
+  const reservationAt = reservationText ? new Date(reservationText) : null
+  const reservationAgeMs = reservationAt && !Number.isNaN(reservationAt.getTime())
+    ? Date.now() - reservationAt.getTime()
+    : null
+  const operationKey = opts.row.initial_invite_operation_key
+    ? String(opts.row.initial_invite_operation_key)
+    : null
+  const idempotencyKey = await signingInviteIdempotencyKey(opts.row, reminder, email)
 
-  try {
-    const providerMessageId = await resendSend(opts.apiKey, opts.from, {
-      to: String(opts.row.email),
-      subject: email.subject,
-      text: email.text,
-    })
+  if (!completionText && reservationAt) {
+    if (
+      reminder ||
+      operationKey !== idempotencyKey ||
+      reservationAgeMs == null ||
+      reservationAgeMs >= 23 * 60 * 60_000
+    ) {
+      return { ok: false, error: 'invite_unconfirmed' }
+    }
+  }
+
+  if (initial && !completionText && !reservationAt) {
+    const startedAt = new Date().toISOString()
+    const { data: claimedRows, error: claimError } = await admin
+      .from('hr_document_recipients')
+      .update({
+        initial_invite_started_at: startedAt,
+        initial_invite_operation_key: idempotencyKey,
+      })
+      .eq('id', opts.row.id)
+      .is('last_invite_sent_at', null)
+      .is('initial_invite_started_at', null)
+      .select('id')
+    if (claimError) return { ok: false, error: claimError.message }
+    if (!Array.isArray(claimedRows) || claimedRows.length === 0) {
+      return { ok: false, error: 'invite_unconfirmed' }
+    }
+  }
+
+  let providerMessageId: string | null = null
+  const alreadySent = initial && completionText != null
+  if (!alreadySent) {
+    try {
+      providerMessageId = await resendSend(
+        opts.apiKey,
+        opts.from,
+        {
+          to: String(opts.row.email),
+          subject: email.subject,
+          text: email.text,
+        },
+        idempotencyKey,
+      )
+    } catch (e) {
+      const message = String(e instanceof Error ? e.message : e).slice(0, 300)
+      const providerStatus = /^Resend send failed \((\d+)\)/.exec(message)?.[1]
+      if (initial && providerStatus && Number(providerStatus) >= 400 && Number(providerStatus) < 500) {
+        await admin
+          .from('hr_document_recipients')
+          .update({ initial_invite_started_at: null, initial_invite_operation_key: null })
+          .eq('id', opts.row.id)
+          .is('last_invite_sent_at', null)
+      }
+      return { ok: false, error: message }
+    }
+
     const sentAt = new Date().toISOString()
     const patch: Record<string, unknown> = {
       last_invite_sent_at: sentAt,
+      initial_invite_started_at: null,
+      initial_invite_operation_key: null,
       invite_provider_message_id: providerMessageId,
       invite_delivery_status: null,
       invite_delivery_detail: null,
       invite_delivery_updated_at: null,
     }
-    if (opts.reminder) patch.last_reminder_sent_at = sentAt
+    if (reminder) patch.last_reminder_sent_at = sentAt
 
     const { error: updateError } = await admin
       .from('hr_document_recipients')
       .update(patch)
       .eq('id', opts.row.id)
     if (updateError) return { ok: false, error: updateError.message }
+  }
 
-    await admin.from('hr_document_audit_events').insert({
+  const eventType = reminder ? 'signing_invite_reminded' : 'signing_invite_sent'
+  let auditExists = false
+  if (initial) {
+    const { data: existingAudit, error: auditReadError } = await admin
+      .from('hr_document_audit_events')
+      .select('id')
+      .eq('organization_id', opts.organizationId)
+      .eq('document_id', opts.documentId)
+      .eq('event_type', eventType)
+      .eq('meta', String(opts.row.email))
+      .limit(1)
+    if (auditReadError) return { ok: false, error: auditReadError.message }
+    auditExists = Array.isArray(existingAudit) && existingAudit.length > 0
+  }
+  if (!auditExists) {
+    const { error: auditError } = await admin.from('hr_document_audit_events').insert({
       organization_id: opts.organizationId,
       document_id: opts.documentId,
-      event_type: opts.reminder ? 'signing_invite_reminded' : 'signing_invite_sent',
+      event_type: eventType,
       actor_label: opts.actorLabel,
       meta: String(opts.row.email),
     })
-    return { ok: true }
-  } catch (e) {
-    return { ok: false, error: String(e instanceof Error ? e.message : e).slice(0, 300) }
+    if (auditError) return { ok: false, error: auditError.message }
   }
+  return { ok: true }
 }

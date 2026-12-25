@@ -4,7 +4,6 @@
 -- and deletes all land in the same log. thesis_id stays a plain uuid —
 -- history must outlive the row it describes.
 
-begin;
 
 create table if not exists public.invest_thesis_events (
   id uuid primary key default gen_random_uuid(),
@@ -116,5 +115,3 @@ where not exists (
   select 1 from public.invest_thesis_events e
   where e.thesis_id = t.id and e.kind = 'filed'
 );
-
-commit;

@@ -62,7 +62,11 @@ and server verdict authority remain unchanged.
    records, origin and expiry (seven days). Conversation and scheduled
    proposals use the same queue and can be settled from either surface.
    Approval runs through ordinary domain and server checks; decline or
-   expiry leaves the log line. Explain why it exists, when, source
+   expiry leaves the log line. Once application starts, its attempt is
+   durable locally; if the outcome is uncertain after a crash or
+   nonterminal failure, automatic expiry, withdrawal, snoozing or
+   settlement by implication must not hide it before explicit recovery
+   or confirmed withdrawal. Explain why it exists, when, source
    record count, why approval is required and expiry. "Later" snoozes
    for three days by default, at most thirty, without duplicating it;
    it returns with seven days to wait. "Fewer like this" suppresses
@@ -102,8 +106,10 @@ and server verdict authority remain unchanged.
    ceiling governs. Off suppresses even requested proposals, withdraws
    pending ones and refuses approval. A ceiling below act prevents
    autonomous action. Existing server write authorization still
-   applies; stale offline permission/revocation behavior needs
-   implementation verification.
+   applies; offline membership revocation erases cached organization
+   rows, queued-write state and organization-scoped assistant proposals
+   in the membership-replacement transaction, as verified in
+   [validation 0256](../validation/0256-membership-revocation-stale-cache.md).
 9. **Choice without pressure.** First-use choices map to off,
    suggest and prepare. Act is opened per kind in settings.
    Lowering must be as easy as raising. No nudges toward more
@@ -144,8 +150,13 @@ their permissions.
   has been approved. Decide any future change kind by kind.
 - Reconcile Press's recorded memory exception with explicit memory
   confirmation, and Library's permanent deletion with reversible act.
-- Verify revocation/stale organization ceiling and action-limit
-  enforcement, including grouped proposals.
+- Verify stale organization-ceiling and action-limit enforcement,
+  including grouped proposals; membership revocation and tenant stale
+  cache enforcement are covered by validation 0256.
+- Decide whether legacy unbound organization proposals
+  (`organization_id` `NULL`) must be retained as inert audit content or
+  erased when organizational access changes; validation 0256 covers
+  only tenant-bound proposals.
 - The original expiry and log questions are settled for the recorded
   implementation: seven-day proposals, device-local log.
 

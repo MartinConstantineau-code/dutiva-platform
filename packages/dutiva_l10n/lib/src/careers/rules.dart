@@ -80,6 +80,11 @@ abstract final class CareersRules {
       'You are the last active owner of an open organization. Name another owner or close it first.',
       'Vous êtes le dernier propriétaire actif d’une organisation ouverte. Nommez un autre propriétaire ou fermez-la d’abord.',
     ),
+    'not_conflicted': Msg(
+      // [FR self-authored]
+      'That conflict was already resolved.',
+      'Ce conflit a déjà été résolu.',
+    ),
     'unknown_tool': Msg(
       'Something went wrong. Please try again.',
       'Une erreur s’est produite. Veuillez réessayer.',

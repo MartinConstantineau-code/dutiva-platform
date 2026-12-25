@@ -8,7 +8,6 @@
 -- supersedes the old row instead of overwriting it, so the record of
 -- what was called, on which close, stays for the track record (phase 2).
 
-begin;
 
 create table if not exists public.invest_calls (
   id uuid primary key default gen_random_uuid(),
@@ -49,5 +48,3 @@ create policy invest_calls_self on public.invest_calls
 -- The sweep writes with the service role; nobody else writes or reads.
 revoke all on public.invest_calls from anon;
 revoke insert, update, delete on public.invest_calls from authenticated;
-
-commit;

@@ -11,13 +11,27 @@ exists.
 
 ## A testing build that keeps real files
 
-Library has no Supabase project yet, so every build is a testing build
-(ADR-0028, decision 1): no sign-in, a standing notice on every screen
-(`TestingNotice`), and every item kept on this device only. Unlike Press,
-Ops and Sentinel's testing builds (ADR-0027, decision 5), it runs the
-real core and keeps what is added: a vault that forgot its files on
-reload would test nothing. `LibraryCore::open` opens it with an
+Library has no production Supabase project yet, so an ordinary build is
+still a testing build (ADR-0028, decision 1): no sign-in, a standing notice
+on every screen (`TestingNotice`), and every item kept on this device only.
+Unlike Press, Ops and Sentinel's testing builds (ADR-0027, decision 5), it
+runs the real core and keeps what is added: a vault that forgot its files
+on reload would test nothing. `LibraryCore::open` opens it with an
 always-offline backend ([Core](Core.md#library)).
+
+A build given `SUPABASE_URL` and `SUPABASE_ANON_KEY` at compile time opens
+`LibraryCore::open_hosted` instead and drops the no-account testing notice:
+Settings then offers Dutiva sync. Because no production project exists, such
+a build is still local/disposable validation evidence, not a release. The
+compile-time values are build configuration, never member input.
+
+The browser build cannot run without cross-origin isolation: the WebAssembly
+core's worker pool uses shared memory. When a deployment or browser misses
+that capability, the shared vault opener stops before treating the vault as
+corrupt. Library explains the unsupported setup in the member's language and
+offers no destructive start-fresh action; a genuinely unreadable vault still
+uses the confirmed recovery path documented in
+[Store and encryption](Store-and-Encryption.md).
 
 It starts empty; no app ships a demo in any build.
 
@@ -36,18 +50,27 @@ It starts empty; no app ships a demo in any build.
   once the library key proves itself, then the fallback is no longer
   needed. The core holds the library key in memory and never writes it; a
   different key is refused (`wrong_key`) before anything is read.
+  Browser “start fresh” resets the vault snapshot and its store key but keeps
+  this same install's library key, so the recovery code the member was already
+  shown still matches the install. The sealed payload files do not survive as
+  readable library content: their metadata is gone with the vault, the fresh
+  shelf's orphan sweep removes their OPFS files before it finishes loading,
+  and a failed removal remains visible in Settings until it is cleaned up.
 - **Recovery and a second device** (ADR-0028, decision 3; the core's
   `shelf_key.rs`, the app's `key.dart`): agreeing to the first-use key
   notice shows the recovery code once, and Settings can show it again.
   The code is the library key itself in grouped, versioned base32 with a
   checksum (`DLR1`), so anyone who reads it can open the library. It can
   be adopted only in an entirely empty vault: the core never rewrites
-  files another key made. When the platform key no longer opens the
+  files another key made. For hosted sync, empty also means no durable
+  device registration, hosted sync content/exact-retry state or advanced
+  sync cursor; signing in by itself does not block adoption because the
+  auth state is not sealed under the library key. When the platform key no longer opens the
   vault, the opening error offers the recovery code, validates its form
   in the core, writes it back to the platform key store and opens again (a
   browser reloads so the failed window's vault lock is released).
   **Add a device** is a two-device ceremony with no server: the new,
-  empty device makes a ten-minute one-time X25519 invitation (`DLT1`),
+  empty device makes a ten-minute one-time hybrid X25519 + ML-KEM-768 invitation (`DLT1`),
   the device holding the library wraps the library key to it in a
   transfer code (`DLT2`), and the new device opens and adopts it. QR
   scanning uses `mobile_scanner` on Android, iOS and browsers with their
@@ -71,19 +94,34 @@ It starts empty; no app ships a demo in any build.
   a closed writable stream in a browser) before finishing. A chunk two
   items share is one file. An item kept by an earlier build is one
   `<item>.shelf` file. On a device they live in `library/` in the app's
-  support folder; in a browser, in the same folder of the site's private
+  support folder; on desktop Linux and macOS that folder is `0700`, every
+  new sealed temporary file is created `0600` before bytes are written,
+  pre-existing loose sealed files are tightened before use, and a
+  filesystem that cannot enforce that fails closed. In a browser, they
+  live in the same folder of the site's private
   file system (OPFS). Reading asks the core for the item's pieces and opens
   each; an item the core kept as JPEG XL (`ShelfItem.transform`, a device
   build's JPEG or agreed PNG) is read whole and handed back by the core as
   the original file (`original`). A chunk is read as its whole file
   (recompaction may change its size). The browser's store is snapshotted whole every second
-  (`dutiva_web`), so file bytes never go in it.
+  (`dutiva_web`), so file bytes never go in it. Deleting for good is
+  metadata-first in the core, so a file that remains is the durable sign
+  that cleanup is still owed: the app retries a failed removal once at
+  once, again whenever it opens or syncs, never claims success while a
+  file remains, keeps the library openable, and carries a Settings
+  warning until the orphan sweep is clean. A browser removal failure is
+  propagated unless OPFS says the file is already absent; it is never
+  hidden as "already gone".
 - **Recompaction** (`Workspace.recompactNow`, every minute while the app
   is open): the app reports whether the device is charging and on an
   unmetered network (`device_state.dart`) and how long since the last
   tap, scroll or key; the core says which chunks to try, the app reads
   each, writes the core's checked replacement over it and reports it.
-  Any input stops the pass at the next chunk. In a browser the answers
+  For a hosted chunk the core's report is also the exact rewrite network
+  operation; if the chunk file is missing the app still asks the core with
+  empty input so a durable rewrite row can repair the file before that
+  operation is retried. Any input stops the pass at the next chunk. In a
+  browser the answers
   come from the Battery Status API (Chromium only; elsewhere the answer
   is no) and the Network Information API (cellular or "save data" is
   metered; a browser that gives no type, as a laptop's Chrome, counts as
@@ -94,8 +132,11 @@ It starts empty; no app ships a demo in any build.
   copy the platform's player can read, dropped on close: in a browser a
   Blob behind a `blob:` address (each chunk its own part, so the bytes
   leave the app's memory as they come; Chrome keeps large Blobs on disk),
-  on a device a file in the app's cache. "Save a copy" decrypts to the
-  browser's download or a save dialog. No server runs on the device
+  on a device a file in the app's cache. On desktop Linux and macOS the
+  cache folder is `0700`, the copy itself is created `0600` before bytes
+  are written, and failure refuses the copy. "Save a copy" decrypts to the
+  browser's download or a save dialog, owner-only on those desktop
+  filesystems too. No server runs on the device
   (ADR-0018, amendment 1).
 - **A place of your own** (ADR-0028, decision 14; `own.dart`, the core's
   `shelf_own` feature): an item can be kept on an S3-compatible server
@@ -114,6 +155,137 @@ It starts empty; no app ships a demo in any build.
   this device downloads any missing pieces before the server is told to
   forget the item. The words for the server's refusals are `LibraryRules.rejected`
   (a bad address, a wrong key, no such bucket, no room, slow down).
+
+  **Dutiva-hosted encrypted sync** (`hosted.dart`, in a compile-time-configured
+  build): Settings offers Dutiva sync. The screen says that files are encrypted
+  on this device first, that Dutiva cannot open them or reset the library key,
+  and that nothing uploads by itself. The person enters an email, receives a
+  bilingual one-time code from the project's configured email template, enters
+  that code, and names this device. The core keeps the session in the encrypted
+  vault; the device label leaves only as ciphertext in a stable client-generated
+  device registration. Before a new registration identity is written, before
+  an owed exact retry, and again before completion is accepted, the core proves
+  the account's existing device ciphertext opens under this vault's library key;
+  otherwise activation fails closed as `incompatible_devices`. The complete
+  registration ciphertext is durable before the first registration call that
+  carries it and is retried byte-for-byte after a lost answer; the vault's
+  separate `registered` marker is written only after the server's success
+  answer or an authenticated inventory row proving that registration, plus that
+  key-consistency proof. Signing into another Library account is
+  refused with
+  `different_account` rather than erasing device-only or unsynced content.
+  Activation and later hosted content mutations start a coalesced background pass; the
+  active screen also has Sync now. The shared connectivity-return,
+  foreground-resume and 15-minute open-app triggers call the same coalesced
+  hosted/own-storage sync when either is configured. Manual sync says it is up to date only
+  when no hosted upload work remains. A chunk absent from this device is first
+  checked against the hosted server ledger, so ciphertext another device
+  already uploaded completes without a needless download or reupload; a chunk
+  still absent there stays waiting. The core's stable `upload_incomplete`
+  answer or a remaining upload queue leaves the person with an honest
+  still-waiting message. After each hosted pass the workspace also asks the
+  core for the server-maintained synced-storage gauge. The core reads only the
+  member's own `shelf_accounts.allowance_bytes` and `shelf_usage` row through
+  authenticated PostgREST/RLS, renewing an expired session as other hosted
+  reads do. The active screen shows that current gauge as sealed synced bytes
+  against the fixed launch allowance and, on a separate factual line, the
+  server-measured encrypted record bytes currently stored. That metadata
+  measurement is not included in the allowance gauge while the product policy
+  decision remains open. A failed read discards the stale gauge
+  and says it cannot be read. That presentation never authorizes an upload:
+  reservation and ledger enforcement stay server-side. Settings' separate
+  Storage tile remains device-local usage and is not the hosted quota. When
+  active, the screen reads the account's device
+  inventory through the core and shows each locally decrypted label, marking
+  this device and any revoked device; manual Sync now also refreshes that list.
+  An active device row has Rename. The core seals the new label under the
+  library key before the first network send, keeps that exact operation for an
+  uncertain retry, updates this vault atomically when it is the renamed device,
+  and adopts an authenticated rename made by another key-holding device when
+  inventory next reads it. Another active device row also has Revoke; this
+  device does not offer that action to itself. The destructive confirmation is
+  explicit that revocation stops only that registration's sync/storage access:
+  files already on the device are not erased, its sign-in is not revoked, and
+  the shared library key does not change. The core stores a random operation id
+  in the encrypted vault before the first revocation send and replays that exact
+  operation after an uncertain answer; a definite pre-commit refusal is not
+  mistaken for an uncertain effect. Revoked rows remain visible in inventory and
+  have no rename or revoke action. The labels remain ciphertext on the server.
+  When a hosted object or metadata call is rejected because the presented device
+  is not active, the core reads authoritative inventory. If this vault's row is
+  revoked, it deletes only the local registration triplet: that id can never be
+  registered again. The account session, library key, hosted content state and
+  user-scoped exact operation ids stay. The workspace reads the vault after
+  every hosted pass, so the screen returns to device setup; finishing setup
+  creates a fresh client-generated replacement id under the same unchanged key
+  and can sync again. Registration treats authenticated revoked inventory
+  before or after its network write as a restart boundary, so an uncertain
+  first exact retry cannot resurrect a revoked id. This is continuity after
+  access revocation, not key
+  rotation or compromise remediation. Whenever the vault is signed
+  in, active or still waiting for device setup, its Sign out action first asks
+  with the core's local counts: items only on this device, items in the person's
+  own storage, items chosen for encrypted Dutiva sync, and how many sync or
+  cleanup steps are waiting. Confirming revokes only the current auth session
+  server-side and then removes that session from the encrypted vault. The
+  library, device registration and owed sync work stay on the device; an
+  uncertain revocation keeps the session so the person can retry, and an
+  already absent session is already the terminal state. Device revocation is
+  access-control/inventory housekeeping only, not key-compromise remediation:
+  device ids are client-generated, Supabase sessions are account-level and
+  hosted devices share the library key. Key-rotation semantics and the
+  founder-decided hosted recovery-envelope flow remain open.
+
+  The active screen (after the device list) and the signed-in device-setup
+  pending screen both have Delete account and library behind a bilingual
+  destructive confirmation. Pending activation does not strand the leave path:
+  the server needs only the verified member session because erasure deletes
+  every device row and never needs to open library ciphertext. The confirmation counts the
+  same local places and says that copies already in the person's own storage,
+  on another device, exported, or opened outside Library are not deleted there.
+  Confirming calls the core's exact
+  hosted erasure operation. A pre-commit refusal, open import/stream or uncertain
+  network effect forgets nothing and stays retryable. Once the server has
+  committed or accepted erasure, the core wipes the vault, discards any
+  waiting transfer secret, plaintext manifest cache, rewrite handoff cache and
+  person-owned object client, and rekeys the empty store to a fresh random
+  library key; the workspace persists that key through
+  the platform key store, clears in-memory plaintext/thumbnail/piece caches,
+  and treats every remaining sealed file as orphan ciphertext for its ordinary
+  retrying deletion sweep. Completion is honest: the success words appear only
+  when server erasure finished and no rows/files/auth/registration evidence
+  remain locally; otherwise the person is told server cleanup is finishing or
+  device cleanup is incomplete without being told to create a second erasure.
+  SQLCipher rekeying and the platform key store are separate writes; a process
+  killed between them can leave the already-wiped vault unopenable. That is
+  fail-closed cleanup state, not recovery of the erased library: starting fresh
+  removes the empty copy and a still-unfinished server erasure remains
+  server-owned or can be erased again after sign-in.
+
+  The byte-carrier plumbing is explicit: `Workspace.hostedSync` commits hosted
+  object transfer before the core's serialized collection/item metadata pass,
+  because the server admits an item record only after the manifest it names.
+  An item still waiting for object bytes is pending work, not a blocker for
+  unrelated item records in that pass. Uploads follow ADR-0028's metered-network
+  rule: the app reports the current Network Information answer with each chunk,
+  and the core refuses an item strictly over 100 decimal MB with
+  `large_upload_waits` before chunk signing or object network use while the
+  network is metered. Settings has a bilingual per-device large-files control;
+  small independent items continue, manual sync says large files are waiting
+  rather than up to date, and the minute maintenance pass retries a deferred
+  upload when the network becomes unmetered. The rule applies to Dutiva-hosted
+  encrypted sync; the person's own S3-compatible storage remains their own
+  network/policy choice.
+  Server object-deletion evidence is generation-specific: retiring a
+  superseded rewrite generation does not make the chunk's current live
+  generation unavailable, while deletion of that current generation still
+  blocks admission. That same serialized pass retries exact object cleanup for
+  admitted item replacements and tombstones; live rows first use one bounded
+  batched exact
+  status read so ordinary first admissions do not each cost a mutation-shaped
+  cleanup call. Completion is the server's per-item answer, never a guess from
+  the user-wide deletion backlog. Both share one app-side turn with chunk
+  repair so hosted reads, writes and cleanup never interleave.
 
 ## Places
 
@@ -142,17 +314,28 @@ On a computer each place has an address and a tab title
   `cross_file`'s `openRead` fetches the whole file again for every range.
 - **An item** (`item_screen.dart`): Open (or "This device can't open this
   file" and why), Save a copy, its details (author, type, file, size,
-  pages, added, where it is kept — this device or your own storage —
-  where it was left off, tags, notes), its collections as chips, Edit
-  (title, author, tags, notes; the core's refusals in words), a move
-  between places where one is set up, and Delete, to Recently deleted
-  with Undo.
+  pages, added, where it is kept — this device, Dutiva sync or your own
+  storage — where it was left off, tags, notes), its collections as chips,
+  Edit (title, author, tags, notes; the core's refusals in words), a move
+  between places where one is set up, and Delete, to Recently deleted with
+  Undo. New items still start on this device (or the person's own storage
+  when that default was chosen): choosing Dutiva sync is explicit for each
+  item. Moving a hosted item back downloads every missing sealed chunk before
+  the place changes.
 - **Viewers and players** (`viewer.dart`): pictures (zoom), text and
   subtitles, books chapter by chapter from the core's EPUB reading (where
   it was left off kept as `chapter:N`), PDFs in the browser's own viewer
   in a frame, video and audio on `video_player` with play, pause, ten
   seconds back and forward and a scrubber, resuming where it was left off
-  (`ms:N`, kept on pause and close). In a browser an MP4 the core can
+  (`ms:N`, kept on pause and close). Plain text uses a static `Text` inside
+  `SelectionArea`, rather than a read-only editable-text control: on Flutter
+  web the editable form reaches the browser accessibility tree as an empty
+  node, while the static form is exposed and still selectable. The recovery
+  code, device-transfer codes and item facts follow the same static-text
+  shape: screens sit in the frame's selection surface, and the recovery
+  dialog gives its code a local one because dialogs are outside that surface.
+  In a browser
+  an MP4 the core can
   stream plays as a stream (`stream.dart`): the app walks the decrypted
   file's top-level boxes to its index (a few chunks opened, wherever the
   index is), the core plans fragments over it (`shelf_media.rs`), and
@@ -169,9 +352,10 @@ On a computer each place has an address and a tab title
 - **Settings** (`settings.dart`): what the device holds ("5 items ·
   6.6 MB", "5 éléments · 6,6 Mo"), Recently deleted (restore, or delete
   for good after one question), Your own storage (the setup and manage
-  screen above), the key's notice and the key screen (recovery and
-  adding a device), theme, language, and the
-  sensory and access settings every app has. Under what the device holds
+  screen above), Dutiva sync in a configured hosted build (the sign-in,
+  activation state and Sync now screen above), the key's notice and the key
+  screen (recovery and adding a device), theme, language, and the sensory and
+  access settings every app has. Under what the device holds
   it says what that takes after compression and duplicates kept once
   (`ShelfUsage.stored`, the core's count). Where the build repacks
   images (`ShelfSettings.canTransform`: a device's, not a browser's), a
@@ -180,7 +364,10 @@ On a computer each place has an address and a tab title
   off until turned on. In a browser that hasn't
   promised to keep the site's storage (`navigator.storage.persisted()`,
   asked for on open), a warning says the browser may remove the library
-  when space runs low, and to install the app and save copies.
+  when space runs low, and to install the app and save copies. If sealed
+  file cleanup is incomplete, a second warning says the item is already
+  gone from the library, that its encrypted files will be retried by
+  maintenance, and that the person need not delete it again.
 
 Words are `package:dutiva_l10n/library.dart` (`LibraryCommon`,
 `LibraryShelf`, `LibraryRules`), all French marked `[FR self-authored]`
@@ -270,15 +457,31 @@ ran short of space: the site's storage was not persistent. The key's
 notice and Settings now say so; installing the app is what makes Chrome
 keep it.
 
+Automated browser-shaped evidence now covers Chromium, Firefox and WebKit
+release-WASM profiles: first-party-only resources, the key flow with keyboard
+activation, the exact recovery code exposed in browser semantic text and
+Chromium's accessibility tree after the explicit Copy action, importing a
+text file, its detail facts exposed the same way, opening it with plaintext
+exposed in browser semantic text in every engine and in Chromium's
+accessibility tree, Chromium keyboard copy of that plaintext, Chromium
+pointer-drag selection/copy of the exact same plaintext, ciphertext-only
+OPFS bytes before/after opening, a synthetic `library.vault` OPFS write failure
+showing the persistent save warning in browser semantics (and Chromium's
+accessibility tree) then clearing after retry, close-and-reopen persistence in
+the same profile including the retried write, missing-isolation fail-closed
+recovery copy in all three engines, and the French first render/key flow in
+Chromium. These are automated engine profiles, not physical Safari/Firefox
+installs or browser-distribution release evidence.
+
 Not yet seen: physical hardware, the system share sheet (Android's
 intent filter, iOS's share extension, and the web's share target are
-not built), the offline shell in control, installing, Safari, Firefox,
-a film over a few hundred megabytes, and WebM or HEVC films (they play
-from the whole decrypted copy).
+not built), the offline shell in control, installing, physical Safari or
+Firefox installs, a film over a few hundred megabytes, and WebM or HEVC films
+(they play from the whole decrypted copy).
 
 ## Tests
 
-62 widget tests (`apps/library/test`, the matrix-expanded cases
+128 widget tests (`apps/library/test`, the matrix-expanded cases
 included) over `FakeCore` (an in-memory `CorePort` whose sealing is the
 identity) and `MemoryFiles`:
 every place at phone and laptop sizes, in English and French, light and
@@ -288,7 +491,10 @@ and their names; search; Recently deleted; settings; sizes and times in
 each language; the warning when the browser hasn't promised to keep
 the library; the key screen at each size, language and theme, the first-use
 recovery code, and recovery/transfer adoption persisting the platform key;
-a file no item owns removed on open; the PNG switch only
+a file no item owns removed on open; a transient final-delete file
+failure retried before completion, a lasting one reported without
+locking the library out and recovered by maintenance, with its Settings
+warning; the PNG switch only
 where the build repacks, in each language; a JPEG kept as JPEG XL read
 whole through the core; recompaction waiting for charging, an unmetered
 network and two idle minutes, writing and reporting what the core hands

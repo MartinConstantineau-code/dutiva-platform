@@ -16,6 +16,12 @@ export 'package:dutiva_bridge/library.dart'
         AgentSettings,
         AgentStep,
         LibraryCore,
+        LibraryDevice,
+        LibraryDeviceRegistration,
+        LibraryMetadataSync,
+        LibraryHostedUpload,
+        LibraryHostedUsage,
+        LibrarySignOutSummary,
         Failure,
         FailureKind,
         OwnSite,
@@ -63,6 +69,7 @@ abstract interface class CorePort {
   // person's agreement to keep PNGs as their pixels.
   Future<ShelfSettings> settings();
   Future<ShelfSettings> setPngPixels(bool agreed);
+  Future<ShelfSettings> setLargeUploadsOnMetered(bool allowed);
 
   // Streaming an MP4 in fragments over its own index (`shelf_media.rs`):
   // the box headers to find the index, then a fragment at a time.
@@ -130,6 +137,33 @@ abstract interface class CorePort {
   Future<void> ownPut(String name, Uint8List bytes);
   Future<Uint8List> fetch(String id, int index);
   Future<OwnSync> ownSync();
+
+  // Dutiva-hosted sign-in and this device's exact registration state. The
+  // session lives in the encrypted vault; labels leave the device only as
+  // ciphertext.
+  Future<void> requestCode(String email);
+  Future<void> verifyCode(String email, String code);
+  Future<String?> signedInEmail();
+  Future<String> libraryRegisterDevice(String label);
+  Future<void> libraryRenameDevice(String deviceId, String label);
+  Future<void> libraryRevokeDevice(String deviceId);
+  Future<LibraryDeviceRegistration?> libraryDeviceRegistration();
+  Future<List<LibraryDevice>> libraryDevices();
+  Future<LibraryHostedUsage> libraryHostedUsage();
+  Future<LibrarySignOutSummary> librarySignOutSummary();
+  Future<void> librarySignOut();
+  Future<void> libraryEraseAccount();
+
+  // Dutiva-hosted metadata/object transfer. The core prepares and certifies
+  // every server step; the app only reads and writes the sealed chunk files
+  // it names.
+  Future<LibraryMetadataSync> librarySyncMetadata();
+  Future<List<LibraryHostedUpload>> libraryHostedUploads();
+  Future<bool> libraryHostedCompletePresent(String itemId, String name);
+  Future<void> libraryHostedPut(String itemId, String name, Uint8List bytes, bool unmetered);
+  Future<int> libraryHostedCommitUploads();
+  Future<Uint8List> libraryHostedDownload(String itemId, String name);
+  Future<void> libraryHostedDownloaded(String itemId, String name, Uint8List bytes);
   Future<ShelfItem> setPlace(String id, String place);
 
   // How much Library's help may do (ADR-0034; the core's `agent.rs`).
@@ -194,6 +228,10 @@ class BridgeCore implements CorePort {
 
   @override
   Future<ShelfSettings> setPngPixels(bool agreed) => _core.shelfSetPngPixels(agreed: agreed);
+
+  @override
+  Future<ShelfSettings> setLargeUploadsOnMetered(bool allowed) =>
+      _core.shelfSetLargeUploadsOnMetered(allowed: allowed);
 
   @override
   Future<ShelfBox?> mp4Box(Uint8List head) => _core.shelfMp4Box(head: head);
@@ -329,6 +367,70 @@ class BridgeCore implements CorePort {
 
   @override
   Future<OwnSync> ownSync() => _core.shelfOwnSync();
+
+  @override
+  Future<void> requestCode(String email) => _core.requestCode(email: email);
+
+  @override
+  Future<void> verifyCode(String email, String code) => _core.verifyCode(email: email, code: code);
+
+  @override
+  Future<String?> signedInEmail() => _core.signedInEmail();
+
+  @override
+  Future<String> libraryRegisterDevice(String label) => _core.libraryRegisterDevice(label: label);
+
+  @override
+  Future<void> libraryRenameDevice(String deviceId, String label) =>
+      _core.libraryRenameDevice(deviceId: deviceId, label: label);
+
+  @override
+  Future<void> libraryRevokeDevice(String deviceId) =>
+      _core.libraryRevokeDevice(deviceId: deviceId);
+
+  @override
+  Future<LibraryDeviceRegistration?> libraryDeviceRegistration() =>
+      _core.libraryDeviceRegistration();
+
+  @override
+  Future<List<LibraryDevice>> libraryDevices() => _core.libraryDevices();
+
+  @override
+  Future<LibraryHostedUsage> libraryHostedUsage() => _core.libraryHostedUsage();
+
+  @override
+  Future<LibrarySignOutSummary> librarySignOutSummary() => _core.librarySignOutSummary();
+
+  @override
+  Future<void> librarySignOut() => _core.librarySignOut();
+
+  @override
+  Future<void> libraryEraseAccount() => _core.libraryEraseAccount();
+
+  @override
+  Future<LibraryMetadataSync> librarySyncMetadata() => _core.librarySyncMetadata();
+
+  @override
+  Future<List<LibraryHostedUpload>> libraryHostedUploads() => _core.libraryHostedUploads();
+
+  @override
+  Future<bool> libraryHostedCompletePresent(String itemId, String name) =>
+      _core.libraryHostedCompletePresent(itemId: itemId, name: name);
+
+  @override
+  Future<void> libraryHostedPut(String itemId, String name, Uint8List bytes, bool unmetered) =>
+      _core.libraryHostedPut(itemId: itemId, name: name, bytes: bytes, unmetered: unmetered);
+
+  @override
+  Future<int> libraryHostedCommitUploads() => _core.libraryHostedCommitUploads();
+
+  @override
+  Future<Uint8List> libraryHostedDownload(String itemId, String name) =>
+      _core.libraryHostedDownload(itemId: itemId, name: name);
+
+  @override
+  Future<void> libraryHostedDownloaded(String itemId, String name, Uint8List bytes) =>
+      _core.libraryHostedDownloaded(itemId: itemId, name: name, bytes: bytes);
 
   @override
   Future<ShelfItem> setPlace(String id, String place) => _core.shelfSetPlace(id: id, place: place);

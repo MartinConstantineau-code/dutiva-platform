@@ -192,6 +192,18 @@ abstract final class OpsRules {
       'Choose the commitment first.',
       'Choisissez d’abord l’engagement.',
     ), // [FR self-authored]
+    'sync_conflict': Msg(
+      'Dutiva has a newer version of this record.',
+      'Dutiva a une version plus récente de ce dossier.',
+    ), // [FR self-authored]
+    'key_conflict': Msg(
+      'Dutiva has a different record under this identity.',
+      'Dutiva a un dossier différent sous cette identité.',
+    ), // [FR self-authored]
+    'not_conflicted': Msg(
+      'That conflict was already resolved.',
+      'Ce conflit est déjà résolu.',
+    ), // [FR self-authored]
     'not_allowed': Msg(
       'Your role doesn’t allow that here.',
       'Votre rôle ne le permet pas ici.',

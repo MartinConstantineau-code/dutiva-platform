@@ -9,8 +9,8 @@
  */
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import type { MarkedPosition } from "../../../src/data/bookkeeping.ts";
-import { activeCharter, drawdownFromHigh } from "../../../src/data/charterEval.ts";
-import { charterLive } from "../../../src/data/charterLive.ts";
+import { activeCharter, drawdownFromHighExact } from "../../../src/data/charterEval.ts";
+import { charterLiveExact } from "../../../src/data/charterLive.ts";
 import {
   guardrailBreaks,
   guardrailTz,
@@ -23,7 +23,7 @@ import {
 } from "../../../src/data/charterTrade.ts";
 import type { CharterBody } from "../../../src/data/charterTypes.ts";
 import type { InvestThesis } from "../../../src/data/types.ts";
-import { convert, type FxRates } from "../../../src/data/fx.ts";
+import { convert, decimalText, type FxRates } from "../../../src/data/fx.ts";
 import { bookHistory, loadCharters, loadDecisions } from "./charter.ts";
 import { json } from "./db.ts";
 
@@ -72,7 +72,7 @@ async function guardrailInputs(
   const snap = (snaps.data ?? [])[0] as
     { closes_30d?: unknown; as_of?: unknown; source?: unknown } | undefined;
   const closes = Array.isArray(snap?.closes_30d)
-    ? (snap!.closes_30d as unknown[]).map(Number).filter(Number.isFinite)
+    ? (snap!.closes_30d as unknown[]).map(decimalText).filter((c): c is string => c !== null)
     : null;
   const published = (news.data ?? [])[0]?.published_at;
   return {
@@ -110,17 +110,17 @@ export async function charterGate(
     bookHistory(sb, userId),
     guardrailInputs(sb, userId, assetClass, symbol, now, active.body),
   ]);
-  const live = charterLive(i.marked, i.theses, i.totalValue);
+  const live = charterLiveExact(i.marked, i.theses, i.totalValue);
   // The one FX path: the trade in the book's currency, like every holding.
   const restated = convert(trade.amount, trade.currency, i.baseCurrency, i.fxRates);
-  const valueBase = restated === null ? null : Number(restated);
+  const valueBase = restated;
   const breaks = planBreaks({
     body: active.body,
     side,
     symbol,
     valueBase,
     live,
-    drawdownPct: drawdownFromHigh(history),
+    drawdownPct: drawdownFromHighExact(history),
   });
   const thesis = i.theses.find((t) => t.symbol.toUpperCase() === sym);
   const glass = guardrailBreaks({
@@ -205,7 +205,7 @@ export async function charterGate(
          unique, so a retried execute can't log a pass twice. */
       const tradeInfo = {
         side: order.side,
-        quantity: Number(order.quantity),
+        quantity: decimalText(order.quantity),
         symbol: order.symbol,
       };
       /* The reason's "what I expect" was saved at start for out-of-plan

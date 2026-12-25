@@ -1,19 +1,25 @@
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { describe, expect, it } from 'vitest'
 import {
   MAX_ATTACHMENTS,
   MAX_DOCUMENT_TEXT_CHARS,
   MAX_IMAGE_DATA_URL_CHARS,
   MAX_TOTAL_DOCUMENT_CHARS,
+  MODEL_UPSTREAM_ERROR_LIMIT,
+  MODEL_UPSTREAM_RESPONSE_LIMIT,
   chatCompletionsUrl,
   createSseDeltaParser,
   missingModality,
   parseAttachments,
   persistedUserContent,
   readUpstreamCompletion,
+  readUpstreamErrorText,
   resolveApiKey,
   routeBodyExtras,
   routeMaxTokens,
   routeModalities,
+  postChatCompletion,
   upstreamHeaders,
   userMessageContent,
 } from './modelUpstream'
@@ -186,6 +192,50 @@ describe('userMessageContent / persistedUserContent', () => {
   })
 })
 
+
+describe('postChatCompletion redirects', () => {
+  it('refuses a redirect before the target sees the prompt or credential', async () => {
+    let targetHits = 0
+    let targetAuthorization: string | undefined
+    let targetBody = ''
+    const target = createServer((req, res) => {
+      targetHits += 1
+      targetAuthorization = req.headers.authorization
+      req.on('data', (chunk) => {
+        targetBody += chunk
+      })
+      req.on('end', () => {
+        res.writeHead(200, { 'content-type': 'application/json' })
+        res.end('{"choices":[]}')
+      })
+    })
+    await new Promise<void>((resolve) => target.listen(0, '127.0.0.1', resolve))
+    const targetPort = (target.address() as AddressInfo).port
+    const source = createServer((_req, res) => {
+      res.writeHead(302, { location: `http://127.0.0.1:${targetPort}/chat/completions` })
+      res.end()
+    })
+    await new Promise<void>((resolve) => source.listen(0, '127.0.0.1', resolve))
+    const sourcePort = (source.address() as AddressInfo).port
+    try {
+      await expect(
+        postChatCompletion(
+          { base_url: `http://127.0.0.1:${sourcePort}/v1`, secret_ref: 'SYNTHETIC_KEY' },
+          'sk-synthetic-fixture',
+          { model: 'fixture', messages: [{ role: 'user', content: 'synthetic prompt' }] },
+          2_000,
+        ),
+      ).rejects.toThrow()
+      expect(targetHits).toBe(0)
+      expect(targetAuthorization).toBeUndefined()
+      expect(targetBody).not.toContain('synthetic prompt')
+    } finally {
+      source.close()
+      target.close()
+    }
+  })
+})
+
 describe('routeBodyExtras', () => {
   it('forwards whitelisted params only', () => {
     const cfg = {
@@ -317,5 +367,64 @@ describe('readUpstreamCompletion', () => {
     )
     const out = await readUpstreamCompletion(res, () => {})
     expect(out).toEqual({ text: 'answer', reasoning: '' })
+  })
+})
+
+describe('upstream response byte ceilings', () => {
+  const completionBody = (content: string) =>
+    JSON.stringify({ choices: [{ message: { content } }] })
+
+  it('accepts a plain JSON completion exactly at the ceiling', async () => {
+    const base = completionBody('')
+    const padding = MODEL_UPSTREAM_RESPONSE_LIMIT - new TextEncoder().encode(base).length
+    const content = 'x'.repeat(padding)
+    const body = completionBody(content)
+    expect(new TextEncoder().encode(body).length).toBe(MODEL_UPSTREAM_RESPONSE_LIMIT)
+    const out = await readUpstreamCompletion(
+      new Response(body, { headers: { 'content-type': 'application/json' } }),
+      () => {},
+    )
+    expect(out.text).toBe(content)
+  })
+
+  it('rejects a plain JSON completion over the ceiling', async () => {
+    const body = completionBody('x'.repeat(MODEL_UPSTREAM_RESPONSE_LIMIT))
+    await expect(
+      readUpstreamCompletion(
+        new Response(body, { headers: { 'content-type': 'application/json' } }),
+        () => {},
+      ),
+    ).rejects.toThrow('byte ceiling')
+  })
+
+  it('rejects a declared over-ceiling JSON completion before reading', async () => {
+    await expect(
+      readUpstreamCompletion(
+        new Response(completionBody('small'), {
+          headers: {
+            'content-type': 'application/json',
+            'content-length': String(MODEL_UPSTREAM_RESPONSE_LIMIT + 1),
+          },
+        }),
+        () => {},
+      ),
+    ).rejects.toThrow('byte ceiling')
+  })
+
+  it('rejects an SSE stream that crosses the ceiling', async () => {
+    const event = `data: ${JSON.stringify({ choices: [{ delta: { content: 'x'.repeat(MODEL_UPSTREAM_RESPONSE_LIMIT) } }] })}\n`
+    await expect(
+      readUpstreamCompletion(
+        new Response(event, { headers: { 'content-type': 'text/event-stream' } }),
+        () => {},
+      ),
+    ).rejects.toThrow('byte ceiling')
+  })
+
+  it('bounds upstream error text instead of buffering it for a slice', async () => {
+    const text = await readUpstreamErrorText(
+      new Response('x'.repeat(MODEL_UPSTREAM_ERROR_LIMIT + 1), { status: 500 }),
+    )
+    expect(text).toBe('[upstream error body exceeded its byte ceiling]')
   })
 })

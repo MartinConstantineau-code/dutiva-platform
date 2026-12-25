@@ -1,9 +1,10 @@
 // Dutiva Library (ADR-0028): a private vault for a person's own files, on
 // the shared look (ADR-0017) with its own mark, in both languages and both
-// themes. Until its project exists every build is a testing build: no
+// themes. A build without hosted configuration is the testing build: no
 // sign-in, items encrypted on this device unless the person sets up their
-// own storage server, and a notice that says so on every screen. It starts
-// empty; no app ships a demo in any build.
+// own storage server, and a notice that says so on every screen. A
+// compile-time configured build offers Dutiva sync, still without making
+// upload automatic. It starts empty; no app ships a demo in any build.
 
 import 'package:dutiva_access/dutiva_access.dart';
 import 'package:flutter/foundation.dart';
@@ -12,8 +13,17 @@ import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/library.dart';
+import 'package:dutiva_sync/dutiva_sync.dart';
+import 'package:dutiva_vault/dutiva_vault.dart';
 import 'package:dutiva_web/browser_bar.dart';
-import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere, takeOverVault;
+import 'package:dutiva_web/web_vault.dart'
+    show
+        VaultOpenElsewhere,
+        VaultRecoveryButton,
+        WebVaultOpenFailure,
+        WebVaultUnsupportedFailure,
+        VaultSaveWarning,
+        takeOverVault;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -108,7 +118,9 @@ class LibraryApp extends StatefulWidget {
     required this.prefs,
     this.reboot,
     this.writeLibraryKey,
+    this.quarantineDeviceCopy,
     this.web = false,
+    this.hosted = false,
     this.places,
   });
 
@@ -120,10 +132,18 @@ class LibraryApp extends StatefulWidget {
 
   /// Writes a recovered library key to the platform's key store.
   final Future<void> Function(Uint8List key)? writeLibraryKey;
+
+  /// Moves this device's unreadable encrypted shelf copy aside, without
+  /// deleting it. Null in the browser and in tests outside native recovery.
+  final Future<void> Function()? quarantineDeviceCopy;
   final Prefs prefs;
 
   /// In a browser: the key's notice adds the browser's limits.
   final bool web;
+
+  /// Whether this build has Library's hosted backend configured. A build
+  /// without it keeps ADR-0028's standing testing notice.
+  final bool hosted;
 
   /// Where the person is, in the browser's address bar and tab title; a
   /// test may hand in its own.
@@ -139,6 +159,16 @@ class _LibraryAppState extends State<LibraryApp> {
   late final ValueNotifier<Future<Workspace>> _bootFuture = ValueNotifier(widget.boot);
   Prefs get prefs => widget.prefs;
   bool get web => widget.web;
+  bool get hosted => widget.hosted;
+
+  Future<void> _resetDeviceCopy() async {
+    final quarantine = widget.quarantineDeviceCopy;
+    final reboot = widget.reboot;
+    if (quarantine == null || reboot == null) return;
+    await quarantine();
+    if (!mounted) return;
+    _bootFuture.value = reboot();
+  }
 
   Future<void> _recoverKey(BuildContext context) async {
     final write = widget.writeLibraryKey;
@@ -215,7 +245,11 @@ class _LibraryAppState extends State<LibraryApp> {
               settings: prefs.access,
               child: AnnotatedRegion<SystemUiOverlayStyle>(
                 value: systemBarsFor(Theme.of(context).brightness),
-                child: HighContrastTheme(child: TestingNotice(child: child!)),
+                child: HighContrastTheme(
+                  child: VaultSaveWarning(
+                    child: TestingNotice(hosted: hosted, child: child!),
+                  ),
+                ),
               ),
             ),
           ),
@@ -243,6 +277,18 @@ class _LibraryAppState extends State<LibraryApp> {
               action: widget.writeLibraryKey == null ? null : LibraryCommon.useRecovery,
               onAction: widget.writeLibraryKey == null ? null : () => _recoverKey(context),
             ),
+            WebVaultUnsupportedFailure() => const _Message(FrameText.browserCopyUnsupported),
+            WebVaultOpenFailure(:final vaultName) => _Message(
+              FrameText.browserCopyNotOpened,
+              recovery: VaultRecoveryButton(vaultName: vaultName),
+            ),
+            NativeKeyStoreFailure() => const _Message(FrameText.keyStoreNotUsed),
+            Failure(kind: FailureKind.storeLocked)
+                when widget.quarantineDeviceCopy != null && widget.reboot != null =>
+              _Message(
+                FrameText.deviceCopyNotOpened,
+                recovery: DeviceVaultRecoveryButton(reset: _resetDeviceCopy),
+              ),
             _ => const _Message(LibraryCommon.storeError),
           };
         }
@@ -252,17 +298,20 @@ class _LibraryAppState extends State<LibraryApp> {
         }
         // Any input resets how long the app has been idle (recompaction
         // waits for idle).
-        return Listener(
-          onPointerDown: (_) => w.touch(),
-          onPointerSignal: (_) => w.touch(),
-          child: Focus(
-            canRequestFocus: false,
-            skipTraversal: true,
-            onKeyEvent: (_, _) {
-              w.touch();
-              return KeyEventResult.ignored;
-            },
-            child: Shell(places: _places, prefs: prefs, workspace: w, web: web),
+        return SyncTriggers(
+          sync: w.sync,
+          child: Listener(
+            onPointerDown: (_) => w.touch(),
+            onPointerSignal: (_) => w.touch(),
+            child: Focus(
+              canRequestFocus: false,
+              skipTraversal: true,
+              onKeyEvent: (_, _) {
+                w.touch();
+                return KeyEventResult.ignored;
+              },
+              child: Shell(places: _places, prefs: prefs, workspace: w, web: web),
+            ),
           ),
         );
       },
@@ -344,10 +393,11 @@ class _RecoverKeyDialogState extends State<_RecoverKeyDialog> {
 void _useHere() => takeOverVault('library');
 
 class _Message extends StatelessWidget {
-  const _Message(this.text, {this.action, this.onAction});
+  const _Message(this.text, {this.action, this.onAction, this.recovery});
   final Msg text;
   final Msg? action;
   final VoidCallback? onAction;
+  final Widget? recovery;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -369,6 +419,7 @@ class _Message extends StatelessWidget {
                   child: Text(context.t(a)),
                 ),
               ],
+              if (recovery case final r?) ...[const SizedBox(height: Space.lg), r],
             ],
           ),
         ),

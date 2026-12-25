@@ -7,7 +7,6 @@
 -- invest_decisions (it counts toward CH18) with a date to check back.
 -- Annual reviews are logged there too, with their falsification results.
 -- Every row is server-written; the holder reads their own.
-begin;
 
 alter table public.invest_orders
   add column if not exists out_of_plan jsonb,
@@ -67,5 +66,3 @@ create index if not exists invest_decisions_user
   on public.invest_decisions (user_id, created_at desc);
 create index if not exists invest_decisions_charter on public.invest_decisions (charter_id);
 create index if not exists invest_decisions_order on public.invest_decisions (order_id);
-
-commit;

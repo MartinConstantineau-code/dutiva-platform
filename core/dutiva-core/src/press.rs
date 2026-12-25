@@ -23,7 +23,6 @@
 //! publishes outside the desk.
 
 use std::fmt::Write as _;
-use std::str::FromStr;
 
 use rusqlite::{OptionalExtension, params};
 use rust_decimal::Decimal;
@@ -54,8 +53,17 @@ pub(crate) fn invalid(code: &str) -> CoreError {
 
 /// A row deleted on this device, waiting for the server to delete it too.
 const DELETED: &str = "_deleted";
+/// Durable identity of this exact local mutation, never sent as row data.
+const OP_ID: &str = "_op_id";
+/// The authoritative row last read beside a conflicted local copy. It stays
+/// device-local and is removed once the conflict is resolved.
+const SERVER_BODY: &str = "_server_body";
+/// Whether the conflicted local mutation was a delete. The visible row is
+/// restored while the conflict waits, so this bit preserves the member's
+/// intent without sending it as row data.
+const CONFLICT_DELETE: &str = "_conflict_delete";
 
-fn is_deleted(v: &Value) -> bool {
+pub(crate) fn is_deleted(v: &Value) -> bool {
     v.get(DELETED).and_then(Value::as_bool) == Some(true)
 }
 
@@ -146,14 +154,14 @@ where
     match value {
         None | Some(Value::Null) => Ok(None),
         Some(Value::String(s)) if s.trim().is_empty() => Ok(None),
-        Some(Value::String(s)) => Decimal::from_str(s.trim())
+        Some(Value::String(s)) => crate::money::parse_decimal_exact(s.trim())
             .map(crate::money::to_wire)
             .map(Some)
-            .map_err(|_| D::Error::custom("bad_decimal")),
-        Some(Value::Number(n)) => Decimal::from_str(&n.to_string())
+            .ok_or_else(|| D::Error::custom("bad_decimal")),
+        Some(Value::Number(n)) => crate::money::parse_decimal_exact(&n.to_string())
             .map(crate::money::to_wire)
             .map(Some)
-            .map_err(|_| D::Error::custom("bad_decimal")),
+            .ok_or_else(|| D::Error::custom("bad_decimal")),
         Some(_) => Err(D::Error::custom("bad_decimal")),
     }
 }
@@ -467,10 +475,9 @@ impl Kind {
     }
 
     /// What the sync reads of the server's rows, past the organization: the
-    /// pending review queue, the latest few runs, everything else whole.
+    /// latest few runs; every other kind is whole or has its own complete scan.
     fn read_filter(self) -> &'static str {
         match self {
-            Self::Suggestion => "&status=eq.pending&order=created_at.desc&limit=200",
             Self::DeskRun => "&order=created_at.desc&limit=10",
             _ => "",
         }
@@ -537,12 +544,12 @@ fn budget(value: Option<&str>) -> Result<Option<String>> {
     let Some(v) = value.map(str::trim).filter(|v| !v.is_empty()) else {
         return Ok(None);
     };
-    let cleaned: String = v
-        .chars()
-        .filter(|c| !matches!(c, ' ' | '\u{a0}' | '\u{202f}' | '$'))
-        .collect::<String>()
-        .replace(',', ".");
-    let d = Decimal::from_str(&cleaned).map_err(|_| invalid("bad_amount"))?;
+    let v = v
+        .strip_prefix('$')
+        .or_else(|| v.strip_suffix('$'))
+        .unwrap_or(v)
+        .trim();
+    let d = crate::money::parse_member_decimal(v).ok_or_else(|| invalid("bad_amount"))?;
     if d.is_sign_negative() || d.scale() > 2 || d > Decimal::from(1_000_000_000) {
         return Err(invalid("bad_amount"));
     }
@@ -796,6 +803,8 @@ impl Store {
     }
 
     fn press_put(&self, kind: Kind, org: &str, id: &str, body: &Value) -> Result<()> {
+        let mut body = body.clone();
+        body[OP_ID] = Value::String(Uuid::new_v4().to_string());
         self.conn.execute(
             "INSERT INTO press_records (kind, id, organization_id, body, revision, sent, error)
              VALUES (?1, ?2, ?3, ?4, 1, 0, NULL)
@@ -901,12 +910,69 @@ impl Store {
         id: &str,
         revision: i64,
         error: Option<&str>,
+        server_revision: Option<i64>,
     ) -> Result<()> {
-        self.conn.execute(
+        let tx = self.conn.unchecked_transaction()?;
+        if error.is_none() && server_revision.is_some() {
+            let current = tx
+                .query_row(
+                    "SELECT body, revision FROM press_records
+                     WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                    params![kind.code(), org, id],
+                    |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)),
+                )
+                .optional()?;
+            if let Some((body, current_revision)) = current {
+                let mut body: Value = serde_json::from_str(&body)?;
+                // The admitted revision remains the base for a newer local
+                // revision too: that newer edit was made on top of the facts
+                // this write carried. Keep its own operation id; only the
+                // revision whose response just arrived is finished.
+                body["sync_revision"] = json!(server_revision);
+                if let Some(obj) = body.as_object_mut() {
+                    obj.remove(SERVER_BODY);
+                    obj.remove(CONFLICT_DELETE);
+                }
+                if current_revision == revision
+                    && let Some(obj) = body.as_object_mut()
+                {
+                    obj.remove(OP_ID);
+                }
+                tx.execute(
+                    "UPDATE press_records SET body = ?4
+                     WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                    params![kind.code(), org, id, body.to_string()],
+                )?;
+            }
+        }
+        if error.is_some_and(|code| !matches!(code, "sync_conflict" | "key_conflict")) {
+            let current = tx
+                .query_row(
+                    "SELECT body FROM press_records
+                     WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                    params![kind.code(), org, id],
+                    |r| r.get::<_, String>(0),
+                )
+                .optional()?;
+            if let Some(body) = current {
+                let mut body: Value = serde_json::from_str(&body)?;
+                if let Some(obj) = body.as_object_mut() {
+                    obj.remove(SERVER_BODY);
+                    obj.remove(CONFLICT_DELETE);
+                }
+                tx.execute(
+                    "UPDATE press_records SET body = ?4
+                     WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                    params![kind.code(), org, id, body.to_string()],
+                )?;
+            }
+        }
+        tx.execute(
             "UPDATE press_records SET sent = max(sent, ?4), error = ?5
              WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
             params![kind.code(), org, id, revision, error],
         )?;
+        tx.commit()?;
         Ok(())
     }
 
@@ -924,6 +990,12 @@ impl Store {
         let mut restored = body.clone();
         if let Some(obj) = restored.as_object_mut() {
             obj.remove(DELETED);
+            if matches!(error, "sync_conflict" | "key_conflict") {
+                obj.insert(CONFLICT_DELETE.into(), Value::Bool(true));
+            } else {
+                obj.remove(CONFLICT_DELETE);
+                obj.remove(SERVER_BODY);
+            }
         }
         self.conn.execute(
             "UPDATE press_records SET body = ?5, sent = max(sent, ?4), error = ?6
@@ -953,8 +1025,128 @@ impl Store {
                 params![kind.code(), id, org, row.to_string()],
             )?;
         }
+
+        // A refused compare-write keeps the member's local row as the visible
+        // copy. Keep the authoritative row beside it, device-local only, so an
+        // explicit resolution can either rebase the local facts or accept the
+        // server's row without another network read.
+        let conflicted: Vec<(String, String)> = tx
+            .prepare(
+                "SELECT id, body FROM press_records
+                 WHERE kind = ?1 AND organization_id = ?2
+                   AND error IN ('sync_conflict', 'key_conflict')",
+            )?
+            .query_map(params![kind.code(), org], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect::<std::result::Result<_, _>>()?;
+        for (id, body) in conflicted {
+            let mut local: Value = serde_json::from_str(&body)?;
+            let server = rows
+                .iter()
+                .find(|row| row.get("id").and_then(Value::as_str) == Some(id.as_str()))
+                .cloned()
+                .unwrap_or(Value::Null);
+            if let Some(obj) = local.as_object_mut() {
+                obj.insert(SERVER_BODY.into(), server);
+            }
+            tx.execute(
+                "UPDATE press_records SET body = ?4
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id, local.to_string()],
+            )?;
+        }
         tx.commit()?;
         Ok(())
+    }
+
+    /// Replaces a conflicted local row with the authoritative copy last read.
+    /// Returns false when the row is missing, not conflicted, or the server
+    /// state has not been read since the refusal.
+    pub(crate) fn press_use_server_row(&self, kind: Kind, org: &str, id: &str) -> Result<bool> {
+        let current = self
+            .conn
+            .query_row(
+                "SELECT body, error FROM press_records
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id],
+                |r| Ok((r.get::<_, String>(0)?, r.get::<_, Option<String>>(1)?)),
+            )
+            .optional()?;
+        let Some((body, error)) = current else {
+            return Ok(false);
+        };
+        if !matches!(error.as_deref(), Some("sync_conflict" | "key_conflict")) {
+            return Ok(false);
+        }
+        let body: Value = serde_json::from_str(&body)?;
+        let Some(server) = body.get(SERVER_BODY) else {
+            return Ok(false);
+        };
+        if server.is_object() {
+            self.conn.execute(
+                "UPDATE press_records SET body = ?4, revision = 0, sent = 0, error = NULL
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id, server.to_string()],
+            )?;
+        } else {
+            self.conn.execute(
+                "DELETE FROM press_records
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id],
+            )?;
+        }
+        Ok(true)
+    }
+
+    /// Requeues the conflicted local mutation as a new deliberate mutation on
+    /// top of the authoritative revision last read. A conflicted delete stays
+    /// a delete; a conflicted write stays a write.
+    pub(crate) fn press_keep_local_row(&self, kind: Kind, org: &str, id: &str) -> Result<bool> {
+        let current = self
+            .conn
+            .query_row(
+                "SELECT body, revision, error FROM press_records
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id],
+                |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, i64>(1)?,
+                        r.get::<_, Option<String>>(2)?,
+                    ))
+                },
+            )
+            .optional()?;
+        let Some((body, revision, error)) = current else {
+            return Ok(false);
+        };
+        if !matches!(error.as_deref(), Some("sync_conflict" | "key_conflict")) {
+            return Ok(false);
+        }
+        let mut body: Value = serde_json::from_str(&body)?;
+        let Some(server) = body.get(SERVER_BODY).cloned() else {
+            return Ok(false);
+        };
+        if let Some(obj) = body.as_object_mut() {
+            let base = server.get("sync_revision").and_then(Value::as_i64);
+            if let Some(base) = base {
+                obj.insert("sync_revision".into(), json!(base));
+            } else {
+                obj.remove("sync_revision");
+            }
+            let was_delete = obj
+                .remove(CONFLICT_DELETE)
+                .is_some_and(|v| v.as_bool() == Some(true));
+            if was_delete {
+                obj.insert(DELETED.into(), Value::Bool(true));
+            }
+            obj.insert(OP_ID.into(), json!(Uuid::new_v4().to_string()));
+        }
+        self.conn.execute(
+            "UPDATE press_records SET body = ?4, revision = ?5, error = NULL
+             WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+            params![kind.code(), org, id, body.to_string(), revision + 1],
+        )?;
+        Ok(true)
     }
 }
 
@@ -982,6 +1174,14 @@ impl<'a> PressCoreRef<'a> {
 
     pub(crate) fn fresh_session(&self) -> Result<Session> {
         self.core.fresh_session()
+    }
+
+    pub(crate) fn erasure_operation_id(&self) -> Result<String> {
+        self.core.erasure_operation_id()
+    }
+
+    pub(crate) fn erasure_call<T>(&self, call: impl Fn(&str) -> Result<T>) -> Result<T> {
+        self.core.erasure_call(call)
     }
 
     pub(crate) fn renew(&self, session: &Session) -> Result<Session> {
@@ -1177,23 +1377,40 @@ impl PressCoreRef<'_> {
         let rows = self.press_call(session, |t| {
             self.remote.rpc(t, "press_memberships", &json!({}))
         })?;
-        let memberships: Vec<PressMembership> = rows.as_array().map_or_else(Vec::new, |rows| {
-            rows.iter()
-                .filter_map(|r| {
-                    Some(PressMembership {
-                        organization_id: r.get("organization_id")?.as_str()?.to_owned(),
-                        name: r["name"].as_str()?.to_owned(),
-                        slug: r["slug"].as_str().unwrap_or("").to_owned(),
-                        role: r.get("role")?.as_str()?.to_owned(),
-                        closing: r["closing"].as_bool().unwrap_or(false),
-                        purge_after: r["purge_after"].as_str().map(str::to_owned),
-                    })
-                })
-                .collect()
-        });
+        let Some(rows) = rows.as_array() else {
+            return Err(CoreError::Server("bad_response".into()));
+        };
+        let mut memberships = Vec::new();
+        for r in rows {
+            let required = |key: &str| {
+                r.get(key)
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))
+            };
+            let closing = match r.get("closing") {
+                Some(Value::Bool(value)) => *value,
+                _ => return Err(CoreError::Server("bad_response".into())),
+            };
+            if !matches!(r.get("purge_after"), Some(Value::Null | Value::String(_))) {
+                return Err(CoreError::Server("bad_response".into()));
+            }
+            if !matches!(r.get("agent_ceiling"), Some(Value::Object(_))) {
+                return Err(CoreError::Server("bad_response".into()));
+            }
+            memberships.push(PressMembership {
+                organization_id: required("organization_id")?.to_owned(),
+                name: required("name")?.to_owned(),
+                slug: required("slug")?.to_owned(),
+                role: required("role")?.to_owned(),
+                closing,
+                purge_after: r["purge_after"].as_str().map(str::to_owned),
+            });
+            required("newsroom_email")?;
+            required("website")?;
+        }
         self.db().press_replace_memberships(&memberships)?;
         // Each organization's newsroom contact, as last read.
-        for r in rows.as_array().into_iter().flatten() {
+        for r in rows {
             if let Some(org) = r.get("organization_id").and_then(Value::as_str) {
                 let email = r["newsroom_email"].as_str().unwrap_or("");
                 self.db().meta_set(
@@ -1320,24 +1537,73 @@ impl PressCoreRef<'_> {
     ///
     /// # Errors
     /// `InvalidPress` (`not_allowed`, `no_organization`); the remote's errors.
+    fn press_invitation_rows(&self, org: Uuid) -> Result<Vec<Value>> {
+        let mut rows = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut after = String::new();
+        let mut session = self.fresh_session()?;
+        loop {
+            let mut path = format!(
+                "/rest/v1/press_invitations?select=id,email,role,created_at&org_id=eq.{org}&claimed_at=is.null&order=id.asc&limit=500"
+            );
+            if !after.is_empty() {
+                let _ = write!(path, "&id=gt.{after}");
+            }
+            let page = self.press_call(&mut session, |t| self.remote.get_rows(t, &path))?;
+            let Some(page) = page.as_array() else {
+                return Err(CoreError::Server("bad_response".into()));
+            };
+            if page.is_empty() {
+                break;
+            }
+            for row in page {
+                let id = row
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+                let created_at = row
+                    .get("created_at")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+                if Uuid::parse_str(id).is_err()
+                    || id.bytes().any(|byte| byte.is_ascii_uppercase())
+                    || !crate::supabase::rfc3339_cursor(created_at)
+                {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                if !seen.insert(id.to_owned()) || (!after.is_empty() && id <= after.as_str()) {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                id.clone_into(&mut after);
+                rows.push(row.clone());
+            }
+        }
+        rows.sort_by(|a, b| {
+            (
+                a["created_at"].as_str().unwrap_or_default(),
+                a["id"].as_str().unwrap_or_default(),
+            )
+                .cmp(&(
+                    b["created_at"].as_str().unwrap_or_default(),
+                    b["id"].as_str().unwrap_or_default(),
+                ))
+        });
+        Ok(rows)
+    }
+
     pub(crate) fn press_invitations(&self) -> Result<Vec<PressInvitation>> {
         let m = self.press_admin()?;
         let org = Uuid::parse_str(&m.organization_id).map_err(|_| invalid("bad_organization"))?;
-        let path = format!(
-            "/rest/v1/press_invitations?select=id,email,role,created_at&org_id=eq.{org}&claimed_at=is.null&order=created_at.asc"
-        );
-        let mut session = self.fresh_session()?;
-        let rows = self.press_call(&mut session, |t| self.remote.get_rows(t, &path))?;
-        Ok(rows.as_array().map_or_else(Vec::new, |rows| {
-            rows.iter()
-                .map(|r| PressInvitation {
-                    id: r["id"].as_str().unwrap_or_default().to_owned(),
-                    email: r["email"].as_str().unwrap_or_default().to_owned(),
-                    role: r["role"].as_str().unwrap_or_default().to_owned(),
-                    created_at: r["created_at"].as_str().map(str::to_owned),
-                })
-                .collect()
-        }))
+        let rows = self.press_invitation_rows(org)?;
+        Ok(rows
+            .iter()
+            .map(|r| PressInvitation {
+                id: r["id"].as_str().unwrap_or_default().to_owned(),
+                email: r["email"].as_str().unwrap_or_default().to_owned(),
+                role: r["role"].as_str().unwrap_or_default().to_owned(),
+                created_at: r["created_at"].as_str().map(str::to_owned),
+            })
+            .collect())
     }
 
     /// Invites someone by email (online; owners and admins): `admin` or
@@ -1469,6 +1735,20 @@ impl PressCoreRef<'_> {
     /// `InvalidPress("no_organization")`; a store failure.
     pub(crate) fn press_export(&self) -> Result<String> {
         let m = self.press_active()?;
+        let visible_lists: Vec<String> = self
+            .db()
+            .press_records(Kind::List, &m.organization_id)?
+            .into_iter()
+            .filter(|(v, _)| !is_deleted(v))
+            .filter_map(|(v, _)| v.get("id").and_then(Value::as_str).map(str::to_owned))
+            .collect();
+        let visible_contacts: Vec<String> = self
+            .db()
+            .press_records(Kind::Contact, &m.organization_id)?
+            .into_iter()
+            .filter(|(v, _)| !is_deleted(v))
+            .filter_map(|(v, _)| v.get("id").and_then(Value::as_str).map(str::to_owned))
+            .collect();
         let mut records = serde_json::Map::new();
         for kind in [
             Kind::Campaign,
@@ -1490,13 +1770,30 @@ impl PressCoreRef<'_> {
             Kind::PaigeThread,
             Kind::PaigeLocal,
         ] {
-            let rows: Vec<Value> = self
-                .db()
-                .press_records(kind, &m.organization_id)?
-                .into_iter()
-                .map(|(v, _)| v)
-                .filter(|v| !is_deleted(v))
-                .collect();
+            let rows: Vec<Value> =
+                self.db()
+                    .press_records(kind, &m.organization_id)?
+                    .into_iter()
+                    .filter(|(v, _)| {
+                        if is_deleted(v) {
+                            return false;
+                        }
+                        kind != Kind::ListMember
+                            || (v
+                                .get("list_id")
+                                .and_then(Value::as_str)
+                                .is_some_and(|list| visible_lists.iter().any(|v| v == list))
+                                && v.get("contact_id").and_then(Value::as_str).is_some_and(
+                                    |contact| visible_contacts.iter().any(|v| v == contact),
+                                ))
+                    })
+                    .map(|(mut v, _)| {
+                        if let Some(obj) = v.as_object_mut() {
+                            obj.retain(|key, _| !key.starts_with('_'));
+                        }
+                        v
+                    })
+                    .collect();
             if !rows.is_empty() {
                 records.insert(kind.code().to_owned(), Value::Array(rows));
             }
@@ -1525,19 +1822,27 @@ impl PressCoreRef<'_> {
     /// organization that still has other members.
     ///
     /// # Errors
-    /// `InvalidPress` (`last_owner`); `Offline`, `SignedOut`, `Rejected`,
-    /// and then nothing here is forgotten.
+    /// `InvalidPress` (`last_owner`); `Offline`, `SignedOut`, `Rejected`;
+    /// except for `Rejected("delete_incomplete")`, nothing here is
+    /// forgotten. That code is post-commit: the account is already gone,
+    /// server recovery owns the remaining storage, and this device is
+    /// wiped before the error is returned.
     pub(crate) fn press_delete_account(&self) -> Result<()> {
         self.press_product()?;
-        let mut session = self.fresh_session()?;
-        let body = json!({ "kind": "delete-account" });
-        self.press_call(&mut session, |t| {
-            self.remote.call_function(t, "press-ai", &body)
-        })
-        .map_err(|e| match e {
-            CoreError::Rejected(code) if code == "last_owner" => invalid("last_owner"),
-            other => other,
-        })?;
+        let operation = self.erasure_operation_id()?;
+        let body = json!({ "kind": "delete-account", "operationId": operation });
+        let erased = self.erasure_call(|t| self.remote.call_function(t, "press-ai", &body));
+        match erased {
+            Err(CoreError::Rejected(code)) if code == "last_owner" => {
+                return Err(invalid("last_owner"));
+            }
+            Err(CoreError::Rejected(why)) if why == "delete_incomplete" => {
+                self.core.sign_out()?;
+                return Err(CoreError::Rejected(why));
+            }
+            Err(other) => return Err(other),
+            Ok(_) => {}
+        }
         self.core.sign_out()
     }
 
@@ -1598,6 +1903,14 @@ impl PressCoreRef<'_> {
         if body.get("created_at").is_none_or(Value::is_null) {
             body["created_at"] = Value::String(now_rfc3339());
         }
+        if let Some(obj) = body.as_object_mut() {
+            // Editing the visible row is a new deliberate update, not a
+            // continuation of an older conflicted delete or its resolution
+            // evidence. A fresh conflict, if one happens, captures fresh
+            // evidence after the server read.
+            obj.remove(CONFLICT_DELETE);
+            obj.remove(SERVER_BODY);
+        }
         body["id"] = Value::String(id.clone());
         self.db().press_put(kind, &org, &id, &body)?;
         Ok(id)
@@ -1634,6 +1947,52 @@ impl PressCoreRef<'_> {
             .ok_or_else(|| invalid("not_found"))?;
         body[DELETED] = Value::Bool(true);
         self.db().press_put(kind, &m.organization_id, &id, &body)
+    }
+
+    fn press_conflict_kind(kind: &str) -> Result<Kind> {
+        let Some(kind) = Kind::ALL.into_iter().find(|k| k.code() == kind) else {
+            return Err(invalid("bad_kind"));
+        };
+        if matches!(kind, Kind::Suggestion | Kind::DeskRun) {
+            return Err(invalid("bad_kind"));
+        }
+        Ok(kind)
+    }
+
+    /// Accepts the authoritative row last read for one conflicted desk row,
+    /// discarding this device's conflicting change. The server copy is read
+    /// during the sync that reports the conflict; this method itself does
+    /// not guess or overwrite server state.
+    ///
+    /// # Errors
+    /// `InvalidPress` (`bad_kind`, `not_conflicted`); a store failure.
+    pub(crate) fn press_use_server_row(&self, kind: &str, id: &str) -> Result<()> {
+        self.press_product()?;
+        let kind = Self::press_conflict_kind(kind)?;
+        let org = self.press_active()?.organization_id;
+        if self.db().press_use_server_row(kind, &org, id)? {
+            Ok(())
+        } else {
+            Err(invalid("not_conflicted"))
+        }
+    }
+
+    /// Reapplies this device's conflicted change as a new deliberate mutation
+    /// on top of the authoritative revision last read. It mints a new
+    /// operation id because the base revision is part of the exact mutation.
+    /// A conflicted delete is reapplied as a delete.
+    ///
+    /// # Errors
+    /// `InvalidPress` (`bad_kind`, `not_conflicted`); a store failure.
+    pub(crate) fn press_keep_local_row(&self, kind: &str, id: &str) -> Result<()> {
+        self.press_product()?;
+        let kind = Self::press_conflict_kind(kind)?;
+        let org = self.press_active()?.organization_id;
+        if self.db().press_keep_local_row(kind, &org, id)? {
+            Ok(())
+        } else {
+            Err(invalid("not_conflicted"))
+        }
     }
 
     pub(crate) fn optional_id(v: Option<&str>) -> Result<Value> {
@@ -2288,6 +2647,154 @@ impl PressCoreRef<'_> {
 
     // ------------------------------------------------------------- the sync
 
+    /// The fallback operation identity of a legacy row with no stored id.
+    /// Conflict shadows are evidence about the server, not mutation facts;
+    /// `_deleted` is a fact and stays.
+    fn press_fallback_operation_id(
+        org: &str,
+        kind: Kind,
+        id: &str,
+        revision: i64,
+        body: &Value,
+    ) -> String {
+        let mut facts = body.clone();
+        if let Some(obj) = facts.as_object_mut() {
+            obj.retain(|key, _| key == DELETED || !key.starts_with('_'));
+        }
+        Uuid::new_v5(
+            &Uuid::NAMESPACE_URL,
+            format!("press|{org}|{}|{id}|{revision}|{facts}", kind.table()).as_bytes(),
+        )
+        .to_string()
+    }
+
+    /// Pushes each queued row mutation through the server's atomic
+    /// compare-and-write admission boundary.
+    fn push_press_rows(&self, session: &mut Session, org: &str, user: &str) -> Result<u32> {
+        let mut pushed = 0;
+        let queued = self.db().press_queued(org)?;
+        for (kind, id, revision, body) in queued {
+            let base_revision = body.get("sync_revision").and_then(Value::as_i64);
+            let operation_id = body.get(OP_ID).and_then(Value::as_str).map_or_else(
+                || Self::press_fallback_operation_id(org, kind, &id, revision, &body),
+                str::to_owned,
+            );
+            let deleted = is_deleted(&body);
+            let mut row = body.clone();
+            if let Some(obj) = row.as_object_mut() {
+                obj.retain(|key, _| {
+                    !key.starts_with('_') && key != "sync_revision" && key != "updated_at"
+                });
+            }
+            if !deleted {
+                row["org_id"] = Value::String(org.to_owned());
+                if let Some(obj) = row.as_object_mut() {
+                    if kind.has_created_by() {
+                        obj.entry("created_by")
+                            .or_insert(Value::String(user.to_owned()));
+                    } else {
+                        obj.remove("created_by");
+                    }
+                }
+            }
+            let args = json!({
+                "p_operation_id": operation_id,
+                "p_table": kind.table(),
+                "p_row_id": id,
+                "p_org_id": org,
+                "p_base_revision": base_revision,
+                "p_body": if deleted { json!({}) } else { row },
+                "p_deleted": deleted,
+            });
+            let admitted = match self.press_call(session, |t| {
+                self.remote.rpc(t, "press_row_sync_write", &args)
+            }) {
+                Ok(result) => Ok(result),
+                Err(CoreError::Rejected(code)) => Err(code),
+                Err(e) => return Err(e),
+            };
+            match admitted {
+                Ok(result) => {
+                    if deleted {
+                        self.db().press_forget(kind, org, &id)?;
+                    } else {
+                        self.db().press_sent(
+                            kind,
+                            org,
+                            &id,
+                            revision,
+                            None,
+                            result.get("revision").and_then(Value::as_i64),
+                        )?;
+                    }
+                    pushed += 1;
+                }
+                Err(code) => {
+                    if deleted {
+                        self.db()
+                            .press_restore_deleted(kind, org, &id, revision, &body, &code)?;
+                    } else {
+                        self.db()
+                            .press_sent(kind, org, &id, revision, Some(&code), None)?;
+                    }
+                }
+            }
+        }
+        Ok(pushed)
+    }
+
+    /// Reads the whole pending review queue in backward composite
+    /// `created_at`/`id` keyset pages. Only an empty page proves completion;
+    /// malformed or repeated server evidence fails closed rather than
+    /// silently dropping pending suggestions during the replacing sync.
+    fn press_suggestion_rows(&self, session: &mut Session, org_id: &Uuid) -> Result<Vec<Value>> {
+        let mut rows = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut cursor: Option<(String, String)> = None;
+        loop {
+            let mut path = format!(
+                "/rest/v1/press_suggestions?select=*&org_id=eq.{org_id}&status=eq.pending&order=created_at.desc,id.desc&limit=200"
+            );
+            if let Some((created_at, id)) = cursor.as_ref() {
+                if !crate::supabase::valid_backward_key(created_at, id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                crate::supabase::push_backward_key_filter_on(
+                    &mut path,
+                    "created_at",
+                    created_at,
+                    id,
+                );
+            }
+            let answer = self.press_call(session, |t| self.remote.get_rows(t, &path))?;
+            let Some(page) = answer.as_array() else {
+                return Err(CoreError::Server("bad_response".into()));
+            };
+            if page.is_empty() {
+                break;
+            }
+            for row in page {
+                let Some(id) = row.get("id").and_then(Value::as_str) else {
+                    return Err(CoreError::Server("bad_response".into()));
+                };
+                let Some(created_at) = row.get("created_at").and_then(Value::as_str) else {
+                    return Err(CoreError::Server("bad_response".into()));
+                };
+                if !crate::supabase::valid_backward_key(created_at, id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                if !seen.insert(id.to_owned())
+                    || !crate::supabase::backward_key_is_before(cursor.as_ref(), created_at, id)
+                {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                cursor = Some((created_at.to_owned(), id.to_owned()));
+                rows.push(row.clone());
+            }
+        }
+        Ok(rows)
+    }
+
     /// Sends what is queued for the active organization, then reads its
     /// desk again. A refusal stays on its row with the server's code.
     pub(crate) fn sync_press(&self, session: &mut Session) -> Result<u32> {
@@ -2302,55 +2809,18 @@ impl PressCoreRef<'_> {
         }
         let org = m.organization_id.clone();
         let user = session.user_id.clone();
-        let mut pushed = 0;
-        let queued = self.db().press_queued(&org)?;
+        let pushed = self.push_press_rows(session, &org, &user)?;
         let org_id = Uuid::parse_str(&org).map_err(|_| invalid("bad_organization"))?;
-        for (kind, id, revision, body) in queued {
-            if is_deleted(&body) {
-                let path = format!("/rest/v1/{}?id=eq.{id}&org_id=eq.{org_id}", kind.table());
-                match self.press_call(session, |t| self.remote.delete_rows(t, &path)) {
-                    Ok(()) => {
-                        self.db().press_forget(kind, &org, &id)?;
-                        pushed += 1;
-                    }
-                    Err(CoreError::Rejected(code)) => {
-                        self.db()
-                            .press_restore_deleted(kind, &org, &id, revision, &body, &code)?;
-                    }
-                    Err(e) => return Err(e),
-                }
-                continue;
-            }
-            let mut row = body;
-            row["org_id"] = Value::String(org.clone());
-            if let Some(obj) = row.as_object_mut() {
-                if kind.has_created_by() {
-                    obj.entry("created_by")
-                        .or_insert(Value::String(user.clone()));
-                } else {
-                    obj.remove("created_by");
-                }
-            }
-            let refused = match self.press_call(session, |t| {
-                self.remote.upsert_member_row(t, kind.table(), "id", &row)
-            }) {
-                Ok(()) => None,
-                Err(CoreError::Rejected(code)) => Some(code),
-                Err(e) => return Err(e),
-            };
-            self.db()
-                .press_sent(kind, &org, &id, revision, refused.as_deref())?;
-            if refused.is_none() {
-                pushed += 1;
-            }
-        }
         for kind in Kind::ALL {
-            let rows = if kind.read_filter().is_empty() {
+            let rows = if matches!(kind, Kind::Suggestion) {
+                self.press_suggestion_rows(session, &org_id)?
+            } else if kind.read_filter().is_empty() {
                 // PostgREST caps one answer; a desk's mentions or list members
                 // can be far past it. Read every page in id order, keyset
                 // rather than offset so a row written during the read cannot
                 // shift the pages underneath it.
                 let mut rows = Vec::new();
+                let mut seen = std::collections::HashSet::new();
                 let mut after = String::new();
                 loop {
                     let keyset = if after.is_empty() {
@@ -2364,19 +2834,28 @@ impl PressCoreRef<'_> {
                         keyset
                     );
                     let page = self.press_call(session, |t| self.remote.get_rows(t, &path))?;
-                    let page = page.as_array().cloned().unwrap_or_default();
-                    let count = page.len();
-                    let next = page
-                        .last()
-                        .and_then(|r| r.get("id"))
-                        .and_then(Value::as_str)
-                        .unwrap_or_default()
-                        .to_owned();
-                    rows.extend(page);
-                    if count < 1000 || next.is_empty() || next == after {
+                    let Some(page) = page.as_array() else {
+                        return Err(CoreError::Server("bad_response".into()));
+                    };
+                    if page.is_empty() {
                         break;
                     }
-                    after = next;
+                    let mut next = None;
+                    for row in page {
+                        let id = row
+                            .get("id")
+                            .and_then(Value::as_str)
+                            .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+                        if Uuid::parse_str(id).is_err() {
+                            return Err(CoreError::Server("bad_response".into()));
+                        }
+                        if !seen.insert(id.to_owned()) {
+                            return Err(CoreError::Server("bad_pagination".into()));
+                        }
+                        next = Some(id.to_owned());
+                        rows.push(row.clone());
+                    }
+                    after = next.ok_or_else(|| CoreError::Server("bad_response".into()))?;
                 }
                 rows
             } else {
@@ -2386,7 +2865,9 @@ impl PressCoreRef<'_> {
                     kind.read_filter()
                 );
                 let rows = self.press_call(session, |t| self.remote.get_rows(t, &path))?;
-                rows.as_array().cloned().unwrap_or_default()
+                rows.as_array()
+                    .cloned()
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))?
             };
             self.db().press_apply(kind, &org, &rows)?;
         }
@@ -2403,6 +2884,25 @@ mod tests {
     use std::sync::{Arc, Mutex};
 
     const USER: &str = "6f1c1f9e-3b55-4d8a-9a52-0c7d1f0d4a11";
+
+    fn percent_decoded(input: &str) -> String {
+        let bytes = input.as_bytes();
+        let mut out = Vec::with_capacity(bytes.len());
+        let mut index = 0;
+        while index < bytes.len() {
+            if bytes[index] == b'%' && index + 2 < bytes.len() {
+                let hex = std::str::from_utf8(&bytes[index + 1..index + 3]).unwrap_or_default();
+                if let Ok(value) = u8::from_str_radix(hex, 16) {
+                    out.push(value);
+                    index += 3;
+                    continue;
+                }
+            }
+            out.push(bytes[index]);
+            index += 1;
+        }
+        String::from_utf8_lossy(&out).into_owned()
+    }
 
     /// Press's project, as far as the door and the sync reach it.
     #[derive(Default)]
@@ -2421,14 +2921,78 @@ mod tests {
         website: BTreeMap<String, String>,
         /// Every patch: its table and fields.
         patches: Vec<(String, Value)>,
+        /// Every table read path.
+        reads: Vec<String>,
+        /// Collection reads malformed into an object instead of an array, by table.
+        object_reads: std::collections::BTreeSet<String>,
+        /// Collection reads carrying rows missing required fields, by table or RPC.
+        malformed_rows: std::collections::BTreeSet<String>,
         /// Refuse account deletion once with this code.
         delete_account_refusal: Option<String>,
         /// Closing state and purge day, by organization.
         closing: BTreeMap<String, Option<String>>,
+        /// Operation receipts keyed by organization and operation id: exact facts and result.
+        sync_ops: BTreeMap<String, (String, Value)>,
+        /// The fake server's monotonic row revision.
+        next_sync_revision: i64,
     }
 
     #[derive(Clone, Default)]
     struct Fake(Arc<Mutex<Server>>);
+
+    fn fake_suggestion_page(s: &Server, path: &str) -> Value {
+        let decoded = percent_decoded(path);
+        let org = decoded
+            .split("org_id=eq.")
+            .nth(1)
+            .unwrap()
+            .split('&')
+            .next()
+            .unwrap();
+        let limit = decoded
+            .split('&')
+            .find_map(|part| part.strip_prefix("limit="))
+            .and_then(|n| n.parse::<usize>().ok())
+            .unwrap_or(usize::MAX);
+        let mut rows: Vec<Value> =
+            s.tables
+                .get("press_suggestions")
+                .map_or_else(Vec::new, |rows| {
+                    rows.values()
+                        .filter(|row| {
+                            row["org_id"] == json!(org) && row["status"] == json!("pending")
+                        })
+                        .cloned()
+                        .collect()
+                });
+        rows.sort_by(|a, b| {
+            let key = |row: &Value| {
+                (
+                    row["created_at"].as_str().unwrap_or_default().to_owned(),
+                    row["id"].as_str().unwrap_or_default().to_owned(),
+                )
+            };
+            key(b).cmp(&key(a))
+        });
+        let time_mark = "created_at.lt.\"";
+        if let Some(mark) = decoded.find(time_mark) {
+            let rest = &decoded[mark + time_mark.len()..];
+            let created = rest.split('"').next().unwrap_or_default().to_owned();
+            let id_mark = decoded
+                .find("id.lt.\"")
+                .unwrap_or_else(|| panic!("missing backward suggestion id cursor: {decoded}"));
+            let rest = &decoded[id_mark + "id.lt.\"".len()..];
+            let id = rest.split('"').next().unwrap_or_default().to_owned();
+            rows.retain(|row| {
+                (
+                    row["created_at"].as_str().unwrap_or_default().to_owned(),
+                    row["id"].as_str().unwrap_or_default().to_owned(),
+                ) < (created.clone(), id.clone())
+            });
+        }
+        rows.truncate(limit.min(500));
+        Value::Array(rows)
+    }
 
     impl Remote for Fake {
         fn domain(&self) -> &'static str {
@@ -2483,20 +3047,126 @@ mod tests {
             panic!("Press has no personal memory vault")
         }
         #[cfg(feature = "checkin")]
-        fn push_checkin(&self, _: &str, _: &crate::checkin::CheckinPush) -> Result<()> {
+        fn push_checkin(&self, _: &str, _: &crate::checkin::CheckinPush) -> Result<i64> {
             panic!("Press has no check-ins")
         }
         #[cfg(feature = "checkin")]
-        fn fetch_checkins(&self, _: &str, _: u32) -> Result<Vec<crate::checkin::ServerCheckin>> {
+        fn fetch_checkins(
+            &self,
+            _: &str,
+            _: u32,
+            _: &[String],
+        ) -> Result<(
+            Vec<crate::checkin::ServerCheckin>,
+            Vec<crate::checkin::ServerCheckinState>,
+        )> {
             panic!("Press has no check-ins")
         }
         #[allow(clippy::too_many_lines)] // the fake server mirrors each RPC explicitly
         fn rpc(&self, _: &str, name: &str, args: &Value) -> Result<Value> {
             let mut s = self.0.lock().unwrap();
+            if name == "press_memberships" && s.object_reads.contains(name) {
+                return Ok(json!({}));
+            }
+            if name == "press_memberships" && s.malformed_rows.contains(name) {
+                return Ok(json!([{"organization_id": "dddddddd-0000-4000-8000-0000000000aa"}]));
+            }
             match name {
                 "claim_press_invitations" => {
                     s.claimed += 1;
                     Ok(json!(0))
+                }
+                "press_row_sync_write" => {
+                    let table = args["p_table"].as_str().unwrap_or_default().to_owned();
+                    let row_id = args["p_row_id"].as_str().unwrap_or_default().to_owned();
+                    let org = args["p_org_id"].as_str().unwrap_or_default().to_owned();
+                    let op = args["p_operation_id"].as_str().unwrap_or_default().to_owned();
+                    let receipt_key = format!("{org}:{op}");
+                    let fingerprint = json!({
+                        "table": table,
+                        "row_id": row_id,
+                        "base_revision": args["p_base_revision"],
+                        "body": args["p_body"],
+                        "deleted": args["p_deleted"],
+                    })
+                    .to_string();
+                    if let Some((facts, result)) = s.sync_ops.get(&receipt_key) {
+                        if facts != &fingerprint {
+                            return Err(CoreError::Rejected("key_conflict".into()));
+                        }
+                        return Ok(result.clone());
+                    }
+                    if let Some((t, code)) = &s.refuse
+                        && t == &table
+                    {
+                        return Err(CoreError::Rejected(code.clone()));
+                    }
+                    let base = args["p_base_revision"].as_i64();
+                    let deleted = args["p_deleted"].as_bool().unwrap_or(false);
+                    s.next_sync_revision += 1;
+                    let next_revision = s.next_sync_revision;
+                    let rows = s.tables.entry(table.clone()).or_default();
+                    let existing = rows.get(&row_id).cloned();
+                    let mut revision = 0;
+                    if deleted {
+                        if let Some(old) = existing {
+                            let current = old.get("sync_revision").and_then(Value::as_i64).unwrap_or(0);
+                            if base != Some(current) {
+                                return Err(CoreError::Rejected("sync_conflict".into()));
+                            }
+                            rows.remove(&row_id);
+                            if matches!(table.as_str(), "press_lists" | "press_media_contacts") {
+                                let key = if table == "press_lists" { "list_id" } else { "contact_id" };
+                                let members = s.tables.entry("press_list_members".into()).or_default();
+                                members.retain(|_, member| {
+                                    member.get(key).and_then(Value::as_str) != Some(row_id.as_str())
+                                });
+                            }
+                            revision = next_revision;
+                        }
+                    } else {
+                        let mut row = args["p_body"].clone();
+                        if let Some(obj) = row.as_object_mut() {
+                            obj.remove(OP_ID);
+                            obj.remove("sync_revision");
+                            obj.remove("updated_at");
+                            obj.insert("id".into(), json!(row_id));
+                            obj.insert("org_id".into(), json!(org));
+                        }
+                        if let Some(old) = existing {
+                            let current = old.get("sync_revision").and_then(Value::as_i64).unwrap_or(0);
+                            if base != Some(current) {
+                                return Err(CoreError::Rejected("sync_conflict".into()));
+                            }
+                            if let (Some(obj), Some(old_obj)) = (row.as_object_mut(), old.as_object()) {
+                                if let Some(created_at) = old_obj.get("created_at") {
+                                    obj.insert("created_at".into(), created_at.clone());
+                                }
+                                if let Some(created_by) = old_obj.get("created_by") {
+                                    obj.insert("created_by".into(), created_by.clone());
+                                }
+                            }
+                        } else {
+                            if base.is_some() {
+                                return Err(CoreError::Rejected("sync_conflict".into()));
+                            }
+                            if let Some(obj) = row.as_object_mut() {
+                                obj.entry("created_at").or_insert(json!("2026-01-01T00:00:00Z"));
+                                if table == "press_list_members" {
+                                    obj.remove("created_by");
+                                } else {
+                                    obj.entry("created_by").or_insert(json!(USER));
+                                }
+                            }
+                        }
+                        revision = next_revision;
+                        row["sync_revision"] = json!(revision);
+                        rows.insert(row_id.clone(), row);
+                    }
+                    let result = json!({"result": "ok", "revision": revision, "table": table,
+                                        "row_id": row_id, "deleted": deleted});
+                    s.sync_ops.insert(receipt_key, (fingerprint, result.clone()));
+                    Ok(result)
                 }
                 "press_create_org" => {
                     let id = Uuid::new_v4().to_string();
@@ -2604,7 +3274,7 @@ mod tests {
             }
         }
         fn get_rows(&self, _: &str, path: &str) -> Result<Value> {
-            let s = self.0.lock().unwrap();
+            let mut s = self.0.lock().unwrap();
             if path.starts_with("/rest/v1/press_access") {
                 assert!(path.contains(&format!("user_id=eq.{USER}")));
                 return Ok(Value::Array(
@@ -2625,6 +3295,13 @@ mod tests {
                 .split('?')
                 .next()
                 .unwrap();
+            s.reads.push(path.to_owned());
+            if s.object_reads.contains(table) {
+                return Ok(json!({}));
+            }
+            if table == "press_suggestions" && path.contains("status=eq.pending") {
+                return Ok(fake_suggestion_page(&s, path));
+            }
             let org = path
                 .split("org_id=eq.")
                 .nth(1)
@@ -2653,7 +3330,7 @@ mod tests {
                         .cloned()
                         .collect();
                     rows.sort_by_key(|r| r["id"].as_str().unwrap_or_default().to_owned());
-                    rows.truncate(limit);
+                    rows.truncate(limit.min(500));
                     rows
                 },
             )))
@@ -3453,6 +4130,408 @@ mod tests {
     }
 
     #[test]
+    fn an_admitted_revision_survives_a_newer_local_revision() {
+        let store = Store::open_in_memory(&[7; 32]).unwrap();
+        let org = Uuid::new_v4().to_string();
+        let id = Uuid::new_v4().to_string();
+        store
+            .press_put(
+                Kind::Campaign,
+                &org,
+                &id,
+                &json!({"id": id, "name": "first"}),
+            )
+            .unwrap();
+        store
+            .press_put(
+                Kind::Campaign,
+                &org,
+                &id,
+                &json!({"id": id, "name": "second"}),
+            )
+            .unwrap();
+        let newer_operation = store
+            .press_record(Kind::Campaign, &org, &id)
+            .unwrap()
+            .unwrap()[OP_ID]
+            .clone();
+        store
+            .press_sent(Kind::Campaign, &org, &id, 1, None, Some(7))
+            .unwrap();
+        let body = store
+            .press_record(Kind::Campaign, &org, &id)
+            .unwrap()
+            .unwrap();
+        assert_eq!(body["sync_revision"], json!(7));
+        assert_eq!(body[OP_ID], newer_operation);
+    }
+
+    #[test]
+    fn a_stale_mutable_row_write_conflicts_without_overwriting_the_server() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.press().press_create_organization("Maple").unwrap();
+        core.press()
+            .press_save_campaign(&PressCampaign {
+                name: "Original".into(),
+                ..PressCampaign::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        let mut campaign = core.press().press_campaigns().unwrap().remove(0);
+        assert!(!campaign.sync.pending);
+        let id = campaign.id.clone();
+        {
+            let mut s = fake.0.lock().unwrap();
+            let row = s
+                .tables
+                .get_mut("press_campaigns")
+                .unwrap()
+                .get_mut(&id)
+                .unwrap();
+            row["name"] = json!("Server-newer");
+            row["sync_revision"] = json!(99);
+        }
+        campaign.name = "Device-stale".into();
+        core.press().press_save_campaign(&campaign).unwrap();
+        core.sync().unwrap();
+        {
+            let s = fake.0.lock().unwrap();
+            let row = &s.tables["press_campaigns"][&id];
+            assert_eq!(row["name"], json!("Server-newer"));
+            assert_eq!(row["sync_revision"], json!(99));
+        }
+        let local = core.press().press_campaigns().unwrap().remove(0);
+        assert_eq!(local.name, "Device-stale");
+        assert_eq!(local.sync.error.as_deref(), Some("sync_conflict"));
+    }
+
+    fn conflicted_campaign(core: &Core, fake: &Fake) -> String {
+        core.press().press_create_organization("Maple").unwrap();
+        core.press()
+            .press_save_campaign(&PressCampaign {
+                name: "Original".into(),
+                ..PressCampaign::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        let mut campaign = core.press().press_campaigns().unwrap().remove(0);
+        let id = campaign.id.clone();
+        {
+            let mut s = fake.0.lock().unwrap();
+            let row = s
+                .tables
+                .get_mut("press_campaigns")
+                .unwrap()
+                .get_mut(&id)
+                .unwrap();
+            row["name"] = json!("Server-newer");
+            row["sync_revision"] = json!(99);
+            s.next_sync_revision = 99;
+        }
+        campaign.name = "Device-stale".into();
+        core.press().press_save_campaign(&campaign).unwrap();
+        core.sync().unwrap();
+        assert_eq!(
+            core.press().press_campaigns().unwrap()[0]
+                .sync
+                .error
+                .as_deref(),
+            Some("sync_conflict")
+        );
+        id
+    }
+
+    #[test]
+    fn a_conflicted_press_row_can_be_reapplied_over_the_read_server_revision() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        let id = conflicted_campaign(&core, &fake);
+        let org = core
+            .press()
+            .press_active_membership()
+            .unwrap()
+            .unwrap()
+            .organization_id;
+        let old_operation = core
+            .db()
+            .press_record(Kind::Campaign, &org, &id)
+            .unwrap()
+            .unwrap()[OP_ID]
+            .as_str()
+            .unwrap()
+            .to_owned();
+
+        core.press().press_keep_local_row("campaign", &id).unwrap();
+        let row = core
+            .db()
+            .press_record(Kind::Campaign, &org, &id)
+            .unwrap()
+            .unwrap();
+        assert_ne!(row[OP_ID].as_str().unwrap(), old_operation);
+        assert_eq!(row["sync_revision"], json!(99));
+        assert!(row.get(SERVER_BODY).is_some());
+        assert!(core.press().press_campaigns().unwrap()[0].sync.pending);
+
+        assert_eq!(core.sync().unwrap().pushed, 1);
+        assert_eq!(
+            fake.0.lock().unwrap().tables["press_campaigns"][&id]["name"],
+            json!("Device-stale")
+        );
+        let row = core
+            .db()
+            .press_record(Kind::Campaign, &org, &id)
+            .unwrap()
+            .unwrap();
+        assert!(row.get(OP_ID).is_none());
+        assert!(row.get(SERVER_BODY).is_none());
+        assert!(!core.press().press_campaigns().unwrap()[0].sync.pending);
+    }
+
+    #[test]
+    fn a_conflicted_press_row_can_be_replaced_with_the_read_server_row() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        let id = conflicted_campaign(&core, &fake);
+
+        core.press().press_use_server_row("campaign", &id).unwrap();
+        let local = core.press().press_campaigns().unwrap().remove(0);
+        assert_eq!(local.name, "Server-newer");
+        assert!(!local.sync.pending);
+        assert_eq!(local.sync.error, None);
+        assert_eq!(core.sync().unwrap().pushed, 0);
+        assert_eq!(
+            fake.0.lock().unwrap().tables["press_campaigns"][&id]["name"],
+            json!("Server-newer")
+        );
+    }
+
+    #[test]
+    fn accepting_a_press_server_delete_removes_the_conflicted_local_row() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        let id = conflicted_campaign(&core, &fake);
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .get_mut("press_campaigns")
+            .unwrap()
+            .remove(&id);
+        core.sync().unwrap();
+
+        core.press().press_use_server_row("campaign", &id).unwrap();
+        assert_eq!(core.press().press_campaigns().unwrap().len(), 0);
+        assert_eq!(core.sync().unwrap().pushed, 0);
+    }
+
+    #[test]
+    fn a_conflicted_press_delete_is_reapplied_as_a_delete() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.press().press_create_organization("Maple").unwrap();
+        core.press()
+            .press_save_campaign(&PressCampaign {
+                name: "Original".into(),
+                ..PressCampaign::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        let id = core.press().press_campaigns().unwrap()[0].id.clone();
+        let org = core
+            .press()
+            .press_active_membership()
+            .unwrap()
+            .unwrap()
+            .organization_id;
+        {
+            let mut s = fake.0.lock().unwrap();
+            let row = s
+                .tables
+                .get_mut("press_campaigns")
+                .unwrap()
+                .get_mut(&id)
+                .unwrap();
+            row["sync_revision"] = json!(99);
+            s.next_sync_revision = 99;
+        }
+        core.press().press_delete_record("campaign", &id).unwrap();
+        core.sync().unwrap();
+        assert_eq!(
+            core.press().press_campaigns().unwrap()[0]
+                .sync
+                .error
+                .as_deref(),
+            Some("sync_conflict")
+        );
+        assert_eq!(
+            core.db()
+                .press_record(Kind::Campaign, &org, &id)
+                .unwrap()
+                .unwrap()[CONFLICT_DELETE],
+            json!(true)
+        );
+
+        core.press().press_keep_local_row("campaign", &id).unwrap();
+        assert_eq!(core.press().press_campaigns().unwrap().len(), 0);
+        assert_eq!(core.sync().unwrap().pushed, 1);
+        assert!(
+            !fake.0.lock().unwrap().tables["press_campaigns"].contains_key(&id),
+            "the reapplied delete reaches the server"
+        );
+    }
+
+    #[test]
+    fn a_conflicted_list_delete_preserves_its_members_until_the_cascade() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.press().press_create_organization("Maple").unwrap();
+        let contact = core
+            .press()
+            .press_save_contact(&PressContact {
+                name: "Jo".into(),
+                ..PressContact::default()
+            })
+            .unwrap();
+        let list = core
+            .press()
+            .press_save_list(&crate::press_desk::PressList {
+                name: "Business desks".into(),
+                ..crate::press_desk::PressList::default()
+            })
+            .unwrap();
+        let member = core.press().press_add_to_list(&list, &contact).unwrap();
+        core.sync().unwrap();
+        {
+            let mut s = fake.0.lock().unwrap();
+            let row = s
+                .tables
+                .get_mut("press_lists")
+                .unwrap()
+                .get_mut(&list)
+                .unwrap();
+            row["note"] = json!("Server-newer");
+            row["sync_revision"] = json!(99);
+            s.next_sync_revision = 99;
+        }
+
+        core.press().press_delete_record("list", &list).unwrap();
+        assert!(!core.press().press_export().unwrap().contains(&member));
+        core.sync().unwrap();
+        assert_eq!(
+            core.press().press_lists().unwrap()[0].sync.error.as_deref(),
+            Some("sync_conflict")
+        );
+        assert_eq!(core.press().press_list_members(&list).unwrap().len(), 1);
+        assert!(core.press().press_export().unwrap().contains(&member));
+        assert!(
+            fake.0.lock().unwrap().tables["press_list_members"].contains_key(&member),
+            "a conflicted list delete must not delete its members early"
+        );
+
+        core.press().press_keep_local_row("list", &list).unwrap();
+        assert_eq!(core.sync().unwrap().pushed, 1);
+        let s = fake.0.lock().unwrap();
+        assert!(!s.tables["press_lists"].contains_key(&list));
+        assert!(!s.tables["press_list_members"].contains_key(&member));
+        drop(s);
+        assert_eq!(core.press().press_list_members(&list).unwrap().len(), 0);
+    }
+
+    #[test]
+    fn editing_a_conflicted_delete_makes_a_new_update_not_a_delete() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.press().press_create_organization("Maple").unwrap();
+        core.press()
+            .press_save_campaign(&PressCampaign {
+                name: "Original".into(),
+                ..PressCampaign::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        let mut campaign = core.press().press_campaigns().unwrap().remove(0);
+        let id = campaign.id.clone();
+        let org = core
+            .press()
+            .press_active_membership()
+            .unwrap()
+            .unwrap()
+            .organization_id;
+        {
+            let mut s = fake.0.lock().unwrap();
+            let row = s
+                .tables
+                .get_mut("press_campaigns")
+                .unwrap()
+                .get_mut(&id)
+                .unwrap();
+            row["sync_revision"] = json!(99);
+            s.next_sync_revision = 99;
+        }
+        core.press().press_delete_record("campaign", &id).unwrap();
+        core.sync().unwrap();
+        assert_eq!(
+            core.db()
+                .press_record(Kind::Campaign, &org, &id)
+                .unwrap()
+                .unwrap()[CONFLICT_DELETE],
+            json!(true)
+        );
+
+        campaign.name = "Edited instead".into();
+        core.press().press_save_campaign(&campaign).unwrap();
+        let row = core
+            .db()
+            .press_record(Kind::Campaign, &org, &id)
+            .unwrap()
+            .unwrap();
+        assert!(row.get(CONFLICT_DELETE).is_none());
+        assert!(row.get(SERVER_BODY).is_none());
+        assert!(row.get(DELETED).is_none());
+    }
+
+    #[test]
+    fn a_legacy_operation_id_ignores_conflict_evidence_but_keeps_delete_intent() {
+        let body = json!({"id": "r", "name": "Row", "sync_revision": 4});
+        let base = PressCoreRef::press_fallback_operation_id("org", Kind::Campaign, "r", 1, &body);
+        let mut shadowed = body.clone();
+        shadowed[SERVER_BODY] = json!({"id": "r", "name": "Server"});
+        shadowed[CONFLICT_DELETE] = json!(true);
+        assert_eq!(
+            PressCoreRef::press_fallback_operation_id("org", Kind::Campaign, "r", 1, &shadowed),
+            base
+        );
+        shadowed[DELETED] = json!(true);
+        assert_ne!(
+            PressCoreRef::press_fallback_operation_id("org", Kind::Campaign, "r", 1, &shadowed),
+            base
+        );
+    }
+
+    #[test]
+    fn press_conflict_metadata_never_leaves_in_a_sync_or_export() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        let id = conflicted_campaign(&core, &fake);
+        let out = core.press().press_export().unwrap();
+        assert!(!out.contains(SERVER_BODY));
+        assert!(!out.contains(CONFLICT_DELETE));
+        assert!(!out.contains(OP_ID));
+
+        core.press().press_keep_local_row("campaign", &id).unwrap();
+        core.sync().unwrap();
+        assert_eq!(
+            fake.0.lock().unwrap().tables["press_campaigns"][&id]["name"],
+            json!("Device-stale")
+        );
+        let server = fake.0.lock().unwrap().tables["press_campaigns"][&id].to_string();
+        assert!(!server.contains(SERVER_BODY));
+        assert!(!server.contains(CONFLICT_DELETE));
+        assert!(!server.contains(OP_ID));
+    }
+
+    #[test]
     fn the_desk_syncs_and_a_refusal_stays_on_its_row() {
         let fake = Fake::default();
         let core = core(&fake);
@@ -3566,6 +4645,343 @@ mod tests {
         }
         core.sync().unwrap();
         assert_eq!(core.press().press_mentions().unwrap().len(), 1001);
+        let terminal = "id=gt.00000000-0000-4000-8000-000000001000";
+        let s = fake.0.lock().unwrap();
+        assert!(
+            s.reads
+                .iter()
+                .any(|path| path.starts_with("/rest/v1/press_mentions?") && path.contains(terminal)),
+            "the terminal empty-page read is required: {:?}",
+            s.reads
+                .iter()
+                .filter(|path| path.starts_with("/rest/v1/press_mentions?"))
+                .collect::<Vec<_>>()
+        );
+    }
+
+    #[test]
+    fn a_capped_press_invitation_page_still_lists_every_invitation() {
+        let fake = Fake::default();
+        let (core, org) = desk(&fake);
+        let target = format!("00000000-0000-4000-8000-{:012x}", 500);
+        {
+            let mut server = fake.0.lock().unwrap();
+            let rows = server.tables.entry("press_invitations".into()).or_default();
+            for index in 0..=500 {
+                let id = format!("00000000-0000-4000-8000-{index:012x}");
+                rows.insert(
+                    id.clone(),
+                    json!({
+                        "id": id,
+                        "org_id": org,
+                        "email": format!("invitee-{index}@example.ca"),
+                        "role": "member",
+                        "created_at": format!("2026-12-19T00:{:02}:{:02}Z", index / 60, index % 60),
+                        "claimed_at": null,
+                    }),
+                );
+            }
+        }
+
+        let invitations = core.press().press_invitations().unwrap();
+
+        assert_eq!(invitations.len(), 501);
+        assert!(invitations.iter().any(|row| row.id == target));
+        assert_eq!(
+            invitations.last().map(|row| row.id.as_str()),
+            Some(target.as_str())
+        );
+        let terminal = format!("id=gt.{target}");
+        assert!(
+            fake.0
+                .lock()
+                .unwrap()
+                .reads
+                .iter()
+                .any(|path| path.starts_with("/rest/v1/press_invitations?")
+                    && path.contains(&terminal)),
+            "the terminal empty-page read is required"
+        );
+    }
+
+    #[test]
+    fn malformed_press_invitation_evidence_fails_closed() {
+        let fake = Fake::default();
+        let (core, org) = desk(&fake);
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("press_invitations".into())
+            .or_default()
+            .insert(
+                "bad".into(),
+                json!({"id": "not-a-uuid", "org_id": org, "email": "bad@example.ca", "role": "member",
+                       "created_at": "2026-12-19T00:00:00Z", "claimed_at": null}),
+            );
+
+        let Err(CoreError::Server(failure)) = core.press().press_invitations() else {
+            panic!("malformed press invitation evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+    }
+
+    #[test]
+    fn duplicated_press_invitation_evidence_fails_closed() {
+        let fake = Fake::default();
+        let (core, org) = desk(&fake);
+        let duplicated = "00000000-0000-4000-8000-0000000000d1";
+        {
+            let mut server = fake.0.lock().unwrap();
+            let rows = server.tables.entry("press_invitations".into()).or_default();
+            for key in ["a", "b"] {
+                rows.insert(
+                    key.into(),
+                    json!({"id": duplicated, "org_id": org, "email": format!("{key}@example.ca"),
+                           "role": "member", "created_at": "2026-12-19T00:00:00Z", "claimed_at": null}),
+                );
+            }
+        }
+
+        let Err(CoreError::Server(failure)) = core.press().press_invitations() else {
+            panic!("duplicated press invitation evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_pagination");
+    }
+
+    #[test]
+    fn a_malformed_paging_key_fails_closed() {
+        let fake = Fake::default();
+        let (core, org) = desk(&fake);
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("press_mentions".into())
+            .or_default()
+            .insert(
+                "malformed".into(),
+                json!({"id": "not-a-uuid", "org_id": org, "title": "Malformed", "sentiment": "neutral"}),
+            );
+
+        let Err(CoreError::Server(error_code)) = core.sync() else {
+            panic!("malformed paging key did not fail closed")
+        };
+        assert_eq!(error_code, "bad_response");
+    }
+
+    #[test]
+    fn a_duplicated_paging_key_fails_closed() {
+        let fake = Fake::default();
+        let (core, org) = desk(&fake);
+        let duplicated = "00000000-0000-4000-8000-0000000000d1";
+        let mut rows = fake.0.lock().unwrap();
+        let mentions = rows.tables.entry("press_mentions".into()).or_default();
+        for key in ["a", "b"] {
+            mentions.insert(
+                key.into(),
+                json!({"id": duplicated, "org_id": org, "title": format!("Duplicate {key}"), "sentiment": "neutral"}),
+            );
+        }
+        drop(rows);
+
+        let Err(CoreError::Server(error_code)) = core.sync() else {
+            panic!("duplicated paging key did not fail closed")
+        };
+        assert_eq!(error_code, "bad_pagination");
+    }
+
+    #[test]
+    fn a_limited_pending_suggestion_review_still_lists_every_pending_suggestion() {
+        let fake = Fake::default();
+        let (core, org) = desk(&fake);
+        let oldest = "00000000-0000-4000-8000-000000000001";
+        {
+            let mut server = fake.0.lock().unwrap();
+            let rows = server.tables.entry("press_suggestions".into()).or_default();
+            for index in 0usize..=200 {
+                let id = format!("00000000-0000-4000-8000-{:012x}", index + 1);
+                let created = format!("2026-12-19T00:{:02}:{:02}Z", index / 60, index % 60);
+                rows.insert(
+                    format!("fixture-{index}"),
+                    json!({"id": id, "org_id": org, "kind": "memory", "title_en": format!("Suggestion {index}"),
+                           "title_fr": format!("Suggestion {index}"), "payload": {}, "source": "model",
+                           "status": "pending", "created_at": created}),
+                );
+            }
+        }
+
+        core.sync().unwrap();
+        let suggestions = core.press().press_suggestions().unwrap();
+
+        assert_eq!(suggestions.len(), 201);
+        assert!(suggestions.iter().any(|suggestion| suggestion.id == oldest));
+        assert!(
+            fake.0
+                .lock()
+                .unwrap()
+                .reads
+                .iter()
+                .any(|path| path.starts_with("/rest/v1/press_suggestions?")
+                    && path.contains(&format!("id.lt.%22{oldest}%22"))),
+            "the terminal empty-page read after the oldest cursor is required"
+        );
+    }
+
+    #[test]
+    fn malformed_press_suggestion_paging_evidence_fails_closed() {
+        let fake = Fake::default();
+        let (core, org) = desk(&fake);
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("press_suggestions".into())
+            .or_default()
+            .insert(
+                "bad".into(),
+                json!({"id": "00000000-0000-4000-8000-0000000000aa", "org_id": org,
+                       "kind": "memory", "title_en": "Bad", "title_fr": "Bad", "payload": {},
+                       "source": "model", "status": "pending", "created_at": "not-a-time"}),
+            );
+
+        let Err(CoreError::Server(failure)) = core.sync() else {
+            panic!("malformed suggestion paging evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+    }
+
+    #[test]
+    fn duplicated_press_suggestion_paging_evidence_fails_closed() {
+        let fake = Fake::default();
+        let (core, org) = desk(&fake);
+        let duplicated = "00000000-0000-4000-8000-0000000000d1";
+        {
+            let mut server = fake.0.lock().unwrap();
+            let rows = server.tables.entry("press_suggestions".into()).or_default();
+            for key in ["a", "b"] {
+                rows.insert(
+                    key.into(),
+                    json!({"id": duplicated, "org_id": org, "kind": "memory",
+                           "title_en": "Duplicate", "title_fr": "Duplicate", "payload": {},
+                           "source": "model", "status": "pending",
+                           "created_at": "2026-12-19T00:00:00Z"}),
+                );
+            }
+        }
+
+        let Err(CoreError::Server(failure)) = core.sync() else {
+            panic!("duplicated suggestion paging evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_pagination");
+    }
+
+    #[test]
+    fn a_malformed_press_membership_row_fails_closed_without_replacing_local_rows() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.press().press_create_organization("Maple").unwrap();
+        assert_eq!(core.press().press_memberships().unwrap().len(), 1);
+        fake.0
+            .lock()
+            .unwrap()
+            .malformed_rows
+            .insert("press_memberships".into());
+
+        let Err(CoreError::Server(failure)) = core.press().press_door() else {
+            panic!("malformed Press membership row evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+        assert_eq!(core.press().press_memberships().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_malformed_press_membership_shape_fails_closed_without_replacing_local_rows() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.press().press_create_organization("Maple").unwrap();
+        assert_eq!(core.press().press_memberships().unwrap().len(), 1);
+        fake.0
+            .lock()
+            .unwrap()
+            .object_reads
+            .insert("press_memberships".into());
+
+        let Err(CoreError::Server(failure)) = core.press().press_door() else {
+            panic!("malformed Press membership evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+        assert_eq!(core.press().press_memberships().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_malformed_press_collection_shape_fails_closed_without_replacing_local_rows() {
+        let fake = Fake::default();
+        let (core, org) = desk(&fake);
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("press_mentions".into())
+            .or_default()
+            .insert(
+                "m".into(),
+                json!({"id": "00000000-0000-4000-8000-000000000101", "org_id": org,
+                       "url": "https://example.ca/story", "title": "Story", "outlet": "Example",
+                       "published_at": "2026-12-19T00:00:00Z", "created_at": "2026-12-19T00:00:00Z"}),
+            );
+        core.sync().unwrap();
+        assert_eq!(core.press().press_mentions().unwrap().len(), 1);
+        fake.0
+            .lock()
+            .unwrap()
+            .object_reads
+            .insert("press_mentions".into());
+
+        let Err(CoreError::Server(failure)) = core.sync() else {
+            panic!("malformed collection shape did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+        assert_eq!(core.press().press_mentions().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_malformed_filtered_press_collection_shape_fails_closed_without_replacing_local_rows() {
+        let fake = Fake::default();
+        let (core, org) = desk(&fake);
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("press_desk_runs".into())
+            .or_default()
+            .insert(
+                "run".into(),
+                json!({"id": "00000000-0000-4000-8000-000000000102", "org_id": org,
+                       "kind": "feeds", "status": "ok", "feeds_polled": 1, "items_added": 0,
+                       "prompts_checked": 0, "created_at": "2026-12-19T00:00:00Z"}),
+            );
+        core.sync().unwrap();
+        assert_eq!(core.press().press_desk_runs().unwrap().len(), 1);
+        fake.0
+            .lock()
+            .unwrap()
+            .object_reads
+            .insert("press_desk_runs".into());
+
+        let Err(CoreError::Server(failure)) = core.sync() else {
+            panic!("malformed filtered collection shape did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+        assert_eq!(core.press().press_desk_runs().unwrap().len(), 1);
     }
 
     fn desk(fake: &Fake) -> (Core, String) {
@@ -4115,7 +5531,8 @@ mod tests {
             .insert(
                 sid.clone(),
                 json!({"id": sid, "org_id": org, "kind": "brief", "title_en": "Prep",
-                       "title_fr": "Préparer", "payload": {}, "source": "model", "status": "pending"}),
+                       "title_fr": "Préparer", "payload": {}, "source": "model", "status": "pending",
+                       "created_at": "2026-11-23T10:00:00Z"}),
             );
         core.sync().unwrap();
         assert_eq!(core.press().press_suggestions().unwrap().len(), 1);
@@ -4195,6 +5612,18 @@ mod tests {
         ));
         assert!(core.signed_in_email().unwrap().is_some());
         core.press().press_delete_account().unwrap();
+        assert_eq!(core.signed_in_email().unwrap(), None);
+    }
+
+    #[test]
+    fn an_incomplete_press_erasure_wipes_the_device_without_claiming_success() {
+        let fake = Fake::default();
+        let (core, _) = desk(&fake);
+        fake.0.lock().unwrap().delete_account_refusal = Some("delete_incomplete".into());
+        assert!(matches!(
+            core.press().press_delete_account(),
+            Err(CoreError::Rejected(why)) if why == "delete_incomplete"
+        ));
         assert_eq!(core.signed_in_email().unwrap(), None);
     }
 
@@ -4672,7 +6101,8 @@ mod tests {
         fake.0.lock().unwrap().tables.entry("press_suggestions".into()).or_default().insert(
             sid.clone(),
             json!({"id": sid, "org_id": org, "kind": "memory", "title_en": "Remember the embargo",
-                   "title_fr": "Retenir l’embargo", "payload": {}, "source": "model", "status": "pending"}),
+                   "title_fr": "Retenir l’embargo", "payload": {}, "source": "model", "status": "pending",
+                   "created_at": "2026-11-23T10:00:00Z"}),
         );
         core.sync().unwrap();
         core.agent_set_level("prepare").unwrap();
@@ -4807,6 +6237,67 @@ mod tests {
             .unwrap();
         assert_eq!(core.agent_approve(&p.id).unwrap().state, "done");
         assert_eq!(core.press().press_campaigns().unwrap()[0].status, "done");
+    }
+
+    #[test]
+    #[cfg(feature = "agent")]
+    fn revoked_membership_erases_cached_rows_queued_writes_and_proposals() {
+        let fake = Fake::default();
+        let (core, org) = desk(&fake);
+        core.press()
+            .press_save_campaign(&PressCampaign {
+                name: "Spring launch".into(),
+                status: "active".into(),
+                starts_on: Some("2026-01-01".into()),
+                ends_on: Some("2026-02-01".into()),
+                ..PressCampaign::default()
+            })
+            .unwrap();
+        core.agent_set_level("prepare").unwrap();
+        assert_eq!(core.agent_run().unwrap().proposed, 1);
+        assert_ne!(core.agent_proposals().unwrap().len(), 0);
+        assert_eq!(
+            core.db()
+                .conn
+                .execute(
+                    "INSERT INTO agent_proposals
+                       (id, kind, action, dedupe, state, created_at, expires_at, decided_at, organization_id)
+                     SELECT 'revocation-log', kind, action, dedupe || '-log', 'done',
+                            created_at, expires_at, created_at, organization_id
+                     FROM agent_proposals WHERE organization_id = ?1 LIMIT 1",
+                    [&org],
+                )
+                .unwrap(),
+            1
+        );
+        assert_ne!(core.agent_log(10).unwrap().len(), 0);
+
+        fake.0.lock().unwrap().orgs.clear();
+        core.sync().unwrap();
+
+        assert_eq!(core.press().press_memberships().unwrap().len(), 0);
+        assert_eq!(core.press().press_campaigns().unwrap().len(), 0);
+        let cached: i64 = core
+            .db()
+            .conn
+            .query_row(
+                "SELECT COUNT(*) FROM press_records WHERE organization_id = ?1",
+                [&org],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(cached, 0);
+        assert_eq!(core.agent_proposals().unwrap().len(), 0);
+        assert_eq!(core.agent_log(10).unwrap().len(), 0);
+        assert!(
+            fake.0
+                .lock()
+                .unwrap()
+                .tables
+                .get("press_campaigns")
+                .is_none_or(std::collections::BTreeMap::is_empty),
+            "a queued write must not reach the server after membership revocation"
+        );
     }
 
     #[test]

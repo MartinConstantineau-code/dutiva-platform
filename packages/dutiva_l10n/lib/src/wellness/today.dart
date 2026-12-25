@@ -129,6 +129,42 @@ abstract final class WellnessToday {
     'Personne d’autre ne peut lire la note du jour.',
   );
 
+  /// Sync state under a journal page. A conflict is stated without a
+  /// resolution action: the resolution choice is a separate product decision.
+  /// [FR self-authored]
+  static const syncPending = Msg(
+    'Waiting to sync',
+    'En attente de synchronisation',
+  ); // [FR self-authored]
+  static const syncConflict = Msg(
+    'Dutiva has a newer version of this page. The version here was not erased.',
+    'Dutiva a une version plus récente de cette page. La version présente ici n’a pas été effacée.',
+  ); // [FR self-authored]
+  static const syncRefused = Msg(
+    'Dutiva didn’t accept this version. The version here was not erased.',
+    'Dutiva n’a pas accepté cette version. La version présente ici n’a pas été effacée.',
+  ); // [FR self-authored]
+
+  /// Sync state under a check-in and under its independent day-mode choice.
+  /// A conflict is stated without a resolution action: the resolution choice
+  /// is a separate product decision. [FR self-authored]
+  static const checkinSyncConflict = Msg(
+    'Dutiva has a newer check-in for this day. The version here was not erased.',
+    'Dutiva a un bilan plus récent pour cette journée. La version présente ici n’a pas été effacée.',
+  ); // [FR self-authored]
+  static const checkinSyncRefused = Msg(
+    'Dutiva didn’t accept this check-in. The version here was not erased.',
+    'Dutiva n’a pas accepté ce bilan. La version présente ici n’a pas été effacée.',
+  ); // [FR self-authored]
+  static const dayModeSyncConflict = Msg(
+    'Dutiva has a newer choice for this day’s mode. The choice here was not erased.',
+    'Dutiva a un choix plus récent pour le mode de cette journée. Le choix présent ici n’a pas été effacé.',
+  ); // [FR self-authored]
+  static const dayModeSyncRefused = Msg(
+    'Dutiva didn’t accept this day’s mode. The choice here was not erased.',
+    'Dutiva n’a pas accepté le mode de cette journée. Le choix présent ici n’a pas été effacé.',
+  ); // [FR self-authored]
+
   static const save = Msg('Save today', 'Enregistrer la journée'); // today_save
   static const update = Msg('Update', 'Mettre à jour'); // today_update
   static const saving = Msg('Saving…', 'Enregistrement…'); // today_saving
@@ -176,6 +212,26 @@ abstract final class WellnessToday {
     'Ajouter une petite habitude…',
   ); // habits_add_placeholder
   static const habitsAdd = Msg('Add', 'Ajouter'); // habits_add
+
+  /// Sync state under a habit and under today's independent tick. A conflict
+  /// is stated without a resolution action: the resolution choice is a
+  /// separate product decision. [FR self-authored]
+  static const habitSyncConflict = Msg(
+    'Dutiva has a newer version of this habit. The version here was not erased.',
+    'Dutiva a une version plus récente de cette habitude. La version présente ici n’a pas été effacée.',
+  ); // [FR self-authored]
+  static const habitSyncRefused = Msg(
+    'Dutiva didn’t accept this version of the habit. The version here was not erased.',
+    'Dutiva n’a pas accepté cette version de l’habitude. La version présente ici n’a pas été effacée.',
+  ); // [FR self-authored]
+  static const habitTickSyncConflict = Msg(
+    'Dutiva has a newer answer for this habit today. The answer here was not erased.',
+    'Dutiva a une réponse plus récente pour cette habitude aujourd’hui. La réponse présente ici n’a pas été effacée.',
+  ); // [FR self-authored]
+  static const habitTickSyncRefused = Msg(
+    'Dutiva didn’t accept this habit’s answer for today. The answer here was not erased.',
+    'Dutiva n’a pas accepté la réponse de cette habitude pour aujourd’hui. La réponse présente ici n’a pas été effacée.',
+  ); // [FR self-authored]
   static const habitMarkDone = Msg(
     'Mark {name} done today',
     'Marquer « {name} » comme fait aujourd’hui',

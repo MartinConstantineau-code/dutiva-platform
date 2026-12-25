@@ -402,6 +402,15 @@ export function estateHarness(env: Record<string, string> = {}): Harness {
       )
       if (owners.length <= 1) return { error: 'last_owner' }
     }
+    const operationId = typeof args.p_operation_id === 'string' ? args.p_operation_id : null
+    if (operationId) {
+      db.rows('sentinel_erasure_operations').push({
+        operation_id: operationId,
+        erased_user_id: String(args.p_user),
+        status: 'account_deleted',
+        created_at: new Date().toISOString(),
+      })
+    }
     db.deletedUsers.push(String(args.p_user))
     return {}
   }

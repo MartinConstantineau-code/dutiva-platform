@@ -1,4 +1,6 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
+import { readJsonAtMost, readTextAtMost } from '../_shared/httpBody.ts'
+import { providerFetch } from '../_shared/providerFetch.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { extractEmailKey } from './addressKey.ts'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
@@ -32,6 +34,9 @@ function json(body: unknown, status = 200) {
 const TOLERANCE_SECONDS = 5 * 60
 const MAX_TEXT_BYTES = 200_000
 const MAX_HTML_BYTES = 500_000
+/* The Receiving API carries both text and HTML plus metadata. Stored fields
+   are separately truncated; 4 MiB is only an outer transport ceiling. */
+const INBOUND_EMAIL_RESPONSE_LIMIT = 4 * 1024 * 1024
 
 function timingSafeEqual(a: string, b: string): boolean {
   if (a.length !== b.length) return false
@@ -114,6 +119,10 @@ function truncate(value: string | null, max: number): string | null {
   return value.length > max ? value.slice(0, max) : value
 }
 
+/* Hard outer transport bound for inbound email metadata. This is an edge-memory
+   ceiling, not input policy. */
+export const INBOUND_EMAIL_REQUEST_LIMIT = 1024 * 1024
+
 const handler = async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) })
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
@@ -127,7 +136,8 @@ const handler = async (req: Request) => {
     Deno.env.get('RESEND_INBOUND_WEBHOOK_SECRET') ?? Deno.env.get('RESEND_WEBHOOK_SECRET')
   if (!secret) return json({ error: 'Webhook signing secret is not configured.' }, 503)
 
-  const raw = await req.text()
+  const raw = await readTextAtMost(req, INBOUND_EMAIL_REQUEST_LIMIT)
+  if (raw === null) return json({ error: 'request_too_large' }, 413)
   const signed = await verifySvix(
     secret,
     {
@@ -171,14 +181,15 @@ const handler = async (req: Request) => {
   const apiKey = Deno.env.get('RESEND_API_KEY')
   if (apiKey) {
     try {
-      const res = await fetch(
+      const res = await providerFetch(
         `https://api.resend.com/emails/receiving/${encodeURIComponent(data.email_id)}`,
-        { headers: { Authorization: `Bearer ${apiKey}` } },
+        { redirect: 'error', headers: { Authorization: `Bearer ${apiKey}` } },
       )
       if (res.ok) {
-        const body = (await res.json()) as { text?: string; html?: string }
-        textBody = truncate(body.text ?? null, MAX_TEXT_BYTES)
-        htmlBody = truncate(body.html ?? null, MAX_HTML_BYTES)
+        const read = await readJsonAtMost(res, INBOUND_EMAIL_RESPONSE_LIMIT)
+        const body = read.kind === 'ok' ? read.value as { text?: string; html?: string } : null
+        textBody = truncate(body?.text ?? null, MAX_TEXT_BYTES)
+        htmlBody = truncate(body?.html ?? null, MAX_HTML_BYTES)
       } else {
         console.error('receiving fetch failed', res.status)
       }

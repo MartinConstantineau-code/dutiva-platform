@@ -4,6 +4,7 @@
  * engine) — `index.ts` wires the real ones from env and Supabase
  * clients. No Deno or npm imports here on purpose.
  */
+import { declaredOver, readJsonObjectAtMost, readStreamAtMost } from '../_shared/httpBody.ts'
 import { RATE_LIMITED } from '../_shared/rateLimit.ts'
 import {
   sha256Hex,
@@ -17,6 +18,7 @@ import {
 } from '../_shared/voicePermits.ts'
 import {
   maxSentences,
+  providerBaseUrl,
   sentenceTimeoutMs,
   statusVoices,
   totalTimeoutMs,
@@ -62,6 +64,64 @@ export function overTextCap(text: string, chars = 2000): boolean {
   return !textWithinCap(text, chars)
 }
 
+/** Hard outer transport bound for one dictated phrase. It is not the
+    product's recording-length policy; it keeps a member-controlled body
+    bounded before the edge function copies it into memory. At 48 kHz,
+    16-bit mono it still covers more than four minutes of audio. */
+export const TRANSCRIPTION_AUDIO_LIMIT = 25 * 1024 * 1024
+
+/** A generated-speech JSON envelope needs room for the 2,000-character
+    text cap in UTF-8 plus its small permit/language/voice fields. */
+export const SPEAK_REQUEST_LIMIT = 16 * 1024
+
+/** Generated audio for at most 2,000 characters should remain far below
+    8 MiB. This is an outer transport cost ceiling for provider-controlled
+    audio, not a speech-length policy. */
+export const TTS_AUDIO_RESPONSE_LIMIT = 8 * 1024 * 1024
+
+/** Pass provider audio through while counting bytes. Bytes already sent
+    cannot be withdrawn when a lying stream crosses the ceiling, but the
+    invocation and client never accept an unbounded stream. */
+export function capStreamAtMost(body: ReadableStream<Uint8Array>, max: number) {
+  const reader = body.getReader()
+  let total = 0
+  return new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      try {
+        const { done, value } = await reader.read()
+        if (done) {
+          controller.close()
+          return
+        }
+        total += value.byteLength
+        if (total > max) {
+          await reader.cancel().catch(() => {})
+          controller.error(new Error('response_too_large'))
+          return
+        }
+        controller.enqueue(value)
+      } catch (error) {
+        controller.error(error)
+      }
+    },
+    cancel(reason) {
+      return reader.cancel(reason)
+    },
+  })
+}
+
+/** Transcription JSON is text-only metadata; one MiB is a generous outer
+    memory bound for a response whose useful payload is one transcript. */
+export const TRANSCRIPTION_RESPONSE_LIMIT = 1024 * 1024
+
+function audioTooLarge() {
+  return json({ error: 'audio_too_large' }, 413)
+}
+
+function requestTooLarge() {
+  return json({ error: 'request_too_large' }, 413)
+}
+
 function permitRefusal() {
   return json({ error: 'voice_permit_refused' }, 403)
 }
@@ -105,21 +165,21 @@ export async function handleVoiceRequest(req: Request, deps: VoiceDeps): Promise
 
   const url = new URL(req.url)
   const action = url.searchParams.get('action') ?? 'status'
+  const STT_URL = providerBaseUrl(deps.env.get('MIRA_STT_URL'))
+  const TTS_URL = providerBaseUrl(deps.env.get('MIRA_TTS_URL'))
+  const STT_KEY = deps.env.get('MIRA_STT_KEY')
+  const TTS_KEY = deps.env.get('MIRA_TTS_KEY')
 
   if (action === 'status') {
     return json({
-      stt: !!deps.env.get('MIRA_STT_URL'),
-      tts: !!deps.env.get('MIRA_TTS_URL'),
+      stt: !!(STT_URL && STT_KEY),
+      tts: !!(TTS_URL && TTS_KEY),
       voices: statusVoices(voiceConfig(deps.env)),
     })
   }
   if (!(await deps.allow(user.id))) return json(RATE_LIMITED, 429)
 
-  const STT_URL = deps.env.get('MIRA_STT_URL')
-  const STT_KEY = deps.env.get('MIRA_STT_KEY')
   const STT_MODEL = deps.env.get('MIRA_STT_MODEL') ?? 'whisper-1'
-  const TTS_URL = deps.env.get('MIRA_TTS_URL')
-  const TTS_KEY = deps.env.get('MIRA_TTS_KEY')
   const TTS_MODEL = deps.env.get('MIRA_TTS_MODEL') ?? 'tts-1'
   const TTS_VOICE = deps.env.get('MIRA_TTS_VOICE') ?? 'alloy'
   // Ollama's speech endpoint emits WAV; OpenAI-compatible hosts take mp3.
@@ -128,28 +188,44 @@ export async function handleVoiceRequest(req: Request, deps: VoiceDeps): Promise
   if (action === 'transcribe') {
     if (!STT_URL || !STT_KEY) return json({ error: 'cloud_off' }, 503)
     const lang = url.searchParams.get('lang') === 'fr' ? 'fr' : 'en'
-    const audio = await req.arrayBuffer()
-    if (!audio.byteLength) return json({ error: 'empty audio' }, 400)
+    if (declaredOver(req.headers, TRANSCRIPTION_AUDIO_LIMIT)) return audioTooLarge()
+    const bytes = await readStreamAtMost(req.body, TRANSCRIPTION_AUDIO_LIMIT)
+    if (bytes === null) return audioTooLarge()
+    if (!bytes.byteLength) return json({ error: 'empty audio' }, 400)
     const ct = req.headers.get('content-type') ?? ''
     const ext = ct.includes('wav') ? 'wav' : ct.includes('mp4') ? 'mp4' : 'webm'
     const form = new FormData()
-    form.set('file', new File([audio], `clip.${ext}`, { type: ct || undefined }))
+    form.set('file', new File([bytes], `clip.${ext}`, { type: ct || undefined }))
     form.set('model', STT_MODEL)
     form.set('language', lang)
     const res = await fetch(`${STT_URL}/audio/transcriptions`, {
       method: 'POST',
       headers: { authorization: `Bearer ${STT_KEY}` },
+      redirect: 'error',
       body: form,
       // Bounded — a hung upstream must 502, not wall-clock-kill the fn.
       signal: AbortSignal.timeout(90_000),
     })
     if (!res.ok) return json({ error: `stt upstream ${res.status}` }, 502)
-    const { text } = (await res.json()) as { text?: string }
-    return json({ text: text ?? '' })
+    if (declaredOver(res.headers, TRANSCRIPTION_RESPONSE_LIMIT)) {
+      await res.body?.cancel().catch(() => {})
+      return json({ error: 'stt upstream too large' }, 502)
+    }
+    const responseBytes = await readStreamAtMost(res.body, TRANSCRIPTION_RESPONSE_LIMIT)
+    if (responseBytes === null) return json({ error: 'stt upstream too large' }, 502)
+    let payload: { text?: string }
+    try {
+      payload = JSON.parse(new TextDecoder().decode(responseBytes)) as { text?: string }
+    } catch {
+      return json({ error: 'stt upstream invalid' }, 502)
+    }
+    return json({ text: payload.text ?? '' })
   }
 
   if (action === 'speak') {
-    const body = (await req.json().catch(() => ({}))) as {
+    const parsed = await readJsonObjectAtMost(req, SPEAK_REQUEST_LIMIT)
+    if (parsed === null) return requestTooLarge()
+    const body = parsed as {
       text?: string
       lang?: string
       format?: string
@@ -271,6 +347,7 @@ export async function handleVoiceRequest(req: Request, deps: VoiceDeps): Promise
     const res = await fetch(`${TTS_URL}/audio/speech`, {
       method: 'POST',
       headers: { authorization: `Bearer ${TTS_KEY}`, 'content-type': 'application/json' },
+      redirect: 'error',
       body: JSON.stringify({
         model: TTS_MODEL,
         voice: TTS_VOICE,
@@ -280,7 +357,11 @@ export async function handleVoiceRequest(req: Request, deps: VoiceDeps): Promise
       signal: AbortSignal.timeout(60_000),
     })
     if (!res.ok || !res.body) return json({ error: `tts upstream ${res.status}` }, 502)
-    return new Response(res.body, {
+    if (declaredOver(res.headers, TTS_AUDIO_RESPONSE_LIMIT)) {
+      await res.body.cancel().catch(() => {})
+      return json({ error: 'tts upstream too large' }, 502)
+    }
+    return new Response(capStreamAtMost(res.body, TTS_AUDIO_RESPONSE_LIMIT), {
       headers: {
         ...CORS,
         'content-type': res.headers.get('content-type') ?? 'audio/mpeg',

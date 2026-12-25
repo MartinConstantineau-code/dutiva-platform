@@ -2,7 +2,6 @@
 -- numeric-returning functions remain for server-side callers (recurring
 -- contributions); these wrappers keep numeric arithmetic inside Postgres
 -- and cast only after it is complete, so JSON never rounds a balance.
-begin;
 
 create or replace function public.invest_post_cash_exact(
   p_user uuid,
@@ -42,5 +41,3 @@ revoke execute on function public.invest_post_cash_exact(uuid, uuid, text, numer
   from public, anon, authenticated;
 revoke execute on function public.invest_post_cash_once_exact(uuid, uuid, text, numeric, text, uuid)
   from public, anon, authenticated;
-
-commit;

@@ -11,7 +11,6 @@
 -- The cap is over stored request rows, exactly as before. A duplicate email
 -- does not create another row and therefore does not consume extra capacity.
 
-begin;
 
 create or replace function public.invest_claim_invite(
   p_email text,
@@ -66,5 +65,3 @@ revoke all on function public.invest_claim_invite(text, text, text, text, intege
   from public, anon, authenticated;
 grant execute on function public.invest_claim_invite(text, text, text, text, integer, integer)
   to service_role;
-
-commit;

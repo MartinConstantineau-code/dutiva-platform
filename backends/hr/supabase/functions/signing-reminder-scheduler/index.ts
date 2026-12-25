@@ -104,7 +104,7 @@ const handler = async (req: Request) => {
         .maybeSingle(),
       db
         .from('hr_document_recipients')
-        .select('id, name, email, signing_token, token_expires_at, signing_order, last_invite_sent_at')
+        .select('id, name, email, signing_token, token_expires_at, signing_order, last_invite_sent_at, initial_invite_started_at, initial_invite_operation_key')
         .eq('id', recipientId)
         .maybeSingle(),
     ])

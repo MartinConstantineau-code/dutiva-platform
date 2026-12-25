@@ -8,11 +8,28 @@
  * Google News RSS, web_search to Brave). Never a holder id, never a figure.
  */
 import { fetchQuote } from "./market.ts";
+import { readJsonResponseAtMost, readTextAtMost } from "./httpBody.ts";
 import { googleNewsUrl, parseRssItems } from "./news.ts";
 import { CALLS_TOOL, READ_TOOLS, type ToolExecutor, type ToolSpec } from "./tools.ts";
 import type { AssetClass } from "../../../src/data/types.ts";
 
 const FETCH_TIMEOUT_MS = 10_000;
+/* Public search/RSS responses are provider-controlled memory/cost input.
+   The 256 KiB ceiling is transport-only; the executors still extract at most
+   five shaped results. */
+export const INVEST_LIVE_WEB_RESPONSE_LIMIT = 256 * 1024;
+
+async function readLiveWebText(res: Response): Promise<string> {
+  const text = await readTextAtMost(res, INVEST_LIVE_WEB_RESPONSE_LIMIT);
+  if (text === null) throw new Error("web_response_too_large");
+  return text;
+}
+
+async function readLiveWebJson(res: Response): Promise<unknown> {
+  const read = await readJsonResponseAtMost(res, INVEST_LIVE_WEB_RESPONSE_LIMIT);
+  if (read.kind !== "ok") throw new Error(`web_response_${read.kind}`);
+  return read.value;
+}
 /* Bare symbols priced as crypto when the holder's own rows don't say —
    fetchQuote then tries CoinGecko and falls back to Yahoo's SYMBOL-USD.
    Anything else is quoted as a listed security. */
@@ -74,11 +91,12 @@ export function readToolExecutors(opts: {
     search_news: async (a) => {
       const query = String(a.query);
       const res = await fetch(googleNewsUrl(query), {
+        redirect: "error",
         headers: { "user-agent": "dutiva-invest/1.0" },
         signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
       });
       if (!res.ok) return { id: `news:${query}`, ok: false, reason: `http_${res.status}` };
-      const rows = parseRssItems(await res.text(), { symbol: "" }, 5);
+      const rows = parseRssItems(await readLiveWebText(res), { symbol: "" }, 5);
       const items = rows.map((r) => ({
         title: r.title,
         source: r.source,
@@ -101,13 +119,14 @@ export function readToolExecutors(opts: {
       const res = await fetch(
         `https://api.search.brave.com/res/v1/web/search?q=${encodeURIComponent(query)}&count=5&safesearch=strict`,
         {
+          redirect: "error",
           headers: { accept: "application/json", "x-subscription-token": key },
           signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
         },
       );
       if (!res.ok) return { id: `web:${query}`, ok: false, reason: `http_${res.status}` };
-      const j = await res.json();
-      const items = ((j?.web?.results ?? []) as Record<string, unknown>[]).slice(0, 5).map((r) => ({
+      const j = await readLiveWebJson(res) as { web?: { results?: Record<string, unknown>[] } };
+      const items = (j.web?.results ?? []).slice(0, 5).map((r) => ({
         title: String(r.title ?? "").slice(0, 200),
         url: String(r.url ?? ""),
         snippet: String(r.description ?? "")

@@ -28,6 +28,10 @@ dependencies {
 
 val libDir =
     providers.environmentVariable("DUTIVA_LIB_DIR")
+        .map { path ->
+            val file = File(path)
+            (if (file.isAbsolute) file else rootProject.file(path)).absoluteFile.path
+        }
         .orElse(layout.projectDirectory.dir("../../../target/debug").asFile.path)
 
 tasks.test {

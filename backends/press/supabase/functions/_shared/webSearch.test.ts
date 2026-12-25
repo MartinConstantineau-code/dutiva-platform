@@ -2,6 +2,7 @@ import { describe, it } from '@std/testing/bdd'
 import { expect } from '@std/expect'
 import {
   formatWebResultsBlock,
+  LIVE_WEB_RESPONSE_LIMIT,
   mergeWebResults,
   parseNewsRss,
   parseWikiPages,
@@ -127,6 +128,48 @@ describe('webSearch', () => {
     expect(out).toEqual([
       { title: 'Brave hit', url: 'https://brave-hit.ca', source: 'brave-hit.ca', snippet: 'd' },
     ])
+  })
+
+
+  it('accepts a Brave response exactly at the byte ceiling', async () => {
+    const bodyFor = (description: string) =>
+      JSON.stringify({
+        web: { results: [{ title: 'Brave hit', url: 'https://brave-hit.ca', description }] },
+      })
+    const base = bodyFor('')
+    const padding = LIVE_WEB_RESPONSE_LIMIT - new TextEncoder().encode(base).length
+    const body = bodyFor('x'.repeat(padding))
+    expect(new TextEncoder().encode(body).length).toBe(LIVE_WEB_RESPONSE_LIMIT)
+    const fetchImpl = (() => Promise.resolve(new Response(body))) as WebFetchImpl
+    const out = await webSearch('anything', { fetchImpl, braveKey: 'k1' })
+    expect(out).toHaveLength(1)
+    expect(out[0].snippet).toBe('x'.repeat(240))
+  })
+
+  it('refuses an over-ceiling Brave response as a failed backend', async () => {
+    const body = JSON.stringify({
+      web: {
+        results: [{
+          title: 'Brave hit',
+          url: 'https://brave-hit.ca',
+          description: 'x'.repeat(LIVE_WEB_RESPONSE_LIMIT),
+        }],
+      },
+    })
+    const fetchImpl = (() => Promise.resolve(new Response(body))) as WebFetchImpl
+    expect(await webSearch('anything', { fetchImpl, braveKey: 'k1' })).toEqual([])
+  })
+
+  it('drops an over-ceiling RSS response without poisoning Wikipedia results', async () => {
+    const rssOver = `${RSS}<!--${'x'.repeat(LIVE_WEB_RESPONSE_LIMIT)}-->`
+    const fetchImpl: WebFetchImpl = ((url: string) => {
+      if (url.includes('news.google.com')) return Promise.resolve(new Response(rssOver))
+      if (url.includes('wikipedia.org')) return Promise.resolve(new Response(JSON.stringify(WIKI)))
+      return Promise.reject(new Error('unexpected url'))
+    }) as WebFetchImpl
+    const out = await webSearch('amd chips', { fetchImpl })
+    expect(out.some((r) => r.source === 'Reuters')).toBe(false)
+    expect(out.some((r) => r.source === 'Wikipedia')).toBe(true)
   })
 
   it('a dead backend resolves to [] rather than throwing', async () => {

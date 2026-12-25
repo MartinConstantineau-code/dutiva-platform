@@ -164,6 +164,90 @@ pub struct ShelfCollection {
     pub items: u32,
 }
 
+/// A Library hosted sync device, after its ciphertext label opened on this
+/// device. The server never receives the label or key in the clear.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryDevice {
+    /// Its stable client-generated id (a UUID).
+    pub id: String,
+    /// The member-facing device label.
+    pub label: String,
+    /// When the server first registered it, RFC 3339.
+    pub registered_at: String,
+    /// Whether the server has revoked it.
+    pub revoked: bool,
+}
+
+/// This vault's durable hosted device registration state. `registered` is
+/// false while the first ciphertext may still need its exact network retry;
+/// the id and label are local recovery state, not proof the server saw them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryDeviceRegistration {
+    /// Its stable client-generated id (a UUID).
+    pub id: String,
+    /// The member-facing device label, opened locally.
+    pub label: String,
+    /// Whether the server has answered this exact registration successfully.
+    pub registered: bool,
+}
+
+/// What a safe Library sign-out confirmation must distinguish. Counts cover
+/// items in the vault, including Recently deleted until its purge; waiting
+/// work is the number of distinct hosted sync, upload, rewrite or object
+/// cleanup units still owed. Nothing here causes deletion.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct LibrarySignOutSummary {
+    /// Items kept only on this device.
+    pub device_items: u32,
+    /// Items kept through the person's own storage.
+    pub own_items: u32,
+    /// Items chosen for Dutiva-hosted encrypted sync.
+    pub synced_items: u32,
+    /// Distinct hosted sync/upload/rewrite/cleanup units still owed.
+    pub waiting_work: u32,
+}
+
+/// What one hosted collection/item metadata-sync pass did. Server revisions,
+/// not device clocks, decide the order these counts describe.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct LibraryMetadataSync {
+    /// Remote collection/item changes applied or reconciled locally.
+    pub pulled: u32,
+    /// Local collection/item writes admitted by the server.
+    pub pushed: u32,
+    /// Writes first refused because the server had newer state; each was
+    /// reconciled by reading that state before any retry.
+    pub conflicts: u32,
+}
+
+/// The server-maintained hosted storage gauge a member may read. The server
+/// remains the enforcement boundary; this is a snapshot for presentation, not
+/// permission to upload.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryHostedUsage {
+    /// The account's synced ciphertext allowance in decimal bytes.
+    pub allowance_bytes: u64,
+    /// Deduplicated sealed chunk bytes currently counted by the server ledger.
+    pub stored_bytes: u64,
+    /// Sealed item/collection record bytes currently stored, measured
+    /// separately and not yet charged against the allowance.
+    pub metadata_bytes: u64,
+    /// When the server ledger last changed this gauge, RFC 3339.
+    pub updated_at: String,
+}
+
+/// One hosted item upload waiting on object work. `chunks` are the app's
+/// sealed chunk file names still needing upload/completion evidence for the
+/// item's current manifest; an empty list means the manifest is ready to
+/// commit.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryHostedUpload {
+    /// The item whose chunks are uploading.
+    pub item_id: String,
+    /// Sealed chunk file names, each `<chunk id>.chunk`.
+    pub chunks: Vec<String>,
+}
+
 /// A top-level box of an MP4 file, as its header says.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ShelfBox {
@@ -210,6 +294,9 @@ pub struct ShelfSettings {
     /// (an exported PNG then shows the same image but may differ byte for
     /// byte from the one kept). Off until they agree.
     pub png_pixels: bool,
+    /// Whether hosted chunks for an item over 100 MB may upload on a metered
+    /// network. Off until the person says otherwise on this device.
+    pub large_uploads_on_metered: bool,
 }
 
 /// What the library holds on this device.

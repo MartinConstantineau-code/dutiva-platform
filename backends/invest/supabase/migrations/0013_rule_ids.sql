@@ -3,7 +3,6 @@
 -- title and re-fired (and re-drafted orders) on any rename or tune. New
 -- writes mint ids server-side; this backfills the rows already stored.
 
-begin;
 
 create or replace function public.invest_rules_with_ids(rules jsonb) returns jsonb
 language sql immutable as $$
@@ -33,5 +32,3 @@ update public.invest_strategies
                 where coalesce(r ->> 'id', '') = '');
 
 drop function public.invest_rules_with_ids(jsonb);
-
-commit;

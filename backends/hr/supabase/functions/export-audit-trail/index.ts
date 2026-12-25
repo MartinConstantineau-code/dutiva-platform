@@ -1,4 +1,5 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
+import { readJsonObjectAtMost } from '../_shared/httpBody.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
 
@@ -46,6 +47,11 @@ function asInt(v: unknown, fallback: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, Math.floor(n)))
 }
 
+/* Hard outer transport bound for this endpoint's JSON envelope. Legitimate
+   fields are bounded by the endpoint's own validation; this is an
+   edge-memory ceiling, not input policy. */
+export const EXPORT_AUDIT_TRAIL_REQUEST_LIMIT = 64 * 1024
+
 const handler = async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) })
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
@@ -74,12 +80,8 @@ const handler = async (req: Request) => {
   const { data: isAdmin } = await admin.rpc('is_admin', { check_user_id: user.id })
   if (isAdmin !== true) return json({ error: 'Admin access required.' }, 403)
 
-  let body: Record<string, unknown> = {}
-  try {
-    body = await req.json()
-  } catch {
-    body = {}
-  }
+  const body = await readJsonObjectAtMost(req, EXPORT_AUDIT_TRAIL_REQUEST_LIMIT)
+  if (body === null) return json({ error: 'request_too_large' }, 413)
 
   // Forensic lookup: resolve a single export id to its audit row.
   const exportId = asString(body.exportId)

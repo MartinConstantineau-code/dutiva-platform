@@ -242,6 +242,20 @@
     }
   }
 
+  /** The deployed host answers the clean URL with the frame's isolation
+   * headers; a laptop's static test server still needs the file's own name. */
+  function modelsFramePath() {
+    try {
+      var host = new URL(modelsOrigin()).hostname;
+      if (host === 'localhost' || host === '127.0.0.1' || host.endsWith('.localhost')) {
+        return '/frame.html';
+      }
+    } catch (e) {
+      // The deployed default below.
+    }
+    return '/frame';
+  }
+
   /** The frame answered `hello`: messages may be sent to it. */
   function modelsFrameUp() {
     if (!modelsReady) {
@@ -251,7 +265,7 @@
         modelsFrame.style.display = 'none';
         modelsFrame.setAttribute('aria-hidden', 'true');
         modelsFrame.tabIndex = -1;
-        modelsFrame.src = modelsOrigin() + '/frame.html';
+        modelsFrame.src = modelsOrigin() + modelsFramePath();
         (document.body || document.documentElement).appendChild(modelsFrame);
         var tries = 0;
         (function hello() {

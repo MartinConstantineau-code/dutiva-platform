@@ -23,11 +23,17 @@ import { ruleNum, ruleSentence } from "../../../src/i18n/verdict.ts";
 import {
   advanceRecurring,
   applyFill,
-  applySplit,
   markBook,
   planFillSettlement,
 } from "../../../src/data/bookkeeping.ts";
-import { type FxRates, fxRatesFromRows } from "../../../src/data/fx.ts";
+import {
+  decCmp,
+  decimalText,
+  type FxRates,
+  fxRatesFromRows,
+  positiveCashAmountText,
+  positiveMemberDecimalText,
+} from "../../../src/data/fx.ts";
 import { connectScan, evaluateGoals } from "../../../src/data/evaluateGoals.ts";
 import { cadenceDue, THESIS_HEAL_EVALS } from "../../../src/data/freshness.ts";
 import {
@@ -126,6 +132,8 @@ import {
   parseRssItems,
 } from "../_shared/news.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
+import { readJsonObjectAtMost, readTextAtMost } from "../_shared/httpBody.ts";
+import { INVEST_LIVE_WEB_RESPONSE_LIMIT } from "../_shared/toolExec.ts";
 
 const MARK_TTL_MS = 6 * 3_600_000;
 /* Estimate pages are heavier than quotes: refresh them about once a day,
@@ -148,11 +156,11 @@ function pause(ms: number) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-async function fetchText(url: string): Promise<string | null> {
+export async function fetchText(url: string): Promise<string | null> {
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+    const res = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(15_000) });
     if (!res.ok) return null;
-    return await res.text();
+    return await readTextAtMost(res, INVEST_LIVE_WEB_RESPONSE_LIMIT);
   } catch {
     return null;
   }
@@ -436,22 +444,34 @@ async function syncFx(
    Vacuous bounds fold away the way the web's alertText does. */
 const RULE_BIG = 9999;
 
-function alertCondition(d: PlannedSignal["evalDetail"]) {
+type AlertEvalDetail = {
+  metric: string;
+  op: string;
+  value: number | string;
+  value2?: number | string;
+};
+
+function alertCondition(d: AlertEvalDetail) {
   const metric = d.metric as RuleMetric;
   const op = d.op as RuleOp;
-  if ((op === "lt" && d.value >= RULE_BIG) || (op === "gt" && d.value <= -RULE_BIG)) return null;
+  if ((op === "lt" && decCmp(d.value, RULE_BIG) >= 0) || (op === "gt" && decCmp(d.value, -RULE_BIG) <= 0)) {
+    return null;
+  }
   if (op === "between") {
-    const lo = Math.min(d.value, d.value2 ?? d.value);
-    const hi = Math.max(d.value, d.value2 ?? d.value);
-    const pctFloor = metric.endsWith("_pct") && lo <= -100;
-    if (lo <= -RULE_BIG || pctFloor) return { metric, op: "lt" as RuleOp, value: hi };
-    if (hi >= RULE_BIG) return { metric, op: "gt" as RuleOp, value: lo };
+    const second = d.value2 ?? d.value;
+    const lo = decCmp(d.value, second) <= 0 ? d.value : second;
+    const hi = decCmp(d.value, second) <= 0 ? second : d.value;
+    const pctFloor = metric.endsWith("_pct") && decCmp(lo, -100) <= 0;
+    if (decCmp(lo, -RULE_BIG) <= 0 || pctFloor) return { metric, op: "lt" as RuleOp, value: hi };
+    if (decCmp(hi, RULE_BIG) >= 0) return { metric, op: "gt" as RuleOp, value: lo };
     return { metric, op, value: lo, value2: hi };
   }
   return { metric, op, value: d.value, value2: d.value2 };
 }
 
-export function alertText(sig: PlannedSignal): { en: string; fr: string } {
+export function alertText(
+  sig: { symbol: string | null; observed: number | string; evalDetail: AlertEvalDetail },
+): { en: string; fr: string } {
   const cond = alertCondition(sig.evalDetail);
   const one = (lang: "en" | "fr"): string => {
     const seen = ruleNum(sig.evalDetail.metric, sig.observed, lang);
@@ -931,6 +951,7 @@ async function executeOrder(
   sb: SupabaseClient,
   userId: string,
   body: Record<string, unknown>,
+  quoteFetch: typeof fetchQuote = fetchQuote,
 ): Promise<Response> {
   const orderId = String(body.orderId ?? "");
   const { data: orderData } = await sb
@@ -1021,12 +1042,27 @@ async function executeOrder(
     snap?.fundamentals && typeof snap.fundamentals === "object"
       ? (snap.fundamentals as Record<string, unknown>).currency
       : null;
-  const quoteCcy =
-    typeof snapCcy === "string" && snapCcy
-      ? snapCcy
-      : pos?.currency
-        ? String(pos.currency)
-        : String(acct.base_currency);
+  const snapQuoteCcy = typeof snapCcy === "string" ? snapCcy.trim().toUpperCase() : "";
+  if (!snapQuoteCcy) {
+    /* The UI shows a feed price without currency as unknown, never guessed.
+       The same rule applies to settlement: neither the position nor account
+       currency may be substituted for a quote currency the feed did not
+       provide. */
+    return json({ error: "fill_currency_unknown" }, 400);
+  }
+  const quoteCcy = snapQuoteCcy;
+  const positionCcy = pos?.currency ? String(pos.currency) : null;
+  if (positionCcy !== null && positionCcy !== quoteCcy) {
+    /* A position's stored average cost is in one currency, and fills written
+       before migration 0067 have no execution-currency fact. Re-denominating
+       after a symbol changes quote currency would silently mix currencies in
+       that basis, so refuse until that product decision is made explicitly.
+       Cash settlement can still convert the fill itself. */
+    return json(
+      { error: "fill_currency_mismatch", detail: `${positionCcy}:${quoteCcy}` },
+      400,
+    );
+  }
   const baseCcy = String(acct.base_currency);
   // Exact decimal text, zero/garbage rates treated as missing — one path.
   const { data: fxRows } = await sb
@@ -1044,7 +1080,7 @@ async function executeOrder(
     !fxRates.has(`${quoteCcy}:${baseCcy}`) &&
     !fxRates.has(`${baseCcy}:${quoteCcy}`)
   ) {
-    const q = await fetchQuote(`${quoteCcy}${baseCcy}=X`, "other" as never);
+    const q = await quoteFetch(`${quoteCcy}${baseCcy}=X`, "other" as never);
     if (q) {
       await sb.from("fx_rates").upsert(
         {
@@ -1132,8 +1168,11 @@ async function executeOrder(
       "account_not_found",
       "order_not_found",
       "invalid_settlement",
+      "invalid_quantity",
+      "invalid_price",
       "invalid_kind",
       "backdated_before_ledger",
+      "fill_currency_mismatch",
     ].find((code) => msg.includes(code));
     if (known === "order_not_open" || known === "concurrent_fill") {
       return json({ error: known }, 409);
@@ -1158,6 +1197,7 @@ async function executeOrder(
 const CASH_ERRORS = new Set([
   "invalid_kind",
   "amount_nonpositive",
+  "invalid_amount",
   "account_not_found",
   "overdraft",
   "invalid_op_id",
@@ -1172,6 +1212,8 @@ async function postCashEvent(
   amount: string,
   note: string | null,
 ): Promise<{ ok: boolean; error?: string; balanceAfter?: string }> {
+  const cashAmount = positiveCashAmountText(amount);
+  if (cashAmount === null) return { ok: false, error: "invalid_amount" };
   /* Balance delta and ledger row land in one statement under the account
      row lock — no read-modify-write, so concurrent posts can't clobber
      each other and the ledger can't diverge from the balance. */
@@ -1179,7 +1221,7 @@ async function postCashEvent(
     p_user: userId,
     p_account: accountId,
     p_kind: kind,
-    p_amount: amount,
+    p_amount: cashAmount,
     p_note: note,
   });
   if (error) {
@@ -1200,11 +1242,13 @@ async function postCashEventOnce(
   body: Record<string, unknown>,
   opId: string,
 ): Promise<Response> {
+  const cashAmount = positiveCashAmountText(String(body.amount ?? ""));
+  if (cashAmount === null) return json({ error: "invalid_amount" }, 400);
   const { data, error } = await sb.rpc("invest_post_cash_once_exact", {
     p_user: userId,
     p_account: String(body.accountId ?? ""),
     p_kind: String(body.kind ?? "deposit"),
-    p_amount: String(body.amount ?? ""),
+    p_amount: cashAmount,
     p_note: (body.note as string | undefined) ?? null,
     p_op: opId,
   });
@@ -1267,7 +1311,7 @@ async function evalThesisRow(
     ruleIdent: string;
     title: string;
     fired: boolean;
-    observed: number | null;
+    observed: string | null;
   }[] = [];
   const fire = (rule: StrategyRule) => {
     const observed = observeMetric(rule, ctx);
@@ -1277,7 +1321,7 @@ async function evalThesisRow(
       ruleIdent: ruleIdent(rule),
       title: rule.title,
       fired,
-      observed: observed === null ? null : Number(observed.toFixed(4)),
+      observed,
     });
     return fired;
   };
@@ -1388,7 +1432,10 @@ async function loadOwnThesis(
 
 /* The holder answers a business check: the answer is recorded (history via
    the 0019 trigger) and the check-up re-evaluated at once, so the status
-   and its reason move with the answer — server-written as always. */
+   and its reason move with the answer — server-written as always. Migration
+   0063 folds an exact repeat of the latest answer inside the correction
+   window, so a retry after a lost response still succeeds here and runs the
+   evaluation again without duplicating the answer or its history. */
 async function answerCheck(
   sb: SupabaseClient,
   userId: string,
@@ -1639,15 +1686,15 @@ function sanitizeRules(rs: unknown): StrategyRule[] | undefined {
     const o = (r ?? {}) as Record<string, unknown>;
     const metric = String(o.metric ?? "");
     const op = String(o.op ?? "");
-    const value = Number(o.value);
+    const value = decimalText(o.value);
     const title = String(o.title ?? "")
       .trim()
       .slice(0, 120)
       .replace(/(\$\d[\d,]*)\.00\b/g, "$1");
-    if (!RULE_METRICS_OK.has(metric) || !RULE_OPS_OK.has(op) || !Number.isFinite(value) || !title) {
+    if (!RULE_METRICS_OK.has(metric) || !RULE_OPS_OK.has(op) || value === null || !title) {
       continue;
     }
-    const value2 = Number(o.value2);
+    const value2 = decimalText(o.value2);
     out.push({
       id: withRuleId(o).id,
       type: "signal",
@@ -1655,7 +1702,7 @@ function sanitizeRules(rs: unknown): StrategyRule[] | undefined {
       metric: metric as RuleMetric,
       op: op as RuleOp,
       value,
-      ...(op === "between" && Number.isFinite(value2) ? { value2 } : {}),
+      ...(op === "between" && value2 !== null ? { value2 } : {}),
       title,
     });
   }
@@ -2131,7 +2178,12 @@ export async function applySuggestion(
       const title = String(payload.title ?? "").slice(0, 200);
       const metric = String(payload.metric ?? "");
       const op = String(payload.op ?? "");
-      if (!title || !METRICS.has(metric) || !["gte", "lte"].includes(op) || !payload.target) {
+      const target = decimalText(payload.target);
+      const baseline = payload.baseline !== undefined ? decimalText(payload.baseline) : null;
+      if (
+        !title || !METRICS.has(metric) || !["gte", "lte"].includes(op) || target === null ||
+        (payload.baseline !== undefined && baseline === null)
+      ) {
         return { ok: false, error: "incomplete_goal" };
       }
       const { error } = await sb.from("invest_goals").insert({
@@ -2139,8 +2191,8 @@ export async function applySuggestion(
         title,
         metric,
         op,
-        target: String(payload.target),
-        baseline: payload.baseline !== undefined ? String(payload.baseline) : null,
+        target,
+        baseline,
         deadline: payload.deadline ? String(payload.deadline) : null,
         ...(opts?.opId ? { id: opts.opId } : {}),
       });
@@ -2227,10 +2279,12 @@ export async function applySuggestion(
       if (!accountId || !amount || !["weekly", "monthly"].includes(cadence)) {
         return { ok: false, error: "incomplete_recurring" };
       }
+      const cashAmount = positiveCashAmountText(amount);
+      if (cashAmount === null) return { ok: false, error: "invalid_amount" };
       const { error } = await sb.from("invest_recurring_contributions").insert({
         user_id: userId,
         account_id: accountId,
-        amount,
+        amount: cashAmount,
         cadence,
         next_run_on: String(payload.nextRunOn ?? new Date().toISOString().slice(0, 10)),
         anchor_day: Number(
@@ -2358,99 +2412,271 @@ export async function applySuggestion(
   return { ok: true, applied: false };
 }
 
+type StorageEntry = {
+  id?: string | null;
+  name?: string;
+};
+
+async function listStorageRecursive(
+  sb: SupabaseClient,
+  bucket: string,
+  prefix: string,
+  depth: number,
+): Promise<{ keys?: string[]; error?: string }> {
+  if (depth > 8) return { error: "storage_prefix_too_deep" };
+  const keys: string[] = [];
+  for (let offset = 0; offset < 100_000; offset += 1000) {
+    const { data, error } = await sb.storage.from(bucket).list(prefix, {
+      limit: 1000,
+      offset,
+      sortBy: { column: "name", order: "asc" },
+    });
+    if (error) return { error: "storage_list_failed" };
+    const entries = (data ?? []) as StorageEntry[];
+    for (const entry of entries) {
+      const name = String(entry.name ?? "");
+      if (!name || name === ".emptyFolderPlaceholder") continue;
+      const path = `${prefix}/${name}`;
+      if (entry.id == null) {
+        const nested = await listStorageRecursive(sb, bucket, path, depth + 1);
+        if (nested.error) return nested;
+        keys.push(...(nested.keys ?? []));
+      } else {
+        keys.push(path);
+      }
+    }
+    if (entries.length < 1000) break;
+  }
+  return { keys };
+}
+
+/* Exported for the Deno unit tests: storage is the one erasure effect SQL
+   cannot roll back, so its prefix walk and failure reporting are exercised
+   directly rather than being trusted as glue. */
+export async function removeStoragePrefix(
+  sb: SupabaseClient,
+  bucket: string,
+  prefix: string,
+): Promise<{ ok: boolean; removed: number; error?: string }> {
+  const listed = await listStorageRecursive(sb, bucket, prefix, 0);
+  if (listed.error) return { ok: false, removed: 0, error: listed.error };
+  const keys = listed.keys ?? [];
+  for (let at = 0; at < keys.length; at += 500) {
+    const { error } = await sb.storage.from(bucket).remove(keys.slice(at, at + 500));
+    if (error) return { ok: false, removed: at, error: "storage_remove_failed" };
+  }
+  return { ok: true, removed: keys.length };
+}
+
+export async function finishErasureCleanup(
+  sb: SupabaseClient,
+  userId: string,
+  prefix: string,
+  attempts = 0,
+  sweepUntil?: string,
+  beforeRetire?: () => Promise<boolean>,
+): Promise<{ ok: boolean; error?: string; retired?: boolean }> {
+  const removed = await removeStoragePrefix(sb, "invest-chat", prefix);
+  if (removed.ok) {
+    const windowClosed = sweepUntil != null && Date.parse(sweepUntil) <= Date.now();
+    if (windowClosed && beforeRetire != null && !(await beforeRetire())) {
+      return { ok: false, error: "cleanup_operation_update_failed" };
+    }
+    const query = sb.from("invest_erasure_cleanups");
+    const { error } = windowClosed
+      ? await query.delete().eq("erased_user_id", userId)
+      : await query.update({ last_error: null, updated_at: new Date().toISOString() })
+        .eq("erased_user_id", userId);
+    if (error) return { ok: false, error: "cleanup_receipt_update_failed" };
+    return { ok: true, retired: windowClosed };
+  }
+  await sb
+    .from("invest_erasure_cleanups")
+    .update({
+      attempts: attempts + 1,
+      last_error: removed.error ?? "storage_remove_failed",
+      updated_at: new Date().toISOString(),
+    })
+    .eq("erased_user_id", userId);
+  return { ok: false, error: removed.error ?? "storage_remove_failed" };
+}
+
+export async function processErasureCleanups(sb: SupabaseClient): Promise<{
+  pending: number;
+  finished: number;
+  failed: number;
+}> {
+  const { data: rows, error } = await sb
+    .from("invest_erasure_cleanups")
+    .select("erased_user_id,storage_prefix,attempts,sweep_until")
+    .order("created_at", { ascending: true })
+    .limit(100);
+  if (error) return { pending: 0, finished: 0, failed: 1 };
+  let finished = 0;
+  let failed = 0;
+  for (const row of rows ?? []) {
+    const r = row as {
+      erased_user_id?: string;
+      storage_prefix?: string;
+      attempts?: number;
+      sweep_until?: string;
+    };
+    const done = await finishErasureCleanup(
+      sb,
+      String(r.erased_user_id),
+      String(r.storage_prefix),
+      Number(r.attempts ?? 0),
+      r.sweep_until == null ? undefined : String(r.sweep_until),
+      async () => await completeErasureOperations(sb, String(r.erased_user_id)),
+    ).catch(() => ({ ok: false }));
+    if (done.ok) finished++;
+    else failed++;
+  }
+  return { pending: (rows ?? []).length, finished, failed };
+}
+
+const ERASURE_OPERATION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function parseErasureOperationId(value: unknown): string | null {
+  const id = typeof value === "string" ? value.trim() : "";
+  return ERASURE_OPERATION_ID.test(id) ? id : null;
+}
+
+type ErasureOperation = {
+  operation_id: string;
+  erased_user_id: string;
+  status: "account_deleted" | "complete";
+};
+
+async function readErasureOperation(
+  sb: SupabaseClient,
+  operationId: string,
+): Promise<ErasureOperation | null> {
+  const { data, error } = await sb
+    .from("invest_erasure_operations")
+    .select("operation_id,erased_user_id,status")
+    .eq("operation_id", operationId)
+    .maybeSingle();
+  if (error) throw new Error(`erasure_operation_read:${error.message}`);
+  return (data as ErasureOperation | null) ?? null;
+}
+
+async function completeErasureOperations(
+  sb: SupabaseClient,
+  userId: string,
+  operationId?: string,
+): Promise<boolean> {
+  let query = sb
+    .from("invest_erasure_operations")
+    .update({ status: "complete", updated_at: new Date().toISOString() })
+    .eq("erased_user_id", userId);
+  if (operationId != null) query = query.eq("operation_id", operationId);
+  const { error } = await query;
+  return error == null;
+}
+
+async function finishTrackedErasureCleanup(
+  sb: SupabaseClient,
+  userId: string,
+  prefix: string,
+  operationId: string | null,
+): Promise<{ ok: boolean; error?: string }> {
+  const { data: cleanup, error: cleanupError } = await sb
+    .from("invest_erasure_cleanups")
+    .select("sweep_until")
+    .eq("erased_user_id", userId)
+    .maybeSingle();
+  if (cleanupError) return { ok: false, error: "cleanup_receipt_read_failed" };
+  const sweepUntil = (cleanup as { sweep_until?: string } | null)?.sweep_until;
+  return await finishErasureCleanup(
+    sb,
+    userId,
+    prefix,
+    0,
+    sweepUntil,
+    operationId == null
+      ? undefined
+      : async () => await completeErasureOperations(sb, userId, operationId),
+  );
+}
+
+function incompleteErasure(): Response {
+  return json({
+    error: "delete_incomplete",
+    step: "storage",
+    accountDeleted: true,
+    recovery: "server_cleanup_scheduled",
+  }, 502);
+}
+
+async function resumeErasure(sb: SupabaseClient, operation: ErasureOperation): Promise<Response> {
+  const userId = operation.erased_user_id;
+  const done = await finishTrackedErasureCleanup(
+    sb,
+    userId,
+    `chat/${userId}`,
+    operation.operation_id,
+  );
+  return done.ok ? json({ ok: true, replayed: true }) : incompleteErasure();
+}
+
 async function deleteAccount(
   sb: SupabaseClient,
   userId: string,
   email: string | null,
+  operationId: string | null,
 ): Promise<Response> {
-  /* Storage objects go first — the attachment rows are about to be deleted,
-     and orphaned bytes in a private bucket outlive every trace of them. */
-  const { data: atts } = await sb
-    .from("invest_chat_attachments")
-    .select("storage_key")
-    .eq("user_id", userId);
-  const keys = (atts ?? [])
-    .map((a) => String((a as { storage_key?: string }).storage_key ?? ""))
-    .filter((k) => k.length > 0);
-  if (keys.length > 0) {
-    const { error } = await sb.storage.from("invest-chat").remove(keys);
-    // Stop before any row goes: rows are the only map to the stored bytes.
-    if (error) return json({ error: "delete_failed", step: "storage" }, 500);
+  const prefix = `chat/${userId}`;
+  /* Storage is outside the SQL transaction. Remove the known bytes before
+     the irreversible account delete, then sweep the deterministic user
+     prefix again afterwards: that post-delete sweep catches an attachment
+     uploaded by a concurrent device while the atomic purge was committing.
+     The receipt then remains for a 48-hour token-tail window so the sweep
+     can also remove an object written by a still-valid access token after
+     this first successful pass. */
+  const firstPass = await removeStoragePrefix(sb, "invest-chat", prefix);
+  if (!firstPass.ok) return json({ error: "delete_failed", step: "storage" }, 502);
+
+  const { data: erased, error: eraseError } = await sb.rpc("invest_erase_account", {
+    p_user: userId,
+    p_email: email?.toLowerCase() ?? null,
+    p_operation_id: operationId,
+  });
+  if (eraseError) {
+    console.error("invest account erasure failed", errorCode(eraseError, "unknown"));
+    return json({ error: "delete_failed", step: "database" }, 500);
+  }
+  const eraseResult = (erased as { error?: string } | null)?.error;
+  if (eraseResult) {
+    if (eraseResult === "not_found") {
+      /* A retry can arrive after the atomic delete committed but before its
+         response did. The operation row is authoritative when this client
+         supplied one; the storage receipt covers an older client. */
+      if (operationId != null) {
+        const operation = await readErasureOperation(sb, operationId);
+        if (operation) return await resumeErasure(sb, operation);
+      }
+      const { data: receipt } = await sb
+        .from("invest_erasure_cleanups")
+        .select("erased_user_id")
+        .eq("erased_user_id", userId)
+        .maybeSingle();
+      if (receipt) {
+        const done = await finishTrackedErasureCleanup(sb, userId, prefix, operationId);
+        return done.ok ? json({ ok: true, replayed: true }) : incompleteErasure();
+      }
+      return json({ ok: true, alreadyDeleted: true });
+    }
+    return json({ error: "delete_failed", step: eraseResult }, 500);
   }
 
-  // user_id-keyed tables, children first; manual marks then the grant itself.
-  const tables = [
-    "invest_call_scores",
-    "invest_calls",
-    "invest_idea_themes",
-    "invest_chat_attachments",
-    "invest_chat_messages",
-    "invest_chat_threads",
-    "invest_order_fills",
-    "invest_orders",
-    "invest_signals",
-    "agent_suggestions",
-    "invest_positions",
-    "invest_cash_events",
-    "invest_recurring_contributions",
-    "invest_check_answers",
-    "invest_theses",
-    // After the theses: deleting them fires the audit trigger, which logs
-    // a 'deleted' event carrying the thesis text.
-    "invest_thesis_events",
-    "invest_goals",
-    "invest_decisions",
-    "invest_charters",
-    "invest_scan_items",
-    "invest_watchlist",
-    "invest_news_source_mutes",
-    "invest_memories",
-    // After the old table: its mirror trigger leaves tombstones here,
-    // and they go too (0030).
-    "invest_memory_consent_receipts",
-    "invest_memory_consent_epoch",
-    "invest_memory_items",
-    "invest_book_snapshots",
-    "invest_stress_scenarios",
-    "invest_sync_tombstones",
-    "invest_user_profile",
-    "ai_telemetry_events",
-    "ai_usage_claims",
-    "invest_strategies",
-    "invest_accounts",
-    "invest_bot_runs",
-    "profiles",
-    "invest_access",
-  ];
-  const failed: string[] = [];
-  const { error: snapErr } = await sb
-    .from("invest_market_snapshots")
-    .delete()
-    .eq("user_id", userId)
-    .eq("source", "manual");
-  if (snapErr) failed.push("invest_market_snapshots");
-  const deleted: Record<string, number | null> = {};
-  for (const t of tables) {
-    const { count, error } = await sb.from(t).delete({ count: "exact" }).eq("user_id", userId);
-    deleted[t] = error ? null : count;
-    if (error) failed.push(t);
+  const secondPass = await finishTrackedErasureCleanup(sb, userId, prefix, operationId);
+  if (!secondPass.ok) {
+    /* The durable receipt committed with the account purge, and the sweep
+       retries it. Never claim success while bytes may remain. */
+    return incompleteErasure();
   }
-  /* Invite intake is keyed by email rather than user id. It is still the
-     holder's address in this product's database, so erasure removes it
-     before the login goes. */
-  if (email) {
-    const { error: inviteErr } = await sb
-      .from("invest_invite_requests")
-      .delete()
-      .eq("email", email.toLowerCase());
-    if (inviteErr) failed.push("invest_invite_requests");
-  }
-  /* A partial delete reports loudly and keeps the login, so the holder can
-     retry; only a clean purge removes the auth user (DATA_MODEL). */
-  if (failed.length > 0) return json({ error: "delete_failed", failed }, 500);
-  const { error: authErr } = await sb.auth.admin.deleteUser(userId);
-  if (authErr) return json({ error: "delete_failed", step: "auth_user" }, 500);
-  return json({ ok: true, deleted });
+  return json({ ok: true });
 }
 
 // ---------- shared headline sync (run-all, and Check now) ----------
@@ -2730,6 +2956,7 @@ async function maybeRequestIdeas(
   try {
     const res = await fetch(`${base}/functions/v1/invest-ai`, {
       method: "POST",
+      redirect: "error",
       headers: {
         "content-type": "application/json",
         authorization: `Bearer ${key}`,
@@ -2737,6 +2964,9 @@ async function maybeRequestIdeas(
         "x-invest-sweep": secret,
       },
       body: JSON.stringify({ action: "weekly-ideas", userId }),
+      // Weekly generation can occupy most of the model budget; the ceiling
+      // is a transport backstop, not generation policy.
+      signal: AbortSignal.timeout(120_000),
     });
     details.ideasStatus = res.status;
     if (!res.ok) details.ideasWarning = "ideas_unavailable";
@@ -2753,12 +2983,18 @@ async function sweepAll(sb: SupabaseClient): Promise<{
   drafts: number;
   news: { feeds: number; stored: number; warnings: number };
 }> {
+  /* Erasure receipts are time-sensitive privacy work. A storage outage must
+     not wait for a member who can no longer sign in; every cron sweep first
+     finishes whatever the delete request could not. */
+  await processErasureCleanups(sb).catch((e) => {
+    console.error("invest erasure cleanup sweep failed", errorCode(e, "unknown"));
+  });
   await tidyInviteRequests(sb);
   const { data: users } = await sb.from("invest_access").select("user_id, role");
   /* listUsers pages — reading one page dropped every holder past the first
      thousand to the external tier. A failed page stops the walk; a missing
-     email resolves external, the safe side. */
-  const emails = new Map<string, string | null>();
+     or unconfirmed identity resolves external, the safe side. */
+  const identities = new Map<string, { email: string | null; email_confirmed_at: string | null }>();
   const PER_PAGE = 1000;
   for (let page = 1; page <= 1000; page++) {
     const { data: auth, error } = await sb.auth.admin.listUsers({
@@ -2767,7 +3003,12 @@ async function sweepAll(sb: SupabaseClient): Promise<{
     });
     if (error) break;
     const batch = auth?.users ?? [];
-    for (const u of batch) emails.set(u.id as string, u.email ?? null);
+    for (const u of batch) {
+      identities.set(u.id as string, {
+        email: u.email ?? null,
+        email_confirmed_at: u.email_confirmed_at ?? null,
+      });
+    }
     if (batch.length < PER_PAGE) break;
   }
   const benchmarkWarnings = await syncBenchmarks(sb).catch(() => ["benchmark_sync_failed"]);
@@ -2784,7 +3025,7 @@ async function sweepAll(sb: SupabaseClient): Promise<{
   const totals = { users: 0, succeeded: 0, failed: 0, signals: 0, drafts: 0 };
   for (const u of users ?? []) {
     totals.users++;
-    const internal = u.role === "admin" || isInternalDutivaAccount(emails.get(u.user_id));
+    const internal = u.role === "admin" || isInternalDutivaAccount(identities.get(u.user_id));
     try {
       const sync = await syncForUser(sb, u.user_id);
       const sweep = await sweepUser(sb, u.user_id, internal, true);
@@ -2852,10 +3093,16 @@ async function secretMatches(given: string | null, expected: string | undefined)
   return diff === 0;
 }
 
+/** Hard outer transport bound for one deterministic-engine envelope.
+    Legitimate bodies are ids, exact decimal text, dates, notes and small
+    rule/symbol arrays; this is an edge-memory ceiling, not input policy. */
+export const INVEST_BOT_REQUEST_LIMIT = 256 * 1024;
+
 export interface InvestBotHandlerDeps {
   client?: ReturnType<typeof serviceClient>;
   sweepAll?: typeof sweepAll;
   waitUntil?: (promise: Promise<unknown>) => void;
+  fetchQuote?: typeof fetchQuote;
 }
 
 export async function investBotHandler(
@@ -2865,7 +3112,8 @@ export async function investBotHandler(
   if (req.method === "OPTIONS") return corsPreflight();
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   const sb = deps.client ?? serviceClient();
-  const body = await req.json().catch(() => ({}));
+  const body = await readJsonObjectAtMost(req, INVEST_BOT_REQUEST_LIMIT);
+  if (body === null) return json({ error: "request_too_large" }, 413);
   const action = String(body.action ?? "");
 
   // Cron entry: run-all with the sweep secret, no user context.
@@ -2899,10 +3147,24 @@ export async function investBotHandler(
   }
 
   const me = await caller(req, sb);
+  if (action === "delete-account" && body.operationId !== undefined) {
+    const operationId = parseErasureOperationId(body.operationId);
+    if (operationId == null) return json({ error: "invalid_operation_id" }, 400);
+    const operation = await readErasureOperation(sb, operationId);
+    if (operation) {
+      /* The random operation id is the retry credential: after auth deletion
+         the member's token may no longer resolve, but this row proves the
+         atomic commit happened. It permits only finishing that erasure. */
+      if (me && me.id !== operation.erased_user_id) return json({ error: "forbidden" }, 403);
+      if (operation.status === "complete") return json({ ok: true, replayed: true });
+      return await resumeErasure(sb, operation);
+    }
+    if (!me) return json({ error: "unauthorized" }, 401);
+  }
   if (!me) return json({ error: "unauthorized" }, 401);
   const access = await requireAccess(sb, me.id);
   if (!access.ok) return json({ error: access.error }, access.status);
-  const internal = access.role === "admin" || isInternalDutivaAccount(me.email);
+  const internal = access.role === "admin" || isInternalDutivaAccount(me);
 
   try {
     switch (action) {
@@ -2986,7 +3248,7 @@ export async function investBotHandler(
         });
       }
       case "execute-order":
-        return await executeOrder(sb, me.id, body);
+        return await executeOrder(sb, me.id, body, deps.fetchQuote);
       case "import-fill": {
         // A fill against a draft order reuses the same settlement path.
         const orderId = String(body.orderId ?? "");
@@ -3006,13 +3268,18 @@ export async function investBotHandler(
           }
           filledAt = d.toISOString();
         }
-        return await executeOrder(sb, me.id, {
-          orderId,
-          fillPrice: body.price,
-          quantity: body.quantity,
-          filledAt,
-          imported: true,
-        });
+        return await executeOrder(
+          sb,
+          me.id,
+          {
+            orderId,
+            fillPrice: body.price,
+            quantity: body.quantity,
+            filledAt,
+            imported: true,
+          },
+          deps.fetchQuote,
+        );
       }
       case "record-cash":
         return await recordCash(sb, me.id, body);
@@ -3052,51 +3319,53 @@ export async function investBotHandler(
       }
       case "record-split": {
         const splitSymbol = String(body.symbol ?? "").trim().toUpperCase();
-        let posQ = sb
-          .from("invest_positions")
-          .select(exactSelect("invest_positions"))
-          .eq("user_id", me.id)
-          .eq("account_id", String(body.accountId ?? ""))
-          .eq("symbol", splitSymbol);
-        if (body.assetClass !== undefined) {
-          posQ = posQ.eq("asset_class", String(body.assetClass));
-        }
-        const { data: posData } = await posQ.maybeSingle();
-        if (!posData) return json({ error: "position_not_found" }, 404);
-        const pos = posData as unknown as Record<string, unknown>;
+        const ratioText = positiveMemberDecimalText(String(body.ratio ?? ""));
+        if (ratioText === null) return json({ error: "invalid_ratio" }, 400);
         const opId = body.opId === undefined
           ? await semanticOpId("invest-split", [
             String(body.accountId ?? ""),
             String(body.assetClass ?? ""),
             splitSymbol,
-            String(body.ratio ?? ""),
+            ratioText,
           ])
           : parseOpId(body.opId);
         if (!opId) return json({ error: "invalid_op_id" }, 400);
-        const splitQuantity = decCol(pos, "quantity") ?? String(pos.quantity);
-        const splitAvgCost = decCol(pos, "avg_cost") ?? String(pos.avg_cost);
-        if (pos.last_split_op_id === opId) {
-          return json({ ok: true, quantity: splitQuantity, avgCost: splitAvgCost, replayed: true });
+        /* The database transaction owns the row lock, ratio validation,
+           fixed-decimal split arithmetic, operation key and position write.
+           The edge only translates the member action and stable refusal;
+           direct table writes are never the ledger boundary. */
+        const { data: splitRows, error: splitErr } = await sb.rpc("invest_apply_split", {
+          p_user: me.id,
+          p_account: String(body.accountId ?? ""),
+          p_asset_class: body.assetClass === undefined ? null : String(body.assetClass),
+          p_symbol: splitSymbol,
+          p_ratio: ratioText,
+          p_op: opId,
+        });
+        if (splitErr) {
+          const msg = splitErr.message ?? "";
+          const known = [
+            "invalid_ratio",
+            "invalid_op_id",
+            "invalid_symbol",
+            "position_not_found",
+            "account_not_found",
+            "invalid_settlement",
+          ].find((code) => msg.includes(code));
+          if (known === "position_not_found" || known === "account_not_found") {
+            return json({ error: known }, 404);
+          }
+          if (known) return json({ error: known }, 400);
+          return json({ error: "write_failed" }, 500);
         }
-        const s = applySplit(
-          { quantity: splitQuantity, avgCost: splitAvgCost },
-          String(body.ratio ?? ""),
-        );
-        if (!s.ok) return json({ error: s.error }, 400);
-        /* Guarded on the row this split was computed from — a fill or
-           another split in between fails loudly instead of being
-           overwritten. The operation key on the row makes the retry after
-           a lost response a receipt rather than a second split. */
-        const { data: splitMoved, error: splitErr } = await sb
-          .from("invest_positions")
-          .update({ quantity: s.quantity, avg_cost: s.avgCost, last_split_op_id: opId })
-          .eq("id", pos.id)
-          .eq("quantity", splitQuantity)
-          .eq("avg_cost", splitAvgCost)
-          .select("id");
-        if (splitErr) return json({ error: "write_failed" }, 500);
-        if (!splitMoved?.length) return json({ error: "concurrent_position" }, 409);
-        return json({ ok: true, quantity: s.quantity, avgCost: s.avgCost });
+        const splitRow = (splitRows as Record<string, unknown>[] | null)?.[0];
+        if (!splitRow) return json({ error: "write_failed" }, 500);
+        return json({
+          ok: true,
+          quantity: String(splitRow.split_quantity ?? ""),
+          avgCost: String(splitRow.split_avg_cost ?? ""),
+          ...(splitRow.replayed === true ? { replayed: true } : {}),
+        });
       }
       case "accept-suggestion":
         return await acceptSuggestion(sb, me.id, body, internal);
@@ -3115,7 +3384,7 @@ export async function investBotHandler(
       case "withdraw-charter":
         return await withdrawCharter(sb, me.id, body);
       case "delete-account":
-        return await deleteAccount(sb, me.id, me.email);
+        return await deleteAccount(sb, me.id, me.email, parseErasureOperationId(body.operationId));
       default:
         return json({ error: "unknown_action" }, 400);
     }

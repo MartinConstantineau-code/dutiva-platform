@@ -1,24 +1,33 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
+import { readJsonObjectResultAtMost } from '../_shared/httpBody.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
+import { providerFetch } from '../_shared/providerFetch.ts'
 import { proposalAccessError } from '../_shared/proposalAccess.ts'
 import {
   actionKindOf,
   advisorAuthority,
-  ceilingAllows,
   moduleOf,
   proposalDigest,
-  roleWrites,
 } from '../_shared/agentAuthorization.ts'
 import { validAgentActionPayload } from '../_shared/agentActionPayload.ts'
+import {
+  approvedExecutionAuthorityError,
+  executionFailureHttpStatus,
+  executionLeaseInProgress,
+  transientExecutionFailure,
+} from '../_shared/advisorExecution.ts'
 
 /* Executes one server-filed Advisor proposal after the member's explicit
    approval. The proposal row is the immutable authority object: the client
    supplies only its id; the server derives the actor from the JWT, rereads
    membership/role/module scope/access expiry/ceiling, verifies expiry and
    exact payload identity, claims the row once, then writes through the
-   approver's own RLS session. */
+   approver's own RLS session. The same fresh membership/module/role/ceiling
+   barrier runs before a recovery lease after a crash or uncertain external
+   effect; if it no longer authorizes the write, the executing row remains for
+   explicit reconciliation rather than becoming a false terminal receipt. */
 
 const CORS = { allowHeaders: 'authorization, x-client-info, apikey, content-type' }
 const corsHeaders = makeCorsHeaders(CORS)
@@ -66,43 +75,102 @@ function already(entityId: string | null, title: string): Execution {
   return { ok: true, status: 'already', entityId: entityId ?? undefined, items: [item(title)] }
 }
 
-async function executeTaskCreate(
+function rowSyncError(error: { message?: string } | null): string | null {
+  if (!error) return null
+  const message = String(error.message ?? '')
+  if (message.includes('key_conflict')) return 'key_conflict'
+  if (message.includes('sync_conflict')) return 'sync_conflict'
+  if (message.includes('access_denied')) return 'not_allowed'
+  if (message.includes('bad_sync_write')) return 'write_failed'
+  return 'write_failed'
+}
+
+async function rowSyncWrite(
   db: SupabaseClient,
+  operationId: string,
+  table: string,
+  rowId: string,
+  orgId: string,
+  baseRevision: number | null,
+  body: Row,
+): Promise<{ ok: true; revision: number } | { ok: false; code: string }> {
+  const { data, error } = await db.rpc('hr_row_sync_write', {
+    p_operation_id: operationId,
+    p_table: table,
+    p_row_id: rowId,
+    p_organization_id: orgId,
+    p_base_revision: baseRevision,
+    p_body: body,
+  })
+  const failure = rowSyncError(error as { message?: string } | null)
+  if (failure) return { ok: false, code: failure }
+  const revision = Number((data as Row | null)?.revision)
+  if (!Number.isFinite(revision)) return { ok: false, code: 'write_failed' }
+  return { ok: true, revision }
+}
+
+async function executionToken(
+  admin: SupabaseClient,
   orgId: string,
   userId: string,
   proposalId: string,
+): Promise<string | null> {
+  const { data: existing, error: readError } = await admin
+    .from('advisor_agent_execution_tokens')
+    .select('token')
+    .eq('proposal_id', proposalId)
+    .maybeSingle()
+  if (readError) return null
+  const existingToken = str((existing as Row | null)?.token)
+  if (existingToken) return existingToken
+  const { data, error } = await admin
+    .from('advisor_agent_execution_tokens')
+    .insert({ proposal_id: proposalId, organization_id: orgId, user_id: userId })
+    .select('token')
+    .single()
+  if (error) return null
+  const token = str((data as Row | null)?.token)
+  return UUID_RE.test(token) ? token : null
+}
+
+async function executeTaskCreate(
+  db: SupabaseClient,
+  orgId: string,
+  proposalId: string,
+  executionProof: string,
   p: Row,
 ): Promise<Execution> {
   const title = clip(p.title, 200)
   if (!title) return { ok: false, code: 'bad_param' }
   const due = clip(p.dueDate, 10)
   if (due && !dayOk(due)) return { ok: false, code: 'bad_param' }
-  const { data, error } = await db
-    .from('compliance_tasks')
-    .insert({
-      organization_id: orgId,
-      title,
-      description: clip(p.details, 4000) || null,
-      category: 'general',
-      priority: clip(p.priority, 20) || 'medium',
-      status: 'open',
-      due_at: due || null,
-      created_by: userId,
-      metadata: { source: 'advisor_action' },
-      agent_proposal_id: proposalId,
-    })
-    .select('id')
-    .single()
-  if (error) return { ok: false, code: 'write_failed' }
-  return done(str(data?.id), [item(title, due || undefined)])
+  const write = await rowSyncWrite(db, proposalId, 'compliance_tasks', proposalId, orgId, null, {
+    title,
+    description: clip(p.details, 4000) || null,
+    category: 'general',
+    priority: clip(p.priority, 20) || 'medium',
+    status: 'open',
+    due_at: due || null,
+    metadata: { source: 'advisor_action' },
+    agent_proposal_id: proposalId,
+    _execution_token: executionProof,
+  })
+  if (!write.ok) return { ok: false, code: write.code }
+  return done(proposalId, [item(title, due || undefined)])
 }
 
-async function executeTaskComplete(db: SupabaseClient, orgId: string, p: Row): Promise<Execution> {
+async function executeTaskComplete(
+  db: SupabaseClient,
+  orgId: string,
+  proposalId: string,
+  executionProof: string,
+  p: Row,
+): Promise<Execution> {
   const targetId = clip(p.targetId, 36)
   if (!UUID_RE.test(targetId)) return { ok: false, code: 'bad_param' }
   const { data, error } = await db
     .from('compliance_tasks')
-    .select('id,title,status')
+    .select('id,title,status,sync_revision')
     .eq('organization_id', orgId)
     .eq('id', targetId)
     .maybeSingle()
@@ -111,21 +179,23 @@ async function executeTaskComplete(db: SupabaseClient, orgId: string, p: Row): P
   const found = data as Row
   if (found.status === 'cancelled') return { ok: false, code: 'not_found' }
   if (found.status === 'completed') return already(str(found.id), str(found.title))
-  const now = new Date().toISOString()
-  const { error: writeError } = await db
-    .from('compliance_tasks')
-    .update({ status: 'completed', completed_at: now, updated_at: now })
-    .eq('id', targetId)
-    .eq('organization_id', orgId)
-  if (writeError) return { ok: false, code: 'write_failed' }
+  const revision = Number(found.sync_revision)
+  if (!Number.isFinite(revision)) return { ok: false, code: 'read_failed' }
+  const write = await rowSyncWrite(db, proposalId, 'compliance_tasks', targetId, orgId, revision, {
+    status: 'completed',
+    completed_at: new Date().toISOString(),
+    agent_proposal_id: proposalId,
+    _execution_token: executionProof,
+  })
+  if (!write.ok) return { ok: false, code: write.code }
   return done(str(found.id), [item(str(found.title))])
 }
 
 async function executeCommunicationLog(
   db: SupabaseClient,
   orgId: string,
-  userId: string,
   proposalId: string,
+  executionProof: string,
   p: Row,
 ): Promise<Execution> {
   const title = clip(p.title, 200)
@@ -133,29 +203,26 @@ async function executeCommunicationLog(
   const scheduled = clip(p.scheduledFor, 10)
   if (scheduled && !dayOk(scheduled)) return { ok: false, code: 'bad_param' }
   const status = clip(p.status, 20) || 'draft'
-  const { data, error } = await db
-    .from('hr_communications')
-    .insert({
-      organization_id: orgId,
-      title,
-      audience: clip(p.audience, 200) || null,
-      channel: clip(p.channel, 20) || 'other',
-      status,
-      scheduled_for: scheduled || null,
-      sent_on: status === 'sent' ? new Date().toISOString().slice(0, 10) : null,
-      note: clip(p.note, 4000) || null,
-      created_by: userId,
-      agent_proposal_id: proposalId,
-    })
-    .select('id')
-    .single()
-  if (error) return { ok: false, code: 'write_failed' }
-  return done(str(data?.id), [item(title, status)])
+  const write = await rowSyncWrite(db, proposalId, 'hr_communications', proposalId, orgId, null, {
+    title,
+    audience: clip(p.audience, 200) || null,
+    channel: clip(p.channel, 20) || 'other',
+    status,
+    scheduled_for: scheduled || null,
+    sent_on: status === 'sent' ? new Date().toISOString().slice(0, 10) : null,
+    note: clip(p.note, 4000) || null,
+    agent_proposal_id: proposalId,
+    _execution_token: executionProof,
+  })
+  if (!write.ok) return { ok: false, code: write.code }
+  return done(proposalId, [item(title, status)])
 }
 
 async function executeCommunicationSent(
   db: SupabaseClient,
   orgId: string,
+  proposalId: string,
+  executionProof: string,
   p: Row,
   today: string,
 ): Promise<Execution> {
@@ -164,7 +231,7 @@ async function executeCommunicationSent(
   if (!UUID_RE.test(targetId)) return { ok: false, code: 'bad_param' }
   const { data, error } = await db
     .from('hr_communications')
-    .select('id,title,status')
+    .select('id,title,status,sync_revision')
     .eq('organization_id', orgId)
     .eq('id', targetId)
     .maybeSingle()
@@ -172,12 +239,15 @@ async function executeCommunicationSent(
   if (!data) return { ok: false, code: 'not_found' }
   const found = data as Row
   if (found.status === 'sent') return already(str(found.id), str(found.title))
-  const { error: writeError } = await db
-    .from('hr_communications')
-    .update({ status: 'sent', sent_on: today, updated_at: new Date().toISOString() })
-    .eq('id', targetId)
-    .eq('organization_id', orgId)
-  if (writeError) return { ok: false, code: 'write_failed' }
+  const revision = Number(found.sync_revision)
+  if (!Number.isFinite(revision)) return { ok: false, code: 'read_failed' }
+  const write = await rowSyncWrite(db, proposalId, 'hr_communications', targetId, orgId, revision, {
+    status: 'sent',
+    sent_on: today,
+    agent_proposal_id: proposalId,
+    _execution_token: executionProof,
+  })
+  if (!write.ok) return { ok: false, code: write.code }
   return done(str(found.id), [item(str(found.title))])
 }
 
@@ -188,11 +258,37 @@ async function documentById(
 ): Promise<{ doc: Row | null; error: boolean }> {
   const { data, error } = await db
     .from('hr_generated_documents')
-    .select('id,ref,title_en,title_fr,status,signature_status,current_version')
+    .select('id,ref,title_en,title_fr,status,signature_status,current_version,sync_revision')
     .eq('organization_id', orgId)
     .eq('id', targetId)
     .maybeSingle()
   return { doc: (data as Row | null) ?? null, error: Boolean(error) }
+}
+
+async function ensureDocumentAudit(
+  db: SupabaseClient,
+  orgId: string,
+  documentId: string,
+  proposalId: string,
+): Promise<boolean> {
+  const { data, error } = await db
+    .from('hr_document_audit_events')
+    .select('id')
+    .eq('organization_id', orgId)
+    .eq('document_id', documentId)
+    .eq('event_type', 'review_approved')
+    .eq('agent_proposal_id', proposalId)
+    .limit(1)
+  if (error) return false
+  if (rows(data).length > 0) return true
+  const { error: insertError } = await db.from('hr_document_audit_events').insert({
+    organization_id: orgId,
+    document_id: documentId,
+    event_type: 'review_approved',
+    actor_label: 'Advisor action',
+    agent_proposal_id: proposalId,
+  })
+  return !insertError
 }
 
 async function executeDocumentApprove(
@@ -208,24 +304,58 @@ async function executeDocumentApprove(
   if (error) return { ok: false, code: 'read_failed' }
   if (!doc) return { ok: false, code: 'not_found' }
   const label = `${str(doc.ref)} — ${str(lang === 'fr' ? doc.title_fr : doc.title_en)}`
-  if (doc.status === 'approved') return already(str(doc.id), label)
+  if (doc.status === 'approved') {
+    if (!(await ensureDocumentAudit(db, orgId, str(doc.id), proposalId))) {
+      return { ok: false, code: 'write_failed' }
+    }
+    return already(str(doc.id), label)
+  }
   if (doc.status !== 'draft') return { ok: false, code: 'bad_status' }
-  const now = new Date().toISOString()
-  const { error: writeError } = await db
-    .from('hr_generated_documents')
-    .update({ status: 'approved', updated_at: now })
-    .eq('id', str(doc.id))
-    .eq('organization_id', orgId)
-    .eq('status', 'draft')
-  if (writeError) return { ok: false, code: 'write_failed' }
-  await db.from('hr_document_audit_events').insert({
-    organization_id: orgId,
-    document_id: str(doc.id),
-    event_type: 'review_approved',
-    actor_label: 'Advisor action',
-    agent_proposal_id: proposalId,
-  })
+  const revision = Number(doc.sync_revision)
+  if (!Number.isFinite(revision)) return { ok: false, code: 'read_failed' }
+  const write = await rowSyncWrite(
+    db,
+    proposalId,
+    'hr_generated_documents',
+    str(doc.id),
+    orgId,
+    revision,
+    { status: 'approved' },
+  )
+  if (!write.ok) return { ok: false, code: write.code }
+  if (!(await ensureDocumentAudit(db, orgId, str(doc.id), proposalId))) {
+    return { ok: false, code: 'write_failed' }
+  }
   return done(str(doc.id), [item(label)])
+}
+
+async function proposalEnvelopeExists(
+  db: SupabaseClient,
+  orgId: string,
+  documentId: string,
+  proposalId: string,
+  signerName: string,
+  email: string,
+): Promise<boolean> {
+  const { data: auditRows, error: auditError } = await db
+    .from('hr_document_audit_events')
+    .select('id')
+    .eq('organization_id', orgId)
+    .eq('document_id', documentId)
+    .eq('event_type', 'sent_for_signature')
+    .eq('agent_proposal_id', proposalId)
+    .limit(1)
+  if (auditError || rows(auditRows).length === 0) return false
+  const { data: recipientRows, error: recipientError } = await db
+    .from('hr_document_recipients')
+    .select('id')
+    .eq('organization_id', orgId)
+    .eq('document_id', documentId)
+    .eq('name', signerName)
+    .eq('email', email)
+    .eq('recipient_type', 'external')
+    .limit(1)
+  return !recipientError && rows(recipientRows).length > 0
 }
 
 async function executeDocumentSend(
@@ -241,12 +371,25 @@ async function executeDocumentSend(
   if (!emailOk(email)) return { ok: false, code: 'bad_email' }
   const targetId = clip(p.targetId, 36)
   if (!UUID_RE.test(targetId)) return { ok: false, code: 'bad_param' }
+  const signerName = clip(p.name, 160) || email.split('@')[0]
+  const sendInvite = async () => {
+    const invited = await invite({ organization_id: orgId, document_id: targetId, language: lang })
+    if (!invited) return { ok: false, code: 'invite_failed' } as Execution
+    return done(targetId, [item('', `${signerName} <${email}>`)])
+  }
+
   const { doc, error } = await documentById(db, orgId, targetId)
   if (error) return { ok: false, code: 'read_failed' }
   if (!doc) return { ok: false, code: 'not_found' }
-  if (doc.signature_status !== 'not_sent') return { ok: false, code: 'already_sent' }
+  if (doc.signature_status !== 'not_sent') {
+    if (!(await proposalEnvelopeExists(db, orgId, targetId, proposalId, signerName, email))) {
+      return { ok: false, code: 'already_sent' }
+    }
+    const recovered = await sendInvite()
+    if (!recovered.ok) return recovered
+    return done(str(doc.id), [item(str(doc.ref), `${signerName} <${email}>`)])
+  }
   if (doc.status !== 'approved') return { ok: false, code: 'bad_status' }
-  const signerName = clip(p.name, 160) || email.split('@')[0]
   const { error: sendError } = await db.rpc('send_hr_document_for_signature', {
     p_document_id: str(doc.id),
     p_signers: [{ name: signerName, email, recipient_type: 'external' }],
@@ -256,7 +399,14 @@ async function executeDocumentSend(
   if (sendError) {
     const message = typeof sendError.message === 'string' ? sendError.message : ''
     if (message === 'not_found') return { ok: false, code: 'not_found' }
-    if (message === 'bad_status') return { ok: false, code: 'already_sent' }
+    if (message === 'bad_status') {
+      if (!(await proposalEnvelopeExists(db, orgId, targetId, proposalId, signerName, email))) {
+        return { ok: false, code: 'already_sent' }
+      }
+      const recovered = await sendInvite()
+      if (!recovered.ok) return recovered
+      return done(str(doc.id), [item(str(doc.ref), `${signerName} <${email}>`)])
+    }
     if (
       message === 'bad_email' ||
       message === 'blank_name' ||
@@ -276,9 +426,9 @@ async function executeDocumentSend(
 async function execute(
   db: SupabaseClient,
   orgId: string,
-  userId: string,
   userEmail: string,
   proposalId: string,
+  executionProof: string,
   toolId: string,
   payload: Row,
   lang: string,
@@ -287,13 +437,13 @@ async function execute(
 ): Promise<Execution> {
   switch (toolId) {
     case 'tasks.create':
-      return await executeTaskCreate(db, orgId, userId, proposalId, payload)
+      return await executeTaskCreate(db, orgId, proposalId, executionProof, payload)
     case 'tasks.complete':
-      return await executeTaskComplete(db, orgId, payload)
+      return await executeTaskComplete(db, orgId, proposalId, executionProof, payload)
     case 'communications.log':
-      return await executeCommunicationLog(db, orgId, userId, proposalId, payload)
+      return await executeCommunicationLog(db, orgId, proposalId, executionProof, payload)
     case 'communications.mark_sent':
-      return await executeCommunicationSent(db, orgId, payload, today)
+      return await executeCommunicationSent(db, orgId, proposalId, executionProof, payload, today)
     case 'documents.approve':
       return await executeDocumentApprove(db, orgId, proposalId, payload, lang)
     case 'documents.send_for_signature':
@@ -303,6 +453,11 @@ async function execute(
   }
 }
 
+/* Hard outer transport bound for this endpoint's JSON envelope. Legitimate
+   fields are bounded by the endpoint's own validation; this is an
+   edge-memory ceiling, not input policy. */
+export const ADVISOR_AGENT_ACTION_REQUEST_LIMIT = 64 * 1024
+
 const handler = async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) })
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405)
@@ -310,12 +465,10 @@ const handler = async (req: Request) => {
   const anonKey = Deno.env.get('SUPABASE_ANON_KEY')
   const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
   if (!supabaseUrl || !anonKey || !serviceRoleKey) return json({ error: 'server_config' }, 500)
-  let body: Row
-  try {
-    body = await req.json()
-  } catch {
-    return json({ error: 'bad_json' }, 400)
-  }
+  const read = await readJsonObjectResultAtMost(req, ADVISOR_AGENT_ACTION_REQUEST_LIMIT)
+  if (read.kind === 'too_large') return json({ error: 'request_too_large' }, 413)
+  if (read.kind === 'bad_json') return json({ error: 'bad_json' }, 400)
+  const body = read.value as Row
   const orgId = str(body.organization_id)
   const proposalId = str(body.proposal_id)
   const lang = str(body.lang) === 'fr' ? 'fr' : 'en'
@@ -365,35 +518,80 @@ const handler = async (req: Request) => {
     actionKind,
     payload,
   })
+  if (p.requested_by_user_id !== user.id) return json({ error: 'not_yours' }, 403)
+  if (p.payload_digest !== digest) return json({ error: 'payload_mismatch' }, 409)
+  if (p.status === 'consumed' || p.status === 'failed') {
+    const detail = p.result_detail && typeof p.result_detail === 'object' && !Array.isArray(p.result_detail)
+      ? p.result_detail as Row
+      : {}
+    const detailItems = Array.isArray(detail.items) ? detail.items as { title: string; detail?: string }[] : []
+    if (p.status === 'consumed') {
+      return json({
+        status: str(detail.status) || 'done',
+        entity_id: str(p.result_entity_id) || null,
+        count: 0,
+        items: detailItems,
+      })
+    }
+    const code = str(p.error_code) || 'write_failed'
+    const failedStatus = code === 'not_found' ? 404 : code === 'write_failed' ? 500 : 409
+    return json({ error: code }, failedStatus)
+  }
   const accessError = proposalAccessError(p, user.id, digest, Date.now())
   if (accessError) return json({ error: accessError }, accessError === 'not_yours' ? 403 : 409)
   if (!validAgentActionPayload(toolId, payload)) return json({ error: 'bad_param' }, 409)
+
+  const nowDate = new Date()
+  const now = nowDate.toISOString()
   const authority = await advisorAuthority(userClient, orgId, user.id, module)
-  if (!authority || !authority.moduleAllowed || !roleWrites(toolId, authority.role)) {
-    return json(
-      { error: authority ? 'not_allowed' : 'authority_unavailable' },
-      authority ? 403 : 503,
-    )
+  const authorityError = approvedExecutionAuthorityError(authority, toolId, actionKind)
+  if (authorityError) {
+    return json({ error: authorityError }, authorityError === 'authority_unavailable' ? 503 : 403)
   }
-  if (!ceilingAllows(authority.ceiling, actionKind, 'approved_execution')) {
-    return json({ error: 'org_ceiling' }, 403)
+  if (p.status === 'pending') {
+    const { data: claimed, error: claimError } = await admin
+      .from('advisor_agent_proposals')
+      .update({
+        status: 'executing',
+        consumed_at: now,
+        consumed_by_user_id: user.id,
+        execution_started_at: now,
+        execution_lease_at: now,
+      })
+      .eq('id', proposalId)
+      .eq('status', 'pending')
+      .select('id')
+    if (claimError) return json({ error: 'write_failed' }, 500)
+    if (rows(claimed).length === 0) return json({ error: 'execution_in_progress' }, 409)
+  } else {
+    const leaseText = typeof p.execution_lease_at === 'string' ? p.execution_lease_at : null
+    if (executionLeaseInProgress(leaseText, nowDate.getTime())) {
+      return json({ error: 'execution_in_progress' }, 409)
+    }
+    let leasedQuery = admin
+      .from('advisor_agent_proposals')
+      .update({ execution_lease_at: now })
+      .eq('id', proposalId)
+      .eq('organization_id', orgId)
+      .eq('status', 'executing')
+    leasedQuery = leaseText == null
+      ? leasedQuery.is('execution_lease_at', null)
+      : leasedQuery.eq('execution_lease_at', leaseText)
+    const { data: leased, error: leaseError } = await leasedQuery.select('id')
+    if (leaseError) return json({ error: 'write_failed' }, 500)
+    if (rows(leased).length === 0) return json({ error: 'execution_in_progress' }, 409)
   }
-  const now = new Date().toISOString()
-  const { data: claimed, error: claimError } = await admin
-    .from('advisor_agent_proposals')
-    .update({ status: 'consumed', consumed_at: now, consumed_by_user_id: user.id })
-    .eq('id', proposalId)
-    .eq('status', 'pending')
-    .select('id')
-  if (claimError) return json({ error: 'write_failed' }, 500)
-  if (rows(claimed).length === 0) return json({ error: 'not_pending' }, 409)
+
+  const proof = await executionToken(admin, orgId, user.id, proposalId)
+  if (!proof) return json({ error: 'write_failed' }, 500)
 
   const invite = async (inviteBody: Row) => {
     try {
-      const res = await fetch(
+      const res = await providerFetch(
         `${supabaseUrl.replace(/\/+$/, '')}/functions/v1/send-signing-invite`,
         {
           method: 'POST',
+          redirect: 'error',
           headers: { 'content-type': 'application/json', authorization: authHeader },
           body: JSON.stringify({
             ...inviteBody,
@@ -410,9 +608,9 @@ const handler = async (req: Request) => {
   const result = await execute(
     userClient,
     orgId,
-    user.id,
     user.email ?? '',
     proposalId,
+    proof,
     toolId,
     payload,
     lang,
@@ -420,20 +618,35 @@ const handler = async (req: Request) => {
     invite,
   )
   if (!result.ok) {
-    await admin
+    const transient = transientExecutionFailure(result.code)
+    const status = executionFailureHttpStatus(result.code, transient)
+    if (transient) return json({ error: result.code }, status)
+    const { data: failureRows, error: failureError } = await admin
       .from('advisor_agent_proposals')
-      .update({ status: 'failed', error_code: result.code })
+      .update({
+        status: 'failed',
+        error_code: result.code,
+        result_detail: { status: 'failed', items: [] },
+        execution_lease_at: null,
+      })
       .eq('id', proposalId)
-    const status = result.code === 'not_found' ? 404 : result.code === 'write_failed' ? 500 : 409
+      .eq('status', 'executing')
+      .select('id')
+    if (failureError || rows(failureRows).length === 0) return json({ error: 'write_failed' }, 502)
     return json({ error: result.code }, status)
   }
-  await admin
+  const { data: receiptRows, error: receiptError } = await admin
     .from('advisor_agent_proposals')
     .update({
+      status: 'consumed',
       result_entity_id: result.entityId ?? null,
       result_detail: { status: result.status, items: result.items ?? [] },
+      execution_lease_at: null,
     })
     .eq('id', proposalId)
+    .eq('status', 'executing')
+    .select('id')
+  if (receiptError || rows(receiptRows).length === 0) return json({ error: 'write_failed' }, 502)
   return json({
     status: result.status,
     entity_id: result.entityId ?? null,

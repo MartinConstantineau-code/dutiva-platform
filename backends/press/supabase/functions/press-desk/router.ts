@@ -17,7 +17,9 @@
 import { authenticate, requireMember } from '../_shared/auth.ts'
 import type { Deps } from '../_shared/deps.ts'
 import { fail, isUuid, json } from '../_shared/http.ts'
+import { readJsonObjectAtMost } from '../_shared/httpBody.ts'
 import { secretEquals } from '../_shared/secretEqual.ts'
+import { processPressErasureCleanups } from '../_shared/erasureCleanup.ts'
 import {
   checkPrompts,
   MAX_PROMPTS_MANUAL,
@@ -30,6 +32,11 @@ import {
 
 export const LOCK_JOB = 'press-desk-sweep'
 export const LOCK_TTL_SECONDS = 300
+
+/** Hard outer transport bound for one desk-sweep envelope. Legitimate bodies
+    are an action, organization/feed/prompt ids and small routing fields;
+    this is an edge-memory ceiling, not an input policy. */
+export const PRESS_DESK_REQUEST_LIMIT = 64 * 1024
 
 interface OrgLease {
   instance: string
@@ -110,14 +117,10 @@ async function purgeDueOrgs(deps: Deps): Promise<PurgeOutcome> {
 export async function handle(req: Request, deps: Deps): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response('ok')
   if (req.method !== 'POST') return fail('method_not_allowed', 405)
-  let body: R
-  try {
-    const parsed = await req.json()
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return fail('bad_json', 400)
-    body = parsed as R
-  } catch {
-    return fail('bad_json', 400)
-  }
+  const read = await readJsonObjectAtMost(req, PRESS_DESK_REQUEST_LIMIT)
+  if (read.kind === 'too_large') return fail('request_too_large', 413)
+  if (read.kind === 'bad_json') return fail('bad_json', 400)
+  const body = read.value
   if (body.action === 'run-all') return await runAll(req, deps, body)
   if (body.action !== 'sync-feeds' && body.action !== 'check-prompts') {
     return fail('unknown_action', 400)
@@ -220,6 +223,13 @@ async function runAll(req: Request, deps: Deps, body: R): Promise<Response> {
   if (lockError) return fail('lock_unavailable', 503)
   if (got !== true) return json({ skipped: 'locked' })
   try {
+    // Erasure receipts are time-sensitive privacy work. Finish any exact-key
+    // attachment cleanup the member-facing delete request could not.
+    const erasure = await processPressErasureCleanups(deps.admin).catch(() => ({
+      pending: 0,
+      finished: 0,
+      failed: 1,
+    }))
     const purge = await purgeDueOrgs(deps)
     const { data: access } = await deps.admin.from('press_access').select(
       'org_id, user_id, role, granted_at',
@@ -309,6 +319,7 @@ async function runAll(req: Request, deps: Deps, body: R): Promise<Response> {
       kind,
       orgs: runs.length,
       runs,
+      erasure,
       purged: purge.purged,
       purge_files: purge.files,
       purge_warnings: purge.warnings,

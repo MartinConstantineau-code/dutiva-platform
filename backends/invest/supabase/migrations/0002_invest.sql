@@ -3,7 +3,6 @@
 -- market tables are the only exception (grant-holders read, service role
 -- writes — manual snapshot rows excepted, they stay owner-scoped).
 
-begin;
 
 -- ---------- access gate --------------------------------------------------
 create table if not exists public.invest_access (
@@ -468,5 +467,3 @@ begin
       t || '_self', t);
   end loop;
 end $$;
-
-commit;

@@ -120,5 +120,26 @@ begin
   if public.settle_candidate_submission(
     '00000000-0000-4000-8000-00000000f531','00000000-0000-4000-8000-00000000f521',
     'failed','greenhouse_api',null,null) then raise exception 'settled application overwritten'; end if;
+
+  -- An ambiguous external answer is itself a durable terminal outcome. The
+  -- reservation remains, so the package can never be sent a second time, but
+  -- the candidate is not left with an untouched `queued` row forever.
+  if not public.settle_candidate_submission(
+    '00000000-0000-4000-8000-00000000f532','00000000-0000-4000-8000-00000000f522',
+    'unconfirmed','greenhouse_api',null,'submission_outcome_unconfirmed')
+    then raise exception 'unconfirmed outcome not durable'; end if;
+  if (select status from public.candidate_external_applications
+     where id='00000000-0000-4000-8000-00000000f532') <> 'unconfirmed'
+    then raise exception 'unconfirmed application not stored'; end if;
+  if (select status from public.candidate_discovered_jobs
+     where id='00000000-0000-4000-8000-00000000f522') <> 'unconfirmed'
+    then raise exception 'unconfirmed job not stored'; end if;
+  if (select count(*) from public.candidate_submission_reservations
+     where application_id='00000000-0000-4000-8000-00000000f532') <> 1
+    then raise exception 'unconfirmed reservation lost'; end if;
+  if pg_temp.claim(2,false) <> 'already_claimed' then raise exception 'unconfirmed package could be sent again'; end if;
+  if public.settle_candidate_submission(
+    '00000000-0000-4000-8000-00000000f532','00000000-0000-4000-8000-00000000f522',
+    'submitted','greenhouse_api',null,null) then raise exception 'unconfirmed package overwritten as sent'; end if;
 end $$;
 rollback;

@@ -8,7 +8,6 @@
 -- function salts it per day. The daily sweep clears it within a day and
 -- deletes a request after 12 months.
 
-begin;
 
 create table if not exists public.invest_invite_requests (
   id uuid primary key default gen_random_uuid(),
@@ -44,5 +43,3 @@ create policy invest_invite_requests_admin on public.invest_invite_requests
     select 1 from public.invest_access a
     where a.user_id = auth.uid() and a.role = 'admin'
   ));
-
-commit;

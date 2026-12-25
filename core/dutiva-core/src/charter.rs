@@ -27,6 +27,7 @@ use serde_json::{Value, json};
 use time::format_description::well_known::Rfc3339;
 use time::macros::format_description;
 use time::{Date, OffsetDateTime};
+use uuid::Uuid;
 
 use crate::error::{CoreError, Result};
 use crate::ledger::InvestCoreRef;
@@ -42,6 +43,17 @@ pub const REVIEW_RESULTS: &[&str] = &["held", "failed", "unclear"];
 pub const CHANGE_REASON_MIN_WORDS: u32 = 20;
 
 const READ_AT: &str = "charter.read_at";
+
+/// The stable operation id for one exact lifecycle mutation. Retrying the
+/// same uncertain call carries the same id; changing any client-owned fact
+/// mints a different one.
+fn lifecycle_operation_id(action: &str, client: &Value) -> String {
+    Uuid::new_v5(
+        &Uuid::NAMESPACE_URL,
+        format!("dutiva:invest-charter:{action}:{client}").as_bytes(),
+    )
+    .to_string()
+}
 
 // ── what the server sends ─────────────────────────────────────────────
 
@@ -76,6 +88,10 @@ pub struct ServerCharter {
     pub eval_detail: Option<Value>,
     /// When the server last read it.
     pub last_evaluated_at: Option<String>,
+    /// Server-owned admission revision. Older cached rows and hand-written
+    /// fixtures may predate it; a draft without one cannot be compare-written.
+    #[serde(default)]
+    pub sync_revision: Option<i64>,
 }
 
 /// One entry in the decision log (`invest_decisions`).
@@ -546,8 +562,8 @@ impl Store {
             tx.execute(
                 "INSERT INTO charters (id, version, status, body, change_reason, signed_at,
                    signed_name, stress_edit, effective_at, confirmed_at, eval_state,
-                   eval_detail, last_evaluated_at)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
+                   eval_detail, last_evaluated_at, sync_revision)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
                 params![
                     r.id,
                     r.version,
@@ -561,7 +577,8 @@ impl Store {
                     r.confirmed_at,
                     r.eval_state,
                     r.eval_detail.as_ref().map(Value::to_string),
-                    r.last_evaluated_at
+                    r.last_evaluated_at,
+                    r.sync_revision
                 ],
             )?;
         }
@@ -612,7 +629,7 @@ impl Store {
             .prepare(
                 "SELECT id, version, status, body, change_reason, signed_at, signed_name,
                    stress_edit, effective_at, confirmed_at, eval_state, eval_detail,
-                   last_evaluated_at FROM charters ORDER BY version DESC, id",
+                   last_evaluated_at, sync_revision FROM charters ORDER BY version DESC, id",
             )?
             .query_map([], |r| {
                 Ok(ServerCharter {
@@ -631,6 +648,7 @@ impl Store {
                         .get::<_, Option<String>>(11)?
                         .and_then(|s| serde_json::from_str(&s).ok()),
                     last_evaluated_at: r.get(12)?,
+                    sync_revision: r.get(13)?,
                 })
             })?
             .collect::<std::result::Result<Vec<_>, _>>()?;
@@ -686,10 +704,12 @@ impl InvestCoreRef<'_> {
         // The draft's unsent edits go first; offline they stay on the
         // device, kept over the server's copy.
         let _ = self.save_charter_draft();
-        let unsent = self.unsent_draft()?;
+        // Persist the unsent working copy before the server rows replace
+        // this table. The rows remain server truth; the sidecar is the
+        // member's conflicted work.
+        let _ = self.unsent_draft()?;
         let c = self.remote.fetch_charters(&session.access_token)?;
-        self.db().replace_charters(&c)?;
-        self.keep_unsent_draft(unsent)
+        self.db().replace_charters(&c)
     }
 
     /// The Charter as of `now` (RFC 3339; the device's clock when empty).
@@ -759,13 +779,36 @@ impl InvestCoreRef<'_> {
         {
             return Err(CoreError::Rejected("reason_required".into()));
         }
-        // What was typed last is what gets signed.
+        // What was typed last is what gets signed. Its admitted body and
+        // server revision are part of the signing operation's identity, so a
+        // retry after a lost response is exact while a later edit is a new
+        // mutation.
         self.save_charter_draft()?;
-        self.charter_bot(&json!({
-            "action": "sign-charter",
+        let signed = self.db().stored_charters()?;
+        let draft = signed
+            .charters
+            .iter()
+            .find(|c| c.id == draft_id && c.status == "draft")
+            .ok_or_else(|| CoreError::Rejected("draft_not_found".into()))?;
+        let base_revision = draft
+            .sync_revision
+            .ok_or_else(|| CoreError::Rejected("sync_conflict".into()))?;
+        let client = json!({
             "draftId": draft_id,
             "name": name,
             "reason": reason,
+            "review": Value::Null,
+            "baseRevision": base_revision,
+            "body": draft.body.clone(),
+        });
+        self.charter_bot(&json!({
+            "action": "sign-charter",
+            "operationId": lifecycle_operation_id("sign", &client),
+            "draftId": draft_id,
+            "name": name,
+            "reason": reason,
+            "baseRevision": base_revision,
+            "body": draft.body.clone(),
         }))
     }
 
@@ -826,12 +869,33 @@ impl InvestCoreRef<'_> {
             return Err(CoreError::Rejected("reason_required".into()));
         }
         self.save_charter_draft()?;
+        let signed = self.db().stored_charters()?;
+        let draft = signed
+            .charters
+            .iter()
+            .find(|c| c.id == draft_id && c.status == "draft")
+            .ok_or_else(|| CoreError::Rejected("draft_not_found".into()))?;
+        let base_revision = draft
+            .sync_revision
+            .ok_or_else(|| CoreError::Rejected("sync_conflict".into()))?;
+        let review_json = json!(review.clone());
+        let client = json!({
+            "draftId": draft_id,
+            "name": name,
+            "reason": reason,
+            "review": review_json,
+            "baseRevision": base_revision,
+            "body": draft.body.clone(),
+        });
         self.charter_bot(&json!({
             "action": "sign-charter",
+            "operationId": lifecycle_operation_id("sign", &client),
             "draftId": draft_id,
             "name": name,
             "reason": reason,
             "review": review,
+            "baseRevision": base_revision,
+            "body": draft.body.clone(),
         }))
     }
 
@@ -853,7 +917,12 @@ impl InvestCoreRef<'_> {
         if !over {
             return Err(CoreError::Rejected("still_waiting".into()));
         }
-        self.charter_bot(&json!({ "action": "confirm-charter", "id": id }))
+        let client = json!({ "id": id });
+        self.charter_bot(&json!({
+            "action": "confirm-charter",
+            "operationId": lifecycle_operation_id("confirm", &client),
+            "id": id,
+        }))
     }
 
     /// Drops a risk edit still waiting: the version in force stays
@@ -867,7 +936,12 @@ impl InvestCoreRef<'_> {
         if waiting(&stored.charters).is_none_or(|w| w.id != id) {
             return Err(CoreError::Rejected("nothing_waiting".into()));
         }
-        self.charter_bot(&json!({ "action": "withdraw-charter", "id": id }))
+        let client = json!({ "id": id });
+        self.charter_bot(&json!({
+            "action": "withdraw-charter",
+            "operationId": lifecycle_operation_id("withdraw", &client),
+            "id": id,
+        }))
     }
 
     /// How a logged decision went: `as_expected`, `partly` or
@@ -897,8 +971,14 @@ impl InvestCoreRef<'_> {
             return Err(CoreError::Rejected("decision_not_due".into()));
         }
         let note = note.map(str::trim).filter(|n| !n.is_empty());
+        let client = json!({
+            "id": id,
+            "outcome": outcome,
+            "note": note,
+        });
         self.charter_bot(&json!({
             "action": "answer-decision",
+            "operationId": lifecycle_operation_id("answer", &client),
             "id": id,
             "outcome": outcome,
             "note": note,
@@ -942,6 +1022,7 @@ mod tests {
                 ],
             })),
             last_evaluated_at: Some("2026-11-20T06:00:00Z".into()),
+            sync_revision: Some(1),
         }
     }
 

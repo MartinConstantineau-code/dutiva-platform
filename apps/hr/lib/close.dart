@@ -260,12 +260,19 @@ class _DeleteAccountLinkState extends State<DeleteAccountLink> {
     if (yes != true || !mounted) return;
     setState(() => _error = null);
     final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     try {
       await widget.workspace.deleteAccount();
       Feel.commit();
       navigator.popUntil((r) => r.isFirst);
     } on Failure catch (f) {
       if (!mounted) return;
+      if (f.code == 'delete_incomplete') {
+        // The workspace is already signed out, so this card is leaving the
+        // tree; the snack bar is rooted above that transition.
+        messenger.showSnackBar(SnackBar(content: Text(context.t(ErasureText.serverFinishing))));
+        return;
+      }
       setState(
         () => _error = switch (f) {
           Failure(kind: FailureKind.offline) => HrClose.offline,

@@ -16,7 +16,7 @@ export async function enrollDevice(input, consumeInvite) {
       Object.keys(input).length !== FIELDS.length || !FIELDS.every(k => Object.hasOwn(input,k))) return {status:'refused'};
   const {organization,asset,invitation,token,publicKeyHex,signatureHex} = input;
   const scope = {organization,asset,invitation};
-  const publicKey = decode(publicKeyHex,32), signature = decode(signatureHex,64);
+  const publicKey = decode(publicKeyHex,32 + 1952), signature = decode(signatureHex,64 + 3309);
   const verified = await verifyEnrollmentProof(scope,token,publicKey,signature);
   if (!verified) return {status:'refused'};
   try {

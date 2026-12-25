@@ -329,7 +329,7 @@ impl Store {
             .optional()?)
     }
 
-    fn assistant_add(
+    pub(crate) fn assistant_add(
         &self,
         thread: &str,
         role: &str,
@@ -1258,6 +1258,11 @@ mod tests {
             "https://",
             "https://u:p@host/v1",
             "https://host/v1?x=1",
+            "https://:443/v1",
+            "https://host:0/v1",
+            "https://host:65536/v1",
+            "https://2001:db8::1/v1",
+            "https://[2001:db8::1x/v1",
             "localhost:11434",
         ] {
             assert!(chat_base(bad).is_err(), "{bad}");

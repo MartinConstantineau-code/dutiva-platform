@@ -49,6 +49,7 @@ describe("api/cron/sweep", () => {
     expect(url).toBe("https://sb.example/functions/v1/invest-bot");
     expect(JSON.parse(init.body)).toEqual({ action: "run-all" });
     expect(init.headers["x-invest-sweep"]).toBe("s3");
+    expect(init.signal).toBeInstanceOf(AbortSignal);
   });
 
   it("accepts Vercel's CRON_SECRET bearer and forwards the sweep secret", async () => {
@@ -60,6 +61,7 @@ describe("api/cron/sweep", () => {
     const res = await call("Bearer c9");
     expect(res.status).toBe(202);
     expect(fetchSpy.mock.calls[0][1].headers["x-invest-sweep"]).toBe("s3");
+    expect(fetchSpy.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
   });
 
   it("is misconfigured without the edge sweep secret", async () => {

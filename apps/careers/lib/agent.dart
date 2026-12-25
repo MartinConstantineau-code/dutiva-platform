@@ -16,6 +16,7 @@ import 'core_port.dart';
 import 'ui.dart';
 import 'workspace.dart';
 
+import 'package:dutiva_design/copy_text.dart';
 import 'package:dutiva_design/motion.dart';
 
 class AgentScreen extends StatefulWidget {
@@ -261,7 +262,26 @@ class _AgentScreenState extends State<AgentScreen> {
             }),
             Field('agent-score', CareersAgent.minScore, _score, type: TextInputType.number),
             Field('agent-cap', CareersAgent.cap, _cap, type: TextInputType.number),
-            SyncLine(pending: _s!.pendingSync, error: _s!.syncError),
+            SyncLine(
+              pending: _s!.pendingSync,
+              error: _s!.syncError,
+              useServerKey: const ValueKey('agent-settings-use-server-row'),
+              keepLocalKey: const ValueKey('agent-settings-keep-local-row'),
+              onUseServer: () async {
+                await attempt(
+                  context,
+                  widget.workspace,
+                  () => widget.workspace.core.useServerRow('agent_settings', ''),
+                );
+              },
+              onKeepLocal: () async {
+                await attempt(
+                  context,
+                  widget.workspace,
+                  () => widget.workspace.core.keepLocalRow('agent_settings', ''),
+                );
+              },
+            ),
             if (_error != null) FormError(context.t(_error!)),
             const SizedBox(height: 8),
             Wrap(
@@ -304,29 +324,51 @@ class _AgentScreenState extends State<AgentScreen> {
                 ),
                 children: [
                   if (a.status == 'queued') Quiet(context.t(CareersAgent.queuedBody)),
-                  if (a.error case final error?) Quiet('${context.t(CareersAgent.error)}: $error'),
+                  if (a.status == 'unconfirmed') Quiet(context.t(CareersAgent.unconfirmedBody)),
+                  if (a.error case final error?)
+                    if (error != 'submission_outcome_unconfirmed')
+                      Quiet('${context.t(CareersAgent.error)}: $error'),
                   if (a.channel case final channel?)
                     Quiet('${context.t(CareersAgent.channel)}: $channel'),
                   if (a.submittedAt case final at?)
                     Quiet(
                       '${context.t(CareersAgent.sentAt)}: ${formatDay(at.length >= 10 ? at.substring(0, 10) : at, french: context.isFrench)}',
                     ),
-                  SyncLine(pending: a.pendingSync, error: a.syncError),
+                  SyncLine(
+                    pending: a.pendingSync,
+                    error: a.syncError,
+                    useServerKey: ValueKey('package-${a.id}-use-server-row'),
+                    keepLocalKey: ValueKey('package-${a.id}-keep-local-row'),
+                    onUseServer: () async {
+                      await attempt(
+                        context,
+                        widget.workspace,
+                        () => widget.workspace.core.useServerRow('agent_application', a.id),
+                      );
+                    },
+                    onKeepLocal: () async {
+                      await attempt(
+                        context,
+                        widget.workspace,
+                        () => widget.workspace.core.keepLocalRow('agent_application', a.id),
+                      );
+                    },
+                  ),
                   if (a.tailoredResume.isNotEmpty)
                     CareersCard(
                       title: context.t(CareersAgent.tailored),
-                      children: [SelectableText(a.tailoredResume)],
+                      children: [CopyableText(a.tailoredResume)],
                     ),
                   if (a.coverLetter.isNotEmpty)
                     CareersCard(
                       title: context.t(CareersAgent.letter),
-                      children: [SelectableText(a.coverLetter)],
+                      children: [CopyableText(a.coverLetter)],
                     ),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      if (a.awaiting) ...[
+                      if (a.awaiting)
                         FilledButton(
                           key: ValueKey('approve-${a.id}'),
                           onPressed: () => _act(() async {
@@ -334,12 +376,16 @@ class _AgentScreenState extends State<AgentScreen> {
                           }),
                           child: Text(context.t(CareersAgent.approve)),
                         ),
+                      if (a.awaiting || a.status == 'unconfirmed')
                         TextButton(
                           key: ValueKey('skip-${a.id}'),
                           onPressed: () => _act(() => _core.agentSkip(a.id)),
-                          child: Text(context.t(CareersAgent.skip)),
+                          child: Text(
+                            context.t(
+                              a.status == 'unconfirmed' ? CareersAgent.close : CareersAgent.skip,
+                            ),
+                          ),
                         ),
-                      ],
                       if (safeHttpsUri((a.applyUrl?.isNotEmpty ?? false) ? a.applyUrl! : a.url)
                           case final uri?)
                         TextButton(

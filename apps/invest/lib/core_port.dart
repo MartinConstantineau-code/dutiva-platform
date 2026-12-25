@@ -107,7 +107,7 @@ abstract interface class CorePort {
   Future<Stress> stress(List<StressShock> shocks);
   Future<void> saveScenario(String name, List<StressShock> shocks);
   Future<void> deleteScenario(String id);
-  Future<String> realizedCsv(String now);
+  Future<String> realizedCsv(String now, String zone);
   int reasonWords(String text);
 
   // Tally (Invest; a crisis turn never leaves the device).
@@ -170,6 +170,7 @@ abstract interface class CorePort {
   Future<CharterDraft> editCharterDraft(String op, String path, String value, String now);
   Future<void> saveCharterDraft();
   Future<void> discardCharterDraft();
+  Future<void> acceptServerCharterDraft();
   Future<TallySent> tallyInterview(String? threadId, String text, String lang, String article);
 
   // Your data: a copy of everything, and erasing the account.
@@ -413,7 +414,7 @@ class RustCore implements CorePort {
   @override
   Future<void> deleteScenario(String id) => _core.deleteScenario(id: id);
   @override
-  Future<String> realizedCsv(String now) => _core.realizedCsv(now: now);
+  Future<String> realizedCsv(String now, String zone) => _core.realizedCsv(now: now, zone: zone);
   @override
   int reasonWords(String text) => _core.reasonWords(text: text);
 
@@ -516,6 +517,8 @@ class RustCore implements CorePort {
   Future<void> saveCharterDraft() => _core.saveCharterDraft();
   @override
   Future<void> discardCharterDraft() => _core.discardCharterDraft();
+  @override
+  Future<void> acceptServerCharterDraft() => _core.acceptServerCharterDraft();
   @override
   Future<TallySent> tallyInterview(String? threadId, String text, String lang, String article) =>
       _core.tallyInterview(threadId: threadId, text: text, lang: lang, article: article);

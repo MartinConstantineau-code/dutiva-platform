@@ -5,7 +5,7 @@
  */
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import type { PlanBreak } from "./charterTypes.ts";
-import { fromScaled, toScaled } from "./fx.ts";
+import { decimalText, fromScaled, toScaled } from "./fx.ts";
 import type {
   AccessGrant,
   InviteRequest,
@@ -60,8 +60,20 @@ const n = (v: unknown): number | null => (v === null || v === undefined ? null :
  */
 export const NUMERIC_COLUMNS = {
   invest_accounts: ["cash_balance"],
-  invest_positions: ["quantity", "avg_cost", "last_price"],
-  invest_market_snapshots: ["price", "prev_close", "ma50", "ma200", "week_52_high", "week_52_low"],
+  invest_positions: ["quantity", "avg_cost", "last_price", "target_weight_pct"],
+  invest_goals: ["target", "baseline"],
+  invest_market_snapshots: [
+    "price",
+    "prev_close",
+    "ma50",
+    "ma200",
+    "rsi14",
+    "return_7d",
+    "return_30d",
+    "vol_30d",
+    "week_52_high",
+    "week_52_low",
+  ],
   fx_rates: ["rate"],
   invest_benchmark_marks: ["close"],
   invest_orders: ["quantity", "limit_price", "requested_price", "executed_price"],
@@ -128,7 +140,7 @@ export function mapPosition(r: Row): InvestPosition {
     quantity: dec(r, "quantity"),
     avgCost: dec(r, "avg_cost"),
     currency: String(r.currency),
-    targetWeightPct: n(r.target_weight_pct),
+    targetWeightPct: decCol(r, "target_weight_pct"),
     lastPrice: decCol(r, "last_price"),
     lastPriceAt: s(r.last_price_at),
     createdAt: String(r.created_at),
@@ -151,14 +163,16 @@ export function mapSnapshot(r: Row): MarketSnapshot {
     prevClose: decCol(r, "prev_close"),
     ma50: decCol(r, "ma50"),
     ma200: decCol(r, "ma200"),
-    rsi14: n(r.rsi14),
-    return7d: n(r.return_7d),
-    return30d: n(r.return_30d),
-    vol30d: n(r.vol_30d),
+    rsi14: decCol(r, "rsi14"),
+    return7d: decCol(r, "return_7d"),
+    return30d: decCol(r, "return_30d"),
+    vol30d: decCol(r, "vol_30d"),
     week52High: decCol(r, "week_52_high"),
     week52Low: decCol(r, "week_52_low"),
     fundamentals: (r.fundamentals as Record<string, unknown> | null) ?? null,
-    closes30d: (r.closes_30d as number[] | null) ?? [],
+    closes30d: Array.isArray(r.closes_30d)
+      ? (r.closes_30d as unknown[]).map(decimalText).filter((c): c is string => c !== null)
+      : [],
     source: String(r.source),
     quoteName: tidyName(s(r.quote_name)),
     userId: s(r.user_id),
@@ -242,6 +256,7 @@ export function mapFill(r: Row): OrderFill {
     side: r.side === "buy" || r.side === "sell" ? r.side : null,
     quantity: dec(r, "quantity"),
     price: dec(r, "price"),
+    currency: s(r.currency),
     avgCostAtFill: decCol(r, "avg_cost_at_fill"),
     filledAt: String(r.filled_at),
     accountId: s(r.account_id),
@@ -324,8 +339,8 @@ export function mapGoal(r: Row): InvestGoal {
     title: String(r.title),
     metric: r.metric as InvestGoal["metric"],
     op: r.op as InvestGoal["op"],
-    target: Number(r.target),
-    baseline: n(r.baseline),
+    target: dec(r, "target"),
+    baseline: decCol(r, "baseline"),
     deadline: s(r.deadline),
     status: r.status as InvestGoal["status"],
     evalDetail: (r.eval_detail as InvestGoal["evalDetail"]) ?? null,

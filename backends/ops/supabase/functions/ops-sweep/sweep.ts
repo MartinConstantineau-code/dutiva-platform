@@ -68,14 +68,23 @@ type Build = () => any
 
 /** Every row a query matches, a page at a time: PostgREST caps one answer
     at its max_rows, so one big select would be cut short without a word. */
-async function scan(build: Build, what: string): Promise<Row[]> {
+export async function scan(build: Build, what: string): Promise<Row[]> {
   const out: Row[] = []
-  for (let from = 0;; from += PAGE) {
-    const { data, error } = await build().order('id').range(from, from + PAGE - 1)
+  let after: string | null = null
+  for (;;) {
+    let q = build().order('id').limit(PAGE)
+    if (after !== null) q = q.gt('id', after)
+    const { data, error } = await q
     if (error) throw new Error(`read_failed:${what}`)
     const page = (data ?? []) as Row[]
     out.push(...page)
     if (page.length < PAGE) return out
+    const last = page[page.length - 1]
+    /* Offset paging could skip rows when one already read is deleted
+       mid-scan; the keyset watermark follows the immutable id ordering
+       instead, so a row missing here means the read itself is broken. */
+    if (typeof last?.id !== 'string' || last.id === '') throw new Error(`read_failed:${what}`)
+    after = last.id
   }
 }
 
@@ -419,7 +428,7 @@ export async function passReminders(s: Scope): Promise<PassResult> {
   const since = new Date(s.now.getTime() - REMINDER_WINDOW_DAYS * 86_400_000).toISOString()
   const recent = await scan(
     () =>
-      s.admin.from('notifications').select('member_id, kind, dedupe_key').in(
+      s.admin.from('notifications').select('id, member_id, kind, dedupe_key').in(
         'kind',
         [...new Set(notices.map((n) => n.kind))],
       ).gte('created_at', since).not('dedupe_key', 'is', null),
@@ -455,7 +464,7 @@ export async function passDedupe(s: Scope): Promise<PassResult> {
   }
   const docs = (await scan(
     () =>
-      s.admin.from('documents').select('organization_id, content_hash').not(
+      s.admin.from('documents').select('id, organization_id, content_hash').not(
         'content_hash',
         'is',
         null,
@@ -471,7 +480,7 @@ export async function passDedupe(s: Scope): Promise<PassResult> {
   out.counts.duplicate_documents = [...hashes.values()].filter((n) => n > 1).length
   const contacts = (await scan(
     () =>
-      s.admin.from('crm_contacts').select('organization_id, name, company_id').is(
+      s.admin.from('crm_contacts').select('id, organization_id, name, company_id').is(
         'merged_into_id',
         null,
       ),

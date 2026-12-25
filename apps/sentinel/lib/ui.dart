@@ -193,14 +193,74 @@ class StatusChip extends StatelessWidget {
 
 /// A record not yet accepted, or refused, said under it.
 class SyncLine extends StatelessWidget {
-  const SyncLine({super.key, required this.pending, this.error});
+  const SyncLine({
+    super.key,
+    required this.pending,
+    this.error,
+    this.onUseServer,
+    this.onTryDevice,
+    this.useServerKey = const ValueKey('use-server-row'),
+    this.tryDeviceKey = const ValueKey('try-device-change'),
+  });
   final bool pending;
   final String? error;
+  final Future<void> Function()? onUseServer;
+  final Future<void> Function()? onTryDevice;
+  final Key useServerKey;
+  final Key tryDeviceKey;
 
   @override
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
     if (error != null) {
+      final conflicted =
+          (error == 'sync_conflict' || error == 'key_conflict') &&
+          onUseServer != null &&
+          onTryDevice != null;
+      if (conflicted) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(context.t(SentinelCommon.conflict), style: TextStyle(color: t.neg)),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                TextButton(
+                  key: useServerKey,
+                  onPressed: () async {
+                    if (!await confirm(
+                      context,
+                      SentinelCommon.useServerVersion,
+                      SentinelCommon.useServerVersionBody,
+                      SentinelCommon.useServerVersion,
+                    )) {
+                      return;
+                    }
+                    await onUseServer!();
+                  },
+                  child: Text(context.t(SentinelCommon.useServerVersion)),
+                ),
+                TextButton(
+                  key: tryDeviceKey,
+                  onPressed: () async {
+                    if (!await confirm(
+                      context,
+                      SentinelCommon.tryDeviceChange,
+                      SentinelCommon.tryDeviceChangeBody,
+                      SentinelCommon.tryDeviceChange,
+                    )) {
+                      return;
+                    }
+                    await onTryDevice!();
+                  },
+                  child: Text(context.t(SentinelCommon.tryDeviceChange)),
+                ),
+              ],
+            ),
+          ],
+        );
+      }
       final why = SentinelRules.codes[error];
       return Text(
         why == null ? context.t(SentinelCommon.refused) : context.t(why),
@@ -312,6 +372,9 @@ class RecordTile extends StatelessWidget {
     this.trailing,
     this.pending = false,
     this.error,
+    this.workspace,
+    this.kind,
+    this.id,
     required this.onTap,
   });
   final String title;
@@ -320,23 +383,49 @@ class RecordTile extends StatelessWidget {
   final Widget? trailing;
   final bool pending;
   final String? error;
+
+  /// The estate and row identity, when a server conflict can be resolved here.
+  final Workspace? workspace;
+  final String? kind;
+  final String? id;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    contentPadding: EdgeInsets.zero,
-    leading: leading,
-    title: Text(title),
-    subtitle: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (subtitle != null && subtitle!.isNotEmpty) Text(subtitle!),
-        SyncLine(pending: pending, error: error),
-      ],
-    ),
-    trailing: trailing ?? Icon(Icons.chevron_right, color: DutivaTokens.of(context).text3),
-    onTap: onTap,
-  );
+  Widget build(BuildContext context) {
+    final w = workspace;
+    final kind = this.kind;
+    final id = this.id;
+    final resolvable = w != null && kind != null && id != null;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: leading,
+      title: Text(title),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (subtitle != null && subtitle!.isNotEmpty) Text(subtitle!),
+          SyncLine(
+            pending: pending,
+            error: error,
+            useServerKey: ValueKey('use-server-$kind-$id'),
+            tryDeviceKey: ValueKey('try-device-$kind-$id'),
+            onUseServer: !resolvable
+                ? null
+                : () async {
+                    await attempt(context, w, () => w.core.useServerRow(kind, id));
+                  },
+            onTryDevice: !resolvable
+                ? null
+                : () async {
+                    await attempt(context, w, () => w.core.keepLocalRow(kind, id));
+                  },
+          ),
+        ],
+      ),
+      trailing: trailing ?? Icon(Icons.chevron_right, color: DutivaTokens.of(context).text3),
+      onTap: onTap,
+    );
+  }
 }
 
 /// Pushes a screen in the current tab.
@@ -353,6 +442,13 @@ String inLang(BuildContext context, String en, String fr) {
 String when(BuildContext context, String? at) {
   if (at == null || at.length < 10) return '';
   return formatDay(at.substring(0, 10), french: context.isFrench);
+}
+
+/// A timestamp as a local day and clock time for expiry-bearing authority.
+String whenExact(BuildContext context, String? at) {
+  if (at == null) return when(context, at);
+  final exact = formatWhen(at, french: context.isFrench);
+  return exact.isEmpty ? when(context, at) : exact;
 }
 
 /// A short word in a snackbar; it replaces the one showing.
@@ -377,6 +473,39 @@ Future<bool> attempt(BuildContext context, Workspace w, Future<void> Function() 
     return false;
   }
 }
+
+/// Asks before a destructive or authority-changing act; true when confirmed.
+Future<bool> confirm(
+  BuildContext context,
+  Msg title,
+  Msg body,
+  Msg yes, {
+  bool destructive = true,
+}) async =>
+    await showAdaptiveDialog<bool>(
+      context: context,
+      animationStyle: motionStyle(context),
+      builder: (c) => AlertDialog.adaptive(
+        title: Text(c.t(title)),
+        content: Text(c.t(body)),
+        actions: [
+          TextButton(
+            key: const ValueKey('confirm-cancel'),
+            onPressed: () => Navigator.of(c).pop(false),
+            child: Text(c.t(SentinelCommon.cancel)),
+          ),
+          TextButton(
+            key: const ValueKey('confirm-yes'),
+            style: destructive
+                ? TextButton.styleFrom(foregroundColor: DutivaTokens.of(c).neg)
+                : null,
+            onPressed: () => Navigator.of(c).pop(true),
+            child: Text(c.t(yes)),
+          ),
+        ],
+      ),
+    ) ==
+    true;
 
 /// Asks before deleting; true when confirmed.
 Future<bool> confirmDelete(BuildContext context) async =>

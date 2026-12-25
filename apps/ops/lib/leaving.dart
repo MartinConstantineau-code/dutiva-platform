@@ -111,6 +111,8 @@ class _DeleteAccountCardState extends State<DeleteAccountCard> {
 
   Future<void> _delete() async {
     final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final finishing = context.t(ErasureText.serverFinishing);
     final yes = await showAdaptiveDialog<bool>(
       context: context,
       animationStyle: motionStyle(context),
@@ -143,6 +145,12 @@ class _DeleteAccountCardState extends State<DeleteAccountCard> {
       Feel.commit();
       navigator.popUntil((r) => r.isFirst);
     } on Failure catch (f) {
+      if (f.code == 'delete_incomplete') {
+        // The workspace is already signed out, so this card is leaving the
+        // tree; the snack bar is rooted above that transition.
+        messenger.showSnackBar(SnackBar(content: Text(finishing)));
+        return;
+      }
       final lastOwner = f.code == 'last_owner';
       final names = lastOwner ? await widget.workspace.deleteAccountBlockers() : const <String>[];
       if (mounted) {

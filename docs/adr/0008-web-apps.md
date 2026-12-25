@@ -109,10 +109,13 @@ The dated text below preserves the original rationale and decision history; expl
    - **The key:** 32 random bytes from `crypto.getRandomValues`, stored
      only encrypted (AES-GCM) under a non-extractable WebCrypto key kept
      in IndexedDB (`web/vault_store.js`). A saved vault the key no
-     longer opens is forgotten and the vault starts fresh. When the
-     vault cannot open for another reason, the app may offer a
-     member-confirmed start-fresh recovery; it erases entries not yet
-     synced and never does so silently.
+     longer opens is preserved, including entries not yet synced. When
+     the vault cannot open, the app may offer a member-confirmed
+     start-fresh recovery; it erases entries not yet synced and never
+     does so silently. A failed periodic save keeps retrying and shows a
+     persistent bilingual warning until a write succeeds: the member is
+     told the changes remain in the open tab and to export or copy what
+     they cannot lose before closing.
    - **What that protects against:** the site's data copied off the
      disk, and other sites. It doesn't protect against malware running
      as the member, which a phone's keychain partly does. Each app says

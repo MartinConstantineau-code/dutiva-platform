@@ -11,6 +11,7 @@ import 'dart:io';
 
 import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_design/wellness.dart';
+import 'package:dutiva_files/dutiva_files.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';
 import 'package:flutter/foundation.dart';
@@ -55,16 +56,21 @@ Future<String?> shareExport(String json, String fileName, Rect? origin) async {
   }
   if (Platform.isLinux) {
     final dir = await getDownloadsDirectory() ?? await getApplicationDocumentsDirectory();
-    final file = File('${dir.path}/$fileName');
-    await file.writeAsString(json, flush: true);
-    return file.path;
+    final path = await writeOwnerOnlyString(
+      '${dir.path}/$fileName',
+      json,
+      flush: true,
+      replace: true,
+    );
+    return path;
   }
   final dir = await getTemporaryDirectory();
   await for (final old in dir.list()) {
     if (old is File && old.path.contains('dutiva-wellness-export-')) await old.delete();
   }
-  final file = File('${dir.path}/$fileName');
-  await file.writeAsString(json, flush: true);
+  final file = File(
+    await writeOwnerOnlyString('${dir.path}/$fileName', json, flush: true, replace: true),
+  );
   await SharePlus.instance.share(
     ShareParams(
       files: [XFile(file.path, mimeType: 'application/json')],

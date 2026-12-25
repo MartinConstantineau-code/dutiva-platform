@@ -38,7 +38,11 @@ use crate::api::Core;
 use crate::error::{CoreError, Result};
 #[cfg(feature = "journal")]
 use crate::remote::Session;
+#[cfg(feature = "journal")]
+use crate::store::SQLITE_NEW_UUID;
 use crate::store::Store;
+#[cfg(feature = "journal")]
+use uuid::Uuid;
 
 /// What "everything the member owns" means, table by table: the owner
 /// column(s) and the columns to take (the web's `EXPORT_PLAN`).
@@ -188,6 +192,80 @@ pub struct JourneyPrivacy {
     pub patterns: bool,
 }
 
+/// Authoritative server revisions for the four independent journey switches.
+#[cfg(feature = "journal")]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct JourneyPrivacyRevisions {
+    /// Mood-chart synchronization revision.
+    pub mood_chart: Option<i64>,
+    /// Milestones synchronization revision.
+    pub milestones: Option<i64>,
+    /// Journal synchronization revision.
+    pub journal: Option<i64>,
+    /// Patterns synchronization revision.
+    pub patterns: Option<i64>,
+}
+
+#[cfg(feature = "journal")]
+impl JourneyPrivacyRevisions {
+    fn for_part(&self, part: &str) -> Option<i64> {
+        match part {
+            "mood_chart" => self.mood_chart,
+            "milestones" => self.milestones,
+            "journal" => self.journal,
+            "patterns" => self.patterns,
+            _ => None,
+        }
+    }
+}
+
+/// The server's journey-consent state plus its per-part synchronization authority.
+#[cfg(feature = "journal")]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ServerJourneyPrivacy {
+    /// The four member-visible switch states.
+    pub privacy: JourneyPrivacy,
+    /// The independent server revision for each switch.
+    pub revisions: JourneyPrivacyRevisions,
+}
+
+#[cfg(feature = "journal")]
+impl ServerJourneyPrivacy {
+    pub(crate) fn allowed(&self, part: &str) -> bool {
+        match part {
+            "mood_chart" => self.privacy.mood_chart,
+            "milestones" => self.privacy.milestones,
+            "journal" => self.privacy.journal,
+            "patterns" => self.privacy.patterns,
+            _ => true,
+        }
+    }
+
+    pub(crate) fn revision(&self, part: &str) -> Option<i64> {
+        self.revisions.for_part(part)
+    }
+}
+
+#[cfg(feature = "journal")]
+type JourneyCopyRow = (Option<String>, i64, Option<i64>, Option<i64>);
+#[cfg(feature = "journal")]
+type JourneyCopyStateRow = (Option<String>, i64, Option<i64>, Option<i64>, i64);
+
+/// One queued journey-consent admission.
+#[cfg(feature = "journal")]
+pub(crate) struct QueuedJourneyPrivacy {
+    /// The switch (`mood_chart`, `milestones`, `journal`, or `patterns`).
+    pub part: String,
+    /// Whether Mira may read that part.
+    pub allowed: bool,
+    /// This device's revision of the switch.
+    pub revision: i64,
+    /// Durable idempotence identity for this exact revision.
+    pub operation_id: String,
+    /// The authoritative server revision this mutation compares against.
+    pub base_revision: Option<i64>,
+}
+
 impl JourneyPrivacy {
     /// Everything open, as before these switches existed.
     #[must_use]
@@ -227,32 +305,211 @@ impl Store {
         })
     }
 
-    /// Writes one switch, dirty until the server carries the same state.
+    /// Writes one switch, dirty until the server admits this exact revision.
     pub(crate) fn set_journey_gate(&self, part: &str, allowed: bool) -> Result<()> {
+        let operation_id = Uuid::new_v4().to_string();
         self.conn.execute(
-            "INSERT INTO journey_privacy (part, allowed, synced) VALUES (?1, ?2, 0)
-             ON CONFLICT (part) DO UPDATE SET allowed = excluded.allowed, synced = 0",
-            params![part, i64::from(allowed)],
+            "INSERT INTO journey_privacy (part, allowed, synced, revision, sync_op_id)
+             VALUES (?1, ?2, 0, 1, ?3)
+             ON CONFLICT (part) DO UPDATE SET allowed = excluded.allowed, synced = 0,
+               revision = revision + 1,
+               error = CASE WHEN journey_privacy.error IN ('sync_conflict', 'key_conflict')
+                            THEN journey_privacy.error ELSE NULL END,
+               sync_op_id = CASE WHEN journey_privacy.error IN ('sync_conflict', 'key_conflict')
+                                 THEN journey_privacy.sync_op_id ELSE excluded.sync_op_id END",
+            params![part, i64::from(allowed), operation_id],
         )?;
         Ok(())
     }
 
-    /// Whether any switch waits to reach the server. Rows written before
-    /// sync existed start dirty, so an upgrade does not leave a closed
-    /// part open in Mira's server-side context.
-    pub(crate) fn journey_privacy_dirty(&self) -> Result<bool> {
-        let n: i64 = self.conn.query_row(
-            "SELECT count(*) FROM journey_privacy WHERE synced = 0",
+    /// One queued switch revision and its durable operation identity.
+    pub(crate) fn queued_journey_privacy(&self) -> Result<Vec<QueuedJourneyPrivacy>> {
+        self.conn.execute(
+            &format!(
+                "UPDATE journey_privacy SET sync_op_id = {SQLITE_NEW_UUID}
+                 WHERE synced = 0 AND error IS NULL AND sync_op_id IS NULL"
+            ),
             [],
-            |r| r.get(0),
         )?;
-        Ok(n > 0)
+        self.conn
+            .prepare(
+                "SELECT part, allowed, revision, sync_op_id, server_revision FROM journey_privacy
+                 WHERE synced = 0 AND error IS NULL ORDER BY part",
+            )?
+            .query_map([], |r| {
+                Ok(QueuedJourneyPrivacy {
+                    part: r.get(0)?,
+                    allowed: r.get::<_, i64>(1)? == 1,
+                    revision: r.get(2)?,
+                    operation_id: r.get(3)?,
+                    base_revision: r.get(4)?,
+                })
+            })?
+            .collect::<std::result::Result<_, _>>()
+            .map_err(Into::into)
     }
 
-    /// The server now carries the switches as this device has them.
-    pub(crate) fn mark_journey_privacy_synced(&self) -> Result<()> {
-        self.conn
-            .execute("UPDATE journey_privacy SET synced = 1", [])?;
+    /// Whether this part has no held local mutation or refusal.
+    pub(crate) fn journey_part_clean(&self, part: &str) -> Result<bool> {
+        let state: Option<(i64, Option<String>)> = self
+            .conn
+            .query_row(
+                "SELECT synced, error FROM journey_privacy WHERE part = ?1",
+                [part],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()?;
+        Ok(state.is_none_or(|(synced, error)| synced == 1 && error.is_none()))
+    }
+
+    /// The server refusal currently held for one journey-consent part.
+    /// This is transport state, never member-facing copy.
+    pub(crate) fn journey_sync_error(&self, part: &str) -> Result<Option<String>> {
+        Ok(self
+            .conn
+            .query_row(
+                "SELECT error FROM journey_privacy WHERE part = ?1",
+                [part],
+                |r| r.get(0),
+            )
+            .optional()?
+            .flatten())
+    }
+
+    /// Marks one revision admitted, or keeps its server refusal without
+    /// presenting it as success. A later member choice stays held instead.
+    pub(crate) fn journey_part_result(
+        &self,
+        part: &str,
+        revision: i64,
+        error: Option<&str>,
+        server_revision: Option<i64>,
+    ) -> Result<()> {
+        self.conn.execute(
+            "UPDATE journey_privacy SET
+               synced = CASE WHEN ?3 IS NULL AND revision = ?2 THEN 1 ELSE synced END,
+               error = CASE WHEN revision = ?2 THEN ?3 ELSE error END,
+               server_copy_read = CASE WHEN ?3 IS NULL AND revision = ?2 THEN 0 ELSE server_copy_read END,
+               server_copy_allowed = CASE WHEN ?3 IS NULL AND revision = ?2 THEN NULL ELSE server_copy_allowed END,
+               server_copy_revision = CASE WHEN ?3 IS NULL AND revision = ?2 THEN NULL ELSE server_copy_revision END
+             WHERE part = ?1",
+            params![part, revision, error],
+        )?;
+        if let Some(server_revision) = server_revision {
+            // Even when the member changed the part again while this network
+            // call was in flight, the admitted earlier revision is in that
+            // newer mutation's causal history. Never move the base backward
+            // if a pull already knows something newer.
+            self.conn.execute(
+                "UPDATE journey_privacy SET server_revision = max(coalesce(server_revision, 0), ?2)
+                 WHERE part = ?1",
+                params![part, server_revision],
+            )?;
+        }
+        Ok(())
+    }
+
+    /// Keeps the authoritative server choice beside a conflicted local one.
+    pub(crate) fn capture_journey_server_copies(
+        &self,
+        server: &ServerJourneyPrivacy,
+    ) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        for part in JOURNEY_PARTS {
+            tx.execute(
+                "UPDATE journey_privacy SET server_copy_read = 1,
+                   server_copy_allowed = ?2, server_copy_revision = ?3
+                 WHERE part = ?1 AND error IN ('sync_conflict', 'key_conflict')",
+                params![part, i64::from(server.allowed(part)), server.revision(part)],
+            )?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Accepts the authoritative choice last read after a compare-write conflict.
+    /// Returns whether a conflicted part was reconciled.
+    pub(crate) fn journey_use_server_part(&self, part: &str) -> Result<Option<bool>> {
+        let current: Option<JourneyCopyRow> = self
+            .conn
+            .query_row(
+                "SELECT error, server_copy_read, server_copy_allowed, server_copy_revision
+                 FROM journey_privacy WHERE part = ?1",
+                [part],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+            )
+            .optional()?;
+        let Some((error, copy_read, copy_allowed, copy_revision)) = current else {
+            return Ok(None);
+        };
+        if !matches!(error.as_deref(), Some("sync_conflict" | "key_conflict"))
+            || copy_read != 1
+            || copy_allowed.is_none()
+        {
+            return Ok(None);
+        }
+        self.conn.execute(
+            "UPDATE journey_privacy SET allowed = ?2, synced = 1, revision = 0,
+               error = NULL, sync_op_id = NULL, server_revision = ?3,
+               server_copy_read = 0, server_copy_allowed = NULL, server_copy_revision = NULL
+             WHERE part = ?1",
+            params![part, copy_allowed, copy_revision],
+        )?;
+        Ok(copy_allowed.map(|allowed| allowed == 1))
+    }
+
+    /// Reapplies the conflicted local choice over the authoritative revision last read.
+    /// Returns whether a conflicted part was rebased.
+    pub(crate) fn journey_keep_local_part(&self, part: &str) -> Result<bool> {
+        let current: Option<JourneyCopyStateRow> = self
+            .conn
+            .query_row(
+                "SELECT error, server_copy_read, server_copy_allowed, server_copy_revision, revision
+                 FROM journey_privacy WHERE part = ?1",
+                [part],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
+            )
+            .optional()?;
+        let Some((error, copy_read, copy_allowed, copy_revision, revision)) = current else {
+            return Ok(false);
+        };
+        if !matches!(error.as_deref(), Some("sync_conflict" | "key_conflict"))
+            || copy_read != 1
+            || copy_allowed.is_none()
+        {
+            return Ok(false);
+        }
+        self.conn.execute(
+            "UPDATE journey_privacy SET revision = ?2, error = NULL,
+               server_revision = ?3, sync_op_id = ?4,
+               server_copy_read = 0, server_copy_allowed = NULL, server_copy_revision = NULL
+             WHERE part = ?1",
+            params![
+                part,
+                revision + 1,
+                copy_revision,
+                Uuid::new_v4().to_string()
+            ],
+        )?;
+        Ok(true)
+    }
+
+    /// Applies authoritative server state to a clean part without turning the
+    /// pull into a new outgoing mutation.
+    pub(crate) fn journey_part_applied(
+        &self,
+        part: &str,
+        allowed: bool,
+        server_revision: Option<i64>,
+    ) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO journey_privacy (part, allowed, synced, revision, server_revision)
+             VALUES (?1, ?2, 1, 0, ?3)
+             ON CONFLICT (part) DO UPDATE SET allowed = excluded.allowed,
+               synced = 1, error = NULL, server_revision = excluded.server_revision,
+               server_copy_read = 0, server_copy_allowed = NULL, server_copy_revision = NULL",
+            params![part, i64::from(allowed), server_revision],
+        )?;
         Ok(())
     }
 }
@@ -281,14 +538,83 @@ const DEVICE_TABLES: &[&str] = &[
     "assistant_messages",
 ];
 
-/// Rows per request: the server's default ceiling, so a page this full
-/// means there may be more.
+/// Rows requested in one export response. The server may still answer fewer
+/// rows through its own ceiling, so only an empty keyset page proves completion.
 const EXPORT_PAGE: usize = 1000;
+
+fn export_query_value(value: &str) -> String {
+    value
+        .bytes()
+        .map(|byte| match byte {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' => {
+                (byte as char).to_string()
+            }
+            _ => format!("%{byte:02X}"),
+        })
+        .collect()
+}
+
+fn export_logic_query_value(value: &str) -> String {
+    format!("%22{}%22", export_query_value(value))
+}
+
+fn export_order_columns(page_order: &str) -> Vec<&str> {
+    page_order.strip_prefix("&order=").map_or_default(|order| {
+        order
+            .split(',')
+            .map(|part| part.strip_suffix(".asc").unwrap_or(part))
+            .collect()
+    })
+}
+
+fn export_key(row: &Value, columns: &[&str]) -> Result<Vec<String>> {
+    columns
+        .iter()
+        .map(|column| {
+            row.get(*column)
+                .and_then(|value| match value {
+                    Value::String(text) => Some(text.clone()),
+                    Value::Number(number) => Some(number.to_string()),
+                    Value::Bool(boolean) => Some(boolean.to_string()),
+                    Value::Null | Value::Array(_) | Value::Object(_) => None,
+                })
+                .ok_or_else(|| CoreError::Server("bad_response".into()))
+        })
+        .collect()
+}
+
+fn export_cursor(columns: &[&str], key: &[String]) -> String {
+    if columns.len() == 1 {
+        return format!("&{}=gt.{}", columns[0], export_query_value(&key[0]));
+    }
+    let mut alternatives = vec![format!(
+        "{}.gt.{}",
+        columns[0],
+        export_logic_query_value(&key[0])
+    )];
+    for last in 1..columns.len() {
+        let mut parts = columns[..last]
+            .iter()
+            .zip(&key[..last])
+            .map(|(column, value)| format!("{column}.eq.{}", export_logic_query_value(value)))
+            .collect::<Vec<_>>();
+        parts.push(format!(
+            "{}.gt.{}",
+            columns[last],
+            export_logic_query_value(&key[last])
+        ));
+        alternatives.push(format!("and({})", parts.join(",")));
+    }
+    format!("&or=({})", alternatives.join(","))
+}
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl Core {
-    /// Every row of one table the member owns, page by page. Ordered
-    /// deterministically, so pages neither overlap nor skip.
+    /// Every row of one table the member owns. Ordered keyset pages keep the
+    /// scan complete when the server caps a response below the requested page
+    /// size and stable when rows already read leave the table concurrently;
+    /// only an empty page ends the export. Malformed or duplicated key evidence
+    /// fails the copy rather than silently making it partial.
     fn export_table(
         &self,
         token: &str,
@@ -299,20 +625,45 @@ impl Core {
         page_order: &str,
     ) -> Result<Value> {
         let base = export_path(table, owners, columns, me);
+        let order_columns = export_order_columns(page_order);
         let mut all = Vec::new();
-        let order = page_order;
+        if order_columns.is_empty() {
+            let page = match self.remote.get_rows(token, &base) {
+                // Not in the server's schema yet: an empty slice, as the web.
+                Err(CoreError::Server(code)) if code == "http_404" => return Ok(json!([])),
+                other => other?,
+            };
+            let rows = page
+                .as_array()
+                .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+            all.extend(rows.iter().cloned());
+            return Ok(Value::Array(all));
+        }
+        let mut seen = std::collections::HashSet::new();
+        let mut after: Option<Vec<String>> = None;
         loop {
-            let path = format!("{base}{order}&limit={EXPORT_PAGE}&offset={}", all.len());
+            let mut path = format!("{base}{page_order}&limit={EXPORT_PAGE}");
+            if let Some(key) = after.as_deref() {
+                path.push_str(&export_cursor(&order_columns, key));
+            }
             let page = match self.remote.get_rows(token, &path) {
                 // Not in the server's schema yet: an empty slice, as the web.
                 Err(CoreError::Server(code)) if code == "http_404" => return Ok(json!([])),
                 other => other?,
             };
-            let rows = page.as_array().cloned().unwrap_or_default();
-            let n = rows.len();
-            all.extend(rows);
-            if n < EXPORT_PAGE {
+            let rows = page
+                .as_array()
+                .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+            if rows.is_empty() {
                 return Ok(Value::Array(all));
+            }
+            for row in rows {
+                let key = export_key(row, &order_columns)?;
+                if !seen.insert(key.clone()) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                all.push(row.clone());
+                after = Some(key);
             }
         }
     }
@@ -360,36 +711,52 @@ fn export_path(table: &str, owners: &[&str], columns: &str, me: &str) -> String 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl Core {
     /// Carries the journey switches between this device and the server.
-    /// A local change wins and is pushed whole; otherwise the server's
-    /// state is applied through the same withdrawal path as a local tap,
-    /// so closing a part on another device revokes embeddings here too.
-    /// The server needs this state because its context assembly reads
-    /// the raw rows the per-entry choices still mark as shared.
+    /// Each switch compares independently against the server revision its
+    /// mutation was based on. A refused or still-held local choice is never
+    /// overwritten or silently rebased; clean parts apply the server's state
+    /// through the same withdrawal path as a local tap, so closing a part on
+    /// another device revokes embeddings here too.
     #[cfg(feature = "journal")]
     pub(crate) fn sync_journey_privacy(&self, session: &mut Session) -> Result<()> {
         wellness(self)?;
-        let (dirty, privacy) = {
-            let db = self.db();
-            (db.journey_privacy_dirty()?, db.journey_privacy()?)
-        };
-        if dirty {
-            let pushed = self
-                .remote
-                .push_journey_privacy(&session.access_token, &privacy);
-            match pushed {
+        // Bound first: a guard in the `for` header would hold the store's
+        // lock through the loop and deadlock on the first writeback.
+        let queued = self.db().queued_journey_privacy()?;
+        for queued_part in queued {
+            let pushed = match self.remote.push_journey_privacy(
+                &session.access_token,
+                &queued_part.part,
+                queued_part.allowed,
+                &queued_part.operation_id,
+                queued_part.base_revision,
+            ) {
                 Err(CoreError::SignedOut) => {
                     *session = self.renew(session)?;
-                    self.remote
-                        .push_journey_privacy(&session.access_token, &privacy)?;
+                    self.remote.push_journey_privacy(
+                        &session.access_token,
+                        &queued_part.part,
+                        queued_part.allowed,
+                        &queued_part.operation_id,
+                        queued_part.base_revision,
+                    )
                 }
-                other => other?,
+                other => other,
+            };
+            match pushed {
+                Ok(server_revision) => self.db().journey_part_result(
+                    &queued_part.part,
+                    queued_part.revision,
+                    None,
+                    Some(server_revision),
+                )?,
+                Err(CoreError::Rejected(code)) => self.db().journey_part_result(
+                    &queued_part.part,
+                    queued_part.revision,
+                    Some(&code),
+                    None,
+                )?,
+                Err(e) => return Err(e),
             }
-            // A tap during the push stays dirty for the next sync; only
-            // the state the server actually acknowledged is marked sent.
-            if self.db().journey_privacy()? == privacy {
-                self.db().mark_journey_privacy_synced()?;
-            }
-            return Ok(());
         }
 
         let fetched = self.remote.fetch_journey_privacy(&session.access_token);
@@ -401,33 +768,26 @@ impl Core {
             other => other?,
         };
         if let Some(server) = server {
-            // A tap while the read was in flight wins over what the
-            // server said before it; the next sync carries that tap.
-            if self.db().journey_privacy_dirty()? {
-                return Ok(());
-            }
-            let changes = {
-                let db = self.db();
-                let mut changes = Vec::new();
-                for (part, allowed) in [
-                    ("mood_chart", server.mood_chart),
-                    ("milestones", server.milestones),
-                    ("journal", server.journal),
-                    ("patterns", server.patterns),
-                ] {
-                    if db.journey_allowed(part)? != allowed {
-                        changes.push((part, allowed));
-                    }
+            self.db().capture_journey_server_copies(&server)?;
+            for part in JOURNEY_PARTS {
+                let (clean, current, server_allowed, server_revision) = {
+                    let db = self.db();
+                    (
+                        db.journey_part_clean(part)?,
+                        db.journey_allowed(part)?,
+                        server.allowed(part),
+                        server.revision(part),
+                    )
+                };
+                if !clean {
+                    continue;
                 }
-                changes
-            };
-            for (part, allowed) in changes {
-                self.set_journey_privacy(part, allowed)?;
+                if current != server_allowed {
+                    self.set_journey_privacy(part, server_allowed)?;
+                }
+                self.db()
+                    .journey_part_applied(part, server_allowed, server_revision)?;
             }
-            // What arrived is already the server's state; applying it
-            // locally dirties the rows through the ordinary change path,
-            // but there is nothing to send back.
-            self.db().mark_journey_privacy_synced()?;
         }
         Ok(())
     }
@@ -488,54 +848,53 @@ impl Core {
         self.db().journey_privacy()
     }
 
-    /// Opens or closes one part of the journey to Mira. Closing a part
-    /// withdraws its items with the next sync — check-ins and journal
-    /// pages from Mira's index, record events from the column she reads,
-    /// pattern memories by withdrawing their consent — while the
-    /// member's per-entry choice stays as they set it, so opening the
-    /// part again shares those items again. The one exception is
-    /// patterns: consent is a timestamp, so what closing withdrew is
-    /// remembered and opening restores those memories, and only those;
-    /// a pattern confirmed while patterns are closed never gains
-    /// consent, and a memory forgotten or no longer a pattern stays
-    /// withdrawn. Closing an already-closed part (or opening an
-    /// already-open one) does nothing.
+    /// The server refusal currently held for one journey-consent part.
     ///
     /// # Errors
-    /// [`CoreError::InvalidCheckin`] for an unknown part, or a product
-    /// without them; any store failure.
+    /// [`CoreError::InvalidCheckin`] for an unknown part or a product
+    /// without the journey; any store failure.
     #[cfg(feature = "journal")]
-    pub(crate) fn set_journey_privacy(&self, part: &str, allowed: bool) -> Result<()> {
+    pub(crate) fn journey_sync_error(&self, part: &str) -> Result<Option<String>> {
         wellness(self)?;
         if !JOURNEY_PARTS.contains(&part) {
             return Err(CoreError::InvalidCheckin);
         }
-        let db = self.db();
-        if db.journey_allowed(part)? == allowed {
-            return Ok(());
-        }
-        db.set_journey_gate(part, allowed)?;
+        self.db().journey_sync_error(part)
+    }
+
+    #[cfg(feature = "journal")]
+    fn journey_privacy_side_effects(db: &Store, part: &str, allowed: bool) -> Result<()> {
         match part {
             "mood_chart" => {
                 // Every check-in Mira may read goes out again: the next
                 // sync carries the gate, and portal-embed indexes or
                 // withdraws it. The per-entry choice stays as set.
                 db.conn.execute(
-                    "UPDATE checkins SET revision = revision + 1 WHERE mira_reads = 1",
+                    &format!(
+                        "UPDATE checkins SET revision = revision + 1,
+                           sync_op_id = {SQLITE_NEW_UUID}
+                         WHERE mira_reads = 1"
+                    ),
                     [],
                 )?;
             }
             "journal" => {
                 db.conn.execute(
-                    "UPDATE journal_entries SET embed = 1, revision = revision + 1
-                     WHERE deleted = 0 AND shared_at IS NOT NULL",
+                    &format!(
+                        "UPDATE journal_entries SET embed = 1, revision = revision + 1,
+                           sync_op_id = {SQLITE_NEW_UUID}
+                         WHERE deleted = 0 AND shared_at IS NOT NULL"
+                    ),
                     [],
                 )?;
             }
             "milestones" => {
                 db.conn.execute(
-                    "UPDATE record_items SET revision = revision + 1
-                     WHERE deleted = 0 AND kind = 'event' AND mira_shared = 1",
+                    &format!(
+                        "UPDATE record_items SET revision = revision + 1,
+                           sync_op_id = {SQLITE_NEW_UUID}
+                         WHERE deleted = 0 AND kind = 'event' AND mira_shared = 1"
+                    ),
                     [],
                 )?;
             }
@@ -590,6 +949,81 @@ impl Core {
         Ok(())
     }
 
+    /// Opens or closes one part of the journey to Mira. Closing a part
+    /// withdraws its items with the next sync — check-ins and journal
+    /// pages from Mira's index, record events from the column she reads,
+    /// pattern memories by withdrawing their consent — while the
+    /// member's per-entry choice stays as they set it, so opening the
+    /// part again shares those items again. The one exception is
+    /// patterns: consent is a timestamp, so what closing withdrew is
+    /// remembered and opening restores those memories, and only those;
+    /// a pattern confirmed while patterns are closed never gains
+    /// consent, and a memory forgotten or no longer a pattern stays
+    /// withdrawn. Closing an already-closed part (or opening an
+    /// already-open one) does nothing.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] for an unknown part, or a product
+    /// without them; any store failure.
+    #[cfg(feature = "journal")]
+    pub(crate) fn set_journey_privacy(&self, part: &str, allowed: bool) -> Result<()> {
+        wellness(self)?;
+        if !JOURNEY_PARTS.contains(&part) {
+            return Err(CoreError::InvalidCheckin);
+        }
+        let db = self.db();
+        if db.journey_allowed(part)? == allowed {
+            return Ok(());
+        }
+        db.set_journey_gate(part, allowed)?;
+        Self::journey_privacy_side_effects(&db, part, allowed)?;
+        Ok(())
+    }
+
+    /// Accepts the authoritative journey-consent choice last read after a
+    /// compare-write conflict. This reconciliation is device-local; the
+    /// privacy consequences of that choice are applied by the same rules as
+    /// an explicit local switch.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] when the part is unknown, missing, not
+    /// conflicted, or no post-refusal pull has read the server state.
+    #[cfg(feature = "journal")]
+    pub(crate) fn journey_use_server_part(&self, part: &str) -> Result<()> {
+        wellness(self)?;
+        if !JOURNEY_PARTS.contains(&part) {
+            return Err(CoreError::InvalidCheckin);
+        }
+        let db = self.db();
+        let before = db.journey_allowed(part)?;
+        let Some(server_allowed) = db.journey_use_server_part(part)? else {
+            return Err(CoreError::InvalidCheckin);
+        };
+        if before != server_allowed {
+            Self::journey_privacy_side_effects(&db, part, server_allowed)?;
+        }
+        Ok(())
+    }
+
+    /// Deliberately reapplies the conflicted local journey-consent choice over
+    /// the authoritative revision last read, as a new operation.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] under the same conditions as
+    /// [`Core::journey_use_server_part`].
+    #[cfg(feature = "journal")]
+    pub(crate) fn journey_keep_local_part(&self, part: &str) -> Result<()> {
+        wellness(self)?;
+        if !JOURNEY_PARTS.contains(&part) {
+            return Err(CoreError::InvalidCheckin);
+        }
+        if self.db().journey_keep_local_part(part)? {
+            Ok(())
+        } else {
+            Err(CoreError::InvalidCheckin)
+        }
+    }
+
     /// Stops Mira reading every page, record item and check-in at once;
     /// how many there were. Lands here at once; each page is withdrawn
     /// from Mira's index with the next sync.
@@ -603,14 +1037,20 @@ impl Core {
         let db = self.db();
         let tx = db.conn.unchecked_transaction()?;
         let pages = tx.execute(
-            "UPDATE journal_entries SET shared_at = NULL, embed = 1,
-               revision = revision + 1, error = NULL
-             WHERE deleted = 0 AND shared_at IS NOT NULL",
+            &format!(
+                "UPDATE journal_entries SET shared_at = NULL, embed = 1,
+                   revision = revision + 1, error = NULL,
+                   sync_op_id = {SQLITE_NEW_UUID}
+                 WHERE deleted = 0 AND shared_at IS NOT NULL"
+            ),
             [],
         )?;
         let items = tx.execute(
-            "UPDATE record_items SET mira_shared = 0, revision = revision + 1, error = NULL
-             WHERE deleted = 0 AND mira_shared = 1",
+            &format!(
+                "UPDATE record_items SET mira_shared = 0, revision = revision + 1, error = NULL,
+                   sync_op_id = {SQLITE_NEW_UUID}
+                 WHERE deleted = 0 AND mira_shared = 1"
+            ),
             [],
         )?;
         let checkins = tx.execute(
@@ -730,29 +1170,53 @@ impl Core {
             .map_err(|_| CoreError::Store("export".into()))
     }
 
+    /// A post-commit `delete_incomplete` means the auth account is already
+    /// gone and the server owns recovery. Keeping this device signed in
+    /// would leave a copy the member cannot use or retry, so wipe it before
+    /// returning the honest error. If the wipe itself fails, that failure is
+    /// what the caller sees instead.
+    pub(crate) fn finish_server_erasure<T>(&self, result: Result<T>) -> Result<T> {
+        match result {
+            Err(CoreError::Rejected(code)) if code == "delete_incomplete" => {
+                self.sign_out()?;
+                Err(CoreError::Rejected(code))
+            }
+            other => other,
+        }
+    }
+
     /// Erases the account: the server removes the member's media, every
     /// row and the account itself (`portal-account`); then this device
     /// forgets everything, as signing out does. Cannot be undone.
     ///
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for another product; the online
-    /// errors, and then nothing here is forgotten.
+    /// errors; except for `Rejected("delete_incomplete")`, nothing here is
+    /// forgotten. That code is post-commit: the account is already gone,
+    /// server recovery owns the remaining storage, and this device is
+    /// wiped before the error is returned.
     pub(crate) fn delete_account(&self) -> Result<()> {
         #[cfg(feature = "trades")]
         if self.remote.domain() == "invest" {
             // invest-bot deletes the stored attachments first, then every
             // row and the account; only then does this device forget.
-            let body = json!({ "action": "delete-account" });
-            let (status, answer) = self.account_call(|t, _| self.remote.invest_bot(t, &body))?;
+            let operation = self.erasure_operation_id()?;
+            let body = json!({ "action": "delete-account", "operationId": operation });
+            let (status, answer) = self.erasure_call(|t| self.remote.invest_bot(t, &body))?;
             if !(200..300).contains(&status) {
-                return Err(CoreError::Rejected(
-                    answer["error"].as_str().unwrap_or("unknown").to_owned(),
-                ));
+                let code = answer["error"].as_str().unwrap_or("unknown").to_owned();
+                if code == "delete_incomplete" {
+                    self.sign_out()?;
+                }
+                return Err(CoreError::Rejected(code));
             }
             return self.sign_out();
         }
         wellness(self)?;
-        self.account_call(|t, _| self.remote.call_function(t, "portal-account", &json!({})))?;
+        let operation = self.erasure_operation_id()?;
+        let body = json!({ "operationId": operation });
+        let erased = self.erasure_call(|t| self.remote.call_function(t, "portal-account", &body));
+        self.finish_server_erasure(erased)?;
         self.sign_out()
     }
 }
@@ -841,6 +1305,46 @@ mod tests {
                 EXPORT_PLAN.iter().any(|(table, _, _)| *table == required),
                 "the member's copy is missing {required}"
             );
+        }
+    }
+
+    #[test]
+    fn export_keyset_cursors_use_strict_lexicographic_progression() {
+        assert_eq!(export_order_columns(""), Vec::<&str>::new());
+        assert_eq!(export_order_columns("&order=id.asc"), vec!["id"]);
+        assert_eq!(
+            export_order_columns("&order=asset_class.asc,symbol.asc,source.asc"),
+            vec!["asset_class", "symbol", "source"]
+        );
+        assert_eq!(
+            export_cursor(&["id"], &["eeeeeeee-0000-4000-8000-000000000500".into()]),
+            "&id=gt.eeeeeeee-0000-4000-8000-000000000500"
+        );
+        assert_eq!(
+            export_cursor(
+                &["asset_class", "symbol", "source"],
+                &["etf".into(), "EXP0500.TO".into(), "manual+,/".into()]
+            ),
+            concat!(
+                "&or=(asset_class.gt.%22etf%22,and(asset_class.eq.%22etf%22,symbol.gt.%22EXP0500.TO%22),",
+                "and(asset_class.eq.%22etf%22,symbol.eq.%22EXP0500.TO%22,source.gt.%22manual%2B%2C%2F%22))"
+            )
+        );
+    }
+
+    #[test]
+    fn export_keyset_rows_must_carry_scalar_order_keys() {
+        let row = json!({"id": "row-1", "source": "export-source-0000"});
+        assert_eq!(
+            export_key(&row, &["id", "source"]).unwrap(),
+            vec!["row-1", "export-source-0000"]
+        );
+        for bad in [
+            json!({"source": "missing id"}),
+            json!({"id": null}),
+            json!({"id": ["not scalar"]}),
+        ] {
+            assert!(export_key(&bad, &["id"]).is_err(), "{bad}");
         }
     }
 

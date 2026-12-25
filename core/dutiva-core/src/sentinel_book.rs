@@ -17,18 +17,18 @@ use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
 
 use crate::api::now_rfc3339;
-use crate::error::Result;
+use crate::error::{CoreError, Result};
 use crate::sentinel::{
-    DELETED, Kind, SENTINEL_ASSET_KINDS, SENTINEL_ATTESTATION_DAYS, SENTINEL_CHECK_KINDS,
-    SENTINEL_CLAIMS, SENTINEL_MAX_PORTS, SENTINEL_RISK_ACCEPT_MAX_DAYS, SENTINEL_SEVERITIES,
-    SENTINEL_STALE_RUN_HOURS, SentinelAddressProof, SentinelAsset, SentinelAttestation,
-    SentinelCheck, SentinelCheckParams, SentinelControl, SentinelCoreRef, SentinelFinding,
-    SentinelFindingEvent, SentinelGate, SentinelImport, SentinelIntelItem, SentinelMemory,
-    SentinelPostureMark, SentinelProbeRun, SentinelRiskAccept, SentinelScope, SentinelStackItem,
-    SentinelSuggestion, SentinelSweepRun, SentinelSyncState, SentinelVerification,
-    SentinelWatchItem, invalid, is_deleted, one_of, or_default, parse_time, required, rfc3339,
-    sentinel_canonical_identifier, sentinel_check_tier, sentinel_expiry_state, sentinel_probe_gate,
-    sentinel_severity_rank, sentinel_triage_allowed, text,
+    CONFLICT_DELETE, DELETED, Kind, SENTINEL_ASSET_KINDS, SENTINEL_ATTESTATION_DAYS,
+    SENTINEL_CHECK_KINDS, SENTINEL_CLAIMS, SENTINEL_MAX_PORTS, SENTINEL_RISK_ACCEPT_MAX_DAYS,
+    SENTINEL_SEVERITIES, SENTINEL_STALE_RUN_HOURS, SERVER_BODY, SentinelAddressProof,
+    SentinelAsset, SentinelAttestation, SentinelCheck, SentinelCheckParams, SentinelControl,
+    SentinelCoreRef, SentinelFinding, SentinelFindingEvent, SentinelGate, SentinelImport,
+    SentinelIntelItem, SentinelMemory, SentinelPostureMark, SentinelProbeRun, SentinelRiskAccept,
+    SentinelScope, SentinelStackItem, SentinelSuggestion, SentinelSweepRun, SentinelSyncState,
+    SentinelVerification, SentinelWatchItem, invalid, is_deleted, one_of, or_default, parse_time,
+    required, rfc3339, sentinel_canonical_identifier, sentinel_check_tier, sentinel_expiry_state,
+    sentinel_probe_gate, sentinel_severity_rank, sentinel_triage_allowed, text,
 };
 
 pub use dutiva_types::sentinel::{
@@ -237,6 +237,14 @@ impl SentinelCoreRef<'_> {
         }
         if body.get("created_at").is_none_or(Value::is_null) {
             body["created_at"] = Value::String(now_rfc3339());
+        }
+        if let Some(obj) = body.as_object_mut() {
+            // Editing the visible row is a new deliberate update, not a
+            // continuation of an older conflicted delete or its resolution
+            // evidence. A fresh conflict, if one happens, captures fresh
+            // evidence after the server read.
+            obj.remove(CONFLICT_DELETE);
+            obj.remove(SERVER_BODY);
         }
         body["id"] = Value::String(id.clone());
         self.db().sentinel_put(kind, &org, &id, &body)?;
@@ -1011,6 +1019,10 @@ impl SentinelCoreRef<'_> {
         body["note"] = json!(text(note, 4000)?);
         body["assessed_by"] = json!("user");
         body["assessed_at"] = json!(now_rfc3339());
+        if let Some(obj) = body.as_object_mut() {
+            obj.remove(CONFLICT_DELETE);
+            obj.remove(SERVER_BODY);
+        }
         self.db()
             .sentinel_put(Kind::ControlState, &org, &control_id, &body)
     }
@@ -1446,6 +1458,63 @@ impl SentinelCoreRef<'_> {
             .collect())
     }
 
+    /// Every open invitation row, paging by the immutable primary key until
+    /// the server's empty terminal page. Display order is applied locally.
+    fn sentinel_invitation_rows(&self, org: Uuid) -> Result<Vec<Value>> {
+        let mut rows = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut after = String::new();
+        let mut session = self.fresh_session()?;
+        loop {
+            let mut path = format!(
+                "/rest/v1/org_invites?select=id,email,role,expires_at,created_at&organization_id=eq.{org}&accepted_at=is.null&order=id.asc&limit=500"
+            );
+            if !after.is_empty() {
+                path.push_str("&id=gt.");
+                path.push_str(&after);
+            }
+            let answer = self.sentinel_call(&mut session, |t| self.remote.get_rows(t, &path))?;
+            let Some(page) = answer.as_array() else {
+                return Err(CoreError::Server("bad_response".into()));
+            };
+            if page.is_empty() {
+                break;
+            }
+            for row in page {
+                let id = row
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+                let created_at = row
+                    .get("created_at")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+                if Uuid::parse_str(id).is_err()
+                    || id.bytes().any(|byte| byte.is_ascii_uppercase())
+                    || !crate::supabase::rfc3339_cursor(created_at)
+                {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                if !seen.insert(id.to_owned()) || (!after.is_empty() && id <= after.as_str()) {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                id.clone_into(&mut after);
+                rows.push(row.clone());
+            }
+        }
+        rows.sort_by(|a, b| {
+            (
+                a["created_at"].as_str().unwrap_or_default(),
+                a["id"].as_str().unwrap_or_default(),
+            )
+                .cmp(&(
+                    b["created_at"].as_str().unwrap_or_default(),
+                    b["id"].as_str().unwrap_or_default(),
+                ))
+        });
+        Ok(rows)
+    }
+
     /// The invitations waiting to be claimed (online): an owner's or
     /// admin's view.
     ///
@@ -1454,12 +1523,8 @@ impl SentinelCoreRef<'_> {
     pub(crate) fn sentinel_invites(&self) -> Result<Vec<SentinelInvite>> {
         let m = self.sentinel_admin()?;
         let org = Uuid::parse_str(&m.organization_id).map_err(|_| invalid("bad_organization"))?;
-        let path = format!(
-            "/rest/v1/org_invites?select=id,email,role,expires_at&organization_id=eq.{org}&accepted_at=is.null&order=created_at"
-        );
-        let mut session = self.fresh_session()?;
-        let rows = self.sentinel_call(&mut session, |t| self.remote.get_rows(t, &path))?;
-        Ok(items(&rows)
+        let rows = self.sentinel_invitation_rows(org)?;
+        Ok(rows
             .iter()
             .map(|r| SentinelInvite {
                 id: str_of(r, "id"),
@@ -1642,12 +1707,76 @@ impl SentinelCoreRef<'_> {
     /// # Errors
     /// `InvalidSentinel("last_owner")`; the remote's errors.
     pub(crate) fn sentinel_delete_account(&self) -> Result<()> {
-        self.sentinel_function("sentinel-bot", &json!({ "action": "delete-account" }))
-            .map_err(|e| match e {
-                crate::error::CoreError::Rejected(code) => invalid(&code),
-                other => other,
-            })?;
+        let operation = self.erasure_operation_id()?;
+        self.sentinel_product()?;
+        self.erasure_call(|t| {
+            self.remote.call_function(
+                t,
+                "sentinel-bot",
+                &json!({ "action": "delete-account", "operationId": operation }),
+            )
+        })
+        .map_err(|e| match e {
+            crate::error::CoreError::Rejected(code) => invalid(&code),
+            other => other,
+        })?;
         self.sign_out()
+    }
+
+    fn sentinel_conflict_kind(kind: &str) -> Result<Kind> {
+        let Some(kind) = Kind::ALL.into_iter().find(|k| k.code() == kind) else {
+            return Err(invalid("bad_kind"));
+        };
+        if !matches!(
+            kind,
+            Kind::Asset
+                | Kind::Check
+                | Kind::Watch
+                | Kind::ControlState
+                | Kind::Attestation
+                | Kind::Finding
+                | Kind::Suggestion
+                | Kind::Memory
+        ) {
+            return Err(invalid("bad_kind"));
+        }
+        Ok(kind)
+    }
+
+    /// Accepts the authoritative row last read for one conflicted estate row,
+    /// discarding this device's conflicting change. The server copy is read
+    /// during the sync that reports the conflict; this method itself does
+    /// not guess or overwrite server state.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`bad_kind`, `not_conflicted`); a store failure.
+    pub(crate) fn sentinel_use_server_row(&self, kind: &str, id: &str) -> Result<()> {
+        self.sentinel_product()?;
+        let kind = Self::sentinel_conflict_kind(kind)?;
+        let org = self.sentinel_active()?.organization_id;
+        if self.db().sentinel_use_server_row(kind, &org, id)? {
+            Ok(())
+        } else {
+            Err(invalid("not_conflicted"))
+        }
+    }
+
+    /// Reapplies this device's conflicted change as a new deliberate mutation
+    /// on top of the authoritative revision last read. It mints a new
+    /// operation id because the base revision is part of the exact mutation.
+    /// A conflicted delete is reapplied as a delete.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`bad_kind`, `not_conflicted`); a store failure.
+    pub(crate) fn sentinel_keep_local_row(&self, kind: &str, id: &str) -> Result<()> {
+        self.sentinel_product()?;
+        let kind = Self::sentinel_conflict_kind(kind)?;
+        let org = self.sentinel_active()?.organization_id;
+        if self.db().sentinel_keep_local_row(kind, &org, id)? {
+            Ok(())
+        } else {
+            Err(invalid("not_conflicted"))
+        }
     }
 
     /// The organization's estate as this device holds it, as JSON (offline):
@@ -1680,7 +1809,12 @@ impl SentinelCoreRef<'_> {
             let rows: Vec<Value> = self
                 .sentinel_values(kind)?
                 .into_iter()
-                .map(|(v, _)| v)
+                .map(|(mut v, _)| {
+                    if let Some(obj) = v.as_object_mut() {
+                        obj.retain(|key, _| !key.starts_with('_'));
+                    }
+                    v
+                })
                 .collect();
             out.insert(kind.code().to_owned(), Value::Array(rows));
         }

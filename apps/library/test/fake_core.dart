@@ -24,6 +24,7 @@ class FakeCore implements CorePort {
   /// and the person's answer about PNGs.
   var canTransform = false;
   var pngPixels = false;
+  var largeUploadsOnMetered = false;
 
   /// The items read whole through the core (transformed ones).
   final originals = <String>[];
@@ -33,6 +34,41 @@ class FakeCore implements CorePort {
   /// two minutes idle, each piece tried once; a "rewrite" is the same bytes.
   final tried = <String>{};
   final keptAfterRecompaction = <String>[];
+  final durableRecompactions = <String, Uint8List>{};
+  var hostedJobs = <LibraryHostedUpload>[];
+  final hostedLargeItems = <String>{};
+  final hostedPuts = <String, Uint8List>{};
+  final hostedObjects = <String, Uint8List>{};
+  final hostedDownloaded = <String, Uint8List>{};
+  var hostedCommits = 0;
+  var hostedMetadataSyncs = 0;
+  final hostedCalls = <String>[];
+  final requestedCodes = <String>[];
+  final hostedDeviceRows = <LibraryDevice>[];
+  final renameCalls = <(String, String)>[];
+  final revokeCalls = <String>[];
+  var revokeFailures = 0;
+  Object? hostedDevicesFailure;
+  var hostedUsageStoredBytes = 0;
+  var hostedUsageMetadataBytes = 0;
+  var hostedUsageAllowanceBytes = 5000000000;
+  Object? hostedUsageFailure;
+  final hostedUsageCalls = <String>[];
+  String? email;
+  String? deviceLabel;
+  String? currentDeviceServerLabel;
+  var currentDeviceRevoked = false;
+  var deviceRegistered = false;
+  var registrationCalls = 0;
+  var registrationFailures = 0;
+  String? registrationRefusal;
+  final signOutCalls = <String?>[];
+  var signOutFailures = 0;
+  var eraseCalls = 0;
+  var eraseFailures = 0;
+  String? eraseRefusal;
+  String? eraseInvalid;
+  var eraseIncomplete = false;
   final _items = <String, _Rec>{};
   final _imports = <String, (String, String, String, int, BytesBuilder)>{};
   final _collections = <String, String>{};
@@ -135,6 +171,211 @@ class FakeCore implements CorePort {
   var keyAdoptions = 0;
 
   bool get _libraryEmpty => _items.isEmpty && _collections.isEmpty;
+
+  @override
+  Future<void> requestCode(String address) async {
+    if (!address.contains('@')) {
+      throw const Failure(kind: FailureKind.rejected, code: 'bad_email');
+    }
+    requestedCodes.add(address);
+  }
+
+  @override
+  Future<void> verifyCode(String address, String code) async {
+    if (code != '123456') {
+      throw const Failure(kind: FailureKind.rejected, code: 'bad_code');
+    }
+    email = address;
+  }
+
+  @override
+  Future<String?> signedInEmail() async => email;
+
+  @override
+  Future<String> libraryRegisterDevice(String label) async {
+    if (email == null) throw const Failure(kind: FailureKind.signedOut, code: '');
+    if (deviceLabel != null && deviceLabel != label) _refuse('device_conflict');
+    deviceLabel ??= label;
+    registrationCalls++;
+    if (registrationRefusal case final code?) _refuse(code);
+    if (registrationFailures > 0) {
+      registrationFailures--;
+      throw const Failure(kind: FailureKind.offline, code: '');
+    }
+    deviceRegistered = true;
+    currentDeviceServerLabel = deviceLabel;
+    currentDeviceRevoked = false;
+    return 'device-1';
+  }
+
+  @override
+  Future<void> libraryRenameDevice(String deviceId, String label) async {
+    if (email == null) throw const Failure(kind: FailureKind.signedOut, code: '');
+    if (!deviceRegistered) {
+      throw const Failure(kind: FailureKind.server, code: 'device_not_registered');
+    }
+    if (label.trim().isEmpty) _refuse('bad_label');
+    renameCalls.add((deviceId, label.trim()));
+    var found = false;
+    if (deviceId == 'device-1') {
+      deviceLabel = label.trim();
+      currentDeviceServerLabel = deviceLabel;
+      found = true;
+    }
+    for (var i = 0; i < hostedDeviceRows.length; i++) {
+      final row = hostedDeviceRows[i];
+      if (row.id != deviceId) continue;
+      if (row.revoked) {
+        throw const Failure(kind: FailureKind.rejected, code: 'device_revoked');
+      }
+      hostedDeviceRows[i] = LibraryDevice(
+        id: row.id,
+        label: label.trim(),
+        registeredAt: row.registeredAt,
+        revoked: row.revoked,
+      );
+      found = true;
+    }
+    if (!found) _refuse('invalid_device');
+  }
+
+  @override
+  Future<void> libraryRevokeDevice(String deviceId) async {
+    if (email == null) throw const Failure(kind: FailureKind.signedOut, code: '');
+    if (!deviceRegistered) {
+      throw const Failure(kind: FailureKind.server, code: 'device_not_registered');
+    }
+    if (deviceId == 'device-1') _refuse('invalid_device');
+    revokeCalls.add(deviceId);
+    if (revokeFailures > 0) {
+      revokeFailures--;
+      throw const Failure(kind: FailureKind.offline, code: '');
+    }
+    for (var i = 0; i < hostedDeviceRows.length; i++) {
+      final row = hostedDeviceRows[i];
+      if (row.id != deviceId) continue;
+      if (row.revoked) {
+        throw const Failure(kind: FailureKind.rejected, code: 'device_revoked');
+      }
+      hostedDeviceRows[i] = LibraryDevice(
+        id: row.id,
+        label: row.label,
+        registeredAt: row.registeredAt,
+        revoked: true,
+      );
+      return;
+    }
+    _refuse('invalid_device');
+  }
+
+  @override
+  Future<LibraryDeviceRegistration?> libraryDeviceRegistration() async {
+    final label = deviceLabel;
+    if (label == null) return null;
+    return LibraryDeviceRegistration(id: 'device-1', label: label, registered: deviceRegistered);
+  }
+
+  @override
+  Future<List<LibraryDevice>> libraryDevices() async {
+    if (hostedDevicesFailure case final failure?) throw failure;
+    if (email == null) throw const Failure(kind: FailureKind.signedOut, code: '');
+    final rows = [
+      if (currentDeviceServerLabel case final label?)
+        LibraryDevice(
+          id: 'device-1',
+          label: label,
+          registeredAt: '2026-12-18T00:00:00Z',
+          revoked: currentDeviceRevoked,
+        ),
+      ...hostedDeviceRows,
+    ];
+    if (currentDeviceRevoked) {
+      // The real core reconciles authoritative inventory before returning it:
+      // a revoked id can never be registered again, so the local triplet is
+      // retired and a later activation creates a replacement identity.
+      deviceRegistered = false;
+      deviceLabel = null;
+    }
+    return rows;
+  }
+
+  @override
+  Future<LibraryHostedUsage> libraryHostedUsage() async {
+    hostedUsageCalls.add('usage');
+    if (hostedUsageFailure case final failure?) throw failure;
+    if (email == null) throw const Failure(kind: FailureKind.signedOut, code: '');
+    if (!deviceRegistered) throw const Failure(kind: FailureKind.server, code: 'bad_response');
+    return LibraryHostedUsage(
+      allowanceBytes: hostedUsageAllowanceBytes,
+      storedBytes: hostedUsageStoredBytes,
+      metadataBytes: hostedUsageMetadataBytes,
+      updatedAt: '2026-12-19T00:00:00Z',
+    );
+  }
+
+  @override
+  Future<LibrarySignOutSummary> librarySignOutSummary() async {
+    var device = 0;
+    var own = 0;
+    var synced = 0;
+    for (final rec in _items.values) {
+      switch (rec.item.place) {
+        case 'device':
+          device++;
+        case 'own':
+          own++;
+        case 'synced':
+          synced++;
+      }
+    }
+    return LibrarySignOutSummary(
+      deviceItems: device,
+      ownItems: own,
+      syncedItems: synced,
+      waitingWork: hostedJobs.length,
+    );
+  }
+
+  @override
+  Future<void> librarySignOut() async {
+    signOutCalls.add(email);
+    if (signOutFailures > 0) {
+      signOutFailures--;
+      throw const Failure(kind: FailureKind.offline, code: '');
+    }
+    email = null;
+  }
+
+  @override
+  Future<void> libraryEraseAccount() async {
+    eraseCalls++;
+    if (eraseRefusal case final code?) {
+      throw Failure(kind: FailureKind.rejected, code: code);
+    }
+    if (eraseInvalid case final code?) {
+      throw Failure(kind: FailureKind.invalidShelf, code: code);
+    }
+    if (eraseFailures > 0) {
+      eraseFailures--;
+      throw const Failure(kind: FailureKind.offline, code: '');
+    }
+    if (email == null) throw const Failure(kind: FailureKind.signedOut, code: '');
+    _items.clear();
+    _collections.clear();
+    _members.clear();
+    _words.clear();
+    leftOffs.clear();
+    hostedJobs = const [];
+    hostedPuts.clear();
+    hostedObjects.clear();
+    hostedDownloaded.clear();
+    email = null;
+    deviceLabel = null;
+    deviceRegistered = false;
+    if (eraseIncomplete) {
+      throw const Failure(kind: FailureKind.rejected, code: 'delete_incomplete');
+    }
+  }
 
   @override
   Future<String> recoveryCode() async => fakeRecoveryCode;
@@ -268,6 +509,11 @@ class FakeCore implements CorePort {
   @override
   Future<ShelfFile?> recompactChunk(String name, Uint8List sealed) async {
     tried.add(name);
+    if (sealed.isEmpty) {
+      final repair = durableRecompactions[name];
+      if (repair == null) throw StateError('unreadable');
+      return ShelfFile(name: name, bytes: repair);
+    }
     return ShelfFile(name: name, bytes: sealed);
   }
 
@@ -281,12 +527,21 @@ class FakeCore implements CorePort {
   }
 
   @override
-  Future<ShelfSettings> settings() async =>
-      ShelfSettings(canTransform: canTransform, pngPixels: pngPixels);
+  Future<ShelfSettings> settings() async => ShelfSettings(
+    canTransform: canTransform,
+    pngPixels: pngPixels,
+    largeUploadsOnMetered: largeUploadsOnMetered,
+  );
 
   @override
   Future<ShelfSettings> setPngPixels(bool agreed) async {
     pngPixels = agreed;
+    return settings();
+  }
+
+  @override
+  Future<ShelfSettings> setLargeUploadsOnMetered(bool allowed) async {
+    largeUploadsOnMetered = allowed;
     return settings();
   }
 
@@ -563,6 +818,90 @@ class FakeCore implements CorePort {
   }
 
   @override
+  Future<LibraryMetadataSync> librarySyncMetadata() async {
+    hostedMetadataSyncs++;
+    hostedCalls.add('metadata');
+    if (currentDeviceRevoked) {
+      // The real core reconciles authoritative inventory when the server
+      // rejects the presented device, then still returns that rejection.
+      await libraryDevices();
+      throw const Failure(kind: FailureKind.server, code: 'device_not_registered');
+    }
+    if (hostedJobs.isNotEmpty) {
+      throw const Failure(kind: FailureKind.server, code: 'upload_incomplete');
+    }
+    return const LibraryMetadataSync(pulled: 0, pushed: 0, conflicts: 0);
+  }
+
+  @override
+  Future<List<LibraryHostedUpload>> libraryHostedUploads() async {
+    hostedCalls.add('uploads');
+    return hostedJobs;
+  }
+
+  @override
+  Future<bool> libraryHostedCompletePresent(String itemId, String name) async {
+    hostedCalls.add('present:$name');
+    if (!hostedObjects.containsKey(name)) return false;
+    hostedJobs = [
+      for (final job in hostedJobs)
+        job.itemId == itemId
+            ? LibraryHostedUpload(
+                itemId: job.itemId,
+                chunks: [
+                  for (final chunk in job.chunks)
+                    if (chunk != name) chunk,
+                ],
+              )
+            : job,
+    ];
+    return true;
+  }
+
+  @override
+  Future<void> libraryHostedPut(String itemId, String name, Uint8List bytes, bool unmetered) async {
+    hostedCalls.add('put:$name');
+    if (!unmetered && !largeUploadsOnMetered && hostedLargeItems.contains(itemId)) {
+      throw const Failure(kind: FailureKind.invalidShelf, code: 'large_upload_waits');
+    }
+    hostedPuts[name] = bytes;
+    hostedJobs = [
+      for (final job in hostedJobs)
+        job.itemId == itemId
+            ? LibraryHostedUpload(
+                itemId: job.itemId,
+                chunks: [
+                  for (final chunk in job.chunks)
+                    if (chunk != name) chunk,
+                ],
+              )
+            : job,
+    ];
+  }
+
+  @override
+  Future<int> libraryHostedCommitUploads() async {
+    hostedCalls.add('commit');
+    hostedJobs = [
+      for (final job in hostedJobs)
+        if (job.chunks.isNotEmpty) job,
+    ];
+    return hostedCommits;
+  }
+
+  @override
+  Future<Uint8List> libraryHostedDownload(String itemId, String name) async {
+    final bytes = hostedObjects[name];
+    if (bytes == null) _reject('not_found');
+    return bytes;
+  }
+
+  @override
+  Future<void> libraryHostedDownloaded(String itemId, String name, Uint8List bytes) async {
+    hostedDownloaded[name] = bytes;
+  }
+
+  @override
   Future<ShelfItem> setPlace(String id, String place) async {
     final r = _items[id] ?? _refuse('not_found');
     if (place == 'own' && site == null) _reject('not_set');
@@ -685,4 +1024,17 @@ class FakeDevice implements DeviceState {
 
   @override
   Future<bool> unmetered() async => _unmetered;
+}
+
+class MutableDevice implements DeviceState {
+  MutableDevice({this.chargingAnswer = false, this.unmeteredAnswer = false});
+
+  bool chargingAnswer;
+  bool unmeteredAnswer;
+
+  @override
+  Future<bool> charging() async => chargingAnswer;
+
+  @override
+  Future<bool> unmetered() async => unmeteredAnswer;
 }

@@ -2,15 +2,14 @@ import 'package:dutiva_design/frame.dart' show keepSemanticsOn;
 import 'package:dutiva_design/places.dart' show useAppPathUrls;
 
 import 'dart:async';
-import 'dart:math';
 
 import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_design/wheel_glide.dart';
 import 'package:dutiva_bridge/careers.dart';
 import 'package:dutiva_design/wellness.dart' show registerWellnessFontLicenses;
+import 'package:dutiva_vault/dutiva_vault.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -71,7 +70,19 @@ Future<void> main() async {
   // The look while the app is closed, scheduled where the member turned it on.
   await initBackgroundLook(backgroundLookDispatcher);
   GlideBinding.appReducedMotion = () => prefs.access.reduceMotion;
-  runApp(CareersApp(boot: _boot(), prefs: prefs, links: deviceLinks()));
+  final links = deviceLinks();
+  runApp(
+    DeviceVaultRecoveryScope<Workspace>(
+      boot: _boot,
+      quarantine: () async => quarantineNativeVault(await deviceVaultPath('careers.db')),
+      builder: (boot, resetDeviceCopy) => CareersApp(
+        boot: boot,
+        prefs: prefs,
+        links: links,
+        resetDeviceCopy: kIsWeb ? null : resetDeviceCopy,
+      ),
+    ),
+  );
 }
 
 /// Opens the encrypted copy of the candidate's records. The 32-byte key is
@@ -93,16 +104,7 @@ Future<Workspace> _boot() async {
       takeOver: emailedLink != null,
     );
   } else {
-    const storage = FlutterSecureStorage();
-    var hex = await storage.read(key: _keyName);
-    if (hex == null || hex.length != 64) {
-      final rng = Random.secure();
-      hex = List.generate(32, (_) => rng.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
-      await storage.write(key: _keyName, value: hex);
-    }
-    final key = Uint8List.fromList(
-      List.generate(32, (i) => int.parse(hex!.substring(i * 2, i * 2 + 2), radix: 16)),
-    );
+    final key = await nativeVaultKey(keyName: _keyName);
     final dir = await getApplicationSupportDirectory();
     core = await CareersCore.openCareers(
       dbPath: '${dir.path}/careers.db',

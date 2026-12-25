@@ -4,13 +4,14 @@
 // and signing out.
 
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_design/dutiva_design.dart' show Space;
+import 'package:dutiva_files/dutiva_files.dart';
 import 'package:dutiva_l10n/careers.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:dutiva_web/install_card.dart';
 import 'package:dutiva_notice/background.dart' show BackgroundLookSwitches;
@@ -28,11 +29,12 @@ Future<bool> Function(String name, String json) saveExport = _saveExport;
 Future<bool> _saveExport(String name, String json) async {
   final where = await getSaveLocation(suggestedName: name);
   if (where == null) return false;
-  await XFile.fromData(
-    Uint8List.fromList(utf8.encode(json)),
-    mimeType: 'application/json',
-    name: name,
-  ).saveTo(where.path);
+  final bytes = Uint8List.fromList(utf8.encode(json));
+  if (!kIsWeb) {
+    await writeOwnerOnlyBytes(where.path, bytes, flush: true, replace: true);
+    return true;
+  }
+  await XFile.fromData(bytes, mimeType: 'application/json', name: name).saveTo(where.path);
   return true;
 }
 
@@ -53,6 +55,8 @@ class SettingsScreen extends StatelessWidget {
         ..showSnackBar(SnackBar(content: Text(words(CareersCommon.exported))));
     } on Failure catch (f) {
       messenger.showSnackBar(SnackBar(content: Text(words(failureWords(f)))));
+    } on Object {
+      messenger.showSnackBar(SnackBar(content: Text(words(CareersCommon.failed))));
     }
   }
 

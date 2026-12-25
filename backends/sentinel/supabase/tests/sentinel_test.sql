@@ -8,25 +8,7 @@
 -- anon and authenticated can reach.
 -- Run: createdb sentinel_test && psql -d sentinel_test -f supabase/tests/sentinel_test.sql
 \set ON_ERROR_STOP on
--- Supabase stand-ins, with its default grants to the API roles.
-do $$ begin create role anon nologin; exception when others then null; end $$;
-do $$ begin create role authenticated nologin; exception when others then null; end $$;
-do $$ begin create role service_role nologin bypassrls; exception when others then null; end $$;
-alter role service_role bypassrls;
-create schema auth;
-create schema extensions;
-create extension pgcrypto with schema extensions;
-create table auth.users (id uuid primary key, email text);
-create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-create function auth.role() returns text language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claim.role', true), ''), 'anon') $$;
-create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
-grant usage on schema public, auth, extensions to anon, authenticated, service_role;
-grant execute on all functions in schema auth to anon, authenticated, service_role;
-grant execute on all functions in schema extensions to anon, authenticated, service_role;
-grant select on auth.users to service_role;
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
-alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+\ir supabase_standin.sql
 
 \ir ../migrations/0001_shared.sql
 \ir ../migrations/0002_sentinel.sql
@@ -40,12 +22,77 @@ alter default privileges in schema public grant all on functions to anon, authen
 \ir ../migrations/0010_ai_spend_caps.sql
 \ir ../migrations/0011_agent_suggestion_authorization.sql
 \ir ../migrations/0012_sentinel_audit_hardening.sql
+\ir ../migrations/0013_verified_account_erasure.sql
+\ir ../migrations/0014_erasure_operation_receipts.sql
+\ir ../migrations/0015_managed_protection_foundation.sql
+\ir ../migrations/0016_managed_review_reservation.sql
+\ir ../migrations/0017_managed_grant_authority.sql
+\ir ../migrations/0018_managed_enrollment.sql
+\ir ../migrations/0019_managed_plan_approval_authority.sql
+\ir ../migrations/0020_managed_erasure.sql
+\ir ../migrations/0021_risk_accept_operation_admission.sql
+\ir ../migrations/0022_external_processor_routes_off.sql
+\ir ../migrations/0023_row_sync_concurrency.sql
+\ir ../migrations/0024_managed_command_admission.sql
+\ir ../migrations/0025_managed_receipt_device_key.sql
+\ir ../migrations/0026_managed_enrollment_verifier.sql
+\ir ../migrations/0027_managed_plan_parameters.sql
+\ir ../migrations/0028_managed_receipt_verifier.sql
+\ir ../migrations/0029_managed_policy_definitions.sql
+\ir ../migrations/0030_verifier_rate_limits.sql
+\ir ../migrations/0031_enrollment_renewal.sql
+\ir ../migrations/0032_enrollment_key_rotation.sql
+\ir ../migrations/0033_invitation_cancellation.sql
+\ir ../migrations/0034_command_cancellation.sql
+\ir ../migrations/0035_dispatch_claims.sql
+\ir ../migrations/0036_execution_rechecks.sql
+\ir ../migrations/0037_dispatch_work.sql
+\ir ../migrations/0038_dispatcher_rate_limits.sql
+\ir ../migrations/0039_managed_dispatch_audit.sql
+\ir ../migrations/0040_managed_audit_export.sql
+\ir ../migrations/0041_managed_grant_audit.sql
+\ir ../migrations/0042_managed_approval_audit.sql
+\ir ../migrations/0043_managed_plan_creation_audit.sql
+\ir ../migrations/0044_managed_plan_exact_retry.sql
+\ir ../migrations/0045_managed_review_audit.sql
+\ir ../migrations/0046_managed_pause_audit.sql
+\ir ../migrations/0047_command_cancellation_audit.sql
+\ir ../migrations/0048_receipt_audit.sql
+\ir ../migrations/0049_command_admission_audit.sql
+\ir ../migrations/0050_invitation_audit.sql
+\ir ../migrations/0051_enrollment_consumption_audit.sql
+\ir ../migrations/0052_enrollment_renewal_audit.sql
+\ir ../migrations/0053_enrollment_rotation_audit.sql
+\ir ../migrations/0054_enrollment_withdrawal_audit.sql
+\ir ../migrations/0055_erasure_authority_audit.sql
+\ir ../migrations/0056_audit_export_rate_limits.sql
+\ir ../migrations/0057_internal_role_hardening.sql
+\ir ../migrations/0058_audit_export_anchor.sql
+\ir ../migrations/0059_managed_asset_offboarding.sql
+\ir ../migrations/0060_managed_enrollment_status.sql
+\ir ../migrations/0061_managed_status_enrollable.sql
+\ir ../migrations/0062_managed_status_offboarded.sql
+\ir ../migrations/0063_managed_plan_read_model.sql
+\ir ../migrations/0064_managed_review_authenticated.sql
+\ir ../migrations/0065_managed_execution_status.sql
+\ir ../migrations/0066_enrollment_expiry_verifier.sql
+\ir ../migrations/0067_receipt_rotation_exact_retry.sql
+\ir ../migrations/0068_loopback_rollback_policy.sql
+\ir ../migrations/0069_execution_channel_recheck.sql
+\ir ../migrations/0070_enrollment_status_verifier.sql
+\ir ../migrations/0071_membership_agent_ceiling.sql
+\ir ../migrations/0072_command_signer_hybrid.sql
+\ir ../migrations/0073_device_chain_hybrid.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
   if got is distinct from want then raise exception 'FAIL %: got %, want %', what, got, want; end if;
   raise notice 'ok %', what;
 end $$;
+select pg_temp.eq((select n.nspname from pg_extension e
+  join pg_namespace n on n.oid=e.extnamespace
+  where e.extname='pgcrypto'), 'extensions',
+  'pgcrypto is installed in the extensions schema');
 create function pg_temp.as_user(u text) returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claim.sub', u, false);
@@ -70,6 +117,38 @@ create function pg_temp.refused(q text, want text) returns text language plpgsql
 begin
   begin
     execute q;
+  exception when others then
+    if sqlerrm = want or sqlstate = want then return 'refused'; end if;
+    return 'other ' || sqlstate || ': ' || sqlerrm;
+  end;
+  return 'FAIL ran';
+end $$;
+
+-- Ordinary post-cutover estate writes go through compare-and-write admission.
+-- This helper uses a fresh operation id for a semantic edit; the concurrency
+-- regression below uses fixed ids to prove exact retry and stale-base refusal.
+create function pg_temp.sync_edit(p_table text, p_row uuid, p_org uuid, p_base bigint, p_body jsonb)
+returns jsonb language sql as $$
+  select public.sentinel_row_sync_write(gen_random_uuid(), p_table, p_row, p_org, p_base, p_body, false)
+$$;
+
+create function pg_temp.sync_refused(p_table text, p_row uuid, p_org uuid, p_base bigint, p_body jsonb, p_deleted boolean, want text)
+returns text language plpgsql as $$
+begin
+  begin
+    perform public.sentinel_row_sync_write(gen_random_uuid(), p_table, p_row, p_org, p_base, p_body, p_deleted);
+  exception when others then
+    if sqlerrm = want or sqlstate = want then return 'refused'; end if;
+    return 'other ' || sqlstate || ': ' || sqlerrm;
+  end;
+  return 'FAIL ran';
+end $$;
+
+create function pg_temp.sync_refused_op(p_op uuid, p_table text, p_row uuid, p_org uuid, p_base bigint, p_body jsonb, p_deleted boolean, want text)
+returns text language plpgsql as $$
+begin
+  begin
+    perform public.sentinel_row_sync_write(p_op, p_table, p_row, p_org, p_base, p_body, p_deleted);
   exception when others then
     if sqlerrm = want or sqlstate = want then return 'refused'; end if;
     return 'other ' || sqlstate || ': ' || sqlerrm;
@@ -196,7 +275,7 @@ select pg_temp.eq(pg_temp.attempt(format(
   'update public.sentinel_assets set verification = ''verified'' where id = %L', :'dom'), 'u'), '-',
   'a member does not write verification');
 select pg_temp.eq(pg_temp.refused(format(
-  'update public.sentinel_assets set identifier = ''victim.ca'' where id = %L', :'dom'), 'identifier_fixed'),
+  'update public.sentinel_assets set identifier = ''victim.ca'' where id = %L', :'dom'), '42501'),
   'refused', 'an identifier is fixed once written');
 select pg_temp.eq(pg_temp.refused(format(
   'insert into public.sentinel_assets (organization_id, kind, identifier, probe_max_tier) values (%L, ''host'', ''203.0.113.7'', 2)', :'maple'),
@@ -214,15 +293,19 @@ select pg_temp.eq(pg_temp.refused(format(
   'insert into public.sentinel_assets (organization_id, kind, identifier, internal, probe_max_tier) values (%L, ''host'', ''10.0.0.4'', true, 1)', :'maple'),
   '23514'), 'refused', 'an internal asset is never probed');
 select pg_temp.as_user(:'mia');
-update public.sentinel_assets set probe_ports = '{443}' where id = :'host';
+select pg_temp.eq(pg_temp.sync_edit('sentinel_assets', :'host', :'maple',
+  (select sync_revision from public.sentinel_assets where id = :'host'),
+  jsonb_build_object('probe_ports', '{443}'::integer[])) ->> 'result', 'ok', 'member port narrowing is admitted');
 select pg_temp.eq((select probe_ports from public.sentinel_assets where id = :'host'), '{443}'::integer[], 'a member narrows the ports');
 select pg_temp.eq(pg_temp.refused(format(
-  'update public.sentinel_assets set probe_ports = ''{22,443}'' where id = %L', :'host'), 'admin_only'),
+  'update public.sentinel_assets set probe_ports = ''{22,443}'' where id = %L', :'host'), '42501'),
   'refused', 'a member does not widen them');
 select pg_temp.eq(pg_temp.refused(format(
-  'update public.sentinel_assets set probe_max_tier = 2 where id = %L', :'dom'), 'admin_only'),
+  'update public.sentinel_assets set probe_max_tier = 2 where id = %L', :'dom'), '42501'),
   'refused', 'or raise the tier');
-update public.sentinel_assets set probe_max_tier = 1 where id = :'host';
+select pg_temp.eq(pg_temp.sync_edit('sentinel_assets', :'host', :'maple',
+  (select sync_revision from public.sentinel_assets where id = :'host'),
+  jsonb_build_object('probe_max_tier', 1)) ->> 'result', 'ok', 'member tier lowering is admitted');
 select pg_temp.eq((select probe_max_tier from public.sentinel_assets where id = :'host'), 1::smallint, 'a member lowers the tier');
 
 -- Verification: a challenge minted on the server; only the server verifies.
@@ -259,7 +342,9 @@ set role authenticated;
 select pg_temp.as_user(:'mia');
 select pg_temp.eq(public.sentinel_start_verification(:'dom', 'dns_txt') ->> 'error', 'verified', 'a verified domain stays verified');
 select pg_temp.eq(public.sentinel_start_verification(:'host', 'file_challenge') ? 'token', true, 'a host re-proves its addresses');
-update public.sentinel_assets set note = 'apex' where id = :'dom';
+select pg_temp.eq(pg_temp.sync_edit('sentinel_assets', :'dom', :'maple',
+  (select sync_revision from public.sentinel_assets where id = :'dom'),
+  jsonb_build_object('note', 'apex')) ->> 'result', 'ok', 'member note edit is admitted');
 select pg_temp.eq((select verification from public.sentinel_assets where id = :'dom'), 'verified'::text, 'an edit keeps verification');
 
 -- Checks: a probing one arrives disabled unless an admin enables it.
@@ -270,19 +355,23 @@ select pg_temp.eq(pg_temp.refused(format(
   'admin_only'), 'refused', 'a member enables no probing check');
 insert into public.sentinel_checks (organization_id, kind, title, params) values (:'maple', 'port_surface', 'Ports', '{"allowedPorts":[]}'::jsonb) returning id as pchk \gset
 select pg_temp.eq(pg_temp.refused(format(
-  'update public.sentinel_checks set enabled = true where id = %L', :'pchk'), 'admin_only'),
+  'update public.sentinel_checks set enabled = true where id = %L', :'pchk'), '42501'),
   'refused', 'nor turns one on');
 select pg_temp.eq(pg_temp.refused(format(
-  'update public.sentinel_checks set kind = ''port_surface'' where id = %L', :'chk'), 'kind_fixed'),
+  'update public.sentinel_checks set kind = ''port_surface'' where id = %L', :'chk'), '42501'),
   'refused', 'a check keeps its kind');
 select pg_temp.eq(pg_temp.attempt(format(
   'update public.sentinel_checks set last_evaluated_at = now() where id = %L', :'chk'), 'u'),
   '-', 'the sweep keeps the clock');
 select pg_temp.as_user(:'adam');
-update public.sentinel_checks set enabled = true where id = :'pchk';
+select pg_temp.eq(pg_temp.sync_edit('sentinel_checks', :'pchk', :'maple',
+  (select sync_revision from public.sentinel_checks where id = :'pchk'),
+  jsonb_build_object('enabled', true)) ->> 'result', 'ok', 'admin probing-check enablement is admitted');
 select pg_temp.eq((select enabled from public.sentinel_checks where id = :'pchk'), true, 'an admin enables it');
 select pg_temp.as_user(:'mia');
-update public.sentinel_checks set enabled = false where id = :'pchk';
+select pg_temp.eq(pg_temp.sync_edit('sentinel_checks', :'pchk', :'maple',
+  (select sync_revision from public.sentinel_checks where id = :'pchk'),
+  jsonb_build_object('enabled', false)) ->> 'result', 'ok', 'member probing-check disablement is admitted');
 select pg_temp.eq((select enabled from public.sentinel_checks where id = :'pchk'), false, 'anyone turns one off');
 
 -- Findings: the server files; a member triages, never resolves.
@@ -305,17 +394,21 @@ select pg_temp.eq(pg_temp.attempt(format(
   'insert into public.sentinel_findings (organization_id, kind, severity, signature, dedupe_key, title_en, title_fr) values (%L, ''insight'', ''info'', ''s'', ''k'', ''x'', ''x'')', :'maple'), 'w'),
   '-', 'a member files no finding');
 select pg_temp.eq(pg_temp.refused(format(
-  'update public.sentinel_findings set status = ''resolved'' where id = %L', :'f1'), 'bad_status'),
+  'update public.sentinel_findings set status = ''resolved'' where id = %L', :'f1'), '42501'),
   'refused', 'a member never resolves');
 select pg_temp.eq(pg_temp.refused(format(
-  'update public.sentinel_findings set status = ''reopened'' where id = %L', :'f1'), 'bad_status'),
+  'update public.sentinel_findings set status = ''reopened'' where id = %L', :'f1'), '42501'),
   'refused', 'nor reopens');
 select pg_temp.eq(pg_temp.attempt(format(
   'update public.sentinel_findings set severity = ''info'' where id = %L', :'f1'), 'u'),
   '-', 'nor writes a severity');
-update public.sentinel_findings set status = 'acknowledged', triage_note = 'On it' where id = :'f1';
+select pg_temp.eq(pg_temp.sync_edit('sentinel_findings', :'f1', :'maple',
+  (select sync_revision from public.sentinel_findings where id = :'f1'),
+  jsonb_build_object('status', 'acknowledged', 'triage_note', 'On it')) ->> 'result', 'ok', 'member triage acknowledgement is admitted');
 select pg_temp.eq((select triaged_by from public.sentinel_findings where id = :'f1'), :'mia'::uuid, 'triage is stamped');
-update public.sentinel_findings set status = 'dismissed', triage_note = 'Staging box' where id = :'f1';
+select pg_temp.eq(pg_temp.sync_edit('sentinel_findings', :'f1', :'maple',
+  (select sync_revision from public.sentinel_findings where id = :'f1'),
+  jsonb_build_object('status', 'dismissed', 'triage_note', 'Staging box')) ->> 'result', 'ok', 'member triage dismissal is admitted');
 select pg_temp.eq((select dismissed_at is not null from public.sentinel_findings where id = :'f1'), true, 'a dismissal is dated');
 select pg_temp.eq((select string_agg(coalesce(from_status, '·') || '>' || to_status || ':' || actor, ' ' order by at, to_status)
                      from public.sentinel_finding_events where finding_id = :'f1'),
@@ -332,7 +425,7 @@ update public.sentinel_findings set status = 'resolved', resolved_at = now() whe
 set role authenticated;
 select pg_temp.as_user(:'mia');
 select pg_temp.eq(pg_temp.refused(format(
-  'update public.sentinel_findings set status = ''acknowledged'' where id = %L', :'f1'), 'resolved'),
+  'update public.sentinel_findings set status = ''acknowledged'' where id = %L', :'f1'), '42501'),
   'refused', 'a resolved finding is the check''s');
 
 -- Risk-accepts: admins, within a year, on an open finding; it dismisses it.
@@ -342,14 +435,77 @@ select pg_temp.eq(pg_temp.attempt(format(
 select pg_temp.as_user(:'adam');
 select pg_temp.eq(pg_temp.refused(format(
   'insert into public.sentinel_risk_accepts (organization_id, finding_id, reason, expires_at) values (%L, %L, ''x'', now() + interval ''400 days'')', :'maple', :'f2'),
-  'bad_expiry'), 'refused', 'a risk-accept lasts a year at most');
+  'bad_expiry'), 'refused', 'a direct legacy risk-accept still lasts a year at most');
 select pg_temp.eq(pg_temp.refused(format(
   'insert into public.sentinel_risk_accepts (organization_id, finding_id, reason, expires_at) values (%L, %L, ''x'', now() + interval ''30 days'')', :'maple', :'f1'),
-  'resolved'), 'refused', 'not on a resolved finding');
-insert into public.sentinel_risk_accepts (organization_id, finding_id, reason, expires_at)
-  values (:'maple', :'f2', 'Legacy device, isolated VLAN', now() + interval '90 days') returning id as ra \gset
+  'resolved'), 'refused', 'nor lands on a resolved finding');
+select pg_temp.eq(public.sentinel_admit_risk_accept(
+    :'maple', '66666666-6666-4666-8666-666666666660', :'f2', 'x', now() + interval '400 days') ->> 'error',
+  'bad_expiry', 'a risk-accept lasts a year at most');
+select pg_temp.eq(public.sentinel_admit_risk_accept(
+    :'maple', '66666666-6666-4666-8666-666666666661', :'f1', 'x', now() + interval '30 days') ->> 'error',
+  'resolved', 'not on a resolved finding');
+create temp table risk_admission_input as
+select '66666666-6666-4666-8666-666666666662'::uuid as operation_id,
+       clock_timestamp() + interval '90 days' as expires_at;
+create temp table risk_admission_result as
+select public.sentinel_admit_risk_accept(
+  :'maple', (select operation_id from risk_admission_input), :'f2',
+  'Legacy device, isolated VLAN', (select expires_at from risk_admission_input)) as result;
+select pg_temp.eq((select result ->> 'error' from risk_admission_result), null::text,
+  'the admission is accepted');
+select (result ->> 'risk_accept_id')::uuid as ra from risk_admission_result \gset
 select pg_temp.eq((select status || ':' || (risk_accept_id = :'ra')::text from public.sentinel_findings where id = :'f2'),
   'dismissed:true', 'the accept dismisses the finding');
+create temp table risk_admission_replay as
+select public.sentinel_admit_risk_accept(
+  :'maple', (select operation_id from risk_admission_input), :'f2',
+  'Legacy device, isolated VLAN', (select expires_at from risk_admission_input)) as result;
+select pg_temp.eq((select (result ->> 'replayed')::boolean from risk_admission_replay), true,
+  'an exact retry replays without a second mutation');
+select pg_temp.eq((select count(*)::int from public.sentinel_risk_accepts where id = :'ra'), 1,
+  'and the row exists once');
+reset role;
+select pg_temp.eq((select count(*)::int from public.sentinel_risk_accept_operations where operation_id = :'ra'), 1,
+  'with one durable receipt');
+set role authenticated;
+select pg_temp.as_user(:'adam');
+select pg_temp.eq(public.sentinel_admit_risk_accept(
+    :'maple', (select operation_id from risk_admission_input), :'f2',
+    'Different words', (select expires_at from risk_admission_input)) ->> 'error',
+  'key_conflict', 'the same operation cannot carry different facts');
+reset role;
+select pg_temp.as_user('');
+update public.sentinel_findings set status = 'resolved', resolved_at = now() where id = :'f2';
+set role authenticated;
+select pg_temp.as_user(:'adam');
+create temp table risk_replay_after_resolution as
+select public.sentinel_admit_risk_accept(
+  :'maple', (select operation_id from risk_admission_input), :'f2',
+  'Legacy device, isolated VLAN', (select expires_at from risk_admission_input)) as result;
+select pg_temp.eq((select (result ->> 'replayed')::boolean from risk_replay_after_resolution), true,
+  'a later resolution does not erase an already admitted operation');
+drop table risk_replay_after_resolution;
+drop table risk_admission_replay;
+drop table risk_admission_result;
+drop table risk_admission_input;
+
+-- A pre-RPC client row is receipted too, so an updated client can reconcile
+-- its exact retry instead of treating the first write as lost forever.
+create temp table legacy_risk_input as
+select '66666666-6666-4666-8666-666666666663'::uuid as operation_id,
+       clock_timestamp() + interval '30 days' as expires_at;
+insert into public.sentinel_risk_accepts (id, organization_id, finding_id, reason, expires_at)
+select (select operation_id from legacy_risk_input), :'maple', :'f3',
+       'Legacy direct insert', (select expires_at from legacy_risk_input);
+create temp table legacy_risk_replay as
+select public.sentinel_admit_risk_accept(
+  :'maple', (select operation_id from legacy_risk_input), :'f3',
+  'Legacy direct insert', (select expires_at from legacy_risk_input)) as result;
+select pg_temp.eq((select (result ->> 'replayed')::boolean from legacy_risk_replay), true,
+  'a legacy direct insert replays through the admission receipt');
+drop table legacy_risk_replay;
+drop table legacy_risk_input;
 select pg_temp.eq((select note || ':' || actor from public.sentinel_finding_events where finding_id = :'f2' and to_status = 'dismissed'),
   'risk_accepted:user', 'and says so in its history');
 select pg_temp.eq(pg_temp.refused(format(
@@ -394,12 +550,14 @@ insert into public.sentinel_suggestions (organization_id, kind, title_en, title_
 set role authenticated;
 select pg_temp.as_user(:'mia');
 select pg_temp.eq(pg_temp.refused(format(
-  'update public.sentinel_suggestions set status = ''accepted'' where id = %L', :'sg'), 'bad_status'),
+  'update public.sentinel_suggestions set status = ''accepted'' where id = %L', :'sg'), '42501'),
   'refused', 'a member does not accept by hand');
-update public.sentinel_suggestions set status = 'dismissed' where id = :'sg2';
+select pg_temp.eq(pg_temp.sync_edit('sentinel_suggestions', :'sg2', :'maple',
+  (select sync_revision from public.sentinel_suggestions where id = :'sg2'),
+  jsonb_build_object('status', 'dismissed')) ->> 'result', 'ok', 'member suggestion dismissal is admitted');
 select pg_temp.eq((select resolved_by from public.sentinel_suggestions where id = :'sg2'), :'mia'::uuid, 'a dismissal is stamped');
 select pg_temp.eq(pg_temp.refused(format(
-  'update public.sentinel_suggestions set status = ''dismissed'' where id = %L', :'sg2'), 'bad_status'),
+  'update public.sentinel_suggestions set status = ''dismissed'' where id = %L', :'sg2'), '42501'),
   'refused', 'once');
 
 -- The audit hardening rules hold server-side, under the caller's own role.
@@ -446,6 +604,203 @@ insert into public.sentinel_watch (organization_id, kind, value) values (:'maple
 select pg_temp.eq(pg_temp.refused(
   'insert into public.sentinel_watch (organization_id, kind, value) values (' || quote_literal(:'maple') || ', ''product'', ''NGINX'')',
   '23505'), 'refused', 'a watch value is unique without regard to case');
+
+-- ── Server-authoritative row synchronization ───────────────────────────────
+-- A mutable estate row carries the server revision it was read at. Exact
+-- retry replays its receipt; a stale base or direct mutation cannot overwrite
+-- a newer server row. The same admission path still runs the estate guards as
+-- a member write, even though the private receipt writer is security-definer.
+insert into public.sentinel_suggestions (organization_id, kind, title_en, title_fr, dedupe_key)
+  values (:'maple', 'watch_add', 'Watch caddy', 'Surveiller caddy', 'watch_add:product:caddy')
+  returning id as sg3, sync_revision as sg3_rev \gset
+set role authenticated;
+select pg_temp.as_user(:'mia');
+insert into public.sentinel_watch (organization_id, kind, value)
+  values (:'maple', 'keyword', 'row sync probe')
+  returning id as syncw, sync_revision as syncw_rev \gset
+select public.sentinel_row_sync_write(
+  '00000000-0000-0000-0000-000000000501', 'sentinel_watch', :'syncw', :'maple',
+  :'syncw_rev'::bigint, jsonb_build_object('min_severity', 'high'), false) as sync_first \gset
+select pg_temp.eq(:'sync_first'::jsonb ->> 'result', 'ok', 'compare-and-write admits a current row');
+select public.sentinel_row_sync_write(
+  '00000000-0000-0000-0000-000000000501', 'sentinel_watch', :'syncw', :'maple',
+  :'syncw_rev'::bigint, jsonb_build_object('min_severity', 'high'), false) as sync_retry \gset
+select pg_temp.eq((:'sync_retry'::jsonb ->> 'revision')::bigint,
+  (:'sync_first'::jsonb ->> 'revision')::bigint, 'exact retry replays the same revision');
+select pg_temp.eq(pg_temp.sync_refused_op('00000000-0000-0000-0000-000000000501',
+  'sentinel_watch', :'syncw', :'maple', :'syncw_rev'::bigint,
+  jsonb_build_object('min_severity', 'low'), false, 'key_conflict'),
+  'refused', 'the same operation id with different facts conflicts');
+reset role;
+select pg_temp.as_user('');
+select pg_temp.eq((select count(*)::int from public.sentinel_row_sync_operations
+                    where operation_id = '00000000-0000-0000-0000-000000000501'),
+  1, 'one durable receipt serves the retry');
+set role authenticated;
+select pg_temp.as_user(:'mia');
+select sync_revision as syncw_rev2 from public.sentinel_watch where id = :'syncw' \gset
+select public.sentinel_row_sync_write(
+  '00000000-0000-0000-0000-000000000502', 'sentinel_watch', :'syncw', :'maple',
+  :'syncw_rev2'::bigint, jsonb_build_object('min_severity', 'critical'), false) as sync_second \gset
+select pg_temp.eq((select min_severity from public.sentinel_watch where id = :'syncw'),
+  'critical'::text, 'a correct base advances the row');
+select pg_temp.eq(pg_temp.sync_refused('sentinel_watch', :'syncw', :'maple',
+  :'syncw_rev'::bigint, jsonb_build_object('min_severity', 'info'), false, 'sync_conflict'),
+  'refused', 'a stale base conflicts instead of overwriting');
+select pg_temp.eq((select min_severity from public.sentinel_watch where id = :'syncw'),
+  'critical'::text, 'the newer server row survives');
+select pg_temp.eq(pg_temp.refused(format(
+  'update public.sentinel_watch set min_severity = ''info'' where id = %L', :'syncw'), '42501'),
+  'refused', 'direct member mutation is closed');
+select pg_temp.eq(pg_temp.sync_refused('sentinel_watch', :'syncw', :'maple',
+  (select sync_revision from public.sentinel_watch where id = :'syncw'),
+  jsonb_build_object('verification', 'verified'), false, 'bad_sync_write'),
+  'refused', 'an unknown or server-only field is refused');
+select sync_revision as syncw_rev3 from public.sentinel_watch where id = :'syncw' \gset
+select public.sentinel_row_sync_write(
+  '00000000-0000-0000-0000-000000000504', 'sentinel_watch', :'syncw', :'maple',
+  :'syncw_rev3'::bigint, '{}'::jsonb, true) as sync_delete \gset
+select pg_temp.eq((select count(*)::int from public.sentinel_watch where id = :'syncw'),
+  0, 'compare-and-write deletes the row');
+select public.sentinel_row_sync_write(
+  '00000000-0000-0000-0000-000000000504', 'sentinel_watch', :'syncw', :'maple',
+  :'syncw_rev3'::bigint, '{}'::jsonb, true) as sync_delete_retry \gset
+select pg_temp.eq((:'sync_delete_retry'::jsonb ->> 'revision')::bigint,
+  (:'sync_delete'::jsonb ->> 'revision')::bigint, 'delete retry replays its receipt');
+
+-- Estate invariants are enforced inside admission, not bypassed by its
+-- private security-definer receipt writer.
+select pg_temp.eq(pg_temp.sync_refused('sentinel_assets', :'dom', :'maple',
+  (select sync_revision from public.sentinel_assets where id = :'dom'),
+  jsonb_build_object('verification', 'verified'), false, 'bad_sync_write'),
+  'refused', 'admission does not write verification');
+select pg_temp.eq(pg_temp.sync_refused('sentinel_assets', :'dom', :'maple',
+  (select sync_revision from public.sentinel_assets where id = :'dom'),
+  jsonb_build_object('identifier', 'victim.ca'), false, 'identifier_fixed'),
+  'refused', 'admission keeps an identifier fixed');
+select pg_temp.eq(pg_temp.sync_refused('sentinel_assets', :'host', :'maple',
+  (select sync_revision from public.sentinel_assets where id = :'host'),
+  jsonb_build_object('probe_ports', '{22,443}'::integer[]), false, 'admin_only'),
+  'refused', 'a member does not widen probe ports through admission');
+select pg_temp.eq(pg_temp.sync_refused('sentinel_checks', :'chk', :'maple',
+  (select sync_revision from public.sentinel_checks where id = :'chk'),
+  jsonb_build_object('kind', 'port_surface'), false, 'kind_fixed'),
+  'refused', 'admission keeps a check kind fixed');
+select pg_temp.eq(pg_temp.sync_refused('sentinel_checks', :'pchk', :'maple',
+  (select sync_revision from public.sentinel_checks where id = :'pchk'),
+  jsonb_build_object('enabled', true), false, 'admin_only'),
+  'refused', 'a member enables no probing check through admission');
+select pg_temp.eq(pg_temp.sync_refused('sentinel_findings', :'f3', :'maple',
+  (select sync_revision from public.sentinel_findings where id = :'f3'),
+  jsonb_build_object('status', 'resolved'), false, 'bad_status'),
+  'refused', 'admission never resolves a finding');
+select pg_temp.eq(pg_temp.sync_refused('sentinel_findings', :'f3', :'maple',
+  (select sync_revision from public.sentinel_findings where id = :'f3'),
+  jsonb_build_object('severity', 'info'), false, 'bad_sync_write'),
+  'refused', 'admission writes no finding severity');
+select pg_temp.eq(pg_temp.sync_refused('sentinel_control_states', :'ctl', :'maple',
+  (select sync_revision from public.sentinel_control_states where control_id = :'ctl'),
+  jsonb_build_object('note', 'member override'), false, 'access_denied'),
+  'refused', 'a member assesses no control through admission');
+select pg_temp.as_user(:'adam');
+select pg_temp.eq(pg_temp.sync_edit('sentinel_control_states', :'ctl', :'maple',
+  (select sync_revision from public.sentinel_control_states where control_id = :'ctl'),
+  jsonb_build_object('note', 'MFA everywhere, reviewed')) ->> 'result', 'ok', 'an admin assessment is admitted');
+select pg_temp.eq((select assessor = :'adam' from public.sentinel_control_states where control_id = :'ctl'),
+  true, 'the assessment remains person-stamped');
+select pg_temp.as_user(:'mia');
+select pg_temp.eq(pg_temp.sync_refused('sentinel_suggestions', :'sg3', :'maple',
+  :'sg3_rev'::bigint, jsonb_build_object('status', 'accepted'), false, 'bad_status'),
+  'refused', 'a member accepts no suggestion through admission');
+select pg_temp.eq(pg_temp.sync_edit('sentinel_suggestions', :'sg3', :'maple',
+  :'sg3_rev'::bigint, jsonb_build_object('status', 'dismissed')) ->> 'result', 'ok', 'a member dismisses it');
+select pg_temp.eq(pg_temp.sync_refused('sentinel_suggestions', :'sg3', :'maple',
+  (select sync_revision from public.sentinel_suggestions where id = :'sg3'),
+  jsonb_build_object('status', 'dismissed'), false, 'bad_status'),
+  'refused', 'and never dismisses it twice');
+
+-- Insert admission uses the same RPC and applies each table's defaults and
+-- guards; the client never has to invent server fields for a new row.
+select public.sentinel_row_sync_write(gen_random_uuid(), 'sentinel_assets',
+  '00000000-0000-0000-0000-000000000601', :'maple', null,
+  jsonb_build_object('kind', 'host', 'identifier', '198.51.100.21'), false) as sync_insert_asset \gset
+select pg_temp.eq(:'sync_insert_asset'::jsonb ->> 'result', 'ok', 'asset insert is admitted');
+select pg_temp.eq((select verification || ':' || (created_by = :'mia')::text from public.sentinel_assets
+                    where id = '00000000-0000-0000-0000-000000000601'),
+  'unverified:true', 'its server fields and writer are correct');
+select public.sentinel_row_sync_write(gen_random_uuid(), 'sentinel_checks',
+  '00000000-0000-0000-0000-000000000602', :'maple', null,
+  jsonb_build_object('kind', 'dns_record', 'title', 'Inserted check'), false) as sync_insert_check \gset
+select pg_temp.eq(:'sync_insert_check'::jsonb ->> 'result', 'ok', 'check insert is admitted');
+select public.sentinel_row_sync_write(gen_random_uuid(), 'sentinel_attestations',
+  '00000000-0000-0000-0000-000000000603', :'maple', null,
+  jsonb_build_object('subject', 'Inserted provider', 'claim', 'backup_tested'), false) as sync_insert_att \gset
+select pg_temp.eq(:'sync_insert_att'::jsonb ->> 'result', 'ok', 'attestation insert is admitted');
+select public.sentinel_row_sync_write(gen_random_uuid(), 'sentinel_memories',
+  '00000000-0000-0000-0000-000000000604', :'maple', null,
+  jsonb_build_object('kind', 'context', 'text', 'Inserted memory'), false) as sync_insert_mem \gset
+select pg_temp.eq(:'sync_insert_mem'::jsonb ->> 'result', 'ok', 'memory insert is admitted');
+select pg_temp.eq((select user_id from public.sentinel_memories where id = '00000000-0000-0000-0000-000000000604'),
+  :'mia'::uuid, 'memory ownership is server-written');
+select pg_temp.as_user(:'adam');
+select id as ctl_sync from public.sentinel_controls where framework = 'cybersecure_ca' and code = 'BC.8' \gset
+select public.sentinel_row_sync_write(gen_random_uuid(), 'sentinel_control_states',
+  :'ctl_sync', :'maple', null,
+  jsonb_build_object('status', 'gap', 'note', 'Inserted assessment'), false) as sync_insert_state \gset
+select pg_temp.eq(:'sync_insert_state'::jsonb ->> 'result', 'ok', 'control-state insert is admitted');
+select pg_temp.eq((select status || ':' || (assessor = :'adam')::text from public.sentinel_control_states
+                    where organization_id = :'maple' and control_id = :'ctl_sync'),
+  'gap:true', 'its key and person stamp are correct');
+select pg_temp.eq(public.sentinel_row_sync_write(gen_random_uuid(), 'sentinel_assets',
+  '00000000-0000-0000-0000-000000000601', :'maple',
+  (:'sync_insert_asset'::jsonb ->> 'revision')::bigint, '{}'::jsonb, true) ->> 'result',
+  'ok', 'the insert-fixture asset leaves again');
+select pg_temp.as_user(:'mia');
+
+-- Deletion keeps its table-specific authority; memories stay member-owned.
+select pg_temp.as_user(:'adam');
+insert into public.sentinel_assets (organization_id, kind, identifier)
+  values (:'maple', 'host', '198.51.100.20')
+  returning id as syncasset, sync_revision as syncasset_rev \gset
+select pg_temp.as_user(:'mia');
+select pg_temp.eq(pg_temp.sync_refused('sentinel_assets', :'syncasset', :'maple',
+  :'syncasset_rev'::bigint, '{}'::jsonb, true, 'access_denied'),
+  'refused', 'a member deletes no asset');
+select pg_temp.as_user(:'adam');
+select pg_temp.eq(pg_temp.sync_edit('sentinel_assets', :'syncasset', :'maple',
+  :'syncasset_rev'::bigint, jsonb_build_object('note', 'admin note')) ->> 'result', 'ok', 'an admin asset edit is admitted');
+select sync_revision as syncasset_rev2 from public.sentinel_assets where id = :'syncasset' \gset
+select pg_temp.eq(public.sentinel_row_sync_write(gen_random_uuid(), 'sentinel_assets', :'syncasset', :'maple',
+  :'syncasset_rev2'::bigint, '{}'::jsonb, true) ->> 'result', 'ok', 'an admin deletes the asset');
+select pg_temp.eq((select count(*)::int from public.sentinel_assets where id = :'syncasset'),
+  0, 'and it is gone');
+select pg_temp.as_user(:'mia');
+insert into public.sentinel_memories (organization_id, user_id, kind, text)
+  values (:'maple', :'mia', 'context', 'Mia row-sync memory')
+  returning id as syncmem, sync_revision as syncmem_rev \gset
+select pg_temp.eq(pg_temp.sync_edit('sentinel_memories', :'syncmem', :'maple',
+  :'syncmem_rev'::bigint, jsonb_build_object('text', 'Mia row-sync memory, updated')) ->> 'result', 'ok', 'the writer updates her memory');
+select sync_revision as syncmem_rev2 from public.sentinel_memories where id = :'syncmem' \gset
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(pg_temp.sync_refused('sentinel_memories', :'syncmem', :'maple',
+  :'syncmem_rev2'::bigint,
+  jsonb_build_object('text', 'not mine'), false, 'access_denied'),
+  'refused', 'an org-mate does not rewrite it');
+select pg_temp.as_user(:'eve');
+select pg_temp.eq(pg_temp.sync_refused('sentinel_memories', :'syncmem', :'maple',
+  :'syncmem_rev2'::bigint,
+  jsonb_build_object('text', 'cross tenant'), false, 'access_denied'),
+  'refused', 'a stranger does not write through admission');
+select pg_temp.as_user(:'mia');
+insert into public.sentinel_attestations (organization_id, subject, claim)
+  values (:'maple', 'Row sync provider', 'backup_tested')
+  returning id as syncatt, sync_revision as syncatt_rev \gset
+select pg_temp.eq(public.sentinel_row_sync_write(gen_random_uuid(), 'sentinel_attestations', :'syncatt', :'maple',
+  :'syncatt_rev'::bigint, '{}'::jsonb, true) ->> 'result', 'ok', 'the maker deletes her attestation');
+select pg_temp.eq((select count(*)::int from public.sentinel_attestations where id = :'syncatt'),
+  0, 'and it is gone');
+reset role;
+select pg_temp.as_user('');
 insert into public.sentinel_posture_marks (organization_id, mark_date, score, band) values (:'maple', current_date, 80, 'guarded');
 insert into public.sentinel_sweep_runs (organization_id) values (:'maple');
 insert into public.sentinel_sweep_runs (organization_id, summary) values (null, 'sweep — nothing due');
@@ -533,15 +888,15 @@ set role authenticated;
 
 select pg_temp.as_user(:'ada');
 select pg_temp.eq(pg_temp.reach(:'maple', :'dom', :'f3', :'ctl2'),
-  'assets:rwud checks:rwud findings:r-u- events:r--- accepts:rwu- watch:rwud states:rwu- attest:rwud verif:r--- proofs:r--- marks:r--- runs:r--- probes:r--- imports:r--- suggest:r-u- org:r-u- members:r--- invites:rw-d',
+  'assets:rw-- checks:rw-- findings:r--- events:r--- accepts:rwu- watch:rw-- states:rw-- attest:rw-- verif:r--- proofs:r--- marks:r--- runs:r--- probes:r--- imports:r--- suggest:r--- org:r-u- members:r--- invites:rw-d',
   'an owner''s reach');
 select pg_temp.as_user(:'adam');
 select pg_temp.eq(pg_temp.reach(:'maple', :'dom', :'f3', :'ctl2'),
-  'assets:rwud checks:rwud findings:r-u- events:r--- accepts:rwu- watch:rwud states:rwu- attest:rwud verif:r--- proofs:r--- marks:r--- runs:r--- probes:r--- imports:r--- suggest:r-u- org:r-u- members:r--- invites:rw-d',
+  'assets:rw-- checks:rw-- findings:r--- events:r--- accepts:rwu- watch:rw-- states:rw-- attest:rw-- verif:r--- proofs:r--- marks:r--- runs:r--- probes:r--- imports:r--- suggest:r--- org:r-u- members:r--- invites:rw-d',
   'an admin''s reach');
 select pg_temp.as_user(:'mia');
 select pg_temp.eq(pg_temp.reach(:'maple', :'dom', :'f3', :'ctl2'),
-  'assets:rwu- checks:rwu- findings:r-u- events:r--- accepts:r--- watch:rwud states:r--- attest:rwud verif:r--- proofs:r--- marks:r--- runs:r--- probes:r--- imports:r--- suggest:r-u- org:r--- members:r--- invites:----',
+  'assets:rw-- checks:rw-- findings:r--- events:r--- accepts:r--- watch:rw-- states:r--- attest:rw-- verif:r--- proofs:r--- marks:r--- runs:r--- probes:r--- imports:r--- suggest:r--- org:r--- members:r--- invites:----',
   'a member''s reach');
 select pg_temp.as_user(:'eve');
 select pg_temp.eq(pg_temp.reach(:'maple', :'dom', :'f3', :'ctl2'),
@@ -620,6 +975,12 @@ select pg_temp.eq((select string_agg(p.proname, ' ' order by p.proname)
                       and has_function_privilege('authenticated', p.oid, 'execute')),
   null::text,
   'a member calls no security-definer function in the exposed schema');
+select pg_temp.eq((select string_agg(distinct p.proname, ' ' order by p.proname)
+                     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                    where n.nspname = 'public'
+                      and has_function_privilege('authenticated', p.oid, 'execute')),
+  'agent_ceiling_valid is_sentinel_admin is_sentinel_member sentinel_admit_risk_accept sentinel_cancel_deletion sentinel_check_tier sentinel_claim_invitations sentinel_create_org sentinel_identifier_ok sentinel_in_any_org sentinel_leave_org sentinel_managed_approve_plan sentinel_managed_audit_export sentinel_managed_cancel_command sentinel_managed_create_plan sentinel_managed_enrollment_status sentinel_managed_execution_status sentinel_managed_invite sentinel_managed_invite_rotation sentinel_managed_issue_grant sentinel_managed_offboard_asset sentinel_managed_plan_page sentinel_managed_reserve_review sentinel_managed_revoke_enrollment sentinel_managed_revoke_grant sentinel_managed_set_execution_paused sentinel_managed_withdraw_approval sentinel_managed_withdraw_invitation sentinel_managed_withdraw_rotation_invitation sentinel_memberships sentinel_remove_member sentinel_request_deletion sentinel_role sentinel_row_sync_write sentinel_set_role sentinel_start_verification sentinel_team sentinel_trusted',
+  'the authenticated exposed-function allowlist is exact');
 select pg_temp.eq((select string_agg(t.relname || ':' ||
                      case when has_table_privilege('authenticated', t.oid, 'insert') then 'w' else '-' end ||
                      case when has_table_privilege('authenticated', t.oid, 'update') then 'u' else '-' end ||
@@ -629,27 +990,42 @@ select pg_temp.eq((select string_agg(t.relname || ':' ||
                       and (has_table_privilege('authenticated', t.oid, 'insert')
                         or has_table_privilege('authenticated', t.oid, 'update')
                         or has_table_privilege('authenticated', t.oid, 'delete'))),
-  'org_invites:w-d profiles:wu- sentinel_assets:--d sentinel_attestations:--d sentinel_chat_attachments:wud sentinel_chat_messages:wud sentinel_chat_threads:wud sentinel_checks:--d sentinel_memories:wud sentinel_watch:wud',
+  'org_invites:w-d profiles:wu- sentinel_chat_attachments:wud sentinel_chat_messages:wud sentinel_chat_threads:wud sentinel_memories:w-- sentinel_watch:w--',
   'the tables a member writes whole (column grants aside)');
 select pg_temp.eq((select string_agg(table_name || '.' || privilege_type, ' ' order by table_name, privilege_type)
                      from (select distinct table_name, privilege_type from information_schema.column_privileges
                             where grantee = 'authenticated' and table_schema = 'public'
                               and privilege_type in ('INSERT','UPDATE')
                               and not has_table_privilege('authenticated', format('%I.%I', table_schema, table_name)::regclass, privilege_type)) x),
-  'organizations.UPDATE sentinel_assets.INSERT sentinel_assets.UPDATE sentinel_attestations.INSERT sentinel_attestations.UPDATE sentinel_checks.INSERT sentinel_checks.UPDATE sentinel_control_states.INSERT sentinel_control_states.UPDATE sentinel_findings.UPDATE sentinel_risk_accepts.INSERT sentinel_risk_accepts.UPDATE sentinel_suggestions.UPDATE',
+  'organizations.UPDATE sentinel_assets.INSERT sentinel_attestations.INSERT sentinel_checks.INSERT sentinel_control_states.INSERT sentinel_risk_accepts.INSERT sentinel_risk_accepts.UPDATE',
   'and the ones it writes column by column');
 select pg_temp.eq((select string_agg(column_name, ' ' order by column_name)
                      from information_schema.column_privileges
                     where grantee = 'authenticated' and table_schema = 'public'
                       and table_name = 'sentinel_findings' and privilege_type = 'UPDATE'),
-  'status triage_note', 'a finding''s member columns: its triage');
+  null::text, 'a finding has no direct member columns; triage enters through admission');
 
 -- ── The server's functions (0005) ───────────────────────────────────────────
 
 reset role;
 select pg_temp.as_user('');
 select pg_temp.eq(public.sentinel_delete_account(:'ada') ->> 'error', 'last_owner', 'a last owner is never deleted');
-select pg_temp.eq(public.sentinel_delete_account(:'nob'), '{}'::jsonb, 'an account outside every organization deletes atomically');
+insert into public.ai_usage_claims (org_id, user_id, operation, route_key, status, reserved_tokens, day)
+values (null, :'nob', 'chat', 'sentinel_ai', 'claimed', 1, (timezone('utc', now()))::date);
+select pg_temp.eq(public.sentinel_delete_account(:'nob', '00000000-0000-0000-0000-0000000003aa'), '{}'::jsonb, 'an account outside every organization deletes atomically');
+select pg_temp.eq((select count(*) from public.sentinel_erasure_operations where operation_id = '00000000-0000-0000-0000-0000000003aa' and status = 'account_deleted'), 1::bigint, 'the Sentinel operation receipt commits with auth erasure');
+select pg_temp.eq((select count(*) from auth.users where id = :'nob'), 0::bigint, 'verified erasure removes auth');
+select pg_temp.eq((select count(*) from public.org_invites where lower(email) = 'nobody@nowhere.ca'), 0::bigint, 'verified erasure removes the invitation address');
+select pg_temp.eq((select user_id is null from public.ai_usage_claims where user_id = :'nob' or (user_id is null and operation = 'chat' and reserved_tokens = 1) limit 1), true, 'verified erasure unkeys usage evidence');
+insert into auth.users values ('00000000-0000-0000-0000-000000000011', 'sentinel-gap@example.ca');
+create table public.erasure_gap_probe (user_id uuid);
+insert into public.erasure_gap_probe values ('00000000-0000-0000-0000-000000000011');
+select pg_temp.eq(pg_temp.refused(
+  'select public.sentinel_delete_account(''00000000-0000-0000-0000-000000000011'')',
+  'P0001'), 'refused'::text, 'unknown Sentinel user_id schema gap refuses erasure');
+select pg_temp.eq((select count(*) from auth.users where id = '00000000-0000-0000-0000-000000000011'), 1::bigint, 'Sentinel schema-gap refusal preserves the account');
+drop table public.erasure_gap_probe;
+select pg_temp.eq(public.sentinel_delete_account('00000000-0000-0000-0000-000000000011'), '{}'::jsonb, 'Sentinel erasure proceeds after the schema gap is removed');
 select pg_temp.eq((public.sentinel_claim_run(:'maple', :'ada') ->> 'allowed'), 'true', 'a run is claimed');
 select pg_temp.eq((public.sentinel_claim_run(:'maple', :'ada') ->> 'scope'), 'member', 'one run in ten minutes per member');
 select pg_temp.eq((public.sentinel_probe_budget(:'maple', :'dom', 1::smallint) ->> 'asset_hour'), '0', 'a refusal spends no probe budget');
@@ -698,7 +1074,7 @@ select pg_temp.eq(pg_temp.attempt(
   'update public.sentinel_suggestions set requested_by = null where dedupe_key = ''authority-fixture''', 'u'),
   '-', 'nor rewrite its actor');
 select pg_temp.eq(pg_temp.refused(
-  'update public.sentinel_suggestions set status = ''accepted'' where dedupe_key = ''authority-fixture''', 'bad_status'),
+  'update public.sentinel_suggestions set status = ''accepted'' where dedupe_key = ''authority-fixture''', '42501'),
   'refused', 'a member cannot accept it directly');
 update public.organizations set agent_ceiling = '{}'::jsonb where id = :'maple';
 update public.organizations set agent_ceiling = '{"record":"off"}'::jsonb where id = :'maple';
@@ -760,3 +1136,41 @@ select pg_temp.eq((select string_agg(p.proname, ' ' order by p.proname)
                       'sentinel_purge_deleted_orgs', 'sentinel_acquire_lock', 'sentinel_claim_ai_usage')
                       and has_function_privilege('authenticated', p.oid, 'execute')), null::text,
   'no member executes the server''s functions');
+
+-- ADR-0037 inert managed-authority schema, final migration state.
+\ir managed_protection_test.sql
+\ir managed_erasure_test.sql
+
+-- External hosted/custom model processors stay impossible while consent is
+-- undefined; first-party local/self-hosted rows remain available.
+begin;
+set constraints all immediate;
+insert into public.ai_model_providers (id, provider_key, display_name, provider_type, status, base_url)
+values ('00000000-0000-0000-0000-00000000e101', 'sentinel-guard-openai', 'guard openai', 'openai', 'active', 'https://example.invalid');
+select pg_temp.eq(pg_temp.refused(
+  $$insert into public.ai_model_routes (route_key, operation, provider_id, model_name, status)
+    values ('sentinel_ai', 'chat', '00000000-0000-0000-0000-00000000e101', 'guard-model', 'active')$$,
+  'P0001'), 'refused'::text, 'Sentinel: an active hosted model route is refused');
+insert into public.ai_model_routes (route_key, operation, provider_id, model_name, status)
+values ('sentinel_ai', 'chat', '00000000-0000-0000-0000-00000000e101', 'guard-model', 'inactive');
+select pg_temp.eq(pg_temp.refused(
+  $$update public.ai_model_routes set status = 'active'
+     where provider_id = '00000000-0000-0000-0000-00000000e101'$$,
+  'P0001'), 'refused'::text, 'Sentinel: enabling a hosted model route is refused');
+insert into public.ai_model_providers (id, provider_key, display_name, provider_type, status, base_url)
+values ('00000000-0000-0000-0000-00000000e102', 'sentinel-guard-custom', 'guard custom', 'custom', 'active', 'https://example.invalid');
+select pg_temp.eq(pg_temp.refused(
+  $$insert into public.ai_model_routes (route_key, operation, provider_id, model_name, status)
+    values ('sentinel_ai', 'chat', '00000000-0000-0000-0000-00000000e102', 'guard-model', 'active')$$,
+  'P0001'), 'refused'::text, 'Sentinel: custom is not a first-party classification');
+insert into public.ai_model_providers (id, provider_key, display_name, provider_type, status, base_url)
+values ('00000000-0000-0000-0000-00000000e103', 'sentinel-guard-selfhost', 'guard selfhost', 'self_hosted', 'active', 'https://example.invalid');
+insert into public.ai_model_routes (route_key, operation, provider_id, model_name, status)
+values ('sentinel_ai', 'chat', '00000000-0000-0000-0000-00000000e103', 'guard-model', 'active');
+select pg_temp.eq(1, 1, 'Sentinel: a first-party self-hosted route may be active');
+select pg_temp.eq(pg_temp.refused(
+  $$update public.ai_model_providers set provider_type = 'huggingface'
+     where id = '00000000-0000-0000-0000-00000000e103'$$,
+  'P0001'), 'refused'::text, 'Sentinel: reclassifying an active first-party route as hosted is refused');
+select pg_temp.eq((select count(*) from public.ai_model_routes r join public.ai_model_providers p on p.id = r.provider_id where r.status = 'active' and p.status = 'active' and p.provider_type not in ('local','self_hosted')), 0::bigint, 'Sentinel: no active external-processor route exists');
+rollback;

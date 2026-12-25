@@ -3,6 +3,8 @@
 // their organization, or in its workspace (ADR-0020). A workspace starts
 // empty on purpose; no app ships a demo in any build (ADR-0019, decision 5).
 
+import 'dart:async';
+
 import 'package:dutiva_design/door_bar.dart';
 import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/places.dart';
@@ -13,12 +15,21 @@ import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
+import 'package:dutiva_vault/dutiva_vault.dart';
 import 'package:dutiva_web/browser_bar.dart';
-import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere, takeOverVault;
+import 'package:dutiva_web/web_vault.dart'
+    show
+        VaultOpenElsewhere,
+        VaultRecoveryButton,
+        WebVaultOpenFailure,
+        WebVaultUnsupportedFailure,
+        VaultSaveWarning,
+        takeOverVault;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'app_lock.dart';
+import 'core_port.dart' show Failure, FailureKind;
 import 'screens.dart';
 import 'shell.dart';
 import 'sign_in.dart';
@@ -159,6 +170,7 @@ class HrApp extends StatefulWidget {
     this.signToken,
     this.signingFrench = false,
     this.places,
+    this.resetDeviceCopy,
   });
 
   /// The workspace, once the core is open.
@@ -176,6 +188,10 @@ class HrApp extends StatefulWidget {
   /// Where the person is, in the browser's address bar and tab title; a
   /// test may hand in its own.
   final Places? places;
+
+  /// Complete confirmed recovery for this device's unreadable encrypted copy.
+  /// Null in the browser and in tests that do not exercise native recovery.
+  final Future<void> Function()? resetDeviceCopy;
 
   @override
   State<HrApp> createState() => _HrAppState();
@@ -282,9 +298,11 @@ class _HrAppState extends State<HrApp> {
             // included; never the public signing page, which no one signs
             // in to.
             child: HighContrastTheme(
-              child: signToken != null
-                  ? child!
-                  : _LockGate(boot: boot, prefs: prefs, child: child!),
+              child: VaultSaveWarning(
+                child: signToken != null
+                    ? child!
+                    : _LockGate(boot: boot, prefs: prefs, child: child!),
+              ),
             ),
           ),
         ),
@@ -304,6 +322,16 @@ class _HrAppState extends State<HrApp> {
             action: HrAccess.useHere,
             onAction: _useHere,
           ),
+          WebVaultUnsupportedFailure() => const _Message(FrameText.browserCopyUnsupported),
+          WebVaultOpenFailure(:final vaultName) => _Message(
+            FrameText.browserCopyNotOpened,
+            recovery: VaultRecoveryButton(vaultName: vaultName),
+          ),
+          NativeKeyStoreFailure() => const _Message(FrameText.keyStoreNotUsed),
+          Failure(kind: FailureKind.storeLocked) when widget.resetDeviceCopy != null => _Message(
+            FrameText.deviceCopyNotOpened,
+            recovery: DeviceVaultRecoveryButton(reset: widget.resetDeviceCopy!),
+          ),
           _ => const _Message(HrAccess.storeError),
         };
       }
@@ -312,16 +340,19 @@ class _HrAppState extends State<HrApp> {
         return const Scaffold(body: Center(child: CircularProgressIndicator.adaptive()));
       }
       if (signToken case final token?) return SigningPage(core: w.core, token: token);
-      return ListenableBuilder(
-        listenable: w,
-        builder: (context, _) => switch (w.stage) {
-          Stage.opening => const Scaffold(
-            body: Center(child: CircularProgressIndicator.adaptive()),
-          ),
-          Stage.signedOut => SignInScreen(workspace: w, prefs: prefs),
-          Stage.needsOrganization => OrganizationDoor(workspace: w),
-          Stage.ready => Shell(core: w.core, prefs: prefs, workspace: w, places: _places),
-        },
+      return _WorkspaceAutoSync(
+        workspace: w,
+        child: ListenableBuilder(
+          listenable: w,
+          builder: (context, _) => switch (w.stage) {
+            Stage.opening => const Scaffold(
+              body: Center(child: CircularProgressIndicator.adaptive()),
+            ),
+            Stage.signedOut => SignInScreen(workspace: w, prefs: prefs),
+            Stage.needsOrganization => OrganizationDoor(workspace: w),
+            Stage.ready => Shell(core: w.core, prefs: prefs, workspace: w, places: _places),
+          },
+        ),
       );
     },
   );
@@ -339,6 +370,44 @@ extension on _HrAppState {
       shadowColor: Colors.transparent,
     );
   }
+}
+
+/// Syncs the opened workspace when the app returns to the foreground and
+/// every fifteen minutes while it remains open. Connectivity's return is
+/// the workspace's own trigger; a manual retry remains available either way.
+class _WorkspaceAutoSync extends StatefulWidget {
+  const _WorkspaceAutoSync({required this.workspace, required this.child});
+
+  final Workspace workspace;
+  final Widget child;
+
+  @override
+  State<_WorkspaceAutoSync> createState() => _WorkspaceAutoSyncState();
+}
+
+class _WorkspaceAutoSyncState extends State<_WorkspaceAutoSync> {
+  late final AppLifecycleListener _lifecycle;
+  late final Timer _every;
+
+  /// How often an open app syncs on its own.
+  static const syncEvery = Duration(minutes: 15);
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: () => unawaited(widget.workspace.sync()));
+    _every = Timer.periodic(syncEvery, (_) => unawaited(widget.workspace.sync()));
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    _every.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// The lock over the signed-in app, once the copy has opened.
@@ -404,10 +473,11 @@ class _LockGateState extends State<_LockGate> {
 void _useHere() => takeOverVault('hr');
 
 class _Message extends StatelessWidget {
-  const _Message(this.text, {this.action, this.onAction});
+  const _Message(this.text, {this.action, this.onAction, this.recovery});
   final Msg text;
   final Msg? action;
   final VoidCallback? onAction;
+  final Widget? recovery;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -427,6 +497,7 @@ class _Message extends StatelessWidget {
                   child: Text(context.t(a)),
                 ),
               ],
+              if (recovery case final r?) ...[const SizedBox(height: Space.lg), r],
             ],
           ),
         ),

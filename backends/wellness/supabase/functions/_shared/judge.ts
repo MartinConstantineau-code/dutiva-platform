@@ -14,12 +14,18 @@ import {
   isPuter,
   MODEL_TIMEOUT_MS,
   providerHeaders,
+  providerHttpEndpoint,
   puterUsage,
   recordTelemetry,
   resolveProviders,
 } from './providerChain.ts'
+import { readJsonResponseAtMost } from './httpBody.ts'
 
 const ROUTE = 'mira_ambient'
+
+/** Outer memory/cost ceiling for one model completion body. Transport
+    evidence, not product output-length policy. */
+export const JUDGE_MODEL_RESPONSE_LIMIT = 1024 * 1024
 
 interface AmbientJob {
   messages: { role: 'system' | 'user'; content: string }[]
@@ -46,12 +52,15 @@ export async function ambientCall(
       ...(job.json ? { response_format: { type: 'json_object' } } : {}),
     }
     try {
-      const puter = isPuter(p.endpoint)
+      const endpoint = providerHttpEndpoint(p)
+      if (!endpoint) throw new Error('provider_endpoint_invalid')
+      const puter = isPuter(endpoint)
       const res = await fetch(
-        `${p.endpoint.replace(/\/$/, '')}${puter ? '/drivers/call' : '/v1/chat/completions'}`,
+        `${endpoint}${puter ? '/drivers/call' : '/v1/chat/completions'}`,
         {
           method: 'POST',
           headers: providerHeaders(p),
+          redirect: 'error',
           signal: AbortSignal.timeout(MODEL_TIMEOUT_MS),
           body: JSON.stringify(
             puter
@@ -61,7 +70,9 @@ export async function ambientCall(
         },
       )
       if (!res.ok) throw new Error(`model_http_${res.status}`)
-      const data = await res.json()
+      const read = await readJsonResponseAtMost(res, JUDGE_MODEL_RESPONSE_LIMIT)
+      if (read.kind !== 'ok') throw new Error(`model_response_${read.kind}`)
+      const data = read.value as any
       const content = String(
         (puter ? data?.result?.message?.content : data?.choices?.[0]?.message?.content) ?? '',
       ).trim()

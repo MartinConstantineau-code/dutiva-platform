@@ -50,7 +50,13 @@ insert into public.portal_chat_messages
   ('00000000-0000-4000-8000-0000000000e4','00000000-0000-4000-8000-0000000000d1',
    '00000000-0000-4000-8000-0000000000c1','member','A calm line.','{}'),
   ('00000000-0000-4000-8000-0000000000e5','00000000-0000-4000-8000-0000000000d1',
-   '00000000-0000-4000-8000-0000000000c2','mira','A calm line.','{}');
+   '00000000-0000-4000-8000-0000000000c2','mira','A calm line.','{}'),
+  ('00000000-0000-4000-8000-0000000000e6','00000000-0000-4000-8000-0000000000d1',
+   '00000000-0000-4000-8000-0000000000c1','mira','A calm line.','{"safety":"legal_limit"}'),
+  ('00000000-0000-4000-8000-0000000000e7','00000000-0000-4000-8000-0000000000d1',
+   '00000000-0000-4000-8000-0000000000c1','mira','A calm line.','{"safety":"replaced"}'),
+  ('00000000-0000-4000-8000-0000000000e8','00000000-0000-4000-8000-0000000000d1',
+   '00000000-0000-4000-8000-0000000000c1','mira','A calm line.','{"safety":"reshaped"}');
 
 -- Clients have no table or function path at all.
 set local role authenticated;
@@ -102,6 +108,24 @@ select pg_temp.raises(
     '00000000-0000-4000-8000-0000000000f2','00000000-0000-4000-8000-0000000000e2')$$,
   'untrusted_voice_text',
   'a safety-marked source never enters trusted speech authority');
+select pg_temp.ok(
+  public.portal_voice_record_trusted_text(
+    '00000000-0000-4000-8000-0000000000c1','A calm line.',
+    '00000000-0000-4000-8000-0000000000f8','00000000-0000-4000-8000-0000000000e6')
+  = '00000000-0000-4000-8000-0000000000f8',
+  'the fixed legal-limit answer is trusted server text');
+select pg_temp.raises(
+  $$select public.portal_voice_record_trusted_text(
+    '00000000-0000-4000-8000-0000000000c1','A calm line.',
+    '00000000-0000-4000-8000-0000000000f9','00000000-0000-4000-8000-0000000000e7')$$,
+  'untrusted_voice_text',
+  'guard-replaced model text never enters trusted speech authority');
+select pg_temp.ok(
+  public.portal_voice_record_trusted_text(
+    '00000000-0000-4000-8000-0000000000c1','A calm line.',
+    '00000000-0000-4000-8000-0000000000fa','00000000-0000-4000-8000-0000000000e8')
+  = '00000000-0000-4000-8000-0000000000fa',
+  'the fixed reshaped answer is trusted server text');
 select pg_temp.raises(
   $$select public.portal_voice_record_trusted_text(
     '00000000-0000-4000-8000-0000000000c1','A calm line?',

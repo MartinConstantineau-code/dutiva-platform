@@ -10,6 +10,7 @@ import 'dart:io';
 
 import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_design/dutiva_design.dart';
+import 'package:dutiva_files/dutiva_files.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:flutter/foundation.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -49,8 +50,9 @@ Future<void> shareExport(String json, String fileName, Rect? origin) async {
   await for (final old in dir.list()) {
     if (old is File && old.path.contains('dutiva-invest-export-')) await old.delete();
   }
-  final file = File('${dir.path}/$fileName');
-  await file.writeAsString(json, flush: true);
+  final file = File(
+    await writeOwnerOnlyString('${dir.path}/$fileName', json, flush: true, replace: true),
+  );
   await SharePlus.instance.share(
     ShareParams(
       files: [XFile(file.path, mimeType: 'application/json')],
@@ -92,6 +94,11 @@ class _YourDataState extends State<YourData> {
       await widget.save(json, 'dutiva-invest-export-$day.json', origin);
     } on Failure catch (f) {
       if (mounted) _explain(f);
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(context.t(S.exportFailed))));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }

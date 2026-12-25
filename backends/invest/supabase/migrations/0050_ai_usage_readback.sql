@@ -2,7 +2,6 @@
 -- telemetry rows. These tables record route, latency, tokens, cost metadata,
 -- provider rung and outcome — never message text — so owner readback is a
 -- transparency boundary, not a new exposure of content. Writes stay service-only.
-begin;
 
 create policy ai_usage_claims_owner_read on public.ai_usage_claims
   for select to authenticated
@@ -14,5 +13,3 @@ create policy ai_telemetry_events_owner_read on public.ai_telemetry_events
 
 revoke insert, update, delete on public.ai_usage_claims from authenticated, anon;
 revoke insert, update, delete on public.ai_telemetry_events from authenticated, anon;
-
-commit;

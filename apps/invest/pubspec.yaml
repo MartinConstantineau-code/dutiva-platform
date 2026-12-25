@@ -19,22 +19,29 @@ dependencies:
   # A quiet word when Tally's background look leaves a suggestion (ADR-0034).
   dutiva_notice:
     path: ../../packages/dutiva_notice
+  # Foreground, periodic and connectivity-return sync recovery.
+  dutiva_sync:
+    path: ../../packages/dutiva_sync
   dutiva_bridge:
     path: ../../packages/dutiva_bridge
   dutiva_carry:
     path: ../../packages/dutiva_carry
   dutiva_design:
     path: ../../packages/dutiva_design
+  # Owner-only export files on shared desktop filesystems.
+  dutiva_files:
+    path: ../../packages/dutiva_files
   # Tally on a model on this device (ADR-0015).
   dutiva_device_ai:
     path: ../../packages/dutiva_device_ai
   dutiva_l10n:
     path: ../../packages/dutiva_l10n
+  dutiva_vault:
+    path: ../../packages/dutiva_vault
   dutiva_web:
     path: ../../packages/dutiva_web
   flutter:
     sdk: flutter
-  flutter_secure_storage: ^11.2.0
   local_auth: ^3.0.2
   lucide_icons_flutter: ^4.0.2
   material_ui: ^1.11.1

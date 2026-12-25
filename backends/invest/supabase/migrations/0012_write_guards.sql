@@ -19,7 +19,6 @@
 -- 5. A row's parent (thread, message, account) must belong to the same
 --    user — for every caller, server included.
 
-begin;
 
 create or replace function public.invest_is_client() returns boolean
 language sql stable as $$
@@ -198,5 +197,3 @@ begin
       t || '_parent', t);
   end loop;
 end $$;
-
-commit;

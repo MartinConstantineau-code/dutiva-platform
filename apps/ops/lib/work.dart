@@ -92,6 +92,9 @@ class _WorkScreenState extends State<WorkScreen> {
                     subtitle: taskLine(context, w, t),
                     pending: t.pendingSync,
                     error: t.syncError,
+                    workspace: w,
+                    kind: 'task',
+                    id: t.id,
                     leading: Icon(
                       t.status == 'done'
                           ? LucideIcons.circleCheck
@@ -122,6 +125,9 @@ class _WorkScreenState extends State<WorkScreen> {
                     ].join(' · '),
                     pending: a.pendingSync,
                     error: a.syncError,
+                    workspace: w,
+                    kind: 'approval',
+                    id: a.id,
                     onTap: () => open(context, ApprovalScreen(workspace: w, approval: a)),
                   ),
               ],
@@ -146,6 +152,9 @@ class _WorkScreenState extends State<WorkScreen> {
                     subtitle: context.t(OpsPlans.statuses[p.status] ?? OpsPlans.statuses['draft']!),
                     pending: p.pendingSync,
                     error: p.syncError,
+                    workspace: w,
+                    kind: 'plan',
+                    id: p.id,
                     onTap: () => open(context, PlanForm(workspace: w, plan: p)),
                   ),
               ],
@@ -169,6 +178,9 @@ class _WorkScreenState extends State<WorkScreen> {
                     subtitle: workflowLine(context, f),
                     pending: f.pendingSync,
                     error: f.syncError,
+                    workspace: w,
+                    kind: 'workflow',
+                    id: f.id,
                     onTap: () => open(context, WorkflowForm(workspace: w, workflow: f)),
                   ),
               ],
@@ -508,11 +520,32 @@ class _PlanFormState extends State<PlanForm> {
                 contentPadding: EdgeInsets.zero,
                 leading: Text('${i + 1}', style: Theme.of(context).textTheme.titleMedium),
                 title: Text(s.title),
-                subtitle: Text(
-                  [
-                    context.tf(OpsPlans.offsetLine, {'n': '${s.offsetDays}'}),
-                    memberWords(context, w, s.defaultAssigneeMemberId),
-                  ].where((x) => x.isNotEmpty).join(' · '),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      [
+                        context.tf(OpsPlans.offsetLine, {'n': '${s.offsetDays}'}),
+                        memberWords(context, w, s.defaultAssigneeMemberId),
+                      ].where((x) => x.isNotEmpty).join(' · '),
+                    ),
+                    SyncLine(
+                      pending: s.pendingSync,
+                      error: s.syncError,
+                      useServerKey: ValueKey('use-server-plan-step-${s.id}'),
+                      tryDeviceKey: ValueKey('try-device-plan-step-${s.id}'),
+                      onUseServer: () async {
+                        if (await attempt(context, () => w.core.useServerRow('plan_step', s.id))) {
+                          await w.changed();
+                        }
+                      },
+                      onTryDevice: () async {
+                        if (await attempt(context, () => w.core.keepLocalRow('plan_step', s.id))) {
+                          await w.changed();
+                        }
+                      },
+                    ),
+                  ],
                 ),
                 onTap: () => open(context, PlanStepForm(workspace: w, planId: s.planId, step: s)),
                 trailing: writes
@@ -872,7 +905,22 @@ class _ApprovalScreenState extends State<ApprovalScreen> {
                 }),
               ),
             if (a.note.isNotEmpty) ...[const SizedBox(height: Space.sm), Text(a.note)],
-            SyncLine(pending: a.pendingSync, error: a.syncError),
+            SyncLine(
+              pending: a.pendingSync,
+              error: a.syncError,
+              useServerKey: ValueKey('use-server-approval-${a.id}'),
+              tryDeviceKey: ValueKey('try-device-approval-${a.id}'),
+              onUseServer: () async {
+                if (await attempt(context, () => w.core.useServerRow('approval', a.id))) {
+                  await w.changed();
+                }
+              },
+              onTryDevice: () async {
+                if (await attempt(context, () => w.core.keepLocalRow('approval', a.id))) {
+                  await w.changed();
+                }
+              },
+            ),
           ],
         ),
         if (a.status == 'pending' && w.writes('work')) ...[

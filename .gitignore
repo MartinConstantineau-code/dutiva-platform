@@ -41,6 +41,9 @@ google-services.json
 Thumbs.db
 .vscode/
 
+# Production deployment's shallow sibling-source clones (generated input)
+/.deploy-src/
+
 # Local build logs
 *.log
 
@@ -61,3 +64,7 @@ node_modules/
 # Python test harness bytecode
 __pycache__/
 *.py[cod]
+
+# Supabase CLI local disposable state
+backends/*/supabase/.branches/
+backends/*/supabase/.temp/

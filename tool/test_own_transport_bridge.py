@@ -1,7 +1,8 @@
-"""Real Flutter/Wasm bridge checks for browser member-owned endpoint transport.
+"""Real Flutter/Wasm bridge checks for browser endpoint streaming transport.
 
 Builds a disposable Flutter harness against the real Wellness bridge and core,
-then exercises loopback-only synthetic model and speech endpoints in Chromium.
+then exercises loopback-only synthetic model, speech and product-streaming
+endpoints in Chromium or WebKit.
 No member content, real provider or network outside loopback is used. The
 fixture records only synthetic requests and never prints request payloads.
 
@@ -30,6 +31,7 @@ MAIN_DART = r'''
 import 'dart:async';
 import 'dart:convert';
 import 'dart:html' as html;
+import 'dart:typed_data';
 
 import 'package:dutiva_bridge/wellness.dart';
 import 'package:flutter/material.dart';
@@ -93,6 +95,128 @@ Future<void> main() async {
       results['chat'] = 'err:${e.runtimeType}';
     }
     try {
+      final product = await WellnessCore.openWellness(
+        dbPath: 'product-transport.db',
+        key: List<int>.filled(32, 7),
+        supabaseUrl: base,
+        anonKey: 'anon-fixture-only',
+      );
+      await product.requestCode(email: 'voice-transport@example.test');
+      await product.verifyCode(email: 'voice-transport@example.test', code: '123456');
+      // A second independent core matches separate products/browser contexts
+      // sharing the same-origin cancellation channel.
+      final siblingCore = await WellnessCore.openWellness(
+        dbPath: 'product-transport-sibling.db',
+        key: List<int>.filled(32, 7),
+        supabaseUrl: base,
+        anonKey: 'anon-fixture-only',
+      );
+      await siblingCore.requestCode(email: 'voice-transport@example.test');
+      await siblingCore.verifyCode(email: 'voice-transport@example.test', code: '123456');
+      final permit = await product.voicePermit(
+        trustedTextId: '99999999-8888-4777-8666-555555555555',
+        route: 'parts',
+        lang: 'en',
+      );
+      final watch = Stopwatch()..start();
+      final chunkTimes = <int>[];
+      var wireBytes = 0;
+      await for (final chunk in product.synthesizeWithPermitStream(
+        text: 'Synthetic exact reply.',
+        lang: 'en',
+        permit: permit,
+      )) {
+        chunkTimes.add(watch.elapsedMilliseconds);
+        wireBytes += chunk.length;
+      }
+      results['productSpeech'] = 'ok:${chunkTimes.join(',')}:$wireBytes';
+      // The cancellation check is not a cold-worker-start measurement: let
+      // the just-finished blocking task post completion back to the pool.
+      // WebKit otherwise sometimes starts a fresh core worker here and spends
+      // seconds instantiating it before the cancellation itself can run.
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+      try {
+        // Keep one long own-model stream active while several local calls
+        // enter the pool, then cancel it. The extra workers are warm before
+        // the concurrent streaming cancellation measurement.
+        final firstWarmPiece = Completer<void>();
+        final warmSub = core.assistantOwnSend(text: 'cancel me', lang: 'en').listen((event) {
+          if (event.kind == 'piece' && !firstWarmPiece.isCompleted) firstWarmPiece.complete();
+        }, onError: (Object e) {
+          if (!firstWarmPiece.isCompleted) firstWarmPiece.completeError(e);
+        });
+        await firstWarmPiece.future.timeout(const Duration(seconds: 5));
+        try {
+          await Future.wait([
+            product.sharedWithMiraCount(),
+            product.sharedWithMiraCount(),
+            product.sharedWithMiraCount(),
+          ]);
+        } finally {
+          await warmSub.cancel();
+        }
+        // Request the two permits together so both independent cores are
+        // ready before the concurrent streaming cancellation measurement.
+        final permits = await Future.wait([
+          product.voicePermit(
+            trustedTextId: '99999999-8888-4777-8666-555555555556',
+            route: 'parts',
+            lang: 'en',
+          ),
+          siblingCore.voicePermit(
+            trustedTextId: '99999999-8888-4777-8666-555555555557',
+            route: 'parts',
+            lang: 'en',
+          ),
+        ]);
+        final cancelPermit = permits[0];
+        final siblingPermit = permits[1];
+        final cancelWatch = Stopwatch()..start();
+        final firstCancelChunk = Completer<void>();
+        final firstSiblingChunk = Completer<void>();
+        final siblingDone = Completer<int>();
+        var cancelChunks = 0;
+        var siblingBytes = 0;
+        late StreamSubscription<Uint8List> cancelSub;
+        late StreamSubscription<Uint8List> siblingSub;
+        siblingSub = siblingCore
+            .synthesizeWithPermitStream(
+              text: 'Synthetic sibling exact reply.',
+              lang: 'en',
+              permit: siblingPermit,
+            )
+            .listen((chunk) {
+              siblingBytes += chunk.length;
+              if (!firstSiblingChunk.isCompleted) firstSiblingChunk.complete();
+            }, onError: siblingDone.completeError, onDone: () {
+              if (!siblingDone.isCompleted) siblingDone.complete(siblingBytes);
+            });
+        cancelSub = product
+            .synthesizeWithPermitStream(
+              text: 'Synthetic long exact reply.',
+              lang: 'en',
+              permit: cancelPermit,
+            )
+            .listen((chunk) {
+              cancelChunks += chunk.length;
+              if (!firstCancelChunk.isCompleted) firstCancelChunk.complete();
+            }, onError: (Object e) {
+              if (!firstCancelChunk.isCompleted) firstCancelChunk.completeError(e);
+            });
+        await Future.wait([
+          firstCancelChunk.future.timeout(const Duration(seconds: 5)),
+          firstSiblingChunk.future.timeout(const Duration(seconds: 5)),
+        ]);
+        await cancelSub.cancel();
+        final siblingTotal = await siblingDone.future.timeout(const Duration(seconds: 6));
+        results['productSpeechCancel'] = 'ok:$cancelChunks:${cancelWatch.elapsedMilliseconds}:$siblingTotal';
+      } catch (e) {
+        results['productSpeechCancel'] = 'err:${e.runtimeType}';
+      }
+    } catch (e) {
+      results['productSpeech'] = 'err:${e.runtimeType}';
+    }
+    try {
       await core.setOwnVoice(
         url: '$base/v1',
         key: 'fixture-voice-key',
@@ -134,7 +258,7 @@ class Fixture(BaseHTTPRequestHandler):
 
     def cors(self):
         self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Headers', 'authorization,content-type')
+        self.send_header('Access-Control-Allow-Headers', 'authorization,content-type,apikey')
         self.send_header('Access-Control-Allow-Methods', 'GET,POST,OPTIONS')
         self.send_header('Cross-Origin-Resource-Policy', 'cross-origin')
 
@@ -161,7 +285,69 @@ class Fixture(BaseHTTPRequestHandler):
             'referer': self.headers.get('Referer'),
             'body': body.decode(errors='replace'),
         }
-        if self.path in ('/v1/chat/completions', '/alt/v1/chat/completions'):
+        if self.path == '/auth/v1/otp':
+            self.server.auth_otp = record
+            self.write(200, b'{}')
+        elif self.path == '/auth/v1/verify':
+            self.server.auth_verify = record
+            self.write(200, json.dumps({
+                'access_token': 'fixture-access-token',
+                'refresh_token': 'fixture-refresh-token',
+                'expires_in': 3600,
+                'user': {
+                    'id': '00000000-0000-4000-8000-000000000c01',
+                    'email': 'voice-transport@example.test',
+                },
+            }).encode())
+        elif self.path == '/functions/v1/mira-chat':
+            self.server.permit_request = record
+            self.server.permit_count = getattr(self.server, 'permit_count', 0) + 1
+            permit_id = f'11111111-2222-4333-8444-{self.server.permit_count:012d}'
+            self.write(200, json.dumps({
+                'permitId': permit_id,
+                'route': 'parts',
+                'voice': 'june@1',
+                'lang': 'en',
+                'expiresInSeconds': 60,
+            }).encode())
+        elif self.path.startswith('/functions/v1/portal-voice'):
+            record['apikey'] = self.headers.get('apikey')
+            self.server.product_speech = record
+            cancel = 'Synthetic long exact reply.' in record['body']
+            sibling = 'Synthetic sibling exact reply.' in record['body']
+            if cancel:
+                self.server.product_cancel = record
+            if sibling:
+                self.server.product_sibling = record
+            self.send_response(200)
+            self.cors()
+            self.send_header('Content-Type', 'application/x-ndjson')
+            self.send_header('Cache-Control', 'no-cache')
+            self.end_headers()
+            long_stream = cancel or sibling
+            count = 14 if long_stream else 3
+            delay = 0.12 if long_stream else 0.3
+            aborted = False
+            for index in range(count):
+                line = json.dumps({'type': 'part', 'index': index, 'synthetic': True}) + '\n'
+                try:
+                    self.wfile.write(line.encode())
+                    self.wfile.flush()
+                except (BrokenPipeError, ConnectionResetError):
+                    aborted = True
+                    break
+                time.sleep(delay)
+            if cancel:
+                if aborted:
+                    self.server.product_cancel_aborted = True
+                else:
+                    self.server.product_cancel_completed = True
+            if sibling:
+                if aborted:
+                    self.server.product_sibling_aborted = True
+                else:
+                    self.server.product_sibling_completed = True
+        elif self.path in ('/v1/chat/completions', '/alt/v1/chat/completions'):
             if self.path.startswith('/alt/'):
                 self.server.chat_second = record
             else:
@@ -291,6 +477,16 @@ def evaluate_harness(app_dir, browser_name):
     fixture.chat_second = None
     fixture.cancel_aborted = False
     fixture.cancel_completed = False
+    fixture.auth_otp = None
+    fixture.auth_verify = None
+    fixture.permit_request = None
+    fixture.product_speech = None
+    fixture.product_cancel = None
+    fixture.product_cancel_aborted = False
+    fixture.product_cancel_completed = False
+    fixture.product_sibling = None
+    fixture.product_sibling_aborted = False
+    fixture.product_sibling_completed = False
     app = ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(App, directory=str(app_dir)))
     for server in (fixture, app):
         threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -309,7 +505,7 @@ def evaluate_harness(app_dir, browser_name):
             messages = []
             page = browser.new_page()
             page.on('console', lambda message: messages.append(f'console:{message.type}:{message.text}'))
-            page.on('pageerror', lambda error: messages.append(f'pageerror:{error}'))
+            page.on('pageerror', lambda error: messages.append(f'pageerror:{getattr(error, "stack", None) or error}'))
             page.add_init_script("window.cancelHeard=[]; new BroadcastChannel('dutiva-own-transport-cancel').onmessage=(event)=>window.cancelHeard.push(String(event.data));")
             page.goto(url)
             try:
@@ -326,7 +522,11 @@ def evaluate_harness(app_dir, browser_name):
             deadline = time.time() + 5
             while time.time() < deadline and not fixture.cancel_aborted and not fixture.cancel_completed:
                 time.sleep(0.05)
+            product_deadline = time.time() + 5
+            while time.time() < product_deadline and not fixture.product_cancel_aborted and not fixture.product_cancel_completed:
+                time.sleep(0.05)
             browser.close()
+        fixture.browser_messages = messages
         return json.loads(encoded), isolated, fixture
     finally:
         fixture.shutdown()
@@ -359,6 +559,35 @@ def check(result, isolated, fixture):
     parts = result.get('speech', '').split(':')
     if len(parts) != 3 or parts[0] != 'ok' or parts[1] != '1' or int(parts[2]) < 100:
         failures.append('own-speech')
+    product_parts = str(result.get('productSpeech', '')).split(':')
+    if len(product_parts) != 3 or product_parts[0] != 'ok':
+        failures.append('product-speech-stream')
+    else:
+        times = [int(x) for x in product_parts[1].split(',') if x]
+        if len(times) < 2 or int(product_parts[2]) < 100:
+            failures.append('product-speech-stream-chunks')
+        elif times[0] >= 250 or times[-1] >= 800:
+            failures.append('product-speech-not-incremental')
+    cancel_parts = str(result.get('productSpeechCancel', '')).split(':')
+    if cancel_parts[0] != 'ok' or len(cancel_parts) != 4 or not cancel_parts[3].isdigit() or int(cancel_parts[3]) < 100:
+        failures.append('product-speech-cancellation')
+    if not fixture.product_cancel_aborted:
+        failures.append('product-speech-cancel-network')
+    if fixture.product_sibling_aborted or not fixture.product_sibling_completed:
+        failures.append('product-speech-cancel-collateral')
+    heard = getattr(fixture, 'cancel_heard', [])
+    if not any(item.startswith('cancel:t') for item in heard):
+        failures.append('product-speech-cancel-not-signalled')
+    if any(item in ('chat', 'request', 'speech') for item in heard):
+        failures.append('product-speech-cancel-kind-broadcast')
+    if not fixture.permit_request or fixture.permit_request.get('authorization') != 'Bearer fixture-access-token':
+        failures.append('product-permit-credential')
+    if not fixture.product_speech or fixture.product_speech.get('apikey') != 'anon-fixture-only':
+        failures.append('product-speech-apikey')
+    if not fixture.product_speech or fixture.product_speech.get('authorization') != 'Bearer fixture-access-token':
+        failures.append('product-speech-credential')
+    if fixture.product_speech and (fixture.product_speech.get('cookie') or fixture.product_speech.get('referer')):
+        failures.append('product-speech-browser-credential-leak')
     if int(result.get('uiTicks', '0')) < 3:
         failures.append('ui-unresponsive')
     if fixture.target_contacts:
@@ -403,9 +632,18 @@ def main():
             'cancelCompleted': fixture.cancel_completed,
             'cancelHeard': getattr(fixture, 'cancel_heard', []),
             'speechAuthorized': bool(fixture.speech and fixture.speech.get('authorization') == 'Bearer fixture-voice-key'),
+            'productSpeechAuthorized': bool(fixture.product_speech and fixture.product_speech.get('authorization') == 'Bearer fixture-access-token'),
+            'productSpeechApikey': bool(fixture.product_speech and fixture.product_speech.get('apikey') == 'anon-fixture-only'),
+            'productCancelSeen': bool(fixture.product_cancel),
+            'productCancelAborted': fixture.product_cancel_aborted,
+            'productCancelCompleted': fixture.product_cancel_completed,
+            'productSiblingAborted': fixture.product_sibling_aborted,
+            'productSiblingCompleted': fixture.product_sibling_completed,
             'transcriptionAuthorized': bool(fixture.transcription and fixture.transcription.get('authorization') == 'Bearer fixture-voice-key'),
             'failures': failures,
         }
+        if failures:
+            output['browserMessages'] = getattr(fixture, 'browser_messages', [])[-30:]
         print(json.dumps(output, sort_keys=True))
         if args.keep:
             keep = pathlib.Path('/tmp/dutiva-transport-bridge-kept')

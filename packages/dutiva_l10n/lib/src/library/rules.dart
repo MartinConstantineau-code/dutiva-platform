@@ -30,6 +30,11 @@ abstract final class LibraryRules {
       'This file’s encrypted copy doesn’t open. It may have been changed or removed outside the app.',
       'La copie chiffrée de ce fichier ne s’ouvre pas. Elle a peut-être été modifiée ou supprimée hors de l’application.',
     ),
+    'incompatible_devices': Msg(
+      // [FR self-authored]
+      'This library’s key does not match every registered device, or a device registration is damaged. On a new device, use your recovery code or transfer the library from a device that already has it before turning on sync.',
+      'La clé de cette bibliothèque ne correspond pas à tous les appareils enregistrés, ou l’enregistrement d’un appareil est endommagé. Sur un nouvel appareil, utilisez votre code de récupération ou transférez la bibliothèque depuis un appareil qui l’a déjà avant d’activer la synchronisation.',
+    ),
     'wrong_key': Msg(
       // [FR self-authored]
       'This device’s key no longer opens your library. Nothing was changed.',
@@ -109,11 +114,35 @@ abstract final class LibraryRules {
       'Library is finishing other work. Try again in a moment.',
       'La bibliothèque termine un autre travail. Réessayez dans un instant.',
     ), // [FR self-authored]
+    'bad_label': Msg(
+      'Name this device first.',
+      'Nommez d’abord cet appareil.',
+    ), // [FR self-authored]
+    'device_conflict': Msg(
+      'This device already has another name in Library.',
+      'Cet appareil porte déjà un autre nom dans la bibliothèque.',
+    ), // [FR self-authored]
+    'device_not_registered': Msg(
+      'Finish this device’s setup before syncing.',
+      'Terminez la configuration de cet appareil avant la synchronisation.',
+    ), // [FR self-authored]
+    'large_upload_waits': Msg(
+      'Files over 100 MB wait for Wi-Fi or another unmetered connection unless large uploads are allowed on metered networks.',
+      'Les fichiers de plus de 100 Mo attendent le Wi-Fi ou une autre connexion non mesurée, sauf si leur envoi est autorisé sur les connexions mesurées.',
+    ), // [FR self-authored]
+    'invalid_device': Msg(
+      'That device is no longer available. Sync again and try again.',
+      'Cet appareil n’est plus disponible. Synchronisez de nouveau et réessayez.',
+    ), // [FR self-authored]
   };
 
   /// The person's own server's refusals (`Rejected`, `shelf_s3.rs`) in
   /// words: what it answered, plainly.
   static const rejected = <String, Msg>{
+    'device_revoked': Msg(
+      'That device was removed. Sync again before changing it.',
+      'Cet appareil a été retiré. Synchronisez de nouveau avant de le modifier.',
+    ), // [FR self-authored]
     'bad_address': Msg(
       'That server setup isn’t valid — check the address, bucket and folder.',
       'Cette configuration de serveur n’est pas valide — vérifiez l’adresse, le compartiment et le dossier.',
@@ -147,6 +176,14 @@ abstract final class LibraryRules {
       'Le serveur a demandé de ralentir — réessayez dans un moment.',
     ), // [FR self-authored]
     'no_space': Msg('The server is full.', 'Le serveur est plein.'), // [FR self-authored]
+    'quota_exceeded': Msg(
+      'Your synced library is full. Keep this file on this device only, or try again after synced storage is freed.',
+      'Votre bibliothèque synchronisée est pleine. Gardez ce fichier seulement sur cet appareil, ou réessayez lorsque de l’espace synchronisé sera libéré.',
+    ), // [FR self-authored]
+    'different_account': Msg(
+      'This library belongs to another Dutiva account. Nothing was erased or changed.',
+      'Cette bibliothèque appartient à un autre compte Dutiva. Rien n’a été effacé ni modifié.',
+    ), // [FR self-authored]
   };
 
   /// A refusal with a status the app doesn't name (`remote_<status>`).

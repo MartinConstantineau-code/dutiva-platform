@@ -50,6 +50,7 @@ abstract final class Feel {
 /// The words for a failure: the core's rule by its code, else plainly.
 Msg failureWords(Failure f) => switch (f.kind) {
   FailureKind.invalidOps => OpsRules.codes[f.code] ?? OpsCommon.failed,
+  FailureKind.rejected when f.code == 'delete_incomplete' => ErasureText.serverFinishing,
   FailureKind.offline => OpsCommon.offline,
   _ => OpsCommon.failed,
 };
@@ -212,14 +213,80 @@ class FormError extends StatelessWidget {
 
 /// A record not yet accepted, or refused, said under it.
 class SyncLine extends StatelessWidget {
-  const SyncLine({super.key, required this.pending, this.error});
+  const SyncLine({
+    super.key,
+    required this.pending,
+    this.error,
+    this.onUseServer,
+    this.onTryDevice,
+    this.useServerKey = const ValueKey('use-server-row'),
+    this.tryDeviceKey = const ValueKey('try-device-change'),
+  });
   final bool pending;
   final String? error;
+  final Future<void> Function()? onUseServer;
+  final Future<void> Function()? onTryDevice;
+  final Key useServerKey;
+  final Key tryDeviceKey;
 
   @override
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
     if (error != null) {
+      final conflicted =
+          (error == 'sync_conflict' || error == 'key_conflict') &&
+          onUseServer != null &&
+          onTryDevice != null;
+      if (conflicted) {
+        final words = OpsRules.codes[error];
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              words == null ? context.t(OpsCommon.conflict) : context.t(words),
+              style: TextStyle(color: t.neg),
+            ),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                TextButton(
+                  key: useServerKey,
+                  onPressed: () async {
+                    if (!await confirm(
+                      context,
+                      title: context.t(OpsCommon.useServerVersion),
+                      body: context.t(OpsCommon.useServerVersionBody),
+                      action: OpsCommon.useServerVersion,
+                      key: 'use-server-confirm',
+                    )) {
+                      return;
+                    }
+                    await onUseServer!();
+                  },
+                  child: Text(context.t(OpsCommon.useServerVersion)),
+                ),
+                TextButton(
+                  key: tryDeviceKey,
+                  onPressed: () async {
+                    if (!await confirm(
+                      context,
+                      title: context.t(OpsCommon.tryDeviceChange),
+                      body: context.t(OpsCommon.tryDeviceChangeBody),
+                      action: OpsCommon.tryDeviceChange,
+                      key: 'try-device-confirm',
+                    )) {
+                      return;
+                    }
+                    await onTryDevice!();
+                  },
+                  child: Text(context.t(OpsCommon.tryDeviceChange)),
+                ),
+              ],
+            ),
+          ],
+        );
+      }
       final words = OpsRules.codes[error];
       return Text(
         words == null ? context.t(OpsCommon.refused) : context.t(words),
@@ -471,6 +538,9 @@ class RecordTile extends StatelessWidget {
     this.pending = false,
     this.error,
     this.leading,
+    this.workspace,
+    this.kind,
+    this.id,
     required this.onTap,
   });
   final String title;
@@ -478,23 +548,53 @@ class RecordTile extends StatelessWidget {
   final bool pending;
   final String? error;
   final Widget? leading;
+
+  /// The records and row identity, when a server conflict can be resolved here.
+  final Workspace? workspace;
+  final String? kind;
+  final String? id;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    contentPadding: EdgeInsets.zero,
-    leading: leading,
-    title: Text(title),
-    subtitle: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (subtitle != null && subtitle!.isNotEmpty) Text(subtitle!),
-        SyncLine(pending: pending, error: error),
-      ],
-    ),
-    trailing: Icon(Icons.chevron_right, color: DutivaTokens.of(context).text3),
-    onTap: onTap,
-  );
+  Widget build(BuildContext context) {
+    final w = workspace;
+    final kind = this.kind;
+    final id = this.id;
+    final resolvable = w != null && kind != null && id != null;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: leading,
+      title: Text(title),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (subtitle != null && subtitle!.isNotEmpty) Text(subtitle!),
+          SyncLine(
+            pending: pending,
+            error: error,
+            useServerKey: ValueKey('use-server-$kind-$id'),
+            tryDeviceKey: ValueKey('try-device-$kind-$id'),
+            onUseServer: !resolvable
+                ? null
+                : () async {
+                    if (await attempt(context, () => w.core.useServerRow(kind, id))) {
+                      await w.changed();
+                    }
+                  },
+            onTryDevice: !resolvable
+                ? null
+                : () async {
+                    if (await attempt(context, () => w.core.keepLocalRow(kind, id))) {
+                      await w.changed();
+                    }
+                  },
+          ),
+        ],
+      ),
+      trailing: Icon(Icons.chevron_right, color: DutivaTokens.of(context).text3),
+      onTap: onTap,
+    );
+  }
 }
 
 /// Pushes a screen in the current tab.
@@ -847,6 +947,11 @@ class _LinkedDocumentsState extends State<LinkedDocuments> {
             key: ValueKey('linked-${d.id}'),
             title: d.title,
             subtitle: context.t(OpsDocuments.statuses[d.status] ?? OpsDocuments.statuses['draft']!),
+            pending: d.pendingSync,
+            error: d.syncError,
+            workspace: widget.workspace,
+            kind: 'document',
+            id: d.id,
             onTap: () => open(context, DocumentForm(workspace: widget.workspace, document: d)),
           ),
       ],

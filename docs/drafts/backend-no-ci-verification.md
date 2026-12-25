@@ -1,5 +1,7 @@
 # No-CI backend verification — 2026-12-08
 
+2026-12-15 verifier correction: the pinned-blob check proves the immutable import at `9374cab5263917857af683e1122b9f9c7a6ee495`. Comparing those one-time import pins with the living post-cutover backend source produced expected drift (modified remediations and added migrations/functions/tests), not evidence of import corruption. Current backend correctness is verified by the product SQL/Deno/runtime gates.
+
 ## Current local evidence at `7a28b4689387aed5855f5ae1fbadc987f2232344`
 
 This supersedes the older “not proven” notes below for the gates listed here. All commands were run locally on the consolidation branch with Node v22.23.5, npm 10.9.9, Deno 2.9.8, PostgreSQL 17.12, Rust 1.100.0, gitleaks 8.30.1 and OSV Scanner 2.7.1; no GitLab CI runner was used. Raw redacted logs are in the session's `/home/ubuntu/backend-gate-logs/` evidence directory.

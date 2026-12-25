@@ -12,9 +12,10 @@ use crate::error::Result;
 use crate::sentinel::{
     SentinelAddressProof, SentinelAsset, SentinelAttestation, SentinelCheck, SentinelControl,
     SentinelCoreRef, SentinelDoor, SentinelFinding, SentinelFindingEvent, SentinelGate,
-    SentinelImport, SentinelIntelItem, SentinelMembership, SentinelMemory, SentinelPostureMark,
-    SentinelProbeRun, SentinelRiskAccept, SentinelSuggestion, SentinelSweepRun,
-    SentinelVerification, SentinelWatchItem,
+    SentinelImport, SentinelIntelItem, SentinelManagedEnrollmentStatus,
+    SentinelManagedExecutionStatus, SentinelManagedInvitation, SentinelManagedPlanPage,
+    SentinelMembership, SentinelMemory, SentinelPostureMark, SentinelProbeRun, SentinelRiskAccept,
+    SentinelSuggestion, SentinelSweepRun, SentinelVerification, SentinelWatchItem,
 };
 use crate::sentinel_book::{
     SentinelChallenge, SentinelInvite, SentinelTeamMember, SentinelVerifyOutcome,
@@ -192,6 +193,130 @@ delegate_product! {
     /// # Errors
     /// `InvalidSentinel` (`admin_only`, `not_found`).
     pub fn sentinel_delete_asset(&self, id: &str) -> Result<()>;
+    /// The organization's emergency managed-execution pause state (online).
+    /// Database authority state only, never device stop, rollback, network or
+    /// execution proof.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`, `not_found`,
+    /// `bad_managed_status`); the remote's errors.
+    pub fn sentinel_managed_execution_status(&self) -> Result<SentinelManagedExecutionStatus>;
+    /// Sets the organization's emergency managed-execution pause state
+    /// (online, owner/admin). Repeating the same state is exact. Database
+    /// authority mutation only, never device stop, rollback, network or
+    /// execution proof.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`,
+    /// `managed_state_changed`, `bad_managed_status`); the remote's errors.
+    pub fn sentinel_managed_set_execution_paused(&self, paused: bool) -> Result<()>;
+    /// One asset's managed enrollment and invitation authority (online).
+    /// Database authority state only, never device or execution proof.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`, `not_found`,
+    /// `bad_managed_status`); the remote's errors.
+    pub fn sentinel_managed_enrollment_status(
+        &self,
+        asset_id: &str,
+    ) -> Result<SentinelManagedEnrollmentStatus>;
+    /// Mints a one-use managed-enrollment invitation (online). Its secret is
+    /// returned once and never persisted by the core.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`, `not_found`,
+    /// `bad_managed_status`); the remote's errors.
+    pub fn sentinel_managed_invite(&self, asset_id: &str) -> Result<SentinelManagedInvitation>;
+    /// Cancels an outstanding managed-enrollment invitation (online).
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`, `not_found`,
+    /// `managed_state_changed`); the remote's errors.
+    pub fn sentinel_managed_withdraw_invitation(
+        &self,
+        asset_id: &str,
+        invitation_id: &str,
+    ) -> Result<()>;
+    /// Revokes an active managed enrollment (online). Authority reduction
+    /// only; never uninstall, rollback or device evidence.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`, `not_found`,
+    /// `managed_state_changed`); the remote's errors.
+    pub fn sentinel_managed_revoke_enrollment(
+        &self,
+        asset_id: &str,
+        enrollment_id: &str,
+    ) -> Result<()>;
+    /// Offboards a host or device from managed authority (online). Terminal
+    /// database-authority reduction only; never uninstall, rollback, network
+    /// delivery, device or execution evidence. Exact retry reconciles the
+    /// server's archived row into the local estate.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`, `not_found`,
+    /// `managed_state_changed`); a sync or remote error.
+    pub fn sentinel_managed_offboard_asset(&self, asset_id: &str) -> Result<()>;
+    /// Reads one bounded newest-first page of managed-plan review evidence
+    /// (online, owner/admin). Strict validation covers exact shape, cursor
+    /// echo/order, parameter bytes and digest binding. Database evidence only;
+    /// never command admission, dispatch, execution, rollback or connectivity.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`, `not_found`,
+    /// `bad_managed_plan_page`); the remote's errors.
+    pub fn sentinel_managed_plan_page(
+        &self,
+        asset_id: &str,
+        before_epoch: Option<i64>,
+        before_id: Option<&str>,
+        limit: u32,
+    ) -> Result<SentinelManagedPlanPage>;
+    /// Approves one reviewed managed plan exactly as presented (online,
+    /// owner/admin). The deterministic expiry is the immutable plan expiry,
+    /// making a lost response exactly retryable. Database authority evidence
+    /// only; never dispatch or execution proof.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`,
+    /// `managed_state_changed`, `bad_managed_plan_page`); the remote's errors.
+    pub fn sentinel_managed_approve_plan(
+        &self,
+        plan_id: &str,
+        parameters_digest: &str,
+        expires_at_epoch_microseconds: i64,
+    ) -> Result<String>;
+    /// Reserves one approved immutable managed plan for review (online,
+    /// owner/admin). Exact retry reconciliation is not fresh authority. Review
+    /// evidence only; never command admission, dispatch, network delivery,
+    /// device execution or rollback proof.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`,
+    /// `managed_state_changed`, `bad_managed_plan_page`); the remote's errors.
+    pub fn sentinel_managed_reserve_review(
+        &self,
+        plan_id: &str,
+        parameters_digest: &str,
+    ) -> Result<()>;
+    /// Withdraws one managed plan's approval (online, owner/admin). Exact
+    /// retry is safe. Database-authority reduction only; never command recall,
+    /// network delivery, device execution or rollback proof.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`,
+    /// `managed_state_changed`, `bad_managed_plan_page`); the remote's errors.
+    pub fn sentinel_managed_withdraw_approval(&self, plan_id: &str) -> Result<()>;
+    /// Exports this organization's managed-audit evidence from its genesis
+    /// row as one JSON array of exact server pages (online, owner/admin).
+    /// Every page shape, cursor, row hash and hash-chain link is verified in
+    /// Rust before the export is returned. Evidence only; never network
+    /// delivery, device execution, rollback or connectivity proof.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`,
+    /// `bad_managed_audit_export`); the remote's errors.
+    pub fn sentinel_managed_audit_export_json(&self) -> Result<String>;
     /// An asset's verification challenges, newest first (offline).
     ///
     /// # Errors
@@ -502,6 +627,11 @@ delegate_product! {
     /// # Errors
     /// `InvalidSentinel("not_found")`.
     pub fn sentinel_delete_memory(&self, id: &str) -> Result<()>;
+    /// Accepts the authoritative server row for one conflicted estate record.
+    pub fn sentinel_use_server_row(&self, kind: &str, id: &str) -> Result<()>;
+    /// Reapplies one conflicted local change over the authoritative revision
+    /// last read; a conflicted delete is reapplied as a delete.
+    pub fn sentinel_keep_local_row(&self, kind: &str, id: &str) -> Result<()>;
     /// Deletes the member's own account (online, `sentinel-bot`'s
     /// `delete-account`), then wipes this device. Their memberships and
     /// conversations go with it; each organization's estate stays with the

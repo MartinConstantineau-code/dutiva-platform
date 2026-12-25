@@ -23,6 +23,27 @@ String _portfolioGroup(Lang l, Side side) {
 </div><ul class="portfolio-list">${products.map((p) => _portfolioRow(l, p)).join('\n')}</ul></div>''';
 }
 
+String _homeCards(Lang l) => cards(l, const [
+  Card(
+    Msg('Designed for real needs', 'Conçu pour des besoins réels'),
+    Msg('A distinct tool for each purpose.', 'Un outil distinct pour chaque usage.'),
+  ),
+  Card(
+    Msg('Separate product boundaries', 'Des limites de produits distinctes'),
+    Msg(
+      'Each product has its own scope and access.',
+      'Chaque produit a sa propre portée et ses propres accès.',
+    ),
+  ),
+  Card(
+    Msg('English and Québec French', 'Anglais et français québécois'),
+    Msg(
+      'Two languages, considered from the start.',
+      'Deux langues, prises en compte dès le départ.',
+    ),
+  ),
+]);
+
 Page homePage(Map<String, String> assets) => Page(
   path: const Msg('/', '/fr'),
   title: const Msg(
@@ -65,27 +86,7 @@ ${mockSvg(l, hrMock)}
         'Technology should make life more understandable',
         'La technologie devrait rendre la vie plus compréhensible',
       ),
-      cards(l, const [
-            Card(
-              Msg('Designed for real needs', 'Conçu pour des besoins réels'),
-              Msg('A distinct tool for each purpose.', 'Un outil distinct pour chaque usage.'),
-            ),
-            Card(
-              Msg('Separate product boundaries', 'Des limites de produits distinctes'),
-              Msg(
-                'Each product has its own scope and access.',
-                'Chaque produit a sa propre portée et ses propres accès.',
-              ),
-            ),
-            Card(
-              Msg('English and Québec French', 'Anglais et français québécois'),
-              Msg(
-                'Two languages, considered from the start.',
-                'Deux langues, prises en compte dès le départ.',
-              ),
-            ),
-          ]) +
-          '<div class="actions">${button(Chrome.aboutPath.of(l), const Msg('About Dutiva', 'À propos de Dutiva').of(l))}</div>',
+      '${_homeCards(l)}<div class="actions">${button(Chrome.aboutPath.of(l), const Msg('About Dutiva', 'À propos de Dutiva').of(l))}</div>',
       tint: true,
     ), // [FR self-authored]
   ].join('\n'),

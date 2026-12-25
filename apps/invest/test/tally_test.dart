@@ -33,6 +33,10 @@ void main() {
     await pumpApp(tester, core: core);
     await openTally(tester);
     await tap(tester, find.byKey(const ValueKey('thread-c1')));
+    final userWords = find.text('How much of my portfolio is XEQT?');
+    expect(userWords, findsOneWidget);
+    expect(tester.widget(userWords), isA<Text>());
+    expect(find.ancestor(of: userWords, matching: find.byType(SelectionArea)), findsOneWidget);
     expect(find.text('XEQT is about 32% of your portfolio.'), findsOneWidget);
     expect(find.text('1 ${InvestTally.proposed.en}'), findsOneWidget);
 

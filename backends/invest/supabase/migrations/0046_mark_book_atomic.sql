@@ -2,7 +2,6 @@
 -- PostgREST cannot target the partial unique index used for account_id NULL,
 -- so the edge used to delete the day's row and insert it again. A failure in
 -- between erased the day's history. Postgres can target that index directly.
-begin;
 
 create or replace function public.invest_mark_book(
   p_user uuid,
@@ -28,5 +27,3 @@ $$;
 
 revoke execute on function public.invest_mark_book(uuid, numeric, text, date)
   from public, anon, authenticated;
-
-commit;

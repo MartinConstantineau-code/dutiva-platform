@@ -7,8 +7,10 @@ import type { SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import { fetchTarget, normalizeFetchUrl } from './fetchGuard.ts'
 import { dayKeyIn } from './day.ts'
 import { embed } from './providers.ts'
+import { readJsonResponseAtMost } from '../_shared/httpBody.ts'
 import { MIRA_CLOSED, SECTION_KINDS, SECTIONS } from '../_shared/guide.ts'
 import type { GuideSection, LineKind } from '../_shared/guide.ts'
+import { providerBaseUrlOk } from '../_shared/providerEndpointUrl.ts'
 
 export interface Proposal {
   kind: 'memory' | 'exercise' | 'screening' | 'path' | 'guide_line'
@@ -30,6 +32,17 @@ export interface ToolResult {
 /** Tools whose calls leave Canada (Ollama's US-hosted web API) — offered
     and executed only with the member's cloud consent. */
 export const OUTSIDE_CANADA_TOOLS = new Set(['web_search', 'web_fetch'])
+
+/* Search/fetch responses are provider-controlled even though only short
+   excerpts enter the prompt. 256 KiB is far above the few KiB Mira uses,
+   without buffering arbitrary page/search payloads first. */
+export const MIRA_WEB_RESPONSE_LIMIT = 256 * 1024
+
+async function readWebJson(res: Response): Promise<unknown> {
+  const read = await readJsonResponseAtMost(res, MIRA_WEB_RESPONSE_LIMIT)
+  if (read.kind !== 'ok') throw new Error(`web_response_${read.kind}`)
+  return read.value
+}
 
 export const TOOL_DEFS = [
   {
@@ -411,19 +424,25 @@ export async function executeTool(
       // The query is model-generated per the tool contract (generic,
       // no member identifiers) — cap it anyway since it leaves our infra.
       const key = Deno.env.get('MIRA_SEARCH_KEY')
-      const base = Deno.env.get('MIRA_SEARCH_URL') ?? 'https://ollama.com/api/web_search'
-      if (!key) return { text: 'web search not configured — answer from the curated corpus or stay hedged' }
+      const configuredBase = Deno.env.get('MIRA_SEARCH_URL') ?? 'https://ollama.com/api/web_search'
+      // This call carries the search bearer; an operator override is HTTPS
+      // outside loopback validation, never a credentialed/query URL.
+      const base = providerBaseUrlOk(configuredBase) ? configuredBase : null
+      if (!key || !base) return { text: 'web search not configured — answer from the curated corpus or stay hedged' }
       const query = String(args.query ?? '').slice(0, 400)
       try {
         const res = await fetch(base, {
           method: 'POST',
           headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+          redirect: 'error',
           body: JSON.stringify({ query, max_results: 5 }),
           signal: AbortSignal.timeout(15_000),
         })
         if (!res.ok) return { text: `search failed (${res.status})` }
-        const json = await res.json()
-        const hits: { title?: string; url?: string; content?: string }[] = (json.results ?? []).slice(0, 5)
+        const json = (await readWebJson(res)) as {
+          results?: { title?: string; url?: string; content?: string }[]
+        }
+        const hits = (json.results ?? []).slice(0, 5)
         // Only pages surfaced here (or allowlisted public-health hosts)
         // are fetchable later this turn — see fetchGuard.ts.
         for (const r of hits) {
@@ -449,8 +468,10 @@ export async function executeTool(
       // a fat page can't flood the next prompt (each call's prefill
       // costs real seconds on the self-hosted rung).
       const key = Deno.env.get('MIRA_SEARCH_KEY')
-      const base = Deno.env.get('MIRA_SEARCH_FETCH_URL') ?? 'https://ollama.com/api/web_fetch'
-      if (!key) return { text: 'web fetch not configured' }
+      const configuredBase = Deno.env.get('MIRA_SEARCH_FETCH_URL') ?? 'https://ollama.com/api/web_fetch'
+      // Same credential-bearing transport rule as web_search.
+      const base = providerBaseUrlOk(configuredBase) ? configuredBase : null
+      if (!key || !base) return { text: 'web fetch not configured' }
       const url = fetchTarget(String(args.url ?? '').slice(0, 800), ctx.searchedUrls)
       if (!url) {
         return { text: 'fetch refused — only pages from this turn’s search results or public health sites; answer from what you have' }
@@ -459,11 +480,16 @@ export async function executeTool(
         const res = await fetch(base, {
           method: 'POST',
           headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+          redirect: 'error',
           body: JSON.stringify({ url }),
           signal: AbortSignal.timeout(20_000),
         })
         if (!res.ok) return { text: `fetch failed (${res.status})` }
-        const json = await res.json()
+        const json = (await readWebJson(res)) as {
+          title?: unknown
+          content?: unknown
+          markdown?: unknown
+        }
         const title = json.title ? `${json.title}\n` : ''
         const content = String(json.content ?? json.markdown ?? '').slice(0, 2400)
         // Same untrusted marker as search — page text can carry
