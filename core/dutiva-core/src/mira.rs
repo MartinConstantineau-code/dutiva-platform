@@ -580,6 +580,47 @@ impl WellnessCoreRef<'_> {
         Ok(id)
     }
 
+    fn remote_mira_thread_rows(&self) -> Result<Value> {
+        let mut rows = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut cursor: Option<(String, String)> = None;
+        loop {
+            let mut path =
+                "/rest/v1/portal_chat_threads?select=id,title,created_at&order=created_at.desc,id.desc&limit=400"
+                    .to_owned();
+            if let Some((created_at, id)) = cursor.as_ref() {
+                if !crate::supabase::valid_backward_key(created_at, id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                crate::supabase::push_backward_key_filter(&mut path, created_at, id);
+            }
+            let page = self.online(|t| self.remote.get_rows(t, &path))?;
+            let Some(page_rows) = page.as_array() else {
+                return Err(CoreError::Server("bad_response".into()));
+            };
+            if page_rows.is_empty() {
+                break;
+            }
+            for row in page_rows {
+                let (Some(id), Some(created_at)) = (row["id"].as_str(), row["created_at"].as_str())
+                else {
+                    return Err(CoreError::Server("bad_response".into()));
+                };
+                if !crate::supabase::valid_backward_key(created_at, id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                if !seen.insert(id.to_owned())
+                    || !crate::supabase::backward_key_is_before(cursor.as_ref(), created_at, id)
+                {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                cursor = Some((created_at.to_owned(), id.to_owned()));
+                rows.push(row.clone());
+            }
+        }
+        Ok(json!(rows))
+    }
+
     /// The member's conversations, most recently active first, each with a
     /// preview of its newest message.
     ///
@@ -590,12 +631,7 @@ impl WellnessCoreRef<'_> {
         if self.thinks_here() {
             return self.local_mira_threads();
         }
-        let threads = self.online(|t| {
-            self.remote.get_rows(
-                t,
-                "/rest/v1/portal_chat_threads?select=id,title,created_at&order=created_at.desc",
-            )
-        })?;
+        let threads = self.remote_mira_thread_rows()?;
         let ids: Vec<&str> = threads
             .as_array()
             .into_iter()
@@ -605,17 +641,53 @@ impl WellnessCoreRef<'_> {
         if ids.is_empty() {
             return Ok(Vec::new());
         }
-        let messages =
-            self.online(|t| {
-                self.remote.get_rows(
-                t,
-                &format!(
-                    "/rest/v1/portal_chat_messages?select=thread_id,role,content,meta,created_at\
-                     &thread_id=in.({})&order=created_at.desc&limit=400",
-                    ids.iter().filter_map(|i| plain_id(i).ok()).collect::<Vec<_>>().join(",")
-                ),
-            )
-            })?;
+        let query_ids: Vec<&str> = ids.iter().filter_map(|i| plain_id(i).ok()).collect();
+        let mut waiting: std::collections::HashSet<&str> = query_ids.iter().copied().collect();
+        let mut latest = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut cursor: Option<(String, String)> = None;
+        while !waiting.is_empty() {
+            let mut path = format!(
+                "/rest/v1/portal_chat_messages?select=id,thread_id,role,content,meta,created_at\
+                 &thread_id=in.({})&order=created_at.desc,id.desc&limit=400",
+                query_ids.join(",")
+            );
+            if let Some((created_at, id)) = cursor.as_ref() {
+                if !crate::supabase::valid_backward_key(created_at, id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                crate::supabase::push_backward_key_filter(&mut path, created_at, id);
+            }
+            let page = self.online(|t| self.remote.get_rows(t, &path))?;
+            let Some(rows) = page.as_array() else {
+                return Err(CoreError::Server("bad_response".into()));
+            };
+            if rows.is_empty() {
+                break;
+            }
+            for row in rows {
+                let (Some(id), Some(thread_id), Some(created_at)) = (
+                    row["id"].as_str(),
+                    row["thread_id"].as_str(),
+                    row["created_at"].as_str(),
+                ) else {
+                    return Err(CoreError::Server("bad_response".into()));
+                };
+                if !crate::supabase::valid_backward_key(created_at, id) {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                if !seen.insert(id.to_owned())
+                    || !crate::supabase::backward_key_is_before(cursor.as_ref(), created_at, id)
+                {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                cursor = Some((created_at.to_owned(), id.to_owned()));
+                if waiting.remove(thread_id) {
+                    latest.push(row.clone());
+                }
+            }
+        }
+        let messages = json!(latest);
         Ok(summaries(&threads, &messages))
     }
 
@@ -784,7 +856,8 @@ impl WellnessCoreRef<'_> {
     }
 
     /// A page of the conversation, oldest first: the newest messages, or
-    /// those before `before` (a message's `created_at`).
+    /// those before `before` (`created_at|id` of the oldest visible message,
+    /// or a legacy bare timestamp).
     ///
     /// # Errors
     /// As [`Core::mira_thread`].
@@ -1681,7 +1754,16 @@ impl WellnessCoreRef<'_> {
             })
             .collect();
         let end = match before {
-            Some(b) => all.iter().position(|m| m.id == b).unwrap_or(all.len()),
+            Some(b) => match crate::supabase::parse_backward_before(b) {
+                Ok(crate::supabase::BackwardBefore::Key { id, .. }) => {
+                    all.iter().position(|m| m.id == id).unwrap_or(all.len())
+                }
+                Ok(crate::supabase::BackwardBefore::Timestamp(at)) => all
+                    .iter()
+                    .position(|m| m.created_at.as_str() >= at)
+                    .unwrap_or(all.len()),
+                Err(()) => return Err(CoreError::InvalidMessage),
+            },
             None => all.len(),
         };
         let start = end.saturating_sub(PAGE as usize);
@@ -2116,11 +2198,19 @@ mod tests {
             Err(CoreError::Offline)
         }
         #[cfg(feature = "checkin")]
-        fn push_checkin(&self, _: &str, _: &crate::checkin::CheckinPush) -> Result<()> {
+        fn push_checkin(&self, _: &str, _: &crate::checkin::CheckinPush) -> Result<i64> {
             Err(CoreError::Offline)
         }
         #[cfg(feature = "checkin")]
-        fn fetch_checkins(&self, _: &str, _: u32) -> Result<Vec<crate::checkin::ServerCheckin>> {
+        fn fetch_checkins(
+            &self,
+            _: &str,
+            _: u32,
+            _: &[String],
+        ) -> Result<(
+            Vec<crate::checkin::ServerCheckin>,
+            Vec<crate::checkin::ServerCheckinState>,
+        )> {
             Err(CoreError::Offline)
         }
 
@@ -2487,6 +2577,45 @@ mod tests {
         let older = system.find("calmer when I walk").unwrap();
         let newest = system.find("quarterly budget").unwrap();
         assert!(newest < older);
+    }
+
+    #[test]
+    fn local_mira_pages_with_a_composite_cursor() {
+        let (core, _) = online_core();
+        core.set_assistant_brain("device").unwrap();
+        let thread = core.wellness().mira_thread().unwrap();
+        let plain = plain_id(&thread).unwrap();
+        for index in 0..=PAGE {
+            core.db()
+                .assistant_add(
+                    plain,
+                    if index % 2 == 0 { "user" } else { "assistant" },
+                    &format!("local message {index}"),
+                    false,
+                    None,
+                )
+                .unwrap();
+        }
+
+        let page = core.wellness().mira_messages(&thread, None).unwrap();
+        assert_eq!(page.messages.len(), PAGE as usize);
+        assert!(page.has_more);
+        assert_eq!(page.messages[0].content, "local message 1");
+        let first = page.messages.first().unwrap();
+        let before = format!("{}|{}", first.created_at, first.id);
+        let older = core
+            .wellness()
+            .mira_messages(&thread, Some(&before))
+            .unwrap();
+
+        assert_eq!(older.messages.len(), 1);
+        assert_eq!(older.messages[0].content, "local message 0");
+        assert!(!older.has_more);
+        assert!(matches!(
+            core.wellness()
+                .mira_messages(&thread, Some("2026-12-20T00:00:00Z|not-a-uuid")),
+            Err(CoreError::InvalidMessage)
+        ));
     }
 
     #[test]
@@ -3255,5 +3384,52 @@ mod tests {
         assert_eq!(did, MiraRetry::Sent);
         assert_eq!(mira.lock().unwrap().1, 1);
         assert!(core.wellness().mira_unsent(None).unwrap().is_none());
+    }
+
+    #[test]
+    #[ignore = "needs Wellness's disposable PostgreSQL/PostgREST harness"]
+    fn live_mira_inbox_preview_paging() {
+        let base = std::env::var("DUTIVA_LIVE_MIRA_BASE").unwrap();
+        let email = std::env::var("DUTIVA_LIVE_MIRA_EMAIL").unwrap();
+        let target_thread = std::env::var("DUTIVA_LIVE_MIRA_TARGET_THREAD").unwrap();
+        let target_at = std::env::var("DUTIVA_LIVE_MIRA_TARGET_AT").unwrap();
+        let dir = std::env::temp_dir().join(format!(
+            "dutiva-live-mira-inbox-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::fs::create_dir(&dir).unwrap();
+        let core = crate::api::Core::open_wellness(
+            &dir.join("core.db"),
+            &[7u8; 32],
+            &base,
+            "anon-test-key",
+        )
+        .unwrap();
+        core.verify_code(&email, "123456").unwrap();
+        let inbox = core.wellness().mira_threads().unwrap();
+        let target = inbox
+            .iter()
+            .find(|thread| thread.id == target_thread)
+            .unwrap();
+        assert_eq!(
+            OffsetDateTime::parse(&target.last_at, &Rfc3339).unwrap(),
+            OffsetDateTime::parse(&target_at, &Rfc3339).unwrap()
+        );
+        println!(
+            "mira_inbox_preview_probe: {}",
+            json!({
+                "thread_count": inbox.len(),
+                "target_thread_present": true,
+                "target_last_at": target.last_at.as_str(),
+                "target_preview": target.preview.as_deref(),
+                "target_preview_role": target.preview_role.as_deref(),
+            })
+        );
+        drop(core);
+        std::fs::remove_dir_all(dir).unwrap();
     }
 }

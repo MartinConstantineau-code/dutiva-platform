@@ -108,6 +108,7 @@ abstract final class CareersAgent {
   );
   static const approve = Msg('Approve and send', 'Approuver et envoyer'); // [FR self-authored]
   static const skip = Msg('Skip', 'Passer'); // [FR self-authored]
+  static const close = Msg('Close', 'Fermer'); // [FR self-authored]
   static const openPosting = Msg('Open the posting', 'Ouvrir l’offre'); // [FR self-authored]
   static const channel = Msg('Channel', 'Canal'); // [FR self-authored]
   static const sentAt = Msg('Sent', 'Envoyée'); // [FR self-authored]
@@ -116,6 +117,11 @@ abstract final class CareersAgent {
     // [FR self-authored]
     'The server started sending it. Because an answer can be lost, it never sends the same application twice; this line updates when the outcome is known.',
     'Le serveur a commencé l’envoi. Comme une réponse peut se perdre, il n’envoie jamais la même candidature deux fois; cette ligne change quand le résultat est connu.',
+  );
+  static const unconfirmedBody = Msg(
+    // [FR self-authored]
+    'The server tried to send it, but the employer board’s answer was lost. It may or may not have been received. The agent will not send it again; check with the employer before applying by hand.',
+    'Le serveur a tenté de l’envoyer, mais la réponse du site de l’employeur s’est perdue. Elle peut avoir été reçue ou non. L’agent ne l’enverra pas de nouveau; vérifiez auprès de l’employeur avant de postuler vous-même.',
   );
   static const tailored = Msg('Tailored résumé', 'CV adapté'); // [FR self-authored]
   static const letter = Msg('Cover letter', 'Lettre de motivation');
@@ -126,7 +132,9 @@ abstract final class CareersAgent {
     'queued' => const Msg('Being sent', 'Envoi en cours'), // [FR self-authored]
     'submitted' => const Msg('Sent', 'Envoyée'), // [FR self-authored]
     'manual_required' => const Msg('Apply by hand', 'À envoyer vous-même'), // [FR self-authored]
+    'unconfirmed' => const Msg('Outcome uncertain', 'Résultat incertain'), // [FR self-authored]
     'skipped' => const Msg('Skipped', 'Passée'), // [FR self-authored]
+    'closed' => const Msg('Closed', 'Fermée'), // [FR self-authored]
     'failed' => const Msg('Not sent', 'Non envoyée'), // [FR self-authored]
     _ => Msg(code, code),
   };

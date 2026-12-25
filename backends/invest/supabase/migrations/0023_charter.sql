@@ -11,7 +11,6 @@
 -- even the server can only move status forward (signed → superseded),
 -- set the confirm time, and write the evaluation.
 
-begin;
 
 create table if not exists public.invest_charters (
   id uuid primary key default gen_random_uuid(),
@@ -138,5 +137,3 @@ create trigger invest_charters_keep
 
 create index if not exists invest_charters_user
   on public.invest_charters (user_id, version desc);
-
-commit;

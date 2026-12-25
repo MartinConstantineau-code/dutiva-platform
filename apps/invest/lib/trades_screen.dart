@@ -1081,6 +1081,7 @@ class _DraftFormState extends State<_DraftForm> {
             _price,
             context.t(_type == 'limit' ? InvestTrades.limitPrice : InvestTrades.priceAsked),
             number: true,
+            fieldKey: const ValueKey('draft-price'),
           ),
           _choice<String>(
             context,
@@ -1877,25 +1878,56 @@ class _NameDialogState extends State<_NameDialog> {
 
 // ── this year's gains ──────────────────────────────────────────────────
 
-class _Gains extends StatelessWidget {
+class _Gains extends StatefulWidget {
   const _Gains({required this.book});
   final Book book;
+
+  @override
+  State<_Gains> createState() => _GainsState();
+}
+
+class _GainsState extends State<_Gains> {
+  // Empty for the device's zone; otherwise the member's explicit IANA zone
+  // for the next export only. Never stored: it is a choice, not member data.
+  String _zone = '';
 
   Future<void> _share(BuildContext context) async {
     final box = context.findRenderObject() as RenderBox?;
     final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
-    final csv = await book.realizedCsv();
-    if (!context.mounted) return;
-    if (!csv.contains('\n')) {
-      _say(context, context.t(InvestTrades.gainsNone));
-      return;
+    try {
+      final csv = await widget.book.realizedCsv(zone: _zone);
+      if (!context.mounted) return;
+      if (!csv.trim().contains('\n')) {
+        _say(context, context.t(InvestTrades.gainsNone));
+        return;
+      }
+      await carry(csv, origin: origin);
+    } on Failure catch (f) {
+      if (!context.mounted) return;
+      // With an explicit zone the only invalid input in this flow is the
+      // zone itself; say so rather than the generic failure.
+      if (f.kind == FailureKind.invalidMessage && _zone.trim().isNotEmpty) {
+        _note(context, context.t(InvestTrades.gainsZoneInvalid));
+      } else {
+        _explain(context, f);
+      }
     }
-    await carry(csv, origin: origin);
+  }
+
+  Future<void> _chooseZone() async {
+    final chosen = await showDialog<String>(
+      context: context,
+      builder: (context) => const _ZoneDialog(),
+    );
+    if (chosen != null && mounted) setState(() => _zone = chosen);
   }
 
   @override
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
+    final zoneLabel = _zone.trim().isEmpty
+        ? context.t(InvestTrades.gainsZoneDevice)
+        : context.tf(InvestTrades.gainsZoneNamed, {'zone': _zone.trim()});
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1907,6 +1939,73 @@ class _Gains extends StatelessWidget {
           onPressed: () => _share(context),
           icon: const Icon(LucideIcons.share2, size: 18),
           label: Text(context.t(InvestTrades.gainsExport)),
+        ),
+        const SizedBox(height: Space.xs),
+        TextButton.icon(
+          key: const ValueKey('gains-zone'),
+          onPressed: _chooseZone,
+          icon: const Icon(LucideIcons.globe, size: 16),
+          label: Text(zoneLabel, key: const ValueKey('gains-zone-label')),
+        ),
+      ],
+    );
+  }
+}
+
+/// The export-time zone choice: the device's zone by default, or one named
+/// IANA zone for this export only.
+class _ZoneDialog extends StatefulWidget {
+  const _ZoneDialog();
+
+  @override
+  State<_ZoneDialog> createState() => _ZoneDialogState();
+}
+
+class _ZoneDialogState extends State<_ZoneDialog> {
+  final _field = TextEditingController();
+
+  @override
+  void dispose() {
+    _field.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DutivaTokens.of(context);
+    return AlertDialog(
+      title: Text(context.t(InvestTrades.gainsZoneTitle)),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(context.t(InvestTrades.gainsZoneBody), style: TextStyle(color: t.text2)),
+          const SizedBox(height: Space.sm),
+          TextField(
+            key: const ValueKey('gains-zone-field'),
+            controller: _field,
+            autofocus: true,
+            decoration: InputDecoration(
+              labelText: context.t(InvestTrades.gainsZoneField),
+              hintText: 'America/Toronto',
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          key: const ValueKey('gains-zone-device'),
+          onPressed: () => Navigator.of(context).pop(''),
+          child: Text(context.t(InvestTrades.gainsZoneUseDevice)),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(context.t(InvestTrades.cancel)),
+        ),
+        FilledButton(
+          key: const ValueKey('gains-zone-use'),
+          onPressed: () => Navigator.of(context).pop(_field.text.trim()),
+          child: Text(context.t(InvestTrades.gainsZoneUseNamed)),
         ),
       ],
     );

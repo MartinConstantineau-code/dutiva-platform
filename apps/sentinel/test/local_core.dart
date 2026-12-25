@@ -245,6 +245,46 @@ class LocalCore implements CorePort {
   Future<SentinelVerifyOutcome> checkVerification(String assetId) async => throw notInThisBuild;
 
   @override
+  Future<SentinelManagedExecutionStatus> managedExecutionStatus() async => throw notInThisBuild;
+  @override
+  Future<void> setManagedExecutionPaused(bool paused) async => throw notInThisBuild;
+
+  @override
+  Future<SentinelManagedEnrollmentStatus> managedEnrollmentStatus(String assetId) async =>
+      throw notInThisBuild;
+  @override
+  Future<SentinelManagedInvitation> managedInvite(String assetId) async => throw notInThisBuild;
+  @override
+  Future<void> withdrawManagedInvitation(String assetId, String invitationId) async =>
+      throw notInThisBuild;
+  @override
+  Future<void> revokeManagedEnrollment(String assetId, String enrollmentId) async =>
+      throw notInThisBuild;
+
+  @override
+  Future<void> offboardManagedAsset(String assetId) async => throw notInThisBuild;
+
+  @override
+  Future<SentinelManagedPlanPage> managedPlanPage(
+    String assetId, {
+    int? beforeEpoch,
+    String? beforeId,
+    int limit = 20,
+  }) async => throw notInThisBuild;
+
+  @override
+  Future<String> approveManagedPlan(SentinelManagedPlan plan) async => throw notInThisBuild;
+
+  @override
+  Future<void> reserveManagedPlanReview(SentinelManagedPlan plan) async => throw notInThisBuild;
+
+  @override
+  Future<void> withdrawManagedPlanApproval(SentinelManagedPlan plan) async => throw notInThisBuild;
+
+  @override
+  Future<String> managedAuditExportJson() async => throw notInThisBuild;
+
+  @override
   Future<SentinelGate> gate(String assetId, String checkKind) async =>
       const SentinelGate(allowed: true, tier: 0, allowedTier: 1);
 
@@ -298,6 +338,36 @@ class LocalCore implements CorePort {
       ),
     );
     return id;
+  }
+
+  /// The conflict resolutions the tests saw, as `use server kind id` or
+  /// `keep local kind id`.
+  final resolutions = <String>[];
+
+  void resolve(String kind, String id, bool keepLocal) {
+    if (kind != 'watch') return;
+    final at = watchList.indexWhere((x) => x.id == id);
+    if (at < 0) return;
+    final x = watchList[at];
+    watchList[at] = SentinelWatchItem(
+      id: x.id,
+      kind: x.kind,
+      value: x.value,
+      minSeverity: x.minSeverity,
+      pendingSync: keepLocal,
+    );
+  }
+
+  @override
+  Future<void> useServerRow(String kind, String id) async {
+    resolutions.add('use server $kind $id');
+    resolve(kind, id, false);
+  }
+
+  @override
+  Future<void> keepLocalRow(String kind, String id) async {
+    resolutions.add('keep local $kind $id');
+    resolve(kind, id, true);
   }
 
   @override

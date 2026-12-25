@@ -342,14 +342,25 @@ export async function computeStats(m: Member, modules: Module[], now: Date): Pro
         ),
       ])
       const rows: Row[] = []
-      for (let from = 0;; from += 1000) {
-        const { data, error } = await m.db.from('finance_commitments').select(
+      /* Keyset, not offsets: a commitment deleted after its page was read
+         shifts every later row backwards, so an offset scan can silently
+         skip live rows. The id ordering is immutable; follow it instead. */
+      let after: string | null = null
+      for (;;) {
+        let q = m.db.from('finance_commitments').select(
           'id, committed::text, called::text, currency',
-        ).eq('organization_id', m.orgId).order('id').range(from, from + 999)
+        ).eq('organization_id', m.orgId).order('id').limit(1000)
+        if (after !== null) q = q.gt('id', after)
+        const { data, error } = await q
         if (error) throw new Error('read_failed:finance_commitments')
         const page = (data ?? []) as Row[]
         rows.push(...page)
         if (page.length < 1000) break
+        const last = page[page.length - 1]
+        if (typeof last?.id !== 'string' || last.id === '') {
+          throw new Error('read_failed:finance_commitments')
+        }
+        after = last.id
       }
       out.finance = {
         entities,

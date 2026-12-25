@@ -37,6 +37,124 @@ pub struct Session {
     pub email: String,
 }
 
+/// A Library device row exactly as the backend transports it. Its label is
+/// still ciphertext; only the product core opens it with the library key.
+#[cfg(feature = "shelf")]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct LibraryDeviceRow {
+    /// Client-generated device id.
+    pub(crate) device_id: String,
+    /// PostgreSQL `bytea` hex text as `PostgREST` returns it.
+    pub(crate) label_ciphertext: String,
+    /// Server registration time.
+    pub(crate) registered_at: String,
+    /// Server revocation time, when revoked.
+    pub(crate) revoked_at: Option<String>,
+}
+
+/// One exact hosted Library write envelope. Its operation id, base revision
+/// and ciphertext are durably chosen before the first network send.
+#[cfg(feature = "shelf")]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryHostedWrite {
+    pub(crate) operation_id: String,
+    pub(crate) target_kind: String,
+    pub(crate) target_id: String,
+    pub(crate) write_kind: String,
+    pub(crate) base_revision: Option<u64>,
+    pub(crate) ciphertext_base64: String,
+    pub(crate) manifest_id: Option<String>,
+}
+
+/// The server's admission answer for [`LibraryHostedWrite`].
+#[cfg(feature = "shelf")]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryHostedWriteOutcome {
+    pub(crate) outcome: String,
+    pub(crate) server_revision: Option<u64>,
+}
+
+/// One server-ordered hosted sync row. Its ciphertext remains opaque here.
+#[cfg(feature = "shelf")]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryHostedFeedRow {
+    pub(crate) target_kind: String,
+    pub(crate) target_id: String,
+    pub(crate) record_version: u16,
+    pub(crate) ciphertext_base64: String,
+    pub(crate) tombstoned: bool,
+    pub(crate) server_revision: u64,
+    pub(crate) server_updated_at: String,
+}
+
+/// A hosted upload manifest opened under an exact operation id.
+#[cfg(feature = "shelf")]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryHostedManifest {
+    pub(crate) manifest_id: String,
+    pub(crate) state: String,
+}
+
+/// One chunk declaration in a hosted upload manifest.
+#[cfg(feature = "shelf")]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryHostedChunkDecl {
+    pub(crate) chunk_id: String,
+    pub(crate) sealed_bytes: u32,
+}
+
+/// The server's answer when signing one chunk upload.
+#[cfg(feature = "shelf")]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryHostedUploadSign {
+    pub(crate) already_present: bool,
+    pub(crate) url: Option<String>,
+    pub(crate) sealed_bytes: u32,
+}
+
+/// The server's answer when signing one hosted rewrite-object upload.
+#[cfg(feature = "shelf")]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryHostedRewriteSign {
+    pub(crate) url: String,
+    pub(crate) object_key: String,
+    pub(crate) declared_sealed_bytes: u32,
+}
+
+/// Exact cleanup evidence for one item before any object mutation is attempted.
+#[cfg(feature = "shelf")]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryHostedItemCleanupStatus {
+    pub(crate) item_id: String,
+    pub(crate) item_remaining: u64,
+}
+
+/// The server's answer after draining one batch of hosted object cleanup for
+/// an item. `item_remaining` is exact durable evidence for that item, while
+/// user-wide `remaining` is only operational backlog information.
+#[cfg(feature = "shelf")]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryHostedObjectCleanup {
+    pub(crate) item_remaining: u64,
+}
+
+/// The server's answer when signing one chunk download.
+#[cfg(feature = "shelf")]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryHostedDownloadSign {
+    pub(crate) url: String,
+    pub(crate) sealed_bytes: u32,
+}
+
+/// One bounded page of hosted sync rows.
+#[cfg(feature = "shelf")]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryHostedFeedPage {
+    pub(crate) rows: Vec<LibraryHostedFeedRow>,
+    pub(crate) cursor: u64,
+    pub(crate) complete: bool,
+}
+
 /// The backend, as the core sees it.
 ///
 /// Error contract: [`crate::CoreError::Offline`] for anything where the
@@ -78,6 +196,362 @@ pub trait Remote: Send + Sync {
     /// # Errors
     /// See the trait's error contract.
     fn refresh(&self, refresh_token: &str) -> Result<Session>;
+
+    /// Ends the current auth session server-side. Repeating it is safe: an
+    /// already absent session is `SignedOut`, which the caller treats as the
+    /// same terminal state before removing its local copy.
+    ///
+    /// # Errors
+    /// See the trait's error contract. Backends without this primitive answer
+    /// `Offline` rather than pretending revocation happened.
+    fn sign_out(&self, access_token: &str) -> Result<()> {
+        let _ = access_token;
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Registers Library's stable device id under ciphertext the client
+    /// durably generated before the first send. Replaying the same pair is
+    /// exact; the pair is opaque here and the server never sees its label.
+    /// Implementations also make the member's self-serve account row before
+    /// the device write, with duplicate provisioning treated as already done.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_register_device(
+        &self,
+        access_token: &str,
+        user_id: &str,
+        device_id: &str,
+        label_ciphertext_base64: &str,
+    ) -> Result<()> {
+        let _ = (access_token, user_id, device_id, label_ciphertext_base64);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Replaces one active Library device label with client-sealed ciphertext.
+    /// The operation id and ciphertext are durable client state, so replaying
+    /// them after an uncertain answer is exact; the server never sees the
+    /// label. `device_id` is the active caller identity required by the edge.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_rename_device(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        operation_id: &str,
+        target_device_id: &str,
+        label_ciphertext_base64: &str,
+    ) -> Result<()> {
+        let _ = (
+            access_token,
+            device_id,
+            operation_id,
+            target_device_id,
+            label_ciphertext_base64,
+        );
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Revokes one Library device registration through exact retry.
+    /// `device_id` is the active caller identity required by the edge. This is
+    /// access control for the current registration only; it is not key
+    /// replacement and carries no key material.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_revoke_device(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        operation_id: &str,
+        target_device_id: &str,
+    ) -> Result<()> {
+        let _ = (access_token, device_id, operation_id, target_device_id);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Reads one ascending device-id page of Library's registered devices for
+    /// the signed-in member. RLS is the visibility boundary; ciphertext labels
+    /// stay opaque here.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_devices(
+        &self,
+        access_token: &str,
+        after_device_id: Option<&str>,
+    ) -> Result<Vec<LibraryDeviceRow>> {
+        let _ = (access_token, after_device_id);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Reads the server-maintained hosted Library storage gauge for the
+    /// signed-in member. This is presentation evidence only; upload admission
+    /// remains server-enforced.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_hosted_usage(
+        &self,
+        access_token: &str,
+    ) -> Result<dutiva_types::shelf::LibraryHostedUsage> {
+        let _ = access_token;
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Sends one exact hosted Library sync write.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_sync_write(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        write: &LibraryHostedWrite,
+    ) -> Result<LibraryHostedWriteOutcome> {
+        let _ = (access_token, device_id, write);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Opens or exactly retries one hosted upload manifest.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_open_upload(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        operation_id: &str,
+        item_id: &str,
+        expected_chunks: u32,
+        total_sealed_bytes: u64,
+    ) -> Result<LibraryHostedManifest> {
+        let _ = (
+            access_token,
+            device_id,
+            operation_id,
+            item_id,
+            expected_chunks,
+            total_sealed_bytes,
+        );
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Declares one deterministic batch of chunks in a hosted manifest.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_add_manifest_chunks(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        manifest_id: &str,
+        chunks: &[LibraryHostedChunkDecl],
+    ) -> Result<u32> {
+        let _ = (access_token, device_id, manifest_id, chunks);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Signs one chunk upload, or reports hosted deduplication.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_sign_upload(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        manifest_id: &str,
+        chunk_id: &str,
+    ) -> Result<LibraryHostedUploadSign> {
+        let _ = (access_token, device_id, manifest_id, chunk_id);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Completes one chunk after object evidence or deduplication.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_complete_chunk(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        manifest_id: &str,
+        chunk_id: &str,
+    ) -> Result<u32> {
+        let _ = (access_token, device_id, manifest_id, chunk_id);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Signs one rewrite-specific object generation for a recompacted hosted
+    /// chunk. `operation_id` is durable before first use, making this call
+    /// exact-retry safe.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_sign_rewrite(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        operation_id: &str,
+        chunk_id: &str,
+        sealed_bytes: u32,
+    ) -> Result<LibraryHostedRewriteSign> {
+        let _ = (
+            access_token,
+            device_id,
+            operation_id,
+            chunk_id,
+            sealed_bytes,
+        );
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Completes one hosted rewrite after object evidence lands. Repeating the
+    /// same operation id is exact retry, including after a lost completion
+    /// answer.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_complete_rewrite(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        operation_id: &str,
+        chunk_id: &str,
+    ) -> Result<u32> {
+        let _ = (access_token, device_id, operation_id, chunk_id);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Commits one fully uploaded manifest. The call is idempotent.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_commit_upload(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        manifest_id: &str,
+    ) -> Result<()> {
+        let _ = (access_token, device_id, manifest_id);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Puts ciphertext bytes at one short-lived presigned object URL.
+    ///
+    /// # Errors
+    /// `Offline` when the external effect is uncertain; `Server` for a
+    /// definite object-service refusal.
+    #[cfg(feature = "shelf")]
+    fn library_put_object(&self, url: &str, bytes: &[u8]) -> Result<()> {
+        let _ = (url, bytes);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Reads exact cleanup evidence for a bounded batch of live items. This
+    /// lets a device avoid one mutation-shaped endpoint call for every clean
+    /// first admission pulled from another device.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_item_cleanup_status(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        item_ids: &[String],
+    ) -> Result<Vec<LibraryHostedItemCleanupStatus>> {
+        let _ = (access_token, device_id, item_ids);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Prepares and drains one batch of hosted object cleanup for a tombstoned
+    /// or replacement-updated item. Object keys and deletion rows are
+    /// deterministic server evidence,
+    /// so a lost response is retried by repeating the same item-scoped call.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_delete_item_chunks(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        item_id: &str,
+    ) -> Result<LibraryHostedObjectCleanup> {
+        let _ = (access_token, device_id, item_id);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Signs one hosted ciphertext chunk download. Download signing is a
+    /// read capability, not a mutation, so it needs no exact operation id.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_sign_download(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        chunk_id: &str,
+    ) -> Result<LibraryHostedDownloadSign> {
+        let _ = (access_token, device_id, chunk_id);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Gets ciphertext bytes at one short-lived presigned object URL. The
+    /// response is bounded by Library's maximum sealed chunk size.
+    ///
+    /// # Errors
+    /// `Offline` when the object read is uncertain; `Server` for a definite
+    /// object-service refusal or an over-sized/malformed answer.
+    #[cfg(feature = "shelf")]
+    fn library_get_object(&self, url: &str) -> Result<Vec<u8>> {
+        let _ = url;
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Admits or exactly resumes Library account erasure. `operation_id` is
+    /// the stable bearer receipt credential after the auth session is gone.
+    ///
+    /// # Errors
+    /// See the trait's error contract. `Server("erasure_incomplete")` is a
+    /// post-commit cleanup failure, not uncertainty about whether erasure began.
+    #[cfg(feature = "shelf")]
+    fn library_erase_account(&self, access_token: &str, operation_id: &str) -> Result<bool> {
+        let _ = (access_token, operation_id);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Reads one bounded hosted Library sync page after `cursor`.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_sync_feed(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        cursor: u64,
+        limit: u32,
+    ) -> Result<LibraryHostedFeedPage> {
+        let _ = (access_token, device_id, cursor, limit);
+        Err(crate::CoreError::Offline)
+    }
 
     /// Posts one queued cash entry. The server applies each `op_id` once,
     /// so sending the same op again is safe.
@@ -217,6 +691,20 @@ pub trait Remote: Send + Sync {
         Ok(crate::trades::ServerTrades::default())
     }
 
+    /// Complete date-scoped sales for an annual export; no cached fallback.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "trades")]
+    fn fetch_realized_fills(
+        &self,
+        _access_token: &str,
+        _start: &str,
+        _end: &str,
+    ) -> Result<Vec<crate::trades::ServerFill>> {
+        Err(crate::error::CoreError::Offline)
+    }
+
     /// Inserts one of the holder's own rows in a trades table
     /// (`invest_orders`, `invest_watchlist`,
     /// `invest_recurring_contributions`, `invest_stress_scenarios`), or
@@ -246,69 +734,23 @@ pub trait Remote: Send + Sync {
         Err(crate::CoreError::Offline)
     }
 
-    /// Reads the merge stamps of one replicated table (`id,updated_at`).
+    /// Atomically admits one replicated row operation on the server. The
+    /// operation id makes a retried send idempotent; the server's admission
+    /// order is the conflict order.
     ///
     /// # Errors
     /// See the trait's error contract.
     #[cfg(feature = "trades")]
-    fn fetch_sync_rows(&self, access_token: &str, table: &str) -> Result<Vec<serde_json::Value>> {
-        let _ = (access_token, table);
-        Err(crate::CoreError::Offline)
-    }
-
-    /// Inserts or replaces one replicated row by its stable id.
-    ///
-    /// # Errors
-    /// See the trait's error contract.
-    #[cfg(feature = "trades")]
-    fn upsert_sync_row(
+    fn write_sync_row(
         &self,
         access_token: &str,
-        table: &str,
-        row: &serde_json::Value,
-    ) -> Result<()> {
-        let _ = (access_token, table, row);
-        Err(crate::CoreError::Offline)
-    }
-
-    /// Deletes one replicated row by id.
-    ///
-    /// # Errors
-    /// See the trait's error contract.
-    #[cfg(feature = "trades")]
-    fn delete_sync_row(&self, access_token: &str, table: &str, id: &str) -> Result<()> {
-        let _ = (access_token, table, id);
-        Err(crate::CoreError::Offline)
-    }
-
-    /// Reads one replicated table's tombstones.
-    ///
-    /// # Errors
-    /// See the trait's error contract.
-    #[cfg(feature = "trades")]
-    fn fetch_sync_tombstones(
-        &self,
-        access_token: &str,
-        table: &str,
-    ) -> Result<Vec<crate::row_sync::ServerTombstone>> {
-        let _ = (access_token, table);
-        Err(crate::CoreError::Offline)
-    }
-
-    /// Writes one replicated row's tombstone.
-    ///
-    /// # Errors
-    /// See the trait's error contract.
-    #[cfg(feature = "trades")]
-    fn put_sync_tombstone(
-        &self,
-        access_token: &str,
-        user_id: &str,
+        operation_id: &str,
         table: &str,
         row_id: &str,
-        deleted_at: &str,
+        op: &str,
+        body: &serde_json::Value,
     ) -> Result<()> {
-        let _ = (access_token, user_id, table, row_id, deleted_at);
+        let _ = (access_token, operation_id, table, row_id, op, body);
         Err(crate::CoreError::Offline)
     }
 
@@ -480,14 +922,13 @@ pub trait Remote: Send + Sync {
     fn fetch_journey_privacy(
         &self,
         access_token: &str,
-    ) -> Result<Option<crate::account::JourneyPrivacy>> {
+    ) -> Result<Option<crate::account::ServerJourneyPrivacy>> {
         let _ = access_token;
         Ok(None)
     }
 
-    /// Writes the four journey-privacy switches together (Wellness).
-    /// They are one consent state: sending only one could reopen another
-    /// on a server whose writer is behind.
+    /// Admits one journey-privacy switch revision (Wellness) under its
+    /// durable operation identity.
     ///
     /// # Errors
     /// See the trait's error contract.
@@ -495,10 +936,13 @@ pub trait Remote: Send + Sync {
     fn push_journey_privacy(
         &self,
         access_token: &str,
-        privacy: &crate::account::JourneyPrivacy,
-    ) -> Result<()> {
-        let _ = (access_token, privacy);
-        Ok(())
+        part: &str,
+        allowed: bool,
+        operation_id: &str,
+        base_revision: Option<i64>,
+    ) -> Result<i64> {
+        let _ = (access_token, part, allowed, operation_id, base_revision);
+        Ok(0)
     }
 
     /// Saves one day's check-in (Wellness), replacing its mood, energy,
@@ -508,10 +952,16 @@ pub trait Remote: Send + Sync {
     /// # Errors
     /// See the trait's error contract.
     #[cfg(feature = "checkin")]
-    fn push_checkin(&self, access_token: &str, checkin: &crate::checkin::CheckinPush)
-    -> Result<()>;
+    fn push_checkin(
+        &self,
+        access_token: &str,
+        checkin: &crate::checkin::CheckinPush,
+    ) -> Result<i64>;
 
-    /// The caller's latest check-ins, newest day first, at most `limit`.
+    /// The caller's latest check-ins, newest day first, at most `limit`,
+    /// plus every conflicted day named by the caller even when outside that
+    /// window. The second list is synchronization evidence for explicit
+    /// conflict resolution, not a widening of the ordinary retention window.
     ///
     /// # Errors
     /// See the trait's error contract.
@@ -520,19 +970,24 @@ pub trait Remote: Send + Sync {
         &self,
         access_token: &str,
         limit: u32,
-    ) -> Result<Vec<crate::checkin::ServerCheckin>>;
+        conflicted_days: &[String],
+    ) -> Result<(
+        Vec<crate::checkin::ServerCheckin>,
+        Vec<crate::checkin::ServerCheckinState>,
+    )>;
 
     /// Saves one habit (Wellness), as the device has it.
     ///
     /// # Errors
     /// See the trait's error contract.
     #[cfg(feature = "habits")]
-    fn push_habit(&self, access_token: &str, habit: &crate::habits::HabitPush) -> Result<()> {
+    fn push_habit(&self, access_token: &str, habit: &crate::habits::HabitPush) -> Result<i64> {
         let _ = (access_token, habit);
         Err(crate::CoreError::Offline)
     }
 
-    /// Ticks a habit on a day, or takes the tick back. A resend is safe.
+    /// Admits one habit tick revision, or takes it back. The server must
+    /// recognize the durable operation identity before a resend is safe.
     ///
     /// # Errors
     /// See the trait's error contract.
@@ -540,15 +995,18 @@ pub trait Remote: Send + Sync {
     fn push_habit_tick(
         &self,
         access_token: &str,
-        habit_id: &str,
-        day: &str,
-        done: bool,
-    ) -> Result<()> {
-        let _ = (access_token, habit_id, day, done);
+        tick: &crate::habits::HabitTickPush,
+    ) -> Result<i64> {
+        let _ = (access_token, tick);
         Err(crate::CoreError::Offline)
     }
 
-    /// The member's live habits, and their ticks since `since`.
+    /// The member's live habits, their ticks since `since`, every conflicted
+    /// habit row named by the caller, and every conflicted tick named by the
+    /// caller even when outside that window. The targeted rows/states are
+    /// synchronization evidence for explicit conflict resolution, never a
+    /// widening of ordinary retention or a substitute for complete ordinary
+    /// collection paging.
     ///
     /// # Errors
     /// See the trait's error contract.
@@ -557,11 +1015,13 @@ pub trait Remote: Send + Sync {
         &self,
         access_token: &str,
         since: &str,
+        conflicted_habits: &[String],
+        conflicted_ticks: &[(String, String)],
     ) -> Result<(
         Vec<crate::habits::ServerHabit>,
         Vec<crate::habits::ServerHabitLog>,
     )> {
-        let _ = (access_token, since);
+        let _ = (access_token, since, conflicted_habits, conflicted_ticks);
         Err(crate::CoreError::Offline)
     }
 
@@ -576,7 +1036,7 @@ pub trait Remote: Send + Sync {
         &self,
         access_token: &str,
         entry: &crate::journal::JournalPush,
-    ) -> Result<()> {
+    ) -> Result<i64> {
         let _ = (access_token, entry);
         Err(crate::CoreError::Offline)
     }
@@ -596,7 +1056,11 @@ pub trait Remote: Send + Sync {
     /// # Errors
     /// See the trait's error contract.
     #[cfg(feature = "journal")]
-    fn push_record_item(&self, access_token: &str, item: &crate::record::RecordPush) -> Result<()> {
+    fn push_record_item(
+        &self,
+        access_token: &str,
+        item: &crate::record::RecordPush,
+    ) -> Result<i64> {
         let _ = (access_token, item);
         Err(crate::CoreError::Offline)
     }
@@ -657,6 +1121,17 @@ pub trait Remote: Send + Sync {
         Err(crate::CoreError::Offline)
     }
 
+    /// The product speech service's capabilities and configured voices:
+    /// (speech-to-text, text-to-speech, English voice, French voice).
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "voice")]
+    fn voice_status(&self, access_token: &str) -> Result<(bool, bool, String, String)> {
+        let (stt, tts) = self.voice_caps(access_token)?;
+        Ok((stt, tts, String::new(), String::new()))
+    }
+
     /// One WAV phrase to text, through the product's own service. Nothing
     /// is stored.
     ///
@@ -680,6 +1155,53 @@ pub trait Remote: Send + Sync {
         Err(crate::CoreError::Offline)
     }
 
+    /// A text said aloud through a server-issued one-use permit, streamed
+    /// as the permit route's wire bytes. `false` from `on_chunk` stops
+    /// reading and returns `false`; `true` means the answer ended whole.
+    ///
+    /// # Errors
+    /// See the trait's error contract; `Rejected("voice_permit_refused")`
+    /// when the service refuses the permit.
+    #[cfg(feature = "voice")]
+    fn synthesize_with_permit_stream(
+        &self,
+        access_token: &str,
+        text: &str,
+        lang: &str,
+        permit: &crate::voice::VoicePermit,
+        on_chunk: &mut dyn FnMut(&[u8]) -> bool,
+    ) -> Result<bool> {
+        let _ = (access_token, text, lang, permit, on_chunk);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// A text said aloud through a server-issued one-use permit: the
+    /// bytes of the permit route's wire format.
+    ///
+    /// # Errors
+    /// See the trait's error contract; `Rejected("voice_permit_refused")`
+    /// when the service refuses the permit.
+    #[cfg(feature = "voice")]
+    fn synthesize_with_permit(
+        &self,
+        access_token: &str,
+        text: &str,
+        lang: &str,
+        permit: &crate::voice::VoicePermit,
+    ) -> Result<Vec<u8>> {
+        let mut out = Vec::new();
+        let done =
+            self.synthesize_with_permit_stream(access_token, text, lang, permit, &mut |chunk| {
+                out.extend_from_slice(chunk);
+                true
+            })?;
+        if done {
+            Ok(out)
+        } else {
+            Err(crate::CoreError::Offline)
+        }
+    }
+
     /// Calls one of the product's edge functions as the member (POST);
     /// its JSON answer.
     ///
@@ -689,6 +1211,7 @@ pub trait Remote: Send + Sync {
     #[cfg(any(
         feature = "practice",
         feature = "journal",
+        feature = "mira",
         feature = "invest",
         feature = "hr_workspace",
         feature = "press_workspace",
@@ -712,8 +1235,15 @@ pub trait Remote: Send + Sync {
     /// # Errors
     /// See the trait's error contract.
     #[cfg(feature = "guide")]
-    fn push_day_mode(&self, access_token: &str, day: &str, mode: Option<&str>) -> Result<()> {
-        let _ = (access_token, day, mode);
+    fn push_day_mode(
+        &self,
+        access_token: &str,
+        day: &str,
+        mode: Option<&str>,
+        operation_id: &str,
+        base_revision: Option<i64>,
+    ) -> Result<i64> {
+        let _ = (access_token, day, mode, operation_id, base_revision);
         Err(crate::CoreError::Offline)
     }
 
@@ -727,7 +1257,7 @@ pub trait Remote: Send + Sync {
         &self,
         access_token: &str,
         line: &crate::guide::GuideLinePush,
-    ) -> Result<()> {
+    ) -> Result<i64> {
         let _ = (access_token, line);
         Err(crate::CoreError::Offline)
     }
@@ -740,10 +1270,9 @@ pub trait Remote: Send + Sync {
     fn push_guide_section(
         &self,
         access_token: &str,
-        section: &str,
-        mira_shared_at: Option<&str>,
-    ) -> Result<()> {
-        let _ = (access_token, section, mira_shared_at);
+        section: &crate::guide::GuideSectionPush,
+    ) -> Result<i64> {
+        let _ = (access_token, section);
         Err(crate::CoreError::Offline)
     }
 
@@ -755,11 +1284,12 @@ pub trait Remote: Send + Sync {
     fn fetch_guide(
         &self,
         access_token: &str,
+        archived_ids: &[String],
     ) -> Result<(
         Vec<crate::guide::ServerGuideLine>,
         Vec<crate::guide::ServerGuideSection>,
     )> {
-        let _ = access_token;
+        let _ = (access_token, archived_ids);
         Err(crate::CoreError::Offline)
     }
 
@@ -801,6 +1331,23 @@ pub trait Remote: Send + Sync {
         row: &serde_json::Value,
     ) -> Result<String> {
         let _ = (access_token, table, row);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Atomically checks or unchecks one step of an active growth path on
+    /// the server.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "practice")]
+    fn write_path_step(
+        &self,
+        access_token: &str,
+        enrollment_id: &str,
+        position: u32,
+        done: bool,
+    ) -> Result<()> {
+        let _ = (access_token, enrollment_id, position, done);
         Err(crate::CoreError::Offline)
     }
 
@@ -941,6 +1488,8 @@ pub trait Remote: Send + Sync {
     #[cfg(any(
         feature = "practice",
         feature = "community",
+        feature = "trades",
+        feature = "news",
         feature = "hr_workspace",
         feature = "press_workspace",
         feature = "ops_workspace",

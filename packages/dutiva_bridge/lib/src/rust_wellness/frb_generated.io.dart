@@ -132,6 +132,9 @@ abstract class RustLibWellnessApiImplPlatform extends BaseApiImpl<RustLibWellnes
   RustStreamSink<AssistantEvent> dco_decode_StreamSink_assistant_event_Sse(dynamic raw);
 
   @protected
+  RustStreamSink<Uint8List> dco_decode_StreamSink_list_prim_u_8_strict_Sse(dynamic raw);
+
+  @protected
   RustStreamSink<LiveEvent> dco_decode_StreamSink_live_event_Sse(dynamic raw);
 
   @protected
@@ -241,6 +244,9 @@ abstract class RustLibWellnessApiImplPlatform extends BaseApiImpl<RustLibWellnes
 
   @protected
   int dco_decode_box_autoadd_u_8(dynamic raw);
+
+  @protected
+  VoicePermit dco_decode_box_autoadd_voice_permit(dynamic raw);
 
   @protected
   CallAction dco_decode_call_action(dynamic raw);
@@ -762,6 +768,9 @@ abstract class RustLibWellnessApiImplPlatform extends BaseApiImpl<RustLibWellnes
   VoiceCaps dco_decode_voice_caps(dynamic raw);
 
   @protected
+  VoicePermit dco_decode_voice_permit(dynamic raw);
+
+  @protected
   AnyhowException sse_decode_AnyhowException(SseDeserializer deserializer);
 
   @protected
@@ -853,6 +862,11 @@ abstract class RustLibWellnessApiImplPlatform extends BaseApiImpl<RustLibWellnes
 
   @protected
   RustStreamSink<AssistantEvent> sse_decode_StreamSink_assistant_event_Sse(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RustStreamSink<Uint8List> sse_decode_StreamSink_list_prim_u_8_strict_Sse(
     SseDeserializer deserializer,
   );
 
@@ -966,6 +980,9 @@ abstract class RustLibWellnessApiImplPlatform extends BaseApiImpl<RustLibWellnes
 
   @protected
   int sse_decode_box_autoadd_u_8(SseDeserializer deserializer);
+
+  @protected
+  VoicePermit sse_decode_box_autoadd_voice_permit(SseDeserializer deserializer);
 
   @protected
   CallAction sse_decode_call_action(SseDeserializer deserializer);
@@ -1487,6 +1504,9 @@ abstract class RustLibWellnessApiImplPlatform extends BaseApiImpl<RustLibWellnes
   VoiceCaps sse_decode_voice_caps(SseDeserializer deserializer);
 
   @protected
+  VoicePermit sse_decode_voice_permit(SseDeserializer deserializer);
+
+  @protected
   void sse_encode_AnyhowException(AnyhowException self, SseSerializer serializer);
 
   @protected
@@ -1590,6 +1610,12 @@ abstract class RustLibWellnessApiImplPlatform extends BaseApiImpl<RustLibWellnes
   @protected
   void sse_encode_StreamSink_assistant_event_Sse(
     RustStreamSink<AssistantEvent> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_StreamSink_list_prim_u_8_strict_Sse(
+    RustStreamSink<Uint8List> self,
     SseSerializer serializer,
   );
 
@@ -1709,6 +1735,9 @@ abstract class RustLibWellnessApiImplPlatform extends BaseApiImpl<RustLibWellnes
 
   @protected
   void sse_encode_box_autoadd_u_8(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_voice_permit(VoicePermit self, SseSerializer serializer);
 
   @protected
   void sse_encode_call_action(CallAction self, SseSerializer serializer);
@@ -2234,6 +2263,9 @@ abstract class RustLibWellnessApiImplPlatform extends BaseApiImpl<RustLibWellnes
 
   @protected
   void sse_encode_voice_caps(VoiceCaps self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_voice_permit(VoicePermit self, SseSerializer serializer);
 }
 
 // Section: wire_class

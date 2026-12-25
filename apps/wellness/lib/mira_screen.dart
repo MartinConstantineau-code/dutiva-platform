@@ -31,6 +31,7 @@ import 'dart:math' as math;
 import 'package:dutiva_assistant/dutiva_assistant.dart'
     show AnswerWidth, CopyReply, CutShortNotice, SendOnEnter, endsMidSentence;
 import 'package:dutiva_bridge/wellness.dart';
+import 'package:dutiva_design/copy_text.dart';
 import 'package:dutiva_design/frame.dart' show onComputer;
 import 'package:dutiva_design/markdown.dart';
 import 'package:dutiva_design/wellness.dart';
@@ -298,7 +299,7 @@ class _MiraScreenState extends State<MiraScreen> {
     // one already hears it — unless it arrived in time.
     unawaited(speech.refreshLocalFacts());
     final call = CallController(
-      machine: speech.newCall(),
+      machine: speech.newCall(_lang),
       mira: mira,
       ear: ear,
       speaker: speech.speaker(_lang),
@@ -1470,7 +1471,7 @@ class _Bubble extends StatelessWidget {
         ),
         // Mira's words keep her lists and emphasis; the member's are as typed.
         child: mine
-            ? SelectableText(text, style: TextStyle(color: t.text1, height: 1.55))
+            ? CopyableText(text, style: TextStyle(color: t.text1, height: 1.55))
             : MarkdownText(
                 text,
                 style: TextStyle(color: t.text1, height: 1.55),

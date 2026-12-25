@@ -12,10 +12,7 @@
 -- The service role is unaffected; edge functions continue to write these
 -- rows through the atomic settlement path.
 
-begin;
 
 revoke insert, update, delete on public.invest_positions from authenticated, anon;
 revoke insert, update, delete on public.invest_book_snapshots from authenticated, anon;
 revoke delete on public.invest_accounts from authenticated, anon;
-
-commit;

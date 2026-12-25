@@ -51,6 +51,7 @@ export default async function handler(req: Request, ctx?: EdgeCtx): Promise<Resp
      runs the sweep to completion; smoke asserts the rows it writes. */
   const dispatch = fetch(`${supabaseUrl}/functions/v1/invest-bot`, {
     method: "POST",
+    redirect: "error",
     headers: {
       "content-type": "application/json",
       authorization: `Bearer ${serviceKey}`,
@@ -58,6 +59,9 @@ export default async function handler(req: Request, ctx?: EdgeCtx): Promise<Resp
       "x-invest-sweep": sweepSecret,
     },
     body: JSON.stringify({ action: "run-all" }),
+    // Dispatch acceptance is quick; a stalled route is a failed dispatch,
+    // not a reason to consume the cron invocation indefinitely.
+    signal: AbortSignal.timeout(15_000),
   })
     .then((r) => r.status)
     .catch(() => null);

@@ -1,7 +1,6 @@
 -- 0047_replace_idea_themes — replacing the internal research theme list is
 -- one database transaction. The edge used to delete the holder's rows and
 -- then insert the new list; a failed insert left the list empty.
-begin;
 
 create or replace function public.invest_replace_idea_themes(
   p_user uuid,
@@ -26,5 +25,3 @@ $$;
 
 revoke execute on function public.invest_replace_idea_themes(uuid, text[])
   from public, anon, authenticated;
-
-commit;

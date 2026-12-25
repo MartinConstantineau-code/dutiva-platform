@@ -11,17 +11,18 @@
  */
 import type { CharterBody, CharterOverride } from "./charterTypes.ts";
 import {
-  emergencyRunway,
-  equityShare,
+  blendedReturnExact,
+  emergencyRunwayExact,
+  equityShareExact,
   goalMix,
   highInterestDebt,
-  monthlyContributions,
+  monthlyContributionsExact,
   PROFILES,
-  requiredReturn,
+  requiredReturnExact,
   riskRead,
-  yearsUntil,
-  blendedReturn,
+  yearsUntilExact,
 } from "./charterMath.ts";
+import { decAdd, decCmp, decDiv, decMul, decSub, decimalText } from "./fx.ts";
 import { compileClause, sleeveOf } from "./charterRules.ts";
 import { validTz } from "./charterTrade.ts";
 import { RULES_PACK, rulesPackStale, type RulesPack } from "./rulesPack.ts";
@@ -76,9 +77,9 @@ export interface HeldBet {
 export interface LintContext {
   now?: Date;
   /** What's invested today, base currency. */
-  investable?: number | null;
+  investable?: number | string | null;
   /** The whole portfolio, cash included — what the rehearsal was shown (CH23). */
-  portfolioValue?: number | null;
+  portfolioValue?: number | string | null;
   bets?: HeldBet[];
   pack?: RulesPack;
   /** The version in force, for CH19. */
@@ -90,6 +91,16 @@ export interface LintContext {
 }
 
 const DAY = 86_400_000;
+const exactRequired = (v: number | string): string => {
+  const exact = decimalText(v);
+  if (exact === null) throw new Error(`bad decimal: ${v}`);
+  return exact;
+};
+const exactOptional = (v: number | string | null | undefined): string | null =>
+  v === null || v === undefined ? null : exactRequired(v);
+const exactPositive = (v: number | string): boolean => decCmp(exactRequired(v), "0") > 0;
+const exactDifference = (a: string, b: string): string =>
+  decCmp(a, b) >= 0 ? decSub(a, b) : decSub(b, a);
 
 export function lintCharter(body: CharterBody, ctx: LintContext = {}): CharterLintFinding[] {
   const now = ctx.now ?? new Date();
@@ -139,24 +150,32 @@ export function lintCharter(body: CharterBody, ctx: LintContext = {}): CharterLi
   if (ownWithout > 0) add({ id: "CH4", severity: "warn", article: "a6", count: ownWithout });
 
   // Sleeves add up to what's invested.
-  const sleeveSum = Object.values(body.allocation.sleeves).reduce((s, x) => s + x.targetPct, 0);
-  if (Math.abs(sleeveSum - 100) > 0.5)
-    add({ id: "CH3", severity: "error", article: "a5", count: Math.round(sleeveSum) });
+  const sleeveSum = Object.values(body.allocation.sleeves).reduce(
+    (sum, x) => decAdd(sum, exactRequired(x.targetPct)),
+    "0",
+  );
+  if (decCmp(exactDifference(sleeveSum, "100"), "0.5") > 0) {
+    add({ id: "CH3", severity: "error", article: "a5", count: Math.round(Number(sleeveSum)) });
+  }
 
   // CH5 — runway below the floor while speculation is being funded.
-  const runway = emergencyRunway(p);
+  const runway = emergencyRunwayExact(p);
+  const runwayFloor = exactOptional(p.emergencyFloorMonths);
   if (
-    runway !== null &&
-    p.emergencyFloorMonths !== null &&
-    runway < p.emergencyFloorMonths &&
-    body.allocation.sleeves.speculation.targetPct > 0
+    runway !== null && runwayFloor !== null && decCmp(runway, runwayFloor) < 0 &&
+    exactPositive(body.allocation.sleeves.speculation.targetPct)
   )
     add({ id: "CH5", severity: "error", article: "a1" });
 
   // CH6 — high-interest debt while contributions go to conviction or speculation.
   if (
     highInterestDebt(p) &&
-    body.allocation.sleeves.conviction.targetPct + body.allocation.sleeves.speculation.targetPct > 0
+    exactPositive(
+      decAdd(
+        exactRequired(body.allocation.sleeves.conviction.targetPct),
+        exactRequired(body.allocation.sleeves.speculation.targetPct),
+      ),
+    )
   )
     add({ id: "CH6", severity: "warn", article: "a1" });
 
@@ -164,16 +183,22 @@ export function lintCharter(body: CharterBody, ctx: LintContext = {}): CharterLi
   if (risk.profile) {
     for (const g of body.goals) {
       if (g.priority !== "essential") continue;
-      const r = requiredReturn(g, now);
+      const r = requiredReturnExact(g, now);
       // The goal's own mix — its horizon glide — under the high case.
-      const high = blendedReturn(goalMix(g, risk.profile, now), body.assumptions, "high");
-      if (r.kind === "unreachable" || (r.kind === "rate" && r.pct > high))
+      const high = blendedReturnExact(goalMix(g, risk.profile, now), body.assumptions, "high");
+      if (high === null) throw new Error("bad return assumption");
+      if (r.kind === "unreachable" || (r.kind === "rate" && decCmp(r.pct, high) > 0))
         add({ id: "CH7", severity: "error", article: "a2", ref: g.name });
     }
   }
 
   // CH8 — the mix carries more equity than the binding profile allows.
-  if (risk.profile && equityShare(body) > PROFILES[risk.profile].equityMax + 0.5)
+  const equity = equityShareExact(body);
+  if (equity === null) throw new Error("bad asset-class target");
+  if (
+    risk.profile &&
+    decCmp(equity, decAdd(String(PROFILES[risk.profile].equityMax), "0.5")) > 0
+  )
     add({ id: "CH8", severity: "error", article: "a5" });
 
   // CH9 — speculation must never draw on an essential goal's money.
@@ -181,7 +206,7 @@ export function lintCharter(body: CharterBody, ctx: LintContext = {}): CharterLi
     body.goals.filter((g) => g.priority === "essential").flatMap((g) => g.accounts),
   );
   if (
-    body.allocation.sleeves.speculation.targetPct > 0 &&
+    exactPositive(body.allocation.sleeves.speculation.targetPct) &&
     body.allocation.speculationAccounts.some((a) => essentialAccounts.has(a))
   )
     add({ id: "CH9", severity: "error", article: "a5" });
@@ -189,29 +214,36 @@ export function lintCharter(body: CharterBody, ctx: LintContext = {}): CharterLi
   // CH12 / CH13 / CH16 — the account map.
   for (const a of body.accounts) {
     if (!a.held) continue;
-    if (
-      a.roomAvailable !== null &&
-      a.contributedThisYear !== null &&
-      a.contributedThisYear > a.roomAvailable
-    )
+    const room = exactOptional(a.roomAvailable);
+    const contributed = exactOptional(a.contributedThisYear);
+    if (room !== null && contributed !== null && decCmp(contributed, room) > 0)
       add({ id: "CH12", severity: "error", article: "a4", ref: a.type });
+    const foreignCost = exactOptional(a.foreignCost) ?? "0";
     if (
       a.type === "nonreg" &&
-      (a.foreignCost ?? 0) > pack.foreignPropertyReportingThreshold &&
+      decCmp(foreignCost, exactRequired(pack.foreignPropertyReportingThreshold)) > 0 &&
       !a.t1135Reminder
     )
       add({ id: "CH13", severity: "warn", article: "a4" });
   }
   for (const g of body.goals) {
-    const n = yearsUntil(g.targetDate, now);
-    if (g.accounts.includes("lira") && n !== null && n < 10)
+    const n = yearsUntilExact(g.targetDate, now);
+    if (g.accounts.includes("lira") && n !== null && decCmp(n, "10") < 0)
       add({ id: "CH16", severity: "error", article: "a4", ref: g.name });
   }
 
   // CH15 — planned contributions match the goals' contributions.
-  const planned = monthlyContributions(body.cashFlow);
-  const goalSum = body.goals.reduce((s, g) => s + (g.monthlyContribution || 0), 0);
-  if (planned !== null && goalSum > 0 && Math.abs(planned - goalSum) > Math.max(25, goalSum * 0.05))
+  const planned = monthlyContributionsExact(body.cashFlow);
+  const goalSum = body.goals.reduce(
+    (sum, g) => decAdd(sum, exactOptional(g.monthlyContribution) ?? "0"),
+    "0",
+  );
+  const fivePercent = decMul(goalSum, "0.05");
+  const tolerance = decCmp("25", fivePercent) >= 0 ? "25" : fivePercent;
+  if (
+    planned !== null && decCmp(goalSum, "0") > 0 &&
+    decCmp(exactDifference(planned, goalSum), tolerance) > 0
+  )
     add({ id: "CH15", severity: "warn", article: "a7" });
 
   // CH17 — dependants with no life or disability cover recorded.
@@ -255,11 +287,10 @@ export function lintCharter(body: CharterBody, ctx: LintContext = {}): CharterLi
   const r = body.rehearsal;
   if (r.date) {
     const old = now.getTime() - Date.parse(r.date) > 365 * DAY;
-    const today = ctx.portfolioValue ?? null;
-    const moved =
-      r.portfolioValue && today
-        ? Math.abs(today - r.portfolioValue) / r.portfolioValue >= 0.5
-        : false;
+    const today = exactOptional(ctx.portfolioValue);
+    const rehearsalValue = exactOptional(r.portfolioValue);
+    const moved = rehearsalValue !== null && today !== null && decCmp(rehearsalValue, "0") > 0 &&
+      decCmp(decDiv(exactDifference(today, rehearsalValue), rehearsalValue), "0.5") >= 0;
     if (old || moved) add({ id: "CH23", severity: "warn", article: "a3" });
   }
 
@@ -303,15 +334,24 @@ export function loosenedCaps(before: CharterBody, after: CharterBody): string[] 
   for (const k of ["core", "conviction", "speculation"] as const) {
     const a = before.allocation.sleeves[k];
     const b = after.allocation.sleeves[k];
-    if (b.targetPct > a.targetPct || b.band.width > a.band.width) out.push(`sleeve:${k}`);
+    if (
+      decCmp(exactRequired(b.targetPct), exactRequired(a.targetPct)) > 0 ||
+      decCmp(exactRequired(b.band.width), exactRequired(a.band.width)) > 0
+    ) out.push(`sleeve:${k}`);
   }
   for (const t of after.allocation.themes) {
     const was = before.allocation.themes.find((x) => x.id === t.id);
-    if (was && t.capPct > was.capPct) out.push(`theme:${t.id}`);
+    if (was && decCmp(exactRequired(t.capPct), exactRequired(was.capPct)) > 0) {
+      out.push(`theme:${t.id}`);
+    }
   }
   for (const k of ["t1", "t2", "t3", "t4"] as const) {
-    if (after.positions.tiers[k].marketCapPct > before.positions.tiers[k].marketCapPct)
-      out.push(`tier:${k}`);
+    if (
+      decCmp(
+        exactRequired(after.positions.tiers[k].marketCapPct),
+        exactRequired(before.positions.tiers[k].marketCapPct),
+      ) > 0
+    ) out.push(`tier:${k}`);
   }
   return out;
 }

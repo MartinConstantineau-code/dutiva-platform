@@ -42,6 +42,8 @@ export class FakeDb {
   rpcCalls: { fn: string; args: Record<string, unknown> }[] = []
   deletedUsers: string[] = []
   removedObjects: string[] = []
+  storageRemoveCalls = 0
+  failStorageRemoveOnCalls = new Set<number>()
   objects: Record<string, { bytes: Uint8Array; contentType: string }> = {}
   failOn: ((table: string, op: string) => boolean) | null = null
 
@@ -119,6 +121,10 @@ export class FakeDb {
         })
       },
       remove: (keys: string[]) => {
+        this.storageRemoveCalls += 1
+        if (this.failStorageRemoveOnCalls.has(this.storageRemoveCalls)) {
+          return Promise.resolve({ data: null, error: { message: 'storage unavailable' } })
+        }
         this.removedObjects.push(...keys.map((k) => `${bucket}/${k}`))
         for (const k of keys) delete this.objects[`${bucket}/${k}`]
         return Promise.resolve({ data: [], error: null })
@@ -458,6 +464,52 @@ export function deskHarness(env: Record<string, string> = {}): Harness {
       }
     }
     return { ok: true }
+  }
+  db.rpcs['press_erase_account'] = (a) => {
+    const uid = String(a.p_user)
+    const access = db.rpcs['press_delete_account_access']({ p_user: uid }) as Row
+    if (access.error) return access
+    const email = String(a.p_email ?? '').toLowerCase()
+    const keys = db.rows('press_chat_attachments')
+      .filter((x) => x.user_id === uid)
+      .map((x) => String(x.storage_key ?? ''))
+      .filter((x) => x !== '')
+      .sort()
+    const operationId = typeof a.p_operation_id === 'string' ? a.p_operation_id : null
+    if (operationId) {
+      db.rows('press_erasure_operations').push({
+        operation_id: operationId,
+        erased_user_id: uid,
+        status: 'account_deleted',
+        created_at: new Date().toISOString(),
+      })
+    }
+    db.rows('press_erasure_cleanups').push({
+      erased_user_id: uid,
+      bucket: 'press-chat-attachments',
+      storage_keys: keys,
+      attempts: 0,
+      created_at: new Date().toISOString(),
+    })
+    db.tables['press_invitations'] = db.rows('press_invitations').filter((x) =>
+      x.claimed_by !== uid && String(x.email ?? '').toLowerCase() !== email
+    )
+    for (const table of [
+      'press_chat_attachments',
+      'press_chat_messages',
+      'press_chat_threads',
+      'press_memories',
+    ]) {
+      db.tables[table] = db.rows(table).filter((x) => x.user_id !== uid)
+    }
+    for (const table of ['ai_usage_claims', 'ai_telemetry_events']) {
+      for (const row of db.rows(table)) {
+        if (row.user_id === uid) row.user_id = null
+      }
+    }
+    db.tables['profiles'] = db.rows('profiles').filter((x) => x.id !== uid)
+    db.deletedUsers.push(uid)
+    return { ok: true, bucket: 'press-chat-attachments', storage_keys: keys }
   }
   db.uniques['press_mentions'] = [{
     cols: ['org_id', 'url'],

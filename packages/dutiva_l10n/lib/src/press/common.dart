@@ -243,6 +243,31 @@ abstract final class PressCommon {
     'That didn’t go through. Try again.',
     'Cela n’a pas fonctionné. Réessayez.',
   ); // [FR self-authored]
+  static const conflict = Msg(
+    // [FR self-authored]
+    'Dutiva has a newer version of this record.',
+    'Dutiva a une version plus récente de ce dossier.',
+  );
+  static const useServerVersion = Msg(
+    // [FR self-authored]
+    'Use Dutiva’s version',
+    'Utiliser la version de Dutiva',
+  );
+  static const tryDeviceChange = Msg(
+    // [FR self-authored]
+    'Try this device’s change again',
+    'Réessayer le changement de cet appareil',
+  );
+  static const useServerVersionBody = Msg(
+    // [FR self-authored]
+    'The version already accepted by Dutiva replaces the conflicting change on this device, or removes it if Dutiva no longer has that record.',
+    'La version déjà acceptée par Dutiva remplace le changement en conflit sur cet appareil, ou le supprime si Dutiva n’a plus ce dossier.',
+  );
+  static const tryDeviceChangeBody = Msg(
+    // [FR self-authored]
+    'Dutiva is asked to apply this device’s change over the newer version it has. If the change was a deletion, the record is deleted again.',
+    'Dutiva est invité à appliquer le changement de cet appareil plutôt que la version plus récente qu’il détient. Si le changement était une suppression, le dossier est supprimé de nouveau.',
+  );
 
   /// The standing line: the desk records, people publish.
   static const recordsNote = Msg(

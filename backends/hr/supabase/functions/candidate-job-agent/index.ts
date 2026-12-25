@@ -1,29 +1,35 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
+import { readJsonObjectAtMost } from '../_shared/httpBody.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import type { SupabaseClient as SbClient } from 'npm:@supabase/supabase-js@2'
 import type { Database } from '../_shared/database.types.ts'
-import { postChatCompletion, resolveApiKey } from '../_shared/modelUpstream.ts'
+import {
+  postChatCompletion,
+  readUpstreamJson,
+  resolveApiKey,
+} from '../_shared/modelUpstream.ts'
 import {
   SYSTEM_PROMPTS,
   buildUserMessage,
   parseModelResponse,
 } from '../candidate-ai/handlers.ts'
 import {
-  boardJobsUrl,
   decideAction,
   greenhouseSubmitUrl,
   mapSettingsRow,
   matchesPreferences,
-  normalizeGreenhouse,
-  normalizeLever,
   resolveSubmitChannel,
   validateAction,
   unsupportedRequiredGreenhouseFields,
   validateApplicationId,
   type AgentSettings,
-  type BoardConfig,
   type DiscoveredPosting,
 } from './handlers.ts'
+import {
+  BOARD_FETCH_TIMEOUT_MS,
+  fetchBoardPostings,
+  fetchGreenhouseApplicationForm,
+} from './boardFetch.ts'
 import { sendReservedApplication, type SubmissionOutcome } from './submission-outcome.ts'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
 import { secretEquals } from '../_shared/secretEqual.ts'
@@ -49,7 +55,9 @@ import { secretEquals } from '../_shared/secretEqual.ts'
  * run; submissions are bounded by the candidate's daily_apply_cap; and a
  * submission is only attempted through a real application endpoint —
  * everything else lands as 'manual_required' with the package attached so
- * the portal never reports a submission that did not happen.
+ * the portal never reports a submission that did not happen. An ambiguous
+ * external answer is settled as durable 'unconfirmed': visible, never a
+ * success, and never permission to send the same application again.
  */
 
 const CORS = {
@@ -58,7 +66,7 @@ const CORS = {
 const corsHeaders = makeCorsHeaders(CORS)
 
 const MAX_JOBS_PER_SCAN = 25
-const FETCH_TIMEOUT_MS = 15000
+const FETCH_TIMEOUT_MS = BOARD_FETCH_TIMEOUT_MS
 /* One scannable job costs one scoring completion and, when it passes the
    candidate's threshold, two package completions. Seventy-five is therefore
    one full scan's worst case, shared with the interactive assistant's daily
@@ -191,53 +199,16 @@ async function callModel(
   if (!upstream.ok) {
     return { error: `upstream_${upstream.status}` }
   }
-  const completion = await upstream.json()
-  const content = completion?.choices?.[0]?.message?.content ?? ''
-  const parsed = parseModelResponse(feature, content)
+  const completion = (await readUpstreamJson(upstream)) as {
+    choices?: { message?: { content?: unknown } }[]
+  }
+  const rawContent = completion?.choices?.[0]?.message?.content
+  const parsed = parseModelResponse(feature, typeof rawContent === 'string' ? rawContent : '')
   if (!parsed.ok) return { error: parsed.error }
   return parsed.value as Record<string, unknown>
 }
 
-/* ── Board fetch ─────────────────────────────────────────────────────────── */
-
-async function fetchBoardPostings(board: BoardConfig): Promise<DiscoveredPosting[]> {
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS)
-  try {
-    const res = await fetch(boardJobsUrl(board), {
-      signal: controller.signal,
-      redirect: 'error',
-      headers: { Accept: 'application/json', 'User-Agent': 'dutiva-candidate-agent/1.0' },
-    })
-    if (!res.ok) return []
-    const payload = await res.json()
-    return board.ats === 'greenhouse'
-      ? normalizeGreenhouse(payload, board.slug)
-      : normalizeLever(payload, board.slug)
-  } catch {
-    return []
-  } finally {
-    clearTimeout(timer)
-  }
-}
-
 /* ── Submission ──────────────────────────────────────────────────────────── */
-
-async function fetchGreenhouseApplicationForm(boardSlug: string, externalId: string) {
-  try {
-    const res = await fetch(
-      `https://boards-api.greenhouse.io/v1/boards/${boardSlug}/jobs/${externalId}?questions=true`,
-      {
-        redirect: 'error',
-        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-        headers: { Accept: 'application/json', 'User-Agent': 'dutiva-candidate-agent/1.0' },
-      },
-    )
-    return res.ok ? await res.json() : null
-  } catch {
-    return null
-  }
-}
 
 interface ApplicationRow {
   id: string
@@ -523,12 +494,6 @@ async function scanCandidate(
         profile,
         board,
       )
-      if (outcome.status === 'unconfirmed') {
-        // Keep the reservation queued. A response was not established;
-        // another send could duplicate an already received application.
-        summary.errors += 1
-        continue
-      }
       const settled = await applyOutcome(adminClient, appRow.id as string, jobId, outcome)
       if (!settled) {
         // External delivery may have occurred. The durable reservation
@@ -536,6 +501,9 @@ async function scanCandidate(
         summary.errors += 1
         continue
       }
+      // Uncertainty is durable and visible; it is not success, and the
+      // reservation still prevents another send.
+      if (outcome.status === 'unconfirmed') summary.errors += 1
       if (outcome.status === 'submitted') summary.submitted += 1
     }
   }
@@ -562,6 +530,11 @@ async function applyOutcome(
 
 /* ── Handler ─────────────────────────────────────────────────────────────── */
 
+/* Hard outer transport bound for this endpoint's JSON envelope. Legitimate
+   fields are bounded by the endpoint's own validation; this is an
+   edge-memory ceiling, not input policy. */
+export const CANDIDATE_JOB_AGENT_REQUEST_LIMIT = 64 * 1024
+
 const handler = async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) })
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
@@ -569,12 +542,8 @@ const handler = async (req: Request) => {
   const config = serverConfig()
   if (config instanceof Response) return config
 
-  let body: Record<string, unknown> = {}
-  try {
-    body = await req.json()
-  } catch {
-    body = {}
-  }
+  const body = await readJsonObjectAtMost(req, CANDIDATE_JOB_AGENT_REQUEST_LIMIT)
+  if (body === null) return json({ error: 'request_too_large' }, 413)
 
   const actionCheck = validateAction(body['action'])
   if (!actionCheck.ok) return json({ error: actionCheck.error }, 400)
@@ -672,9 +641,6 @@ const handler = async (req: Request) => {
     return json({ error: claim, code: claim }, claim === 'reservation_unavailable' ? 503 : 409)
   }
   const outcome = await attemptSubmission(app as ApplicationRow, job, profile as ProfileRow, board)
-  if (outcome.status === 'unconfirmed') {
-    return json({ error: 'submission_outcome_unconfirmed', code: 'submission_outcome_unconfirmed' }, 503)
-  }
   const settled = await applyOutcome(adminClient, app.id as string, app.discovered_job_id as string, outcome)
   if (!settled) return json({ error: 'submission_outcome_unconfirmed', code: 'submission_outcome_unconfirmed' }, 503)
   return json({ status: outcome.status, channel: outcome.channel, error: outcome.error })

@@ -13,10 +13,20 @@ import 'package:dutiva_design/wellness.dart' show WellnessTokens;
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/careers.dart';
 import 'package:flutter/services.dart';
+import 'package:dutiva_sync/dutiva_sync.dart';
+import 'package:dutiva_vault/dutiva_vault.dart';
 import 'package:dutiva_web/browser_bar.dart';
-import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere, takeOverVault;
+import 'package:dutiva_web/web_vault.dart'
+    show
+        VaultOpenElsewhere,
+        VaultRecoveryButton,
+        WebVaultOpenFailure,
+        WebVaultUnsupportedFailure,
+        VaultSaveWarning,
+        takeOverVault;
 import 'package:material_ui/material_ui.dart';
 
+import 'core_port.dart' show Failure, FailureKind;
 import 'incoming_links.dart';
 import 'shell.dart';
 import 'sign_in.dart';
@@ -143,7 +153,14 @@ class NotConfigured implements Exception {
 }
 
 class CareersApp extends StatefulWidget {
-  const CareersApp({super.key, required this.boot, required this.prefs, this.places, this.links});
+  const CareersApp({
+    super.key,
+    required this.boot,
+    required this.prefs,
+    this.places,
+    this.links,
+    this.resetDeviceCopy,
+  });
 
   /// The candidate's records, once the core is open.
   final Future<Workspace> boot;
@@ -155,6 +172,10 @@ class CareersApp extends StatefulWidget {
   /// Where the person is, in the browser's address bar and tab title; a
   /// test may hand in its own.
   final Places? places;
+
+  /// Complete confirmed recovery for this device's unreadable encrypted copy.
+  /// Null in the browser and in tests that do not exercise native recovery.
+  final Future<void> Function()? resetDeviceCopy;
 
   @override
   State<CareersApp> createState() => _CareersAppState();
@@ -241,7 +262,7 @@ class _CareersAppState extends State<CareersApp> {
               settings: prefs.access,
               child: AnnotatedRegion<SystemUiOverlayStyle>(
                 value: systemBarsFor(Theme.of(context).brightness),
-                child: HighContrastTheme(child: child!),
+                child: HighContrastTheme(child: VaultSaveWarning(child: child!)),
               ),
             ),
           ),
@@ -264,6 +285,16 @@ class _CareersAppState extends State<CareersApp> {
             action: CareersCommon.useHere,
             onAction: _useHere,
           ),
+          WebVaultUnsupportedFailure() => const _Message(FrameText.browserCopyUnsupported),
+          WebVaultOpenFailure(:final vaultName) => _Message(
+            FrameText.browserCopyNotOpened,
+            recovery: VaultRecoveryButton(vaultName: vaultName),
+          ),
+          NativeKeyStoreFailure() => const _Message(FrameText.keyStoreNotUsed),
+          Failure(kind: FailureKind.storeLocked) when widget.resetDeviceCopy != null => _Message(
+            FrameText.deviceCopyNotOpened,
+            recovery: DeviceVaultRecoveryButton(reset: widget.resetDeviceCopy!),
+          ),
           _ => const _Message(CareersCommon.storeError),
         };
       }
@@ -271,19 +302,22 @@ class _CareersAppState extends State<CareersApp> {
       if (w == null) {
         return const Scaffold(body: Center(child: CircularProgressIndicator.adaptive()));
       }
-      return ListenableBuilder(
-        listenable: w,
-        builder: (context, _) => switch (w.stage) {
-          Stage.opening => const Scaffold(
-            body: Center(child: CircularProgressIndicator.adaptive()),
-          ),
-          Stage.signedOut => SignInScreen(
-            key: ValueKey(w.linkRefusals),
-            workspace: w,
-            prefs: prefs,
-          ),
-          Stage.ready => Shell(places: _places, prefs: prefs, workspace: w),
-        },
+      return SyncTriggers(
+        sync: w.sync,
+        child: ListenableBuilder(
+          listenable: w,
+          builder: (context, _) => switch (w.stage) {
+            Stage.opening => const Scaffold(
+              body: Center(child: CircularProgressIndicator.adaptive()),
+            ),
+            Stage.signedOut => SignInScreen(
+              key: ValueKey(w.linkRefusals),
+              workspace: w,
+              prefs: prefs,
+            ),
+            Stage.ready => Shell(places: _places, prefs: prefs, workspace: w),
+          },
+        ),
       );
     },
   );
@@ -292,10 +326,11 @@ class _CareersAppState extends State<CareersApp> {
 void _useHere() => takeOverVault('careers');
 
 class _Message extends StatelessWidget {
-  const _Message(this.text, {this.action, this.onAction});
+  const _Message(this.text, {this.action, this.onAction, this.recovery});
   final Msg text;
   final Msg? action;
   final VoidCallback? onAction;
+  final Widget? recovery;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -315,6 +350,7 @@ class _Message extends StatelessWidget {
                   child: Text(context.t(a)),
                 ),
               ],
+              if (recovery case final r?) ...[const SizedBox(height: Space.lg), r],
             ],
           ),
         ),

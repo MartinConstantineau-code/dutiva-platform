@@ -1,5 +1,6 @@
-//! Sentinel's product surface (ADR-0031): the estate, verification, findings,
-//! controls, review queue, team and Vigil, plus shared account/sync/assistant
+//! Sentinel's product surface (ADR-0031): the estate, verification,
+//! managed enrollment control, findings, controls, review queue, team and Vigil,
+//! plus shared account/sync/assistant
 //! services. It adapts the owned `dutiva_core::SentinelCore`; no rule lives here.
 
 use crate::api::core::{
@@ -62,6 +63,206 @@ pub(crate) fn sentinel_membership_out(
         scan_max_tier: x.scan_max_tier,
         deletion_requested_at: x.deletion_requested_at,
     }
+}
+
+/// Managed enrollment and invitation authority for one asset. Database
+/// authority state only: never device, network or execution proof.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelManagedEnrollmentStatus {
+    /// Whether this asset may enroll now.
+    pub enrollable: bool,
+    /// Whether terminal database-authority offboarding has been recorded.
+    pub offboarded: bool,
+    /// `none`, `active`, `expired` or `revoked`.
+    pub enrollment_state: String,
+    /// The active enrollment withdrawal identifier, when one may be withdrawn.
+    pub enrollment_id: Option<String>,
+    /// The active enrollment expiry (RFC 3339), when active.
+    pub enrollment_expires_at: Option<String>,
+    /// `none`, `outstanding`, `expired`, `withdrawn` or `consumed`.
+    pub invitation_state: String,
+    /// The outstanding invitation cancellation identifier, when one may be cancelled.
+    pub invitation_id: Option<String>,
+    /// The outstanding invitation expiry (RFC 3339), when outstanding.
+    pub invitation_expires_at: Option<String>,
+}
+
+#[cfg(feature = "sentinel")]
+pub(crate) fn sentinel_managed_status_out(
+    x: dutiva_core::sentinel::SentinelManagedEnrollmentStatus,
+) -> SentinelManagedEnrollmentStatus {
+    SentinelManagedEnrollmentStatus {
+        enrollable: x.enrollable,
+        offboarded: x.offboarded,
+        enrollment_state: x.enrollment_state,
+        enrollment_id: x.enrollment_id,
+        enrollment_expires_at: x.enrollment_expires_at,
+        invitation_state: x.invitation_state,
+        invitation_id: x.invitation_id,
+        invitation_expires_at: x.invitation_expires_at,
+    }
+}
+
+/// The organization's emergency managed-execution pause state. Database
+/// authority state only: never device stop, rollback, network or execution proof.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelManagedExecutionStatus {
+    /// Whether command admission is paused.
+    pub paused: bool,
+    /// First pause time in epoch microseconds while paused.
+    pub paused_at_epoch_microseconds: Option<i64>,
+}
+
+#[cfg(feature = "sentinel")]
+pub(crate) fn sentinel_managed_execution_status_out(
+    x: dutiva_core::sentinel::SentinelManagedExecutionStatus,
+) -> SentinelManagedExecutionStatus {
+    SentinelManagedExecutionStatus {
+        paused: x.paused,
+        paused_at_epoch_microseconds: x.paused_at_epoch_microseconds,
+    }
+}
+
+/// One managed plan's exact review evidence. Database state only, never
+/// command admission, network delivery, device execution or rollback proof.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelManagedPlan {
+    /// The immutable plan identifier.
+    pub plan_id: String,
+    /// Its asset identifier.
+    pub asset_id: String,
+    /// Its enrollment identifier.
+    pub enrollment_id: String,
+    /// Its grant identifier.
+    pub grant_id: String,
+    /// The plan actor organization-membership row, when still present.
+    pub actor_membership_id: Option<String>,
+    /// The enrolling member organization-membership row, when still present.
+    pub enrolled_by_membership_id: Option<String>,
+    /// The granting member organization-membership row, when still present.
+    pub granted_by_membership_id: Option<String>,
+    /// Enrollment expiry in epoch microseconds.
+    pub enrollment_expires_at_epoch_microseconds: i64,
+    /// Enrollment revocation in epoch microseconds, when revoked.
+    pub enrollment_revoked_at_epoch_microseconds: Option<i64>,
+    /// Grant expiry in epoch microseconds.
+    pub grant_expires_at_epoch_microseconds: i64,
+    /// Grant revocation in epoch microseconds, when revoked.
+    pub grant_revoked_at_epoch_microseconds: Option<i64>,
+    /// The managed capability.
+    pub capability: String,
+    /// The immutable policy version.
+    pub policy_version: u32,
+    /// The immutable parameter-format identifier.
+    pub parameter_format: String,
+    /// The typed operation named by the exact parameter bytes.
+    pub operation: String,
+    /// The service TCP port the operation names.
+    pub service_port: u32,
+    /// The distinct management TCP port the operation preserves.
+    pub management_port: u32,
+    /// Exact operation parameter bytes as lowercase hexadecimal.
+    pub parameters_hex: String,
+    /// SHA-256 of those bytes as lowercase hexadecimal.
+    pub parameters_digest: String,
+    /// Plan creation in epoch microseconds.
+    pub created_at_epoch_microseconds: i64,
+    /// Plan expiry in epoch microseconds.
+    pub expires_at_epoch_microseconds: i64,
+    /// Approval identifier, when approved.
+    pub approval_id: Option<String>,
+    /// Approver organization-membership row, when still present.
+    pub approved_by_membership_id: Option<String>,
+    /// Approval creation in epoch microseconds, when approved.
+    pub approval_created_at_epoch_microseconds: Option<i64>,
+    /// Approval expiry in epoch microseconds, when approved.
+    pub approval_expires_at_epoch_microseconds: Option<i64>,
+    /// Approval withdrawal in epoch microseconds, when withdrawn.
+    pub approval_withdrawn_at_epoch_microseconds: Option<i64>,
+    /// Review reservation in epoch microseconds, when reserved.
+    pub review_reserved_at_epoch_microseconds: Option<i64>,
+}
+
+/// One bounded newest-first page of managed-plan review evidence.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelManagedPlanPage {
+    /// The organization this page belongs to.
+    pub organization_id: String,
+    /// The asset this page belongs to.
+    pub asset_id: String,
+    /// The exact cursor creation time supplied, if any.
+    pub before_created_at_epoch_microseconds: Option<i64>,
+    /// The exact cursor plan id supplied, if any.
+    pub before_id: Option<String>,
+    /// The exact row limit honored by the server.
+    pub limit: u32,
+    /// The next cursor creation time.
+    pub next_before_created_at_epoch_microseconds: Option<i64>,
+    /// The next cursor plan id.
+    pub next_before_id: Option<String>,
+    /// Whether another page exists.
+    pub has_more: bool,
+    /// Rows, newest first.
+    pub rows: Vec<SentinelManagedPlan>,
+}
+
+pub(crate) fn sentinel_managed_plan_out(
+    x: dutiva_core::sentinel::SentinelManagedPlan,
+) -> SentinelManagedPlan {
+    SentinelManagedPlan {
+        plan_id: x.plan_id,
+        asset_id: x.asset_id,
+        enrollment_id: x.enrollment_id,
+        grant_id: x.grant_id,
+        actor_membership_id: x.actor_membership_id,
+        enrolled_by_membership_id: x.enrolled_by_membership_id,
+        granted_by_membership_id: x.granted_by_membership_id,
+        enrollment_expires_at_epoch_microseconds: x.enrollment_expires_at_epoch_microseconds,
+        enrollment_revoked_at_epoch_microseconds: x.enrollment_revoked_at_epoch_microseconds,
+        grant_expires_at_epoch_microseconds: x.grant_expires_at_epoch_microseconds,
+        grant_revoked_at_epoch_microseconds: x.grant_revoked_at_epoch_microseconds,
+        capability: x.capability,
+        policy_version: x.policy_version,
+        parameter_format: x.parameter_format,
+        operation: x.operation,
+        service_port: x.service_port,
+        management_port: x.management_port,
+        parameters_hex: x.parameters_hex,
+        parameters_digest: x.parameters_digest,
+        created_at_epoch_microseconds: x.created_at_epoch_microseconds,
+        expires_at_epoch_microseconds: x.expires_at_epoch_microseconds,
+        approval_id: x.approval_id,
+        approved_by_membership_id: x.approved_by_membership_id,
+        approval_created_at_epoch_microseconds: x.approval_created_at_epoch_microseconds,
+        approval_expires_at_epoch_microseconds: x.approval_expires_at_epoch_microseconds,
+        approval_withdrawn_at_epoch_microseconds: x.approval_withdrawn_at_epoch_microseconds,
+        review_reserved_at_epoch_microseconds: x.review_reserved_at_epoch_microseconds,
+    }
+}
+
+pub(crate) fn sentinel_managed_plan_page_out(
+    x: dutiva_core::sentinel::SentinelManagedPlanPage,
+) -> SentinelManagedPlanPage {
+    SentinelManagedPlanPage {
+        organization_id: x.organization_id,
+        asset_id: x.asset_id,
+        before_created_at_epoch_microseconds: x.before_created_at_epoch_microseconds,
+        before_id: x.before_id,
+        limit: x.limit,
+        next_before_created_at_epoch_microseconds: x.next_before_created_at_epoch_microseconds,
+        next_before_id: x.next_before_id,
+        has_more: x.has_more,
+        rows: x.rows.into_iter().map(sentinel_managed_plan_out).collect(),
+    }
+}
+
+/// A one-use managed-enrollment invitation returned once. Never persisted.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelManagedInvitation {
+    /// The invitation's cancellation identifier.
+    pub id: String,
+    /// The one-use secret to give the enrolling device.
+    pub token: String,
 }
 
 /// An asset in the register (`sentinel_assets`).
@@ -1301,6 +1502,110 @@ impl SentinelCore {
     pub fn sentinel_delete_asset(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.sentinel_delete_asset(&id)?)
     }
+    /// The organization's emergency managed-execution pause state (online). Database authority state only, never device stop, rollback, network or execution proof.
+    pub fn sentinel_managed_execution_status(
+        &self,
+    ) -> Result<SentinelManagedExecutionStatus, Failure> {
+        Ok(sentinel_managed_execution_status_out(
+            self.0.sentinel_managed_execution_status()?,
+        ))
+    }
+    /// Sets the organization's emergency managed-execution pause state (online, owner/admin). Repeating the same state is exact; database authority only, never device or execution proof.
+    pub fn sentinel_managed_set_execution_paused(&self, paused: bool) -> Result<(), Failure> {
+        Ok(self.0.sentinel_managed_set_execution_paused(paused)?)
+    }
+    /// One asset's managed enrollment and invitation authority (online). Database authority state only, never device or execution proof.
+    pub fn sentinel_managed_enrollment_status(
+        &self,
+        asset_id: String,
+    ) -> Result<SentinelManagedEnrollmentStatus, Failure> {
+        Ok(sentinel_managed_status_out(
+            self.0.sentinel_managed_enrollment_status(&asset_id)?,
+        ))
+    }
+    /// Mints a one-use managed-enrollment invitation (online). Its secret is returned once and never persisted.
+    pub fn sentinel_managed_invite(
+        &self,
+        asset_id: String,
+    ) -> Result<SentinelManagedInvitation, Failure> {
+        let x = self.0.sentinel_managed_invite(&asset_id)?;
+        Ok(SentinelManagedInvitation {
+            id: x.id,
+            token: x.token,
+        })
+    }
+    /// Cancels an outstanding managed-enrollment invitation (online).
+    pub fn sentinel_managed_withdraw_invitation(
+        &self,
+        asset_id: String,
+        invitation_id: String,
+    ) -> Result<(), Failure> {
+        Ok(self
+            .0
+            .sentinel_managed_withdraw_invitation(&asset_id, &invitation_id)?)
+    }
+    /// Revokes an active managed enrollment (online). Authority reduction only; never uninstall, rollback or device evidence.
+    pub fn sentinel_managed_revoke_enrollment(
+        &self,
+        asset_id: String,
+        enrollment_id: String,
+    ) -> Result<(), Failure> {
+        Ok(self
+            .0
+            .sentinel_managed_revoke_enrollment(&asset_id, &enrollment_id)?)
+    }
+    /// Offboards a host or device from managed authority (online). Terminal database-authority reduction only; never uninstall, rollback, network delivery, device or execution evidence.
+    pub fn sentinel_managed_offboard_asset(&self, asset_id: String) -> Result<(), Failure> {
+        Ok(self.0.sentinel_managed_offboard_asset(&asset_id)?)
+    }
+    /// Reads one bounded page of managed-plan review evidence (online, owner/admin). Strict shape, cursor, parameter and digest validation happens in the core; evidence only, never execution proof.
+    pub fn sentinel_managed_plan_page(
+        &self,
+        asset_id: String,
+        before_epoch: Option<i64>,
+        before_id: Option<String>,
+        limit: u32,
+    ) -> Result<SentinelManagedPlanPage, Failure> {
+        Ok(sentinel_managed_plan_page_out(
+            self.0.sentinel_managed_plan_page(
+                &asset_id,
+                before_epoch,
+                before_id.as_deref(),
+                limit,
+            )?,
+        ))
+    }
+    /// Approves one reviewed managed plan exactly (online, owner/admin). Deterministic plan-expiry binding makes retry exact; evidence only, never dispatch or execution proof.
+    pub fn sentinel_managed_approve_plan(
+        &self,
+        plan_id: String,
+        parameters_digest: String,
+        expires_at_epoch_microseconds: i64,
+    ) -> Result<String, Failure> {
+        Ok(self.0.sentinel_managed_approve_plan(
+            &plan_id,
+            &parameters_digest,
+            expires_at_epoch_microseconds,
+        )?)
+    }
+    /// Reserves one approved managed plan for review exactly (online, owner/admin). Evidence only, never command admission, dispatch, network or execution proof.
+    pub fn sentinel_managed_reserve_review(
+        &self,
+        plan_id: String,
+        parameters_digest: String,
+    ) -> Result<(), Failure> {
+        Ok(self
+            .0
+            .sentinel_managed_reserve_review(&plan_id, &parameters_digest)?)
+    }
+    /// Withdraws one managed plan approval exactly (online, owner/admin). Database-authority reduction only, never command recall, network or rollback proof.
+    pub fn sentinel_managed_withdraw_approval(&self, plan_id: String) -> Result<(), Failure> {
+        Ok(self.0.sentinel_managed_withdraw_approval(&plan_id)?)
+    }
+    /// Exports this organization's managed-audit evidence from genesis as one JSON array of exact server pages (online, owner/admin). Every hash and chain link is verified first; evidence only, never network or execution proof.
+    pub fn sentinel_managed_audit_export_json(&self) -> Result<String, Failure> {
+        Ok(self.0.sentinel_managed_audit_export_json()?)
+    }
     /// An asset's verification challenges, newest first (offline).
     pub fn sentinel_verifications(
         &self,
@@ -1603,6 +1908,14 @@ impl SentinelCore {
     /// Forgets a memory (offline, queued).
     pub fn sentinel_delete_memory(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.sentinel_delete_memory(&id)?)
+    }
+    /// Accepts the authoritative server row for one conflicted estate record.
+    pub fn sentinel_use_server_row(&self, kind: String, id: String) -> Result<(), Failure> {
+        Ok(self.0.sentinel_use_server_row(&kind, &id)?)
+    }
+    /// Reapplies one conflicted local change over the authoritative revision last read; a conflicted delete is reapplied as a delete.
+    pub fn sentinel_keep_local_row(&self, kind: String, id: String) -> Result<(), Failure> {
+        Ok(self.0.sentinel_keep_local_row(&kind, &id)?)
     }
     /// Deletes the member's own account (online, `sentinel-bot`'s `delete-account`), then wipes this device. Their memberships and conversations go with it; each organization's estate stays with the organization. Refused while they are an organization's last owner.
     pub fn sentinel_delete_account(&self) -> Result<(), Failure> {

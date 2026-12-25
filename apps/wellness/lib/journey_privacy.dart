@@ -18,6 +18,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'adaptive.dart';
 import 'failures.dart';
+import 'sync_state_line.dart';
 import 'vault.dart';
 
 class JourneyPrivacyCard extends StatefulWidget {
@@ -63,7 +64,20 @@ class _JourneyPrivacyCardState extends State<JourneyPrivacyCard> {
           title: Text(context.t(title)),
           subtitle: Padding(
             padding: const EdgeInsets.only(top: WellnessSpace.xs),
-            child: Text(context.t(hint), style: TextStyle(color: t.text2, height: 1.5)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(context.t(hint), style: TextStyle(color: t.text2, height: 1.5)),
+                SyncStateLine(
+                  stateKey: ValueKey('journey-privacy-sync-$part'),
+                  pendingSync: false,
+                  syncError: widget.vault.journeySyncErrors[part],
+                  pendingMessage: WellnessData.journeySyncPending,
+                  conflictMessage: WellnessData.journeySyncConflict,
+                  refusedMessage: WellnessData.journeySyncRefused,
+                ),
+              ],
+            ),
           ),
           value: value,
           onChanged: _busy == null ? (on) => _set(part, on) : null,

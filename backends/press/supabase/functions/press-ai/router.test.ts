@@ -922,10 +922,24 @@ describe('press-ai: delete-account', () => {
       route_key: 'press_ai',
     })
     h.db.seed('ai_telemetry_events', { org_id: ORG, user_id: USER, operation: 'chat' })
-    const r = await call(h, { kind: 'delete-account' })
+    const r = await call(h, {
+      kind: 'delete-account',
+      operationId: '00000000-0000-4000-8000-0000000000aa',
+    })
     expect(r.body).toEqual({ deleted: true })
+    expect(h.db.rows('press_erasure_operations')).toEqual([
+      expect.objectContaining({
+        operation_id: '00000000-0000-4000-8000-0000000000aa',
+        erased_user_id: USER,
+        status: 'complete',
+      }),
+    ])
     expect(h.db.deletedUsers).toEqual([USER])
-    expect(h.db.removedObjects).toEqual(['press-chat-attachments/u/1.png'])
+    expect(h.db.removedObjects).toEqual([
+      'press-chat-attachments/u/1.png',
+      'press-chat-attachments/u/1.png',
+    ])
+    expect(h.db.rows('press_erasure_cleanups')).toHaveLength(0)
     for (const t of ['press_memories', 'press_chat_messages', 'press_chat_attachments']) {
       expect(h.db.rows(t)).toHaveLength(0)
     }
@@ -935,6 +949,86 @@ describe('press-ai: delete-account', () => {
     expect(h.db.rows('ai_usage_claims').map((x) => x.user_id)).toEqual([null])
     expect(h.db.rows('ai_telemetry_events').map((x) => x.user_id)).toEqual([null])
   })
+  it('reports post-commit storage failure without claiming successful deletion', async () => {
+    const h = deskHarness()
+    h.db.seed('press_chat_attachments', {
+      org_id: ORG,
+      user_id: USER,
+      storage_key: 'u/1.png',
+      mime: 'image/png',
+      size_bytes: 1,
+    })
+    // First pre-commit pass succeeds; the exact post-commit pass fails.
+    h.db.failStorageRemoveOnCalls = new Set([2])
+    const r = await call(h, { kind: 'delete-account' })
+    expect(r.status).toBe(502)
+    expect(r.body).toEqual({
+      error: 'delete_incomplete',
+      step: 'storage',
+      accountDeleted: true,
+      recovery: 'server_cleanup_scheduled',
+    })
+    expect(h.db.deletedUsers).toEqual([USER])
+    expect(h.db.rows('press_chat_attachments')).toHaveLength(0)
+    expect(h.db.rows('press_erasure_cleanups')).toHaveLength(1)
+    expect(h.db.rows('press_erasure_cleanups')[0].attempts).toBe(1)
+    expect(h.db.rows('press_erasure_cleanups')[0].last_error).toBe('storage_remove_failed')
+  })
+
+  it('recovers a lost response with only the operation id after auth is gone', async () => {
+    const h = deskHarness()
+    h.db.seed('press_erasure_operations', {
+      operation_id: '00000000-0000-4000-8000-0000000000ab',
+      erased_user_id: USER,
+      status: 'account_deleted',
+    })
+    h.db.seed('press_erasure_cleanups', {
+      erased_user_id: USER,
+      bucket: 'press-chat-attachments',
+      storage_keys: ['legacy/arbitrary.png'],
+      attempts: 0,
+    })
+
+    const r = await call(
+      h,
+      { kind: 'delete-account', operationId: '00000000-0000-4000-8000-0000000000ab' },
+      null,
+    )
+
+    expect(r.status).toBe(200)
+    expect(r.body).toEqual({ deleted: true, replayed: true })
+    expect(h.db.removedObjects).toEqual(['press-chat-attachments/legacy/arbitrary.png'])
+    expect(h.db.rows('press_erasure_cleanups')).toHaveLength(0)
+    expect(h.db.rows('press_erasure_operations')[0].status).toBe('complete')
+  })
+
+  it('keeps the cleanup receipt when operation completion cannot be written', async () => {
+    const h = deskHarness()
+    h.db.seed('press_erasure_operations', {
+      operation_id: '00000000-0000-4000-8000-0000000000ac',
+      erased_user_id: USER,
+      status: 'account_deleted',
+    })
+    h.db.seed('press_erasure_cleanups', {
+      erased_user_id: USER,
+      bucket: 'press-chat-attachments',
+      storage_keys: ['legacy/arbitrary.png'],
+      attempts: 0,
+    })
+    h.db.failOn = (table, op) => table === 'press_erasure_operations' && op === 'update'
+
+    const r = await call(
+      h,
+      { kind: 'delete-account', operationId: '00000000-0000-4000-8000-0000000000ac' },
+      null,
+    )
+
+    expect(r.status).toBe(502)
+    expect(r.body.error).toBe('delete_incomplete')
+    expect(h.db.rows('press_erasure_cleanups')).toHaveLength(1)
+    expect(h.db.rows('press_erasure_operations')[0].status).toBe('account_deleted')
+  })
+
   it('refuses while the caller is the last owner of a desk with other members, keeping their rows', async () => {
     const h = deskHarness()
     h.db.seed('press_access', { org_id: ORG, user_id: 'grace', role: 'member' })

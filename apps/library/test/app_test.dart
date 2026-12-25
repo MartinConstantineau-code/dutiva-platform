@@ -1,12 +1,18 @@
 import 'dart:convert';
+
+import 'package:dutiva_vault/dutiva_vault.dart';
+
 import 'dart:typed_data';
 
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/library.dart';
 import 'package:dutiva_library/app.dart';
+import 'package:dutiva_web/web_vault.dart' show WebVaultOpenFailure, WebVaultUnsupportedFailure;
+import 'package:dutiva_library/core_port.dart'
+    show Failure, FailureKind, LibraryDevice, LibraryMetadataSync, LibraryHostedUpload;
 import 'package:dutiva_library/device_state.dart';
 import 'package:dutiva_library/files.dart';
-import 'package:dutiva_library/ui.dart' show formatBytes, formatClock;
+import 'package:dutiva_library/ui.dart' show failureWords, formatBytes, formatClock;
 import 'package:dutiva_library/workspace.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,6 +43,7 @@ Future<Pumped> pumpApp(
   bool canTransform = false,
   bool agentAsked = true,
   LibraryKeyWriter? saveLibraryKey,
+  bool hosted = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -54,6 +61,7 @@ Future<Pumped> pumpApp(
     out,
     kept: () async => kept,
     saveLibraryKey: saveLibraryKey ?? (_) async {},
+    hostedOffered: hosted,
   );
   await workspace.load();
   if (files.isNotEmpty) {
@@ -67,7 +75,7 @@ Future<Pumped> pumpApp(
     themeMode: theme,
     keyNoticeRead: keyRead,
   );
-  await tester.pumpWidget(LibraryApp(boot: Future.value(workspace), prefs: prefs));
+  await tester.pumpWidget(LibraryApp(boot: Future.value(workspace), prefs: prefs, hosted: hosted));
   await tester.pumpAndSettle();
   return Pumped(core, workspace, prefs, out, mem);
 }
@@ -93,12 +101,47 @@ Future<void> tapFound(WidgetTester tester, Finder f) async {
 
 Future<void> tap(WidgetTester tester, String key) => tapFound(tester, find.byKey(ValueKey(key)));
 
+/// Brings a finder into the lazy screen list before asserting it. Merely
+/// asserting the finder would only prove whether the current viewport happened
+/// to build it, not whether the person can scroll to it.
+Future<void> reveal(WidgetTester tester, Finder f) async {
+  if (f.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(f, 200, scrollable: screenScrollable());
+  }
+  await tester.ensureVisible(f.first);
+  await tester.pumpAndSettle();
+}
+
 List<int> text(String s) => utf8.encode(s);
+
+void expectStaticSelectable(WidgetTester tester, String text) {
+  final finder = find.text(text);
+  expect(finder, findsOneWidget);
+  expect(tester.widget(finder), isA<Text>());
+  expect(find.ancestor(of: finder, matching: find.byType(SelectionArea)), findsWidgets);
+}
 
 /// Back, as the app bar's button does, in either language.
 Future<void> back(WidgetTester tester) async {
   await tester.tap(find.byType(BackButton).last);
   await tester.pumpAndSettle();
+}
+
+Future<void> activateHostedThroughUi(
+  WidgetTester tester, {
+  String email = 'ada@maple.ca',
+  String code = '123456',
+  String label = 'Ada’s laptop',
+  bool french = false,
+}) async {
+  await tester.tap(find.text(w(LibraryCommon.settings, french: french)).last);
+  await tester.pumpAndSettle();
+  await tap(tester, 'hosted-sync');
+  await tester.enterText(find.byKey(const ValueKey('hosted-email')), email);
+  await tap(tester, 'send-hosted-code');
+  await tester.enterText(find.byKey(const ValueKey('hosted-code')), code);
+  await tester.enterText(find.byKey(const ValueKey('device-label')), label);
+  await tap(tester, 'activate-hosted');
 }
 
 void main() {
@@ -162,9 +205,18 @@ void main() {
           final kept = find.text(w(LibraryShelf.keptDevice, french: french));
           await tester.scrollUntilVisible(kept, 200, scrollable: screenScrollable());
           expect(kept, findsOneWidget);
-          expect(find.text(formatBytes(32, french: french)), findsOneWidget);
+          expectStaticSelectable(tester, formatBytes(32, french: french));
           await tap(tester, 'open');
           expect(find.byKey(const ValueKey('text-view')), findsOneWidget);
+          // Flutter web exposes a read-only editable-text control as an empty
+          // semantics node; the browser regression needs this static text shape.
+          expect(
+            find.ancestor(
+              of: find.byKey(const ValueKey('text-view')),
+              matching: find.byType(SelectionArea),
+            ),
+            findsOneWidget,
+          );
           expect(find.text('The notary confirmed the estate.'), findsOneWidget);
           await back(tester);
           await tester.pumpAndSettle();
@@ -201,7 +253,7 @@ void main() {
     await tap(tester, 'key-agree');
     expect(p.prefs.keyNoticeRead, isTrue);
     expect(find.byKey(const ValueKey('key-notice')), findsNothing);
-    expect(find.text(FakeCore.fakeRecoveryCode), findsOneWidget);
+    expectStaticSelectable(tester, FakeCore.fakeRecoveryCode);
     await tester.tap(find.text(LibraryCommon.close.en));
     await tester.pumpAndSettle();
     expect(find.text(FakeCore.fakeRecoveryCode), findsNothing);
@@ -225,7 +277,7 @@ void main() {
     await tapFound(tester, find.text(LibraryCommon.receiveTransfer.en).last);
     await tester.pumpAndSettle();
     await tap(tester, 'start-transfer');
-    expect(find.text(FakeCore.fakeInvitation), findsOneWidget);
+    expectStaticSelectable(tester, FakeCore.fakeInvitation);
     await tester.enterText(find.byKey(const ValueKey('offer-input')), FakeCore.fakeOffer);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('offer-verified')), findsOneWidget);
@@ -244,7 +296,7 @@ void main() {
     expect(find.byKey(const ValueKey('invitation-verified')), findsOneWidget);
     await tap(tester, 'invitation-verified');
     await tap(tester, 'make-transfer');
-    expect(find.text(FakeCore.fakeOffer), findsWidgets);
+    expectStaticSelectable(tester, FakeCore.fakeOffer);
     expect(tester.takeException(), isNull);
   });
 
@@ -385,6 +437,743 @@ void main() {
     expect(p.files.files.keys, ['item-1-0.piece']);
   });
 
+  testWidgets('a hosted build offers Dutiva sync in settings', (tester) async {
+    await pumpApp(tester, hosted: true);
+    await tester.tap(find.text(LibraryCommon.settings.en).last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('hosted-sync')), findsOneWidget);
+  });
+
+  for (final size in [phone, laptop]) {
+    for (final french in [false, true]) {
+      for (final theme in [ThemeMode.light, ThemeMode.dark]) {
+        final name =
+            '${size == phone ? 'phone' : 'laptop'}, ${french ? 'FR' : 'EN'}, ${theme.name}';
+        testWidgets('the hosted sign-in screen opens: $name', (tester) async {
+          await pumpApp(tester, size: size, french: french, theme: theme, hosted: true);
+          await tester.tap(find.text(w(LibraryCommon.settings, french: french)).last);
+          await tester.pumpAndSettle();
+          await tap(tester, 'hosted-sync');
+          expect(find.text(w(LibraryCommon.hostedIntro, french: french)), findsOneWidget);
+          expect(find.text(w(LibraryCommon.hostedChoice, french: french)), findsOneWidget);
+          expect(find.text(w(LibraryCommon.sendCode, french: french)), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+  }
+
+  testWidgets('hosted sign-in activates this device and starts encrypted sync', (tester) async {
+    final p = await pumpApp(tester, hosted: true);
+    expect(find.byKey(const ValueKey('testing-notice')), findsNothing);
+
+    await activateHostedThroughUi(tester);
+
+    expect(find.byKey(const ValueKey('hosted-active')), findsOneWidget);
+    expect(p.workspace.hostedActive, isTrue);
+    expect(p.workspace.hostedEmail, 'ada@maple.ca');
+    expect(p.workspace.hostedRegistration?.label, 'Ada’s laptop');
+    expect(p.core.requestedCodes, ['ada@maple.ca']);
+    expect(p.core.registrationCalls, 1);
+    expect(p.core.deviceRegistered, isTrue);
+    final uploads = p.core.hostedCalls.indexOf('uploads');
+    final commit = p.core.hostedCalls.indexOf('commit');
+    final metadata = p.core.hostedCalls.indexOf('metadata');
+    expect(uploads, isNonNegative);
+    expect(commit, greaterThan(uploads));
+    expect(metadata, greaterThan(commit));
+
+    final before = p.core.hostedCalls.length;
+    await tap(tester, 'hosted-sync-now');
+    expect(p.core.hostedCalls.length, greaterThan(before));
+    expect(find.text(LibraryCommon.hostedSyncDone.en), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final french in [false, true]) {
+    testWidgets('active hosted sync shows the server storage gauge: ${french ? 'FR' : 'EN'}', (
+      tester,
+    ) async {
+      final p = await pumpApp(tester, french: french, hosted: true);
+      p.core.hostedUsageStoredBytes = 43;
+      p.core.hostedUsageMetadataBytes = 17;
+
+      await activateHostedThroughUi(tester, french: french);
+
+      expect(find.byKey(const ValueKey('hosted-usage')), findsOneWidget);
+      expect(
+        find.text(
+          '${w(LibraryCommon.hostedStorageLine, french: french).replaceAll('{used}', formatBytes(43, french: french)).replaceAll('{allowance}', formatBytes(5000000000, french: french))}\n'
+          '${w(LibraryCommon.hostedMetadataLine, french: french).replaceAll('{metadata}', formatBytes(17, french: french))}',
+        ),
+        findsOneWidget,
+      );
+      expect(p.workspace.hostedUsage?.storedBytes, 43);
+      expect(p.workspace.hostedUsage?.metadataBytes, 17);
+      expect(p.workspace.hostedUsage?.allowanceBytes, 5000000000);
+
+      p.core.hostedUsageStoredBytes = 44;
+      await tap(tester, 'hosted-sync-now');
+      expect(
+        find.text(
+          '${w(LibraryCommon.hostedStorageLine, french: french).replaceAll('{used}', formatBytes(44, french: french)).replaceAll('{allowance}', formatBytes(5000000000, french: french))}\n'
+          '${w(LibraryCommon.hostedMetadataLine, french: french).replaceAll('{metadata}', formatBytes(17, french: french))}',
+        ),
+        findsOneWidget,
+      );
+    });
+  }
+
+  testWidgets('a failed hosted usage read is unavailable, never stale', (tester) async {
+    final p = await pumpApp(tester, hosted: true);
+    p.core.hostedUsageStoredBytes = 43;
+
+    await activateHostedThroughUi(tester);
+
+    expect(find.byKey(const ValueKey('hosted-usage')), findsOneWidget);
+    expect(p.workspace.hostedUsage?.storedBytes, 43);
+
+    p.core.hostedUsageStoredBytes = 44;
+    p.core.hostedUsageFailure = const Failure(kind: FailureKind.offline, code: '');
+    await tap(tester, 'hosted-sync-now');
+
+    expect(find.byKey(const ValueKey('hosted-usage')), findsNothing);
+    expect(find.byKey(const ValueKey('hosted-usage-unavailable')), findsOneWidget);
+    expect(find.text(LibraryCommon.hostedStorageUnavailable.en), findsOneWidget);
+    expect(p.workspace.hostedUsage, isNull);
+
+    p.core.hostedUsageFailure = null;
+    await tap(tester, 'hosted-sync-now');
+    expect(find.byKey(const ValueKey('hosted-usage')), findsOneWidget);
+    expect(find.byKey(const ValueKey('hosted-usage-unavailable')), findsNothing);
+    expect(p.workspace.hostedUsage?.storedBytes, 44);
+  });
+
+  testWidgets('active hosted sync lists this and its other devices', (tester) async {
+    final p = await pumpApp(tester, hosted: true);
+    p.core.hostedDeviceRows.addAll([
+      const LibraryDevice(
+        id: 'device-2',
+        label: 'Ada’s tablet',
+        registeredAt: '2026-12-18T00:00:00Z',
+        revoked: false,
+      ),
+      const LibraryDevice(
+        id: 'device-3',
+        label: 'Old phone',
+        registeredAt: '2026-12-17T00:00:00Z',
+        revoked: true,
+      ),
+    ]);
+    await activateHostedThroughUi(tester);
+
+    await reveal(tester, find.text(LibraryCommon.hostedDevicesTitle.en));
+    await reveal(tester, find.byKey(const ValueKey('hosted-device-device-2')));
+    expect(find.text(LibraryCommon.hostedDevicesTitle.en), findsOneWidget);
+    expect(find.text('Ada’s laptop'), findsWidgets);
+    expect(find.text('Ada’s tablet'), findsOneWidget);
+    expect(find.text('Old phone'), findsOneWidget);
+    expect(find.text(LibraryCommon.hostedDeviceRevoked.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('hosted-device-device-2')), findsOneWidget);
+  });
+
+  for (final size in [phone, laptop]) {
+    for (final french in [false, true]) {
+      for (final theme in [ThemeMode.light, ThemeMode.dark]) {
+        final name =
+            '${size == phone ? 'phone' : 'laptop'}, ${french ? 'FR' : 'EN'}, ${theme.name}';
+        testWidgets('the active hosted device list renders: $name', (tester) async {
+          final p = await pumpApp(tester, size: size, french: french, theme: theme, hosted: true);
+          p.core.hostedDeviceRows.add(
+            const LibraryDevice(
+              id: 'device-2',
+              label:
+                  'Ada’s tablet with a very long name that still stays readable on a small phone',
+              registeredAt: '2026-12-18T00:00:00Z',
+              revoked: true,
+            ),
+          );
+          await activateHostedThroughUi(tester, french: french);
+          final titleFinder = find.text(w(LibraryCommon.hostedDevicesTitle, french: french));
+          await tester.scrollUntilVisible(titleFinder, 200, scrollable: screenScrollable());
+          expect(titleFinder, findsOneWidget);
+          final deviceName = find.text(
+            'Ada’s tablet with a very long name that still stays readable on a small phone',
+          );
+          await reveal(tester, deviceName);
+          expect(deviceName, findsOneWidget);
+          expect(find.text(w(LibraryCommon.hostedDeviceRevoked, french: french)), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+  }
+
+  testWidgets('active hosted devices can be renamed and the inventory refreshes', (tester) async {
+    final p = await pumpApp(tester, hosted: true);
+    p.core.hostedDeviceRows.addAll([
+      const LibraryDevice(
+        id: 'device-2',
+        label: 'Ada’s tablet',
+        registeredAt: '2026-12-18T00:00:00Z',
+        revoked: false,
+      ),
+      const LibraryDevice(
+        id: 'device-3',
+        label: 'Ada’s old tablet',
+        registeredAt: '2026-12-17T00:00:00Z',
+        revoked: true,
+      ),
+    ]);
+    await activateHostedThroughUi(tester);
+
+    await reveal(tester, find.byKey(const ValueKey('rename-device-device-2')));
+    expect(find.byKey(const ValueKey('rename-device-device-2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('rename-device-device-3')), findsNothing);
+    await tap(tester, 'rename-device-device-2');
+    expect(find.byKey(const ValueKey('rename-device-label')), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const ValueKey('rename-device-label')),
+      'Ada’s kitchen tablet',
+    );
+    await tap(tester, 'rename-device-save');
+
+    expect(p.core.renameCalls, [('device-2', 'Ada’s kitchen tablet')]);
+    expect(find.text('Ada’s kitchen tablet'), findsOneWidget);
+    expect(find.text('Ada’s tablet'), findsNothing);
+
+    await tap(tester, 'rename-device-device-1');
+    await tester.enterText(find.byKey(const ValueKey('rename-device-label')), 'Ada’s work laptop');
+    await tap(tester, 'rename-device-save');
+    expect(p.core.renameCalls.last, ('device-1', 'Ada’s work laptop'));
+    expect(p.workspace.hostedRegistration?.label, 'Ada’s work laptop');
+    expect(find.text('Ada’s work laptop'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('another active hosted device can be revoked with truthful limits', (tester) async {
+    final p = await pumpApp(tester, hosted: true);
+    p.core.hostedDeviceRows.add(
+      const LibraryDevice(
+        id: 'device-2',
+        label: 'Ada’s tablet',
+        registeredAt: '2026-12-18T00:00:00Z',
+        revoked: false,
+      ),
+    );
+    await activateHostedThroughUi(tester);
+
+    await reveal(tester, find.byKey(const ValueKey('revoke-device-device-2')));
+    expect(find.byKey(const ValueKey('revoke-device-device-2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('revoke-device-device-1')), findsNothing);
+    await tap(tester, 'revoke-device-device-2');
+    expect(find.text('Revoke Ada’s tablet?'), findsOneWidget);
+    expect(find.textContaining('Files already on the device are not erased'), findsOneWidget);
+    expect(find.textContaining('shared library key does not change'), findsOneWidget);
+
+    await tap(tester, 'revoke-device-cancel');
+    expect(p.core.revokeCalls, isEmpty);
+    expect(find.text(LibraryCommon.hostedDeviceRevoked.en), findsNothing);
+
+    await tap(tester, 'revoke-device-device-2');
+    await tap(tester, 'revoke-device-confirm');
+    expect(p.core.revokeCalls, ['device-2']);
+    expect(find.text(LibraryCommon.hostedDeviceRevoked.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('revoke-device-device-2')), findsNothing);
+    expect(find.text(LibraryShelf.deviceRegistrationRevoked.en), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a revoked hosted registration returns to device setup', (tester) async {
+    final p = await pumpApp(tester, hosted: true);
+    await activateHostedThroughUi(tester);
+    expect(find.byKey(const ValueKey('hosted-active')), findsOneWidget);
+
+    p.core.currentDeviceRevoked = true;
+    await tap(tester, 'hosted-sync-now');
+
+    expect(p.workspace.hostedRegistration, isNull);
+    expect(p.workspace.hostedActive, isFalse);
+    expect(find.byKey(const ValueKey('hosted-active')), findsNothing);
+    expect(find.byKey(const ValueKey('hosted-pending')), findsOneWidget);
+    expect(find.byKey(const ValueKey('finish-hosted')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a failed hosted device revocation stays in its dialog and can retry', (
+    tester,
+  ) async {
+    final p = await pumpApp(tester, hosted: true);
+    p.core.revokeFailures = 1;
+    p.core.hostedDeviceRows.add(
+      const LibraryDevice(
+        id: 'device-2',
+        label: 'Ada’s tablet',
+        registeredAt: '2026-12-18T00:00:00Z',
+        revoked: false,
+      ),
+    );
+    await activateHostedThroughUi(tester);
+
+    await tap(tester, 'revoke-device-device-2');
+    await tap(tester, 'revoke-device-confirm');
+    expect(find.byKey(const ValueKey('revoke-device-error')), findsOneWidget);
+    expect(p.core.revokeCalls, ['device-2']);
+
+    await tap(tester, 'revoke-device-confirm');
+    expect(p.core.revokeCalls, ['device-2', 'device-2']);
+    expect(find.text(LibraryCommon.hostedDeviceRevoked.en), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the hosted device revocation dialog reads in French, dark and wide', (tester) async {
+    final p = await pumpApp(
+      tester,
+      size: laptop,
+      french: true,
+      theme: ThemeMode.dark,
+      hosted: true,
+    );
+    p.core.hostedDeviceRows.add(
+      const LibraryDevice(
+        id: 'device-2',
+        label: 'Ada’s tablet',
+        registeredAt: '2026-12-18T00:00:00Z',
+        revoked: false,
+      ),
+    );
+    await activateHostedThroughUi(tester, french: true);
+
+    await tap(tester, 'revoke-device-device-2');
+    expect(find.text('Révoquer Ada’s tablet?'), findsOneWidget);
+    expect(
+      find.textContaining('Les fichiers déjà présents sur l’appareil ne sont pas effacés'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('la clé partagée de la bibliothèque ne change pas'), findsOneWidget);
+    expect(find.text(LibraryShelf.revokeDeviceConfirm.fr), findsOneWidget);
+    await tap(tester, 'revoke-device-confirm');
+    expect(p.core.revokeCalls, ['device-2']);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the hosted device rename dialog reads in French, dark and wide', (tester) async {
+    final p = await pumpApp(
+      tester,
+      size: laptop,
+      french: true,
+      theme: ThemeMode.dark,
+      hosted: true,
+    );
+    p.core.hostedDeviceRows.add(
+      const LibraryDevice(
+        id: 'device-2',
+        label: 'Ada’s tablet',
+        registeredAt: '2026-12-18T00:00:00Z',
+        revoked: false,
+      ),
+    );
+    await activateHostedThroughUi(tester, french: true);
+
+    await tap(tester, 'rename-device-device-2');
+    expect(find.text(LibraryShelf.rename.fr), findsOneWidget);
+    expect(find.text(LibraryCommon.deviceName.fr), findsOneWidget);
+    expect(find.text(LibraryCommon.cancel.fr), findsOneWidget);
+    expect(find.text(LibraryCommon.save.fr), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('rename-device-label')), 'Tablette du salon');
+    await tap(tester, 'rename-device-save');
+    expect(p.core.renameCalls, [('device-2', 'Tablette du salon')]);
+    expect(find.text('Tablette du salon'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a hosted device-list failure is explained and retried with sync', (tester) async {
+    final p = await pumpApp(tester, hosted: true);
+    p.core.hostedDevicesFailure = const Failure(kind: FailureKind.offline, code: '');
+    await activateHostedThroughUi(tester);
+
+    expect(find.byKey(const ValueKey('hosted-active')), findsOneWidget);
+    await reveal(tester, find.text(LibraryCommon.hostedDevicesError.en));
+    expect(find.text(LibraryCommon.hostedDevicesError.en), findsOneWidget);
+
+    p.core.hostedDevicesFailure = null;
+    p.core.hostedDeviceRows.add(
+      const LibraryDevice(
+        id: 'device-2',
+        label: 'Ada’s tablet',
+        registeredAt: '2026-12-18T00:00:00Z',
+        revoked: false,
+      ),
+    );
+    await tap(tester, 'hosted-sync-now');
+    expect(find.text(LibraryCommon.hostedDevicesError.en), findsNothing);
+    await reveal(tester, find.text('Ada’s tablet'));
+    expect(find.text('Ada’s tablet'), findsOneWidget);
+  });
+
+  testWidgets('hosted sign-out keeps this device’s library and ends the sign-in', (tester) async {
+    final p = await pumpApp(tester, hosted: true, files: [('keep.txt', text('keep'))]);
+    await activateHostedThroughUi(tester);
+    expect(p.workspace.hostedUsage, isNotNull);
+
+    expect(find.text('Sign out'), findsOneWidget);
+    await tap(tester, 'hosted-sign-out');
+    expect(find.text(LibraryCommon.hostedSignOutTitle.en), findsOneWidget);
+    expect(find.textContaining('1 item on this device only'), findsOneWidget);
+    expect(find.textContaining('0 sync or cleanup steps are waiting'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('confirm-yes')));
+    await tester.pumpAndSettle();
+
+    expect(p.workspace.hostedEmail, isNull);
+    expect(p.workspace.hostedActive, isFalse);
+    expect(p.workspace.hostedUsage, isNull);
+    expect(p.core.signOutCalls, ['ada@maple.ca']);
+    expect(p.core.deviceLabel, 'Ada’s laptop');
+    expect(p.workspace.items.map((item) => item.fileName), contains('keep.txt'));
+    expect(find.byKey(const ValueKey('hosted-email')), findsOneWidget);
+    expect(find.text(LibraryCommon.hostedSignOutDone.en), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('hosted account erasure wipes the device library and persists its fresh key', (
+    tester,
+  ) async {
+    final written = <Uint8List>[];
+    final p = await pumpApp(
+      tester,
+      hosted: true,
+      files: [('erase.txt', text('erase me'))],
+      saveLibraryKey: (bytes) async => written.add(bytes),
+    );
+    await activateHostedThroughUi(tester);
+    expect(p.workspace.hostedUsage, isNotNull);
+    expect(p.files.files, isNotEmpty);
+
+    await tap(tester, 'hosted-erase-account');
+    expect(find.text(LibraryCommon.hostedEraseTitle.en), findsOneWidget);
+    expect(find.textContaining('1 item on this device only'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('confirm-yes')));
+    await tester.pumpAndSettle();
+
+    expect(p.core.eraseCalls, 1);
+    expect(p.files.files, isEmpty);
+    expect(p.workspace.items, isEmpty);
+    expect(p.workspace.hostedUsage, isNull);
+    expect(p.workspace.hostedEmail, isNull);
+    expect(p.workspace.hostedRegistration, isNull);
+    expect(written, hasLength(1));
+    expect(written.single, hasLength(32));
+    expect(find.byKey(const ValueKey('hosted-email')), findsOneWidget);
+    expect(find.text(LibraryCommon.hostedEraseDone.en), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('hosted erasure server cleanup is honest while the device is wiped', (tester) async {
+    final p = await pumpApp(tester, hosted: true, files: [('erase.txt', text('erase me'))]);
+    await activateHostedThroughUi(tester);
+    p.core.eraseIncomplete = true;
+
+    await tap(tester, 'hosted-erase-account');
+    await tester.tap(find.byKey(const ValueKey('confirm-yes')));
+    await tester.pumpAndSettle();
+
+    expect(p.core.eraseCalls, 1);
+    expect(p.files.files, isEmpty);
+    expect(p.workspace.items, isEmpty);
+    expect(find.text(LibraryCommon.hostedEraseServerFinishing.en), findsOneWidget);
+    expect(find.text(LibraryCommon.hostedEraseDone.en), findsNothing);
+  });
+
+  testWidgets('hosted erasure device cleanup failure is honest', (tester) async {
+    final p = await pumpApp(tester, hosted: true, files: [('erase.txt', text('erase me'))]);
+    await activateHostedThroughUi(tester);
+    final sealed = p.files.files.keys.single;
+    p.files.blockedDeletes.add(sealed);
+
+    await tap(tester, 'hosted-erase-account');
+    await tester.tap(find.byKey(const ValueKey('confirm-yes')));
+    await tester.pumpAndSettle();
+
+    expect(p.core.eraseCalls, 1);
+    expect(p.files.files, contains(sealed));
+    expect(p.workspace.items, isEmpty);
+    expect(find.text(LibraryCommon.hostedEraseDeviceFinishing.en), findsOneWidget);
+    expect(find.text(LibraryCommon.hostedEraseDone.en), findsNothing);
+  });
+
+  testWidgets('hosted erasure key persistence failure is honest', (tester) async {
+    final p = await pumpApp(
+      tester,
+      hosted: true,
+      files: [('erase.txt', text('erase me'))],
+      saveLibraryKey: (_) async => throw StateError('key store unavailable'),
+    );
+    await activateHostedThroughUi(tester);
+
+    await tap(tester, 'hosted-erase-account');
+    await tester.tap(find.byKey(const ValueKey('confirm-yes')));
+    await tester.pumpAndSettle();
+
+    expect(p.core.eraseCalls, 1);
+    expect(p.files.files, isEmpty);
+    expect(find.text(LibraryCommon.hostedEraseDeviceFinishing.en), findsOneWidget);
+    expect(find.text(LibraryCommon.hostedEraseDone.en), findsNothing);
+  });
+
+  testWidgets('pre-commit hosted erasure refusal forgets nothing', (tester) async {
+    final p = await pumpApp(tester, hosted: true, files: [('keep.txt', text('keep'))]);
+    await activateHostedThroughUi(tester);
+    p.core.eraseRefusal = 'rate_limited';
+
+    await tap(tester, 'hosted-erase-account');
+    await tester.tap(find.byKey(const ValueKey('confirm-yes')));
+    await tester.pumpAndSettle();
+
+    expect(p.core.eraseCalls, 1);
+    expect(p.files.files, isNotEmpty);
+    expect(p.workspace.items.map((item) => item.fileName), contains('keep.txt'));
+    expect(p.workspace.hostedEmail, 'ada@maple.ca');
+    expect(find.text(LibraryCommon.tooMany.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('hosted-active')), findsOneWidget);
+  });
+
+  testWidgets('busy hosted erasure explains that nothing was forgotten', (tester) async {
+    final p = await pumpApp(tester, hosted: true, files: [('keep.txt', text('keep'))]);
+    await activateHostedThroughUi(tester);
+    p.core.eraseInvalid = 'busy';
+
+    await tap(tester, 'hosted-erase-account');
+    await tester.tap(find.byKey(const ValueKey('confirm-yes')));
+    await tester.pumpAndSettle();
+
+    expect(p.files.files, isNotEmpty);
+    expect(p.workspace.hostedEmail, 'ada@maple.ca');
+    expect(find.text(LibraryRules.codes['busy']!.en), findsOneWidget);
+  });
+
+  testWidgets('uncertain hosted erasure forgets nothing and can be retried', (tester) async {
+    final p = await pumpApp(tester, hosted: true, files: [('keep.txt', text('keep'))]);
+    await activateHostedThroughUi(tester);
+    p.core.eraseFailures = 1;
+
+    await tap(tester, 'hosted-erase-account');
+    await tester.tap(find.byKey(const ValueKey('confirm-yes')));
+    await tester.pumpAndSettle();
+
+    expect(find.text(LibraryCommon.offline.en), findsOneWidget);
+    expect(p.files.files, isNotEmpty);
+    expect(p.workspace.hostedEmail, 'ada@maple.ca');
+
+    await tap(tester, 'hosted-erase-account');
+    await tester.tap(find.byKey(const ValueKey('confirm-yes')));
+    await tester.pumpAndSettle();
+
+    expect(p.core.eraseCalls, 2);
+    expect(p.files.files, isEmpty);
+    expect(p.workspace.hostedEmail, isNull);
+    expect(find.text(LibraryCommon.hostedEraseDone.en), findsOneWidget);
+  });
+
+  testWidgets('hosted erasure confirmation is bilingual', (tester) async {
+    await pumpApp(tester, hosted: true, french: true, files: [('efface.txt', text('efface'))]);
+    await activateHostedThroughUi(tester, french: true);
+
+    await tap(tester, 'hosted-erase-account');
+    expect(find.text(LibraryCommon.hostedEraseTitle.fr), findsOneWidget);
+    expect(find.textContaining('1 élément seulement sur cet appareil'), findsOneWidget);
+    await tester.tap(find.text(LibraryCommon.cancel.fr));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('hosted sign-out cancellation keeps the session', (tester) async {
+    final p = await pumpApp(tester, hosted: true);
+    await activateHostedThroughUi(tester);
+
+    await tap(tester, 'hosted-sign-out');
+    await tester.tap(find.text(LibraryCommon.cancel.en));
+    await tester.pumpAndSettle();
+
+    expect(p.workspace.hostedEmail, 'ada@maple.ca');
+    expect(p.core.signOutCalls, isEmpty);
+    expect(find.byKey(const ValueKey('hosted-active')), findsOneWidget);
+  });
+
+  testWidgets('uncertain hosted sign-out stays retryable', (tester) async {
+    final p = await pumpApp(tester, hosted: true);
+    await activateHostedThroughUi(tester);
+    p.core.signOutFailures = 1;
+
+    await tap(tester, 'hosted-sign-out');
+    await tester.tap(find.byKey(const ValueKey('confirm-yes')));
+    await tester.pumpAndSettle();
+
+    expect(find.text(LibraryCommon.offline.en), findsOneWidget);
+    expect(p.workspace.hostedEmail, 'ada@maple.ca');
+    expect(p.core.signOutCalls, ['ada@maple.ca']);
+
+    await tap(tester, 'hosted-sign-out');
+    await tester.tap(find.byKey(const ValueKey('confirm-yes')));
+    await tester.pumpAndSettle();
+
+    expect(p.workspace.hostedEmail, isNull);
+    expect(p.core.signOutCalls, ['ada@maple.ca', 'ada@maple.ca']);
+    expect(find.byKey(const ValueKey('hosted-email')), findsOneWidget);
+  });
+
+  testWidgets('hosted sign-out confirmation is bilingual', (tester) async {
+    await pumpApp(tester, hosted: true, french: true, files: [('garde.txt', text('garde'))]);
+    await activateHostedThroughUi(tester, french: true);
+
+    await tap(tester, 'hosted-sign-out');
+    expect(find.text(LibraryCommon.hostedSignOutTitle.fr), findsOneWidget);
+    expect(find.textContaining('1 élément seulement sur cet appareil'), findsOneWidget);
+    await tester.tap(find.text(LibraryCommon.cancel.fr));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('hosted activation explains an incompatible device key', (tester) async {
+    final p = await pumpApp(tester, hosted: true);
+    p.core.registrationRefusal = 'incompatible_devices';
+    await activateHostedThroughUi(tester);
+
+    expect(find.byKey(const ValueKey('hosted-pending')), findsOneWidget);
+    expect(find.text('Sign out'), findsOneWidget);
+    expect(find.text(LibraryRules.codes['incompatible_devices']!.en), findsOneWidget);
+    expect(p.core.deviceRegistered, isFalse);
+    expect(p.workspace.hostedActive, isFalse);
+
+    await tap(tester, 'hosted-sign-out');
+    await tester.tap(find.byKey(const ValueKey('confirm-yes')));
+    await tester.pumpAndSettle();
+    expect(p.workspace.hostedEmail, isNull);
+    expect(find.byKey(const ValueKey('hosted-email')), findsOneWidget);
+  });
+
+  testWidgets('a signed-in unregistered hosted device can erase the account', (tester) async {
+    final p = await pumpApp(tester, hosted: true, files: [('erase.txt', text('erase me'))]);
+    p.core.registrationRefusal = 'incompatible_devices';
+    await activateHostedThroughUi(tester);
+    expect(find.byKey(const ValueKey('hosted-pending')), findsOneWidget);
+
+    await tap(tester, 'hosted-erase-account');
+    await tester.tap(find.byKey(const ValueKey('confirm-yes')));
+    await tester.pumpAndSettle();
+
+    expect(p.core.eraseCalls, 1);
+    expect(p.files.files, isEmpty);
+    expect(p.workspace.hostedEmail, isNull);
+    expect(find.byKey(const ValueKey('hosted-email')), findsOneWidget);
+    expect(find.text(LibraryCommon.hostedEraseDone.en), findsOneWidget);
+  });
+
+  testWidgets('hosted sign-in explains a bad email and a bad code', (tester) async {
+    final p = await pumpApp(tester, hosted: true);
+    await tester.tap(find.text(LibraryCommon.settings.en).last);
+    await tester.pumpAndSettle();
+    await tap(tester, 'hosted-sync');
+
+    await tester.enterText(find.byKey(const ValueKey('hosted-email')), 'not-an-email');
+    await tap(tester, 'send-hosted-code');
+    expect(find.text(LibraryCommon.badEmail.en), findsOneWidget);
+    expect(p.core.requestedCodes, isEmpty);
+
+    await tester.enterText(find.byKey(const ValueKey('hosted-email')), 'ada@maple.ca');
+    await tap(tester, 'send-hosted-code');
+    await tester.enterText(find.byKey(const ValueKey('hosted-code')), '000000');
+    await tap(tester, 'activate-hosted');
+    expect(find.text(LibraryCommon.badSignInCode.en), findsOneWidget);
+    expect(p.workspace.hostedEmail, isNull);
+    expect(p.core.registrationCalls, 0);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('manual hosted sync says when ciphertext is still waiting', (tester) async {
+    final p = await pumpApp(tester, hosted: true);
+    await activateHostedThroughUi(tester);
+    p.core.hostedJobs = [
+      const LibraryHostedUpload(itemId: 'item-1', chunks: ['missing.chunk']),
+    ];
+
+    await tap(tester, 'hosted-sync-now');
+
+    expect(find.text(LibraryCommon.hostedSyncWaiting.en), findsOneWidget);
+    expect(find.text(LibraryCommon.hostedSyncDone.en), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('an interrupted hosted activation finishes the same device registration', (
+    tester,
+  ) async {
+    final p = await pumpApp(tester, hosted: true);
+    p.core.registrationFailures = 1;
+
+    await activateHostedThroughUi(tester);
+
+    expect(find.byKey(const ValueKey('hosted-pending')), findsOneWidget);
+    expect(find.text(LibraryCommon.offline.en), findsOneWidget);
+    expect(p.workspace.hostedActive, isFalse);
+    expect(p.core.registrationCalls, 1);
+
+    await tap(tester, 'finish-hosted');
+
+    expect(find.byKey(const ValueKey('hosted-active')), findsOneWidget);
+    expect(p.workspace.hostedActive, isTrue);
+    expect(p.core.registrationCalls, 2);
+    expect(p.core.deviceLabel, 'Ada’s laptop');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('an activated device moves an item to Dutiva sync and back', (tester) async {
+    final p = await pumpApp(
+      tester,
+      hosted: true,
+      files: [('letter.txt', text('The notary confirmed the estate.'))],
+    );
+    await activateHostedThroughUi(tester);
+    await back(tester);
+    await tester.tap(find.text(LibraryCommon.library.en).last);
+    await tester.pumpAndSettle();
+
+    await tap(tester, 'item-item-1');
+    await tester.scrollUntilVisible(
+      find.text(LibraryShelf.keptDevice.en),
+      200,
+      scrollable: screenScrollable(),
+    );
+    await tap(tester, 'move-synced');
+    expect(find.text(LibraryShelf.keptSynced.en), findsOneWidget);
+    expect(p.workspace.items.single.place, 'synced');
+
+    await tap(tester, 'move-device');
+    expect(find.text(LibraryShelf.keptDevice.en), findsOneWidget);
+    expect(p.workspace.items.single.place, 'device');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a synced item can return to device while hosted setup is interrupted', (
+    tester,
+  ) async {
+    final p = await pumpApp(
+      tester,
+      hosted: true,
+      files: [('letter.txt', text('The notary confirmed the estate.'))],
+    );
+    await p.workspace.ownSave('https://minio.example.com', 'shelf', '', '', 'K', 's', false);
+    final item = p.workspace.items.single;
+    await p.workspace.setPlace(item, 'synced');
+    await tester.pumpAndSettle();
+
+    await tap(tester, 'item-item-1');
+
+    expect(find.byKey(const ValueKey('move-device')), findsOneWidget);
+    expect(find.byKey(const ValueKey('move-own')), findsOneWidget);
+    await tap(tester, 'move-device');
+    expect(find.text(LibraryShelf.keptDevice.en), findsOneWidget);
+    expect(p.workspace.items.single.place, 'device');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('settings show what the device holds, and change theme and language', (tester) async {
     final p = await pumpApp(tester, files: [('a.txt', text('hello'))]);
     await tester.tap(find.text(LibraryCommon.settings.en).last);
@@ -405,6 +1194,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('not-kept')), findsOneWidget);
     expect(find.text(LibraryCommon.notKept.en), findsOneWidget);
+  });
+
+  testWidgets('unfinished sealed-file cleanup stays visible in settings', (tester) async {
+    final p = await pumpApp(tester, files: [('a.txt', text('secret'))]);
+    final item = p.workspace.items.single;
+    await p.workspace.delete(item);
+    p.files.blockedDeletes.addAll(p.files.files.keys);
+    await expectLater(p.workspace.deleteForever(item.id), throwsA(isA<ShelfFileDeleteFailure>()));
+    await tester.tap(find.text(LibraryCommon.settings.en).last);
+    await tester.pumpAndSettle();
+    final tile = find.byKey(const ValueKey('file-cleanup-failed'));
+    await tester.scrollUntilVisible(tile, -200, scrollable: screenScrollable());
+    expect(tile, findsOneWidget);
+    expect(find.text(LibraryCommon.fileCleanupFailed.en), findsOneWidget);
   });
 
   testWidgets('keeping PNGs as pixels waits for the person, where the device repacks', (
@@ -433,6 +1236,162 @@ void main() {
       expect(p.core.pngPixels, isFalse);
     });
   }
+
+  for (final french in [false, true]) {
+    testWidgets(
+      'the person chooses large hosted uploads on metered networks (${french ? 'FR' : 'EN'})',
+      (tester) async {
+        final p = await pumpApp(
+          tester,
+          size: french ? laptop : phone,
+          french: french,
+          theme: french ? ThemeMode.dark : ThemeMode.light,
+          hosted: true,
+        );
+        await tester.tap(find.text(w(LibraryCommon.settings, french: french)).last);
+        await tester.pumpAndSettle();
+        expect(find.text(w(LibraryCommon.largeUploadsOnMetered, french: french)), findsOneWidget);
+        expect(
+          find.text(w(LibraryCommon.largeUploadsOnMeteredBody, french: french)),
+          findsOneWidget,
+        );
+        expect(p.core.largeUploadsOnMetered, isFalse);
+        await tap(tester, 'large-uploads-metered');
+        expect(p.core.largeUploadsOnMetered, isTrue);
+        await tap(tester, 'large-uploads-metered');
+        expect(p.core.largeUploadsOnMetered, isFalse);
+      },
+    );
+  }
+
+  testWidgets('an unreadable browser copy offers a confirmed fresh start', (tester) async {
+    final boot = Future<Workspace>.error(
+      WebVaultOpenFailure(vaultName: 'library', cause: 'unreadable'),
+    )..ignore();
+    await tester.pumpWidget(LibraryApp(boot: boot, prefs: Prefs()));
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyNotOpened.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsOneWidget);
+  });
+
+  testWidgets('an unreadable browser copy offers a confirmed fresh start in French', (
+    tester,
+  ) async {
+    final boot = Future<Workspace>.error(
+      WebVaultOpenFailure(vaultName: 'library', cause: 'unreadable'),
+    )..ignore();
+    await tester.pumpWidget(
+      LibraryApp(
+        boot: boot,
+        prefs: Prefs(locale: supportedLocales.last),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyNotOpened.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsOneWidget);
+  });
+
+  testWidgets('an unreadable device copy offers a confirmed fresh start', (tester) async {
+    var quarantines = 0;
+    var reboots = 0;
+    final boot = Future<Workspace>.error(
+      const Failure(kind: FailureKind.storeLocked, code: 'wrong_key'),
+    )..ignore();
+    await tester.pumpWidget(
+      LibraryApp(
+        boot: boot,
+        prefs: Prefs(),
+        reboot: () {
+          reboots++;
+          return Future<Workspace>.error(StateError('test reboot stops here'))..ignore();
+        },
+        quarantineDeviceCopy: () async => quarantines++,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.deviceCopyNotOpened.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('start-fresh-device')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(FrameText.startFreshDevice.en).last);
+    await tester.pumpAndSettle();
+    expect((quarantines, reboots), (1, 1));
+  });
+
+  testWidgets('an unreadable device copy offers a fresh start in French', (tester) async {
+    final boot = Future<Workspace>.error(
+      const Failure(kind: FailureKind.storeLocked, code: 'wrong_key'),
+    )..ignore();
+    await tester.pumpWidget(
+      LibraryApp(
+        boot: boot,
+        prefs: Prefs(locale: supportedLocales.last),
+        reboot: () => Future<Workspace>.error(StateError('test reboot stops here'))..ignore(),
+        quarantineDeviceCopy: () async {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.deviceCopyNotOpened.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsOneWidget);
+  });
+
+  testWidgets('a key-store failure never offers a fresh start', (tester) async {
+    final boot = Future<Workspace>.error(
+      const NativeKeyStoreFailure('read', 'secret_service_unavailable'),
+    )..ignore();
+    await tester.pumpWidget(
+      LibraryApp(
+        boot: boot,
+        prefs: Prefs(),
+        reboot: () => Future<Workspace>.error(StateError('test reboot stops here'))..ignore(),
+        quarantineDeviceCopy: () async {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.keyStoreNotUsed.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsNothing);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+  });
+
+  testWidgets('a key-store failure never offers a fresh start in French', (tester) async {
+    final boot = Future<Workspace>.error(
+      const NativeKeyStoreFailure('read', 'secret_service_unavailable'),
+    )..ignore();
+    await tester.pumpWidget(
+      LibraryApp(
+        boot: boot,
+        prefs: Prefs(locale: supportedLocales.last),
+        reboot: () => Future<Workspace>.error(StateError('test reboot stops here'))..ignore(),
+        quarantineDeviceCopy: () async {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.keyStoreNotUsed.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsNothing);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+  });
+
+  testWidgets('an unsupported browser setup never offers a fresh start', (tester) async {
+    final boot = Future<Workspace>.error(const WebVaultUnsupportedFailure())..ignore();
+    await tester.pumpWidget(LibraryApp(boot: boot, prefs: Prefs()));
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyUnsupported.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+  });
+
+  testWidgets('an unsupported browser setup never offers a fresh start in French', (tester) async {
+    final boot = Future<Workspace>.error(const WebVaultUnsupportedFailure())..ignore();
+    await tester.pumpWidget(
+      LibraryApp(
+        boot: boot,
+        prefs: Prefs(locale: supportedLocales.last),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyUnsupported.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+  });
 
   group('recompaction', () {
     late DateTime now;
@@ -487,6 +1446,19 @@ void main() {
       expect(core.keptAfterRecompaction, pieces.skip(1));
     });
 
+    test('a durable hosted rewrite repairs a missing piece before reporting it', () async {
+      final w = make(const FakeDevice(true, true));
+      now = now.add(const Duration(minutes: 3));
+      final pieces = await core.files();
+      final repair = Uint8List.fromList([7, 8, 9]);
+      core.durableRecompactions[pieces.first] = repair;
+      files.files.remove(pieces.first);
+
+      expect(await w.recompactNow(), pieces.length);
+      expect(files.files[pieces.first], repair);
+      expect(core.keptAfterRecompaction, pieces);
+    });
+
     test('a device that can\'t tell never recompacts', () async {
       final w = make(const UnknownDevice());
       now = now.add(const Duration(hours: 1));
@@ -513,6 +1485,45 @@ void main() {
     expect(find.byKey(const ValueKey('not-kept')), findsNothing);
   });
 
+  test('a transient sealed-file delete failure is retried before deletion completes', () async {
+    final core = FakeCore();
+    final files = MemoryFiles();
+    final w = Workspace(core, files, FakeOut());
+    await w.add([XFile.fromData(Uint8List.fromList(text('secret')), name: 'a.txt', path: 'a.txt')]);
+    await w.refresh();
+    final item = w.items.single;
+    await w.delete(item);
+    files.failNextDelete = true;
+
+    await w.deleteForever(item.id);
+
+    expect(files.files, isEmpty);
+  });
+
+  test('a lasting sealed-file delete failure is honest and maintenance recovers it', () async {
+    final core = FakeCore();
+    final files = MemoryFiles();
+    final w = Workspace(core, files, FakeOut());
+    await w.add([XFile.fromData(Uint8List.fromList(text('secret')), name: 'a.txt', path: 'a.txt')]);
+    await w.refresh();
+    final item = w.items.single;
+    await w.delete(item);
+    files.blockedDeletes.addAll(files.files.keys);
+
+    await expectLater(w.deleteForever(item.id), throwsA(isA<ShelfFileDeleteFailure>()));
+    expect(files.files, isNotEmpty);
+    expect(w.fileCleanupFailed, isTrue);
+
+    await w.load();
+    expect(files.files, isNotEmpty);
+    expect(w.fileCleanupFailed, isTrue);
+
+    files.blockedDeletes.clear();
+    await w.load();
+    expect(files.files, isEmpty);
+    expect(w.fileCleanupFailed, isFalse);
+  });
+
   test('a file no item owns is removed on open, and a kept one stays', () async {
     final core = FakeCore();
     final files = MemoryFiles();
@@ -523,6 +1534,154 @@ void main() {
     await Workspace(core, files, FakeOut()).load();
     expect(files.files.keys, ['item-1-0.piece']);
   });
+
+  test('hosted object sync carries only the sealed chunks the core names', () async {
+    final core = FakeCore()
+      ..hostedCommits = 2
+      ..hostedJobs = [
+        const LibraryHostedUpload(itemId: 'item-1', chunks: ['a.chunk', 'missing.chunk']),
+      ];
+    final files = MemoryFiles();
+    final bytes = Uint8List.fromList([1, 2, 3]);
+    await files.put('a.chunk', bytes);
+    final w = Workspace(core, files, FakeOut());
+
+    expect(await w.hostedObjectSync(), 2);
+    expect(core.hostedPuts.keys, ['a.chunk']);
+    expect(core.hostedPuts['a.chunk'], bytes);
+  });
+
+  test('hosted object sync completes a missing chunk already ledgered by another device', () async {
+    final core = FakeCore()
+      ..hostedCommits = 1
+      ..hostedObjects['missing.chunk'] = Uint8List.fromList([9])
+      ..hostedJobs = [
+        const LibraryHostedUpload(itemId: 'item-1', chunks: ['missing.chunk']),
+      ];
+    final w = Workspace(core, MemoryFiles(), FakeOut());
+
+    final pass = await w.hostedSync();
+
+    expect(pass.complete, isTrue);
+    expect(core.hostedPuts, isEmpty);
+    expect(core.hostedCalls, ['uploads', 'present:missing.chunk', 'commit', 'metadata', 'uploads']);
+  });
+
+  test('a large hosted upload waits on a metered network without blocking a small item', () async {
+    final core = FakeCore()
+      ..hostedLargeItems.add('item-large')
+      ..hostedJobs = [
+        const LibraryHostedUpload(itemId: 'item-large', chunks: ['large.chunk']),
+        const LibraryHostedUpload(itemId: 'item-small', chunks: ['small.chunk']),
+      ];
+    final files = MemoryFiles();
+    await files.put('large.chunk', Uint8List.fromList([1]));
+    await files.put('small.chunk', Uint8List.fromList([2]));
+    final w = Workspace(core, files, FakeOut(), device: const FakeDevice(true, false));
+
+    final pass = await w.hostedSync();
+
+    expect(core.hostedPuts.keys, ['small.chunk']);
+    expect(pass.complete, isFalse);
+    expect(w.hostedLargeUploadsWaiting, isTrue);
+  });
+
+  test('a deferred large hosted upload retries when the network becomes unmetered', () async {
+    final core = FakeCore()
+      ..hostedLargeItems.add('item-large')
+      ..hostedJobs = [
+        const LibraryHostedUpload(itemId: 'item-large', chunks: ['large.chunk']),
+      ];
+    final files = MemoryFiles();
+    await files.put('large.chunk', Uint8List.fromList([1]));
+    final device = MutableDevice();
+    final w = Workspace(core, files, FakeOut(), device: device);
+
+    expect((await w.hostedSync()).complete, isFalse);
+    expect(core.hostedPuts, isEmpty);
+    device.unmeteredAnswer = true;
+    await w.retryHostedLargeUploads();
+
+    expect(core.hostedPuts.keys, ['large.chunk']);
+    expect(w.hostedLargeUploadsWaiting, isFalse);
+  });
+
+  test('one hosted pass commits object transfer before metadata sync', () async {
+    final core = FakeCore()
+      ..hostedCommits = 1
+      ..hostedJobs = [
+        const LibraryHostedUpload(itemId: 'item-1', chunks: ['a.chunk']),
+      ];
+    final bytes = Uint8List.fromList([1, 2, 3]);
+    final files = MemoryFiles();
+    await files.put('a.chunk', bytes);
+    final w = Workspace(core, files, FakeOut());
+
+    final pass = await w.hostedSync();
+
+    expect(pass.metadata, const LibraryMetadataSync(pulled: 0, pushed: 0, conflicts: 0));
+    expect(pass.objects, 1);
+    expect(pass.complete, isTrue);
+    expect(core.hostedCalls, ['uploads', 'put:a.chunk', 'commit', 'metadata', 'uploads']);
+  });
+
+  test('hosted chunk download writes then confirms the bytes actually stored', () async {
+    final bytes = Uint8List.fromList([4, 5, 6]);
+    final core = FakeCore()..hostedObjects['a.chunk'] = bytes;
+    final files = MemoryFiles();
+    final w = Workspace(core, files, FakeOut());
+
+    await w.hostedChunkDownload('item-1', 'a.chunk');
+    expect(files.files['a.chunk'], bytes);
+    expect(core.hostedDownloaded['a.chunk'], bytes);
+  });
+
+  test('a missing hosted sealed chunk is repaired before the item opens', () async {
+    final core = FakeCore();
+    final files = MemoryFiles();
+    final w = Workspace(core, files, FakeOut());
+    final plain = Uint8List.fromList(text('hosted repair'));
+    await w.add([XFile.fromData(plain, name: 'a.txt', path: 'a.txt')]);
+    await w.refresh();
+    final item = w.items.single;
+    final piece = (await core.pieces(item.id)).single;
+    final sealed = files.files[piece.file]!;
+    core.hostedObjects[piece.file] = sealed;
+    files.files.remove(piece.file);
+    await core.setPlace(item.id, 'synced');
+    await w.refresh();
+
+    expect(await w.whole(w.items.single), plain);
+    expect(files.files[piece.file], sealed);
+    expect(core.hostedDownloaded[piece.file], sealed);
+  });
+
+  test(
+    'taking a hosted item back downloads every missing piece before the place changes',
+    () async {
+      final core = FakeCore();
+      final files = MemoryFiles();
+      final w = Workspace(core, files, FakeOut());
+      final plain = Uint8List(40);
+      await w.add([XFile.fromData(plain, name: 'a.bin', path: 'a.bin')]);
+      await w.refresh();
+      final item = w.items.single;
+      final pieces = await core.pieces(item.id);
+      expect(pieces.length, greaterThan(1));
+      for (final piece in pieces) {
+        core.hostedObjects[piece.file] = files.files[piece.file]!;
+      }
+      files.files.clear();
+      await core.setPlace(item.id, 'synced');
+      await w.refresh();
+
+      final moved = await w.setPlace(w.items.single, 'device');
+
+      expect(moved.place, 'device');
+      expect(files.files.keys, unorderedEquals(pieces.map((p) => p.file)));
+      expect(core.hostedDownloaded.keys, unorderedEquals(pieces.map((p) => p.file)));
+    },
+  );
 
   group('your own storage (ADR-0028, decision 14)', () {
     /// The pushed screen's own list: its `Scaffold`'s outermost
@@ -685,6 +1844,22 @@ void main() {
       await press(tester, 'own-sync-now');
       await see(tester, LibraryRules.rejected['no_space']!.en);
     });
+  });
+
+  test('a full hosted allowance is worded without promising instant cleanup', () {
+    final words = failureWords(const Failure(kind: FailureKind.rejected, code: 'quota_exceeded'));
+    expect(words.en, contains('synced library is full'));
+    expect(words.en, contains('on this device only'));
+    expect(words.fr, contains('bibliothèque synchronisée est pleine'));
+    expect(words.fr, contains('seulement sur cet appareil'));
+  });
+
+  test('a different hosted account is refused without threatening this library', () {
+    final words = failureWords(
+      const Failure(kind: FailureKind.rejected, code: 'different_account'),
+    );
+    expect(words.en, contains('Nothing was erased or changed'));
+    expect(words.fr, contains('Rien n’a été effacé ni modifié'));
   });
 
   test('sizes and times read the person\'s way', () {

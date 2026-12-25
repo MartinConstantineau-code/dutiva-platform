@@ -1,4 +1,9 @@
+import 'dart:async';
 import 'dart:typed_data';
+
+import 'package:connectivity_plus/connectivity_plus.dart';
+
+import 'package:dutiva_vault/dutiva_vault.dart';
 
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTabBar;
 import 'package:dutiva_design/hr.dart';
@@ -41,11 +46,13 @@ import 'package:dutiva_hr/core_port.dart'
         HrScoreComponent,
         HrSigningPackage,
         HrTask,
-        HrCase;
+        HrCase,
+        SyncResult;
 import 'package:dutiva_hr/workspace.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
-import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere;
+import 'package:dutiva_web/web_vault.dart'
+    show VaultOpenElsewhere, WebVaultOpenFailure, WebVaultUnsupportedFailure;
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -54,6 +61,20 @@ import 'fake_core.dart';
 
 const phone = Size(390, 844);
 const laptop = Size(1280, 800);
+
+class _SlowSyncCore extends FakeCore {
+  _SlowSyncCore() : super(signedIn: 'owner@maple.ca', organization: 'Maple Bakery');
+
+  final firstSync = Completer<void>();
+  int syncs = 0;
+
+  @override
+  Future<SyncResult> sync() async {
+    syncs++;
+    if (syncs == 1) await firstSync.future;
+    return super.sync();
+  }
+}
 
 /// Pumps the app. By default someone is signed in, in an organization
 /// whose workspace is empty, as a new owner's is.
@@ -67,6 +88,7 @@ Future<FakeCore> pumpApp(
   FakeDeviceModels? models,
   String? signToken,
   bool signingFrench = false,
+  Stream<List<ConnectivityResult>>? connectivity,
   // Ellis's first-use question (ADR-0034) answered already, so the
   // home screen is the one every other test reads.
   bool agentAsked = true,
@@ -76,7 +98,11 @@ Future<FakeCore> pumpApp(
   addTearDown(tester.view.reset);
   final fake = core ?? FakeCore(signedIn: 'owner@maple.ca', organization: 'Maple Bakery');
   if (agentAsked) fake.agentChosen = true;
-  final workspace = Workspace(fake, models: models ?? FakeDeviceModels());
+  final workspace = Workspace(
+    fake,
+    models: models ?? FakeDeviceModels(),
+    connectivity: connectivity,
+  );
   await workspace.load();
   await tester.pumpWidget(
     HrApp(
@@ -392,6 +418,122 @@ void main() {
     });
   });
 
+  testWidgets('an unreadable browser copy offers a confirmed fresh start', (tester) async {
+    final boot = Future<Workspace>.error(WebVaultOpenFailure(vaultName: 'hr', cause: 'unreadable'))
+      ..ignore();
+    await tester.pumpWidget(HrApp(boot: boot, prefs: Prefs()));
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyNotOpened.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsOneWidget);
+  });
+
+  testWidgets('an unreadable browser copy offers a confirmed fresh start in French', (
+    tester,
+  ) async {
+    final boot = Future<Workspace>.error(WebVaultOpenFailure(vaultName: 'hr', cause: 'unreadable'))
+      ..ignore();
+    await tester.pumpWidget(
+      HrApp(
+        boot: boot,
+        prefs: Prefs(locale: supportedLocales.last),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyNotOpened.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsOneWidget);
+  });
+
+  testWidgets('an unreadable device copy offers a confirmed fresh start', (tester) async {
+    var resets = 0;
+    final boot = Future<Workspace>.error(
+      const Failure(kind: FailureKind.storeLocked, code: 'wrong_key'),
+    )..ignore();
+    await tester.pumpWidget(
+      HrApp(boot: boot, prefs: Prefs(), resetDeviceCopy: () async => resets++),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.deviceCopyNotOpened.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('start-fresh-device')));
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.startFreshDeviceBody.en), findsOneWidget);
+    await tester.tap(find.text(FrameText.cancel.en));
+    await tester.pumpAndSettle();
+    expect(resets, 0);
+
+    await tester.tap(find.byKey(const ValueKey('start-fresh-device')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(FrameText.startFreshDevice.en).last);
+    await tester.pumpAndSettle();
+    expect(resets, 1);
+  });
+
+  testWidgets('an unreadable device copy offers a fresh start in French', (tester) async {
+    final boot = Future<Workspace>.error(
+      const Failure(kind: FailureKind.storeLocked, code: 'wrong_key'),
+    )..ignore();
+    await tester.pumpWidget(
+      HrApp(
+        boot: boot,
+        prefs: Prefs(locale: supportedLocales.last),
+        resetDeviceCopy: () async {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.deviceCopyNotOpened.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsOneWidget);
+  });
+
+  testWidgets('a key-store failure never offers a fresh start', (tester) async {
+    final boot = Future<Workspace>.error(
+      const NativeKeyStoreFailure('read', 'secret_service_unavailable'),
+    )..ignore();
+    await tester.pumpWidget(HrApp(boot: boot, prefs: Prefs(), resetDeviceCopy: () async {}));
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.keyStoreNotUsed.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsNothing);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+  });
+
+  testWidgets('a key-store failure never offers a fresh start in French', (tester) async {
+    final boot = Future<Workspace>.error(
+      const NativeKeyStoreFailure('read', 'secret_service_unavailable'),
+    )..ignore();
+    await tester.pumpWidget(
+      HrApp(
+        boot: boot,
+        prefs: Prefs(locale: supportedLocales.last),
+        resetDeviceCopy: () async {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.keyStoreNotUsed.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsNothing);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+  });
+
+  testWidgets('an unsupported browser setup never offers a fresh start', (tester) async {
+    final boot = Future<Workspace>.error(const WebVaultUnsupportedFailure())..ignore();
+    await tester.pumpWidget(HrApp(boot: boot, prefs: Prefs()));
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyUnsupported.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+  });
+
+  testWidgets('an unsupported browser setup never offers a fresh start in French', (tester) async {
+    final boot = Future<Workspace>.error(const WebVaultUnsupportedFailure())..ignore();
+    await tester.pumpWidget(
+      HrApp(
+        boot: boot,
+        prefs: Prefs(locale: supportedLocales.last),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyUnsupported.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+  });
+
   group('signing in and the door', () {
     testWidgets('a new person signs in with a code and names their organization', (tester) async {
       final core = await pumpApp(tester, core: FakeCore());
@@ -627,6 +769,66 @@ void main() {
       expect(find.text('Grace Hopper'), findsOneWidget);
       expect(find.text(HrAccess.pending.en), findsOneWidget);
     });
+
+    test('a sync asked for while one runs runs again once when it ends', () async {
+      final core = _SlowSyncCore();
+      final workspace = Workspace(core)..stage = Stage.ready;
+      final first = workspace.sync();
+      await Future<void>.delayed(Duration.zero);
+      expect(core.syncs, 1);
+
+      unawaited(workspace.sync());
+      unawaited(workspace.sync());
+      core.firstSync.complete();
+      await first;
+
+      expect(core.syncs, 2);
+      workspace.dispose();
+    });
+
+    testWidgets("the network's return syncs without the screen asking", (tester) async {
+      final connectivity = StreamController<List<ConnectivityResult>>();
+      addTearDown(connectivity.close);
+      final core = FakeCore(
+        signedIn: 'owner@maple.ca',
+        organization: 'Maple Bakery',
+        offline: true,
+      );
+      await pumpApp(tester, core: core, connectivity: connectivity.stream);
+      final before = core.asked.where((a) => a == 'sync').length;
+
+      core.offline = false;
+      connectivity.add([ConnectivityResult.wifi]);
+      await tester.pumpAndSettle();
+
+      expect(core.asked.where((a) => a == 'sync').length, before + 1);
+    });
+
+    testWidgets('returning to the foreground syncs again', (tester) async {
+      final core = await pumpApp(tester);
+      final before = core.asked.where((a) => a == 'sync').length;
+      final binding = tester.binding;
+
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+
+      expect(core.asked.where((a) => a == 'sync').length, before + 1);
+    });
+
+    testWidgets('fifteen minutes open syncs again', (tester) async {
+      final core = await pumpApp(tester);
+      final before = core.asked.where((a) => a == 'sync').length;
+
+      await tester.pump(const Duration(minutes: 15));
+      await tester.pumpAndSettle();
+
+      expect(core.asked.where((a) => a == 'sync').length, before + 1);
+    });
   });
 
   group('tasks, policies and compliance', () {
@@ -643,6 +845,80 @@ void main() {
       await tester.tap(find.byType(Checkbox).first);
       await tester.pumpAndSettle();
       expect(core.asked, contains('save task Post the ESA poster completed'));
+    });
+
+    Future<FakeCore> pumpConflictedTask(
+      WidgetTester tester, {
+      bool french = false,
+      Size size = phone,
+    }) async {
+      final core = FakeCore(signedIn: 'owner@maple.ca', organization: 'Maple Bakery');
+      final id = await core.saveTask(
+        const HrTask(
+          id: '',
+          title: 'Review policy',
+          category: 'policy',
+          priority: 'high',
+          status: 'open',
+          pendingSync: true,
+        ),
+      );
+      core.conflictTask(
+        id,
+        HrTask(
+          id: id,
+          title: 'Review policy',
+          category: 'policy',
+          priority: 'high',
+          status: 'blocked',
+          pendingSync: false,
+        ),
+      );
+      await pumpApp(tester, core: core, french: french, size: size);
+      await openTab(tester, HrCommon.allAreasTab, french: french);
+      await tester.tap(find.text(french ? HrCompliance.tasks.fr : HrCompliance.tasks.en));
+      await tester.pumpAndSettle();
+      return core;
+    }
+
+    testWidgets('a conflicted task can be replaced with Dutiva’s version', (tester) async {
+      final core = await pumpConflictedTask(tester);
+      expect(find.text(HrAccess.conflict.en), findsOneWidget);
+
+      await press(tester, 'use-server-row');
+      await press(tester, 'confirm-yes');
+
+      expect(core.resolutions, contains('use server task id-1'));
+      final task = (await core.tasks()).single;
+      expect(task.status, 'blocked');
+      expect(task.syncError, isNull);
+      expect(task.pendingSync, isFalse);
+      expect(find.text(HrAccess.conflict.en), findsNothing);
+    });
+
+    testWidgets('cancelling a conflict choice leaves the conflict untouched', (tester) async {
+      final core = await pumpConflictedTask(tester);
+      await press(tester, 'use-server-row');
+      await press(tester, 'confirm-cancel');
+
+      expect(core.resolutions, isEmpty);
+      expect(find.text(HrAccess.conflict.en), findsOneWidget);
+      expect((await core.tasks()).single.syncError, 'sync_conflict');
+    });
+
+    testWidgets('a conflicted task can be reapplied, in French on a laptop', (tester) async {
+      final core = await pumpConflictedTask(tester, french: true, size: laptop);
+      expect(find.text(HrAccess.conflict.fr), findsOneWidget);
+
+      await press(tester, 'try-device-change');
+      await press(tester, 'confirm-yes');
+
+      expect(core.resolutions, contains('keep local task id-1'));
+      final task = (await core.tasks()).single;
+      expect(task.status, 'open');
+      expect(task.syncError, isNull);
+      expect(task.pendingSync, isTrue);
+      expect(find.text(HrAccess.pending.fr), findsOneWidget);
     });
 
     testWidgets('a member adds a task but not a policy', (tester) async {
@@ -1724,6 +2000,23 @@ void main() {
       await tester.pumpAndSettle();
       expect(core.asked, contains('delete account'));
       expect(find.text(HrAccess.signInTitle.en), findsOneWidget);
+    });
+
+    testWidgets('incomplete account deletion signs out and says the server is finishing', (
+      tester,
+    ) async {
+      final core = await pumpApp(tester, size: laptop);
+      core.deleteIncomplete = true;
+      await openSettings(tester);
+      final link = find.byKey(const ValueKey('open-delete-account'));
+      await reach(tester, link);
+      await tester.tap(link);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('delete-account-confirm')));
+      await tester.pumpAndSettle();
+      expect(core.asked, contains('delete account'));
+      expect(find.text(HrAccess.signInTitle.en), findsOneWidget);
+      expect(find.text(ErasureText.serverFinishing.en), findsOneWidget);
     });
 
     testWidgets('the team: invite, withdraw, change a role; offline says so', (tester) async {

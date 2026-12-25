@@ -249,6 +249,13 @@ abstract interface class CorePort {
   /// Deletes a record of [kind] (the core's kind codes).
   Future<void> deleteRecord(String kind, String id);
 
+  /// Accepts the authoritative server copy for one conflicted record, or
+  /// the server's deletion of it.
+  Future<void> useServerRow(String kind, String id);
+
+  /// Reapplies this device's conflicting change over the server's revision.
+  Future<void> keepLocalRow(String kind, String id);
+
   /// Home as of [now] (RFC 3339 with the member's offset).
   Future<OpsHome> home(String now);
 
@@ -598,6 +605,12 @@ class BridgeCore implements CorePort {
   Future<List<OpsAuditEvent>> auditEvents() => _core.opsAuditEvents();
   @override
   Future<void> deleteRecord(String kind, String id) => _core.opsDeleteRecord(kind: kind, id: id);
+
+  @override
+  Future<void> useServerRow(String kind, String id) => _core.opsUseServerRow(kind: kind, id: id);
+
+  @override
+  Future<void> keepLocalRow(String kind, String id) => _core.opsKeepLocalRow(kind: kind, id: id);
   @override
   Future<OpsHome> home(String now) => _core.opsHome(now: now);
 

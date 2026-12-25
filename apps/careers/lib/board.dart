@@ -3,6 +3,7 @@
 // A posting, then applying: once, with the profile's résumé unless the
 // candidate changes it here, after a review that says who receives it.
 
+import 'package:dutiva_design/copy_text.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/careers.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -405,7 +406,7 @@ class _PostingScreenState extends State<PostingScreen> {
         if (p.description.trim().isNotEmpty)
           CareersCard(
             title: context.t(CareersBoard.aboutRole),
-            children: [SelectableText(p.description)],
+            children: [CopyableText(p.description)],
           ),
         if (p.responsibilities.isNotEmpty)
           _list(context, CareersBoard.responsibilities, p.responsibilities),

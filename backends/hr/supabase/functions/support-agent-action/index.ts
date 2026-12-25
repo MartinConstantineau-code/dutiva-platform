@@ -1,4 +1,5 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
+import { readJsonObjectAtMost } from '../_shared/httpBody.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
 import {
@@ -43,6 +44,11 @@ function has<T extends string>(list: readonly T[], v: unknown): v is T {
   return typeof v === 'string' && (list as readonly string[]).includes(v)
 }
 
+/* Hard outer transport bound for this endpoint's JSON envelope. Legitimate
+   fields are bounded by the endpoint's own validation; this is an
+   edge-memory ceiling, not input policy. */
+export const SUPPORT_AGENT_ACTION_REQUEST_LIMIT = 128 * 1024
+
 const handler = async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) })
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
@@ -71,12 +77,8 @@ const handler = async (req: Request) => {
   const { data: isAdmin } = await admin.rpc('is_admin', { check_user_id: user.id })
   if (isAdmin !== true) return json({ error: 'Admin access required.' }, 403)
 
-  let body: Record<string, unknown> = {}
-  try {
-    body = await req.json()
-  } catch {
-    body = {}
-  }
+  const body = await readJsonObjectAtMost(req, SUPPORT_AGENT_ACTION_REQUEST_LIMIT)
+  if (body === null) return json({ error: 'request_too_large' }, 413)
 
   const action = body.action
   const ticketId = typeof body.ticket_id === 'string' ? body.ticket_id : ''

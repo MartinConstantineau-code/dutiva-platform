@@ -6,6 +6,7 @@
 
 import 'dart:async';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dutiva_assistant/dutiva_assistant.dart' show AssistantHost;
 import 'package:dutiva_l10n/hr.dart';
 import 'package:flutter/foundation.dart';
@@ -30,7 +31,19 @@ enum Stage {
 
 /// One person's view of the workspace.
 class Workspace extends ChangeNotifier implements AssistantHost {
-  Workspace(this.core, {this.models = const PlatformDeviceModels()});
+  Workspace(
+    this.core, {
+    this.models = const PlatformDeviceModels(),
+    Stream<List<ConnectivityResult>>? connectivity,
+  }) {
+    // Connectivity's return sends queued work without waiting for the next
+    // manual retry, foreground transition or periodic sync.
+    _connectivitySub = connectivity?.listen((results) {
+      if (results.any((r) => r != ConnectivityResult.none)) unawaited(sync());
+    });
+  }
+
+  StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
 
   final CorePort core;
 
@@ -214,6 +227,19 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     unawaited(sync());
   }
 
+  /// Resolves one sync conflict through the core, rereads the workspace at
+  /// once for screens that use its cache, then sends a reapplied change.
+  Future<void> resolveConflict(String kind, String id, {required bool useServer}) async {
+    if (useServer) {
+      await core.useServerRow(kind, id);
+    } else {
+      await core.keepLocalRow(kind, id);
+    }
+    await _readLocal();
+    notifyListeners();
+    unawaited(sync());
+  }
+
   /// People still employed: the headcount templates apply to.
   int get headcount => people.where((p) => p.status != 'terminated').length;
 
@@ -336,9 +362,15 @@ class Workspace extends ChangeNotifier implements AssistantHost {
 
   /// Deletes the member's account online, then wipes this device. Throws
   /// the core's [Failure] (`last_owner` while one open organization has no
-  /// other active owner).
+  /// other active owner); post-commit `delete_incomplete` wipes too because
+  /// the account is already closed.
   Future<void> deleteAccount() async {
-    await core.deleteAccount();
+    try {
+      await core.deleteAccount();
+    } on Failure catch (f) {
+      if (f.code == 'delete_incomplete') _signedOut();
+      rethrow;
+    }
     _signedOut();
   }
 
@@ -361,23 +393,39 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     notifyListeners();
   }
 
+  /// A sync was asked for while one ran: it runs again when that ends, so
+  /// a change or connectivity return meanwhile is never lost.
+  bool _again = false;
+
   /// Sends what is queued and reads the organization again. Offline keeps
   /// everything queued and says so; a lost session sends them to sign in
   /// without losing anything.
   Future<void> sync() async {
-    if (syncing || stage == Stage.signedOut) return;
+    if (stage == Stage.signedOut) return;
+    if (syncing) {
+      _again = true;
+      return;
+    }
     syncing = true;
     notifyListeners();
     try {
-      await core.sync();
-      notice = null;
-    } on Failure catch (f) {
-      notice = switch (f.kind) {
-        FailureKind.offline => HrAccess.offline,
-        FailureKind.signedOut => HrAccess.signedOut,
-        FailureKind.store || FailureKind.storeLocked => HrAccess.storeError,
-        _ => HrAccess.serverError,
-      };
+      do {
+        _again = false;
+        try {
+          await core.sync();
+          notice = null;
+        } on Failure catch (f) {
+          notice = switch (f.kind) {
+            FailureKind.offline => HrAccess.offline,
+            FailureKind.signedOut => HrAccess.signedOut,
+            FailureKind.store || FailureKind.storeLocked => HrAccess.storeError,
+            _ => HrAccess.serverError,
+          };
+          // A failed attempt settles the triggers that arrived during it;
+          // the next connectivity, foreground, periodic or manual trigger tries.
+          _again = false;
+        }
+      } while (_again && stage != Stage.signedOut);
     } finally {
       syncing = false;
       try {
@@ -389,6 +437,12 @@ class Workspace extends ChangeNotifier implements AssistantHost {
       }
       notifyListeners();
     }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_connectivitySub?.cancel());
+    super.dispose();
   }
 
   Future<String> savePerson(HrPerson person) async {
@@ -458,6 +512,7 @@ Msg ruleMessage(Failure f) {
     'not_allowed' => HrAccess.ruleNotAllowed,
     'too_long' => HrAccess.ruleTooLong,
     'bad_manager' => HrAccess.ruleBadManager,
+    'not_conflicted' => HrAccess.conflictResolved,
     'application_withdrawn' => HrHiring.withdrawnNote,
     'bad_status' => HrHiring.badStatus,
     _ => HrAccess.ruleGeneric,

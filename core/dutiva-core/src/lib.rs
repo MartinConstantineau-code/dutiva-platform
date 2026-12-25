@@ -28,11 +28,14 @@ mod error;
     feature = "ops_workspace",
     feature = "sentinel_workspace",
     feature = "careers_core",
-    feature = "shelf_own"
+    feature = "shelf_own",
+    feature = "shelf"
 ))]
 pub(crate) mod host;
 #[cfg(feature = "lipsync")]
 pub mod lipsync;
+#[cfg(any(feature = "journal", feature = "trades", feature = "mira"))]
+pub(crate) mod member_zone;
 pub mod money;
 
 /// Whether Dutiva's cloud AI answers. Off since 2026-11-28 (the founder);
@@ -150,6 +153,9 @@ pub mod hr_sign;
 pub mod hr_work;
 #[cfg(feature = "sync")]
 mod http;
+#[cfg(feature = "sync")]
+#[doc(hidden)]
+pub use http::{OwnTransportCancelGuard, own_transport_cancel_guard};
 #[cfg(feature = "invest")]
 pub mod invest_facade;
 #[cfg(feature = "practice")]
@@ -179,7 +185,7 @@ pub mod moments;
 pub mod news;
 #[cfg(feature = "community")]
 pub mod notes;
-#[cfg(any(feature = "preview", feature = "shelf"))]
+#[cfg(any(test, feature = "preview", feature = "shelf"))]
 mod offline;
 #[cfg(feature = "ops_workspace")]
 pub mod ops;
@@ -240,6 +246,8 @@ pub mod shelf;
 #[cfg(feature = "shelf")]
 pub mod shelf_crypt;
 #[cfg(feature = "shelf")]
+pub(crate) mod shelf_hosted;
+#[cfg(feature = "shelf")]
 pub(crate) mod shelf_key;
 #[cfg(feature = "shelf")]
 pub mod shelf_media;
@@ -247,8 +255,12 @@ pub mod shelf_media;
 pub mod shelf_own;
 #[cfg(feature = "shelf")]
 pub mod shelf_pack;
+#[cfg(feature = "shelf")]
+pub(crate) mod shelf_record;
 #[cfg(feature = "shelf_own")]
 pub(crate) mod shelf_s3;
+#[cfg(feature = "shelf")]
+pub(crate) mod shelf_seal;
 #[cfg(feature = "shelf")]
 pub mod shelf_transform;
 #[cfg(feature = "sync")]

@@ -70,12 +70,12 @@ conversations still are.
 | `checkin_card.dart` | The check-in on Home ([below](#the-check-in)), with the day's mode once day modes have lines. |
 | `pause_screen.dart`, `practices_screen.dart`, `paths_card.dart`, `today_more.dart` | The pauses, the guided practices, and paths (on Story); the pause tiles and "From the library" at Home's end. |
 | `community_screen.dart` | All rooms, a room, a thread, `PostCard` (with its room's name in the stream), the `Composer`, the support card, reporting, and `wordsInCrisis`. |
-| `notes_screen.dart` | The notes inbox (Talk's body, under its lead) and a note conversation. |
+| `notes_screen.dart` | The notes inbox (Talk's body, under its lead) and a note conversation, including earlier messages on request. |
 | `mira.dart`, `mira_screen.dart` | `MiraConversation` (the thread, the draft, the turn in flight, Stop) and its screen. |
 | `reach_988.dart` | `Text988`, a line of text with each "9-8-8" in it a link, and `reach988`, the sheet it opens: call or text the line, or how else to reach it where the device can't place a call. Under Mira's conversation, on the hard-day card, under a pause and at the foot of the library and the Knowledge Centre. |
 | `guide_screen.dart`, `hard_day_screen.dart` | The field guide and the hard-day card. |
 | `settings.dart` | `Prefs` (theme and language, the letter, voice replies, plain preferences under `wellness.*`), `PreferenceControls`, the theme and language the sign-in bar switches. |
-| `days_cards.dart`, `habits_card.dart` | The glance and Your days (pages, the letter, "Discuss with Mira", capped at three day groups) on Story, and the habits on Home (capped at three). `sections.dart` holds the shared scan parts: `SectionLabel`, `Disclosure`, `CappedList` and `CappedWrap`. |
+| `days_cards.dart`, `habits_card.dart` | The glance and Your days (pages, the letter, "Discuss with Mira", capped at three day groups) on Story, and the habits on Home (capped at three). `sections.dart` holds the shared scan parts: `SectionLabel`, `Disclosure`, `CappedList` and `CappedWrap`. `sync_state_line.dart` is the shared thin-client rendering of a journal page’s, record item’s, habit row’s or day tick’s pending/refused synchronization state in member-facing English or French, never as the server’s raw code. |
 | `voice.dart` | `Speech` (where to listen, and the core's speaking plan from the facts it reports, per language), `MicButton` (in the check-in note, the journal and Mira's composer), `CallController`, `CallControls` and `CallStrip` ([Mira's voice](Voice.md)). |
 | `mira_speaker.dart` | `MiraSpeaker`: each sentence where the core says (her recording or June through the player, the platform voice, or captions), each a core `LipsyncLine` that moves her lips and the caption; a sentence of a safety reply (the server's mark, carried by the call) asked of the core as one; an exact line that fails finishes in captions and ends unfinished, so the call shows its note. |
 | `voice_pack.dart` | `VoicePack`: the recorded pack's index (`assets/voice/index.json`: its voice, its recipe, its lines, their tracks and WAV files); its voice is reported only through the core's recipe check, and a caption finds its line by the core's `line_key` ([Mira's voice](Voice.md#the-recorded-pack)). |
@@ -353,7 +353,16 @@ The web's `/community`, in its words (`WellnessCommunity`):
   watch the server's Realtime channel (`live_watch`) and fetch again when
   it says something changed. While the channel is down, refused or lost,
   they poll every 45 seconds (a room only while its tab shows) and try the
-  channel again. Not yet run against Wellness's Realtime.
+  channel again. Where the member explicitly paged older Mira or note
+  history, refreshes merge with the open history by `(created_at, id)` and
+  message id: rows evicted only because the fixed-size newest page moved
+  forward stay continuous, rows inside the page's authoritative coverage
+  follow the server exactly, overlap is shown once, and a page belonging to
+  another conversation is never applied. Once Mira or note backward paging has
+  reached the oldest row, a continuous refresh does not offer the older
+  page again; if a refresh shares no row with the open history, backward
+  paging stays available because continuity is not proven. Not yet run
+  against Wellness's Realtime.
 - **Editing and appeals:** the member's own post has Edit (a sheet; the
   server decides again, and a post waiting for a person says it cannot be
   edited now). A refused, removed, hidden or expired post, note or note
@@ -440,7 +449,10 @@ From You, as on the web: "Your record" with the web's explanation, a
 form (kind as chips, name, note, a date from the platform's picker,
 "Add to record"), then the items, newest first, each with its kind, note
 and date, an eye for "Let Mira read" / "Mira can read", and remove (a
-button, or a swipe). The app bar opens the provider notes. A guide line
+button, or a swipe). A locally pending or refused version is named in
+member-facing English or French on the item; a conflict says Dutiva has a
+newer version and that the version here was not erased, never the server’s
+raw `sync_conflict` code. The app bar opens the provider notes. A guide line
 linked to an item opens Your record with the item marked, and FG7 offers
 "Open Your record".
 
@@ -456,7 +468,10 @@ check-ins Mira may read ("2 entries shared with Mira.") with "Stop sharing
 everything"; "Let Mira use services outside Canada", off by default and
 disabled while it cannot be read; "Download my data", a JSON copy handed
 to the platform's share sheet (on Linux, saved in Downloads; the file in
-the app's cache is cleared by the next copy); and "Delete account",
+the app's cache is cleared by the next copy). On desktop Linux and macOS the
+copy is created owner-only (`0600`) before any byte is written and
+atomically replaces a same-day copy; a filesystem that cannot enforce
+that fails closed. Finally, "Delete account" is
 asked once in the platform's dialog ("Yes, delete everything"), after
 which the app is back at sign-in. The preview shows it too, with no
 account: the count and stopping it work on the sample vault; consent,
@@ -626,7 +641,10 @@ from You:
   (`guide_section_kinds`); day modes take a mode. Starters fill the
   field and never save; they are open by default in an empty section.
 - A line from Mira says "with Mira". A line not affirmed for 120 days
-  asks "Still true?".
+  asks "Still true?". A locally pending or refused version is named in
+  member-facing English or French on the line; a conflict says Dutiva has
+  a newer version and that the version here was not erased, never the
+  server’s raw `sync_conflict` code.
 - **Day modes on Today:** once s4 has a line, the check-in asks "What
   kind of day is it?" (unset by default; tapping again clears it) and
   shows the member's own notes for the mode picked.
@@ -886,8 +904,9 @@ member community pages redirect here. How:
 repo, applied on the Wellness host by `deploy/vercel.dart`):
 cross-origin isolation, and a policy with scripts only from the site,
 never inline, Wasm compiled and eval allowed (flutter_rust_bridge's
-loader evaluates one line at start). The first deploy forbade eval and
-failed to open;
+loader evaluates one line at start). The policy may frame
+`https://models.dutiva.ca` for the shared model store (ADR-0030). The
+first deploy forbade eval and failed to open;
 it was rolled back within minutes. Seen live in Chrome: the app opens
 (first frame 608 ms, vault ready 946 ms, cold), and a code request for
 an uninvited address gets the server's invite-list answer. The live
@@ -937,7 +956,8 @@ before memories, so a memory failure does not hold them back.
 - A held crisis turn (ADR-0005, decision 3): a restarted app showing
   the bubble and the card before any network call; the network's
   return, the foreground and the connectivity stream each sending it
-  once; a lost response never sending twice; a day-old hold waiting on
+  once, with connectivity return also starting the vault's coalesced sync;
+  a lost response never sending twice; a day-old hold waiting on
   "Send now" and "Remove"; the hold gone with the thread's delete;
   Mira opened offline holding a crisis turn under no thread, showing the
   card, and sending it once on the thread's arrival —
@@ -991,3 +1011,6 @@ before memories, so a memory failure does not hold them back.
   the contrast floor in both themes.
 - `strings_test.dart`: the native strings keep Wellness's copy rule, the
   typographic apostrophe, and claim nothing the web does not.
+
+Weekly habit counts group by habit identity, not the display name. Monthly
+low-battery summaries exclude days after the requested local date.

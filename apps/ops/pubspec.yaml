@@ -21,6 +21,9 @@ dependencies:
   # The look while the app is closed, and a quiet word (ADR-0034).
   dutiva_notice:
     path: ../../packages/dutiva_notice
+  # Foreground, periodic and connectivity-return sync recovery.
+  dutiva_sync:
+    path: ../../packages/dutiva_sync
   # Helm on this device (ADR-0018, decision 3): the platform's own model or
   # Gemma, run between two core calls; never the core's.
   dutiva_device_ai:
@@ -29,6 +32,8 @@ dependencies:
     path: ../../packages/dutiva_design
   dutiva_l10n:
     path: ../../packages/dutiva_l10n
+  dutiva_vault:
+    path: ../../packages/dutiva_vault
   # The browser's copy of the records (ADR-0008): window lock, OPFS bytes,
   # WebCrypto-wrapped key, shared with the other apps.
   dutiva_web:
@@ -39,7 +44,6 @@ dependencies:
   # the system's picker; the same package Press uses.
   file_selector: ^1.1.0
   # The records copy's key lives in the platform's secure store.
-  flutter_secure_storage: ^11.2.0
   lucide_icons_flutter: ^4.0.2
   material_ui: ^1.11.1
   # Where the encrypted copy lives on a device.

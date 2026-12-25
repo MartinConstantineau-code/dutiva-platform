@@ -258,14 +258,25 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   }
 
   /// Deletes the account online, then forgets it here. Throws the core's
-  /// [Failure]; a refusal leaves everything exactly where it was.
+  /// [Failure]; a pre-commit refusal leaves everything exactly where it was,
+  /// while post-commit `delete_incomplete` has already closed the account
+  /// and therefore also forgets the device.
   Future<void> deleteAccount() async {
-    await core.deleteAccount();
-    await signOut();
+    try {
+      await core.deleteAccount();
+    } on Failure catch (f) {
+      if (f.code == 'delete_incomplete') _forgotAccount();
+      rethrow;
+    }
+    _forgotAccount();
   }
 
   Future<void> signOut() async {
     await core.signOut();
+    _forgotAccount();
+  }
+
+  void _forgotAccount() {
     email = null;
     active = null;
     memberships = const [];
@@ -311,13 +322,21 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     syncing = true;
     notifyListeners();
     try {
-      await core.sync();
-      notice = null;
-    } on Failure catch (f) {
-      notice = switch (f.kind) {
-        FailureKind.offline => PressCommon.syncFailed,
-        _ => PressCommon.syncFailed,
-      };
+      do {
+        _syncAgain = false;
+        try {
+          await core.sync();
+          notice = null;
+        } on Failure catch (f) {
+          notice = switch (f.kind) {
+            FailureKind.offline => PressCommon.syncFailed,
+            _ => PressCommon.syncFailed,
+          };
+          // A failed attempt settles the triggers that arrived during it;
+          // the next connectivity, foreground, periodic or manual trigger tries.
+          _syncAgain = false;
+        }
+      } while (_syncAgain && stage != Stage.signedOut);
     } finally {
       syncing = false;
       try {
@@ -328,10 +347,6 @@ class Workspace extends ChangeNotifier implements AssistantHost {
         // The device's copy stays as it was shown.
       }
       notifyListeners();
-      if (_syncAgain) {
-        _syncAgain = false;
-        unawaited(sync());
-      }
     }
   }
 }

@@ -73,9 +73,8 @@ void main() {
   test('the Charter builder strings pass the same checks', () {
     final pairs = msgPairsIn(File('lib/src/invest/charter_builder.dart').readAsStringSync());
     // The web's articles (290), lint lines (54), the builder's and the
-    // review's own (48)
-    // and what each answer becomes (31).
-    expect(pairs, hasLength(290 + 54 + 48 + 31));
+    // review's own (54), and what each answer becomes (31).
+    expect(pairs, hasLength(290 + 54 + 54 + 31));
     for (final (en, fr) in pairs) {
       expect(placeholders(fr), placeholders(en), reason: en);
       expect(bannedIn(en, french: false), isEmpty, reason: en);
@@ -147,6 +146,21 @@ void main() {
     expect(investErrorMessage('over_email_send_rate_limit'), investErrors['rate_limited']);
     expect(investErrorMessage('PGRST301'), investErrors['unauthorized']);
     expect(investErrorMessage('incomplete_thesis'), investErrors['incomplete']);
+    expect(investErrorMessage('invalid_quantity'), investErrors['invalid_quantity']);
+    expect(investErrorMessage('invalid_price'), investErrors['invalid_price']);
+    expect(investErrorMessage('limit_price_required'), investErrors['limit_price_required']);
+    expect(
+      investErrorMessage('realized_export_too_large'),
+      investErrors['realized_export_too_large'],
+    );
+    expect(investErrorMessage('fx_unavailable'), investErrors['fx_unavailable']);
+    expect(investErrorMessage('fill_currency_mismatch'), investErrors['fill_currency_mismatch']);
+    expect(investErrorMessage('fill_currency_unknown'), investErrors['fill_currency_unknown']);
+    expect(investErrors['invalid_quantity']!.fr, isNot(investErrors['invalid_quantity']!.en));
+    expect(investErrors['realized_export_too_large']!.fr, isNotEmpty);
+    expect(investErrors['fx_unavailable']!.fr, isNotEmpty);
+    expect(investErrors['fill_currency_mismatch']!.fr, isNotEmpty);
+    expect(investErrors['fill_currency_unknown']!.fr, isNotEmpty);
     expect(investErrorMessage('a server said something odd'), investGenericError);
     expect(investErrorMessage(null), investGenericError);
   });

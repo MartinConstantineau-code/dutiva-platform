@@ -23,6 +23,7 @@
  * completeness test can prove every leaf under the body lands in
  * DRAFTABLE or here — a new body field can't slip through unlisted.
  */
+import { decimalText } from "./fx.ts";
 
 export interface CharterClausePayload {
   /** "a1".."a10" — the article the clause belongs to. */
@@ -384,8 +385,8 @@ export function setAtPath<T>(obj: T, path: string, value: unknown): T {
 
 /** Append-or-set: a bare row-array path appends the element (id stamped
     when missing); anything else is a normal set. A numeric field's
-    value is stored as a number — the schema accepted its numeric
-    string, so the body stays typed. Returns a new body. */
+    value is stored as a number when it round-trips exactly — the schema
+    accepted its numeric string, so the body stays typed. Returns a new body. */
 export function applyClauseValue<T>(obj: T, path: string, value: unknown): T {
   const rule = DRAFTABLE[normFieldPath(path)];
   if (rule?.schema.kind === "row") {
@@ -400,6 +401,7 @@ export function applyClauseValue<T>(obj: T, path: string, value: unknown): T {
   if (rule?.schema.kind === "number") {
     const n = numericValue(value);
     if (Number.isFinite(n)) return setAtPath(obj, path, n);
+    return obj;
   }
   return setAtPath(obj, path, value);
 }
@@ -642,9 +644,16 @@ function rowShapeOk(row: RowKind, v: unknown): boolean {
 
 /** A numeric string the model sent as text ("5", " 72") coerces to its
     number — a numeric value refused for its type alone would make the
-    wire format part of the contract. Returns NaN when it isn't one. */
-export const numericValue = (v: unknown): number =>
-  typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v.trim()) : NaN;
+    wire format part of the contract. The coercion must round-trip through
+    canonical fixed decimal text; excess precision is refused as NaN rather
+    than silently rewritten by binary floating point. */
+export const numericValue = (v: unknown): number => {
+  if (typeof v !== "number" && (typeof v !== "string" || v.trim() === "")) return NaN;
+  const exact = decimalText(v);
+  if (exact === null) return NaN;
+  const n = Number(exact);
+  return Number.isFinite(n) && decimalText(n) === exact ? n : NaN;
+};
 
 /** Does the value match its field's schema? `bad_shape` when not. */
 export function valueMatchesSchema(schema: Schema, value: unknown): boolean {

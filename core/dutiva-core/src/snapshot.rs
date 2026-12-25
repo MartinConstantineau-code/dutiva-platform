@@ -29,10 +29,66 @@ impl Store {
             .filter(|p| !p.is_empty())
             .ok_or_else(|| CoreError::Store("no_file".into()))?
             .to_owned();
-        self.conn
-            .query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(()))?;
-        read_file(&path)
+        #[cfg(target_arch = "wasm32")]
+        {
+            let (busy, frames, checkpointed): (i64, i64, i64) =
+                self.conn
+                    .query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |r| {
+                        Ok((r.get(0)?, r.get(1)?, r.get(2)?))
+                    })?;
+            if busy != 0 || frames != checkpointed {
+                return Err(CoreError::Store("snapshot_checkpoint_busy".into()));
+            }
+            read_file(&path)
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let _ = path;
+            backup_file(&self.conn, &self.key_copy())
+        }
     }
+}
+
+/// SQLite's online backup API, encrypted under the same key. Unlike a file
+/// copy after a checkpoint, it is a consistent committed snapshot while other
+/// connections keep writing and checkpointing the WAL.
+#[cfg(not(target_arch = "wasm32"))]
+fn backup_file(conn: &rusqlite::Connection, key: &[u8; 32]) -> Result<Vec<u8>> {
+    let temp = std::env::temp_dir().join(format!("dutiva-vault-copy-{}.db", uuid::Uuid::new_v4()));
+    let mut open = std::fs::OpenOptions::new();
+    open.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        open.mode(0o600);
+    }
+    let created = open
+        .open(&temp)
+        .map_err(|e| CoreError::Store(e.kind().to_string()));
+    let result = created.and_then(|file| {
+        drop(file);
+        let backup_result = (|| -> rusqlite::Result<()> {
+            let mut copy = rusqlite::Connection::open(&temp)?;
+            copy.execute_batch(&format!("PRAGMA key = \"x'{}'\";", crate::store::hex(key)))?;
+            {
+                let backup = rusqlite::backup::Backup::new(conn, &mut copy)?;
+                backup.run_to_completion(100, std::time::Duration::from_millis(1), None)?;
+            }
+            drop(copy);
+            Ok(())
+        })();
+        backup_result?;
+        std::fs::read(&temp).map_err(|e| CoreError::Store(e.kind().to_string()))
+    });
+    for suffix in ["", "-wal", "-shm"] {
+        let path = if suffix.is_empty() {
+            temp.clone()
+        } else {
+            std::path::PathBuf::from(format!("{}{suffix}", temp.display()))
+        };
+        let _ = std::fs::remove_file(path);
+    }
+    result
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
@@ -63,25 +119,53 @@ impl Core {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn read_file(path: &str) -> Result<Vec<u8>> {
-    std::fs::read(path).map_err(|e| CoreError::Store(e.kind().to_string()))
-}
-
-#[cfg(not(target_arch = "wasm32"))]
 fn write_file_once(path: &Path, bytes: &[u8]) -> Result<()> {
     use std::io::Write;
-    let mut file = match std::fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(path)
+    if path
+        .try_exists()
+        .map_err(|e| CoreError::Store(e.kind().to_string()))?
     {
-        Ok(f) => f,
-        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => return Ok(()),
-        Err(e) => return Err(CoreError::Store(e.kind().to_string())),
-    };
-    file.write_all(bytes)
-        .and_then(|()| file.sync_all())
-        .map_err(|e| CoreError::Store(e.kind().to_string()))
+        return Ok(());
+    }
+    // Write beside the target, then publish with an atomic no-replace link.
+    // A filesystem without hard-link support fails safely, without a partial vault.
+    let temp = path.with_extension(format!("restore-{}.tmp", uuid::Uuid::new_v4()));
+    let mut open = std::fs::OpenOptions::new();
+    open.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        open.mode(0o600);
+    }
+    let mut file = open
+        .open(&temp)
+        .map_err(|e| CoreError::Store(e.kind().to_string()))?;
+    let written = file.write_all(bytes).and_then(|()| file.sync_all());
+    drop(file);
+    let result = written
+        .and_then(|()| match std::fs::hard_link(&temp, path) {
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => Ok(()),
+            other => other,
+        })
+        .and_then(|()| sync_parent(path));
+    let _ = std::fs::remove_file(&temp);
+    result.map_err(|e| CoreError::Store(e.kind().to_string()))
+}
+
+/// Publish the directory entry before the temporary name is removed. On the
+/// Unix platforms Dutiva's native vaults use, this makes the hard-linked
+/// restoration durable across a power loss.
+#[cfg(not(target_arch = "wasm32"))]
+fn sync_parent(path: &Path) -> std::io::Result<()> {
+    #[cfg(unix)]
+    {
+        std::fs::File::open(path.parent().unwrap_or_else(|| Path::new(".")))?.sync_all()
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = path;
+        Ok(())
+    }
 }
 
 /// The browser's database files live in the memory VFS, which every
@@ -127,16 +211,31 @@ mod tests {
 
     const KEY: [u8; 32] = [7; 32];
 
-    fn temp(name: &str) -> std::path::PathBuf {
-        let dir =
-            std::env::temp_dir().join(format!("dutiva-snapshot-{name}-{}", uuid::Uuid::new_v4()));
-        std::fs::create_dir_all(&dir).unwrap();
-        dir.join("vault.db")
+    struct TestDir(std::path::PathBuf);
+
+    impl TestDir {
+        fn new(name: &str) -> Self {
+            let dir = std::env::temp_dir()
+                .join(format!("dutiva-snapshot-{name}-{}", uuid::Uuid::new_v4()));
+            std::fs::create_dir_all(&dir).unwrap();
+            Self(dir)
+        }
+
+        fn path(&self) -> std::path::PathBuf {
+            self.0.join("vault.db")
+        }
+    }
+
+    impl Drop for TestDir {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
     }
 
     #[test]
     fn a_snapshot_is_the_file_at_rest_and_opens_only_with_its_key() {
-        let path = temp("rest");
+        let dir = TestDir::new("rest");
+        let path = dir.path();
         let store = Store::open(&path, &KEY).unwrap();
         store
             .conn
@@ -148,8 +247,17 @@ mod tests {
         assert!(!bytes.starts_with(b"SQLite format 3"));
         assert!(!bytes.windows(4).any(|w| w == b"kept"));
 
-        let again = temp("again");
+        let again_dir = TestDir::new("again");
+        let again = again_dir.path();
         Core::restore_vault_snapshot(&again, &bytes).unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(
+                std::fs::metadata(&again).unwrap().permissions().mode() & 0o777,
+                0o600
+            );
+        }
         let back = Store::open(&again, &KEY).unwrap();
         let v: String = back
             .conn
@@ -163,8 +271,106 @@ mod tests {
     }
 
     #[test]
+    fn an_active_wal_reader_does_not_block_a_consistent_snapshot() {
+        let dir = TestDir::new("busy");
+        let path = dir.path();
+        let writer = Store::open(&path, &KEY).unwrap();
+        writer
+            .conn
+            .execute_batch("CREATE TABLE t (v TEXT); INSERT INTO t VALUES ('a');")
+            .unwrap();
+        let reader = Store::open(&path, &KEY).unwrap();
+        reader.conn.execute_batch("BEGIN;").unwrap();
+        let _: String = reader
+            .conn
+            .query_row("SELECT v FROM t", [], |r| r.get(0))
+            .unwrap();
+        writer
+            .conn
+            .execute_batch("INSERT INTO t VALUES ('b');")
+            .unwrap();
+        let bytes = writer.at_rest().unwrap();
+        reader.conn.execute_batch("ROLLBACK;").unwrap();
+
+        let copy_dir = TestDir::new("busy-copy");
+        let copy = copy_dir.path();
+        Core::restore_vault_snapshot(&copy, &bytes).unwrap();
+        let check = Store::open(&copy, &KEY).unwrap();
+        let count: i64 = check
+            .conn
+            .query_row("SELECT count(*) FROM t", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(count, 2);
+    }
+
+    #[test]
+    fn snapshots_keep_transaction_invariants_while_writes_continue() {
+        use std::sync::Arc;
+        use std::sync::atomic::{AtomicBool, Ordering};
+
+        let dir = TestDir::new("concurrent");
+        let path = dir.path();
+        let writer = Store::open(&path, &KEY).unwrap();
+        writer
+            .conn
+            .execute_batch(
+                "CREATE TABLE pair_a (id INTEGER PRIMARY KEY, pad BLOB);
+                 CREATE TABLE pair_b (id INTEGER PRIMARY KEY, pad BLOB);",
+            )
+            .unwrap();
+        let snapshots = Store::open(&path, &KEY).unwrap();
+        let stop = Arc::new(AtomicBool::new(false));
+        std::thread::scope(|scope| {
+            let writing_stop = Arc::clone(&stop);
+            let writing = scope.spawn(move || {
+                let mut id = 0_i64;
+                while !writing_stop.load(Ordering::Relaxed) && id < 600 {
+                    id += 1;
+                    let tx = writer.conn.unchecked_transaction().unwrap();
+                    tx.execute(
+                        "INSERT INTO pair_a (id, pad) VALUES (?1, zeroblob(2048))",
+                        [id],
+                    )
+                    .unwrap();
+                    tx.execute(
+                        "INSERT INTO pair_b (id, pad) VALUES (?1, zeroblob(2048))",
+                        [id],
+                    )
+                    .unwrap();
+                    tx.commit().unwrap();
+                }
+            });
+
+            for _ in 0..12 {
+                let bytes = snapshots.at_rest().unwrap();
+                let copy_dir = TestDir::new("concurrent-copy");
+                let copy = copy_dir.path();
+                Core::restore_vault_snapshot(&copy, &bytes).unwrap();
+                let check = Store::open(&copy, &KEY).unwrap();
+                let (a, b): (i64, i64) = check
+                    .conn
+                    .query_row(
+                        "SELECT (SELECT count(*) FROM pair_a), (SELECT count(*) FROM pair_b)",
+                        [],
+                        |r| Ok((r.get(0)?, r.get(1)?)),
+                    )
+                    .unwrap();
+                assert_eq!(a, b, "snapshot split one transaction's pair");
+                let integrity: String = check
+                    .conn
+                    .query_row("PRAGMA integrity_check", [], |r| r.get(0))
+                    .unwrap();
+                assert_eq!(integrity, "ok");
+            }
+            stop.store(true, Ordering::Relaxed);
+            writing.join().unwrap();
+        });
+    }
+
+    #[test]
     fn a_restore_never_writes_over_a_vault_already_there() {
-        let path = temp("there");
+        let dir = TestDir::new("there");
+        let path = dir.path();
         let store = Store::open(&path, &KEY).unwrap();
         store
             .conn
@@ -182,7 +388,8 @@ mod tests {
 
     #[test]
     fn the_change_count_moves_with_each_write_and_never_on_a_read() {
-        let core = Core::open_wellness(&temp("changes"), &KEY, "https://x", "anon").unwrap();
+        let dir = TestDir::new("changes");
+        let core = Core::open_wellness(&dir.path(), &KEY, "https://x", "anon").unwrap();
         let before = core.vault_changes();
         core.db()
             .conn

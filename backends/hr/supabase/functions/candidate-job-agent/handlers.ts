@@ -18,7 +18,7 @@
 export type AgentAutonomy = 'review' | 'auto_submit'
 export type BoardAts = 'greenhouse' | 'lever'
 export type DiscoveredStatus =
-  'discovered' | 'needs_review' | 'queued' | 'submitted' | 'manual_required' | 'skipped' | 'failed'
+  'discovered' | 'needs_review' | 'queued' | 'submitted' | 'manual_required' | 'unconfirmed' | 'skipped' | 'closed' | 'failed'
 
 export interface BoardConfig {
   ats: BoardAts

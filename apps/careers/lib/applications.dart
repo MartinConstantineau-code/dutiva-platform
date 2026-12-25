@@ -3,6 +3,7 @@
 // was sent; it can be withdrawn while it is not closed (the core's rule),
 // after a question, since a withdrawal cannot be undone.
 
+import 'package:dutiva_design/copy_text.dart';
 import 'package:dutiva_l10n/careers.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:material_ui/material_ui.dart';
@@ -108,7 +109,26 @@ class ApplicationScreen extends StatelessWidget {
               Expanded(child: Quiet(a.organizationName ?? '')),
             ],
           ),
-          SyncLine(pending: a.pendingSync, error: a.syncError),
+          SyncLine(
+            pending: a.pendingSync,
+            error: a.syncError,
+            useServerKey: ValueKey('application-${a.id}-use-server-row'),
+            keepLocalKey: ValueKey('application-${a.id}-keep-local-row'),
+            onUseServer: () async {
+              await attempt(
+                context,
+                workspace,
+                () => workspace.core.useServerRow('application', a.id),
+              );
+            },
+            onKeepLocal: () async {
+              await attempt(
+                context,
+                workspace,
+                () => workspace.core.keepLocalRow('application', a.id),
+              );
+            },
+          ),
           const SizedBox(height: 16),
           if (a.postingTitle != null)
             Align(
@@ -121,10 +141,10 @@ class ApplicationScreen extends StatelessWidget {
               ),
             ),
           if (a.coverLetter case final l?)
-            CareersCard(title: context.t(CareersBoard.coverLetter), children: [SelectableText(l)]),
+            CareersCard(title: context.t(CareersBoard.coverLetter), children: [CopyableText(l)]),
           CareersCard(
             title: context.t(CareersBoard.sentResume),
-            children: [SelectableText(a.resume)],
+            children: [CopyableText(a.resume)],
           ),
           if (a.mayWithdraw)
             Align(

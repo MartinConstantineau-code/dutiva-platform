@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1274650036;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1530471465;
 
 // Section: executor
 
@@ -120,6 +120,57 @@ fn wire__crate__api__invest__InvestCore_accept_link_impl(
                     let api_that_guard = api_that_guard.unwrap();
                     let output_ok =
                         crate::api::invest::InvestCore::accept_link(&*api_that_guard, api_url)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__invest__InvestCore_accept_server_charter_draft_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "InvestCore_accept_server_charter_draft",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<InvestCore>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::invest::InvestCore::accept_server_charter_draft(
+                        &*api_that_guard,
+                    )?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -1643,6 +1694,7 @@ fn wire__crate__api__invest__InvestCore_assistant_own_send_impl(
                 crate::api::core::AssistantEvent,
                 flutter_rust_bridge::for_generated::SseCodec,
             >>::sse_decode(&mut deserializer);
+            let api_cancel_token = <Option<String>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -1666,6 +1718,7 @@ fn wire__crate__api__invest__InvestCore_assistant_own_send_impl(
                         api_text,
                         api_lang,
                         api_sink,
+                        api_cancel_token,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -4215,6 +4268,7 @@ fn wire__crate__api__invest__InvestCore_realized_csv_impl(
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<InvestCore>,
             >>::sse_decode(&mut deserializer);
             let api_now = <String>::sse_decode(&mut deserializer);
+            let api_zone = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -4232,8 +4286,11 @@ fn wire__crate__api__invest__InvestCore_realized_csv_impl(
                         }
                     }
                     let api_that_guard = api_that_guard.unwrap();
-                    let output_ok =
-                        crate::api::invest::InvestCore::realized_csv(&*api_that_guard, api_now)?;
+                    let output_ok = crate::api::invest::InvestCore::realized_csv(
+                        &*api_that_guard,
+                        api_now,
+                        api_zone,
+                    )?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -8553,6 +8610,7 @@ impl SseDecode for crate::api::invest::CharterDraft {
         let mut var_id = <String>::sse_decode(deserializer);
         let mut var_body = <String>::sse_decode(deserializer);
         let mut var_unsent = <bool>::sse_decode(deserializer);
+        let mut var_conflicted = <bool>::sse_decode(deserializer);
         let mut var_currency = <String>::sse_decode(deserializer);
         let mut var_findings = <Vec<crate::api::invest::CharterFinding>>::sse_decode(deserializer);
         let mut var_ready = <bool>::sse_decode(deserializer);
@@ -8563,6 +8621,7 @@ impl SseDecode for crate::api::invest::CharterDraft {
             id: var_id,
             body: var_body,
             unsent: var_unsent,
+            conflicted: var_conflicted,
             currency: var_currency,
             findings: var_findings,
             ready: var_ready,
@@ -11222,664 +11281,670 @@ fn pde_ffi_dispatcher_primary_impl(
         1 => {
             wire__crate__api__invest__InvestCore_accept_link_impl(port, ptr, rust_vec_len, data_len)
         }
-        2 => wire__crate__api__invest__InvestCore_accept_suggestion_impl(
+        2 => wire__crate__api__invest__InvestCore_accept_server_charter_draft_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        3 => wire__crate__api__invest__InvestCore_accounts_impl(port, ptr, rust_vec_len, data_len),
-        4 => {
+        3 => wire__crate__api__invest__InvestCore_accept_suggestion_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        4 => wire__crate__api__invest__InvestCore_accounts_impl(port, ptr, rust_vec_len, data_len),
+        5 => {
             wire__crate__api__invest__InvestCore_add_account_impl(port, ptr, rust_vec_len, data_len)
         }
-        5 => wire__crate__api__invest__InvestCore_add_check_impl(port, ptr, rust_vec_len, data_len),
-        6 => wire__crate__api__invest__InvestCore_agent_approve_impl(
+        6 => wire__crate__api__invest__InvestCore_add_check_impl(port, ptr, rust_vec_len, data_len),
+        7 => wire__crate__api__invest__InvestCore_agent_approve_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        7 => wire__crate__api__invest__InvestCore_agent_ask_impl(port, ptr, rust_vec_len, data_len),
-        8 => wire__crate__api__invest__InvestCore_agent_decline_impl(
+        8 => wire__crate__api__invest__InvestCore_agent_ask_impl(port, ptr, rust_vec_len, data_len),
+        9 => wire__crate__api__invest__InvestCore_agent_decline_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        9 => {
+        10 => {
             wire__crate__api__invest__InvestCore_agent_later_impl(port, ptr, rust_vec_len, data_len)
         }
-        10 => {
+        11 => {
             wire__crate__api__invest__InvestCore_agent_log_impl(port, ptr, rust_vec_len, data_len)
         }
-        11 => {
+        12 => {
             wire__crate__api__invest__InvestCore_agent_mute_impl(port, ptr, rust_vec_len, data_len)
         }
-        12 => wire__crate__api__invest__InvestCore_agent_proposals_impl(
+        13 => wire__crate__api__invest__InvestCore_agent_proposals_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        13 => {
+        14 => {
             wire__crate__api__invest__InvestCore_agent_run_impl(port, ptr, rust_vec_len, data_len)
         }
-        14 => wire__crate__api__invest__InvestCore_agent_set_act_impl(
+        15 => wire__crate__api__invest__InvestCore_agent_set_act_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        15 => wire__crate__api__invest__InvestCore_agent_set_level_impl(
+        16 => wire__crate__api__invest__InvestCore_agent_set_level_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        16 => wire__crate__api__invest__InvestCore_agent_set_paused_impl(
+        17 => wire__crate__api__invest__InvestCore_agent_set_paused_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        17 => wire__crate__api__invest__InvestCore_agent_set_weekly_impl(
+        18 => wire__crate__api__invest__InvestCore_agent_set_weekly_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        18 => wire__crate__api__invest__InvestCore_agent_settings_impl(
+        19 => wire__crate__api__invest__InvestCore_agent_settings_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        19 => {
+        20 => {
             wire__crate__api__invest__InvestCore_agent_undo_impl(port, ptr, rust_vec_len, data_len)
         }
-        20 => wire__crate__api__invest__InvestCore_agent_unmute_impl(
+        21 => wire__crate__api__invest__InvestCore_agent_unmute_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        21 => wire__crate__api__invest__InvestCore_answer_check_impl(
+        22 => wire__crate__api__invest__InvestCore_answer_check_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        22 => wire__crate__api__invest__InvestCore_answer_decision_impl(
+        23 => wire__crate__api__invest__InvestCore_answer_decision_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        23 => wire__crate__api__invest__InvestCore_answer_memory_review_impl(
+        24 => wire__crate__api__invest__InvestCore_answer_memory_review_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        24 => wire__crate__api__invest__InvestCore_approve_trade_impl(
+        25 => wire__crate__api__invest__InvestCore_approve_trade_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        25 => wire__crate__api__invest__InvestCore_assistant_answer_impl(
+        26 => wire__crate__api__invest__InvestCore_assistant_answer_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        26 => wire__crate__api__invest__InvestCore_assistant_ask_impl(
+        27 => wire__crate__api__invest__InvestCore_assistant_ask_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        27 => wire__crate__api__invest__InvestCore_assistant_asked_impl(
+        28 => wire__crate__api__invest__InvestCore_assistant_asked_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        28 => wire__crate__api__invest__InvestCore_assistant_brain_impl(
+        29 => wire__crate__api__invest__InvestCore_assistant_brain_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        29 => wire__crate__api__invest__InvestCore_assistant_context_impl(
+        30 => wire__crate__api__invest__InvestCore_assistant_context_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        30 => wire__crate__api__invest__InvestCore_assistant_own_send_impl(
+        31 => wire__crate__api__invest__InvestCore_assistant_own_send_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        31 => wire__crate__api__invest__InvestCore_assistant_proposals_impl(
+        32 => wire__crate__api__invest__InvestCore_assistant_proposals_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        32 => wire__crate__api__invest__InvestCore_assistant_take_back_impl(
+        33 => wire__crate__api__invest__InvestCore_assistant_take_back_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        33 => wire__crate__api__invest__InvestCore_assistant_turn_impl(
+        34 => wire__crate__api__invest__InvestCore_assistant_turn_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        34 => wire__crate__api__invest__InvestCore_cancel_pending_impl(
+        35 => wire__crate__api__invest__InvestCore_cancel_pending_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        35 => wire__crate__api__invest__InvestCore_cancel_trade_impl(
+        36 => wire__crate__api__invest__InvestCore_cancel_trade_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        36 => {
+        37 => {
             wire__crate__api__invest__InvestCore_carry_text_impl(port, ptr, rust_vec_len, data_len)
         }
-        37 => {
+        38 => {
             wire__crate__api__invest__InvestCore_cash_totals_impl(port, ptr, rust_vec_len, data_len)
         }
-        38 => wire__crate__api__invest__InvestCore_charter_impl(port, ptr, rust_vec_len, data_len),
-        39 => wire__crate__api__invest__InvestCore_charter_draft_impl(
+        39 => wire__crate__api__invest__InvestCore_charter_impl(port, ptr, rust_vec_len, data_len),
+        40 => wire__crate__api__invest__InvestCore_charter_draft_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        40 => wire__crate__api__invest__InvestCore_checkup_history_impl(
+        41 => wire__crate__api__invest__InvestCore_checkup_history_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        41 => wire__crate__api__invest__InvestCore_checkups_impl(port, ptr, rust_vec_len, data_len),
-        42 => wire__crate__api__invest__InvestCore_clear_own_model_impl(
+        42 => wire__crate__api__invest__InvestCore_checkups_impl(port, ptr, rust_vec_len, data_len),
+        43 => wire__crate__api__invest__InvestCore_clear_own_model_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        43 => {
+        44 => {
             wire__crate__api__invest__InvestCore_cloud_ai_on_impl(port, ptr, rust_vec_len, data_len)
         }
-        44 => wire__crate__api__invest__InvestCore_confirm_charter_impl(
+        45 => wire__crate__api__invest__InvestCore_confirm_charter_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        45 => wire__crate__api__invest__InvestCore_confirm_memory_impl(
+        46 => wire__crate__api__invest__InvestCore_confirm_memory_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        46 => wire__crate__api__invest__InvestCore_decline_memory_impl(
+        47 => wire__crate__api__invest__InvestCore_decline_memory_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        47 => wire__crate__api__invest__InvestCore_delete_account_impl(
+        48 => wire__crate__api__invest__InvestCore_delete_account_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        48 => wire__crate__api__invest__InvestCore_delete_checkup_impl(
+        49 => wire__crate__api__invest__InvestCore_delete_checkup_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        49 => {
+        50 => {
             wire__crate__api__invest__InvestCore_delete_goal_impl(port, ptr, rust_vec_len, data_len)
         }
-        50 => wire__crate__api__invest__InvestCore_delete_recurring_impl(
+        51 => wire__crate__api__invest__InvestCore_delete_recurring_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        51 => {
+        52 => {
             wire__crate__api__invest__InvestCore_delete_rule_impl(port, ptr, rust_vec_len, data_len)
         }
-        52 => wire__crate__api__invest__InvestCore_delete_scenario_impl(
+        53 => wire__crate__api__invest__InvestCore_delete_scenario_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        53 => wire__crate__api__invest__InvestCore_delete_topic_impl(
+        54 => wire__crate__api__invest__InvestCore_delete_topic_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        54 => wire__crate__api__invest__InvestCore_discard_charter_draft_impl(
+        55 => wire__crate__api__invest__InvestCore_discard_charter_draft_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        55 => wire__crate__api__invest__InvestCore_dismiss_rejected_impl(
+        56 => wire__crate__api__invest__InvestCore_dismiss_rejected_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        56 => wire__crate__api__invest__InvestCore_dismiss_rejected_row_write_impl(
+        57 => wire__crate__api__invest__InvestCore_dismiss_rejected_row_write_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        57 => wire__crate__api__invest__InvestCore_dismiss_suggestion_impl(
+        58 => wire__crate__api__invest__InvestCore_dismiss_suggestion_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        58 => {
+        59 => {
             wire__crate__api__invest__InvestCore_draft_trade_impl(port, ptr, rust_vec_len, data_len)
         }
-        59 => wire__crate__api__invest__InvestCore_edit_charter_draft_impl(
+        60 => wire__crate__api__invest__InvestCore_edit_charter_draft_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        60 => {
+        61 => {
             wire__crate__api__invest__InvestCore_edit_memory_impl(port, ptr, rust_vec_len, data_len)
         }
-        61 => wire__crate__api__invest__InvestCore_entries_impl(port, ptr, rust_vec_len, data_len),
-        62 => {
+        62 => wire__crate__api__invest__InvestCore_entries_impl(port, ptr, rust_vec_len, data_len),
+        63 => {
             wire__crate__api__invest__InvestCore_export_data_impl(port, ptr, rust_vec_len, data_len)
         }
-        63 => wire__crate__api__invest__InvestCore_forget_assistant_thread_impl(
+        64 => wire__crate__api__invest__InvestCore_forget_assistant_thread_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        64 => wire__crate__api__invest__InvestCore_forget_memory_impl(
+        65 => wire__crate__api__invest__InvestCore_forget_memory_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        65 => wire__crate__api__invest__InvestCore_forget_money_feelings_impl(
+        66 => wire__crate__api__invest__InvestCore_forget_money_feelings_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        66 => wire__crate__api__invest__InvestCore_invest_calls_impl(
+        67 => wire__crate__api__invest__InvestCore_invest_calls_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        67 => wire__crate__api__invest__InvestCore_keep_carried_impl(
+        68 => wire__crate__api__invest__InvestCore_keep_carried_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        68 => wire__crate__api__invest__InvestCore_last_sync_at_impl(
+        69 => wire__crate__api__invest__InvestCore_last_sync_at_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        69 => wire__crate__api__invest__InvestCore_memories_impl(port, ptr, rust_vec_len, data_len),
-        70 => wire__crate__api__invest__InvestCore_memories_due_for_review_impl(
+        70 => wire__crate__api__invest__InvestCore_memories_impl(port, ptr, rust_vec_len, data_len),
+        71 => wire__crate__api__invest__InvestCore_memories_due_for_review_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        71 => wire__crate__api__invest__InvestCore_memory_impl(port, ptr, rust_vec_len, data_len),
-        72 => wire__crate__api__invest__InvestCore_mute_news_source_impl(
+        72 => wire__crate__api__invest__InvestCore_memory_impl(port, ptr, rust_vec_len, data_len),
+        73 => wire__crate__api__invest__InvestCore_mute_news_source_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        73 => wire__crate__api__invest__InvestCore_news_impl(port, ptr, rust_vec_len, data_len),
-        74 => {
+        74 => wire__crate__api__invest__InvestCore_news_impl(port, ptr, rust_vec_len, data_len),
+        75 => {
             wire__crate__api__invest__InvestCore_open_invest_impl(port, ptr, rust_vec_len, data_len)
         }
-        75 => {
+        76 => {
             wire__crate__api__invest__InvestCore_overnight_impl(port, ptr, rust_vec_len, data_len)
         }
-        76 => {
+        77 => {
             wire__crate__api__invest__InvestCore_own_model_impl(port, ptr, rust_vec_len, data_len)
         }
-        77 => wire__crate__api__invest__InvestCore_own_model_probe_impl(
+        78 => wire__crate__api__invest__InvestCore_own_model_probe_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        78 => {
+        79 => {
             wire__crate__api__invest__InvestCore_portfolio_impl(port, ptr, rust_vec_len, data_len)
         }
-        79 => wire__crate__api__invest__InvestCore_preview_impl(port, ptr, rust_vec_len, data_len),
-        80 => wire__crate__api__invest__InvestCore_realized_csv_impl(
+        80 => wire__crate__api__invest__InvestCore_preview_impl(port, ptr, rust_vec_len, data_len),
+        81 => wire__crate__api__invest__InvestCore_realized_csv_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        82 => {
+        83 => {
             wire__crate__api__invest__InvestCore_record_cash_impl(port, ptr, rust_vec_len, data_len)
         }
-        83 => wire__crate__api__invest__InvestCore_record_dividend_impl(
+        84 => wire__crate__api__invest__InvestCore_record_dividend_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        84 => wire__crate__api__invest__InvestCore_record_past_trade_impl(
+        85 => wire__crate__api__invest__InvestCore_record_past_trade_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        85 => wire__crate__api__invest__InvestCore_record_split_impl(
+        86 => wire__crate__api__invest__InvestCore_record_split_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        86 => wire__crate__api__invest__InvestCore_record_trade_impl(
+        87 => wire__crate__api__invest__InvestCore_record_trade_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        87 => wire__crate__api__invest__InvestCore_rejected_row_writes_impl(
+        88 => wire__crate__api__invest__InvestCore_rejected_row_writes_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        88 => wire__crate__api__invest__InvestCore_remember_impl(port, ptr, rust_vec_len, data_len),
-        89 => wire__crate__api__invest__InvestCore_remove_check_impl(
+        89 => wire__crate__api__invest__InvestCore_remember_impl(port, ptr, rust_vec_len, data_len),
+        90 => wire__crate__api__invest__InvestCore_remove_check_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        90 => wire__crate__api__invest__InvestCore_rename_account_impl(
+        91 => wire__crate__api__invest__InvestCore_rename_account_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        91 => wire__crate__api__invest__InvestCore_request_code_impl(
+        92 => wire__crate__api__invest__InvestCore_request_code_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        92 => wire__crate__api__invest__InvestCore_request_invest_ideas_impl(
+        93 => wire__crate__api__invest__InvestCore_request_invest_ideas_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        93 => wire__crate__api__invest__InvestCore_restore_vault_snapshot_impl(
+        94 => wire__crate__api__invest__InvestCore_restore_vault_snapshot_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        94 => wire__crate__api__invest__InvestCore_retry_memory_sync_impl(
+        95 => wire__crate__api__invest__InvestCore_retry_memory_sync_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        95 => wire__crate__api__invest__InvestCore_review_topic_impl(
+        96 => wire__crate__api__invest__InvestCore_review_topic_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        96 => wire__crate__api__invest__InvestCore_revoke_all_memory_consent_impl(
+        97 => wire__crate__api__invest__InvestCore_revoke_all_memory_consent_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        97 => wire__crate__api__invest__InvestCore_save_charter_draft_impl(
+        98 => wire__crate__api__invest__InvestCore_save_charter_draft_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        98 => {
+        99 => {
             wire__crate__api__invest__InvestCore_save_check_impl(port, ptr, rust_vec_len, data_len)
         }
-        99 => wire__crate__api__invest__InvestCore_save_checkup_impl(
+        100 => wire__crate__api__invest__InvestCore_save_checkup_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        100 => {
+        101 => {
             wire__crate__api__invest__InvestCore_save_goal_impl(port, ptr, rust_vec_len, data_len)
         }
-        101 => wire__crate__api__invest__InvestCore_save_invest_idea_themes_impl(
+        102 => wire__crate__api__invest__InvestCore_save_invest_idea_themes_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        102 => wire__crate__api__invest__InvestCore_save_recurring_impl(
+        103 => wire__crate__api__invest__InvestCore_save_recurring_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        103 => {
+        104 => {
             wire__crate__api__invest__InvestCore_save_rule_impl(port, ptr, rust_vec_len, data_len)
         }
-        104 => wire__crate__api__invest__InvestCore_save_scenario_impl(
+        105 => wire__crate__api__invest__InvestCore_save_scenario_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        105 => {
+        106 => {
             wire__crate__api__invest__InvestCore_save_topic_impl(port, ptr, rust_vec_len, data_len)
         }
-        106 => wire__crate__api__invest__InvestCore_set_alert_status_impl(
+        107 => wire__crate__api__invest__InvestCore_set_alert_status_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        107 => wire__crate__api__invest__InvestCore_set_assistant_brain_impl(
+        108 => wire__crate__api__invest__InvestCore_set_assistant_brain_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        108 => wire__crate__api__invest__InvestCore_set_memory_consent_impl(
+        109 => wire__crate__api__invest__InvestCore_set_memory_consent_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        109 => wire__crate__api__invest__InvestCore_set_memory_device_only_impl(
+        110 => wire__crate__api__invest__InvestCore_set_memory_device_only_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        110 => wire__crate__api__invest__InvestCore_set_money_feeling_impl(
+        111 => wire__crate__api__invest__InvestCore_set_money_feeling_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        111 => wire__crate__api__invest__InvestCore_set_own_model_impl(
+        112 => wire__crate__api__invest__InvestCore_set_own_model_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        112 => wire__crate__api__invest__InvestCore_set_rule_enabled_impl(
+        113 => wire__crate__api__invest__InvestCore_set_rule_enabled_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        113 => wire__crate__api__invest__InvestCore_set_show_paywalled_impl(
+        114 => wire__crate__api__invest__InvestCore_set_show_paywalled_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        114 => wire__crate__api__invest__InvestCore_set_steady_settings_impl(
+        115 => wire__crate__api__invest__InvestCore_set_steady_settings_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        115 => wire__crate__api__invest__InvestCore_settle_assistant_proposal_impl(
+        116 => wire__crate__api__invest__InvestCore_settle_assistant_proposal_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        116 => wire__crate__api__invest__InvestCore_show_amounts_today_impl(
+        117 => wire__crate__api__invest__InvestCore_show_amounts_today_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        117 => wire__crate__api__invest__InvestCore_sign_charter_impl(
+        118 => wire__crate__api__invest__InvestCore_sign_charter_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        118 => wire__crate__api__invest__InvestCore_sign_charter_review_impl(
+        119 => wire__crate__api__invest__InvestCore_sign_charter_review_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        119 => {
+        120 => {
             wire__crate__api__invest__InvestCore_sign_out_impl(port, ptr, rust_vec_len, data_len)
         }
-        120 => wire__crate__api__invest__InvestCore_signed_in_email_impl(
+        121 => wire__crate__api__invest__InvestCore_signed_in_email_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        121 => wire__crate__api__invest__InvestCore_start_charter_draft_impl(
+        122 => wire__crate__api__invest__InvestCore_start_charter_draft_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        122 => wire__crate__api__invest__InvestCore_steady_impl(port, ptr, rust_vec_len, data_len),
-        123 => wire__crate__api__invest__InvestCore_stress_impl(port, ptr, rust_vec_len, data_len),
-        124 => wire__crate__api__invest__InvestCore_sync_impl(port, ptr, rust_vec_len, data_len),
-        125 => wire__crate__api__invest__InvestCore_tally_impl(port, ptr, rust_vec_len, data_len),
-        126 => wire__crate__api__invest__InvestCore_tally_available_impl(
+        123 => wire__crate__api__invest__InvestCore_steady_impl(port, ptr, rust_vec_len, data_len),
+        124 => wire__crate__api__invest__InvestCore_stress_impl(port, ptr, rust_vec_len, data_len),
+        125 => wire__crate__api__invest__InvestCore_sync_impl(port, ptr, rust_vec_len, data_len),
+        126 => wire__crate__api__invest__InvestCore_tally_impl(port, ptr, rust_vec_len, data_len),
+        127 => wire__crate__api__invest__InvestCore_tally_available_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        127 => wire__crate__api__invest__InvestCore_tally_interview_impl(
+        128 => wire__crate__api__invest__InvestCore_tally_interview_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        128 => wire__crate__api__invest__InvestCore_tally_messages_impl(
+        129 => wire__crate__api__invest__InvestCore_tally_messages_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        129 => {
+        130 => {
             wire__crate__api__invest__InvestCore_tally_react_impl(port, ptr, rust_vec_len, data_len)
         }
-        130 => {
+        131 => {
             wire__crate__api__invest__InvestCore_tally_send_impl(port, ptr, rust_vec_len, data_len)
         }
-        131 => {
+        132 => {
             wire__crate__api__invest__InvestCore_tally_undo_impl(port, ptr, rust_vec_len, data_len)
         }
-        132 => wire__crate__api__invest__InvestCore_thesis_archetypes_impl(
+        133 => wire__crate__api__invest__InvestCore_thesis_archetypes_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        133 => wire__crate__api__invest__InvestCore_trades_impl(port, ptr, rust_vec_len, data_len),
-        134 => wire__crate__api__invest__InvestCore_unmute_news_source_impl(
+        134 => wire__crate__api__invest__InvestCore_trades_impl(port, ptr, rust_vec_len, data_len),
+        135 => wire__crate__api__invest__InvestCore_unmute_news_source_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        135 => wire__crate__api__invest__InvestCore_unwatch_impl(port, ptr, rust_vec_len, data_len),
-        136 => {
+        136 => wire__crate__api__invest__InvestCore_unwatch_impl(port, ptr, rust_vec_len, data_len),
+        137 => {
             wire__crate__api__invest__InvestCore_value_trend_impl(port, ptr, rust_vec_len, data_len)
         }
-        137 => wire__crate__api__invest__InvestCore_vault_changes_impl(
+        138 => wire__crate__api__invest__InvestCore_vault_changes_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        138 => wire__crate__api__invest__InvestCore_vault_snapshot_impl(
+        139 => wire__crate__api__invest__InvestCore_vault_snapshot_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        139 => {
+        140 => {
             wire__crate__api__invest__InvestCore_verify_code_impl(port, ptr, rust_vec_len, data_len)
         }
-        140 => wire__crate__api__invest__InvestCore_watch_impl(port, ptr, rust_vec_len, data_len),
-        141 => wire__crate__api__invest__InvestCore_withdraw_charter_impl(
+        141 => wire__crate__api__invest__InvestCore_watch_impl(port, ptr, rust_vec_len, data_len),
+        142 => wire__crate__api__invest__InvestCore_withdraw_charter_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        144 => wire__crate__api__invest__install_memory_embedding_model_impl(
+        145 => wire__crate__api__invest__install_memory_embedding_model_impl(
             port,
             ptr,
             rust_vec_len,
@@ -11897,15 +11962,15 @@ fn pde_ffi_dispatcher_sync_impl(
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        81 => wire__crate__api__invest__InvestCore_reason_words_impl(ptr, rust_vec_len, data_len),
-        142 => wire__crate__api__invest__carried_text_impl(ptr, rust_vec_len, data_len),
-        143 => wire__crate__api__invest__core_version_impl(ptr, rust_vec_len, data_len),
-        145 => {
+        82 => wire__crate__api__invest__InvestCore_reason_words_impl(ptr, rust_vec_len, data_len),
+        143 => wire__crate__api__invest__carried_text_impl(ptr, rust_vec_len, data_len),
+        144 => wire__crate__api__invest__core_version_impl(ptr, rust_vec_len, data_len),
+        146 => {
             wire__crate__api__invest__memory_embedding_model_ready_impl(ptr, rust_vec_len, data_len)
         }
-        146 => wire__crate__api__invest__own_model_address_impl(ptr, rust_vec_len, data_len),
-        147 => wire__crate__api__invest__own_model_is_cloud_impl(ptr, rust_vec_len, data_len),
-        148 => wire__crate__api__invest__own_model_suggestions_impl(ptr, rust_vec_len, data_len),
+        147 => wire__crate__api__invest__own_model_address_impl(ptr, rust_vec_len, data_len),
+        148 => wire__crate__api__invest__own_model_is_cloud_impl(ptr, rust_vec_len, data_len),
+        149 => wire__crate__api__invest__own_model_suggestions_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -12513,6 +12578,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::invest::CharterDraft {
             self.id.into_into_dart().into_dart(),
             self.body.into_into_dart().into_dart(),
             self.unsent.into_into_dart().into_dart(),
+            self.conflicted.into_into_dart().into_dart(),
             self.currency.into_into_dart().into_dart(),
             self.findings.into_into_dart().into_dart(),
             self.ready.into_into_dart().into_dart(),
@@ -14807,6 +14873,7 @@ impl SseEncode for crate::api::invest::CharterDraft {
         <String>::sse_encode(self.id, serializer);
         <String>::sse_encode(self.body, serializer);
         <bool>::sse_encode(self.unsent, serializer);
+        <bool>::sse_encode(self.conflicted, serializer);
         <String>::sse_encode(self.currency, serializer);
         <Vec<crate::api::invest::CharterFinding>>::sse_encode(self.findings, serializer);
         <bool>::sse_encode(self.ready, serializer);

@@ -4,6 +4,8 @@
  * that keeps a suggestion from pointing the fetch anywhere else.
  */
 import type { PageConfig } from './pages.ts'
+import { readUpstreamJson } from '../_shared/modelUpstream.ts'
+import { providerFetch } from '../_shared/providerFetch.ts'
 
 /** Ask the model to suggest a likely current URL for a legislation page that moved. */
 export async function findNewUrl(
@@ -13,9 +15,10 @@ export async function findNewUrl(
 ): Promise<string | null> {
   if (!hfToken) return null
   try {
-    const res = await fetch('https://api-inference.huggingface.co/v1/chat/completions', {
+    const res = await providerFetch('https://api-inference.huggingface.co/v1/chat/completions', {
       method: 'POST',
       headers: { Authorization: `Bearer ${hfToken}`, 'Content-Type': 'application/json' },
+      redirect: 'error',
       body: JSON.stringify({
         model: 'mistralai/Mistral-7B-Instruct-v0.3',
         messages: [
@@ -41,10 +44,13 @@ export async function findNewUrl(
         max_tokens: 80,
         temperature: 0.1,
       }),
-    })
+    }, 120_000)
     if (!res.ok) return null
-    const data = await res.json()
-    const suggested = data.choices?.[0]?.message?.content?.trim()
+    const data = (await readUpstreamJson(res)) as {
+      choices?: { message?: { content?: unknown } }[]
+    }
+    const rawSuggested = data.choices?.[0]?.message?.content
+    const suggested = typeof rawSuggested === 'string' ? rawSuggested.trim() : null
     if (suggested && /^https?:\/\/.+\..+/.test(suggested)) return suggested
     return null
   } catch {
@@ -61,9 +67,10 @@ export async function summarizeChange(
 ): Promise<string> {
   if (!hfToken) return `Change detected on ${lawName}. Review the legislation page directly.`
   try {
-    const res = await fetch('https://api-inference.huggingface.co/v1/chat/completions', {
+    const res = await providerFetch('https://api-inference.huggingface.co/v1/chat/completions', {
       method: 'POST',
       headers: { Authorization: `Bearer ${hfToken}`, 'Content-Type': 'application/json' },
+      redirect: 'error',
       body: JSON.stringify({
         model: 'mistralai/Mistral-7B-Instruct-v0.3',
         messages: [
@@ -85,11 +92,14 @@ export async function summarizeChange(
         max_tokens: 220,
         temperature: 0.2,
       }),
-    })
+    }, 120_000)
     if (!res.ok) return `Change detected on ${lawName}. Review the legislation page.`
-    const data = await res.json()
+    const data = (await readUpstreamJson(res)) as {
+      choices?: { message?: { content?: unknown } }[]
+    }
+    const content = data.choices?.[0]?.message?.content
     return (
-      data.choices?.[0]?.message?.content?.trim() ??
+      (typeof content === 'string' ? content.trim() : null) ??
       `Change detected on ${lawName}. Review the legislation page.`
     )
   } catch {
@@ -97,50 +107,4 @@ export async function summarizeChange(
   }
 }
 
-/**
- * SSRF guard: a model-suggested replacement URL must be HTTPS on a known
- * government/legislation host before we fetch it server-side or store it as the
- * new monitoring target.
- */
-export const ALLOWED_LAW_HOST_SUFFIXES = [
-  'justice.gc.ca',
-  'canlii.org',
-  'canada.ca',
-  /* The federal consolidated XML is republished to GitHub by Justice Canada —
-     the registry's primary URL for the two federal Acts. */
-  'raw.githubusercontent.com',
-  'ontario.ca',
-  'donneesquebec.ca',
-  'bclaws.gov.bc.ca',
-  'bclaws.ca',
-  'qp.alberta.ca',
-  'kings-printer.alberta.ca',
-  'legisquebec.gouv.qc.ca',
-  'gov.mb.ca',
-  'manitoba.ca',
-  'qp.gov.sk.ca',
-  'publications.saskatchewan.ca',
-  'nslegislature.ca',
-  'novascotia.ca',
-  'laws.gnb.ca',
-  'gnb.ca',
-  'princeedwardisland.ca',
-  'assembly.nl.ca',
-  'justice.gov.nt.ca',
-  'ntassembly.ca',
-  'gov.nu.ca',
-  'nunavutlegislation.ca',
-  'gov.yk.ca',
-  'yukon.ca',
-]
-
-export function isAllowedLawHost(candidate: string): boolean {
-  try {
-    const url = new URL(candidate)
-    if (url.protocol !== 'https:') return false
-    const host = url.hostname.toLowerCase()
-    return ALLOWED_LAW_HOST_SUFFIXES.some((s) => host === s || host.endsWith(`.${s}`))
-  } catch {
-    return false
-  }
-}
+export { ALLOWED_LAW_HOST_SUFFIXES, isAllowedLawHost } from './lawHosts.ts'

@@ -7,9 +7,13 @@
 //   opens with the key, as a file does on a device.
 // - Keeping: whenever the core's change count moves (checked every
 //   second) and whenever the tab is hidden, the bytes are saved again.
-//   They are still encrypted; nothing here reads them.
-// - By default a saved vault the key doesn't open starts fresh. A caller
-//   can preserve the copy and require a confirmed reset instead.
+//   They are still encrypted; nothing here reads them. Opening does not
+//   rewrite bytes identical to the copy just restored: a redundant write
+//   would only widen the interruption window without changing the vault.
+//   After a write failure even unchanged bytes are written again, because
+//   the durable copy's state is uncertain.
+// - A saved vault the key doesn't open is always preserved; only an
+//   explicit confirmed reset may remove it.
 // - One window at a time (a Web Lock, `claim`): a second tab would keep
 //   its own copy in memory and save it over the first's, or bring back a
 //   vault the first signed out of. It says the app is open elsewhere
@@ -26,7 +30,6 @@ import 'dart:async';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:flutter/foundation.dart';
 
 import 'web_vault_common.dart';
@@ -46,6 +49,9 @@ extension type _Store(JSObject _) implements JSObject {
   external JSPromise<JSAny?> persist();
 }
 
+@JS('crossOriginIsolated')
+external JSBoolean? get _crossOriginIsolated;
+
 @JS('document')
 external _Document get _document;
 
@@ -63,8 +69,8 @@ extension type _Location(JSObject _) implements JSObject {
 
 /// Opens a product core in the browser, with its vault as the member left
 /// it. The product passes its own open, restore, snapshot and change-count
-/// calls (ADR-0031). With [preserveDeviceCopy], a refused key leaves the
-/// saved vault for the caller to recover.
+/// calls (ADR-0031). A refused key always leaves the saved vault for
+/// recovery. [preserveDeviceCopy] is retained for source compatibility.
 Future<T> openProductWebVault<T>({
   required String name,
   required String dbPath,
@@ -75,26 +81,32 @@ Future<T> openProductWebVault<T>({
   bool takeOver = false,
   bool preserveDeviceCopy = false,
 }) async {
+  if (_crossOriginIsolated?.toDart != true) {
+    throw const WebVaultUnsupportedFailure();
+  }
   final store = _vault(name);
-  if (!(await store.claim(takeOver).toDart).toDart) throw const VaultOpenElsewhere();
-  final key = (await store.key().toDart).toDart;
-  final saved = (await store.load().toDart)?.toDart;
-  if (saved != null && saved.isNotEmpty) {
-    await restore(dbPath, saved);
-  }
-  final T core;
   try {
-    core = await open(dbPath, key);
-  } on Failure catch (f) {
-    if (preserveDeviceCopy || f.kind != FailureKind.storeLocked || saved == null) rethrow;
-    // The key no longer opens what was saved: start fresh.
-    await store.forget().toDart;
-    _location.reload();
+    if (!(await store.claim(takeOver).toDart).toDart) throw const VaultOpenElsewhere();
+    final key = (await store.key().toDart).toDart;
+    final saved = (await store.load().toDart)?.toDart;
+    if (saved != null && saved.isNotEmpty) {
+      await restore(dbPath, saved);
+    }
+    final core = await open(dbPath, key);
+    unawaited(store.persist().toDart);
+    _Keeper(
+      core,
+      store,
+      snapshot,
+      changes,
+      saved != null && saved.isNotEmpty ? saved : null,
+    ).start();
+    return core;
+  } on VaultOpenElsewhere {
     rethrow;
+  } on Object catch (e) {
+    throw WebVaultOpenFailure(vaultName: name, cause: e);
   }
-  unawaited(store.persist().toDart);
-  _Keeper(core, store, snapshot, changes).start();
-  return core;
 }
 
 /// Opens the app in this window after [VaultOpenElsewhere]: the page
@@ -133,12 +145,14 @@ Future<void> replaceWebVaultKey(String name, Uint8List bytes) async {
 
 /// Saves the vault's bytes whenever they change.
 class _Keeper<T> {
-  _Keeper(this.core, this.store, this.snapshot, this.changes);
+  _Keeper(this.core, this.store, this.snapshot, this.changes, this._restoredBytes);
   final T core;
   final _Store store;
   final VaultSnapshot<T> snapshot;
   final VaultChanges<T> changes;
+  final Uint8List? _restoredBytes;
   Object? _saved;
+  bool _writeFailed = false;
   Future<void> _pending = Future<void>.value();
 
   void start() {
@@ -167,11 +181,26 @@ class _Keeper<T> {
       final changes = await this.changes(core);
       if (changes == _saved) return;
       final bytes = await snapshot(core);
+      if (!_writeFailed &&
+          _saved == null &&
+          _restoredBytes != null &&
+          listEquals(bytes, _restoredBytes)) {
+        _saved = changes;
+        webVaultSaveFailed.value = false;
+        return;
+      }
       // Handed over as it came, without another copy on the page's thread.
       await store.save(bytes.toJS).toDart;
       _saved = changes;
+      _writeFailed = false;
+      webVaultSaveFailed.value = false;
     } on Object catch (e) {
-      // Kept again on the next tick; the vault in memory is whole.
+      // Kept again on the next tick; the vault in memory is whole. The
+      // member sees the warning until a write succeeds. Even an unchanged
+      // restored snapshot is written after that: the failed write leaves the
+      // durable copy's state uncertain.
+      _writeFailed = true;
+      webVaultSaveFailed.value = true;
       debugPrint('dutiva_web: vault not kept yet: ${e.runtimeType}');
     }
   }

@@ -13,6 +13,8 @@
    Nothing here fetches a result page — snippets and headlines only, which
    keeps the model off arbitrary URLs entirely. */
 
+import { readJsonAtMost, readTextAtMost } from './httpBody.ts'
+
 export interface WebResult {
   title: string
   url: string
@@ -23,6 +25,24 @@ export interface WebResult {
 }
 
 export type WebFetchImpl = (url: string, init?: RequestInit) => Promise<Response>
+
+/* Live-web responses are provider-controlled even though only short
+   snippets enter the prompt. 256 KiB is far above the handful of small
+   results these parsers use, without buffering arbitrary upstream payloads
+   first. */
+export const LIVE_WEB_RESPONSE_LIMIT = 256 * 1024
+
+async function readLiveWebJson(res: Response): Promise<unknown> {
+  const read = await readJsonAtMost(res, LIVE_WEB_RESPONSE_LIMIT)
+  if (read.kind !== 'ok') throw new Error(`web_response_${read.kind}`)
+  return read.value
+}
+
+async function readLiveWebText(res: Response): Promise<string> {
+  const text = await readTextAtMost(res, LIVE_WEB_RESPONSE_LIMIT)
+  if (text === null) throw new Error('web_response_too_large')
+  return text
+}
 
 const DEFAULT_TIMEOUT_MS = 8_000
 const UA = 'DutivaBot/1.0 (+https://dutiva.ca)'
@@ -85,7 +105,7 @@ async function braveSearch(
     },
   )
   if (!res.ok) return []
-  const payload = (await res.json()) as BravePayload
+  const payload = (await readLiveWebJson(res)) as BravePayload
   return (payload.web?.results ?? [])
     .map((r) => ({
       title: (r.title ?? '').slice(0, 300),
@@ -148,7 +168,7 @@ async function googleNewsSearch(
     { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS) },
   )
   if (!res.ok) return []
-  return parseNewsRss(await res.text(), max)
+  return parseNewsRss(await readLiveWebText(res), max)
 }
 
 /* ── Wikipedia ───────────────────────────────────────────────────────── */
@@ -182,7 +202,7 @@ async function wikipediaSearch(
     },
   )
   if (!res.ok) return []
-  return parseWikiPages((await res.json()) as WikiPayload, max)
+  return parseWikiPages((await readLiveWebJson(res)) as WikiPayload, max)
 }
 
 /* ── entry point ─────────────────────────────────────────────────────── */

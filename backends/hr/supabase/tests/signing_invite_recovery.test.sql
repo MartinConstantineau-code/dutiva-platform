@@ -52,6 +52,26 @@ begin
   where recipient_id = v_recipient;
   if v_count <> 0 then raise exception 'sent recovery reminder repeats immediately'; end if;
 
+  -- A leftover pre-provider reservation means the first external send is
+  -- unconfirmed. Automatic recovery fails closed instead of risking a second
+  -- initial invite after the provider's idempotency window.
+  update public.hr_document_recipients
+  set last_reminder_sent_at = null,
+      initial_invite_started_at = now()
+  where id = v_recipient;
+  select count(*) into v_count
+  from public.hr_signing_recipients_needing_reminder()
+  where recipient_id = v_recipient;
+  if v_count <> 0 then raise exception 'unconfirmed initial invite is automatically resent'; end if;
+
+  update public.hr_document_recipients
+  set initial_invite_started_at = null
+  where id = v_recipient;
+  select count(*) into v_count
+  from public.hr_signing_recipients_needing_reminder()
+  where recipient_id = v_recipient;
+  if v_count <> 1 then raise exception 'cleared invite reservation is not recoverable'; end if;
+
   update public.hr_document_recipients
   set last_reminder_sent_at = null,
       last_invite_sent_at = now()

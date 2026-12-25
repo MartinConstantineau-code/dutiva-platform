@@ -10,7 +10,7 @@ import {
   toolResultsBlock,
   type ToolExecutor,
 } from "./tools.ts";
-import { readToolRegistry } from "./toolExec.ts";
+import { INVEST_LIVE_WEB_RESPONSE_LIMIT, readToolExecutors, readToolRegistry } from "./toolExec.ts";
 import { chatSystemPrompt, FORBIDDEN_KINDS } from "./chat.ts";
 
 const REG = readToolRegistry({ webSearch: false });
@@ -118,4 +118,78 @@ Deno.test("the prompt lists only registered tools, and chat carries it", () => {
   assert(toolPromptBlock(readToolRegistry({ webSearch: true })).includes("web_search("));
   assert(chatSystemPrompt(false, block).endsWith(block));
   assertEquals(chatSystemPrompt(false, ""), chatSystemPrompt(false));
+});
+
+const byteLength = (text: string) => new TextEncoder().encode(text).length;
+
+const rssBody = (pad: string) =>
+  `<rss><channel><item><title>Apple earnings 2026 - Example News</title>` +
+  `<link>https://example.com/apple</link><source>Example News</source>` +
+  `<pubDate>Tue, 03 Nov 2026 12:00:00 GMT</pubDate><description>${pad}</description>` +
+  `</item></channel></rss>`;
+
+const braveBody = (pad: string) =>
+  JSON.stringify({
+    web: {
+      results: [{
+        title: "Apple earnings 2026",
+        url: "https://example.com/apple",
+        description: "Apple earnings 2026",
+      }],
+    },
+    pad,
+  });
+
+Deno.test("read-tool web responses accept exactly the live-web ceiling", async () => {
+  const originalFetch = globalThis.fetch;
+  const rssPad = INVEST_LIVE_WEB_RESPONSE_LIMIT - byteLength(rssBody(""));
+  const bravePad = INVEST_LIVE_WEB_RESPONSE_LIMIT - byteLength(braveBody(""));
+  const rss = rssBody("x".repeat(rssPad));
+  const brave = braveBody("x".repeat(bravePad));
+  assertEquals(byteLength(rss), INVEST_LIVE_WEB_RESPONSE_LIMIT);
+  assertEquals(byteLength(brave), INVEST_LIVE_WEB_RESPONSE_LIMIT);
+  try {
+    globalThis.fetch = ((input: Request | URL | string) => {
+      const url = String(input);
+      if (url.includes("news.google.com")) return Promise.resolve(new Response(rss));
+      if (url.includes("api.search.brave.com")) return Promise.resolve(new Response(brave));
+      return Promise.reject(new Error(`unexpected fetch ${url}`));
+    }) as typeof fetch;
+    const executors = readToolExecutors({ assetClassOf: () => undefined, braveKey: "key" });
+    assertEquals((await executors.search_news({ query: "apple" })).ok, true);
+    assertEquals((await executors.web_search({ query: "apple" })).ok, true);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+Deno.test("read-tool web responses refuse one byte over the live-web ceiling", async () => {
+  const originalFetch = globalThis.fetch;
+  const rssPad = INVEST_LIVE_WEB_RESPONSE_LIMIT - byteLength(rssBody("")) + 1;
+  const bravePad = INVEST_LIVE_WEB_RESPONSE_LIMIT - byteLength(braveBody("")) + 1;
+  const rss = rssBody("x".repeat(rssPad));
+  const brave = braveBody("x".repeat(bravePad));
+  try {
+    globalThis.fetch = ((input: Request | URL | string) => {
+      const url = String(input);
+      if (url.includes("news.google.com")) return Promise.resolve(new Response(rss));
+      if (url.includes("api.search.brave.com")) return Promise.resolve(new Response(brave));
+      return Promise.reject(new Error(`unexpected fetch ${url}`));
+    }) as typeof fetch;
+    const executors = readToolExecutors({ assetClassOf: () => undefined, braveKey: "key" });
+    const outcomes = await runToolRound(
+      [
+        { tool: "search_news", args: { query: "apple" } },
+        { tool: "web_search", args: { query: "apple" } },
+      ],
+      readToolRegistry({ webSearch: true }),
+      executors,
+    );
+    assertEquals(outcomes.map((o) => [o.tool, o.ok, o.reason]), [
+      ["search_news", false, "fetch_failed"],
+      ["web_search", false, "fetch_failed"],
+    ]);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });

@@ -4,7 +4,6 @@
 -- account, sizing, activation, or gate decision. Internal holders read; the
 -- service role writes.
 
-begin;
 
 create table if not exists public.invest_expectation_calibration_reports (
   as_of date not null,
@@ -31,5 +30,3 @@ create policy invest_expectation_calibration_reports_internal_read
 
 revoke all on public.invest_expectation_calibration_reports from anon;
 revoke insert, update, delete on public.invest_expectation_calibration_reports from authenticated;
-
-commit;

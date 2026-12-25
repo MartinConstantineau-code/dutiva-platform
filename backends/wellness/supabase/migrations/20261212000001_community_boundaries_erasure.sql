@@ -32,7 +32,6 @@
 -- 11. A shared check-in left unreviewed through its day expires closed
 --     instead of keeping a digest item open forever.
 
-begin;
 
 -- ── 0. gesture ownership and cursor boundaries ────────────────────────
 
@@ -478,5 +477,3 @@ as $$
   order by p.published_at desc
   limit greatest(1, least(lim, 500))
 $$;
-
-commit;

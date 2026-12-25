@@ -980,6 +980,60 @@ mod tests {
     }
 
     #[test]
+    fn a_deferred_activation_retries_exactly_after_a_lost_response() {
+        for fail_after in [false, true] {
+            let fake = Fake::default();
+            let (core, _) = org(&fake);
+            let plan = core
+                .ops()
+                .ops_save_plan(&OpsPlan {
+                    title: "Year end".into(),
+                    ..Default::default()
+                })
+                .unwrap();
+            let step = core
+                .ops()
+                .ops_save_plan_step(&OpsPlanStep {
+                    plan_id: plan.clone(),
+                    title: "Close the books".into(),
+                    ..Default::default()
+                })
+                .unwrap();
+            core.ops().ops_activate_plan(&plan, "2026-12-01").unwrap();
+            {
+                let mut s = fake.0.lock().unwrap();
+                s.row_sync_fail_call = Some(3); // plan insert, step insert, activation update
+                s.row_sync_fail_after = fail_after;
+            }
+            assert!(matches!(core.sync(), Err(crate::error::CoreError::Offline)));
+            assert!(
+                core.ops().ops_plans().unwrap()[0].sync.pending,
+                "the activation stays queued until its deferred phase is known"
+            );
+            {
+                let s = fake.0.lock().unwrap();
+                assert_eq!(
+                    s.tables["plans"][&plan]["status"],
+                    json!(if fail_after { "active" } else { "draft" })
+                );
+            }
+            core.sync().unwrap();
+            let s = fake.0.lock().unwrap();
+            assert_eq!(s.tables["plans"][&plan]["status"], json!("active"));
+            assert_eq!(
+                s.tables["tasks"]
+                    .values()
+                    .filter(|t| t["source_id"] == json!(step))
+                    .count(),
+                1,
+                "the exact retry never derives the activation twice"
+            );
+            drop(s);
+            assert!(!core.ops().ops_plans().unwrap()[0].sync.pending);
+        }
+    }
+
+    #[test]
     #[allow(clippy::too_many_lines)]
     fn a_plan_activates_into_dated_tasks_and_its_steps_keep_their_places() {
         let fake = Fake::default();
@@ -1402,6 +1456,113 @@ mod tests {
             .find(|t| t.title == "Renew insurance")
             .unwrap();
         assert_eq!(t.due_at.as_deref(), Some("2020-01-01T12:00:00Z"));
+    }
+
+    #[test]
+    fn organization_ceilings_arrive_with_ops_memberships() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        let orgs: Vec<String> = {
+            let mut server = fake.0.lock().unwrap();
+            (0usize..=1000)
+                .map(|index| {
+                    let org = format!("00000000-0000-4000-8000-{:012x}", index + 1);
+                    server.orgs.insert(org.clone(), format!("Fixture {index}"));
+                    server.add_member(&org, USER, "member");
+                    org
+                })
+                .collect()
+        };
+
+        core.ops().ops_door().unwrap();
+
+        let missing = orgs
+            .iter()
+            .filter(|org| {
+                core.ops().set_ops_active_organization(org).unwrap();
+                let caps = core.ops().ops_agent_ceiling().unwrap();
+                caps.len() == crate::agent::KINDS.len() && caps.iter().all(|cap| cap.level == "off")
+            })
+            .count();
+        assert_eq!(missing, 0, "capped ceiling evidence must not be incomplete");
+        assert!(
+            !fake
+                .0
+                .lock()
+                .unwrap()
+                .read_paths
+                .iter()
+                .any(|path| path.starts_with("/rest/v1/organizations?")),
+            "the memberships RPC carries the ceiling; no capped dependent read remains"
+        );
+    }
+
+    #[test]
+    #[cfg(feature = "agent")]
+    fn revoked_membership_erases_cached_rows_queued_writes_and_proposals() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let me = core.ops().ops_my_member_id().unwrap();
+        core.ops()
+            .ops_save_task(&OpsTask {
+                title: "Renew insurance".into(),
+                assignee_member_id: me,
+                due_at: Some("2020-01-01".into()),
+                ..Default::default()
+            })
+            .unwrap();
+        core.agent_set_level("prepare").unwrap();
+        assert_eq!(core.agent_run().unwrap().proposed, 1);
+        assert_ne!(core.agent_proposals().unwrap().len(), 0);
+        assert_eq!(
+            core.db()
+                .conn
+                .execute(
+                    "INSERT INTO agent_proposals
+                       (id, kind, action, dedupe, state, created_at, expires_at, decided_at, organization_id)
+                     SELECT 'revocation-log', kind, action, dedupe || '-log', 'done',
+                            created_at, expires_at, created_at, organization_id
+                     FROM agent_proposals WHERE organization_id = ?1 LIMIT 1",
+                    [&org],
+                )
+                .unwrap(),
+            1
+        );
+        assert_ne!(core.agent_log(10).unwrap().len(), 0);
+
+        let member_id = core.ops().ops_my_member_id().unwrap().unwrap();
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .get_mut("organization_members")
+            .unwrap()
+            .remove(&member_id);
+        core.sync().unwrap();
+
+        assert_eq!(core.ops().ops_memberships().unwrap().len(), 0);
+        assert_eq!(core.ops().ops_tasks().unwrap().len(), 0);
+        let cached: i64 = core
+            .db()
+            .conn
+            .query_row(
+                "SELECT COUNT(*) FROM ops_records WHERE organization_id = ?1",
+                [&org],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(cached, 0);
+        assert_eq!(core.agent_proposals().unwrap().len(), 0);
+        assert_eq!(core.agent_log(10).unwrap().len(), 0);
+        assert!(
+            fake.0
+                .lock()
+                .unwrap()
+                .tables
+                .get("tasks")
+                .is_none_or(std::collections::BTreeMap::is_empty),
+            "a queued write must not reach the server after membership revocation"
+        );
     }
 
     #[test]

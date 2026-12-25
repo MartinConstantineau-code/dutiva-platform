@@ -132,7 +132,7 @@ void main() {
     );
     expect(
       find.text(
-        'First-pass expectations (shallow_expectation_v1): 8/12${nbsp}assessed${nbsp}(66.67%)',
+        'First-pass expectations (shallow_expectation_v1): 8/12${nbsp}assessed$nbsp(66.67%)',
       ),
       findsOneWidget,
     );
@@ -147,10 +147,10 @@ void main() {
       find.text('2${nbsp}measurements · 2${nbsp}symbols · 2${nbsp}benchmarked'),
       findsOneWidget,
     );
-    expect(find.text('Mean symbol return${nbsp}−1.5% · benchmark${nbsp}+1.7%'), findsOneWidget);
+    expect(find.text('Mean symbol return$nbsp−1.5% · benchmark$nbsp+1.7%'), findsOneWidget);
     expect(
       find.text(
-        'Mean excess${nbsp}−3.2% · FX-adjusted mean excess${nbsp}−3.5% from${nbsp}2${nbsp}measurements',
+        'Mean excess$nbsp−3.2% · FX-adjusted mean excess$nbsp−3.5% from${nbsp}2${nbsp}measurements',
       ),
       findsOneWidget,
     );
@@ -183,7 +183,7 @@ void main() {
     expect(find.text('Calibrage des attentes'), findsOneWidget);
     expect(
       find.text(
-        'Attentes de premier niveau (shallow_expectation_v1) : 8/12${nbsp}évalués${nbsp}(${formatPct('66.67', french: true)})',
+        'Attentes de premier niveau (shallow_expectation_v1) : 8/12$nbspévalués$nbsp(${formatPct('66.67', french: true)})',
       ),
       findsOneWidget,
     );

@@ -4,6 +4,7 @@
 // flutter_rust_bridge; tests use an in-memory fake, so every screen can be
 // checked in both languages and themes without the native library.
 
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:dutiva_bridge/wellness.dart';
@@ -78,6 +79,7 @@ abstract interface class CorePort {
   /// Which parts of the journey Mira may read (S7).
   Future<JourneyPrivacy> journeyPrivacy();
   Future<void> setJourneyPrivacy(String part, bool allowed);
+  Future<String?> journeySyncError(String part);
   Future<bool> cloudAiConsent();
   Future<void> setCloudAiConsent(bool on);
   Future<String> exportData();
@@ -386,7 +388,7 @@ abstract interface class CorePort {
     required bool consent,
   });
   String voiceSpokenText(String markdown);
-  CallMachine newVoiceCall();
+  CallMachine newVoiceCall({bool bufferReplies = false});
 
   // Where she speaks (ADR-0004): the app reports the facts for a call's
   // language and the core gives the call's plan, then picks each line's
@@ -424,6 +426,7 @@ abstract interface class CorePort {
     required String text,
     required String lang,
     required String voice,
+    String? trustedTextId,
   });
 
   // Mira's lips (feature `lipsync`): one line per sentence she says, on the
@@ -450,6 +453,11 @@ abstract interface class SpeechParts {
 
   /// Every part has been taken and no more will come.
   bool get over;
+
+  /// No more parts are needed. Implementations abandon upstream work or
+  /// network input where their transport permits it; cancellation is
+  /// idempotent and does not change parts already taken.
+  void cancel();
 }
 
 /// One sentence of Mira's on her mouth (the core's `LipsyncLine`): the app
@@ -504,6 +512,12 @@ abstract interface class CallMachine {
 
   /// More of her reply; [safety] as the event's (`MiraEvent.safety`).
   List<CallAction> replyDelta(int turn, String text, {required bool safety});
+
+  /// What streamed of her reply so far is discarded.
+  List<CallAction> replyRestart(int turn);
+
+  /// Her reply is this whole text instead; [safety] as the event's.
+  List<CallAction> replyReplace(int turn, String text, {required bool safety});
   List<CallAction> replyDone(int turn, {required bool ok});
   List<CallAction> replyDeadline(int turn);
   List<CallAction> speechStarted(int turn);
@@ -639,6 +653,8 @@ class RustCore implements CorePort {
   @override
   Future<void> setJourneyPrivacy(String part, bool allowed) =>
       _core.setJourneyPrivacy(part_: part, allowed: allowed);
+  @override
+  Future<String?> journeySyncError(String part) => _core.journeySyncError(part_: part);
   @override
   Future<String> assistantBrain() => _core.assistantBrain();
   @override
@@ -1095,7 +1111,12 @@ class RustCore implements CorePort {
   @override
   String voiceSpokenText(String markdown) => _spoken(markdown);
   @override
-  CallMachine newVoiceCall() => _RustCall(VoiceCall());
+  CallMachine newVoiceCall({bool bufferReplies = false}) {
+    final call = VoiceCall();
+    if (bufferReplies) call.setBufferReplies(on_: true);
+    return _RustCall(call);
+  }
+
   @override
   SpeakPlan voiceSpeakPlan(SpeakFacts facts) => _plan(facts);
   @override
@@ -1107,8 +1128,7 @@ class RustCore implements CorePort {
   }) => _lineSource(plan, caption, packKeys, isSafety);
 
   /// The core's answer: the member's own voice (`own@1`, ADR-0014) while
-  /// it speaks, else none — `portal-voice`'s speak action names no voice
-  /// yet, so no call is in June's voice from the server.
+  /// it speaks, otherwise the product server's configured exact-speech voice.
   @override
   Future<String> voiceServerVoice(String lang) => _core.voiceServerVoice(lang: lang);
   @override
@@ -1132,6 +1152,7 @@ class RustCore implements CorePort {
     required String text,
     required String lang,
     required String voice,
+    String? trustedTextId,
   }) async {
     if (voice == ownVoiceId) {
       // The member's own provider (ADR-0014): one part per sentence, each
@@ -1144,13 +1165,25 @@ class RustCore implements CorePort {
       stream.finish();
       return _RustParts(stream);
     }
-    // The whole answer, then its parts: the streaming body waits for the
-    // server (portal-voice's NDJSON, read as it arrives).
-    final body = await _core.synthesize(text: text, lang: lang);
+    if (trustedTextId == null) {
+      throw StateError('Generated server speech requires a trusted text identity.');
+    }
+    final permit = await _core.voicePermit(
+      trustedTextId: trustedTextId,
+      route: 'parts',
+      lang: lang,
+    );
+    if (permit.voice != voice) {
+      throw StateError('The server voice changed before the permit was used.');
+    }
+    // Feed the server's NDJSON as the transport exposes it: where chunks are
+    // incremental, exact playback can start with the first sentence instead
+    // of waiting for the whole reply to synthesize.
     final stream = SpeechStream(voice: voice);
-    await stream.pushBytes(chunk: body);
-    stream.finish();
-    return _RustParts(stream);
+    return _ServerSpeechParts(
+      stream,
+      _core.synthesizeWithPermitStream(text: text, lang: lang, permit: permit),
+    );
   }
 
   @override
@@ -1177,6 +1210,43 @@ class _RustParts implements SpeechParts {
   Future<SpeechPart?> next() => _stream.nextPart();
   @override
   bool get over => _stream.isOver();
+  @override
+  void cancel() => _stream.finish();
+}
+
+/// A server speech stream whose upstream bytes can be abandoned when the
+/// line is stopped. Chunks are pushed one at a time so wire order is exact.
+class _ServerSpeechParts implements SpeechParts {
+  _ServerSpeechParts(this._stream, Stream<Uint8List> source) {
+    _subscription = source.listen(
+      (chunk) {
+        _subscription.pause();
+        _stream.pushBytes(chunk: chunk).catchError((_) {}).whenComplete(() {
+          if (!_cancelled) _subscription.resume();
+        });
+      },
+      onError: (_) => _stream.finish(),
+      onDone: _stream.finish,
+      cancelOnError: true,
+    );
+  }
+
+  final SpeechStream _stream;
+  late final StreamSubscription<Uint8List> _subscription;
+  var _cancelled = false;
+
+  @override
+  Future<SpeechPart?> next() => _stream.nextPart();
+  @override
+  bool get over => _stream.isOver();
+
+  @override
+  void cancel() {
+    if (_cancelled) return;
+    _cancelled = true;
+    unawaited(_subscription.cancel());
+    _stream.finish();
+  }
 }
 
 class _RustLipsync implements LipsyncMachine {
@@ -1231,6 +1301,11 @@ class _RustCall implements CallMachine {
   @override
   List<CallAction> replyDelta(int turn, String text, {required bool safety}) =>
       _call.replyDelta(turn: turn, text: text, safety: safety);
+  @override
+  List<CallAction> replyRestart(int turn) => _call.replyRestart(turn: turn);
+  @override
+  List<CallAction> replyReplace(int turn, String text, {required bool safety}) =>
+      _call.replyReplace(turn: turn, text: text, safety: safety);
   @override
   List<CallAction> replyDone(int turn, {required bool ok}) => _call.replyDone(turn: turn, ok: ok);
   @override

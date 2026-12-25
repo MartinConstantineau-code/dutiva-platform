@@ -446,10 +446,20 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   }
 
   /// Deletes the member's account; the device forgets everything, as
-  /// signing out does. Throws the core's [Failure] (and then nothing here
-  /// changes).
+  /// signing out does. Throws the core's [Failure]; a pre-commit refusal
+  /// leaves everything here unchanged, while post-commit `delete_incomplete`
+  /// has already closed the account and therefore also forgets the device.
   Future<void> deleteAccount() async {
-    await core.deleteAccount();
+    try {
+      await core.deleteAccount();
+    } on Failure catch (f) {
+      if (f.code == 'delete_incomplete') _forgotAccount();
+      rethrow;
+    }
+    _forgotAccount();
+  }
+
+  void _forgotAccount() {
     email = null;
     _clear();
     notice = null;
@@ -484,17 +494,33 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     unawaited(sync());
   }
 
+  /// A sync asked for while one runs follows it once, so a change or
+  /// connectivity return meanwhile is never lost.
+  bool _again = false;
+
   /// Sends what is queued and reads the records again. Offline keeps the
   /// device's copy as it is, with a quiet word.
   Future<void> sync() async {
-    if (syncing || stage == Stage.signedOut) return;
+    if (stage == Stage.signedOut) return;
+    if (syncing) {
+      _again = true;
+      return;
+    }
     syncing = true;
     notifyListeners();
     try {
-      await core.sync();
-      notice = null;
-    } on Failure {
-      notice = OpsCommon.syncFailed;
+      do {
+        _again = false;
+        try {
+          await core.sync();
+          notice = null;
+        } on Failure {
+          notice = OpsCommon.syncFailed;
+          // A failed attempt settles the triggers that arrived during it;
+          // the next connectivity, foreground, periodic or manual trigger tries.
+          _again = false;
+        }
+      } while (_again && stage != Stage.signedOut);
     } finally {
       syncing = false;
       try {

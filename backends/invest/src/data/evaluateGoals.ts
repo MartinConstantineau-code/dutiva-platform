@@ -15,11 +15,11 @@ import type { GoalStatus, InvestGoal, InvestScanItem, InvestThesis } from "./typ
 
 export interface GoalEval {
   goalId: string;
-  observed: number | null;
-  baseline: number | null;
+  observed: string | null;
+  baseline: string | null;
   status: GoalStatus;
   transitioned: boolean;
-  evalDetail: { observed: number | null; baseline: number | null; deadline: string | null };
+  evalDetail: { observed: string | null; baseline: string | null; deadline: string | null };
 }
 
 /** Observed value for a goal metric against the same marked book. */
@@ -27,18 +27,18 @@ export function observeGoalMetric(
   goal: Pick<InvestGoal, "metric">,
   book: BookMark,
   thesisSymbols: Set<string>,
-): number | null {
+): string | null {
   switch (goal.metric) {
     case "book_value":
-      return book.totalValue === null ? null : Number(book.totalValue);
+      return book.totalValue;
     case "cash_pct": {
       if (book.cashTotal === null || book.totalValue === null) return null;
       if (decCmp(book.totalValue, "0") <= 0) return null;
-      return (Number(book.cashTotal) / Number(book.totalValue)) * 100;
+      return decMul(decDiv(book.cashTotal, book.totalValue), "100");
     }
     case "max_weight_pct": {
-      const weights = book.positions.map((p) => p.weightPct).filter((w): w is number => w !== null);
-      return weights.length ? Math.max(...weights) : null;
+      const weights = book.positions.map((p) => p.weightPct).filter((w): w is string => w !== null);
+      return weights.length ? weights.reduce((a, b) => (decCmp(a, b) >= 0 ? a : b)) : null;
     }
     case "unrealized_gain_pct": {
       /* Aggregate across positions: Σ(value−cost) / Σcost, both base, summed
@@ -53,7 +53,7 @@ export function observeGoalMetric(
         cost = decAdd(cost, p.costBase);
       }
       return decCmp(cost, "0") > 0
-        ? Number(decMul(decDiv(decSub(value, cost), cost), "100"))
+        ? decMul(decDiv(decSub(value, cost), cost), "100")
         : null;
     }
     case "thesis_coverage": {
@@ -61,18 +61,24 @@ export function observeGoalMetric(
       const held = book.positions;
       if (held.length === 0) return null;
       const covered = held.filter((p) => thesisSymbols.has(p.position.symbol)).length;
-      return (covered / held.length) * 100;
+      return decMul(decDiv(String(covered), String(held.length)), "100");
     }
     case "position_count":
-      return book.positions.length;
+      return String(book.positions.length);
     default:
       // An unknown metric is unobservable — never a verdict on nothing.
       return null;
   }
 }
 
-function metTarget(observed: number, op: "gte" | "lte", target: number): boolean {
-  return op === "gte" ? observed >= target : observed <= target;
+function metTarget(observed: string, op: "gte" | "lte", target: string): boolean {
+  try {
+    const cmp = decCmp(observed, target);
+    return op === "gte" ? cmp >= 0 : cmp <= 0;
+  } catch {
+    /* A malformed stored target is not evidence of achievement. */
+    return false;
+  }
 }
 
 /**
@@ -81,7 +87,7 @@ function metTarget(observed: number, op: "gte" | "lte", target: number): boolean
  * the window gone with less than half the expected progress). Open-ended
  * goals can't be behind.
  */
-export function evaluateGoal(goal: InvestGoal, observed: number | null, now: Date): GoalEval {
+export function evaluateGoal(goal: InvestGoal, observed: string | null, now: Date): GoalEval {
   const baseline = goal.baseline ?? observed;
   const evalDetail = { observed, baseline, deadline: goal.deadline };
   const terminal = goal.status === "achieved" || goal.status === "missed";
@@ -101,18 +107,32 @@ export function evaluateGoal(goal: InvestGoal, observed: number | null, now: Dat
       } else {
         const daysLeft = (cutoff - now.getTime()) / 86_400_000;
         let behind = daysLeft <= GOAL_BEHIND_DAYS;
-        if (!behind && goal.lastEvaluatedAt !== null) {
+        if (!behind && goal.lastEvaluatedAt !== null && baseline !== null) {
           // materially behind pace: ≥25% of window gone, <50% expected progress
-          const windowStart = baseline !== null ? new Date(goal.createdAt) : null;
-          if (windowStart && baseline !== null) {
-            const total = deadline.getTime() - windowStart.getTime();
-            const elapsed = now.getTime() - windowStart.getTime();
-            if (total > 0 && elapsed / total >= GOAL_BEHIND_PACE_FRACTION) {
-              const expected = baseline + (goal.target - baseline) * (elapsed / total);
-              const progress = goal.op === "gte" ? observed - baseline : baseline - observed;
-              const needed = goal.op === "gte" ? expected - baseline : baseline - expected;
-              behind = needed > 0 && progress < needed * GOAL_BEHIND_PROGRESS_FRACTION;
+          const windowStart = new Date(goal.createdAt);
+          const total = deadline.getTime() - windowStart.getTime();
+          const elapsed = now.getTime() - windowStart.getTime();
+          try {
+            const pace = decDiv(String(elapsed), String(total));
+            if (
+              total > 0 &&
+              decCmp(pace, String(GOAL_BEHIND_PACE_FRACTION)) >= 0
+            ) {
+              /* Pace is a heuristic warning, not the achievement verdict; the
+                 exact target comparison above is the verdict. Its arithmetic
+                 still uses fixed decimal digits because even that warning is
+                 a server-written state. */
+              const change = decMul(decSub(goal.target, baseline), pace);
+              const needed = goal.op === "gte" ? change : decMul(change, "-1");
+              const progress = goal.op === "gte"
+                ? decSub(observed, baseline)
+                : decSub(baseline, observed);
+              behind = decCmp(needed, "0") > 0 &&
+                decCmp(progress, decMul(needed, String(GOAL_BEHIND_PROGRESS_FRACTION))) < 0;
             }
+          } catch {
+            /* Malformed persisted decimals leave the pace warning unknown,
+               never evidence of being behind. */
           }
         }
         status = behind ? "behind" : "on_track";

@@ -42,7 +42,6 @@
 //! to the person's own mail as a `mailto:`).
 
 use std::fmt::Write as _;
-use std::str::FromStr;
 
 use rusqlite::{OptionalExtension, params};
 use rust_decimal::Decimal;
@@ -95,9 +94,50 @@ pub(crate) fn invalid(code: &str) -> CoreError {
 
 /// A row deleted on this device, waiting for the server to delete it too.
 const DELETED: &str = "_deleted";
+/// The durable operation identity minted for one deliberate row mutation.
+const OPS_OP_ID: &str = "_op_id";
+/// The server revision of an admitted first phase whose deferred phase is
+/// still outstanding. This is device-local continuation state, never wire data.
+const OPS_MAIN_REVISION: &str = "_main_revision";
+/// The authoritative row last read beside a conflicted local copy. It stays
+/// device-local and is removed once the conflict is resolved.
+const SERVER_BODY: &str = "_server_body";
+/// Whether a visible conflicted row was meant to be deleted. Device-local
+/// resolution state, never wire data.
+const CONFLICT_DELETE: &str = "_conflict_delete";
+/// Whether a child row is hidden while its parent's delete waits for the
+/// server. Device-local cascade state, never wire data.
+const CASCADE_DELETED: &str = "_cascade_deleted";
+/// Whether the parent's delete is admitted and the next server read decides
+/// this child's fate. Device-local cascade state, never wire data.
+const CASCADE_ADMITTED: &str = "_cascade_delete_admitted";
+
+fn compare_write_kind(kind: Kind) -> bool {
+    matches!(kind.access(), Access::Write | Access::Own)
+}
+
+/// The wire operation for one phase of one deliberate mutation. If the
+/// device's knowledge changes the action or base it must present, that phase
+/// gets its own receipt key; a retry in the same local state derives the same
+/// identity exactly.
+fn mutation_operation_id(operation_id: &str, action: &str, base_revision: Option<i64>) -> String {
+    Uuid::new_v5(
+        &Uuid::NAMESPACE_URL,
+        format!("ops-row|{operation_id}|{action}|{base_revision:?}").as_bytes(),
+    )
+    .to_string()
+}
 
 fn is_deleted(v: &Value) -> bool {
     v.get(DELETED).and_then(Value::as_bool) == Some(true)
+}
+
+fn cascade_deleted(v: &Value) -> bool {
+    v.get(CASCADE_DELETED).and_then(Value::as_bool) == Some(true)
+}
+
+fn hidden_from_reads(v: &Value) -> bool {
+    is_deleted(v) || cascade_deleted(v)
 }
 
 // ------------------------------------------------------------------ types
@@ -869,28 +909,17 @@ pub enum OpsSign {
 /// The largest amount `numeric(20,2)` holds: 18 digits before the cents.
 const MONEY_LIMIT: Decimal = Decimal::from_parts(2_808_348_672, 232_830_643, 0, false, 0);
 
-/// A typed number, cleaned: spaces (also the no-break ones), a `$` and a
-/// thousands separator gone, a lone comma read as the decimal mark
-/// (`1 234,50`). `None` when it is not a plain decimal.
+/// A typed decimal through the platform's one grouping conversion. An
+/// optional `$` may lead or trail; spaces and commas must form valid
+/// thousands groups, and an ambiguous three-digit comma fraction is refused.
 fn clean_number(input: &str) -> Option<Decimal> {
-    let s: String = input
-        .trim()
-        .chars()
-        .filter(|c| !matches!(c, ' ' | '\u{a0}' | '\u{202f}' | '$'))
-        .collect();
-    let s = if s.contains('.') {
-        s.replace(',', "")
-    } else {
-        s.replace(',', ".")
-    };
-    let digits = s.strip_prefix('-').unwrap_or(&s);
-    if digits.is_empty()
-        || !digits.chars().all(|c| c.is_ascii_digit() || c == '.')
-        || digits.matches('.').count() > 1
-    {
-        return None;
-    }
-    Decimal::from_str(&s).ok()
+    let s = input.trim();
+    let s = s
+        .strip_prefix('$')
+        .or_else(|| s.strip_suffix('$'))
+        .unwrap_or(s)
+        .trim();
+    crate::money::parse_member_decimal(s)
 }
 
 /// Money: an exact decimal, two places at most, 18 digits before them at
@@ -924,7 +953,7 @@ pub(crate) fn money_opt(value: Option<&str>, sign: OpsSign) -> Result<Option<Str
 /// An amount as an exact decimal (a stored one; zero for none or junk).
 pub(crate) fn decimal(value: Option<&str>) -> Decimal {
     value
-        .and_then(|v| Decimal::from_str(v.trim()).ok())
+        .and_then(|v| crate::money::parse_decimal_exact(v.trim()))
         .unwrap_or_default()
 }
 
@@ -1002,6 +1031,56 @@ pub(crate) fn refusal_code(code: &str) -> String {
     .to_owned()
 }
 
+/// Whether an immutable document version already on the server is the row
+/// this device tried to file. The server owns the number and can renumber a
+/// collision in its insert transaction; everything else the client sent must
+/// be exact, with the canonical storage path following the server's number.
+fn document_version_replay_matches(sent: &Value, server: &Value) -> bool {
+    let (Some(sent), Some(server)) = (sent.as_object(), server.as_object()) else {
+        return false;
+    };
+    let (Some(given), Some(actual)) = (
+        sent.get("version_no").and_then(Value::as_i64),
+        server.get("version_no").and_then(Value::as_i64),
+    ) else {
+        return false;
+    };
+    if actual < given {
+        return false;
+    }
+    sent.iter().all(|(key, value)| {
+        if key == "version_no" {
+            return true;
+        }
+        if key == "storage_path" {
+            let default_given = format!(
+                "{}/{}/v{given}",
+                sent.get("organization_id")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default(),
+                sent.get("document_id")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+            );
+            let expected = if value.as_str() == Some(default_given.as_str()) {
+                let org = sent
+                    .get("organization_id")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default();
+                let doc = sent
+                    .get("document_id")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default();
+                json!(format!("{org}/{doc}/v{actual}"))
+            } else {
+                value.clone()
+            };
+            return server.get(key) == Some(&expected);
+        }
+        server.get(key) == Some(value)
+    })
+}
+
 /// An online act's error, a refusal in the core's words.
 fn refused_as_ops(e: CoreError) -> CoreError {
     match e {
@@ -1020,6 +1099,196 @@ fn modules_ok(role: &str, modules: &[String]) -> bool {
 /// A queued row: its kind, id, revision, body, and whether the server
 /// already holds it.
 type Queued = (Kind, String, i64, Value, bool);
+
+/// Every cascade descendant currently stored under `id`, each with its raw
+/// body. The cascade graph is static and acyclic; the set is a guard rather
+/// than a rule the graph relies on.
+fn ops_cascade_descendants(
+    tx: &rusqlite::Transaction<'_>,
+    kind: Kind,
+    org: &str,
+    id: &str,
+) -> Result<Vec<(Kind, String, Value)>> {
+    let mut out = Vec::new();
+    let mut seen = std::collections::BTreeSet::new();
+    let mut stack = vec![(kind, id.to_owned())];
+    while let Some((parent_kind, parent_id)) = stack.pop() {
+        for (child_kind, column) in parent_kind.cascades() {
+            let rows = {
+                let mut stmt = tx.prepare(
+                    "SELECT id, body FROM ops_records
+                     WHERE kind = ?1 AND organization_id = ?2",
+                )?;
+                stmt.query_map(params![child_kind.code(), org], |r| {
+                    Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+                })?
+                .collect::<std::result::Result<Vec<_>, _>>()?
+            };
+            for (child_id, body) in rows {
+                let body: Value = serde_json::from_str(&body)?;
+                if body.get(*column).and_then(Value::as_str) != Some(parent_id.as_str()) {
+                    continue;
+                }
+                if seen.insert((child_kind.code(), child_id.clone())) {
+                    stack.push((*child_kind, child_id.clone()));
+                    out.push((*child_kind, child_id, body));
+                }
+            }
+        }
+    }
+    Ok(out)
+}
+
+fn ops_mark_cascade_tx(
+    tx: &rusqlite::Transaction<'_>,
+    kind: Kind,
+    org: &str,
+    id: &str,
+    hidden: bool,
+) -> Result<()> {
+    for (child_kind, child_id, mut body) in ops_cascade_descendants(tx, kind, org, id)? {
+        if let Some(obj) = body.as_object_mut() {
+            if hidden {
+                obj.insert(CASCADE_DELETED.into(), Value::Bool(true));
+            } else {
+                obj.remove(CASCADE_DELETED);
+                obj.remove(CASCADE_ADMITTED);
+            }
+        }
+        tx.execute(
+            "UPDATE ops_records SET body = ?4
+             WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+            params![child_kind.code(), org, child_id, body.to_string()],
+        )?;
+    }
+    Ok(())
+}
+
+/// Marks a server-admitted cascade delete. Clean children can leave at once:
+/// if the server moved one out of the cascade instead, its next read brings
+/// it back. A child with unsent or refused local facts stays hidden only
+/// until that read proves whether the server still holds it.
+fn ops_admit_cascade_tx(
+    tx: &rusqlite::Transaction<'_>,
+    kind: Kind,
+    org: &str,
+    id: &str,
+) -> Result<()> {
+    for (child_kind, child_id, mut body) in ops_cascade_descendants(tx, kind, org, id)? {
+        let clean = tx.query_row(
+            "SELECT revision <= sent AND error IS NULL FROM ops_records
+             WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+            params![child_kind.code(), org, child_id],
+            |r| r.get::<_, bool>(0),
+        )?;
+        if clean {
+            tx.execute(
+                "DELETE FROM ops_records
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![child_kind.code(), org, child_id],
+            )?;
+        } else {
+            if let Some(obj) = body.as_object_mut() {
+                obj.insert(CASCADE_ADMITTED.into(), Value::Bool(true));
+            }
+            tx.execute(
+                "UPDATE ops_records SET body = ?4
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![child_kind.code(), org, child_id, body.to_string()],
+            )?;
+        }
+    }
+    tx.execute(
+        "DELETE FROM ops_records
+         WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+        params![kind.code(), org, id],
+    )?;
+    Ok(())
+}
+
+/// Settles cascade children whose parent delete the server admitted: a
+/// child the server still holds was moved out of the cascade and is visible
+/// again; one it no longer holds is gone with the cascade.
+fn ops_apply_cascade_admitted_tx(
+    tx: &rusqlite::Transaction<'_>,
+    kind: Kind,
+    org: &str,
+    rows: &[Value],
+) -> Result<()> {
+    let stored: Vec<(String, String)> = tx
+        .prepare(
+            "SELECT id, body FROM ops_records
+             WHERE kind = ?1 AND organization_id = ?2",
+        )?
+        .query_map(params![kind.code(), org], |r| {
+            Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+        })?
+        .collect::<std::result::Result<_, _>>()?;
+    for (id, body) in stored {
+        let mut body: Value = serde_json::from_str(&body)?;
+        if body.get(CASCADE_ADMITTED).and_then(Value::as_bool) != Some(true) {
+            continue;
+        }
+        let still_on_server = rows
+            .iter()
+            .any(|row| row.get("id").and_then(Value::as_str) == Some(id.as_str()));
+        if still_on_server {
+            if let Some(obj) = body.as_object_mut() {
+                obj.remove(CASCADE_DELETED);
+                obj.remove(CASCADE_ADMITTED);
+            }
+            tx.execute(
+                "UPDATE ops_records SET body = ?4
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id, body.to_string()],
+            )?;
+        } else {
+            tx.execute(
+                "DELETE FROM ops_records
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id],
+            )?;
+        }
+    }
+    Ok(())
+}
+
+fn ops_forget_cascade_tx(
+    tx: &rusqlite::Transaction<'_>,
+    kind: Kind,
+    org: &str,
+    id: &str,
+) -> Result<()> {
+    for (child_kind, child_id, _) in ops_cascade_descendants(tx, kind, org, id)? {
+        tx.execute(
+            "DELETE FROM ops_records
+             WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+            params![child_kind.code(), org, child_id],
+        )?;
+    }
+    tx.execute(
+        "DELETE FROM ops_records
+         WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+        params![kind.code(), org, id],
+    )?;
+    Ok(())
+}
+
+/// Erases every server-scoped row and assistant proposal for an organization
+/// whose access is closed or expired. A device/own Helm conversation is the
+/// member's own local conversation and is not organization server evidence.
+fn ops_erase_shut_organization_tx(tx: &rusqlite::Transaction<'_>, org: &str) -> Result<()> {
+    tx.execute(
+        "DELETE FROM ops_records
+         WHERE organization_id = ?1 AND kind <> 'helm_local'",
+        params![org],
+    )?;
+    tx.execute(
+        "DELETE FROM agent_proposals WHERE organization_id = ?1",
+        params![org],
+    )?;
+    Ok(())
+}
 
 impl Store {
     fn ops_replace_memberships(&self, memberships: &[OpsMembership]) -> Result<()> {
@@ -1057,7 +1326,16 @@ impl Store {
              AND substr(key, 9) NOT IN (SELECT value FROM json_each(?1))",
             params![kept],
         )?;
+        tx.execute(
+            "DELETE FROM agent_proposals
+             WHERE organization_id IS NOT NULL
+               AND organization_id NOT IN (SELECT value FROM json_each(?1))",
+            params![kept],
+        )?;
         for m in memberships {
+            if m.is_shut() {
+                ops_erase_shut_organization_tx(&tx, &m.organization_id)?;
+            }
             let extra = json!({
                 "member_id": m.member_id, "legal_name": m.legal_name,
                 "country": m.country, "default_locale": m.default_locale,
@@ -1135,6 +1413,13 @@ impl Store {
     }
 
     fn ops_put(&self, kind: Kind, org: &str, id: &str, body: &Value) -> Result<()> {
+        let mut body = body.clone();
+        if let Some(obj) = body.as_object_mut() {
+            // A deliberate write is a new mutation, not a continuation of an
+            // older conflict or its resolution evidence.
+            obj.remove(SERVER_BODY);
+            obj.remove(CONFLICT_DELETE);
+        }
         self.conn.execute(
             "INSERT INTO ops_records (kind, id, organization_id, body, revision, sent, error)
              VALUES (?1, ?2, ?3, ?4, 1, 0, NULL)
@@ -1142,6 +1427,55 @@ impl Store {
                body = excluded.body, revision = ops_records.revision + 1, error = NULL",
             params![kind.code(), id, org, body.to_string()],
         )?;
+        Ok(())
+    }
+
+    /// Queues a delete and hides its cascade descendants in one local
+    /// transaction. The children are not forgotten until the server admits
+    /// the delete, so their unsent changes survive a conflict.
+    fn ops_put_delete(&self, kind: Kind, org: &str, id: &str, body: &Value) -> Result<()> {
+        let mut body = body.clone();
+        if let Some(obj) = body.as_object_mut() {
+            obj.remove(SERVER_BODY);
+            obj.remove(CONFLICT_DELETE);
+        }
+        let tx = self.conn.unchecked_transaction()?;
+        tx.execute(
+            "INSERT INTO ops_records (kind, id, organization_id, body, revision, sent, error)
+             VALUES (?1, ?2, ?3, ?4, 1, 0, NULL)
+             ON CONFLICT (kind, id) DO UPDATE SET
+               body = excluded.body, revision = ops_records.revision + 1, error = NULL",
+            params![kind.code(), id, org, body.to_string()],
+        )?;
+        ops_mark_cascade_tx(&tx, kind, org, id, true)?;
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Queues a write that abandons a conflicted delete, restoring its
+    /// cascade descendants in the same local transaction.
+    fn ops_put_unhiding_cascade(
+        &self,
+        kind: Kind,
+        org: &str,
+        id: &str,
+        body: &Value,
+    ) -> Result<()> {
+        let mut body = body.clone();
+        if let Some(obj) = body.as_object_mut() {
+            obj.remove(SERVER_BODY);
+            obj.remove(CONFLICT_DELETE);
+        }
+        let tx = self.conn.unchecked_transaction()?;
+        tx.execute(
+            "INSERT INTO ops_records (kind, id, organization_id, body, revision, sent, error)
+             VALUES (?1, ?2, ?3, ?4, 1, 0, NULL)
+             ON CONFLICT (kind, id) DO UPDATE SET
+               body = excluded.body, revision = ops_records.revision + 1, error = NULL",
+            params![kind.code(), id, org, body.to_string()],
+        )?;
+        ops_mark_cascade_tx(&tx, kind, org, id, false)?;
+        tx.commit()?;
         Ok(())
     }
 
@@ -1217,9 +1551,13 @@ impl Store {
                 let kind = Kind::from_code(&kind)?;
                 Some(
                     serde_json::from_str(&body)
-                        .map(|b| (kind, id, rev, b, on_server))
+                        .map(|b: Value| (kind, id, rev, b, on_server))
                         .map_err(Into::into),
                 )
+            })
+            .filter(|row| {
+                row.as_ref()
+                    .map_or(true, |(_, _, _, body, _)| !cascade_deleted(body))
             })
             .collect::<Result<_>>()?;
         // Parents before children; within a kind, in the order made.
@@ -1235,19 +1573,191 @@ impl Store {
         Ok(())
     }
 
-    fn ops_sent(&self, kind: Kind, id: &str, revision: i64, error: Option<&str>) -> Result<()> {
-        self.conn.execute(
+    /// Marks a row the server has deleted, with cascade descendants decided
+    /// by the server read that follows admission.
+    pub(crate) fn ops_admit_cascade(&self, kind: Kind, org: &str, id: &str) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        ops_admit_cascade_tx(&tx, kind, org, id)?;
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Forgets a row the server has deleted, with the descendants its
+    /// database cascade removed in the same admission.
+    pub(crate) fn ops_forget_cascade(&self, kind: Kind, org: &str, id: &str) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        ops_forget_cascade_tx(&tx, kind, org, id)?;
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Erases a shut organization even when its membership was already cached
+    /// before this enforcement version; a fresh membership replacement normally
+    /// performs the same deletion atomically.
+    fn ops_erase_shut_organization(&self, org: &str) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        ops_erase_shut_organization_tx(&tx, org)?;
+        tx.commit()?;
+        Ok(())
+    }
+
+    fn ops_sent(
+        &self,
+        kind: Kind,
+        id: &str,
+        revision: i64,
+        error: Option<&str>,
+        server_revision: Option<i64>,
+    ) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        if error.is_none() && server_revision.is_some() {
+            let current = tx
+                .query_row(
+                    "SELECT body, revision FROM ops_records WHERE kind = ?1 AND id = ?2",
+                    params![kind.code(), id],
+                    |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)),
+                )
+                .optional()?;
+            if let Some((body, current_revision)) = current {
+                let mut body: Value = serde_json::from_str(&body)?;
+                // The admitted revision remains the base for a newer local
+                // revision too: that newer edit was made on top of the facts
+                // this write carried. Keep its own operation id; only the
+                // revision whose response just arrived is finished.
+                body["sync_revision"] = json!(server_revision);
+                if let Some(obj) = body.as_object_mut() {
+                    obj.remove(OPS_MAIN_REVISION);
+                    obj.remove(SERVER_BODY);
+                    obj.remove(CONFLICT_DELETE);
+                    if current_revision == revision {
+                        obj.remove(OPS_OP_ID);
+                    }
+                }
+                tx.execute(
+                    "UPDATE ops_records SET body = ?3 WHERE kind = ?1 AND id = ?2",
+                    params![kind.code(), id, body.to_string()],
+                )?;
+            }
+        }
+        if let Some(code) = error {
+            let current = tx
+                .query_row(
+                    "SELECT body, organization_id FROM ops_records WHERE kind = ?1 AND id = ?2",
+                    params![kind.code(), id],
+                    |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)),
+                )
+                .optional()?;
+            if let Some((body, org)) = current {
+                let mut restored: Value = serde_json::from_str(&body)?;
+                let conflicted = matches!(code, "sync_conflict" | "key_conflict");
+                let was_delete = is_deleted(&restored);
+                let mut changed = false;
+                if was_delete {
+                    if let Some(obj) = restored.as_object_mut() {
+                        obj.remove(DELETED);
+                        if conflicted {
+                            obj.insert(CONFLICT_DELETE.into(), Value::Bool(true));
+                        } else {
+                            obj.remove(CONFLICT_DELETE);
+                            obj.remove(SERVER_BODY);
+                        }
+                        changed = true;
+                    }
+                } else if !conflicted && let Some(obj) = restored.as_object_mut() {
+                    let had_evidence = obj.remove(SERVER_BODY).is_some();
+                    let had_delete = obj.remove(CONFLICT_DELETE).is_some();
+                    changed = had_evidence || had_delete;
+                }
+                if changed {
+                    tx.execute(
+                        "UPDATE ops_records SET body = ?3 WHERE kind = ?1 AND id = ?2",
+                        params![kind.code(), id, restored.to_string()],
+                    )?;
+                }
+                if was_delete && !conflicted {
+                    ops_mark_cascade_tx(&tx, kind, &org, id, false)?;
+                }
+            }
+        }
+        tx.execute(
             "UPDATE ops_records SET sent = max(sent, ?3), error = ?4,
                on_server = on_server OR ?4 IS NULL
              WHERE kind = ?1 AND id = ?2",
             params![kind.code(), id, revision, error],
         )?;
+        tx.commit()?;
         Ok(())
     }
 
-    /// Puts one just-attempted revision back on the outbox. The base row may
-    /// already be on the server; sending it again is idempotent, while its
-    /// deferred fields are not known to have landed.
+    /// Records that the first compare-write phase is on the server without
+    /// marking the mutation sent: its deferred phase is still outstanding.
+    /// The revision is kept even when the member has already edited or
+    /// deleted the row again, because that newer mutation was made on top of
+    /// the facts the first phase carried.
+    fn ops_note_server_revision(
+        &self,
+        kind: Kind,
+        id: &str,
+        revision: i64,
+        server_revision: i64,
+    ) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        let current = tx
+            .query_row(
+                "SELECT body, revision FROM ops_records WHERE kind = ?1 AND id = ?2",
+                params![kind.code(), id],
+                |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)),
+            )
+            .optional()?;
+        if let Some((body, current_revision)) = current {
+            let mut body: Value = serde_json::from_str(&body)?;
+            body["sync_revision"] = json!(server_revision);
+            if current_revision == revision {
+                body[OPS_MAIN_REVISION] = json!(server_revision);
+            }
+            tx.execute(
+                "UPDATE ops_records SET body = ?3, on_server = 1 WHERE kind = ?1 AND id = ?2",
+                params![kind.code(), id, body.to_string()],
+            )?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Records one fact in the queued mutation only while it is still the
+    /// same local revision, so a retry after a lost response is exact.
+    fn ops_record_mutation_fact(
+        &self,
+        kind: Kind,
+        id: &str,
+        revision: i64,
+        key: &str,
+        value: Value,
+    ) -> Result<()> {
+        let current = self
+            .conn
+            .query_row(
+                "SELECT body, revision FROM ops_records WHERE kind = ?1 AND id = ?2",
+                params![kind.code(), id],
+                |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)),
+            )
+            .optional()?;
+        if let Some((body, current_revision)) = current
+            && current_revision == revision
+        {
+            let mut body: Value = serde_json::from_str(&body)?;
+            body[key] = value;
+            self.conn.execute(
+                "UPDATE ops_records SET body = ?3 WHERE kind = ?1 AND id = ?2",
+                params![kind.code(), id, body.to_string()],
+            )?;
+        }
+        Ok(())
+    }
+
+    /// Puts one just-attempted revision back on the outbox. An unacknowledged
+    /// write is retried through its exact receipt; when its first phase is
+    /// durably marked admitted, the retry resumes only the deferred phase.
     fn ops_requeue(&self, kind: Kind, id: &str, revision: i64) -> Result<()> {
         self.conn.execute(
             "UPDATE ops_records SET sent = max(0, ?3 - 1), error = NULL
@@ -1270,11 +1780,56 @@ impl Store {
     /// it.
     pub(crate) fn ops_apply(&self, kind: Kind, org: &str, rows: &[Value]) -> Result<()> {
         let tx = self.conn.unchecked_transaction()?;
-        tx.execute(
-            "DELETE FROM ops_records WHERE kind = ?1 AND organization_id = ?2
-             AND revision <= sent AND error IS NULL",
-            params![kind.code(), org],
-        )?;
+        ops_apply_cascade_admitted_tx(&tx, kind, org, rows)?;
+        let removable: Vec<(String, String)> = tx
+            .prepare(
+                "SELECT id, body FROM ops_records
+                 WHERE kind = ?1 AND organization_id = ?2
+                   AND revision <= sent AND error IS NULL",
+            )?
+            .query_map(params![kind.code(), org], |r| {
+                Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+            })?
+            .collect::<std::result::Result<_, _>>()?;
+        for (id, body) in removable {
+            let body: Value = serde_json::from_str(&body)?;
+            let still_on_server = rows
+                .iter()
+                .any(|row| row.get("id").and_then(Value::as_str) == Some(id.as_str()));
+            if cascade_deleted(&body) && still_on_server {
+                continue;
+            }
+            tx.execute(
+                "DELETE FROM ops_records
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id],
+            )?;
+        }
+        let conflicted: Vec<(String, String)> = tx
+            .prepare(
+                "SELECT id, body FROM ops_records
+                 WHERE kind = ?1 AND organization_id = ?2
+                   AND error IN ('sync_conflict', 'key_conflict')",
+            )?
+            .query_map(params![kind.code(), org], |r| {
+                Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+            })?
+            .collect::<std::result::Result<_, _>>()?;
+        for (id, body) in conflicted {
+            let mut local: Value = serde_json::from_str(&body)?;
+            let server = rows
+                .iter()
+                .find(|row| row.get("id").and_then(Value::as_str) == Some(id.as_str()))
+                .map_or(Value::Null, |row| prepared(kind, row.clone()));
+            if let Some(obj) = local.as_object_mut() {
+                obj.insert(SERVER_BODY.into(), server);
+            }
+            tx.execute(
+                "UPDATE ops_records SET body = ?4
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id, local.to_string()],
+            )?;
+        }
         for row in rows {
             let Some(id) = row.get("id").and_then(Value::as_str) else {
                 continue;
@@ -1294,6 +1849,117 @@ impl Store {
         }
         tx.commit()?;
         Ok(())
+    }
+
+    /// Replaces one conflicted local row with the authoritative copy read
+    /// beside it, or removes it when the server no longer has it. Cascade
+    /// descendants hidden for a conflicted delete come back with the parent;
+    /// accepting the server's deletion removes them too.
+    pub(crate) fn ops_use_server_row(&self, kind: Kind, org: &str, id: &str) -> Result<bool> {
+        let tx = self.conn.unchecked_transaction()?;
+        let current = tx
+            .query_row(
+                "SELECT body, error FROM ops_records
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id],
+                |r| Ok((r.get::<_, String>(0)?, r.get::<_, Option<String>>(1)?)),
+            )
+            .optional()?;
+        let Some((body, error)) = current else {
+            return Ok(false);
+        };
+        if !matches!(error.as_deref(), Some("sync_conflict" | "key_conflict")) {
+            return Ok(false);
+        }
+        let body: Value = serde_json::from_str(&body)?;
+        let Some(server) = body.get(SERVER_BODY) else {
+            return Ok(false);
+        };
+        if server.is_object() {
+            tx.execute(
+                "UPDATE ops_records
+                 SET body = ?4, revision = 0, sent = 0, error = NULL, on_server = 1
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id, server.to_string()],
+            )?;
+            ops_mark_cascade_tx(&tx, kind, org, id, false)?;
+        } else {
+            ops_admit_cascade_tx(&tx, kind, org, id)?;
+        }
+        tx.commit()?;
+        Ok(true)
+    }
+
+    /// Requeues the conflicted local mutation as a new deliberate mutation on
+    /// top of the authoritative revision last read. A conflicted delete stays
+    /// a delete; a conflicted write stays a write. Any deferred phase is run
+    /// again as part of the new mutation.
+    pub(crate) fn ops_keep_local_row(&self, kind: Kind, org: &str, id: &str) -> Result<bool> {
+        let tx = self.conn.unchecked_transaction()?;
+        let current = tx
+            .query_row(
+                "SELECT body, revision, error FROM ops_records
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id],
+                |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, i64>(1)?,
+                        r.get::<_, Option<String>>(2)?,
+                    ))
+                },
+            )
+            .optional()?;
+        let Some((body, revision, error)) = current else {
+            return Ok(false);
+        };
+        if !matches!(error.as_deref(), Some("sync_conflict" | "key_conflict")) {
+            return Ok(false);
+        }
+        let mut body: Value = serde_json::from_str(&body)?;
+        let Some(server) = body.get(SERVER_BODY).cloned() else {
+            return Ok(false);
+        };
+        let was_delete = body.get(CONFLICT_DELETE).and_then(Value::as_bool) == Some(true);
+        if server.is_null() && was_delete {
+            // The server already reached the same end state: the row is gone.
+            // Keeping this device's deletion therefore resolves rather than
+            // retrying a delete that can never compare-write again.
+            ops_admit_cascade_tx(&tx, kind, org, id)?;
+            tx.commit()?;
+            return Ok(true);
+        }
+        let reinsert = server.is_null();
+        if let Some(obj) = body.as_object_mut() {
+            let base = server.get("sync_revision").and_then(Value::as_i64);
+            if let Some(base) = base {
+                obj.insert("sync_revision".into(), json!(base));
+            } else {
+                obj.remove("sync_revision");
+            }
+            obj.remove(CONFLICT_DELETE);
+            if was_delete {
+                obj.insert(DELETED.into(), Value::Bool(true));
+            }
+            obj.remove(SERVER_BODY);
+            obj.remove(OPS_MAIN_REVISION);
+            obj.insert(OPS_OP_ID.into(), json!(Uuid::new_v4().to_string()));
+        }
+        tx.execute(
+            "UPDATE ops_records SET body = ?4, revision = ?5, error = NULL,
+               on_server = CASE WHEN ?6 THEN 0 ELSE 1 END
+             WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+            params![
+                kind.code(),
+                org,
+                id,
+                body.to_string(),
+                revision + 1,
+                reinsert
+            ],
+        )?;
+        tx.commit()?;
+        Ok(true)
     }
 }
 
@@ -1321,6 +1987,14 @@ impl<'a> OpsCoreRef<'a> {
 
     pub(crate) fn fresh_session(&self) -> Result<Session> {
         self.core.fresh_session()
+    }
+
+    pub(crate) fn erasure_operation_id(&self) -> Result<String> {
+        self.core.erasure_operation_id()
+    }
+
+    pub(crate) fn erasure_call<T>(&self, call: impl Fn(&str) -> Result<T>) -> Result<T> {
+        self.core.erasure_call(call)
     }
 
     pub(crate) fn renew(&self, session: &Session) -> Result<Session> {
@@ -1494,58 +2168,62 @@ impl OpsCoreRef<'_> {
         let rows = self.ops_call(session, |t| {
             self.remote.rpc(t, "ops_memberships", &json!({}))
         })?;
-        let memberships: Vec<OpsMembership> = rows.as_array().map_or_else(Vec::new, |rows| {
-            rows.iter()
-                .filter_map(|r| {
-                    let text = |k: &str| {
-                        r.get(k)
-                            .and_then(Value::as_str)
-                            .unwrap_or_default()
-                            .to_owned()
-                    };
-                    Some(OpsMembership {
-                        organization_id: r.get("organization_id")?.as_str()?.to_owned(),
-                        member_id: text("member_id"),
-                        name: r.get("name")?.as_str()?.to_owned(),
-                        legal_name: text("legal_name"),
-                        country: text("country"),
-                        default_locale: text("default_locale"),
-                        role: r.get("role")?.as_str()?.to_owned(),
-                        granted_modules: r
-                            .get("granted_modules")
-                            .and_then(Value::as_array)
-                            .map_or_else(Vec::new, |a| {
-                                a.iter()
-                                    .filter_map(Value::as_str)
-                                    .map(str::to_owned)
-                                    .collect()
-                            }),
-                        access_expires_at: r
-                            .get("access_expires_at")
-                            .and_then(Value::as_str)
-                            .map(str::to_owned),
-                        expired: r.get("expired").and_then(Value::as_bool) == Some(true),
-                        closing: r.get("closing").and_then(Value::as_bool) == Some(true),
-                        purge_after: r
-                            .get("purge_after")
-                            .and_then(Value::as_str)
-                            .map(str::to_owned),
-                    })
-                })
-                .collect()
-        });
-        if !memberships.is_empty() {
-            let ids = memberships
-                .iter()
-                .map(|m| m.organization_id.as_str())
-                .collect::<Vec<_>>()
-                .join(",");
-            let path = format!("/rest/v1/organizations?select=id,agent_ceiling&id=in.({ids})");
-            let ceiling_rows = self.ops_call(session, |t| self.remote.get_rows(t, &path))?;
-            for r in ceiling_rows.as_array().into_iter().flatten() {
-                if let Some(org) = r.get("id").and_then(Value::as_str) {
-                    self.agent_store_org_ceiling(org, &r["agent_ceiling"])?;
+        let Some(rows) = rows.as_array() else {
+            return Err(CoreError::Server("bad_response".into()));
+        };
+        let mut memberships = Vec::new();
+        for r in rows {
+            let required = |key: &str| {
+                r.get(key)
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))
+            };
+            let Some(modules) = r.get("granted_modules").and_then(Value::as_array) else {
+                return Err(CoreError::Server("bad_response".into()));
+            };
+            let mut granted_modules = Vec::new();
+            for module in modules {
+                let Some(module) = module.as_str() else {
+                    return Err(CoreError::Server("bad_response".into()));
+                };
+                granted_modules.push(module.to_owned());
+            }
+            let flag = |key: &str| match r.get(key) {
+                Some(Value::Bool(value)) => Ok(*value),
+                _ => Err(CoreError::Server("bad_response".into())),
+            };
+            for key in ["access_expires_at", "purge_after"] {
+                if !matches!(r.get(key), Some(Value::Null | Value::String(_))) {
+                    return Err(CoreError::Server("bad_response".into()));
                 }
+            }
+            if !matches!(r.get("agent_ceiling"), Some(Value::Object(_))) {
+                return Err(CoreError::Server("bad_response".into()));
+            }
+            memberships.push(OpsMembership {
+                organization_id: required("organization_id")?.to_owned(),
+                member_id: required("member_id")?.to_owned(),
+                name: required("name")?.to_owned(),
+                legal_name: required("legal_name")?.to_owned(),
+                country: required("country")?.to_owned(),
+                default_locale: required("default_locale")?.to_owned(),
+                role: required("role")?.to_owned(),
+                granted_modules,
+                access_expires_at: r
+                    .get("access_expires_at")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned),
+                expired: flag("expired")?,
+                closing: flag("closing")?,
+                purge_after: r
+                    .get("purge_after")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned),
+            });
+        }
+        for row in rows {
+            if let Some(org) = row.get("organization_id").and_then(Value::as_str) {
+                self.agent_store_org_ceiling(org, &row["agent_ceiling"])?;
             }
         }
         self.db().ops_replace_memberships(&memberships)?;
@@ -1568,10 +2246,37 @@ impl OpsCoreRef<'_> {
         }
         let org_id = Uuid::parse_str(org).map_err(|_| invalid("bad_organization"))?;
         let rows = self.ops_rpc_in(session, "ops_team", &json!({ "p_org": org_id.to_string() }))?;
+        let Some(rows) = rows.as_array() else {
+            return Err(CoreError::Server("bad_response".into()));
+        };
+        for row in rows {
+            for key in [
+                "member_id",
+                "user_id",
+                "email",
+                "display_name",
+                "role",
+                "joined_at",
+            ] {
+                if row.get(key).and_then(Value::as_str).is_none() {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+            }
+            let Some(modules) = row.get("granted_modules").and_then(Value::as_array) else {
+                return Err(CoreError::Server("bad_response".into()));
+            };
+            if modules.iter().any(|module| module.as_str().is_none()) {
+                return Err(CoreError::Server("bad_response".into()));
+            }
+            if !matches!(
+                row.get("access_expires_at"),
+                Some(Value::Null | Value::String(_))
+            ) {
+                return Err(CoreError::Server("bad_response".into()));
+            }
+        }
         let rows: Vec<Value> = rows
-            .as_array()
-            .into_iter()
-            .flatten()
+            .iter()
             .map(|r| {
                 let mut r = r.clone();
                 if let Some(o) = r.as_object_mut()
@@ -1662,7 +2367,7 @@ impl OpsCoreRef<'_> {
                 .db()
                 .ops_records(Kind::Member, &m.organization_id)?
                 .into_iter()
-                .filter(|(v, _)| !is_deleted(v))
+                .filter(|(v, _)| !hidden_from_reads(v))
                 .filter_map(|(v, _)| serde_json::from_value(prepared(Kind::Member, v)).ok())
                 .filter(|t: &OpsTeamMember| t.id != m.member_id)
                 .collect();
@@ -1942,25 +2647,72 @@ impl OpsCoreRef<'_> {
     ///
     /// # Errors
     /// `InvalidOps("not_allowed")`; the remote's errors.
+    fn ops_invitation_rows(&self, org: Uuid) -> Result<Vec<Value>> {
+        let mut rows = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut after = String::new();
+        let mut session = self.fresh_session()?;
+        loop {
+            let mut path = format!(
+                "/rest/v1/org_invites?select=id,email,role,granted_modules,access_expires_at,expires_at,created_at&organization_id=eq.{org}&accepted_at=is.null&order=id.asc&limit=500"
+            );
+            if !after.is_empty() {
+                let _ = write!(path, "&id=gt.{after}");
+            }
+            let page = self
+                .ops_call(&mut session, |t| self.remote.get_rows(t, &path))
+                .map_err(refused_as_ops)?;
+            let Some(page) = page.as_array() else {
+                return Err(CoreError::Server("bad_response".into()));
+            };
+            if page.is_empty() {
+                break;
+            }
+            for row in page {
+                let id = row
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+                let created_at = row
+                    .get("created_at")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+                if Uuid::parse_str(id).is_err()
+                    || id.bytes().any(|byte| byte.is_ascii_uppercase())
+                    || !crate::supabase::rfc3339_cursor(created_at)
+                {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                if !seen.insert(id.to_owned()) || (!after.is_empty() && id <= after.as_str()) {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                id.clone_into(&mut after);
+                rows.push(row.clone());
+            }
+        }
+        rows.sort_by(|a, b| {
+            (
+                b["created_at"].as_str().unwrap_or_default(),
+                b["id"].as_str().unwrap_or_default(),
+            )
+                .cmp(&(
+                    a["created_at"].as_str().unwrap_or_default(),
+                    a["id"].as_str().unwrap_or_default(),
+                ))
+        });
+        Ok(rows)
+    }
+
     pub(crate) fn ops_invitations(&self) -> Result<Vec<OpsInvitation>> {
         let m = self.ops_active()?;
         if !m.manages() {
             return Err(invalid("not_allowed"));
         }
         let org = Uuid::parse_str(&m.organization_id).map_err(|_| invalid("bad_organization"))?;
-        let path = format!(
-            "/rest/v1/org_invites?select=id,email,role,granted_modules,access_expires_at,expires_at,created_at\
-             &organization_id=eq.{org}&accepted_at=is.null&order=created_at.desc"
-        );
-        let mut session = self.fresh_session()?;
-        let rows = self
-            .ops_call(&mut session, |t| self.remote.get_rows(t, &path))
-            .map_err(refused_as_ops)?;
+        let rows = self.ops_invitation_rows(org)?;
         Ok(rows
-            .as_array()
             .into_iter()
-            .flatten()
-            .filter_map(|r| serde_json::from_value(prepared(Kind::Member, r.clone())).ok())
+            .filter_map(|r| serde_json::from_value(prepared(Kind::Member, r)).ok())
             .collect())
     }
 
@@ -2013,7 +2765,7 @@ impl OpsCoreRef<'_> {
         let rows = self.db().ops_records(kind, &m.organization_id)?;
         Ok(rows
             .into_iter()
-            .filter(|(v, _)| !is_deleted(v))
+            .filter(|(v, _)| !hidden_from_reads(v))
             .map(|(v, s)| (prepared(kind, v), s))
             .collect())
     }
@@ -2028,7 +2780,7 @@ impl OpsCoreRef<'_> {
             .map_err(|_| invalid("not_found"))?
             .to_string();
         let v = self.db().ops_record(kind, &m.organization_id, &id)?;
-        v.filter(|v| !is_deleted(v))
+        v.filter(|v| !hidden_from_reads(v))
             .map(|v| prepared(kind, v))
             .ok_or_else(|| invalid("not_found"))
     }
@@ -2098,12 +2850,15 @@ impl OpsCoreRef<'_> {
                 return Err(invalid("immutable"));
             }
             let held = self.db().ops_record(kind, &org, &id)?;
-            if held.is_none_or(|v| is_deleted(&v)) {
+            if held.is_none_or(|v| hidden_from_reads(&v)) {
                 return Err(invalid("not_found"));
             }
             id
         };
         let stored = self.db().ops_record(kind, &org, &id)?;
+        let abandons_conflicted_delete = stored
+            .as_ref()
+            .is_some_and(|v| v.get(CONFLICT_DELETE).and_then(Value::as_bool) == Some(true));
         let mut body = stored.map_or_else(|| json!({}), |v| prepared(kind, v));
         if let (Some(base), Value::Object(over)) = (body.as_object_mut(), fields) {
             for (k, v) in over {
@@ -2115,7 +2870,17 @@ impl OpsCoreRef<'_> {
         }
         body["updated_at"] = Value::String(now_rfc3339());
         body["id"] = Value::String(id.clone());
-        self.db().ops_put(kind, &org, &id, &body)?;
+        if compare_write_kind(kind) {
+            body[OPS_OP_ID] = Value::String(Uuid::new_v4().to_string());
+            if let Some(obj) = body.as_object_mut() {
+                obj.remove(OPS_MAIN_REVISION);
+            }
+        }
+        if abandons_conflicted_delete {
+            self.db().ops_put_unhiding_cascade(kind, &org, &id, &body)?;
+        } else {
+            self.db().ops_put(kind, &org, &id, &body)?;
+        }
         Ok(id)
     }
 
@@ -2130,8 +2895,9 @@ impl OpsCoreRef<'_> {
     }
 
     /// Deletes a record (offline, queued): it leaves the lists at once and
-    /// the server on the next sync; rows the server deletes with it leave
-    /// this device too.
+    /// the server on the next sync; rows the server cascades stay hidden
+    /// with their unsent changes until admission and the server read decide
+    /// them.
     pub(crate) fn ops_delete(&self, kind: Kind, id: &str) -> Result<()> {
         let m = self.ops_active()?;
         if !kind_deletes(&m, kind) {
@@ -2140,23 +2906,12 @@ impl OpsCoreRef<'_> {
         let mut body = self.ops_body(kind, id)?;
         let id = body["id"].as_str().unwrap_or_default().to_owned();
         body[DELETED] = Value::Bool(true);
-        self.db().ops_put(kind, &m.organization_id, &id, &body)?;
-        self.ops_cascade(&m.organization_id, kind, &id)
-    }
-
-    fn ops_cascade(&self, org: &str, kind: Kind, id: &str) -> Result<()> {
-        for (child, column) in kind.cascades() {
-            let rows = self.db().ops_records(*child, org)?;
-            for (v, _) in rows {
-                if v.get(*column).and_then(Value::as_str) == Some(id)
-                    && let Some(child_id) = v.get("id").and_then(Value::as_str)
-                {
-                    self.db().ops_forget(*child, child_id)?;
-                    self.ops_cascade(org, *child, child_id)?;
-                }
-            }
+        body[OPS_OP_ID] = Value::String(Uuid::new_v4().to_string());
+        if let Some(obj) = body.as_object_mut() {
+            obj.remove(OPS_MAIN_REVISION);
         }
-        Ok(())
+        self.db()
+            .ops_put_delete(kind, &m.organization_id, &id, &body)
     }
 
     /// Deletes any record by its kind (`company`, `contact`, `opportunity`,
@@ -2178,6 +2933,52 @@ impl OpsCoreRef<'_> {
             Access::InsertOnly => Err(invalid("immutable")),
             Access::ReadOnly => Err(invalid("not_allowed")),
             Access::Write | Access::Own => self.ops_delete(k, id),
+        }
+    }
+
+    fn ops_conflict_kind(kind: &str) -> Result<Kind> {
+        let Some(kind) = Kind::from_code(kind.trim()) else {
+            return Err(invalid("bad_kind"));
+        };
+        if !compare_write_kind(kind) {
+            return Err(invalid("bad_kind"));
+        }
+        Ok(kind)
+    }
+
+    /// Accepts the authoritative server copy for one conflicted mutable row,
+    /// or the server's deletion of it.
+    ///
+    /// # Errors
+    /// `InvalidOps` (`bad_kind`, `not_conflicted`, `no_organization`).
+    pub(crate) fn ops_use_server_row(&self, kind: &str, id: &str) -> Result<()> {
+        let kind = Self::ops_conflict_kind(kind)?;
+        let org = self.ops_active()?.organization_id;
+        let id = Uuid::parse_str(id.trim())
+            .map_err(|_| invalid("not_conflicted"))?
+            .to_string();
+        if self.db().ops_use_server_row(kind, &org, &id)? {
+            Ok(())
+        } else {
+            Err(invalid("not_conflicted"))
+        }
+    }
+
+    /// Reapplies this device's conflicting mutation over the server revision
+    /// read with the conflict, as a new operation.
+    ///
+    /// # Errors
+    /// `InvalidOps` (`bad_kind`, `not_conflicted`, `no_organization`).
+    pub(crate) fn ops_keep_local_row(&self, kind: &str, id: &str) -> Result<()> {
+        let kind = Self::ops_conflict_kind(kind)?;
+        let org = self.ops_active()?.organization_id;
+        let id = Uuid::parse_str(id.trim())
+            .map_err(|_| invalid("not_conflicted"))?
+            .to_string();
+        if self.db().ops_keep_local_row(kind, &org, &id)? {
+            Ok(())
+        } else {
+            Err(invalid("not_conflicted"))
         }
     }
 
@@ -2373,12 +3174,11 @@ impl OpsCoreRef<'_> {
         let org_id = Uuid::parse_str(&org).map_err(|_| invalid("bad_organization"))?;
         if m.is_shut() {
             // Past the window, or in a closing organization, the member
-            // reaches nothing: the copies go, Helm's server conversations
-            // with them (a conversation kept on this device stays theirs).
-            for kind in Kind::ALL {
-                self.db().ops_apply(kind, &org, &[])?;
-            }
-            self.db().ops_apply(Kind::HelmThread, &org, &[])?;
+            // reaches nothing: every copy goes, including a change still
+            // queued from before the revocation. Helm's server conversations
+            // go with them; a device/own conversation kept on this device
+            // stays theirs.
+            self.db().ops_erase_shut_organization(&org)?;
             return Ok(0);
         }
         let mut pushed = 0;
@@ -2397,9 +3197,62 @@ impl OpsCoreRef<'_> {
             }
         }
         let mut later: Vec<(Kind, String, i64, Value)> = Vec::new();
-        for (kind, id, revision, body, on_server) in queued {
+        let mut compare_revisions: std::collections::BTreeMap<String, (i64, String)> =
+            std::collections::BTreeMap::new();
+        for (kind, id, revision, mut body, on_server) in queued {
             if kind.access() == Access::ReadOnly {
                 continue;
+            }
+            let compare_write = compare_write_kind(kind);
+            let mut base_revision = None;
+            let mut operation_id = None;
+            if compare_write {
+                base_revision = body.get("sync_revision").and_then(Value::as_i64);
+                if on_server && base_revision.is_none() {
+                    // Rows cached before the admission migration carry no server
+                    // revision. Read and keep it once so a retry after a lost
+                    // response still presents the same compare-and-write facts.
+                    // Post-cutover admission writes the revision and on-server
+                    // state in one local transaction, so this path is the
+                    // legacy compatibility path rather than a guess at current
+                    // server ordering.
+                    let row_id = Uuid::parse_str(&id).map_err(|_| invalid("not_found"))?;
+                    let path = format!(
+                        "/rest/v1/{}?select=id,sync_revision&id=eq.{row_id}&organization_id=eq.{org_id}",
+                        kind.table()
+                    );
+                    base_revision = self
+                        .ops_call(session, |t| self.remote.get_rows(t, &path))?
+                        .as_array()
+                        .and_then(|rows| rows.first())
+                        .and_then(|server| server.get("sync_revision"))
+                        .and_then(Value::as_i64);
+                    if let Some(base) = base_revision {
+                        self.db().ops_record_mutation_fact(
+                            kind,
+                            &id,
+                            revision,
+                            "sync_revision",
+                            json!(base),
+                        )?;
+                        body["sync_revision"] = json!(base);
+                    }
+                }
+                if body.get(OPS_OP_ID).and_then(Value::as_str).is_none() {
+                    let minted = Uuid::new_v4().to_string();
+                    self.db().ops_record_mutation_fact(
+                        kind,
+                        &id,
+                        revision,
+                        OPS_OP_ID,
+                        json!(minted),
+                    )?;
+                    body[OPS_OP_ID] = json!(minted);
+                }
+                operation_id = body
+                    .get(OPS_OP_ID)
+                    .and_then(Value::as_str)
+                    .map(str::to_owned);
             }
             let path = format!(
                 "/rest/v1/{}?id=eq.{id}&organization_id=eq.{org_id}",
@@ -2407,22 +3260,63 @@ impl OpsCoreRef<'_> {
             );
             if is_deleted(&body) {
                 if !on_server {
-                    self.db().ops_forget(kind, &id)?;
+                    self.db().ops_forget_cascade(kind, &org, &id)?;
                     continue;
                 }
-                match self.ops_call(session, |t| self.remote.delete_rows(t, &path)) {
-                    Ok(()) => {
-                        self.db().ops_forget(kind, &id)?;
-                        pushed += 1;
+                if compare_write {
+                    let wire_operation = operation_id
+                        .as_deref()
+                        .map(|operation| mutation_operation_id(operation, "delete", base_revision));
+                    let args = json!({
+                        "p_operation_id": wire_operation,
+                        "p_table": kind.table(),
+                        "p_row_id": id,
+                        "p_organization_id": org,
+                        "p_base_revision": base_revision,
+                        "p_action": "delete",
+                        "p_body": {},
+                    });
+                    match self.ops_rpc_in(session, "ops_row_sync_write", &args) {
+                        Ok(_) => {
+                            self.db().ops_admit_cascade(kind, &org, &id)?;
+                            pushed += 1;
+                        }
+                        Err(CoreError::InvalidOps(code)) => {
+                            self.db().ops_sent(
+                                kind,
+                                &id,
+                                revision,
+                                Some(&refusal_code(&code)),
+                                None,
+                            )?;
+                        }
+                        Err(e) => return Err(e),
                     }
-                    Err(CoreError::Rejected(code)) => {
-                        self.db()
-                            .ops_sent(kind, &id, revision, Some(&refusal_code(&code)))?;
+                } else {
+                    match self.ops_call(session, |t| self.remote.delete_rows(t, &path)) {
+                        Ok(()) => {
+                            self.db().ops_admit_cascade(kind, &org, &id)?;
+                            pushed += 1;
+                        }
+                        Err(CoreError::Rejected(code)) => {
+                            self.db().ops_sent(
+                                kind,
+                                &id,
+                                revision,
+                                Some(&refusal_code(&code)),
+                                None,
+                            )?;
+                        }
+                        Err(e) => return Err(e),
                     }
-                    Err(e) => return Err(e),
                 }
                 continue;
             }
+            let admitted_first_revision = if compare_write && !is_deleted(&body) {
+                body.get(OPS_MAIN_REVISION).and_then(Value::as_i64)
+            } else {
+                None
+            };
             // A held row's patch keeps its nulls, so a field cleared here is
             // cleared there too; a new row leaves them to the defaults.
             let mut row = if on_server {
@@ -2430,10 +3324,18 @@ impl OpsCoreRef<'_> {
             } else {
                 prepared(kind, body)
             };
+            let mut has_deferred = false;
             if let Some(obj) = row.as_object_mut() {
                 for c in kind.server_set() {
                     obj.remove(*c);
                 }
+                obj.remove(OPS_OP_ID);
+                obj.remove(OPS_MAIN_REVISION);
+                obj.remove(SERVER_BODY);
+                obj.remove(CONFLICT_DELETE);
+                obj.remove(CASCADE_DELETED);
+                obj.remove(CASCADE_ADMITTED);
+                obj.remove("sync_revision");
                 if kind == Kind::PlanStep {
                     // A held step's place moves only through the RPC; a new
                     // one lands past every other and is moved there too.
@@ -2463,11 +3365,19 @@ impl OpsCoreRef<'_> {
                     }
                 }
                 if !deferred.is_empty() {
+                    has_deferred = true;
                     later.push((kind, id.clone(), revision, Value::Object(deferred)));
                 }
             }
-            let sent = self.ops_call(session, |t| {
-                if on_server {
+            let mut server_revision = admitted_first_revision;
+            let sent = if admitted_first_revision.is_some() {
+                // The first phase is durably known to be on the server. Do
+                // not write it again; resume the exact deferred phase. This
+                // is what makes a response lost after that first commit
+                // indistinguishable from one lost before it.
+                Ok(())
+            } else if compare_write {
+                let write_row = if on_server {
                     let fields: serde_json::Map<String, Value> = match kind.patch_fields() {
                         Some(keys) => keys
                             .iter()
@@ -2481,13 +3391,80 @@ impl OpsCoreRef<'_> {
                             .map(|(k, v)| (k.clone(), v.clone()))
                             .collect(),
                     };
-                    self.remote.patch_rows(t, &path, &Value::Object(fields))
-                } else if kind.access() == Access::InsertOnly {
-                    self.remote.insert_member_row(t, kind.table(), &row)
+                    Value::Object(fields)
                 } else {
-                    self.remote.upsert_member_row(t, kind.table(), "id", &row)
+                    row.clone()
+                };
+                let action = if on_server { "update" } else { "insert" };
+                let wire_operation = operation_id
+                    .as_deref()
+                    .map(|operation| mutation_operation_id(operation, action, base_revision));
+                let args = json!({
+                    "p_operation_id": wire_operation,
+                    "p_table": kind.table(),
+                    "p_row_id": id,
+                    "p_organization_id": org,
+                    "p_base_revision": base_revision,
+                    "p_action": action,
+                    "p_body": write_row,
+                });
+                match self.ops_rpc_in(session, "ops_row_sync_write", &args) {
+                    Ok(result) => {
+                        server_revision = result.get("revision").and_then(Value::as_i64);
+                        if server_revision.is_some() {
+                            Ok(())
+                        } else {
+                            Err(CoreError::Server("row_sync_revision_missing".into()))
+                        }
+                    }
+                    Err(CoreError::InvalidOps(code)) => Err(CoreError::Rejected(code)),
+                    Err(e) => Err(e),
                 }
-            });
+            } else {
+                self.ops_call(session, |t| {
+                    if on_server {
+                        let fields: serde_json::Map<String, Value> = match kind.patch_fields() {
+                            Some(keys) => keys
+                                .iter()
+                                .filter_map(|k| row.get(*k).map(|v| ((*k).to_owned(), v.clone())))
+                                .collect(),
+                            None => row
+                                .as_object()
+                                .into_iter()
+                                .flatten()
+                                .filter(|(k, _)| {
+                                    k.as_str() != "id" && k.as_str() != "organization_id"
+                                })
+                                .map(|(k, v)| (k.clone(), v.clone()))
+                                .collect(),
+                        };
+                        self.remote.patch_rows(t, &path, &Value::Object(fields))
+                    } else if kind.access() == Access::InsertOnly {
+                        match self.remote.insert_member_row(t, kind.table(), &row) {
+                            Err(CoreError::Rejected(code)) if code == "23505" => {
+                                let replay_path = format!(
+                                    "/rest/v1/{}?select=*&id=eq.{}&organization_id=eq.{org_id}",
+                                    kind.table(),
+                                    Uuid::parse_str(&id).map_err(|_| invalid("not_found"))?
+                                );
+                                let rows = self.remote.get_rows(t, &replay_path)?;
+                                let replayed = rows.as_array().is_some_and(|rows| {
+                                    rows.iter()
+                                        .any(|server| document_version_replay_matches(&row, server))
+                                });
+                                if replayed {
+                                    Ok(())
+                                } else {
+                                    Err(CoreError::Rejected("key_conflict".into()))
+                                }
+                            }
+                            other => other,
+                        }
+                    } else {
+                        self.remote.upsert_member_row(t, kind.table(), "id", &row)
+                    }
+                })
+            };
             let refused = match sent {
                 Ok(()) => None,
                 Err(CoreError::Rejected(code)) => Some(refusal_code(&code)),
@@ -2496,8 +3473,25 @@ impl OpsCoreRef<'_> {
             if refused.is_some() {
                 later.retain(|(k, i, ..)| !(*k == kind && *i == id));
             }
-            self.db()
-                .ops_sent(kind, &id, revision, refused.as_deref())?;
+            if refused.is_none() && has_deferred {
+                let revision_key = format!("{}:{id}", kind.code());
+                match (server_revision, operation_id) {
+                    (Some(main_revision), Some(main_operation)) => {
+                        // Keep the mutation queued until its deferred phase
+                        // lands, but durably note the admitted base first. A
+                        // newer edit or a restart then compares from what is
+                        // known to be on the server instead of guessing the
+                        // current revision.
+                        self.db()
+                            .ops_note_server_revision(kind, &id, revision, main_revision)?;
+                        compare_revisions.insert(revision_key, (main_revision, main_operation));
+                    }
+                    _ => return Err(CoreError::Server("row_sync_revision_missing".into())),
+                }
+            } else {
+                self.db()
+                    .ops_sent(kind, &id, revision, refused.as_deref(), server_revision)?;
+            }
             if refused.is_none() {
                 pushed += 1;
             }
@@ -2522,13 +3516,36 @@ impl OpsCoreRef<'_> {
                 self.db().ops_requeue(kind, &id, revision)?;
                 continue;
             }
-            let path = format!(
-                "/rest/v1/{}?id=eq.{id}&organization_id=eq.{org_id}",
-                kind.table()
-            );
-            match self.ops_call(session, |t| self.remote.patch_rows(t, &path, &fields)) {
-                Ok(()) => {}
-                Err(CoreError::Rejected(code)) => {
+            let revision_key = format!("{}:{id}", kind.code());
+            let Some((base_revision, main_operation)) = compare_revisions.get(&revision_key) else {
+                self.db().ops_requeue(kind, &id, revision)?;
+                return Err(CoreError::Server("row_sync_revision_missing".into()));
+            };
+            let deferred_operation = Uuid::new_v5(
+                &Uuid::NAMESPACE_URL,
+                format!("ops-row-deferred|{main_operation}|{fields}").as_bytes(),
+            )
+            .to_string();
+            let args = json!({
+                "p_operation_id": deferred_operation,
+                "p_table": kind.table(),
+                "p_row_id": id,
+                "p_organization_id": org,
+                "p_base_revision": base_revision,
+                "p_action": "update",
+                "p_body": fields,
+            });
+            match self.ops_rpc_in(session, "ops_row_sync_write", &args) {
+                Ok(result) => {
+                    let Some(server_revision) = result.get("revision").and_then(Value::as_i64)
+                    else {
+                        self.db().ops_requeue(kind, &id, revision)?;
+                        return Err(CoreError::Server("row_sync_revision_missing".into()));
+                    };
+                    self.db()
+                        .ops_sent(kind, &id, revision, None, Some(server_revision))?;
+                }
+                Err(CoreError::InvalidOps(code)) => {
                     self.db().ops_refused(kind, &id, &refusal_code(&code))?;
                 }
                 Err(e) => {
@@ -2577,7 +3594,7 @@ impl OpsCoreRef<'_> {
         let rows = self.db().ops_records(Kind::PlanStep, org)?;
         let mut steps: Vec<(i64, String)> = rows
             .into_iter()
-            .filter(|(v, _)| !is_deleted(v) && v["plan_id"].as_str() == Some(plan))
+            .filter(|(v, _)| !hidden_from_reads(v) && v["plan_id"].as_str() == Some(plan))
             .filter_map(|(v, _)| Some((v["position"].as_i64()?, v["id"].as_str()?.to_owned())))
             .collect();
         steps.sort();
@@ -2612,6 +3629,7 @@ impl OpsCoreRef<'_> {
     ) -> Result<Vec<Value>> {
         const PAGE: usize = 1000;
         let mut out = Vec::new();
+        let mut seen = std::collections::HashSet::new();
         let mut after = String::new();
         loop {
             let mut path = format!(
@@ -2623,23 +3641,28 @@ impl OpsCoreRef<'_> {
                 let _ = write!(path, "&id=gt.{after}");
             }
             let rows = self.ops_call(session, |t| self.remote.get_rows(t, &path))?;
-            let rows = rows.as_array().cloned().unwrap_or_default();
-            let count = rows.len();
-            if let Some(id) = rows
-                .last()
-                .and_then(|r| r.get("id"))
-                .and_then(Value::as_str)
-            {
-                id.clone_into(&mut after);
-            } else {
-                // Every table carries `id`; a malformed page must never loop
-                // forever asking for the same first page again.
+            let Some(rows) = rows.as_array() else {
+                return Err(CoreError::Server("bad_response".into()));
+            };
+            if rows.is_empty() {
                 return Ok(out);
             }
-            out.extend(rows);
-            if count < PAGE {
-                return Ok(out);
+            let mut next = None;
+            for row in rows {
+                let id = row
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+                if Uuid::parse_str(id).is_err() {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+                if !seen.insert(id.to_owned()) {
+                    return Err(CoreError::Server("bad_pagination".into()));
+                }
+                next = Some(id.to_owned());
+                out.push(row.clone());
             }
+            after = next.ok_or_else(|| CoreError::Server("bad_response".into()))?;
         }
     }
 
@@ -3087,6 +4110,12 @@ pub(crate) mod testkit {
         /// Every call: `rpc name`, `get table`, `upsert table`, `insert
         /// table`, `patch table`, `delete table`.
         pub log: Vec<String>,
+        /// Exact collection read paths, for paging evidence.
+        pub read_paths: Vec<String>,
+        /// Collection reads malformed into an object instead of an array, by table.
+        pub object_reads: std::collections::BTreeSet<String>,
+        /// Collection reads carrying rows missing required fields, by table or RPC.
+        pub malformed_rows: std::collections::BTreeSet<String>,
         /// Every patch's fields, by table.
         pub patches: Vec<(String, Value)>,
         /// Every inserted or upserted row as the core sent it, by table.
@@ -3109,8 +4138,23 @@ pub(crate) mod testkit {
         pub helm_messages: Vec<Value>,
         /// A confirm that fails with this database code.
         pub helm_fail: Option<String>,
+        /// Whether the fake server is holding Helm's execution lease.
+        pub helm_in_progress: bool,
+        /// The next account deletion's refusal.
+        pub delete_account_refusal: Option<String>,
         /// Closing organizations and their purge time.
         pub closing: BTreeMap<String, String>,
+        /// Durable compare-and-write receipts by operation id.
+        pub row_ops: BTreeMap<String, Value>,
+        /// Delete-final row keys (`table:id`).
+        pub row_tombstones: std::collections::BTreeSet<String>,
+        /// The fake server's monotonically increasing row admission revision.
+        pub next_row_sync_revision: i64,
+        /// Compare-write RPC count and a one-call transport failure injection.
+        pub row_sync_calls: usize,
+        pub row_sync_fail_call: Option<usize>,
+        /// Whether the injected failure happens after the write committed.
+        pub row_sync_fail_after: bool,
     }
 
     #[derive(Clone, Default)]
@@ -3174,6 +4218,325 @@ pub(crate) mod testkit {
             id
         }
 
+        fn compare_table(table: &str) -> bool {
+            matches!(
+                table,
+                "crm_companies"
+                    | "crm_contacts"
+                    | "crm_opportunities"
+                    | "crm_activities"
+                    | "comms_drafts"
+                    | "comms_log"
+                    | "tasks"
+                    | "plans"
+                    | "plan_steps"
+                    | "workflows"
+                    | "approvals"
+                    | "documents"
+                    | "document_links"
+                    | "knowledge_entries"
+                    | "finance_entities"
+                    | "finance_parties"
+                    | "finance_accounts"
+                    | "finance_movements"
+                    | "finance_deals"
+                    | "finance_commitments"
+                    | "finance_capital_calls"
+                    | "finance_holdings"
+                    | "finance_decisions"
+                    | "gov_records"
+                    | "gov_decisions"
+                    | "gov_officers"
+                    | "gov_shareholders"
+                    | "gov_filings"
+                    | "notifications"
+            )
+        }
+
+        fn backfill_row_sync(&mut self, table: &str) {
+            if !Self::compare_table(table) {
+                return;
+            }
+            let Some(rows) = self.tables.get_mut(table) else {
+                return;
+            };
+            let mut next = rows
+                .values()
+                .filter_map(|row| row.get("sync_revision").and_then(Value::as_i64))
+                .max()
+                .unwrap_or(0)
+                .max(self.next_row_sync_revision);
+            for row in rows.values_mut() {
+                if row.get("sync_revision").and_then(Value::as_i64).is_none() {
+                    next += 1;
+                    row["sync_revision"] = json!(next);
+                }
+            }
+            self.next_row_sync_revision = next;
+        }
+
+        fn stamp_row_sync(&mut self, table: &str, id: &str) -> i64 {
+            let current = self
+                .tables
+                .get(table)
+                .and_then(|rows| rows.get(id))
+                .and_then(|row| row.get("sync_revision"))
+                .and_then(Value::as_i64)
+                .unwrap_or(0);
+            self.next_row_sync_revision = self.next_row_sync_revision.max(current) + 1;
+            let revision = self.next_row_sync_revision;
+            if let Some(row) = self.tables.get_mut(table).and_then(|rows| rows.get_mut(id)) {
+                row["sync_revision"] = json!(revision);
+            }
+            revision
+        }
+
+        /// Migration 0011's plan trigger: activation and its derived tasks
+        /// are one server transaction.
+        fn derive_plan_tasks(&mut self, plan_id: &str) {
+            if let Some(row) = self
+                .tables
+                .get_mut("plans")
+                .and_then(|rows| rows.get_mut(plan_id))
+            {
+                row["activated_at"] = json!("2026-11-23T12:00:00Z");
+            }
+            let Some(plan) = self
+                .tables
+                .get("plans")
+                .and_then(|rows| rows.get(plan_id))
+                .cloned()
+            else {
+                return;
+            };
+            let org = plan["organization_id"]
+                .as_str()
+                .unwrap_or_default()
+                .to_owned();
+            let start = plan["activation_start"]
+                .as_str()
+                .filter(|day| !day.is_empty())
+                .unwrap_or("2026-11-23")
+                .to_owned();
+            let steps: Vec<Value> = self.tables.get("plan_steps").map_or_default(|rows| {
+                rows.values()
+                    .filter(|st| st["plan_id"] == json!(plan_id))
+                    .cloned()
+                    .collect()
+            });
+            for step in steps {
+                let step_id = step["id"].as_str().unwrap_or_default().to_owned();
+                let exists = self.tables.get("tasks").is_some_and(|rows| {
+                    rows.values().any(|t| {
+                        t["source_type"] == json!("plan_step") && t["source_id"] == json!(step_id)
+                    })
+                });
+                if exists {
+                    continue;
+                }
+                let due = day(Some(&start)).unwrap().unwrap()
+                    + time::Duration::days(step["offset_days"].as_i64().unwrap_or_default());
+                let task = Uuid::new_v4().to_string();
+                self.tables.entry("tasks".into()).or_default().insert(
+                    task.clone(),
+                    json!({"id": task, "organization_id": org, "title": step["title"],
+                           "assignee_member_id": step["default_assignee_member_id"],
+                           "due_at": instant(Some(&day_text(due))).unwrap(),
+                           "status": "open", "priority": "normal",
+                           "source_type": "plan_step", "source_id": step_id,
+                           "recurrence": null, "links": [],
+                           "created_at": "2026-11-23T12:00:00Z"}),
+                );
+                self.stamp_row_sync("tasks", &task);
+            }
+        }
+
+        /// The database cascade that deletes rows with their parent, as the
+        /// server performs it in the same transaction.
+        fn cascade_delete(&mut self, table: &str, id: &str) {
+            if let Some(kind) = Kind::from_table(table) {
+                for (child_kind, column) in kind.cascades() {
+                    let child_table = child_kind.table();
+                    let children: Vec<String> =
+                        self.tables.get(child_table).map_or_default(|rows| {
+                            rows.iter()
+                                .filter(|(_, row)| {
+                                    row.get(*column).and_then(Value::as_str) == Some(id)
+                                })
+                                .map(|(child_id, _)| child_id.clone())
+                                .collect()
+                        });
+                    for child_id in children {
+                        self.cascade_delete(child_table, &child_id);
+                    }
+                }
+            }
+            self.tables.get_mut(table).and_then(|rows| rows.remove(id));
+        }
+
+        /// Migration 0016's exact receipt, base-revision compare and
+        /// delete-final tombstone, as far as core sync depends on them.
+        #[allow(clippy::too_many_lines)]
+        fn row_sync_write(&mut self, args: &Value) -> Result<Value> {
+            let operation = args["p_operation_id"].as_str().unwrap_or_default();
+            let table = args["p_table"].as_str().unwrap_or_default();
+            let id = args["p_row_id"].as_str().unwrap_or_default();
+            let org = args["p_organization_id"].as_str().unwrap_or_default();
+            let action = args["p_action"].as_str().unwrap_or_default();
+            let base = args.get("p_base_revision").and_then(Value::as_i64);
+            if operation.is_empty()
+                || !Self::compare_table(table)
+                || id.is_empty()
+                || org.is_empty()
+            {
+                return Err(CoreError::Rejected("bad_sync_write".into()));
+            }
+            if let Some(receipt) = self.row_ops.get(operation) {
+                if receipt["args"] == *args {
+                    return Ok(receipt["result"].clone());
+                }
+                return Err(CoreError::Rejected("key_conflict".into()));
+            }
+            if let Some((refuse_table, code)) = &self.refuse
+                && refuse_table == table
+            {
+                return Err(CoreError::Rejected(code.clone()));
+            }
+            let tombstone = format!("{table}:{id}");
+            let exists = self
+                .tables
+                .get(table)
+                .is_some_and(|rows| rows.contains_key(id));
+            match action {
+                "insert" => {
+                    if exists || self.row_tombstones.contains(&tombstone) {
+                        return Err(CoreError::Rejected("key_conflict".into()));
+                    }
+                    if base.is_some() {
+                        return Err(CoreError::Rejected("sync_conflict".into()));
+                    }
+                    let Some(body) = args.get("p_body").and_then(Value::as_object) else {
+                        return Err(CoreError::Rejected("bad_sync_write".into()));
+                    };
+                    self.sent
+                        .push((table.to_owned(), Value::Object(body.clone())));
+                    let mut row = Value::Object(body.clone());
+                    for key in [
+                        "sync_revision",
+                        "created_by",
+                        "created_at",
+                        "updated_at",
+                        OPS_OP_ID,
+                        SERVER_BODY,
+                        CONFLICT_DELETE,
+                        CASCADE_DELETED,
+                        CASCADE_ADMITTED,
+                    ] {
+                        if body.contains_key(key) {
+                            return Err(CoreError::Rejected("bad_sync_write".into()));
+                        }
+                    }
+                    row["id"] = json!(id);
+                    row["organization_id"] = json!(org);
+                    row["created_by"] = json!(USER);
+                    row["created_at"] = json!("2026-11-23T12:00:00Z");
+                    row["updated_at"] = json!("2026-11-23T12:00:00Z");
+                    if table == "approvals" {
+                        row["requested_by_member_id"] = self
+                            .member(org, USER)
+                            .map_or(Value::Null, |m| m["id"].clone());
+                    }
+                    self.tables
+                        .entry(table.to_owned())
+                        .or_default()
+                        .insert(id.to_owned(), row);
+                }
+                "update" | "delete" => {
+                    if !exists {
+                        return Err(CoreError::Rejected("sync_conflict".into()));
+                    }
+                    let current = self
+                        .tables
+                        .get(table)
+                        .and_then(|rows| rows.get(id))
+                        .and_then(|row| row.get("sync_revision"))
+                        .and_then(Value::as_i64)
+                        .unwrap_or(0);
+                    if base != Some(current) {
+                        return Err(CoreError::Rejected("sync_conflict".into()));
+                    }
+                    if action == "delete" {
+                        self.cascade_delete(table, id);
+                        self.row_tombstones.insert(tombstone);
+                    } else {
+                        let Some(body) = args.get("p_body").and_then(Value::as_object) else {
+                            return Err(CoreError::Rejected("bad_sync_write".into()));
+                        };
+                        for key in [
+                            "sync_revision",
+                            "created_by",
+                            "created_at",
+                            "updated_at",
+                            OPS_OP_ID,
+                            SERVER_BODY,
+                            CONFLICT_DELETE,
+                            CASCADE_DELETED,
+                            CASCADE_ADMITTED,
+                        ] {
+                            if body.contains_key(key) {
+                                return Err(CoreError::Rejected("bad_sync_write".into()));
+                            }
+                        }
+                        if table == "approvals"
+                            && body.keys().any(|key| key != "status" && key != "note")
+                        {
+                            return Err(CoreError::Rejected("bad_sync_write".into()));
+                        }
+                        if table == "notifications" && body.keys().any(|key| key != "read_at") {
+                            return Err(CoreError::Rejected("bad_sync_write".into()));
+                        }
+                        self.patches
+                            .push((table.to_owned(), Value::Object(body.clone())));
+                        self.sent
+                            .push((table.to_owned(), Value::Object(body.clone())));
+                        let activates =
+                            table == "plans" && body.get("status") == Some(&json!("active"));
+                        if let Some(row) =
+                            self.tables.get_mut(table).and_then(|rows| rows.get_mut(id))
+                        {
+                            if let Some(out) = row.as_object_mut() {
+                                for (key, value) in body {
+                                    if key != "id" && key != "organization_id" {
+                                        out.insert(key.clone(), value.clone());
+                                    }
+                                }
+                            }
+                            row["updated_at"] = json!("2026-11-23T12:00:00Z");
+                        }
+                        if activates {
+                            self.derive_plan_tasks(id);
+                        }
+                    }
+                }
+                _ => return Err(CoreError::Rejected("bad_sync_write".into())),
+            }
+            let revision = if action == "delete" {
+                self.next_row_sync_revision += 1;
+                self.next_row_sync_revision
+            } else {
+                self.stamp_row_sync(table, id)
+            };
+            let result = json!({
+                "result": "ok", "revision": revision, "table": table, "row_id": id,
+                "organization_id": org, "action": action,
+            });
+            self.row_ops.insert(
+                operation.to_owned(),
+                json!({"args": args, "result": result}),
+            );
+            Ok(result)
+        }
+
         fn email_of(&self, user: &str) -> String {
             if user == USER {
                 return "ada@maple.ca".into();
@@ -3189,6 +4552,9 @@ pub(crate) mod testkit {
             self.ai.push(body.clone());
             let kind = body["kind"].as_str().unwrap_or_default().to_owned();
             if kind == "delete-account" {
+                if let Some(code) = self.delete_account_refusal.take() {
+                    return Err(CoreError::Rejected(code));
+                }
                 let mine: Vec<Value> = self
                     .tables
                     .get("organization_members")
@@ -3378,6 +4744,9 @@ pub(crate) mod testkit {
                         return Err(CoreError::Rejected("not_pending".into()));
                     }
                     let confirm = kind == "confirm-proposal";
+                    if confirm && self.helm_in_progress {
+                        return Err(CoreError::Rejected("execution_in_progress".into()));
+                    }
                     let gated = matches!(tier, "viewer" | "consultant");
                     if gated && (confirm || p["member_id"].is_null()) {
                         let code = if confirm {
@@ -3545,11 +4914,19 @@ pub(crate) mod testkit {
             panic!("Ops has no personal memory vault")
         }
         #[cfg(feature = "checkin")]
-        fn push_checkin(&self, _: &str, _: &crate::checkin::CheckinPush) -> Result<()> {
+        fn push_checkin(&self, _: &str, _: &crate::checkin::CheckinPush) -> Result<i64> {
             panic!("Ops has no check-ins")
         }
         #[cfg(feature = "checkin")]
-        fn fetch_checkins(&self, _: &str, _: u32) -> Result<Vec<crate::checkin::ServerCheckin>> {
+        fn fetch_checkins(
+            &self,
+            _: &str,
+            _: u32,
+            _: &[String],
+        ) -> Result<(
+            Vec<crate::checkin::ServerCheckin>,
+            Vec<crate::checkin::ServerCheckinState>,
+        )> {
             panic!("Ops has no check-ins")
         }
         #[allow(clippy::too_many_lines)]
@@ -3560,6 +4937,26 @@ pub(crate) mod testkit {
             let my_role = s
                 .member(&org, USER)
                 .and_then(|m| m["role"].as_str().map(str::to_owned));
+            if name == "ops_row_sync_write" {
+                s.row_sync_calls += 1;
+                let fail = s.row_sync_fail_call == Some(s.row_sync_calls);
+                if fail && !s.row_sync_fail_after {
+                    s.row_sync_fail_call = None;
+                    return Err(CoreError::Offline);
+                }
+                let out = s.row_sync_write(args);
+                if fail && out.is_ok() {
+                    s.row_sync_fail_call = None;
+                    return Err(CoreError::Offline);
+                }
+                return out;
+            }
+            if matches!(name, "ops_memberships" | "ops_team") && s.object_reads.contains(name) {
+                return Ok(json!({}));
+            }
+            if matches!(name, "ops_memberships" | "ops_team") && s.malformed_rows.contains(name) {
+                return Ok(json!([{"organization_id": "dddddddd-0000-4000-8000-0000000000aa"}]));
+            }
             match name {
                 "ops_claim_invitations" => {
                     s.claimed += 1;
@@ -3592,7 +4989,8 @@ pub(crate) mod testkit {
                                    "granted_modules": m["granted_modules"],
                                    "access_expires_at": m["access_expires_at"], "expired": expired,
                                    "closing": s.closing.contains_key(org),
-                                   "purge_after": s.closing.get(org)})
+                                   "purge_after": s.closing.get(org),
+                                   "agent_ceiling": {}})
                         })
                         .collect();
                     Ok(Value::Array(rows))
@@ -3838,6 +5236,10 @@ pub(crate) mod testkit {
             let mut s = self.0.lock().unwrap();
             let table = table_of(path);
             s.log.push(format!("get {table}"));
+            s.read_paths.push(path.to_owned());
+            if s.object_reads.contains(&table) {
+                return Ok(json!({}));
+            }
             if table == "organizations" {
                 let ids = path
                     .split("id=in.(")
@@ -3846,11 +5248,13 @@ pub(crate) mod testkit {
                     .unwrap_or_default()
                     .split(',')
                     .filter(|id| !id.is_empty())
+                    .take(1000)
                     .map(|id| json!({"id": id, "agent_ceiling": {}}))
                     .collect();
                 return Ok(Value::Array(ids));
             }
             let org = param(path, "organization_id").unwrap().to_owned();
+            s.backfill_row_sync(&table);
             let after = path
                 .split(['?', '&'])
                 .find_map(|p| p.strip_prefix("id=gt."))
@@ -3871,10 +5275,11 @@ pub(crate) mod testkit {
                             after.is_empty()
                                 || r["id"].as_str().unwrap_or_default() > after.as_str()
                         })
+                        .filter(|r| param(path, "id").is_none_or(|id| r["id"].as_str() == Some(id)))
                         .cloned()
                         .collect();
                     page.sort_by(|a, b| a["id"].as_str().cmp(&b["id"].as_str()));
-                    page.into_iter().take(limit).collect()
+                    page.into_iter().take(limit.min(500)).collect()
                 },
             )))
         }
@@ -3896,6 +5301,17 @@ pub(crate) mod testkit {
             self.write("upsert", table, row)
         }
         fn insert_member_row(&self, _: &str, table: &str, row: &Value) -> Result<()> {
+            if let Some(id) = row["id"].as_str()
+                && self
+                    .0
+                    .lock()
+                    .unwrap()
+                    .tables
+                    .get(table)
+                    .is_some_and(|rows| rows.contains_key(id))
+            {
+                return Err(CoreError::Rejected("23505".into()));
+            }
             self.write("insert", table, row)
         }
         fn patch_rows(&self, _: &str, path: &str, fields: &Value) -> Result<()> {
@@ -4039,7 +5455,13 @@ pub(crate) mod testkit {
             let document = row["document_id"].as_str().unwrap_or_default().to_owned();
             let version_id = id.clone();
             let version_hash = row.get("content_hash").cloned().unwrap_or(Value::Null);
-            s.tables.entry(table.into()).or_default().insert(id, row);
+            s.tables
+                .entry(table.into())
+                .or_default()
+                .insert(id.clone(), row);
+            if Server::compare_table(table) {
+                s.stamp_row_sync(table, &id);
+            }
             if version_derives {
                 // The same transaction files the new immutable version as the
                 // document's current one.
@@ -4104,7 +5526,7 @@ mod tests {
     use super::testkit::*;
     use super::*;
     use crate::ops_finance::{OpsEntity, OpsMovement};
-    use crate::ops_relationships::OpsCompany;
+    use crate::ops_relationships::{OpsCompany, OpsOpportunity};
     use crate::ops_work::OpsTask;
 
     fn m(role: &str, modules: &[&str], expires: Option<&str>) -> OpsMembership {
@@ -4824,17 +6246,61 @@ mod tests {
             })
             .unwrap();
         core.sync().unwrap();
+        core.ops()
+            .ops_save_company(&OpsCompany {
+                name: "Cedar".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        let me = core.ops().ops_my_member_id().unwrap();
+        core.ops()
+            .ops_save_task(&OpsTask {
+                title: "Renew insurance".into(),
+                assignee_member_id: me,
+                due_at: Some("2020-01-01".into()),
+                ..Default::default()
+            })
+            .unwrap();
+        core.agent_set_level("prepare").unwrap();
+        assert_eq!(core.agent_run().unwrap().proposed, 1);
+        let physical_counts = || {
+            let cached: i64 = core
+                .db()
+                .conn
+                .query_row(
+                    "SELECT COUNT(*) FROM ops_records WHERE organization_id = ?1",
+                    [&org],
+                    |row| row.get(0),
+                )
+                .unwrap();
+            let proposals: i64 = core
+                .db()
+                .conn
+                .query_row(
+                    "SELECT COUNT(*) FROM agent_proposals WHERE organization_id = ?1",
+                    [&org],
+                    |row| row.get(0),
+                )
+                .unwrap();
+            (cached, proposals)
+        };
+        assert!(physical_counts().0 > 0 && physical_counts().1 > 0);
         fake.0.lock().unwrap().add_member(&org, OTHER, "owner");
         become_(
             &core,
             &fake,
             &org,
-            "admin",
-            &[],
+            "consultant",
+            &["relationships"],
             Some("2020-01-01T00:00:00Z"),
         );
         let m = core.ops().ops_active_membership().unwrap().unwrap();
         assert!(m.expired && m.is_expired());
+        assert_eq!(
+            physical_counts(),
+            (0, 0),
+            "membership replacement itself must erase the shut organization's rows and proposals"
+        );
         assert_eq!(core.ops().ops_companies().unwrap().len(), 0);
         assert_eq!(core.ops().ops_team().unwrap().len(), 0);
         assert_eq!(
@@ -4855,6 +6321,15 @@ mod tests {
                 .iter()
                 .any(|l| l.starts_with("get crm"))
         );
+        assert_eq!(physical_counts(), (0, 0));
+        let cedar_sent = fake
+            .0
+            .lock()
+            .unwrap()
+            .tables
+            .get("crm_companies")
+            .is_some_and(|rows| rows.values().any(|row| row["name"] == json!("Cedar")));
+        assert!(!cedar_sent, "a write queued before expiry must not be sent");
         assert_eq!(
             core.ops().ops_leave_organization().unwrap(),
             OpsDoor::NeedsOrganization
@@ -4943,7 +6418,7 @@ mod tests {
             let s = fake.0.lock().unwrap();
             let row = &s.tables["crm_companies"][&birch];
             assert_eq!(row["organization_id"], json!(org));
-            assert!(s.log.contains(&"upsert crm_companies".to_owned()));
+            assert!(s.log.contains(&"rpc ops_row_sync_write".to_owned()));
         }
         assert!(!ops.ops_companies().unwrap()[0].sync.pending);
         // A change to a held row is an update, without the server's columns.
@@ -5027,10 +6502,697 @@ mod tests {
         assert_eq!(
             s.log
                 .iter()
-                .filter(|l| *l == "delete crm_companies")
+                .filter(|l| *l == "rpc ops_row_sync_write")
                 .count(),
             1
         );
+    }
+
+    #[test]
+    fn a_pre_migration_row_enters_compare_write_by_reading_its_revision_once() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let id = Uuid::new_v4().to_string();
+        {
+            let mut s = fake.0.lock().unwrap();
+            s.tables.entry("crm_companies".into()).or_default().insert(
+                id.clone(),
+                json!({
+                    "id": id,
+                    "organization_id": org,
+                    "name": "Birch before",
+                    "domain": "",
+                    "kind": "prospect",
+                    "notes_en": "",
+                    "notes_fr": "",
+                    "created_by": USER,
+                    "created_at": "2026-11-23T12:00:00Z",
+                    "updated_at": "2026-11-23T12:00:00Z",
+                }),
+            );
+            s.tables
+                .get_mut("crm_companies")
+                .unwrap()
+                .get_mut(&id)
+                .unwrap()["sync_revision"] = json!(1);
+            s.next_row_sync_revision = 1;
+        }
+        core.db()
+            .ops_apply(
+                Kind::Company,
+                &org,
+                &[json!({
+                    "id": id,
+                    "organization_id": org,
+                    "name": "Birch before",
+                    "domain": "",
+                    "kind": "prospect",
+                    "notes_en": "",
+                    "notes_fr": "",
+                })],
+            )
+            .unwrap();
+        core.ops()
+            .ops_save_company(&OpsCompany {
+                id: id.clone(),
+                name: "Birch after".into(),
+                kind: "customer".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        let s = fake.0.lock().unwrap();
+        assert_eq!(s.tables["crm_companies"][&id]["name"], json!("Birch after"));
+        assert_eq!(s.tables["crm_companies"][&id]["sync_revision"], json!(2));
+        drop(s);
+        assert_eq!(
+            core.ops().ops_body(Kind::Company, &id).unwrap()["sync_revision"],
+            json!(2)
+        );
+    }
+
+    #[test]
+    fn an_admitted_revision_survives_a_newer_local_revision() {
+        let store = Store::open_in_memory(&[7; 32]).unwrap();
+        let kind = Kind::Company;
+        let org = Uuid::new_v4().to_string();
+        let id = Uuid::new_v4().to_string();
+        store
+            .ops_put(
+                kind,
+                &org,
+                &id,
+                &json!({"id": id, "name": "first", OPS_OP_ID: "first"}),
+            )
+            .unwrap();
+        store
+            .ops_put(
+                kind,
+                &org,
+                &id,
+                &json!({"id": id, "name": "second", OPS_OP_ID: "second"}),
+            )
+            .unwrap();
+        store.ops_sent(kind, &id, 1, None, Some(7)).unwrap();
+        let body = store.ops_record(kind, &org, &id).unwrap().unwrap();
+        assert_eq!(body["sync_revision"], json!(7));
+        assert_eq!(body[OPS_OP_ID], json!("second"));
+        store.ops_note_server_revision(kind, &id, 1, 8).unwrap();
+        let body = store.ops_record(kind, &org, &id).unwrap().unwrap();
+        assert_eq!(body["sync_revision"], json!(8));
+        assert!(body.get(OPS_MAIN_REVISION).is_none());
+        store.ops_note_server_revision(kind, &id, 2, 8).unwrap();
+        assert_eq!(
+            store.ops_record(kind, &org, &id).unwrap().unwrap()[OPS_MAIN_REVISION],
+            json!(8)
+        );
+        store.ops_sent(kind, &id, 1, None, Some(9)).unwrap();
+        let body = store.ops_record(kind, &org, &id).unwrap().unwrap();
+        assert_eq!(body["sync_revision"], json!(9));
+        assert_eq!(body[OPS_OP_ID], json!("second"));
+        assert!(body.get(OPS_MAIN_REVISION).is_none());
+    }
+
+    #[test]
+    fn a_lost_compare_write_response_retries_exactly_and_delete_stays_final() {
+        let fake = Fake::default();
+        let (core, _) = org(&fake);
+        let id = core
+            .ops()
+            .ops_save_company(&OpsCompany {
+                name: "Birch".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        {
+            let mut s = fake.0.lock().unwrap();
+            s.row_sync_fail_call = Some(1);
+            s.row_sync_fail_after = true;
+        }
+        assert!(matches!(core.sync(), Err(CoreError::Offline)));
+        assert!(core.ops().ops_companies().unwrap()[0].sync.pending);
+        core.sync().unwrap();
+        {
+            let s = fake.0.lock().unwrap();
+            assert_eq!(
+                s.row_sync_calls, 2,
+                "the second sync replays the same wire operation"
+            );
+            assert_eq!(s.row_ops.len(), 1, "and the server keeps one receipt");
+            assert_eq!(s.tables["crm_companies"][&id]["sync_revision"], json!(1));
+        }
+        assert!(!core.ops().ops_companies().unwrap()[0].sync.pending);
+        core.ops().ops_delete_record("company", &id).unwrap();
+        {
+            let mut s = fake.0.lock().unwrap();
+            s.row_sync_fail_call = Some(3);
+            s.row_sync_fail_after = true;
+        }
+        assert!(matches!(core.sync(), Err(CoreError::Offline)));
+        core.sync().unwrap();
+        let s = fake.0.lock().unwrap();
+        assert_eq!(s.row_sync_calls, 4, "the delete retry is exact too");
+        assert_eq!(s.row_ops.len(), 2);
+        assert!(!s.tables["crm_companies"].contains_key(&id));
+        assert!(s.row_tombstones.contains(&format!("crm_companies:{id}")));
+    }
+
+    #[test]
+    fn a_stale_collaborative_write_conflicts_without_overwriting() {
+        let fake = Fake::default();
+        let (core, _) = org(&fake);
+        let id = core
+            .ops()
+            .ops_save_company(&OpsCompany {
+                name: "Birch".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        {
+            let mut s = fake.0.lock().unwrap();
+            let row = s
+                .tables
+                .get_mut("crm_companies")
+                .unwrap()
+                .get_mut(&id)
+                .unwrap();
+            row["name"] = json!("Another member's Birch");
+            row["sync_revision"] = json!(99);
+        }
+        core.ops()
+            .ops_save_company(&OpsCompany {
+                id: id.clone(),
+                name: "Stale local Birch".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        let company = core
+            .ops()
+            .ops_companies()
+            .unwrap()
+            .into_iter()
+            .find(|company| company.id == id)
+            .unwrap();
+        assert_eq!(company.sync.error.as_deref(), Some("sync_conflict"));
+        let s = fake.0.lock().unwrap();
+        let row = &s.tables["crm_companies"][&id];
+        assert_eq!(row["name"], json!("Another member's Birch"));
+        assert_eq!(row["sync_revision"], json!(99));
+    }
+
+    fn company_and_opportunity(core: &Core) -> (String, String) {
+        let company = core
+            .ops()
+            .ops_save_company(&OpsCompany {
+                name: "Birch".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        let opportunity = core
+            .ops()
+            .ops_save_opportunity(&OpsOpportunity {
+                company_id: company.clone(),
+                title: "Renewal".into(),
+                stage: "lead".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        (company, opportunity)
+    }
+
+    fn conflicted_company_delete(fake: &Fake) -> (Core, String, String, String) {
+        let (core, org) = org(fake);
+        let (company, opportunity) = company_and_opportunity(&core);
+        let mut edited = core.ops().ops_opportunities().unwrap().remove(0);
+        edited.title = "Unsynced renewal".into();
+        core.ops().ops_save_opportunity(&edited).unwrap();
+        {
+            let mut s = fake.0.lock().unwrap();
+            let row = s
+                .tables
+                .get_mut("crm_companies")
+                .unwrap()
+                .get_mut(&company)
+                .unwrap();
+            row["name"] = json!("Another member's Birch");
+            row["sync_revision"] = json!(99);
+            s.row_sync_calls = 0;
+        }
+        core.ops().ops_delete_record("company", &company).unwrap();
+        core.sync().unwrap();
+        (core, org, company, opportunity)
+    }
+
+    #[test]
+    fn deleting_a_company_hides_cascade_children_without_discarding_unsent_changes() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let (company, opportunity) = company_and_opportunity(&core);
+        let mut edited = core.ops().ops_opportunities().unwrap().remove(0);
+        edited.title = "Unsynced renewal".into();
+        core.ops().ops_save_opportunity(&edited).unwrap();
+
+        core.ops().ops_delete_record("company", &company).unwrap();
+
+        let child = core
+            .db()
+            .ops_record(Kind::Opportunity, &org, &opportunity)
+            .unwrap()
+            .expect("the unsynced child edit stays stored while the delete waits");
+        assert_eq!(child[CASCADE_DELETED], json!(true));
+        assert_eq!(child["title"], json!("Unsynced renewal"));
+        assert_eq!(core.ops().ops_opportunities().unwrap().len(), 0);
+    }
+
+    #[test]
+    fn a_hidden_clean_child_the_server_deleted_leaves_the_device() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let (company, opportunity) = company_and_opportunity(&core);
+        {
+            let mut s = fake.0.lock().unwrap();
+            s.tables
+                .get_mut("crm_opportunities")
+                .unwrap()
+                .remove(&opportunity);
+            let row = s
+                .tables
+                .get_mut("crm_companies")
+                .unwrap()
+                .get_mut(&company)
+                .unwrap();
+            row["sync_revision"] = json!(99);
+        }
+        core.ops().ops_delete_record("company", &company).unwrap();
+        core.sync().unwrap();
+
+        assert!(
+            core.db()
+                .ops_record(Kind::Opportunity, &org, &opportunity)
+                .unwrap()
+                .is_none()
+        );
+        let parent = core
+            .db()
+            .ops_record(Kind::Company, &org, &company)
+            .unwrap()
+            .unwrap();
+        assert_eq!(parent[CONFLICT_DELETE], json!(true));
+    }
+
+    #[test]
+    fn an_admitted_cascade_delete_preserves_a_dirty_child_the_server_moved_out() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let (company, opportunity) = company_and_opportunity(&core);
+        let other_company = core
+            .ops()
+            .ops_save_company(&OpsCompany {
+                name: "Cedar".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        let mut edited = core.ops().ops_opportunities().unwrap().remove(0);
+        edited.title = "Unsynced renewal".into();
+        core.ops().ops_save_opportunity(&edited).unwrap();
+        {
+            let mut s = fake.0.lock().unwrap();
+            let child = s
+                .tables
+                .get_mut("crm_opportunities")
+                .unwrap()
+                .get_mut(&opportunity)
+                .unwrap();
+            child["company_id"] = json!(other_company.clone());
+            child["sync_revision"] = json!(99);
+        }
+
+        core.ops().ops_delete_record("company", &company).unwrap();
+        core.sync().unwrap();
+
+        let child = core
+            .db()
+            .ops_record(Kind::Opportunity, &org, &opportunity)
+            .unwrap()
+            .expect("the moved child's unsent edit survives the admitted parent delete");
+        assert!(child.get(CASCADE_DELETED).is_none());
+        assert!(child.get(CASCADE_ADMITTED).is_none());
+        assert_eq!(child["title"], json!("Unsynced renewal"));
+        assert_eq!(core.ops().ops_opportunities().unwrap().len(), 1);
+
+        core.sync().unwrap();
+        let conflicted = core.ops().ops_opportunities().unwrap().remove(0);
+        assert_eq!(conflicted.sync.error.as_deref(), Some("sync_conflict"));
+        let s = fake.0.lock().unwrap();
+        assert_eq!(
+            s.tables["crm_opportunities"][&opportunity]["company_id"],
+            json!(other_company)
+        );
+    }
+
+    #[test]
+    fn a_conflicted_ops_delete_keeps_the_server_copy_and_cascade_evidence() {
+        let fake = Fake::default();
+        let (core, org, company, opportunity) = conflicted_company_delete(&fake);
+        let row = core
+            .ops()
+            .ops_companies()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == company)
+            .unwrap();
+        assert_eq!(row.sync.error.as_deref(), Some("sync_conflict"));
+        assert_eq!(core.ops().ops_opportunities().unwrap().len(), 0);
+        {
+            let s = fake.0.lock().unwrap();
+            assert_eq!(
+                s.row_sync_calls, 1,
+                "the hidden child's mutation is not admitted independently"
+            );
+        }
+        let db = core.db();
+        let parent = db
+            .ops_record(Kind::Company, &org, &company)
+            .unwrap()
+            .unwrap();
+        assert!(parent.get(DELETED).is_none());
+        assert_eq!(parent[CONFLICT_DELETE], json!(true));
+        assert_eq!(parent[SERVER_BODY]["name"], json!("Another member's Birch"));
+        let child = db
+            .ops_record(Kind::Opportunity, &org, &opportunity)
+            .unwrap()
+            .unwrap();
+        assert_eq!(child[CASCADE_DELETED], json!(true));
+        assert_eq!(child["title"], json!("Unsynced renewal"));
+    }
+
+    #[test]
+    fn accepting_the_ops_server_row_restores_the_cascade_with_unsent_changes() {
+        let fake = Fake::default();
+        let (core, org, company, opportunity) = conflicted_company_delete(&fake);
+
+        core.ops().ops_use_server_row("company", &company).unwrap();
+
+        let row = core
+            .ops()
+            .ops_companies()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == company)
+            .unwrap();
+        assert_eq!(row.name, "Another member's Birch");
+        assert_eq!(row.sync.error, None);
+        let child = core
+            .ops()
+            .ops_opportunities()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == opportunity)
+            .unwrap();
+        assert_eq!(child.title, "Unsynced renewal");
+        assert!(child.sync.pending);
+        let raw = core
+            .db()
+            .ops_record(Kind::Opportunity, &org, &opportunity)
+            .unwrap()
+            .unwrap();
+        assert!(raw.get(CASCADE_DELETED).is_none());
+    }
+
+    #[test]
+    fn keeping_an_ops_conflicted_delete_reapplies_it_with_its_cascade() {
+        let fake = Fake::default();
+        let (core, org, company, opportunity) = conflicted_company_delete(&fake);
+        let first_operation = core
+            .db()
+            .ops_record(Kind::Company, &org, &company)
+            .unwrap()
+            .unwrap()[OPS_OP_ID]
+            .as_str()
+            .unwrap()
+            .to_owned();
+
+        core.ops().ops_keep_local_row("company", &company).unwrap();
+        let rebased = core
+            .db()
+            .ops_record(Kind::Company, &org, &company)
+            .unwrap()
+            .unwrap();
+        assert_eq!(rebased[DELETED], json!(true));
+        assert_eq!(rebased["sync_revision"], json!(99));
+        assert!(rebased.get(SERVER_BODY).is_none());
+        assert_ne!(rebased[OPS_OP_ID].as_str().unwrap(), first_operation);
+
+        core.sync().unwrap();
+        {
+            let s = fake.0.lock().unwrap();
+            assert!(!s.tables["crm_companies"].contains_key(&company));
+            assert!(!s.tables["crm_opportunities"].contains_key(&opportunity));
+        }
+        assert!(
+            core.db()
+                .ops_record(Kind::Company, &org, &company)
+                .unwrap()
+                .is_none()
+        );
+        assert!(
+            core.db()
+                .ops_record(Kind::Opportunity, &org, &opportunity)
+                .unwrap()
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn a_conflicted_ops_write_reapplies_over_the_read_server_revision() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let id = core
+            .ops()
+            .ops_save_company(&OpsCompany {
+                name: "Birch".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        {
+            let mut s = fake.0.lock().unwrap();
+            let row = s
+                .tables
+                .get_mut("crm_companies")
+                .unwrap()
+                .get_mut(&id)
+                .unwrap();
+            row["name"] = json!("Another member's Birch");
+            row["sync_revision"] = json!(99);
+        }
+        core.ops()
+            .ops_save_company(&OpsCompany {
+                id: id.clone(),
+                name: "Stale local Birch".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        let before = core
+            .db()
+            .ops_record(Kind::Company, &org, &id)
+            .unwrap()
+            .unwrap();
+        let first_operation = before[OPS_OP_ID].as_str().unwrap().to_owned();
+        assert_eq!(before[SERVER_BODY]["name"], json!("Another member's Birch"));
+
+        core.ops().ops_keep_local_row("company", &id).unwrap();
+        let rebased = core
+            .db()
+            .ops_record(Kind::Company, &org, &id)
+            .unwrap()
+            .unwrap();
+        assert_eq!(rebased["sync_revision"], json!(99));
+        assert!(rebased.get(SERVER_BODY).is_none());
+        assert_ne!(rebased[OPS_OP_ID].as_str().unwrap(), first_operation);
+        core.sync().unwrap();
+
+        let s = fake.0.lock().unwrap();
+        let server = &s.tables["crm_companies"][&id];
+        assert_eq!(server["name"], json!("Stale local Birch"));
+        assert!(server.get(SERVER_BODY).is_none());
+        assert!(server.get(OPS_OP_ID).is_none());
+    }
+
+    #[test]
+    fn keeping_an_ops_insert_conflict_retries_as_an_update_over_the_server_row() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let id = core
+            .ops()
+            .ops_save_company(&OpsCompany {
+                name: "Local Birch".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        {
+            let mut s = fake.0.lock().unwrap();
+            s.tables.entry("crm_companies".into()).or_default().insert(
+                id.clone(),
+                json!({
+                    "id": id.clone(),
+                    "organization_id": org.clone(),
+                    "name": "Server Birch",
+                    "sync_revision": 5,
+                }),
+            );
+        }
+        core.sync().unwrap();
+        let conflicted = core
+            .db()
+            .ops_record(Kind::Company, &org, &id)
+            .unwrap()
+            .unwrap();
+        assert_eq!(conflicted[SERVER_BODY]["name"], json!("Server Birch"));
+
+        core.ops().ops_keep_local_row("company", &id).unwrap();
+        core.sync().unwrap();
+
+        let s = fake.0.lock().unwrap();
+        assert_eq!(s.tables["crm_companies"][&id]["name"], json!("Local Birch"));
+    }
+
+    #[test]
+    fn keeping_an_ops_write_whose_server_row_is_gone_reinserts_it() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let id = core
+            .ops()
+            .ops_save_company(&OpsCompany {
+                name: "Birch".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .get_mut("crm_companies")
+            .unwrap()
+            .remove(&id);
+        core.ops()
+            .ops_save_company(&OpsCompany {
+                id: id.clone(),
+                name: "Restored local Birch".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        let conflicted = core
+            .db()
+            .ops_record(Kind::Company, &org, &id)
+            .unwrap()
+            .unwrap();
+        assert_eq!(conflicted[SERVER_BODY], Value::Null);
+
+        core.ops().ops_keep_local_row("company", &id).unwrap();
+        core.sync().unwrap();
+
+        let s = fake.0.lock().unwrap();
+        assert_eq!(
+            s.tables["crm_companies"][&id]["name"],
+            json!("Restored local Birch")
+        );
+    }
+
+    #[test]
+    fn keeping_an_ops_delete_whose_server_row_is_gone_resolves_to_that_deletion() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let (company, opportunity) = company_and_opportunity(&core);
+        {
+            let mut s = fake.0.lock().unwrap();
+            s.tables.get_mut("crm_companies").unwrap().remove(&company);
+            s.tables
+                .get_mut("crm_opportunities")
+                .unwrap()
+                .remove(&opportunity);
+        }
+        core.ops().ops_delete_record("company", &company).unwrap();
+        core.sync().unwrap();
+        let conflicted = core
+            .db()
+            .ops_record(Kind::Company, &org, &company)
+            .unwrap()
+            .unwrap();
+        assert_eq!(conflicted[SERVER_BODY], Value::Null);
+        assert_eq!(conflicted[CONFLICT_DELETE], json!(true));
+
+        core.ops().ops_keep_local_row("company", &company).unwrap();
+
+        assert!(
+            core.db()
+                .ops_record(Kind::Company, &org, &company)
+                .unwrap()
+                .is_none()
+        );
+        assert!(
+            core.db()
+                .ops_record(Kind::Opportunity, &org, &opportunity)
+                .unwrap()
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn editing_a_conflicted_ops_delete_abandons_it_and_restores_the_cascade() {
+        let fake = Fake::default();
+        let (core, org, company, opportunity) = conflicted_company_delete(&fake);
+        let mut row = core
+            .ops()
+            .ops_companies()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == company)
+            .unwrap();
+        row.name = "Edited Birch".into();
+
+        core.ops().ops_save_company(&row).unwrap();
+
+        let parent = core
+            .db()
+            .ops_record(Kind::Company, &org, &company)
+            .unwrap()
+            .unwrap();
+        assert!(parent.get(DELETED).is_none());
+        assert!(parent.get(CONFLICT_DELETE).is_none());
+        assert!(parent.get(SERVER_BODY).is_none());
+        let child = core
+            .db()
+            .ops_record(Kind::Opportunity, &org, &opportunity)
+            .unwrap()
+            .unwrap();
+        assert!(child.get(CASCADE_DELETED).is_none());
+        assert_eq!(core.ops().ops_opportunities().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn ops_export_leaves_conflict_and_cascade_evidence_on_the_device() {
+        let fake = Fake::default();
+        let (core, _, _, _) = conflicted_company_delete(&fake);
+        let export = core.ops().ops_export("en").unwrap();
+        for hidden in [
+            SERVER_BODY,
+            CONFLICT_DELETE,
+            CASCADE_DELETED,
+            CASCADE_ADMITTED,
+            OPS_OP_ID,
+        ] {
+            assert!(!export.contains(hidden), "export contains {hidden}");
+        }
+        assert!(!export.contains("Unsynced renewal"));
     }
 
     #[test]
@@ -5046,6 +7208,8 @@ mod tests {
             "",
             "abc",
             "1.234",
+            "1,234",
+            "1,23,4",
             "1000000000000000000",
             "1e5",
             "0x10",
@@ -5209,9 +7373,276 @@ mod tests {
         assert_eq!(core.ops().ops_notifications().unwrap().len(), 1005);
         let s = fake.0.lock().unwrap();
         assert!(
-            s.log.iter().filter(|l| *l == "get notifications").count() > 1,
+            s.log
+                .iter()
+                .filter(|l| l.starts_with("get notifications"))
+                .count()
+                > 1,
             "one PostgREST answer cannot hold the collection"
         );
+        let terminal = "id=gt.00000000-0000-0000-0000-0000000003ec";
+        assert!(
+            s.read_paths
+                .iter()
+                .any(|p| p.starts_with("/rest/v1/notifications?") && p.contains(terminal)),
+            "the terminal empty-page read is required: {:?}",
+            s.read_paths
+        );
+    }
+
+    #[test]
+    fn a_capped_ops_invitation_page_still_lists_every_invitation() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let target = format!("00000000-0000-4000-8000-{:012x}", 500);
+        {
+            let mut server = fake.0.lock().unwrap();
+            let rows = server.tables.entry("org_invites".into()).or_default();
+            for index in 0..=500 {
+                let id = format!("00000000-0000-4000-8000-{index:012x}");
+                rows.insert(
+                    id.clone(),
+                    json!({
+                        "id": id,
+                        "organization_id": org,
+                        "email": format!("invitee-{index}@example.ca"),
+                        "role": "member",
+                        "granted_modules": [],
+                        "access_expires_at": null,
+                        "expires_at": "2027-01-02T00:00:00Z",
+                        "created_at": format!("2026-12-19T00:{:02}:{:02}Z", index / 60, index % 60),
+                        "accepted_at": null,
+                    }),
+                );
+            }
+        }
+
+        let invitations = core.ops().ops_invitations().unwrap();
+
+        assert_eq!(invitations.len(), 501);
+        assert!(invitations.iter().any(|row| row.id == target));
+        assert_eq!(
+            invitations.first().map(|row| row.id.as_str()),
+            Some(target.as_str())
+        );
+        let terminal = format!("id=gt.{target}");
+        assert!(
+            fake.0
+                .lock()
+                .unwrap()
+                .read_paths
+                .iter()
+                .any(|path| path.starts_with("/rest/v1/org_invites?") && path.contains(&terminal)),
+            "the terminal empty-page read is required"
+        );
+    }
+
+    #[test]
+    fn malformed_ops_invitation_evidence_fails_closed() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("org_invites".into())
+            .or_default()
+            .insert(
+                "bad".into(),
+                json!({"id": "not-a-uuid", "organization_id": org, "email": "bad@example.ca",
+                   "role": "member", "granted_modules": [], "access_expires_at": null,
+                   "expires_at": "2027-01-02T00:00:00Z", "created_at": "2026-12-19T00:00:00Z",
+                   "accepted_at": null}),
+            );
+
+        let Err(CoreError::Server(failure)) = core.ops().ops_invitations() else {
+            panic!("malformed Ops invitation evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+    }
+
+    #[test]
+    fn duplicated_ops_invitation_evidence_fails_closed() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let duplicated = "00000000-0000-4000-8000-0000000000d1";
+        {
+            let mut server = fake.0.lock().unwrap();
+            let rows = server.tables.entry("org_invites".into()).or_default();
+            for key in ["a", "b"] {
+                rows.insert(
+                    key.into(),
+                    json!({"id": duplicated, "organization_id": org, "email": format!("{key}@example.ca"),
+                           "role": "member", "granted_modules": [], "access_expires_at": null,
+                           "expires_at": "2027-01-02T00:00:00Z", "created_at": "2026-12-19T00:00:00Z",
+                           "accepted_at": null}),
+                );
+            }
+        }
+
+        let Err(CoreError::Server(failure)) = core.ops().ops_invitations() else {
+            panic!("duplicated Ops invitation evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_pagination");
+    }
+
+    #[test]
+    fn a_malformed_ops_paging_key_fails_closed() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let me = core.ops().ops_my_member_id().unwrap().unwrap();
+        fake.0.lock().unwrap().tables.entry("notifications".into()).or_default().insert(
+            "bad".into(),
+            json!({"id": "not-a-uuid", "organization_id": org, "member_id": me, "kind": "task_due",
+                   "title_en": "A task is due", "title_fr": "Une tâche est due",
+                   "body_en": "", "body_fr": "", "route_link": "/work", "read_at": null,
+                   "created_at": "2026-11-23T09:00:00Z"}),
+        );
+        let Err(CoreError::Server(failure)) = core.sync() else {
+            panic!("malformed paging key did not fail closed")
+        };
+        assert_eq!(failure, "bad_response");
+    }
+
+    #[test]
+    fn a_duplicated_ops_paging_key_fails_closed() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let me = core.ops().ops_my_member_id().unwrap().unwrap();
+        let duplicated = "00000000-0000-4000-8000-0000000000d1";
+        {
+            let mut s = fake.0.lock().unwrap();
+            let rows = s.tables.entry("notifications".into()).or_default();
+            for key in ["a", "b"] {
+                rows.insert(
+                    key.into(),
+                    json!({"id": duplicated, "organization_id": org, "member_id": me, "kind": "task_due",
+                           "title_en": format!("Duplicate {key}"), "title_fr": "Une tâche est due",
+                           "body_en": "", "body_fr": "", "route_link": "/work", "read_at": null,
+                           "created_at": "2026-11-23T09:00:00Z"}),
+                );
+            }
+        }
+        let Err(CoreError::Server(failure)) = core.sync() else {
+            panic!("duplicated paging key did not fail closed")
+        };
+        assert_eq!(failure, "bad_pagination");
+    }
+
+    #[test]
+    fn a_malformed_ops_team_row_fails_closed_without_replacing_local_rows() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.ops().ops_create_organization("Maple").unwrap();
+        assert_eq!(core.ops().ops_team().unwrap().len(), 1);
+        fake.0
+            .lock()
+            .unwrap()
+            .malformed_rows
+            .insert("ops_team".into());
+
+        let Err(CoreError::Server(failure)) = core.ops().ops_door() else {
+            panic!("malformed Ops team row evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+        assert_eq!(core.ops().ops_team().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_malformed_ops_team_shape_fails_closed_without_replacing_local_rows() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.ops().ops_create_organization("Maple").unwrap();
+        assert_eq!(core.ops().ops_team().unwrap().len(), 1);
+        fake.0
+            .lock()
+            .unwrap()
+            .object_reads
+            .insert("ops_team".into());
+
+        let Err(CoreError::Server(failure)) = core.ops().ops_door() else {
+            panic!("malformed Ops team evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+        assert_eq!(core.ops().ops_team().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_malformed_ops_membership_row_fails_closed_without_replacing_local_rows() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.ops().ops_create_organization("Maple").unwrap();
+        assert_eq!(core.ops().ops_memberships().unwrap().len(), 1);
+        fake.0
+            .lock()
+            .unwrap()
+            .malformed_rows
+            .insert("ops_memberships".into());
+
+        let Err(CoreError::Server(failure)) = core.ops().ops_door() else {
+            panic!("malformed Ops membership row evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+        assert_eq!(core.ops().ops_memberships().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_malformed_ops_membership_shape_fails_closed_without_replacing_local_rows() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.ops().ops_create_organization("Maple").unwrap();
+        assert_eq!(core.ops().ops_memberships().unwrap().len(), 1);
+        fake.0
+            .lock()
+            .unwrap()
+            .object_reads
+            .insert("ops_memberships".into());
+
+        let Err(CoreError::Server(failure)) = core.ops().ops_door() else {
+            panic!("malformed Ops membership evidence did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+        assert_eq!(core.ops().ops_memberships().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_malformed_ops_collection_shape_fails_closed_without_replacing_local_rows() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let me = core.ops().ops_my_member_id().unwrap().unwrap();
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("notifications".into())
+            .or_default()
+            .insert(
+                "n".into(),
+                json!({"id": "00000000-0000-4000-8000-000000000103", "organization_id": org,
+                   "member_id": me, "kind": "task_due", "title_en": "A task is due",
+                   "title_fr": "Une tâche est due", "body_en": "", "body_fr": "",
+                   "route_link": "/work", "read_at": null, "created_at": "2026-11-23T09:00:00Z"}),
+            );
+        core.sync().unwrap();
+        assert_eq!(core.ops().ops_notifications().unwrap().len(), 1);
+        fake.0
+            .lock()
+            .unwrap()
+            .object_reads
+            .insert("notifications".into());
+
+        let Err(CoreError::Server(failure)) = core.sync() else {
+            panic!("malformed collection shape did not fail closed")
+        };
+
+        assert_eq!(failure, "bad_response");
+        assert_eq!(core.ops().ops_notifications().unwrap().len(), 1);
     }
 
     #[test]

@@ -236,6 +236,13 @@ Deno.test('a failed or malformed read is a 502, never a page or a 404', async ()
   const odd = fakeDb(() => ({ org: ORG, releases: 'not a list', assets: [] }))
   assertEquals((await handle(get('/newsroom/erable-cie'), odd.env)).status, 502)
 
+  const oversized = fakeDb(() =>
+    new Response('x'.repeat(2_000_001), {
+      headers: { 'Content-Type': 'application/json' },
+    })
+  )
+  assertEquals((await handle(get('/newsroom/erable-cie'), oversized.env)).status, 502)
+
   const throwing: NewsroomEnv = {
     ...fakeDb().env,
     fetch: (() => Promise.reject(new TypeError('network'))) as typeof fetch,

@@ -16,9 +16,10 @@ use dutiva_core::LibraryCore as DutivaLibraryCore;
 pub use dutiva_core::agent::{AgentCap, AgentProposal, AgentRun, AgentSettings, AgentStep};
 
 pub use dutiva_core::shelf::{
-    ShelfBox, ShelfChapter, ShelfCollection, ShelfEdit, ShelfFile, ShelfFilter, ShelfFragment,
-    ShelfHit, ShelfImport, ShelfItem, ShelfPiece, ShelfPosition, ShelfSettings, ShelfSpan,
-    ShelfStream, ShelfUsage,
+    LibraryDevice, LibraryDeviceRegistration, LibraryHostedUpload, LibraryHostedUsage,
+    LibraryMetadataSync, LibrarySignOutSummary, ShelfBox, ShelfChapter, ShelfCollection, ShelfEdit,
+    ShelfFile, ShelfFilter, ShelfFragment, ShelfHit, ShelfImport, ShelfItem, ShelfPiece,
+    ShelfPosition, ShelfSettings, ShelfSpan, ShelfStream, ShelfUsage,
 };
 pub use dutiva_core::shelf_own::{OwnSite, OwnSync};
 
@@ -117,6 +118,50 @@ pub struct _ShelfCollection {
     pub items: u32,
 }
 
+#[frb(mirror(LibraryDevice))]
+pub struct _LibraryDevice {
+    pub id: String,
+    pub label: String,
+    pub registered_at: String,
+    pub revoked: bool,
+}
+
+#[frb(mirror(LibrarySignOutSummary))]
+pub struct _LibrarySignOutSummary {
+    pub device_items: u32,
+    pub own_items: u32,
+    pub synced_items: u32,
+    pub waiting_work: u32,
+}
+
+#[frb(mirror(LibraryDeviceRegistration))]
+pub struct _LibraryDeviceRegistration {
+    pub id: String,
+    pub label: String,
+    pub registered: bool,
+}
+
+#[frb(mirror(LibraryMetadataSync))]
+pub struct _LibraryMetadataSync {
+    pub pulled: u32,
+    pub pushed: u32,
+    pub conflicts: u32,
+}
+
+#[frb(mirror(LibraryHostedUsage))]
+pub struct _LibraryHostedUsage {
+    pub allowance_bytes: u64,
+    pub stored_bytes: u64,
+    pub metadata_bytes: u64,
+    pub updated_at: String,
+}
+
+#[frb(mirror(LibraryHostedUpload))]
+pub struct _LibraryHostedUpload {
+    pub item_id: String,
+    pub chunks: Vec<String>,
+}
+
 #[frb(mirror(ShelfBox))]
 pub struct _ShelfBox {
     pub kind: String,
@@ -142,6 +187,7 @@ pub struct _ShelfFragment {
 pub struct _ShelfSettings {
     pub can_transform: bool,
     pub png_pixels: bool,
+    pub large_uploads_on_metered: bool,
 }
 
 #[frb(mirror(ShelfUsage))]
@@ -197,6 +243,154 @@ impl LibraryCore {
             .map(Self)
             .map_err(Into::into)
     }
+    /// Opens Dutiva Library against its Supabase project. Until a
+    /// founder-authorized project exists, callers use a disposable local
+    /// project's URL and anon key.
+    pub fn open_hosted(
+        db_path: String,
+        key: Vec<u8>,
+        library_key: Vec<u8>,
+        url: String,
+        anon_key: String,
+    ) -> Result<Self, Failure> {
+        let key: [u8; 32] = key
+            .try_into()
+            .map_err(|_| Failure::of(crate::api::core::FailureKind::StoreLocked))?;
+        let library_key: [u8; 32] = library_key
+            .try_into()
+            .map_err(|_| Failure::of(crate::api::core::FailureKind::StoreLocked))?;
+        DutivaLibraryCore::open_hosted(Path::new(&db_path), &key, &library_key, &url, &anon_key)
+            .map(Self)
+            .map_err(Into::into)
+    }
+
+    /// Starts a sign-in code for the member's email.
+    pub fn request_code(&self, email: String) -> Result<(), Failure> {
+        Ok(self.0.request_code(&email)?)
+    }
+
+    /// Verifies the emailed sign-in code.
+    pub fn verify_code(&self, email: String, code: String) -> Result<(), Failure> {
+        Ok(self.0.verify_code(&email, &code)?)
+    }
+
+    /// Accepts the emailed sign-in link's landing URL.
+    pub fn accept_link(&self, url: String) -> Result<(), Failure> {
+        Ok(self.0.accept_link(&url)?)
+    }
+
+    /// The signed-in email, if there is one.
+    pub fn signed_in_email(&self) -> Result<Option<String>, Failure> {
+        Ok(self.0.signed_in_email()?)
+    }
+
+    /// Counts what a safe sign-out confirmation must distinguish.
+    pub fn library_sign_out_summary(&self) -> Result<LibrarySignOutSummary, Failure> {
+        Ok(self.0.library_sign_out_summary()?)
+    }
+
+    /// Ends this hosted sign-in without erasing the library.
+    pub fn library_sign_out(&self) -> Result<(), Failure> {
+        Ok(self.0.library_sign_out()?)
+    }
+
+    /// Erases the hosted account, wipes this device's vault, and rekeys it;
+    /// the caller must persist the fresh recovery key and remove sealed files.
+    pub fn library_erase_account(&self) -> Result<(), Failure> {
+        Ok(self.0.library_erase_account()?)
+    }
+
+    /// Registers this device for Library's hosted ciphertext sync.
+    pub fn library_register_device(&self, label: String) -> Result<String, Failure> {
+        Ok(self.0.library_register_device(&label)?)
+    }
+
+    /// This vault's durable hosted device registration state. Works offline.
+    pub fn library_device_registration(
+        &self,
+    ) -> Result<Option<LibraryDeviceRegistration>, Failure> {
+        Ok(self.0.library_device_registration()?)
+    }
+
+    /// Reads hosted devices with their ciphertext labels opened locally.
+    pub fn library_devices(&self) -> Result<Vec<LibraryDevice>, Failure> {
+        Ok(self.0.library_devices()?)
+    }
+
+    /// Renames one active hosted device through ciphertext-only exact retry.
+    pub fn library_rename_device(&self, device_id: String, label: String) -> Result<(), Failure> {
+        Ok(self.0.library_rename_device(&device_id, &label)?)
+    }
+
+    /// Revokes another active hosted device's current registration through exact retry.
+    pub fn library_revoke_device(&self, device_id: String) -> Result<(), Failure> {
+        Ok(self.0.library_revoke_device(&device_id)?)
+    }
+
+    /// Reads the server-maintained hosted storage gauge for member-facing presentation.
+    /// The server remains the upload enforcement boundary.
+    pub fn library_hosted_usage(&self) -> Result<LibraryHostedUsage, Failure> {
+        Ok(self.0.library_hosted_usage()?)
+    }
+
+    /// Synchronizes collection and item metadata with the hosted Library backend.
+    /// Object bytes for a dirty item must be committed before its item upsert.
+    pub fn library_sync_metadata(&self) -> Result<LibraryMetadataSync, Failure> {
+        Ok(self.0.library_sync_metadata()?)
+    }
+
+    /// Prepares hosted object manifests and names the sealed chunk files the
+    /// app still needs to hand to `library_hosted_put`.
+    pub fn library_hosted_uploads(&self) -> Result<Vec<LibraryHostedUpload>, Failure> {
+        Ok(self.0.library_hosted_uploads()?)
+    }
+
+    /// Marks one declared chunk complete when the hosted server already ledgers its object.
+    pub fn library_hosted_complete_present(
+        &self,
+        item_id: String,
+        name: String,
+    ) -> Result<bool, Failure> {
+        Ok(self.0.library_hosted_complete_present(&item_id, &name)?)
+    }
+
+    /// Uploads or completes one sealed chunk for a synced item.
+    pub fn library_hosted_put(
+        &self,
+        item_id: String,
+        name: String,
+        bytes: Vec<u8>,
+        unmetered: bool,
+    ) -> Result<(), Failure> {
+        Ok(self
+            .0
+            .library_hosted_put(&item_id, &name, &bytes, unmetered)?)
+    }
+
+    /// Commits every fully uploaded hosted manifest.
+    pub fn library_hosted_commit_uploads(&self) -> Result<u32, Failure> {
+        Ok(self.0.library_hosted_commit_uploads()?)
+    }
+
+    /// Downloads and authenticates one hosted sealed chunk for the app to write.
+    pub fn library_hosted_download(
+        &self,
+        item_id: String,
+        name: String,
+    ) -> Result<Vec<u8>, Failure> {
+        Ok(self.0.library_hosted_download(&item_id, &name)?)
+    }
+
+    /// Confirms written hosted sealed bytes before their generation length is used again.
+    pub fn library_hosted_downloaded(
+        &self,
+        item_id: String,
+        name: String,
+        bytes: Vec<u8>,
+    ) -> Result<(), Failure> {
+        Ok(self.0.library_hosted_downloaded(&item_id, &name, &bytes)?)
+    }
+
     /// The library key encoded as the person's recovery code.
     pub fn shelf_recovery_code(&self) -> Result<String, Failure> {
         Ok(self.0.shelf_recovery_code()?)
@@ -297,6 +491,13 @@ impl LibraryCore {
     /// pixels.
     pub fn shelf_set_png_pixels(&self, agreed: bool) -> Result<ShelfSettings, Failure> {
         Ok(self.0.shelf_set_png_pixels(agreed)?)
+    }
+    /// Records whether large hosted uploads may use a metered network.
+    pub fn shelf_set_large_uploads_on_metered(
+        &self,
+        allowed: bool,
+    ) -> Result<ShelfSettings, Failure> {
+        Ok(self.0.shelf_set_large_uploads_on_metered(allowed)?)
     }
     /// Every file the library keeps on this device.
     pub fn shelf_files(&self) -> Result<Vec<String>, Failure> {

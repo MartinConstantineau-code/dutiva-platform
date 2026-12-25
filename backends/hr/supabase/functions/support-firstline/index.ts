@@ -1,4 +1,5 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
+import { readJsonObjectAtMost } from '../_shared/httpBody.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import {
   claimAiUsage,
@@ -6,7 +7,12 @@ import {
   supportFirstLinePolicy,
   usageLimitBody,
 } from '../_shared/aiUsage.ts'
-import { postChatCompletion, resolveApiKey } from '../_shared/modelUpstream.ts'
+import {
+  postChatCompletion,
+  readUpstreamErrorText,
+  readUpstreamJson,
+  resolveApiKey,
+} from '../_shared/modelUpstream.ts'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
 import { findSupportAdvisorRoute } from './modelRoute.ts'
 
@@ -73,6 +79,11 @@ function systemPrompt(lang: 'en' | 'fr', context: string): string {
 }
 
 
+/* Hard outer transport bound for this endpoint's JSON envelope. Legitimate
+   fields are bounded by the endpoint's own validation; this is an
+   edge-memory ceiling, not input policy. */
+export const SUPPORT_FIRSTLINE_REQUEST_LIMIT = 64 * 1024
+
 const handler = async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) })
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
@@ -97,12 +108,8 @@ const handler = async (req: Request) => {
 
   const admin = createClient(supabaseUrl, serviceRoleKey)
 
-  let body: Record<string, unknown> = {}
-  try {
-    body = await req.json()
-  } catch {
-    body = {}
-  }
+  const body = await readJsonObjectAtMost(req, SUPPORT_FIRSTLINE_REQUEST_LIMIT)
+  if (body === null) return json({ error: 'request_too_large' }, 413)
 
   const category = typeof body.category === 'string' ? body.category : ''
   // Hard escalation gate — sensitive matters are never auto-answered.
@@ -177,10 +184,10 @@ const handler = async (req: Request) => {
       temperature: 0.2,
     })
     if (!upstream.ok) {
-      const errText = await upstream.text()
+      const errText = await readUpstreamErrorText(upstream)
       throw new Error(`Upstream ${upstream.status}: ${errText.slice(0, 300)}`)
     }
-    completion = await upstream.json()
+    completion = (await readUpstreamJson(upstream)) as typeof completion
   } catch (error) {
     await finalizeAiUsage(admin, decision.claimId, {
       status: 'failed',

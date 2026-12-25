@@ -18,6 +18,9 @@
 import { base64Decode } from './b64.ts'
 import { wordTokens } from './sentences.ts'
 import { decodeWav } from './wav.ts'
+import { providerBaseUrlOk } from '../../_shared/providerEndpointUrl.ts'
+
+export { providerBaseUrl, providerBaseUrlOk } from '../../_shared/providerEndpointUrl.ts'
 
 export interface SynthesizeInput {
   /** The spoken text (pronunciation substitutions already applied). */
@@ -108,17 +111,10 @@ export function voiceIdOk(id: string): boolean {
 }
 
 /** The voice server is always `https:` — `http:` only for local
-    development on `localhost` / `127.0.0.1`. Anything else is treated as
-    unconfigured (503 `cloud_off`), never fetched. */
+    development on loopback. Anything else is treated as unconfigured
+    (503 `cloud_off`), never fetched. */
 export function voiceUrlOk(url: string): boolean {
-  let u: URL
-  try {
-    u = new URL(url)
-  } catch {
-    return false
-  }
-  if (u.protocol === 'https:') return true
-  return u.protocol === 'http:' && (u.hostname === 'localhost' || u.hostname === '127.0.0.1')
+  return providerBaseUrlOk(url)
 }
 
 /**
@@ -131,7 +127,7 @@ export function voiceUrlOk(url: string): boolean {
  * `action=status` reports it as `voices`.
  */
 export function voiceConfig(env: { get(k: string): string | undefined }): VoiceConfig | null {
-  const url = env.get('MIRA_VOICE_URL')?.trim()
+  const url = env.get('MIRA_VOICE_URL')
   const key = env.get('MIRA_VOICE_KEY')?.trim()
   const id = env.get('MIRA_VOICE_ID')?.trim()
   if (!url || !key || !id || !voiceIdOk(id) || !voiceUrlOk(url)) return null
@@ -198,6 +194,7 @@ export function httpVoiceEngine(config: VoiceConfig, timeoutMs: number): VoiceEn
           authorization: `Bearer ${config.key}`,
         },
         body: JSON.stringify({ text, lang, voice }),
+        redirect: 'error',
         signal: combined,
       })
     } catch (e) {

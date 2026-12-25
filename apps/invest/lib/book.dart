@@ -471,7 +471,16 @@ class Book extends ChangeNotifier implements AssistantHost {
 
   /// Erases the account on the server, then this device forgets it all.
   Future<void> deleteAccount() async {
-    await _core.deleteAccount();
+    try {
+      await _core.deleteAccount();
+    } on Failure catch (f) {
+      if (f.code == 'delete_incomplete') await _forgetAccount();
+      rethrow;
+    }
+    await _forgetAccount();
+  }
+
+  Future<void> _forgetAccount() async {
     email = null;
     syncFailure = null;
     await _reload();
@@ -542,6 +551,15 @@ class Book extends ChangeNotifier implements AssistantHost {
     await _online(_core.discardCharterDraft);
   }
 
+  /// Uses the server's current draft version, dropping only this device's
+  /// unsent working copy after the server has been read.
+  Future<void> acceptServerCharterDraft() async {
+    _draftSave?.cancel();
+    await _online(_core.acceptServerCharterDraft);
+    draftSaveFailure = null;
+    notifyListeners();
+  }
+
   /// Conversations that are interviews on a Charter article: every turn
   /// carries the article (the server decides the mode from it). Kept for
   /// this session.
@@ -573,14 +591,16 @@ class Book extends ChangeNotifier implements AssistantHost {
   /// The book under [shocks], on this device; nothing is sent or kept.
   Future<Stress> stress(List<StressShock> shocks) => _core.stress(shocks);
 
-  /// This year's gains on sales as CSV, in the holder's own calendar year.
-  Future<String> realizedCsv() => _core.realizedCsv(_localNow());
+  /// This year's gains on sales as CSV, in [zone]'s IANA calendar year
+  /// (empty for this device's zone — the member's explicit export-time
+  /// choice otherwise, never stored).
+  Future<String> realizedCsv({String zone = ''}) => _core.realizedCsv(_localNow(), zone);
 
   /// Words in a reason, as the server counts them.
   int reasonWords(String text) => _core.reasonWords(text);
 
-  /// Now with the device's offset (RFC 3339), so "this year" is the
-  /// holder's.
+  /// Now with the device's offset (RFC 3339). The core applies the
+  /// device's IANA zone; this numeric offset does not choose the year.
   String _localNow() {
     final d = _clock();
     final o = d.timeZoneOffset;
@@ -629,19 +649,35 @@ class Book extends ChangeNotifier implements AssistantHost {
     }
   }
 
+  /// A sync asked for while one runs follows it once, so a change or
+  /// connectivity return meanwhile is never lost.
+  bool _again = false;
+
   Future<void> sync() async {
-    if (syncing || !signedIn || preview) return;
+    if (!signedIn || preview) return;
+    if (syncing) {
+      _again = true;
+      return;
+    }
     syncing = true;
     notifyListeners();
     try {
-      await _core.sync();
-      syncFailure = null;
-    } on Failure catch (f) {
-      syncFailure = f;
-      if (f.kind == FailureKind.signedOut) {
-        // The book and queue stay; the member signs in again to resume.
-        email = await _core.signedInEmail();
-      }
+      do {
+        _again = false;
+        try {
+          await _core.sync();
+          syncFailure = null;
+        } on Failure catch (f) {
+          syncFailure = f;
+          // A failed attempt settles the triggers that arrived during it;
+          // the next connectivity, foreground, periodic or manual trigger tries.
+          _again = false;
+          if (f.kind == FailureKind.signedOut) {
+            // The book and queue stay; the member signs in again to resume.
+            email = await _core.signedInEmail();
+          }
+        }
+      } while (_again && signedIn && !preview);
     } finally {
       syncing = false;
       await _reload();

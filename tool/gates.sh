@@ -44,13 +44,18 @@ if $rust; then
   run cargo fmt --all --check
   run cargo clippy --all-targets -- -D warnings
   run cargo test
+  if ! $quick; then
+    run python3 tool/vault_snapshot_blockdevice_test.py
+  fi
   run tool/check_product_features.sh
   # Known vulnerabilities, banned crates and where crates come from (deny.toml).
-  if command -v cargo-deny >/dev/null; then
-    run cargo deny --workspace check advisories bans sources
-  else
-    step "skipped: cargo deny (cargo install --locked cargo-deny)"
+  # Dependency security is a required gate: a missing checker is a failed
+  # environment, never a silent pass.
+  if ! command -v cargo-deny >/dev/null; then
+    echo "missing: cargo-deny (cargo install --locked cargo-deny)" >&2
+    exit 1
   fi
+  run cargo deny --workspace check advisories bans sources
   # The core in the browser (ADR-0008).
   if rustup target list --installed 2>/dev/null | grep -q wasm32-unknown-unknown; then
     run cargo clippy -p dutiva-core --target wasm32-unknown-unknown --features preview -- -D warnings
@@ -76,7 +81,28 @@ if $dart; then
   # without requiring current ADR lines to remain frozen.
   run python3 tool/check_acceptance_index.py --matrix-only
   run python3 tool/test_acceptance_index.py
+  run python3 tool/backend_edge_config_test.py
+  run python3 tool/sentinel_config_test.py
+  run python3 tool/press_ops_migration_contract_test.py
+  run python3 tool/hr_migration_contract_test.py
+  run python3 tool/invest_migration_contract_test.py
+  run python3 tool/wellness_migration_contract_test.py
+  run python3 tool/library_migration_contract_test.py
+  run python3 tool/migration_contract_scanner_test.py
+  run python3 tool/request_envelope_contract_test.py
+  run python3 tool/sentinel_migration_contract_test.py
+  run python3 tool/check_cross_product_isolation.py
+  run python3 tool/cross_product_isolation_test.py
+  run python3 tool/check_backend_project_isolation.py
+  run python3 tool/backend_project_isolation_test.py
+  run python3 backends/hr/scripts/check_legacy_boundary.py
+  run python3 backends/hr/scripts/check_legacy_boundary_test.py
+  run python3 tool/ci_static_contracts_test.py
+  run python3 tool/test_deploy_immutability.py
+  run python3 -m unittest tool/test_vercel_deploy.py
   run dart run tool/check_assistant.dart
+  run python3 tool/check_copyable_text.py
+  run python3 tool/check_copyable_text_test.py
   run dart run tool/check_wording.dart
   run dart run tool/gen_tokens.dart --check
   run dart run tool/gen_mira.dart --check
@@ -100,6 +126,32 @@ if $dart; then
         if [[ -d test ]]; then flutter test; fi
       )
     done
+    run python3 packages/dutiva_files/tool/filesystem_test.py
+    chrome="${CHROME_EXECUTABLE:-}"
+    if [[ -z "$chrome" ]]; then
+      for candidate in google-chrome chromium chromium-browser; do
+        if command -v "$candidate" >/dev/null 2>&1; then
+          chrome="$(command -v "$candidate")"
+          break
+        fi
+      done
+    fi
+    if [[ -z "$chrome" ]]; then
+      echo "Chrome is required for packages/dutiva_voice/test/browser_speech_test.dart" >&2
+      exit 1
+    fi
+    step "packages/dutiva_voice: browser speech tests (real Chrome)"
+    (
+      cd packages/dutiva_voice
+      CHROME_EXECUTABLE="$chrome" flutter test --platform chrome test/browser_speech_test.dart
+    )
+    run env CHROME_BIN="$chrome" python3 apps/invest/test/browser_vault.py
+    run python3 apps/invest/test/browser_vault_matrix.py
+    run env CHROME_BIN="$chrome" python3 tool/test_cross_product_browser_isolation.py
+    run bash tool/library_browser_matrix.sh
+    run bash tool/invest_browser_preview_matrix.sh
+    run bash tool/cross_product_browser_recovery_matrix.sh
+    run bash tool/linux_native_runtime.sh
   fi
 fi
 

@@ -53,6 +53,14 @@ abstract class InvestCore implements RustOpaqueInterface {
   /// Accepts the emailed sign-in link's landing URL.
   Future<void> acceptLink({required String url});
 
+  /// Accepts the server's current draft state, dropping this device's
+  /// unsent working copy only after the server has been read.
+  ///
+  /// # Errors
+  /// The online errors; a store failure; `Rejected("sync_conflict")` when
+  /// a newer local edit arrived while the server was being read.
+  Future<void> acceptServerCharterDraft();
+
   /// Accepts a proposal from the review inbox.
   ///
   /// # Errors
@@ -206,6 +214,7 @@ abstract class InvestCore implements RustOpaqueInterface {
     String? threadId,
     required String text,
     required String lang,
+    String? cancelToken,
   });
 
   /// What a local model proposed in one conversation, oldest first.
@@ -462,12 +471,15 @@ abstract class InvestCore implements RustOpaqueInterface {
   static Future<InvestCore> preview() =>
       RustLibInvest.instance.api.crateApiInvestInvestCorePreview();
 
-  /// This year's realized gains on sales, as CSV text, in `now`'s
-  /// calendar year (RFC 3339 with the device's offset).
+  /// This year's realized gains on sales, as CSV text, in the calendar
+  /// year of `zone`: empty uses the device's current IANA zone, anything
+  /// else must name an IANA zone — the member's explicit export-time
+  /// choice. `now` supplies the instant (the current UTC instant when
+  /// empty); its numeric offset does not override the export zone.
   ///
   /// # Errors
-  /// A bad time; a store failure.
-  Future<String> realizedCsv({required String now});
+  /// A bad time or an unknown or unavailable time zone; a store failure.
+  Future<String> realizedCsv({required String now, required String zone});
 
   /// Words in a reason, as the server counts them.
   int reasonWords({required String text});
@@ -1527,6 +1539,10 @@ class CharterDraft {
   final String id;
   final String body;
   final bool unsent;
+
+  /// The unsent copy can no longer be compare-written from the server's
+  /// current draft state.
+  final bool conflicted;
   final String currency;
   final List<CharterFinding> findings;
   final bool ready;
@@ -1540,6 +1556,7 @@ class CharterDraft {
     required this.id,
     required this.body,
     required this.unsent,
+    required this.conflicted,
     required this.currency,
     required this.findings,
     required this.ready,
@@ -1553,6 +1570,7 @@ class CharterDraft {
       id.hashCode ^
       body.hashCode ^
       unsent.hashCode ^
+      conflicted.hashCode ^
       currency.hashCode ^
       findings.hashCode ^
       ready.hashCode ^
@@ -1568,6 +1586,7 @@ class CharterDraft {
           id == other.id &&
           body == other.body &&
           unsent == other.unsent &&
+          conflicted == other.conflicted &&
           currency == other.currency &&
           findings == other.findings &&
           ready == other.ready &&

@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 652200713;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1357195260;
 
 // Section: executor
 
@@ -4679,6 +4679,61 @@ fn wire__crate__api__ops__OpsCore_ops_invite_impl(
         },
     )
 }
+fn wire__crate__api__ops__OpsCore_ops_keep_local_row_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "OpsCore_ops_keep_local_row",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<OpsCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_kind = <String>::sse_decode(&mut deserializer);
+            let api_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::ops::OpsCore::ops_keep_local_row(
+                        &*api_that_guard,
+                        api_kind,
+                        api_id,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__ops__OpsCore_ops_knowledge_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -7714,6 +7769,61 @@ fn wire__crate__api__ops__OpsCore_ops_update_organization_impl(
                         api_legal_name,
                         api_country,
                         api_default_locale,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__ops__OpsCore_ops_use_server_row_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "OpsCore_ops_use_server_row",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<OpsCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_kind = <String>::sse_decode(&mut deserializer);
+            let api_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::ops::OpsCore::ops_use_server_row(
+                        &*api_that_guard,
+                        api_kind,
+                        api_id,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -12286,331 +12396,343 @@ fn pde_ffi_dispatcher_primary_impl(
             wire__crate__api__ops__OpsCore_ops_invitations_impl(port, ptr, rust_vec_len, data_len)
         }
         89 => wire__crate__api__ops__OpsCore_ops_invite_impl(port, ptr, rust_vec_len, data_len),
-        90 => wire__crate__api__ops__OpsCore_ops_knowledge_impl(port, ptr, rust_vec_len, data_len),
-        91 => wire__crate__api__ops__OpsCore_ops_leave_organization_impl(
+        90 => wire__crate__api__ops__OpsCore_ops_keep_local_row_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        92 => wire__crate__api__ops__OpsCore_ops_mark_filing_filed_impl(
+        91 => wire__crate__api__ops__OpsCore_ops_knowledge_impl(port, ptr, rust_vec_len, data_len),
+        92 => wire__crate__api__ops__OpsCore_ops_leave_organization_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        93 => wire__crate__api__ops__OpsCore_ops_mark_knowledge_reviewed_impl(
+        93 => wire__crate__api__ops__OpsCore_ops_mark_filing_filed_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        94 => wire__crate__api__ops__OpsCore_ops_mark_notification_read_impl(
+        94 => wire__crate__api__ops__OpsCore_ops_mark_knowledge_reviewed_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        95 => {
+        95 => wire__crate__api__ops__OpsCore_ops_mark_notification_read_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        96 => {
             wire__crate__api__ops__OpsCore_ops_memberships_impl(port, ptr, rust_vec_len, data_len)
         }
-        96 => {
+        97 => {
             wire__crate__api__ops__OpsCore_ops_merge_contact_impl(port, ptr, rust_vec_len, data_len)
         }
-        97 => wire__crate__api__ops__OpsCore_ops_move_plan_step_impl(
+        98 => wire__crate__api__ops__OpsCore_ops_move_plan_step_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        98 => wire__crate__api__ops__OpsCore_ops_movements_impl(port, ptr, rust_vec_len, data_len),
-        99 => {
+        99 => wire__crate__api__ops__OpsCore_ops_movements_impl(port, ptr, rust_vec_len, data_len),
+        100 => {
             wire__crate__api__ops__OpsCore_ops_my_member_id_impl(port, ptr, rust_vec_len, data_len)
         }
-        100 => {
+        101 => {
             wire__crate__api__ops__OpsCore_ops_notifications_impl(port, ptr, rust_vec_len, data_len)
         }
-        101 => wire__crate__api__ops__OpsCore_ops_officers_impl(port, ptr, rust_vec_len, data_len),
-        102 => {
+        102 => wire__crate__api__ops__OpsCore_ops_officers_impl(port, ptr, rust_vec_len, data_len),
+        103 => {
             wire__crate__api__ops__OpsCore_ops_opportunities_impl(port, ptr, rust_vec_len, data_len)
         }
-        103 => wire__crate__api__ops__OpsCore_ops_parties_impl(port, ptr, rust_vec_len, data_len),
-        104 => {
+        104 => wire__crate__api__ops__OpsCore_ops_parties_impl(port, ptr, rust_vec_len, data_len),
+        105 => {
             wire__crate__api__ops__OpsCore_ops_plan_steps_impl(port, ptr, rust_vec_len, data_len)
         }
-        105 => wire__crate__api__ops__OpsCore_ops_plans_impl(port, ptr, rust_vec_len, data_len),
-        106 => wire__crate__api__ops__OpsCore_ops_record_comms_sent_impl(
+        106 => wire__crate__api__ops__OpsCore_ops_plans_impl(port, ptr, rust_vec_len, data_len),
+        107 => wire__crate__api__ops__OpsCore_ops_record_comms_sent_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        107 => {
+        108 => {
             wire__crate__api__ops__OpsCore_ops_record_kinds_impl(port, ptr, rust_vec_len, data_len)
         }
-        108 => {
+        109 => {
             wire__crate__api__ops__OpsCore_ops_record_title_impl(port, ptr, rust_vec_len, data_len)
         }
-        109 => {
+        110 => {
             wire__crate__api__ops__OpsCore_ops_records_of_impl(port, ptr, rust_vec_len, data_len)
         }
-        110 => {
+        111 => {
             wire__crate__api__ops__OpsCore_ops_remove_member_impl(port, ptr, rust_vec_len, data_len)
         }
-        111 => wire__crate__api__ops__OpsCore_ops_request_approval_impl(
+        112 => wire__crate__api__ops__OpsCore_ops_request_approval_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        112 => {
+        113 => {
             wire__crate__api__ops__OpsCore_ops_save_account_impl(port, ptr, rust_vec_len, data_len)
         }
-        113 => {
+        114 => {
             wire__crate__api__ops__OpsCore_ops_save_activity_impl(port, ptr, rust_vec_len, data_len)
         }
-        114 => wire__crate__api__ops__OpsCore_ops_save_capital_call_impl(
+        115 => wire__crate__api__ops__OpsCore_ops_save_capital_call_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        115 => wire__crate__api__ops__OpsCore_ops_save_commitment_impl(
+        116 => wire__crate__api__ops__OpsCore_ops_save_commitment_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        116 => wire__crate__api__ops__OpsCore_ops_save_comms_draft_impl(
+        117 => wire__crate__api__ops__OpsCore_ops_save_comms_draft_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        117 => wire__crate__api__ops__OpsCore_ops_save_comms_log_impl(
+        118 => wire__crate__api__ops__OpsCore_ops_save_comms_log_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        118 => {
+        119 => {
             wire__crate__api__ops__OpsCore_ops_save_company_impl(port, ptr, rust_vec_len, data_len)
         }
-        119 => {
+        120 => {
             wire__crate__api__ops__OpsCore_ops_save_contact_impl(port, ptr, rust_vec_len, data_len)
         }
-        120 => wire__crate__api__ops__OpsCore_ops_save_deal_impl(port, ptr, rust_vec_len, data_len),
-        121 => {
+        121 => wire__crate__api__ops__OpsCore_ops_save_deal_impl(port, ptr, rust_vec_len, data_len),
+        122 => {
             wire__crate__api__ops__OpsCore_ops_save_document_impl(port, ptr, rust_vec_len, data_len)
         }
-        122 => wire__crate__api__ops__OpsCore_ops_save_document_link_impl(
+        123 => wire__crate__api__ops__OpsCore_ops_save_document_link_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        123 => {
+        124 => {
             wire__crate__api__ops__OpsCore_ops_save_entity_impl(port, ptr, rust_vec_len, data_len)
         }
-        124 => {
+        125 => {
             wire__crate__api__ops__OpsCore_ops_save_filing_impl(port, ptr, rust_vec_len, data_len)
         }
-        125 => wire__crate__api__ops__OpsCore_ops_save_finance_decision_impl(
+        126 => wire__crate__api__ops__OpsCore_ops_save_finance_decision_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        126 => wire__crate__api__ops__OpsCore_ops_save_gov_decision_impl(
+        127 => wire__crate__api__ops__OpsCore_ops_save_gov_decision_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        127 => wire__crate__api__ops__OpsCore_ops_save_gov_record_impl(
+        128 => wire__crate__api__ops__OpsCore_ops_save_gov_record_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        128 => {
+        129 => {
             wire__crate__api__ops__OpsCore_ops_save_holding_impl(port, ptr, rust_vec_len, data_len)
         }
-        129 => wire__crate__api__ops__OpsCore_ops_save_knowledge_impl(
+        130 => wire__crate__api__ops__OpsCore_ops_save_knowledge_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        130 => {
+        131 => {
             wire__crate__api__ops__OpsCore_ops_save_movement_impl(port, ptr, rust_vec_len, data_len)
         }
-        131 => {
+        132 => {
             wire__crate__api__ops__OpsCore_ops_save_officer_impl(port, ptr, rust_vec_len, data_len)
         }
-        132 => wire__crate__api__ops__OpsCore_ops_save_opportunity_impl(
+        133 => wire__crate__api__ops__OpsCore_ops_save_opportunity_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        133 => {
+        134 => {
             wire__crate__api__ops__OpsCore_ops_save_party_impl(port, ptr, rust_vec_len, data_len)
         }
-        134 => wire__crate__api__ops__OpsCore_ops_save_plan_impl(port, ptr, rust_vec_len, data_len),
-        135 => wire__crate__api__ops__OpsCore_ops_save_plan_step_impl(
+        135 => wire__crate__api__ops__OpsCore_ops_save_plan_impl(port, ptr, rust_vec_len, data_len),
+        136 => wire__crate__api__ops__OpsCore_ops_save_plan_step_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        136 => wire__crate__api__ops__OpsCore_ops_save_shareholder_impl(
+        137 => wire__crate__api__ops__OpsCore_ops_save_shareholder_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        137 => wire__crate__api__ops__OpsCore_ops_save_task_impl(port, ptr, rust_vec_len, data_len),
-        138 => {
+        138 => wire__crate__api__ops__OpsCore_ops_save_task_impl(port, ptr, rust_vec_len, data_len),
+        139 => {
             wire__crate__api__ops__OpsCore_ops_save_workflow_impl(port, ptr, rust_vec_len, data_len)
         }
-        139 => wire__crate__api__ops__OpsCore_ops_set_agent_ceiling_impl(
+        140 => wire__crate__api__ops__OpsCore_ops_set_agent_ceiling_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        140 => wire__crate__api__ops__OpsCore_ops_set_display_name_impl(
+        141 => wire__crate__api__ops__OpsCore_ops_set_display_name_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        141 => wire__crate__api__ops__OpsCore_ops_set_role_impl(port, ptr, rust_vec_len, data_len),
-        142 => wire__crate__api__ops__OpsCore_ops_set_task_status_impl(
+        142 => wire__crate__api__ops__OpsCore_ops_set_role_impl(port, ptr, rust_vec_len, data_len),
+        143 => wire__crate__api__ops__OpsCore_ops_set_task_status_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        143 => {
+        144 => {
             wire__crate__api__ops__OpsCore_ops_shareholders_impl(port, ptr, rust_vec_len, data_len)
         }
-        144 => wire__crate__api__ops__OpsCore_ops_start_workflow_impl(
+        145 => wire__crate__api__ops__OpsCore_ops_start_workflow_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        145 => wire__crate__api__ops__OpsCore_ops_tasks_impl(port, ptr, rust_vec_len, data_len),
-        146 => wire__crate__api__ops__OpsCore_ops_team_impl(port, ptr, rust_vec_len, data_len),
-        147 => {
+        146 => wire__crate__api__ops__OpsCore_ops_tasks_impl(port, ptr, rust_vec_len, data_len),
+        147 => wire__crate__api__ops__OpsCore_ops_team_impl(port, ptr, rust_vec_len, data_len),
+        148 => {
             wire__crate__api__ops__OpsCore_ops_unfile_filing_impl(port, ptr, rust_vec_len, data_len)
         }
-        148 => wire__crate__api__ops__OpsCore_ops_update_organization_impl(
+        149 => wire__crate__api__ops__OpsCore_ops_update_organization_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        149 => wire__crate__api__ops__OpsCore_ops_withdraw_invitation_impl(
+        150 => wire__crate__api__ops__OpsCore_ops_use_server_row_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        150 => {
+        151 => wire__crate__api__ops__OpsCore_ops_withdraw_invitation_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        152 => {
             wire__crate__api__ops__OpsCore_ops_workflow_runs_impl(port, ptr, rust_vec_len, data_len)
         }
-        151 => wire__crate__api__ops__OpsCore_ops_workflows_impl(port, ptr, rust_vec_len, data_len),
-        152 => wire__crate__api__ops__OpsCore_request_code_impl(port, ptr, rust_vec_len, data_len),
-        153 => wire__crate__api__ops__OpsCore_restore_vault_snapshot_impl(
+        153 => wire__crate__api__ops__OpsCore_ops_workflows_impl(port, ptr, rust_vec_len, data_len),
+        154 => wire__crate__api__ops__OpsCore_request_code_impl(port, ptr, rust_vec_len, data_len),
+        155 => wire__crate__api__ops__OpsCore_restore_vault_snapshot_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        154 => wire__crate__api__ops__OpsCore_set_ops_active_organization_impl(
+        156 => wire__crate__api__ops__OpsCore_set_ops_active_organization_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        155 => wire__crate__api__ops__OpsCore_set_ops_helm_brain_impl(
+        157 => wire__crate__api__ops__OpsCore_set_ops_helm_brain_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        156 => wire__crate__api__ops__OpsCore_set_ops_helm_own_model_impl(
+        158 => wire__crate__api__ops__OpsCore_set_ops_helm_own_model_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        157 => wire__crate__api__ops__OpsCore_sign_out_impl(port, ptr, rust_vec_len, data_len),
-        158 => {
+        159 => wire__crate__api__ops__OpsCore_sign_out_impl(port, ptr, rust_vec_len, data_len),
+        160 => {
             wire__crate__api__ops__OpsCore_signed_in_email_impl(port, ptr, rust_vec_len, data_len)
         }
-        159 => wire__crate__api__ops__OpsCore_sync_impl(port, ptr, rust_vec_len, data_len),
-        160 => wire__crate__api__ops__OpsCore_vault_changes_impl(port, ptr, rust_vec_len, data_len),
-        161 => {
+        161 => wire__crate__api__ops__OpsCore_sync_impl(port, ptr, rust_vec_len, data_len),
+        162 => wire__crate__api__ops__OpsCore_vault_changes_impl(port, ptr, rust_vec_len, data_len),
+        163 => {
             wire__crate__api__ops__OpsCore_vault_snapshot_impl(port, ptr, rust_vec_len, data_len)
         }
-        162 => wire__crate__api__ops__OpsCore_verify_code_impl(port, ptr, rust_vec_len, data_len),
-        163 => wire__crate__api__ops__ops_account_default_impl(port, ptr, rust_vec_len, data_len),
-        164 => wire__crate__api__ops__ops_activity_default_impl(port, ptr, rust_vec_len, data_len),
-        165 => {
+        164 => wire__crate__api__ops__OpsCore_verify_code_impl(port, ptr, rust_vec_len, data_len),
+        165 => wire__crate__api__ops__ops_account_default_impl(port, ptr, rust_vec_len, data_len),
+        166 => wire__crate__api__ops__ops_activity_default_impl(port, ptr, rust_vec_len, data_len),
+        167 => {
             wire__crate__api__ops__ops_capital_call_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        166 => {
+        168 => {
             wire__crate__api__ops__ops_commitment_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        167 => {
+        169 => {
             wire__crate__api__ops__ops_comms_draft_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        168 => wire__crate__api__ops__ops_comms_log_default_impl(port, ptr, rust_vec_len, data_len),
-        169 => wire__crate__api__ops__ops_company_default_impl(port, ptr, rust_vec_len, data_len),
-        170 => wire__crate__api__ops__ops_contact_default_impl(port, ptr, rust_vec_len, data_len),
-        171 => wire__crate__api__ops__ops_deal_default_impl(port, ptr, rust_vec_len, data_len),
-        172 => wire__crate__api__ops__ops_document_default_impl(port, ptr, rust_vec_len, data_len),
-        173 => {
+        170 => wire__crate__api__ops__ops_comms_log_default_impl(port, ptr, rust_vec_len, data_len),
+        171 => wire__crate__api__ops__ops_company_default_impl(port, ptr, rust_vec_len, data_len),
+        172 => wire__crate__api__ops__ops_contact_default_impl(port, ptr, rust_vec_len, data_len),
+        173 => wire__crate__api__ops__ops_deal_default_impl(port, ptr, rust_vec_len, data_len),
+        174 => wire__crate__api__ops__ops_document_default_impl(port, ptr, rust_vec_len, data_len),
+        175 => {
             wire__crate__api__ops__ops_document_link_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        174 => wire__crate__api__ops__ops_entity_default_impl(port, ptr, rust_vec_len, data_len),
-        175 => wire__crate__api__ops__ops_filing_default_impl(port, ptr, rust_vec_len, data_len),
-        176 => wire__crate__api__ops__ops_finance_decision_default_impl(
+        176 => wire__crate__api__ops__ops_entity_default_impl(port, ptr, rust_vec_len, data_len),
+        177 => wire__crate__api__ops__ops_filing_default_impl(port, ptr, rust_vec_len, data_len),
+        178 => wire__crate__api__ops__ops_finance_decision_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        177 => {
+        179 => {
             wire__crate__api__ops__ops_gov_decision_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        178 => {
+        180 => {
             wire__crate__api__ops__ops_gov_record_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        179 => wire__crate__api__ops__ops_holding_default_impl(port, ptr, rust_vec_len, data_len),
-        180 => wire__crate__api__ops__ops_knowledge_entry_default_impl(
+        181 => wire__crate__api__ops__ops_holding_default_impl(port, ptr, rust_vec_len, data_len),
+        182 => wire__crate__api__ops__ops_knowledge_entry_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        181 => wire__crate__api__ops__ops_movement_default_impl(port, ptr, rust_vec_len, data_len),
-        182 => wire__crate__api__ops__ops_officer_default_impl(port, ptr, rust_vec_len, data_len),
-        183 => {
+        183 => wire__crate__api__ops__ops_movement_default_impl(port, ptr, rust_vec_len, data_len),
+        184 => wire__crate__api__ops__ops_officer_default_impl(port, ptr, rust_vec_len, data_len),
+        185 => {
             wire__crate__api__ops__ops_opportunity_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        184 => wire__crate__api__ops__ops_party_default_impl(port, ptr, rust_vec_len, data_len),
-        185 => wire__crate__api__ops__ops_plan_default_impl(port, ptr, rust_vec_len, data_len),
-        186 => wire__crate__api__ops__ops_plan_step_default_impl(port, ptr, rust_vec_len, data_len),
-        187 => {
+        186 => wire__crate__api__ops__ops_party_default_impl(port, ptr, rust_vec_len, data_len),
+        187 => wire__crate__api__ops__ops_plan_default_impl(port, ptr, rust_vec_len, data_len),
+        188 => wire__crate__api__ops__ops_plan_step_default_impl(port, ptr, rust_vec_len, data_len),
+        189 => {
             wire__crate__api__ops__ops_shareholder_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        188 => wire__crate__api__ops__ops_task_default_impl(port, ptr, rust_vec_len, data_len),
-        189 => wire__crate__api__ops__ops_workflow_default_impl(port, ptr, rust_vec_len, data_len),
+        190 => wire__crate__api__ops__ops_task_default_impl(port, ptr, rust_vec_len, data_len),
+        191 => wire__crate__api__ops__ops_workflow_default_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }

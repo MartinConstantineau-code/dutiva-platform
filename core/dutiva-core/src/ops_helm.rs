@@ -601,6 +601,16 @@ impl OpsCoreRef<'_> {
 
     // ------------------------------------------------- the server's Helm
 
+    /// `execution_in_progress` is a recoverable execution lease, not a
+    /// domain refusal. Keeping it out of `Rejected` leaves the proposal
+    /// truthfully retryable while the server converges on the first effect.
+    fn helm_execution_error(error: CoreError) -> CoreError {
+        match error {
+            CoreError::Rejected(code) if code == "execution_in_progress" => CoreError::Server(code),
+            other => other,
+        }
+    }
+
     /// One call to `ops-ai` for the active organization; its refusal is
     /// `Rejected` with the function's code.
     fn ops_ai(&self, body: Value) -> Result<Value> {
@@ -1372,7 +1382,8 @@ impl OpsCoreRef<'_> {
     ///
     /// # Errors
     /// `Rejected` (`not_in_tier` for a viewer or a consultant, `not_pending`,
-    /// `not_found`, `bad_params`, `unknown_tool`, `not_a_commit`); `Offline`.
+    /// `not_found`, `bad_params`, `unknown_tool`, `not_a_commit`); `Server`
+    /// (`execution_in_progress` while its lease is still uncertain); `Offline`.
     pub(crate) fn ops_helm_confirm(&self, proposal_id: &str) -> Result<OpsHelmSettled> {
         let id = uuid_of(proposal_id)?;
         let m = self.ops_active()?;
@@ -1383,7 +1394,9 @@ impl OpsCoreRef<'_> {
         self.ops_sync_now(&mut session)?;
         let body = json!({ "kind": "confirm-proposal", "proposal_id": id,
                            "org_id": m.organization_id });
-        let answer = self.ops_ai_answer(&body)?;
+        let answer = self
+            .ops_ai_answer(&body)
+            .map_err(Self::helm_execution_error)?;
         if answer.get("status").is_none()
             && let Some(code) = answer.get("error").and_then(Value::as_str)
         {
@@ -1780,15 +1793,32 @@ impl OpsCoreRef<'_> {
     ///
     /// # Errors
     /// `InvalidOps("last_owner")`; `InvalidOps("not_ops")`; `Offline`,
-    /// `SignedOut`, `Rejected`, and then nothing here is forgotten.
+    /// `SignedOut`, `Rejected`; except for `Rejected("delete_incomplete")`,
+    /// nothing here is forgotten. That code is post-commit: the account is
+    /// already gone, server recovery owns the remaining storage, and this
+    /// device is wiped before the error is returned.
     pub(crate) fn ops_delete_account(&self) -> Result<Vec<String>> {
         self.ops_product()?;
-        let answer = match self.ops_ai_call(&json!({ "kind": "delete-account" })) {
+        let operation = self.erasure_operation_id()?;
+        let body = json!({ "kind": "delete-account", "operationId": operation });
+        let answer = match self
+            .erasure_call(|t| self.remote.call_function(t, "ops-ai", &body))
+            .and_then(|answer| {
+                if let Some(code) = answer.get("error").and_then(Value::as_str) {
+                    Err(CoreError::Rejected(code.to_owned()))
+                } else {
+                    Ok(answer.get("data").cloned().unwrap_or(answer))
+                }
+            }) {
             Err(CoreError::Rejected(c)) if c == "last_owner" => {
                 // The refusal's `org_ids` are the server's reading of the
                 // teams; reading them here makes the blockers the same.
                 let _ = self.ops_door();
                 return Err(invalid("last_owner"));
+            }
+            Err(CoreError::Rejected(c)) if c == "delete_incomplete" => {
+                self.sign_out()?;
+                return Err(CoreError::Rejected(c));
             }
             other => other?,
         };
@@ -2184,6 +2214,51 @@ mod tests {
     }
 
     #[test]
+    fn an_execution_in_progress_confirm_stays_retryable() {
+        let fake = Fake::default();
+        let (core, org_id) = org(&fake);
+        let mine = fake.0.lock().unwrap().member(&org_id, USER).unwrap()["id"].clone();
+        let proposal = Uuid::new_v4().to_string();
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("helm_proposals".into())
+            .or_default()
+            .insert(
+                proposal.clone(),
+                json!({"id": proposal, "organization_id": org_id, "member_id": mine,
+                       "tool_id": "tasks.create", "summary_en": "Create “Call Ada”",
+                       "summary_fr": "Créer « Call Ada »", "params": {"title": "Call Ada"},
+                       "status": "proposed", "origin": "chat",
+                       "created_at": "2026-11-23T10:00:00Z"}),
+            );
+        core.sync().unwrap();
+
+        fake.0.lock().unwrap().helm_in_progress = true;
+        assert!(
+            matches!(
+                core.ops().ops_helm_confirm(&proposal),
+                Err(CoreError::Server(state)) if state == "execution_in_progress"
+            ),
+            "a held execution lease is uncertainty, not a domain refusal"
+        );
+        assert!(
+            core.ops()
+                .ops_helm_inbox()
+                .unwrap()
+                .iter()
+                .any(|p| p.id == proposal),
+            "the proposal remains confirmable after the uncertain answer"
+        );
+
+        fake.0.lock().unwrap().helm_in_progress = false;
+        let done = core.ops().ops_helm_confirm(&proposal).unwrap();
+        assert_eq!(done.status, "executed");
+        assert_eq!(core.ops().ops_tasks().unwrap().len(), 1);
+    }
+
+    #[test]
     fn a_proposal_runs_only_on_a_persons_confirm_and_dismiss_runs_nothing() {
         let fake = Fake::default();
         let (core, org_id) = org(&fake);
@@ -2515,6 +2590,18 @@ mod tests {
         let body = s.ai.last().unwrap();
         assert_eq!(body["kind"], json!("delete-account"));
         assert!(body.get("org_id").is_none(), "no organization is named");
+    }
+
+    #[test]
+    fn an_incomplete_ops_erasure_wipes_the_device_without_claiming_success() {
+        let fake = Fake::default();
+        let (core, _) = org(&fake);
+        fake.0.lock().unwrap().delete_account_refusal = Some("delete_incomplete".into());
+        assert!(matches!(
+            core.ops().ops_delete_account(),
+            Err(CoreError::Rejected(why)) if why == "delete_incomplete"
+        ));
+        assert_eq!(core.signed_in_email().unwrap(), None);
     }
 
     #[test]

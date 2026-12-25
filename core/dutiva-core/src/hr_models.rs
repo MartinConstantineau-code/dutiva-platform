@@ -57,14 +57,28 @@ fn modalities(list: &[String]) -> Result<Vec<String>> {
 
 /// An address Dutiva's servers can reach: `https`, a host, no trailing
 /// slash kept. A private network's address needs a tunnel or a public name
-/// first, so plain `http` is refused.
+/// first, so plain `http` is refused. Credentials, query strings, fragments
+/// and whitespace are not part of a provider authority.
 fn reachable(url: &str) -> Result<String> {
     let url = url.trim().trim_end_matches('/');
-    let rest = url
+    let parsed = url::Url::parse(url).map_err(|_| invalid("bad_address"))?;
+    let authority = url
         .strip_prefix("https://")
-        .ok_or_else(|| invalid("bad_address"))?;
-    let host = rest.split(['/', '?', '#']).next().unwrap_or_default();
-    if host.is_empty() || host.chars().any(char::is_whitespace) || url.len() > 500 {
+        .unwrap_or_default()
+        .split('/')
+        .next()
+        .unwrap_or_default();
+    if parsed.scheme() != "https"
+        || parsed.host_str().is_none_or(str::is_empty)
+        || authority.is_empty()
+        || authority.contains('@')
+        || !parsed.username().is_empty()
+        || parsed.password().is_some()
+        || parsed.query().is_some()
+        || parsed.fragment().is_some()
+        || url.chars().any(char::is_whitespace)
+        || url.len() > 500
+    {
         return Err(invalid("bad_address"));
     }
     Ok(url.to_owned())
@@ -355,6 +369,11 @@ mod tests {
             "llm.maple.ca",
             "https://",
             "https:// x",
+            "https://user@llm.maple.ca/v1",
+            "https://llm.maple.ca/v1?token=x",
+            "https://llm.maple.ca/v1#token",
+            "https:llm.maple.ca/v1",
+            "https:////llm.maple.ca/v1",
         ] {
             assert_eq!(code(reachable(bad)), "bad_address", "{bad}");
         }

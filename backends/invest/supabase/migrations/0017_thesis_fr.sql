@@ -6,7 +6,6 @@
 -- Not audited separately: it is the same reason, and the English edit is
 -- already logged.
 
-begin;
 
 alter table public.invest_theses add column if not exists thesis_fr text;
 
@@ -27,5 +26,3 @@ drop trigger if exists invest_theses_fr_follows on public.invest_theses;
 create trigger invest_theses_fr_follows
   before update on public.invest_theses
   for each row execute function public.invest_thesis_fr_follows();
-
-commit;

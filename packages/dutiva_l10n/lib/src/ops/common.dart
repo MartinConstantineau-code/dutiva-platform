@@ -146,6 +146,31 @@ abstract final class OpsCommon {
   static const themeLight = Msg('Light', 'Clair'); // [FR self-authored]
   static const themeDark = Msg('Dark', 'Sombre'); // [FR self-authored]
   static const syncNow = Msg('Sync now', 'Synchroniser'); // [FR self-authored]
+  static const conflict = Msg(
+    // [FR self-authored]
+    'Dutiva has a newer version of this record.',
+    'Dutiva a une version plus récente de ce dossier.',
+  );
+  static const useServerVersion = Msg(
+    // [FR self-authored]
+    'Use Dutiva’s version',
+    'Utiliser la version de Dutiva',
+  );
+  static const tryDeviceChange = Msg(
+    // [FR self-authored]
+    'Try this device’s change again',
+    'Réessayer le changement de cet appareil',
+  );
+  static const useServerVersionBody = Msg(
+    // [FR self-authored]
+    'The version already accepted by Dutiva replaces the conflicting change on this device. If Dutiva no longer has that record, the record and the records under it are removed.',
+    'La version déjà acceptée par Dutiva remplace le changement en conflit sur cet appareil. Si Dutiva n’a plus ce dossier, le dossier et ceux qui en relèvent sont supprimés.',
+  );
+  static const tryDeviceChangeBody = Msg(
+    // [FR self-authored]
+    'Dutiva is asked to apply this device’s change over the newer version it has. If the change was a deletion, the record and the records under it are deleted again.',
+    'Dutiva est invité à appliquer le changement de cet appareil plutôt que la version plus récente qu’il détient. Si le changement était une suppression, le dossier et ceux qui en relèvent sont supprimés de nouveau.',
+  );
   static const syncFailed = Msg(
     'Not synced yet. Your changes are kept on this device.',
     'Pas encore synchronisé. Vos changements sont gardés sur cet appareil.',

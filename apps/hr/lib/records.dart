@@ -81,16 +81,146 @@ Msg refusalWords(String code) => switch (code) {
   _ => HrAccess.refusedOther,
 };
 
-/// "Waiting to sync", or the server's refusal, under a record.
+/// Runs one explicit conflict resolution through the workspace; a refusal is
+/// said plainly instead of disappearing into the row.
+Future<bool> resolveConflict(
+  BuildContext context,
+  Workspace workspace,
+  String kind,
+  String id, {
+  required bool useServer,
+}) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final words = context.t;
+  try {
+    await workspace.resolveConflict(kind, id, useServer: useServer);
+    Feel.commit();
+    return true;
+  } on Failure catch (f) {
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(words(ruleMessage(f)))));
+    return false;
+  }
+}
+
+/// Asks before a conflict resolution; true when confirmed.
+Future<bool> confirmResolution(BuildContext context, Msg title, Msg body, Msg yes) async =>
+    await showAdaptiveDialog<bool>(
+      context: context,
+      animationStyle: motionStyle(context),
+      builder: (c) => AlertDialog.adaptive(
+        title: Text(c.t(title)),
+        content: Text(c.t(body)),
+        actions: [
+          TextButton(
+            key: const ValueKey('confirm-cancel'),
+            onPressed: () => Navigator.of(c).pop(false),
+            child: Text(c.t(HrAccess.cancel)),
+          ),
+          TextButton(
+            key: const ValueKey('confirm-yes'),
+            style: TextButton.styleFrom(foregroundColor: DutivaTokens.of(c).neg),
+            onPressed: () => Navigator.of(c).pop(true),
+            child: Text(c.t(yes)),
+          ),
+        ],
+      ),
+    ) ==
+    true;
+
+/// "Waiting to sync", the server's refusal, or an explicit choice when the
+/// server has a newer version of the record.
 class SyncLine extends StatelessWidget {
-  const SyncLine({super.key, required this.pending, this.error});
+  const SyncLine({
+    super.key,
+    required this.pending,
+    this.error,
+    this.workspace,
+    this.kind,
+    this.id,
+    this.onUseServer,
+    this.onTryDevice,
+    this.useServerKey = const ValueKey('use-server-row'),
+    this.tryDeviceKey = const ValueKey('try-device-change'),
+  });
   final bool pending;
   final String? error;
+  final Workspace? workspace;
+  final String? kind;
+  final String? id;
+  final Future<void> Function()? onUseServer;
+  final Future<void> Function()? onTryDevice;
+  final Key useServerKey;
+  final Key tryDeviceKey;
 
   @override
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
+    final w = workspace;
+    final k = kind;
+    final rowId = id;
+    final useServer =
+        onUseServer ??
+        (w != null && k != null && rowId != null
+            ? () => resolveConflict(context, w, k, rowId, useServer: true)
+            : null);
+    final tryDevice =
+        onTryDevice ??
+        (w != null && k != null && rowId != null
+            ? () => resolveConflict(context, w, k, rowId, useServer: false)
+            : null);
     if (error != null) {
+      final conflicted =
+          (error == 'sync_conflict' || error == 'key_conflict') &&
+          useServer != null &&
+          tryDevice != null;
+      if (conflicted) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(context.t(HrAccess.conflict), style: TextStyle(color: t.neg)),
+            Wrap(
+              spacing: Space.sm,
+              runSpacing: Space.xs,
+              children: [
+                TextButton(
+                  key: useServerKey,
+                  onPressed: () async {
+                    if (!await confirmResolution(
+                      context,
+                      HrAccess.useServerVersion,
+                      HrAccess.useServerVersionBody,
+                      HrAccess.useServerVersion,
+                    )) {
+                      return;
+                    }
+                    if (!context.mounted) return;
+                    await useServer();
+                  },
+                  child: Text(context.t(HrAccess.useServerVersion)),
+                ),
+                TextButton(
+                  key: tryDeviceKey,
+                  onPressed: () async {
+                    if (!await confirmResolution(
+                      context,
+                      HrAccess.tryDeviceChange,
+                      HrAccess.tryDeviceChangeBody,
+                      HrAccess.tryDeviceChange,
+                    )) {
+                      return;
+                    }
+                    if (!context.mounted) return;
+                    await tryDevice();
+                  },
+                  child: Text(context.t(HrAccess.tryDeviceChange)),
+                ),
+              ],
+            ),
+          ],
+        );
+      }
       return Text(
         context.tf(HrAccess.refused, {'reason': context.t(refusalWords(error!))}),
         style: TextStyle(color: t.neg),
@@ -308,7 +438,13 @@ class _PeoplePaneState extends State<PeoplePane> {
                           ].join(' · '),
                           style: TextStyle(color: t.text2),
                         ),
-                        SyncLine(pending: p.pendingSync, error: p.syncError),
+                        SyncLine(
+                          pending: p.pendingSync,
+                          error: p.syncError,
+                          workspace: w,
+                          kind: 'person',
+                          id: p.id,
+                        ),
                       ],
                     ),
                     trailing: Icon(LucideIcons.chevronRight, color: t.text3),
@@ -672,7 +808,31 @@ class _PersonFormState extends State<PersonForm> {
     );
     final form = <Widget>[
       if (p != null) ...[
-        SyncLine(pending: p.pendingSync, error: p.syncError),
+        SyncLine(
+          pending: p.pendingSync,
+          error: p.syncError,
+          workspace: widget.workspace,
+          kind: 'person',
+          id: p.id,
+          onUseServer: () async {
+            if (await resolveConflict(context, widget.workspace, 'person', p.id, useServer: true) &&
+                context.mounted) {
+              Navigator.of(context).pop();
+            }
+          },
+          onTryDevice: () async {
+            if (await resolveConflict(
+                  context,
+                  widget.workspace,
+                  'person',
+                  p.id,
+                  useServer: false,
+                ) &&
+                context.mounted) {
+              Navigator.of(context).pop();
+            }
+          },
+        ),
         PersonRecords(workspace: widget.workspace, personId: p.id),
       ],
       if (!writes) Quiet(context.t(HrAccess.readOnly)),
@@ -797,7 +957,13 @@ class CasesPane extends StatelessWidget {
                           ].join(' · '),
                           style: TextStyle(color: t.text2),
                         ),
-                        SyncLine(pending: c.pendingSync, error: c.syncError),
+                        SyncLine(
+                          pending: c.pendingSync,
+                          error: c.syncError,
+                          workspace: workspace,
+                          kind: 'case',
+                          id: c.id,
+                        ),
                       ],
                     ),
                     trailing: Icon(LucideIcons.chevronRight, color: t.text3),
@@ -1116,7 +1282,13 @@ class _CaseScreenState extends State<CaseScreen> {
                 '${context.t(HrRecords.dueDate)} ${formatDay(c.dueDate!, french: context.isFrench)}',
                 style: TextStyle(color: t.text2),
               ),
-            SyncLine(pending: c.pendingSync, error: c.syncError),
+            SyncLine(
+              pending: c.pendingSync,
+              error: c.syncError,
+              workspace: w,
+              kind: 'case',
+              id: c.id,
+            ),
           ],
         ),
         HrCard(

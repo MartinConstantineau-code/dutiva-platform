@@ -12,7 +12,6 @@
 -- 4. The security-definer usage RPCs take any user id, so they are no
 --    longer callable by clients — edge functions call them server-side.
 
-begin;
 
 -- 1. personal tables ---------------------------------------------------------
 do $$
@@ -147,5 +146,3 @@ revoke execute on function public.ai_claim_usage(uuid, text, int, int, int)
   from public, anon, authenticated;
 revoke execute on function public.ai_finalize_usage(uuid)
   from public, anon, authenticated;
-
-commit;

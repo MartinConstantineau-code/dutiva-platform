@@ -1,4 +1,6 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
+import { readJsonObjectResultAtMost, readProviderJsonAtMost } from '../_shared/httpBody.ts'
+import { providerFetch } from '../_shared/providerFetch.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
 
@@ -102,7 +104,8 @@ async function probeProvider(
   const headers = { 'User-Agent': 'dutiva-workspace-integration' }
   try {
     if (provider === 'github') {
-      const res = await fetch('https://api.github.com/user', {
+      const res = await providerFetch('https://api.github.com/user', {
+        redirect: 'error',
         headers: {
           ...headers,
           Authorization: `Bearer ${secret}`,
@@ -110,7 +113,8 @@ async function probeProvider(
         },
       })
       if (!res.ok) return { ok: false, providerStatus: res.status }
-      const body = (await res.json()) as { login?: string }
+      const body = (await readProviderJsonAtMost(res)) as { login?: string } | null
+      if (!body) return { ok: false, providerStatus: res.status }
       return { ok: true, account: body.login ?? 'github' }
     }
     if (provider === 'gitlab') {
@@ -118,11 +122,13 @@ async function probeProvider(
         typeof config?.instance_url === 'string' ? config.instance_url : 'https://gitlab.com'
       const base = raw.replace(/\/+$/, '')
       if (!/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(base)) return { ok: false, providerStatus: 0 }
-      const res = await fetch(`${base}/api/v4/user`, {
+      const res = await providerFetch(`${base}/api/v4/user`, {
+        redirect: 'error',
         headers: { ...headers, 'PRIVATE-TOKEN': secret },
       })
       if (!res.ok) return { ok: false, providerStatus: res.status }
-      const body = (await res.json()) as { username?: string }
+      const body = (await readProviderJsonAtMost(res)) as { username?: string } | null
+      if (!body) return { ok: false, providerStatus: res.status }
       return { ok: true, account: body.username ?? 'gitlab' }
     }
     if (provider === 'smtp_email') {
@@ -135,6 +141,11 @@ async function probeProvider(
     return { ok: false, providerStatus: 0 }
   }
 }
+
+/* Hard outer transport bound for integration actions. Legitimate bodies are
+   an action, integration id and at most one credential; this is an
+   edge-memory ceiling, not input policy. */
+export const WORKSPACE_INTEGRATION_REQUEST_LIMIT = 64 * 1024
 
 const handler = async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) })
@@ -154,12 +165,10 @@ const handler = async (req: Request) => {
   const user = userData?.user
   if (userError || !user) return json({ error: 'Invalid user token' }, 401)
 
-  let body: RequestBody
-  try {
-    body = (await req.json()) as RequestBody
-  } catch {
-    return json({ error: 'Invalid JSON body' }, 400)
-  }
+  const read = await readJsonObjectResultAtMost(req, WORKSPACE_INTEGRATION_REQUEST_LIMIT)
+  if (read.kind === 'too_large') return json({ error: 'request_too_large' }, 413)
+  if (read.kind === 'bad_json') return json({ error: 'Invalid JSON body' }, 400)
+  const body = read.value as unknown as RequestBody
   const { action, integrationId, secret } = body
   if (!integrationId || !['connect', 'test', 'disconnect'].includes(action)) {
     return json({ error: 'Expected { action: connect|test|disconnect, integrationId }' }, 400)

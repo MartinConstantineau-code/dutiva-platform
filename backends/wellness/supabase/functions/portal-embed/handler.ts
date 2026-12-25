@@ -14,11 +14,13 @@
  * path.
  */
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
+import { readJsonObjectAtMost, readJsonResponseAtMost } from '../_shared/httpBody.ts'
 import { allow, LIMITS, RATE_LIMITED } from '../_shared/rateLimit.ts'
 import {
   EMBED_TIMEOUT_MS,
   type Provider,
   providerHeaders,
+  providerHttpEndpoint,
   recordTelemetry,
   resolveProviders,
 } from '../_shared/providerChain.ts'
@@ -39,7 +41,19 @@ const json = (body: unknown, status = 200) =>
     headers: { ...CORS, 'content-type': 'application/json' },
   })
 
+/** Embedding JSON is small structured output; 1 MiB is a transport
+    memory/cost ceiling for provider-controlled data, not output policy. */
+export const EMBED_MODEL_RESPONSE_LIMIT = 1024 * 1024
+
 const CHUNK = 800
+/** Bounded embedding response JSON; callers treat any transport failure as
+    one failed rung. */
+export async function readEmbeddingResponse(res: Response): Promise<unknown> {
+  const read = await readJsonResponseAtMost(res, EMBED_MODEL_RESPONSE_LIMIT)
+  if (read.kind !== 'ok') throw new Error(`embed_response_${read.kind}`)
+  return read.value
+}
+
 const chunkText = (text: string): string[] => {
   const t = text.trim()
   if (!t) return []
@@ -90,14 +104,17 @@ async function embedText(
         vector = out.vector
         inputTokens = out.inputTokens
       } else {
-        const res = await fetch(`${p.endpoint.replace(/\/$/, '')}/v1/embeddings`, {
+        const endpoint = providerHttpEndpoint(p)
+        if (!endpoint) throw new Error('provider_endpoint_invalid')
+        const res = await fetch(`${endpoint}/v1/embeddings`, {
           method: 'POST',
           headers: providerHeaders(p),
+          redirect: 'error',
           signal: AbortSignal.timeout(EMBED_TIMEOUT_MS),
           body: JSON.stringify({ model: p.model, input: text }),
         })
         if (!res.ok) throw new Error(`embed_http_${res.status}`)
-        const v = (await res.json()).data?.[0]?.embedding
+        const v = ((await readEmbeddingResponse(res)) as any)?.data?.[0]?.embedding
         if (!Array.isArray(v)) throw new Error('embed_empty')
         vector = v as number[]
       }
@@ -222,6 +239,11 @@ async function indexSource(
   return { indexed: rows.length, consented: true }
 }
 
+/** Hard outer transport bound for indexing requests. Legitimate bodies are
+    actions, source ids and small batch numbers; this is an edge-memory
+    ceiling, not an input policy. */
+export const PORTAL_EMBED_REQUEST_LIMIT = 64 * 1024
+
 export async function portalEmbedHandler(
   req: Request,
   makeClient: typeof createClient = createClient,
@@ -229,10 +251,11 @@ export async function portalEmbedHandler(
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS })
   if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405)
 
+  const body = await readJsonObjectAtMost(req, PORTAL_EMBED_REQUEST_LIMIT)
+  if (body === null) return json({ error: 'request_too_large' }, 413)
   const authHeader = req.headers.get('authorization')
   if (!authHeader) return json({ error: 'unauthorized' }, 401)
   const bearer = authHeader.replace(/^Bearer\s+/i, '')
-  const body = await req.json().catch(() => ({}))
   const action = String(body.action ?? 'index')
 
   /* Corpus and 1024 backfills are maintenance — service-role only,

@@ -9,9 +9,9 @@
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:dutiva_vault/dutiva_vault.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
@@ -23,13 +23,7 @@ bool get backgroundLookSupported =>
     !kIsWeb && const [TargetPlatform.android, TargetPlatform.iOS].contains(defaultTargetPlatform);
 
 /// The key the app made, as 32 bytes; null when it never made one.
-Future<Uint8List?> storedKey(String name) async {
-  final hex = await const FlutterSecureStorage().read(key: name);
-  if (hex == null || hex.length != 64) return null;
-  return Uint8List.fromList(
-    List.generate(32, (i) => int.parse(hex.substring(i * 2, i * 2 + 2), radix: 16)),
-  );
-}
+Future<Uint8List?> storedKey(String name) => readNativeVaultKey(keyName: name);
 
 /// Serves the system's runs in the app's dispatcher (its
 /// `@pragma('vm:entry-point')` function): [work] is one look.

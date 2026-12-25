@@ -288,6 +288,14 @@ drawing its own:
   address no stack holds) and opens a record with `openPlace`. The
   deploy serves every `/app/<path>` without a file extension from the
   app's page (`deploy/vercel.dart`, `deploy/middleware.js`).
+- **`copy_text.dart`.** `CopyableText` is the shared shape for read-only
+  text the person may select and copy. It uses static text because Flutter
+  web exposes a read-only editable-text control as an empty editable
+  semantics node; inside a page's selection surface it selects with the
+  page, while a dialog, sheet or other overlay receives a local surface.
+  Its `textKey` stays on the rendered text. Product UI does not use
+  `SelectableText`; `tool/check_copyable_text.py` is the static regression
+  guard, not browser runtime evidence.
 - **`markdown.dart`.** `MarkdownText` draws an assistant's reply
   (paragraphs, headings, lists nested by their indent, bold, italic,
   code, links) instead of showing its asterisks; the person's own words

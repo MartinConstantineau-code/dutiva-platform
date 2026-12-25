@@ -68,11 +68,13 @@ money and shared conversion rules.
   is not a production-wide guarantee.
 - **Synchronization:** offline-first writes, durable outbox, idempotent
   operations, tombstones and server-authoritative verdicts. Generic
-  member-owned rows use row-level last-writer-wins by device timestamp,
-  server wins ties ([generic replication](../specs/generic-replication.md)).
-  Memory has a recorded distinct implementation contract: field-level
-  patches in server arrival order, final tombstones and separate
-  confirmation/consent operations
+  member-owned rows are ordered by the server's atomic admission order,
+  never by a device clock; each operation carries a durable idempotence
+  identity and the server assigns its timestamp/revision
+  ([generic replication](../specs/generic-replication.md)). Memory has a
+  recorded distinct implementation contract: field-level patches in server
+  arrival order, final tombstones and separate confirmation/consent
+  operations
   ([memory specification](../specs/memory-record.md)). This records
   the existing divergence, not a new conflict-resolution decision;
   reconcile the scope and consent-revocation guarantees before altering

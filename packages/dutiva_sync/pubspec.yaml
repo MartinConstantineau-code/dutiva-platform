@@ -1,0 +1,21 @@
+name: dutiva_sync
+description: "Foreground, periodic and connectivity-return sync triggers shared by Dutiva's offline-first apps."
+version: 0.0.1
+publish_to: none
+
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+  flutter: '>=3.3.0'
+
+dependencies:
+  # The network's return is the platform's sync-recovery signal.
+  connectivity_plus: 7.3.2
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

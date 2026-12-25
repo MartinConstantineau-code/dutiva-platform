@@ -22,7 +22,7 @@
  */
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { isDue, type NotifyPref } from './due.ts'
-import { apnsDead, apnsPayload, fcmDead, fcmMessage } from './push.ts'
+import { apnsDead, apnsPayload, fcmDead, fcmMessage, pushProviderFetch, pushWeb, readPushJson } from './push.ts'
 import { secretEquals } from '../_shared/secretEqual.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
@@ -63,52 +63,12 @@ const b64u = (buf: ArrayBuffer | Uint8Array | string) => {
   return btoa(s).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')
 }
 
-let vapidKey: CryptoKey | null = null
-
-/** ES256-signed VAPID JWT for one push endpoint. */
-async function vapidJwt(endpoint: string): Promise<string> {
-  if (!vapidKey) {
-    const jwk = JSON.parse(VAPID_PRIVATE_JWK)
-    vapidKey = await crypto.subtle.importKey(
-      'jwk',
-      jwk,
-      { name: 'ECDSA', namedCurve: 'P-256' },
-      false,
-      ['sign'],
-    )
-  }
-  const claims = {
-    aud: new URL(endpoint).origin,
-    exp: Math.floor(Date.now() / 1000) + 12 * 3600,
-    sub: VAPID_SUBJECT,
-  }
-  const input = `${b64u('{"typ":"JWT","alg":"ES256"}')}.${b64u(JSON.stringify(claims))}`
-  const sig = await crypto.subtle.sign(
-    { name: 'ECDSA', hash: 'SHA-256' },
-    vapidKey,
-    new TextEncoder().encode(input),
-  )
-  return `${input}.${b64u(sig)}`
-}
-
-/** One payload-free push. Returns the HTTP status (0 on network error). */
-async function push(endpoint: string): Promise<number> {
-  try {
-    const jwt = await vapidJwt(endpoint)
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        authorization: `vapid t=${jwt}, k=${VAPID_PUBLIC_KEY}`,
-        ttl: '0',
-        urgency: 'low',
-        'content-length': '0',
-      },
-    })
-    return res.status
-  } catch {
-    return 0
-  }
-}
+const push = (endpoint: string) =>
+  pushWeb(endpoint, {
+    privateJwk: VAPID_PRIVATE_JWK,
+    publicKey: VAPID_PUBLIC_KEY,
+    subject: VAPID_SUBJECT,
+  })
 
 /** PEM text (with or without armour) → DER bytes for importKey. */
 function pemBytes(pem: string): Uint8Array {
@@ -156,8 +116,9 @@ async function apnsJwt(): Promise<string> {
 async function pushApns(token: string, locale: string | null | undefined): Promise<{ status: number; reason: string | null }> {
   try {
     const host = APNS_SANDBOX ? 'api.sandbox.push.apple.com' : 'api.push.apple.com'
-    const res = await fetch(`https://${host}/3/device/${token}`, {
+    const res = await pushProviderFetch(`https://${host}/3/device/${token}`, {
       method: 'POST',
+      redirect: 'error',
       headers: {
         authorization: `bearer ${await apnsJwt()}`,
         'apns-topic': APNS_BUNDLE_ID,
@@ -168,7 +129,7 @@ async function pushApns(token: string, locale: string | null | undefined): Promi
       },
       body: JSON.stringify(apnsPayload(locale)),
     })
-    const reason = res.ok ? null : ((await res.json().catch(() => ({}))) as { reason?: string }).reason ?? null
+    const reason = res.ok ? null : ((await readPushJson(res)) as { reason?: string }).reason ?? null
     return { status: res.status, reason }
   } catch {
     return { status: 0, reason: null }
@@ -208,12 +169,13 @@ async function fcmAccessToken(): Promise<string> {
     fcmKey,
     new TextEncoder().encode(input),
   )
-  const res = await fetch('https://oauth2.googleapis.com/token', {
+  const res = await pushProviderFetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
+    redirect: 'error',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: `grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=${input}.${b64u(sig)}`,
   })
-  const body = (await res.json().catch(() => ({}))) as { access_token?: string; expires_in?: number }
+  const body = (await readPushJson(res)) as { access_token?: string; expires_in?: number }
   if (!res.ok || !body.access_token) throw new Error(`fcm_oauth_${res.status}`)
   fcmTokenCached = { token: body.access_token, exp: now + (body.expires_in ?? 3600) }
   return body.access_token
@@ -223,10 +185,11 @@ async function fcmAccessToken(): Promise<string> {
     decides whether the token is dead. */
 async function pushFcm(token: string, locale: string | null | undefined): Promise<{ status: number; errorStatus: string | null }> {
   try {
-    const res = await fetch(
+    const res = await pushProviderFetch(
       `https://fcm.googleapis.com/v1/projects/${FCM_PROJECT_ID}/messages:send`,
       {
         method: 'POST',
+        redirect: 'error',
         headers: {
           authorization: `Bearer ${await fcmAccessToken()}`,
           'content-type': 'application/json',
@@ -235,7 +198,7 @@ async function pushFcm(token: string, locale: string | null | undefined): Promis
       },
     )
     if (res.ok) return { status: res.status, errorStatus: null }
-    const body = (await res.json().catch(() => ({}))) as {
+    const body = (await readPushJson(res)) as {
       error?: { status?: string; details?: { errorCode?: string }[] }
     }
     const code = body.error?.details?.find((d) => d.errorCode)?.errorCode ?? body.error?.status ?? null

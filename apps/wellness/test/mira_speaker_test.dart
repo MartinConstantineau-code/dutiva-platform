@@ -159,7 +159,11 @@ void main() {
     expect(speaker.speaking, isFalse);
 
     // Stopped once the lips are over, the voice is stopped too.
-    speaker.say('Take your time.', onEnd: ends.add);
+    speaker.say(
+      'Take your time.',
+      trustedTextId: '11111111-2222-4333-8444-555555555555',
+      onEnd: ends.add,
+    );
     await _turn();
     core.lines.last.giveUp();
     tap.sample();
@@ -293,7 +297,11 @@ void main() {
       core.serverAnswer = (text, voice) => parts;
       final speaker = june();
       final ends = <bool>[];
-      speaker.say('Walks help you.', onEnd: ends.add);
+      speaker.say(
+        'Walks help you.',
+        trustedTextId: '11111111-2222-4333-8444-555555555555',
+        onEnd: ends.add,
+      );
       expect(speaker.sources, [SpeakSource.server]);
       await _turn();
       expect(core.serverSaid, ['Walks help you.']);
@@ -314,6 +322,25 @@ void main() {
       expect(core.lines.single.events, ['part 0.0', 'part 0.5', 'complete']);
       out.finish();
       expect(ends, [true]);
+    });
+
+    test('stop cancels a server stream that is still arriving', () async {
+      final parts = FakeParts();
+      core.serverAnswer = (text, voice) => parts;
+      final speaker = june();
+      final ends = <bool>[];
+      speaker.say(
+        'Walks help you.',
+        trustedTextId: '11111111-2222-4333-8444-555555555555',
+        onEnd: ends.add,
+      );
+      await _turn();
+      await _turn();
+      expect(core.serverSaid, ['Walks help you.']);
+      speaker.stop();
+      expect(parts.cancels, 1);
+      expect(parts.over, isTrue);
+      expect(ends, [false]);
     });
 
     testWidgets('a line with no sound before the deadline finishes in captions', (tester) async {
@@ -356,7 +383,11 @@ void main() {
         SpeakSource.captions,
       ]);
       final ends = <bool>[];
-      speaker.say('Walks help you.', onEnd: ends.add);
+      speaker.say(
+        'Walks help you.',
+        trustedTextId: '11111111-2222-4333-8444-555555555555',
+        onEnd: ends.add,
+      );
       await tester.pump();
       parts.push(fakePart('Walks help you.', ms: 300));
       await tester.pump(const Duration(milliseconds: 60));
@@ -368,6 +399,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(speaker.sources, [SpeakSource.captions]);
       expect(out.cancelled, isTrue);
+      expect(parts.cancels, 1);
       for (var i = 0; i < 40 && ends.isEmpty; i++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
@@ -394,7 +426,11 @@ void main() {
       final pack = fakePack(voice: 'june@2', lines: [(safety, 'en', true)]);
       final speaker = june(pack: pack);
       expect(speaker.plan.sources, [SpeakSource.server, SpeakSource.captions]);
-      speaker.say('Walks help you.', onEnd: (_) {});
+      speaker.say(
+        'Walks help you.',
+        trustedTextId: '11111111-2222-4333-8444-555555555555',
+        onEnd: (_) {},
+      );
       speaker.say(
         'If you are thinking of hurting yourself,  call or text 9-8-8.',
         safety: true,
@@ -411,7 +447,7 @@ void main() {
 
       // Unmarked, the same words are an ordinary line: June's. Only the
       // server's mark makes a reply a safety reply.
-      speaker.say(safety, onEnd: (_) {});
+      speaker.say(safety, trustedTextId: '11111111-2222-4333-8444-555555555555', onEnd: (_) {});
       expect(speaker.sources.last, SpeakSource.server);
     });
 
@@ -484,7 +520,11 @@ void main() {
         final s = speaker(local: local);
         expect(s.plan.sources, [SpeakSource.local, SpeakSource.captions]);
         final ends = <bool>[];
-        s.say('Walks help you.', onEnd: ends.add);
+        s.say(
+          'Walks help you.',
+          trustedTextId: '11111111-2222-4333-8444-555555555555',
+          onEnd: ends.add,
+        );
         expect(s.sources, [SpeakSource.local]);
         await _turn();
         // One call per sentence, unmarked; the part reaches the player.
@@ -505,7 +545,7 @@ void main() {
           plan: localPlan(lang: 'fr', platform: true),
         );
         expect(s.plan.sources.contains(SpeakSource.local), isFalse);
-        s.say('Bonjour.', onEnd: (_) {});
+        s.say('Bonjour.', trustedTextId: '11111111-2222-4333-8444-555555555555', onEnd: (_) {});
         // The call's voice is the server's French June — the local
         // engine is never asked.
         expect(s.sources, [SpeakSource.server]);
@@ -936,7 +976,11 @@ void main() {
         // next source — the server's June — takes it.
         final s = speech.speaker('en');
         final ends = <bool>[];
-        s.say('Walks help you.', onEnd: ends.add);
+        s.say(
+          'Walks help you.',
+          trustedTextId: '11111111-2222-4333-8444-555555555555',
+          onEnd: ends.add,
+        );
         for (var i = 0; i < 10; i++) {
           await _turn();
         }

@@ -84,7 +84,7 @@ export interface ChatContextInput {
     driftRules?: CtxRule[];
     checks?: { id?: string; bucket?: string; question?: string }[];
     evalDetail?: {
-      rules?: { ruleIdent?: string; title?: string; fired?: boolean; observed?: number | null }[];
+      rules?: { ruleIdent?: string; title?: string; fired?: boolean; observed?: number | string | null }[];
       checks?: { checkId?: string; answer?: string | null }[];
     } | null;
   }[];
@@ -96,7 +96,7 @@ export interface ChatContextInput {
     op: string;
     target: unknown;
     deadline?: string | null;
-    evalDetail?: { observed?: number } | null;
+    evalDetail?: { observed?: number | string } | null;
   }[];
   recentAlerts?: { title: string; symbol?: string | null; observed?: unknown; at: string }[];
   holder?: Record<string, unknown> | null;
@@ -156,7 +156,7 @@ export function shapeChatContext(input: ChatContextInput): {
   /* A rule's result from the last daily check, matched by its ident. */
   const ruleView = (
     rules: CtxRule[] | undefined,
-    results: { ruleIdent?: string; title?: string; fired?: boolean; observed?: number | null }[],
+    results: { ruleIdent?: string; title?: string; fired?: boolean; observed?: number | string | null }[],
   ) =>
     (rules ?? []).slice(0, 3).map((r) => {
       const ident = String(r.ruleIdent ?? r.id ?? "");

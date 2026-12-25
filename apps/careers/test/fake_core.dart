@@ -266,13 +266,68 @@ class FakeCore implements CorePort {
   }
 
   @override
+  Future<void> useServerRow(String kind, String id) async {
+    asked.add('use server $kind $id');
+    if (kind == 'profile' && me?.id == id) {
+      final p = me!;
+      me = CareersProfile(
+        id: p.id,
+        name: p.name,
+        email: p.email,
+        phone: p.phone,
+        location: p.location,
+        headline: 'Dutiva’s version',
+        summary: p.summary,
+        resumeText: p.resumeText,
+        coverLetter: p.coverLetter,
+        linkedin: p.linkedin,
+        website: p.website,
+        currentRole: p.currentRole,
+        yearsExperience: p.yearsExperience,
+        workAuthorization: p.workAuthorization,
+        pendingSync: false,
+      );
+    }
+  }
+
+  @override
+  Future<void> keepLocalRow(String kind, String id) async {
+    asked.add('keep local $kind $id');
+    if (kind == 'profile' && me?.id == id) {
+      final p = me!;
+      me = CareersProfile(
+        id: p.id,
+        name: p.name,
+        email: p.email,
+        phone: p.phone,
+        location: p.location,
+        headline: p.headline,
+        summary: p.summary,
+        resumeText: p.resumeText,
+        coverLetter: p.coverLetter,
+        linkedin: p.linkedin,
+        website: p.website,
+        currentRole: p.currentRole,
+        yearsExperience: p.yearsExperience,
+        workAuthorization: p.workAuthorization,
+        pendingSync: true,
+      );
+    }
+  }
+
+  @override
   Future<String> exportJson() async => '{"product": "Dutiva Careers"}';
+  bool deleteIncomplete = false;
+
   @override
   Future<void> deleteAccount() async {
     asked.add('delete account');
     signedIn = null;
     me = null;
     apps.clear();
+    if (deleteIncomplete) {
+      throw const Failure(kind: FailureKind.rejected, code: 'delete_incomplete');
+    }
   }
 
   @override

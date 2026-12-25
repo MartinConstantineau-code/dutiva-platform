@@ -6,7 +6,7 @@
  * request/response shapes. bedrock.ts wraps this in the official AWS
  * SDK calls; providers.ts dispatches on `kind === 'bedrock'`.
  *
- * Pure — vitest covers it without Deno.
+ * Pure — Deno regression coverage exercises it without AWS or the network.
  */
 import type { ChatMessage, ModelReply, ToolCall } from './providers.ts'
 
@@ -169,6 +169,13 @@ export function toToolConfig(tools: unknown[]): { tools: unknown[] } | undefined
   }
 }
 
+/** The largest decoded model output the accumulator accepts across all
+    text and tool-argument blocks. This is edge-memory headroom for a
+    malformed or hostile upstream event stream, not output policy. */
+export const BEDROCK_STREAM_RESPONSE_LIMIT = 1024 * 1024
+
+const utf8 = new TextEncoder()
+
 /* ConverseStream → ModelReply. The SDK's `stream` is an async iterable
    of events; this reducer is what bedrock.ts feeds them through —
    and what vitest feeds canned AWS-shaped events. Mirrors the SSE
@@ -178,6 +185,15 @@ export class ConverseAccumulator {
   readonly acc: ModelReply = { content: '', toolCalls: [] }
   private partial = new Map<number, { id: string; name: string; args: string }>()
   private lastParsedArgs: Record<string, unknown> = {}
+  private outputBytes = 0
+
+  private chargeOutput(text: string): void {
+    const bytes = utf8.encode(text).byteLength
+    if (this.outputBytes + bytes > BEDROCK_STREAM_RESPONSE_LIMIT) {
+      throw new Error('model_response_too_large')
+    }
+    this.outputBytes += bytes
+  }
 
   push(event: Record<string, unknown>, onDelta: ((acc: ModelReply) => void) | null): void {
     const err = event.internalServerException ?? event.modelStreamErrorException ??
@@ -208,10 +224,12 @@ export class ConverseAccumulator {
     if (delta) {
       const d = delta.delta ?? {}
       if (typeof d.text === 'string' && d.text) {
+        this.chargeOutput(d.text)
         this.acc.content += d.text
         onDelta?.(this.acc)
       }
       if (typeof d.toolUse?.input === 'string') {
+        this.chargeOutput(d.toolUse.input)
         const i = delta.contentBlockIndex ?? 0
         const cur = this.partial.get(i) ?? { id: '', name: '', args: '' }
         cur.args += d.toolUse.input

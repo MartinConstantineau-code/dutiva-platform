@@ -10,6 +10,106 @@ publish.workspace = true
 # rlib for Rust callers and tests; the binding crates build the native libraries.
 crate-type = ["rlib"]
 
+[[example]]
+name = "library-hosted-e2e-crypto"
+path = "examples/library_hosted_e2e_crypto.rs"
+required-features = ["library"]
+
+[[example]]
+name = "snapshot-restore-probe"
+path = "examples/snapshot_restore_probe.rs"
+required-features = ["careers"]
+
+[[example]]
+name = "invest-row-sync-probe"
+path = "examples/invest_row_sync_probe.rs"
+required-features = ["invest"]
+
+[[example]]
+name = "invest-export-probe"
+path = "examples/invest_export_probe.rs"
+required-features = ["invest"]
+
+[[example]]
+name = "careers-paging-probe"
+path = "examples/careers_paging_probe.rs"
+required-features = ["careers"]
+
+[[example]]
+name = "hr-paging-probe"
+path = "examples/hr_paging_probe.rs"
+required-features = ["hr"]
+
+[[example]]
+name = "ops-paging-probe"
+path = "examples/ops_paging_probe.rs"
+required-features = ["ops"]
+
+[[example]]
+name = "press-paging-probe"
+path = "examples/press_paging_probe.rs"
+required-features = ["press"]
+
+[[example]]
+name = "wellness-memory-paging-probe"
+path = "examples/wellness_memory_paging_probe.rs"
+required-features = ["wellness"]
+
+[[example]]
+name = "wellness-conversation-paging-probe"
+path = "examples/wellness_conversation_paging_probe.rs"
+required-features = ["wellness"]
+
+[[example]]
+name = "wellness-inbox-preview-paging-probe"
+path = "examples/wellness_inbox_preview_paging_probe.rs"
+required-features = ["wellness"]
+
+[[example]]
+name = "wellness-saved-posts-paging-probe"
+path = "examples/wellness_saved_posts_paging_probe.rs"
+required-features = ["wellness"]
+
+[[example]]
+name = "wellness-shared-checkins-paging-probe"
+path = "examples/wellness_shared_checkins_paging_probe.rs"
+required-features = ["wellness"]
+
+[[example]]
+name = "wellness-profile-paging-probe"
+path = "examples/wellness_profile_paging_probe.rs"
+required-features = ["wellness"]
+
+[[example]]
+name = "wellness-thread-paging-probe"
+path = "examples/wellness_thread_paging_probe.rs"
+required-features = ["wellness"]
+
+[[example]]
+name = "wellness-room-paging-probe"
+path = "examples/wellness_room_paging_probe.rs"
+required-features = ["wellness"]
+
+[[example]]
+name = "wellness-feed-paging-probe"
+path = "examples/wellness_feed_paging_probe.rs"
+required-features = ["wellness"]
+
+[[example]]
+name = "wellness-row-sync-probe"
+path = "examples/wellness_row_sync_probe.rs"
+required-features = ["wellness"]
+
+[[example]]
+name = "wellness-blocked-members-paging-probe"
+path = "examples/wellness_blocked_members_paging_probe.rs"
+required-features = ["wellness"]
+
+[[example]]
+name = "wellness-note-requests-paging-probe"
+path = "examples/wellness_note_requests_paging_probe.rs"
+required-features = ["wellness"]
+
 [features]
 # Every device class picks only what fits it. A watch build is
 # `--no-default-features --features store,sync`. Each feature pulls in
@@ -41,7 +141,7 @@ hr_rules = []
 # that gets them one, and the organization's records cached on the device
 # and synced through the per-row revision outbox; its Advisor (ADR-0021)
 # runs the crisis rule before any model.
-hr_workspace = ["hr_rules", "sync", "safety", "dep:sha2", "dep:png", "dep:miniz_oxide", "dep:lopdf", "dep:dutiva-types"]
+hr_workspace = ["hr_rules", "sync", "safety", "dep:sha2", "dep:png", "dep:miniz_oxide", "dep:lopdf", "dep:dutiva-types", "dep:url"]
 # Dutiva Press's desk (ADR-0022): the member's organizations, the door
 # that gets them one (self-serve), the desk's records cached on the device
 # and synced through the per-row revision outbox, and the desk's rules.
@@ -58,7 +158,7 @@ ops_workspace = ["sync", "safety", "agent", "dep:sha2", "dep:dutiva-types"]
 # on the device and synced through the per-row revision outbox, and the
 # estate's rules (canonical identifiers, the probe gate, triage); Vigil runs
 # the crisis rule before any model.
-sentinel_workspace = ["sync", "safety", "dep:dutiva-types"]
+sentinel_workspace = ["sync", "safety", "dep:sha2", "dep:dutiva-types"]
 # Dutiva Careers (ADR-0026): a candidate's own profile, résumé and
 # applications, and the public job board, on HR's project, cached on the
 # device and synced through the same per-row revision outbox.
@@ -78,7 +178,7 @@ resume = ["careers_core", "dep:lopdf", "dep:miniz_oxide", "dep:regex"]
 # has the high levels recompaction uses; ruzstd 0.9 has one level).
 # x25519-dalek is the ephemeral key agreement for ADR-0028's device-transfer
 # code; no server ever sees the library key unwrapped.
-shelf = ["sync", "dep:dutiva-types", "dep:chacha20poly1305", "dep:getrandom", "dep:image", "dep:lopdf", "dep:miniz_oxide", "dep:fastcdc", "dep:blake3", "dep:zstd", "dep:jxl-oxide", "dep:x25519-dalek", "dep:web-time"]
+shelf = ["sync", "dep:dutiva-types", "dep:chacha20poly1305", "dep:getrandom", "dep:image", "dep:lopdf", "dep:miniz_oxide", "dep:fastcdc", "dep:blake3", "dep:zstd", "dep:jxl-oxide", "dep:x25519-dalek", "dep:ml-kem", "dep:web-time"]
 # The `own` place (ADR-0028, decision 14): an S3-compatible client in pure
 # Rust over the core's HTTP layer (SigV4 in `sha2`, HMAC hand-rolled rather
 # than an `hmac` crate for four calls a request), sealed item records and
@@ -105,7 +205,7 @@ checkin = ["store"]
 # Mira's conversation (Wellness), through the product's `mira-chat` edge
 # function. Online only — except a held crisis turn (`mira_unsent`),
 # which needs the device rule that produced the signal (`safety`).
-mira = ["sync", "safety", "dep:dutiva-types"]
+mira = ["sync", "safety", "dep:dutiva-types", "dep:jiff"]
 # The field guide (Wellness): the member's lines in nine sections, which
 # sections Mira may read, and the day's mode on the check-in.
 guide = ["checkin", "dep:dutiva-types"]
@@ -114,7 +214,7 @@ guide = ["checkin", "dep:dutiva-types"]
 habits = ["checkin", "dep:dutiva-types"]
 # The journal, Your record and the Sunday letter (Wellness): entries and
 # record items sync through `sync`; Mira writes the letter on the server.
-journal = ["habits", "mira", "dep:dutiva-types"]
+journal = ["habits", "mira", "dep:dutiva-types", "dep:jiff"]
 # Mira's lips (Wellness): mouth curves from a speech track, a track
 # estimated from the spelling for a device voice, captions, and the
 # line's clock. Pure: nothing beyond serde, so a figure-only or watch
@@ -160,7 +260,7 @@ checkups = ["portfolio", "dep:regex"]
 # Trades (Invest): orders from draft to done, fills, the watchlist,
 # recurring contributions and "what if" scenarios, read on every sync;
 # every write goes through the server, which settles every trade.
-trades = ["checkups"]
+trades = ["checkups", "dep:jiff"]
 # Tally (Invest): conversations and the review inbox, read on every
 # sync; a message goes through the crisis check before it leaves the
 # device, and a crisis turn is never sent.
@@ -169,9 +269,9 @@ tally = ["trades", "safety", "charter", "dep:dutiva-types"]
 # decision log and drop mode, read on every sync; signing, confirming and
 # answering go through the server. Writing a draft: its ten articles,
 # what each answer becomes and the web's lint (`regex` compiles the
-# holder's own clauses; `iana-time-zone` names the device's zone, which
-# quiet hours keep, A8.3).
-charter = ["trades", "dep:regex", "dep:iana-time-zone", "dep:dutiva-types"]
+# holder's own clauses; `jiff` names the device's zone, which quiet
+# hours keep, A8.3).
+charter = ["trades", "dep:regex", "dep:dutiva-types"]
 # Headlines (Invest): the shared feed for what the holder holds and
 # watches, deduped, clustered and sorted as the web does, read on every
 # sync; muting a source goes through the server. Today hides them on an
@@ -195,13 +295,13 @@ tokenizers = { version = "0.21", default-features = false, features = ["unstable
 # Product facade records shared with binding adapters (ADR-0031).
 dutiva-types = { path = "../dutiva-types", optional = true }
 rust_decimal = { version = "1.43.0", default-features = false, features = ["std"] }
-serde = { version = "1.0.229", features = ["derive"] }
+serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.154"
 thiserror = "2.0.21"
 time = { version = "0.3.55", features = ["formatting", "parsing", "macros"] }
 # WHATWG URL parsing for Press's canonical mention addresses.
 url = { version = "2.5.9", optional = true }
-uuid = { version = "1.29.2", features = ["v4", "serde"] }
+uuid = { version = "1.29.2", features = ["v4", "v5", "serde"] }
 # The content hash kept on every HR signature envelope (ADR-0020, decision 8).
 sha2 = { version = "0.11.1", optional = true }
 # HR's document export draws its own PDF (ADR-0020): `png` reads a drawn
@@ -212,15 +312,16 @@ miniz_oxide = { version = "0.9.1", optional = true }
 # The text of a PDF attached to an Advisor message, read on the device
 # (ADR-0020, decision 7). Pure Rust; its clock and threads left out.
 lopdf = { version = "0.47.0", default-features = false, optional = true }
-rusqlite = { version = "0.41.1", features = ["sqlcipher"], optional = true }
+rusqlite = { version = "0.41.1", features = ["sqlcipher", "backup"], optional = true }
 image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp"], optional = true }
 # The stored crisis patterns are ECMA regexes; regex has no lookahead,
 # so safety.rs spells the boundary checks itself (see the module docs).
 regex = { version = "1.13.1", optional = true }
 unicode-normalization = { version = "0.1.24", optional = true }
-# The device's IANA zone name (the system's on a device, Intl's in the
-# browser), for the Charter's quiet hours.
-iana-time-zone = { version = "0.1.65", optional = true }
+# IANA calendar rules for member-local journal days and annual export
+# boundaries. `js` reads the browser's zone on wasm; the platform tzdb is
+# preferred where it exists.
+jiff = { version = "1.1.1", features = ["js"], optional = true }
 chacha20poly1305 = { version = "0.11.0", default-features = false, features = ["alloc"], optional = true }
 getrandom = { version = "0.4.3", optional = true }
 fastcdc = { version = "5.0.0", optional = true }
@@ -232,6 +333,11 @@ zstd = { version = "0.14.5", default-features = false, optional = true }
 jxl-oxide = { version = "0.12.6", default-features = false, optional = true }
 dutiva-jxl = { path = "../dutiva-jxl", optional = true }
 x25519-dalek = { version = "3.0.0", features = ["static_secrets"], optional = true }
+# ML-KEM-768 (FIPS 203), the post-quantum half of ADR-0039's hybrid device
+# transfer. Key generation and encapsulation run deterministically from
+# seeds the core draws from its single randomness source, so no second RNG
+# ecosystem enters the tree; zeroize is on for key hygiene.
+ml-kem = { version = "0.3.8", default-features = false, features = ["alloc", "zeroize"], optional = true }
 # std::time::Instant panics on wasm32-unknown-unknown; web-time uses the
 # browser's monotonic performance clock there and std elsewhere. Needed for
 # shelf transfer invitations in the browser app.

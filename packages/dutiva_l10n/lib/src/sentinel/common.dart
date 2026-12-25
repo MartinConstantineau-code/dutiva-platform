@@ -97,6 +97,8 @@ abstract final class SentinelCommon {
   // Shared words.
   static const save = Msg('Save', 'Enregistrer'); // [FR self-authored]
   static const cancel = Msg('Cancel', 'Annuler'); // [FR self-authored]
+  static const copyWhat = Msg('Copy {what}', 'Copier {what}'); // [FR self-authored]
+  static const copied = Msg('Copied', 'Copié'); // [FR self-authored]
   static const add = Msg('Add', 'Ajouter'); // [FR self-authored]
   static const delete = Msg('Delete', 'Supprimer'); // [FR self-authored]
   static const failed = Msg(
@@ -116,6 +118,31 @@ abstract final class SentinelCommon {
     'Non synchronisé. Vos changements sont gardés sur cet appareil.',
   ); // [FR self-authored]
   static const syncNow = Msg('Sync now', 'Synchroniser'); // [FR self-authored]
+  static const conflict = Msg(
+    // [FR self-authored]
+    'Dutiva has a newer version of this record.',
+    'Dutiva a une version plus récente de ce dossier.',
+  );
+  static const useServerVersion = Msg(
+    // [FR self-authored]
+    'Use Dutiva’s version',
+    'Utiliser la version de Dutiva',
+  );
+  static const tryDeviceChange = Msg(
+    // [FR self-authored]
+    'Try this device’s change again',
+    'Réessayer le changement de cet appareil',
+  );
+  static const useServerVersionBody = Msg(
+    // [FR self-authored]
+    'The version already accepted by Dutiva replaces the conflicting change on this device, or removes it if Dutiva no longer has that record.',
+    'La version déjà acceptée par Dutiva remplace le changement en conflit sur cet appareil, ou le supprime si Dutiva n’a plus ce dossier.',
+  );
+  static const tryDeviceChangeBody = Msg(
+    // [FR self-authored]
+    'Dutiva is asked to apply this device’s change over the newer version it has. If the change was a deletion, the record is deleted again.',
+    'Dutiva est invité à appliquer le changement de cet appareil plutôt que la version plus récente qu’il détient. Si le changement était une suppression, le dossier est supprimé de nouveau.',
+  );
   static const none = Msg('None', 'Aucun'); // [FR self-authored]
   static const settings = Msg('Settings', 'Paramètres'); // [FR self-authored]
   static const adminOnly = Msg(
@@ -194,6 +221,66 @@ abstract final class SentinelSettings {
     'Tout ce que cet appareil garde pour l’organisation, en JSON.',
   ); // [FR self-authored]
   static const exported = Msg('Saved.', 'Enregistré.'); // [FR self-authored]
+  static const managedAuditExport = Msg(
+    'Export managed-audit evidence',
+    'Exporter les preuves d’audit de la protection gérée',
+  ); // [FR self-authored]
+  static const managedAuditExportBody = Msg(
+    // [FR self-authored]
+    'Online. Sentinel downloads the organization’s hash-chained managed-authority audit pages, verifies every page, row hash and chain link, then saves them as JSON. The evidence records database outcomes only; it is not proof of network delivery, execution, rollback or uninstall.',
+    'En ligne. Sentinel télécharge les pages d’audit d’autorisation gérée de l’organisation avec leur chaîne de hachage, vérifie chaque page, chaque hachage de ligne et chaque lien de la chaîne, puis les enregistre en JSON. Ces preuves ne concernent que les résultats consignés dans la base de données; elles ne prouvent ni la transmission réseau, ni l’exécution, ni la restauration, ni la désinstallation.',
+  );
+  static const managedExecutionPause = Msg(
+    'Emergency managed execution pause',
+    'Pause d’urgence de l’exécution gérée',
+  ); // [FR self-authored]
+  static const managedExecutionPauseBody = Msg(
+    // [FR self-authored]
+    'Online. Pausing is database authority only: it can refuse future managed command admission, but it does not prove that any device stopped, rolled back, received a network message or executed work.',
+    'En ligne. La pause est seulement une autorisation consignée dans la base de données : elle peut refuser l’admission future de commandes gérées, mais elle ne prouve pas qu’un appareil s’est arrêté, a été restauré, a reçu un message réseau ou a exécuté du travail.',
+  );
+  static const managedExecutionPausedState = Msg(
+    'Managed command admission is paused.',
+    'L’admission des commandes gérées est en pause.',
+  ); // [FR self-authored]
+  static const managedExecutionRunningState = Msg(
+    'Managed command admission is not paused.',
+    'L’admission des commandes gérées n’est pas en pause.',
+  ); // [FR self-authored]
+  static const managedExecutionPausedAt = Msg(
+    'First paused at {when} UTC.',
+    'Première mise en pause à {when} UTC.',
+  ); // [FR self-authored]
+  static const managedExecutionPauseAction = Msg(
+    'Pause managed command admission',
+    'Suspendre l’admission des commandes gérées',
+  ); // [FR self-authored]
+  static const managedExecutionResumeAction = Msg(
+    'Resume managed command admission',
+    'Reprendre l’admission des commandes gérées',
+  ); // [FR self-authored]
+  static const managedExecutionPauseAsk = Msg(
+    'Pause managed command admission?',
+    'Suspendre l’admission des commandes gérées?',
+  ); // [FR self-authored]
+  static const managedExecutionPauseAskBody = Msg(
+    // [FR self-authored]
+    'Future managed command admission can be refused. This is not proof that any device stops, rolls back, receives a network message or executes work.',
+    'L’admission future des commandes gérées peut être refusée. Cela ne prouve pas qu’un appareil s’arrête, est restauré, reçoit un message réseau ou exécute du travail.',
+  );
+  static const managedExecutionResumeAsk = Msg(
+    'Resume managed command admission?',
+    'Reprendre l’admission des commandes gérées?',
+  ); // [FR self-authored]
+  static const managedExecutionResumeAskBody = Msg(
+    // [FR self-authored]
+    'Managed command admission can proceed again under the existing approval and authority rules. This is not proof that any device will receive or execute work.',
+    'L’admission des commandes gérées peut reprendre selon les règles d’approbation et d’autorisation existantes. Cela ne prouve pas qu’un appareil recevra ou exécutera du travail.',
+  );
+  static const managedExecutionUnavailable = Msg(
+    'The pause state could not be read. Connect and try again.',
+    'L’état de la pause n’a pas pu être lu. Connectez-vous et réessayez.',
+  ); // [FR self-authored]
   static const leave = Msg(
     'Leave the organization',
     'Quitter l’organisation',

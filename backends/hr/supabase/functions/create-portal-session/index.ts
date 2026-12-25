@@ -1,5 +1,7 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { readProviderJsonAtMost } from '../_shared/httpBody.ts'
+import { providerFetch } from '../_shared/providerFetch.ts'
 import { bypassesPaywall } from '../_shared/adminAccess.ts'
 import { readStripeSecretKey } from '../_shared/stripeSecret.ts'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
@@ -22,15 +24,18 @@ function json(body: unknown, status = 200) {
 
 async function stripePost(path: string, params: Record<string, string>, secretKey: string) {
   const body = new URLSearchParams(params).toString()
-  const res = await fetch(`https://api.stripe.com/v1${path}`, {
+  const res = await providerFetch(`https://api.stripe.com/v1${path}`, {
     method: 'POST',
+    redirect: 'error',
     headers: {
       Authorization: `Bearer ${secretKey}`,
       'Content-Type': 'application/x-www-form-urlencoded',
     },
     body,
   })
-  return res.json()
+  const parsed = await readProviderJsonAtMost(res)
+  if (parsed === null) throw new Error('Stripe response invalid')
+  return parsed as { url?: string }
 }
 
 const handler = async (req: Request) => {
@@ -81,7 +86,7 @@ const handler = async (req: Request) => {
     stripeKey,
   )
 
-  if (!portalSession.url) return json({ error: 'Failed to create portal session.' }, 502)
+  if (!portalSession?.url) return json({ error: 'Failed to create portal session.' }, 502)
 
   return json({ url: portalSession.url })
 }

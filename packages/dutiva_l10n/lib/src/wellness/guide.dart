@@ -50,6 +50,18 @@ abstract final class WellnessGuide {
     'Your guide couldn’t load just now.',
     'Votre mode d’emploi n’a pas pu s’afficher pour l’instant.',
   ); // guide_loading_error
+  static const syncPending = Msg(
+    'Waiting to sync',
+    'En attente de synchronisation',
+  ); // [FR self-authored]
+  static const syncConflict = Msg(
+    'Dutiva has a newer version of this line. The version here was not erased.',
+    'Dutiva a une version plus récente de cette ligne. La version présente ici n’a pas été effacée.',
+  ); // [FR self-authored]
+  static const syncRefused = Msg(
+    'Dutiva didn’t accept this version of the line. The version here was not erased.',
+    'Dutiva n’a pas accepté cette version de la ligne. La version présente ici n’a pas été effacée.',
+  ); // [FR self-authored]
 
   /// Section titles, s1 to s9 (guide_sN_t).
   static const sectionTitles = {

@@ -20,7 +20,10 @@ export default defineConfig({
     ],
   },
   test: {
-    include: [path.join(functionsRoot, '**/*.test.ts')],
+    include: [
+      path.join(functionsRoot, '**/*.test.ts'),
+      path.join(root, 'backends/invest/api/cron/**/*.test.ts'),
+    ],
     environment: 'node',
     testTimeout: 20_000,
   },

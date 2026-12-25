@@ -13,12 +13,19 @@ import 'package:flutter_test/flutter_test.dart';
 Uint8List pcm(int ms) => Uint8List(32 * ms);
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   test('a browser has a player, so the server voice can be asked for', () async {
     final caps = await DeviceSpeech.instance.caps('en');
     expect(caps.player, isTrue);
-    // Its recognizer sends audio away: never offered.
+    // Its platform recognizer sends audio away: never offered. The ear on
+    // the device is the browser's own speech model where Chrome supports it.
     expect(caps.platformEar, isFalse);
-    expect(caps.onDeviceEar, isFalse);
+    expect(caps.onDeviceEar, isTrue);
+
+    final unsupported = await DeviceSpeech.instance.caps('de');
+    expect(unsupported.platformEar, isFalse);
+    expect(unsupported.onDeviceEar, isFalse);
   });
 
   test('lines play in the order they were opened, each to its end', () async {

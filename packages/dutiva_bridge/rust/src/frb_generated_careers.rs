@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 976677689;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1654362216;
 
 // Section: executor
 
@@ -2113,6 +2113,61 @@ fn wire__crate__api__careers__CareersCore_careers_export_impl(
         },
     )
 }
+fn wire__crate__api__careers__CareersCore_careers_keep_local_row_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "CareersCore_careers_keep_local_row",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<CareersCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_kind = <String>::sse_decode(&mut deserializer);
+            let api_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::careers::CareersCore::careers_keep_local_row(
+                        &*api_that_guard,
+                        api_kind,
+                        api_id,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__careers__CareersCore_careers_posting_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -2379,6 +2434,61 @@ fn wire__crate__api__careers__CareersCore_careers_tool_impl(
                         api_requirements,
                         api_resume,
                         api_lang,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__careers__CareersCore_careers_use_server_row_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "CareersCore_careers_use_server_row",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<CareersCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_kind = <String>::sse_decode(&mut deserializer);
+            let api_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::careers::CareersCore::careers_use_server_row(
+                        &*api_that_guard,
+                        api_kind,
+                        api_id,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -4587,125 +4697,137 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        40 => wire__crate__api__careers__CareersCore_careers_posting_impl(
+        40 => wire__crate__api__careers__CareersCore_careers_keep_local_row_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        41 => wire__crate__api__careers__CareersCore_careers_profile_impl(
+        41 => wire__crate__api__careers__CareersCore_careers_posting_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        42 => wire__crate__api__careers__CareersCore_careers_save_agent_settings_impl(
+        42 => wire__crate__api__careers__CareersCore_careers_profile_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        43 => wire__crate__api__careers__CareersCore_careers_save_profile_impl(
+        43 => wire__crate__api__careers__CareersCore_careers_save_agent_settings_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        44 => wire__crate__api__careers__CareersCore_careers_tool_impl(
+        44 => wire__crate__api__careers__CareersCore_careers_save_profile_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        45 => wire__crate__api__careers__CareersCore_careers_withdraw_impl(
+        45 => wire__crate__api__careers__CareersCore_careers_tool_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        46 => wire__crate__api__careers__CareersCore_careers_withdraw_auto_submit_impl(
+        46 => wire__crate__api__careers__CareersCore_careers_use_server_row_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        47 => wire__crate__api__careers__CareersCore_clear_careers_claire_own_model_impl(
+        47 => wire__crate__api__careers__CareersCore_careers_withdraw_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        48 => wire__crate__api__careers__CareersCore_forget_careers_claire_thread_impl(
+        48 => wire__crate__api__careers__CareersCore_careers_withdraw_auto_submit_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        49 => wire__crate__api__careers__CareersCore_open_careers_impl(
+        49 => wire__crate__api__careers__CareersCore_clear_careers_claire_own_model_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        50 => wire__crate__api__careers__CareersCore_request_code_impl(
+        50 => wire__crate__api__careers__CareersCore_forget_careers_claire_thread_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        51 => wire__crate__api__careers__CareersCore_restore_vault_snapshot_impl(
+        51 => wire__crate__api__careers__CareersCore_open_careers_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        52 => wire__crate__api__careers__CareersCore_set_careers_claire_brain_impl(
+        52 => wire__crate__api__careers__CareersCore_request_code_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        53 => wire__crate__api__careers__CareersCore_set_careers_claire_own_model_impl(
+        53 => wire__crate__api__careers__CareersCore_restore_vault_snapshot_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        54 => wire__crate__api__careers__CareersCore_set_careers_claire_shares_profile_impl(
+        54 => wire__crate__api__careers__CareersCore_set_careers_claire_brain_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        55 => {
+        55 => wire__crate__api__careers__CareersCore_set_careers_claire_own_model_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        56 => wire__crate__api__careers__CareersCore_set_careers_claire_shares_profile_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        57 => {
             wire__crate__api__careers__CareersCore_sign_out_impl(port, ptr, rust_vec_len, data_len)
         }
-        56 => wire__crate__api__careers__CareersCore_signed_in_email_impl(
+        58 => wire__crate__api__careers__CareersCore_signed_in_email_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        57 => wire__crate__api__careers__CareersCore_sync_impl(port, ptr, rust_vec_len, data_len),
-        58 => wire__crate__api__careers__CareersCore_vault_changes_impl(
+        59 => wire__crate__api__careers__CareersCore_sync_impl(port, ptr, rust_vec_len, data_len),
+        60 => wire__crate__api__careers__CareersCore_vault_changes_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        59 => wire__crate__api__careers__CareersCore_vault_snapshot_impl(
+        61 => wire__crate__api__careers__CareersCore_vault_snapshot_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        60 => wire__crate__api__careers__CareersCore_verify_code_impl(
+        62 => wire__crate__api__careers__CareersCore_verify_code_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        62 => wire__crate__api__careers__careers_profile_default_impl(
+        64 => wire__crate__api__careers__careers_profile_default_impl(
             port,
             ptr,
             rust_vec_len,
@@ -4723,8 +4845,8 @@ fn pde_ffi_dispatcher_sync_impl(
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        61 => wire__crate__api__careers__careers_prefill_profile_impl(ptr, rust_vec_len, data_len),
-        63 => wire__crate__api__careers__careers_read_resume_impl(ptr, rust_vec_len, data_len),
+        63 => wire__crate__api__careers__careers_prefill_profile_impl(ptr, rust_vec_len, data_len),
+        65 => wire__crate__api__careers__careers_read_resume_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }

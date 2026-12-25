@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1346045493;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -2069816056;
 
 // Section: executor
 
@@ -3950,6 +3950,61 @@ fn wire__crate__api__hr__HrCore_hr_is_staff_impl(
         },
     )
 }
+fn wire__crate__api__hr__HrCore_hr_keep_local_row_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "HrCore_hr_keep_local_row",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<HrCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_kind = <String>::sse_decode(&mut deserializer);
+            let api_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::hr::HrCore::hr_keep_local_row(
+                        &*api_that_guard,
+                        api_kind,
+                        api_id,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__hr__HrCore_hr_keep_organization_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -6098,6 +6153,61 @@ fn wire__crate__api__hr__HrCore_hr_team_impl(
                     }
                     let api_that_guard = api_that_guard.unwrap();
                     let output_ok = crate::api::hr::HrCore::hr_team(&*api_that_guard)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__hr__HrCore_hr_use_server_row_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "HrCore_hr_use_server_row",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<HrCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_kind = <String>::sse_decode(&mut deserializer);
+            let api_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::hr::HrCore::hr_use_server_row(
+                        &*api_that_guard,
+                        api_kind,
+                        api_id,
+                    )?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -11261,170 +11371,176 @@ fn pde_ffi_dispatcher_primary_impl(
         73 => wire__crate__api__hr__HrCore_hr_invitations_impl(port, ptr, rust_vec_len, data_len),
         74 => wire__crate__api__hr__HrCore_hr_invite_impl(port, ptr, rust_vec_len, data_len),
         75 => wire__crate__api__hr__HrCore_hr_is_staff_impl(port, ptr, rust_vec_len, data_len),
-        76 => wire__crate__api__hr__HrCore_hr_keep_organization_impl(
+        76 => {
+            wire__crate__api__hr__HrCore_hr_keep_local_row_impl(port, ptr, rust_vec_len, data_len)
+        }
+        77 => wire__crate__api__hr__HrCore_hr_keep_organization_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        77 => wire__crate__api__hr__HrCore_hr_law_updates_impl(port, ptr, rust_vec_len, data_len),
-        78 => wire__crate__api__hr__HrCore_hr_leave_organization_impl(
+        78 => wire__crate__api__hr__HrCore_hr_law_updates_impl(port, ptr, rust_vec_len, data_len),
+        79 => wire__crate__api__hr__HrCore_hr_leave_organization_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        79 => {
+        80 => {
             wire__crate__api__hr__HrCore_hr_manager_choices_impl(port, ptr, rust_vec_len, data_len)
         }
-        80 => wire__crate__api__hr__HrCore_hr_mark_notifications_read_impl(
+        81 => wire__crate__api__hr__HrCore_hr_mark_notifications_read_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        81 => wire__crate__api__hr__HrCore_hr_memberships_impl(port, ptr, rust_vec_len, data_len),
-        82 => wire__crate__api__hr__HrCore_hr_memory_facts_impl(port, ptr, rust_vec_len, data_len),
-        83 => {
+        82 => wire__crate__api__hr__HrCore_hr_memberships_impl(port, ptr, rust_vec_len, data_len),
+        83 => wire__crate__api__hr__HrCore_hr_memory_facts_impl(port, ptr, rust_vec_len, data_len),
+        84 => {
             wire__crate__api__hr__HrCore_hr_model_providers_impl(port, ptr, rust_vec_len, data_len)
         }
-        84 => wire__crate__api__hr__HrCore_hr_model_routes_impl(port, ptr, rust_vec_len, data_len),
-        85 => wire__crate__api__hr__HrCore_hr_notifications_impl(port, ptr, rust_vec_len, data_len),
-        86 => wire__crate__api__hr__HrCore_hr_obligations_impl(port, ptr, rust_vec_len, data_len),
-        87 => wire__crate__api__hr__HrCore_hr_organization_impl(port, ptr, rust_vec_len, data_len),
-        88 => wire__crate__api__hr__HrCore_hr_people_impl(port, ptr, rust_vec_len, data_len),
-        89 => wire__crate__api__hr__HrCore_hr_policies_impl(port, ptr, rust_vec_len, data_len),
-        90 => wire__crate__api__hr__HrCore_hr_records_impl(port, ptr, rust_vec_len, data_len),
-        91 => wire__crate__api__hr__HrCore_hr_register_model_provider_impl(
+        85 => wire__crate__api__hr__HrCore_hr_model_routes_impl(port, ptr, rust_vec_len, data_len),
+        86 => wire__crate__api__hr__HrCore_hr_notifications_impl(port, ptr, rust_vec_len, data_len),
+        87 => wire__crate__api__hr__HrCore_hr_obligations_impl(port, ptr, rust_vec_len, data_len),
+        88 => wire__crate__api__hr__HrCore_hr_organization_impl(port, ptr, rust_vec_len, data_len),
+        89 => wire__crate__api__hr__HrCore_hr_people_impl(port, ptr, rust_vec_len, data_len),
+        90 => wire__crate__api__hr__HrCore_hr_policies_impl(port, ptr, rust_vec_len, data_len),
+        91 => wire__crate__api__hr__HrCore_hr_records_impl(port, ptr, rust_vec_len, data_len),
+        92 => wire__crate__api__hr__HrCore_hr_register_model_provider_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        92 => wire__crate__api__hr__HrCore_hr_remove_member_impl(port, ptr, rust_vec_len, data_len),
-        93 => wire__crate__api__hr__HrCore_hr_revoke_invitation_impl(
+        93 => wire__crate__api__hr__HrCore_hr_remove_member_impl(port, ptr, rust_vec_len, data_len),
+        94 => wire__crate__api__hr__HrCore_hr_revoke_invitation_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        94 => wire__crate__api__hr__HrCore_hr_run_action_impl(port, ptr, rust_vec_len, data_len),
-        95 => wire__crate__api__hr__HrCore_hr_save_case_impl(port, ptr, rust_vec_len, data_len),
-        96 => wire__crate__api__hr__HrCore_hr_save_finding_impl(port, ptr, rust_vec_len, data_len),
-        97 => {
+        95 => wire__crate__api__hr__HrCore_hr_run_action_impl(port, ptr, rust_vec_len, data_len),
+        96 => wire__crate__api__hr__HrCore_hr_save_case_impl(port, ptr, rust_vec_len, data_len),
+        97 => wire__crate__api__hr__HrCore_hr_save_finding_impl(port, ptr, rust_vec_len, data_len),
+        98 => {
             wire__crate__api__hr__HrCore_hr_save_obligation_impl(port, ptr, rust_vec_len, data_len)
         }
-        98 => wire__crate__api__hr__HrCore_hr_save_organization_impl(
+        99 => wire__crate__api__hr__HrCore_hr_save_organization_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        99 => wire__crate__api__hr__HrCore_hr_save_person_impl(port, ptr, rust_vec_len, data_len),
-        100 => wire__crate__api__hr__HrCore_hr_save_policy_impl(port, ptr, rust_vec_len, data_len),
-        101 => wire__crate__api__hr__HrCore_hr_save_record_impl(port, ptr, rust_vec_len, data_len),
-        102 => wire__crate__api__hr__HrCore_hr_save_task_impl(port, ptr, rust_vec_len, data_len),
-        103 => {
+        100 => wire__crate__api__hr__HrCore_hr_save_person_impl(port, ptr, rust_vec_len, data_len),
+        101 => wire__crate__api__hr__HrCore_hr_save_policy_impl(port, ptr, rust_vec_len, data_len),
+        102 => wire__crate__api__hr__HrCore_hr_save_record_impl(port, ptr, rust_vec_len, data_len),
+        103 => wire__crate__api__hr__HrCore_hr_save_task_impl(port, ptr, rust_vec_len, data_len),
+        104 => {
             wire__crate__api__hr__HrCore_hr_score_history_impl(port, ptr, rust_vec_len, data_len)
         }
-        104 => wire__crate__api__hr__HrCore_hr_send_for_signature_impl(
+        105 => wire__crate__api__hr__HrCore_hr_send_for_signature_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        105 => wire__crate__api__hr__HrCore_hr_set_agent_ceiling_impl(
+        106 => wire__crate__api__hr__HrCore_hr_set_agent_ceiling_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        106 => wire__crate__api__hr__HrCore_hr_set_application_status_impl(
+        107 => wire__crate__api__hr__HrCore_hr_set_application_status_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        107 => {
+        108 => {
             wire__crate__api__hr__HrCore_hr_set_member_role_impl(port, ptr, rust_vec_len, data_len)
         }
-        108 => {
+        109 => {
             wire__crate__api__hr__HrCore_hr_set_member_scope_impl(port, ptr, rust_vec_len, data_len)
         }
-        109 => wire__crate__api__hr__HrCore_hr_set_model_provider_active_impl(
+        110 => wire__crate__api__hr__HrCore_hr_set_model_provider_active_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        110 => {
+        111 => {
             wire__crate__api__hr__HrCore_hr_sign_by_token_impl(port, ptr, rust_vec_len, data_len)
         }
-        111 => {
+        112 => {
             wire__crate__api__hr__HrCore_hr_signing_package_impl(port, ptr, rust_vec_len, data_len)
         }
-        112 => {
+        113 => {
             wire__crate__api__hr__HrCore_hr_signing_viewed_impl(port, ptr, rust_vec_len, data_len)
         }
-        113 => wire__crate__api__hr__HrCore_hr_stored_export_link_impl(
+        114 => wire__crate__api__hr__HrCore_hr_stored_export_link_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        114 => {
+        115 => {
             wire__crate__api__hr__HrCore_hr_support_request_impl(port, ptr, rust_vec_len, data_len)
         }
-        115 => wire__crate__api__hr__HrCore_hr_tasks_impl(port, ptr, rust_vec_len, data_len),
-        116 => wire__crate__api__hr__HrCore_hr_team_impl(port, ptr, rust_vec_len, data_len),
-        117 => {
+        116 => wire__crate__api__hr__HrCore_hr_tasks_impl(port, ptr, rust_vec_len, data_len),
+        117 => wire__crate__api__hr__HrCore_hr_team_impl(port, ptr, rust_vec_len, data_len),
+        118 => {
+            wire__crate__api__hr__HrCore_hr_use_server_row_impl(port, ptr, rust_vec_len, data_len)
+        }
+        119 => {
             wire__crate__api__hr__HrCore_hr_void_signature_impl(port, ptr, rust_vec_len, data_len)
         }
-        118 => wire__crate__api__hr__HrCore_last_sync_at_impl(port, ptr, rust_vec_len, data_len),
-        119 => wire__crate__api__hr__HrCore_open_hr_impl(port, ptr, rust_vec_len, data_len),
-        120 => wire__crate__api__hr__HrCore_rename_hr_advisor_thread_impl(
+        120 => wire__crate__api__hr__HrCore_last_sync_at_impl(port, ptr, rust_vec_len, data_len),
+        121 => wire__crate__api__hr__HrCore_open_hr_impl(port, ptr, rust_vec_len, data_len),
+        122 => wire__crate__api__hr__HrCore_rename_hr_advisor_thread_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        121 => wire__crate__api__hr__HrCore_request_code_impl(port, ptr, rust_vec_len, data_len),
-        122 => wire__crate__api__hr__HrCore_restore_vault_snapshot_impl(
+        123 => wire__crate__api__hr__HrCore_request_code_impl(port, ptr, rust_vec_len, data_len),
+        124 => wire__crate__api__hr__HrCore_restore_vault_snapshot_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        123 => wire__crate__api__hr__HrCore_set_hr_active_organization_impl(
+        125 => wire__crate__api__hr__HrCore_set_hr_active_organization_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        124 => wire__crate__api__hr__HrCore_set_hr_advisor_brain_impl(
+        126 => wire__crate__api__hr__HrCore_set_hr_advisor_brain_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        125 => wire__crate__api__hr__HrCore_set_hr_advisor_own_model_impl(
+        127 => wire__crate__api__hr__HrCore_set_hr_advisor_own_model_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        126 => wire__crate__api__hr__HrCore_sign_out_impl(port, ptr, rust_vec_len, data_len),
-        127 => wire__crate__api__hr__HrCore_signed_in_email_impl(port, ptr, rust_vec_len, data_len),
-        128 => wire__crate__api__hr__HrCore_sync_impl(port, ptr, rust_vec_len, data_len),
-        129 => wire__crate__api__hr__HrCore_vault_changes_impl(port, ptr, rust_vec_len, data_len),
-        130 => wire__crate__api__hr__HrCore_vault_snapshot_impl(port, ptr, rust_vec_len, data_len),
-        131 => wire__crate__api__hr__HrCore_verify_code_impl(port, ptr, rust_vec_len, data_len),
-        133 => wire__crate__api__hr__hr_case_default_impl(port, ptr, rust_vec_len, data_len),
-        137 => wire__crate__api__hr__hr_finding_default_impl(port, ptr, rust_vec_len, data_len),
-        142 => wire__crate__api__hr__hr_obligation_default_impl(port, ptr, rust_vec_len, data_len),
-        144 => wire__crate__api__hr__hr_person_default_impl(port, ptr, rust_vec_len, data_len),
-        145 => wire__crate__api__hr__hr_policy_default_impl(port, ptr, rust_vec_len, data_len),
-        148 => wire__crate__api__hr__hr_task_default_impl(port, ptr, rust_vec_len, data_len),
+        128 => wire__crate__api__hr__HrCore_sign_out_impl(port, ptr, rust_vec_len, data_len),
+        129 => wire__crate__api__hr__HrCore_signed_in_email_impl(port, ptr, rust_vec_len, data_len),
+        130 => wire__crate__api__hr__HrCore_sync_impl(port, ptr, rust_vec_len, data_len),
+        131 => wire__crate__api__hr__HrCore_vault_changes_impl(port, ptr, rust_vec_len, data_len),
+        132 => wire__crate__api__hr__HrCore_vault_snapshot_impl(port, ptr, rust_vec_len, data_len),
+        133 => wire__crate__api__hr__HrCore_verify_code_impl(port, ptr, rust_vec_len, data_len),
+        135 => wire__crate__api__hr__hr_case_default_impl(port, ptr, rust_vec_len, data_len),
+        139 => wire__crate__api__hr__hr_finding_default_impl(port, ptr, rust_vec_len, data_len),
+        144 => wire__crate__api__hr__hr_obligation_default_impl(port, ptr, rust_vec_len, data_len),
+        146 => wire__crate__api__hr__hr_person_default_impl(port, ptr, rust_vec_len, data_len),
+        147 => wire__crate__api__hr__hr_policy_default_impl(port, ptr, rust_vec_len, data_len),
+        150 => wire__crate__api__hr__hr_task_default_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -11437,20 +11553,20 @@ fn pde_ffi_dispatcher_sync_impl(
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        132 => {
+        134 => {
             wire__crate__api__hr__hr_application_status_choices_impl(ptr, rust_vec_len, data_len)
         }
-        134 => wire__crate__api__hr__hr_document_categories_impl(ptr, rust_vec_len, data_len),
-        135 => wire__crate__api__hr__hr_document_questions_impl(ptr, rust_vec_len, data_len),
-        136 => wire__crate__api__hr__hr_document_templates_impl(ptr, rust_vec_len, data_len),
-        138 => wire__crate__api__hr__hr_flows_impl(ptr, rust_vec_len, data_len),
-        139 => wire__crate__api__hr__hr_guide_impl(ptr, rust_vec_len, data_len),
-        140 => wire__crate__api__hr__hr_guides_impl(ptr, rust_vec_len, data_len),
-        141 => wire__crate__api__hr__hr_notice_weeks_impl(ptr, rust_vec_len, data_len),
-        143 => wire__crate__api__hr__hr_overtime_pay_impl(ptr, rust_vec_len, data_len),
-        146 => wire__crate__api__hr__hr_record_specs_impl(ptr, rust_vec_len, data_len),
-        147 => wire__crate__api__hr__hr_render_document_impl(ptr, rust_vec_len, data_len),
-        149 => wire__crate__api__hr__hr_termination_pay_impl(ptr, rust_vec_len, data_len),
+        136 => wire__crate__api__hr__hr_document_categories_impl(ptr, rust_vec_len, data_len),
+        137 => wire__crate__api__hr__hr_document_questions_impl(ptr, rust_vec_len, data_len),
+        138 => wire__crate__api__hr__hr_document_templates_impl(ptr, rust_vec_len, data_len),
+        140 => wire__crate__api__hr__hr_flows_impl(ptr, rust_vec_len, data_len),
+        141 => wire__crate__api__hr__hr_guide_impl(ptr, rust_vec_len, data_len),
+        142 => wire__crate__api__hr__hr_guides_impl(ptr, rust_vec_len, data_len),
+        143 => wire__crate__api__hr__hr_notice_weeks_impl(ptr, rust_vec_len, data_len),
+        145 => wire__crate__api__hr__hr_overtime_pay_impl(ptr, rust_vec_len, data_len),
+        148 => wire__crate__api__hr__hr_record_specs_impl(ptr, rust_vec_len, data_len),
+        149 => wire__crate__api__hr__hr_render_document_impl(ptr, rust_vec_len, data_len),
+        151 => wire__crate__api__hr__hr_termination_pay_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }

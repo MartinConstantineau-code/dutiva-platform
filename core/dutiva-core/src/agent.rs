@@ -359,7 +359,7 @@ impl Core {
         self.db().meta_set(META_MUTED, Some(&muted_value(&muted)))?;
         self.db().conn.execute(
             "UPDATE agent_proposals SET state = 'withdrawn', decided_at = ?2 \
-             WHERE state = 'pending' AND action = ?1",
+             WHERE state = 'pending' AND action = ?1 AND apply_attempted_at IS NULL",
             params![p.action, crate::api::now_rfc3339()],
         )?;
         self.agent_settings()
@@ -499,19 +499,22 @@ impl Core {
     }
 
     /// Withdraws what waits in a kind the organization turned off.
+    /// A row whose application outcome is uncertain stays pending for
+    /// explicit recovery rather than being hidden automatically.
     pub(crate) fn agent_withdraw_capped(&self, caps: &[AgentCap]) -> Result<()> {
         for c in caps.iter().filter(|c| c.level == "off") {
             self.db().conn.execute(
                 "UPDATE agent_proposals SET state = 'withdrawn', decided_at = ?2 \
-                 WHERE state = 'pending' AND kind = ?1",
+                 WHERE state = 'pending' AND kind = ?1 AND apply_attempted_at IS NULL",
                 params![c.kind, crate::api::now_rfc3339()],
             )?;
         }
         Ok(())
     }
 
-    /// Sets the level. Leaving `prepare` withdraws what is pending: the
-    /// person no longer wants the assistant working unasked.
+    /// Sets the level. Leaving `prepare` withdraws what is pending and has
+    /// never been applied: the person no longer wants the assistant working
+    /// unasked. An uncertain application stays pending for explicit recovery.
     ///
     /// # Errors
     /// `Rejected("unknown_level")`; a store failure.
@@ -523,7 +526,7 @@ impl Core {
             if parsed < Level::Prepare {
                 db.conn.execute(
                     "UPDATE agent_proposals SET state = 'withdrawn', decided_at = ?1 \
-                     WHERE state = 'pending'",
+                     WHERE state = 'pending' AND apply_attempted_at IS NULL",
                     [crate::api::now_rfc3339()],
                 )?;
             }
@@ -735,8 +738,8 @@ impl Core {
     /// again meanwhile.
     ///
     /// # Errors
-    /// `Rejected`: `not_found`, `not_pending`, `out_of_range` above
-    /// [`LATER_MAX_DAYS`].
+    /// `Rejected`: `not_found`, `not_pending`, `execution_uncertain`,
+    /// `out_of_range` above [`LATER_MAX_DAYS`].
     pub(crate) fn agent_later(&self, id: &str, days: u32) -> Result<AgentProposal> {
         self.agent_later_at(id, days, OffsetDateTime::now_utc())
     }
@@ -752,6 +755,9 @@ impl Core {
             return Err(rejected("out_of_range"));
         }
         self.agent_pending_only(id)?;
+        if self.agent_apply_attempted(id)? {
+            return Err(rejected("execution_uncertain"));
+        }
         let until = now + time::Duration::days(i64::from(days));
         self.db().conn.execute(
             "UPDATE agent_proposals SET later_until = ?2, expires_at = ?3 WHERE id = ?1",
@@ -890,7 +896,7 @@ impl Core {
         let pending: Vec<(String, String, String)> = {
             let db = self.db();
             let mut stmt = db.conn.prepare(
-                "SELECT id, action, dedupe FROM agent_proposals WHERE state = 'pending'",
+                "SELECT id, action, dedupe FROM agent_proposals WHERE state = 'pending' AND apply_attempted_at IS NULL",
             )?;
             stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
                 .collect::<rusqlite::Result<_>>()?
@@ -918,12 +924,13 @@ impl Core {
     }
 
     /// What a proposal proposed was done another way (its card): the
-    /// pending suggestion with that key is done, by the person.
+    /// never-applied pending suggestion with that key is done, by the person.
+    /// An uncertain application is not settled by implication.
     #[cfg_attr(not(feature = "hr_workspace"), allow(dead_code))]
     pub(crate) fn agent_settle_by_key(&self, dedupe: &str) -> Result<()> {
         self.db().conn.execute(
             "UPDATE agent_proposals SET state = 'done', decided_by = 'person', decided_at = ?2 \
-             WHERE dedupe = ?1 AND state = 'pending'",
+             WHERE dedupe = ?1 AND state = 'pending' AND apply_attempted_at IS NULL",
             params![dedupe, crate::api::now_rfc3339()],
         )?;
         Ok(())
@@ -934,7 +941,7 @@ impl Core {
     fn agent_expire(&self, now: OffsetDateTime) -> Result<u32> {
         let n = self.db().conn.execute(
             "UPDATE agent_proposals SET state = 'expired', decided_at = expires_at \
-             WHERE state = 'pending' AND expires_at <= ?1",
+             WHERE state = 'pending' AND expires_at <= ?1 AND apply_attempted_at IS NULL",
             [rfc(now)],
         )?;
         Ok(u32::try_from(n).unwrap_or(u32::MAX))
@@ -998,6 +1005,14 @@ impl Core {
         }
     }
 
+    fn agent_apply_attempted(&self, id: &str) -> Result<bool> {
+        Ok(self.db().conn.query_row(
+            "SELECT apply_attempted_at IS NOT NULL FROM agent_proposals WHERE id = ?1",
+            [id],
+            |r| r.get(0),
+        )?)
+    }
+
     fn agent_row_parts(&self, id: &str) -> Result<(String, String, Option<String>)> {
         self.db()
             .conn
@@ -1011,7 +1026,9 @@ impl Core {
     }
 
     /// Applies a pending proposal; a refusal from the product's rules is
-    /// kept on the proposal (`failed`), not returned.
+    /// kept on the proposal (`failed`), not returned. The attempt is marked
+    /// before application starts, so a nonterminal failure or crash cannot be
+    /// silently expired, withdrawn, snoozed or settled by implication.
     fn agent_apply(&self, id: &str, by: &str, now: OffsetDateTime) -> Result<AgentProposal> {
         self.agent_pending_only(id)?;
         self.agent_require_proposal_scope(id)?;
@@ -1021,6 +1038,10 @@ impl Core {
             |r| Ok((r.get(0)?, r.get(1)?)),
         )?;
         let payload: Value = serde_json::from_str(&payload).unwrap_or(Value::Null);
+        self.db().conn.execute(
+            "UPDATE agent_proposals SET apply_attempted_at = ?2 WHERE id = ?1",
+            params![id, rfc(now)],
+        )?;
         let (state, undo, error) = match self.agent_do(&action, &payload) {
             Ok(undo) => ("done", Some(undo.to_string()), None),
             // The product's own rules refused it: kept, with the reason.

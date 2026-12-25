@@ -64,7 +64,12 @@ impl HrCoreRef<'_> {
                 .db()
                 .records(kind, &m.organization_id)?
                 .into_iter()
-                .map(|(v, _)| v)
+                .map(|(mut v, _)| {
+                    if let Some(obj) = v.as_object_mut() {
+                        obj.retain(|key, _| !key.starts_with('_'));
+                    }
+                    v
+                })
                 .collect();
             if !rows.is_empty() {
                 records.insert(kind.code().to_owned(), Value::Array(rows));

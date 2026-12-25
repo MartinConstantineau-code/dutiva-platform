@@ -141,12 +141,38 @@ Deno.test('delete-account refuses a last owner and deletes once another owner re
   assertEquals(h.db.deletedUsers, [])
 
   h.db.seed('organization_members', { organization_id: ORG, user_id: 'boss', role: 'owner' })
-  res = await handle(post({ action: 'delete-account' }), h.deps, net(), NOW)
+  res = await handle(
+    post({ action: 'delete-account', operationId: '00000000-0000-4000-8000-0000000004aa' }),
+    h.deps,
+    net(),
+    NOW,
+  )
   assertEquals(res.status, 200)
   assertEquals((await res.json()).deleted, true)
+  assertEquals(h.db.rows('sentinel_erasure_operations')[0].status, 'complete')
   assertEquals(h.db.deletedUsers, [
     '33333333-3333-4333-8333-333333333333',
   ])
+})
+
+Deno.test('delete-account recovers a lost response with only its operation id', async () => {
+  const h = estateHarness()
+  h.db.seed('sentinel_erasure_operations', {
+    operation_id: '00000000-0000-4000-8000-0000000004ab',
+    erased_user_id: '33333333-3333-4333-8333-333333333333',
+    status: 'account_deleted',
+  })
+
+  const res = await handle(
+    post({ action: 'delete-account', operationId: '00000000-0000-4000-8000-0000000004ab' }, null),
+    h.deps,
+    net(),
+    NOW,
+  )
+
+  assertEquals(res.status, 200)
+  assertEquals(await res.json(), { deleted: true, replayed: true })
+  assertEquals(h.db.rows('sentinel_erasure_operations')[0].status, 'complete')
 })
 
 Deno.test('a run is rate-limited per member', async () => {

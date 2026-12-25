@@ -158,6 +158,31 @@ abstract final class CareersCommon {
     'Dutiva didn’t accept this change. Check it and try again.',
     'Dutiva n’a pas accepté ce changement. Vérifiez-le et réessayez.',
   );
+  static const conflict = Msg(
+    // [FR self-authored]
+    'Dutiva has a newer version of this item.',
+    'Dutiva a une version plus récente de cet élément.',
+  );
+  static const useServerVersion = Msg(
+    // [FR self-authored]
+    'Use Dutiva’s version',
+    'Utiliser la version de Dutiva',
+  );
+  static const keepDeviceVersion = Msg(
+    // [FR self-authored]
+    'Keep this device’s version',
+    'Garder la version de cet appareil',
+  );
+  static const useServerVersionBody = Msg(
+    // [FR self-authored]
+    'The version already accepted by Dutiva replaces the conflicting change on this device, or removes it if Dutiva no longer has that item.',
+    'La version déjà acceptée par Dutiva remplace le changement en conflit sur cet appareil, ou le supprime si Dutiva n’a plus cet élément.',
+  );
+  static const keepDeviceVersionBody = Msg(
+    // [FR self-authored]
+    'Dutiva is asked to accept this device’s version over the newer version it has.',
+    'Dutiva est invité à accepter la version de cet appareil plutôt que la version plus récente qu’il détient.',
+  );
   static const cancel = Msg('Cancel', 'Annuler'); // [FR self-authored]
   static const save = Msg('Save', 'Enregistrer'); // [FR self-authored]
   static const saved = Msg('Saved.', 'Enregistré.'); // [FR self-authored]

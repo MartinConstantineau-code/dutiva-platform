@@ -1,5 +1,6 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { readJsonAtMost } from '../_shared/httpBody.ts'
 import { parseEvent } from '../_shared/supportAnalytics.ts'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
 
@@ -66,6 +67,11 @@ function clientIp(req: Request): string {
   return req.headers.get('cf-connecting-ip')?.trim() || 'unknown'
 }
 
+/* Hard outer transport bound for one analytics batch. At most fifty small
+   event objects are legitimate; this is an edge-memory ceiling, not input
+   policy. */
+export const SUPPORT_ANALYTICS_EVENT_REQUEST_LIMIT = 256 * 1024
+
 const handler = async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) })
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
@@ -82,12 +88,10 @@ const handler = async (req: Request) => {
   }
   const ipHash = await hmacHex(pepper, clientIp(req))
 
-  let payload: unknown
-  try {
-    payload = await req.json()
-  } catch {
-    return json({ error: 'Invalid JSON' }, 400)
-  }
+  const read = await readJsonAtMost(req, SUPPORT_ANALYTICS_EVENT_REQUEST_LIMIT)
+  if (read.kind === 'too_large') return json({ error: 'request_too_large' }, 413)
+  if (read.kind === 'bad_json') return json({ error: 'Invalid JSON' }, 400)
+  const payload = read.value
 
   // Accept either a single event object or { events: [...] }
   let rawEvents: unknown[]

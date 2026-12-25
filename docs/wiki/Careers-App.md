@@ -109,14 +109,19 @@ titles) with Wellness's feature tokens alongside for the banner's colours
   match, the daily cap, and whether it waits for approval or applies on the
   candidate's behalf (said in those words when chosen). Run a search now;
   what it prepared, with approve and send, skip, or open the posting. A
-  package being sent says so and cannot be sent or skipped again; the log
-  carries its channel, outcome time and failure. Required Greenhouse
-  questions the truthful basics cannot answer are never invented: the
-  package is marked for applying by hand.
+  package being sent says so and cannot be sent or skipped again. If the
+  employer board's answer is lost, the package says the outcome is uncertain,
+  the agent does not send it again, and the candidate can close it after
+  reading that warning. The log carries its channel, outcome time and failure.
+  Required Greenhouse questions the truthful basics cannot answer are never
+  invented: the package is marked for applying by hand.
 - **Settings**: language, theme, sensory and access, download all their
   data as one JSON file (after a best-effort sync the server's rows, read
   page by page, plus conversations kept only on this device; cancelling
-  the save says nothing was exported), delete the profile and its applications, delete
+  the save says nothing was exported). On desktop Linux and macOS the file is
+  created owner-only (`0600`) before bytes are written, atomically replaces
+  the chosen copy, and failure is said in the app rather than thrown away
+  silently. Delete the profile and its applications, delete
   the whole HR/Careers account (confirmed first, online; organization-
   owned HR records stay behind and the device is wiped), help offered by
   email and never required, and sign out.
@@ -141,21 +146,21 @@ Look now and "What Claire did". The `CorePort` calls are named
 | File | What it holds |
 |---|---|
 | `lib/main.dart` | Boot: preferences before the first frame, the key in the secure store, the web vault in the browser, `CareersCore.openCareers`, the emailed sign-in fragment. |
-| `lib/app.dart` | `CareersApp`, `Prefs` (language, theme, access), the boot states, links arriving while the app runs. |
+| `lib/app.dart` | `CareersApp`, `Prefs` (language, theme, access), the boot states, links arriving while the app runs, and the shared connectivity/foreground/periodic sync triggers. |
 | `lib/incoming_links.dart`, `lib/sign_in_link*.dart` | Android/iOS app links and the web sign-in fragment. |
-| `lib/workspace.dart` | `Workspace`: the stage, the profile and applications as the core holds them, sync with a quiet notice. |
+| `lib/workspace.dart` | `Workspace`: the stage, the profile and applications as the core holds them, coalesced sync with a quiet notice. |
 | `lib/core_port.dart` | `CorePort` and `BridgeCore`: every call the screens make. |
 | `lib/shell.dart` | The four destinations, a bar or a rail. |
 | `lib/board.dart` | `BoardScreen`, `PostingScreen`, `ApplyScreen`, `salaryOf`. |
-| `lib/applications.dart` | `ApplicationsScreen`, `ApplicationScreen` (withdraw). |
-| `lib/profile.dart` | `ProfileScreen`, `ProfileForm` (the résumé read from a file). |
+| `lib/applications.dart` | `ApplicationsScreen`, `ApplicationScreen` (withdraw); a compare-write conflict offers explicit server-copy or device-copy resolution. |
+| `lib/profile.dart` | `ProfileScreen`, `ProfileForm` (the résumé read from a file); a profile sync conflict offers explicit server-copy or device-copy resolution. |
 | `lib/claire.dart`, `lib/claire_settings.dart`, `lib/device_model.dart` | Claire, Where Claire thinks, the device's model. |
 | `lib/tools.dart` | `ToolsScreen`: the four tools. |
-| `lib/agent.dart` | `AgentScreen`: the agent's settings and log; applying in the candidate's name only after their consent, in its words, with their daily limit (ADR-0034), and stopped in one tap. |
+| `lib/agent.dart` | `AgentScreen`: the agent's settings and log; applying in the candidate's name only after their consent, in its words, with their daily limit (ADR-0034), and stopped in one tap; compare-write conflicts offer explicit server-copy or device-copy resolution. |
 | `lib/assistant.dart` | Claire's suggestions in Careers' words (`careersLook`) for the shared screens of `dutiva_assistant`: the question and the packages waiting on the board, the settings in Settings. |
 | `lib/settings.dart` | `SettingsScreen`: preferences, the export, deleting the profile, deleting the account, help, signing out. |
-| `lib/ui.dart` | The shared widgets, `failureWords`, `confirm`, haptics. |
-| `test/fake_core.dart`, `test/app_test.dart` | The in-memory fake (a profile before applying, once per posting, a withdrawn one closed, the crisis rule before any model) and 33 tests: the board's family opening (brand, welcome, Claire's corner, the end, the theme switch); the sign-in bar's language and theme switches; Ctrl+2 and back; web board and device links read (`portalLink`, `isCareersLink`); opened at Apply through signing in (French) or while the app runs; sign-in by code or link, a refused link, resend and six-digit verification; the board filtered, a posting, applying needing a profile and the résumé read from a file; applying once then withdrawing; Claire coaching and a crisis reaching no model (each at phone and laptop, English and French, light and dark); Claire on this device; the tools and the score's hedge; the tools asking for a résumé or a job's title and description, answered in the app's language; an invalid years entry refused; the agent (a bad board refused, a search run) on a laptop in dark; a queued package unable to send twice, with its outcome shown; Claire's suggestions (asked once then a package sent by the tap, skipped in French and dark) and auto-apply on consent (asked in its words, refused then agreed, a higher limit asking again, stopped in one tap); settings (export, cancelling its save, delete, sign out); offline in French and dark. |
+| `lib/ui.dart` | The shared widgets, `failureWords`, `confirm`, haptics; `SyncLine` draws conflict resolution only when the row supplies both resolution callbacks. |
+| `test/fake_core.dart`, `test/app_test.dart`, `test/workspace_test.dart` | The in-memory fake (a profile before applying, once per posting, a withdrawn one closed, the crisis rule before any model) and 44 app tests: the board's family opening (brand, welcome, Claire's corner, the end, the theme switch); the sign-in bar's language and theme switches; Ctrl+2 and back; web board and device links read (`portalLink`, `isCareersLink`); opened at Apply through signing in (French) or while the app runs; sign-in by code or link, a refused link, resend and six-digit verification; the board filtered, a posting, applying needing a profile and the résumé read from a file; applying once then withdrawing; Claire coaching and a crisis reaching no model (each at phone and laptop, English and French, light and dark); Claire on this device; the tools and the score's hedge; the tools asking for a résumé or a job's title and description, answered in the app's language; conflicted profile resolution in English and French, including confirmation cancellation; an invalid years entry refused; the agent (a bad board refused, a search run) on a laptop in dark; a queued package unable to send twice, with its outcome shown; an unconfirmed package telling the candidate the answer was lost, never offering another automatic send, and allowing them to close it in English and French; Claire's suggestions (asked once then a package sent by the tap, skipped in French and dark) and auto-apply on consent (asked in its words, refused then agreed, a higher limit asking again, stopped in one tap); settings (export, cancelling its save, delete, sign out); offline in French and dark. `workspace_test.dart` proves a sync asked during one follows it rather than being dropped. |
 
 ## The web app
 

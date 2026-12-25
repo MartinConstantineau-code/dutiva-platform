@@ -17,6 +17,7 @@ export 'src/agent.dart';
 export 'src/carry.dart';
 export 'src/device_setup.dart';
 export 'src/door.dart';
+export 'src/erasure.dart';
 export 'src/format.dart';
 export 'src/conversation.dart';
 export 'src/frame.dart';

@@ -18,7 +18,7 @@ import 'package:share_plus/share_plus.dart';
 
 import 'adaptive.dart';
 import 'core_port.dart';
-import 'records.dart' show ChoiceField, SyncLine;
+import 'records.dart' show ChoiceField, SyncLine, resolveConflict;
 import 'screens.dart';
 import 'sections.dart';
 import 'sign_in.dart' show FormError;
@@ -202,6 +202,11 @@ class _MemoryScreenState extends State<MemoryScreen> {
     if (mounted) setState(() => _facts = f);
   }
 
+  Future<void> _resolveRow(HrMemoryFact f, bool useServer) async {
+    await resolveConflict(context, widget.workspace, 'memory_fact', f.id, useServer: useServer);
+    await _load();
+  }
+
   Future<void> _do(Future<void> Function() change) async {
     try {
       await change();
@@ -274,7 +279,15 @@ class _MemoryScreenState extends State<MemoryScreen> {
                   style: TextStyle(color: f.confirmed ? t.text2 : t.warn),
                 ),
                 if (f.legalHoldSince != null) Quiet(context.t(HrCare.held)),
-                SyncLine(pending: f.pendingSync, error: f.syncError),
+                SyncLine(
+                  pending: f.pendingSync,
+                  error: f.syncError,
+                  workspace: widget.workspace,
+                  kind: 'memory_fact',
+                  id: f.id,
+                  onUseServer: () => _resolveRow(f, true),
+                  onTryDevice: () => _resolveRow(f, false),
+                ),
                 if (writes)
                   Wrap(
                     spacing: Space.sm,

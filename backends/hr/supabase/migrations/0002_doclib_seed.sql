@@ -1,6 +1,5 @@
 -- GENERATED seed for the doclib demo schema (Northgate Logistics sample data).
 -- Source: HR Documents Library handoff dutiva-data.js. Regenerate via scripts/generate-doclib.mjs.
-begin;
 insert into doclib.organizations (id, name, employee_count, size_tier, unionized, sector, federally_regulated, primary_jurisdiction) values ('org_northgate', 'Northgate Logistics Inc.', 42, 'small', false, 'transport_wh', false, 'ON');
 insert into doclib.employees (id, organization_id, name, jurisdiction) values ('emp_jm', 'org_northgate', 'Jordan Mensah', 'ON');
 insert into doclib.employees (id, organization_id, name, jurisdiction) values ('emp_ao', 'org_northgate', 'Amara Okafor', 'ON');
@@ -652,4 +651,3 @@ insert into doclib.document_signatures (id, document_id, provider, external_enve
 insert into doclib.document_audit_events (id, organization_id, document_id, actor_name, event_type, event_metadata, created_at) values ('doc_014_a1', 'org_northgate', 'doc_014', 'Riley Summers', 'version_created', 'v5', '2026-05-30 09:00');
 insert into doclib.document_audit_events (id, organization_id, document_id, actor_name, event_type, event_metadata, created_at) values ('doc_014_a2', 'org_northgate', 'doc_014', 'Riley Summers', 'sent_for_signature', 'acknowledgement to all staff', '2026-05-31 10:00');
 insert into doclib.document_audit_events (id, organization_id, document_id, actor_name, event_type, event_metadata, created_at) values ('doc_014_a3', 'org_northgate', 'doc_014', '42 employees', 'signature_completed', null, '2026-06-06 17:00');
-commit;

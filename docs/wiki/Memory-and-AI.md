@@ -174,11 +174,28 @@ those items.
   model, voice or provider with their own key under the rules in
   `AGENTS.md` rule 5 — described below; it does not put Dutiva provider
   keys in a client.
+- **Member-controlled envelopes are bounded before parsing.** In
+  Wellness, `mira-chat` reads at most 16 MiB of JSON before authorization
+  or turn work, using the declared numeric length when present and a
+  streaming counter otherwise; it still leaves room for three member
+  images just under their existing 4,000,000-character data-URL cap plus
+  bounded text, context and routing fields. In Invest, `invest-ai` reads
+  at most 8 MiB, leaving room for one attachment at its existing
+  6,000,000-character base64 cap plus bounded text and routing fields.
+  These are edge-memory transport ceilings, not message-length policies.
+  Oversize input is 413 `request_too_large`; malformed or non-object JSON
+  stays on the endpoint's ordinary validation path.
 - **Providers are data.** Each is an OpenAI-compatible row (`endpoint`,
   `model`, `api_key_env`, `enabled`, `kind`) in the product's provider
   chain tables. OpenRouter is the first cloud provider, staged and
   disabled. A cheaper aggregator is another row, promoted by changing
-  routes.
+  routes. Wellness, Invest, Press, Ops, Sentinel and HR refuse an
+  invalid OpenAI-compatible endpoint before use — and Wellness/Invest
+  also refuse one during provider resolution: HTTPS outside
+  loopback-only validation, with no userinfo, query, fragment or
+  surrounding whitespace. Wellness/Invest Bedrock rows are the
+  deliberate exception because their `endpoint` is an AWS region, not a
+  URL.
 - **Eligibility bar.** A provider is enabled only if every call can
   require that the upstream does not keep or train on prompts
   (OpenRouter: `provider.data_collection: "deny"`). No such guarantee, no
@@ -189,7 +206,24 @@ those items.
   as the fallback and for moderation. Embedding and ambient routes never
   go to the cloud.
 - **Consent names the provider.** Changing aggregator means updating the
-  consent notice before the route flips.
+  consent notice before the route flips. Wellness and Invest also enforce
+  the boundary in the database, not only in the edge function: an enabled
+  external cloud or Bedrock route must be member-facing and
+  `requires_consent`, ambient/mixed embedding routes are ineligible for
+  external providers, and Canadian residency is not treated as consent.
+  The unresolved founder/legal decision is the exact provider-specific
+  disclosure and consent copy before any activation, including whether a
+  distinct Canadian-processor consent exception is ever permissible; until
+  that is decided and written, the technical rule stays conservative.
+  Ops, Press and Sentinel also fail closed in the database while that
+  decision is unresolved: only providers explicitly classified `local` or
+  `self_hosted` may back an active Dutiva-managed route, and `custom` is
+  treated as external because those schemas already offer the explicit
+  `self_hosted` classification. HR does not yet have that unambiguous
+  provider-boundary schema: its `local`/`custom` rows are documented as
+  tenant-controlled OpenAI-compatible endpoints, so the exact first-party
+  versus external-processor boundary there remains the founder/legal
+  decision above. No hosted provider is activated by this rule.
 - **Cost control:** a model tier per route, prompt budgets, per-member
   and global spend caps that fail to a clear "try later" state, and
   token and cost telemetry per route, never message bodies. The Wellness
@@ -317,9 +351,17 @@ On **the web** the store is one origin, `models.dutiva.ca`
 (`deploy/models/`, staged under `/_models` by `tool/deploy_web.sh` and
 routed by `deploy/vercel.dart`): a static site that keeps the files in
 its own OPFS (`models/<sha256>` + `manifest.json`) and answers only
-`*.dutiva.ca` pages, which may frame it (`frame-ancestors`; `same-site`
-answers the apps' `require-corp`). `device_ai.js` opens a hidden frame
-and hands each worker a `MessagePort`; the worker asks `want`, `send`
+`*.dutiva.ca` pages, which may frame it (`frame-ancestors`). The frame's
+responses carry `Cross-Origin-Resource-Policy: same-site` and their own
+`Cross-Origin-Embedder-Policy: require-corp`; CORP alone does not make a
+cross-origin frame embeddable inside an isolated app page. Each app page's
+own policy also names the store in `frame-src`; deployment generation and
+the live smoke refuse a policy that omits it. `device_ai.js` opens the
+hidden frame at its clean `/frame` address in deployment; asking the
+deployed host for `/frame.html` instead pays the host's clean-URL redirect,
+which does not carry the frame isolation headers. A laptop's static test
+server still uses the file address. The frame hands each worker a
+`MessagePort`; the worker asks `want`, `send`
 (the file as a transferable stream, from a byte offset so a partial
 copy resumes), `give` (its own verified bytes out), `use`, `unuse` and
 `apps`. The store hashes every `give` itself before keeping it, and the

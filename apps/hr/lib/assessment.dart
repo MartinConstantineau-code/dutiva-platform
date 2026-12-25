@@ -3,6 +3,7 @@
 // web's candidate page shows them. They are the server's (rule 3): this
 // screen only reads them, and says that a person makes the decision.
 
+import 'package:dutiva_design/copy_text.dart';
 import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -120,7 +121,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
 
   Widget _para(String text) => Padding(
     padding: const EdgeInsets.only(bottom: Space.sm),
-    child: SelectableText(text),
+    child: CopyableText(text),
   );
 
   Widget _lines(Msg title, List<HrDataLine> lines) => HrCard(

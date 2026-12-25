@@ -13,9 +13,10 @@ do $$ begin create role service_role nologin bypassrls; exception when others th
 alter role service_role bypassrls;
 create schema auth;
 create table auth.users (id uuid primary key, email text);
-create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-create function auth.role() returns text language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claim.role', true), ''), 'anon') $$;
-create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
+create function auth.jwt_claims() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb) $$;
+create function auth.uid() returns uuid language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claim.sub', true), ''), nullif(auth.jwt_claims() ->> 'sub', ''))::uuid $$;
+create function auth.role() returns text language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claim.role', true), ''), nullif(auth.jwt_claims() ->> 'role', ''), 'anon') $$;
+create function auth.jwt() returns jsonb language sql stable as $$ select auth.jwt_claims() || jsonb_strip_nulls(jsonb_build_object('sub', current_setting('request.jwt.claim.sub', true), 'role', current_setting('request.jwt.claim.role', true))) $$;
 grant usage on schema public, auth to anon, authenticated, service_role;
 grant execute on all functions in schema auth to anon, authenticated, service_role;
 grant select on auth.users to service_role;
@@ -34,6 +35,12 @@ alter default privileges in schema public grant all on functions to anon, authen
 \ir ../migrations/0009_ai_spend_caps.sql
 \ir ../migrations/0010_agent_proposal_authorization.sql
 \ir ../migrations/0011_ops_audit_hardening.sql
+\ir ../migrations/0012_atomic_account_erasure.sql
+\ir ../migrations/0013_erasure_operation_receipts.sql
+\ir ../migrations/0014_helm_attachment_path_guard.sql
+\ir ../migrations/0015_external_processor_routes_off.sql
+\ir ../migrations/0016_ops_row_sync.sql
+\ir ../migrations/0017_helm_execution_recovery.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -58,11 +65,30 @@ begin
     when insufficient_privilege then return '-';
   end;
 end $$;
+-- Fixture writes that exercise table constraints and lifecycle triggers run
+-- with the migration's server-side write privilege. Product authorization is
+-- still the caller's JWT (`auth.uid()`); this only bypasses the intentionally
+-- closed direct PostgREST mutation surface so the pre-existing invariant suite
+-- can exercise the database rules underneath the new admission RPC.
+create function pg_temp.exec_write(q text) returns void language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  execute q;
+end $$;
+create function pg_temp.covered_write(q text) returns boolean language sql immutable as $$
+  select q ~* '(insert[[:space:]]+into[[:space:]]+public\.(crm_companies|crm_contacts|crm_opportunities|crm_activities|comms_drafts|comms_log|tasks|plans|plan_steps|workflows|approvals|documents|document_links|knowledge_entries|finance_entities|finance_parties|finance_accounts|finance_movements|finance_deals|finance_commitments|finance_capital_calls|finance_holdings|finance_decisions|gov_records|gov_decisions|gov_officers|gov_shareholders|gov_filings)|update[[:space:]]+public\.(crm_companies|crm_contacts|crm_opportunities|crm_activities|comms_drafts|comms_log|tasks|plans|plan_steps|workflows|approvals|documents|document_links|knowledge_entries|finance_entities|finance_parties|finance_accounts|finance_movements|finance_deals|finance_commitments|finance_capital_calls|finance_holdings|finance_decisions|gov_records|gov_decisions|gov_officers|gov_shareholders|gov_filings)|delete[[:space:]]+from[[:space:]]+public\.(crm_companies|crm_contacts|crm_opportunities|crm_activities|comms_drafts|comms_log|tasks|plans|plan_steps|workflows|approvals|documents|document_links|knowledge_entries|finance_entities|finance_parties|finance_accounts|finance_movements|finance_deals|finance_commitments|finance_capital_calls|finance_holdings|finance_decisions|gov_records|gov_decisions|gov_officers|gov_shareholders|gov_filings))'
+$$;
 -- Expects a statement to fail with an SQLSTATE class: 'ok' or what happened.
 create function pg_temp.refused(q text, state text) returns text language plpgsql as $$
 begin
   begin
-    execute q;
+    if pg_temp.covered_write(q) then
+      perform pg_temp.exec_write(q);
+    else
+      execute q;
+    end if;
   exception when others then
     if sqlstate = state then return 'refused'; end if;
     return 'other ' || sqlstate || ': ' || sqlerrm;
@@ -75,40 +101,60 @@ end $$;
 create function pg_temp.code_of(q text) returns text language plpgsql as $$
 begin
   begin
-    execute q;
+    if pg_temp.covered_write(q) then
+      perform pg_temp.exec_write(q);
+    else
+      execute q;
+    end if;
   exception when others then
-    if sqlstate = 'P0001' then return sqlerrm; end if;
+    if sqlstate in ('P0001', '22023') then return sqlerrm; end if;
     return 'other ' || sqlstate || ': ' || sqlerrm;
   end;
   return 'FAIL ran';
 end $$;
--- The caller's reach on one sample table per module: read, write (insert),
--- update, delete, as `rwud` with '-' for each refused.
+-- The caller's reach on one sample table per module: read, then insert,
+-- update and delete through the server-authoritative compare-write RPC,
+-- as `rwud` with '-' for each refused.
 create function pg_temp.reach(p_org uuid, p_entity uuid) returns text language plpgsql as $$
 declare
   r record;
   n bigint;
   c text;
   v_out text := '';
+  v_body jsonb;
+  v_id uuid;
+  v_rev bigint;
+  v_zero uuid := '00000000-0000-0000-0000-000000000000';
 begin
   for r in select * from (values
-      (1, 'relationships', 'crm_companies', 'name',
-       format('insert into public.crm_companies (organization_id, name) values (%L, ''Probe'')', p_org)),
-      (2, 'work', 'tasks', 'title',
-       format('insert into public.tasks (organization_id, title) values (%L, ''Probe'')', p_org)),
-      (3, 'records', 'knowledge_entries', 'title',
-       format('insert into public.knowledge_entries (organization_id, title) values (%L, ''Probe'')', p_org)),
-      (4, 'finance', 'finance_accounts', 'name',
-       format('insert into public.finance_accounts (organization_id, entity_id, name) values (%L, %L, ''Probe'')', p_org, p_entity)),
-      (5, 'governance', 'gov_filings', 'kind',
-       format('insert into public.gov_filings (organization_id, entity_id, kind, due_at) values (%L, %L, ''Probe'', current_date)', p_org, p_entity))
-    ) t(o, m, tbl, col, ins) order by o
+      (1, 'relationships', 'crm_companies'),
+      (2, 'work', 'tasks'),
+      (3, 'records', 'knowledge_entries'),
+      (4, 'finance', 'finance_accounts'),
+      (5, 'governance', 'gov_filings')
+    ) t(o, m, tbl) order by o
   loop
     execute format('select count(*) from public.%I where organization_id = %L', r.tbl, p_org) into n;
     c := case when n > 0 then 'r' else '-' end;
-    c := c || pg_temp.attempt(r.ins, 'w');
-    c := c || pg_temp.attempt(format('update public.%I set %I = %I where organization_id = %L', r.tbl, r.col, r.col, p_org), 'u');
-    c := c || pg_temp.attempt(format('delete from public.%I where organization_id = %L', r.tbl, p_org), 'd');
+    v_body := case r.tbl
+      when 'crm_companies' then jsonb_build_object('name', 'Probe')
+      when 'tasks' then jsonb_build_object('title', 'Probe')
+      when 'knowledge_entries' then jsonb_build_object('title', 'Probe')
+      when 'finance_accounts' then jsonb_build_object('entity_id', p_entity, 'name', 'Probe', 'currency', 'CAD')
+      else jsonb_build_object('entity_id', p_entity, 'kind', 'Probe', 'jurisdiction', 'CA', 'due_at', current_date)
+    end;
+    c := c || pg_temp.attempt(format(
+      'select public.ops_row_sync_write(gen_random_uuid(), %L, gen_random_uuid(), %L, null, ''insert'', %L::jsonb)',
+      r.tbl, p_org, v_body::text), 'w');
+    execute format('select id, sync_revision from public.%I where organization_id = %L order by created_at limit 1', r.tbl, p_org)
+      into v_id, v_rev;
+    v_id := coalesce(v_id, v_zero);
+    c := c || pg_temp.attempt(format(
+      'select public.ops_row_sync_write(gen_random_uuid(), %L, %L, %L, %s, ''update'', %L::jsonb)',
+      r.tbl, v_id, p_org, coalesce(v_rev::text, 'null'), v_body::text), 'u');
+    c := c || pg_temp.attempt(format(
+      'select public.ops_row_sync_write(gen_random_uuid(), %L, %L, %L, %s, ''delete'', ''{}''::jsonb)',
+      r.tbl, v_id, p_org, coalesce(v_rev::text, 'null')), 'd');
     v_out := v_out || case when v_out = '' then '' else ' ' end || r.m || ':' || c;
   end loop;
   return v_out;
@@ -256,22 +302,26 @@ select pg_temp.eq((public.ops_memberships() -> 0 ->> 'legal_name') || (public.op
 -- ── Sample rows, and every role's reach ─────────────────────────────────────
 
 select pg_temp.as_user(:'ada');
+set role service_role;
 insert into public.crm_companies (organization_id, name) values (:'maple', 'Birch Ltd');
 insert into public.tasks (organization_id, title) values (:'maple', 'File the annual return');
 insert into public.knowledge_entries (organization_id, title, kind, body_en, body_fr)
   values (:'maple', 'Month-end', 'sop', 'Steps', 'Étapes');
 insert into public.finance_entities (organization_id, legal_name) values (:'maple', 'Maple Holdings Inc.');
+set role authenticated;
 reset role;
 select id as entity from public.finance_entities where organization_id = :'maple' \gset
-set role authenticated;
 insert into public.finance_accounts (organization_id, entity_id, name, currency) values (:'maple', :'entity', 'Operating', 'CAD');
 insert into public.gov_filings (organization_id, entity_id, kind, jurisdiction, due_at)
   values (:'maple', :'entity', 'annual_return', 'CA-ON', current_date + 30);
+set role authenticated;
 
 -- Eve's organization, and a stranger.
 select pg_temp.as_user(:'eve');
 select public.ops_create_org('Other Co') ->> 'id' as other \gset
+set role service_role;
 insert into public.crm_companies (organization_id, name) values (:'other', 'Eve''s client');
+set role authenticated;
 
 create temp table reach (who text, got text);
 grant all on reach to authenticated;
@@ -409,9 +459,11 @@ select id as party from public.finance_parties where organization_id = :'maple' 
 select id as account from public.finance_accounts where organization_id = :'maple' and name = 'Operating' \gset
 set role authenticated;
 select pg_temp.as_user(:'ada');
+set role service_role;
 insert into public.finance_movements (organization_id, account_id, amount, currency) values
   (:'maple', :'account', 0.10, 'CAD'), (:'maple', :'account', 0.20, 'CAD'),
   (:'maple', :'account', 123456789012345678.91, 'CAD'), (:'maple', :'account', -0.30, 'CAD');
+set role authenticated;
 select pg_temp.eq((select sum(amount) from public.finance_movements where account_id = :'account'),
   123456789012345678.91::numeric, 'decimals sum exactly (0.1 + 0.2 - 0.3 = 0)');
 select pg_temp.eq((select amount::text from public.finance_movements where amount = 123456789012345678.91),
@@ -445,21 +497,27 @@ select pg_temp.eq((select string_agg(c.table_name, ', ' order by c.table_name)
   null::text, 'every money column sits beside a currency');
 
 -- The ledger: called moves only with received calls, never past committed.
+set role service_role;
 insert into public.finance_commitments (organization_id, party_id, entity_id, committed, currency)
   values (:'maple', :'party', :'entity', 1000.00, 'CAD');
+set role authenticated;
 reset role;
 select id as commitment from public.finance_commitments where organization_id = :'maple' \gset
 set role authenticated;
 select pg_temp.eq(pg_temp.code_of(format(
   'insert into public.finance_commitments (organization_id, party_id, entity_id, committed, called) values (%L, %L, %L, 10, 5)', :'maple', :'party', :'entity')),
   'called_follows_calls', 'a commitment starts uncalled');
+set role service_role;
 insert into public.finance_capital_calls (organization_id, commitment_id, amount, currency, due_date)
   values (:'maple', :'commitment', 600.00, 'CAD', current_date);
+set role authenticated;
 reset role;
 select id as call1 from public.finance_capital_calls where commitment_id = :'commitment' \gset
 set role authenticated;
 select pg_temp.eq((select called from public.finance_commitments where id = :'commitment'), 0.00::numeric, 'a scheduled call is not called');
+set role service_role;
 update public.finance_capital_calls set status = 'received', received_at = current_date where id = :'call1';
+set role authenticated;
 select pg_temp.eq((select called from public.finance_commitments where id = :'commitment'), 600.00::numeric, 'received, it is called');
 select pg_temp.eq(pg_temp.code_of(format(
   'insert into public.finance_capital_calls (organization_id, commitment_id, amount, currency, due_date, status, received_at) values (%L, %L, 400.01, ''CAD'', current_date, ''received'', current_date)', :'maple', :'commitment')),
@@ -472,14 +530,20 @@ select pg_temp.eq(pg_temp.code_of(format('update public.finance_commitments set 
 select pg_temp.eq(pg_temp.code_of(format(
   'insert into public.finance_capital_calls (organization_id, commitment_id, amount, currency, due_date) values (%L, %L, 1, ''USD'', current_date)', :'maple', :'commitment')),
   'wrong_currency', 'a call is in its commitment''s currency');
+set role service_role;
 update public.finance_capital_calls set status = 'notified', received_at = null where id = :'call1';
+set role authenticated;
 select pg_temp.eq((select called from public.finance_commitments where id = :'commitment'), 0.00::numeric, 'un-received, it comes off');
+set role service_role;
 update public.finance_capital_calls set status = 'received', received_at = current_date where id = :'call1';
 delete from public.finance_capital_calls where id = :'call1';
+set role authenticated;
 select pg_temp.eq((select called from public.finance_commitments where id = :'commitment'), 0.00::numeric, 'deleted, it comes off');
 -- A currency left out is the parent's; a parent's currency, once used, stays.
+set role service_role;
 insert into public.finance_capital_calls (organization_id, commitment_id, amount, due_date, status, received_at)
   values (:'maple', :'commitment', 250.00, current_date, 'received', current_date);
+set role authenticated;
 reset role;
 select id as call2 from public.finance_capital_calls where commitment_id = :'commitment' \gset
 set role authenticated;
@@ -488,33 +552,44 @@ select pg_temp.eq(pg_temp.code_of(format('update public.finance_accounts set cur
   'currency_in_use', 'an account with movements keeps its currency');
 select pg_temp.eq(pg_temp.code_of(format('update public.finance_commitments set currency = ''USD'' where id = %L', :'commitment')),
   'currency_in_use', 'a commitment with calls keeps its currency');
--- The core's write path: a new row is upserted on id, a held one patched with
--- every column but the server's; a re-sent upsert of a held row passes.
+-- Server-side fixture writes exercise the same table invariants under the new
+-- admission boundary: a rewrite without derived fields keeps them, while a
+-- conflicting rewrite is still judged as a mutation.
+set role service_role;
 insert into public.finance_commitments (id, organization_id, party_id, entity_id, committed, currency)
   values (:'commitment', :'maple', :'party', :'entity', 1000.00, 'CAD')
   on conflict (id) do update set party_id = excluded.party_id, entity_id = excluded.entity_id,
     committed = excluded.committed, currency = excluded.currency;
+set role authenticated;
 select pg_temp.eq((select called from public.finance_commitments where id = :'commitment'), 250.00::numeric,
-  'a commitment re-sent without called keeps its called');
+  'a commitment rewritten without called keeps its called');
+set role service_role;
 insert into public.finance_commitments (id, organization_id, party_id, entity_id, committed, called, currency)
   values (:'commitment', :'maple', :'party', :'entity', 1000.00, 250.00, 'CAD')
   on conflict (id) do update set committed = excluded.committed, called = excluded.called;
+set role authenticated;
 select pg_temp.eq((select called from public.finance_commitments where id = :'commitment'), 250.00::numeric,
-  'and re-sent with it, unchanged, passes');
+  'and rewritten with it, unchanged, passes');
 select pg_temp.eq(pg_temp.code_of(format(
   'insert into public.finance_commitments (id, organization_id, party_id, entity_id, committed, currency) values (%L, %L, %L, %L, 100, ''CAD'') on conflict (id) do update set committed = excluded.committed',
-  :'commitment', :'maple', :'party', :'entity')), 'over_committed', 'an upsert lowering committed below called is refused by name');
+  :'commitment', :'maple', :'party', :'entity')), 'over_committed', 'lowering committed below called is refused by name');
+set role service_role;
 update public.finance_commitments set committed = 900.00, next_call_date = current_date + 30, party_id = :'party' where id = :'commitment';
-select pg_temp.eq((select committed from public.finance_commitments where id = :'commitment'), 900.00::numeric, 'a held commitment is patched');
+set role authenticated;
+select pg_temp.eq((select committed from public.finance_commitments where id = :'commitment'), 900.00::numeric, 'a held commitment is updated');
 -- A received call is taken back; a cancelled one is final.
+set role service_role;
 update public.finance_capital_calls set status = 'cancelled', received_at = null where id = :'call2';
+set role authenticated;
 select pg_temp.eq((select called from public.finance_commitments where id = :'commitment'), 0.00::numeric, 'cancelled, it comes off');
 select pg_temp.eq(pg_temp.code_of(format('update public.finance_capital_calls set status = ''scheduled'' where id = %L', :'call2')),
   'terminal_stage', 'a cancelled call stays cancelled');
 -- A holding's position: decimal strings beside a currency, a day.
+set role service_role;
 insert into public.finance_holdings (organization_id, entity_id, kind, position) values
   (:'maple', :'entity', 'equity', '{"quantity": "1000.5000", "cost": "10000.00", "value": null, "currency": "CAD", "as_of": "2026-11-23"}'),
   (:'maple', :'entity', 'other', '{}');
+set role authenticated;
 select pg_temp.eq((select count(*) from public.finance_holdings), 2::bigint, 'a position in the core''s shape is kept');
 do $$ declare p text; begin
   foreach p in array array[
@@ -533,20 +608,30 @@ end $$;
 
 reset role;
 select id as birch from public.crm_companies where organization_id = :'maple' \gset
-set role authenticated;
 insert into public.crm_opportunities (organization_id, company_id, title, value) values (:'maple', :'birch', 'Renewal', 25000.00);
+set role authenticated;
 select pg_temp.eq(pg_temp.refused('update public.crm_opportunities set stage = ''won''', '23514'), 'refused', 'won needs its closing date');
 select pg_temp.eq(pg_temp.refused('update public.crm_opportunities set lost_reason = ''price''', '23514'), 'refused', 'a lost reason is for a lost one');
+set role service_role;
 update public.crm_opportunities set stage = 'won', closed_at = now();
+set role authenticated;
 select pg_temp.eq(pg_temp.code_of('update public.crm_opportunities set stage = ''proposal'', closed_at = null'), 'terminal_stage', 'a won opportunity never re-opens');
+set role service_role;
 update public.crm_opportunities set title = 'Renewal 2027';
+set role authenticated;
 select pg_temp.eq((select title from public.crm_opportunities), 'Renewal 2027'::text, 'but its other fields are kept up');
+set role service_role;
 insert into public.finance_deals (organization_id, entity_id, title, stage, value) values (:'maple', :'entity', 'Buy Birch', 'agreement', 1.00);
 update public.finance_deals set stage = 'passed';
+set role authenticated;
 select pg_temp.eq(pg_temp.code_of('update public.finance_deals set stage = ''sourcing'''), 'terminal_stage', 'a passed deal never re-opens');
+set role service_role;
 insert into public.comms_drafts (organization_id, subject, body_en) values (:'maple', 'Thanks', 'Thank you');
+set role authenticated;
 select pg_temp.eq(pg_temp.refused('update public.comms_drafts set status = ''sent_recorded''', '23514'), 'refused', 'recorded as sent needs its time');
+set role service_role;
 update public.comms_drafts set status = 'sent_recorded', recorded_at = now();
+set role authenticated;
 select pg_temp.eq(pg_temp.code_of('update public.comms_drafts set status = ''draft'', recorded_at = null'), 'terminal_stage', 'a recorded draft stays recorded');
 set role service_role;
 select pg_temp.eq(pg_temp.refused(format(
@@ -557,27 +642,35 @@ select pg_temp.eq(pg_temp.refused(format(
   'insert into public.tasks (organization_id, title, status) values (%L, ''x'', ''overdue'')', :'maple'),
   '23514'), 'refused', 'overdue is derived, never stored');
 select pg_temp.eq(pg_temp.refused('update public.gov_filings set status = ''filed''', '23514'), 'refused', 'filed needs its date');
+set role service_role;
 update public.gov_filings set status = 'filed', filed_at = current_date;
+set role authenticated;
 select pg_temp.eq(pg_temp.code_of(format(
   'insert into public.plans (organization_id, title, status) values (%L, ''x'', ''active'')', :'maple')),
   'bad_status', 'an active plan was activated');
 -- A draft's recipient is one address, or none.
+set role service_role;
 insert into public.comms_drafts (organization_id, subject, to_address) values (:'maple', 'Renewal', 'zoe@birch.ca');
+set role authenticated;
 select pg_temp.eq((select to_address from public.comms_drafts where subject = 'Renewal'), 'zoe@birch.ca'::text, 'a draft keeps its recipient');
 select pg_temp.eq((select to_address from public.comms_drafts where subject = 'Thanks'), ''::text, 'none by default');
 select pg_temp.eq(pg_temp.refused(format(
   'insert into public.comms_drafts (organization_id, to_address) values (%L, ''zoe at birch'')', :'maple'), '23514'),
   'refused', 'a recipient is an address');
 -- Done and cancelled tasks are final; a recurrence is {every, unit, until}.
+set role service_role;
 insert into public.tasks (organization_id, title, recurrence)
   values (:'maple', 'Reconcile', '{"every": 2, "unit": "week", "until": null}'),
          (:'maple', 'Close the month', '{"every": 1, "unit": "month", "until": "2027-12-31"}'),
          (:'maple', 'Order paper', null);
 update public.tasks set status = 'done' where title = 'Reconcile';
 update public.tasks set status = 'cancelled' where title = 'Order paper';
+set role authenticated;
 select pg_temp.eq(pg_temp.code_of('update public.tasks set status = ''open'' where title = ''Reconcile'''), 'terminal_stage', 'a done task stays done');
 select pg_temp.eq(pg_temp.code_of('update public.tasks set status = ''in_progress'' where title = ''Order paper'''), 'terminal_stage', 'a cancelled task stays cancelled');
+set role service_role;
 update public.tasks set title = 'Reconcile the bank' where title = 'Reconcile';
+set role authenticated;
 select pg_temp.eq((select status from public.tasks where title = 'Reconcile the bank'), 'done'::text, 'a done task''s title is kept up');
 do $$ declare r text; begin
   foreach r in array array[
@@ -594,8 +687,10 @@ do $$ declare r text; begin
   raise notice 'ok a recurrence out of shape is refused';
 end $$;
 -- A workflow's steps are [{title}].
+set role service_role;
 insert into public.workflows (organization_id, title, steps, recurrence)
   values (:'maple', 'Month-end', '[{"title": "Reconcile"}, {"title": "Report"}]', '{"every": 1, "unit": "month", "until": null}');
+set role authenticated;
 select pg_temp.eq((select jsonb_array_length(steps) from public.workflows where title = 'Month-end'), 2, 'a workflow keeps its steps');
 do $$ declare s text; begin
   foreach s in array array['[{"title": ""}]', '["Reconcile"]', '[{"title": "A", "due": 3}]', '[{"name": "A"}]', '{"title": "A"}'] loop
@@ -608,8 +703,10 @@ do $$ declare s text; begin
 end $$;
 -- A member fires a workflow by hand (ops_start_workflow): the server writes
 -- the run, each step an open task sourced to it, linked to the subject.
+set role service_role;
 insert into public.workflows (organization_id, title, steps, active) values
   (:'maple', 'Paused', '[{"title": "x"}]', false), (:'maple', 'Empty', '[]', true);
+set role authenticated;
 reset role;
 select id as monthend from public.workflows where title = 'Month-end' \gset
 select id as paused from public.workflows where title = 'Paused' \gset
@@ -622,7 +719,17 @@ select pg_temp.eq((select status || ' ' || subject_type || ' ' || (subject_id = 
 select pg_temp.eq((select string_agg(title || ':' || status || ':' || (links -> 0 ->> 'entity_id' = :'annual')::text, ',' order by title)
     from public.tasks where source_type = 'workflow_run' and source_id = :'run'),
   'Reconcile:open:true,Report:open:true'::text, 'each step an open task, linked to the subject');
-select pg_temp.eq(public.ops_start_workflow(:'monthend') ? 'id', true, 'a run needs no subject');
+select pg_temp.eq(public.ops_start_workflow(:'monthend', null, null, '00000000-0000-4000-8000-000000000f16') ->> 'error',
+  'not_allowed', 'a member never types an arbitrary workflow run id');
+set role service_role;
+insert into public.helm_proposals (organization_id, tool_id, summary_en, summary_fr, params, status, decided_at, execution_id)
+  values (:'maple', 'work.start_workflow', 'Start month-end', 'Lancer la fin de mois', jsonb_build_object('workflow_id', :'monthend'), 'confirmed', now(), '00000000-0000-4000-8000-000000000f17');
+set role authenticated;
+select public.ops_start_workflow(:'monthend', null, null, '00000000-0000-4000-8000-000000000f17') ->> 'id' as stable_run \gset
+select pg_temp.eq(:'stable_run'::text, '00000000-0000-4000-8000-000000000f17'::text, 'a confirmed proposal reuses its execution id as the run id');
+set role service_role;
+delete from public.helm_proposals where execution_id = '00000000-0000-4000-8000-000000000f17';
+set role authenticated;
 select pg_temp.eq(public.ops_start_workflow(:'monthend', 'tasks', null) ->> 'error', 'bad_subject', 'a subject is a type and an id');
 select pg_temp.eq(public.ops_start_workflow(:'monthend', 'payroll', gen_random_uuid()) ->> 'error', 'bad_subject', 'of a linkable table');
 select pg_temp.eq(public.ops_start_workflow(:'monthend', 'tasks', gen_random_uuid()) ->> 'error', 'bad_subject', 'that is there');
@@ -650,7 +757,9 @@ select pg_temp.eq((select count(*) from public.workflow_runs), 2::bigint, 'refus
 select pg_temp.eq(pg_temp.code_of(format(
   'insert into public.gov_filings (organization_id, entity_id, kind, due_at, status) values (%L, %L, ''x'', current_date, ''due'')', :'maple', :'entity')),
   'filing_status_by_sweep', 'a member does not file a filing as due');
+set role service_role;
 insert into public.gov_filings (organization_id, entity_id, kind, due_at) values (:'maple', :'entity', 'hst_return', current_date - 1);
+set role authenticated;
 reset role;
 select id as hst from public.gov_filings where kind = 'hst_return' \gset
 select pg_temp.as_user('');
@@ -662,45 +771,63 @@ select pg_temp.as_user(:'ada');
 select pg_temp.eq((select status from public.gov_filings where id = :'hst'), 'overdue'::text, 'the sweep marks a filing overdue');
 select pg_temp.eq(pg_temp.code_of(format('update public.gov_filings set status = ''upcoming'' where id = %L', :'hst')),
   'filing_status_by_sweep', 'a member does not re-date a filing');
+set role service_role;
 update public.gov_filings set jurisdiction = 'CA', status = 'overdue' where id = :'hst';
 insert into public.gov_filings (id, organization_id, entity_id, kind, jurisdiction, due_at, status)
   values (:'hst', :'maple', :'entity', 'hst_return', 'CA', current_date - 1, 'overdue')
   on conflict (id) do update set jurisdiction = excluded.jurisdiction, status = excluded.status;
-select pg_temp.eq((select status from public.gov_filings where id = :'hst'), 'overdue'::text, 'patched and re-sent unchanged, an overdue filing passes');
+set role authenticated;
+select pg_temp.eq((select status from public.gov_filings where id = :'hst'), 'overdue'::text, 'rewritten unchanged, an overdue filing passes');
+set role service_role;
 update public.gov_filings set status = 'filed', filed_at = current_date where id = :'hst';
 update public.gov_filings set status = 'upcoming', filed_at = null where id = :'hst';
+set role authenticated;
 select pg_temp.eq((select status from public.gov_filings where id = :'hst'), 'upcoming'::text, 'a member takes a filed mark back');
 select pg_temp.eq(pg_temp.code_of(format('update public.gov_filings set status = ''due'' where id = %L', :'hst')),
   'filing_status_by_sweep', 'and the sweep re-dates it');
 -- Out of draft, a document, a knowledge entry or a minute-book record never returns.
+set role service_role;
 update public.knowledge_entries set status = 'active' where title = 'Month-end';
+set role authenticated;
 select pg_temp.eq(pg_temp.code_of('update public.knowledge_entries set status = ''draft'' where title = ''Month-end'''),
   'back_to_draft', 'an active entry never returns to draft');
+set role service_role;
 update public.knowledge_entries set status = 'archived' where title = 'Month-end';
 update public.knowledge_entries set status = 'active' where title = 'Month-end';
+set role authenticated;
 select pg_temp.eq((select status from public.knowledge_entries where title = 'Month-end'), 'active'::text, 'an archived entry may come back in force');
+set role service_role;
 insert into public.gov_records (organization_id, entity_id, kind, title) values (:'maple', :'entity', 'minutes', 'Board, November');
 update public.gov_records set status = 'final' where title = 'Board, November';
+set role authenticated;
 select pg_temp.eq(pg_temp.code_of('update public.gov_records set status = ''draft'' where title = ''Board, November'''),
   'back_to_draft', 'final minutes never return to draft');
+set role service_role;
 update public.gov_records set status = 'archived' where title = 'Board, November';
+set role authenticated;
 select pg_temp.eq(pg_temp.code_of('update public.gov_records set status = ''draft'' where title = ''Board, November'''),
   'back_to_draft', 'nor archived ones');
 -- Plan steps reorder inside one transaction (the position is unique, deferrable).
+set role service_role;
 insert into public.plans (organization_id, title) values (:'maple', 'Onboard a client');
+set role authenticated;
 reset role;
 select id as plan from public.plans where organization_id = :'maple' \gset
-set role authenticated;
 insert into public.plan_steps (organization_id, plan_id, position, title) values
   (:'maple', :'plan', 1, 'Kick-off'), (:'maple', :'plan', 2, 'Paperwork');
+set role authenticated;
 begin;
 set constraints plan_steps_position_uniq deferred;
+set role service_role;
 update public.plan_steps set position = 3 - position;
+set role authenticated;
 commit;
 select pg_temp.eq((select string_agg(title, ',' order by position) from public.plan_steps), 'Paperwork,Kick-off'::text, 'steps swap places');
 -- Or in one call: ops_move_plan_step closes the others up around the step.
+set role service_role;
 insert into public.plan_steps (organization_id, plan_id, position, title) values
   (:'maple', :'plan', 3, 'Sign-off'), (:'maple', :'plan', 5, 'Invoice');
+set role authenticated;
 reset role;
 select id as signoff from public.plan_steps where title = 'Sign-off' \gset
 select id as kickoff from public.plan_steps where title = 'Kick-off' \gset
@@ -727,8 +854,10 @@ select pg_temp.eq(public.ops_set_role(:'maple', :'cora', 'consultant', '{relatio
 select pg_temp.eq((select string_agg(title, ',' order by position) from public.plan_steps), 'Paperwork,Kick-off,Invoice,Sign-off'::text,
   'refused moves move nothing');
 -- The holdings tree has no cycle.
+set role service_role;
 insert into public.finance_entities (organization_id, legal_name, parent_entity_id, ownership_pct)
   values (:'maple', 'Maple Logistics Inc.', :'entity', 100);
+set role authenticated;
 reset role;
 select id as child from public.finance_entities where legal_name = 'Maple Logistics Inc.' \gset
 set role authenticated;
@@ -737,7 +866,9 @@ select pg_temp.eq(pg_temp.code_of(format('update public.finance_entities set par
 select pg_temp.eq(pg_temp.refused(format('update public.finance_entities set ownership_pct = 100.01 where id = %L', :'child'),
   '23514'), 'refused', 'ownership is a percentage');
 -- Documents mint versions; the current one is its own.
+set role service_role;
 insert into public.documents (organization_id, title) values (:'maple', 'Shareholders'' agreement'), (:'maple', 'Lease');
+set role authenticated;
 reset role;
 select id as doc from public.documents where title = 'Shareholders'' agreement' \gset
 select id as lease from public.documents where title = 'Lease' \gset
@@ -754,7 +885,9 @@ set role authenticated;
 select pg_temp.eq((select current_version_id = :'v1'::uuid and status = 'draft' and content_hash = repeat('a', 64)
    from public.documents where id = :'doc'), true,
   'inserting the first version files it as current in the same transaction');
+set role service_role;
 update public.documents set current_version_id = :'lease_v1', content_hash = null where id = :'doc';
+set role authenticated;
 select pg_temp.eq((select current_version_id = :'v1'::uuid and content_hash = repeat('a', 64)
    from public.documents where id = :'doc'), true,
   'a client never writes the current version or its hash');
@@ -767,7 +900,9 @@ select pg_temp.eq((select version_no from public.document_versions where documen
 select pg_temp.eq((select current_version_id = v.id from public.documents d
    join lateral (select id from public.document_versions where document_id = d.id and storage_path = 'again') v on true
   where d.id = :'doc'), true, 'and the server''s version becomes current');
+set role service_role;
 update public.documents set status = 'active' where id = :'doc';
+set role authenticated;
 select pg_temp.eq(pg_temp.code_of(format('update public.documents set status = ''draft'' where id = %L', :'doc')),
   'back_to_draft', 'an active document never returns to draft');
 -- A version's text, kept with its hash (the SHA-256 of its UTF-8 bytes).
@@ -797,8 +932,10 @@ reset role;
 set role authenticated;
 select pg_temp.as_user(:'ada');
 -- Contacts dedupe on their key, per organization, until merged.
+set role service_role;
 insert into public.crm_contacts (organization_id, company_id, name, email, dedupe_key)
   values (:'maple', :'birch', 'Jo Birch', 'jo@birch.ca', 'jo@birch.ca');
+set role authenticated;
 select pg_temp.eq(pg_temp.refused(format(
   'insert into public.crm_contacts (organization_id, name, dedupe_key) values (%L, ''Jo B.'', ''jo@birch.ca'')', :'maple'),
   '23505'), 'refused', 'a duplicate contact is refused');
@@ -806,14 +943,18 @@ select pg_temp.eq(pg_temp.refused(format(
   'insert into public.crm_contacts (organization_id, name, dedupe_key) values (%L, ''Jo'', ''Jo@Birch.ca'')', :'maple'),
   '23514'), 'refused', 'a dedupe key is normalized');
 select pg_temp.as_user(:'eve');
+set role service_role;
 insert into public.crm_contacts (organization_id, name, dedupe_key) values (:'other', 'Jo Birch', 'jo@birch.ca');
+set role authenticated;
 select pg_temp.eq((select count(*) from public.crm_contacts), 1::bigint, 'the same key in another organization is its own');
 
 -- ── Approvals: one path, decided by a manager who did not ask ───────────────
 
 select pg_temp.as_user(:'pat');
+set role service_role;
 insert into public.approvals (organization_id, subject_type, subject_id, requested_by_member_id)
   values (:'maple', 'documents', :'doc', null);
+set role authenticated;
 select pg_temp.eq(pg_temp.code_of(format(
   'insert into public.approvals (organization_id, subject_type, subject_id) values (%L, ''finance_deals'', gen_random_uuid())', :'maple')),
   'bad_subject', 'an approval subject exists');
@@ -830,47 +971,56 @@ select pg_temp.eq(pg_temp.code_of(format(
   'insert into public.approvals (organization_id, subject_type, subject_id, status) values (%L, ''tasks'', %L, ''approved'')', :'maple', :'approval_task')),
   'approval_starts_pending', 'an approval starts pending');
 select pg_temp.as_user(:'mia');
+set role service_role;
 insert into public.approvals (organization_id, subject_type, subject_id)
   values (:'maple', 'tasks', :'approval_task');
+set role authenticated;
 select pg_temp.eq(pg_temp.code_of('update public.approvals set status = ''approved'' where subject_type = ''tasks'''),
   'approval_not_own', 'no one approves their own request');
+set role service_role;
 update public.approvals set status = 'approved', note = 'Fine' where id = :'approval';
+set role authenticated;
 select pg_temp.eq((select decided_by_member_id from public.approvals where id = :'approval'), :'mia_member'::uuid, 'the decider is stamped');
 select pg_temp.eq((select decided_at is not null from public.approvals where id = :'approval'), true, 'with the time');
 select pg_temp.eq(pg_temp.code_of(format('update public.approvals set status = ''rejected'' where id = %L', :'approval')),
   'approval_decided', 'a decision is final');
--- The core's write path: an upsert of a held approval, re-sent as the core
--- sends it (no requester, decider or time), is no change; patched with its
--- status and note unchanged, nor is it.
+-- A server-side rewrite of a held approval without its requester, decider or
+-- time is no change; rewriting its status and note unchanged is none either.
+set role service_role;
 insert into public.approvals (id, organization_id, subject_type, subject_id, status, note)
   select id, organization_id, subject_type, subject_id, status, note from public.approvals where id = :'approval'
   on conflict (id) do update set subject_type = excluded.subject_type, subject_id = excluded.subject_id,
     status = excluded.status, note = excluded.note;
 update public.approvals set status = 'approved', note = 'Fine' where id = :'approval';
+set role authenticated;
 select pg_temp.eq((select status || ' by ' || decided_by_member_id::text || ' for ' || requested_by_member_id::text
      from public.approvals where id = :'approval'),
-  'approved by ' || :'mia_member' || ' for ' || :'pat_member', 'a decided approval re-sent unchanged keeps its stamps');
+  'approved by ' || :'mia_member' || ' for ' || :'pat_member', 'a decided approval rewritten unchanged keeps its stamps');
 select pg_temp.eq(pg_temp.code_of(format(
   'insert into public.approvals (id, organization_id, subject_type, subject_id, status, note) select id, organization_id, subject_type, subject_id, status, ''Changed'' from public.approvals where id = %L on conflict (id) do update set note = excluded.note',
-  :'approval')), 'approval_decided', 'but re-sent changed, it is refused by name');
--- A new approval upserted is the caller's request; re-sent, it stays pending.
+  :'approval')), 'approval_decided', 'but rewritten changed, it is refused by name');
+-- A new approval written server-side keeps its pending decision shape.
 select gen_random_uuid() as fresh \gset
+set role service_role;
 insert into public.approvals (id, organization_id, subject_type, subject_id, status, note)
   values (:'fresh', :'maple', 'documents', :'doc', 'pending', '')
   on conflict (id) do update set status = excluded.status, note = excluded.note;
 insert into public.approvals (id, organization_id, subject_type, subject_id, status, note)
   values (:'fresh', :'maple', 'documents', :'doc', 'pending', 'Please')
   on conflict (id) do update set status = excluded.status, note = excluded.note;
+set role authenticated;
 select pg_temp.eq((select status || ' ' || note || ' for ' || requested_by_member_id::text from public.approvals where id = :'fresh'),
-  'pending Please for ' || :'mia_member', 'a new approval upserted, then re-sent with a note');
--- Any held row re-sent by upsert, and patched with all its columns.
+  'pending Please for ' || :'mia_member', 'a new approval written, then rewritten with a note');
+-- A held row rewritten server-side, then updated across its mutable columns.
 select gen_random_uuid() as maple_co \gset
+set role service_role;
 insert into public.crm_companies (id, organization_id, name, kind) values (:'maple_co', :'maple', 'Spruce', 'prospect')
   on conflict (id) do update set name = excluded.name, kind = excluded.kind;
 insert into public.crm_companies (id, organization_id, name, kind) values (:'maple_co', :'maple', 'Spruce', 'prospect')
   on conflict (id) do update set name = excluded.name, kind = excluded.kind;
 update public.crm_companies set name = 'Spruce Ltd', kind = 'customer', domain = '', notes_en = '', notes_fr = '' where id = :'maple_co';
-select pg_temp.eq((select name || ' ' || kind from public.crm_companies where id = :'maple_co'), 'Spruce Ltd customer'::text, 'a company upserted twice, then patched');
+set role authenticated;
+select pg_temp.eq((select name || ' ' || kind from public.crm_companies where id = :'maple_co'), 'Spruce Ltd customer'::text, 'a company rewritten twice, then updated');
 
 -- ── Audit-hardened server writes (0011) ────────────────────────────────────
 
@@ -905,19 +1055,25 @@ select pg_temp.eq((select d.current_version_id = v.id and d.content_hash = v.con
      from public.documents d join public.document_versions v on v.document_id = d.id
     where d.id = :'helm_doc_id'), true, 'Helm''s drafted document stays a draft with its first version');
 
+set role service_role;
 insert into public.plans (organization_id, title, status, activated_at) values (:'maple', 'Activate atomically', 'draft', '2000-01-01T00:00:00Z');
+set role authenticated;
 select id as activation_plan from public.plans where title = 'Activate atomically' \gset
 select pg_temp.eq((select activated_at is null from public.plans where id = :'activation_plan'), true,
   'a draft never carries a typed activation time');
+set role service_role;
 insert into public.plan_steps (organization_id, plan_id, position, title, offset_days)
   values (:'maple', :'activation_plan', 1, 'First', 0), (:'maple', :'activation_plan', 2, 'Second', 2);
+set role authenticated;
 select id as activation_step from public.plan_steps where plan_id = :'activation_plan' and position = 1 \gset
 -- A member never writes the lineage themselves, even to help an offline
 -- activation along: the activation transaction derives every missing task.
 select pg_temp.eq(pg_temp.code_of(format(
-  'insert into public.tasks (organization_id, title, due_at, source_type, source_id) values (%L, ''First'', ''2026-12-01T12:00:00Z'', ''plan_step'', %L)',
-  :'maple', :'activation_step')), 'source_by_server', 'a member never types a task''s source');
+  'select public.ops_row_sync_write(gen_random_uuid(), ''tasks'', gen_random_uuid(), %L, null, ''insert'', jsonb_build_object(''title'', ''First'', ''due_at'', ''2026-12-01T12:00:00Z'', ''source_type'', ''plan_step'', ''source_id'', %L)::jsonb)',
+  :'maple', :'activation_step')), 'bad_sync_write', 'a member never types a task''s source');
+set role service_role;
 update public.plans set status = 'active', activation_start = '2026-12-01' where id = :'activation_plan';
+set role authenticated;
 select pg_temp.eq((select count(*) from public.tasks t join public.plan_steps st on st.id = t.source_id
    where st.plan_id = :'activation_plan' and t.source_type = 'plan_step'), 2::bigint,
   'activation derives every missing task atomically');
@@ -928,12 +1084,16 @@ select pg_temp.eq((select due_at from public.tasks t join public.plan_steps st o
   'a derived task keeps the step''s activation date and offset');
 select pg_temp.eq((select activated_at is not null and activated_at > '2026-01-01'::timestamptz
      from public.plans where id = :'activation_plan'), true, 'the server stamps activation');
+set role service_role;
 update public.plans set activated_at = '2000-01-01T00:00:00Z' where id = :'activation_plan';
+set role authenticated;
 select pg_temp.eq((select activated_at > '2026-01-01'::timestamptz from public.plans where id = :'activation_plan'),
   true, 'and no client rewrites that fact');
 select pg_temp.eq(pg_temp.code_of(format('update public.plans set status = ''draft'' where id = %L', :'activation_plan')),
   'bad_status', 'an active plan never returns to draft');
+set role service_role;
 insert into public.plans (organization_id, title, status) values (:'maple', 'No steps', 'draft');
+set role authenticated;
 select pg_temp.eq(pg_temp.code_of('update public.plans set status = ''active'' where title = ''No steps'''),
   'no_steps', 'activation needs a step');
 
@@ -947,25 +1107,34 @@ update public.ai_usage_claims set status = 'finalized', total_tokens = 1000, fin
 
 set role authenticated;
 select pg_temp.as_user(:'mia');
+set role service_role;
 insert into public.comms_drafts (organization_id, subject, author_member_id)
   values (:'maple', 'Attribution', :'pat_member');
+set role authenticated;
 select pg_temp.eq((select author_member_id from public.comms_drafts where subject = 'Attribution'),
   :'mia_member'::uuid, 'a draft''s author is the caller, never typed');
+set role service_role;
 update public.comms_drafts set author_member_id = null where subject = 'Attribution';
+set role authenticated;
 select pg_temp.eq((select author_member_id from public.comms_drafts where subject = 'Attribution'),
   :'mia_member'::uuid, 'nor cleared by hand');
 select pg_temp.eq(pg_temp.code_of(format(
-  'insert into public.comms_drafts (organization_id, subject, origin) values (%L, ''Forged Helm'', ''helm'')',
+  'select public.ops_row_sync_write(gen_random_uuid(), ''comms_drafts'', gen_random_uuid(), %L, null, ''insert'', jsonb_build_object(''subject'', ''Forged Helm'', ''origin'', ''helm'')::jsonb)',
   :'maple')), 'origin_by_server', 'a member never types Helm''s provenance');
-select pg_temp.eq(pg_temp.code_of('update public.comms_drafts set origin = ''helm'' where subject = ''Attribution'''),
+select id as attribution_draft from public.comms_drafts where subject = 'Attribution' \gset
+select pg_temp.eq(pg_temp.code_of(format(
+  'select public.ops_row_sync_write(gen_random_uuid(), ''comms_drafts'', %L, %L, (select sync_revision from public.comms_drafts where id = %L), ''update'', ''{"origin":"helm"}''::jsonb)',
+  :'attribution_draft', :'maple', :'attribution_draft')),
   'origin_by_server', 'nor takes it on later');
+set role service_role;
 insert into public.comms_log (organization_id, direction, logged_by_member_id)
   values (:'maple', 'outbound', :'pat_member');
+set role authenticated;
 select pg_temp.eq((select logged_by_member_id from public.comms_log where direction = 'outbound'),
   :'mia_member'::uuid, 'a log''s writer is the caller, never typed');
 select pg_temp.eq(pg_temp.code_of(format(
-  'insert into public.tasks (organization_id, title, recurrence_of) values (%L, ''Forged lineage'', %L)',
-  :'maple', :'approval_task')), 'recurrence_by_server', 'a member never types a recurring task''s lineage');
+  'select public.ops_row_sync_write(gen_random_uuid(), ''tasks'', gen_random_uuid(), %L, null, ''insert'', jsonb_build_object(''title'', ''Forged lineage'', ''recurrence_of'', %L)::jsonb)',
+  :'maple', :'approval_task')), 'bad_sync_write', 'a member never types a recurring task''s lineage');
 select pg_temp.eq(pg_temp.refused(format(
   'insert into public.knowledge_entries (organization_id, title, body_en) values (%L, ''Too long'', repeat(''x'', 100001))',
   :'maple'), '23514'), 'refused', 'a knowledge entry keeps the core''s length');
@@ -984,13 +1153,17 @@ reset role;
 
 set role authenticated;
 select pg_temp.as_user(:'mo');
+set role service_role;
 insert into public.crm_companies (organization_id, name, kind) values (:'maple', 'Cedar Co', 'prospect');
 update public.crm_companies set kind = 'customer' where name = 'Cedar Co';
+set role authenticated;
 reset role;
 select id as cedar from public.crm_companies where name = 'Cedar Co' \gset
 set role authenticated;
 select pg_temp.as_user(:'mia');
+set role service_role;
 delete from public.crm_companies where id = :'cedar';
+set role authenticated;
 reset role;
 select pg_temp.eq((select string_agg(action || ' by ' || coalesce(u.email, '?'), ', ' order by a.created_at, a.action)
     from public.audit_events a left join auth.users u on u.id = a.actor_user_id
@@ -1041,13 +1214,19 @@ reset role;
 set role authenticated;
 select pg_temp.as_user(:'mo');
 select pg_temp.eq((select count(*) from public.notifications), 1::bigint, 'a member reads their notification');
-update public.notifications set read_at = now();
-select pg_temp.eq(pg_temp.refused('update public.notifications set title_en = ''x''', '42501'), 'refused', 'and marks it read, nothing more');
+select id as note_id from public.notifications \gset
+select sync_revision as note_rev from public.notifications where id = :'note_id' \gset
+select public.ops_row_sync_write(gen_random_uuid(), 'notifications', :'note_id', :'maple', :'note_rev'::bigint, 'update',
+  jsonb_build_object('read_at', now())) as note_read \gset
+select pg_temp.eq((select read_at is not null from public.notifications where id = :'note_id'), true, 'and marks it read');
+select pg_temp.eq(pg_temp.refused('update public.notifications set title_en = ''x''', '42501'), 'refused', 'nothing more directly');
 select pg_temp.eq(pg_temp.refused(format(
   'insert into public.notifications (organization_id, member_id, kind, title_en, title_fr) values (%L, %L, ''x'', ''x'', ''x'')', :'maple', :'mo_member'),
   '42501'), 'refused', 'only the server notifies');
 insert into public.helm_threads (organization_id, member_id, title) values (:'maple', :'mo_member', 'Due this week');
 select pg_temp.eq((select count(*) from public.helm_proposals), 2::bigint, 'a member reads their proposal and the sweep''s');
+select pg_temp.eq((select count(*) from public.helm_proposals where execution_id is null), 0::bigint, 'every proposal carries its execution identity');
+select pg_temp.eq((select count(*) - count(distinct execution_id) from public.helm_proposals), 0::bigint, 'proposal execution identities are unique');
 update public.helm_proposals set status = 'dismissed' where member_id is not null;
 select pg_temp.eq((select decided_at is not null from public.helm_proposals where member_id is not null), true, 'dismissed, stamped');
 select pg_temp.eq(pg_temp.code_of('update public.helm_proposals set status = ''executed'' where member_id is null'),
@@ -1162,22 +1341,20 @@ select pg_temp.eq((select string_agg(relname || ':' || privs, ' ' order by relna
      where n.nspname = 'public' and c.relkind in ('r','v','m','p','f','S')
        and has_table_privilege('authenticated', c.oid, priv)
      group by c.relname) t),
-  ('agent_audit:s approvals:disu audit_events:s comms_drafts:disu comms_log:disu crm_activities:disu '
-   'crm_companies:disu crm_contacts:disu crm_opportunities:disu document_links:disu document_versions:is '
-   'documents:disu finance_accounts:disu finance_capital_calls:disu finance_commitments:disu '
-   'finance_deals:disu finance_decisions:disu finance_entities:disu finance_holdings:disu '
-   'finance_movements:disu finance_parties:disu gov_decisions:disu gov_filings:disu gov_officers:disu '
-   'gov_records:disu gov_shareholders:disu helm_chat_attachments:dis helm_memories:dis helm_messages:ds '
-   'helm_proposals:s helm_threads:dis knowledge_entries:disu notifications:ds org_invites:ds '
-   'organization_members:s organizations:s plan_steps:disu plans:disu profiles:isu tasks:disu '
-   'workflow_runs:s workflows:disu')::text,
+  ('agent_audit:s approvals:s audit_events:s comms_drafts:s comms_log:s crm_activities:s crm_companies:s '
+   'crm_contacts:s crm_opportunities:s document_links:s document_versions:is documents:s finance_accounts:s '
+   'finance_capital_calls:s finance_commitments:s finance_deals:s finance_decisions:s finance_entities:s '
+   'finance_holdings:s finance_movements:s finance_parties:s gov_decisions:s gov_filings:s gov_officers:s '
+   'gov_records:s gov_shareholders:s helm_chat_attachments:s helm_memories:dis helm_messages:ds helm_proposals:s '
+   'helm_threads:dis knowledge_entries:s notifications:s org_invites:ds organization_members:s organizations:s '
+   'plan_steps:s plans:s profiles:isu tasks:s workflow_runs:s workflows:s')::text,
   'authenticated holds exactly these table privileges');
 select pg_temp.eq((select string_agg(table_name || '.' || column_name, ' ' order by table_name, column_name)
     from information_schema.column_privileges
    where table_schema = 'public' and grantee = 'authenticated' and privilege_type = 'UPDATE'
      and table_name in ('organizations','notifications','helm_threads','helm_proposals','helm_memories')),
   ('helm_memories.confirmed_at helm_memories.value helm_proposals.status helm_threads.title '
-   'notifications.read_at organizations.agent_ceiling organizations.country organizations.default_locale organizations.legal_name '
+   'organizations.agent_ceiling organizations.country organizations.default_locale organizations.legal_name '
    'organizations.name')::text, 'and exactly these column updates');
 select pg_temp.eq((select string_agg(p.oid::regprocedure::text, ', ' order by p.oid::regprocedure::text)
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -1192,8 +1369,8 @@ select pg_temp.eq((select string_agg(p.oid::regprocedure::text, ', ' order by p.
    'ops_invite(uuid,text,text,text[],timestamp with time zone), ops_is_day(jsonb), '
    'ops_leave_org(uuid), ops_member_id(uuid), ops_memberships(), ops_move_plan_step(uuid,integer), '
    'ops_position_ok(jsonb), ops_record_export(uuid), ops_recurrence_ok(jsonb), '
-   'ops_remove_member(uuid,uuid), ops_role_rank(text), ops_role(uuid), '
-   'ops_set_role(uuid,uuid,text,text[],timestamp with time zone), ops_start_workflow(uuid,text,uuid), '
+   'ops_remove_member(uuid,uuid), ops_role_rank(text), ops_role(uuid), ops_row_sync_write(uuid,text,uuid,uuid,bigint,text,jsonb), '
+   'ops_set_role(uuid,uuid,text,text[],timestamp with time zone), ops_start_workflow(uuid,text,uuid,uuid), '
    'ops_steps_ok(jsonb), ops_team(uuid), ops_update_org(uuid,text,text,text,text)')::text,
   'authenticated executes exactly these functions');
 select pg_temp.eq((select string_agg(p.proname, ', ' order by p.proname)
@@ -1262,7 +1439,9 @@ reset role;
 -- Recurrence: one successor per task, never itself; a filing, one task.
 set role authenticated;
 select pg_temp.as_user(:'ada');
+set role service_role;
 insert into public.tasks (organization_id, title, recurrence) values (:'maple', 'Weekly close', '{"every": 1, "unit": "week"}');
+set role authenticated;
 reset role;
 select id as weekly from public.tasks where title = 'Weekly close' \gset
 set role service_role;
@@ -1406,4 +1585,107 @@ do $$ declare r record; n bigint; v_left text := ''; begin
   raise notice 'ok no organization''s row is left';
 end $$;
 select pg_temp.eq((select count(*) from public.organizations), 0::bigint, 'both organizations gone');
+
+-- Account erasure is one verified transaction: ownership/closure admission,
+-- personal cascades, the auth identity, invitation email and exact storage
+-- keys. The cleanup receipt is the durable map for bytes outside Postgres.
+insert into auth.users values ('00000000-0000-0000-0000-000000000200', 'ops-erase@example.ca');
+insert into public.profiles (id) values ('00000000-0000-0000-0000-000000000200');
+insert into public.organizations (id, name, created_by)
+  values ('00000000-0000-0000-0000-000000000200', 'Ops Erasure Co', '00000000-0000-0000-0000-000000000200');
+insert into public.organization_members (id, organization_id, user_id, role)
+  values ('00000000-0000-0000-0000-000000000201', '00000000-0000-0000-0000-000000000200', '00000000-0000-0000-0000-000000000200', 'owner');
+insert into public.helm_threads (organization_id, member_id, title)
+  values ('00000000-0000-0000-0000-000000000200', '00000000-0000-0000-0000-000000000201', 'private thread');
+-- A pre-0014 row may carry a legacy arbitrary key. The migration does not
+-- rewrite or drop that evidence; erasure must still take its exact bytes.
+alter table public.helm_chat_attachments disable trigger helm_chat_attachments_path_guard;
+insert into public.helm_chat_attachments (organization_id, member_id, storage_path, mime, size_bytes)
+  values ('00000000-0000-0000-0000-000000000200', '00000000-0000-0000-0000-000000000201', 'legacy/ops-arbitrary.png', 'image/png', 1);
+alter table public.helm_chat_attachments enable trigger helm_chat_attachments_path_guard;
+-- The direct surface that made that arbitrary key possible is closed now:
+-- members cannot insert attachment rows at all, and the trigger is defence
+-- in depth if a future migration ever restores a server-mediated insert.
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000200');
+select pg_temp.eq(pg_temp.refused(
+  'insert into public.helm_chat_attachments (organization_id, member_id, storage_path, mime, size_bytes) values (''00000000-0000-0000-0000-000000000200'', ''00000000-0000-0000-0000-000000000201'', ''other-tenant/victim.png'', ''image/png'', 1)',
+  '42501'), 'refused'::text, 'a member cannot insert an arbitrary attachment storage key');
+set role service_role;
+select pg_temp.as_user('');
+select pg_temp.eq(pg_temp.refused(
+  'insert into public.helm_chat_attachments (organization_id, member_id, storage_path, mime, size_bytes) values (''00000000-0000-0000-0000-000000000200'', ''00000000-0000-0000-0000-000000000201'', ''other-tenant/victim.png'', ''image/png'', 1)',
+  'P0001'), 'refused'::text, 'even a server write cannot use an unscoped attachment storage key');
+insert into public.helm_chat_attachments (id, organization_id, member_id, storage_path, mime, size_bytes)
+  values ('00000000-0000-0000-0000-000000000202', '00000000-0000-0000-0000-000000000200', '00000000-0000-0000-0000-000000000201', '00000000-0000-0000-0000-000000000200/00000000-0000-0000-0000-000000000201/00000000-0000-0000-0000-000000000202', 'image/png', 1);
+delete from public.helm_chat_attachments where id = '00000000-0000-0000-0000-000000000202';
+reset role;
+select pg_temp.as_user('');
+insert into public.org_invites (organization_id, email, role)
+  values ('00000000-0000-0000-0000-000000000200', 'ops-erase@example.ca', 'member');
+insert into public.ai_usage_claims (org_id, user_id, operation, route_key)
+  values ('00000000-0000-0000-0000-000000000200', '00000000-0000-0000-0000-000000000200', 'chat', 'ops_ai');
+select public.ops_erase_account('00000000-0000-0000-0000-000000000200', null, '00000000-0000-0000-0000-0000000002aa') as ops_erasure_result \gset
+select pg_temp.eq(:'ops_erasure_result'::jsonb ->> 'ok', 'true'::text, 'Ops atomic erasure reports success only after verification');
+select pg_temp.eq(jsonb_array_length((:'ops_erasure_result'::jsonb -> 'storage_keys')), 1, 'Ops exact attachment key commits with the receipt');
+select pg_temp.eq((:'ops_erasure_result'::jsonb -> 'storage_keys') ->> 0, 'legacy/ops-arbitrary.png'::text, 'Ops receipt key is the legacy key');
+select pg_temp.eq((:'ops_erasure_result'::jsonb -> 'closing_org_ids') ->> 0, '00000000-0000-0000-0000-000000000200'::text, 'the emptied organization closes in the same transaction');
+select pg_temp.eq((select count(*) from auth.users where id = '00000000-0000-0000-0000-000000000200'), 0::bigint, 'Ops atomic erasure removes auth');
+select pg_temp.eq((select count(*) from public.organization_members where user_id = '00000000-0000-0000-0000-000000000200'), 0::bigint, 'Ops atomic erasure removes memberships');
+select pg_temp.eq((select count(*) from public.helm_chat_attachments where member_id = '00000000-0000-0000-0000-000000000201'), 0::bigint, 'Ops atomic erasure removes attachment rows');
+select pg_temp.eq((select count(*) from public.org_invites where email = 'ops-erase@example.ca'), 0::bigint, 'Ops atomic erasure removes invitation email');
+select pg_temp.eq((select user_id is null from public.ai_usage_claims where org_id = '00000000-0000-0000-0000-000000000200'), true, 'Ops organization usage evidence loses the person key');
+select pg_temp.eq((select closing_requested_at is not null and purge_after is not null from public.organizations where id = '00000000-0000-0000-0000-000000000200'), true, 'the emptied Ops organization is closing');
+select pg_temp.eq((select jsonb_array_length(storage_keys) from public.ops_erasure_cleanups where erased_user_id = '00000000-0000-0000-0000-000000000200'), 1, 'the Ops storage cleanup receipt survives the account commit');
+select pg_temp.eq((select count(*) from public.ops_erasure_operations where operation_id = '00000000-0000-0000-0000-0000000002aa' and status = 'account_deleted'), 1::bigint, 'the Ops operation receipt commits with auth erasure');
+
+-- A future exact user/member key is never silently forgotten: erasure
+-- refuses before touching the account until the migration names its rule.
+insert into auth.users values ('00000000-0000-0000-0000-000000000201', 'ops-gap@example.ca');
+create table public.erasure_gap_probe (user_id uuid);
+insert into public.erasure_gap_probe values ('00000000-0000-0000-0000-000000000201');
+select pg_temp.eq(pg_temp.refused(
+  'select public.ops_erase_account(''00000000-0000-0000-0000-000000000201'', null)',
+  'P0001'), 'refused'::text, 'unknown Ops erasure key schema gap refuses erasure');
+select pg_temp.eq((select count(*) from auth.users where id = '00000000-0000-0000-0000-000000000201'), 1::bigint, 'Ops schema-gap refusal preserves the account');
+drop table public.erasure_gap_probe;
+select public.ops_erase_account('00000000-0000-0000-0000-000000000201', null) ->> 'ok' as ops_second_erasure \gset
+select pg_temp.eq(:'ops_second_erasure', 'true'::text, 'Ops erasure proceeds after the schema gap is removed');
+select pg_temp.eq((select count(*) from auth.users where id = '00000000-0000-0000-0000-000000000201'), 0::bigint, 'Ops second erasure removes auth');
+
+
+-- External hosted/custom model processors stay impossible while consent is
+-- undefined; first-party local/self-hosted rows remain available.
+begin;
+set constraints all immediate;
+insert into public.ai_model_providers (id, provider_key, display_name, provider_type, status, base_url)
+values ('00000000-0000-0000-0000-00000000e101', 'ops-guard-openai', 'guard openai', 'openai', 'active', 'https://example.invalid');
+select pg_temp.eq(pg_temp.refused(
+  $$insert into public.ai_model_routes (route_key, operation, provider_id, model_name, status)
+    values ('helm_chat', 'chat', '00000000-0000-0000-0000-00000000e101', 'guard-model', 'active')$$,
+  'P0001'), 'refused'::text, 'Ops: an active hosted model route is refused');
+insert into public.ai_model_routes (route_key, operation, provider_id, model_name, status)
+values ('helm_chat', 'chat', '00000000-0000-0000-0000-00000000e101', 'guard-model', 'inactive');
+select pg_temp.eq(pg_temp.refused(
+  $$update public.ai_model_routes set status = 'active'
+     where provider_id = '00000000-0000-0000-0000-00000000e101'$$,
+  'P0001'), 'refused'::text, 'Ops: enabling a hosted model route is refused');
+insert into public.ai_model_providers (id, provider_key, display_name, provider_type, status, base_url)
+values ('00000000-0000-0000-0000-00000000e102', 'ops-guard-custom', 'guard custom', 'custom', 'active', 'https://example.invalid');
+select pg_temp.eq(pg_temp.refused(
+  $$insert into public.ai_model_routes (route_key, operation, provider_id, model_name, status)
+    values ('helm_chat', 'chat', '00000000-0000-0000-0000-00000000e102', 'guard-model', 'active')$$,
+  'P0001'), 'refused'::text, 'Ops: custom is not a first-party classification');
+insert into public.ai_model_providers (id, provider_key, display_name, provider_type, status, base_url)
+values ('00000000-0000-0000-0000-00000000e103', 'ops-guard-selfhost', 'guard selfhost', 'self_hosted', 'active', 'https://example.invalid');
+insert into public.ai_model_routes (route_key, operation, provider_id, model_name, status)
+values ('helm_chat', 'chat', '00000000-0000-0000-0000-00000000e103', 'guard-model', 'active');
+select pg_temp.eq(1, 1, 'Ops: a first-party self-hosted route may be active');
+select pg_temp.eq(pg_temp.refused(
+  $$update public.ai_model_providers set provider_type = 'huggingface'
+     where id = '00000000-0000-0000-0000-00000000e103'$$,
+  'P0001'), 'refused'::text, 'Ops: reclassifying an active first-party route as hosted is refused');
+select pg_temp.eq((select count(*) from public.ai_model_routes r join public.ai_model_providers p on p.id = r.provider_id where r.status = 'active' and p.status = 'active' and p.provider_type not in ('local','self_hosted')), 0::bigint, 'Ops: no active external-processor route exists');
+rollback;
+
 \echo OPS PASSED

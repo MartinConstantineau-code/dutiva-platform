@@ -16,6 +16,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:dutiva_bridge/wellness.dart';
+import 'package:dutiva_design/copy_text.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';
@@ -369,8 +370,10 @@ class Speech extends ChangeNotifier {
         } on Object {
           // Unknown reads as no.
         }
-        // June from the service needs a player, and a service that speaks.
-        if (caps.tts && device.player) {
+        // June's exact server route is configured independently of the
+        // legacy plain-audio TTS capability: a non-empty configured voice
+        // is the fact that matters here.
+        if (device.player) {
           try {
             serverVoice = await _core.voiceServerVoice(lang);
           } on Object {
@@ -517,8 +520,18 @@ class Speech extends ChangeNotifier {
     );
   }
 
-  /// A new call with Mira (the core's).
-  CallMachine newCall() => _core.newVoiceCall();
+  /// A new call with Mira (the core's). Exact product-server speech waits
+  /// for the reply's final trusted identity; device/platform speech keeps
+  /// speaking sentence by sentence.
+  CallMachine newCall(String lang) {
+    final p = plan(lang);
+    final exactServer =
+        p != null &&
+        p.voice != ownVoiceId &&
+        p.sources.contains(SpeakSource.server) &&
+        !p.sources.contains(SpeakSource.local);
+    return _core.newVoiceCall(bufferReplies: exactServer);
+  }
 
   /// The words of a reply as said aloud.
   String spoken(String markdown) => _core.voiceSpokenText(markdown);
@@ -667,9 +680,9 @@ class _MicButtonState extends State<MicButton> {
             children: [
               Text(c.t(WellnessVoice.detailsBody)),
               const SizedBox(height: WellnessSpace.md),
-              SelectableText(
+              CopyableText(
                 text,
-                key: const ValueKey('mic-detail-text'),
+                textKey: const ValueKey('mic-detail-text'),
                 style: const TextStyle(fontFamily: 'monospace', fontSize: WellnessTypeScale.label),
               ),
             ],
@@ -816,6 +829,13 @@ class CallController extends ChangeNotifier {
 
   final _timers = <Timer>[];
   String _draft = '';
+  String _replyText = '';
+  String? _replyMessageId;
+
+  bool get _exactServer =>
+      speaker.plan.voice != ownVoiceId &&
+      speaker.plan.sources.contains(SpeakSource.server) &&
+      !speaker.plan.sources.contains(SpeakSource.local);
 
   /// Starts the call; with [greeting], she says it before she listens.
   void start({String? greeting}) {
@@ -894,6 +914,26 @@ class CallController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void _turnEvent(int turn, MiraEvent e) {
+    switch (e.kind) {
+      case MiraEventKind.delta:
+        _replyText += e.text;
+        _run(machine.replyDelta(turn, e.text, safety: e.safety));
+      case MiraEventKind.restart:
+        _replyText = '';
+        _run(machine.replyRestart(turn));
+      case MiraEventKind.replace:
+        _replyText = e.text;
+        _run(machine.replyReplace(turn, e.text, safety: e.safety));
+      case MiraEventKind.busy:
+        _run(machine.replyBusy(turn, e.tools));
+      case MiraEventKind.done:
+        _replyMessageId = e.messageId;
+      case MiraEventKind.member:
+        break;
+    }
+  }
+
   void _act(CallAction a) {
     switch (a.action) {
       case 'open_mic':
@@ -918,12 +958,10 @@ class CallController extends ChangeNotifier {
           scheduleMicrotask(() => _run(machine.replyDone(turn, ok: false)));
           return;
         }
+        _replyText = '';
+        _replyMessageId = null;
         mira.turnListener = MiraTurnListener(
-          event: (e) => switch (e.kind) {
-            MiraEventKind.delta => _run(machine.replyDelta(turn, e.text, safety: e.safety)),
-            MiraEventKind.busy => _run(machine.replyBusy(turn, e.tools)),
-            _ => null,
-          },
+          event: (e) => _turnEvent(turn, e),
           done: (ok) => _run(machine.replyDone(turn, ok: ok)),
         );
         mira.draft.text = a.text;
@@ -946,6 +984,8 @@ class CallController extends ChangeNotifier {
           // A sentence of a safety reply (the server's mark, the core's
           // rule): never in a generated voice.
           safety: a.safety,
+          serverText: _exactServer ? _replyText : null,
+          trustedTextId: _exactServer ? _replyMessageId : null,
           onStart: () => _run(machine.speechStarted(turn)),
           onEnd: (finished) => _run(machine.speechEnded(turn, finished: finished)),
         );

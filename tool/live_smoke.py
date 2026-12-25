@@ -73,6 +73,8 @@ def check_app(host_app: str) -> None:
         "frame-ancestors 'none'",
         "object-src 'none'",
         "base-uri 'self'",
+        # Every app page may frame the shared model store (ADR-0030).
+        "frame-src https://models.dutiva.ca",
     ]
     missing = [piece for piece in needed if piece not in csp]
     hsts = headers.get("Strict-Transport-Security", "")
@@ -82,6 +84,27 @@ def check_app(host_app: str) -> None:
         fail(name, f"HSTS lacks includeSubDomains: {hsts!r}")
     elif not body:
         fail(name, "empty body")
+    else:
+        ok(name)
+
+
+def check_model_store() -> None:
+    name = "shared model-store frame headers"
+    status, headers, body = request("https://models.dutiva.ca/frame")
+    csp = headers.get("Content-Security-Policy", "")
+    problems = []
+    if status != 200:
+        problems.append(f"status {status}")
+    if "https://*.dutiva.ca" not in csp:
+        problems.append("frame-ancestors lacks https://*.dutiva.ca")
+    if headers.get("Cross-Origin-Resource-Policy") != "same-site":
+        problems.append("CORP is not same-site")
+    if headers.get("Cross-Origin-Embedder-Policy") != "require-corp":
+        problems.append("COEP is not require-corp")
+    if not body:
+        problems.append("empty body")
+    if problems:
+        fail(name, "; ".join(problems))
     else:
         ok(name)
 
@@ -142,6 +165,7 @@ def main() -> int:
     check_cors("https://careers.dutiva.ca")
     for app in APPS:
         check_app(app)
+    check_model_store()
     check_site()
     check_app_links()
     print(f"live smoke: {passes} passed, {len(failures)} failed")

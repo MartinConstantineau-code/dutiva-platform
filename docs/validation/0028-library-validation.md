@@ -169,8 +169,33 @@ transfer check, showed exactly the same check on sender and receiver,
 completed transfer, showed that exact recovery confirmation, reloaded to
 the shelf and decrypted an imported text item.
 
-This does not implement the future hosted `synced` backend or its
-server-side tables; malicious-host availability remains impossible to repair
-cryptographically when the only valid copy is withheld. Actual camera
-scanning remains untested here because no camera-backed Android/iOS device
-is available; scanless Linux and Chromium paths were exercised instead.
+This does not implement the future hosted `synced` backend's functions,
+client sync, object-store path or production deployment; malicious-host
+availability remains impossible to repair cryptographically when the only
+valid copy is withheld. Actual camera scanning remains untested here because
+no camera-backed Android/iOS device is available; scanless Linux and Chromium
+paths were exercised instead.
+
+ADR-0028 step 4 has local schema, object-session and ciphertext-sync foundations
+(2026-12-17): see [Validation 0049](0049-library-schema.md),
+[Validation 0050](0050-library-storage.md) and
+[Validation 0051](0051-library-sync.md),
+[Validation 0052](0052-library-local-end-to-end.md) and
+[Validation 0053](0053-library-export-erasure.md),
+[Validation 0054](0054-library-lifecycle-sweep.md) and
+[Validation 0055](0055-library-recovery-envelope.md),
+[Validation 0056](0056-library-cors-founder-actions.md) and
+[Validation 0057](0057-library-sweep-scheduler.md) and
+[Validation 0058](0058-library-recompaction.md) and
+[Validation 0059](0059-library-hosted-sign-in.md) and
+[Validation 0060](0060-library-hosted-device-registration.md) and
+[Validation 0061](0061-library-hosted-device-inventory.md) and
+[Validation 0062](0062-library-hosted-collection-sync.md), with later hosted
+client object/item/recompaction, activation, inventory and safe-sign-out
+evidence in validations 0063 through 0076 and second-device key-adoption
+hardening in [Validation 0077](0077-library-hosted-key-adoption.md). The hosted
+`synced` backend still has no project, bucket, edge deployment, founder-decided
+recovery-envelope integration, browser/UI two-device hosted transfer evidence,
+device rename/revocation, Auth identity erasure or production evidence. The
+exact unauthorized founder actions are listed in
+[`backends/library/README.md`](../../backends/library/README.md).

@@ -36,6 +36,9 @@ class ListsCard extends StatelessWidget {
             subtitle: context.tf(PressLists.count, {'n': '${w.membersOf(l.id).length}'}),
             pending: l.pendingSync,
             error: l.syncError,
+            workspace: w,
+            kind: 'list',
+            id: l.id,
             onTap: () => open(context, ListForm(workspace: w, list: l)),
           ),
       ],
@@ -154,7 +157,31 @@ class _ListFormState extends State<ListForm> {
                       key: ValueKey('member-${m.contactId}'),
                       contentPadding: EdgeInsets.zero,
                       title: Text(nameOf(m.contactId)),
-                      subtitle: m.pendingSync ? Text(context.t(PressCommon.pending)) : null,
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SyncLine(
+                            pending: m.pendingSync,
+                            error: m.syncError,
+                            useServerKey: ValueKey('use-server-list-member-${m.id}'),
+                            tryDeviceKey: ValueKey('try-device-list-member-${m.id}'),
+                            onUseServer: () async {
+                              await attempt(
+                                context,
+                                w,
+                                () => w.core.useServerRow('list_member', m.id),
+                              );
+                            },
+                            onTryDevice: () async {
+                              await attempt(
+                                context,
+                                w,
+                                () => w.core.keepLocalRow('list_member', m.id),
+                              );
+                            },
+                          ),
+                        ],
+                      ),
                       trailing: IconButton(
                         key: ValueKey('remove-${m.contactId}'),
                         tooltip: context.t(PressLists.remove),

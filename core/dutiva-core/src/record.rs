@@ -13,14 +13,14 @@
 //!   `sync`; the server's items then replace the device's, except what the
 //!   device still holds.
 
-use rusqlite::params;
+use rusqlite::{OptionalExtension, params};
 use serde::Deserialize;
 use serde_json::Value;
 use time::OffsetDateTime;
 use uuid::Uuid;
 
 use crate::error::{CoreError, Result};
-use crate::store::Store;
+use crate::store::{SQLITE_NEW_UUID, Store};
 use crate::wellness_work::WellnessCoreRef;
 
 pub use dutiva_types::wellness::RecordItem;
@@ -49,6 +49,12 @@ pub struct RecordPush {
     pub mira_shared: bool,
     /// RFC 3339.
     pub created_at: String,
+    /// Durable idempotence identity for this exact revision.
+    pub operation_id: String,
+    /// The authoritative server revision this write is based on. `None`
+    /// means no server base is known: either a genuinely new row or a row
+    /// written before this metadata existed.
+    pub base_revision: Option<i64>,
     /// Removed: the server drops it.
     pub deleted: bool,
 }
@@ -73,6 +79,64 @@ pub struct ServerRecordItem {
     pub mira_shared: bool,
     /// RFC 3339.
     pub created_at: String,
+    /// The server-issued admission revision.
+    pub sync_revision: i64,
+}
+
+// A refused compare-write keeps the member's local row as the visible copy.
+// Keep the authoritative row beside it, device-local only, so explicit
+// resolution does not require another network read. The read marker matters:
+// an absent copy is proof of server deletion only after this pull.
+fn capture_server_copies(tx: &rusqlite::Transaction<'_>, items: &[ServerRecordItem]) -> Result<()> {
+    let conflicted: Vec<String> = tx
+        .prepare(
+            "SELECT id FROM record_items
+         WHERE error IN ('sync_conflict', 'key_conflict')",
+        )?
+        .query_map([], |r| r.get(0))?
+        .collect::<std::result::Result<_, _>>()?;
+    for id in conflicted {
+        let server = items.iter().find(|row| row.id == id);
+        if let Some(server) = server {
+            let title = server.title.trim();
+            let note = server
+                .detail
+                .as_ref()
+                .and_then(|d| d["note"].as_str())
+                .map(str::trim)
+                .filter(|n| !n.is_empty());
+            let day = server.occurred_on.as_deref().filter(|d| valid_day(d));
+            tx.execute(
+                "UPDATE record_items SET server_copy_read = 1,
+               server_copy_kind = ?2, server_copy_title = ?3,
+               server_copy_note = ?4, server_copy_occurred_on = ?5,
+               server_copy_mira_shared = ?6, server_copy_created_at = ?7,
+               server_copy_revision = ?8
+             WHERE id = ?1",
+                params![
+                    id,
+                    server.kind,
+                    title,
+                    note,
+                    day,
+                    server.mira_shared,
+                    server.created_at,
+                    server.sync_revision
+                ],
+            )?;
+        } else {
+            tx.execute(
+                "UPDATE record_items SET server_copy_read = 1,
+               server_copy_kind = NULL, server_copy_title = NULL,
+               server_copy_note = NULL, server_copy_occurred_on = NULL,
+               server_copy_mira_shared = NULL, server_copy_created_at = NULL,
+               server_copy_revision = NULL
+             WHERE id = ?1",
+                [id],
+            )?;
+        }
+    }
+    Ok(())
 }
 
 struct Queued<T> {
@@ -96,7 +160,7 @@ impl Store {
         self.conn
             .prepare(
                 "SELECT id, kind, title, note, occurred_on, mira_shared, created_at,
-                        revision > sent AND error IS NULL
+                        revision > sent OR error IS NOT NULL, error
                  FROM record_items WHERE deleted = 0 ORDER BY created_at DESC, id",
             )?
             .query_map([], |r| {
@@ -109,6 +173,7 @@ impl Store {
                     mira_shared: r.get(5)?,
                     created_at: r.get(6)?,
                     pending_sync: r.get(7)?,
+                    sync_error: r.get(8)?,
                 })
             })?
             .collect::<std::result::Result<_, _>>()
@@ -116,12 +181,15 @@ impl Store {
     }
 
     fn change_item(&self, id: &str, set: &str, value: bool) -> Result<()> {
+        let operation_id = Uuid::new_v4().to_string();
         let n = self.conn.execute(
             &format!(
-                "UPDATE record_items SET {set} = ?2, revision = revision + 1, error = NULL
+                "UPDATE record_items SET {set} = ?2, revision = revision + 1,
+                   error = CASE WHEN error IN ('sync_conflict', 'key_conflict') THEN error ELSE NULL END,
+                   sync_op_id = CASE WHEN error IN ('sync_conflict', 'key_conflict') THEN sync_op_id ELSE ?3 END
                  WHERE id = ?1 AND deleted = 0"
             ),
-            params![id, value],
+            params![id, value, operation_id],
         )?;
         if n == 0 {
             return Err(CoreError::InvalidCheckin);
@@ -130,6 +198,15 @@ impl Store {
     }
 
     fn queued_items(&self) -> Result<Vec<Queued<RecordPush>>> {
+        // Rows pulled from the server have no operation identity until the
+        // member changes them. Assign and persist one before the first send.
+        self.conn.execute(
+            &format!(
+                "UPDATE record_items SET sync_op_id = {SQLITE_NEW_UUID}
+                 WHERE revision > sent AND error IS NULL AND sync_op_id IS NULL"
+            ),
+            [],
+        )?;
         // The milestones switch gates record events: what Mira may read
         // is the member's choice for the item, and the switch when the
         // item is an event. Other kinds keep their own switch alone.
@@ -137,7 +214,7 @@ impl Store {
         self.conn
             .prepare(
                 "SELECT revision, id, kind, title, note, occurred_on, mira_shared, created_at,
-                        deleted
+                        sync_op_id, deleted, server_revision
                  FROM record_items WHERE revision > sent AND error IS NULL
                  ORDER BY created_at, id",
             )?
@@ -154,7 +231,9 @@ impl Store {
                         occurred_on: r.get(5)?,
                         mira_shared: shared && (kind != "event" || milestones),
                         created_at: r.get(7)?,
-                        deleted: r.get(8)?,
+                        operation_id: r.get(8)?,
+                        base_revision: r.get(10)?,
+                        deleted: r.get(9)?,
                     },
                 })
             })?
@@ -162,12 +241,27 @@ impl Store {
             .map_err(Into::into)
     }
 
-    fn item_sent(&self, id: &str, revision: i64, error: Option<&str>) -> Result<()> {
+    fn item_sent(
+        &self,
+        id: &str,
+        revision: i64,
+        error: Option<&str>,
+        server_revision: Option<i64>,
+    ) -> Result<()> {
         self.conn.execute(
             "UPDATE record_items SET sent = max(sent, ?2),
-               error = CASE WHEN revision = ?2 THEN ?3 ELSE error END
+               error = CASE WHEN revision = ?2 THEN ?3 ELSE error END,
+               server_revision = CASE WHEN ?4 IS NOT NULL THEN ?4 ELSE server_revision END,
+               server_copy_read = CASE WHEN revision = ?2 AND ?3 IS NULL THEN 0 ELSE server_copy_read END,
+               server_copy_kind = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_kind END,
+               server_copy_title = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_title END,
+               server_copy_note = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_note END,
+               server_copy_occurred_on = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_occurred_on END,
+               server_copy_mira_shared = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_mira_shared END,
+               server_copy_created_at = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_created_at END,
+               server_copy_revision = CASE WHEN revision = ?2 AND ?3 IS NULL THEN NULL ELSE server_copy_revision END
              WHERE id = ?1",
-            params![id, revision, error],
+            params![id, revision, error, server_revision],
         )?;
         self.conn.execute(
             "DELETE FROM record_items WHERE id = ?1 AND deleted = 1
@@ -210,24 +304,180 @@ impl Store {
             if !milestones && i.kind == "event" {
                 tx.execute(
                     "INSERT INTO record_items
-                       (id, kind, title, note, occurred_on, mira_shared, created_at)
-                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
-                     ON CONFLICT (id) DO UPDATE SET title = excluded.title,
-                       note = excluded.note, occurred_on = excluded.occurred_on,
-                       created_at = excluded.created_at",
-                    params![i.id, i.kind, title, note, day, i.mira_shared, i.created_at],
+                       (id, kind, title, note, occurred_on, mira_shared, created_at, server_revision)
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+                     ON CONFLICT (id) DO UPDATE SET
+                       title = CASE WHEN revision > sent OR error IS NOT NULL THEN title
+                                    ELSE excluded.title END,
+                       note = CASE WHEN revision > sent OR error IS NOT NULL THEN note
+                                   ELSE excluded.note END,
+                       occurred_on = CASE WHEN revision > sent OR error IS NOT NULL THEN occurred_on
+                                          ELSE excluded.occurred_on END,
+                       created_at = CASE WHEN revision > sent OR error IS NOT NULL THEN created_at
+                                         ELSE excluded.created_at END,
+                       server_revision = CASE WHEN revision > sent OR error IS NOT NULL THEN server_revision
+                                              ELSE excluded.server_revision END",
+                    params![
+                        i.id,
+                        i.kind,
+                        title,
+                        note,
+                        day,
+                        i.mira_shared,
+                        i.created_at,
+                        i.sync_revision
+                    ],
                 )?;
             } else {
                 tx.execute(
                     "INSERT INTO record_items
-                       (id, kind, title, note, occurred_on, mira_shared, created_at)
-                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ON CONFLICT (id) DO NOTHING",
-                    params![i.id, i.kind, title, note, day, i.mira_shared, i.created_at],
+                       (id, kind, title, note, occurred_on, mira_shared, created_at, server_revision)
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) ON CONFLICT (id) DO NOTHING",
+                    params![
+                        i.id,
+                        i.kind,
+                        title,
+                        note,
+                        day,
+                        i.mira_shared,
+                        i.created_at,
+                        i.sync_revision
+                    ],
                 )?;
             }
         }
+
+        capture_server_copies(&tx, items)?;
+
         tx.commit()?;
         Ok(())
+    }
+
+    /// Replaces one conflicted local record row with the authoritative copy
+    /// last read, or removes it when the server no longer has it. Returns
+    /// false when the row is missing, not conflicted, or no post-refusal pull
+    /// has read the server state.
+    pub(crate) fn record_use_server_row(&self, id: &str) -> Result<bool> {
+        let tx = self.conn.unchecked_transaction()?;
+        let current = tx
+            .query_row(
+                "SELECT error, server_copy_read, server_copy_kind, server_copy_title,
+                        server_copy_note, server_copy_occurred_on, server_copy_mira_shared,
+                        server_copy_created_at, server_copy_revision
+                 FROM record_items WHERE id = ?1",
+                [id],
+                |r| {
+                    Ok((
+                        r.get::<_, Option<String>>(0)?,
+                        r.get::<_, i64>(1)?,
+                        r.get::<_, Option<String>>(2)?,
+                        r.get::<_, Option<String>>(3)?,
+                        r.get::<_, Option<String>>(4)?,
+                        r.get::<_, Option<String>>(5)?,
+                        r.get::<_, Option<bool>>(6)?,
+                        r.get::<_, Option<String>>(7)?,
+                        r.get::<_, Option<i64>>(8)?,
+                    ))
+                },
+            )
+            .optional()?;
+        let Some((error, copy_read, kind, title, note, occurred_on, shared, created_at, revision)) =
+            current
+        else {
+            return Ok(false);
+        };
+        if !matches!(error.as_deref(), Some("sync_conflict" | "key_conflict")) || copy_read != 1 {
+            return Ok(false);
+        }
+        if kind.is_none() {
+            tx.execute("DELETE FROM record_items WHERE id = ?1", [id])?;
+        } else {
+            let (Some(kind), Some(title), Some(shared), Some(created_at), Some(revision)) =
+                (kind, title, shared, created_at, revision)
+            else {
+                return Ok(false);
+            };
+            tx.execute(
+                "UPDATE record_items SET kind = ?2, title = ?3, note = ?4,
+                   occurred_on = ?5, mira_shared = ?6, created_at = ?7,
+                   deleted = 0, revision = 0, sent = 0, error = NULL,
+                   sync_op_id = NULL, server_revision = ?8,
+                   server_copy_read = 0, server_copy_kind = NULL,
+                   server_copy_title = NULL, server_copy_note = NULL,
+                   server_copy_occurred_on = NULL, server_copy_mira_shared = NULL,
+                   server_copy_created_at = NULL, server_copy_revision = NULL
+                 WHERE id = ?1",
+                params![
+                    id,
+                    kind,
+                    title,
+                    note,
+                    occurred_on,
+                    shared,
+                    created_at,
+                    revision
+                ],
+            )?;
+        }
+        tx.commit()?;
+        Ok(true)
+    }
+
+    /// Requeues the conflicted local record mutation as a new deliberate
+    /// mutation on top of the authoritative revision last read. Returns false
+    /// under the same conditions as [`Store::record_use_server_row`].
+    pub(crate) fn record_keep_local_row(&self, id: &str) -> Result<bool> {
+        let tx = self.conn.unchecked_transaction()?;
+        let current = tx
+            .query_row(
+                "SELECT error, server_copy_read, server_copy_kind, server_copy_revision,
+                        revision, deleted
+                 FROM record_items WHERE id = ?1",
+                [id],
+                |r| {
+                    Ok((
+                        r.get::<_, Option<String>>(0)?,
+                        r.get::<_, i64>(1)?,
+                        r.get::<_, Option<String>>(2)?,
+                        r.get::<_, Option<i64>>(3)?,
+                        r.get::<_, i64>(4)?,
+                        r.get::<_, i64>(5)?,
+                    ))
+                },
+            )
+            .optional()?;
+        let Some((error, copy_read, server_kind, server_revision, revision, deleted)) = current
+        else {
+            return Ok(false);
+        };
+        if !matches!(error.as_deref(), Some("sync_conflict" | "key_conflict")) || copy_read != 1 {
+            return Ok(false);
+        }
+        if deleted == 1 && server_kind.is_none() {
+            // The server already reached the same end state. Keeping this
+            // device's deletion therefore resolves rather than retrying a
+            // delete that can never compare-write again.
+            tx.execute("DELETE FROM record_items WHERE id = ?1", [id])?;
+            tx.commit()?;
+            return Ok(true);
+        }
+        tx.execute(
+            "UPDATE record_items SET revision = ?2, error = NULL,
+               server_revision = ?3, sync_op_id = ?4,
+               server_copy_read = 0, server_copy_kind = NULL,
+               server_copy_title = NULL, server_copy_note = NULL,
+               server_copy_occurred_on = NULL, server_copy_mira_shared = NULL,
+               server_copy_created_at = NULL, server_copy_revision = NULL
+             WHERE id = ?1",
+            params![
+                id,
+                revision + 1,
+                server_revision,
+                Uuid::new_v4().to_string()
+            ],
+        )?;
+        tx.commit()?;
+        Ok(true)
     }
 }
 
@@ -268,13 +518,15 @@ impl WellnessCoreRef<'_> {
             return Err(CoreError::InvalidCheckin);
         }
         let id = Uuid::new_v4().to_string();
+        let operation_id = Uuid::new_v4().to_string();
         let now = OffsetDateTime::now_utc()
             .format(&time::format_description::well_known::Rfc3339)
             .unwrap_or_default();
         self.db().conn.execute(
-            "INSERT INTO record_items (id, kind, title, note, occurred_on, created_at, revision)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, 1)",
-            params![id, kind, title, note, day, now],
+            "INSERT INTO record_items
+               (id, kind, title, note, occurred_on, created_at, revision, sync_op_id)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, 1, ?7)",
+            params![id, kind, title, note, day, now, operation_id],
         )?;
         Ok(id)
     }
@@ -293,6 +545,40 @@ impl WellnessCoreRef<'_> {
     /// [`CoreError::InvalidCheckin`] for an item that is gone.
     pub(crate) fn remove_record_item(&self, id: &str) -> Result<()> {
         self.db().change_item(id, "deleted", true)
+    }
+
+    /// Accepts the authoritative record row last read after a compare-write
+    /// conflict. This is device-local reconciliation, not a network mutation.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] when the row is missing, not conflicted,
+    /// or no post-refusal pull has read the server state.
+    pub(crate) fn record_use_server_row(&self, id: &str) -> Result<()> {
+        if self.remote.domain() != "wellness" {
+            return Err(CoreError::InvalidCheckin);
+        }
+        if self.db().record_use_server_row(id)? {
+            Ok(())
+        } else {
+            Err(CoreError::InvalidCheckin)
+        }
+    }
+
+    /// Deliberately reapplies the visible local record mutation over the
+    /// authoritative revision last read, as a new operation.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] under the same conditions as
+    /// [`WellnessCoreRef::record_use_server_row`].
+    pub(crate) fn record_keep_local_row(&self, id: &str) -> Result<()> {
+        if self.remote.domain() != "wellness" {
+            return Err(CoreError::InvalidCheckin);
+        }
+        if self.db().record_keep_local_row(id)? {
+            Ok(())
+        } else {
+            Err(CoreError::InvalidCheckin)
+        }
     }
 
     /// The name the member gave their account, for the provider notes.
@@ -326,9 +612,24 @@ impl WellnessCoreRef<'_> {
         // Bound first: the store's lock is released before each push.
         let items = self.db().queued_items()?;
         for q in items {
-            let sent = self.with_renewal(session, |t| self.remote.push_record_item(t, &q.item))?;
-            self.db()
-                .item_sent(&q.item.id, q.revision, sent.as_deref())?;
+            let sent = match self.remote.push_record_item(&session.access_token, &q.item) {
+                Err(CoreError::SignedOut) => {
+                    *session = self.renew(session)?;
+                    self.remote.push_record_item(&session.access_token, &q.item)
+                }
+                other => other,
+            };
+            match sent {
+                Ok(server_revision) => {
+                    self.db()
+                        .item_sent(&q.item.id, q.revision, None, Some(server_revision))?;
+                }
+                Err(CoreError::Rejected(code)) => {
+                    self.db()
+                        .item_sent(&q.item.id, q.revision, Some(&code), None)?;
+                }
+                Err(error) => return Err(error),
+            }
         }
         let items = match self.remote.fetch_record(&session.access_token) {
             Err(CoreError::SignedOut) => {

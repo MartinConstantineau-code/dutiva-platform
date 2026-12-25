@@ -12,7 +12,6 @@
 --   alter table public.invest_theses enable trigger invest_theses_audit;
 -- so data-shape repairs never land in the holder's history.
 
-begin;
 
 create or replace function public.invest_rules_without_ids(rules jsonb) returns jsonb
 language sql immutable as $$
@@ -64,5 +63,3 @@ where e.id = c.id and a.id = c.id
           = public.invest_rules_without_ids(a.drift_after));
 
 drop function public.invest_rules_without_ids(jsonb);
-
-commit;

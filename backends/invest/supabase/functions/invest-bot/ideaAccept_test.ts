@@ -110,3 +110,39 @@ Deno.test("memory accept: confirmation is not assistant consent", async () => {
   assertEquals(inserted[0]?.assistant_consent_at, null);
   assertEquals(typeof inserted[0]?.confirmed_at, "string");
 });
+
+Deno.test("goal accept preserves exact decimal text and rejects excess precision", async () => {
+  const inserted: Row[] = [];
+  const sb = {
+    from: () => ({
+      insert: (row: Row) => {
+        inserted.push(row);
+        return Promise.resolve({ error: null });
+      },
+    }),
+  } as unknown as SupabaseClient;
+  const goal = {
+    title: "Exact book target",
+    metric: "book_value",
+    op: "gte",
+    target: "150.1234567890123456789012345678",
+    baseline: "100.0000000000000000000000000001",
+  };
+
+  assertEquals(await applySuggestion(sb, "u1", "goal", goal, { internal: true }), {
+    ok: true,
+    applied: true,
+  });
+  assertEquals(inserted[0]?.target, goal.target);
+  assertEquals(inserted[0]?.baseline, goal.baseline);
+
+  inserted.length = 0;
+  assertEquals(
+    await applySuggestion(sb, "u1", "goal", {
+      ...goal,
+      target: "0.10000000000000000000000000001",
+    }, { internal: true }),
+    { ok: false, error: "incomplete_goal" },
+  );
+  assertEquals(inserted.length, 0);
+});

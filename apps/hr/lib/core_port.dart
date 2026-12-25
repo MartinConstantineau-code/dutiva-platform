@@ -370,6 +370,12 @@ abstract interface class CorePort {
 
   /// Sends what is queued and reads the organization again.
   Future<SyncResult> sync();
+
+  /// Accepts the authoritative server copy for one conflicted mutable record.
+  Future<void> useServerRow(String kind, String id);
+
+  /// Reapplies this device's conflicting change over the server's revision.
+  Future<void> keepLocalRow(String kind, String id);
 }
 
 /// The real core.
@@ -746,4 +752,10 @@ class BridgeCore implements CorePort {
 
   @override
   Future<SyncResult> sync() => _core.sync_();
+
+  @override
+  Future<void> useServerRow(String kind, String id) => _core.hrUseServerRow(kind: kind, id: id);
+
+  @override
+  Future<void> keepLocalRow(String kind, String id) => _core.hrKeepLocalRow(kind: kind, id: id);
 }

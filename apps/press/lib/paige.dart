@@ -14,6 +14,7 @@
 
 import 'package:dutiva_assistant/dutiva_assistant.dart'
     show AnswerWidth, ConversationFollow, ReplyTools, SendOnEnter;
+import 'package:dutiva_design/copy_text.dart';
 import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/markdown.dart';
 import 'package:dutiva_design/dutiva_design.dart';
@@ -505,7 +506,7 @@ class _Bubble extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (mine)
-              SelectableText(message.content)
+              CopyableText(message.content)
             else
               MarkdownText(message.content, onLink: (u) => openLinkOrTell(context, u)),
             if (a != null && a.ok) ...[

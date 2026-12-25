@@ -148,6 +148,36 @@ void main() {
     expect(core.orders.first.stage, 'closed');
   });
 
+  testWidgets('English grouped decimal text reaches the core unchanged', (tester) async {
+    final core = FakeCore();
+    await pumpApp(tester, core: core);
+    await openTradesTab(tester);
+    await tap(tester, find.byKey(const ValueKey('trade-draft')));
+    await tester.enterText(find.byKey(const ValueKey('draft-symbol')), 'vfv.to');
+    await tester.enterText(find.byKey(const ValueKey('draft-qty')), '1,234.50');
+    await tester.enterText(find.byKey(const ValueKey('draft-price')), '2,345.75');
+    await tap(tester, find.byKey(const ValueKey('form-save')));
+
+    final draft = core.tradeCalls.last.$2! as NewTrade;
+    expect(draft.quantity, '1,234.50');
+    expect(draft.requestedPrice, '2,345.75');
+  });
+
+  testWidgets('French grouped decimal text reaches the core unchanged', (tester) async {
+    final core = FakeCore();
+    await pumpApp(tester, core: core, language: 'fr');
+    await openTradesTab(tester, french: true);
+    await tap(tester, find.byKey(const ValueKey('trade-draft')));
+    await tester.enterText(find.byKey(const ValueKey('draft-symbol')), 'vfv.to');
+    await tester.enterText(find.byKey(const ValueKey('draft-qty')), '1 234,50');
+    await tester.enterText(find.byKey(const ValueKey('draft-price')), '2 345,75');
+    await tap(tester, find.byKey(const ValueKey('form-save')));
+
+    final draft = core.tradeCalls.last.$2! as NewTrade;
+    expect(draft.quantity, '1 234,50');
+    expect(draft.requestedPrice, '2 345,75');
+  });
+
   testWidgets('offline, a trade says why and nothing moves', (tester) async {
     final core = FakeCore()..onlineFailure = const Failure(kind: FailureKind.offline, code: '');
     await pumpApp(tester, core: core);
@@ -210,6 +240,74 @@ void main() {
     expect(find.byKey(const ValueKey('rejected-row-writes')), findsNothing);
   });
 
+  testWidgets('a year with no realized sales says so instead of sharing a header-only file', (
+    tester,
+  ) async {
+    final core = FakeCore();
+    await pumpApp(tester, core: core, language: 'fr');
+    await openTradesTab(tester, french: true);
+    await tapKey(tester, 'gains-share');
+    expect(find.text(InvestTrades.gainsNone.fr), findsOneWidget);
+  });
+
+  testWidgets('the export zone defaults to the device and the choice reaches the core', (
+    tester,
+  ) async {
+    final core = FakeCore();
+    await pumpApp(tester, core: core, language: 'fr');
+    await openTradesTab(tester, french: true);
+    final zoneButton = find.byKey(const ValueKey('gains-zone'));
+    await tester.scrollUntilVisible(zoneButton, 200, scrollable: find.byType(Scrollable).last);
+    expect(find.text(InvestTrades.gainsZoneDevice.fr), findsOneWidget);
+    await tapKey(tester, 'gains-share');
+    expect(core.realizedZone, '');
+
+    await tapKey(tester, 'gains-zone');
+    await tester.pumpAndSettle();
+    expect(find.text(InvestTrades.gainsZoneTitle.fr), findsOneWidget);
+    expect(find.text(InvestTrades.gainsZoneBody.fr), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('gains-zone-field')), 'America/Winnipeg');
+    await tapKey(tester, 'gains-zone-use');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('America/Winnipeg'), findsOneWidget);
+    await tapKey(tester, 'gains-share');
+    expect(core.realizedZone, 'America/Winnipeg');
+
+    await tapKey(tester, 'gains-zone');
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'gains-zone-device');
+    await tester.pumpAndSettle();
+    expect(find.text(InvestTrades.gainsZoneDevice.fr), findsOneWidget);
+    await tapKey(tester, 'gains-share');
+    expect(core.realizedZone, '');
+  });
+
+  testWidgets('an unrecognized export zone says so in French instead of sharing', (tester) async {
+    final core = FakeCore()..realizedFailsInvalid = true;
+    await pumpApp(tester, core: core, language: 'fr');
+    await openTradesTab(tester, french: true);
+    final zoneButton = find.byKey(const ValueKey('gains-zone'));
+    await tester.scrollUntilVisible(zoneButton, 200, scrollable: find.byType(Scrollable).last);
+    await tapKey(tester, 'gains-zone');
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('gains-zone-field')), 'Mars/Olympus');
+    await tapKey(tester, 'gains-zone-use');
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'gains-share');
+    await tester.pumpAndSettle();
+    expect(find.text(InvestTrades.gainsZoneInvalid.fr), findsOneWidget);
+  });
+
+  testWidgets('the gains copy says the device time zone chooses the export year', (tester) async {
+    final core = FakeCore();
+    await pumpApp(tester, core: core, language: 'fr');
+    await openTradesTab(tester, french: true);
+    final share = find.byKey(const ValueKey('gains-share'));
+    await tester.scrollUntilVisible(share, 200, scrollable: find.byType(Scrollable).last);
+    expect(find.text(InvestTrades.gainsHint.fr), findsOneWidget);
+    expect(InvestTrades.gainsHint.fr, contains('fuseau horaire actuel'));
+  });
+
   test('every trades string has French', () {
     for (final m in [
       InvestTrades.title,
@@ -217,6 +315,7 @@ void main() {
       InvestTrades.oopStart,
       InvestTrades.whatIf,
       InvestTrades.gainsExport,
+      InvestTrades.gainsHint,
       InvestTrades.rowRefused,
       InvestTrades.rowRefusedDismiss,
     ]) {

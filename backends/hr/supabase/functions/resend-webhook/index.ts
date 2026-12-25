@@ -1,4 +1,5 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
+import { readTextAtMost } from '../_shared/httpBody.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
 
@@ -97,6 +98,10 @@ const EVENT_MAP: Record<string, string> = {
   'email.delivery_delayed': 'delayed',
 }
 
+/* Hard outer transport bound for delivery event metadata. This is an edge-memory
+   ceiling, not input policy. */
+export const RESEND_WEBHOOK_REQUEST_LIMIT = 256 * 1024
+
 const handler = async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) })
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
@@ -110,7 +115,8 @@ const handler = async (req: Request) => {
   if (!secret) return json({ error: 'Webhook signing secret is not configured.' }, 503)
 
   // Signature is over the RAW body — read it as text before parsing.
-  const raw = await req.text()
+  const raw = await readTextAtMost(req, RESEND_WEBHOOK_REQUEST_LIMIT)
+  if (raw === null) return json({ error: 'request_too_large' }, 413)
   const signed = await verifySvix(
     secret,
     {

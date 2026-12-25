@@ -1,0 +1,22 @@
+name: dutiva_files
+description: "Owner-only file writes for Dutiva apps on shared desktop filesystems: plaintext exports and sealed Library bytes must never be world-readable."
+version: 0.0.1
+publish_to: none
+
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+  flutter: '>=3.3.0'
+
+dependencies:
+  # POSIX open(2), so sensitive files are created owner-only rather than
+  # tightened after creation.
+  ffi: ^2.2.0
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

@@ -43,6 +43,8 @@ import Testing
         #expect(saved.miraReads == false)
         #expect(saved.note == "A slow start.")
         #expect(saved.pendingSync)
+        #expect(saved.refused == nil)
+        #expect(saved.modeRefused == nil)
         #expect(try core.checkin(day: "2026-11-11")?.mood == 2)
         #expect(try core.recentCheckins().count == 1)
         #expect(throws: DutivaError.InvalidCheckin) {
@@ -54,6 +56,10 @@ import Testing
         #expect(throws: DutivaError.InvalidCheckin) {
             try core.saveCheckin(day: "2026-11-11", mood: nil, energy: nil, note: nil, sensoryLoad: 6, miraReads: true)
         }
+        #expect(throws: DutivaError.InvalidCheckin) { try core.checkinUseServerContent(day: "2026-11-11") }
+        #expect(throws: DutivaError.InvalidCheckin) { try core.checkinKeepLocalContent(day: "2026-11-11") }
+        #expect(throws: DutivaError.InvalidCheckin) { try core.checkinUseServerMode(day: "2026-11-11") }
+        #expect(throws: DutivaError.InvalidCheckin) { try core.checkinKeepLocalMode(day: "2026-11-11") }
     }
 
     @Test func miraNeedsASignedInWellnessMemberAndAWordsMessage() throws {
@@ -184,9 +190,19 @@ import Testing
         #expect(try wellness.miraThreads().isEmpty)
         #expect(throws: DutivaError.InvalidMessage) { try wellness.miraFeedback(messageId: "m1", signal: "love") }
         #expect(try wellness.hideBots() == false)
+        #expect(try wellness.journeySyncError(part: "mood_chart") == nil)
         let walk = try wellness.addHabit(name: "Walk")
         try wellness.setHabitDone(id: walk, day: "2026-11-11", done: true)
-        #expect(try wellness.habits(day: "2026-11-11").first?.done == true)
+        let habitRow = try wellness.habits(day: "2026-11-11").first
+        #expect(habitRow?.done == true)
+        #expect(habitRow?.habitPendingSync == true)
+        #expect(habitRow?.habitSyncError == nil)
+        #expect(habitRow?.tickPendingSync == true)
+        #expect(habitRow?.tickSyncError == nil)
+        #expect(throws: DutivaError.InvalidCheckin) { try wellness.habitUseServerRow(id: walk) }
+        #expect(throws: DutivaError.InvalidCheckin) { try wellness.habitKeepLocalRow(id: walk) }
+        #expect(throws: DutivaError.InvalidCheckin) { try wellness.habitTickUseServer(id: walk, day: "2026-11-11") }
+        #expect(throws: DutivaError.InvalidCheckin) { try wellness.habitTickKeepLocal(id: walk, day: "2026-11-11") }
         #expect(try wellness.glance(today: "2026-11-11").keeps == 1)
         #expect(try wellness.providerNote(today: "2026-11-11", days: 30).habits.first?.days == 1)
         let page = try wellness.addJournalEntry(body: "  A page  ")

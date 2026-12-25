@@ -36,7 +36,8 @@ Msg failureMessage(Failure f) => switch (f.kind) {
   FailureKind.invalidAmount ||
   FailureKind.overdraft ||
   FailureKind.accountNotFound ||
-  FailureKind.alreadySent ||
+  FailureKind.alreadySent => WellnessCommon.loadFailed,
+  FailureKind.rejected when f.code == 'delete_incomplete' => ErasureText.serverFinishing,
   FailureKind.rejected => WellnessCommon.loadFailed,
 };
 

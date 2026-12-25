@@ -380,12 +380,38 @@ abstract final class InvestTrades {
     'Gains de l’année sur les ventes',
   ); // [FR self-authored]
   static const gainsHint = Msg(
-    'Each sale against what a unit had cost, as a CSV for your records or your accountant.',
-    'Chaque vente par rapport au coût d’une unité, en CSV pour vos dossiers ou votre comptable.',
+    'Each sale against what a unit had cost, as a CSV for your records or your accountant. The year follows this device’s current time zone; check it before relying on the export.',
+    'Chaque vente par rapport au coût d’une unité, en CSV pour vos dossiers ou votre comptable. L’année suit le fuseau horaire actuel de cet appareil. Vérifiez-le avant d’utiliser l’export.',
   ); // [FR self-authored]
   static const gainsExport = Msg('Share the CSV', 'Partager le CSV'); // [FR self-authored]
   static const gainsNone = Msg(
     'No sales recorded this year.',
     'Aucune vente inscrite cette année.',
+  ); // [FR self-authored]
+  static const gainsZoneDevice = Msg(
+    'Year zone: this device',
+    'Fuseau de l’année : cet appareil',
+  ); // [FR self-authored]
+  static const gainsZoneNamed = Msg(
+    'Year zone: {zone}',
+    'Fuseau de l’année : {zone}',
+  ); // [FR self-authored]
+  static const gainsZoneTitle = Msg(
+    'Which zone chooses the year',
+    'Quel fuseau choisit l’année',
+  ); // [FR self-authored]
+  static const gainsZoneBody = Msg(
+    'A sale counts in the year it happens in one IANA time zone. This device’s zone is the default. Name another, for example America/Toronto, when your records or your accountant follow it. The choice applies to this export only and is never stored.',
+    'Une vente compte dans l’année où elle a lieu dans un fuseau horaire IANA. Celui de cet appareil est le défaut. Nommez-en un autre, par exemple America/Toronto, si vos dossiers ou votre comptable le suivent. Le choix vaut pour cet export seulement et n’est jamais conservé.',
+  ); // [FR self-authored]
+  static const gainsZoneField = Msg('IANA time zone', 'Fuseau horaire IANA'); // [FR self-authored]
+  static const gainsZoneUseDevice = Msg(
+    'Use this device',
+    'Utiliser cet appareil',
+  ); // [FR self-authored]
+  static const gainsZoneUseNamed = Msg('Use this zone', 'Utiliser ce fuseau'); // [FR self-authored]
+  static const gainsZoneInvalid = Msg(
+    'This zone name is not recognized; the export was not shared.',
+    'Ce nom de fuseau n’est pas reconnu. L’export n’a pas été partagé.',
   ); // [FR self-authored]
 }

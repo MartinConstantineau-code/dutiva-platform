@@ -75,6 +75,7 @@ void _patchOwnCancellation(String product, bool check) {
       ('MiraEvent', 'MiraRetryUnsent'),
       ('MiraEvent', 'MiraSend'),
       ('MiraEvent', 'MiraSendWithPhotos'),
+      ('Uint8List', 'SynthesizeWithPermitStream'),
     ],
   ];
   var changed = false;
@@ -92,7 +93,11 @@ void _patchOwnCancellation(String product, bool check) {
       exit(1);
     }
     final body = source.substring(start, end);
-    if (body.contains("return withOwnTransportCancellation(sink.stream, 'chat');")) {
+    final hasToken = body.contains('cancelToken ??= nextOwnTransportCancelToken();');
+    final hasWrapper = body.contains(
+      'return withOwnTransportCancellation(sink.stream, cancelToken);',
+    );
+    if (hasToken && hasWrapper) {
       continue;
     }
     if (check) {
@@ -106,13 +111,20 @@ void _patchOwnCancellation(String product, bool check) {
       stderr.writeln('frb_pool: $method stream return was not found in $path');
       exit(1);
     }
-    source =
-        source.substring(0, start) +
-        body.replaceFirst(
-          'return sink.stream;',
-          "return withOwnTransportCancellation(sink.stream, 'chat');",
-        ) +
-        source.substring(end);
+    final sinkCreation = body.indexOf('    final sink =');
+    if (sinkCreation < 0) {
+      stderr.writeln('frb_pool: $method stream sink creation was not found in $path');
+      exit(1);
+    }
+    var patched = body.replaceFirst(
+      '    final sink =',
+      '    cancelToken ??= nextOwnTransportCancelToken();\n    final sink =',
+    );
+    patched = patched.replaceFirst(
+      'return sink.stream;',
+      'return withOwnTransportCancellation(sink.stream, cancelToken);',
+    );
+    source = source.substring(0, start) + patched + source.substring(end);
     changed = true;
   }
   if (!source.contains(importLine)) {

@@ -1,9 +1,12 @@
 import 'dart:async';
 
+import 'package:dutiva_vault/dutiva_vault.dart';
 import 'package:dutiva_careers/app.dart';
+import 'package:dutiva_web/web_vault.dart' show WebVaultOpenFailure, WebVaultUnsupportedFailure;
 import 'package:dutiva_careers/core_port.dart';
 import 'package:dutiva_careers/profile.dart' show resumePicker;
 import 'package:dutiva_careers/settings.dart' show saveExport;
+import 'package:dutiva_files/dutiva_files.dart';
 import 'package:dutiva_careers/ui.dart';
 import 'package:dutiva_careers/workspace.dart';
 import 'package:dutiva_l10n/careers.dart';
@@ -115,6 +118,65 @@ void withProfile(FakeCore c) => c.me = const CareersProfile(
   pendingSync: false,
 );
 
+void withConflictedProfile(FakeCore c) {
+  withProfile(c);
+  final p = c.me!;
+  c.me = CareersProfile(
+    id: p.id,
+    name: p.name,
+    email: p.email,
+    phone: p.phone,
+    location: p.location,
+    headline: p.headline,
+    summary: p.summary,
+    resumeText: p.resumeText,
+    coverLetter: p.coverLetter,
+    linkedin: p.linkedin,
+    website: p.website,
+    currentRole: p.currentRole,
+    yearsExperience: p.yearsExperience,
+    workAuthorization: p.workAuthorization,
+    pendingSync: false,
+    syncError: 'sync_conflict',
+  );
+}
+
+Future<void> checkUnconfirmedPackage(WidgetTester tester, {required bool french}) async {
+  final c = FakeCore(signedIn: 'jane@example.com');
+  withProfile(c);
+  c.packages.add(
+    const CareersAgentApplication(
+      id: 'pku',
+      status: 'unconfirmed',
+      company: 'maple-bakery',
+      title: 'Head baker',
+      location: 'Ottawa',
+      url: 'https://maple.example/jobs/1',
+      source: 'greenhouse',
+      tailoredResume: 'Ten years of bread.',
+      coverLetter: 'Dear Maple,',
+      channel: 'greenhouse_api',
+      error: 'submission_outcome_unconfirmed',
+      createdAt: '2026-11-23T00:00:00Z',
+      awaiting: false,
+      pendingSync: false,
+    ),
+  );
+  await pumpApp(tester, core: c, french: french);
+  await goTo(tester, CareersCommon.profile, french: french);
+  await tap(tester, 'open-agent');
+  await tap(tester, 'package-pku');
+  await tester.pumpAndSettle();
+  expect(find.text(w(CareersAgent.unconfirmedBody, french: french)), findsOneWidget);
+  expect(find.text(w(CareersAgent.status('unconfirmed'), french: french)), findsOneWidget);
+  expect(find.textContaining('submission_outcome_unconfirmed'), findsNothing);
+  expect(find.byKey(const ValueKey('approve-pku')), findsNothing);
+  expect(find.text(w(CareersAgent.close, french: french)), findsOneWidget);
+  expect(find.byKey(const ValueKey('skip-pku')), findsOneWidget);
+  await tap(tester, 'skip-pku');
+  expect(c.asked, contains('skip pku'));
+}
+
 void main() {
   test('a link from the web board names a posting, and whether to apply', () {
     final apply = portalLink(Uri.parse('https://careers.dutiva.ca/app/jobs/p%201/apply'));
@@ -207,6 +269,124 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('brand')), findsOneWidget);
+  });
+
+  testWidgets('an unreadable browser copy offers a confirmed fresh start', (tester) async {
+    final boot = Future<Workspace>.error(
+      WebVaultOpenFailure(vaultName: 'careers', cause: 'unreadable'),
+    )..ignore();
+    await tester.pumpWidget(CareersApp(boot: boot, prefs: Prefs()));
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyNotOpened.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsOneWidget);
+  });
+
+  testWidgets('an unreadable browser copy offers a confirmed fresh start in French', (
+    tester,
+  ) async {
+    final boot = Future<Workspace>.error(
+      WebVaultOpenFailure(vaultName: 'careers', cause: 'unreadable'),
+    )..ignore();
+    await tester.pumpWidget(
+      CareersApp(
+        boot: boot,
+        prefs: Prefs(locale: supportedLocales.last),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyNotOpened.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsOneWidget);
+  });
+
+  testWidgets('an unreadable device copy offers a confirmed fresh start', (tester) async {
+    var resets = 0;
+    final boot = Future<Workspace>.error(
+      const Failure(kind: FailureKind.storeLocked, code: 'wrong_key'),
+    )..ignore();
+    await tester.pumpWidget(
+      CareersApp(boot: boot, prefs: Prefs(), resetDeviceCopy: () async => resets++),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.deviceCopyNotOpened.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('start-fresh-device')));
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.startFreshDeviceBody.en), findsOneWidget);
+    await tester.tap(find.text(FrameText.cancel.en));
+    await tester.pumpAndSettle();
+    expect(resets, 0);
+
+    await tester.tap(find.byKey(const ValueKey('start-fresh-device')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(FrameText.startFreshDevice.en).last);
+    await tester.pumpAndSettle();
+    expect(resets, 1);
+  });
+
+  testWidgets('an unreadable device copy offers a fresh start in French', (tester) async {
+    final boot = Future<Workspace>.error(
+      const Failure(kind: FailureKind.storeLocked, code: 'wrong_key'),
+    )..ignore();
+    await tester.pumpWidget(
+      CareersApp(
+        boot: boot,
+        prefs: Prefs(locale: supportedLocales.last),
+        resetDeviceCopy: () async {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.deviceCopyNotOpened.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsOneWidget);
+  });
+
+  testWidgets('a key-store failure never offers a fresh start', (tester) async {
+    final boot = Future<Workspace>.error(
+      const NativeKeyStoreFailure('read', 'secret_service_unavailable'),
+    )..ignore();
+    await tester.pumpWidget(CareersApp(boot: boot, prefs: Prefs(), resetDeviceCopy: () async {}));
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.keyStoreNotUsed.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsNothing);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+  });
+
+  testWidgets('a key-store failure never offers a fresh start in French', (tester) async {
+    final boot = Future<Workspace>.error(
+      const NativeKeyStoreFailure('read', 'secret_service_unavailable'),
+    )..ignore();
+    await tester.pumpWidget(
+      CareersApp(
+        boot: boot,
+        prefs: Prefs(locale: supportedLocales.last),
+        resetDeviceCopy: () async {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.keyStoreNotUsed.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh-device')), findsNothing);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+  });
+
+  testWidgets('an unsupported browser setup never offers a fresh start', (tester) async {
+    final boot = Future<Workspace>.error(const WebVaultUnsupportedFailure())..ignore();
+    await tester.pumpWidget(CareersApp(boot: boot, prefs: Prefs()));
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyUnsupported.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
+  });
+
+  testWidgets('an unsupported browser setup never offers a fresh start in French', (tester) async {
+    final boot = Future<Workspace>.error(const WebVaultUnsupportedFailure())..ignore();
+    await tester.pumpWidget(
+      CareersApp(
+        boot: boot,
+        prefs: Prefs(locale: supportedLocales.last),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(FrameText.browserCopyUnsupported.fr), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsNothing);
   });
 
   group('signing in', () {
@@ -494,6 +674,38 @@ void main() {
     expect(c.toolLangs, ['fr']);
   });
 
+  testWidgets('a conflicted profile can be replaced with Dutiva’s version after confirmation', (
+    tester,
+  ) async {
+    final c = FakeCore(signedIn: 'jane@example.com');
+    withConflictedProfile(c);
+    await pumpApp(tester, core: c);
+    await goTo(tester, CareersCommon.profile);
+    expect(find.text(CareersCommon.conflict.en), findsOneWidget);
+    await tap(tester, 'use-server-row');
+    expect(find.text(CareersCommon.useServerVersionBody.en), findsOneWidget);
+    await tap(tester, 'confirm-cancel');
+    expect(c.asked.where((a) => a.startsWith('use server ')), isEmpty);
+    await tap(tester, 'use-server-row');
+    await tap(tester, 'confirm-yes');
+    expect(c.asked, contains('use server profile me'));
+    expect(find.text('Dutiva’s version'), findsOneWidget);
+    expect(find.text(CareersCommon.conflict.en), findsNothing);
+  });
+
+  testWidgets('a conflicted profile can be reapplied in French (laptop, dark)', (tester) async {
+    final c = FakeCore(signedIn: 'jane@example.com');
+    withConflictedProfile(c);
+    await pumpApp(tester, core: c, size: laptop, french: true, theme: ThemeMode.dark);
+    await goTo(tester, CareersCommon.profile, french: true);
+    expect(find.text(CareersCommon.conflict.fr), findsOneWidget);
+    await tap(tester, 'keep-local-row');
+    expect(find.text(CareersCommon.keepDeviceVersionBody.fr), findsOneWidget);
+    await tap(tester, 'confirm-yes');
+    expect(c.asked, contains('keep local profile me'));
+    expect(find.text(CareersCommon.conflict.fr), findsNothing);
+  });
+
   testWidgets('an invalid years entry is refused instead of dropped', (tester) async {
     final c = FakeCore(signedIn: 'jane@example.com');
     await pumpApp(tester, core: c);
@@ -565,6 +777,16 @@ void main() {
     expect(find.text(CareersAgent.openPosting.en), findsNothing);
   });
 
+  testWidgets('an unconfirmed package tells the truth and can only be closed', (tester) async {
+    await checkUnconfirmedPackage(tester, french: false);
+  });
+
+  testWidgets('an unconfirmed package tells the truth in French and can only be closed', (
+    tester,
+  ) async {
+    await checkUnconfirmedPackage(tester, french: true);
+  });
+
   testWidgets('settings: the data leaves as one file, the profile can go, sign out', (
     tester,
   ) async {
@@ -603,6 +825,23 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a copy that cannot be saved is said instead of thrown away silently', (
+    tester,
+  ) async {
+    final c = FakeCore(signedIn: 'jane@example.com');
+    withProfile(c);
+    await pumpApp(tester, core: c);
+    final realSaver = saveExport;
+    addTearDown(() => saveExport = realSaver);
+    saveExport = (name, json) async => throw const OwnerOnlyFileFailure();
+    await goTo(tester, CareersCommon.profile);
+    await tap(tester, 'open-settings');
+    await tap(tester, 'export');
+    expect(find.text(CareersCommon.failed.en), findsOneWidget);
+    expect(find.text(CareersCommon.exported.en), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the account is deleted only after the warning, then the device signs out', (
     tester,
   ) async {
@@ -619,6 +858,21 @@ void main() {
     await tap(tester, 'confirm-yes');
     expect(c.asked, contains('delete account'));
     expect(find.text(CareersCommon.signInTitle.en), findsOneWidget);
+  });
+
+  testWidgets('incomplete account deletion signs out and says the server is finishing', (
+    tester,
+  ) async {
+    final c = FakeCore(signedIn: 'jane@example.com')..deleteIncomplete = true;
+    withProfile(c);
+    await pumpApp(tester, core: c);
+    await goTo(tester, CareersCommon.profile);
+    await tap(tester, 'open-settings');
+    await tap(tester, 'delete-account');
+    await tap(tester, 'confirm-yes');
+    expect(c.asked, contains('delete account'));
+    expect(find.text(CareersCommon.signInTitle.en), findsOneWidget);
+    expect(find.text(ErasureText.serverFinishing.en), findsOneWidget);
   });
 
   testWidgets('offline, the board still opens from the device, quietly said (fr, dark)', (

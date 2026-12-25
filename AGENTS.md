@@ -160,13 +160,41 @@ this list the same.
 ```bash
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 tool/check_product_features.sh   # each product's umbrella core feature composes alone (ADR-0031)
+cargo deny --workspace check advisories bans sources   # required dependency-security gate; a missing cargo-deny fails the environment, never passes by skipping
 cargo clippy -p dutiva-core --target wasm32-unknown-unknown --features preview -- -D warnings   # the core in the browser (ADR-0008)
 cargo clippy -p dutiva-jxl -p dutiva-core --features dutiva-core/shelf_jxl --all-targets -- -D warnings && cargo test -p dutiva-jxl -p dutiva-core --features dutiva-core/shelf_jxl   # Library's JPEG XL (ADR-0029), on Linux after tool/fetch_libjxl.sh; never skip when shelf or dutiva-jxl moved
 cargo clippy -p dutiva-speech --features local-voice,dutiva-core/wellness --all-targets -- -D warnings && cargo test -p dutiva-speech --features local-voice,dutiva-core/wellness   # the on-device engine in its Wellness composition — never skip when local-voice code moved
+python3 tool/vault_snapshot_blockdevice_test.py   # disposable loop-mounted native-vault restore filesystem, disk-full and interruption regressions
 dart format --set-exit-if-changed lib test   # per app/package; width 100, set in analysis_options.yaml
 flutter analyze && flutter test   # per app/package
+python3 packages/dutiva_files/tool/filesystem_test.py   # disposable loop-mounted owner-file publication, race, durability and disk-full regressions
+flutter test --platform chrome test/browser_speech_test.dart   # the browser voice/player in real Chrome, from packages/dutiva_voice
+python3 apps/invest/test/browser_vault.py   # browser-vault WebAuthn/locking/quota/erasure regressions in real Chrome
+python3 apps/invest/test/browser_vault_matrix.py   # browser-vault OPFS/key persistence and erasure in Chromium/Firefox/WebKit
+python3 tool/test_cross_product_browser_isolation.py   # product vault namespaces stay isolated in a real browser, including mutation detection
 dart run tool/check_docs.dart     # from the repo root
+python3 tool/backend_edge_config_test.py   # reviewed public/in-band edge deployment auth boundaries
+python3 tool/sentinel_config_test.py   # Sentinel managed/probe in-band deployment auth boundaries
+python3 tool/press_ops_migration_contract_test.py   # Press/Ops migration runner transaction boundary
+python3 tool/hr_migration_contract_test.py   # HR migration runner transaction boundary
+python3 tool/invest_migration_contract_test.py   # Invest migration runner transaction boundary
+python3 tool/wellness_migration_contract_test.py   # Wellness migration runner transaction boundary
+python3 tool/library_migration_contract_test.py   # Library migration runner transaction boundary
+python3 tool/migration_contract_scanner_test.py   # SQL-aware migration contract scanning
+python3 tool/request_envelope_contract_test.py   # no unbounded edge request body parsing
+python3 tool/sentinel_migration_contract_test.py   # Sentinel migration runner transaction boundary
+python3 tool/check_cross_product_isolation.py   # no shared native/browser container, keychain or vault namespace
+python3 tool/cross_product_isolation_test.py   # mutation-sensitive product-isolation guard regression
+python3 tool/check_backend_project_isolation.py   # no cross-project backend URL, foreign-data wrapper or replication input
+python3 tool/backend_project_isolation_test.py   # mutation-sensitive backend project-isolation guard regression
+python3 backends/hr/scripts/check_legacy_boundary.py   # no new legacy cross-product table, scheduler or edge surface in HR
+python3 backends/hr/scripts/check_legacy_boundary_test.py   # mutation-sensitive HR legacy-boundary guard regression
+python3 tool/ci_static_contracts_test.py   # static contracts are executable local and shared-runner merge gates
+python3 tool/test_deploy_immutability.py   # deployment inputs are exact committed revisions, including SHA-256 sibling pins
+python3 -m unittest tool/test_vercel_deploy.py   # immutable Vercel file-upload/deployment state machine
 dart run tool/check_assistant.dart
+python3 tool/check_copyable_text.py   # copyable read-only text uses the browser-accessible shared component
+python3 tool/check_copyable_text_test.py
 dart run tool/gen_tokens.dart --check
 dart run tool/gen_mira.dart --check   # Mira's generated art (packages/dutiva_mira)
 dart run tool/gen_strings.dart --check
@@ -176,6 +204,10 @@ dart run tool/fr_review.dart --check  # the French review list (docs/review/fren
 dart run tool/check_pwa.dart   # each app's web/ stays an installable, offline web app (ADR-0008); every staged PNG starts with the PNG signature
 dart run tool/check_voice_builds.dart   # nothing of June's engine in a release/Wear/Invest build (ADR-0004)
 dart run tool/frb_pool.dart --check   # the web's worker pool starts small, after every frb codegen (ADR-0008)
+bash tool/library_browser_matrix.sh   # production-shaped release-WASM Library in Chromium, Firefox and WebKit (ADR-0008)
+bash tool/invest_browser_preview_matrix.sh   # debug-only Invest preview in Chromium, Firefox and WebKit, including browser-zone export evidence
+bash tool/cross_product_browser_recovery_matrix.sh   # production-shaped release-WASM confirmed browser-vault recovery, erasure-failure recovery, durable-save retry and unsupported-setup fail-closed behavior in all eight products, plus historical partial-vault handling, in Chromium, Firefox and WebKit
+bash tool/linux_native_runtime.sh   # real compiled Linux Invest/Wellness vault-key acquisition, malformed-key fail-closed behavior and missing-Secret-Service non-destructive recovery
 ```
 
 ## Two binding surfaces
