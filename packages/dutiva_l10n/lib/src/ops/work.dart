@@ -31,6 +31,10 @@ abstract final class OpsTasks {
     'Done and cancelled are final.',
     'Terminée et annulée sont définitives.',
   ); // [FR self-authored]
+  static const previewNote = Msg(
+    'This task is a preview from plan activation. It becomes editable once activation is accepted.',
+    'Cette tâche est un aperçu de l’activation du plan. Elle devient modifiable une fois l’activation acceptée.',
+  ); // [FR self-authored]
   static const repeats = Msg('Repeats every', 'Se répète tous les'); // [FR self-authored]
   static const repeatsNote = Msg(
     'Leave blank for a one-time task. The next one is created when this one is done or cancelled.',

@@ -2017,6 +2017,19 @@ pub fn sentinel_expiry_state(until: Option<&str>, now: OffsetDateTime) -> &'stat
 // ------------------------------------------------------------------- store
 
 impl Store {
+    fn sentinel_org_deletion_requested(&self, org: &str) -> Result<bool> {
+        Ok(self
+            .conn
+            .query_row(
+                "SELECT deletion_requested_at IS NOT NULL FROM sentinel_memberships
+                 WHERE organization_id = ?1",
+                [org],
+                |row| row.get::<_, bool>(0),
+            )
+            .optional()?
+            .unwrap_or(false))
+    }
+
     pub(crate) fn sentinel_replace_memberships(
         &self,
         memberships: &[SentinelMembership],
@@ -2079,6 +2092,9 @@ impl Store {
     }
 
     pub(crate) fn sentinel_put(&self, kind: Kind, org: &str, id: &str, body: &Value) -> Result<()> {
+        if self.sentinel_org_deletion_requested(org)? {
+            return Err(invalid("organization_deletion"));
+        }
         let mut body = body.clone();
         body[OP_ID] = Value::String(Uuid::new_v4().to_string());
         self.conn.execute(
@@ -2378,6 +2394,9 @@ impl Store {
     /// top of the authoritative revision last read. A conflicted delete stays
     /// a delete; a conflicted write stays a write.
     pub(crate) fn sentinel_keep_local_row(&self, kind: Kind, org: &str, id: &str) -> Result<bool> {
+        if self.sentinel_org_deletion_requested(org)? {
+            return Err(invalid("organization_deletion"));
+        }
         let current = self
             .conn
             .query_row(
@@ -2610,6 +2629,17 @@ impl SentinelCoreRef<'_> {
     pub(crate) fn sentinel_active(&self) -> Result<SentinelMembership> {
         self.sentinel_active_membership()?
             .ok_or_else(|| invalid("no_organization"))
+    }
+
+    /// Refuses new organization work while deletion is pending. Reads,
+    /// exports, cancellation and authority-reducing recovery operations do
+    /// not use this guard.
+    pub(crate) fn sentinel_refuse_deletion_pending(membership: &SentinelMembership) -> Result<()> {
+        if membership.deletion_requested_at.is_some() {
+            Err(invalid("organization_deletion"))
+        } else {
+            Ok(())
+        }
     }
 
     /// The active organization, for an owner or admin only.
@@ -3148,7 +3178,11 @@ impl SentinelCoreRef<'_> {
             return Ok(0);
         };
         let org = m.organization_id.clone();
-        let pushed = self.push_sentinel_rows(session, &org)?;
+        let pushed = if m.deletion_requested_at.is_some() {
+            0
+        } else {
+            self.push_sentinel_rows(session, &org)?
+        };
         self.sentinel_read_estate(session, &org, &Kind::ALL)?;
         Ok(pushed)
     }

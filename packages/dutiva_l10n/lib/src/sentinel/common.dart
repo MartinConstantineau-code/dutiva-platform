@@ -295,12 +295,12 @@ abstract final class SentinelSettings {
     'Supprimer l’organisation',
   ); // [FR self-authored]
   static const deleteOrgBody = Msg(
-    'Type its name. It’s deleted 30 days from now, with everything in it, unless an owner cancels.',
-    'Tapez son nom. Elle sera supprimée dans 30 jours, avec tout son contenu, à moins qu’une personne propriétaire n’annule.',
+    'Type its name. It is closed to new work now and is deleted 30 days from now, with everything in it, unless an owner cancels. Export what you need first.',
+    'Tapez son nom. Elle n’accepte plus de nouveau travail maintenant et sera supprimée dans 30 jours, avec tout son contenu, à moins qu’une personne propriétaire n’annule. Exportez d’abord ce dont vous avez besoin.',
   ); // [FR self-authored]
   static const deletionPending = Msg(
-    'Deletion requested on {when}; it happens 30 days later.',
-    'Suppression demandée le {when}; elle a lieu 30 jours plus tard.',
+    'Deletion requested on {when}; the organization is closed to new work and deletion happens 30 days later.',
+    'Suppression demandée le {when}; elle n’accepte plus de nouveau travail, et la suppression a lieu 30 jours plus tard.',
   ); // [FR self-authored]
   static const keep = Msg('Cancel the deletion', 'Annuler la suppression'); // [FR self-authored]
   static const about = Msg('About', 'À propos'); // [FR self-authored]

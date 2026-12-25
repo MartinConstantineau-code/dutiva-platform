@@ -41,6 +41,8 @@ alter default privileges in schema public grant all on functions to anon, authen
 \ir ../migrations/0015_external_processor_routes_off.sql
 \ir ../migrations/0016_ops_row_sync.sql
 \ir ../migrations/0017_helm_execution_recovery.sql
+\ir ../migrations/0018_membership_agent_ceiling.sql
+\ir ../migrations/0019_helm_transcript_module_provenance.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -201,7 +203,7 @@ select pg_temp.eq((public.ops_memberships() -> 0 ->> 'member_id')::uuid,
   (select id from public.organization_members where organization_id = :'maple'), 'the door names the caller''s member id');
 select pg_temp.eq((public.ops_memberships() -> 0) - 'organization_id' - 'member_id' - 'access_expires_at' - 'granted_modules',
   '{"name": "Érable & Cie", "legal_name": "", "country": "CA", "default_locale": "en", "role": "owner", "expired": false,
-    "closing": false, "purge_after": null}'::jsonb,
+    "closing": false, "purge_after": null, "agent_ceiling": {}}'::jsonb,
   'the door reads the organization''s profile');
 
 -- Invitations, through ops_invite only: a consultant needs modules, no one
@@ -417,7 +419,10 @@ select pg_temp.eq(public.ops_memberships() -> 0 ->> 'name', 'Maple', 'the door r
 select pg_temp.eq(public.agent_ceiling_valid('{"record":"off","remind":"suggest"}'::jsonb), true, 'a ceiling names real kinds and levels');
 select pg_temp.eq(public.agent_ceiling_valid('{"record":"always"}'::jsonb), false, 'not an unknown level');
 select pg_temp.eq(public.agent_ceiling_valid('{"other":"off"}'::jsonb), false, 'nor an unknown kind');
-select pg_temp.eq(pg_temp.attempt(format('update public.organizations set agent_ceiling = ''{"record":"off"}''::jsonb where id = %L', :'maple'), 'u'), 'u', 'an admin sets the organization ceiling');
+update public.organizations set agent_ceiling = '{"remind":"suggest"}'::jsonb where id = :'maple';
+select pg_temp.eq((select agent_ceiling from public.organizations where id = :'maple'), '{"remind":"suggest"}'::jsonb,
+  'an admin sets the organization ceiling');
+select pg_temp.eq((public.ops_memberships() -> 0 -> 'agent_ceiling'), '{"remind":"suggest"}'::jsonb, 'and the membership carries it');
 select pg_temp.eq(pg_temp.refused(format('update public.organizations set agent_ceiling = ''{"record":"always"}''::jsonb where id = %L', :'maple'), '23514'), 'refused', 'the row checks it');
 
 select pg_temp.eq(public.ops_update_org(:'maple', 'Érable & Cie'), '{}'::jsonb, 'and back');
@@ -1303,6 +1308,89 @@ select pg_temp.as_user(:'mo');
 select pg_temp.eq(pg_temp.refused('update public.helm_messages set feedback = 1', '42501'),
   'refused', 'a member rates a reply only through ops-ai');
 
+-- 0019: transcript provenance is server-written, and row security redacts a
+-- turn when any module whose evidence shaped it leaves the member's scope.
+reset role;
+select id as cora_member from public.organization_members where user_id = :'cora' \gset
+set role authenticated;
+select pg_temp.as_user(:'cora');
+insert into public.helm_threads (organization_id, member_id, title)
+  values (:'maple', :'cora_member', 'Scope notes') returning id as cora_helm_thread \gset
+select pg_temp.eq((select source_modules from public.helm_threads where id = :'cora_helm_thread'),
+  '{}'::text[], 'a manually opened thread has clean provenance');
+update public.helm_threads set title = 'Renamed scope notes' where id = :'cora_helm_thread';
+select pg_temp.eq((select title from public.helm_threads where id = :'cora_helm_thread'),
+  'Renamed scope notes'::text, 'and its owner still renames it');
+select pg_temp.eq(pg_temp.code_of(format(
+  'insert into public.helm_threads (organization_id, member_id, title, source_modules) values (%L, %L, ''Forged'', ''{work}''::text[])',
+  :'maple', :'cora_member')), 'provenance_by_server', 'a member never mints transcript provenance');
+select pg_temp.eq(pg_temp.refused(format(
+  'update public.helm_threads set source_modules = ''{relationships}''::text[] where id = %L', :'cora_helm_thread'), '42501'),
+  'refused', 'nor rewrites it');
+reset role;
+set role service_role;
+insert into public.helm_threads (organization_id, member_id, title, source_modules)
+  values (:'maple', :'cora_member', 'Old full-scope answer', '{relationships,work,records,finance,governance}'::text[])
+  returning id as cora_full_thread \gset
+insert into public.helm_threads (organization_id, member_id, title)
+  values (:'maple', :'cora_member', 'Legacy unknown answer')
+  returning id as cora_legacy_thread \gset
+insert into public.helm_messages (organization_id, member_id, thread_id, role, content, source_modules)
+  values
+  (:'maple', :'cora_member', :'cora_helm_thread', 'user', 'relationship evidence', '{relationships}'::text[]),
+  (:'maple', :'cora_member', :'cora_helm_thread', 'assistant', 'clean answer', '{}'::text[]),
+  (:'maple', :'cora_member', :'cora_helm_thread', 'assistant', 'full-scope answer', '{relationships,work,records,finance,governance}'::text[]);
+insert into public.helm_messages (organization_id, member_id, thread_id, role, content)
+  values (:'maple', :'cora_member', :'cora_helm_thread', 'assistant', 'legacy unknown answer');
+insert into public.helm_messages (organization_id, member_id, thread_id, role, content, source_modules)
+  values (:'maple', :'cora_member', :'cora_full_thread', 'assistant', 'hidden full-scope answer', '{relationships,work,records,finance,governance}'::text[]);
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.helm_messages (organization_id, member_id, thread_id, role, content, source_modules) values (%L, %L, %L, ''assistant'', ''bad'', ''{payroll}''::text[])',
+  :'maple', :'cora_member', :'cora_helm_thread'), '23514'), 'refused', 'an unknown provenance module is refused');
+reset role;
+set role authenticated;
+select pg_temp.as_user(:'cora');
+select pg_temp.eq((select count(*) from public.helm_threads), 1::bigint,
+  'a partial-scope consultant reads neither full nor unknown-provenance threads');
+select pg_temp.eq((select count(*) from public.helm_messages where thread_id = :'cora_helm_thread'), 2::bigint,
+  'nor full-scope or unknown-provenance turns');
+select pg_temp.eq((select string_agg(content, ',' order by content) from public.helm_messages where thread_id = :'cora_helm_thread'),
+  'clean answer,relationship evidence'::text, 'clean and still-reachable turns remain');
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(public.ops_set_role(:'maple', :'cora', 'consultant',
+  '{relationships,work,records,finance,governance}', now() + interval '30 days'), '{}'::jsonb, 'admin widens the grant');
+select pg_temp.as_user(:'cora');
+select pg_temp.eq((select count(*) from public.helm_threads), 3::bigint, 'widening reads the redacted and legacy threads again');
+select pg_temp.eq((select count(*) from public.helm_messages where thread_id = :'cora_helm_thread'), 4::bigint,
+  'and every transcript turn, including unknown legacy provenance');
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(public.ops_set_role(:'maple', :'cora', 'consultant', '{relationships}', now() + interval '30 days'), '{}'::jsonb,
+  'admin narrows the grant again');
+select pg_temp.as_user(:'cora');
+select pg_temp.eq((select count(*) from public.helm_threads), 1::bigint, 'narrowing redacts it again');
+select pg_temp.eq((select count(*) from public.helm_messages where thread_id = :'cora_helm_thread'), 2::bigint,
+  'and the derived evidence again');
+select pg_temp.eq(public.ops_helm_clear_thread(:'maple', :'cora_full_thread') ->> 'error', 'unknown_thread'::text,
+  'the clear operation refuses a thread row security hides');
+reset role;
+set role service_role;
+select pg_temp.eq((select count(*) from public.helm_messages where thread_id = :'cora_full_thread'), 1::bigint,
+  'and leaves its rows intact');
+reset role;
+set role authenticated;
+select pg_temp.as_user(:'cora');
+select pg_temp.eq(public.ops_helm_clear_thread(:'maple', :'cora_helm_thread'), '{}'::jsonb,
+  'clearing a visible thread succeeds through the server-verified operation');
+reset role;
+set role service_role;
+select pg_temp.eq((select count(*) from public.helm_messages where thread_id = :'cora_helm_thread'), 0::bigint,
+  'and removes redacted turns too, so they cannot return when access widens');
+reset role;
+set role authenticated;
+select pg_temp.as_user(:'mo');
+select pg_temp.eq(public.ops_helm_clear_thread(:'maple', :'cora_helm_thread') ->> 'error', 'unknown_thread'::text,
+  'another member cannot clear the thread');
+
 -- ── Reach, enumerated ───────────────────────────────────────────────────────
 
 reset role;
@@ -1364,7 +1452,7 @@ select pg_temp.eq((select string_agg(p.oid::regprocedure::text, ', ' order by p.
   ('agent_ceiling_valid(jsonb), can_delete_module(uuid,text), can_reach_module(uuid,text), can_write_module(uuid,text), '
    'is_ops_admin(uuid), is_ops_member(uuid), ops_cancel_close(uuid), ops_claim_invitations(), '
    'ops_close_org(uuid,text), ops_create_org(text), '
-   'ops_helm_draft_comms(uuid,text,text,text,text,text,uuid), ops_helm_draft_document(uuid,text,text,text,text,uuid), '
+   'ops_helm_clear_thread(uuid,uuid), ops_helm_draft_comms(uuid,text,text,text,text,text,uuid), ops_helm_draft_document(uuid,text,text,text,text,uuid), '
    'ops_helm_draft_plan(uuid,text,jsonb,uuid), '
    'ops_invite(uuid,text,text,text[],timestamp with time zone), ops_is_day(jsonb), '
    'ops_leave_org(uuid), ops_member_id(uuid), ops_memberships(), ops_move_plan_step(uuid,integer), '
@@ -1529,7 +1617,8 @@ select pg_temp.eq((select count(*) from public.crm_companies) + (select count(*)
                 + (select count(*) from public.organization_members), 0::bigint, 'nor its rows, its profile or its team');
 select pg_temp.eq(public.ops_invite(:'other', 'x@other.ca', 'member') ->> 'error', 'not_allowed', 'nobody is invited into it');
 select pg_temp.eq((public.ops_memberships() -> 0) - 'organization_id' - 'member_id' - 'access_expires_at' - 'granted_modules' - 'purge_after',
-  '{"name": "Other Co", "legal_name": "", "country": "CA", "default_locale": "en", "role": "owner", "expired": false, "closing": true}'::jsonb,
+  '{"name": "Other Co", "legal_name": "", "country": "CA", "default_locale": "en", "role": "owner", "expired": false, "closing": true,
+    "agent_ceiling": {}}'::jsonb,
   'the door lists it, closing, by name');
 select pg_temp.eq(pg_temp.refused(format('update public.organizations set purge_after = now() where id = %L', :'other'), '42501'),
   'refused', 'nobody moves the date by hand');

@@ -63401,6 +63401,12 @@ data class OpsTask (
     var `createdAt`: kotlin.String?
     ,
     /**
+     * Only the device's preview of a plan activation; read-only until the
+     * server-derived task replaces it.
+     */
+    var `activationPreview`: kotlin.Boolean
+    ,
+    /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
@@ -63439,6 +63445,7 @@ public object FfiConverterTypeOpsTask: FfiConverterRustBuffer<OpsTask> {
             FfiConverterBoolean.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
             FfiConverterOptionalString.read(buf),
         )
     }
@@ -63457,6 +63464,7 @@ public object FfiConverterTypeOpsTask: FfiConverterRustBuffer<OpsTask> {
             FfiConverterOptionalString.allocationSize(value.`recurrenceUntil`) +
             FfiConverterBoolean.allocationSize(value.`overdue`) +
             FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`activationPreview`) +
             FfiConverterBoolean.allocationSize(value.`pendingSync`) +
             FfiConverterOptionalString.allocationSize(value.`syncError`)
     )
@@ -63475,6 +63483,7 @@ public object FfiConverterTypeOpsTask: FfiConverterRustBuffer<OpsTask> {
             FfiConverterOptionalString.write(value.`recurrenceUntil`, buf)
             FfiConverterBoolean.write(value.`overdue`, buf)
             FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`activationPreview`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)
             FfiConverterOptionalString.write(value.`syncError`, buf)
     }

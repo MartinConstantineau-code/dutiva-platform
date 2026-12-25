@@ -11892,6 +11892,7 @@ impl SseDecode for crate::api::ops::OpsTask {
         let mut var_recurrenceUntil = <Option<String>>::sse_decode(deserializer);
         let mut var_overdue = <bool>::sse_decode(deserializer);
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
+        let mut var_activationPreview = <bool>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
         return crate::api::ops::OpsTask {
@@ -11908,6 +11909,7 @@ impl SseDecode for crate::api::ops::OpsTask {
             recurrence_until: var_recurrenceUntil,
             overdue: var_overdue,
             created_at: var_createdAt,
+            activation_preview: var_activationPreview,
             pending_sync: var_pendingSync,
             sync_error: var_syncError,
         };
@@ -14392,6 +14394,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsTask {
             self.recurrence_until.into_into_dart().into_dart(),
             self.overdue.into_into_dart().into_dart(),
             self.created_at.into_into_dart().into_dart(),
+            self.activation_preview.into_into_dart().into_dart(),
             self.pending_sync.into_into_dart().into_dart(),
             self.sync_error.into_into_dart().into_dart(),
         ]
@@ -15998,6 +16001,7 @@ impl SseEncode for crate::api::ops::OpsTask {
         <Option<String>>::sse_encode(self.recurrence_until, serializer);
         <bool>::sse_encode(self.overdue, serializer);
         <Option<String>>::sse_encode(self.created_at, serializer);
+        <bool>::sse_encode(self.activation_preview, serializer);
         <bool>::sse_encode(self.pending_sync, serializer);
         <Option<String>>::sse_encode(self.sync_error, serializer);
     }

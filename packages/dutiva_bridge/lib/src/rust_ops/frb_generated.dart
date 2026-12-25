@@ -7467,7 +7467,7 @@ class RustLibOpsApiImpl extends RustLibOpsApiImplPlatform implements RustLibOpsA
   OpsTask dco_decode_ops_task(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 15) throw Exception('unexpected arr length: expect 15 but see ${arr.length}');
+    if (arr.length != 16) throw Exception('unexpected arr length: expect 16 but see ${arr.length}');
     return OpsTask(
       id: dco_decode_String(arr[0]),
       title: dco_decode_String(arr[1]),
@@ -7482,8 +7482,9 @@ class RustLibOpsApiImpl extends RustLibOpsApiImplPlatform implements RustLibOpsA
       recurrenceUntil: dco_decode_opt_String(arr[10]),
       overdue: dco_decode_bool(arr[11]),
       createdAt: dco_decode_opt_String(arr[12]),
-      pendingSync: dco_decode_bool(arr[13]),
-      syncError: dco_decode_opt_String(arr[14]),
+      activationPreview: dco_decode_bool(arr[13]),
+      pendingSync: dco_decode_bool(arr[14]),
+      syncError: dco_decode_opt_String(arr[15]),
     );
   }
 
@@ -9873,6 +9874,7 @@ class RustLibOpsApiImpl extends RustLibOpsApiImplPlatform implements RustLibOpsA
     var var_recurrenceUntil = sse_decode_opt_String(deserializer);
     var var_overdue = sse_decode_bool(deserializer);
     var var_createdAt = sse_decode_opt_String(deserializer);
+    var var_activationPreview = sse_decode_bool(deserializer);
     var var_pendingSync = sse_decode_bool(deserializer);
     var var_syncError = sse_decode_opt_String(deserializer);
     return OpsTask(
@@ -9889,6 +9891,7 @@ class RustLibOpsApiImpl extends RustLibOpsApiImplPlatform implements RustLibOpsA
       recurrenceUntil: var_recurrenceUntil,
       overdue: var_overdue,
       createdAt: var_createdAt,
+      activationPreview: var_activationPreview,
       pendingSync: var_pendingSync,
       syncError: var_syncError,
     );
@@ -11625,6 +11628,7 @@ class RustLibOpsApiImpl extends RustLibOpsApiImplPlatform implements RustLibOpsA
     sse_encode_opt_String(self.recurrenceUntil, serializer);
     sse_encode_bool(self.overdue, serializer);
     sse_encode_opt_String(self.createdAt, serializer);
+    sse_encode_bool(self.activationPreview, serializer);
     sse_encode_bool(self.pendingSync, serializer);
     sse_encode_opt_String(self.syncError, serializer);
   }

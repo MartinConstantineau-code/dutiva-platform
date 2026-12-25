@@ -116,6 +116,10 @@ abstract final class SentinelRules {
       'Type the organization’s name exactly.',
       'Tapez exactement le nom de l’organisation.',
     ), // [FR self-authored]
+    'organization_deletion': Msg(
+      'Deletion is pending. Export what you need; an owner can cancel it first.',
+      'La suppression est en attente. Exportez ce dont vous avez besoin; une personne propriétaire peut d’abord l’annuler.',
+    ), // [FR self-authored]
     'not_requested': Msg(
       'No deletion was asked.',
       'Aucune suppression n’a été demandée.',

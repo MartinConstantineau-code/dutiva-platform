@@ -111,6 +111,9 @@ const CASCADE_DELETED: &str = "_cascade_deleted";
 /// Whether the parent's delete is admitted and the next server read decides
 /// this child's fate. Device-local cascade state, never wire data.
 const CASCADE_ADMITTED: &str = "_cascade_delete_admitted";
+/// Whether a quiet task is only the device's preview of a plan activation.
+/// Device-local provenance, never wire data.
+pub(crate) const ACTIVATION_PREVIEW: &str = "_activation_preview";
 
 fn compare_write_kind(kind: Kind) -> bool {
     matches!(kind.access(), Access::Write | Access::Own)
@@ -1253,6 +1256,69 @@ fn ops_apply_cascade_admitted_tx(
     Ok(())
 }
 
+/// Whether a marked activation-preview task still has its activation pending
+/// or refused. Server-derived task rows are not marked: they must refresh,
+/// complete and disappear exactly as the server reads them. A preview also
+/// leaves once the server row for its step exists, even when the local
+/// activation remains refused.
+fn ops_activation_preview_kept_tx(
+    tx: &rusqlite::Transaction<'_>,
+    org: &str,
+    task: &Value,
+    server_rows: &[Value],
+) -> Result<bool> {
+    if task.get(ACTIVATION_PREVIEW).and_then(Value::as_bool) != Some(true)
+        || task.get("source_type").and_then(Value::as_str) != Some("plan_step")
+    {
+        return Ok(false);
+    }
+    let Some(step_id) = task.get("source_id").and_then(Value::as_str) else {
+        return Ok(false);
+    };
+    if server_rows.iter().any(|row| {
+        row.get("source_type").and_then(Value::as_str) == Some("plan_step")
+            && row.get("source_id").and_then(Value::as_str) == Some(step_id)
+    }) {
+        return Ok(false);
+    }
+    let step = tx
+        .query_row(
+            "SELECT body FROM ops_records
+             WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+            params![Kind::PlanStep.code(), org, step_id],
+            |row| row.get::<_, String>(0),
+        )
+        .optional()?;
+    let Some(step) = step else {
+        return Ok(false);
+    };
+    let step: Value = serde_json::from_str(&step)?;
+    let Some(plan_id) = step.get("plan_id").and_then(Value::as_str) else {
+        return Ok(false);
+    };
+    let plan = tx
+        .query_row(
+            "SELECT body, revision, sent, error FROM ops_records
+             WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+            params![Kind::Plan.code(), org, plan_id],
+            |row| {
+                Ok((
+                    row.get::<_, String>(0)?,
+                    row.get::<_, i64>(1)?,
+                    row.get::<_, i64>(2)?,
+                    row.get::<_, Option<String>>(3)?,
+                ))
+            },
+        )
+        .optional()?;
+    let Some((plan, revision, sent, error)) = plan else {
+        return Ok(false);
+    };
+    let plan: Value = serde_json::from_str(&plan)?;
+    Ok(plan.get("status").and_then(Value::as_str) == Some("active")
+        && (revision > sent || error.is_some()))
+}
+
 fn ops_forget_cascade_tx(
     tx: &rusqlite::Transaction<'_>,
     kind: Kind,
@@ -1271,6 +1337,226 @@ fn ops_forget_cascade_tx(
          WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
         params![kind.code(), org, id],
     )?;
+    Ok(())
+}
+
+/// The modules a role can reach before lifecycle state is considered. Every
+/// non-consultant member reads all modules; a consultant reads only grants.
+fn ops_role_module_scope(
+    role: &str,
+    granted_modules: &[String],
+) -> std::collections::BTreeSet<String> {
+    if role == "consultant" {
+        granted_modules
+            .iter()
+            .filter(|module| OPS_MODULES.contains(&module.as_str()))
+            .cloned()
+            .collect()
+    } else {
+        OPS_MODULES
+            .iter()
+            .map(|module| (*module).to_owned())
+            .collect()
+    }
+}
+
+/// Erases rows the membership's current module scope does not reach. This is
+/// unconditional on every membership replacement so a device upgraded after a
+/// narrower scope was cached still self-corrects, including queued writes.
+fn ops_erase_unreachable_module_rows_tx(
+    tx: &rusqlite::Transaction<'_>,
+    membership: &OpsMembership,
+) -> Result<()> {
+    for kind in Kind::ALL {
+        if !kind.modules().is_empty()
+            && !kind
+                .modules()
+                .iter()
+                .any(|module| membership.reaches(module))
+        {
+            tx.execute(
+                "DELETE FROM ops_records
+                 WHERE organization_id = ?1 AND kind = ?2",
+                params![membership.organization_id, kind.code()],
+            )?;
+        }
+    }
+    Ok(())
+}
+
+/// Whether an Ops assistant proposal or undo record can no longer be shown
+/// under the membership's current module scope. Non-Ops actions belong to
+/// another product's assistant and are not this cache policy's evidence.
+/// Unknown Ops actions fail closed: without a module mapping, keeping them
+/// could disclose the narrowed data they quote.
+fn ops_agent_evidence_unreachable(action: &str, membership: &OpsMembership) -> bool {
+    match action {
+        crate::ops_work::OPS_MOVE_DUE | crate::ops_work::OPS_DECIDE_APPROVAL => {
+            !membership.reaches("work")
+        }
+        action if action.starts_with("ops.") => true,
+        _ => false,
+    }
+}
+
+/// Drops only the org-scoped assistant evidence whose source module is no
+/// longer reachable. Work evidence survives a finance or governance narrowing
+/// when Work remains granted, preserving undo for a change the member may
+/// still edit.
+fn ops_erase_unreachable_agent_evidence_tx(
+    tx: &rusqlite::Transaction<'_>,
+    membership: &OpsMembership,
+) -> Result<()> {
+    let rows = tx
+        .prepare("SELECT id, action FROM agent_proposals WHERE organization_id = ?1")?
+        .query_map(params![membership.organization_id], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+        })?
+        .collect::<std::result::Result<Vec<_>, _>>()?;
+    for (id, action) in rows {
+        if ops_agent_evidence_unreachable(&action, membership) {
+            tx.execute("DELETE FROM agent_proposals WHERE id = ?1", params![id])?;
+        }
+    }
+    Ok(())
+}
+
+/// Whether cached Helm evidence may remain under the membership's current
+/// module scope. Missing or null provenance is legacy unknown evidence: it may
+/// quote any module, so only the whole module set reaches it.
+fn ops_helm_provenance_visible(provenance: Option<&Value>, membership: &OpsMembership) -> bool {
+    match provenance {
+        None | Some(Value::Null) => OPS_MODULES.iter().all(|module| membership.reaches(module)),
+        Some(Value::Array(modules)) => modules.iter().all(|module| {
+            module
+                .as_str()
+                .is_some_and(|module| membership.reaches(module))
+        }),
+        Some(_) => false,
+    }
+}
+
+/// Applies row security's provenance boundary to the server transcript copy
+/// already inside the encrypted cache. A thread the server would hide leaves
+/// whole; inside a visible thread, only the turns whose provenance remains
+/// reachable stay. This runs on every membership replacement because offline
+/// scope evidence can change while no transcript sync is possible.
+fn ops_filter_helm_transcripts_tx(
+    tx: &rusqlite::Transaction<'_>,
+    membership: &OpsMembership,
+) -> Result<()> {
+    let rows = tx
+        .prepare(
+            "SELECT id, body FROM ops_records
+             WHERE organization_id = ?1 AND kind = 'helm_thread'",
+        )?
+        .query_map(params![membership.organization_id], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+        })?
+        .collect::<std::result::Result<Vec<_>, _>>()?;
+    for (id, raw) in rows {
+        let mut body: Value = if let Ok(body) = serde_json::from_str(&raw) {
+            body
+        } else {
+            tx.execute(
+                "DELETE FROM ops_records WHERE kind = 'helm_thread' AND id = ?1",
+                params![id],
+            )?;
+            continue;
+        };
+        if !ops_helm_provenance_visible(body.get("source_modules"), membership) {
+            tx.execute(
+                "DELETE FROM ops_records WHERE kind = 'helm_thread' AND id = ?1",
+                params![id],
+            )?;
+            continue;
+        }
+        let filtered = body
+            .get("messages")
+            .and_then(Value::as_array)
+            .map(|messages| {
+                let filtered = messages
+                    .iter()
+                    .filter(|message| {
+                        ops_helm_provenance_visible(message.get("source_modules"), membership)
+                    })
+                    .cloned()
+                    .collect::<Vec<_>>();
+                (filtered, messages.len())
+            });
+        if let Some((filtered, before)) = filtered
+            && filtered.len() != before
+        {
+            body["messages"] = Value::Array(filtered);
+            tx.execute(
+                "UPDATE ops_records SET body = ?3
+                 WHERE kind = 'helm_thread' AND organization_id = ?2 AND id = ?1",
+                params![id, membership.organization_id, body.to_string()],
+            )?;
+        }
+    }
+    Ok(())
+}
+
+fn ops_previous_module_scopes_tx(
+    tx: &rusqlite::Transaction<'_>,
+) -> Result<std::collections::BTreeMap<String, std::collections::BTreeSet<String>>> {
+    Ok(tx
+        .prepare("SELECT organization_id, role, granted_modules FROM ops_memberships")?
+        .query_map([], |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, String>(2)?,
+            ))
+        })?
+        .collect::<std::result::Result<Vec<_>, _>>()?
+        .into_iter()
+        .map(|(org, role, grants)| {
+            let scope = serde_json::from_str::<Vec<String>>(&grants).map_or_else(
+                |_| {
+                    OPS_MODULES
+                        .iter()
+                        .map(|module| (*module).to_owned())
+                        .collect()
+                },
+                |grants| ops_role_module_scope(&role, &grants),
+            );
+            (org, scope)
+        })
+        .collect())
+}
+
+/// Applies the current membership's cache hygiene. Module rows are enforced
+/// every time. Unscoped server assistant evidence is dropped whenever the
+/// observed scope narrowed or the current scope is already partial: a device
+/// upgrading after the narrowing cannot rely on having observed the transition,
+/// and server-side redaction cannot erase copies already written here. The
+/// server can provide still-visible evidence again if access widens.
+fn ops_apply_member_scope_cache_policy_tx(
+    tx: &rusqlite::Transaction<'_>,
+    membership: &OpsMembership,
+    previous_scope: Option<&std::collections::BTreeSet<String>>,
+) -> Result<()> {
+    ops_erase_unreachable_module_rows_tx(tx, membership)?;
+    ops_filter_helm_transcripts_tx(tx, membership)?;
+    if !membership.manages() {
+        // The audit trail is owner/admin evidence rather than module data;
+        // like membership revocation, a demotion must not leave it readable
+        // in the encrypted cache merely because the organization remains.
+        tx.execute(
+            "DELETE FROM ops_records
+             WHERE organization_id = ?1 AND kind = 'audit_event'",
+            params![membership.organization_id],
+        )?;
+    }
+    let current = ops_role_module_scope(&membership.role, &membership.granted_modules);
+    let narrowed = previous_scope
+        .is_some_and(|previous| previous.iter().any(|module| !current.contains(module)));
+    let partial = OPS_MODULES.iter().any(|module| !current.contains(*module));
+    if narrowed || partial {
+        ops_erase_unreachable_agent_evidence_tx(tx, membership)?;
+    }
     Ok(())
 }
 
@@ -1293,6 +1579,7 @@ fn ops_erase_shut_organization_tx(tx: &rusqlite::Transaction<'_>, org: &str) -> 
 impl Store {
     fn ops_replace_memberships(&self, memberships: &[OpsMembership]) -> Result<()> {
         let tx = self.conn.unchecked_transaction()?;
+        let previous_scopes = ops_previous_module_scopes_tx(&tx)?;
         tx.execute("DELETE FROM ops_memberships", [])?;
         for m in memberships {
             tx.execute(
@@ -1335,6 +1622,12 @@ impl Store {
         for m in memberships {
             if m.is_shut() {
                 ops_erase_shut_organization_tx(&tx, &m.organization_id)?;
+            } else {
+                ops_apply_member_scope_cache_policy_tx(
+                    &tx,
+                    m,
+                    previous_scopes.get(&m.organization_id),
+                )?;
             }
             let extra = json!({
                 "member_id": m.member_id, "legal_name": m.legal_name,
@@ -1797,6 +2090,9 @@ impl Store {
                 .iter()
                 .any(|row| row.get("id").and_then(Value::as_str) == Some(id.as_str()));
             if cascade_deleted(&body) && still_on_server {
+                continue;
+            }
+            if kind == Kind::Task && ops_activation_preview_kept_tx(&tx, org, &body, rows)? {
                 continue;
             }
             tx.execute(
@@ -2809,6 +3105,16 @@ impl OpsCoreRef<'_> {
         }
     }
 
+    /// Whether this stored task is only the device's activation preview.
+    pub(crate) fn ops_is_activation_preview(&self, kind: Kind, id: &str) -> Result<bool> {
+        Ok(kind == Kind::Task
+            && self
+                .ops_body(kind, id)?
+                .get(ACTIVATION_PREVIEW)
+                .and_then(Value::as_bool)
+                == Some(true))
+    }
+
     /// A reference to a row of `kind` that must be stored here (or none).
     pub(crate) fn ops_ref(&self, kind: Kind, id: Option<&str>) -> Result<Value> {
         let v = optional_id(id)?;
@@ -2904,6 +3210,10 @@ impl OpsCoreRef<'_> {
             return Err(invalid("not_allowed"));
         }
         let mut body = self.ops_body(kind, id)?;
+        if kind == Kind::Task && body.get(ACTIVATION_PREVIEW).and_then(Value::as_bool) == Some(true)
+        {
+            return Err(invalid("immutable"));
+        }
         let id = body["id"].as_str().unwrap_or_default().to_owned();
         body[DELETED] = Value::Bool(true);
         body[OPS_OP_ID] = Value::String(Uuid::new_v4().to_string());
@@ -3183,14 +3493,28 @@ impl OpsCoreRef<'_> {
         }
         let mut pushed = 0;
         let queued = self.db().ops_queued(&org)?;
+        // A step delete leaves the server-visible set ambiguous until it is
+        // admitted: the row is hidden here but still has a place there. Hold
+        // the plan's other step writes and its ordering RPC together rather
+        // than compressing the visible rows around that hidden place.
+        let mut plans_with_step_deletions = std::collections::BTreeSet::new();
+        for (step, _) in self.db().ops_records(Kind::PlanStep, &org)? {
+            if is_deleted(&step)
+                && let Some(plan) = step["plan_id"].as_str()
+            {
+                plans_with_step_deletions.insert(plan.to_owned());
+            }
+        }
         // Plans whose steps moved or arrived: their order is set through
         // `ops_move_plan_step` once the rows are sent, so no two steps share
         // a place at any moment (`plan_steps_position_uniq`).
         let mut plans_ordered: Vec<String> = Vec::new();
         for (kind, _, _, body, _) in &queued {
             if *kind == Kind::PlanStep
+                && kind_writes(&m, Kind::PlanStep)
                 && !is_deleted(body)
                 && let Some(plan) = body["plan_id"].as_str()
+                && !plans_with_step_deletions.contains(plan)
                 && !plans_ordered.iter().any(|p| p == plan)
             {
                 plans_ordered.push(plan.to_owned());
@@ -3200,7 +3524,28 @@ impl OpsCoreRef<'_> {
         let mut compare_revisions: std::collections::BTreeMap<String, (i64, String)> =
             std::collections::BTreeMap::new();
         for (kind, id, revision, mut body, on_server) in queued {
-            if kind.access() == Access::ReadOnly {
+            let write_power = if is_deleted(&body) {
+                kind_deletes(&m, kind)
+            } else {
+                kind_writes(&m, kind)
+            };
+            if kind.access() == Access::ReadOnly || !write_power {
+                // A mutation queued while the member had the needed write or
+                // delete power is held locally while that power is reduced. It
+                // is not admission evidence under the narrower current scope;
+                // if the scope is restored, the same queued mutation can finish.
+                continue;
+            }
+            if kind == Kind::PlanStep
+                && !is_deleted(&body)
+                && body["plan_id"]
+                    .as_str()
+                    .is_some_and(|plan| plans_with_step_deletions.contains(plan))
+            {
+                // Step order is server state, not independent row content.
+                // While a sibling delete is unresolved, admitting this edit
+                // would consume the only outbox evidence that later retries
+                // the ordering RPC.
                 continue;
             }
             let compare_write = compare_write_kind(kind);
@@ -3505,14 +3850,14 @@ impl OpsCoreRef<'_> {
                     .into_iter()
                     .any(|(step, sync)| {
                         step.get("plan_id").and_then(Value::as_str) == Some(id.as_str())
-                            && !is_deleted(&step)
-                            && sync.error.is_some()
+                            && (sync.pending || sync.error.is_some())
                     })
             {
                 // The server derives activation tasks from the steps it
-                // holds. Activating while one of those steps is still
-                // refused would silently make a smaller plan active; leave
-                // the act queued until the step is corrected or removed.
+                // holds. Activating while a step mutation is still refused,
+                // held or otherwise pending would derive tasks from a
+                // different step set than the member sees; leave the act
+                // queued until the step is corrected, admitted or removed.
                 self.db().ops_requeue(kind, &id, revision)?;
                 continue;
             }
@@ -3759,6 +4104,11 @@ impl OpsCoreRef<'_> {
         let mut out: Vec<OpsRecordRef> = Vec::new();
         for (v, _) in rows {
             if kind == Kind::Contact && !field(&v, "merged_into_id").is_empty() {
+                continue;
+            }
+            if kind == Kind::Task
+                && v.get(ACTIVATION_PREVIEW).and_then(Value::as_bool) == Some(true)
+            {
                 continue;
             }
             let first = |keys: &[&str]| {
@@ -4599,14 +4949,25 @@ pub(crate) mod testkit {
             };
             let lang = body["lang"].as_str().unwrap_or("en");
             let thread_id = body["thread_id"].as_str().map(str::to_owned);
+            let granted = me["granted_modules"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .collect::<Vec<_>>();
+            let source_modules = ["relationships", "work", "records", "finance", "governance"]
+                .into_iter()
+                .filter(|module| role != "consultant" || granted.contains(module))
+                .collect::<Vec<_>>();
             let assistant = |s: &mut Self, thread: &str, reply: &str, actions: &[Value]| {
                 let (u, a) = (Uuid::new_v4().to_string(), Uuid::new_v4().to_string());
                 s.helm_messages
                     .push(json!({"id": u, "thread_id": thread, "role": "user",
-                    "content": body["message"], "created_at": "2026-11-23T12:00:00Z"}));
+                    "content": body["message"], "source_modules": source_modules,
+                    "created_at": "2026-11-23T12:00:00Z"}));
                 s.helm_messages
                     .push(json!({"id": a, "thread_id": thread, "role": "assistant",
-                    "content": reply, "proposals": actions,
+                    "content": reply, "proposals": actions, "source_modules": source_modules,
                     "chat_sources": [{"kind": "read", "tool_id": "work.tasks", "count": 2}],
                     "created_at": "2026-11-23T12:00:01Z"}));
                 (u, a)
@@ -4640,7 +5001,8 @@ pub(crate) mod testkit {
                         let id = Uuid::new_v4().to_string();
                         self.helm_threads.insert(
                             id.clone(),
-                            json!({"id": id, "title": body["message"], "updated_at": "2026-11-23T12:00:00Z"}),
+                            json!({"id": id, "title": body["message"], "updated_at": "2026-11-23T12:00:00Z",
+                                   "source_modules": source_modules}),
                         );
                         id
                     });
@@ -4663,24 +5025,45 @@ pub(crate) mod testkit {
                         }
                     }
                     let (u, a) = assistant(self, &thread, "Here is what I found.", &actions);
+                    let thread_source = self
+                        .helm_threads
+                        .get(&thread)
+                        .and_then(|t| t.get("source_modules"))
+                        .cloned()
+                        .unwrap_or(Value::Null);
                     Ok(
                         json!({"reply": "Here is what I found.", "crisis": false, "actions": actions,
                               "sources": [{"kind": "read", "tool_id": "work.tasks", "count": 2}],
                               "suggests": ["Show the pipeline"], "message_id": a,
-                              "user_message_id": u, "thread_id": thread}),
+                              "user_message_id": u, "thread_id": thread,
+                              "source_modules": source_modules,
+                              "thread_source_modules": thread_source}),
                     )
                 }
                 "chat_regenerate" => {
                     let thread = thread_id.unwrap_or_default();
                     let n = self.helm_messages.len();
-                    let asked = self.helm_messages[n - 2]["content"].clone();
+                    let stale_user = self.helm_messages[n - 2].clone();
+                    let stale_assistant = self.helm_messages[n - 1].clone();
+                    let asked = stale_user["content"].clone();
                     self.helm_messages.truncate(n - 2);
                     let (u, a) = assistant(self, &thread, "Here is a fresh answer.", &[]);
-                    self.helm_messages[n - 2]["content"] = asked;
+                    self.helm_messages[n - 2]["content"] = asked.clone();
+                    let thread_source = self
+                        .helm_threads
+                        .get(&thread)
+                        .and_then(|t| t.get("source_modules"))
+                        .cloned()
+                        .unwrap_or(Value::Null);
                     Ok(
                         json!({"reply": "Here is a fresh answer.", "crisis": false, "actions": [],
                               "sources": [], "suggests": [], "message_id": a,
-                              "user_message_id": u, "thread_id": thread}),
+                              "user_message_id": u, "thread_id": thread,
+                              "source_modules": source_modules,
+                              "thread_source_modules": thread_source,
+                              "user_content": asked,
+                              "replaced_user_message_id": stale_user["id"],
+                              "replaced_assistant_message_id": stale_assistant["id"]}),
                     )
                 }
                 "chat_undo" => {
@@ -4698,13 +5081,20 @@ pub(crate) mod testkit {
                     }
                 }
                 "chat_history" => {
+                    let thread = body["thread_id"].as_str().unwrap_or_default();
                     let turns: Vec<Value> = self
                         .helm_messages
                         .iter()
                         .filter(|m| m["thread_id"] == body["thread_id"])
                         .cloned()
                         .collect();
-                    Ok(json!({"turns": turns}))
+                    let thread_source = self
+                        .helm_threads
+                        .get(thread)
+                        .and_then(|t| t.get("source_modules"))
+                        .cloned()
+                        .unwrap_or(Value::Null);
+                    Ok(json!({"turns": turns, "thread_source_modules": thread_source}))
                 }
                 "chat_threads" => {
                     Ok(json!({"threads": self.helm_threads.values().cloned().collect::<Vec<_>>()}))
@@ -5527,7 +5917,7 @@ mod tests {
     use super::*;
     use crate::ops_finance::{OpsEntity, OpsMovement};
     use crate::ops_relationships::{OpsCompany, OpsOpportunity};
-    use crate::ops_work::OpsTask;
+    use crate::ops_work::{OpsPlan, OpsPlanStep, OpsTask};
 
     fn m(role: &str, modules: &[&str], expires: Option<&str>) -> OpsMembership {
         OpsMembership {
@@ -6232,6 +6622,748 @@ mod tests {
         assert!(!log.contains(&"get tasks".to_owned()));
         assert!(!log.contains(&"get finance_accounts".to_owned()));
         assert!(!log.contains(&"get audit_events".to_owned()));
+        assert_eq!(core.ops().ops_audit_events().unwrap().len(), 0);
+    }
+
+    #[test]
+    #[allow(clippy::too_many_lines)]
+    fn module_scope_reduction_erases_unreachable_rows_queued_writes_and_assistant_cache() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        core.ops()
+            .ops_save_entity(&OpsEntity {
+                legal_name: "Maple Holdings".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.ops()
+            .ops_save_company(&OpsCompany {
+                name: "Synced company".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        let me = core.ops().ops_my_member_id().unwrap();
+        core.ops()
+            .ops_save_task(&OpsTask {
+                title: "Synced overdue task".into(),
+                assignee_member_id: me,
+                due_at: Some("2020-01-01".into()),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        core.ops()
+            .ops_save_company(&OpsCompany {
+                name: "Queued company".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.ops()
+            .ops_save_task(&OpsTask {
+                title: "Queued task".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.agent_set_level("prepare").unwrap();
+        assert_eq!(core.agent_run().unwrap().proposed, 1);
+        core.db()
+            .ops_put_quiet(
+                Kind::HelmThread,
+                &org,
+                "helm-thread",
+                &json!({"id": "helm-thread", "title": "Server Helm", "messages": [{"role": "assistant", "content": "Derived evidence"}]}),
+            )
+            .unwrap();
+        let count = |kind: &str| {
+            core.db()
+                .conn
+                .query_row(
+                    "SELECT COUNT(*) FROM ops_records
+                     WHERE organization_id = ?1 AND kind = ?2",
+                    params![org, kind],
+                    |row| row.get::<_, i64>(0),
+                )
+                .unwrap()
+        };
+        let proposals = || {
+            core.db()
+                .conn
+                .query_row(
+                    "SELECT COUNT(*) FROM agent_proposals WHERE organization_id = ?1",
+                    [&org],
+                    |row| row.get::<_, i64>(0),
+                )
+                .unwrap()
+        };
+        assert_eq!(count("company"), 2);
+        assert_eq!(count("task"), 2);
+        assert_eq!(count("entity"), 1);
+        assert_eq!(count("helm_thread"), 1);
+        assert_eq!(proposals(), 1);
+
+        become_(&core, &fake, &org, "consultant", &["governance"], None);
+
+        assert_eq!(
+            count("company"),
+            0,
+            "membership replacement physically erases newly unreachable rows"
+        );
+        assert_eq!(count("task"), 0);
+        assert_eq!(
+            count("entity"),
+            1,
+            "a row still reached through governance is not erased merely because finance was removed"
+        );
+        assert_eq!(
+            proposals(),
+            0,
+            "server-owned assistant evidence is dropped when the member's module scope narrows"
+        );
+        assert_eq!(
+            count("helm_thread"),
+            0,
+            "unscoped server Helm cache is dropped with it"
+        );
+        assert_eq!(core.ops().ops_companies().unwrap().len(), 0);
+        assert_eq!(core.ops().ops_tasks().unwrap().len(), 0);
+        assert_eq!(core.ops().ops_entities().unwrap().len(), 1);
+
+        core.sync().unwrap();
+        let s = fake.0.lock().unwrap();
+        let companies = s.tables.get("crm_companies");
+        assert!(
+            !companies.is_some_and(|rows| rows
+                .values()
+                .any(|row| row["name"] == json!("Queued company"))),
+            "a write queued before the grant narrowed is never admitted afterward"
+        );
+        let tasks = s.tables.get("tasks");
+        assert!(
+            !tasks.is_some_and(|rows| rows
+                .values()
+                .any(|row| row["title"] == json!("Queued task"))),
+            "a queued task in a removed module is never admitted afterward"
+        );
+    }
+
+    #[test]
+    fn already_narrow_scope_redacts_stale_transcript_evidence() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        become_(&core, &fake, &org, "consultant", &["governance"], None);
+        core.db()
+            .ops_put_quiet(
+                Kind::HelmThread,
+                &org,
+                "stale-helm-thread",
+                &json!({"id": "stale-helm-thread", "title": "Stale server Helm", "messages": [{"role": "assistant", "content": "Derived evidence"}]}),
+            )
+            .unwrap();
+        core.db()
+            .ops_put_quiet(
+                Kind::HelmThread,
+                &org,
+                "visible-helm-thread",
+                &json!({
+                    "id": "visible-helm-thread",
+                    "title": "Visible server Helm",
+                    "source_modules": [],
+                    "messages": [
+                        {"role": "user", "content": "governance question", "source_modules": ["governance"]},
+                        {"role": "assistant", "content": "wide answer", "source_modules": ["governance", "work"]},
+                        {"role": "assistant", "content": "legacy answer"},
+                        {"role": "assistant", "content": "clean answer", "source_modules": []}
+                    ]
+                }),
+            )
+            .unwrap();
+
+        become_(&core, &fake, &org, "consultant", &["governance"], None);
+
+        assert!(
+            core.db()
+                .ops_record(Kind::HelmThread, &org, "stale-helm-thread")
+                .unwrap()
+                .is_none(),
+            "a device that first observes the already-narrow scope still drops unknown provenance"
+        );
+        let visible = core
+            .db()
+            .ops_record(Kind::HelmThread, &org, "visible-helm-thread")
+            .unwrap()
+            .unwrap();
+        let contents = visible["messages"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|message| message["content"].as_str().unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(
+            contents,
+            ["governance question", "clean answer"],
+            "the visible thread keeps only turns whose provenance remains reachable"
+        );
+    }
+
+    #[test]
+    fn module_scope_reduction_keeps_undo_for_still_reachable_work() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        become_(&core, &fake, &org, "consultant", &["finance", "work"], None);
+        let me = core.ops().ops_my_member_id().unwrap();
+        core.ops()
+            .ops_save_task(&OpsTask {
+                title: "Undoable overdue task".into(),
+                assignee_member_id: me,
+                due_at: Some("2020-01-01".into()),
+                ..Default::default()
+            })
+            .unwrap();
+        core.agent_set_level("prepare").unwrap();
+        assert_eq!(core.agent_run().unwrap().proposed, 1);
+        let proposal = core.agent_proposals().unwrap().remove(0);
+        let done = core.agent_approve(&proposal.id).unwrap();
+        assert!(done.undoable);
+
+        become_(&core, &fake, &org, "consultant", &["work"], None);
+
+        let kept = core.agent_log(10).unwrap();
+        assert_eq!(
+            kept.len(),
+            1,
+            "work assistant evidence survives narrowing finance away when work remains granted"
+        );
+        assert!(kept[0].undoable);
+        assert_eq!(core.agent_undo(&proposal.id).unwrap().state, "undone");
+    }
+
+    #[test]
+    fn write_permission_reduction_holds_queued_mutations_until_write_power_returns() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        core.ops()
+            .ops_save_company(&OpsCompany {
+                name: "Clean company".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        let target = core
+            .ops()
+            .ops_save_company(&OpsCompany {
+                name: "Server company".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        core.ops()
+            .ops_save_company(&OpsCompany {
+                id: target.clone(),
+                name: "Queued while authorized".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        let count = || {
+            core.db()
+                .conn
+                .query_row(
+                    "SELECT COUNT(*) FROM ops_records
+                     WHERE organization_id = ?1 AND kind = 'company'",
+                    [&org],
+                    |row| row.get::<_, i64>(0),
+                )
+                .unwrap()
+        };
+        assert_eq!(count(), 2);
+
+        become_(&core, &fake, &org, "viewer", &[], None);
+
+        assert_eq!(
+            count(),
+            2,
+            "readable rows and their held mutations are not confidentiality violations"
+        );
+        core.sync().unwrap();
+        {
+            let s = fake.0.lock().unwrap();
+            assert!(
+                !s.tables.get("crm_companies").is_some_and(|rows| rows
+                    .values()
+                    .any(|row| row["name"] == json!("Queued while authorized"))),
+                "the edit is not admitted while write power is reduced"
+            );
+        }
+        let held = core
+            .ops()
+            .ops_companies()
+            .unwrap()
+            .into_iter()
+            .find(|company| company.id == target)
+            .unwrap();
+        assert_eq!(held.name, "Queued while authorized");
+        assert!(
+            held.sync.pending,
+            "the mutation survives locally for possible recovery"
+        );
+
+        become_(&core, &fake, &org, "owner", &[], None);
+        core.sync().unwrap();
+        let s = fake.0.lock().unwrap();
+        assert!(
+            s.tables.get("crm_companies").is_some_and(|rows| rows
+                .values()
+                .any(|row| row["name"] == json!("Queued while authorized"))),
+            "restored write power lets the same queued mutation finish"
+        );
+        let finished = core
+            .ops()
+            .ops_companies()
+            .unwrap()
+            .into_iter()
+            .find(|company| company.id == target)
+            .unwrap();
+        assert!(!finished.sync.pending);
+    }
+
+    #[test]
+    fn write_permission_reduction_holds_plan_ordering_until_write_power_returns() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let plan = core
+            .ops()
+            .ops_save_plan(&OpsPlan {
+                title: "Open the office".into(),
+                status: "draft".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        let first = core
+            .ops()
+            .ops_save_plan_step(&OpsPlanStep {
+                plan_id: plan.clone(),
+                title: "Sign the lease".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        let second = core
+            .ops()
+            .ops_save_plan_step(&OpsPlanStep {
+                plan_id: plan.clone(),
+                title: "Buy the keys".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        core.ops().ops_move_plan_step(&second, 1).unwrap();
+        assert_eq!(core.ops().ops_plan_steps(&plan).unwrap()[0].id, second);
+
+        become_(&core, &fake, &org, "viewer", &[], None);
+        fake.0.lock().unwrap().log.clear();
+        core.sync().unwrap();
+        assert!(
+            !fake
+                .0
+                .lock()
+                .unwrap()
+                .log
+                .iter()
+                .any(|line| line == "rpc ops_move_plan_step"),
+            "a reduced member must not present the queued order as fresh write authority"
+        );
+        assert!(
+            core.ops()
+                .ops_plan_steps(&plan)
+                .unwrap()
+                .iter()
+                .any(|step| step.id == first && step.sync.pending),
+            "the reorder remains locally pending while writes are reduced"
+        );
+
+        become_(&core, &fake, &org, "owner", &[], None);
+        fake.0.lock().unwrap().log.clear();
+        core.sync().unwrap();
+        assert!(
+            fake.0
+                .lock()
+                .unwrap()
+                .log
+                .iter()
+                .any(|line| line == "rpc ops_move_plan_step"),
+            "restored write power lets the same queued order finish"
+        );
+    }
+
+    #[test]
+    fn delete_permission_reduction_holds_queued_deletes_until_power_returns() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let company = core
+            .ops()
+            .ops_save_company(&OpsCompany {
+                name: "Delete me after demotion".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        core.ops().ops_delete_record("company", &company).unwrap();
+        assert_eq!(core.db().ops_queued(&org).unwrap().len(), 1);
+
+        become_(&core, &fake, &org, "member", &[], None);
+        let calls_before = fake.0.lock().unwrap().row_sync_calls;
+        core.sync().unwrap();
+        assert_eq!(
+            fake.0.lock().unwrap().row_sync_calls,
+            calls_before,
+            "a member without delete power must not present the queued deletion"
+        );
+        assert_eq!(
+            core.db().ops_queued(&org).unwrap().len(),
+            1,
+            "the deletion survives locally rather than becoming a permanent refusal"
+        );
+        assert!(
+            fake.0
+                .lock()
+                .unwrap()
+                .tables
+                .get("crm_companies")
+                .is_some_and(|rows| rows.contains_key(&company)),
+            "the server row is untouched while delete power is reduced"
+        );
+
+        become_(&core, &fake, &org, "owner", &[], None);
+        core.sync().unwrap();
+        assert!(
+            fake.0.lock().unwrap().row_sync_calls > calls_before,
+            "restored delete power retries the same queued deletion"
+        );
+        assert!(
+            !fake
+                .0
+                .lock()
+                .unwrap()
+                .tables
+                .get("crm_companies")
+                .is_some_and(|rows| rows.contains_key(&company)),
+            "the same deletion finishes after power returns"
+        );
+    }
+
+    #[test]
+    fn server_tasks_refresh_even_while_another_plan_edit_is_refused() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let plan = Uuid::new_v4().to_string();
+        let step = Uuid::new_v4().to_string();
+        let cached = Uuid::new_v4().to_string();
+        core.db()
+            .ops_put_quiet(
+                Kind::Plan,
+                &org,
+                &plan,
+                &json!({"id": plan, "title": "Opening", "status": "active"}),
+            )
+            .unwrap();
+        core.db()
+            .ops_refused(Kind::Plan, &plan, "sync_conflict")
+            .unwrap();
+        core.db()
+            .ops_put_quiet(
+                Kind::Task,
+                &org,
+                &cached,
+                &json!({"id": cached, "organization_id": org, "title": "Server copy",
+                        "status": "open", "source_type": "plan_step", "source_id": step}),
+            )
+            .unwrap();
+
+        core.db().ops_apply(Kind::Task, &org, &[]).unwrap();
+
+        assert!(
+            core.db()
+                .ops_record(Kind::Task, &org, &cached)
+                .unwrap()
+                .is_none(),
+            "an unmarked cached server task must not be kept as a preview"
+        );
+    }
+
+    #[test]
+    fn an_activation_preview_leaves_when_the_server_task_for_its_step_arrives() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let plan = Uuid::new_v4().to_string();
+        let step = Uuid::new_v4().to_string();
+        let preview = Uuid::new_v4().to_string();
+        let server = Uuid::new_v4().to_string();
+        core.db()
+            .ops_put_quiet(
+                Kind::Plan,
+                &org,
+                &plan,
+                &json!({"id": plan, "title": "Opening", "status": "active"}),
+            )
+            .unwrap();
+        core.db()
+            .ops_refused(Kind::Plan, &plan, "sync_conflict")
+            .unwrap();
+        core.db()
+            .ops_put_quiet(
+                Kind::PlanStep,
+                &org,
+                &step,
+                &json!({"id": step, "plan_id": plan, "title": "Open"}),
+            )
+            .unwrap();
+        core.db()
+            .ops_put_quiet(
+                Kind::Task,
+                &org,
+                &preview,
+                &json!({"id": preview, "organization_id": org, "title": "Preview",
+                        "status": "open", "source_type": "plan_step", "source_id": step,
+                        ACTIVATION_PREVIEW: true}),
+            )
+            .unwrap();
+
+        core.db()
+            .ops_apply(
+                Kind::Task,
+                &org,
+                &[
+                    json!({"id": server, "organization_id": org, "title": "Server copy",
+                         "status": "open", "source_type": "plan_step", "source_id": step}),
+                ],
+            )
+            .unwrap();
+
+        assert!(
+            core.db()
+                .ops_record(Kind::Task, &org, &preview)
+                .unwrap()
+                .is_none(),
+            "the authoritative server task replaces the preview even during a conflict"
+        );
+        assert!(
+            core.db()
+                .ops_record(Kind::Task, &org, &server)
+                .unwrap()
+                .is_some()
+        );
+    }
+
+    #[test]
+    fn a_held_step_delete_holds_activation_until_the_step_set_is_server_exact() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let plan = core
+            .ops()
+            .ops_save_plan(&OpsPlan {
+                title: "Open the office".into(),
+                status: "draft".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        let first = core
+            .ops()
+            .ops_save_plan_step(&OpsPlanStep {
+                plan_id: plan.clone(),
+                title: "Sign the lease".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        let second = core
+            .ops()
+            .ops_save_plan_step(&OpsPlanStep {
+                plan_id: plan.clone(),
+                title: "Buy the keys".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        core.ops().ops_delete_record("plan_step", &second).unwrap();
+
+        become_(&core, &fake, &org, "member", &[], None);
+        core.ops().ops_activate_plan(&plan, "2026-12-01").unwrap();
+        core.sync().unwrap();
+        {
+            let s = fake.0.lock().unwrap();
+            assert_eq!(
+                s.tables["plans"][&plan]["status"],
+                json!("draft"),
+                "activation must not derive tasks from a server step set the member no longer sees"
+            );
+            assert!(
+                !s.tables.get("tasks").is_some_and(|rows| rows
+                    .values()
+                    .any(|task| task["source_id"] == json!(second))),
+                "the hidden held step must not become an activation task"
+            );
+        }
+        assert!(
+            core.ops().ops_plans().unwrap()[0].sync.pending,
+            "activation stays queued while the step deletion is held"
+        );
+        assert_eq!(
+            core.ops()
+                .ops_tasks()
+                .unwrap()
+                .into_iter()
+                .filter(|task| task.source_id.as_deref() == Some(first.as_str()))
+                .count(),
+            1,
+            "the offline activation preview remains visible while activation is held"
+        );
+
+        become_(&core, &fake, &org, "owner", &[], None);
+        core.sync().unwrap();
+        let s = fake.0.lock().unwrap();
+        assert_eq!(s.tables["plans"][&plan]["status"], json!("active"));
+        assert!(
+            !s.tables
+                .get("tasks")
+                .is_some_and(|rows| rows.values().any(|task| task["source_id"] == json!(second))),
+            "after admission the deleted step still derives no task"
+        );
+        assert!(
+            s.tables
+                .get("tasks")
+                .is_some_and(|rows| rows.values().any(|task| task["source_id"] == json!(first))),
+            "the remaining step activates normally"
+        );
+        drop(s);
+        assert_eq!(
+            core.ops()
+                .ops_tasks()
+                .unwrap()
+                .into_iter()
+                .filter(|task| task.source_id.as_deref() == Some(first.as_str()))
+                .count(),
+            1,
+            "the server-derived task replaces rather than duplicates the preview"
+        );
+    }
+
+    #[test]
+    fn a_held_step_delete_holds_sibling_step_writes_and_ordering() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let plan = core
+            .ops()
+            .ops_save_plan(&OpsPlan {
+                title: "Open the office".into(),
+                status: "draft".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        let first = core
+            .ops()
+            .ops_save_plan_step(&OpsPlanStep {
+                plan_id: plan.clone(),
+                title: "Sign the lease".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        let second = core
+            .ops()
+            .ops_save_plan_step(&OpsPlanStep {
+                plan_id: plan.clone(),
+                title: "Buy the keys".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        core.ops().ops_delete_record("plan_step", &second).unwrap();
+
+        become_(&core, &fake, &org, "member", &[], None);
+        core.ops()
+            .ops_save_plan_step(&OpsPlanStep {
+                id: first.clone(),
+                plan_id: plan.clone(),
+                title: "Sign the amended lease".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        fake.0.lock().unwrap().log.clear();
+        core.sync().unwrap();
+        {
+            let s = fake.0.lock().unwrap();
+            assert_eq!(
+                s.tables["plan_steps"][&first]["title"],
+                json!("Sign the lease"),
+                "the sibling edit is held rather than consuming the ordering evidence"
+            );
+            assert_eq!(
+                s.tables["plan_steps"][&second]["position"],
+                json!(2),
+                "the still-server-visible step is not implicitly moved to the end"
+            );
+            assert!(
+                !s.log.iter().any(|line| line == "rpc ops_move_plan_step"),
+                "no ordering RPC runs while the deleted step's server place is unresolved"
+            );
+        }
+        assert!(
+            core.ops()
+                .ops_plan_steps(&plan)
+                .unwrap()
+                .iter()
+                .any(|step| step.id == first && step.sync.pending),
+            "the sibling edit remains pending locally"
+        );
+
+        become_(&core, &fake, &org, "owner", &[], None);
+        core.sync().unwrap();
+        core.sync().unwrap();
+        let s = fake.0.lock().unwrap();
+        assert!(!s.tables["plan_steps"].contains_key(&second));
+        assert_eq!(
+            s.tables["plan_steps"][&first]["title"],
+            json!("Sign the amended lease")
+        );
+        assert_eq!(s.tables["plan_steps"][&first]["position"], json!(1));
+    }
+
+    #[test]
+    fn demotion_from_team_management_erases_the_cached_audit_trail() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let event = Uuid::new_v4().to_string();
+        core.db()
+            .ops_apply(
+                Kind::AuditEvent,
+                &org,
+                &[json!({
+                    "id": event,
+                    "actor_user_id": USER,
+                    "action": "test_action",
+                    "entity_type": "test",
+                    "entity_id": null,
+                    "detail": {},
+                    "created_at": "2026-01-01T00:00:00Z"
+                })],
+            )
+            .unwrap();
+        let count = || {
+            core.db()
+                .conn
+                .query_row(
+                    "SELECT COUNT(*) FROM ops_records
+                     WHERE organization_id = ?1 AND kind = 'audit_event'",
+                    [&org],
+                    |row| row.get::<_, i64>(0),
+                )
+                .unwrap()
+        };
+        assert_eq!(count(), 1);
+        assert_eq!(core.ops().ops_audit_events().unwrap().len(), 1);
+
+        become_(&core, &fake, &org, "member", &[], None);
+
+        assert_eq!(
+            count(),
+            0,
+            "membership replacement physically erases owner/admin audit evidence after demotion"
+        );
         assert_eq!(core.ops().ops_audit_events().unwrap().len(), 0);
     }
 

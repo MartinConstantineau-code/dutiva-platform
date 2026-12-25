@@ -746,6 +746,7 @@ class OpsForm extends StatefulWidget {
     this.linkType,
     this.locked,
     this.reopen,
+    this.allowDelete = true,
   });
 
   final Workspace workspace;
@@ -775,6 +776,10 @@ class OpsForm extends StatefulWidget {
 
   /// A new record opens again once saved (to add its parts), from its id.
   final Widget Function(String id)? reopen;
+
+  /// Whether the record may be deleted from here. A provisional record can
+  /// be read-only even though final records may still be deleted.
+  final bool allowDelete;
 
   @override
   State<OpsForm> createState() => _OpsFormState();
@@ -811,7 +816,7 @@ class _OpsFormState extends State<OpsForm> {
       builder: (context, _) => OpsScreen(
         title: widget.title,
         actions: [
-          if (id != null && w.deletesKind(widget.kind))
+          if (id != null && widget.allowDelete && w.deletesKind(widget.kind))
             DeleteAction(workspace: w, kind: widget.kind, id: id),
         ],
         children: [

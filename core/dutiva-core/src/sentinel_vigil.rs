@@ -482,7 +482,7 @@ impl SentinelCoreRef<'_> {
     /// `thread_not_found`, `attach_too_many`, `attach_unsupported`,
     /// `attach_too_large`, `attach_too_much_text`, `image_dutiva_only`, the
     /// server's or own model's refusals); `InvalidSentinel` (`bad_language`,
-    /// `no_organization`); `Offline`.
+    /// `no_organization`, `organization_deletion`); `Offline`.
     pub(crate) fn sentinel_vigil_send(
         &self,
         thread_id: Option<&str>,
@@ -503,6 +503,7 @@ impl SentinelCoreRef<'_> {
                 ..SentinelVigilReply::default()
             });
         }
+        Self::sentinel_refuse_deletion_pending(&m)?;
         match self.sentinel_vigil_brain()?.as_str() {
             "device" => Err(CoreError::Rejected("use_device".into())),
             "own" => self.vigil_own_turn(thread_id, text, lang, files),
@@ -622,6 +623,7 @@ impl SentinelCoreRef<'_> {
                 lines: Vec::new(),
             });
         }
+        Self::sentinel_refuse_deletion_pending(&m)?;
         let mut lines = vec![SentinelChatLine {
             role: "system".into(),
             content: if lang == "fr" {
@@ -671,7 +673,8 @@ impl SentinelCoreRef<'_> {
     /// conversation kept here.
     ///
     /// # Errors
-    /// `Rejected` (`empty_message`, `thread_not_found`); `Server("local_empty")`.
+    /// `Rejected` (`empty_message`, `thread_not_found`);
+    /// `InvalidSentinel("organization_deletion")`; `Server("local_empty")`.
     pub(crate) fn sentinel_vigil_local_answer(
         &self,
         thread_id: Option<&str>,
@@ -686,6 +689,7 @@ impl SentinelCoreRef<'_> {
         if reply.is_empty() {
             return Err(CoreError::Server("local_empty".into()));
         }
+        Self::sentinel_refuse_deletion_pending(&m)?;
         let org = &m.organization_id;
         let now = now_rfc3339();
         let (id, mut body) = if let Some(t) = thread_id {
