@@ -84,6 +84,7 @@ case "$mode" in
     require cargo
     clean python3 backends/wellness/supabase/tests/member_row_sync_postgrest.py
     clean python3 backends/wellness/supabase/tests/memory_paging_postgrest.py
+    clean python3 backends/wellness/supabase/tests/memory_consent_cutover_rehearsal.py
     clean python3 backends/wellness/supabase/tests/conversation_paging_postgrest.py
     clean python3 backends/wellness/supabase/tests/inbox_preview_paging_postgrest.py
     ;;
