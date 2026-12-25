@@ -1,4 +1,4 @@
-# Validation 0255 — Organization membership revocation and stale-cache enforcement
+# Validation 0256 — Organization membership revocation and stale-cache enforcement
 
 Date: 2026-12-24
 Status: implemented; focused and product-suite Rust evidence passed

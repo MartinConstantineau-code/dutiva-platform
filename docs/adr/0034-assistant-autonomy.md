@@ -109,7 +109,7 @@ and server verdict authority remain unchanged.
    applies; offline membership revocation erases cached organization
    rows, queued-write state and organization-scoped assistant proposals
    in the membership-replacement transaction, as verified in
-   [validation 0255](../validation/0255-membership-revocation-stale-cache.md).
+   [validation 0256](../validation/0256-membership-revocation-stale-cache.md).
 9. **Choice without pressure.** First-use choices map to off,
    suggest and prepare. Act is opened per kind in settings.
    Lowering must be as easy as raising. No nudges toward more
@@ -152,10 +152,10 @@ their permissions.
   confirmation, and Library's permanent deletion with reversible act.
 - Verify stale organization-ceiling and action-limit enforcement,
   including grouped proposals; membership revocation and tenant stale
-  cache enforcement are covered by validation 0255.
+  cache enforcement are covered by validation 0256.
 - Decide whether legacy unbound organization proposals
   (`organization_id` `NULL`) must be retained as inert audit content or
-  erased when organizational access changes; validation 0255 covers
+  erased when organizational access changes; validation 0256 covers
   only tenant-bound proposals.
 - The original expiry and log questions are settled for the recorded
   implementation: seven-day proposals, device-local log.
