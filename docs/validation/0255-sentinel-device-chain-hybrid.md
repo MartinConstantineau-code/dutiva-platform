@@ -1,6 +1,6 @@
 # Validation 0255 — Sentinel device-chain hybrid signature migration
 
-Status: in progress. ADR-0039 decision 3, second slice: the device-side
+Status: implemented; focused, cross-runtime, mutation, live and canonical full-gates evidence passed ADR-0039 decision 3, second slice: the device-side
 chains migrate from classical-only Ed25519 to the hybrid Ed25519 + ML-DSA-65
 composite, completing the platform signature migration begun in validation
 0254. Enrollment, renewal, status, key rotation and command receipts all

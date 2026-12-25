@@ -1,6 +1,6 @@
 # Validation 0254 — Sentinel command-chain hybrid signature migration
 
-Status: in progress. ADR-0039 decision 3, first slice: the release-signer
+Status: implemented; focused, cross-runtime, mutation, live and canonical full-gates evidence passed ADR-0039 decision 3, first slice: the release-signer
 command chain migrates from classical-only Ed25519 to the hybrid
 Ed25519 + ML-DSA-65 composite. Device-side chains (enrollment, rotation,
 renewal, receipts) remain classical in this slice by design and migrate in
