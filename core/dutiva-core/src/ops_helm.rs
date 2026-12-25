@@ -908,6 +908,20 @@ impl OpsCoreRef<'_> {
             .and_then(Value::as_array)
             .cloned()
             .unwrap_or_default();
+        let replacement = if user.is_none() {
+            match (
+                opt_text(data, "user_content"),
+                opt_text(data, "replaced_user_message_id"),
+                opt_text(data, "replaced_assistant_message_id"),
+            ) {
+                (Some(words), Some(user_id), Some(assistant_id)) => {
+                    Some((words, user_id, assistant_id))
+                }
+                _ => return Err(CoreError::Server("bad_response".into())),
+            }
+        } else {
+            None
+        };
         if let Some(words) = user {
             let mut stored = message_json(&OpsHelmMessage {
                 role: "user".into(),
@@ -919,30 +933,18 @@ impl OpsCoreRef<'_> {
             copy_source_modules(&mut stored, data);
             messages.push(stored);
         } else {
-            // Regeneration replaces the whole stale pair on the server, not
-            // only its answer. Keep the fresh user row's id and provenance
-            // with the unchanged words rather than leaving the old row here.
-            if messages
-                .last()
-                .and_then(|m| m.get("role"))
-                .and_then(Value::as_str)
-                == Some("assistant")
-            {
-                messages.pop();
-            }
-            let words = if messages
-                .last()
-                .and_then(|m| m.get("role"))
-                .and_then(Value::as_str)
-                == Some("user")
-            {
-                messages
-                    .pop()
-                    .and_then(|m| m.get("content").and_then(Value::as_str).map(str::to_owned))
-            } else {
-                None
-            };
-            if let Some(words) = words {
+            // Regeneration names the exact server-visible pair it replaced.
+            // Copying the trailing cached question is unsafe: row security may
+            // hide that pair on the server while it is still stale here. Use
+            // only the server-returned question and provenance.
+            if let Some((words, user_id, assistant_id)) = replacement {
+                for id in [assistant_id, user_id] {
+                    if let Some(pos) = messages.iter().position(|m| {
+                        m.get("message_id").and_then(Value::as_str) == Some(id.as_str())
+                    }) {
+                        messages.remove(pos);
+                    }
+                }
                 let mut stored = message_json(&OpsHelmMessage {
                     role: "user".into(),
                     content: words,
@@ -2120,6 +2122,129 @@ mod tests {
             ai_kinds(&fake).is_empty(),
             "a device turn never reaches the server"
         );
+    }
+
+    #[test]
+    fn regeneration_replaces_the_server_named_pair_not_stale_hidden_cache() {
+        let fake = Fake::default();
+        let (core, org_id) = org(&fake);
+        let ops = core.ops();
+        let thread = Uuid::new_v4().to_string();
+        let narrow_user_id = Uuid::new_v4().to_string();
+        let narrow_assistant_id = Uuid::new_v4().to_string();
+        let stale_user_id = Uuid::new_v4().to_string();
+        let stale_assistant_id = Uuid::new_v4().to_string();
+        {
+            let mut state = fake.0.lock().unwrap();
+            state.helm_threads.insert(
+                thread.clone(),
+                json!({"id": thread.clone(), "title": "Scope notes", "source_modules": ["governance"]}),
+            );
+            state.helm_messages = vec![
+                json!({"id": narrow_user_id, "thread_id": thread.clone(), "role": "user",
+                       "content": "governance question", "source_modules": ["governance"]}),
+                json!({"id": narrow_assistant_id, "thread_id": thread.clone(), "role": "assistant",
+                       "content": "narrow answer", "source_modules": ["governance"]}),
+            ];
+        }
+        let cached = |role: &str, content: &str, id: &str, modules: Value| {
+            let mut stored = message_json(&OpsHelmMessage {
+                role: role.into(),
+                content: content.into(),
+                at: Some("2026-12-24T00:00:00Z".into()),
+                message_id: Some(id.into()),
+                ..OpsHelmMessage::default()
+            });
+            stored["source_modules"] = modules;
+            stored
+        };
+        core.db()
+            .ops_put_quiet(
+                Kind::HelmThread,
+                &org_id,
+                &thread,
+                &json!({
+                    "id": thread.clone(),
+                    "title": "Scope notes",
+                    "source_modules": ["governance"],
+                    "messages": [
+                        cached("user", "governance question", &narrow_user_id, json!(["governance"])),
+                        cached("assistant", "narrow answer", &narrow_assistant_id, json!(["governance"])),
+                        cached("user", "restricted finance question", &stale_user_id, json!(["finance"])),
+                        cached("assistant", "restricted finance answer", &stale_assistant_id, json!(["finance"])),
+                    ],
+                }),
+            )
+            .unwrap();
+
+        let reply = ops.ops_helm_regenerate(&thread, "en").unwrap();
+
+        assert_eq!(reply.reply, "Here is a fresh answer.");
+        let raw = core
+            .db()
+            .ops_record(Kind::HelmThread, &org_id, &thread)
+            .unwrap()
+            .unwrap();
+        let messages = raw["messages"].as_array().unwrap();
+        assert_eq!(messages.len(), 4);
+        let stale = messages
+            .iter()
+            .find(|m| m["content"] == json!("restricted finance question"))
+            .unwrap();
+        assert_eq!(stale["message_id"], json!(stale_user_id));
+        assert_eq!(
+            stale["source_modules"],
+            json!(["finance"]),
+            "the stale restricted question is not relabelled with the fresh turn's provenance"
+        );
+        assert!(
+            messages
+                .iter()
+                .all(|m| m["message_id"] != json!(narrow_user_id)
+                    && m["message_id"] != json!(narrow_assistant_id)),
+            "the exact server-replaced pair leaves the cache"
+        );
+        let fresh_user = &messages[2];
+        assert_eq!(fresh_user["role"], json!("user"));
+        assert_eq!(fresh_user["content"], json!("governance question"));
+        assert_ne!(fresh_user["message_id"], json!(stale_user_id));
+        assert_eq!(messages[3]["content"], json!("Here is a fresh answer."));
+    }
+
+    #[test]
+    fn regeneration_without_exact_pair_evidence_fails_closed() {
+        let fake = Fake::default();
+        let (core, org_id) = org(&fake);
+        let thread = Uuid::new_v4().to_string();
+        let body = json!({
+            "id": thread,
+            "messages": [{"role": "user", "content": "cached question"}],
+        });
+        core.db()
+            .ops_put_quiet(Kind::HelmThread, &org_id, &thread, &body)
+            .unwrap();
+        let data = json!({
+            "reply": "fresh answer",
+            "thread_id": thread,
+            "message_id": Uuid::new_v4().to_string(),
+            "user_message_id": Uuid::new_v4().to_string(),
+        });
+
+        let err = core
+            .ops()
+            .helm_keep_turn(&org_id, &data, None, "en")
+            .unwrap_err();
+
+        assert_eq!(
+            err.to_string(),
+            CoreError::Server("bad_response".into()).to_string()
+        );
+        let after = core
+            .db()
+            .ops_record(Kind::HelmThread, &org_id, &thread)
+            .unwrap()
+            .unwrap();
+        assert_eq!(after["messages"].as_array().unwrap().len(), 1);
     }
 
     #[test]

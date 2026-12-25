@@ -5043,10 +5043,12 @@ pub(crate) mod testkit {
                 "chat_regenerate" => {
                     let thread = thread_id.unwrap_or_default();
                     let n = self.helm_messages.len();
-                    let asked = self.helm_messages[n - 2]["content"].clone();
+                    let stale_user = self.helm_messages[n - 2].clone();
+                    let stale_assistant = self.helm_messages[n - 1].clone();
+                    let asked = stale_user["content"].clone();
                     self.helm_messages.truncate(n - 2);
                     let (u, a) = assistant(self, &thread, "Here is a fresh answer.", &[]);
-                    self.helm_messages[n - 2]["content"] = asked;
+                    self.helm_messages[n - 2]["content"] = asked.clone();
                     let thread_source = self
                         .helm_threads
                         .get(&thread)
@@ -5058,7 +5060,10 @@ pub(crate) mod testkit {
                               "sources": [], "suggests": [], "message_id": a,
                               "user_message_id": u, "thread_id": thread,
                               "source_modules": source_modules,
-                              "thread_source_modules": thread_source}),
+                              "thread_source_modules": thread_source,
+                              "user_content": asked,
+                              "replaced_user_message_id": stale_user["id"],
+                              "replaced_assistant_message_id": stale_assistant["id"]}),
                     )
                 }
                 "chat_undo" => {

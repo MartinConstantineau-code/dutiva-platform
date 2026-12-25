@@ -821,6 +821,46 @@ describe('ops-ai: threads, history, feedback', () => {
       h.db.writes.filter((w) => w.table === 'helm_messages' && w.op === 'delete'),
     ).toHaveLength(0)
   })
+  it('regeneration returns the exact replaced pair and server question', async () => {
+    const h = opsHarness()
+    const [thread] = h.db.seed('helm_threads', {
+      organization_id: ORG,
+      member_id: h.people.member.memberId,
+      title: 'Scope notes',
+      source_modules: [],
+    })
+    const [staleUser, staleAssistant] = h.db.seed(
+      'helm_messages',
+      {
+        organization_id: ORG,
+        member_id: h.people.member.memberId,
+        thread_id: thread.id,
+        role: 'user',
+        content: 'visible question',
+        created_at: '2026-12-24T00:00:01Z',
+      },
+      {
+        organization_id: ORG,
+        member_id: h.people.member.memberId,
+        thread_id: thread.id,
+        role: 'assistant',
+        content: 'stale answer',
+        created_at: '2026-12-24T00:00:02Z',
+      },
+    )
+    h.model.reply(reply({ reply: 'fresh answer' }))
+
+    const r = await call(h, { kind: 'chat_regenerate', thread_id: thread.id })
+
+    expect(r.body).toMatchObject({
+      reply: 'fresh answer',
+      user_content: 'visible question',
+      replaced_user_message_id: staleUser.id,
+      replaced_assistant_message_id: staleAssistant.id,
+    })
+    expect(h.db.rows('helm_messages').map((m) => m.id)).not.toContain(staleUser.id)
+    expect(h.db.rows('helm_messages').map((m) => m.id)).not.toContain(staleAssistant.id)
+  })
   it('writes the reachable module set as conservative transcript provenance', async () => {
     const h = opsHarness()
     h.model.reply(

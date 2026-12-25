@@ -258,6 +258,7 @@ export async function chatUndo(deps: Deps, m: Member, body: Body): Promise<Respo
 
 interface TurnOpts {
   excludeIds?: string[]
+  replaced?: { user: string; assistant: string }
   afterPersist?: () => Promise<void>
 }
 
@@ -285,6 +286,7 @@ export async function chatRegenerate(deps: Deps, m: Member, body: Body, lang: La
   // The stale pair leaves only after the fresh one lands.
   return await answer(deps, m, pair.user.content, [], lang, thread, {
     excludeIds: [pair.user.id, pair.reply.id],
+    replaced: { user: pair.user.id, assistant: pair.reply.id },
     afterPersist: async () => {
       await messages(m).delete().in('id', [pair.user.id, pair.reply.id]).eq('member_id', m.memberId)
     },
@@ -471,11 +473,12 @@ async function answer(
         label: n.label,
       })),
     ]
+    const persistedUser = persistedUserContent(message, attachments)
     const ids = await persistPair(
       deps,
       m,
       threadRef,
-      persistedUserContent(message, attachments),
+      persistedUser,
       parsed.reply,
       sources,
       outcomes,
@@ -497,6 +500,13 @@ async function answer(
       thread_id: ids.thread,
       source_modules: sourceModules,
       thread_source_modules: ids.threadSource,
+      ...(opts.replaced
+        ? {
+          user_content: persistedUser,
+          replaced_user_message_id: opts.replaced.user,
+          replaced_assistant_message_id: opts.replaced.assistant,
+        }
+        : {}),
     })
   }, { reserveTokens: vision ? 85_000 : 80_000 })
 }
