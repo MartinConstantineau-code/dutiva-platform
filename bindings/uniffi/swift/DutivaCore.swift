@@ -54949,6 +54949,11 @@ public struct OpsTask: Equatable, Hashable {
      */
     public var createdAt: String?
     /**
+     * Only the device's preview of a plan activation; read-only until the
+     * server-derived task replaces it.
+     */
+    public var activationPreview: Bool
+    /**
      * Changed here and not yet accepted by the server.
      */
     public var pendingSync: Bool
@@ -55000,6 +55005,10 @@ public struct OpsTask: Equatable, Hashable {
          * When it was made.
          */createdAt: String?,
         /**
+         * Only the device's preview of a plan activation; read-only until the
+         * server-derived task replaces it.
+         */activationPreview: Bool,
+        /**
          * Changed here and not yet accepted by the server.
          */pendingSync: Bool,
         /**
@@ -55018,6 +55027,7 @@ public struct OpsTask: Equatable, Hashable {
         self.recurrenceUntil = recurrenceUntil
         self.overdue = overdue
         self.createdAt = createdAt
+        self.activationPreview = activationPreview
         self.pendingSync = pendingSync
         self.syncError = syncError
     }
@@ -55051,6 +55061,7 @@ public struct FfiConverterTypeOpsTask: FfiConverterRustBuffer {
                 recurrenceUntil: FfiConverterOptionString.read(from: &buf),
                 overdue: FfiConverterBool.read(from: &buf),
                 createdAt: FfiConverterOptionString.read(from: &buf),
+                activationPreview: FfiConverterBool.read(from: &buf),
                 pendingSync: FfiConverterBool.read(from: &buf),
                 syncError: FfiConverterOptionString.read(from: &buf)
         )
@@ -55070,6 +55081,7 @@ public struct FfiConverterTypeOpsTask: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.recurrenceUntil, into: &buf)
         FfiConverterBool.write(value.overdue, into: &buf)
         FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.activationPreview, into: &buf)
         FfiConverterBool.write(value.pendingSync, into: &buf)
         FfiConverterOptionString.write(value.syncError, into: &buf)
     }
