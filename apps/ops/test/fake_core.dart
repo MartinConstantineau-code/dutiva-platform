@@ -248,6 +248,7 @@ class FakeCore extends LocalCore {
           recurrenceUnit: '',
           overdue: false,
           createdAt: nowIso,
+          activationPreview: false,
           pendingSync: false,
         ),
       );
@@ -726,6 +727,7 @@ class FakeCore extends LocalCore {
         recurrenceUnit: '',
         overdue: false,
         createdAt: nowIso,
+        activationPreview: false,
         pendingSync: false,
       ),
     );

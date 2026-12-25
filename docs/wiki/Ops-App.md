@@ -155,7 +155,7 @@ and the log.
   (pending first; a manager or above who didn't ask decides, once; the
   core's `approval_not_own` and `approval_needs_manager` in words),
   plans with ordered steps (numbered by their visible order, never sync's parking value; moved up and down, `ops_move_plan_step`)
-  and Activate on a start day (the open form shows the act at once; each step a task; "no steps" refused),
+  and Activate on a start day (the open form shows the act at once; each step a read-only preview task until activation is accepted; "no steps" refused),
   workflows (steps one per line, a schedule, paused or running), **Start
   it now** on a running one (`ops_start_workflow`, online), about one
   record or none (a kind, then the record), and their runs as the server

@@ -382,7 +382,7 @@ impl OpsCoreRef<'_> {
     /// Links a document to a record (offline, queued), once.
     ///
     /// # Errors
-    /// `InvalidOps` (`not_allowed`, `bad_entity`, `duplicate`,
+    /// `InvalidOps` (`not_allowed`, `immutable`, `bad_entity`, `duplicate`,
     /// `not_found`).
     pub(crate) fn ops_save_document_link(&self, l: &OpsDocumentLink) -> Result<String> {
         self.ops_writes(Kind::DocumentLink)?;
@@ -391,6 +391,16 @@ impl OpsCoreRef<'_> {
         let Value::String(entity) = optional_id(Some(&l.entity_id))? else {
             return Err(invalid("not_found"));
         };
+        let kind = crate::ops::Kind::ALL
+            .into_iter()
+            .find(|k| k.table() == entity_type)
+            .ok_or_else(|| invalid("bad_entity"))?;
+        if !self.ops_reaches(kind)? || !self.ops_exists(kind, &entity)? {
+            return Err(invalid("not_found"));
+        }
+        if self.ops_is_activation_preview(kind, &entity)? {
+            return Err(invalid("immutable"));
+        }
         if self.ops_document_links()?.iter().any(|o| {
             o.id != l.id.trim()
                 && o.document_id == doc
@@ -699,6 +709,7 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::too_many_lines)]
     fn a_duplicate_warns_and_links_surface_documents() {
         let fake = Fake::default();
         let (core, _) = org(&fake);
@@ -755,6 +766,48 @@ mod tests {
         assert_eq!(
             core.ops().ops_documents_for("tasks", &task).unwrap()[0].id,
             a
+        );
+        let preview = uuid::Uuid::new_v4().to_string();
+        let org = core.ops().ops_active().unwrap().organization_id;
+        core.db()
+            .ops_put_quiet(
+                crate::ops::Kind::Task,
+                &org,
+                &preview,
+                &serde_json::json!({
+                    "id": preview,
+                    "title": "Preview",
+                    "status": "open",
+                    crate::ops::ACTIVATION_PREVIEW: true,
+                }),
+            )
+            .unwrap();
+        assert_eq!(
+            refused(core.ops().ops_save_document_link(&OpsDocumentLink {
+                entity_id: preview.clone(),
+                ..link.clone()
+            })),
+            "immutable",
+            "a preview is not yet a record a document may point to"
+        );
+        assert_eq!(
+            refused(core.ops().ops_save_document_link(&OpsDocumentLink {
+                entity_id: uuid::Uuid::new_v4().to_string(),
+                ..link.clone()
+            })),
+            "not_found"
+        );
+        let offered: Vec<_> = core
+            .ops()
+            .ops_records_of("tasks")
+            .unwrap()
+            .into_iter()
+            .map(|r| r.id)
+            .collect();
+        assert!(offered.contains(&task));
+        assert!(
+            !offered.contains(&preview),
+            "a preview is not offered for a link or approval"
         );
         // A document's deletion takes its versions and links.
         core.ops().ops_delete_record("document", &a).unwrap();

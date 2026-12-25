@@ -494,7 +494,10 @@ class LocalCore implements CorePort {
       'crm_opportunities' => [for (final x in opportunityList) (x.id, x.title)],
       'comms_drafts' => [for (final x in draftList) (x.id, x.subject)],
       'comms_log' => [for (final x in logList) (x.id, x.counterparty)],
-      'tasks' => [for (final x in taskList) (x.id, x.title)],
+      'tasks' => [
+        for (final x in taskList)
+          if (!x.activationPreview) (x.id, x.title),
+      ],
       'plans' => [for (final x in planList) (x.id, x.title)],
       'workflows' => [for (final x in workflowList) (x.id, x.title)],
       'documents' => [for (final x in documentList) (x.id, x.title)],
@@ -797,6 +800,7 @@ class LocalCore implements CorePort {
       recurrenceUntil: t.recurrenceUntil,
       overdue: false,
       createdAt: t.createdAt ?? nowIso,
+      activationPreview: t.activationPreview,
       pendingSync: true,
     );
   }
@@ -824,6 +828,7 @@ class LocalCore implements CorePort {
           recurrenceUntil: t.recurrenceUntil,
           overdue: _open(t) && t.dueAt != null && _instant(t.dueAt!).isBefore(now),
           createdAt: t.createdAt,
+          activationPreview: t.activationPreview,
           pendingSync: t.pendingSync,
           syncError: t.syncError,
         ),
@@ -843,6 +848,7 @@ class LocalCore implements CorePort {
     writes('work');
     if (t.title.trim().isEmpty) throw no('blank_title');
     final before = taskList.where((x) => x.id == t.id).firstOrNull;
+    if (before?.activationPreview == true) throw no('immutable');
     if (before != null && !_open(before)) throw no('bad_status');
     if (before == null && !_open(t)) throw no('bad_status');
     if (t.recurrenceEvery != null && t.recurrenceEvery! < 1) throw no('bad_recurrence');
@@ -854,6 +860,7 @@ class LocalCore implements CorePort {
     writes('work');
     final at = taskList.indexWhere((x) => x.id == id);
     if (at < 0) throw no('not_found');
+    if (taskList[at].activationPreview) throw no('immutable');
     if (!_open(taskList[at])) throw no('bad_status');
     taskList[at] = _task(taskList[at], id, status: status);
   }
@@ -907,6 +914,7 @@ class LocalCore implements CorePort {
             sourceId: s.id,
             recurrenceUnit: 'week',
             overdue: false,
+            activationPreview: true,
             pendingSync: false,
           ),
         ),
@@ -2061,6 +2069,7 @@ class LocalCore implements CorePort {
         recurrenceUntil: t.recurrenceUntil,
         overdue: false,
         createdAt: t.createdAt,
+        activationPreview: t.activationPreview,
         pendingSync: true,
       ),
     );

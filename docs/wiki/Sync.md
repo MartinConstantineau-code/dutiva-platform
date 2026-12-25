@@ -362,7 +362,8 @@ server place until the deletion is admitted. While activation is unresolved,
 its marked task previews survive the server task-cache replacement; once the
 server derives the real activation tasks, the previews leave rather than
 duplicate them. A preview is read-only evidence, never a client task write;
-unmarked server-derived tasks continue to refresh normally. This boundary and its regressions are recorded in
+unmarked server-derived tasks continue to refresh normally. This boundary and
+its regressions are recorded in
 [validation 0258](../validation/0258-module-scope-cache-policy.md).
 
 ## HR and Careers capped collection reads

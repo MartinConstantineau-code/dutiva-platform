@@ -3029,6 +3029,16 @@ impl OpsCoreRef<'_> {
         }
     }
 
+    /// Whether this stored task is only the device's activation preview.
+    pub(crate) fn ops_is_activation_preview(&self, kind: Kind, id: &str) -> Result<bool> {
+        Ok(kind == Kind::Task
+            && self
+                .ops_body(kind, id)?
+                .get(ACTIVATION_PREVIEW)
+                .and_then(Value::as_bool)
+                == Some(true))
+    }
+
     /// A reference to a row of `kind` that must be stored here (or none).
     pub(crate) fn ops_ref(&self, kind: Kind, id: Option<&str>) -> Result<Value> {
         let v = optional_id(id)?;
@@ -3124,6 +3134,10 @@ impl OpsCoreRef<'_> {
             return Err(invalid("not_allowed"));
         }
         let mut body = self.ops_body(kind, id)?;
+        if kind == Kind::Task && body.get(ACTIVATION_PREVIEW).and_then(Value::as_bool) == Some(true)
+        {
+            return Err(invalid("immutable"));
+        }
         let id = body["id"].as_str().unwrap_or_default().to_owned();
         body[DELETED] = Value::Bool(true);
         body[OPS_OP_ID] = Value::String(Uuid::new_v4().to_string());
@@ -4014,6 +4028,11 @@ impl OpsCoreRef<'_> {
         let mut out: Vec<OpsRecordRef> = Vec::new();
         for (v, _) in rows {
             if kind == Kind::Contact && !field(&v, "merged_into_id").is_empty() {
+                continue;
+            }
+            if kind == Kind::Task
+                && v.get(ACTIVATION_PREVIEW).and_then(Value::as_bool) == Some(true)
+            {
                 continue;
             }
             let first = |keys: &[&str]| {

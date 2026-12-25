@@ -293,14 +293,18 @@ class _TaskFormState extends State<TaskForm> {
   Widget build(BuildContext context) {
     final w = widget.workspace;
     final closed = t != null && (t!.status == 'done' || t!.status == 'cancelled');
+    final activationPreview = t?.activationPreview == true;
     return OpsForm(
       workspace: w,
       title: t?.title ?? context.t(OpsTasks.newOne),
       kind: 'task',
       id: t?.id,
-      approvalSubject: 'tasks',
-      linkType: 'tasks',
-      locked: closed
+      approvalSubject: activationPreview ? null : 'tasks',
+      linkType: activationPreview ? null : 'tasks',
+      allowDelete: !activationPreview,
+      locked: activationPreview
+          ? context.t(OpsTasks.previewNote)
+          : closed
           ? '${context.t(OpsTasks.statuses[t!.status]!)}. ${context.t(OpsTasks.finalNote)}'
           : null,
       save: () => w.core.saveTask(
@@ -318,6 +322,7 @@ class _TaskFormState extends State<TaskForm> {
           recurrenceUntil: orNull(_until),
           overdue: false,
           createdAt: t?.createdAt,
+          activationPreview: t?.activationPreview ?? false,
           pendingSync: false,
         ),
       ),
@@ -365,7 +370,7 @@ class _TaskFormState extends State<TaskForm> {
         DateField('task-until', OpsTasks.until, _until),
       ],
       after: [
-        if (t != null && !closed && w.writesKind('task'))
+        if (t != null && !closed && !activationPreview && w.writesKind('task'))
           Moves(
             keyName: 'task-move',
             label: OpsTasks.moveTo,
