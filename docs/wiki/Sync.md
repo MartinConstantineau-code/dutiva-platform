@@ -337,6 +337,26 @@ assistant proposals in the membership transaction, with the sync path repeating
 that erasure for a shut membership cached by an older client; a device/own Helm
 conversation remains the member's own local conversation.
 
+Press closing and Sentinel deletion-requested states are reversible organization
+lifecycle states rather than member revocation. Their local rows remain readable
+for export during the purge window, new work is refused, writes already queued
+are held rather than admitted, and cancellation lets those queued writes finish.
+If the organization is purged or the membership disappears, the membership
+removal erasure above applies. This boundary and its regressions are recorded in
+[validation 0257](../validation/0257-reversible-close-cache-policy.md).
+
+Ops treats a still-valid member's narrower module grants as member-specific
+authorization reduction rather than a reversible organization lifecycle state.
+Membership replacement physically erases rows no longer reached and drops
+unscoped server-owned assistant evidence when the module scope narrows. The
+owner/admin audit trail is erased whenever the member no longer manages the
+team. A cross-module row stays while at least one governing module remains
+reachable.
+When only write permission is reduced, the still-readable row and its queued
+mutation stay on the device, but sync holds the mutation until write power
+returns. This boundary and its regressions are recorded in
+[validation 0258](../validation/0258-module-scope-cache-policy.md).
+
 ## HR and Careers capped collection reads
 
 Careers' public postings, candidate-owned applications and export collections

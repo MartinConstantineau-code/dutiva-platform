@@ -1274,6 +1274,116 @@ fn ops_forget_cascade_tx(
     Ok(())
 }
 
+/// The modules a role can reach before lifecycle state is considered. Every
+/// non-consultant member reads all modules; a consultant reads only grants.
+fn ops_role_module_scope(
+    role: &str,
+    granted_modules: &[String],
+) -> std::collections::BTreeSet<String> {
+    if role == "consultant" {
+        granted_modules
+            .iter()
+            .filter(|module| OPS_MODULES.contains(&module.as_str()))
+            .cloned()
+            .collect()
+    } else {
+        OPS_MODULES
+            .iter()
+            .map(|module| (*module).to_owned())
+            .collect()
+    }
+}
+
+/// Erases rows the membership's current module scope does not reach. This is
+/// unconditional on every membership replacement so a device upgraded after a
+/// narrower scope was cached still self-corrects, including queued writes.
+fn ops_erase_unreachable_module_rows_tx(
+    tx: &rusqlite::Transaction<'_>,
+    membership: &OpsMembership,
+) -> Result<()> {
+    for kind in Kind::ALL {
+        if !kind.modules().is_empty()
+            && !kind
+                .modules()
+                .iter()
+                .any(|module| membership.reaches(module))
+        {
+            tx.execute(
+                "DELETE FROM ops_records
+                 WHERE organization_id = ?1 AND kind = ?2",
+                params![membership.organization_id, kind.code()],
+            )?;
+        }
+    }
+    Ok(())
+}
+
+fn ops_previous_module_scopes_tx(
+    tx: &rusqlite::Transaction<'_>,
+) -> Result<std::collections::BTreeMap<String, std::collections::BTreeSet<String>>> {
+    Ok(tx
+        .prepare("SELECT organization_id, role, granted_modules FROM ops_memberships")?
+        .query_map([], |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, String>(2)?,
+            ))
+        })?
+        .collect::<std::result::Result<Vec<_>, _>>()?
+        .into_iter()
+        .map(|(org, role, grants)| {
+            let scope = serde_json::from_str::<Vec<String>>(&grants).map_or_else(
+                |_| {
+                    OPS_MODULES
+                        .iter()
+                        .map(|module| (*module).to_owned())
+                        .collect()
+                },
+                |grants| ops_role_module_scope(&role, &grants),
+            );
+            (org, scope)
+        })
+        .collect())
+}
+
+/// Applies the current membership's cache hygiene. Module rows are enforced
+/// every time; unscoped server assistant evidence is dropped only when the
+/// observed scope narrowed, because it can be read again from the server if
+/// access widens and need not be rebuilt after every ordinary door read.
+fn ops_apply_member_scope_cache_policy_tx(
+    tx: &rusqlite::Transaction<'_>,
+    membership: &OpsMembership,
+    previous_scope: Option<&std::collections::BTreeSet<String>>,
+) -> Result<()> {
+    ops_erase_unreachable_module_rows_tx(tx, membership)?;
+    if !membership.manages() {
+        // The audit trail is owner/admin evidence rather than module data;
+        // like membership revocation, a demotion must not leave it readable
+        // in the encrypted cache merely because the organization remains.
+        tx.execute(
+            "DELETE FROM ops_records
+             WHERE organization_id = ?1 AND kind = 'audit_event'",
+            params![membership.organization_id],
+        )?;
+    }
+    let current = ops_role_module_scope(&membership.role, &membership.granted_modules);
+    let narrowed = previous_scope
+        .is_some_and(|previous| previous.iter().any(|module| !current.contains(module)));
+    if narrowed {
+        tx.execute(
+            "DELETE FROM agent_proposals WHERE organization_id = ?1",
+            params![membership.organization_id],
+        )?;
+        tx.execute(
+            "DELETE FROM ops_records
+             WHERE organization_id = ?1 AND kind = 'helm_thread'",
+            params![membership.organization_id],
+        )?;
+    }
+    Ok(())
+}
+
 /// Erases every server-scoped row and assistant proposal for an organization
 /// whose access is closed or expired. A device/own Helm conversation is the
 /// member's own local conversation and is not organization server evidence.
@@ -1293,6 +1403,7 @@ fn ops_erase_shut_organization_tx(tx: &rusqlite::Transaction<'_>, org: &str) -> 
 impl Store {
     fn ops_replace_memberships(&self, memberships: &[OpsMembership]) -> Result<()> {
         let tx = self.conn.unchecked_transaction()?;
+        let previous_scopes = ops_previous_module_scopes_tx(&tx)?;
         tx.execute("DELETE FROM ops_memberships", [])?;
         for m in memberships {
             tx.execute(
@@ -1335,6 +1446,12 @@ impl Store {
         for m in memberships {
             if m.is_shut() {
                 ops_erase_shut_organization_tx(&tx, &m.organization_id)?;
+            } else {
+                ops_apply_member_scope_cache_policy_tx(
+                    &tx,
+                    m,
+                    previous_scopes.get(&m.organization_id),
+                )?;
             }
             let extra = json!({
                 "member_id": m.member_id, "legal_name": m.legal_name,
@@ -3200,7 +3317,11 @@ impl OpsCoreRef<'_> {
         let mut compare_revisions: std::collections::BTreeMap<String, (i64, String)> =
             std::collections::BTreeMap::new();
         for (kind, id, revision, mut body, on_server) in queued {
-            if kind.access() == Access::ReadOnly {
+            if kind.access() == Access::ReadOnly || !kind_writes(&m, kind) {
+                // A mutation queued while the member had write power is held
+                // locally while that power is reduced. It is not admission
+                // evidence under the narrower current scope; if the scope is
+                // restored, the same queued mutation can finish.
                 continue;
             }
             let compare_write = compare_write_kind(kind);
@@ -6232,6 +6353,243 @@ mod tests {
         assert!(!log.contains(&"get tasks".to_owned()));
         assert!(!log.contains(&"get finance_accounts".to_owned()));
         assert!(!log.contains(&"get audit_events".to_owned()));
+        assert_eq!(core.ops().ops_audit_events().unwrap().len(), 0);
+    }
+
+    #[test]
+    fn module_scope_reduction_erases_unreachable_rows_queued_writes_and_assistant_cache() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        core.ops()
+            .ops_save_entity(&OpsEntity {
+                legal_name: "Maple Holdings".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.ops()
+            .ops_save_company(&OpsCompany {
+                name: "Synced company".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        let me = core.ops().ops_my_member_id().unwrap();
+        core.ops()
+            .ops_save_task(&OpsTask {
+                title: "Synced overdue task".into(),
+                assignee_member_id: me,
+                due_at: Some("2020-01-01".into()),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        core.ops()
+            .ops_save_company(&OpsCompany {
+                name: "Queued company".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.ops()
+            .ops_save_task(&OpsTask {
+                title: "Queued task".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.agent_set_level("prepare").unwrap();
+        assert_eq!(core.agent_run().unwrap().proposed, 1);
+        let count = |kind: &str| {
+            core.db()
+                .conn
+                .query_row(
+                    "SELECT COUNT(*) FROM ops_records
+                     WHERE organization_id = ?1 AND kind = ?2",
+                    params![org, kind],
+                    |row| row.get::<_, i64>(0),
+                )
+                .unwrap()
+        };
+        let proposals = || {
+            core.db()
+                .conn
+                .query_row(
+                    "SELECT COUNT(*) FROM agent_proposals WHERE organization_id = ?1",
+                    [&org],
+                    |row| row.get::<_, i64>(0),
+                )
+                .unwrap()
+        };
+        assert_eq!(count("company"), 2);
+        assert_eq!(count("task"), 2);
+        assert_eq!(count("entity"), 1);
+        assert_eq!(proposals(), 1);
+
+        become_(&core, &fake, &org, "consultant", &["governance"], None);
+
+        assert_eq!(
+            count("company"),
+            0,
+            "membership replacement physically erases newly unreachable rows"
+        );
+        assert_eq!(count("task"), 0);
+        assert_eq!(
+            count("entity"),
+            1,
+            "a row still reached through governance is not erased merely because finance was removed"
+        );
+        assert_eq!(
+            proposals(),
+            0,
+            "server-owned assistant evidence is dropped when the member's module scope narrows"
+        );
+        assert_eq!(core.ops().ops_companies().unwrap().len(), 0);
+        assert_eq!(core.ops().ops_tasks().unwrap().len(), 0);
+        assert_eq!(core.ops().ops_entities().unwrap().len(), 1);
+
+        core.sync().unwrap();
+        let s = fake.0.lock().unwrap();
+        let companies = s.tables.get("crm_companies");
+        assert!(
+            !companies.is_some_and(|rows| rows
+                .values()
+                .any(|row| row["name"] == json!("Queued company"))),
+            "a write queued before the grant narrowed is never admitted afterward"
+        );
+        let tasks = s.tables.get("tasks");
+        assert!(
+            !tasks.is_some_and(|rows| rows
+                .values()
+                .any(|row| row["title"] == json!("Queued task"))),
+            "a queued task in a removed module is never admitted afterward"
+        );
+    }
+
+    #[test]
+    fn write_permission_reduction_holds_queued_mutations_until_write_power_returns() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        core.ops()
+            .ops_save_company(&OpsCompany {
+                name: "Clean company".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        let target = core
+            .ops()
+            .ops_save_company(&OpsCompany {
+                name: "Server company".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        core.ops()
+            .ops_save_company(&OpsCompany {
+                id: target.clone(),
+                name: "Queued while authorized".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        let count = || {
+            core.db()
+                .conn
+                .query_row(
+                    "SELECT COUNT(*) FROM ops_records
+                     WHERE organization_id = ?1 AND kind = 'company'",
+                    [&org],
+                    |row| row.get::<_, i64>(0),
+                )
+                .unwrap()
+        };
+        assert_eq!(count(), 2);
+
+        become_(&core, &fake, &org, "viewer", &[], None);
+
+        assert_eq!(
+            count(),
+            2,
+            "readable rows and their held mutations are not confidentiality violations"
+        );
+        core.sync().unwrap();
+        {
+            let s = fake.0.lock().unwrap();
+            assert!(
+                !s.tables.get("crm_companies").is_some_and(|rows| rows
+                    .values()
+                    .any(|row| row["name"] == json!("Queued while authorized"))),
+                "the edit is not admitted while write power is reduced"
+            );
+        }
+        let held = core
+            .ops()
+            .ops_companies()
+            .unwrap()
+            .into_iter()
+            .find(|company| company.id == target)
+            .unwrap();
+        assert_eq!(held.name, "Queued while authorized");
+        assert!(
+            held.sync.pending,
+            "the mutation survives locally for possible recovery"
+        );
+
+        become_(&core, &fake, &org, "owner", &[], None);
+        core.sync().unwrap();
+        let s = fake.0.lock().unwrap();
+        assert!(
+            s.tables.get("crm_companies").is_some_and(|rows| rows
+                .values()
+                .any(|row| row["name"] == json!("Queued while authorized"))),
+            "restored write power lets the same queued mutation finish"
+        );
+        let finished = core
+            .ops()
+            .ops_companies()
+            .unwrap()
+            .into_iter()
+            .find(|company| company.id == target)
+            .unwrap();
+        assert!(!finished.sync.pending);
+    }
+
+    #[test]
+    fn demotion_from_team_management_erases_the_cached_audit_trail() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let event = Uuid::new_v4().to_string();
+        core.db()
+            .ops_apply(
+                Kind::AuditEvent,
+                &org,
+                &[json!({
+                    "id": event,
+                    "actor_user_id": USER,
+                    "action": "test_action",
+                    "entity_type": "test",
+                    "entity_id": null,
+                    "detail": {},
+                    "created_at": "2026-01-01T00:00:00Z"
+                })],
+            )
+            .unwrap();
+        let count = || {
+            core.db()
+                .conn
+                .query_row(
+                    "SELECT COUNT(*) FROM ops_records
+                     WHERE organization_id = ?1 AND kind = 'audit_event'",
+                    [&org],
+                    |row| row.get::<_, i64>(0),
+                )
+                .unwrap()
+        };
+        assert_eq!(count(), 1);
+        assert_eq!(core.ops().ops_audit_events().unwrap().len(), 1);
+
+        become_(&core, &fake, &org, "member", &[], None);
+
+        assert_eq!(
+            count(),
+            0,
+            "membership replacement physically erases owner/admin audit evidence after demotion"
+        );
         assert_eq!(core.ops().ops_audit_events().unwrap().len(), 0);
     }
 

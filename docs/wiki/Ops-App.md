@@ -197,7 +197,12 @@ and the log.
   the core's note in the reader's language (`ops_invitation_mailto`: the
   organization, the role, the sign-in address and the address to sign in
   with; the app hard-codes none of it); open invitations to write again
-  or withdraw; the audit trail. Others see the team and that owners and
+  or withdraw; the audit trail is kept only while the member manages the
+  team. When an owner or admin narrows a member's modules or write power, the
+  member's next door read removes what is no longer reached. Work queued in a
+  module they still read stays on the device but is not sent while they may
+  not write it; it can finish if that power returns.
+  Others see the team and that owners and
   admins manage it. **Your data**: everything the member reaches, as the
   core's JSON (`ops_export`, with Helm's conversations) or one CSV per
   table (`ops_export_csv`), handed to the platform's share sheet

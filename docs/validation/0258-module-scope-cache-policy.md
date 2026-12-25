@@ -1,0 +1,58 @@
+# Validation 0258 — Ops member module-scope cache policy
+
+Date: 2026-12-25
+Status: implemented; focused core regressions passing
+
+## Product decision
+
+A member-specific authorization reduction is revocation evidence even when the member remains valid in the organization. It is therefore different from Press/Sentinel's reversible organization lifecycle window (validation 0257): recoverability does not retain data the member is no longer authorized to reach or mutate.
+
+For Ops:
+
+- Rows governed only by modules the member no longer reaches are physically erased from the device during membership replacement. Clean rows and queued writes are both erased.
+- A cross-module kind remains cached while at least one governing module remains reachable. For example, an entity/party reached through both Finance and Governance remains when Finance is removed but Governance remains.
+- A queued mutation whose kind the member can no longer write, but whose module the member can still read, is retained locally and held out of sync. This is recoverable without a confidentiality loss because the row remains readable; integrity is protected because the mutation is not admitted while write power is reduced. If write power is restored, the same queued mutation can finish.
+- Server-owned assistant proposals and server Helm conversation cache are dropped when the member's module scope narrows because those artifacts can quote module records but carry no reliable module scope of their own. The server remains authoritative and can provide them again if access is widened. Device/own Helm conversations remain the member's own local conversations.
+- The Ops audit trail is owner/admin evidence rather than module data. A demotion out of team management physically erases its cached rows even when the organization's module scope does not narrow. It can be read again from the server if the role returns.
+
+This is fail-closed cache hygiene. It does not decide whether an organization owner can temporarily narrow and restore access as a product workflow; it only defines what this device may retain while the narrower evidence is current.
+
+## Implemented behavior
+
+`ops_replace_memberships` now enforces the newly read membership in the same replacement transaction:
+
+1. rows whose kinds have no remaining reachable module are deleted;
+2. cached audit-trail rows are deleted whenever the current member no longer manages the team;
+3. when the module scope narrowed, organization-scoped assistant proposals and cached server Helm threads are deleted;
+4. all of the above happens atomically with membership replacement.
+
+Separately, `sync_ops` skips a queued mutation while the member's current membership does not write that kind. This hold is deliberate rather than an error: the row remains readable, and the mutation can resume if write power returns.
+
+The row erasure is unconditional for current reach/write/team-management state, so a device upgrading after narrower evidence was already cached self-corrects on the next membership replacement rather than depending on having observed the exact transition.
+
+## Focused evidence
+
+Command run from `core/dutiva-core`:
+
+```bash
+cargo test --no-default-features --features hr,ops,press,sentinel \
+  module_scope_reduction_erases_unreachable_rows_queued_writes_and_assistant_cache
+cargo test --no-default-features --features hr,ops,press,sentinel \
+  write_permission_reduction_holds_queued_mutations_until_write_power_returns
+cargo test --no-default-features --features hr,ops,press,sentinel \
+  demotion_from_team_management_erases_the_cached_audit_trail
+```
+
+All targeted regressions pass.
+
+The audit regression verifies that owner/admin-only evidence is physically erased on demotion. The module regression verifies that narrowing an owner to a governance-only consultant physically removes relationships/work rows, retains an entity still reached through governance, drops organization-scoped assistant evidence, and never admits writes queued before the narrowing. The second verifies that demotion to viewer holds a queued company edit locally without admitting it, then lets the same mutation finish after owner write power returns.
+
+## Boundaries
+
+This validation uses in-memory stores and fake server transports. It does not test a production Supabase deployment, RLS, browser/app UI rendering, physical SQLCipher behavior, or a malicious local database modification outside the core.
+
+The policy enforced here is client cache hygiene, not a substitute for server authorization. The server must still refuse unauthorized writes independently.
+
+This validation does not attempt to label assistant artifacts by source module. Until/unless such exact provenance exists, narrowing drops the server-owned cache broadly within the organization. Device/own Helm conversations remain local by design because they do not receive record content under the current Ops assistant boundary.
+
+Organization removal, closing and expiry remain governed by validation 0256; reversible Press/Sentinel organization lifecycle states remain governed by validation 0257.
