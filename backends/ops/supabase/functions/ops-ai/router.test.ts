@@ -782,6 +782,7 @@ describe('ops-ai: threads, history, feedback', () => {
     h.model.reply(
       reply({ reply: 'Nothing is due.' }),
       reply({ reply: 'Only the granted modules are visible.' }),
+      reply({ reply: 'The same boundary applies.' }),
     )
     const memberTurn = await call(h, { kind: 'chat', message: 'What is due?' }, 'member')
     const consultantTurn = await call(
@@ -791,6 +792,22 @@ describe('ops-ai: threads, history, feedback', () => {
     )
     const memberThread = String(memberTurn.body.thread_id)
     const consultantThread = String(consultantTurn.body.thread_id)
+    expect(memberTurn.body.source_modules).toEqual([
+      'relationships',
+      'work',
+      'records',
+      'finance',
+      'governance',
+    ])
+    expect(memberTurn.body.thread_source_modules).toEqual([
+      'relationships',
+      'work',
+      'records',
+      'finance',
+      'governance',
+    ])
+    expect(consultantTurn.body.source_modules).toEqual(['relationships', 'governance'])
+    expect(consultantTurn.body.thread_source_modules).toEqual(['relationships', 'governance'])
     expect(h.db.rows('helm_threads').find((t) => t.id === memberThread)).toMatchObject({
       source_modules: ['relationships', 'work', 'records', 'finance', 'governance'],
     })
@@ -813,6 +830,23 @@ describe('ops-ai: threads, history, feedback', () => {
       ['relationships', 'governance'],
       ['relationships', 'governance'],
     ])
+    const history = await call(
+      h,
+      { kind: 'chat_history', thread_id: consultantThread },
+      'consultant',
+    )
+    expect(history.body.thread_source_modules).toEqual(['relationships', 'governance'])
+    expect((history.body.turns as Row[]).map((turn) => turn.source_modules)).toEqual([
+      ['relationships', 'governance'],
+      ['relationships', 'governance'],
+    ])
+    const followup = await call(
+      h,
+      { kind: 'chat', thread_id: consultantThread, message: 'Does that boundary continue?' },
+      'consultant',
+    )
+    expect(followup.body.source_modules).toEqual(['relationships', 'governance'])
+    expect(followup.body.thread_source_modules).toEqual(['relationships', 'governance'])
   })
   it('an image needs a route that sees images', async () => {
     const h = opsHarness()

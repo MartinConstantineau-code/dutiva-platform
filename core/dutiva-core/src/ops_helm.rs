@@ -399,6 +399,28 @@ fn message_json(m: &OpsHelmMessage) -> Value {
     })
 }
 
+/// Copies the server-written provenance onto a cached row. Its absence is
+/// meaningful legacy evidence, so only a present key is copied (including null).
+fn copy_source_modules(target: &mut Value, source: &Value) {
+    if let Some(modules) = source.get("source_modules") {
+        target["source_modules"] = modules.clone();
+    }
+}
+
+/// Serializes an edited message without dropping server metadata the typed
+/// message does not expose to the app.
+fn message_json_preserving(original: &Value, edited: &OpsHelmMessage) -> Value {
+    let mut updated = message_json(edited);
+    if let (Some(original), Some(updated)) = (original.as_object(), updated.as_object_mut()) {
+        for (key, value) in original {
+            if !updated.contains_key(key) {
+                updated.insert(key.clone(), value.clone());
+            }
+        }
+    }
+    updated
+}
+
 fn messages_of(body: &Value) -> Vec<OpsHelmMessage> {
     body.get("messages")
         .map_or_else(Vec::new, |m| list(m, message_of))
@@ -729,6 +751,7 @@ impl OpsCoreRef<'_> {
             body["title"] = json!(text_of(t, "title"));
             body["created_at"] = t["created_at"].clone();
             body["updated_at"] = t["updated_at"].clone();
+            copy_source_modules(&mut body, t);
             self.db().ops_put_quiet(Kind::HelmThread, org, &id, &body)?;
         }
         self.ops_helm_threads()
@@ -780,7 +803,9 @@ impl OpsCoreRef<'_> {
             .filter_map(|t| {
                 let mut msg = message_of(t)?;
                 msg.message_id = opt_text(t, "id");
-                Some(message_json(&msg))
+                let mut stored = message_json(&msg);
+                copy_source_modules(&mut stored, t);
+                Some(stored)
             })
             .collect();
         let org = &m.organization_id;
@@ -788,6 +813,9 @@ impl OpsCoreRef<'_> {
         let mut body = held.unwrap_or_else(|| json!({ "id": id }));
         if let Some(last) = messages.last() {
             body["updated_at"] = last["at"].clone();
+        }
+        if let Some(thread_modules) = d.get("thread_source_modules") {
+            body["source_modules"] = thread_modules.clone();
         }
         body["messages"] = Value::Array(messages);
         self.db().ops_put_quiet(Kind::HelmThread, org, &id, &body)?;
@@ -875,22 +903,58 @@ impl OpsCoreRef<'_> {
         let held = self.db().ops_record(Kind::HelmThread, org, &thread)?;
         let mut kept =
             held.unwrap_or_else(|| json!({ "id": thread, "messages": [], "created_at": now }));
-        let mut messages = messages_of(&kept);
-        match user {
-            Some(words) => messages.push(OpsHelmMessage {
+        let mut messages = kept
+            .get("messages")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+        if let Some(words) = user {
+            let mut stored = message_json(&OpsHelmMessage {
                 role: "user".into(),
                 content: words.to_owned(),
                 at: Some(now.clone()),
                 message_id: opt_text(data, "user_message_id"),
                 ..OpsHelmMessage::default()
-            }),
-            None => {
-                if messages.last().is_some_and(|m| m.role == "assistant") {
-                    messages.pop();
-                }
+            });
+            copy_source_modules(&mut stored, data);
+            messages.push(stored);
+        } else {
+            // Regeneration replaces the whole stale pair on the server, not
+            // only its answer. Keep the fresh user row's id and provenance
+            // with the unchanged words rather than leaving the old row here.
+            if messages
+                .last()
+                .and_then(|m| m.get("role"))
+                .and_then(Value::as_str)
+                == Some("assistant")
+            {
+                messages.pop();
+            }
+            let words = if messages
+                .last()
+                .and_then(|m| m.get("role"))
+                .and_then(Value::as_str)
+                == Some("user")
+            {
+                messages
+                    .pop()
+                    .and_then(|m| m.get("content").and_then(Value::as_str).map(str::to_owned))
+            } else {
+                None
+            };
+            if let Some(words) = words {
+                let mut stored = message_json(&OpsHelmMessage {
+                    role: "user".into(),
+                    content: words,
+                    at: Some(now.clone()),
+                    message_id: opt_text(data, "user_message_id"),
+                    ..OpsHelmMessage::default()
+                });
+                copy_source_modules(&mut stored, data);
+                messages.push(stored);
             }
         }
-        messages.push(OpsHelmMessage {
+        let mut stored = message_json(&OpsHelmMessage {
             role: "assistant".into(),
             content: reply.reply.clone(),
             at: Some(now.clone()),
@@ -899,7 +963,12 @@ impl OpsCoreRef<'_> {
             sources: reply.sources.clone(),
             feedback: None,
         });
-        kept["messages"] = messages.iter().map(message_json).collect();
+        copy_source_modules(&mut stored, data);
+        messages.push(stored);
+        if let Some(thread_modules) = data.get("thread_source_modules") {
+            kept["source_modules"] = thread_modules.clone();
+        }
+        kept["messages"] = Value::Array(messages);
         kept["updated_at"] = Value::String(now);
         self.db()
             .ops_put_quiet(Kind::HelmThread, org, &thread, &kept)?;
@@ -1028,13 +1097,20 @@ impl OpsCoreRef<'_> {
         // Read first: the store's lock must not be held into the write.
         let kept = self.db().ops_record(Kind::HelmThread, org, thread_id)?;
         if let Some(mut body) = kept {
-            let mut messages = messages_of(&body);
-            for msg in &mut messages {
-                if msg.message_id.as_deref() == Some(message_id) {
-                    edit(msg);
+            let mut messages = body
+                .get("messages")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default();
+            for stored in &mut messages {
+                if stored.get("message_id").and_then(Value::as_str) == Some(message_id)
+                    && let Some(mut msg) = message_of(stored)
+                {
+                    edit(&mut msg);
+                    *stored = message_json_preserving(stored, &msg);
                 }
             }
-            body["messages"] = messages.iter().map(message_json).collect();
+            body["messages"] = Value::Array(messages);
             self.db()
                 .ops_put_quiet(Kind::HelmThread, org, thread_id, &body)?;
         }
@@ -2050,7 +2126,7 @@ mod tests {
     #[allow(clippy::too_many_lines)]
     fn a_dutiva_turn_brings_drafts_proposals_and_refusals_typed() {
         let fake = Fake::default();
-        let (core, _) = org(&fake);
+        let (core, org_id) = org(&fake);
         let ops = core.ops();
         fake.0.lock().unwrap().helm_actions = vec![
             json!({"kind": "draft", "tool_id": "comms.draft", "ok": true,
@@ -2088,6 +2164,21 @@ mod tests {
         assert_eq!(m.len(), 2);
         assert_eq!(m[0].content, "[board.jpg]\nWhat is next for Ada?");
         assert_eq!(m[1].outcomes.len(), 3);
+        let full_scope = json!(["relationships", "work", "records", "finance", "governance"]);
+        let raw = core
+            .db()
+            .ops_record(Kind::HelmThread, &org_id, &thread)
+            .unwrap()
+            .unwrap();
+        assert_eq!(raw["source_modules"], full_scope);
+        assert!(
+            raw["messages"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(|message| message["source_modules"] == full_scope),
+            "the cached turn keeps the server-written provenance"
+        );
         // Read offline.
         assert_eq!(ops.ops_helm_threads().unwrap()[0].id, thread);
         // A second turn names the thread; regenerate replaces the answer.
@@ -2100,6 +2191,15 @@ mod tests {
         let m = ops.ops_helm_messages(&thread).unwrap();
         assert_eq!(m.len(), 4);
         assert_eq!(m[3].content, "Here is a fresh answer.");
+        let server_user_id = fake.0.lock().unwrap().helm_messages[2]["id"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        assert_eq!(
+            m[2].message_id.as_deref(),
+            Some(server_user_id.as_str()),
+            "regeneration replaces the user row's server evidence too"
+        );
         // Undo the first turn's draft; rate it.
         let first = ops.ops_helm_messages(&thread).unwrap()[1]
             .message_id
@@ -2121,6 +2221,23 @@ mod tests {
             ops.ops_helm_messages(&thread).unwrap()[1].feedback,
             Some(-1)
         );
+        let raw = core
+            .db()
+            .ops_record(Kind::HelmThread, &org_id, &thread)
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            raw["source_modules"], full_scope,
+            "continuing the thread does not strip its creation-scope provenance"
+        );
+        assert!(
+            raw["messages"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(|message| message["source_modules"] == full_scope),
+            "editing feedback does not strip transcript provenance"
+        );
         assert_eq!(
             rejected(ops.ops_helm_feedback(&thread, &first, 3, None)),
             "bad_feedback"
@@ -2130,6 +2247,20 @@ mod tests {
         assert_eq!(ops.ops_helm_threads().unwrap()[0].title, "Ada");
         let history = ops.ops_helm_history(&thread).unwrap();
         assert_eq!(history.len(), 4);
+        let raw = core
+            .db()
+            .ops_record(Kind::HelmThread, &org_id, &thread)
+            .unwrap()
+            .unwrap();
+        assert_eq!(raw["source_modules"], full_scope);
+        assert!(
+            raw["messages"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(|message| message["source_modules"] == full_scope),
+            "a server history refresh keeps turn provenance"
+        );
         ops.ops_helm_clear_thread(&thread).unwrap();
         assert!(
             ops.ops_helm_messages(&thread).unwrap().is_empty(),
@@ -2161,7 +2292,7 @@ mod tests {
     #[test]
     fn the_server_lists_threads_and_one_gone_leaves() {
         let fake = Fake::default();
-        let (core, _) = org(&fake);
+        let (core, org_id) = org(&fake);
         let r = core
             .ops()
             .ops_helm_send(None, "Hello Helm", "en", &[])
@@ -2173,7 +2304,8 @@ mod tests {
             s.helm_threads.remove(&kept);
             s.helm_threads.insert(
                 other.clone(),
-                json!({"id": other, "title": "Board prep", "updated_at": "2026-11-23T09:00:00Z"}),
+                json!({"id": other, "title": "Board prep", "updated_at": "2026-11-23T09:00:00Z",
+                       "source_modules": ["governance"]}),
             );
         }
         let t = core.ops().ops_helm_refresh_threads().unwrap();
@@ -2182,6 +2314,12 @@ mod tests {
             (t[0].id.as_str(), t[0].title.as_str()),
             (other.as_str(), "Board prep")
         );
+        let raw = core
+            .db()
+            .ops_record(Kind::HelmThread, &org_id, &other)
+            .unwrap()
+            .unwrap();
+        assert_eq!(raw["source_modules"], json!(["governance"]));
     }
 
     #[test]

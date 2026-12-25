@@ -1421,6 +1421,83 @@ fn ops_erase_unreachable_agent_evidence_tx(
     Ok(())
 }
 
+/// Whether cached Helm evidence may remain under the membership's current
+/// module scope. Missing or null provenance is legacy unknown evidence: it may
+/// quote any module, so only the whole module set reaches it.
+fn ops_helm_provenance_visible(provenance: Option<&Value>, membership: &OpsMembership) -> bool {
+    match provenance {
+        None | Some(Value::Null) => OPS_MODULES.iter().all(|module| membership.reaches(module)),
+        Some(Value::Array(modules)) => modules.iter().all(|module| {
+            module
+                .as_str()
+                .is_some_and(|module| membership.reaches(module))
+        }),
+        Some(_) => false,
+    }
+}
+
+/// Applies row security's provenance boundary to the server transcript copy
+/// already inside the encrypted cache. A thread the server would hide leaves
+/// whole; inside a visible thread, only the turns whose provenance remains
+/// reachable stay. This runs on every membership replacement because offline
+/// scope evidence can change while no transcript sync is possible.
+fn ops_filter_helm_transcripts_tx(
+    tx: &rusqlite::Transaction<'_>,
+    membership: &OpsMembership,
+) -> Result<()> {
+    let rows = tx
+        .prepare(
+            "SELECT id, body FROM ops_records
+             WHERE organization_id = ?1 AND kind = 'helm_thread'",
+        )?
+        .query_map(params![membership.organization_id], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+        })?
+        .collect::<std::result::Result<Vec<_>, _>>()?;
+    for (id, raw) in rows {
+        let mut body: Value = if let Ok(body) = serde_json::from_str(&raw) {
+            body
+        } else {
+            tx.execute(
+                "DELETE FROM ops_records WHERE kind = 'helm_thread' AND id = ?1",
+                params![id],
+            )?;
+            continue;
+        };
+        if !ops_helm_provenance_visible(body.get("source_modules"), membership) {
+            tx.execute(
+                "DELETE FROM ops_records WHERE kind = 'helm_thread' AND id = ?1",
+                params![id],
+            )?;
+            continue;
+        }
+        let filtered = body
+            .get("messages")
+            .and_then(Value::as_array)
+            .map(|messages| {
+                let filtered = messages
+                    .iter()
+                    .filter(|message| {
+                        ops_helm_provenance_visible(message.get("source_modules"), membership)
+                    })
+                    .cloned()
+                    .collect::<Vec<_>>();
+                (filtered, messages.len())
+            });
+        if let Some((filtered, before)) = filtered
+            && filtered.len() != before
+        {
+            body["messages"] = Value::Array(filtered);
+            tx.execute(
+                "UPDATE ops_records SET body = ?3
+                 WHERE kind = 'helm_thread' AND organization_id = ?2 AND id = ?1",
+                params![id, membership.organization_id, body.to_string()],
+            )?;
+        }
+    }
+    Ok(())
+}
+
 fn ops_previous_module_scopes_tx(
     tx: &rusqlite::Transaction<'_>,
 ) -> Result<std::collections::BTreeMap<String, std::collections::BTreeSet<String>>> {
@@ -1451,15 +1528,18 @@ fn ops_previous_module_scopes_tx(
 }
 
 /// Applies the current membership's cache hygiene. Module rows are enforced
-/// every time; unscoped server assistant evidence is dropped only when the
-/// observed scope narrowed, because it can be read again from the server if
-/// access widens and need not be rebuilt after every ordinary door read.
+/// every time. Unscoped server assistant evidence is dropped whenever the
+/// observed scope narrowed or the current scope is already partial: a device
+/// upgrading after the narrowing cannot rely on having observed the transition,
+/// and server-side redaction cannot erase copies already written here. The
+/// server can provide still-visible evidence again if access widens.
 fn ops_apply_member_scope_cache_policy_tx(
     tx: &rusqlite::Transaction<'_>,
     membership: &OpsMembership,
     previous_scope: Option<&std::collections::BTreeSet<String>>,
 ) -> Result<()> {
     ops_erase_unreachable_module_rows_tx(tx, membership)?;
+    ops_filter_helm_transcripts_tx(tx, membership)?;
     if !membership.manages() {
         // The audit trail is owner/admin evidence rather than module data;
         // like membership revocation, a demotion must not leave it readable
@@ -1473,13 +1553,9 @@ fn ops_apply_member_scope_cache_policy_tx(
     let current = ops_role_module_scope(&membership.role, &membership.granted_modules);
     let narrowed = previous_scope
         .is_some_and(|previous| previous.iter().any(|module| !current.contains(module)));
-    if narrowed {
+    let partial = OPS_MODULES.iter().any(|module| !current.contains(*module));
+    if narrowed || partial {
         ops_erase_unreachable_agent_evidence_tx(tx, membership)?;
-        tx.execute(
-            "DELETE FROM ops_records
-             WHERE organization_id = ?1 AND kind = 'helm_thread'",
-            params![membership.organization_id],
-        )?;
     }
     Ok(())
 }
@@ -4873,14 +4949,25 @@ pub(crate) mod testkit {
             };
             let lang = body["lang"].as_str().unwrap_or("en");
             let thread_id = body["thread_id"].as_str().map(str::to_owned);
+            let granted = me["granted_modules"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .collect::<Vec<_>>();
+            let source_modules = ["relationships", "work", "records", "finance", "governance"]
+                .into_iter()
+                .filter(|module| role != "consultant" || granted.contains(module))
+                .collect::<Vec<_>>();
             let assistant = |s: &mut Self, thread: &str, reply: &str, actions: &[Value]| {
                 let (u, a) = (Uuid::new_v4().to_string(), Uuid::new_v4().to_string());
                 s.helm_messages
                     .push(json!({"id": u, "thread_id": thread, "role": "user",
-                    "content": body["message"], "created_at": "2026-11-23T12:00:00Z"}));
+                    "content": body["message"], "source_modules": source_modules,
+                    "created_at": "2026-11-23T12:00:00Z"}));
                 s.helm_messages
                     .push(json!({"id": a, "thread_id": thread, "role": "assistant",
-                    "content": reply, "proposals": actions,
+                    "content": reply, "proposals": actions, "source_modules": source_modules,
                     "chat_sources": [{"kind": "read", "tool_id": "work.tasks", "count": 2}],
                     "created_at": "2026-11-23T12:00:01Z"}));
                 (u, a)
@@ -4914,7 +5001,8 @@ pub(crate) mod testkit {
                         let id = Uuid::new_v4().to_string();
                         self.helm_threads.insert(
                             id.clone(),
-                            json!({"id": id, "title": body["message"], "updated_at": "2026-11-23T12:00:00Z"}),
+                            json!({"id": id, "title": body["message"], "updated_at": "2026-11-23T12:00:00Z",
+                                   "source_modules": source_modules}),
                         );
                         id
                     });
@@ -4937,11 +5025,19 @@ pub(crate) mod testkit {
                         }
                     }
                     let (u, a) = assistant(self, &thread, "Here is what I found.", &actions);
+                    let thread_source = self
+                        .helm_threads
+                        .get(&thread)
+                        .and_then(|t| t.get("source_modules"))
+                        .cloned()
+                        .unwrap_or(Value::Null);
                     Ok(
                         json!({"reply": "Here is what I found.", "crisis": false, "actions": actions,
                               "sources": [{"kind": "read", "tool_id": "work.tasks", "count": 2}],
                               "suggests": ["Show the pipeline"], "message_id": a,
-                              "user_message_id": u, "thread_id": thread}),
+                              "user_message_id": u, "thread_id": thread,
+                              "source_modules": source_modules,
+                              "thread_source_modules": thread_source}),
                     )
                 }
                 "chat_regenerate" => {
@@ -4951,10 +5047,18 @@ pub(crate) mod testkit {
                     self.helm_messages.truncate(n - 2);
                     let (u, a) = assistant(self, &thread, "Here is a fresh answer.", &[]);
                     self.helm_messages[n - 2]["content"] = asked;
+                    let thread_source = self
+                        .helm_threads
+                        .get(&thread)
+                        .and_then(|t| t.get("source_modules"))
+                        .cloned()
+                        .unwrap_or(Value::Null);
                     Ok(
                         json!({"reply": "Here is a fresh answer.", "crisis": false, "actions": [],
                               "sources": [], "suggests": [], "message_id": a,
-                              "user_message_id": u, "thread_id": thread}),
+                              "user_message_id": u, "thread_id": thread,
+                              "source_modules": source_modules,
+                              "thread_source_modules": thread_source}),
                     )
                 }
                 "chat_undo" => {
@@ -4972,13 +5076,20 @@ pub(crate) mod testkit {
                     }
                 }
                 "chat_history" => {
+                    let thread = body["thread_id"].as_str().unwrap_or_default();
                     let turns: Vec<Value> = self
                         .helm_messages
                         .iter()
                         .filter(|m| m["thread_id"] == body["thread_id"])
                         .cloned()
                         .collect();
-                    Ok(json!({"turns": turns}))
+                    let thread_source = self
+                        .helm_threads
+                        .get(thread)
+                        .and_then(|t| t.get("source_modules"))
+                        .cloned()
+                        .unwrap_or(Value::Null);
+                    Ok(json!({"turns": turns, "thread_source_modules": thread_source}))
                 }
                 "chat_threads" => {
                     Ok(json!({"threads": self.helm_threads.values().cloned().collect::<Vec<_>>()}))
@@ -6510,6 +6621,7 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::too_many_lines)]
     fn module_scope_reduction_erases_unreachable_rows_queued_writes_and_assistant_cache() {
         let fake = Fake::default();
         let (core, org) = org(&fake);
@@ -6549,6 +6661,14 @@ mod tests {
             .unwrap();
         core.agent_set_level("prepare").unwrap();
         assert_eq!(core.agent_run().unwrap().proposed, 1);
+        core.db()
+            .ops_put_quiet(
+                Kind::HelmThread,
+                &org,
+                "helm-thread",
+                &json!({"id": "helm-thread", "title": "Server Helm", "messages": [{"role": "assistant", "content": "Derived evidence"}]}),
+            )
+            .unwrap();
         let count = |kind: &str| {
             core.db()
                 .conn
@@ -6573,6 +6693,7 @@ mod tests {
         assert_eq!(count("company"), 2);
         assert_eq!(count("task"), 2);
         assert_eq!(count("entity"), 1);
+        assert_eq!(count("helm_thread"), 1);
         assert_eq!(proposals(), 1);
 
         become_(&core, &fake, &org, "consultant", &["governance"], None);
@@ -6593,6 +6714,11 @@ mod tests {
             0,
             "server-owned assistant evidence is dropped when the member's module scope narrows"
         );
+        assert_eq!(
+            count("helm_thread"),
+            0,
+            "unscoped server Helm cache is dropped with it"
+        );
         assert_eq!(core.ops().ops_companies().unwrap().len(), 0);
         assert_eq!(core.ops().ops_tasks().unwrap().len(), 0);
         assert_eq!(core.ops().ops_entities().unwrap().len(), 1);
@@ -6612,6 +6738,65 @@ mod tests {
                 .values()
                 .any(|row| row["title"] == json!("Queued task"))),
             "a queued task in a removed module is never admitted afterward"
+        );
+    }
+
+    #[test]
+    fn already_narrow_scope_redacts_stale_transcript_evidence() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        become_(&core, &fake, &org, "consultant", &["governance"], None);
+        core.db()
+            .ops_put_quiet(
+                Kind::HelmThread,
+                &org,
+                "stale-helm-thread",
+                &json!({"id": "stale-helm-thread", "title": "Stale server Helm", "messages": [{"role": "assistant", "content": "Derived evidence"}]}),
+            )
+            .unwrap();
+        core.db()
+            .ops_put_quiet(
+                Kind::HelmThread,
+                &org,
+                "visible-helm-thread",
+                &json!({
+                    "id": "visible-helm-thread",
+                    "title": "Visible server Helm",
+                    "source_modules": [],
+                    "messages": [
+                        {"role": "user", "content": "governance question", "source_modules": ["governance"]},
+                        {"role": "assistant", "content": "wide answer", "source_modules": ["governance", "work"]},
+                        {"role": "assistant", "content": "legacy answer"},
+                        {"role": "assistant", "content": "clean answer", "source_modules": []}
+                    ]
+                }),
+            )
+            .unwrap();
+
+        become_(&core, &fake, &org, "consultant", &["governance"], None);
+
+        assert!(
+            core.db()
+                .ops_record(Kind::HelmThread, &org, "stale-helm-thread")
+                .unwrap()
+                .is_none(),
+            "a device that first observes the already-narrow scope still drops unknown provenance"
+        );
+        let visible = core
+            .db()
+            .ops_record(Kind::HelmThread, &org, "visible-helm-thread")
+            .unwrap()
+            .unwrap();
+        let contents = visible["messages"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|message| message["content"].as_str().unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(
+            contents,
+            ["governance question", "clean answer"],
+            "the visible thread keeps only turns whose provenance remains reachable"
         );
     }
 

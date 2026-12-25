@@ -43,6 +43,13 @@ const HISTORY = 20
 const MAX_MESSAGE = 4000
 const READ_ROUNDS = 2
 type Row = Record<string, unknown>
+interface ThreadRef {
+  id: string
+  sourceModules: string[] | null
+}
+
+const stringArray = (value: unknown): string[] | null =>
+  Array.isArray(value) && value.every((x) => typeof x === 'string') ? value as string[] : null
 
 const messages = (m: Member) => m.db.from('helm_messages')
 
@@ -51,20 +58,23 @@ async function threadOf(
   m: Member,
   raw: unknown,
   required: boolean,
-): Promise<string | null | Response> {
+): Promise<ThreadRef | null | Response> {
   if (raw === undefined || raw === null) return required ? fail('thread_id_required', 400) : null
   if (!isUuid(raw)) return fail('bad_thread_id', 400)
-  const { data, error } = await m.db.from('helm_threads').select('id').eq('id', raw).eq(
-    'organization_id',
-    m.orgId,
-  ).eq('member_id', m.memberId).maybeSingle()
+  const { data, error } = await m.db.from('helm_threads').select('id, source_modules').eq('id', raw)
+    .eq(
+      'organization_id',
+      m.orgId,
+    ).eq('member_id', m.memberId).maybeSingle()
   if (error) return fail('read_failed', 500)
-  return data ? raw : fail('unknown_thread', 404)
+  return data
+    ? { id: raw, sourceModules: stringArray((data as Row).source_modules) }
+    : fail('unknown_thread', 404)
 }
 
 export async function chatThreads(m: Member): Promise<Response> {
   const { data, error } = await m.db.from('helm_threads').select(
-    'id, title, created_at, updated_at',
+    'id, title, created_at, updated_at, source_modules',
   )
     .eq('organization_id', m.orgId).eq('member_id', m.memberId).order('updated_at', {
       ascending: false,
@@ -77,7 +87,7 @@ async function newThread(m: Member, title: string): Promise<Row | null> {
     organization_id: m.orgId,
     member_id: m.memberId,
     title,
-  }).select('id, title, created_at, updated_at').single()
+  }).select('id, title, created_at, updated_at, source_modules').single()
   return error || !data ? null : (data as Row)
 }
 
@@ -95,7 +105,7 @@ async function newServerThread(
     member_id: m.memberId,
     title,
     source_modules: sourceModules,
-  }).select('id, title, created_at, updated_at').single()
+  }).select('id, title, created_at, updated_at, source_modules').single()
   return error || !data ? null : (data as Row)
 }
 
@@ -109,7 +119,7 @@ export async function chatThreadRename(m: Member, body: Body): Promise<Response>
   if (t instanceof Response) return t
   const { error } = await m.db.from('helm_threads').update({ title: clip(body.title, 200) }).eq(
     'id',
-    t,
+    t!.id,
   ).eq('member_id', m.memberId)
   return error ? fail('write_failed', 500) : json({ ok: true })
 }
@@ -118,16 +128,22 @@ export async function chatThreadDelete(m: Member, body: Body): Promise<Response>
   const t = await threadOf(m, body.thread_id, true)
   if (t instanceof Response) return t
   // Its messages go with it (on delete cascade).
-  const { error: e1 } = await messages(m).delete().eq('thread_id', t).eq('member_id', m.memberId)
+  const { error: e1 } = await messages(m).delete().eq('thread_id', t!.id).eq(
+    'member_id',
+    m.memberId,
+  )
   if (e1) return fail('write_failed', 500)
-  const { error } = await m.db.from('helm_threads').delete().eq('id', t).eq('member_id', m.memberId)
+  const { error } = await m.db.from('helm_threads').delete().eq('id', t!.id).eq(
+    'member_id',
+    m.memberId,
+  )
   return error ? fail('write_failed', 500) : json({ deleted: true })
 }
 
 export async function chatClear(m: Member, body: Body): Promise<Response> {
   const t = await threadOf(m, body.thread_id, true)
   if (t instanceof Response) return t
-  const { error } = await messages(m).delete().eq('thread_id', t).eq('member_id', m.memberId)
+  const { error } = await messages(m).delete().eq('thread_id', t!.id).eq('member_id', m.memberId)
   return error ? fail('write_failed', 500) : json({ cleared: true })
 }
 
@@ -138,13 +154,17 @@ export async function chatHistory(m: Member, body: Body): Promise<Response> {
     ? Math.min(Math.max(body.limit, 1), 120)
     : 60
   let q = messages(m).select(
-    'id, role, content, chat_sources, proposals, feedback, feedback_reason, created_at',
-  ).eq('thread_id', t).eq('member_id', m.memberId)
+    'id, role, content, chat_sources, proposals, feedback, feedback_reason, created_at, source_modules',
+  ).eq('thread_id', t!.id).eq('member_id', m.memberId)
   // lte, not lt: two turns of a pair can share a created_at; the client
   // drops the boundary row it already holds.
   if (typeof body.before === 'string' && body.before) q = q.lte('created_at', body.before)
   const { data, error } = await q.order('created_at', { ascending: false }).limit(limit)
-  return error ? fail('read_failed', 500) : json({ turns: ((data ?? []) as unknown[]).reverse() })
+  if (error) return fail('read_failed', 500)
+  return json({
+    turns: ((data ?? []) as unknown[]).reverse(),
+    thread_source_modules: t!.sourceModules,
+  })
 }
 
 async function ownAssistantMessage(m: Member, id: unknown): Promise<Row | Response> {
@@ -247,10 +267,11 @@ export async function chatTurn(deps: Deps, m: Member, body: Body, lang: Lang): P
 export async function chatRegenerate(deps: Deps, m: Member, body: Body, lang: Lang) {
   const thread = await threadOf(m, body.thread_id, true)
   if (thread instanceof Response) return thread
-  const { data, error } = await messages(m).select('id, role, content').eq('thread_id', thread).eq(
-    'member_id',
-    m.memberId,
-  ).order('created_at', { ascending: false }).limit(10)
+  const { data, error } = await messages(m).select('id, role, content').eq('thread_id', thread!.id)
+    .eq(
+      'member_id',
+      m.memberId,
+    ).order('created_at', { ascending: false }).limit(10)
   if (error) return fail('read_failed', 500)
   const pair = findRegenPair((data ?? []) as { id: string; role: string; content: string }[])
   if (!pair) return fail('nothing_to_regenerate', 409)
@@ -285,9 +306,10 @@ async function answer(
   message: string,
   attachments: Attachment[],
   lang: Lang,
-  threadId: string | null,
+  threadRef: ThreadRef | null,
   opts: TurnOpts = {},
 ): Promise<Response> {
+  const threadId = threadRef?.id ?? null
   /* A crisis turn reaches no model (ADR-0023 decision 5): the person's
      words now and their last turns in the thread, before any route, claim,
      record read or write. */
@@ -445,7 +467,7 @@ async function answer(
     const ids = await persistPair(
       deps,
       m,
-      threadId,
+      threadRef,
       persistedUserContent(message, attachments),
       parsed.reply,
       sources,
@@ -466,6 +488,8 @@ async function answer(
       message_id: ids.assistant,
       user_message_id: ids.user,
       thread_id: ids.thread,
+      source_modules: sourceModules,
+      thread_source_modules: ids.threadSource,
     })
   }, { reserveTokens: vision ? 85_000 : 80_000 })
 }
@@ -475,18 +499,23 @@ async function answer(
 async function persistPair(
   deps: Deps,
   m: Member,
-  threadId: string | null,
+  threadRef: ThreadRef | null,
   message: string,
   reply: string,
   sources: unknown[],
   outcomes: Outcome[],
   sourceModules: string[],
-): Promise<{ user: string | null; assistant: string | null; thread: string | null }> {
-  let thread = threadId
+): Promise<{
+  user: string | null
+  assistant: string | null
+  thread: string | null
+  threadSource: string[] | null
+}> {
+  let thread = threadRef?.id ?? null
   let opened = false
   if (!thread) {
     const t = await newServerThread(deps, m, message.split('\n').pop()!.slice(0, 80), sourceModules)
-    if (!t) return { user: null, assistant: null, thread: null }
+    if (!t) return { user: null, assistant: null, thread: null, threadSource: null }
     thread = String(t.id)
     opened = true
   }
@@ -509,7 +538,7 @@ async function persistPair(
   ).select('id').single()
   if (ue || !u) {
     await abandon()
-    return { user: null, assistant: null, thread: opened ? null : thread }
+    return { user: null, assistant: null, thread: opened ? null : thread, threadSource: null }
   }
   const userId = String((u as Row).id)
   const { data: a, error: ae } = await deps.admin.from('helm_messages').insert(
@@ -518,7 +547,12 @@ async function persistPair(
   if (ae || !a) {
     await deps.admin.from('helm_messages').delete().eq('id', userId)
     await abandon()
-    return { user: null, assistant: null, thread: opened ? null : thread }
+    return { user: null, assistant: null, thread: opened ? null : thread, threadSource: null }
   }
-  return { user: userId, assistant: String((a as Row).id), thread }
+  return {
+    user: userId,
+    assistant: String((a as Row).id),
+    thread,
+    threadSource: opened ? sourceModules : threadRef?.sourceModules ?? null,
+  }
 }

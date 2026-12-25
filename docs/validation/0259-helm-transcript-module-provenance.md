@@ -1,7 +1,7 @@
 # Validation 0259 — Helm transcript module provenance and redaction
 
 Date: 2026-12-25
-Status: implemented; PostgreSQL and Deno regressions passing
+Status: implemented; PostgreSQL, Deno and core regressions passing
 
 ## Product decision
 
@@ -28,6 +28,8 @@ Migration `0019_helm_transcript_module_provenance.sql`:
 - guards authenticated inserts/updates against forged or rewritten provenance.
 
 `ops-ai`'s chat path now copies `loadContext`'s exact reachable module set into the server-created thread and into both persisted messages of the turn. Continuing a thread writes provenance on the new messages for that turn; thread provenance remains the thread's original conservative creation evidence, while message rows carry the turn-by-turn confidentiality boundary. Reads that use the member's database session (`chat_history`, regeneration context and recent-turn crisis checks) are filtered by row security without trusting a client-supplied scope.
+
+The thread list, chat response and history response now return that server-written provenance. The core copies it into the encrypted `helm_thread` cache when a turn is kept, a thread list is refreshed or history is read again, and preserves it across feedback/undo edits instead of round-tripping messages through the typed app model. Membership replacement mirrors the row-security boundary inside that cached copy: a thread the server would hide leaves whole, while a visible thread keeps only the messages whose provenance remains reachable.
 
 The test migration chain now also includes the previously omitted `0018_membership_agent_ceiling.sql`; without it the membership assertions did not exercise the committed ceiling surface.
 
@@ -60,7 +62,15 @@ deno task test
 
 Results: type check passed; `66 passed (75 steps) | 0 failed`.
 
-The Deno regression proves that a full-scope member's turn writes all five modules onto the new thread and both messages, while a consultant granted Relationships and Governance writes exactly `['relationships', 'governance']` in canonical module order.
+The Deno regression proves that a full-scope member's turn writes all five modules onto the new thread and both messages, while a consultant granted Relationships and Governance writes exactly `['relationships', 'governance']` in canonical module order. It also proves the chat and history responses carry the same thread/message provenance to the client, including when an existing thread continues.
+
+From `core/dutiva-core`:
+
+```bash
+cargo test --no-default-features --features hr,ops,press,sentinel
+```
+
+Result: `465 passed; 0 failed; 7 ignored`. The Helm regressions prove that cached turns, history refreshes, thread-list refreshes and feedback/undo edits preserve provenance; the membership regression proves that a device observing an already-narrow scope drops unknown provenance and keeps only still-reachable turns in a visible thread.
 
 `python3 tool/ci_static_contracts_test.py` also passes: 93 tests.
 
@@ -68,4 +78,4 @@ The Deno regression proves that a full-scope member's turn writes all five modul
 
 This validation uses a disposable local PostgreSQL database and the in-memory Deno fake. It does not prove deployment to a production Supabase project, a live edge-function rollout, PostgREST's exact HTTP response shape, or app rendering.
 
-The backend boundary redacts server-side reads. It cannot erase copies already written into a device's local cache; validation 0258's conservative local cache drop remains necessary for that copy. It also does not redesign Helm memories, proposals, attachments or model-provider logs. Those surfaces need their own evidence before any broader confidentiality claim is made.
+The backend boundary redacts server-side reads, and validation 0258's local filter mirrors it for copies already written into a device's encrypted cache. It does not redesign Helm memories, proposals, attachments or model-provider logs. In particular, confirmed memories still shape Helm prompts without module provenance, so this validation does not claim that memory-influenced answers are confined to the module boundary. Those surfaces need their own evidence and design before any broader confidentiality claim is made.
