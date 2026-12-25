@@ -17,6 +17,7 @@ import 'package:dutiva_design/frame.dart' show FocusRingLayer, keepSemanticsOn;
 import 'package:dutiva_design/places.dart';
 import 'package:dutiva_design/wheel_glide.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:dutiva_sync/dutiva_sync.dart';
 import 'package:dutiva_vault/dutiva_vault.dart';
 import 'package:dutiva_web/browser_bar.dart';
 import 'package:dutiva_web/web_vault.dart'
@@ -451,15 +452,9 @@ class _Root extends StatefulWidget {
 }
 
 class _RootState extends State<_Root> {
-  late final AppLifecycleListener _lifecycle;
-
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onResume: () => unawaited(widget.book.sync()));
-    // While the app is open it also syncs every 15 minutes; on start, after
-    // a change and on return it already does.
-    _every = Timer.periodic(syncEvery, (_) => unawaited(widget.book.sync()));
     _links = widget.links?.where(isSignInLink).listen((url) => unawaited(_accept(url)));
   }
 
@@ -478,37 +473,34 @@ class _RootState extends State<_Root> {
     }
   }
 
-  /// How often an open app syncs on its own.
-  static const syncEvery = Duration(minutes: 15);
-  late final Timer _every;
-
   @override
   void dispose() {
-    _lifecycle.dispose();
-    _every.cancel();
     unawaited(_links?.cancel());
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: widget.book,
-      builder: (context, _) {
-        final prefs = PrefsScope.of(context);
-        return AppLock(
-          enabled: prefs.lock && widget.book.signedIn,
-          initiallyUnlocked: widget.initiallyUnlocked,
-          title: context.t(S.locked),
-          unlockLabel: context.t(S.unlock),
-          reason: context.t(S.unlockReason),
-          unlock: widget.unlock,
-          child: widget.book.signedIn
-              ? HomeShell(book: widget.book, places: widget.places)
-              // Keyed by refusals, so a refused link reaches a screen already showing.
-              : SignInScreen(key: ValueKey(widget.book.linkRefusals), book: widget.book),
-        );
-      },
+    return SyncTriggers(
+      sync: widget.book.sync,
+      child: ListenableBuilder(
+        listenable: widget.book,
+        builder: (context, _) {
+          final prefs = PrefsScope.of(context);
+          return AppLock(
+            enabled: prefs.lock && widget.book.signedIn,
+            initiallyUnlocked: widget.initiallyUnlocked,
+            title: context.t(S.locked),
+            unlockLabel: context.t(S.unlock),
+            reason: context.t(S.unlockReason),
+            unlock: widget.unlock,
+            child: widget.book.signedIn
+                ? HomeShell(book: widget.book, places: widget.places)
+                // Keyed by refusals, so a refused link reaches a screen already showing.
+                : SignInScreen(key: ValueKey(widget.book.linkRefusals), book: widget.book),
+          );
+        },
+      ),
     );
   }
 }

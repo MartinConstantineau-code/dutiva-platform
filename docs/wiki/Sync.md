@@ -1175,9 +1175,14 @@ device-computed replacement of the enrolment's progress array.
   scenarios. Check-ups, goals, scan topics and alert rules are still
   online-only member rows until they are ported; verdict-producing
   operations remain online-only by design.
-- **A check on physical hardware, and an observed iOS closed task.** The apps
-  sync on start, after a change, when they return to the foreground, every
-  15 minutes while open, and on request. On Android and iOS the member may
+- **A check on physical hardware, and an observed iOS closed task.** While a
+  signed-in native app is open, the shared `dutiva_sync` triggers ask its
+  coalesced sync when connectivity returns, when the app returns to the
+  foreground, and every 15 minutes; HR has the same triggers in its own
+  workspace. Library uses the same triggers for whichever of its own or
+  Dutiva-hosted sync is configured, and a sync request made while one is
+  already running follows it once rather than being dropped. The apps also
+  sync on start, after a change, and on request. On Android and iOS the member may
   turn on "Sync while the app is closed" (You): Android's WorkManager or
   iOS's BGTaskScheduler starts a sync about once an hour when the system
   allows (iOS chooses the time), opening the same encrypted database with

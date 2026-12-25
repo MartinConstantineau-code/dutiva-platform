@@ -307,17 +307,33 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     unawaited(sync());
   }
 
+  /// A sync asked for while one runs follows it once, so a change or
+  /// connectivity return meanwhile is never lost.
+  bool _again = false;
+
   /// Sends what is queued and reads everything again. Offline keeps the
   /// device's copy as it is, with a quiet word.
   Future<void> sync() async {
-    if (syncing || stage == Stage.signedOut) return;
+    if (stage == Stage.signedOut) return;
+    if (syncing) {
+      _again = true;
+      return;
+    }
     syncing = true;
     notifyListeners();
     try {
-      await core.sync();
-      notice = null;
-    } on Failure {
-      notice = CareersCommon.syncFailed;
+      do {
+        _again = false;
+        try {
+          await core.sync();
+          notice = null;
+        } on Failure {
+          notice = CareersCommon.syncFailed;
+          // A failed attempt settles the triggers that arrived during it;
+          // the next connectivity, foreground, periodic or manual trigger tries.
+          _again = false;
+        }
+      } while (_again && stage != Stage.signedOut);
     } finally {
       syncing = false;
       await _readLocal();

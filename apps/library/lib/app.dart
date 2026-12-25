@@ -13,6 +13,7 @@ import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/library.dart';
+import 'package:dutiva_sync/dutiva_sync.dart';
 import 'package:dutiva_vault/dutiva_vault.dart';
 import 'package:dutiva_web/browser_bar.dart';
 import 'package:dutiva_web/web_vault.dart'
@@ -297,17 +298,20 @@ class _LibraryAppState extends State<LibraryApp> {
         }
         // Any input resets how long the app has been idle (recompaction
         // waits for idle).
-        return Listener(
-          onPointerDown: (_) => w.touch(),
-          onPointerSignal: (_) => w.touch(),
-          child: Focus(
-            canRequestFocus: false,
-            skipTraversal: true,
-            onKeyEvent: (_, _) {
-              w.touch();
-              return KeyEventResult.ignored;
-            },
-            child: Shell(places: _places, prefs: prefs, workspace: w, web: web),
+        return SyncTriggers(
+          sync: w.sync,
+          child: Listener(
+            onPointerDown: (_) => w.touch(),
+            onPointerSignal: (_) => w.touch(),
+            child: Focus(
+              canRequestFocus: false,
+              skipTraversal: true,
+              onKeyEvent: (_, _) {
+                w.touch();
+                return KeyEventResult.ignored;
+              },
+              child: Shell(places: _places, prefs: prefs, workspace: w, web: web),
+            ),
           ),
         );
       },

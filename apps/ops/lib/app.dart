@@ -14,6 +14,7 @@ import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/ops.dart';
 import 'package:flutter/services.dart';
+import 'package:dutiva_sync/dutiva_sync.dart';
 import 'package:dutiva_vault/dutiva_vault.dart';
 import 'package:dutiva_web/browser_bar.dart';
 import 'package:dutiva_web/web_vault.dart'
@@ -255,18 +256,21 @@ class _OpsAppState extends State<OpsApp> {
       if (w == null) {
         return const Scaffold(body: Center(child: CircularProgressIndicator.adaptive()));
       }
-      return ListenableBuilder(
-        listenable: w,
-        builder: (context, _) => switch (w.stage) {
-          Stage.opening => const Scaffold(
-            body: Center(child: CircularProgressIndicator.adaptive()),
-          ),
-          Stage.signedOut => SignInScreen(workspace: w),
-          Stage.needsOrganization => OrganizationDoor(workspace: w),
-          Stage.expired => ExpiredDoor(workspace: w),
-          Stage.closing => ClosingDoor(workspace: w),
-          Stage.ready => Shell(places: _places, prefs: prefs, workspace: w),
-        },
+      return SyncTriggers(
+        sync: w.sync,
+        child: ListenableBuilder(
+          listenable: w,
+          builder: (context, _) => switch (w.stage) {
+            Stage.opening => const Scaffold(
+              body: Center(child: CircularProgressIndicator.adaptive()),
+            ),
+            Stage.signedOut => SignInScreen(workspace: w),
+            Stage.needsOrganization => OrganizationDoor(workspace: w),
+            Stage.expired => ExpiredDoor(workspace: w),
+            Stage.closing => ClosingDoor(workspace: w),
+            Stage.ready => Shell(places: _places, prefs: prefs, workspace: w),
+          },
+        ),
       );
     },
   );

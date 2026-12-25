@@ -21,6 +21,9 @@ dependencies:
   # The look while the app is closed, and a quiet word (ADR-0034).
   dutiva_notice:
     path: ../../packages/dutiva_notice
+  # Foreground, periodic and connectivity-return sync recovery.
+  dutiva_sync:
+    path: ../../packages/dutiva_sync
   # The models on this device for Vigil's `device` (ADR-0018).
   dutiva_device_ai:
     path: ../../packages/dutiva_device_ai

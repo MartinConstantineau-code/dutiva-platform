@@ -13,6 +13,7 @@ import 'package:dutiva_design/wellness.dart' show WellnessTokens;
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/careers.dart';
 import 'package:flutter/services.dart';
+import 'package:dutiva_sync/dutiva_sync.dart';
 import 'package:dutiva_vault/dutiva_vault.dart';
 import 'package:dutiva_web/browser_bar.dart';
 import 'package:dutiva_web/web_vault.dart'
@@ -301,19 +302,22 @@ class _CareersAppState extends State<CareersApp> {
       if (w == null) {
         return const Scaffold(body: Center(child: CircularProgressIndicator.adaptive()));
       }
-      return ListenableBuilder(
-        listenable: w,
-        builder: (context, _) => switch (w.stage) {
-          Stage.opening => const Scaffold(
-            body: Center(child: CircularProgressIndicator.adaptive()),
-          ),
-          Stage.signedOut => SignInScreen(
-            key: ValueKey(w.linkRefusals),
-            workspace: w,
-            prefs: prefs,
-          ),
-          Stage.ready => Shell(places: _places, prefs: prefs, workspace: w),
-        },
+      return SyncTriggers(
+        sync: w.sync,
+        child: ListenableBuilder(
+          listenable: w,
+          builder: (context, _) => switch (w.stage) {
+            Stage.opening => const Scaffold(
+              body: Center(child: CircularProgressIndicator.adaptive()),
+            ),
+            Stage.signedOut => SignInScreen(
+              key: ValueKey(w.linkRefusals),
+              workspace: w,
+              prefs: prefs,
+            ),
+            Stage.ready => Shell(places: _places, prefs: prefs, workspace: w),
+          },
+        ),
       );
     },
   );
