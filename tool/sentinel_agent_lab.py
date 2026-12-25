@@ -26,6 +26,7 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import (
     Ed25519PrivateKey, Ed25519PublicKey,
 )
+from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PublicKey
 from cryptography.hazmat.primitives.serialization import (
     Encoding, NoEncryption, PrivateFormat, PublicFormat,
 )
@@ -48,6 +49,7 @@ def discover():
 
 UUID = re.compile(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\Z')
 HEX64 = re.compile(r'[0-9a-f]{64}\Z')
+HYBRID_SIGNER_KEY_HEX = re.compile(r'[0-9a-f]{3968}\Z')
 KEY_DOMAIN = b'DUTIVA-SENTINEL-DEVICE-KEY-V1\n'
 ENROLLMENT_DOMAIN = 'DUTIVA-SENTINEL-ENROLLMENT-V2'
 RENEWAL_DOMAIN = 'DUTIVA-SENTINEL-ENROLLMENT-RENEWAL-V1'
@@ -72,7 +74,7 @@ RECEIPT_FIELDS = (
     'nonce', 'outcome', 'receipted_at',
 )
 RECEIPT_OUTCOMES = frozenset(('refused', 'succeeded', 'failed', 'partial', 'unknown'))
-COMMAND_DOMAIN = 'DUTIVA-SENTINEL-COMMAND-V1'
+COMMAND_DOMAIN = 'DUTIVA-SENTINEL-COMMAND-V2'
 COMMAND_FIELDS = (
     'key_id', 'command_id', 'tenant_id', 'asset_id', 'enrollment_id', 'actor_id',
     'grant_id', 'approval_id', 'capability', 'policy_version', 'parameters_sha256',
@@ -106,7 +108,9 @@ ENROLLMENT_SCHEDULE_VERSION = 'DUTIVA-SENTINEL-ENROLLMENT-SCHEDULE-V1'
 SIGNER_TRUST_VERSION = 'DUTIVA-SENTINEL-SIGNER-TRUST-V2'
 LEGACY_SIGNER_TRUST_VERSION = 'DUTIVA-SENTINEL-SIGNER-TRUST-V1'
 MAX_ENROLLMENT_SCHEDULE_BYTES = 2048
-MAX_SIGNER_TRUST_BYTES = 8192
+# 16 hybrid signer pins (3968 hex key + fingerprint + JSON overhead each)
+# need about 68 kB; the cap stays an exact-shape abuse bound, not a quota.
+MAX_SIGNER_TRUST_BYTES = 131072
 HEXEVEN = re.compile(r'(?:[0-9a-f]{2})*\Z')
 
 
@@ -304,7 +308,7 @@ def valid_legacy_signer_trust(state):
         public_key = signer.get('public_key_hex')
         fingerprint = signer.get('key_fingerprint')
         if (not isinstance(key_id, str) or not IDENT.fullmatch(key_id)
-                or not isinstance(public_key, str) or not HEX64.fullmatch(public_key)
+                or not isinstance(public_key, str) or not HYBRID_SIGNER_KEY_HEX.fullmatch(public_key)
                 or not isinstance(fingerprint, str) or not HEX64.fullmatch(fingerprint)):
             return False
         if hashlib.sha256(bytes.fromhex(public_key)).hexdigest() != fingerprint:
@@ -351,7 +355,7 @@ def valid_signer_trust(state):
         public_key = signer.get('public_key_hex')
         fingerprint = signer.get('key_fingerprint')
         if (not isinstance(key_id, str) or not IDENT.fullmatch(key_id)
-                or not isinstance(public_key, str) or not HEX64.fullmatch(public_key)
+                or not isinstance(public_key, str) or not HYBRID_SIGNER_KEY_HEX.fullmatch(public_key)
                 or not isinstance(fingerprint, str) or not HEX64.fullmatch(fingerprint)):
             return False
         if hashlib.sha256(bytes.fromhex(public_key)).hexdigest() != fingerprint:
@@ -1364,7 +1368,7 @@ class DeviceKey:
         directory = require_private_directory(directory)
         if (not isinstance(organization, str) or not UUID.fullmatch(organization)
                 or not isinstance(key_id, str) or not IDENT.fullmatch(key_id)
-                or not isinstance(public_key_hex, str) or not HEX64.fullmatch(public_key_hex)
+                or not isinstance(public_key_hex, str) or not HYBRID_SIGNER_KEY_HEX.fullmatch(public_key_hex)
                 or not isinstance(key_fingerprint, str) or not HEX64.fullmatch(key_fingerprint)
                 or hashlib.sha256(bytes.fromhex(public_key_hex)).hexdigest() != key_fingerprint):
             raise ValueError('invalid signer trust anchor')
@@ -1423,7 +1427,7 @@ class DeviceKey:
         directory = require_private_directory(directory)
         if (not isinstance(organization, str) or not UUID.fullmatch(organization)
                 or not isinstance(key_id, str) or not IDENT.fullmatch(key_id)
-                or not isinstance(public_key_hex, str) or not HEX64.fullmatch(public_key_hex)
+                or not isinstance(public_key_hex, str) or not HYBRID_SIGNER_KEY_HEX.fullmatch(public_key_hex)
                 or not isinstance(key_fingerprint, str) or not HEX64.fullmatch(key_fingerprint)
                 or hashlib.sha256(bytes.fromhex(public_key_hex)).hexdigest() != key_fingerprint):
             raise ValueError('invalid signer revocation')
@@ -1483,10 +1487,10 @@ class DeviceKey:
         envelope = work['envelope']
         if not isinstance(envelope, dict):
             return None
-        if (not exact_hex(work['signature_hex'], 128)
+        if (not exact_hex(work['signature_hex'], 6746)
                 or not exact_hex(work['device_public_key_hex'], 64)
                 or not exact_hex(work['device_key_fingerprint'], 64)
-                or not exact_hex(work['signer_public_key_hex'], 64)
+                or not exact_hex(work['signer_public_key_hex'], 3968)
                 or not exact_hex(work['signer_key_fingerprint'], 64)):
             return None
         if (hashlib.sha256(bytes.fromhex(work['device_public_key_hex'])).hexdigest()
@@ -1883,6 +1887,26 @@ def parse_loopback_firewall_parameters(capability, policy_version, parameters_he
     }
 
 
+def hybrid_command_signature_valid(signature_hex, public_key_hex, canonical):
+    """Verify both halves of the ADR-0039 hybrid Ed25519 + ML-DSA-65 composite.
+
+    The composite layout matches the edge verifier exactly: the first 32 key
+    bytes are Ed25519, the remaining 1952 are ML-DSA-65; the first 64
+    signature bytes are Ed25519, the remaining 3309 are ML-DSA-65. Either half
+    failing — or malformed composite material — fails closed.
+    """
+    if len(signature_hex) != 6746 or len(public_key_hex) != 3968:
+        return False
+    try:
+        key = bytes.fromhex(public_key_hex)
+        signature = bytes.fromhex(signature_hex)
+        Ed25519PublicKey.from_public_bytes(key[:32]).verify(signature[:64], canonical)
+        MLDSA65PublicKey.from_public_bytes(key[32:]).verify(signature[64:], canonical)
+    except (InvalidSignature, ValueError):
+        return False
+    return True
+
+
 def verified_command_digest(
     envelope, parameters_hex, signature_hex, public_key_hex, now, require_freshness=True,
 ):
@@ -1923,9 +1947,9 @@ def verified_command_digest(
             or len(parameters_hex) > MAX_PARAMETERS_BYTES * 2
             or not HEXEVEN.fullmatch(parameters_hex)):
         return None
-    if (not isinstance(signature_hex, str) or len(signature_hex) != 128
+    if (not isinstance(signature_hex, str) or len(signature_hex) != 6746
             or not HEXEVEN.fullmatch(signature_hex)
-            or not isinstance(public_key_hex, str) or len(public_key_hex) != 64
+            or not isinstance(public_key_hex, str) or len(public_key_hex) != 3968
             or not HEXEVEN.fullmatch(public_key_hex)):
         return None
     if require_freshness and (
@@ -1940,10 +1964,7 @@ def verified_command_digest(
         COMMAND_DOMAIN + '\n'
         + '\n'.join(values[field] for field in COMMAND_FIELDS) + '\n'
     ).encode('ascii')
-    try:
-        Ed25519PublicKey.from_public_bytes(bytes.fromhex(public_key_hex)).verify(
-            bytes.fromhex(signature_hex), canonical)
-    except (InvalidSignature, ValueError):
+    if not hybrid_command_signature_valid(signature_hex, public_key_hex, canonical):
         return None
     return hashlib.sha256(canonical).hexdigest()
 

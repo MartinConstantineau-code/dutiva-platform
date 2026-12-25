@@ -511,7 +511,7 @@ side-effect-free apart from replay consumption, even an exact replay is refused
 rather than replaying stale state.
 
 The non-deployed `sentinel-managed-enrollment-status` edge function verifies
-the canonical Ed25519 proof before database access, applies the enrollment
+the canonical proof before database access, applies the enrollment
 verifier's instance-local and database-backed rate ceilings, validates the exact
 RPC outcome and returns only the reviewed response fields. Disposable agent
 evidence signs a fresh status identity for every poll and reconciles a

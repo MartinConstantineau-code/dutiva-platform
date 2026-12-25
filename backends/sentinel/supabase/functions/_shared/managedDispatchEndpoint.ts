@@ -154,8 +154,8 @@ export async function handleManagedDispatch(
     return fail('verifier_unavailable', 503)
   }
   const payload = hexBytes(work.parameters_hex, work.parameters_hex.length / 2)
-  const signature = hexBytes(work.signature_hex, 64)
-  const signerPublicKey = hexBytes(work.signer_public_key_hex, 32)
+  const signature = hexBytes(work.signature_hex, 64 + 3309)
+  const signerPublicKey = hexBytes(work.signer_public_key_hex, 32 + 1952)
   const devicePublicKey = hexBytes(work.device_public_key_hex, 32)
   if (!payload || !signature || !signerPublicKey || !devicePublicKey) {
     return fail('verifier_unavailable', 503)

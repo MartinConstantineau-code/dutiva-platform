@@ -4,6 +4,7 @@
    checks. This endpoint never executes anything. */
 
 import { hexBytes, sha256Hex } from './ed25519.ts'
+import { hybridSignatureBytes } from './hybridSignature.ts'
 import { fail, json } from './http.ts'
 import { parseCommandEnvelope, verifyCommandSignature } from './managedCommand.ts'
 import {
@@ -86,7 +87,7 @@ export async function handleManagedCommand(
     if (typeof value !== 'string' || !STRICT_UUID.test(value)) return fail('bad_request', 400)
   }
   const parsedEnvelope = parseCommandEnvelope(envelope)
-  if (!parsedEnvelope || hexBytes(body.signature_hex, 64) === null) {
+  if (!parsedEnvelope || hybridSignatureBytes(body.signature_hex) === null) {
     return fail('bad_request', 400)
   }
   if (
@@ -121,7 +122,7 @@ export async function handleManagedCommand(
   if (typeof keyRow.public_key_hex !== 'string' || typeof keyRow.key_fingerprint !== 'string') {
     return fail('verifier_unavailable', 503)
   }
-  const publicKeyBytes = hexBytes(keyRow.public_key_hex, 32)
+  const publicKeyBytes = hexBytes(keyRow.public_key_hex, 32 + 1952)
   if (!publicKeyBytes || await sha256Hex(publicKeyBytes) !== keyRow.key_fingerprint) {
     return fail('verifier_unavailable', 503)
   }

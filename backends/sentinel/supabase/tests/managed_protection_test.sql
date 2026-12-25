@@ -2072,17 +2072,17 @@ reset role;
 insert into public.sentinel_managed_signer_keys
   (organization_id,key_id,public_key_hex,key_fingerprint)
 values (:'maple','fixture-release-signer',
-  '03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8',
+  'ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1553cf52b482de59d66010ef924e8a5cb3fb988e0576dae45d1122797a1df17ce870a3e468e59f38024213bcaf7ef8bbcee260440c32852c748b35b60d3c4e20725309e897679c32cc6468f4cb0fcbcff137f5a2fd43fa40ce3b09381608827d6c5b6d65bd458c141166b75438b585668aa99550d9cf17f67770973ce7da1aba90bda4d1ab98d3c86aa250910d79a3a1a7557d10578386bf1a37879a4ad476928c9002240972328f1a978c587e754fa9225c27ad96752f1129c04c59cd12c650263b29b2541678eab1701ce43bd06b4786f4799ec9867f75ba426bbad5635efd00157113937b0c697bd08dd61920a2fcbf6b4f5b28ff8eef5f37068d70a8c2959c6634765129f81cb8cd64c550e5efdce8a1bbdee30163fd6cd6942a831f6e7121f9cddebc90099829fca8d1e08fb575461f6c9c0bd3791a0755317e0dba5e4e6cbaf3fb14883438ede6a93a979778ec5c2d25a1de8e5c253e61c0355a7fd71e7b815482d3e90af69b93f00895e7e3350b710d8cef9bb4a949a4bee60f49d1ed07dfddacf38941c277eee35cdb54ac1e8a5bbc16ff1373f20f35abe1b992040c55d5088685004b03efa6d4f3191256b003a3c87a535c22ffa24101a7ac67f310c39b6751013840dd3a11d436e0447df027281c2dc8d448cca588bfbe013c9c72b154dc75b91021a75621d4b5d0e6e3383bd12cfe05588fa59be2686189ad1f38f5bdaa56957152d050e6e6b588f346598210ef8b7795a98c223e2fbd584ccaad177bc6b68584f1375650f23fa6e57df1d84d75022fae53aa545f31cad1e9e9e91e9135935e2a2c3047e2e9ea1a7b82f3ef63fd7e5f73b53ee01a8f249a426f28f8a8300a45adb74b66bdec601a6bd855160b2bb39132492a13156144fab6b994c732ae3786225eb0842308d678a28e04957936d9d126d7aedb2e8da386aed64da6c83a6637800b424bf64b12a00ec50c2fcd11e9117ccb92eb40a222fb53c7eebe0091d818089906bd4a5ef77c3e2cb9b313d2ec6dff833405e68d86460e9e9dd22fcc9b69d0acc028e2d2b7d35c3c3c1a386e38b1b306f885df2ffaa1626bf17a03effe445331f1efdc86fc1479d0ba9ac82a5ef570d92fbb8b609178cce96447689b46f770a3eaf970392968d8fbe0eabd1b1519862c7761413a27ef22e8e8b62371278ba3692c8f50a70383c9fc9d7935c9f5741155d9c10b2c99e05aa2a49cf044c6f95ec4763be0a47a2a8a5c73301184c8cc6001609c3dc769c55854801b1d0dd9d82db49a18b15cdf60c639e6854de7136e6814c89946042c533c991e55012fe769eb2ce44c2421302dd2427d2fbfc54f6084314b7be697778b4588f74442051cd5222924b0fefcdc68592d479b3dc82990824edaa15d3e8fc4523a24dc92bfcb6e5491ef1a24f8d11ca2e3daf8169cf8659552745172f0cf7260ae2a8e2973ed5941b57252adee91eb1037beb811ecea6c76e3d14f265590aec9b66f4b7e0e23f5fe70dbbb56a6b4b0a32c2e3a5d73bd0d9b9e11d86a3f55d7f96f1ee994d27f7dac4ae0cb818e03160c342357b580d94f26bcdacedf863076ee5b4d5b1ac6c070c3d79b4e8e551a66b23463c8816d46de045a73de38fd4c74e10308b16e8208749a6e9af4e76b7d13c853eacc39d61a3fd58ee65fa9a839bbb645805f71def0a2e4f141701ba6a7b47f4125a0e23306e35a5b6e04327ec5676a0595a9c5ba659701f65877151c5571bc0d32ff487fc4ed8cbfc8e06d6951224d4b754582a370af862dc3cb53239819c703696f66f64e8ae449c385b54c6bb51775ebb8f2b63933d66c071cc688417989aa58067cde96fdd6f7440d02730f5e935492f6f55588eebcf33d37b93f15dd38ec558c557bf2ca60d610e4d8d89be04e01e85c2d2ba070d44713cdd87a6eefec5fd94b2ec0eb935b9bc1bd54090af147570e86de86fa739c585edc2ff470ff371bbcdd6897e037d33abadb4e85ef17079c0a920bd925e7375713afd0bddb8aabca985c7da565e7ab1c9841a59f0c6830f4a42fbc9108b75ea020fbb68a28fa5c77ea3e4d54df9274db988f0be05fdbc3a630617212c5eff124b72e6dd5fe5a4cca86ef46fd517ab353ca770a063eb5b8d02422d34793b2cdd357aed90b05b3db271ae8aa2b65e2101fb944e93aa8342fa7f919f626c0cc5a98889cf314741530295a550544203aaa8e54aec176d7413b425d770d1f399e8bfda13cd6cdc57c83c005a92fb9756ede91477373ed56ba6ac5b0e6a9cf2024d8fc38dc64d4cbb2271b46abb2e7d509a9e8e5d88addcfcfa97d343a6eaea0b6156b628bbeddb43cc4c1858f06ff80932a41fe3b5af3794ccfb2c4dcb686ed32677c0e955dfa2561b88169e80cf57cd4def3860d3b3785e3c3ff3ad7af23d7f91f1a29e32fde1d670bca31d781a8c0f508ad94e8ee20307b13019986f9490bfa36cec808668f08a31b3ca58e6d940ef3d0c63cba9ee5abd935e14cfc12676f4b06f4298bdc3b366cb7e873499625f59cf7ea332a218f374a578c7403a44e3b36eee97ecfdb9d28c1a8b4d378fd229bb5f023efc86a68942df4f8ef32a55056faf99ae7f326f2b5fab77f745efaf5fe8cd4718c81d5e0791c1238899073b6b849a9697d3e3b7032a026376003a1761fe8d845be836e3eac126b558cd99a12d2d74807defc331499bc925d0d13050937b8bbf10e3985306078389e4079a48135542b8f11a3a85fda399e181b6d8e606381f72f91476f5e3abb09ef531',
   encode(extensions.digest(decode(
-    '03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8','hex'),'sha256'),'hex'));
+    'ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1553cf52b482de59d66010ef924e8a5cb3fb988e0576dae45d1122797a1df17ce870a3e468e59f38024213bcaf7ef8bbcee260440c32852c748b35b60d3c4e20725309e897679c32cc6468f4cb0fcbcff137f5a2fd43fa40ce3b09381608827d6c5b6d65bd458c141166b75438b585668aa99550d9cf17f67770973ce7da1aba90bda4d1ab98d3c86aa250910d79a3a1a7557d10578386bf1a37879a4ad476928c9002240972328f1a978c587e754fa9225c27ad96752f1129c04c59cd12c650263b29b2541678eab1701ce43bd06b4786f4799ec9867f75ba426bbad5635efd00157113937b0c697bd08dd61920a2fcbf6b4f5b28ff8eef5f37068d70a8c2959c6634765129f81cb8cd64c550e5efdce8a1bbdee30163fd6cd6942a831f6e7121f9cddebc90099829fca8d1e08fb575461f6c9c0bd3791a0755317e0dba5e4e6cbaf3fb14883438ede6a93a979778ec5c2d25a1de8e5c253e61c0355a7fd71e7b815482d3e90af69b93f00895e7e3350b710d8cef9bb4a949a4bee60f49d1ed07dfddacf38941c277eee35cdb54ac1e8a5bbc16ff1373f20f35abe1b992040c55d5088685004b03efa6d4f3191256b003a3c87a535c22ffa24101a7ac67f310c39b6751013840dd3a11d436e0447df027281c2dc8d448cca588bfbe013c9c72b154dc75b91021a75621d4b5d0e6e3383bd12cfe05588fa59be2686189ad1f38f5bdaa56957152d050e6e6b588f346598210ef8b7795a98c223e2fbd584ccaad177bc6b68584f1375650f23fa6e57df1d84d75022fae53aa545f31cad1e9e9e91e9135935e2a2c3047e2e9ea1a7b82f3ef63fd7e5f73b53ee01a8f249a426f28f8a8300a45adb74b66bdec601a6bd855160b2bb39132492a13156144fab6b994c732ae3786225eb0842308d678a28e04957936d9d126d7aedb2e8da386aed64da6c83a6637800b424bf64b12a00ec50c2fcd11e9117ccb92eb40a222fb53c7eebe0091d818089906bd4a5ef77c3e2cb9b313d2ec6dff833405e68d86460e9e9dd22fcc9b69d0acc028e2d2b7d35c3c3c1a386e38b1b306f885df2ffaa1626bf17a03effe445331f1efdc86fc1479d0ba9ac82a5ef570d92fbb8b609178cce96447689b46f770a3eaf970392968d8fbe0eabd1b1519862c7761413a27ef22e8e8b62371278ba3692c8f50a70383c9fc9d7935c9f5741155d9c10b2c99e05aa2a49cf044c6f95ec4763be0a47a2a8a5c73301184c8cc6001609c3dc769c55854801b1d0dd9d82db49a18b15cdf60c639e6854de7136e6814c89946042c533c991e55012fe769eb2ce44c2421302dd2427d2fbfc54f6084314b7be697778b4588f74442051cd5222924b0fefcdc68592d479b3dc82990824edaa15d3e8fc4523a24dc92bfcb6e5491ef1a24f8d11ca2e3daf8169cf8659552745172f0cf7260ae2a8e2973ed5941b57252adee91eb1037beb811ecea6c76e3d14f265590aec9b66f4b7e0e23f5fe70dbbb56a6b4b0a32c2e3a5d73bd0d9b9e11d86a3f55d7f96f1ee994d27f7dac4ae0cb818e03160c342357b580d94f26bcdacedf863076ee5b4d5b1ac6c070c3d79b4e8e551a66b23463c8816d46de045a73de38fd4c74e10308b16e8208749a6e9af4e76b7d13c853eacc39d61a3fd58ee65fa9a839bbb645805f71def0a2e4f141701ba6a7b47f4125a0e23306e35a5b6e04327ec5676a0595a9c5ba659701f65877151c5571bc0d32ff487fc4ed8cbfc8e06d6951224d4b754582a370af862dc3cb53239819c703696f66f64e8ae449c385b54c6bb51775ebb8f2b63933d66c071cc688417989aa58067cde96fdd6f7440d02730f5e935492f6f55588eebcf33d37b93f15dd38ec558c557bf2ca60d610e4d8d89be04e01e85c2d2ba070d44713cdd87a6eefec5fd94b2ec0eb935b9bc1bd54090af147570e86de86fa739c585edc2ff470ff371bbcdd6897e037d33abadb4e85ef17079c0a920bd925e7375713afd0bddb8aabca985c7da565e7ab1c9841a59f0c6830f4a42fbc9108b75ea020fbb68a28fa5c77ea3e4d54df9274db988f0be05fdbc3a630617212c5eff124b72e6dd5fe5a4cca86ef46fd517ab353ca770a063eb5b8d02422d34793b2cdd357aed90b05b3db271ae8aa2b65e2101fb944e93aa8342fa7f919f626c0cc5a98889cf314741530295a550544203aaa8e54aec176d7413b425d770d1f399e8bfda13cd6cdc57c83c005a92fb9756ede91477373ed56ba6ac5b0e6a9cf2024d8fc38dc64d4cbb2271b46abb2e7d509a9e8e5d88addcfcfa97d343a6eaea0b6156b628bbeddb43cc4c1858f06ff80932a41fe3b5af3794ccfb2c4dcb686ed32677c0e955dfa2561b88169e80cf57cd4def3860d3b3785e3c3ff3ad7af23d7f91f1a29e32fde1d670bca31d781a8c0f508ad94e8ee20307b13019986f9490bfa36cec808668f08a31b3ca58e6d940ef3d0c63cba9ee5abd935e14cfc12676f4b06f4298bdc3b366cb7e873499625f59cf7ea332a218f374a578c7403a44e3b36eee97ecfdb9d28c1a8b4d378fd229bb5f023efc86a68942df4f8ef32a55056faf99ae7f326f2b5fab77f745efaf5fe8cd4718c81d5e0791c1238899073b6b849a9697d3e3b7032a026376003a1761fe8d845be836e3eac126b558cd99a12d2d74807defc331499bc925d0d13050937b8bbf10e3985306078389e4079a48135542b8f11a3a85fda399e181b6d8e606381f72f91476f5e3abb09ef531','hex'),'sha256'),'hex'));
 insert into public.sentinel_managed_signer_keys
   (organization_id,key_id,public_key_hex,key_fingerprint)
-values (:'maple','rotation-successor',repeat('01',32),
-  encode(extensions.digest(decode(repeat('01',32),'hex'),'sha256'),'hex'));
+values (:'maple','rotation-successor',repeat('01',1984),
+  encode(extensions.digest(decode(repeat('01',1984),'hex'),'sha256'),'hex'));
 insert into public.sentinel_managed_signer_keys
   (organization_id,key_id,public_key_hex,key_fingerprint)
-values (:'maple','retired-signer',repeat('02',32),
-  encode(extensions.digest(decode(repeat('02',32),'hex'),'sha256'),'hex'));
+values (:'maple','retired-signer',repeat('02',1984),
+  encode(extensions.digest(decode(repeat('02',1984),'hex'),'sha256'),'hex'));
 update public.sentinel_managed_signer_keys set revoked_at=now()
   where organization_id=:'maple' and key_id='retired-signer';
 select key_fingerprint as managed_signer_key_fingerprint
@@ -2096,11 +2096,11 @@ select key_fingerprint as retired_signer_key_fingerprint
   where organization_id=:'maple' and key_id='retired-signer' \gset
 select pg_temp.eq(pg_temp.refused($q$insert into public.sentinel_managed_signer_keys
   (organization_id,key_id,public_key_hex,key_fingerprint)
-values (gen_random_uuid(),'bad-binding',repeat('03',32),repeat('0',64))$q$,'23514'),
+values (gen_random_uuid(),'bad-binding',repeat('03',1984),repeat('0',64))$q$,'23514'),
   'refused', 'a signer fingerprint must be bound to its public key');
 select pg_temp.eq(pg_temp.refused($q$insert into public.sentinel_managed_signer_keys
   (organization_id,key_id,public_key_hex,key_fingerprint)
-values (gen_random_uuid(),'duplicate-anchor','03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8','56475aa75463474c0285df5dbf2bcab73da651358839e9b77481b2eab107708c')$q$,'23505'),
+values (gen_random_uuid(),'duplicate-anchor','ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1553cf52b482de59d66010ef924e8a5cb3fb988e0576dae45d1122797a1df17ce870a3e468e59f38024213bcaf7ef8bbcee260440c32852c748b35b60d3c4e20725309e897679c32cc6468f4cb0fcbcff137f5a2fd43fa40ce3b09381608827d6c5b6d65bd458c141166b75438b585668aa99550d9cf17f67770973ce7da1aba90bda4d1ab98d3c86aa250910d79a3a1a7557d10578386bf1a37879a4ad476928c9002240972328f1a978c587e754fa9225c27ad96752f1129c04c59cd12c650263b29b2541678eab1701ce43bd06b4786f4799ec9867f75ba426bbad5635efd00157113937b0c697bd08dd61920a2fcbf6b4f5b28ff8eef5f37068d70a8c2959c6634765129f81cb8cd64c550e5efdce8a1bbdee30163fd6cd6942a831f6e7121f9cddebc90099829fca8d1e08fb575461f6c9c0bd3791a0755317e0dba5e4e6cbaf3fb14883438ede6a93a979778ec5c2d25a1de8e5c253e61c0355a7fd71e7b815482d3e90af69b93f00895e7e3350b710d8cef9bb4a949a4bee60f49d1ed07dfddacf38941c277eee35cdb54ac1e8a5bbc16ff1373f20f35abe1b992040c55d5088685004b03efa6d4f3191256b003a3c87a535c22ffa24101a7ac67f310c39b6751013840dd3a11d436e0447df027281c2dc8d448cca588bfbe013c9c72b154dc75b91021a75621d4b5d0e6e3383bd12cfe05588fa59be2686189ad1f38f5bdaa56957152d050e6e6b588f346598210ef8b7795a98c223e2fbd584ccaad177bc6b68584f1375650f23fa6e57df1d84d75022fae53aa545f31cad1e9e9e91e9135935e2a2c3047e2e9ea1a7b82f3ef63fd7e5f73b53ee01a8f249a426f28f8a8300a45adb74b66bdec601a6bd855160b2bb39132492a13156144fab6b994c732ae3786225eb0842308d678a28e04957936d9d126d7aedb2e8da386aed64da6c83a6637800b424bf64b12a00ec50c2fcd11e9117ccb92eb40a222fb53c7eebe0091d818089906bd4a5ef77c3e2cb9b313d2ec6dff833405e68d86460e9e9dd22fcc9b69d0acc028e2d2b7d35c3c3c1a386e38b1b306f885df2ffaa1626bf17a03effe445331f1efdc86fc1479d0ba9ac82a5ef570d92fbb8b609178cce96447689b46f770a3eaf970392968d8fbe0eabd1b1519862c7761413a27ef22e8e8b62371278ba3692c8f50a70383c9fc9d7935c9f5741155d9c10b2c99e05aa2a49cf044c6f95ec4763be0a47a2a8a5c73301184c8cc6001609c3dc769c55854801b1d0dd9d82db49a18b15cdf60c639e6854de7136e6814c89946042c533c991e55012fe769eb2ce44c2421302dd2427d2fbfc54f6084314b7be697778b4588f74442051cd5222924b0fefcdc68592d479b3dc82990824edaa15d3e8fc4523a24dc92bfcb6e5491ef1a24f8d11ca2e3daf8169cf8659552745172f0cf7260ae2a8e2973ed5941b57252adee91eb1037beb811ecea6c76e3d14f265590aec9b66f4b7e0e23f5fe70dbbb56a6b4b0a32c2e3a5d73bd0d9b9e11d86a3f55d7f96f1ee994d27f7dac4ae0cb818e03160c342357b580d94f26bcdacedf863076ee5b4d5b1ac6c070c3d79b4e8e551a66b23463c8816d46de045a73de38fd4c74e10308b16e8208749a6e9af4e76b7d13c853eacc39d61a3fd58ee65fa9a839bbb645805f71def0a2e4f141701ba6a7b47f4125a0e23306e35a5b6e04327ec5676a0595a9c5ba659701f65877151c5571bc0d32ff487fc4ed8cbfc8e06d6951224d4b754582a370af862dc3cb53239819c703696f66f64e8ae449c385b54c6bb51775ebb8f2b63933d66c071cc688417989aa58067cde96fdd6f7440d02730f5e935492f6f55588eebcf33d37b93f15dd38ec558c557bf2ca60d610e4d8d89be04e01e85c2d2ba070d44713cdd87a6eefec5fd94b2ec0eb935b9bc1bd54090af147570e86de86fa739c585edc2ff470ff371bbcdd6897e037d33abadb4e85ef17079c0a920bd925e7375713afd0bddb8aabca985c7da565e7ab1c9841a59f0c6830f4a42fbc9108b75ea020fbb68a28fa5c77ea3e4d54df9274db988f0be05fdbc3a630617212c5eff124b72e6dd5fe5a4cca86ef46fd517ab353ca770a063eb5b8d02422d34793b2cdd357aed90b05b3db271ae8aa2b65e2101fb944e93aa8342fa7f919f626c0cc5a98889cf314741530295a550544203aaa8e54aec176d7413b425d770d1f399e8bfda13cd6cdc57c83c005a92fb9756ede91477373ed56ba6ac5b0e6a9cf2024d8fc38dc64d4cbb2271b46abb2e7d509a9e8e5d88addcfcfa97d343a6eaea0b6156b628bbeddb43cc4c1858f06ff80932a41fe3b5af3794ccfb2c4dcb686ed32677c0e955dfa2561b88169e80cf57cd4def3860d3b3785e3c3ff3ad7af23d7f91f1a29e32fde1d670bca31d781a8c0f508ad94e8ee20307b13019986f9490bfa36cec808668f08a31b3ca58e6d940ef3d0c63cba9ee5abd935e14cfc12676f4b06f4298bdc3b366cb7e873499625f59cf7ea332a218f374a578c7403a44e3b36eee97ecfdb9d28c1a8b4d378fd229bb5f023efc86a68942df4f8ef32a55056faf99ae7f326f2b5fab77f745efaf5fe8cd4718c81d5e0791c1238899073b6b849a9697d3e3b7032a026376003a1761fe8d845be836e3eac126b558cd99a12d2d74807defc331499bc925d0d13050937b8bbf10e3985306078389e4079a48135542b8f11a3a85fda399e181b6d8e606381f72f91476f5e3abb09ef531','b0e05eb5c13100b301ac4555efc315e08506ea9058fd576b3ef2495638fac501')$q$,'23505'),
   'refused', 'one signer key cannot be reused under another identity');
 set role sentinel_command_verifier;
 select pg_temp.eq((select key_fingerprint from public.sentinel_managed_signer_key(:'maple','fixture-release-signer')),
@@ -2113,7 +2113,7 @@ reset role;
 
 select pg_temp.eq(public.sentinel_managed_admit_command(:'maple',:'managed_plan',gen_random_uuid(),
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'managed_approval',
-  'host_firewall',1,:'managed_parameters_digest','fixture-release-signer',repeat('1',64),repeat('2',64),repeat('3',128),
+  'host_firewall',1,:'managed_parameters_digest','fixture-release-signer',repeat('1',64),repeat('2',64),repeat('3',6746),
   :'managed_signer_key_fingerprint',
   pg_catalog.date_trunc('second',now()),pg_catalog.date_trunc('second',now())+interval '5 minutes'), null::uuid,
   'an approved plan without its review reservation cannot admit a command');
@@ -2549,8 +2549,8 @@ insert into public.organization_members (organization_id,user_id,role,invited_by
 values (:'rollback_org',:'adam','admin',:'ada');
 insert into public.sentinel_managed_signer_keys
   (organization_id,key_id,public_key_hex,key_fingerprint)
-values (:'rollback_org','fixture-release-signer',repeat('05',32),
-  encode(extensions.digest(decode(repeat('05',32),'hex'),'sha256'),'hex'));
+values (:'rollback_org','fixture-release-signer',repeat('05',1984),
+  encode(extensions.digest(decode(repeat('05',1984),'hex'),'sha256'),'hex'));
 select key_fingerprint as rollback_signer_key_fingerprint
   from public.sentinel_managed_signer_keys
   where organization_id=:'rollback_org' and key_id='fixture-release-signer' \gset
@@ -2606,16 +2606,16 @@ select pg_temp.eq(public.sentinel_managed_reserve_review(:'rollback_org',:'rollb
   'reserved_for_review', 'the exact rollback plan can be reserved for review');
 select pg_temp.eq(public.sentinel_managed_admit_command(:'rollback_org',:'rollback_plan',gen_random_uuid(),
   :'rollback_host',:'rollback_enrollment',:'ada',:'rollback_grant',:'rollback_approval',
-  'host_firewall',1,:'rollback_parameters_digest','fixture-release-signer',repeat('1',64),repeat('2',64),repeat('3',128),
+  'host_firewall',1,:'rollback_parameters_digest','fixture-release-signer',repeat('1',64),repeat('2',64),repeat('3',6746),
   :'rollback_signer_key_fingerprint',:'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'a rollback command cannot be rebound to the forward-drop policy version');
 select pg_temp.admit_command(:'rollback_org',:'rollback_plan',:'rollback_command',
-  repeat('4',64),repeat('5',64),repeat('6',128),:'rollback_signer_key_fingerprint',
+  repeat('4',64),repeat('5',64),repeat('6',6746),:'rollback_signer_key_fingerprint',
   :'command_issued'::timestamptz,:'command_expires'::timestamptz) as rollback_admitted \gset
 select pg_temp.eq(:'rollback_admitted'::uuid, :'rollback_command'::uuid,
   'the exact rollback policy admits one proof-bound command');
 select pg_temp.eq(pg_temp.admit_command(:'rollback_org',:'rollback_plan',:'rollback_command',
-  repeat('4',64),repeat('5',64),repeat('6',128),:'rollback_signer_key_fingerprint',
+  repeat('4',64),repeat('5',64),repeat('6',6746),:'rollback_signer_key_fingerprint',
   :'command_issued'::timestamptz,:'command_expires'::timestamptz), :'rollback_command'::uuid,
   'an exact rollback command retry reconciles the same command');
 select pg_temp.eq((select p.policy_version from public.sentinel_managed_commands c
@@ -2661,7 +2661,7 @@ reset role;
 select pg_temp.as_user('');
 
 select pg_temp.eq(pg_temp.admit_command(:'maple',:'managed_plan',:'managed_command',
-  repeat('1',64),repeat('2',64),repeat('3',128),:'managed_signer_key_fingerprint',
+  repeat('1',64),repeat('2',64),repeat('3',6746),:'managed_signer_key_fingerprint',
   :'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'the emergency stop refuses command admission');
 set role authenticated;
@@ -2679,17 +2679,17 @@ select pg_temp.as_user('');
 
 select pg_temp.eq(public.sentinel_managed_admit_command(:'maple',:'managed_plan',:'managed_command',
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'managed_approval',
-  'host_firewall',1,:'managed_parameters_digest','unknown-signer',repeat('1',64),repeat('2',64),repeat('3',128),
+  'host_firewall',1,:'managed_parameters_digest','unknown-signer',repeat('1',64),repeat('2',64),repeat('3',6746),
   :'managed_signer_key_fingerprint',:'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'an unregistered signer key is refused');
 select pg_temp.eq(public.sentinel_managed_admit_command(:'maple',:'managed_plan',:'managed_command',
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'managed_approval',
-  'host_firewall',1,:'managed_parameters_digest','fixture-release-signer',repeat('1',64),repeat('2',64),repeat('3',128),
+  'host_firewall',1,:'managed_parameters_digest','fixture-release-signer',repeat('1',64),repeat('2',64),repeat('3',6746),
   repeat('c',64),:'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'a registered signer key cannot carry another fingerprint');
 select pg_temp.eq(public.sentinel_managed_admit_command(:'maple',:'managed_plan',:'managed_command',
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'managed_approval',
-  'host_firewall',1,:'managed_parameters_digest','retired-signer',repeat('1',64),repeat('2',64),repeat('3',128),
+  'host_firewall',1,:'managed_parameters_digest','retired-signer',repeat('1',64),repeat('2',64),repeat('3',6746),
   :'retired_signer_key_fingerprint',:'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'a revoked signer key is refused');
 
@@ -2700,7 +2700,7 @@ select pg_temp.eq(pg_temp.admit_command(:'maple',:'managed_plan',:'managed_comma
 set role sentinel_command_verifier;
 select public.sentinel_managed_admit_command(:'maple',:'managed_plan',:'managed_command',
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'managed_approval',
-  'host_firewall',1,:'managed_parameters_digest','fixture-release-signer',repeat('1',64),repeat('2',64),repeat('3',128),
+  'host_firewall',1,:'managed_parameters_digest','fixture-release-signer',repeat('1',64),repeat('2',64),repeat('3',6746),
   :'managed_signer_key_fingerprint',:'command_issued'::timestamptz,:'command_expires'::timestamptz) as admitted_command \gset
 reset role;
 select pg_temp.eq(:'admitted_command'::uuid, :'managed_command'::uuid,
@@ -2708,21 +2708,21 @@ select pg_temp.eq(:'admitted_command'::uuid, :'managed_command'::uuid,
 set role sentinel_command_verifier;
 select pg_temp.eq(public.sentinel_managed_admit_command(:'maple',:'managed_plan',:'managed_command',
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'managed_approval',
-  'host_firewall',1,:'managed_parameters_digest','fixture-release-signer',repeat('1',64),repeat('2',64),repeat('3',128),
+  'host_firewall',1,:'managed_parameters_digest','fixture-release-signer',repeat('1',64),repeat('2',64),repeat('3',6746),
   :'managed_signer_key_fingerprint',:'command_issued'::timestamptz,:'command_expires'::timestamptz), :'managed_command'::uuid,
   'an exact command admission retry reconciles for the verifier');
 reset role;
 select pg_temp.eq(public.sentinel_managed_admit_command(:'maple',:'managed_plan',:'managed_command',
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'managed_approval',
-  'host_firewall',1,:'managed_parameters_digest','rotation-successor',repeat('1',64),repeat('2',64),repeat('3',128),
+  'host_firewall',1,:'managed_parameters_digest','rotation-successor',repeat('1',64),repeat('2',64),repeat('3',6746),
   :'successor_signer_key_fingerprint',:'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'the same command id cannot change its signer key');
 select pg_temp.eq(pg_temp.admit_command(:'maple',:'managed_plan',:'managed_command',
-  repeat('4',64),repeat('2',64),repeat('3',128),:'managed_signer_key_fingerprint',
+  repeat('4',64),repeat('2',64),repeat('3',6746),:'managed_signer_key_fingerprint',
   :'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'the same command id cannot carry a different nonce');
 select pg_temp.eq(pg_temp.admit_command(:'maple',:'managed_plan',:'managed_command_conflict',
-  repeat('4',64),repeat('2',64),repeat('3',128),:'managed_signer_key_fingerprint',
+  repeat('4',64),repeat('2',64),repeat('3',6746),:'managed_signer_key_fingerprint',
   :'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'one approved plan cannot mint a second command');
 
@@ -2825,43 +2825,43 @@ select pg_temp.as_user('');
 -- actor are all signed authority fields, not transport hints.
 select pg_temp.eq(public.sentinel_managed_admit_command(:'maple',:'nonce_plan',:'managed_command_conflict',
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'managed_approval',
-  'host_firewall',1,:'managed_parameters_digest','fixture-release-signer',repeat('4',64),repeat('2',64),repeat('3',128),
+  'host_firewall',1,:'managed_parameters_digest','fixture-release-signer',repeat('4',64),repeat('2',64),repeat('3',6746),
   :'managed_signer_key_fingerprint',:'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'signed fields for one approved plan cannot be rebound to another plan');
 select pg_temp.eq(public.sentinel_managed_admit_command(:'maple',:'nonce_plan',:'managed_command_conflict',
   :'host',:'managed_enrollment',:'adam',:'managed_grant',:'nonce_approval',
-  'host_firewall',1,:'nonce_parameters_digest','fixture-release-signer',repeat('4',64),repeat('2',64),repeat('3',128),
+  'host_firewall',1,:'nonce_parameters_digest','fixture-release-signer',repeat('4',64),repeat('2',64),repeat('3',6746),
   :'managed_signer_key_fingerprint',:'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'a signed actor cannot differ from the server plan');
 select pg_temp.eq(public.sentinel_managed_admit_command(:'maple',:'nonce_plan',:'managed_command_conflict',
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'nonce_approval',
-  'disk_encryption',1,:'nonce_parameters_digest','fixture-release-signer',repeat('4',64),repeat('2',64),repeat('3',128),
+  'disk_encryption',1,:'nonce_parameters_digest','fixture-release-signer',repeat('4',64),repeat('2',64),repeat('3',6746),
   :'managed_signer_key_fingerprint',:'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'a signed capability cannot differ from the server plan');
 select pg_temp.eq(public.sentinel_managed_admit_command(:'maple',:'nonce_plan',:'managed_command_conflict',
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'nonce_approval',
-  'host_firewall',1,:'managed_parameters_digest','fixture-release-signer',repeat('4',64),repeat('2',64),repeat('3',128),
+  'host_firewall',1,:'managed_parameters_digest','fixture-release-signer',repeat('4',64),repeat('2',64),repeat('3',6746),
   :'managed_signer_key_fingerprint',:'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'a signed parameters digest cannot differ from the server plan');
 select pg_temp.eq(pg_temp.admit_command(:'maple',:'nonce_plan',:'managed_command_conflict',
-  repeat('1',64),repeat('2',64),repeat('3',128),:'managed_signer_key_fingerprint',
+  repeat('1',64),repeat('2',64),repeat('3',6746),:'managed_signer_key_fingerprint',
   :'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'a command nonce cannot be reused on another plan');
 select pg_temp.eq(pg_temp.admit_command(:'maple',:'nonce_plan',:'managed_command_conflict',
-  repeat('4',64),repeat('2',64),repeat('3',128),:'managed_signer_key_fingerprint',
+  repeat('4',64),repeat('2',64),repeat('3',6746),:'managed_signer_key_fingerprint',
   pg_catalog.date_trunc('second',now())-interval '10 minutes',pg_catalog.date_trunc('second',now())-interval '5 minutes'), null::uuid,
   'an expired command cannot be admitted');
 select pg_temp.eq(pg_temp.admit_command(:'maple',:'nonce_plan',:'managed_command_conflict',
-  repeat('4',64),repeat('2',64),repeat('3',128),:'managed_signer_key_fingerprint',
+  repeat('4',64),repeat('2',64),repeat('3',6746),:'managed_signer_key_fingerprint',
   pg_catalog.date_trunc('second',now()),pg_catalog.date_trunc('second',now())+interval '5 minutes' + interval '1 second'), null::uuid,
   'a command cannot exceed the five-minute protocol lifetime');
 select pg_temp.eq(pg_temp.admit_command(:'maple',:'nonce_plan',:'managed_command_conflict',
-  repeat('4',64),repeat('2',64),repeat('3',128),:'managed_signer_key_fingerprint',
+  repeat('4',64),repeat('2',64),repeat('3',6746),:'managed_signer_key_fingerprint',
   pg_catalog.date_trunc('second',now())+interval '0.5 seconds',
   pg_catalog.date_trunc('second',now())+interval '5.5 seconds'), null::uuid,
   'fractional command timestamps cannot represent the canonical envelope');
 select pg_temp.admit_command(:'maple',:'nonce_plan',:'post_receipt_command',
-  repeat('4',64),repeat('2',64),repeat('3',128),:'managed_signer_key_fingerprint',
+  repeat('4',64),repeat('2',64),repeat('3',6746),:'managed_signer_key_fingerprint',
   pg_catalog.date_trunc('second',now()),pg_catalog.date_trunc('second',now())+interval '5 minutes') as admitted_post_receipt_command \gset
 select pg_temp.eq(:'admitted_post_receipt_command'::uuid, :'post_receipt_command'::uuid,
   'a second approved plan can admit its own command');
@@ -2884,7 +2884,7 @@ select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'dispatch_can
 reset role;
 select pg_temp.as_user('');
 select pg_temp.admit_command(:'maple',:'dispatch_cancel_plan',:'dispatch_cancel_command',
-  repeat('6',64),repeat('c',64),repeat('3',128),:'managed_signer_key_fingerprint',
+  repeat('6',64),repeat('c',64),repeat('3',6746),:'managed_signer_key_fingerprint',
   pg_catalog.date_trunc('second',now()),pg_catalog.date_trunc('second',now())+interval '5 minutes') as admitted_dispatch_cancel_command \gset
 select pg_temp.eq(:'admitted_dispatch_cancel_command'::uuid, :'dispatch_cancel_command'::uuid,
   'the cancellation dispatch fixture command is admitted');
@@ -2909,7 +2909,7 @@ select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'dispatch_par
 reset role;
 select pg_temp.as_user('');
 select pg_temp.admit_command(:'maple',:'dispatch_partial_plan',:'dispatch_partial_command',
-  repeat('7',64),repeat('d',64),repeat('3',128),:'managed_signer_key_fingerprint',
+  repeat('7',64),repeat('d',64),repeat('3',6746),:'managed_signer_key_fingerprint',
   pg_catalog.date_trunc('second',now()),pg_catalog.date_trunc('second',now())+interval '5 minutes') as admitted_dispatch_partial_command \gset
 select pg_temp.eq(:'admitted_dispatch_partial_command'::uuid, :'dispatch_partial_command'::uuid,
   'the partial-outcome dispatch fixture command is admitted');
@@ -2925,7 +2925,7 @@ select pg_temp.as_user('');
 update public.sentinel_managed_signer_keys set revoked_at=now()
   where organization_id=:'maple' and key_id='fixture-release-signer';
 select pg_temp.eq(pg_temp.admit_command(:'maple',:'managed_plan',:'managed_command',
-  repeat('1',64),repeat('2',64),repeat('3',128),:'managed_signer_key_fingerprint',
+  repeat('1',64),repeat('2',64),repeat('3',6746),:'managed_signer_key_fingerprint',
   :'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'signer revocation supersedes even an exact command admission retry');
 
@@ -2946,7 +2946,7 @@ select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'rotation_pla
 reset role;
 select public.sentinel_managed_admit_command(:'maple',:'rotation_plan',:'rotation_command',
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'rotation_approval',
-  'host_firewall',1,:'rotation_parameters_digest','rotation-successor',repeat('a',64),repeat('a',64),repeat('3',128),
+  'host_firewall',1,:'rotation_parameters_digest','rotation-successor',repeat('a',64),repeat('a',64),repeat('3',6746),
   :'successor_signer_key_fingerprint',pg_catalog.date_trunc('second',now()),
   pg_catalog.date_trunc('second',now())+interval '5 minutes') as admitted_rotation_command \gset
 select pg_temp.eq(:'admitted_rotation_command'::uuid, :'rotation_command'::uuid,
@@ -2969,7 +2969,7 @@ select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'dispatch_cla
 reset role;
 select public.sentinel_managed_admit_command(:'maple',:'dispatch_claimed_cancel_plan',:'dispatch_claimed_cancel_command',
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'dispatch_claimed_cancel_approval',
-  'host_firewall',1,:'rotation_parameters_digest','rotation-successor',repeat('0123456789abcdef',4),repeat('0123456789abcdef',4),repeat('3',128),
+  'host_firewall',1,:'rotation_parameters_digest','rotation-successor',repeat('0123456789abcdef',4),repeat('0123456789abcdef',4),repeat('3',6746),
   :'successor_signer_key_fingerprint',pg_catalog.date_trunc('second',now()),
   pg_catalog.date_trunc('second',now())+interval '5 minutes') as admitted_dispatch_claimed_cancel \gset
 select pg_temp.eq(:'admitted_dispatch_claimed_cancel'::uuid, :'dispatch_claimed_cancel_command'::uuid,
@@ -2989,7 +2989,7 @@ select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'dispatch_cla
 reset role;
 select public.sentinel_managed_admit_command(:'maple',:'dispatch_claimed_receipt_plan',:'dispatch_claimed_receipt_command',
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'dispatch_claimed_receipt_approval',
-  'host_firewall',1,:'rotation_parameters_digest','rotation-successor',repeat('abcdef0123456789',4),repeat('abcdef0123456789',4),repeat('3',128),
+  'host_firewall',1,:'rotation_parameters_digest','rotation-successor',repeat('abcdef0123456789',4),repeat('abcdef0123456789',4),repeat('3',6746),
   :'successor_signer_key_fingerprint',pg_catalog.date_trunc('second',now()),
   pg_catalog.date_trunc('second',now())+interval '5 minutes') as admitted_dispatch_claimed_receipt \gset
 select pg_temp.eq(:'admitted_dispatch_claimed_receipt'::uuid, :'dispatch_claimed_receipt_command'::uuid,
@@ -3127,7 +3127,7 @@ select pg_temp.eq((((select work from pg_temp.rotation_dispatch_work) -> 'envelo
     where organization_id=:'maple' and id=:'rotation_command'),
   'the work envelope carries the whole-second expiry time');
 select pg_temp.eq(((select work from pg_temp.rotation_dispatch_work) ->> 'signature_hex'),
-  repeat('3',128), 'the work lookup carries the exact command signature');
+  repeat('3',6746), 'the work lookup carries the exact command signature');
 select pg_temp.eq(((select work from pg_temp.rotation_dispatch_work) ->> 'parameters_hex'),
   :'rotation_parameters_hex', 'the work lookup carries the exact approved parameter bytes');
 select pg_temp.eq(((select work from pg_temp.rotation_dispatch_work) ->> 'device_public_key_hex'),
@@ -3137,7 +3137,7 @@ select pg_temp.eq(((select work from pg_temp.rotation_dispatch_work) ->> 'device
   (select key_fingerprint from public.sentinel_managed_enrollments where organization_id=:'maple' and id=:'managed_enrollment'),
   'the work lookup carries the current enrolled device fingerprint');
 select pg_temp.eq(((select work from pg_temp.rotation_dispatch_work) ->> 'signer_public_key_hex'),
-  repeat('01',32), 'the work lookup carries the exact signer public key');
+  repeat('01',1984), 'the work lookup carries the exact signer public key');
 select pg_temp.eq(((select work from pg_temp.rotation_dispatch_work) ->> 'signer_key_fingerprint'),
   :'successor_signer_key_fingerprint', 'the work lookup carries the exact signer fingerprint');
 set role authenticated;
@@ -3256,7 +3256,7 @@ select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_event
 drop trigger sentinel_managed_audit_events_test_block on public.sentinel_managed_audit_events;
 select public.sentinel_managed_admit_command(:'maple',:'audit_atomic_plan',:'audit_atomic_command',
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'audit_atomic_approval',
-  'host_firewall',1,:'rotation_parameters_digest','rotation-successor',repeat('9a',32),repeat('9a',32),repeat('9b',64),
+  'host_firewall',1,:'rotation_parameters_digest','rotation-successor',repeat('9a',32),repeat('9a',32),repeat('9b',3373),
   :'successor_signer_key_fingerprint',pg_catalog.date_trunc('second',now()),
   pg_catalog.date_trunc('second',now())+interval '5 minutes') as audit_atomic_admitted \gset
 select pg_temp.eq(:'audit_atomic_admitted'::uuid, :'audit_atomic_command'::uuid,
@@ -3686,7 +3686,7 @@ select pg_temp.eq((select detail->>'issuer_membership_id'
   (select id::text from public.organization_members where organization_id=:'maple' and user_id=:'ada'),
   'the enrollment-withdrawal side-effect audit attributes the issuer by membership evidence');
 select pg_temp.eq(pg_temp.admit_command(:'maple',:'managed_plan',:'managed_command',
-  repeat('1',64),repeat('2',64),repeat('3',128),:'managed_signer_key_fingerprint',
+  repeat('1',64),repeat('2',64),repeat('3',6746),:'managed_signer_key_fingerprint',
   :'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'revocation supersedes even an exact command admission retry');
 set role sentinel_receipt_verifier;
