@@ -70,7 +70,7 @@ It starts empty; no app ships a demo in any build.
   in the core, writes it back to the platform key store and opens again (a
   browser reloads so the failed window's vault lock is released).
   **Add a device** is a two-device ceremony with no server: the new,
-  empty device makes a ten-minute one-time X25519 invitation (`DLT1`),
+  empty device makes a ten-minute one-time hybrid X25519 + ML-KEM-768 invitation (`DLT1`),
   the device holding the library wraps the library key to it in a
   transfer code (`DLT2`), and the new device opens and adopts it. QR
   scanning uses `mobile_scanner` on Android, iOS and browsers with their

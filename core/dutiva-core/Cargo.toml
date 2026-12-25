@@ -178,7 +178,7 @@ resume = ["careers_core", "dep:lopdf", "dep:miniz_oxide", "dep:regex"]
 # has the high levels recompaction uses; ruzstd 0.9 has one level).
 # x25519-dalek is the ephemeral key agreement for ADR-0028's device-transfer
 # code; no server ever sees the library key unwrapped.
-shelf = ["sync", "dep:dutiva-types", "dep:chacha20poly1305", "dep:getrandom", "dep:image", "dep:lopdf", "dep:miniz_oxide", "dep:fastcdc", "dep:blake3", "dep:zstd", "dep:jxl-oxide", "dep:x25519-dalek", "dep:web-time"]
+shelf = ["sync", "dep:dutiva-types", "dep:chacha20poly1305", "dep:getrandom", "dep:image", "dep:lopdf", "dep:miniz_oxide", "dep:fastcdc", "dep:blake3", "dep:zstd", "dep:jxl-oxide", "dep:x25519-dalek", "dep:ml-kem", "dep:web-time"]
 # The `own` place (ADR-0028, decision 14): an S3-compatible client in pure
 # Rust over the core's HTTP layer (SigV4 in `sha2`, HMAC hand-rolled rather
 # than an `hmac` crate for four calls a request), sealed item records and
@@ -333,6 +333,11 @@ zstd = { version = "0.14.5", default-features = false, optional = true }
 jxl-oxide = { version = "0.12.6", default-features = false, optional = true }
 dutiva-jxl = { path = "../dutiva-jxl", optional = true }
 x25519-dalek = { version = "3.0.0", features = ["static_secrets"], optional = true }
+# ML-KEM-768 (FIPS 203), the post-quantum half of ADR-0039's hybrid device
+# transfer. Key generation and encapsulation run deterministically from
+# seeds the core draws from its single randomness source, so no second RNG
+# ecosystem enters the tree; zeroize is on for key hygiene.
+ml-kem = { version = "0.3.8", default-features = false, features = ["alloc", "zeroize"], optional = true }
 # std::time::Instant panics on wasm32-unknown-unknown; web-time uses the
 # browser's monotonic performance clock there and std elsewhere. Needed for
 # shelf transfer invitations in the browser app.
