@@ -2049,6 +2049,12 @@ impl Store {
              WHERE organization_id NOT IN (SELECT value FROM json_each(?1))",
             params![kept],
         )?;
+        tx.execute(
+            "DELETE FROM agent_proposals
+             WHERE organization_id IS NOT NULL
+               AND organization_id NOT IN (SELECT value FROM json_each(?1))",
+            params![kept],
+        )?;
         tx.commit()?;
         Ok(())
     }

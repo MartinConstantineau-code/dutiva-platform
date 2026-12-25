@@ -868,6 +868,12 @@ impl Store {
              WHERE organization_id NOT IN (SELECT value FROM json_each(?1))",
             params![kept],
         )?;
+        tx.execute(
+            "DELETE FROM agent_proposals
+             WHERE organization_id IS NOT NULL
+               AND organization_id NOT IN (SELECT value FROM json_each(?1))",
+            params![kept],
+        )?;
         for m in memberships {
             tx.execute(
                 "INSERT INTO hr_memberships
@@ -7747,6 +7753,73 @@ Leave: two weeks.
                 fake.0.lock().unwrap().tables["compliance_tasks"]
                     .values()
                     .any(|row| row["title"] == "Post the poster")
+            );
+        }
+
+        #[test]
+        fn revoked_membership_erases_cached_rows_queued_writes_and_proposals() {
+            let fake = Fake::default();
+            let core = seeded(&fake);
+            let org = core
+                .hr()
+                .hr_active_membership()
+                .unwrap()
+                .unwrap()
+                .organization_id;
+            core.agent_set_level("prepare").unwrap();
+            core.agent_run_at(at("2026-12-01")).unwrap();
+            let proposals_before: i64 = core
+                .db()
+                .conn
+                .query_row(
+                    "SELECT COUNT(*) FROM agent_proposals WHERE organization_id = ?1",
+                    [&org],
+                    |row| row.get(0),
+                )
+                .unwrap();
+            assert!(proposals_before > 0);
+            assert_ne!(core.db().records(Kind::Task, &org).unwrap().len(), 0);
+            assert_eq!(
+                core.db()
+                    .conn
+                    .execute(
+                        "INSERT INTO agent_proposals
+                           (id, kind, action, dedupe, state, created_at, expires_at, decided_at, organization_id)
+                         SELECT 'revocation-log', kind, action, dedupe || '-log', 'done',
+                                created_at, expires_at, created_at, organization_id
+                         FROM agent_proposals WHERE organization_id = ?1 LIMIT 1",
+                        [&org],
+                    )
+                    .unwrap(),
+                1
+            );
+            assert_ne!(core.agent_log(10).unwrap().len(), 0);
+
+            fake.0.lock().unwrap().orgs.clear();
+            core.sync().unwrap();
+
+            assert_eq!(core.hr().hr_memberships().unwrap().len(), 0);
+            assert_eq!(core.db().records(Kind::Task, &org).unwrap().len(), 0);
+            assert_eq!(core.hr().hr_tasks().unwrap().len(), 0);
+            let proposals_after: i64 = core
+                .db()
+                .conn
+                .query_row(
+                    "SELECT COUNT(*) FROM agent_proposals WHERE organization_id = ?1",
+                    [&org],
+                    |row| row.get(0),
+                )
+                .unwrap();
+            assert_eq!(proposals_after, 0);
+            assert_eq!(core.agent_log(10).unwrap().len(), 0);
+            assert!(
+                fake.0
+                    .lock()
+                    .unwrap()
+                    .tables
+                    .get("compliance_tasks")
+                    .is_none_or(std::collections::BTreeMap::is_empty),
+                "a queued write must not reach the server after membership revocation"
             );
         }
 
