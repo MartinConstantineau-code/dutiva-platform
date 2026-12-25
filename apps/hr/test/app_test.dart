@@ -1,4 +1,7 @@
+import 'dart:async';
 import 'dart:typed_data';
+
+import 'package:connectivity_plus/connectivity_plus.dart';
 
 import 'package:dutiva_vault/dutiva_vault.dart';
 
@@ -43,7 +46,8 @@ import 'package:dutiva_hr/core_port.dart'
         HrScoreComponent,
         HrSigningPackage,
         HrTask,
-        HrCase;
+        HrCase,
+        SyncResult;
 import 'package:dutiva_hr/workspace.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
@@ -58,6 +62,20 @@ import 'fake_core.dart';
 const phone = Size(390, 844);
 const laptop = Size(1280, 800);
 
+class _SlowSyncCore extends FakeCore {
+  _SlowSyncCore() : super(signedIn: 'owner@maple.ca', organization: 'Maple Bakery');
+
+  final firstSync = Completer<void>();
+  int syncs = 0;
+
+  @override
+  Future<SyncResult> sync() async {
+    syncs++;
+    if (syncs == 1) await firstSync.future;
+    return super.sync();
+  }
+}
+
 /// Pumps the app. By default someone is signed in, in an organization
 /// whose workspace is empty, as a new owner's is.
 Future<FakeCore> pumpApp(
@@ -70,6 +88,7 @@ Future<FakeCore> pumpApp(
   FakeDeviceModels? models,
   String? signToken,
   bool signingFrench = false,
+  Stream<List<ConnectivityResult>>? connectivity,
   // Ellis's first-use question (ADR-0034) answered already, so the
   // home screen is the one every other test reads.
   bool agentAsked = true,
@@ -79,7 +98,11 @@ Future<FakeCore> pumpApp(
   addTearDown(tester.view.reset);
   final fake = core ?? FakeCore(signedIn: 'owner@maple.ca', organization: 'Maple Bakery');
   if (agentAsked) fake.agentChosen = true;
-  final workspace = Workspace(fake, models: models ?? FakeDeviceModels());
+  final workspace = Workspace(
+    fake,
+    models: models ?? FakeDeviceModels(),
+    connectivity: connectivity,
+  );
   await workspace.load();
   await tester.pumpWidget(
     HrApp(
@@ -745,6 +768,66 @@ void main() {
       await press(tester, 'save-person');
       expect(find.text('Grace Hopper'), findsOneWidget);
       expect(find.text(HrAccess.pending.en), findsOneWidget);
+    });
+
+    test('a sync asked for while one runs runs again once when it ends', () async {
+      final core = _SlowSyncCore();
+      final workspace = Workspace(core)..stage = Stage.ready;
+      final first = workspace.sync();
+      await Future<void>.delayed(Duration.zero);
+      expect(core.syncs, 1);
+
+      unawaited(workspace.sync());
+      unawaited(workspace.sync());
+      core.firstSync.complete();
+      await first;
+
+      expect(core.syncs, 2);
+      workspace.dispose();
+    });
+
+    testWidgets("the network's return syncs without the screen asking", (tester) async {
+      final connectivity = StreamController<List<ConnectivityResult>>();
+      addTearDown(connectivity.close);
+      final core = FakeCore(
+        signedIn: 'owner@maple.ca',
+        organization: 'Maple Bakery',
+        offline: true,
+      );
+      await pumpApp(tester, core: core, connectivity: connectivity.stream);
+      final before = core.asked.where((a) => a == 'sync').length;
+
+      core.offline = false;
+      connectivity.add([ConnectivityResult.wifi]);
+      await tester.pumpAndSettle();
+
+      expect(core.asked.where((a) => a == 'sync').length, before + 1);
+    });
+
+    testWidgets('returning to the foreground syncs again', (tester) async {
+      final core = await pumpApp(tester);
+      final before = core.asked.where((a) => a == 'sync').length;
+      final binding = tester.binding;
+
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+
+      expect(core.asked.where((a) => a == 'sync').length, before + 1);
+    });
+
+    testWidgets('fifteen minutes open syncs again', (tester) async {
+      final core = await pumpApp(tester);
+      final before = core.asked.where((a) => a == 'sync').length;
+
+      await tester.pump(const Duration(minutes: 15));
+      await tester.pumpAndSettle();
+
+      expect(core.asked.where((a) => a == 'sync').length, before + 1);
     });
   });
 

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_design/wheel_glide.dart';
 import 'package:dutiva_bridge/hr.dart';
@@ -109,7 +110,7 @@ Future<Workspace> _boot() async {
       anonKey: _anonKey,
     );
   }
-  final workspace = Workspace(BridgeCore(core));
+  final workspace = Workspace(BridgeCore(core), connectivity: Connectivity().onConnectivityChanged);
   await workspace.load();
   return workspace;
 }

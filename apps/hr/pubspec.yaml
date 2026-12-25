@@ -9,6 +9,8 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
+  # The network's return starts a sync, as Wellness's does (ADR-0005).
+  connectivity_plus: 7.3.2
   cupertino_ui: ^1.1.7
   # Sensory and access settings, every app's (ADR-0017, decision 4).
   dutiva_access:
