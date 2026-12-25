@@ -83,6 +83,10 @@ never downgraded.
   PostgreSQL 18.
 - Native Linux firewall laboratory: 18/18.
 - Deno fmt/lint/check clean.
+- CI runtime defect: the `sentinel-node-contracts` image (`node:22.16.0`)
+  cannot represent ml-dsa-65 keys; fixed to `node:24.24.0` and verified by
+  running the full 64/64 Node suite in that exact container image. See
+  validation 0254's evidence for the full defect record.
 
 ## Non-goals and boundaries
 

@@ -65,9 +65,18 @@ implementations.
   pin) and by the pinned signer over tampered scope (refused at the binding).
 - Node contracts: 64/64 green including composite-key integration admission.
 - Python discover suite (`sentinel_validate.sh python`): 204/204 green.
-- Disposable PostgreSQL chain (`sentinel-sql`): pending final green run;
-  intermediate runs confirmed the new constraints correctly refuse classical
-  fixture material before fixtures were migrated.
+- Disposable PostgreSQL chain (`sentinel-sql`): final run green, including
+  the intermediate evidence that the new constraints correctly refuse
+  classical fixture material before fixtures were migrated.
+- Runtime-environment defect found by CI and fixed: the pinned
+  `node:22.16.0` image cannot represent ml-dsa-65 keys (`ERR_INVALID_ARG_VALUE`
+  — OpenSSL before 3.5), so 16/38 contract tests failed in CI while passing
+  locally on Node 24. Reproduced in the CI job trace, root-caused to the
+  runtime's native crypto support, fixed by pinning `node:24.24.0` for
+  `sentinel-node-contracts`, and verified by running the full 64/64 suite in
+  the exact `node:24.24.0` container image. The production edge verifier is
+  unaffected: it uses `@noble/post-quantum` (runtime-independent); the
+  native-crypto reference implementation intentionally requires Node 24+.
 - Migration/static contracts: `sentinel_migration_contract_test` 5/5,
   `ci_static_contracts_test` 93/93.
 

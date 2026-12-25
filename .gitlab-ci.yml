@@ -117,7 +117,9 @@ sentinel-python-contracts:
 sentinel-node-contracts:
   rules: *branch-or-merge-request
   stage: test
-  image: node:22.16.0
+  # Node 24: the hybrid verifier's ML-DSA-65 half uses the runtime's native
+  # crypto, which only supports ml-dsa-65 keys with OpenSSL 3.5 (Node 24+).
+  image: node:24.24.0
   script:
   - bash tool/sentinel_validate.sh node
 
