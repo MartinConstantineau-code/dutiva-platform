@@ -30,20 +30,33 @@ symbol whose unused low bits are not zero.
 | Code | Payload after the prefix | Meaning |
 |---|---|---|
 | `DLR1` | `version` (1 byte, `1`) \|\| `LK` (32 bytes) \|\| checksum (4 bytes) | The recovery code. The checksum is the first four bytes of `BLAKE3("dutiva-library-recovery-v1" \|\| LK)`. Anyone who reads it holds the library key. |
-| `DLT1` | `version` (1 byte, `1`) \|\| recipient X25519 public key (32 bytes) | The receiving device's one-time invitation, kept in memory for ten minutes. |
-| `DLT2` | `version` (1 byte, `1`) \|\| sender X25519 public key (32 bytes) \|\| nonce (24 bytes) \|\| sealed `LK` (32 bytes) \|\| Poly1305 tag (16 bytes) | The transfer reply. |
+| `DLT1` | `version` (1 byte, `2`) \|\| recipient X25519 public key (32 bytes) \|\| recipient ML-KEM-768 encapsulation key (1184 bytes) | The receiving device's one-time invitation, kept in memory for ten minutes. |
+| `DLT2` | `version` (1 byte, `2`) \|\| sender X25519 public key (32 bytes) \|\| ML-KEM-768 ciphertext (1088 bytes) \|\| nonce (24 bytes) \|\| sealed `LK` (32 bytes) \|\| Poly1305 tag (16 bytes) | The transfer reply. |
+
+Version 2 is the hybrid key agreement of ADR-0039: X25519 and ML-KEM-768
+(FIPS 203) run in parallel, and an attacker must break both. Version 1
+codes are refused rather than silently downgraded to classical-only key
+agreement. ML-KEM keys and ciphertexts are the raw FIPS 203 byte
+encodings; key generation and encapsulation use the standard deterministic
+entry points fed by the platform's single randomness source.
 
 For `DLT2`, sender and recipient each use a fresh X25519 secret. A
 non-contributory shared secret is refused. The XChaCha20-Poly1305 key is
 
 ```text
 BLAKE3.derive_key(
-  "dutiva library transfer v1",
-  shared_secret || sender_public || recipient_public
+  "dutiva library transfer v2",
+  x25519_shared || mlkem_shared ||
+    sender_public || recipient_public || recipient_encapsulation_key
 )
 ```
 
-and the associated data is `sender_public || recipient_public`. Neither
+and the associated data is `sender_public || recipient_public`. ML-KEM
+decapsulation never fails on a malformed ciphertext (implicit rejection):
+a substituted ciphertext yields the wrong shared secret, the derived key
+differs, and the Poly1305 tag refuses the reply. Stripping either
+primitive from the derivation — or substituting the encapsulation key the
+sender actually encapsulated to — fails closed the same way. Neither
 transfer code carries `LK` unwrapped. The invitation itself is public-key
 material, not proof of identity, and authenticated encryption of the reply
 still cannot prove that the sender wrapped the library's true key rather

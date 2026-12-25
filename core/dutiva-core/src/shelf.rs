@@ -627,7 +627,7 @@ pub(crate) struct Shelf {
     /// until the app says it kept them.
     recompacted: Mutex<HashMap<ChunkId, u32>>,
     /// A receiving device's one-time transfer secret and when it expires.
-    transfer: Mutex<Option<(x25519_dalek::StaticSecret, web_time::Instant)>>,
+    transfer: Mutex<Option<(crate::shelf_key::TransferSecrets, web_time::Instant)>>,
     /// Key adoption against import starts. An import is registered before
     /// this guard is released, so adoption either refuses it as busy or the
     /// import starts under the adopted key.
@@ -3149,7 +3149,8 @@ impl LibraryCoreRef<'_> {
         }
         let invite = crate::shelf_key::transfer_invite().map_err(key_problem)?;
         let expires = web_time::Instant::now() + std::time::Duration::from_mins(10);
-        *lock(&self.shelf_state().transfer) = Some((invite.secret, expires));
+        *lock(&self.shelf_state().transfer) =
+            Some(((invite.secret, invite.decapsulation), expires));
         Ok(invite.code)
     }
 
@@ -3174,7 +3175,8 @@ impl LibraryCoreRef<'_> {
         }
         // A mistyped or corrupt reply is not the invitation's one use: the
         // person can scan it again. Only successful adoption consumes it.
-        let key = crate::shelf_key::transfer_accept(secret, offer).map_err(key_problem)?;
+        let key =
+            crate::shelf_key::transfer_accept(&secret.0, &secret.1, offer).map_err(key_problem)?;
         self.shelf_adopt_key(key)?;
         *waiting = None;
         Ok(())
