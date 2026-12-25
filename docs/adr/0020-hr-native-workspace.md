@@ -18,7 +18,7 @@ product).
 
 ## Current reading
 
-The November 23 cutover amendment is historical; ADR-0027 governs the current HR host at hr.dutiva.ca/app and redirects. ADR-0031 governs the product facade; ADR-0021 names Ellis and limits own/device model context and writes. The server remains the authority for organization membership, roles, scope and writes. Offline authorization revocation and stale-cache treatment need explicit enforcement verification, not a claim that RLS alone protects already-cached records.
+The November 23 cutover amendment is historical; ADR-0027 governs the current HR host at hr.dutiva.ca/app and redirects. ADR-0031 governs the product facade; ADR-0021 names Ellis and limits own/device model context and writes. The server remains the authority for organization membership, roles, scope and writes. Offline authorization revocation and stale-cache treatment are enforced locally when current membership evidence is synchronized: dropped organizations lose their cached rows, queued-write state and organization-scoped assistant proposals in the membership-replacement transaction, as verified in [validation 0255](../validation/0255-membership-revocation-stale-cache.md). This does not replace server RLS or the other authorization checks still owed for direct server admission.
 
 The dated text below retains original rationale and decision history; explicitly superseded deployment and implementation descriptions are historical.
 

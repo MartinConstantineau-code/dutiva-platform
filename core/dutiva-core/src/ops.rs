@@ -1274,6 +1274,22 @@ fn ops_forget_cascade_tx(
     Ok(())
 }
 
+/// Erases every server-scoped row and assistant proposal for an organization
+/// whose access is closed or expired. A device/own Helm conversation is the
+/// member's own local conversation and is not organization server evidence.
+fn ops_erase_shut_organization_tx(tx: &rusqlite::Transaction<'_>, org: &str) -> Result<()> {
+    tx.execute(
+        "DELETE FROM ops_records
+         WHERE organization_id = ?1 AND kind <> 'helm_local'",
+        params![org],
+    )?;
+    tx.execute(
+        "DELETE FROM agent_proposals WHERE organization_id = ?1",
+        params![org],
+    )?;
+    Ok(())
+}
+
 impl Store {
     fn ops_replace_memberships(&self, memberships: &[OpsMembership]) -> Result<()> {
         let tx = self.conn.unchecked_transaction()?;
@@ -1310,7 +1326,16 @@ impl Store {
              AND substr(key, 9) NOT IN (SELECT value FROM json_each(?1))",
             params![kept],
         )?;
+        tx.execute(
+            "DELETE FROM agent_proposals
+             WHERE organization_id IS NOT NULL
+               AND organization_id NOT IN (SELECT value FROM json_each(?1))",
+            params![kept],
+        )?;
         for m in memberships {
+            if m.is_shut() {
+                ops_erase_shut_organization_tx(&tx, &m.organization_id)?;
+            }
             let extra = json!({
                 "member_id": m.member_id, "legal_name": m.legal_name,
                 "country": m.country, "default_locale": m.default_locale,
@@ -1562,6 +1587,16 @@ impl Store {
     pub(crate) fn ops_forget_cascade(&self, kind: Kind, org: &str, id: &str) -> Result<()> {
         let tx = self.conn.unchecked_transaction()?;
         ops_forget_cascade_tx(&tx, kind, org, id)?;
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Erases a shut organization even when its membership was already cached
+    /// before this enforcement version; a fresh membership replacement normally
+    /// performs the same deletion atomically.
+    fn ops_erase_shut_organization(&self, org: &str) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        ops_erase_shut_organization_tx(&tx, org)?;
         tx.commit()?;
         Ok(())
     }
@@ -3139,12 +3174,11 @@ impl OpsCoreRef<'_> {
         let org_id = Uuid::parse_str(&org).map_err(|_| invalid("bad_organization"))?;
         if m.is_shut() {
             // Past the window, or in a closing organization, the member
-            // reaches nothing: the copies go, Helm's server conversations
-            // with them (a conversation kept on this device stays theirs).
-            for kind in Kind::ALL {
-                self.db().ops_apply(kind, &org, &[])?;
-            }
-            self.db().ops_apply(Kind::HelmThread, &org, &[])?;
+            // reaches nothing: every copy goes, including a change still
+            // queued from before the revocation. Helm's server conversations
+            // go with them; a device/own conversation kept on this device
+            // stays theirs.
+            self.db().ops_erase_shut_organization(&org)?;
             return Ok(0);
         }
         let mut pushed = 0;
@@ -6212,17 +6246,61 @@ mod tests {
             })
             .unwrap();
         core.sync().unwrap();
+        core.ops()
+            .ops_save_company(&OpsCompany {
+                name: "Cedar".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        let me = core.ops().ops_my_member_id().unwrap();
+        core.ops()
+            .ops_save_task(&OpsTask {
+                title: "Renew insurance".into(),
+                assignee_member_id: me,
+                due_at: Some("2020-01-01".into()),
+                ..Default::default()
+            })
+            .unwrap();
+        core.agent_set_level("prepare").unwrap();
+        assert_eq!(core.agent_run().unwrap().proposed, 1);
+        let physical_counts = || {
+            let cached: i64 = core
+                .db()
+                .conn
+                .query_row(
+                    "SELECT COUNT(*) FROM ops_records WHERE organization_id = ?1",
+                    [&org],
+                    |row| row.get(0),
+                )
+                .unwrap();
+            let proposals: i64 = core
+                .db()
+                .conn
+                .query_row(
+                    "SELECT COUNT(*) FROM agent_proposals WHERE organization_id = ?1",
+                    [&org],
+                    |row| row.get(0),
+                )
+                .unwrap();
+            (cached, proposals)
+        };
+        assert!(physical_counts().0 > 0 && physical_counts().1 > 0);
         fake.0.lock().unwrap().add_member(&org, OTHER, "owner");
         become_(
             &core,
             &fake,
             &org,
-            "admin",
-            &[],
+            "consultant",
+            &["relationships"],
             Some("2020-01-01T00:00:00Z"),
         );
         let m = core.ops().ops_active_membership().unwrap().unwrap();
         assert!(m.expired && m.is_expired());
+        assert_eq!(
+            physical_counts(),
+            (0, 0),
+            "membership replacement itself must erase the shut organization's rows and proposals"
+        );
         assert_eq!(core.ops().ops_companies().unwrap().len(), 0);
         assert_eq!(core.ops().ops_team().unwrap().len(), 0);
         assert_eq!(
@@ -6243,6 +6321,15 @@ mod tests {
                 .iter()
                 .any(|l| l.starts_with("get crm"))
         );
+        assert_eq!(physical_counts(), (0, 0));
+        let cedar_sent = fake
+            .0
+            .lock()
+            .unwrap()
+            .tables
+            .get("crm_companies")
+            .is_some_and(|rows| rows.values().any(|row| row["name"] == json!("Cedar")));
+        assert!(!cedar_sent, "a write queued before expiry must not be sent");
         assert_eq!(
             core.ops().ops_leave_organization().unwrap(),
             OpsDoor::NeedsOrganization

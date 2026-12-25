@@ -1581,7 +1581,7 @@ organization's records the member may read, not one person's.
 
 | Method | Does | Fails with |
 |---|---|---|
-| `hr_door()` | Online, after sign-in: claims any invitation waiting for the email (`claim_org_invitations`), then reads the member's active, unexpired memberships with their organization's name. `NeedsOrganization` when there are none. An organization no longer among them (closed, or the member removed) leaves the device with its records. | `SignedOut`, `Offline`, `Server`, `InvalidHr("not_hr")` |
+| `hr_door()` | Online, after sign-in: claims any invitation waiting for the email (`claim_org_invitations`), then reads the member's active, unexpired memberships with their organization's name. `NeedsOrganization` when there are none. An organization no longer among them (closed, or the member removed) leaves the device with its records and organization-scoped assistant proposals. | `SignedOut`, `Offline`, `Server`, `InvalidHr("not_hr")` |
 | `hr_close_organization(confirm_name)` | Online, the active organization's owner only: asks to delete it, `confirm_name` its name as typed (case and surrounding spaces aside). It closes to every member at once and is purged in 30 days unless kept; the door as it now stands. | `InvalidHr` (`no_organization`, `not_allowed`, `wrong_name`, `already_requested`, `billing_active`, `legal_hold`); `Offline`, `SignedOut` |
 | `hr_closing_organizations()` | Online: the organizations the signed-in person owns and asked to delete (`my_organization_deletions`), soonest purge first. | `Offline`, `SignedOut` |
 | `hr_keep_organization(id)` | Online, before the purge: keeps it (it opens again to its members and becomes the active one); the door as it now stands. | `InvalidHr` (`not_allowed`, `not_requested`, `too_late`); `Offline`, `SignedOut` |
@@ -1673,7 +1673,7 @@ closed rather than caching a partial desk.
 
 | Call | What it does | Fails with |
 | ---- | ------------ | ---------- |
-| `press_door()` / `press_create_organization(name)` / `press_leave_organization()` | Online: claims waiting invitations and reads the memberships; creates the member's organization (they own it); leaves the active one. A membership gone takes its desk off the device. | `InvalidPress` (`blank_name`, `too_long`, `last_owner`, `not_a_member`, `no_organization`); `Offline`, `SignedOut` |
+| `press_door()` / `press_create_organization(name)` / `press_leave_organization()` | Online: claims waiting invitations and reads the memberships; creates the member's organization (they own it); leaves the active one. A membership gone takes its desk and organization-scoped assistant proposals off the device. | `InvalidPress` (`blank_name`, `too_long`, `last_owner`, `not_a_member`, `no_organization`); `Offline`, `SignedOut` |
 | `press_memberships()` / `press_active_membership()` / `set_press_active_organization(id)` | Offline: the organizations as last read (a closing one still listed with its purge day), the one worked in, and choosing another. | `InvalidPress` (`not_a_member`, `not_press`) |
 | `press_close_organization(confirm_name)` / `press_cancel_organization_close(id)` | Online. The active organization's owner closes it by typing its exact name; it opens to no member and leaves the public newsroom at once, writes and sync stop (`organization_closing`), and the sweep purges it after 30 days. Before then an owner can keep it, whether or not it is active. | `InvalidPress` (`wrong_name`, `already_closing`, `not_closing`, `too_late`, `not_allowed`, `no_organization`, `not_a_member`); `Offline`, `SignedOut` |
 | `press_team()` / `press_invitations()` / `press_invite(email, role)` / `press_withdraw_invitation(id)` / `press_set_role(user, role)` / `press_remove_member(user)` | Online: the team's directory and waiting invitations, read in complete ascending id keyset pages and then shown oldest-first; owners and admins invite by email, withdraw, change roles or remove someone. The server's last-owner rule stands. | `InvalidPress` (`bad_email`, `bad_role`, `already_member`, `not_found`, `not_allowed`, `last_owner`, `no_organization`); `Offline`, `SignedOut` |
@@ -1722,8 +1722,10 @@ granted and never deletes. Relationships, work and records write at
 `professional` and delete at `admin`; a viewer writes nothing. An entity
 and a party are reached through finance or governance. Past
 `access_expires_at` (any role but owner) the member reaches nothing: the
-door still lists the membership, flagged, the sync drops the copies, and
-the member may leave. A closing organization (`closing`, its `purge_after`)
+door still lists the membership, flagged, the sync physically erases the
+organization's server-scoped copies (including writes still queued from
+before expiry) and organization-scoped assistant proposals, and the member
+may leave. A closing organization (`closing`, its `purge_after`)
 reaches no member at all, the same way, until an owner keeps it. The audit trail is owners' and admins'. A list
 returns nothing outside the member's reach (absent, not greyed); a save
 or delete outside it is refused `not_allowed` before it is queued.
@@ -1773,7 +1775,7 @@ float ever holds an amount; money is parsed and written through `ops_money`
 
 | Call | What it does | Fails with |
 | ---- | ------------ | ---------- |
-| `ops_door()` / `ops_create_organization(name)` / `ops_leave_organization()` | Online: claims waiting invitations, reads the memberships (the member's id, the organization's profile, role, modules, window, `expired`) and each team (`ops_team`); creates the member's organization (they own it); leaves the active one (an expired member may). A membership gone takes its records off the device. | `InvalidOps` (`blank_name`, `too_long`, `not_signed_in`, `last_owner`, `not_a_member`, `no_organization`); `Offline`, `SignedOut` |
+| `ops_door()` / `ops_create_organization(name)` / `ops_leave_organization()` | Online: claims waiting invitations, reads the memberships (the member's id, the organization's profile, role, modules, window, `expired`) and each team (`ops_team`); creates the member's organization (they own it); leaves the active one (an expired member may). A membership gone takes its records and organization-scoped assistant proposals off the device. | `InvalidOps` (`blank_name`, `too_long`, `not_signed_in`, `last_owner`, `not_a_member`, `no_organization`); `Offline`, `SignedOut` |
 | `ops_memberships()` / `ops_active_membership()` / `set_ops_active_organization(id)` / `ops_my_member_id()` | Offline: the organizations as last read (`member_id`, `legal_name`, `country`, `default_locale`, `closing` and `purge_after` with the rest), the one worked in, choosing another, and the member's own id in it (what an assignee or an author names), from the door with no other read. | `InvalidOps` (`not_a_member`, `not_ops`) |
 | `ops_agent_ceiling()` / `ops_set_agent_ceiling(caps)` | The active organization's assistant ceiling, as last synced, and replacing it (an admin's, online): only kinds lowered below their own ceilings are kept. What a kind turned off still waits on is withdrawn. | `Rejected` (`unknown_kind`, `unknown_level`); `InvalidOps` (`no_organization`, `not_allowed`) |
 | `ops_update_organization(name, legal_name, country, default_locale)` | Online, owners and admins (`ops_update_org`): the organization's profile, a `None` keeping its field; the door is read again. | `InvalidOps` (`not_allowed`, `blank_name`, `too_long`, `bad_country`, `bad_locale`) |
@@ -1855,7 +1857,7 @@ the whole core.
 
 | Call | What it does | Refusals |
 | --- | --- | --- |
-| `sentinel_door()` / `sentinel_create_organization(name)` / `sentinel_leave_organization()` | Online: claims waiting invitations and reads the memberships (role, scan ceiling, a pending deletion); creates the member's organization (they own it); leaves the active one, its estate off the device. | `InvalidSentinel` (`blank_name`, `too_long`, `last_owner`, `not_a_member`, `no_organization`); `Offline`, `SignedOut` |
+| `sentinel_door()` / `sentinel_create_organization(name)` / `sentinel_leave_organization()` | Online: claims waiting invitations and reads the memberships (role, scan ceiling, a pending deletion); creates the member's organization (they own it); leaves the active one, its estate and organization-scoped assistant proposals off the device. | `InvalidSentinel` (`blank_name`, `too_long`, `last_owner`, `not_a_member`, `no_organization`); `Offline`, `SignedOut` |
 | `sentinel_memberships()` / `sentinel_active_membership()` / `set_sentinel_active_organization(id)` | Offline: the organizations as last read, the one worked in, and choosing another. | `InvalidSentinel` (`not_a_member`, `not_sentinel`) |
 | `sentinel_agent_ceiling()` / `sentinel_set_agent_ceiling(caps)` | The active organization's assistant ceiling, as last synced, and replacing it (an admin's, online): only kinds lowered below their own ceilings are kept. What a kind turned off still waits on is withdrawn. | `Rejected` (`unknown_kind`, `unknown_level`); `InvalidSentinel` (`no_organization`, `admin_only`) |
 | `sentinel_assets(include_archived)` / `sentinel_asset(id)` / `sentinel_save_asset(a)` / `sentinel_archive_asset(id, archived)` / `sentinel_delete_asset(id)` | The register by kind then identifier. A new asset is unverified; its identifier canonical, once per kind, then fixed. Widening the probe policy or declaring an asset internal is an owner's or admin's (an internal asset's tier stays 0); deleting too. | `InvalidSentinel` (`bad_kind`, `bad_identifier`, `identifier_fixed`, `duplicate`, `bad_stack`, `bad_policy`, `bad_port`, `too_many_ports`, `admin_only`) |

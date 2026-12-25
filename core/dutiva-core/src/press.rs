@@ -6241,6 +6241,67 @@ mod tests {
 
     #[test]
     #[cfg(feature = "agent")]
+    fn revoked_membership_erases_cached_rows_queued_writes_and_proposals() {
+        let fake = Fake::default();
+        let (core, org) = desk(&fake);
+        core.press()
+            .press_save_campaign(&PressCampaign {
+                name: "Spring launch".into(),
+                status: "active".into(),
+                starts_on: Some("2026-01-01".into()),
+                ends_on: Some("2026-02-01".into()),
+                ..PressCampaign::default()
+            })
+            .unwrap();
+        core.agent_set_level("prepare").unwrap();
+        assert_eq!(core.agent_run().unwrap().proposed, 1);
+        assert_ne!(core.agent_proposals().unwrap().len(), 0);
+        assert_eq!(
+            core.db()
+                .conn
+                .execute(
+                    "INSERT INTO agent_proposals
+                       (id, kind, action, dedupe, state, created_at, expires_at, decided_at, organization_id)
+                     SELECT 'revocation-log', kind, action, dedupe || '-log', 'done',
+                            created_at, expires_at, created_at, organization_id
+                     FROM agent_proposals WHERE organization_id = ?1 LIMIT 1",
+                    [&org],
+                )
+                .unwrap(),
+            1
+        );
+        assert_ne!(core.agent_log(10).unwrap().len(), 0);
+
+        fake.0.lock().unwrap().orgs.clear();
+        core.sync().unwrap();
+
+        assert_eq!(core.press().press_memberships().unwrap().len(), 0);
+        assert_eq!(core.press().press_campaigns().unwrap().len(), 0);
+        let cached: i64 = core
+            .db()
+            .conn
+            .query_row(
+                "SELECT COUNT(*) FROM press_records WHERE organization_id = ?1",
+                [&org],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(cached, 0);
+        assert_eq!(core.agent_proposals().unwrap().len(), 0);
+        assert_eq!(core.agent_log(10).unwrap().len(), 0);
+        assert!(
+            fake.0
+                .lock()
+                .unwrap()
+                .tables
+                .get("press_campaigns")
+                .is_none_or(std::collections::BTreeMap::is_empty),
+            "a queued write must not reach the server after membership revocation"
+        );
+    }
+
+    #[test]
+    #[cfg(feature = "agent")]
     fn the_organizations_ceiling_lowers_paige() {
         use crate::agent::AgentCap;
         let cap = |kind: &str, level: &str| AgentCap {

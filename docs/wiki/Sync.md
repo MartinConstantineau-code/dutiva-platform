@@ -325,6 +325,18 @@ row-shape rules when its team RPC replaces the cached member list. This
 prevents corrupted transport evidence from being reinterpreted as lost
 membership, authorization or team state.
 
+When conforming membership evidence no longer contains an organization, HR,
+Ops, Press and Sentinel delete that organization's cached rows and
+organization-scoped assistant proposals in the membership-replacement
+transaction. Because the row's queued-write state disappears with it, a write
+queued before revocation is never pushed afterward. Ops treats an expired or
+closing organization as the same hard local boundary while the flagged
+membership remains visible: membership replacement physically erases its
+server-scoped rows, including queued writes, and its organization-scoped
+assistant proposals in the membership transaction, with the sync path repeating
+that erasure for a shut membership cached by an older client; a device/own Helm
+conversation remains the member's own local conversation.
+
 ## HR and Careers capped collection reads
 
 Careers' public postings, candidate-owned applications and export collections
