@@ -1318,6 +1318,43 @@ fn ops_erase_unreachable_module_rows_tx(
     Ok(())
 }
 
+/// Whether an Ops assistant proposal or undo record can no longer be shown
+/// under the membership's current module scope. Non-Ops actions belong to
+/// another product's assistant and are not this cache policy's evidence.
+/// Unknown Ops actions fail closed: without a module mapping, keeping them
+/// could disclose the narrowed data they quote.
+fn ops_agent_evidence_unreachable(action: &str, membership: &OpsMembership) -> bool {
+    match action {
+        crate::ops_work::OPS_MOVE_DUE | crate::ops_work::OPS_DECIDE_APPROVAL => {
+            !membership.reaches("work")
+        }
+        action if action.starts_with("ops.") => true,
+        _ => false,
+    }
+}
+
+/// Drops only the org-scoped assistant evidence whose source module is no
+/// longer reachable. Work evidence survives a finance or governance narrowing
+/// when Work remains granted, preserving undo for a change the member may
+/// still edit.
+fn ops_erase_unreachable_agent_evidence_tx(
+    tx: &rusqlite::Transaction<'_>,
+    membership: &OpsMembership,
+) -> Result<()> {
+    let rows = tx
+        .prepare("SELECT id, action FROM agent_proposals WHERE organization_id = ?1")?
+        .query_map(params![membership.organization_id], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+        })?
+        .collect::<std::result::Result<Vec<_>, _>>()?;
+    for (id, action) in rows {
+        if ops_agent_evidence_unreachable(&action, membership) {
+            tx.execute("DELETE FROM agent_proposals WHERE id = ?1", params![id])?;
+        }
+    }
+    Ok(())
+}
+
 fn ops_previous_module_scopes_tx(
     tx: &rusqlite::Transaction<'_>,
 ) -> Result<std::collections::BTreeMap<String, std::collections::BTreeSet<String>>> {
@@ -1371,10 +1408,7 @@ fn ops_apply_member_scope_cache_policy_tx(
     let narrowed = previous_scope
         .is_some_and(|previous| previous.iter().any(|module| !current.contains(module)));
     if narrowed {
-        tx.execute(
-            "DELETE FROM agent_proposals WHERE organization_id = ?1",
-            params![membership.organization_id],
-        )?;
+        ops_erase_unreachable_agent_evidence_tx(tx, membership)?;
         tx.execute(
             "DELETE FROM ops_records
              WHERE organization_id = ?1 AND kind = 'helm_thread'",
@@ -6466,6 +6500,38 @@ mod tests {
                 .any(|row| row["title"] == json!("Queued task"))),
             "a queued task in a removed module is never admitted afterward"
         );
+    }
+
+    #[test]
+    fn module_scope_reduction_keeps_undo_for_still_reachable_work() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        become_(&core, &fake, &org, "consultant", &["finance", "work"], None);
+        let me = core.ops().ops_my_member_id().unwrap();
+        core.ops()
+            .ops_save_task(&OpsTask {
+                title: "Undoable overdue task".into(),
+                assignee_member_id: me,
+                due_at: Some("2020-01-01".into()),
+                ..Default::default()
+            })
+            .unwrap();
+        core.agent_set_level("prepare").unwrap();
+        assert_eq!(core.agent_run().unwrap().proposed, 1);
+        let proposal = core.agent_proposals().unwrap().remove(0);
+        let done = core.agent_approve(&proposal.id).unwrap();
+        assert!(done.undoable);
+
+        become_(&core, &fake, &org, "consultant", &["work"], None);
+
+        let kept = core.agent_log(10).unwrap();
+        assert_eq!(
+            kept.len(),
+            1,
+            "work assistant evidence survives narrowing finance away when work remains granted"
+        );
+        assert!(kept[0].undoable);
+        assert_eq!(core.agent_undo(&proposal.id).unwrap().state, "undone");
     }
 
     #[test]
