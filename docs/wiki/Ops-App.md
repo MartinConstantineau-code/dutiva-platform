@@ -20,8 +20,8 @@ Helm, the assistant, opens from a button at the top of every page.
 
 Built as Press is ([Press app](Press-App.md)): `core_port.dart`
 (`CorePort` and `BridgeCore`, one method per core call), `workspace.dart`
-(the `Stage`, the lists as the core last gave them, `load`, `sync`,
-`changed`), `ui.dart` (the building blocks), `app.dart`, `main.dart` and
+(the `Stage`, the lists as the core last gave them, `load`, coalesced `sync`,
+`changed`), `ui.dart` (the building blocks), `app.dart` (with the shared connectivity/foreground/periodic sync triggers), `main.dart` and
 `web_core.dart` (the vault `ops`). In the browser an emailed sign-in link's fragment is read before the router rewrites the address, handed to the core once (`accept_link`) when nobody is signed in, then removed from the address bar; a refusal is shown on the sign-in card. What Ops adds:
 
 - **One record form** (`OpsForm`): the fields, Save for a member who

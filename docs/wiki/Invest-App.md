@@ -127,11 +127,12 @@ question come from the core. `today` is the device's calendar day
   waiting.
 - `cancel` reloads even when the core refuses, so the screen always
   matches the device.
-- `sync` does nothing while a sync runs, when signed out, or in preview.
-  On `SignedOut` it re-reads the email; the book and the queue stay.
+- `sync` does nothing when signed out or in preview. A request made while
+  one runs follows it once rather than being dropped. On `SignedOut` it
+  re-reads the email; the book and the queue stay.
 
-The root syncs when the app returns to the foreground
-(`AppLifecycleListener.onResume`).
+The shared `dutiva_sync` triggers sync when connectivity returns, when the
+app returns to the foreground, and every 15 minutes while open.
 
 ## Screens
 
@@ -894,8 +895,7 @@ French, phone and laptop, light and dark, and checks the words against
 
 In You, where the device supports it, the same lock as Wellness's
 (`app_lock.dart`, Face ID, fingerprint or passcode through `local_auth`):
-asked on launch and whenever the app returns from the background. The
-app also syncs every 15 minutes while open.
+asked on launch and whenever the app returns from the background.
 
 ## Failures into words
 

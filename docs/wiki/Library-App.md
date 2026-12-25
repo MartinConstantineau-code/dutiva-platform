@@ -175,7 +175,9 @@ It starts empty; no app ships a demo in any build.
   refused with
   `different_account` rather than erasing device-only or unsynced content.
   Activation and later hosted content mutations start a coalesced background pass; the
-  active screen also has Sync now. Manual sync says it is up to date only
+  active screen also has Sync now. The shared connectivity-return,
+  foreground-resume and 15-minute open-app triggers call the same coalesced
+  hosted/own-storage sync when either is configured. Manual sync says it is up to date only
   when no hosted upload work remains. A chunk absent from this device is first
   checked against the hosted server ledger, so ciphertext another device
   already uploaded completes without a needless download or reupload; a chunk

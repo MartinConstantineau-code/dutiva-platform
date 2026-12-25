@@ -56,7 +56,7 @@ void main() {
 
   test('a vault closed for another server no longer syncs or retries', () async {
     final core = FakeCore();
-    final network = StreamController<List<ConnectivityResult>>();
+    final network = StreamController<List<ConnectivityResult>>.broadcast();
     final vault = Vault(core, now: () => DateTime(2026, 11, 10, 9), connectivity: network.stream);
     await vault.load();
     await settle();

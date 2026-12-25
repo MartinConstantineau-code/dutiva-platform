@@ -1459,7 +1459,7 @@ void main() {
     });
 
     testWidgets('the connectivity stream sends it without the screen asking', (tester) async {
-      final conn = StreamController<List<ConnectivityResult>>();
+      final conn = StreamController<List<ConnectivityResult>>.broadcast();
       addTearDown(conn.close);
       final core = FakeCore()
         ..offline = true
@@ -1474,9 +1474,11 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      final syncs = core.syncs;
       core.offline = false;
       conn.add([ConnectivityResult.wifi]);
       await tester.pumpAndSettle();
+      expect(core.syncs, greaterThan(syncs), reason: 'connectivity return syncs the vault too');
       expect(core.miraSendCalls, 1);
       expect(core.heldUnsent, isEmpty);
     });
