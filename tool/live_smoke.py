@@ -14,6 +14,8 @@ import sys
 import urllib.error
 import urllib.request
 
+import invest_app_links as app_links
+
 APPS = ["hr", "careers", "press", "ops", "sentinel", "library", "wellness", "invest"]
 HR_FUNCTIONS = "https://khtwpxnvziiyplaflwru.supabase.co/functions/v1"
 TIMEOUT = 15
@@ -132,51 +134,8 @@ def check_site() -> None:
         ok(name)
 
 
-def assetlink_rows(data) -> list[dict]:
-    if not isinstance(data, list):
-        return []
-    return [row for row in data if isinstance(row, dict)]
-
-
-def assetlink_fingerprints(data) -> list[str]:
-    fingerprints = []
-    for row in assetlink_rows(data):
-        target = row.get("target", {})
-        values = target.get("sha256_cert_fingerprints", []) if isinstance(target, dict) else []
-        if isinstance(values, list):
-            fingerprints.extend(fp for fp in values if isinstance(fp, str))
-    return fingerprints
-
-
-def assetlink_targets_invest(data) -> bool:
-    for row in assetlink_rows(data):
-        target = row.get("target", {})
-        if (
-            isinstance(target, dict)
-            and target.get("namespace") == "android_app"
-            and target.get("package_name") == "ca.dutiva.invest"
-        ):
-            return True
-    return False
-
-
-def aasa_appids(data) -> list[str]:
-    if not isinstance(data, dict):
-        return []
-    applinks = data.get("applinks", {})
-    details = applinks.get("details", []) if isinstance(applinks, dict) else []
-    if not isinstance(details, list):
-        return []
-    appids = []
-    for row in details:
-        values = row.get("appIDs", []) if isinstance(row, dict) else []
-        if isinstance(values, list):
-            appids.extend(appid for appid in values if isinstance(appid, str))
-    return appids
-
-
 def validate_assetlinks(name: str, data) -> None:
-    fingerprints = assetlink_fingerprints(data)
+    fingerprints = app_links.assetlink_fingerprints(data)
     if any(re.fullmatch(r"(?:[0-9A-Fa-f]{2}:){31}[0-9A-Fa-f]{2}", fp) for fp in fingerprints):
         ok(name)
     else:
@@ -184,7 +143,7 @@ def validate_assetlinks(name: str, data) -> None:
 
 
 def validate_aasa(name: str, data) -> None:
-    appids = aasa_appids(data)
+    appids = app_links.aasa_appids(data)
     if any(re.fullmatch(r"[A-Z0-9]{10}\.ca\.dutiva\.dutivaInvest", appid) for appid in appids):
         ok(name)
     else:
@@ -212,24 +171,28 @@ def check_app_links() -> None:
     assetlinks = parsed["assetlinks.json"]
     aasa = parsed["apple-app-site-association"]
     shape_ok = True
-    if not assetlink_targets_invest(assetlinks):
+    if not app_links.assetlink_targets_invest(assetlinks):
         fail("Invest assetlinks.json", "no ca.dutiva.invest Android target")
         shape_ok = False
-    if not any(appid.endswith(".ca.dutiva.dutivaInvest") for appid in aasa_appids(aasa)):
+    if not any(appid.endswith(".ca.dutiva.dutivaInvest") for appid in app_links.aasa_appids(aasa)):
         fail("Invest apple-app-site-association", "no ca.dutiva.dutivaInvest appID")
         shape_ok = False
     if not shape_ok:
         return
 
-    placeholders = {file: "REPLACE_WITH" in text for file, text in texts.items()}
-    if all(placeholders.values()):
+    asset_state = app_links.assetlink_identity_state(assetlinks)
+    aasa_state = app_links.aasa_identity_state(aasa)
+    if asset_state == "placeholder" and aasa_state == "placeholder":
         defer(
             "Invest native app links",
             "release signing fingerprint and Apple Team ID intentionally pending",
         )
         return
-    if any(placeholders.values()):
+    if asset_state == "placeholder" or aasa_state == "placeholder":
         fail("Invest native app links", "partial migration: exactly one file still has a placeholder")
+        return
+    if asset_state == "mixed" or aasa_state == "mixed":
+        fail("Invest native app links", "a placeholder remains beside a release identifier")
         return
 
     validate_assetlinks("Invest assetlinks.json", assetlinks)

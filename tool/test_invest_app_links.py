@@ -17,6 +17,8 @@ LIVE_SMOKE = ROOT / "tool" / "live_smoke.py"
 
 FINGERPRINT = ":".join(["AA"] * 32)
 TEAM_ID = "ABCDEFGHIJ"
+ANDROID_PLACEHOLDER = "REPLACE_WITH_RELEASE_SIGNING_SHA256"
+APPLE_PLACEHOLDER = "REPLACE_WITH_TEAM_ID"
 
 
 def assetlinks(fingerprint=FINGERPRINT, package="ca.dutiva.invest"):
@@ -45,6 +47,30 @@ def aasa(team_id=TEAM_ID):
     })
 
 
+def assetlinks_with_note(fingerprint=FINGERPRINT, note="REPLACE_WITH"):
+    rows = json.loads(assetlinks(fingerprint))
+    rows[0]["note"] = note
+    return json.dumps(rows)
+
+
+def aasa_with_note(team_id=TEAM_ID, note="REPLACE_WITH"):
+    data = json.loads(aasa(team_id))
+    data["note"] = note
+    return json.dumps(data)
+
+
+def assetlinks_mixed():
+    rows = json.loads(assetlinks(FINGERPRINT))
+    rows[0]["target"]["sha256_cert_fingerprints"].append(ANDROID_PLACEHOLDER)
+    return json.dumps(rows)
+
+
+def aasa_mixed():
+    data = json.loads(aasa(TEAM_ID))
+    data["applinks"]["details"][0]["appIDs"].append(f"{APPLE_PLACEHOLDER}.ca.dutiva.dutivaInvest")
+    return json.dumps(data)
+
+
 def deploy_function() -> str:
     text = DEPLOY.read_text()
     start = text.index("validate_invest_app_links() {")
@@ -63,7 +89,8 @@ def write_site(base: Path, asset_text: str | None, aasa_text: str | None) -> Non
 
 def run_deploy_validator(base: Path) -> subprocess.CompletedProcess[str]:
     script = (
-        "prod=1\n"
+        f"root={shlex.quote(str(ROOT))}\n"
+        + "prod=1\n"
         + deploy_function()
         + f"\nvalidate_invest_app_links {shlex.quote(str(base))}\n"
     )
@@ -97,8 +124,8 @@ class DeployValidatorTest(unittest.TestCase):
 
     def test_paired_placeholders_are_the_one_deferred_state(self):
         result = self.validate(
-            assetlinks("REPLACE_WITH_RELEASE_SIGNING_FINGERPRINT"),
-            aasa("REPLACE_WITH_TEAM_ID"),
+            assetlinks(ANDROID_PLACEHOLDER),
+            aasa(APPLE_PLACEHOLDER),
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("deferred", result.stderr)
@@ -109,7 +136,7 @@ class DeployValidatorTest(unittest.TestCase):
         self.assertNotIn("not production-ready", result.stderr)
 
     def test_partial_migration_is_fatal(self):
-        result = self.validate(assetlinks(), aasa("REPLACE_WITH_TEAM_ID"))
+        result = self.validate(assetlinks(), aasa(APPLE_PLACEHOLDER))
         self.assertNotEqual(result.returncode, 0, result.stderr)
         self.assertIn("partial Invest app-link migration", result.stderr)
 
@@ -118,6 +145,32 @@ class DeployValidatorTest(unittest.TestCase):
         self.assert_rejected(assetlinks(package="ca.dutiva.other"), aasa(), "no ca.dutiva.invest target")
         self.assert_rejected(assetlinks("not-a-sha256"), aasa(), "no SHA-256 release signing fingerprint")
         self.assert_rejected(assetlinks(), aasa("not-a-team-id"), "no Apple Team ID")
+
+    def test_unrelated_markers_do_not_defer_invalid_release_identifiers(self):
+        result = self.validate(
+            assetlinks_with_note("not-a-sha256"),
+            aasa_with_note("not-a-team-id"),
+        )
+        self.assertNotEqual(result.returncode, 0, result.stderr)
+        self.assertIn("no SHA-256 release signing fingerprint", result.stderr)
+        self.assertIn("no Apple Team ID", result.stderr)
+        self.assertNotIn("deferred", result.stderr)
+
+    def test_mixed_real_and_placeholder_identity_is_fatal(self):
+        result = self.validate(assetlinks_mixed(), aasa())
+        self.assertNotEqual(result.returncode, 0, result.stderr)
+        self.assertIn("placeholder remains beside a release identifier", result.stderr)
+
+        result = self.validate(assetlinks(), aasa_mixed())
+        self.assertNotEqual(result.returncode, 0, result.stderr)
+        self.assertIn("placeholder remains beside a release identifier", result.stderr)
+
+    def test_malformed_placeholder_json_is_fatal_before_deployment(self):
+        malformed = assetlinks(ANDROID_PLACEHOLDER)[:-1] + ",]"
+        result = self.validate(malformed, aasa(APPLE_PLACEHOLDER))
+        self.assertNotEqual(result.returncode, 0, result.stderr)
+        self.assertIn("assetlinks.json is not valid JSON", result.stderr)
+        self.assertNotIn("deferred", result.stderr)
 
 
 class LiveSmokeTest(unittest.TestCase):
@@ -145,8 +198,8 @@ class LiveSmokeTest(unittest.TestCase):
 
     def test_live_placeholders_defer_without_becoming_passes_or_failures(self):
         module, _ = self.smoke({
-            "assetlinks.json": (200, assetlinks("REPLACE_WITH_RELEASE_SIGNING_FINGERPRINT")),
-            "apple-app-site-association": (200, aasa("REPLACE_WITH_TEAM_ID")),
+            "assetlinks.json": (200, assetlinks(ANDROID_PLACEHOLDER)),
+            "apple-app-site-association": (200, aasa(APPLE_PLACEHOLDER)),
         })
         self.assertEqual(module.failures, [])
         self.assertEqual(len(module.deferrals), 1)
@@ -166,7 +219,7 @@ class LiveSmokeTest(unittest.TestCase):
             (
                 {
                     "assetlinks.json": (200, assetlinks()),
-                    "apple-app-site-association": (200, aasa("REPLACE_WITH_TEAM_ID")),
+                    "apple-app-site-association": (200, aasa(APPLE_PLACEHOLDER)),
                 },
                 "partial migration",
             ),
@@ -190,6 +243,27 @@ class LiveSmokeTest(unittest.TestCase):
                     "apple-app-site-association": (200, aasa()),
                 },
                 "no ca.dutiva.invest Android target",
+            ),
+            (
+                {
+                    "assetlinks.json": (200, assetlinks_mixed()),
+                    "apple-app-site-association": (200, aasa()),
+                },
+                "placeholder remains beside a release identifier",
+            ),
+            (
+                {
+                    "assetlinks.json": (200, assetlinks_with_note("bad")),
+                    "apple-app-site-association": (200, aasa_with_note()),
+                },
+                "no SHA-256 signing fingerprint",
+            ),
+            (
+                {
+                    "assetlinks.json": (200, assetlinks(ANDROID_PLACEHOLDER)[:-1] + ",]"),
+                    "apple-app-site-association": (200, aasa(APPLE_PLACEHOLDER)),
+                },
+                "invalid JSON",
             ),
         ]
         for bodies, needle in cases:

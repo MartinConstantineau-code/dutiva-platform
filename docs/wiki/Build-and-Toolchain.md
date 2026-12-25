@@ -169,8 +169,9 @@ table, not this page, when a version moves.
   `.well-known` verification files. Until the native release signing
   fingerprint and Apple Team ID exist, the paired `REPLACE_WITH_…`
   placeholders are an explicit deferred state: assembly warns and
-  continues. Production still refuses a missing file, a wrong app
-  target, a partial migration (only one placeholder replaced), a
+  continues. Production still refuses a missing or malformed JSON file,
+  a wrong app target, a partial migration (only one placeholder
+  replaced), a placeholder left beside a real release identifier, a
   malformed Android SHA-256 signing fingerprint or a missing Apple Team
   ID. HTTP 200 is not evidence that sign-in handoff verification is
   ready.

@@ -255,20 +255,32 @@ web_assets_complete() {
 }
 
 validate_invest_app_links() {
-  local base="$1" problem= missing= asset_placeholder=0 aasa_placeholder=0
+  local base="$1" problem= missing= asset_placeholder=0 aasa_placeholder=0 asset_mixed=0 aasa_mixed=0
   local assetlinks="$base/.well-known/assetlinks.json"
   local aasa="$base/.well-known/apple-app-site-association"
+  local analysis asset_json aasa_json asset_android asset_invest aasa_invest asset_identity aasa_identity
   [[ -s "$assetlinks" ]] || { problem+="assetlinks.json missing; "; missing=1; }
   [[ -s "$aasa" ]] || { problem+="apple-app-site-association missing; "; missing=1; }
   if [[ -z "$missing" ]]; then
-    tr -d '[:space:]' <"$assetlinks" | grep -Eq '"namespace":"android_app"' ||
-      problem+="assetlinks.json has no android_app target; "
-    tr -d '[:space:]' <"$assetlinks" | grep -Eq '"package_name":"ca\.dutiva\.invest"' ||
-      problem+="assetlinks.json has no ca.dutiva.invest target; "
-    tr -d '[:space:]' <"$aasa" | grep -Eq '"appIDs":\[[^]]*ca\.dutiva\.dutivaInvest' ||
-      problem+="apple-app-site-association has no ca.dutiva.dutivaInvest appID; "
-    grep -q REPLACE_WITH "$assetlinks" && asset_placeholder=1
-    grep -q REPLACE_WITH "$aasa" && aasa_placeholder=1
+    analysis=$(python3 "$root/tool/invest_app_links.py" "$assetlinks" "$aasa")
+    asset_json=$(printf '%s\n' "$analysis" | sed -n 's/^asset_json=//p')
+    aasa_json=$(printf '%s\n' "$analysis" | sed -n 's/^aasa_json=//p')
+    asset_android=$(printf '%s\n' "$analysis" | sed -n 's/^asset_android=//p')
+    asset_invest=$(printf '%s\n' "$analysis" | sed -n 's/^asset_invest=//p')
+    aasa_invest=$(printf '%s\n' "$analysis" | sed -n 's/^aasa_invest=//p')
+    asset_identity=$(printf '%s\n' "$analysis" | sed -n 's/^asset_identity=//p')
+    aasa_identity=$(printf '%s\n' "$analysis" | sed -n 's/^aasa_identity=//p')
+
+    [[ "$asset_json" == ok ]] || problem+="assetlinks.json is not valid JSON; "
+    [[ "$aasa_json" == ok ]] || problem+="apple-app-site-association is not valid JSON; "
+    [[ "$asset_android" == yes ]] || problem+="assetlinks.json has no android_app target; "
+    [[ "$asset_invest" == yes ]] || problem+="assetlinks.json has no ca.dutiva.invest target; "
+    [[ "$aasa_invest" == yes ]] || problem+="apple-app-site-association has no ca.dutiva.dutivaInvest appID; "
+
+    [[ "$asset_identity" == placeholder ]] && asset_placeholder=1
+    [[ "$aasa_identity" == placeholder ]] && aasa_placeholder=1
+    [[ "$asset_identity" == mixed ]] && asset_mixed=1
+    [[ "$aasa_identity" == mixed ]] && aasa_mixed=1
 
     if ((asset_placeholder && aasa_placeholder)); then
       if [[ -z "$problem" ]]; then
@@ -277,11 +289,15 @@ validate_invest_app_links() {
       fi
     elif ((asset_placeholder || aasa_placeholder)); then
       problem+="partial Invest app-link migration: exactly one file still has a placeholder; "
-    else
-      tr -d '[:space:]' <"$assetlinks" | grep -Eq '"sha256_cert_fingerprints":\[[^]]*"([0-9A-Fa-f]{2}:){31}[0-9A-Fa-f]{2}"' ||
-        problem+="assetlinks.json has no SHA-256 release signing fingerprint; "
-      tr -d '[:space:]' <"$aasa" | grep -Eq '"appIDs":\[[^]]*"[A-Z0-9]{10}\.ca\.dutiva\.dutivaInvest"' ||
-        problem+="apple-app-site-association has no Apple Team ID; "
+    fi
+    if ((asset_mixed || aasa_mixed)); then
+      problem+="an Invest app-link placeholder remains beside a release identifier; "
+    fi
+    if [[ "$asset_json" == ok && "$asset_identity" == invalid ]]; then
+      problem+="assetlinks.json has no SHA-256 release signing fingerprint; "
+    fi
+    if [[ "$aasa_json" == ok && "$aasa_identity" == invalid ]]; then
+      problem+="apple-app-site-association has no Apple Team ID; "
     fi
   fi
   [[ -z "$problem" ]] && return 0
