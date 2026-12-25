@@ -3318,11 +3318,16 @@ impl OpsCoreRef<'_> {
         let mut compare_revisions: std::collections::BTreeMap<String, (i64, String)> =
             std::collections::BTreeMap::new();
         for (kind, id, revision, mut body, on_server) in queued {
-            if kind.access() == Access::ReadOnly || !kind_writes(&m, kind) {
-                // A mutation queued while the member had write power is held
-                // locally while that power is reduced. It is not admission
-                // evidence under the narrower current scope; if the scope is
-                // restored, the same queued mutation can finish.
+            let write_power = if is_deleted(&body) {
+                kind_deletes(&m, kind)
+            } else {
+                kind_writes(&m, kind)
+            };
+            if kind.access() == Access::ReadOnly || !write_power {
+                // A mutation queued while the member had the needed write or
+                // delete power is held locally while that power is reduced. It
+                // is not admission evidence under the narrower current scope;
+                // if the scope is restored, the same queued mutation can finish.
                 continue;
             }
             let compare_write = compare_write_kind(kind);
@@ -6615,6 +6620,62 @@ mod tests {
                 .iter()
                 .any(|line| line == "rpc ops_move_plan_step"),
             "restored write power lets the same queued order finish"
+        );
+    }
+
+    #[test]
+    fn delete_permission_reduction_holds_queued_deletes_until_power_returns() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let company = core
+            .ops()
+            .ops_save_company(&OpsCompany {
+                name: "Delete me after demotion".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        core.ops().ops_delete_record("company", &company).unwrap();
+        assert_eq!(core.db().ops_queued(&org).unwrap().len(), 1);
+
+        become_(&core, &fake, &org, "member", &[], None);
+        let calls_before = fake.0.lock().unwrap().row_sync_calls;
+        core.sync().unwrap();
+        assert_eq!(
+            fake.0.lock().unwrap().row_sync_calls,
+            calls_before,
+            "a member without delete power must not present the queued deletion"
+        );
+        assert_eq!(
+            core.db().ops_queued(&org).unwrap().len(),
+            1,
+            "the deletion survives locally rather than becoming a permanent refusal"
+        );
+        assert!(
+            fake.0
+                .lock()
+                .unwrap()
+                .tables
+                .get("crm_companies")
+                .is_some_and(|rows| rows.contains_key(&company)),
+            "the server row is untouched while delete power is reduced"
+        );
+
+        become_(&core, &fake, &org, "owner", &[], None);
+        core.sync().unwrap();
+        assert!(
+            fake.0.lock().unwrap().row_sync_calls > calls_before,
+            "restored delete power retries the same queued deletion"
+        );
+        assert!(
+            !fake
+                .0
+                .lock()
+                .unwrap()
+                .tables
+                .get("crm_companies")
+                .is_some_and(|rows| rows.contains_key(&company)),
+            "the same deletion finishes after power returns"
         );
     }
 
