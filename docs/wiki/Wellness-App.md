@@ -956,7 +956,8 @@ before memories, so a memory failure does not hold them back.
 - A held crisis turn (ADR-0005, decision 3): a restarted app showing
   the bubble and the card before any network call; the network's
   return, the foreground and the connectivity stream each sending it
-  once; a lost response never sending twice; a day-old hold waiting on
+  once, with connectivity return also starting the vault's coalesced sync;
+  a lost response never sending twice; a day-old hold waiting on
   "Send now" and "Remove"; the hold gone with the thread's delete;
   Mira opened offline holding a crisis turn under no thread, showing the
   card, and sending it once on the thread's arrival —

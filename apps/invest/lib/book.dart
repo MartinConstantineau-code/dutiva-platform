@@ -649,19 +649,35 @@ class Book extends ChangeNotifier implements AssistantHost {
     }
   }
 
+  /// A sync asked for while one runs follows it once, so a change or
+  /// connectivity return meanwhile is never lost.
+  bool _again = false;
+
   Future<void> sync() async {
-    if (syncing || !signedIn || preview) return;
+    if (!signedIn || preview) return;
+    if (syncing) {
+      _again = true;
+      return;
+    }
     syncing = true;
     notifyListeners();
     try {
-      await _core.sync();
-      syncFailure = null;
-    } on Failure catch (f) {
-      syncFailure = f;
-      if (f.kind == FailureKind.signedOut) {
-        // The book and queue stay; the member signs in again to resume.
-        email = await _core.signedInEmail();
-      }
+      do {
+        _again = false;
+        try {
+          await _core.sync();
+          syncFailure = null;
+        } on Failure catch (f) {
+          syncFailure = f;
+          // A failed attempt settles the triggers that arrived during it;
+          // the next connectivity, foreground, periodic or manual trigger tries.
+          _again = false;
+          if (f.kind == FailureKind.signedOut) {
+            // The book and queue stay; the member signs in again to resume.
+            email = await _core.signedInEmail();
+          }
+        }
+      } while (_again && signedIn && !preview);
     } finally {
       syncing = false;
       await _reload();

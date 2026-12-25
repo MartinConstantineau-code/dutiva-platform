@@ -1177,6 +1177,11 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     return Future<void>.value();
   }
 
+  /// The app's background sync, coalesced across hosted and own storage.
+  /// Connectivity return, foreground resume and the periodic trigger use this;
+  /// manual buttons surface their own errors instead.
+  Future<void> sync() => _syncQuiet();
+
   /// Sync in the background, coalesced: a failure only means the next pass
   /// tries again — opening the app, adding a file, moving an item. Manual
   /// buttons surface their errors instead.

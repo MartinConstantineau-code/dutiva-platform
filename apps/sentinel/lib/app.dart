@@ -14,6 +14,7 @@ import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/sentinel.dart';
 import 'package:flutter/services.dart';
+import 'package:dutiva_sync/dutiva_sync.dart';
 import 'package:dutiva_vault/dutiva_vault.dart';
 import 'package:dutiva_web/browser_bar.dart';
 import 'package:dutiva_web/web_vault.dart'
@@ -254,16 +255,19 @@ class _SentinelAppState extends State<SentinelApp> {
       if (w == null) {
         return const Scaffold(body: Center(child: CircularProgressIndicator.adaptive()));
       }
-      return ListenableBuilder(
-        listenable: w,
-        builder: (context, _) => switch (w.stage) {
-          Stage.opening => const Scaffold(
-            body: Center(child: CircularProgressIndicator.adaptive()),
-          ),
-          Stage.signedOut => SignInScreen(workspace: w),
-          Stage.needsOrganization => OrganizationDoor(workspace: w),
-          Stage.ready => Shell(places: _places, prefs: prefs, workspace: w),
-        },
+      return SyncTriggers(
+        sync: w.sync,
+        child: ListenableBuilder(
+          listenable: w,
+          builder: (context, _) => switch (w.stage) {
+            Stage.opening => const Scaffold(
+              body: Center(child: CircularProgressIndicator.adaptive()),
+            ),
+            Stage.signedOut => SignInScreen(workspace: w),
+            Stage.needsOrganization => OrganizationDoor(workspace: w),
+            Stage.ready => Shell(places: _places, prefs: prefs, workspace: w),
+          },
+        ),
       );
     },
   );

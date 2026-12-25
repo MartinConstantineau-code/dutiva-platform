@@ -322,13 +322,21 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     syncing = true;
     notifyListeners();
     try {
-      await core.sync();
-      notice = null;
-    } on Failure catch (f) {
-      notice = switch (f.kind) {
-        FailureKind.offline => PressCommon.syncFailed,
-        _ => PressCommon.syncFailed,
-      };
+      do {
+        _syncAgain = false;
+        try {
+          await core.sync();
+          notice = null;
+        } on Failure catch (f) {
+          notice = switch (f.kind) {
+            FailureKind.offline => PressCommon.syncFailed,
+            _ => PressCommon.syncFailed,
+          };
+          // A failed attempt settles the triggers that arrived during it;
+          // the next connectivity, foreground, periodic or manual trigger tries.
+          _syncAgain = false;
+        }
+      } while (_syncAgain && stage != Stage.signedOut);
     } finally {
       syncing = false;
       try {
@@ -339,10 +347,6 @@ class Workspace extends ChangeNotifier implements AssistantHost {
         // The device's copy stays as it was shown.
       }
       notifyListeners();
-      if (_syncAgain) {
-        _syncAgain = false;
-        unawaited(sync());
-      }
     }
   }
 }

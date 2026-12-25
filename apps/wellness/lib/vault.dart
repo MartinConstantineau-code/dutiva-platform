@@ -21,7 +21,7 @@ class Vault extends ChangeNotifier {
     this._core, {
     this.preview = false,
     DateTime Function()? now,
-    Stream<List<ConnectivityResult>>? connectivity,
+    this.connectivity,
     this.device = const NoDeviceAi(),
     this.nativePush,
   }) : _now = now ?? DateTime.now {
@@ -33,6 +33,10 @@ class Vault extends ChangeNotifier {
   }
 
   StreamSubscription<List<ConnectivityResult>>? _connSub;
+
+  /// The connectivity events the app's sync trigger shares. The platform's
+  /// stream is broadcast; tests inject a broadcast stream too.
+  final Stream<List<ConnectivityResult>>? connectivity;
 
   final CorePort _core;
   final DateTime Function() _now;

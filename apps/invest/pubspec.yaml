@@ -19,6 +19,9 @@ dependencies:
   # A quiet word when Tally's background look leaves a suggestion (ADR-0034).
   dutiva_notice:
     path: ../../packages/dutiva_notice
+  # Foreground, periodic and connectivity-return sync recovery.
+  dutiva_sync:
+    path: ../../packages/dutiva_sync
   dutiva_bridge:
     path: ../../packages/dutiva_bridge
   dutiva_carry:

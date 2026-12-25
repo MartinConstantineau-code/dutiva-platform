@@ -28,4 +28,5 @@ workspace:
   - packages/dutiva_access
   - packages/dutiva_assistant
   - packages/dutiva_notice
+  - packages/dutiva_sync
   - site

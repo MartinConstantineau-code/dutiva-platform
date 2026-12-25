@@ -22,6 +22,7 @@ import 'package:dutiva_design/places.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_design/wheel_glide.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:dutiva_sync/dutiva_sync.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -417,22 +418,9 @@ class _Root extends StatefulWidget {
 }
 
 class _RootState extends State<_Root> {
-  late final AppLifecycleListener _lifecycle;
-
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(
-      onPause: widget.vault.speech.appPaused,
-      onResume: () {
-        widget.vault.speech.appResumed();
-        widget.vault.speech.retryMissing();
-        unawaited(widget.vault.sync());
-      },
-    );
-    // While the app is open it also syncs every 15 minutes; on start, after
-    // a change and on return it already does.
-    _every = Timer.periodic(syncEvery, (_) => unawaited(widget.vault.sync()));
     if (widget.address case final address?) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _offerConnectLink(address));
     }
@@ -468,29 +456,27 @@ class _RootState extends State<_Root> {
     restart?.call();
   }
 
-  /// How often an open app syncs on its own.
-  static const syncEvery = Duration(minutes: 15);
-  late final Timer _every;
-
-  @override
-  void dispose() {
-    _lifecycle.dispose();
-    _every.cancel();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     // In Mira's bubble window (Android 11+) the same app draws only her
     // conversation; the app's window draws the places as ever.
     final inBubble = BubbleScope.of(context).inBubble;
-    return ListenableBuilder(
-      listenable: Listenable.merge([widget.vault, inBubble]),
-      builder: (context, _) => !widget.vault.signedIn
-          ? SignInScreen(vault: widget.vault, prefs: PrefsScope.maybeOf(context))
-          : inBubble.value
-          ? MiraBubbleView(vault: widget.vault)
-          : HomeShell(vault: widget.vault, now: widget.now, places: widget.places),
+    return SyncTriggers(
+      sync: widget.vault.sync,
+      connectivity: widget.vault.connectivity,
+      onPause: widget.vault.speech.appPaused,
+      onResume: () {
+        widget.vault.speech.appResumed();
+        widget.vault.speech.retryMissing();
+      },
+      child: ListenableBuilder(
+        listenable: Listenable.merge([widget.vault, inBubble]),
+        builder: (context, _) => !widget.vault.signedIn
+            ? SignInScreen(vault: widget.vault, prefs: PrefsScope.maybeOf(context))
+            : inBubble.value
+            ? MiraBubbleView(vault: widget.vault)
+            : HomeShell(vault: widget.vault, now: widget.now, places: widget.places),
+      ),
     );
   }
 }
