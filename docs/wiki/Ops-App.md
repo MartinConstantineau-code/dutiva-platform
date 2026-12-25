@@ -202,8 +202,9 @@ and the log.
   member's next door read removes what is no longer reached. Server Helm cache
   and assistant evidence leave too unless the action is known to belong to a
   module still reached. Work queued in a module they still read stays on the
-  device but is not sent while they may not write it; it can finish if that
-  power returns.
+  device but is not sent while they may not write or delete it; it can finish
+  if that power returns. A held step deletion keeps the plan's ordering and
+  activation waiting too, because the server still has that step.
   Others see the team and that owners and
   admins manage it. **Your data**: everything the member reaches, as the
   core's JSON (`ops_export`, with Helm's conversations) or one CSV per

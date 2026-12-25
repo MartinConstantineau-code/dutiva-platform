@@ -11,7 +11,8 @@ For Ops:
 
 - Rows governed only by modules the member no longer reaches are physically erased from the device during membership replacement. Clean rows and queued writes are both erased.
 - A cross-module kind remains cached while at least one governing module remains reachable. For example, an entity/party reached through both Finance and Governance remains when Finance is removed but Governance remains.
-- A queued mutation whose kind the member can no longer write, but whose module the member can still read, is retained locally and held out of sync. This is recoverable without a confidentiality loss because the row remains readable; integrity is protected because the mutation is not admitted while write power is reduced. If write power is restored, the same queued mutation can finish.
+- A queued mutation whose kind the member can no longer write or delete, but whose module the member can still read, is retained locally and held out of sync. This is recoverable without a confidentiality loss because the row remains readable; integrity is protected because the mutation is not admitted while write or delete power is reduced. If power is restored, the same queued mutation can finish.
+- A held plan-step deletion also holds sibling step writes, plan ordering and activation for that plan. The hidden step still exists on the server until the delete is admitted; compressing or activating only the visible steps would make the server derive a different plan from the one the member sees.
 - Server Helm conversation cache is dropped when the member's module scope narrows because those artifacts can quote module records but carry no reliable module scope of their own. Assistant proposals and undo records are dropped only when their action is not known to belong to a still-reachable module; current Ops Work actions survive a Finance/Governance narrowing while Work remains granted, and unknown Ops actions fail closed. The server remains authoritative and can provide server-owned evidence again if access is widened. Device/own Helm conversations remain the member's own local conversations.
 - The Ops audit trail is owner/admin evidence rather than module data. A demotion out of team management physically erases its cached rows even when the organization's module scope does not narrow. It can be read again from the server if the role returns.
 
@@ -26,7 +27,7 @@ This is fail-closed cache hygiene. It does not decide whether an organization ow
 3. when the module scope narrowed, cached server Helm threads are deleted, and organization-scoped assistant proposals are deleted unless their action is known to belong to a still-reachable module;
 4. all of the above happens atomically with membership replacement.
 
-Separately, `sync_ops` skips a queued mutation while the member's current membership does not write that kind. This hold is deliberate rather than an error: the row remains readable, and the mutation can resume if write power returns.
+Separately, `sync_ops` skips a queued mutation while the member's current membership does not write or delete that kind as required. This hold is deliberate rather than an error: the row remains readable, and the mutation can resume if power returns. While any step deletion in a plan remains unresolved, sibling step writes and the ordering RPC are held with it so the ordering evidence is not consumed out from under the hidden server row; activation likewise waits for any pending or refused step mutation.
 
 The row erasure is unconditional for current reach/write/team-management state, so a device upgrading after narrower evidence was already cached self-corrects on the next membership replacement rather than depending on having observed the exact transition.
 
@@ -47,6 +48,10 @@ cargo test --no-default-features --features hr,ops,press,sentinel \
   write_permission_reduction_holds_plan_ordering_until_write_power_returns
 cargo test --no-default-features --features hr,ops,press,sentinel \
   delete_permission_reduction_holds_queued_deletes_until_power_returns
+cargo test --no-default-features --features hr,ops,press,sentinel \
+  a_held_step_delete_holds_activation_until_the_step_set_is_server_exact
+cargo test --no-default-features --features hr,ops,press,sentinel \
+  a_held_step_delete_holds_sibling_step_writes_and_ordering
 ```
 
 All targeted regressions pass.

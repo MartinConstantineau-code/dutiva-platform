@@ -354,9 +354,11 @@ audit trail is erased whenever the member no longer manages the team. A
 cross-module row stays while at least one governing module remains reachable.
 Server Helm transcripts do not yet carry module provenance, so their cache
 drop is local hygiene rather than a complete server-history boundary.
-When only write permission is reduced, the still-readable row and its queued
-mutation stay on the device, but sync holds the mutation until write power
-returns. This boundary and its regressions are recorded in
+When only write or delete permission is reduced, the still-readable row and its
+queued mutation stay on the device, but sync holds the mutation until that
+power returns. A held plan-step deletion holds the plan's sibling step writes,
+ordering RPC and activation with it, because the hidden step still occupies a
+server place until the deletion is admitted. This boundary and its regressions are recorded in
 [validation 0258](../validation/0258-module-scope-cache-policy.md).
 
 ## HR and Careers capped collection reads

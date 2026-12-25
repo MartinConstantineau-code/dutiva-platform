@@ -3334,6 +3334,18 @@ impl OpsCoreRef<'_> {
         }
         let mut pushed = 0;
         let queued = self.db().ops_queued(&org)?;
+        // A step delete leaves the server-visible set ambiguous until it is
+        // admitted: the row is hidden here but still has a place there. Hold
+        // the plan's other step writes and its ordering RPC together rather
+        // than compressing the visible rows around that hidden place.
+        let mut plans_with_step_deletions = std::collections::BTreeSet::new();
+        for (step, _) in self.db().ops_records(Kind::PlanStep, &org)? {
+            if is_deleted(&step)
+                && let Some(plan) = step["plan_id"].as_str()
+            {
+                plans_with_step_deletions.insert(plan.to_owned());
+            }
+        }
         // Plans whose steps moved or arrived: their order is set through
         // `ops_move_plan_step` once the rows are sent, so no two steps share
         // a place at any moment (`plan_steps_position_uniq`).
@@ -3343,6 +3355,7 @@ impl OpsCoreRef<'_> {
                 && kind_writes(&m, Kind::PlanStep)
                 && !is_deleted(body)
                 && let Some(plan) = body["plan_id"].as_str()
+                && !plans_with_step_deletions.contains(plan)
                 && !plans_ordered.iter().any(|p| p == plan)
             {
                 plans_ordered.push(plan.to_owned());
@@ -3362,6 +3375,18 @@ impl OpsCoreRef<'_> {
                 // delete power is held locally while that power is reduced. It
                 // is not admission evidence under the narrower current scope;
                 // if the scope is restored, the same queued mutation can finish.
+                continue;
+            }
+            if kind == Kind::PlanStep
+                && !is_deleted(&body)
+                && body["plan_id"]
+                    .as_str()
+                    .is_some_and(|plan| plans_with_step_deletions.contains(plan))
+            {
+                // Step order is server state, not independent row content.
+                // While a sibling delete is unresolved, admitting this edit
+                // would consume the only outbox evidence that later retries
+                // the ordering RPC.
                 continue;
             }
             let compare_write = compare_write_kind(kind);
@@ -3666,14 +3691,14 @@ impl OpsCoreRef<'_> {
                     .into_iter()
                     .any(|(step, sync)| {
                         step.get("plan_id").and_then(Value::as_str) == Some(id.as_str())
-                            && !is_deleted(&step)
-                            && sync.error.is_some()
+                            && (sync.pending || sync.error.is_some())
                     })
             {
                 // The server derives activation tasks from the steps it
-                // holds. Activating while one of those steps is still
-                // refused would silently make a smaller plan active; leave
-                // the act queued until the step is corrected or removed.
+                // holds. Activating while a step mutation is still refused,
+                // held or otherwise pending would derive tasks from a
+                // different step set than the member sees; leave the act
+                // queued until the step is corrected, admitted or removed.
                 self.db().ops_requeue(kind, &id, revision)?;
                 continue;
             }
@@ -6743,6 +6768,157 @@ mod tests {
                 .is_some_and(|rows| rows.contains_key(&company)),
             "the same deletion finishes after power returns"
         );
+    }
+
+    #[test]
+    fn a_held_step_delete_holds_activation_until_the_step_set_is_server_exact() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let plan = core
+            .ops()
+            .ops_save_plan(&OpsPlan {
+                title: "Open the office".into(),
+                status: "draft".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        let first = core
+            .ops()
+            .ops_save_plan_step(&OpsPlanStep {
+                plan_id: plan.clone(),
+                title: "Sign the lease".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        let second = core
+            .ops()
+            .ops_save_plan_step(&OpsPlanStep {
+                plan_id: plan.clone(),
+                title: "Buy the keys".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        core.ops().ops_delete_record("plan_step", &second).unwrap();
+
+        become_(&core, &fake, &org, "member", &[], None);
+        core.ops().ops_activate_plan(&plan, "2026-12-01").unwrap();
+        core.sync().unwrap();
+        {
+            let s = fake.0.lock().unwrap();
+            assert_eq!(
+                s.tables["plans"][&plan]["status"],
+                json!("draft"),
+                "activation must not derive tasks from a server step set the member no longer sees"
+            );
+            assert!(
+                !s.tables.get("tasks").is_some_and(|rows| rows
+                    .values()
+                    .any(|task| task["source_id"] == json!(second))),
+                "the hidden held step must not become an activation task"
+            );
+        }
+        assert!(
+            core.ops().ops_plans().unwrap()[0].sync.pending,
+            "activation stays queued while the step deletion is held"
+        );
+
+        become_(&core, &fake, &org, "owner", &[], None);
+        core.sync().unwrap();
+        let s = fake.0.lock().unwrap();
+        assert_eq!(s.tables["plans"][&plan]["status"], json!("active"));
+        assert!(
+            !s.tables
+                .get("tasks")
+                .is_some_and(|rows| rows.values().any(|task| task["source_id"] == json!(second))),
+            "after admission the deleted step still derives no task"
+        );
+        assert!(
+            s.tables
+                .get("tasks")
+                .is_some_and(|rows| rows.values().any(|task| task["source_id"] == json!(first))),
+            "the remaining step activates normally"
+        );
+    }
+
+    #[test]
+    fn a_held_step_delete_holds_sibling_step_writes_and_ordering() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let plan = core
+            .ops()
+            .ops_save_plan(&OpsPlan {
+                title: "Open the office".into(),
+                status: "draft".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        let first = core
+            .ops()
+            .ops_save_plan_step(&OpsPlanStep {
+                plan_id: plan.clone(),
+                title: "Sign the lease".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        let second = core
+            .ops()
+            .ops_save_plan_step(&OpsPlanStep {
+                plan_id: plan.clone(),
+                title: "Buy the keys".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        core.ops().ops_delete_record("plan_step", &second).unwrap();
+
+        become_(&core, &fake, &org, "member", &[], None);
+        core.ops()
+            .ops_save_plan_step(&OpsPlanStep {
+                id: first.clone(),
+                plan_id: plan.clone(),
+                title: "Sign the amended lease".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        fake.0.lock().unwrap().log.clear();
+        core.sync().unwrap();
+        {
+            let s = fake.0.lock().unwrap();
+            assert_eq!(
+                s.tables["plan_steps"][&first]["title"],
+                json!("Sign the lease"),
+                "the sibling edit is held rather than consuming the ordering evidence"
+            );
+            assert_eq!(
+                s.tables["plan_steps"][&second]["position"],
+                json!(2),
+                "the still-server-visible step is not implicitly moved to the end"
+            );
+            assert!(
+                !s.log.iter().any(|line| line == "rpc ops_move_plan_step"),
+                "no ordering RPC runs while the deleted step's server place is unresolved"
+            );
+        }
+        assert!(
+            core.ops()
+                .ops_plan_steps(&plan)
+                .unwrap()
+                .iter()
+                .any(|step| step.id == first && step.sync.pending),
+            "the sibling edit remains pending locally"
+        );
+
+        become_(&core, &fake, &org, "owner", &[], None);
+        core.sync().unwrap();
+        core.sync().unwrap();
+        let s = fake.0.lock().unwrap();
+        assert!(!s.tables["plan_steps"].contains_key(&second));
+        assert_eq!(
+            s.tables["plan_steps"][&first]["title"],
+            json!("Sign the amended lease")
+        );
+        assert_eq!(s.tables["plan_steps"][&first]["position"], json!(1));
     }
 
     #[test]
