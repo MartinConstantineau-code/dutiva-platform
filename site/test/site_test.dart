@@ -163,14 +163,19 @@ void main() {
         mainText(fileFor(l.french ? '/fr' : '/')),
         contains(
           const Msg(
-            'Access remains scoped by product.',
-            'Les accès restent propres à chaque produit.',
+            'Product accounts and records remain separate.',
+            'Les comptes et les dossiers restent propres à chaque produit.',
           ).of(l),
         ),
       );
       expect(
         mainText(fileFor(l.french ? '/fr' : '/')),
-        contains(const Msg('One sign-in. One store.', 'Une connexion. Un registre.').of(l)),
+        contains(
+          const Msg(
+            'The direction: one sign-in, one store.',
+            'La direction : une connexion, un registre.',
+          ).of(l),
+        ),
       );
     }
   });

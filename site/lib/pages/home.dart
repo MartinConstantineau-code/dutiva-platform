@@ -111,7 +111,7 @@ Page homePage(Map<String, String> assets) => Page(
 <h2>${_t(l, const Msg('Different needs. One standard.', 'Des besoins différents. Une même exigence.'))}</h2></div>
 <p>${_t(l, const Msg('Purpose-built. Distinct identities. Designed in Canada.', 'Spécialisés. Des identités distinctes. Conçus au Canada.'))}</p></div>
 <div class="portfolio-grid">${_portfolioGroup(l, Side.organizations)}${_portfolioGroup(l, Side.you)}</div>
-<div class="platform-store">${_icon(_store)}<div><strong>${_t(l, const Msg('One sign-in. One store.', 'Une connexion. Un registre.'))}</strong><p>${_t(l, const Msg('Access remains scoped by product. Private records stay private.', 'Les accès restent propres à chaque produit. Les dossiers privés restent privés.'))}</p></div></div>
+<div class="platform-store">${_icon(_store)}<div><strong>${_t(l, const Msg('The direction: one sign-in, one store.', 'La direction : une connexion, un registre.'))}</strong><p>${_t(l, const Msg('Product accounts and records remain separate. Private records stay private.', 'Les comptes et les dossiers restent propres à chaque produit. Les dossiers privés restent privés.'))}</p></div></div>
 ${stageLine([...products, careers, library]) == null ? '' : '<p class="platform-stage fine">${_t(l, stageLine([...products, careers, library])!)}</p>'}
 </div></section>''',
     '''<section class="platform-durable"><div class="wrap">

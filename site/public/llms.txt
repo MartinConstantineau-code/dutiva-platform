@@ -16,7 +16,7 @@ Each product is listed by its English name, then its French one. Each app has it
 - [Dutiva Personnel (Dutiva Personnel)](https://dutiva.ca/hr): Grounded guidance for the people who make your organization work.
 - [Dutiva Communication (Dutiva Communication)](https://dutiva.ca/press): Plan, publish, and listen. From the first draft to the final headline.
 - [Dutiva Gestion (Dutiva Gestion)](https://dutiva.ca/ops): Contacts, finances, governance. All in one place, so you can move with clarity.
-- [Dutiva Contrôle (Dutiva Contrôle)](https://dutiva.ca/sentinel): Asset registers, security checks, and automated audits. Always up to date.
+- [Dutiva Contrôle (Dutiva Contrôle)](https://dutiva.ca/sentinel): Asset registers, scheduled security checks and a record of what they find.
 
 ## Company
 

@@ -236,9 +236,9 @@ const sentinel = Product(
   path: Msg('/sentinel', '/fr/sentinel'),
   area: Msg('Security checks', 'Vérifications de sécurité'), // [FR self-authored]
   oneLine: Msg(
-    'Asset registers, security checks, and automated audits. Always up to date.',
+    'Asset registers, scheduled security checks and a record of what they find.',
     // [FR self-authored]
-    'Registres d’actifs, vérifications de sécurité et audits automatisés. Toujours à jour.',
+    'Registres d’actifs, vérifications de sécurité planifiées et suivi des constats.',
   ),
   tagline: Msg(
     'Know what you own. Protect what matters.',
