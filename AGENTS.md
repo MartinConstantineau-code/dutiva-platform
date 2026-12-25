@@ -192,6 +192,7 @@ python3 backends/hr/scripts/check_legacy_boundary_test.py   # mutation-sensitive
 python3 tool/ci_static_contracts_test.py   # static contracts are executable local and shared-runner merge gates
 python3 tool/test_deploy_immutability.py   # deployment inputs are exact committed revisions, including SHA-256 sibling pins
 python3 -m unittest tool/test_vercel_deploy.py   # immutable Vercel file-upload/deployment state machine
+python3 tool/test_invest_app_links.py   # Invest native app-link deferral, migration and live-smoke policy regressions
 dart run tool/check_assistant.dart
 python3 tool/check_copyable_text.py   # copyable read-only text uses the browser-accessible shared component
 python3 tool/check_copyable_text_test.py
