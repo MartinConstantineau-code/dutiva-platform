@@ -40,7 +40,7 @@ digest=$(printf '%s' "$token" | sha256sum | cut -d' ' -f1)
 # Eight independent sessions race the same one-use invitation with distinct
 # device public keys. Exactly one may enroll; every other session must fail.
 for i in 1 2 3 4 5 6 7 8; do
-  key=$(printf '%064x' "$i")
+  key=$(printf '%03968x' "$i")
   psql -qAt -c "select coalesce(public.sentinel_managed_consume_invite('$org','$asset','$invitation','$digest','$key')::text,'')" \
     >"$tmp/enroll-$i" 2>"$tmp/enroll-$i.err" &
 done
@@ -75,7 +75,7 @@ if [ -z "$exact_invitation" ] || [ -z "$exact_token" ]; then
   exit 1
 fi
 exact_digest=$(printf '%s' "$exact_token" | sha256sum | cut -d' ' -f1)
-exact_key=$(printf '%064x' 10)
+exact_key=$(printf '%03968x' 10)
 for i in 1 2 3 4; do
   psql -qAt -c "select coalesce(public.sentinel_managed_consume_invite('$org','$exact_asset','$exact_invitation','$exact_digest','$exact_key')::text,'')"     >"$tmp/exact-enroll-$i" 2>"$tmp/exact-enroll-$i.err" &
 done
@@ -445,7 +445,7 @@ admitted=$(cat "$tmp/command-$winner_index")
 receipt_id=$(cat /proc/sys/kernel/random/uuid)
 receipt_nonce=$(printf '%064x' 500)
 receipt_digest=$(printf '%064x' 501)
-receipt_signature=$(printf '%0128x' 2)
+receipt_signature=$(printf '%06746x' 2)
 receipted=$(psql -qAtc 'select now()')
 for i in 1 2 3 4 5 6; do
   psql -qAt -c "select coalesce(public.sentinel_managed_record_receipt('$org','$admitted','$receipt_id','$receipt_nonce','$receipt_digest','partial','$receipt_signature','$fingerprint','$receipted')::text,'')"     >"$tmp/receipt-$i" 2>"$tmp/receipt-$i.err" &
@@ -601,7 +601,7 @@ done < <(psql -qAtc "select id from public.sentinel_managed_plans where organiza
 # extension are stored once.
 renewal_id=$(cat /proc/sys/kernel/random/uuid)
 renewal_digest=$(printf '%064x' 600)
-renewal_signature=$(printf '%0128x' 3)
+renewal_signature=$(printf '%06746x' 3)
 renewal_issued=$(psql -qAtc "select pg_catalog.date_trunc('second',now())")
 renewal_expires=$(psql -qAtc "select pg_catalog.date_trunc('second',now())+interval '240 seconds'")
 for i in 1 2 3 4 5 6 7 8; do
@@ -635,14 +635,14 @@ fi
 rotation_token_digest=$(printf '%s' "$rotation_token" | sha256sum | cut -d' ' -f1)
 old_public=$(psql -qAtc "select public_key_hex from public.sentinel_managed_enrollments where id='$enrollment'")
 old_fingerprint=$(psql -qAtc "select key_fingerprint from public.sentinel_managed_enrollments where id='$enrollment'")
-new_public=$(printf '%064x' 701)
+new_public=$(printf '%03968x' 701)
 new_fingerprint=$(psql -qAt -c "select encode(extensions.digest(decode('$new_public','hex'),'sha256'),'hex')")
 rotation_id=$(cat /proc/sys/kernel/random/uuid)
 rotation_digest=$(printf '%064x' 702)
 rotation_issued=$(psql -qAtc "select pg_catalog.date_trunc('second',now())")
 rotation_expires=$(psql -qAtc "select pg_catalog.date_trunc('second',now())+interval '240 seconds'")
 for i in 1 2 3 4 5 6 7 8; do
-  psql -qAt -c "select coalesce(public.sentinel_managed_rotate_enrollment_key('$org','$asset','$enrollment','$rotation_invitation','$rotation_id','$old_fingerprint','$new_fingerprint','$old_public','$new_public','$rotation_digest','$rotation_token_digest','$(printf '%0128x' 4)','$(printf '%0128x' 5)','$rotation_issued','$rotation_expires')::text,'')"     >"$tmp/rotation-$i" 2>"$tmp/rotation-$i.err" &
+  psql -qAt -c "select coalesce(public.sentinel_managed_rotate_enrollment_key('$org','$asset','$enrollment','$rotation_invitation','$rotation_id','$old_fingerprint','$new_fingerprint','$old_public','$new_public','$rotation_digest','$rotation_token_digest','$(printf '%06746x' 4)','$(printf '%06746x' 5)','$rotation_issued','$rotation_expires')::text,'')"     >"$tmp/rotation-$i" 2>"$tmp/rotation-$i.err" &
 done
 wait
 if grep -h . "$tmp"/rotation-{1,2,3,4,5,6,7,8}.err >/dev/null 2>&1; then
@@ -884,7 +884,7 @@ if [ -z "$offboard_invitation" ] || [ -z "$offboard_token" ]; then
   exit 1
 fi
 offboard_digest=$(printf '%s' "$offboard_token" | sha256sum | cut -d' ' -f1)
-offboard_enrollment=$(psql -qAtc "select coalesce(public.sentinel_managed_consume_invite('$org','$offboard_asset','$offboard_invitation','$offboard_digest','f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9')::text,'')")
+offboard_enrollment=$(psql -qAtc "select coalesce(public.sentinel_managed_consume_invite('$org','$offboard_asset','$offboard_invitation','$offboard_digest','f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9')::text,'')")
 offboard_open_invitation=$(psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select (public.sentinel_managed_invite('$org','$offboard_asset')->>'invitation')" | tail -1)
 offboard_rotation_invitation=$(psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select (public.sentinel_managed_invite_rotation('$org','$offboard_asset','$offboard_enrollment')->>'invitation')" | tail -1)
 if ! printf '%s' "$offboard_enrollment" | grep -Eq '^[0-9a-f-]{36}$' || ! printf '%s' "$offboard_open_invitation" | grep -Eq '^[0-9a-f-]{36}$' || ! printf '%s' "$offboard_rotation_invitation" | grep -Eq '^[0-9a-f-]{36}$'; then

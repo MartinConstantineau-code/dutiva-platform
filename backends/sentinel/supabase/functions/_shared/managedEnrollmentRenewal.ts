@@ -3,7 +3,8 @@
    enrollment, current key fingerprint and whole-second freshness window. It is
    not dispatch, execution or proof of current tenant authority by itself. */
 
-import { type ExactBytes, hexBytes, sha256Hex, verifyEd25519 } from './ed25519.ts'
+import { type ExactBytes, sha256Hex } from './ed25519.ts'
+import { hybridPublicKeyBytes, hybridSignatureBytes, verifyHybrid } from './hybridSignature.ts'
 
 export const ENROLLMENT_RENEWAL_FIELDS = [
   'renewal_id',
@@ -23,7 +24,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const INTEGER = /^[1-9][0-9]{0,14}$/
 const DIGEST = /^[0-9a-f]{64}$/
 const MAX_LIFETIME_SECONDS = 300
-const DOMAIN = 'DUTIVA-SENTINEL-ENROLLMENT-RENEWAL-V1'
+const DOMAIN = 'DUTIVA-SENTINEL-ENROLLMENT-RENEWAL-V2'
 
 export function parseEnrollmentRenewalEnvelope(value: unknown): EnrollmentRenewalEnvelope | null {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return null
@@ -87,12 +88,12 @@ export async function verifyEnrollmentRenewalSignature(
 ): Promise<VerifiedEnrollmentRenewal | null> {
   const envelope = parseEnrollmentRenewalEnvelope(value)
   const canonical = envelope ? canonicalEnrollmentRenewal(envelope) : null
-  const publicKey = hexBytes(publicKeyHex, 32)
-  const signature = hexBytes(signatureHex, 64)
+  const publicKey = hybridPublicKeyBytes(publicKeyHex)
+  const signature = hybridSignatureBytes(signatureHex)
   if (!envelope || !canonical || !publicKey || !signature) return null
-  if (await sha256Hex(publicKey) !== envelope.key_fingerprint) return null
+  if (await sha256Hex(publicKey.composite) !== envelope.key_fingerprint) return null
   try {
-    if (!await verifyEd25519(publicKey, signature, canonical)) return null
+    if (!await verifyHybrid(publicKey, signature, canonical)) return null
   } catch {
     return null
   }

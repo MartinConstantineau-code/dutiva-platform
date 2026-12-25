@@ -1010,7 +1010,7 @@ insert into public.sentinel_assets (organization_id, kind, identifier, created_b
 insert into public.sentinel_managed_enrollments
   (organization_id,asset_id,key_fingerprint,public_key_hex,enrolled_by,created_at,expires_at)
   values (:'maple',:'status_expired_host',
-    encode(extensions.digest(decode(repeat('d',64),'hex'),'sha256'),'hex'),repeat('d',64),
+    encode(extensions.digest(decode(repeat('d',3968),'hex'),'sha256'),'hex'),repeat('d',3968),
     :'ada',now()-interval '40 days',now()-interval '10 days')
   returning id as status_expired_enrollment \gset
 insert into public.sentinel_assets (organization_id, kind, identifier, created_by)
@@ -1018,7 +1018,7 @@ insert into public.sentinel_assets (organization_id, kind, identifier, created_b
 insert into public.sentinel_managed_enrollments
   (organization_id,asset_id,id,key_fingerprint,public_key_hex,enrolled_by,created_at,expires_at)
   values (:'maple',:'status_revoked_host','00000000-0000-0000-0000-00000000e001',
-    encode(extensions.digest(decode(repeat('e',64),'hex'),'sha256'),'hex'),repeat('e',64),
+    encode(extensions.digest(decode(repeat('e',3968),'hex'),'sha256'),'hex'),repeat('e',3968),
     :'ada',now()-interval '2 days',now()+interval '28 days')
   returning id as status_revoked_enrollment \gset
 insert into public.sentinel_managed_enrollment_revocations
@@ -1087,7 +1087,7 @@ select pg_temp.eq((select withdrawn_at=:'cancel_first_withdrawn_at'::timestamptz
     and withdrawn_by=:'ada' from public.sentinel_managed_invitations where id=:'cancel_invitation'),
   true, 'cancellation preserves the first withdrawal actor and timestamp');
 select pg_temp.eq(public.sentinel_managed_consume_invite(:'maple',:'cancel_host',:'cancel_invitation',
-  :'cancel_token_digest',repeat('c',64)), null::uuid,
+  :'cancel_token_digest',repeat('c',3968)), null::uuid,
   'a cancelled enrollment invitation cannot be consumed');
 set role authenticated;
 select pg_temp.as_user(:'ada');
@@ -1127,14 +1127,14 @@ select pg_temp.eq((public.sentinel_managed_enrollment_status(:'maple',:'host'))-
 reset role;
 select pg_temp.as_user('');
 select pg_temp.eq(public.sentinel_managed_consume_invite(:'maple',:'host',:'managed_invitation',
-  repeat('0',64),repeat('a',64)), null::uuid, 'the wrong invitation secret is refused');
+  repeat('0',64),repeat('a',3968)), null::uuid, 'the wrong invitation secret is refused');
 select public.sentinel_managed_consume_invite(:'maple',:'host',:'managed_invitation',
-  :'managed_token_digest',repeat('a',64)) as managed_enrollment \gset
+  :'managed_token_digest',repeat('a',3968)) as managed_enrollment \gset
 select pg_temp.eq(public.sentinel_managed_consume_invite(:'maple',:'host',:'managed_invitation',
-  :'managed_token_digest',repeat('a',64)), :'managed_enrollment'::uuid,
+  :'managed_token_digest',repeat('a',3968)), :'managed_enrollment'::uuid,
   'an exact enrollment retry reconciles after a lost response');
 select pg_temp.eq(public.sentinel_managed_consume_invite(:'maple',:'host',:'managed_invitation',
-  :'managed_token_digest',repeat('b',64)), null::uuid,
+  :'managed_token_digest',repeat('b',3968)), null::uuid,
   'the same invitation cannot enroll a conflicting key');
 select pg_temp.eq((select invitation_id from public.sentinel_managed_enrollments where id=:'managed_enrollment'),
   :'managed_invitation'::uuid, 'the enrollment is bound to its consumed invitation');
@@ -1157,7 +1157,7 @@ select pg_catalog.date_trunc('second',pg_catalog.now()) as status_proof_issued,
   pg_catalog.date_trunc('second',pg_catalog.now())+interval '4 minutes' as status_proof_expires \gset
 select public.sentinel_managed_enrollment_status_poll(:'maple',:'host',:'managed_enrollment',
   '00000000-0000-0000-0000-000000000701',
-  'e0e77a507412b120f6ede61f62295b1a7b2ff19d3dcc8f7253e51663470c888e',repeat('f0',32),
+  '2e4e883b6ce20ce1d53cabda32b6c805a37312e6a8960d1bd29b858484afa688',repeat('f0',32),
   :'status_proof_issued'::timestamptz,:'status_proof_expires'::timestamptz) as managed_status_poll \gset
 select pg_temp.eq((:'managed_status_poll')::jsonb->>'status_id',
   '00000000-0000-0000-0000-000000000701',
@@ -1175,7 +1175,7 @@ select pg_temp.eq((select count(*)::int from jsonb_each((:'managed_status_poll')
   'device status polling has exactly its reviewed fields');
 select pg_temp.eq(public.sentinel_managed_enrollment_status_poll(:'maple',:'host',:'managed_enrollment',
   '00000000-0000-0000-0000-000000000701',
-  'e0e77a507412b120f6ede61f62295b1a7b2ff19d3dcc8f7253e51663470c888e',repeat('f0',32),
+  '2e4e883b6ce20ce1d53cabda32b6c805a37312e6a8960d1bd29b858484afa688',repeat('f0',32),
   :'status_proof_issued'::timestamptz,:'status_proof_expires'::timestamptz), null::jsonb,
   'device status polling refuses even an exact replay because no mutation needs reconciliation');
 select pg_temp.eq(public.sentinel_managed_enrollment_status_poll(:'maple',:'host',:'managed_enrollment',
@@ -1185,25 +1185,25 @@ select pg_temp.eq(public.sentinel_managed_enrollment_status_poll(:'maple',:'host
   'device status polling refuses a key fingerprint other than the enrolled key');
 select pg_temp.eq(public.sentinel_managed_enrollment_status_poll(:'maple','00000000-0000-0000-0000-000000000991'::uuid,:'managed_enrollment',
   '00000000-0000-0000-0000-000000000703',
-  'e0e77a507412b120f6ede61f62295b1a7b2ff19d3dcc8f7253e51663470c888e',repeat('f2',32),
+  '2e4e883b6ce20ce1d53cabda32b6c805a37312e6a8960d1bd29b858484afa688',repeat('f2',32),
   pg_catalog.date_trunc('second',pg_catalog.now()),
   pg_catalog.date_trunc('second',pg_catalog.now())+interval '4 minutes'), null::jsonb,
   'device status polling refuses a mismatched asset scope');
 select pg_temp.eq(public.sentinel_managed_enrollment_status_poll(:'maple',:'host',:'managed_enrollment',
   '00000000-0000-0000-0000-000000000704',
-  'e0e77a507412b120f6ede61f62295b1a7b2ff19d3dcc8f7253e51663470c888e',repeat('f3',32),
+  '2e4e883b6ce20ce1d53cabda32b6c805a37312e6a8960d1bd29b858484afa688',repeat('f3',32),
   pg_catalog.date_trunc('second',pg_catalog.now())-interval '10 minutes',
   pg_catalog.date_trunc('second',pg_catalog.now())-interval '5 minutes'), null::jsonb,
   'device status polling refuses a stale proof');
 select pg_temp.eq(public.sentinel_managed_enrollment_status_poll(:'maple',:'host',:'managed_enrollment',
   '00000000-0000-0000-0000-000000000705',
-  'e0e77a507412b120f6ede61f62295b1a7b2ff19d3dcc8f7253e51663470c888e',repeat('f4',32),
+  '2e4e883b6ce20ce1d53cabda32b6c805a37312e6a8960d1bd29b858484afa688',repeat('f4',32),
   pg_catalog.date_trunc('second',pg_catalog.now())+interval '1 second',
   pg_catalog.date_trunc('second',pg_catalog.now())+interval '4 minutes'), null::jsonb,
   'device status polling refuses a future-issued proof');
 select pg_temp.eq(public.sentinel_managed_enrollment_status_poll(:'maple',:'host',:'managed_enrollment',
   '00000000-0000-0000-0000-000000000706',
-  'e0e77a507412b120f6ede61f62295b1a7b2ff19d3dcc8f7253e51663470c888e',repeat('f5',32),
+  '2e4e883b6ce20ce1d53cabda32b6c805a37312e6a8960d1bd29b858484afa688',repeat('f5',32),
   pg_catalog.date_trunc('second',pg_catalog.now()),
   pg_catalog.date_trunc('second',pg_catalog.now())+interval '5 minutes 1 second'), null::jsonb,
   'device status polling refuses an overlong proof window');
@@ -1215,12 +1215,12 @@ reset role;
 insert into public.sentinel_managed_enrollment_status_challenges
   (organization_id,asset_id,enrollment_id,id,status_digest,key_fingerprint,issued_at,proof_expires_at,consumed_at)
   values (:'maple',:'host',:'managed_enrollment','00000000-0000-0000-0000-000000000707',
-    repeat('f6',32),'e0e77a507412b120f6ede61f62295b1a7b2ff19d3dcc8f7253e51663470c888e',
+    repeat('f6',32),'2e4e883b6ce20ce1d53cabda32b6c805a37312e6a8960d1bd29b858484afa688',
     now()-interval '30 minutes',now()-interval '20 minutes',now()-interval '20 minutes');
 set role sentinel_enrollment_verifier;
 select pg_temp.eq((public.sentinel_managed_enrollment_status_poll(:'maple',:'host',:'managed_enrollment',
   '00000000-0000-0000-0000-000000000708',
-  'e0e77a507412b120f6ede61f62295b1a7b2ff19d3dcc8f7253e51663470c888e',repeat('f7',32),
+  '2e4e883b6ce20ce1d53cabda32b6c805a37312e6a8960d1bd29b858484afa688',repeat('f7',32),
   pg_catalog.date_trunc('second',pg_catalog.now()),
   pg_catalog.date_trunc('second',pg_catalog.now())+interval '4 minutes'))->>'enrollment_state',
   'active', 'device status polling succeeds while pruning expired replay identities');
@@ -1232,7 +1232,7 @@ update public.organizations set deletion_requested_at=now() where id=:'maple';
 set role sentinel_enrollment_verifier;
 select pg_temp.eq((public.sentinel_managed_enrollment_status_poll(:'maple',:'host',:'managed_enrollment',
   '00000000-0000-0000-0000-000000000709',
-  'e0e77a507412b120f6ede61f62295b1a7b2ff19d3dcc8f7253e51663470c888e',repeat('f8',32),
+  '2e4e883b6ce20ce1d53cabda32b6c805a37312e6a8960d1bd29b858484afa688',repeat('f8',32),
   pg_catalog.date_trunc('second',pg_catalog.now()),
   pg_catalog.date_trunc('second',pg_catalog.now())+interval '4 minutes'))->>'organization_state',
   'deletion_requested', 'device status polling reports organization deletion truthfully');
@@ -1242,7 +1242,7 @@ update public.sentinel_assets set archived_at=now() where organization_id=:'mapl
 set role sentinel_enrollment_verifier;
 select pg_temp.eq((public.sentinel_managed_enrollment_status_poll(:'maple',:'host',:'managed_enrollment',
   '00000000-0000-0000-0000-00000000070a',
-  'e0e77a507412b120f6ede61f62295b1a7b2ff19d3dcc8f7253e51663470c888e',repeat('f9',32),
+  '2e4e883b6ce20ce1d53cabda32b6c805a37312e6a8960d1bd29b858484afa688',repeat('f9',32),
   pg_catalog.date_trunc('second',pg_catalog.now()),
   pg_catalog.date_trunc('second',pg_catalog.now())+interval '4 minutes'))->>'asset_state',
   'archived', 'device status polling reports asset archival truthfully');
@@ -1251,14 +1251,14 @@ update public.sentinel_assets set archived_at=null where organization_id=:'maple
 set role sentinel_enrollment_verifier;
 select pg_temp.eq((public.sentinel_managed_enrollment_status_poll(:'maple',:'status_revoked_host',:'status_revoked_enrollment',
   '00000000-0000-0000-0000-00000000070b',
-  '4d12332c7f14cdaafa2b617b50feec749250000a8d75662c72c8931374176fca',repeat('fa',32),
+  'd01a6b8fe3d9088761ed27623da7d5eeb56115c33159874c2e01ccac44e890f0',repeat('fa',32),
   pg_catalog.date_trunc('second',pg_catalog.now()),
   pg_catalog.date_trunc('second',pg_catalog.now())+interval '4 minutes'))->>'enrollment_state',
   'revoked', 'device status polling reports revocation truthfully');
 select pg_temp.eq((public.sentinel_managed_enrollment_status_poll(:'maple',:'status_expired_host',
   :'status_expired_enrollment'::uuid,
   '00000000-0000-0000-0000-00000000070c',
-  '2b26816b927877095c29b14358af3c137109084ba54aa6aa6e19734940d7ae98',repeat('fb',32),
+  '1b0b18ccdb1fb94cd60df30fac0235e24d458596e890251a41ad647f901878f4',repeat('fb',32),
   pg_catalog.date_trunc('second',pg_catalog.now()),
   pg_catalog.date_trunc('second',pg_catalog.now())+interval '4 minutes'))->>'enrollment_state',
   'expired', 'device status polling reports expiry truthfully');
@@ -1266,13 +1266,13 @@ reset role;
 insert into public.sentinel_managed_enrollments
   (organization_id,asset_id,key_fingerprint,public_key_hex,enrolled_by,created_at,expires_at)
   values (:'maple',:'dom',
-    'e29442e61ad354e5cb0831e2e8359e8fb50cf024ad5a8f407c8f9de63bdf7371',repeat('7',64),
+    'd4f1018a006b5fd6dfc4c69a2aeea0ad30d678f4a0d7912918969358ac2dc44d',repeat('7',3968),
     :'ada',now()-interval '1 day',now()+interval '29 days')
   returning id as status_domain_enrollment \gset
 set role sentinel_enrollment_verifier;
 select pg_temp.eq((public.sentinel_managed_enrollment_status_poll(:'maple',:'dom',:'status_domain_enrollment',
   '00000000-0000-0000-0000-00000000070d',
-  'e29442e61ad354e5cb0831e2e8359e8fb50cf024ad5a8f407c8f9de63bdf7371',repeat('fc',32),
+  'd4f1018a006b5fd6dfc4c69a2aeea0ad30d678f4a0d7912918969358ac2dc44d',repeat('fc',32),
   pg_catalog.date_trunc('second',pg_catalog.now()),
   pg_catalog.date_trunc('second',pg_catalog.now())+interval '4 minutes'))->>'asset_state',
   'unsupported', 'device status polling reports an unsupported asset kind truthfully');
@@ -1407,29 +1407,29 @@ update public.sentinel_managed_invitations
   set created_at=now()-interval '20 minutes', expires_at=now()-interval '10 minutes'
   where id=:'managed_invitation';
 select pg_temp.eq(public.sentinel_managed_consume_invite(:'maple',:'host',:'managed_invitation',
-  :'managed_token_digest',repeat('a',64)), :'managed_enrollment'::uuid,
+  :'managed_token_digest',repeat('a',3968)), :'managed_enrollment'::uuid,
   'an exact enrollment retry reconciles even after invitation expiry');
 update public.sentinel_assets set archived_at=now() where organization_id=:'maple' and id=:'host';
 select pg_temp.eq(public.sentinel_managed_consume_invite(:'maple',:'host',:'managed_invitation',
-  :'managed_token_digest',repeat('a',64)), :'managed_enrollment'::uuid,
+  :'managed_token_digest',repeat('a',3968)), :'managed_enrollment'::uuid,
   'an exact enrollment retry reconciles even after asset archival');
 update public.sentinel_assets set archived_at=null where organization_id=:'maple' and id=:'host';
 update public.organization_members set role='member'
   where organization_id=:'maple' and user_id=:'ada';
 select pg_temp.eq(public.sentinel_managed_consume_invite(:'maple',:'host',:'managed_invitation',
-  :'managed_token_digest',repeat('a',64)), :'managed_enrollment'::uuid,
+  :'managed_token_digest',repeat('a',3968)), :'managed_enrollment'::uuid,
   'an exact enrollment retry reconciles even after issuer offboarding');
 update public.organization_members set role='owner'
   where organization_id=:'maple' and user_id=:'ada';
 update public.organizations set deletion_requested_at=now() where id=:'maple';
 select pg_temp.eq(public.sentinel_managed_consume_invite(:'maple',:'host',:'managed_invitation',
-  :'managed_token_digest',repeat('a',64)), :'managed_enrollment'::uuid,
+  :'managed_token_digest',repeat('a',3968)), :'managed_enrollment'::uuid,
   'an exact enrollment retry reconciles even after organization deletion begins');
 update public.organizations set deletion_requested_at=null where id=:'maple';
 select pg_temp.eq((select public_key_hex from public.sentinel_managed_enrollments where id=:'managed_enrollment'),
-  repeat('a',64), 'the enrollment stores only the public key');
+  repeat('a',3968), 'the enrollment stores only the public key');
 select pg_temp.eq((select key_fingerprint from public.sentinel_managed_enrollments where id=:'managed_enrollment'),
-  encode(extensions.digest(decode(repeat('a',64),'hex'),'sha256'),'hex'),
+  encode(extensions.digest(decode(repeat('a',3968),'hex'),'sha256'),'hex'),
   'the key fingerprint is bound to that public key');
 
 -- Invitation consumption is protected machine evidence. It records the
@@ -1486,7 +1486,7 @@ select pg_temp.eq((select detail->>'provided_device_key_fingerprint'
   from public.sentinel_managed_audit_events
   where organization_id=:'maple' and action='consume_invitation' and outcome='consumed'
     and detail->>'target_invitation_id'=:'managed_invitation'),
-  encode(extensions.digest(decode(repeat('a',64),'hex'),'sha256'),'hex'),
+  encode(extensions.digest(decode(repeat('a',3968),'hex'),'sha256'),'hex'),
   'the invitation-consumption audit carries the device-key fingerprint');
 select pg_temp.eq((select detail->>'issuer_membership_id'
   from public.sentinel_managed_audit_events
@@ -1500,7 +1500,7 @@ select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_event
   'invitation-consumption audit detail never carries invitation secrets or public-key material');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
   where organization_id=:'maple' and action='consume_invitation'
-    and (detail::text like '%'||:'managed_token_digest'||'%' or detail::text like '%'||repeat('a',64)||'%'
+    and (detail::text like '%'||:'managed_token_digest'||'%' or detail::text like '%'||repeat('a',3968)||'%'
       or detail::text like '%'||:'ada'||'%')), 0,
   'invitation-consumption audit detail never embeds the secret digest, public key or auth user id');
 select pg_temp.eq((select detail ? 'evidence_enrollment_id'
@@ -1513,7 +1513,7 @@ select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_event
     and detail->>'target_invitation_id'=:'cancel_invitation'), 1,
   'the cancelled invitation consumption refusal is audited');
 
-select encode(extensions.digest(decode(repeat('a',64),'hex'),'sha256'),'hex') as renewal_device_key_fingerprint \gset
+select encode(extensions.digest(decode(repeat('a',3968),'hex'),'sha256'),'hex') as renewal_device_key_fingerprint \gset
 
 -- Renewal proof facts arrive here only after the verifier has validated the
 -- canonical signature. SQL still compares every fact, consumes replay identity
@@ -1521,26 +1521,26 @@ select encode(extensions.digest(decode(repeat('a',64),'hex'),'sha256'),'hex') as
 select date_trunc('second',clock_timestamp()) as renewal_issued_at,
   date_trunc('second',clock_timestamp()) + interval '240 seconds' as renewal_expires_at \gset
 select pg_temp.eq(public.sentinel_managed_renew_enrollment(:'maple',:'host',:'managed_enrollment',
-  '00000000-0000-0000-0000-000000000301',repeat('0',64),repeat('1',64),repeat('2',128),
+  '00000000-0000-0000-0000-000000000301',repeat('0',64),repeat('1',64),repeat('2',6746),
   :'renewal_issued_at'::timestamptz,:'renewal_expires_at'::timestamptz), null::jsonb,
   'a renewal for the wrong device key is refused');
 select pg_temp.eq(public.sentinel_managed_renew_enrollment(:'maple',:'host',:'managed_enrollment',
   '00000000-0000-0000-0000-000000000301',
   :'renewal_device_key_fingerprint',
-  repeat('1',64),repeat('2',128),:'renewal_issued_at'::timestamptz,:'renewal_issued_at'::timestamptz), null::jsonb,
+  repeat('1',64),repeat('2',6746),:'renewal_issued_at'::timestamptz,:'renewal_issued_at'::timestamptz), null::jsonb,
   'a renewal proof without a positive lifetime is refused');
 select date_trunc('second',clock_timestamp())+interval '60 seconds' as future_renewal_issued_at,
   date_trunc('second',clock_timestamp())+interval '120 seconds' as future_renewal_expires_at \gset
 select pg_temp.eq(public.sentinel_managed_renew_enrollment(:'maple',:'host',:'managed_enrollment',
   '00000000-0000-0000-0000-000000000302',
   :'renewal_device_key_fingerprint',
-  repeat('a',64),repeat('b',128),
+  repeat('a',64),repeat('b',6746),
   :'future_renewal_issued_at'::timestamptz,:'future_renewal_expires_at'::timestamptz), null::jsonb,
   'a renewal proof issued in the future is refused');
 select public.sentinel_managed_renew_enrollment(:'maple',:'host',:'managed_enrollment',
   '00000000-0000-0000-0000-000000000301',
   :'renewal_device_key_fingerprint',
-  repeat('1',64),repeat('2',128),:'renewal_issued_at'::timestamptz,:'renewal_expires_at'::timestamptz)
+  repeat('1',64),repeat('2',6746),:'renewal_issued_at'::timestamptz,:'renewal_expires_at'::timestamptz)
   as managed_renewal_result \gset
 select pg_temp.eq((:'managed_renewal_result')::jsonb->>'renewal','00000000-0000-0000-0000-000000000301',
   'a current device-key renewal is admitted');
@@ -1549,7 +1549,7 @@ select pg_temp.eq((select expires_at>now()+interval '29 days' from public.sentin
 select pg_temp.eq(public.sentinel_managed_renew_enrollment(:'maple',:'host',:'managed_enrollment',
   '00000000-0000-0000-0000-000000000301',
   :'renewal_device_key_fingerprint',
-  repeat('1',64),repeat('2',128),:'renewal_issued_at'::timestamptz,:'renewal_expires_at'::timestamptz),
+  repeat('1',64),repeat('2',6746),:'renewal_issued_at'::timestamptz,:'renewal_expires_at'::timestamptz),
   (:'managed_renewal_result')::jsonb, 'an exact renewal retry returns the original outcome without extending twice');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_enrollment_renewals
   where organization_id=:'maple' and enrollment_id=:'managed_enrollment'), 1,
@@ -1561,7 +1561,7 @@ select pg_temp.eq((select count(*)::int from public.sentinel_managed_enrollment_
 select pg_temp.eq(public.sentinel_managed_renew_enrollment(:'maple',:'host',:'managed_enrollment',
   '00000000-0000-0000-0000-000000000301',
   :'renewal_device_key_fingerprint',
-  repeat('3',64),repeat('2',128),:'renewal_issued_at'::timestamptz,:'renewal_expires_at'::timestamptz), null::jsonb,
+  repeat('3',64),repeat('2',6746),:'renewal_issued_at'::timestamptz,:'renewal_expires_at'::timestamptz), null::jsonb,
   'the same renewal identity cannot be reused with conflicting facts');
 
 select date_trunc('second',clock_timestamp())+interval '40 days' as protected_renewal_expiry \gset
@@ -1570,7 +1570,7 @@ update public.sentinel_managed_enrollments set expires_at=:'protected_renewal_ex
 select public.sentinel_managed_renew_enrollment(:'maple',:'host',:'managed_enrollment',
   '00000000-0000-0000-0000-000000000304',
   :'renewal_device_key_fingerprint',
-  repeat('6',64),repeat('7',128),:'renewal_issued_at'::timestamptz,:'renewal_expires_at'::timestamptz)
+  repeat('6',64),repeat('7',6746),:'renewal_issued_at'::timestamptz,:'renewal_expires_at'::timestamptz)
   as protected_renewal_result \gset
 select pg_temp.eq(((:'protected_renewal_result')::jsonb->>'renewed_through')::timestamptz,
   :'protected_renewal_expiry'::timestamptz,
@@ -1585,13 +1585,13 @@ insert into public.sentinel_managed_enrollment_renewals
   (organization_id,asset_id,enrollment_id,id,renewal_digest,key_fingerprint,
    signature_hex,issued_at,proof_expires_at,renewed_through,recorded_at)
   values (:'maple',:'host',:'managed_enrollment','00000000-0000-0000-0000-000000000305',
-    repeat('8',64),:'renewal_device_key_fingerprint',repeat('9',128),
+    repeat('8',64),:'renewal_device_key_fingerprint',repeat('9',6746),
     :'expired_renewal_issued_at'::timestamptz,:'expired_renewal_expires_at'::timestamptz,
     now()+interval '30 days',now()-interval '300 seconds');
 select public.sentinel_managed_renew_enrollment(:'maple',:'host',:'managed_enrollment',
   '00000000-0000-0000-0000-000000000305',
   :'renewal_device_key_fingerprint',
-  repeat('8',64),repeat('9',128),
+  repeat('8',64),repeat('9',6746),
   :'expired_renewal_issued_at'::timestamptz,:'expired_renewal_expires_at'::timestamptz)
   as expired_renewal_result \gset
 select pg_temp.eq((:'expired_renewal_result')::jsonb->>'renewal','00000000-0000-0000-0000-000000000305',
@@ -1599,7 +1599,7 @@ select pg_temp.eq((:'expired_renewal_result')::jsonb->>'renewal','00000000-0000-
 select pg_temp.eq(public.sentinel_managed_renew_enrollment(:'maple',:'host',:'managed_enrollment',
   '00000000-0000-0000-0000-000000000306',
   :'renewal_device_key_fingerprint',
-  repeat('a',64),repeat('b',128),
+  repeat('a',64),repeat('b',6746),
   :'expired_renewal_issued_at'::timestamptz,:'expired_renewal_expires_at'::timestamptz), null::jsonb,
   'a never-admitted expired renewal proof is refused');
 
@@ -1620,32 +1620,32 @@ select j->>'invitation' as rotation_invitation,
   from i \gset
 reset role;
 select pg_temp.as_user('');
-select encode(extensions.digest(decode(repeat('a',64),'hex'),'sha256'),'hex') as rotation_old_key_fingerprint,
-  encode(extensions.digest(decode(repeat('b',64),'hex'),'sha256'),'hex') as rotation_new_key_fingerprint,
+select encode(extensions.digest(decode(repeat('a',3968),'hex'),'sha256'),'hex') as rotation_old_key_fingerprint,
+  encode(extensions.digest(decode(repeat('b',3968),'hex'),'sha256'),'hex') as rotation_new_key_fingerprint,
   date_trunc('second',clock_timestamp()) as rotation_issued_at,
   date_trunc('second',clock_timestamp())+interval '240 seconds' as rotation_expires_at \gset
 select pg_temp.eq(public.sentinel_managed_rotate_enrollment_key(:'maple',:'host',:'managed_enrollment',
   :'rotation_invitation','00000000-0000-0000-0000-000000000501',
-  :'rotation_old_key_fingerprint',:'rotation_new_key_fingerprint',repeat('a',64),repeat('b',64),
-  repeat('1',64),repeat('0',64),repeat('2',128),repeat('3',128),
+  :'rotation_old_key_fingerprint',:'rotation_new_key_fingerprint',repeat('a',3968),repeat('b',3968),
+  repeat('1',64),repeat('0',64),repeat('2',6746),repeat('3',6746),
   :'rotation_issued_at'::timestamptz,:'rotation_expires_at'::timestamptz), null::jsonb,
   'the wrong rotation invitation secret is refused');
 select pg_temp.eq(public.sentinel_managed_rotate_enrollment_key(:'maple',:'host',:'managed_enrollment',
   :'rotation_invitation','00000000-0000-0000-0000-000000000501',
-  repeat('0',64),:'rotation_new_key_fingerprint',repeat('a',64),repeat('b',64),
-  repeat('1',64),:'rotation_token_digest',repeat('2',128),repeat('3',128),
+  repeat('0',64),:'rotation_new_key_fingerprint',repeat('a',3968),repeat('b',3968),
+  repeat('1',64),:'rotation_token_digest',repeat('2',6746),repeat('3',6746),
   :'rotation_issued_at'::timestamptz,:'rotation_expires_at'::timestamptz), null::jsonb,
   'a rotation whose old key is not current is refused');
 select pg_temp.eq(public.sentinel_managed_rotate_enrollment_key(:'maple',:'host',:'managed_enrollment',
   :'rotation_invitation','00000000-0000-0000-0000-000000000501',
-  :'rotation_old_key_fingerprint',:'rotation_new_key_fingerprint',repeat('a',64),repeat('b',64),
-  repeat('1',64),:'rotation_token_digest',repeat('2',128),repeat('3',128),
+  :'rotation_old_key_fingerprint',:'rotation_new_key_fingerprint',repeat('a',3968),repeat('b',3968),
+  repeat('1',64),:'rotation_token_digest',repeat('2',6746),repeat('3',6746),
   date_trunc('second',clock_timestamp())+interval '60 seconds',date_trunc('second',clock_timestamp())+interval '120 seconds'), null::jsonb,
   'a rotation proof issued in the future is refused');
 select public.sentinel_managed_rotate_enrollment_key(:'maple',:'host',:'managed_enrollment',
   :'rotation_invitation','00000000-0000-0000-0000-000000000501',
-  :'rotation_old_key_fingerprint',:'rotation_new_key_fingerprint',repeat('a',64),repeat('b',64),
-  repeat('1',64),:'rotation_token_digest',repeat('2',128),repeat('3',128),
+  :'rotation_old_key_fingerprint',:'rotation_new_key_fingerprint',repeat('a',3968),repeat('b',3968),
+  repeat('1',64),:'rotation_token_digest',repeat('2',6746),repeat('3',6746),
   :'rotation_issued_at'::timestamptz,:'rotation_expires_at'::timestamptz)
   as managed_rotation_result \gset
 select pg_temp.eq((:'managed_rotation_result')::jsonb->>'rotation','00000000-0000-0000-0000-000000000501',
@@ -1657,11 +1657,11 @@ select pg_temp.eq(public.sentinel_managed_withdraw_rotation_invitation(:'maple',
 reset role;
 select pg_temp.as_user('');
 select pg_temp.eq((select public_key_hex from public.sentinel_managed_enrollments where id=:'managed_enrollment'),
-  repeat('b',64), 'rotation atomically installs the new public key');
+  repeat('b',3968), 'rotation atomically installs the new public key');
 select pg_temp.eq(public.sentinel_managed_rotate_enrollment_key(:'maple',:'host',:'managed_enrollment',
   :'rotation_invitation','00000000-0000-0000-0000-000000000501',
-  :'rotation_old_key_fingerprint',:'rotation_new_key_fingerprint',repeat('a',64),repeat('b',64),
-  repeat('1',64),:'rotation_token_digest',repeat('2',128),repeat('3',128),
+  :'rotation_old_key_fingerprint',:'rotation_new_key_fingerprint',repeat('a',3968),repeat('b',3968),
+  repeat('1',64),:'rotation_token_digest',repeat('2',6746),repeat('3',6746),
   :'rotation_issued_at'::timestamptz,:'rotation_expires_at'::timestamptz),
   (:'managed_rotation_result')::jsonb,
   'an exact rotation retry reconciles without rotating twice');
@@ -1670,8 +1670,8 @@ select pg_temp.eq((select count(*)::int from public.sentinel_managed_enrollment_
   'the exact rotation retry stores one immutable fact');
 select pg_temp.eq(public.sentinel_managed_rotate_enrollment_key(:'maple',:'host',:'managed_enrollment',
   :'rotation_invitation','00000000-0000-0000-0000-000000000501',
-  :'rotation_old_key_fingerprint',:'rotation_new_key_fingerprint',repeat('a',64),repeat('b',64),
-  repeat('4',64),:'rotation_token_digest',repeat('2',128),repeat('3',128),
+  :'rotation_old_key_fingerprint',:'rotation_new_key_fingerprint',repeat('a',3968),repeat('b',3968),
+  repeat('4',64),:'rotation_token_digest',repeat('2',6746),repeat('3',6746),
   :'rotation_issued_at'::timestamptz,:'rotation_expires_at'::timestamptz), null::jsonb,
   'the same rotation identity cannot be reused with conflicting facts');
 
@@ -1685,8 +1685,8 @@ reset role;
 select pg_temp.as_user('');
 select pg_temp.eq(public.sentinel_managed_rotate_enrollment_key(:'maple',:'host',:'managed_enrollment',
   :'rotation_back_invitation','00000000-0000-0000-0000-000000000502',
-  :'rotation_new_key_fingerprint',:'rotation_old_key_fingerprint',repeat('b',64),repeat('a',64),
-  repeat('5',64),:'rotation_back_token_digest',repeat('6',128),repeat('7',128),
+  :'rotation_new_key_fingerprint',:'rotation_old_key_fingerprint',repeat('b',3968),repeat('a',3968),
+  repeat('5',64),:'rotation_back_token_digest',repeat('6',6746),repeat('7',6746),
   :'rotation_issued_at'::timestamptz,:'rotation_expires_at'::timestamptz), null::jsonb,
   'a retired enrollment key cannot be reintroduced');
 select pg_temp.eq((select key_fingerprint from public.sentinel_managed_enrollments where id=:'managed_enrollment'),
@@ -1724,11 +1724,11 @@ select pg_temp.eq((select withdrawn_at=:'cancel_rotation_first_withdrawn_at'::ti
     and withdrawn_by=:'ada' from public.sentinel_managed_rotation_invitations
     where id=:'cancel_rotation_invitation'),
   true, 'rotation cancellation preserves the first withdrawal actor and timestamp');
-select encode(extensions.digest(decode(repeat('c',64),'hex'),'sha256'),'hex') as rotation_cancelled_key_fingerprint \gset
+select encode(extensions.digest(decode(repeat('c',3968),'hex'),'sha256'),'hex') as rotation_cancelled_key_fingerprint \gset
 select pg_temp.eq(public.sentinel_managed_rotate_enrollment_key(:'maple',:'host',:'managed_enrollment',
   :'cancel_rotation_invitation','00000000-0000-0000-0000-000000000505',
-  :'rotation_new_key_fingerprint',:'rotation_cancelled_key_fingerprint',repeat('b',64),repeat('c',64),
-  repeat('6',64),:'cancel_rotation_token_digest',repeat('7',128),repeat('8',128),
+  :'rotation_new_key_fingerprint',:'rotation_cancelled_key_fingerprint',repeat('b',3968),repeat('c',3968),
+  repeat('6',64),:'cancel_rotation_token_digest',repeat('7',6746),repeat('8',6746),
   :'rotation_issued_at'::timestamptz,:'rotation_expires_at'::timestamptz), null::jsonb,
   'a cancelled rotation invitation cannot admit a rotation');
 
@@ -1744,13 +1744,13 @@ insert into public.sentinel_managed_enrollment_key_rotations
    proof_expires_at,rotated_at)
   values (:'maple',:'host',:'managed_enrollment',:'rotation_invitation',
     '00000000-0000-0000-0000-000000000503',repeat('8',64),:'rotation_token_digest',
-    :'rotation_old_key_fingerprint',:'rotation_new_key_fingerprint',repeat('a',64),repeat('b',64),
-    repeat('9',128),repeat('a',128),:'expired_rotation_issued_at'::timestamptz,
+    :'rotation_old_key_fingerprint',:'rotation_new_key_fingerprint',repeat('a',3968),repeat('b',3968),
+    repeat('9',6746),repeat('a',6746),:'expired_rotation_issued_at'::timestamptz,
     :'expired_rotation_expires_at'::timestamptz,now()-interval '300 seconds');
 select public.sentinel_managed_rotate_enrollment_key(:'maple',:'host',:'managed_enrollment',
   :'rotation_invitation','00000000-0000-0000-0000-000000000503',
-  :'rotation_old_key_fingerprint',:'rotation_new_key_fingerprint',repeat('a',64),repeat('b',64),
-  repeat('8',64),:'rotation_token_digest',repeat('9',128),repeat('a',128),
+  :'rotation_old_key_fingerprint',:'rotation_new_key_fingerprint',repeat('a',3968),repeat('b',3968),
+  repeat('8',64),:'rotation_token_digest',repeat('9',6746),repeat('a',6746),
   :'expired_rotation_issued_at'::timestamptz,:'expired_rotation_expires_at'::timestamptz)
   as expired_rotation_result \gset
 select pg_temp.eq((:'expired_rotation_result')::jsonb->>'rotation','00000000-0000-0000-0000-000000000503',
@@ -1764,11 +1764,11 @@ select j->>'invitation' as expired_rotation_invitation,
   from i \gset
 reset role;
 select pg_temp.as_user('');
-select encode(extensions.digest(decode(repeat('c',64),'hex'),'sha256'),'hex') as rotation_unused_key_fingerprint \gset
+select encode(extensions.digest(decode(repeat('c',3968),'hex'),'sha256'),'hex') as rotation_unused_key_fingerprint \gset
 select pg_temp.eq(public.sentinel_managed_rotate_enrollment_key(:'maple',:'host',:'managed_enrollment',
   :'expired_rotation_invitation','00000000-0000-0000-0000-000000000504',
-  :'rotation_new_key_fingerprint',:'rotation_unused_key_fingerprint',repeat('b',64),repeat('c',64),
-  repeat('b',64),:'expired_rotation_token_digest',repeat('c',128),repeat('d',128),
+  :'rotation_new_key_fingerprint',:'rotation_unused_key_fingerprint',repeat('b',3968),repeat('c',3968),
+  repeat('b',64),:'expired_rotation_token_digest',repeat('c',6746),repeat('d',6746),
   :'expired_rotation_issued_at'::timestamptz,:'expired_rotation_expires_at'::timestamptz), null::jsonb,
   'a never-admitted expired rotation proof is refused');
 
@@ -2141,7 +2141,7 @@ insert into public.sentinel_assets (organization_id, kind, identifier, created_b
 insert into public.sentinel_managed_enrollments
   (id,organization_id,asset_id,key_fingerprint,public_key_hex,enrolled_by,created_at,expires_at)
   values ('00000000-0000-0000-0000-00000000f101',:'maple',:'review_revoked_host',
-    encode(extensions.digest(decode(repeat('7',64),'hex'),'sha256'),'hex'),repeat('7',64),
+    encode(extensions.digest(decode(repeat('7',3968),'hex'),'sha256'),'hex'),repeat('7',3968),
     :'ada',now()-interval '1 hour',now()+interval '1 hour');
 insert into public.sentinel_managed_enrollment_revocations
   (organization_id,asset_id,enrollment_id,revoked_by,created_at)
@@ -2559,7 +2559,7 @@ insert into public.sentinel_assets (organization_id, kind, identifier, created_b
 insert into public.sentinel_managed_enrollments
   (organization_id,asset_id,key_fingerprint,public_key_hex,enrolled_by,expires_at)
   values (:'rollback_org',:'rollback_host',
-    encode(extensions.digest(decode(repeat('8',64),'hex'),'sha256'),'hex'),repeat('8',64),
+    encode(extensions.digest(decode(repeat('8',3968),'hex'),'sha256'),'hex'),repeat('8',3968),
     :'ada',now()+interval '30 days')
   returning id as rollback_enrollment \gset
 select gen_random_uuid() as rollback_command \gset
@@ -2742,33 +2742,33 @@ reset role;
 select now() as receipted_at \gset
 set role sentinel_receipt_verifier;
 select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'managed_command',:'progress_receipt',
-  repeat('5',64),repeat('6',64),'partial',repeat('7',128),repeat('b',64),
+  repeat('5',64),repeat('6',64),'partial',repeat('7',6746),repeat('b',64),
   :'receipted_at'::timestamptz), null::uuid,
   'a receipt key must match the enrolled device key');
 select public.sentinel_managed_record_receipt(:'maple',:'managed_command',:'progress_receipt',
-  repeat('5',64),repeat('6',64),'partial',repeat('7',128),:'managed_key_fingerprint',
+  repeat('5',64),repeat('6',64),'partial',repeat('7',6746),:'managed_key_fingerprint',
   :'receipted_at'::timestamptz) as recorded_progress \gset
 select pg_temp.eq(:'recorded_progress'::uuid, :'progress_receipt'::uuid,
   'a partial progress receipt is recorded');
 select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'managed_command',:'progress_receipt',
-  repeat('5',64),repeat('6',64),'partial',repeat('7',128),:'managed_key_fingerprint',
+  repeat('5',64),repeat('6',64),'partial',repeat('7',6746),:'managed_key_fingerprint',
   :'receipted_at'::timestamptz), :'progress_receipt'::uuid,
   'an exact receipt retry reconciles');
 select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'managed_command',:'progress_receipt',
-  repeat('8',64),repeat('6',64),'partial',repeat('7',128),:'managed_key_fingerprint',
+  repeat('8',64),repeat('6',64),'partial',repeat('7',6746),:'managed_key_fingerprint',
   :'receipted_at'::timestamptz), null::uuid,
   'the same receipt id cannot change its nonce');
 select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'managed_command',:'conflicting_receipt',
-  repeat('5',64),repeat('6',64),'partial',repeat('7',128),:'managed_key_fingerprint',
+  repeat('5',64),repeat('6',64),'partial',repeat('7',6746),:'managed_key_fingerprint',
   :'receipted_at'::timestamptz), null::uuid,
   'a receipt nonce cannot be reused for different facts');
 select public.sentinel_managed_record_receipt(:'maple',:'managed_command',:'unknown_receipt',
-  repeat('b',64),repeat('c',64),'unknown',repeat('d',128),:'managed_key_fingerprint',
+  repeat('b',64),repeat('c',64),'unknown',repeat('d',6746),:'managed_key_fingerprint',
   :'receipted_at'::timestamptz) as recorded_unknown \gset
 select pg_temp.eq(:'recorded_unknown'::uuid, :'unknown_receipt'::uuid,
   'an unknown progress receipt is recorded as nonterminal evidence');
 select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'managed_command',:'unknown_receipt',
-  repeat('b',64),repeat('c',64),'unknown',repeat('d',128),:'managed_key_fingerprint',
+  repeat('b',64),repeat('c',64),'unknown',repeat('d',6746),:'managed_key_fingerprint',
   :'receipted_at'::timestamptz), :'unknown_receipt'::uuid,
   'an exact unknown-outcome retry reconciles while the command remains nonterminal');
 reset role;
@@ -2915,7 +2915,7 @@ select pg_temp.eq(:'admitted_dispatch_partial_command'::uuid, :'dispatch_partial
   'the partial-outcome dispatch fixture command is admitted');
 set role sentinel_receipt_verifier;
 select public.sentinel_managed_record_receipt(:'maple',:'dispatch_partial_command',gen_random_uuid(),
-  repeat('f',64),repeat('a',64),'partial',repeat('b',128),:'managed_key_fingerprint',
+  repeat('f',64),repeat('a',64),'partial',repeat('b',6746),:'managed_key_fingerprint',
   now()) as dispatch_partial_receipt \gset
 select pg_temp.eq(:'dispatch_partial_receipt' is not null, true,
   'the partial-outcome dispatch fixture records nonterminal evidence');
@@ -3031,7 +3031,7 @@ select pg_temp.eq(public.sentinel_managed_recheck_execution(:'maple',:'dispatch_
 reset role;
 set role sentinel_receipt_verifier;
 select public.sentinel_managed_record_receipt(:'maple',:'dispatch_claimed_receipt_command',gen_random_uuid(),
-  repeat('13579bdf2468ace0',4),repeat('a',64),'partial',repeat('b',128),:'managed_key_fingerprint',
+  repeat('13579bdf2468ace0',4),repeat('a',64),'partial',repeat('b',6746),:'managed_key_fingerprint',
   now()) as dispatch_claimed_partial_receipt \gset
 select pg_temp.eq(:'dispatch_claimed_partial_receipt' is not null, true,
   'the receipt-after-claim fixture records nonterminal evidence');
@@ -3163,14 +3163,14 @@ select pg_temp.eq((select count(*)::int from public.sentinel_managed_dispatch_cl
   where organization_id=:'maple' and command_id=:'rotation_command'), 1,
   'dispatch retry stores one immutable claim');
 select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'post_receipt_command',:'conflicting_receipt',
-  repeat('5',64),repeat('6',64),'partial',repeat('7',128),:'managed_key_fingerprint',
+  repeat('5',64),repeat('6',64),'partial',repeat('7',6746),:'managed_key_fingerprint',
   :'receipted_at'::timestamptz), null::uuid,
   'a receipt nonce cannot be reused across commands');
 
 -- A terminal outcome is complete truth, not a cancellable future state.
 set role sentinel_receipt_verifier;
 select public.sentinel_managed_record_receipt(:'maple',:'post_receipt_command',:'post_terminal_receipt',
-  repeat('e',64),repeat('f',64),'failed',repeat('1',128),:'managed_key_fingerprint',
+  repeat('e',64),repeat('f',64),'failed',repeat('1',6746),:'managed_key_fingerprint',
   :'receipted_at'::timestamptz) as recorded_post_terminal \gset
 select pg_temp.eq(:'recorded_post_terminal'::uuid, :'post_terminal_receipt'::uuid,
   'a terminal outcome is recorded before the cancellation attempt');
@@ -3444,7 +3444,7 @@ select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_event
   where organization_id=:'maple' and action='renew_enrollment'
     and detail->>'target_renewal_id'='00000000-0000-0000-0000-000000000703'), 0,
   'an audit-writer failure leaves no partial renewal audit row');
-select encode(extensions.digest(decode(repeat('e',64),'hex'),'sha256'),'hex') as audit_atomic_rotation_new_fingerprint,
+select encode(extensions.digest(decode(repeat('e',3968),'hex'),'sha256'),'hex') as audit_atomic_rotation_new_fingerprint,
   pg_catalog.date_trunc('second',clock_timestamp()) as audit_atomic_rotation_issued,
   pg_catalog.date_trunc('second',clock_timestamp())+interval '240 seconds' as audit_atomic_rotation_expires \gset
 set role sentinel_enrollment_verifier;
@@ -3534,17 +3534,17 @@ select pg_temp.as_user('');
 select now() as late_receipted_at \gset
 set role sentinel_receipt_verifier;
 select public.sentinel_managed_record_receipt(:'maple',:'managed_command',:'terminal_receipt',
-  repeat('8',64),repeat('9',64),'succeeded',repeat('a',128),:'managed_key_fingerprint',
+  repeat('8',64),repeat('9',64),'succeeded',repeat('a',6746),:'managed_key_fingerprint',
   :'late_receipted_at'::timestamptz) as recorded_terminal \gset
 select pg_temp.eq(:'recorded_terminal'::uuid, :'terminal_receipt'::uuid,
   'command cancellation and grant revocation do not erase outcome evidence for an admitted command');
 select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'managed_command',:'terminal_receipt',
-  repeat('8',64),repeat('9',64),'succeeded',repeat('a',128),:'managed_key_fingerprint',
+  repeat('8',64),repeat('9',64),'succeeded',repeat('a',6746),:'managed_key_fingerprint',
   :'late_receipted_at'::timestamptz), :'terminal_receipt'::uuid,
   'an exact terminal receipt retry reconciles');
 
 select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'managed_command',:'conflicting_receipt',
-  repeat('9',64),repeat('0',64),'failed',repeat('b',128),:'managed_key_fingerprint',
+  repeat('9',64),repeat('0',64),'failed',repeat('b',6746),:'managed_key_fingerprint',
   :'late_receipted_at'::timestamptz), null::uuid,
   'a terminal command cannot gain a conflicting outcome');
 
@@ -3554,7 +3554,7 @@ reset role;
 -- consumed second invitation rotates the receipt key while preserving its
 -- public key as historical rotation evidence. This fixture isolates receipt
 -- reconciliation; rotation admission itself is exercised elsewhere.
-select encode(extensions.digest(decode(repeat('f',64),'hex'),'sha256'),'hex')
+select encode(extensions.digest(decode(repeat('f',3968),'hex'),'sha256'),'hex')
   as receipt_rotated_key_fingerprint \gset
 insert into public.sentinel_managed_rotation_invitations
   (id,organization_id,asset_id,enrollment_id,issued_by,token_digest,created_at,
@@ -3570,34 +3570,34 @@ insert into public.sentinel_managed_enrollment_key_rotations
   values (:'maple',:'host',:'managed_enrollment','00000000-0000-0000-0000-000000000704',
     '00000000-0000-0000-0000-000000000705',repeat('c1',32),repeat('c2',32),
     :'rotation_new_key_fingerprint',:'receipt_rotated_key_fingerprint',
-    repeat('b',64),repeat('f',64),repeat('c3',64),repeat('c4',64),
+    repeat('b',3968),repeat('f',3968),repeat('c3',3373),repeat('c4',3373),
     pg_catalog.date_trunc('second',clock_timestamp()),
     pg_catalog.date_trunc('second',clock_timestamp())+interval '240 seconds',
     clock_timestamp());
 update public.sentinel_managed_enrollments
-  set key_fingerprint=:'receipt_rotated_key_fingerprint', public_key_hex=repeat('f',64)
+  set key_fingerprint=:'receipt_rotated_key_fingerprint', public_key_hex=repeat('f',3968)
   where organization_id=:'maple' and asset_id=:'host' and id=:'managed_enrollment';
 set role sentinel_receipt_verifier;
 select pg_temp.eq((select public_key_hex from public.sentinel_managed_receipt_exact_key(
     :'maple',:'managed_command',:'terminal_receipt',repeat('8',64),repeat('9',64),
-    'succeeded',repeat('a',128),:'late_receipted_at'::timestamptz)),
-  repeat('b',64),
+    'succeeded',repeat('a',6746),:'late_receipted_at'::timestamptz)),
+  repeat('b',3968),
   'the exact receipt key lookup returns historical rotation key evidence');
 select pg_temp.eq((select key_fingerprint from public.sentinel_managed_receipt_exact_key(
     :'maple',:'managed_command',:'terminal_receipt',repeat('8',64),repeat('9',64),
-    'succeeded',repeat('a',128),:'late_receipted_at'::timestamptz)),
+    'succeeded',repeat('a',6746),:'late_receipted_at'::timestamptz)),
   :'managed_key_fingerprint',
   'the exact receipt key lookup returns the retired signing fingerprint');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_receipt_exact_key(
     :'maple',:'managed_command',:'terminal_receipt',repeat('8',64),repeat('9',64),
-    'failed',repeat('a',128),:'late_receipted_at'::timestamptz)),
+    'failed',repeat('a',6746),:'late_receipted_at'::timestamptz)),
   0, 'the exact receipt key lookup does not match altered receipt facts');
 select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'managed_command',:'terminal_receipt',
-  repeat('8',64),repeat('9',64),'succeeded',repeat('a',128),:'managed_key_fingerprint',
+  repeat('8',64),repeat('9',64),'succeeded',repeat('a',6746),:'managed_key_fingerprint',
   :'late_receipted_at'::timestamptz), :'terminal_receipt'::uuid,
   'an exact receipt retry reconciles after enrollment-key rotation');
 select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'managed_command',gen_random_uuid(),
-  repeat('a',64),repeat('b',64),'partial',repeat('c',128),:'managed_key_fingerprint',
+  repeat('a',64),repeat('b',64),'partial',repeat('c',6746),:'managed_key_fingerprint',
   :'late_receipted_at'::timestamptz), null::uuid,
   'a rotated-out key cannot add new receipt evidence');
 reset role;
@@ -3691,11 +3691,11 @@ select pg_temp.eq(pg_temp.admit_command(:'maple',:'managed_plan',:'managed_comma
   'revocation supersedes even an exact command admission retry');
 set role sentinel_receipt_verifier;
 select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'managed_command',:'terminal_receipt',
-  repeat('8',64),repeat('9',64),'succeeded',repeat('a',128),:'managed_key_fingerprint',
+  repeat('8',64),repeat('9',64),'succeeded',repeat('a',6746),:'managed_key_fingerprint',
   :'late_receipted_at'::timestamptz), :'terminal_receipt'::uuid,
   'an already recorded receipt still reconciles after enrollment withdrawal');
 select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'post_receipt_command',:'conflicting_receipt',
-  repeat('c',64),repeat('d',64),'partial',repeat('e',128),:'managed_key_fingerprint',
+  repeat('c',64),repeat('d',64),'partial',repeat('e',6746),:'managed_key_fingerprint',
   :'late_receipted_at'::timestamptz), null::uuid,
   'a withdrawn enrollment cannot add new receipt evidence');
 reset role;
@@ -3703,13 +3703,13 @@ set role sentinel_enrollment_verifier;
 select pg_temp.eq(public.sentinel_managed_renew_enrollment(:'maple',:'host',:'managed_enrollment',
   '00000000-0000-0000-0000-000000000301',
   :'renewal_device_key_fingerprint',
-  repeat('1',64),repeat('2',128),:'renewal_issued_at'::timestamptz,:'renewal_expires_at'::timestamptz),
+  repeat('1',64),repeat('2',6746),:'renewal_issued_at'::timestamptz,:'renewal_expires_at'::timestamptz),
   (:'managed_renewal_result')::jsonb,
   'an already recorded renewal still reconciles after enrollment withdrawal');
 select pg_temp.eq(public.sentinel_managed_renew_enrollment(:'maple',:'host',:'managed_enrollment',
   '00000000-0000-0000-0000-000000000302',
   :'renewal_device_key_fingerprint',
-  repeat('4',64),repeat('5',128),:'renewal_issued_at'::timestamptz,:'renewal_expires_at'::timestamptz),
+  repeat('4',64),repeat('5',6746),:'renewal_issued_at'::timestamptz,:'renewal_expires_at'::timestamptz),
   null::jsonb, 'a withdrawn enrollment cannot renew again');
 
 reset role;
@@ -3788,8 +3788,8 @@ select pg_temp.eq((select detail->>'evidence_renewed_through'
 set role sentinel_enrollment_verifier;
 select pg_temp.eq(public.sentinel_managed_rotate_enrollment_key(:'maple',:'host',:'managed_enrollment',
   :'rotation_invitation','00000000-0000-0000-0000-000000000501',
-  :'rotation_old_key_fingerprint',:'rotation_new_key_fingerprint',repeat('a',64),repeat('b',64),
-  repeat('1',64),:'rotation_token_digest',repeat('2',128),repeat('3',128),
+  :'rotation_old_key_fingerprint',:'rotation_new_key_fingerprint',repeat('a',3968),repeat('b',3968),
+  repeat('1',64),:'rotation_token_digest',repeat('2',6746),repeat('3',6746),
   :'rotation_issued_at'::timestamptz,:'rotation_expires_at'::timestamptz),
   (:'managed_rotation_result')::jsonb,
   'an already recorded rotation still reconciles after enrollment withdrawal');
@@ -4741,7 +4741,7 @@ select (i->>'invitation') as offboard_invitation,
 reset role;
 select pg_temp.as_user('');
 select public.sentinel_managed_consume_invite(:'maple',:'offboard_host',:'offboard_invitation',
-  :'offboard_token_digest',repeat('f0',32)) as offboard_enrollment \gset
+  :'offboard_token_digest',repeat('f0',1984)) as offboard_enrollment \gset
 set role authenticated;
 select pg_temp.as_user(:'ada');
 select (i->>'invitation') as offboard_open_invitation

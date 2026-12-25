@@ -1,17 +1,29 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
+import { generateKeyPairSync, sign } from 'node:crypto';
+function hybridKeypair() {
+  const ed = generateKeyPairSync('ed25519');
+  const ml = generateKeyPairSync('ml-dsa-65');
+  const pub = Buffer.concat([
+    ed.publicKey.export({format:'der',type:'spki'}).subarray(-32),
+    ml.publicKey.export({format:'der',type:'spki'}).subarray(-1952),
+  ]);
+  return { ed, ml, pub };
+}
+function hybridSign(kp, message) {
+  return Buffer.concat([sign(null, Buffer.from(message), kp.ed.privateKey), sign(null, Buffer.from(message), kp.ml.privateKey)]);
+}
 import { enrollmentMessage } from './managed_enrollment_proof.mjs';
 import { enrollDevice } from './managed_enrollment_service.mjs';
 const scope = {organization:'00000000-0000-0000-0000-000000000001',asset:'00000000-0000-0000-0000-000000000002',invitation:'00000000-0000-0000-0000-000000000003'};
 const enrollment = '00000000-0000-0000-0000-000000000004';
 const hash = v => createHash('sha256').update(v).digest('hex');
 async function fixture() {
-  const pair = await crypto.subtle.generateKey('Ed25519',true,['sign','verify']);
-  const pub = new Uint8Array(await crypto.subtle.exportKey('raw',pair.publicKey));
+  const kp = hybridKeypair();
   const token = randomBytes(32).toString('hex');
-  const sig = await crypto.subtle.sign('Ed25519',pair.privateKey,enrollmentMessage(scope,hash(pub),hash(token)));
-  return {...scope,token,publicKeyHex:Buffer.from(pub).toString('hex'),signatureHex:Buffer.from(sig).toString('hex')};
+  const sig = hybridSign(kp, enrollmentMessage(scope, hash(kp.pub), hash(token)));
+  return {...scope,token,publicKeyHex:Buffer.from(kp.pub).toString('hex'),signatureHex:Buffer.from(sig).toString('hex')};
 }
 test('valid proof forwards only exact verified RPC arguments',async()=>{
   const f=await fixture(); let called=0;
@@ -23,7 +35,7 @@ test('valid proof forwards only exact verified RPC arguments',async()=>{
 });
 test('invalid proof or unknown fields never reach database',async()=>{
   const f=await fixture(); let called=0;
-  for(const changes of [{token:'a'.repeat(64)},{signatureHex:'0'.repeat(128)},{asset:scope.invitation},{actor:'other'},{publicKeyHex:'00'}]) {
+  for(const changes of [{token:'a'.repeat(64)},{signatureHex:'0'.repeat(6746)},{asset:scope.invitation},{actor:'other'},{publicKeyHex:'00'}]) {
     assert.deepEqual(await enrollDevice({...f,...changes},async()=>{called++;}),{status:'refused'});
   }
   assert.equal(called,0);

@@ -74,6 +74,7 @@
 \ir ../migrations/0070_enrollment_status_verifier.sql
 \ir ../migrations/0071_membership_agent_ceiling.sql
 \ir ../migrations/0072_command_signer_hybrid.sql
+\ir ../migrations/0073_device_chain_hybrid.sql
 
 do $$ begin
   create role authenticator noinherit;

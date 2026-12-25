@@ -75,7 +75,7 @@ retry, and a cross-namespace external-network-loss drill where exact kernel
 rule bytes cannot close recovery while management connectivity is absent. It
 runs only inside isolated namespaces; it is not production service
 uninstall/removal or production external-network evidence. The POSIX agent
-laboratory also keeps one disposable Ed25519 enrollment identity in a strict
+laboratory also keeps one disposable hybrid Ed25519 + ML-DSA-65 enrollment identity in a strict
 owner-only non-symlink file and signs the exact canonical V2 enrollment, V1
 enrollment-renewal, V1 enrollment-rotation and V1 receipt proofs; first
 creation is atomic across concurrent laboratory callers. The laboratory also verifies the exact

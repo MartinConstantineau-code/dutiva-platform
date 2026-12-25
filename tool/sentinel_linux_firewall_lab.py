@@ -264,12 +264,16 @@ def write_signed_loopback_work_fixture(directory, command_id, service_port, mana
     from sentinel_agent_lab import DeviceKey, write_private_atomic
 
     seed = bytes([7]) * 32
-    device_private = Ed25519PrivateKey.from_private_bytes(seed)
-    device_public = device_private.public_key().public_bytes(
-        Encoding.Raw, PublicFormat.Raw).hex()
+    from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PrivateKey
+    device_ed = Ed25519PrivateKey.from_private_bytes(seed)
+    device_ml = MLDSA65PrivateKey.from_seed_bytes(seed)
+    device_public = (
+        device_ed.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+        + device_ml.public_key().public_bytes_raw()
+    ).hex()
     device_fingerprint = hashlib.sha256(bytes.fromhex(device_public)).hexdigest()
     key_path = directory / 'device-ed25519.key'
-    write_private_atomic(key_path, DeviceKey._text(device_public, seed.hex()))
+    write_private_atomic(key_path, DeviceKey._text(device_public, seed.hex(), seed.hex()))
     organization = '00000000-0000-0000-0000-000000000101'
     asset = '00000000-0000-0000-0000-000000000102'
     enrollment = '00000000-0000-0000-0000-000000000103'

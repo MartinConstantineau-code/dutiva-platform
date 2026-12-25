@@ -18,6 +18,7 @@ export const HYBRID_PUBLIC_KEY_HEX = /^[0-9a-f]{3968}$/
 export const HYBRID_SIGNATURE_HEX = /^[0-9a-f]{6746}$/
 
 export type HybridPublicKey = {
+  readonly composite: ExactBytes
   readonly ed25519: ExactBytes
   readonly mlDsa: ExactBytes
 }
@@ -31,6 +32,7 @@ export function hybridPublicKeyBytes(value: unknown): HybridPublicKey | null {
   const bytes = hexBytes(value, HYBRID_PUBLIC_KEY_BYTES)
   if (!bytes) return null
   return {
+    composite: bytes,
     ed25519: new Uint8Array(bytes.slice(0, 32)),
     mlDsa: new Uint8Array(bytes.slice(32)),
   }

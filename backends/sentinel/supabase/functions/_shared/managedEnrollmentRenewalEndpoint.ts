@@ -21,7 +21,7 @@ import {
 
 export type ManagedEnrollmentRenewalDeps = ManagedVerifierDeps
 
-const MAX_BODY_BYTES = 4 * 1024
+const MAX_BODY_BYTES = 16 * 1024
 const MAX_RPC_RESPONSE_BYTES = 2 * 1024
 const TRANSPORT_FIELDS = ['envelope', 'public_key_hex', 'signature_hex']
 
@@ -49,7 +49,8 @@ export async function handleManagedEnrollmentRenewal(
   if (
     Object.keys(body).length !== TRANSPORT_FIELDS.length ||
     !TRANSPORT_FIELDS.every((field) => Object.hasOwn(body, field)) ||
-    hexBytes(body.public_key_hex, 32) === null || hexBytes(body.signature_hex, 64) === null
+    hexBytes(body.public_key_hex, 32 + 1952) === null ||
+    hexBytes(body.signature_hex, 64 + 3309) === null
   ) {
     return fail('bad_request', 400)
   }

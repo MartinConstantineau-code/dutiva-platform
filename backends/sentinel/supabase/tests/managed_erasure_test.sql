@@ -28,7 +28,7 @@ select (i->>'invitation') as mg_invitation,
 reset role;
 select pg_temp.as_user('');
 select public.sentinel_managed_consume_invite(:'mg_org',:'mg_host',:'mg_invitation',
-  :'mg_digest',repeat('ab',32)) as mg_enrollment \gset
+  :'mg_digest',repeat('ab',1984)) as mg_enrollment \gset
 
 -- Cancellation and rotation invitations carry personnel in both issuer and
 -- first-withdrawal fields. Exercise those fields before erasure.

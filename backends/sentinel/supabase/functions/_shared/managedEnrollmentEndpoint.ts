@@ -20,7 +20,7 @@ import {
 
 export type ManagedEnrollmentDeps = ManagedVerifierDeps
 
-const MAX_BODY_BYTES = 4 * 1024
+const MAX_BODY_BYTES = 16 * 1024
 const MAX_RPC_RESPONSE_BYTES = 2 * 1024
 const STRICT_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const TRANSPORT_FIELDS = [
@@ -66,7 +66,8 @@ export async function handleManagedEnrollment(
 
   if (
     typeof body.token !== 'string' || !/^[0-9a-f]{64}$/.test(body.token) ||
-    hexBytes(body.publicKeyHex, 32) === null || hexBytes(body.signatureHex, 64) === null
+    hexBytes(body.publicKeyHex, 32 + 1952) === null ||
+    hexBytes(body.signatureHex, 64 + 3309) === null
   ) {
     return fail('bad_request', 400)
   }

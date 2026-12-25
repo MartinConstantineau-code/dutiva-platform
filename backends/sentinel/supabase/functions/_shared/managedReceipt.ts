@@ -2,7 +2,8 @@
    valid receipt is only the enrolled device's signed report; it is never
    independent proof that protection is active. */
 
-import { type ExactBytes, hexBytes, sha256Hex, verifyEd25519 } from './ed25519.ts'
+import { type ExactBytes, sha256Hex } from './ed25519.ts'
+import { hybridPublicKeyBytes, hybridSignatureBytes, verifyHybrid } from './hybridSignature.ts'
 
 export const RECEIPT_FIELDS = [
   'receipt_id',
@@ -23,7 +24,7 @@ const ID = /^[A-Za-z0-9_-]{1,128}$/
 const HEX_64 = /^[0-9a-f]{64}$/
 const INTEGER = /^[1-9][0-9]{0,14}$/
 const OUTCOMES = new Set(['refused', 'succeeded', 'failed', 'partial', 'unknown'])
-const DOMAIN = 'DUTIVA-SENTINEL-RECEIPT-V1'
+const DOMAIN = 'DUTIVA-SENTINEL-RECEIPT-V2'
 
 export function parseReceiptEnvelope(value: unknown): ReceiptEnvelope | null {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return null
@@ -75,9 +76,9 @@ export async function verifyReceiptSignature(
 ): Promise<VerifiedReceipt | null> {
   const envelope = parseReceiptEnvelope(value)
   const canonical = envelope ? canonicalReceipt(envelope) : null
-  const signature = hexBytes(signatureHex, 64)
-  const publicKeyBytes = hexBytes(publicKeyHex, 32)
+  const signature = hybridSignatureBytes(signatureHex)
+  const publicKeyBytes = hybridPublicKeyBytes(publicKeyHex)
   if (!envelope || !canonical || !signature || !publicKeyBytes) return null
-  if (!await verifyEd25519(publicKeyBytes, signature, canonical)) return null
+  if (!await verifyHybrid(publicKeyBytes, signature, canonical)) return null
   return { envelope, canonical, receiptDigest: await sha256Hex(canonical) }
 }
