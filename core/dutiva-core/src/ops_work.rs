@@ -286,7 +286,7 @@ impl OpsCoreRef<'_> {
     /// blocked; done and cancelled are final.
     ///
     /// # Errors
-    /// `InvalidOps` (`not_allowed`, `blank_title`, `too_long`,
+    /// `InvalidOps` (`not_allowed`, `immutable`, `blank_title`, `too_long`,
     /// `bad_status`, `bad_priority`, `bad_source`, `bad_recurrence`,
     /// `bad_date`, `bad_member`, `not_found`, `no_organization`).
     pub(crate) fn ops_save_task(&self, t: &OpsTask) -> Result<String> {
@@ -297,7 +297,16 @@ impl OpsCoreRef<'_> {
                 return Err(invalid("bad_status"));
             }
         } else {
-            let before: OpsTask = self.ops_get(Kind::Task, &t.id)?;
+            let before_body = self.ops_body(Kind::Task, &t.id)?;
+            if before_body
+                .get(crate::ops::ACTIVATION_PREVIEW)
+                .and_then(Value::as_bool)
+                == Some(true)
+            {
+                return Err(invalid("immutable"));
+            }
+            let before: OpsTask =
+                serde_json::from_value(before_body).map_err(|_| invalid("not_found"))?;
             if !task_moves(&before.status, &status) {
                 return Err(invalid("bad_status"));
             }
@@ -1112,6 +1121,11 @@ mod tests {
         assert_eq!(review.source_type.as_deref(), Some("plan_step"));
         assert_eq!(review.source_id.as_deref(), Some(review_step.as_str()));
         assert_eq!(review.assignee_member_id, me);
+        assert_eq!(
+            refused(core.ops().ops_set_task_status(&review.id, "done")),
+            "immutable",
+            "a preview is evidence of activation, not a server task the client may write"
+        );
         let p = core.ops().ops_plans().unwrap().remove(0);
         assert_eq!(p.status, "active");
         assert!(p.activated_at.is_some());
