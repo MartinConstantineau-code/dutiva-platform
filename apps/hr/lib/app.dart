@@ -3,6 +3,8 @@
 // their organization, or in its workspace (ADR-0020). A workspace starts
 // empty on purpose; no app ships a demo in any build (ADR-0019, decision 5).
 
+import 'dart:async';
+
 import 'package:dutiva_design/door_bar.dart';
 import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/places.dart';
@@ -338,16 +340,19 @@ class _HrAppState extends State<HrApp> {
         return const Scaffold(body: Center(child: CircularProgressIndicator.adaptive()));
       }
       if (signToken case final token?) return SigningPage(core: w.core, token: token);
-      return ListenableBuilder(
-        listenable: w,
-        builder: (context, _) => switch (w.stage) {
-          Stage.opening => const Scaffold(
-            body: Center(child: CircularProgressIndicator.adaptive()),
-          ),
-          Stage.signedOut => SignInScreen(workspace: w, prefs: prefs),
-          Stage.needsOrganization => OrganizationDoor(workspace: w),
-          Stage.ready => Shell(core: w.core, prefs: prefs, workspace: w, places: _places),
-        },
+      return _WorkspaceAutoSync(
+        workspace: w,
+        child: ListenableBuilder(
+          listenable: w,
+          builder: (context, _) => switch (w.stage) {
+            Stage.opening => const Scaffold(
+              body: Center(child: CircularProgressIndicator.adaptive()),
+            ),
+            Stage.signedOut => SignInScreen(workspace: w, prefs: prefs),
+            Stage.needsOrganization => OrganizationDoor(workspace: w),
+            Stage.ready => Shell(core: w.core, prefs: prefs, workspace: w, places: _places),
+          },
+        ),
       );
     },
   );
@@ -365,6 +370,44 @@ extension on _HrAppState {
       shadowColor: Colors.transparent,
     );
   }
+}
+
+/// Syncs the opened workspace when the app returns to the foreground and
+/// every fifteen minutes while it remains open. Connectivity's return is
+/// the workspace's own trigger; a manual retry remains available either way.
+class _WorkspaceAutoSync extends StatefulWidget {
+  const _WorkspaceAutoSync({required this.workspace, required this.child});
+
+  final Workspace workspace;
+  final Widget child;
+
+  @override
+  State<_WorkspaceAutoSync> createState() => _WorkspaceAutoSyncState();
+}
+
+class _WorkspaceAutoSyncState extends State<_WorkspaceAutoSync> {
+  late final AppLifecycleListener _lifecycle;
+  late final Timer _every;
+
+  /// How often an open app syncs on its own.
+  static const syncEvery = Duration(minutes: 15);
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: () => unawaited(widget.workspace.sync()));
+    _every = Timer.periodic(syncEvery, (_) => unawaited(widget.workspace.sync()));
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    _every.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// The lock over the signed-in app, once the copy has opened.
