@@ -777,6 +777,43 @@ describe('ops-ai: threads, history, feedback', () => {
       deleted: true,
     })
   })
+  it('writes the reachable module set as conservative transcript provenance', async () => {
+    const h = opsHarness()
+    h.model.reply(
+      reply({ reply: 'Nothing is due.' }),
+      reply({ reply: 'Only the granted modules are visible.' }),
+    )
+    const memberTurn = await call(h, { kind: 'chat', message: 'What is due?' }, 'member')
+    const consultantTurn = await call(
+      h,
+      { kind: 'chat', message: 'What can you see?' },
+      'consultant',
+    )
+    const memberThread = String(memberTurn.body.thread_id)
+    const consultantThread = String(consultantTurn.body.thread_id)
+    expect(h.db.rows('helm_threads').find((t) => t.id === memberThread)).toMatchObject({
+      source_modules: ['relationships', 'work', 'records', 'finance', 'governance'],
+    })
+    expect(h.db.rows('helm_threads').find((t) => t.id === consultantThread)).toMatchObject({
+      source_modules: ['relationships', 'governance'],
+    })
+    expect(
+      h.db.rows('helm_messages').filter((m) => m.thread_id === memberThread).map((m) =>
+        m.source_modules
+      ),
+    ).toEqual([
+      ['relationships', 'work', 'records', 'finance', 'governance'],
+      ['relationships', 'work', 'records', 'finance', 'governance'],
+    ])
+    expect(
+      h.db.rows('helm_messages').filter((m) => m.thread_id === consultantThread).map((m) =>
+        m.source_modules
+      ),
+    ).toEqual([
+      ['relationships', 'governance'],
+      ['relationships', 'governance'],
+    ])
+  })
   it('an image needs a route that sees images', async () => {
     const h = opsHarness()
     const r = await call(h, {

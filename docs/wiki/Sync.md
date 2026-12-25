@@ -352,8 +352,12 @@ module scope narrows, drops cached server Helm threads plus assistant evidence
 whose action is not known to belong to a still-reachable module. The owner/admin
 audit trail is erased whenever the member no longer manages the team. A
 cross-module row stays while at least one governing module remains reachable.
-Server Helm transcripts do not yet carry module provenance, so their cache
-drop is local hygiene rather than a complete server-history boundary.
+Server Helm transcript rows now carry conservative server-written module
+provenance, and row security redacts a row when any provenance module leaves
+the member's scope; the cache drop remains necessary because server policy
+cannot erase copies already written to the device. The backend boundary and
+its reversible widening/narrowing evidence are recorded in
+[validation 0259](../validation/0259-helm-transcript-module-provenance.md).
 When only write or delete permission is reduced, the still-readable row and its
 queued mutation stay on the device, but sync holds the mutation until that
 power returns. A held plan-step deletion holds the plan's sibling step writes,

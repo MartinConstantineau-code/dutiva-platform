@@ -81,6 +81,24 @@ async function newThread(m: Member, title: string): Promise<Row | null> {
   return error || !data ? null : (data as Row)
 }
 
+/* A turn-opened thread carries server-derived provenance, so the service
+   writes it after the member's identity has already authenticated the turn.
+   A manually opened thread stays on the member's own client and is clean. */
+async function newServerThread(
+  deps: Deps,
+  m: Member,
+  title: string,
+  sourceModules: string[],
+): Promise<Row | null> {
+  const { data, error } = await deps.admin.from('helm_threads').insert({
+    organization_id: m.orgId,
+    member_id: m.memberId,
+    title,
+    source_modules: sourceModules,
+  }).select('id, title, created_at, updated_at').single()
+  return error || !data ? null : (data as Row)
+}
+
 export async function chatThreadNew(m: Member, body: Body): Promise<Response> {
   const t = await newThread(m, clip(body.title, 200))
   return t ? json({ thread: t }) : fail('write_failed', 500)
@@ -298,6 +316,9 @@ async function answer(
     } catch {
       return fail('read_failed', 500)
     }
+    // Conservative provenance: every reachable module summary was model input,
+    // whether or not the final reply cites one of its rows.
+    const sourceModules = [...ctx.modules]
     let history: UpstreamMessage[] = []
     if (threadId) {
       let hq = messages(m).select('id, role, content').eq('thread_id', threadId).eq(
@@ -429,6 +450,7 @@ async function answer(
       parsed.reply,
       sources,
       outcomes,
+      sourceModules,
     )
     if (ids.assistant && opts.afterPersist) {
       try {
@@ -458,11 +480,12 @@ async function persistPair(
   reply: string,
   sources: unknown[],
   outcomes: Outcome[],
+  sourceModules: string[],
 ): Promise<{ user: string | null; assistant: string | null; thread: string | null }> {
   let thread = threadId
   let opened = false
   if (!thread) {
-    const t = await newThread(m, message.split('\n').pop()!.slice(0, 80))
+    const t = await newServerThread(deps, m, message.split('\n').pop()!.slice(0, 80), sourceModules)
     if (!t) return { user: null, assistant: null, thread: null }
     thread = String(t.id)
     opened = true
@@ -477,6 +500,7 @@ async function persistPair(
     thread_id: thread,
     role,
     content,
+    source_modules: sourceModules,
     created_at: new Date(at + offset).toISOString(),
     ...extra,
   })
