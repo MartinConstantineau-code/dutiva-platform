@@ -12,7 +12,7 @@ For Ops:
 - Rows governed only by modules the member no longer reaches are physically erased from the device during membership replacement. Clean rows and queued writes are both erased.
 - A cross-module kind remains cached while at least one governing module remains reachable. For example, an entity/party reached through both Finance and Governance remains when Finance is removed but Governance remains.
 - A queued mutation whose kind the member can no longer write, but whose module the member can still read, is retained locally and held out of sync. This is recoverable without a confidentiality loss because the row remains readable; integrity is protected because the mutation is not admitted while write power is reduced. If write power is restored, the same queued mutation can finish.
-- Server-owned assistant proposals and server Helm conversation cache are dropped when the member's module scope narrows because those artifacts can quote module records but carry no reliable module scope of their own. The server remains authoritative and can provide them again if access is widened. Device/own Helm conversations remain the member's own local conversations.
+- Server Helm conversation cache is dropped when the member's module scope narrows because those artifacts can quote module records but carry no reliable module scope of their own. Assistant proposals and undo records are dropped only when their action is not known to belong to a still-reachable module; current Ops Work actions survive a Finance/Governance narrowing while Work remains granted, and unknown Ops actions fail closed. The server remains authoritative and can provide server-owned evidence again if access is widened. Device/own Helm conversations remain the member's own local conversations.
 - The Ops audit trail is owner/admin evidence rather than module data. A demotion out of team management physically erases its cached rows even when the organization's module scope does not narrow. It can be read again from the server if the role returns.
 
 This is fail-closed cache hygiene. It does not decide whether an organization owner can temporarily narrow and restore access as a product workflow; it only defines what this device may retain while the narrower evidence is current.
@@ -23,7 +23,7 @@ This is fail-closed cache hygiene. It does not decide whether an organization ow
 
 1. rows whose kinds have no remaining reachable module are deleted;
 2. cached audit-trail rows are deleted whenever the current member no longer manages the team;
-3. when the module scope narrowed, organization-scoped assistant proposals and cached server Helm threads are deleted;
+3. when the module scope narrowed, cached server Helm threads are deleted, and organization-scoped assistant proposals are deleted unless their action is known to belong to a still-reachable module;
 4. all of the above happens atomically with membership replacement.
 
 Separately, `sync_ops` skips a queued mutation while the member's current membership does not write that kind. This hold is deliberate rather than an error: the row remains readable, and the mutation can resume if write power returns.
@@ -41,6 +41,12 @@ cargo test --no-default-features --features hr,ops,press,sentinel \
   write_permission_reduction_holds_queued_mutations_until_write_power_returns
 cargo test --no-default-features --features hr,ops,press,sentinel \
   demotion_from_team_management_erases_the_cached_audit_trail
+cargo test --no-default-features --features hr,ops,press,sentinel \
+  module_scope_reduction_keeps_undo_for_still_reachable_work
+cargo test --no-default-features --features hr,ops,press,sentinel \
+  write_permission_reduction_holds_plan_ordering_until_write_power_returns
+cargo test --no-default-features --features hr,ops,press,sentinel \
+  delete_permission_reduction_holds_queued_deletes_until_power_returns
 ```
 
 All targeted regressions pass.
@@ -53,6 +59,8 @@ This validation uses in-memory stores and fake server transports. It does not te
 
 The policy enforced here is client cache hygiene, not a substitute for server authorization. The server must still refuse unauthorized writes independently.
 
-This validation does not attempt to label assistant artifacts by source module. Until/unless such exact provenance exists, narrowing drops the server-owned cache broadly within the organization. Device/own Helm conversations remain local by design because they do not receive record content under the current Ops assistant boundary.
+This validation labels only the Ops assistant actions that currently exist. Unknown Ops actions fail closed until they receive an exact module mapping. Device/own Helm conversations remain local by design because they do not receive record content under the current Ops assistant boundary.
+
+Server Helm transcripts still have no source-module provenance. Dropping their cached rows on narrowing is local hygiene only; it is not yet a complete confidentiality boundary because an online member-owned server history can be read again while the narrower scope remains current. Whether to add backend provenance/redaction or deliberately withhold server-Helm history from partial-scope members is an unresolved product/backend decision escalated during review.
 
 Organization removal, closing and expiry remain governed by validation 0256; reversible Press/Sentinel organization lifecycle states remain governed by validation 0257.

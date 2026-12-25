@@ -347,11 +347,13 @@ removal erasure above applies. This boundary and its regressions are recorded in
 
 Ops treats a still-valid member's narrower module grants as member-specific
 authorization reduction rather than a reversible organization lifecycle state.
-Membership replacement physically erases rows no longer reached and drops
-unscoped server-owned assistant evidence when the module scope narrows. The
-owner/admin audit trail is erased whenever the member no longer manages the
-team. A cross-module row stays while at least one governing module remains
-reachable.
+Membership replacement physically erases rows no longer reached and, when the
+module scope narrows, drops cached server Helm threads plus assistant evidence
+whose action is not known to belong to a still-reachable module. The owner/admin
+audit trail is erased whenever the member no longer manages the team. A
+cross-module row stays while at least one governing module remains reachable.
+Server Helm transcripts do not yet carry module provenance, so their cache
+drop is local hygiene rather than a complete server-history boundary.
 When only write permission is reduced, the still-readable row and its queued
 mutation stay on the device, but sync holds the mutation until write power
 returns. This boundary and its regressions are recorded in

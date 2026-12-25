@@ -199,9 +199,11 @@ and the log.
   with; the app hard-codes none of it); open invitations to write again
   or withdraw; the audit trail is kept only while the member manages the
   team. When an owner or admin narrows a member's modules or write power, the
-  member's next door read removes what is no longer reached. Work queued in a
-  module they still read stays on the device but is not sent while they may
-  not write it; it can finish if that power returns.
+  member's next door read removes what is no longer reached. Server Helm cache
+  and assistant evidence leave too unless the action is known to belong to a
+  module still reached. Work queued in a module they still read stays on the
+  device but is not sent while they may not write it; it can finish if that
+  power returns.
   Others see the team and that owners and
   admins manage it. **Your data**: everything the member reaches, as the
   core's JSON (`ops_export`, with Helm's conversations) or one CSV per
