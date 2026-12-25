@@ -358,7 +358,10 @@ When only write or delete permission is reduced, the still-readable row and its
 queued mutation stay on the device, but sync holds the mutation until that
 power returns. A held plan-step deletion holds the plan's sibling step writes,
 ordering RPC and activation with it, because the hidden step still occupies a
-server place until the deletion is admitted. This boundary and its regressions are recorded in
+server place until the deletion is admitted. While activation is unresolved,
+its quiet task previews survive the server task-cache replacement; once the
+server derives the real activation tasks, the previews leave rather than
+duplicate them. This boundary and its regressions are recorded in
 [validation 0258](../validation/0258-module-scope-cache-policy.md).
 
 ## HR and Careers capped collection reads

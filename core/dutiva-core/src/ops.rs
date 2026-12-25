@@ -1253,6 +1253,59 @@ fn ops_apply_cascade_admitted_tx(
     Ok(())
 }
 
+/// Whether a quiet activation-preview task still has its activation pending
+/// or refused. Server-derived tasks carry `on_server`; these previews never
+/// do, but replacement reads must not drop them while the plan's own act is
+/// still unresolved.
+fn ops_activation_preview_kept_tx(
+    tx: &rusqlite::Transaction<'_>,
+    org: &str,
+    task: &Value,
+) -> Result<bool> {
+    if task.get("source_type").and_then(Value::as_str) != Some("plan_step") {
+        return Ok(false);
+    }
+    let Some(step_id) = task.get("source_id").and_then(Value::as_str) else {
+        return Ok(false);
+    };
+    let step = tx
+        .query_row(
+            "SELECT body FROM ops_records
+             WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+            params![Kind::PlanStep.code(), org, step_id],
+            |row| row.get::<_, String>(0),
+        )
+        .optional()?;
+    let Some(step) = step else {
+        return Ok(false);
+    };
+    let step: Value = serde_json::from_str(&step)?;
+    let Some(plan_id) = step.get("plan_id").and_then(Value::as_str) else {
+        return Ok(false);
+    };
+    let plan = tx
+        .query_row(
+            "SELECT body, revision, sent, error FROM ops_records
+             WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+            params![Kind::Plan.code(), org, plan_id],
+            |row| {
+                Ok((
+                    row.get::<_, String>(0)?,
+                    row.get::<_, i64>(1)?,
+                    row.get::<_, i64>(2)?,
+                    row.get::<_, Option<String>>(3)?,
+                ))
+            },
+        )
+        .optional()?;
+    let Some((plan, revision, sent, error)) = plan else {
+        return Ok(false);
+    };
+    let plan: Value = serde_json::from_str(&plan)?;
+    Ok(plan.get("status").and_then(Value::as_str) == Some("active")
+        && (revision > sent || error.is_some()))
+}
+
 fn ops_forget_cascade_tx(
     tx: &rusqlite::Transaction<'_>,
     kind: Kind,
@@ -1948,6 +2001,9 @@ impl Store {
                 .iter()
                 .any(|row| row.get("id").and_then(Value::as_str) == Some(id.as_str()));
             if cascade_deleted(&body) && still_on_server {
+                continue;
+            }
+            if kind == Kind::Task && ops_activation_preview_kept_tx(&tx, org, &body)? {
                 continue;
             }
             tx.execute(
@@ -6822,6 +6878,16 @@ mod tests {
             core.ops().ops_plans().unwrap()[0].sync.pending,
             "activation stays queued while the step deletion is held"
         );
+        assert_eq!(
+            core.ops()
+                .ops_tasks()
+                .unwrap()
+                .into_iter()
+                .filter(|task| task.source_id.as_deref() == Some(first.as_str()))
+                .count(),
+            1,
+            "the offline activation preview remains visible while activation is held"
+        );
 
         become_(&core, &fake, &org, "owner", &[], None);
         core.sync().unwrap();
@@ -6838,6 +6904,17 @@ mod tests {
                 .get("tasks")
                 .is_some_and(|rows| rows.values().any(|task| task["source_id"] == json!(first))),
             "the remaining step activates normally"
+        );
+        drop(s);
+        assert_eq!(
+            core.ops()
+                .ops_tasks()
+                .unwrap()
+                .into_iter()
+                .filter(|task| task.source_id.as_deref() == Some(first.as_str()))
+                .count(),
+            1,
+            "the server-derived task replaces rather than duplicates the preview"
         );
     }
 
