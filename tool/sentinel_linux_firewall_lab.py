@@ -242,6 +242,19 @@ def external_listeners():
     return service, management
 
 
+def fixture_hybrid_signer():
+    """One process-stable ADR-0039 composite fixture signer for lab work packages."""
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PrivateKey
+    if fixture_hybrid_signer.ml is None:
+        fixture_hybrid_signer.ml = MLDSA65PrivateKey.generate()
+    ed = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
+    return ed, fixture_hybrid_signer.ml
+
+
+fixture_hybrid_signer.ml = None
+
+
 def write_signed_loopback_work_fixture(directory, command_id, service_port, management_port, now,
                                        operation='loopback_service_drop', policy_version='1',
                                        work_name='command-work.json'):
@@ -251,12 +264,16 @@ def write_signed_loopback_work_fixture(directory, command_id, service_port, mana
     from sentinel_agent_lab import DeviceKey, write_private_atomic
 
     seed = bytes([7]) * 32
-    device_private = Ed25519PrivateKey.from_private_bytes(seed)
-    device_public = device_private.public_key().public_bytes(
-        Encoding.Raw, PublicFormat.Raw).hex()
+    from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PrivateKey
+    device_ed = Ed25519PrivateKey.from_private_bytes(seed)
+    device_ml = MLDSA65PrivateKey.from_seed_bytes(seed)
+    device_public = (
+        device_ed.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+        + device_ml.public_key().public_bytes_raw()
+    ).hex()
     device_fingerprint = hashlib.sha256(bytes.fromhex(device_public)).hexdigest()
     key_path = directory / 'device-ed25519.key'
-    write_private_atomic(key_path, DeviceKey._text(device_public, seed.hex()))
+    write_private_atomic(key_path, DeviceKey._text(device_public, seed.hex(), seed.hex()))
     organization = '00000000-0000-0000-0000-000000000101'
     asset = '00000000-0000-0000-0000-000000000102'
     enrollment = '00000000-0000-0000-0000-000000000103'
@@ -293,15 +310,17 @@ def write_signed_loopback_work_fixture(directory, command_id, service_port, mana
         'parameters_sha256', 'issued_at', 'expires_at',
     )
     canonical = (
-        'DUTIVA-SENTINEL-COMMAND-V1\n'
+        'DUTIVA-SENTINEL-COMMAND-V2\n'
         + '\n'.join(envelope[field] for field in order) + '\n'
     ).encode('ascii')
-    signer_private = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
-    signer_public = signer_private.public_key().public_bytes(
-        Encoding.Raw, PublicFormat.Raw).hex()
+    ed_signer, ml_signer = fixture_hybrid_signer()
+    signer_public = (
+        ed_signer.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+        + ml_signer.public_key().public_bytes_raw()
+    ).hex()
     work = {
         'envelope': envelope,
-        'signature_hex': signer_private.sign(canonical).hex(),
+        'signature_hex': (ed_signer.sign(canonical) + ml_signer.sign(canonical)).hex(),
         'parameters_hex': payload.hex(),
         'device_public_key_hex': device_public,
         'device_key_fingerprint': device_fingerprint,
@@ -1371,13 +1390,14 @@ class NativeLab(unittest.TestCase):
             malformed_envelope['command_id'] = '00000000-0000-0000-0000-000000000108'
             malformed_envelope['parameters_sha256'] = hashlib.sha256(malformed_payload).hexdigest()
             malformed_canonical = (
-                'DUTIVA-SENTINEL-COMMAND-V1\n'
+                'DUTIVA-SENTINEL-COMMAND-V2\n'
                 + '\n'.join(malformed_envelope[field] for field in COMMAND_FIELDS) + '\n'
             ).encode('ascii')
-            signer_private = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
+            ed_signer, ml_signer = fixture_hybrid_signer()
             malformed_work = dict(work)
             malformed_work['envelope'] = malformed_envelope
-            malformed_work['signature_hex'] = signer_private.sign(malformed_canonical).hex()
+            malformed_work['signature_hex'] = (
+                ed_signer.sign(malformed_canonical) + ml_signer.sign(malformed_canonical)).hex()
             malformed_work['parameters_hex'] = malformed_payload.hex()
             malformed_path = directory / 'malformed-command-work.json'
             malformed_path.write_text(json.dumps(malformed_work), encoding='utf-8')

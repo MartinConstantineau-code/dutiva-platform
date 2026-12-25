@@ -73,7 +73,7 @@ export async function handleManagedReceipt(
     if (typeof value !== 'string' || !STRICT_UUID.test(value)) return fail('bad_request', 400)
   }
   const parsedEnvelope = parseReceiptEnvelope(envelope)
-  if (!parsedEnvelope || hexBytes(body.signature_hex, 64) === null) {
+  if (!parsedEnvelope || hexBytes(body.signature_hex, 64 + 3309) === null) {
     return fail('bad_request', 400)
   }
   /* SQL owns freshness, but this cheap upper bound rejects impossible future
@@ -102,7 +102,7 @@ export async function handleManagedReceipt(
   if (typeof keyRow.public_key_hex !== 'string' || typeof keyRow.key_fingerprint !== 'string') {
     return fail('verifier_unavailable', 503)
   }
-  const publicKeyBytes = hexBytes(keyRow.public_key_hex, 32)
+  const publicKeyBytes = hexBytes(keyRow.public_key_hex, 32 + 1952)
   if (!publicKeyBytes || await sha256Hex(publicKeyBytes) !== keyRow.key_fingerprint) {
     return fail('verifier_unavailable', 503)
   }
@@ -149,7 +149,7 @@ export async function handleManagedReceipt(
       ) {
         return fail('verifier_unavailable', 503)
       }
-      const exactPublicKeyBytes = hexBytes(exactRow.public_key_hex, 32)
+      const exactPublicKeyBytes = hexBytes(exactRow.public_key_hex, 32 + 1952)
       if (
         !exactPublicKeyBytes || await sha256Hex(exactPublicKeyBytes) !== exactRow.key_fingerprint
       ) {

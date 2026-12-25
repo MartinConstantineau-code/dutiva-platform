@@ -75,12 +75,14 @@ retry, and a cross-namespace external-network-loss drill where exact kernel
 rule bytes cannot close recovery while management connectivity is absent. It
 runs only inside isolated namespaces; it is not production service
 uninstall/removal or production external-network evidence. The POSIX agent
-laboratory also keeps one disposable Ed25519 enrollment identity in a strict
+laboratory also keeps one disposable hybrid Ed25519 + ML-DSA-65 enrollment identity in a strict
 owner-only non-symlink file and signs the exact canonical V2 enrollment, V1
 enrollment-renewal, V1 enrollment-rotation and V1 receipt proofs; first
 creation is atomic across concurrent laboratory callers. The laboratory also verifies the exact
 canonical signed-command transport, including parameter digest, freshness and
-Ed25519 signature, before any future dispatch integration. Verified command
+the hybrid Ed25519 + ML-DSA-65 release signature (ADR-0039: both halves must
+verify, and classical-only material fails closed), before any future dispatch
+integration. Verified command
 digests are bound to the same private durable journal: exact retries reconcile
 without duplicate execution authority, altered reuse is refused and terminal
 offboarding blocks new intent. Rotation preparation stores the replacement seed
@@ -268,7 +270,7 @@ The source tree also has non-deployed verifier endpoint implementations for
 enrollment, enrollment renewal, administrator-authorized key rotation,
 internal command admission and device receipt evidence, plus non-deployed
 dispatcher-preflight and internal audit-export endpoints, with separate
-no-login database roles. SQL does not verify Ed25519: the proof-bearing
+no-login database roles. SQL does not verify signatures: the proof-bearing
 endpoints validate the canonical envelopes before calling the database.
 `backends/sentinel/supabase/config.toml` pins `verify_jwt = false` for every
 in-band proof/secret-authenticated function because the internal secret,

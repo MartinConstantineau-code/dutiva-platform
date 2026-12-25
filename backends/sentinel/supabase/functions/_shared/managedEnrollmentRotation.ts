@@ -3,7 +3,8 @@
    the administrator invitation, replay identity and current-state authority.
    Rotation is identity maintenance only, not dispatch, execution or recovery. */
 
-import { type ExactBytes, hexBytes, sha256Hex, verifyEd25519 } from './ed25519.ts'
+import { type ExactBytes, sha256Hex } from './ed25519.ts'
+import { hybridPublicKeyBytes, hybridSignatureBytes, verifyHybrid } from './hybridSignature.ts'
 
 export const ENROLLMENT_ROTATION_FIELDS = [
   'rotation_id',
@@ -26,7 +27,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const INTEGER = /^[1-9][0-9]{0,14}$/
 const DIGEST = /^[0-9a-f]{64}$/
 const MAX_LIFETIME_SECONDS = 300
-const DOMAIN = 'DUTIVA-SENTINEL-ENROLLMENT-ROTATION-V1'
+const DOMAIN = 'DUTIVA-SENTINEL-ENROLLMENT-ROTATION-V2'
 
 export function parseEnrollmentRotationEnvelope(value: unknown): EnrollmentRotationEnvelope | null {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return null
@@ -94,20 +95,20 @@ export async function verifyEnrollmentRotationSignatures(
 ): Promise<VerifiedEnrollmentRotation | null> {
   const envelope = parseEnrollmentRotationEnvelope(value)
   const canonical = envelope ? canonicalEnrollmentRotation(envelope) : null
-  const oldPublicKey = hexBytes(oldPublicKeyHex, 32)
-  const oldSignature = hexBytes(oldSignatureHex, 64)
-  const newPublicKey = hexBytes(newPublicKeyHex, 32)
-  const newSignature = hexBytes(newSignatureHex, 64)
+  const oldPublicKey = hybridPublicKeyBytes(oldPublicKeyHex)
+  const oldSignature = hybridSignatureBytes(oldSignatureHex)
+  const newPublicKey = hybridPublicKeyBytes(newPublicKeyHex)
+  const newSignature = hybridSignatureBytes(newSignatureHex)
   if (
     !envelope || !canonical || typeof token !== 'string' || !/^[0-9a-f]{64}$/.test(token) ||
     !oldPublicKey || !oldSignature || !newPublicKey || !newSignature
   ) return null
   if (await sha256Hex(new TextEncoder().encode(token)) !== envelope.token_digest) return null
-  if (await sha256Hex(oldPublicKey) !== envelope.old_key_fingerprint) return null
-  if (await sha256Hex(newPublicKey) !== envelope.new_key_fingerprint) return null
+  if (await sha256Hex(oldPublicKey.composite) !== envelope.old_key_fingerprint) return null
+  if (await sha256Hex(newPublicKey.composite) !== envelope.new_key_fingerprint) return null
   try {
-    if (!await verifyEd25519(oldPublicKey, oldSignature, canonical)) return null
-    if (!await verifyEd25519(newPublicKey, newSignature, canonical)) return null
+    if (!await verifyHybrid(oldPublicKey, oldSignature, canonical)) return null
+    if (!await verifyHybrid(newPublicKey, newSignature, canonical)) return null
   } catch {
     return null
   }

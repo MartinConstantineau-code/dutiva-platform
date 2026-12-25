@@ -11,7 +11,7 @@ function setup(t) {
   const request = deviceRequest(issue(db), agent);
   const enrollment = redeem(db, request);
   assert.ok(enrollment);
-  const signer = generateKeyPairSync('ed25519');
+  const signer = { ed: generateKeyPairSync('ed25519'), ml: generateKeyPairSync('ml-dsa-65') };
   const payload = Buffer.from('{"fixture":"firewall"}');
   const env = { key_id:'signer-a', command_id:'command-a', tenant_id:'tenant-a',
     asset_id:'asset-a', enrollment_id:enrollment, actor_id:'admin-a', grant_id:'grant-a',
@@ -22,10 +22,18 @@ function setup(t) {
     CREATE TABLE approved(tenant TEXT,id TEXT,bytes BLOB,PRIMARY KEY(tenant,id));
     CREATE TABLE runs(tenant TEXT,command TEXT,approval TEXT,bytes BLOB,state TEXT,
       PRIMARY KEY(tenant,command),UNIQUE(tenant,approval));`);
-  db.prepare('INSERT INTO signer VALUES(?,?,?,1)').run(env.tenant_id,env.key_id,publicBytes(signer.publicKey));
+  const signerBlob = Buffer.concat([
+    signer.ed.publicKey.export({ format: 'der', type: 'spki' }),
+    signer.ml.publicKey.export({ format: 'der', type: 'spki' }),
+  ]);
+  db.prepare('INSERT INTO signer VALUES(?,?,?,1)').run(env.tenant_id,env.key_id,signerBlob);
   db.prepare('INSERT INTO consent VALUES(?,?,?,1,?)').run(env.tenant_id,env.grant_id,env.actor_id,1300);
   db.prepare('INSERT INTO approved VALUES(?,?,?)').run(env.tenant_id,env.approval_id,canonical(env));
-  return {db,agent,signer,payload,env,signature:sign(null,canonical(env),signer.privateKey)};
+  const hybridSignature = Buffer.concat([
+    sign(null,canonical(env),signer.ed.privateKey),
+    sign(null,canonical(env),signer.ml.privateKey),
+  ]);
+  return {db,agent,signer,payload,env,signature:hybridSignature};
 }
 
 // Trust anchor is looked up by tenant and signer ID, not supplied by caller.
@@ -33,7 +41,13 @@ function setup(t) {
 function current(db, env, payload, signature, now) {
   try {
     const key = db.prepare('SELECT key FROM signer WHERE tenant=? AND id=? AND active=1').get(env.tenant_id,env.key_id);
-    if (!key || !matchesSignature(env,payload,signature,createPublicKey({key:Buffer.from(key.key),type:'spki',format:'der'}),now)) return false;
+    if (!key) return false;
+    const blob = Buffer.from(key.key);
+    const trusted = {
+      ed25519: createPublicKey({ key: blob.subarray(0, 44), type: 'spki', format: 'der' }),
+      mlDsa65: createPublicKey({ key: blob.subarray(44), type: 'spki', format: 'der' }),
+    };
+    if (!matchesSignature(env,payload,signature,trusted,now)) return false;
     const approval = db.prepare('SELECT bytes FROM approved WHERE tenant=? AND id=?').get(env.tenant_id,env.approval_id);
     if (!approval || !Buffer.from(approval.bytes).equals(canonical(env))) return false;
     return !!db.prepare(`SELECT 1 FROM devices d JOIN consent c ON c.tenant=d.tenant
@@ -88,7 +102,10 @@ test('integrated enrollment, signature and admission; receipt is not verificatio
 
 test('even a validly re-signed modified command needs exact approval',t=>{
   const f=setup(t);
-  f.env.command_id='different'; f.signature=sign(null,canonical(f.env),f.signer.privateKey);
+  f.env.command_id='different'; f.signature=Buffer.concat([
+    sign(null,canonical(f.env),f.signer.ed.privateKey),
+    sign(null,canonical(f.env),f.signer.ml.privateKey),
+  ]);
   assert.equal(admit(f),false); assert.equal(state(f),undefined);
 });
 

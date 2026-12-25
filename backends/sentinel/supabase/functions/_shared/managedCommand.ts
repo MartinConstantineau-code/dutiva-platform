@@ -1,9 +1,10 @@
-/* ADR-0037 canonical command envelope and Ed25519 verification. This module
-   verifies cryptographic facts only: signer registry lookup, current tenant
-   authority, replay consumption, dispatch and execution remain separate
-   server/database duties. */
+/* ADR-0037 canonical command envelope and ADR-0039 hybrid Ed25519 +
+   ML-DSA-65 verification. This module verifies cryptographic facts only:
+   signer registry lookup, current tenant authority, replay consumption,
+   dispatch and execution remain separate server/database duties. */
 
-import { type ExactBytes, hexBytes, sha256Hex, verifyEd25519 } from './ed25519.ts'
+import { type ExactBytes, sha256Hex } from './ed25519.ts'
+import { hybridPublicKeyBytes, hybridSignatureBytes, verifyHybrid } from './hybridSignature.ts'
 
 export const COMMAND_FIELDS = [
   'key_id',
@@ -39,7 +40,7 @@ const ID = /^[A-Za-z0-9_-]{1,128}$/
 const INTEGER = /^[1-9][0-9]{0,14}$/
 const DIGEST = /^[0-9a-f]{64}$/
 const MAX_LIFETIME_SECONDS = 300
-const DOMAIN = 'DUTIVA-SENTINEL-COMMAND-V1'
+const DOMAIN = 'DUTIVA-SENTINEL-COMMAND-V2'
 
 export function parseCommandEnvelope(value: unknown): CommandEnvelope | null {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return null
@@ -81,8 +82,9 @@ export interface VerifiedCommand {
   commandDigest: string
 }
 
-/** Verifies the exact canonical bytes, payload digest, freshness and Ed25519
-    signature. A true result is not replay protection or authorization. */
+/** Verifies the exact canonical bytes, payload digest, freshness and BOTH
+    halves of the ADR-0039 hybrid signature. A true result is not replay
+    protection or authorization. */
 export async function verifyCommandSignature(
   value: unknown,
   payload: unknown,
@@ -92,10 +94,10 @@ export async function verifyCommandSignature(
 ): Promise<VerifiedCommand | null> {
   const envelope = parseCommandEnvelope(value)
   const canonical = envelope ? canonicalCommand(envelope) : null
-  const signature = hexBytes(signatureHex, 64)
-  const publicKeyBytes = hexBytes(publicKeyHex, 32)
+  const signature = hybridSignatureBytes(signatureHex)
+  const publicKey = hybridPublicKeyBytes(publicKeyHex)
   const payloadBytes = payload instanceof Uint8Array ? new Uint8Array(payload) : null
-  if (!envelope || !canonical || !payloadBytes || !signature || !publicKeyBytes) {
+  if (!envelope || !canonical || !payloadBytes || !signature || !publicKey) {
     return null
   }
   if (
@@ -106,7 +108,7 @@ export async function verifyCommandSignature(
   }
   if (await sha256Hex(payloadBytes) !== envelope.parameters_sha256) return null
   try {
-    if (!await verifyEd25519(publicKeyBytes, signature, canonical)) return null
+    if (!await verifyHybrid(publicKey, signature, canonical)) return null
   } catch {
     return null
   }

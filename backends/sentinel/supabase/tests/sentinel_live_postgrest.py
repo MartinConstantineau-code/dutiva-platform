@@ -25,6 +25,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from datetime import datetime, timedelta, timezone
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PrivateKey
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -226,6 +227,21 @@ def psql_scalar(port, sql):
     ], env=env, text=True).strip()
 
 
+
+class HybridSigner:
+    """ADR-0039 composite Ed25519 + ML-DSA-65 release-signer fixture."""
+
+    def __init__(self):
+        self.ed = Ed25519PrivateKey.generate()
+        self.ml = MLDSA65PrivateKey.generate()
+        self.public_hex = (
+            self.ed.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+            + self.ml.public_key().public_bytes_raw()
+        ).hex()
+
+    def sign_hex(self, canonical):
+        return (self.ed.sign(canonical) + self.ml.sign(canonical)).hex()
+
 def canonical_command(envelope):
     order = (
         "key_id", "command_id", "tenant_id", "asset_id", "enrollment_id",
@@ -233,7 +249,7 @@ def canonical_command(envelope):
         "parameters_sha256", "issued_at", "expires_at",
     )
     return (
-        "DUTIVA-SENTINEL-COMMAND-V1\n"
+        "DUTIVA-SENTINEL-COMMAND-V2\n"
         + "\n".join(envelope[field] for field in order) + "\n"
     ).encode("ascii")
 
@@ -258,7 +274,7 @@ def admit_signed_command(org, plan, command, asset, enrollment, grant, approval,
     }
     canonical = canonical_command(envelope)
     command_digest = hashlib.sha256(canonical).hexdigest()
-    signature = signer_private.sign(canonical).hex()
+    signature = signer_private.sign_hex(canonical)
     admitted = rpc("sentinel_managed_admit_command", {
         "p_org": org,
         "p_plan": plan,
@@ -568,8 +584,8 @@ def main():
             "enrollment_id": ROLLBACK_ENROLLMENT,
             "enrolled_through": enrolled_through,
         })
-        signer_private = Ed25519PrivateKey.generate()
-        signer_public = signer_private.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw).hex()
+        signer_private = HybridSigner()
+        signer_public = signer_private.public_hex
         signer_fingerprint = hashlib.sha256(bytes.fromhex(signer_public)).hexdigest()
         signer_key_id = "live-release-signer"
         DeviceKey.record_signer_trust(

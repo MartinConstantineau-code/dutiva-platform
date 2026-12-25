@@ -1,12 +1,11 @@
 // Candidate for Sentinel's trusted administrator-authorized key-rotation
 // validation. No network or database writes; SQL remains authority/replay.
+import { sha256hex, hexOf, verifyHybridProof, PUBLIC_KEY_BYTES, SIGNATURE_BYTES } from './hybrid_keys.mjs';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const INTEGER = /^[1-9][0-9]{0,14}$/;
 const DIGEST = /^[0-9a-f]{64}$/;
 const FIELDS = ['rotation_id','tenant_id','asset_id','enrollment_id','invitation_id','old_key_fingerprint','new_key_fingerprint','token_digest','issued_at','expires_at'];
 const encoder = new TextEncoder();
-const hex = bytes => Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
-const digest = async bytes => hex(await crypto.subtle.digest('SHA-256', bytes));
 
 export function enrollmentRotationMessage(envelope) {
   if (!envelope || typeof envelope !== 'object' || Array.isArray(envelope) ||
@@ -24,7 +23,7 @@ export function enrollmentRotationMessage(envelope) {
   if (!Number.isSafeInteger(lifetime) || lifetime <= 0 || lifetime > 300) {
     throw new TypeError('invalid rotation freshness');
   }
-  return encoder.encode(['DUTIVA-SENTINEL-ENROLLMENT-ROTATION-V1',
+  return encoder.encode(['DUTIVA-SENTINEL-ENROLLMENT-ROTATION-V2',
     ...FIELDS.map(field => envelope[field])].join('\n') + '\n');
 }
 
@@ -35,28 +34,26 @@ export function enrollmentRotationIsFresh(envelope, now) {
 
 export async function verifyEnrollmentRotationProof(envelope, token, oldPublicKey, oldSignature, newPublicKey, newSignature) {
   if (typeof token !== 'string' || !DIGEST.test(token) ||
-      !(oldPublicKey instanceof Uint8Array) || oldPublicKey.length !== 32 ||
-      !(oldSignature instanceof Uint8Array) || oldSignature.length !== 64 ||
-      !(newPublicKey instanceof Uint8Array) || newPublicKey.length !== 32 ||
-      !(newSignature instanceof Uint8Array) || newSignature.length !== 64) return null;
+      !(oldPublicKey instanceof Uint8Array) || oldPublicKey.length !== PUBLIC_KEY_BYTES ||
+      !(oldSignature instanceof Uint8Array) || oldSignature.length !== SIGNATURE_BYTES ||
+      !(newPublicKey instanceof Uint8Array) || newPublicKey.length !== PUBLIC_KEY_BYTES ||
+      !(newSignature instanceof Uint8Array) || newSignature.length !== SIGNATURE_BYTES) return null;
   try {
     const canonical = enrollmentRotationMessage(envelope);
     oldPublicKey = new Uint8Array(oldPublicKey);
     oldSignature = new Uint8Array(oldSignature);
     newPublicKey = new Uint8Array(newPublicKey);
     newSignature = new Uint8Array(newSignature);
-    if (await digest(encoder.encode(token)) !== envelope.token_digest) return null;
-    if (await digest(oldPublicKey) !== envelope.old_key_fingerprint) return null;
-    if (await digest(newPublicKey) !== envelope.new_key_fingerprint) return null;
-    const oldKey = await crypto.subtle.importKey('raw', oldPublicKey, {name:'Ed25519'}, false, ['verify']);
-    if (!await crypto.subtle.verify('Ed25519', oldKey, oldSignature, canonical)) return null;
-    const newKey = await crypto.subtle.importKey('raw', newPublicKey, {name:'Ed25519'}, false, ['verify']);
-    if (!await crypto.subtle.verify('Ed25519', newKey, newSignature, canonical)) return null;
+    if (sha256hex(encoder.encode(token)) !== envelope.token_digest) return null;
+    if (sha256hex(oldPublicKey) !== envelope.old_key_fingerprint) return null;
+    if (sha256hex(newPublicKey) !== envelope.new_key_fingerprint) return null;
+    if (!verifyHybridProof(oldPublicKey, oldSignature, canonical)) return null;
+    if (!verifyHybridProof(newPublicKey, newSignature, canonical)) return null;
     return {
       envelope: Object.freeze({...envelope}),
-      rotationDigest: await digest(canonical),
-      oldPublicKeyHex: hex(oldPublicKey),
-      newPublicKeyHex: hex(newPublicKey),
+      rotationDigest: sha256hex(canonical),
+      oldPublicKeyHex: hexOf(oldPublicKey),
+      newPublicKeyHex: hexOf(newPublicKey),
     };
   } catch { return null; }
 }

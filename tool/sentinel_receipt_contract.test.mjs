@@ -1,7 +1,7 @@
 // ADR-0037 canonical device-receipt protocol reference. A signed receipt is
 // evidence attributed to a device key only, never independent verification.
 import assert from 'node:assert/strict';
-import { createHash, createPrivateKey, createPublicKey, sign, verify } from 'node:crypto';
+import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, sign, verify } from 'node:crypto';
 import { test } from 'node:test';
 
 const fields = [
@@ -25,7 +25,7 @@ function canonical(envelope) {
     if (!pattern.test(value) || /[\r\n]/.test(value)) throw new Error('invalid field');
   }
   if (!outcomes.has(envelope.outcome)) throw new Error('unknown outcome');
-  return Buffer.from(['DUTIVA-SENTINEL-RECEIPT-V1',
+  return Buffer.from(['DUTIVA-SENTINEL-RECEIPT-V2',
     ...fields.map(field => envelope[field]), ''].join('\n'), 'ascii');
 }
 
@@ -38,9 +38,14 @@ function sha256(bytes) {
 // rules and independent verification remain separate server duties.
 function matchesSignature(envelope, signature, trustedKey) {
   try {
-    if (!Buffer.isBuffer(signature) || signature.length !== 64 ||
-        trustedKey.asymmetricKeyType !== 'ed25519') return false;
-    return verify(null, canonical(envelope), trustedKey, signature);
+    // ADR-0039: a receipt verifies only as a hybrid composite. Classical-only
+    // keys or stripped halves fail closed before either primitive runs.
+    if (!Buffer.isBuffer(signature) || signature.length !== 64 + 3309 ||
+        trustedKey.ed25519?.asymmetricKeyType !== 'ed25519' ||
+        trustedKey.mlDsa65?.asymmetricKeyType !== 'ml-dsa-65') return false;
+    const message = canonical(envelope);
+    return verify(null, message, trustedKey.ed25519, signature.subarray(0, 64)) &&
+      verify(null, message, trustedKey.mlDsa65, signature.subarray(64));
   } catch {
     return false;
   }
@@ -57,16 +62,22 @@ const envelope = Object.freeze({
   asset_id: 'asset-a', enrollment_id: 'enrollment-a', nonce: 'a'.repeat(64),
   outcome: 'succeeded', receipted_at: '1400',
 });
-const signature = sign(null, canonical(envelope), privateKey);
+const mlDsa = generateKeyPairSync('ml-dsa-65');
+const hybridPublic = { ed25519: publicKey, mlDsa65: mlDsa.publicKey };
+const signature = Buffer.concat([
+  sign(null, canonical(envelope), privateKey),
+  sign(null, canonical(envelope), mlDsa.privateKey),
+]);
 const expectedPublic = 'ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c';
-const expectedSignature = '8b297d5604486afc8a60b0aa75387d71c64b0a6ec8e348a2d030e35c31524acf124c12fece67908a0aa005a16c42aea4657c622e4b31fdb02bd030939318ca0d';
-const expectedDigest = '7c4a94dc66a9230813eff23e9492190f0fb7d64aa8b804d78f31ff2828ea6e81';
+const expectedSignature = '6d54ce112c3a0745ba7c78bb23318840ba9a99e6d60ea424e31311e0bed5076c9b6bbdd93732319b664dab2ea9f46b9128d3e6545f0ba4d8223841f1cd26ed04';
+const expectedDigest = '263d49a392c850e05703c1c65867ac2fcd7b484d0086d27380a39482f17a6911';
 
-test('Ed25519 vector, digest and independent public key', () => {
+test('Ed25519 half vector, digest and hybrid verification', () => {
   assert.equal(publicKey.export({ format: 'der', type: 'spki' }).subarray(-32).toString('hex'), expectedPublic);
-  assert.equal(signature.toString('hex'), expectedSignature);
+  assert.equal(signature.subarray(0, 64).toString('hex'), expectedSignature);
+  assert.equal(signature.length, 64 + 3309);
   assert.equal(sha256(canonical(envelope)), expectedDigest);
-  assert.equal(matchesSignature(envelope, signature, publicKey), true);
+  assert.equal(matchesSignature(envelope, signature, hybridPublic), true);
 });
 
 test('every signed field rejects tampering', () => {
@@ -74,18 +85,24 @@ test('every signed field rejects tampering', () => {
     command_id: 'command-b', asset_id: 'asset-b', enrollment_id: 'enrollment-b',
     nonce: 'b'.repeat(64), outcome: 'failed', receipted_at: '1401' };
   for (const field of fields) {
-    assert.equal(matchesSignature({ ...envelope, [field]: changed[field] }, signature, publicKey), false, field);
+    assert.equal(matchesSignature({ ...envelope, [field]: changed[field] }, signature, hybridPublic), false, field);
   }
 });
 
 test('wrong key, signature and malformed schema rejected', () => {
-  const other = createPublicKey(createPrivateKey({ key: Buffer.concat([
+  const other = { ed25519: createPublicKey(createPrivateKey({ key: Buffer.concat([
     Buffer.from('302e020100300506032b657004220420', 'hex'), Buffer.alloc(32, 255),
-  ]), format: 'der', type: 'pkcs8' }));
+  ]), format: 'der', type: 'pkcs8' })), mlDsa65: generateKeyPairSync('ml-dsa-65').publicKey };
   assert.equal(matchesSignature(envelope, signature, other), false);
+  // ADR-0039: stripping either half fails closed even when the other is valid.
+  const classicalOnly = { ed25519: publicKey };
+  assert.equal(matchesSignature(envelope, signature, classicalOnly), false);
+  assert.equal(matchesSignature(envelope, signature.subarray(0, 64), hybridPublic), false);
+  const mlCorrupt = Buffer.from(signature); mlCorrupt[64] ^= 1;
+  assert.equal(matchesSignature(envelope, mlCorrupt, hybridPublic), false);
   const bad = Buffer.from(signature); bad[0] ^= 1;
-  assert.equal(matchesSignature(envelope, bad, publicKey), false);
-  assert.equal(matchesSignature(envelope, signature.subarray(0, 63), publicKey), false);
+  assert.equal(matchesSignature(envelope, bad, hybridPublic), false);
+  assert.equal(matchesSignature(envelope, signature.subarray(0, 64 + 3308), hybridPublic), false);
   for (const change of [{ tenant_id: 'tenant\nother' }, { tenant_id: 'é' },
     { receipted_at: '01' }, { receipted_at: 1400 }, { nonce: 'A'.repeat(64) },
     { outcome: 'verified' }, { extra: 'field' }]) {
@@ -97,6 +114,6 @@ test('wrong key, signature and malformed schema rejected', () => {
 });
 
 test('signature verification is neither replay protection nor verification', () => {
-  assert.equal(matchesSignature(envelope, signature, publicKey), true);
-  assert.equal(matchesSignature(envelope, signature, publicKey), true);
+  assert.equal(matchesSignature(envelope, signature, hybridPublic), true);
+  assert.equal(matchesSignature(envelope, signature, hybridPublic), true);
 });

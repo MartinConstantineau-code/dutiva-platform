@@ -28,7 +28,7 @@ select (i->>'invitation') as mg_invitation,
 reset role;
 select pg_temp.as_user('');
 select public.sentinel_managed_consume_invite(:'mg_org',:'mg_host',:'mg_invitation',
-  :'mg_digest',repeat('ab',32)) as mg_enrollment \gset
+  :'mg_digest',repeat('ab',1984)) as mg_enrollment \gset
 
 -- Cancellation and rotation invitations carry personnel in both issuer and
 -- first-withdrawal fields. Exercise those fields before erasure.
@@ -77,9 +77,9 @@ reset role;
 select pg_temp.as_user('');
 insert into public.sentinel_managed_signer_keys
   (organization_id,key_id,public_key_hex,key_fingerprint)
-values (:'mg_org','erasure-cancel-signer',repeat('cd',32),
-  encode(extensions.digest(decode(repeat('cd',32),'hex'),'sha256'),'hex'));
-select encode(extensions.digest(decode(repeat('cd',32),'hex'),'sha256'),'hex')
+values (:'mg_org','erasure-cancel-signer',repeat('cd',1984),
+  encode(extensions.digest(decode(repeat('cd',1984),'hex'),'sha256'),'hex'));
+select encode(extensions.digest(decode(repeat('cd',1984),'hex'),'sha256'),'hex')
   as mg_cancel_signer_fingerprint \gset
 select '00000000-0000-0000-0000-000000000801'::uuid as mg_cancel_command \gset
 set role service_role;
@@ -90,7 +90,7 @@ set role sentinel_command_verifier;
 select pg_temp.eq(public.sentinel_managed_admit_command(:'mg_org',:'mg_keep_plan',:'mg_cancel_command',
   :'mg_host',:'mg_enrollment',:'mg_u2',:'mg_keep_grant',:'mg_keep_approval',
   'host_firewall',1,:'mg_keep_parameters_digest','erasure-cancel-signer',repeat('f',64),
-  repeat('f',64),repeat('f',128),:'mg_cancel_signer_fingerprint',
+  repeat('f',64),repeat('f',6746),:'mg_cancel_signer_fingerprint',
   date_trunc('second',now()),date_trunc('second',now())+interval '5 minutes'),
   :'mg_cancel_command'::uuid, 'fixture command is admitted through the inert boundary');
 reset role;

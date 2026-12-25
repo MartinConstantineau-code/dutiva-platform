@@ -26,6 +26,7 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import (
     Ed25519PrivateKey, Ed25519PublicKey,
 )
+from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PrivateKey, MLDSA65PublicKey
 from cryptography.hazmat.primitives.serialization import (
     Encoding, NoEncryption, PrivateFormat, PublicFormat,
 )
@@ -48,10 +49,13 @@ def discover():
 
 UUID = re.compile(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\Z')
 HEX64 = re.compile(r'[0-9a-f]{64}\Z')
-KEY_DOMAIN = b'DUTIVA-SENTINEL-DEVICE-KEY-V1\n'
-ENROLLMENT_DOMAIN = 'DUTIVA-SENTINEL-ENROLLMENT-V2'
-RENEWAL_DOMAIN = 'DUTIVA-SENTINEL-ENROLLMENT-RENEWAL-V1'
-STATUS_DOMAIN = 'DUTIVA-SENTINEL-ENROLLMENT-STATUS-V1'
+HYBRID_SIGNER_KEY_HEX = re.compile(r'[0-9a-f]{3968}\Z')
+HYBRID_KEY_HEX = re.compile(r'[0-9a-f]{3968}\Z')
+HYBRID_SIGNATURE_HEX = re.compile(r'[0-9a-f]{6746}\Z')
+KEY_DOMAIN = b'DUTIVA-SENTINEL-DEVICE-KEY-V2\n'
+ENROLLMENT_DOMAIN = 'DUTIVA-SENTINEL-ENROLLMENT-V3'
+RENEWAL_DOMAIN = 'DUTIVA-SENTINEL-ENROLLMENT-RENEWAL-V2'
+STATUS_DOMAIN = 'DUTIVA-SENTINEL-ENROLLMENT-STATUS-V2'
 STATUS_FIELDS = (
     'status_id', 'tenant_id', 'asset_id', 'enrollment_id', 'key_fingerprint',
     'issued_at', 'expires_at',
@@ -60,19 +64,19 @@ RENEWAL_FIELDS = (
     'renewal_id', 'tenant_id', 'asset_id', 'enrollment_id', 'key_fingerprint',
     'issued_at', 'expires_at',
 )
-ROTATION_DOMAIN = 'DUTIVA-SENTINEL-ENROLLMENT-ROTATION-V1'
+ROTATION_DOMAIN = 'DUTIVA-SENTINEL-ENROLLMENT-ROTATION-V2'
 ROTATION_FIELDS = (
     'rotation_id', 'tenant_id', 'asset_id', 'enrollment_id', 'invitation_id',
     'old_key_fingerprint', 'new_key_fingerprint', 'token_digest', 'issued_at',
     'expires_at',
 )
-RECEIPT_DOMAIN = 'DUTIVA-SENTINEL-RECEIPT-V1'
+RECEIPT_DOMAIN = 'DUTIVA-SENTINEL-RECEIPT-V2'
 RECEIPT_FIELDS = (
     'receipt_id', 'tenant_id', 'command_id', 'asset_id', 'enrollment_id',
     'nonce', 'outcome', 'receipted_at',
 )
 RECEIPT_OUTCOMES = frozenset(('refused', 'succeeded', 'failed', 'partial', 'unknown'))
-COMMAND_DOMAIN = 'DUTIVA-SENTINEL-COMMAND-V1'
+COMMAND_DOMAIN = 'DUTIVA-SENTINEL-COMMAND-V2'
 COMMAND_FIELDS = (
     'key_id', 'command_id', 'tenant_id', 'asset_id', 'enrollment_id', 'actor_id',
     'grant_id', 'approval_id', 'capability', 'policy_version', 'parameters_sha256',
@@ -93,10 +97,12 @@ COMMAND_WORK_FIELDS = (
     'device_key_fingerprint', 'signer_public_key_hex', 'signer_key_fingerprint',
 )
 MAX_PARAMETERS_BYTES = 32 * 1024
-MAX_ROTATION_STATE_BYTES = 16 * 1024
+# Hybrid rotation state carries two composite keys and two composite signatures
+# (about 22.5 kB as JSON); the cap stays an exact-shape abuse bound, not a quota.
+MAX_ROTATION_STATE_BYTES = 64 * 1024
 MAX_SAFE_INTEGER = 2**53 - 1
 INTEGER = re.compile(r'[1-9][0-9]{0,14}\Z')
-ROTATION_STATE_VERSION = 'DUTIVA-SENTINEL-ROTATION-STATE-V1'
+ROTATION_STATE_VERSION = 'DUTIVA-SENTINEL-ROTATION-STATE-V2'
 TIMESTAMP_TZ = re.compile(
     r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}'
     r'(?:\.[0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})\Z')
@@ -106,7 +112,9 @@ ENROLLMENT_SCHEDULE_VERSION = 'DUTIVA-SENTINEL-ENROLLMENT-SCHEDULE-V1'
 SIGNER_TRUST_VERSION = 'DUTIVA-SENTINEL-SIGNER-TRUST-V2'
 LEGACY_SIGNER_TRUST_VERSION = 'DUTIVA-SENTINEL-SIGNER-TRUST-V1'
 MAX_ENROLLMENT_SCHEDULE_BYTES = 2048
-MAX_SIGNER_TRUST_BYTES = 8192
+# 16 hybrid signer pins (3968 hex key + fingerprint + JSON overhead each)
+# need about 68 kB; the cap stays an exact-shape abuse bound, not a quota.
+MAX_SIGNER_TRUST_BYTES = 131072
 HEXEVEN = re.compile(r'(?:[0-9a-f]{2})*\Z')
 
 
@@ -304,7 +312,7 @@ def valid_legacy_signer_trust(state):
         public_key = signer.get('public_key_hex')
         fingerprint = signer.get('key_fingerprint')
         if (not isinstance(key_id, str) or not IDENT.fullmatch(key_id)
-                or not isinstance(public_key, str) or not HEX64.fullmatch(public_key)
+                or not isinstance(public_key, str) or not HYBRID_SIGNER_KEY_HEX.fullmatch(public_key)
                 or not isinstance(fingerprint, str) or not HEX64.fullmatch(fingerprint)):
             return False
         if hashlib.sha256(bytes.fromhex(public_key)).hexdigest() != fingerprint:
@@ -351,7 +359,7 @@ def valid_signer_trust(state):
         public_key = signer.get('public_key_hex')
         fingerprint = signer.get('key_fingerprint')
         if (not isinstance(key_id, str) or not IDENT.fullmatch(key_id)
-                or not isinstance(public_key, str) or not HEX64.fullmatch(public_key)
+                or not isinstance(public_key, str) or not HYBRID_SIGNER_KEY_HEX.fullmatch(public_key)
                 or not isinstance(fingerprint, str) or not HEX64.fullmatch(fingerprint)):
             return False
         if hashlib.sha256(bytes.fromhex(public_key)).hexdigest() != fingerprint:
@@ -423,17 +431,15 @@ def valid_rotation_proof(proof):
     ):
         public_key_hex = proof[key_field]
         signature_hex = proof[signature_field]
-        if (not isinstance(public_key_hex, str) or len(public_key_hex) != 64
+        if (not isinstance(public_key_hex, str) or len(public_key_hex) != 3968
                 or not HEXEVEN.fullmatch(public_key_hex)
-                or not isinstance(signature_hex, str) or len(signature_hex) != 128
+                or not isinstance(signature_hex, str) or len(signature_hex) != 6746
                 or not HEXEVEN.fullmatch(signature_hex)
                 or hashlib.sha256(bytes.fromhex(public_key_hex)).hexdigest()
                 != envelope[fingerprint_field]):
             return False
-        try:
-            Ed25519PublicKey.from_public_bytes(bytes.fromhex(public_key_hex)).verify(
-                bytes.fromhex(signature_hex), rotation_canonical(envelope))
-        except (InvalidSignature, ValueError):
+        if not hybrid_signature_valid(
+                signature_hex, public_key_hex, rotation_canonical(envelope)):
             return False
     return True
 
@@ -472,17 +478,15 @@ def valid_renewal_proof(proof):
         return False
     public_key_hex = proof['public_key_hex']
     signature_hex = proof['signature_hex']
-    if (not isinstance(public_key_hex, str) or len(public_key_hex) != 64
+    if (not isinstance(public_key_hex, str) or len(public_key_hex) != 3968
             or not HEXEVEN.fullmatch(public_key_hex)
-            or not isinstance(signature_hex, str) or len(signature_hex) != 128
+            or not isinstance(signature_hex, str) or len(signature_hex) != 6746
             or not HEXEVEN.fullmatch(signature_hex)
             or hashlib.sha256(bytes.fromhex(public_key_hex)).hexdigest()
             != envelope['key_fingerprint']):
         return False
-    try:
-        Ed25519PublicKey.from_public_bytes(bytes.fromhex(public_key_hex)).verify(
-            bytes.fromhex(signature_hex), renewal_canonical(envelope))
-    except (InvalidSignature, ValueError):
+    if not hybrid_signature_valid(
+            signature_hex, public_key_hex, renewal_canonical(envelope)):
         return False
     return True
 
@@ -521,17 +525,15 @@ def valid_status_proof(proof):
         return False
     public_key_hex = proof['public_key_hex']
     signature_hex = proof['signature_hex']
-    if (not isinstance(public_key_hex, str) or len(public_key_hex) != 64
+    if (not isinstance(public_key_hex, str) or len(public_key_hex) != 3968
             or not HEXEVEN.fullmatch(public_key_hex)
-            or not isinstance(signature_hex, str) or len(signature_hex) != 128
+            or not isinstance(signature_hex, str) or len(signature_hex) != 6746
             or not HEXEVEN.fullmatch(signature_hex)
             or hashlib.sha256(bytes.fromhex(public_key_hex)).hexdigest()
             != envelope['key_fingerprint']):
         return False
-    try:
-        Ed25519PublicKey.from_public_bytes(bytes.fromhex(public_key_hex)).verify(
-            bytes.fromhex(signature_hex), status_canonical(envelope))
-    except (InvalidSignature, ValueError):
+    if not hybrid_signature_valid(
+            signature_hex, public_key_hex, status_canonical(envelope)):
         return False
     return True
 
@@ -568,15 +570,13 @@ def valid_receipt_proof(proof, public_key_hex):
         if not valid:
             return False
     signature_hex = proof['signature_hex']
-    if (not isinstance(public_key_hex, str) or len(public_key_hex) != 64
+    if (not isinstance(public_key_hex, str) or len(public_key_hex) != 3968
             or not HEXEVEN.fullmatch(public_key_hex)
-            or not isinstance(signature_hex, str) or len(signature_hex) != 128
+            or not isinstance(signature_hex, str) or len(signature_hex) != 6746
             or not HEXEVEN.fullmatch(signature_hex)):
         return False
-    try:
-        Ed25519PublicKey.from_public_bytes(bytes.fromhex(public_key_hex)).verify(
-            bytes.fromhex(signature_hex), receipt_canonical(envelope))
-    except (InvalidSignature, ValueError):
+    if not hybrid_signature_valid(
+            signature_hex, public_key_hex, receipt_canonical(envelope)):
         return False
     return True
 
@@ -591,24 +591,31 @@ class DeviceKey:
     fingerprint and proof contain no private bytes.
     """
 
-    def __init__(self, private):
-        self._private = private
-        self.public_key_hex = private.public_key().public_bytes(
-            Encoding.Raw, PublicFormat.Raw).hex()
+    def __init__(self, ed_private, ml_private):
+        self._ed_private = ed_private
+        self._ml_private = ml_private
+        ed_public = ed_private.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+        ml_public = ml_private.public_key().public_bytes_raw()
+        self.public_key_hex = (ed_public + ml_public).hex()
         self.key_fingerprint = hashlib.sha256(
             bytes.fromhex(self.public_key_hex)).hexdigest()
 
+    def _sign(self, message):
+        """Return the exact hybrid composite signature hex for canonical bytes."""
+        return (self._ed_private.sign(message) + self._ml_private.sign(message)).hex()
+
     @staticmethod
-    def _text(public_key_hex, seed_hex):
+    def _text(public_key_hex, ed_seed_hex, ml_seed_hex):
         return (KEY_DOMAIN + public_key_hex.encode('ascii') + b'\n'
-                + seed_hex.encode('ascii') + b'\n')
+                + ed_seed_hex.encode('ascii') + b'\n'
+                + ml_seed_hex.encode('ascii') + b'\n')
 
     @classmethod
     def _read(cls, path):
         fd = private_file(path, os.O_RDONLY)
         try:
             with os.fdopen(fd, 'rb', closefd=True) as file:
-                raw = file.read(len(KEY_DOMAIN) + 130)
+                raw = file.read(len(KEY_DOMAIN) + 3968 + 2 * 64 + 3)
                 if file.read(1):
                     raise ValueError('device key file has trailing bytes')
         except PermissionError:
@@ -619,18 +626,22 @@ class DeviceKey:
             raise ValueError('device key file is malformed') from None
         lines = raw.split(b'\n')
         try:
-            public_key_hex = lines[1].decode('ascii') if len(lines) == 4 else ''
-            seed_hex = lines[2].decode('ascii') if len(lines) == 4 else ''
+            public_key_hex = lines[1].decode('ascii') if len(lines) == 5 else ''
+            ed_seed_hex = lines[2].decode('ascii') if len(lines) == 5 else ''
+            ml_seed_hex = lines[3].decode('ascii') if len(lines) == 5 else ''
         except UnicodeDecodeError:
             raise ValueError('device key file is malformed') from None
-        if (len(lines) != 4 or lines[0] + b'\n' != KEY_DOMAIN or lines[3] != b''
-                or not HEX64.fullmatch(public_key_hex) or not HEX64.fullmatch(seed_hex)):
+        if (len(lines) != 5 or lines[0] + b'\n' != KEY_DOMAIN or lines[4] != b''
+                or not HYBRID_KEY_HEX.fullmatch(public_key_hex)
+                or not HEX64.fullmatch(ed_seed_hex) or not HEX64.fullmatch(ml_seed_hex)):
             raise ValueError('device key file is malformed')
-        private = Ed25519PrivateKey.from_private_bytes(bytes.fromhex(seed_hex))
-        derived = private.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw).hex()
-        if derived != public_key_hex:
+        ed_private = Ed25519PrivateKey.from_private_bytes(bytes.fromhex(ed_seed_hex))
+        ml_private = MLDSA65PrivateKey.from_seed_bytes(bytes.fromhex(ml_seed_hex))
+        ed_derived = ed_private.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+        ml_derived = ml_private.public_key().public_bytes_raw()
+        if (ed_derived + ml_derived).hex() != public_key_hex:
             raise ValueError('device key file is inconsistent')
-        return cls(private)
+        return cls(ed_private, ml_private)
 
     @classmethod
     def load_or_create(cls, directory):
@@ -642,14 +653,17 @@ class DeviceKey:
                 return cls._read(path)
             except FileNotFoundError:
                 pass
-            private = Ed25519PrivateKey.generate()
-            seed = private.private_bytes(Encoding.Raw, PrivateFormat.Raw, NoEncryption())
-            public = private.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+            ed_private = Ed25519PrivateKey.generate()
+            ml_private = MLDSA65PrivateKey.generate()
+            ed_seed = ed_private.private_bytes(Encoding.Raw, PrivateFormat.Raw, NoEncryption())
+            ml_seed = ml_private.private_bytes_raw()
+            ed_public = ed_private.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+            ml_public = ml_private.public_key().public_bytes_raw()
             temporary = directory / ('.device-ed25519.key.' + os.urandom(12).hex())
             fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
             try:
                 with os.fdopen(fd, 'wb', closefd=True) as file:
-                    file.write(cls._text(public.hex(), seed.hex()))
+                    file.write(cls._text((ed_public + ml_public).hex(), ed_seed.hex(), ml_seed.hex()))
                     file.flush()
                     os.fsync(file.fileno())
                 os.rename(temporary, path)
@@ -661,7 +675,7 @@ class DeviceKey:
             except Exception:
                 temporary.unlink(missing_ok=True)
                 raise
-            return cls(private)
+            return cls(ed_private, ml_private)
 
     def enrollment_proof(self, organization, asset, invitation, token):
         """Return the exact V2 enrollment transport object for this device key.
@@ -680,7 +694,7 @@ class DeviceKey:
             + invitation + '\n'
             + self.key_fingerprint + '\n' + token_digest + '\n'
         ).encode('ascii')
-        signature = self._private.sign(message).hex()
+        signature = self._sign(message)
         return {
             'organization': organization,
             'asset': asset,
@@ -727,7 +741,7 @@ class DeviceKey:
         return {
             'envelope': envelope,
             'public_key_hex': self.public_key_hex,
-            'signature_hex': self._private.sign(message).hex(),
+            'signature_hex': self._sign(message),
         }
 
     def enrollment_status_proof(
@@ -767,7 +781,7 @@ class DeviceKey:
         return {
             'envelope': envelope,
             'public_key_hex': self.public_key_hex,
-            'signature_hex': self._private.sign(message).hex(),
+            'signature_hex': self._sign(message),
         }
 
     def enrollment_rotation_proof(
@@ -819,9 +833,9 @@ class DeviceKey:
             'envelope': envelope,
             'token': token,
             'old_public_key_hex': self.public_key_hex,
-            'old_signature_hex': self._private.sign(message).hex(),
+            'old_signature_hex': self._sign(message),
             'new_public_key_hex': replacement.public_key_hex,
-            'new_signature_hex': replacement._private.sign(message).hex(),
+            'new_signature_hex': replacement._sign(message),
         }
 
     @staticmethod
@@ -854,14 +868,17 @@ class DeviceKey:
             state = json.loads(raw.decode('utf-8'))
         except (UnicodeDecodeError, json.JSONDecodeError):
             raise ValueError('rotation state is malformed') from None
-        if (not isinstance(state, dict) or len(state) != 3
+        if (not isinstance(state, dict) or len(state) != 4
                 or state.get('version') != ROTATION_STATE_VERSION
-                or not isinstance(state.get('replacement_seed_hex'), str)
-                or not HEX64.fullmatch(state['replacement_seed_hex'])
+                or not isinstance(state.get('replacement_ed_seed_hex'), str)
+                or not HEX64.fullmatch(state['replacement_ed_seed_hex'])
+                or not isinstance(state.get('replacement_ml_seed_hex'), str)
+                or not HEX64.fullmatch(state['replacement_ml_seed_hex'])
                 or 'proof' not in state):
             raise ValueError('rotation state is malformed')
-        replacement = cls(Ed25519PrivateKey.from_private_bytes(
-            bytes.fromhex(state['replacement_seed_hex'])))
+        replacement = cls(
+            Ed25519PrivateKey.from_private_bytes(bytes.fromhex(state['replacement_ed_seed_hex'])),
+            MLDSA65PrivateKey.from_seed_bytes(bytes.fromhex(state['replacement_ml_seed_hex'])))
         proof = state['proof']
         if (not valid_rotation_proof(proof)
                 or replacement.key_fingerprint != proof['envelope']['new_key_fingerprint']):
@@ -909,16 +926,23 @@ class DeviceKey:
                 if current.key_fingerprint != envelope['old_key_fingerprint']:
                     raise RuntimeError('pending rotation does not match the active key')
                 retry = current.enrollment_rotation_proof(replacement, *facts)
-                if retry != proof:
+                # ML-DSA signing is hedged, so exact retry compares the
+                # deterministic proof content; the stored hybrid signatures
+                # are cryptographically re-verified when the state is read.
+                deterministic = lambda value: {
+                    field: fact for field, fact in value.items()
+                    if not field.endswith('_signature_hex')
+                }
+                if deterministic(retry) != deterministic(proof):
                     raise RuntimeError('conflicting pending rotation')
                 return proof
-            replacement = cls(Ed25519PrivateKey.generate())
+            replacement = cls(Ed25519PrivateKey.generate(), MLDSA65PrivateKey.generate())
             proof = current.enrollment_rotation_proof(replacement, *facts)
-            seed_hex = replacement._private.private_bytes(
-                Encoding.Raw, PrivateFormat.Raw, NoEncryption()).hex()
             state = {
                 'version': ROTATION_STATE_VERSION,
-                'replacement_seed_hex': seed_hex,
+                'replacement_ed_seed_hex': replacement._ed_private.private_bytes(
+                    Encoding.Raw, PrivateFormat.Raw, NoEncryption()).hex(),
+                'replacement_ml_seed_hex': replacement._ml_private.private_bytes_raw().hex(),
                 'proof': proof,
             }
             raw = json.dumps(state, sort_keys=True, separators=(',', ':')).encode('ascii') + b'\n'
@@ -984,10 +1008,13 @@ class DeviceKey:
                 return current
             if current.key_fingerprint != envelope['old_key_fingerprint']:
                 raise RuntimeError('pending rotation does not match the active key')
-            seed_hex = replacement._private.private_bytes(
-                Encoding.Raw, PrivateFormat.Raw, NoEncryption()).hex()
             write_private_atomic(
-                key_path, cls._text(replacement.public_key_hex, seed_hex))
+                key_path,
+                cls._text(
+                    replacement.public_key_hex,
+                    replacement._ed_private.private_bytes(
+                        Encoding.Raw, PrivateFormat.Raw, NoEncryption()).hex(),
+                    replacement._ml_private.private_bytes_raw().hex()))
             state_path.unlink()
             fsync_directory(directory)
             return cls._read(key_path)
@@ -1364,7 +1391,7 @@ class DeviceKey:
         directory = require_private_directory(directory)
         if (not isinstance(organization, str) or not UUID.fullmatch(organization)
                 or not isinstance(key_id, str) or not IDENT.fullmatch(key_id)
-                or not isinstance(public_key_hex, str) or not HEX64.fullmatch(public_key_hex)
+                or not isinstance(public_key_hex, str) or not HYBRID_SIGNER_KEY_HEX.fullmatch(public_key_hex)
                 or not isinstance(key_fingerprint, str) or not HEX64.fullmatch(key_fingerprint)
                 or hashlib.sha256(bytes.fromhex(public_key_hex)).hexdigest() != key_fingerprint):
             raise ValueError('invalid signer trust anchor')
@@ -1423,7 +1450,7 @@ class DeviceKey:
         directory = require_private_directory(directory)
         if (not isinstance(organization, str) or not UUID.fullmatch(organization)
                 or not isinstance(key_id, str) or not IDENT.fullmatch(key_id)
-                or not isinstance(public_key_hex, str) or not HEX64.fullmatch(public_key_hex)
+                or not isinstance(public_key_hex, str) or not HYBRID_SIGNER_KEY_HEX.fullmatch(public_key_hex)
                 or not isinstance(key_fingerprint, str) or not HEX64.fullmatch(key_fingerprint)
                 or hashlib.sha256(bytes.fromhex(public_key_hex)).hexdigest() != key_fingerprint):
             raise ValueError('invalid signer revocation')
@@ -1483,10 +1510,10 @@ class DeviceKey:
         envelope = work['envelope']
         if not isinstance(envelope, dict):
             return None
-        if (not exact_hex(work['signature_hex'], 128)
-                or not exact_hex(work['device_public_key_hex'], 64)
+        if (not exact_hex(work['signature_hex'], 6746)
+                or not exact_hex(work['device_public_key_hex'], 3968)
                 or not exact_hex(work['device_key_fingerprint'], 64)
-                or not exact_hex(work['signer_public_key_hex'], 64)
+                or not exact_hex(work['signer_public_key_hex'], 3968)
                 or not exact_hex(work['signer_key_fingerprint'], 64)):
             return None
         if (hashlib.sha256(bytes.fromhex(work['device_public_key_hex'])).hexdigest()
@@ -1829,7 +1856,7 @@ class DeviceKey:
         ).encode('ascii')
         return {
             'envelope': envelope,
-            'signature_hex': self._private.sign(message).hex(),
+            'signature_hex': self._sign(message),
         }
 
 
@@ -1883,6 +1910,26 @@ def parse_loopback_firewall_parameters(capability, policy_version, parameters_he
     }
 
 
+def hybrid_signature_valid(signature_hex, public_key_hex, canonical):
+    """Verify both halves of the ADR-0039 hybrid Ed25519 + ML-DSA-65 composite.
+
+    The composite layout matches the edge verifier exactly: the first 32 key
+    bytes are Ed25519, the remaining 1952 are ML-DSA-65; the first 64
+    signature bytes are Ed25519, the remaining 3309 are ML-DSA-65. Either half
+    failing — or malformed composite material — fails closed.
+    """
+    if len(signature_hex) != 6746 or len(public_key_hex) != 3968:
+        return False
+    try:
+        key = bytes.fromhex(public_key_hex)
+        signature = bytes.fromhex(signature_hex)
+        Ed25519PublicKey.from_public_bytes(key[:32]).verify(signature[:64], canonical)
+        MLDSA65PublicKey.from_public_bytes(key[32:]).verify(signature[64:], canonical)
+    except (InvalidSignature, ValueError):
+        return False
+    return True
+
+
 def verified_command_digest(
     envelope, parameters_hex, signature_hex, public_key_hex, now, require_freshness=True,
 ):
@@ -1923,9 +1970,9 @@ def verified_command_digest(
             or len(parameters_hex) > MAX_PARAMETERS_BYTES * 2
             or not HEXEVEN.fullmatch(parameters_hex)):
         return None
-    if (not isinstance(signature_hex, str) or len(signature_hex) != 128
+    if (not isinstance(signature_hex, str) or len(signature_hex) != 6746
             or not HEXEVEN.fullmatch(signature_hex)
-            or not isinstance(public_key_hex, str) or len(public_key_hex) != 64
+            or not isinstance(public_key_hex, str) or len(public_key_hex) != 3968
             or not HEXEVEN.fullmatch(public_key_hex)):
         return None
     if require_freshness and (
@@ -1940,10 +1987,7 @@ def verified_command_digest(
         COMMAND_DOMAIN + '\n'
         + '\n'.join(values[field] for field in COMMAND_FIELDS) + '\n'
     ).encode('ascii')
-    try:
-        Ed25519PublicKey.from_public_bytes(bytes.fromhex(public_key_hex)).verify(
-            bytes.fromhex(signature_hex), canonical)
-    except (InvalidSignature, ValueError):
+    if not hybrid_signature_valid(signature_hex, public_key_hex, canonical):
         return None
     return hashlib.sha256(canonical).hexdigest()
 

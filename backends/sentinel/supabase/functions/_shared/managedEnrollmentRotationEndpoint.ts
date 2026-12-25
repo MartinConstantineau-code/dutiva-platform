@@ -20,7 +20,7 @@ import {
 
 export type ManagedEnrollmentRotationDeps = ManagedVerifierDeps
 
-const MAX_BODY_BYTES = 4 * 1024
+const MAX_BODY_BYTES = 32 * 1024
 const MAX_RPC_RESPONSE_BYTES = 2 * 1024
 const TRANSPORT_FIELDS = [
   'envelope',
@@ -56,10 +56,10 @@ export async function handleManagedEnrollmentRotation(
     Object.keys(body).length !== TRANSPORT_FIELDS.length ||
     !TRANSPORT_FIELDS.every((field) => Object.hasOwn(body, field)) ||
     typeof body.token !== 'string' || !/^[0-9a-f]{64}$/.test(body.token) ||
-    hexBytes(body.old_public_key_hex, 32) === null ||
-    hexBytes(body.old_signature_hex, 64) === null ||
-    hexBytes(body.new_public_key_hex, 32) === null ||
-    hexBytes(body.new_signature_hex, 64) === null
+    hexBytes(body.old_public_key_hex, 32 + 1952) === null ||
+    hexBytes(body.old_signature_hex, 64 + 3309) === null ||
+    hexBytes(body.new_public_key_hex, 32 + 1952) === null ||
+    hexBytes(body.new_signature_hex, 64 + 3309) === null
   ) {
     return fail('bad_request', 400)
   }

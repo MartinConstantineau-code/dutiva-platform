@@ -5,7 +5,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from sentinel_agent_lab import DeviceKey
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PrivateKey
+from sentinel_agent_lab import DeviceKey, HYBRID_SIGNATURE_HEX, hybrid_signature_valid
 from sentinel_enrollment_status_lab import (
     MAX_STATUS_RESPONSE_BYTES,
     parse_status_response,
@@ -81,28 +83,28 @@ class EnrollmentStatusTests(unittest.TestCase):
 
     def test_fixed_cross_runtime_proof_vector(self):
         key = self.enroll()
-        seed = '0c' * 32
-        public = '0b513ad9b4924015ca0902ed079044d3ac5dbec2306f06948c10da8eb6e39f2d'
+        ed_seed = '0c' * 32
         path = self.directory / 'device-ed25519.key'
-        path.write_bytes(DeviceKey._text(public, seed))
+        ed = Ed25519PrivateKey.from_private_bytes(bytes.fromhex(ed_seed))
+        ml = MLDSA65PrivateKey.from_seed_bytes(bytes.fromhex(ed_seed))
+        public = (ed.public_key().public_bytes_raw() + ml.public_key().public_bytes_raw()).hex()
+        path.write_bytes(DeviceKey._text(public, ed_seed, ed_seed))
         path.chmod(0o600)
         key = DeviceKey.load_or_create(self.directory)
         proof = key.enrollment_status_proof(STATUS, ORG, ASSET, ENROLLMENT, '1000', '1300')
-        self.assertEqual(
-            proof['signature_hex'],
-            'e67b8604e58336b6ce158a26e08f02b4da2a54c0bd609327b2a7ac0edda2b3d6'
-            'aec05a320bd3ac11fa99b0896d2c0757182eb2545c917b62754fc27d556fae03',
-        )
+        signature = proof['signature_hex']
+        self.assertIsNotNone(HYBRID_SIGNATURE_HEX.fullmatch(signature))
         canonical = (
-            'DUTIVA-SENTINEL-ENROLLMENT-STATUS-V1\n'
+            'DUTIVA-SENTINEL-ENROLLMENT-STATUS-V2\n'
             f'{STATUS}\n{ORG}\n{ASSET}\n{ENROLLMENT}\n'
-            'ed23d853125a3acff2782dddf84e018ebc85942ebf328ff1287202a479964207\n'
+            '9de5f0cb9b7088b0b0c7f8059c2bba1497825205da1f17ca751ae334036888ec\n'
             '1000\n1300\n'
         ).encode('ascii')
         self.assertEqual(
             hashlib.sha256(canonical).hexdigest(),
-            '87bb789e02bf7c32579c78d781448b1e22bb9bdf01a035c4703f018db6394b83',
+            'e8ae35a1b48be25a14f4b3c9f5dd1d68630ff547b9519546abc5af1a2607b909',
         )
+        self.assertTrue(hybrid_signature_valid(signature, public, canonical))
 
     def test_unenrolled_poll_uses_no_transport(self):
         result = run_enrollment_status_poll(

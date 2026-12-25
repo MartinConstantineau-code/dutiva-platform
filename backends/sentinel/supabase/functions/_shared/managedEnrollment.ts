@@ -3,11 +3,12 @@
    invitation token remains the enrollment authority; this proof only shows
    control of the device key being enrolled. */
 
-import { type ExactBytes, hexBytes, sha256Hex, verifyEd25519 } from './ed25519.ts'
+import { type ExactBytes, sha256Hex } from './ed25519.ts'
+import { hybridPublicKeyBytes, hybridSignatureBytes, verifyHybrid } from './hybridSignature.ts'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const HEX_64 = /^[0-9a-f]{64}$/
-const DOMAIN = 'DUTIVA-SENTINEL-ENROLLMENT-V2'
+const DOMAIN = 'DUTIVA-SENTINEL-ENROLLMENT-V3'
 
 export interface EnrollmentScope {
   organization: string
@@ -49,13 +50,13 @@ export async function verifyEnrollmentProof(
   if (typeof token !== 'string' || !HEX_64.test(token) || typeof publicKeyHex !== 'string') {
     return null
   }
-  const publicKey = hexBytes(publicKeyHex, 32)
-  const signature = hexBytes(signatureHex, 64)
+  const publicKey = hybridPublicKeyBytes(publicKeyHex)
+  const signature = hybridSignatureBytes(signatureHex)
   if (!publicKey || !signature) return null
-  const keyFingerprint = await sha256Hex(publicKey)
+  const keyFingerprint = await sha256Hex(publicKey.composite)
   const tokenBytes = new Uint8Array(new TextEncoder().encode(token))
   const tokenDigest = await sha256Hex(tokenBytes)
   const message = enrollmentMessage(scope, keyFingerprint, tokenDigest)
-  if (!message || !await verifyEd25519(publicKey, signature, message)) return null
+  if (!message || !await verifyHybrid(publicKey, signature, message)) return null
   return { keyFingerprint, publicKeyHex, tokenDigest }
 }
