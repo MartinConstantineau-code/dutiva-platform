@@ -23,6 +23,22 @@ moves to its own website repo).
 
 ADR-0027 explicitly supersedes the separate website repository, copied-token generation and old app addresses. The site is in site/ and shares the web deployment, with public content distinct from app storage and authentication. Product facts and honest release status remain binding; ADR-0033 governs preview pricing. ADR-0027 records interactive route and product-site exceptions to the initial static-only plan.
 
+**Marketing amendment (2026-12-23, founder-approved; repositioned the
+same day):** the corporate home uses “Everything that matters, in good
+order.” as the brand promise, six equal view cards and first-class
+Personal navigation. The earlier “One record. Every function.” tagline
+was superseded the same day: the architecture is evidence for the
+promise, not the promise itself. Preserve every
+public product page and keep current access and storage scopes accurately
+stated; ADR-0002 and ADR-0035 are not superseded by marketing. The home uses
+locally served Manrope (400/700), existing brand tokens, both themes, and
+the current logo. Other page typefaces remain unchanged. Each product has
+its own bilingual pricing page and identical comparison controls, with a
+differences-only projection plus the complete feature tables. The legacy
+HR pricing URL redirects. ADR-0033 prices, entitlements, preview rules and
+product identities remain binding; proposed platform packaging and store
+migration require separate decisions.
+
 The dated text below retains original rationale and decision history; explicitly superseded deployment and implementation descriptions are historical.
 
 ## Context
@@ -145,3 +161,33 @@ holds; until then the site deploys to a preview address.
   example links to the official statute and explicitly requires review.
   Preserve independent product access, current availability and privacy
   boundaries. No additional JavaScript, tracking or cross-product login.
+
+## Amendment — 2026-12-23 (editorial repositioning, founder-directed)
+
+Same day, later direction: the brand positioning moves from the
+architecture (“One record. Every function.”) to the value the
+architecture serves.
+
+- **Tagline.** “Everything that matters, in good order.” /
+  “L’essentiel, en bon ordre.” The supporting line: thoughtfully
+  designed tools for organizations and individuals, built in Canada,
+  with privacy at their core. The tagline states the value; the shared
+  store, the per-product accounts and the encryption are the evidence
+  for it, and stay worded as direction and fact exactly as before.
+- **Canonical product names everywhere.** The home's six cards use the
+  names in docs/brand/product-names.md without invention: the “Core
+  (Ops)” hybrid is gone; the card is Ops/Opérations. Novera is the
+  marketing name in both languages in every current surface (the dated
+  What's new entries keep the names their day used).
+- **Navigation vocabulary.** The header's “Platform” becomes
+  “Products”, matching the footer; “platform” stops being a marketing
+  word for the product family.
+- **Editorial standards.** Marketing copy across the site: no SaaS
+  filler, no implementation detail presented as customer value, no
+  absolute a fact sheet can't carry, French written as French rather
+  than translated word for word. The shared store, one sign-in, universal offline use
+  and statutory compliance are never stated as existing capabilities;
+  direction wording stays until the architecture gates in ADR-0035 pass.
+- The visual identity, pricing information architecture, availability
+  states, entitlements and honest release status of the earlier
+  amendment are unchanged.

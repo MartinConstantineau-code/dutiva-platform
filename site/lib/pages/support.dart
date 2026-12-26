@@ -1,6 +1,6 @@
 // The four pages HR's React build used to serve on dutiva.ca, rebuilt here
 // in the site's own design (ADR-0027, Amended 2026-11-26): contact, service
-// status, the jurisdiction tool and Dutiva Careers. Like every page here
+// status, the jurisdiction tool and Dutiva Carrières. Like every page here
 // they hold no form, set no cookie and run no script of their own: contact
 // is an address, status is what the team reports, and the tool is two
 // questions answered by following links. Their words are ported from HR's
@@ -70,7 +70,7 @@ final contactPage = Page(
       const Msg('Who to write to', 'À qui écrire'), // [FR self-authored]
       '<ul class="cards">\n${[
         _card(l, const Msg('Questions and support', 'Questions et soutien'), _p(l, const Msg('Product questions, suggestions and anything else: ', 'Questions sur les produits, suggestions et tout le reste : '), _mail('support@dutiva.ca'))), // [FR self-authored]
-        _card(l, const Msg('Account or billing', 'Compte ou facturation'), _p(l, const Msg('Locked out or have a billing question? Those need a signed-in account: sign in and use the in-app form, or write to ', 'Accès bloqué ou question de facturation? Il faut un compte connecté : connectez-vous et utilisez le formulaire dans l’application, ou écrivez à '), '${_mail('support@dutiva.ca')}.')), // [FR self-authored]
+        _card(l, const Msg('Account or billing', 'Compte ou facturation'), _p(l, const Msg('Locked out or have a billing question? Those need a signed-in account: sign in and use the in-app form, or write to ', 'Accès bloqué ou question de facturation ? Il faut un compte connecté : connectez-vous et utilisez le formulaire dans l’application, ou écrivez à '), '${_mail('support@dutiva.ca')}.')), // [FR self-authored]
         _card(l, const Msg('Privacy requests', 'Demandes de confidentialité'), _p(l, const Msg('To see, correct or delete your information: ', 'Pour consulter, corriger ou supprimer vos renseignements : '), '${_mail('privacy@dutiva.ca')}. <a href="${const Msg('/help/making-a-privacy-request', '/fr/aide/faire-une-demande-de-confidentialite').of(l)}">${esc(const Msg('How a privacy request works', 'Comment fonctionne une demande').of(l))}</a>')), // [FR self-authored]
         _card(l, const Msg('Security concerns', 'Préoccupations de sécurité'), _p(l, const Msg('Found a vulnerability or something that looks wrong: ', 'Une vulnérabilité ou quelque chose d’anormal : '), '${_mail('security@dutiva.ca')}. <a href="${Chrome.securityPath.of(l)}">${esc(Chrome.security.of(l))}</a>')), // [FR self-authored]
         _card(l, const Msg('Accessibility feedback', 'Commentaires sur l’accessibilité'), _p(l, const Msg('A barrier in any Dutiva app or on this site: ', 'Un obstacle dans une application Dutiva ou sur ce site : '), '${_mail('accessibility@dutiva.ca')}.')), // [FR self-authored]
@@ -119,10 +119,10 @@ final helpHubPage = Page(
     'Aide pour chaque application Dutiva | Dutiva',
   ), // [FR self-authored]
   description: const Msg(
-    'Where to get help with each Dutiva app — HR, Wellness, Invest, Careers, Library, '
-        'Press, Ops and Sentinel — and how to reach a person when you need one.',
-    'Où trouver de l’aide pour chaque application Dutiva — RH, Mieux-être, Placements, '
-        'Carrières, Bibliothèque, Presse, Opérations et Sentinel — et comment joindre une personne.',
+    'Where to get help with each Dutiva app — Personnel, Santé, Investissement, Carrières, '
+        'Archive, Communication, Gestion and Contrôle — and how to reach a person when you need one.',
+    'Où trouver de l’aide pour chaque application Dutiva — Personnel, Santé, Investissement, '
+        'Carrières, Archive, Communication, Gestion et Contrôle — et comment joindre une personne.',
   ), // [FR self-authored]
   body: (l) => [
     hero(
@@ -214,7 +214,7 @@ $rows
 </ul>
 <p class="fine">${esc(asOf.of(l))}</p>
 </div>
-<p class="fine">${esc(const Msg('This page doesn’t check our services itself: we update it by hand when something changes. It covers Dutiva HR; Press, Ops, Sentinel and Library aren’t covered yet.', 'Cette page ne vérifie pas elle-même nos services : nous la mettons à jour à la main lorsque quelque chose change. Elle couvre Dutiva RH; Presse, Opérations, Sentinel et Bibliothèque n’y figurent pas encore.').of(l))}</p>
+<p class="fine">${esc(const Msg('This page doesn’t check our services itself: we update it by hand when something changes. It covers Dutiva Personnel; Communication, Gestion, Contrôle and Archive aren’t covered yet.', 'Cette page ne vérifie pas elle-même nos services : nous la mettons à jour à la main lorsque quelque chose change. Elle couvre Dutiva Personnel; Communication, Gestion, Contrôle et Archive n’y figurent pas encore.').of(l))}</p>
 <div class="actions">${button(const Msg('/contact', '/fr/contact').of(l), const Msg('Contact Dutiva support', 'Joindre le soutien de Dutiva').of(l))}</div>
 </div></section>''', // [FR self-authored] (the note and the date)
     ].join('\n');
@@ -332,7 +332,7 @@ final jurisdictionPage = Page(
   serifTitles: true,
   title: const Msg(
     'Which employment standards jurisdiction applies? — Free tool | Dutiva',
-    'Quelle compétence en matière de normes d’emploi s’applique? — Outil gratuit | Dutiva',
+    'Quelle compétence en matière de normes d’emploi s’applique ? — Outil gratuit | Dutiva',
   ),
   description: const Msg(
     'Two questions to find whether Ontario (ESA), Quebec (LNT) or federal (Canada Labour Code) '
@@ -380,7 +380,7 @@ ${_again(l)}
     section(
       l,
       const Msg('Take it further with Dutiva', 'Allez plus loin avec Dutiva'),
-      '<div class="actions">${button(const Msg('/pricing', '/fr/tarifs').of(l), const Msg('See plans', 'Voir les forfaits').of(l), primary: true)}</div>',
+      '<div class="actions">${button(hr.pricingPath.of(l), const Msg('See plans', 'Voir les forfaits').of(l), primary: true)}</div>',
       intro: const Msg(
         'Once you know which law applies, Dutiva can help with the rest: templates for your '
             'jurisdiction, filled from your records, tasks and a calendar for your HR work, and '
@@ -404,7 +404,7 @@ final careersPage = Page(
   side: Side.you,
   serifTitles: true,
   title: const Msg(
-    'Dutiva Careers — job openings from Canadian employers',
+    'Dutiva Carrières — job openings from Canadian employers',
     // [FR self-authored]
     'Dutiva Carrières — offres d’emploi d’employeurs canadiens',
   ),
@@ -427,7 +427,7 @@ final careersPage = Page(
       lead: const [
         Msg(
           'Browse open positions from Canadian employers hiring through Dutiva.',
-          'Parcourez les postes ouverts offerts par les employeurs canadiens via Dutiva.',
+          'Parcourez les postes ouverts des employeurs canadiens qui recrutent avec Dutiva.',
         ),
       ],
       actions: [
@@ -445,14 +445,14 @@ final careersPage = Page(
     ),
     section(
       l,
-      const Msg('How it works', 'Comment ça fonctionne'),
+      const Msg('How it works', 'Comment ça marche'),
       cards(l, numbered: true, const [
         Card(
           Msg('Browse', 'Parcourez'), // [FR self-authored]
           Msg(
             'Browse every open role from employers hiring through Dutiva — no account needed to '
                 'look.',
-            'Parcourez chaque poste ouvert des employeurs qui recrutent via Dutiva — aucun compte '
+            'Parcourez chaque poste ouvert des employeurs qui recrutent avec Dutiva — aucun compte '
                 'requis pour consulter.',
           ),
         ),
@@ -474,10 +474,10 @@ final careersPage = Page(
         ),
       ]),
       intro: const Msg(
-        'Dutiva Careers is the public job board for employers hiring through Dutiva — candidates '
+        'Dutiva Carrières is the public job board for employers hiring through Dutiva — candidates '
             'see the same active postings the hiring team publishes.',
         'Dutiva Carrières est le tableau public d’offres d’emploi des employeurs qui recrutent '
-            'via Dutiva — les candidats voient les mêmes offres actives que l’équipe de '
+            'avec Dutiva — les candidats voient les mêmes offres actives que l’équipe de '
             'recrutement publie.',
       ),
     ),

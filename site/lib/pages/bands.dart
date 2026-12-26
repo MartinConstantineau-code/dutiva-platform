@@ -7,7 +7,6 @@
 
 import '../products.dart';
 import '../site.dart';
-import 'pricing.dart' show pricingPath;
 
 class _Link {
   const _Link(this.label, this.to, {this.primary = false});
@@ -42,7 +41,6 @@ final _bands = {
       Msg('Jurisdiction check', 'Vérification de la compétence'),
       Msg('/tools/jurisdiction-check', '/fr/outils/verification-juridiction'),
     ),
-    _Link(Msg('Pricing', 'Tarifs'), pricingPath),
     _Link(Msg('FAQ', 'FAQ'), Msg('/faq', '/fr/faq')),
     _Link(
       Msg('Known limitations', 'Limites connues'),
@@ -118,12 +116,17 @@ String appBand(String? app, Lang l) {
   final mark =
       '<img${p == hr ? ' class="tile"' : ''} src="{asset:${p.mark}}" alt="" width="32" height="32">';
   // Every app's band also points to how its data is looked after.
-  final links = [...b.links, const _Link(Chrome.security, Chrome.securityPath)].map((x) {
-    final href = x.to.of(l);
-    final external = href.startsWith('http');
-    return '<li><a${x.primary ? ' class="btn primary"' : ''} href="${esc(href)}"'
-        '${external ? ' rel="noopener"' : ''}>${esc(x.label.of(l))}</a></li>';
-  }).join();
+  final links =
+      [
+        ...b.links,
+        _Link(const Msg('Pricing', 'Tarifs'), p.pricingPath),
+        const _Link(Chrome.security, Chrome.securityPath),
+      ].map((x) {
+        final href = x.to.of(l);
+        final external = href.startsWith('http');
+        return '<li><a${x.primary ? ' class="btn primary"' : ''} href="${esc(href)}"'
+            '${external ? ' rel="noopener"' : ''}>${esc(x.label.of(l))}</a></li>';
+      }).join();
   return '''<section class="app-band" aria-label="${esc(name.of(l))}">
 <div class="wrap">
 <p class="app-band-head"><a href="${esc(p.path.of(l))}">$mark<span>${esc(name.of(l))}</span></a></p>
@@ -158,7 +161,7 @@ final _help = <Product, (List<_Link>, Msg?)>{
       ),
       _Link(
         Msg('Write to support@dutiva.ca', 'Écrire à support@dutiva.ca'),
-        Msg.same('mailto:support@dutiva.ca?subject=Dutiva%20Wellness'),
+        Msg.same('mailto:support@dutiva.ca?subject=Dutiva%20Sant%C3%A9'),
       ),
     ],
     (_bands['wellness']!).note,

@@ -94,15 +94,15 @@ const _built = [
   (
     Msg('On your phone and on the web', 'Sur votre téléphone et sur le Web'),
     Msg(
-      'Every app runs on Android and iOS, and in your browser as a web app you can install, all from the same code.',
-      'Chaque application roule sur Android et iOS, et dans votre navigateur comme application Web à installer, à partir du même code.',
+      'Each app is the same app on phones, computers and the web, built from one shared code, so nothing is rebuilt for each screen.',
+      'Chaque application est la même sur les téléphones, les ordinateurs et le Web, construite à partir du même code : rien n’est refait pour chaque écran.',
     ),
   ),
   (
     Msg('Encrypted on your device', 'Chiffré sur votre appareil'),
     Msg(
-      'Each app keeps an encrypted copy of your records on your device, so it opens without a connection.',
-      'Chaque application garde une copie chiffrée de vos dossiers sur votre appareil : elle s’ouvre sans connexion.',
+      'What an app keeps on your device sits in an encrypted database, and its key never leaves the device.',
+      'Ce qu’une application garde sur votre appareil se trouve dans une base de données chiffrée, dont la clé ne quitte jamais l’appareil.',
     ),
   ),
   (
@@ -115,8 +115,8 @@ const _built = [
   (
     Msg('Exact money', 'Des montants exacts'),
     Msg(
-      'Amounts are exact decimals from end to end. Nothing is ever rounded by floating-point arithmetic.',
-      'Les montants sont des décimales exactes du début à la fin. Rien n’est jamais arrondi par un calcul en virgule flottante.',
+      'Amounts are exact decimals from end to end — never floating-point rounding.',
+      'Les montants sont des décimales exactes du début à la fin — jamais d’arrondi en virgule flottante.',
     ),
   ),
 ]; // [FR self-authored]
@@ -159,12 +159,12 @@ final aboutPage = Page(
     'À propos de Dutiva — applications canadiennes pour organisations et personnes | Dutiva',
   ), // [FR self-authored]
   description: const Msg(
-    'Dutiva Canada Inc. makes apps for Canadian organizations and for people, in English and '
-        'French: assistants that do the legwork, and you decide how much. Founded in Ottawa in 2026.',
+    'Dutiva Canada Inc., Ottawa: thoughtfully designed products and services for organizations and individuals, '
+        'in English and French — what we make, what we hold to, how it’s built and the public record.',
     // [FR self-authored]
-    'Dutiva Canada Inc. conçoit des applications pour les organisations canadiennes et pour '
-        'les personnes, en français et en anglais : des assistants qui font le gros du travail, '
-        'et vous décidez jusqu’où. Fondée à Ottawa en 2026.',
+    'Dutiva Canada Inc., Ottawa : des outils soigneusement conçus pour les organisations et les '
+        'particuliers, en français et en anglais — ce que nous concevons, ce à quoi nous tenons, '
+        'comment c’est construit et le dossier public.',
   ),
   body: (l) {
     final all = Side.values.expand(listedFor).toSet();
@@ -206,7 +206,7 @@ final aboutPage = Page(
         const Msg('What we hold to', 'Ce à quoi nous tenons'), // [FR self-authored]
         cards(l, _holdTo),
         intro: const Msg(
-          'The same promises, in every app and on every plan.',
+          'The same commitments, in every app and on every plan.',
           'Les mêmes engagements, dans chaque application et sur chaque forfait.',
         ), // [FR self-authored]
         tint: true,

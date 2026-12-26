@@ -170,7 +170,7 @@ final _abouts = <String, Map<String, About>>{
   'hr': _hr,
 };
 
-// --------------------------------------------------------------- Press --
+// --------------------------------------------------------------- Communication --
 
 const _press = <String, About>{
   'Campaigns and editorial calendar': About(
@@ -215,12 +215,12 @@ const _press = <String, About>{
   ),
   'Pitches handed to your own mail': About(
     Msg(
-      'Write a pitch to a contact in Press, then send it from your own email.',
-      'Rédigez une proposition à un contact dans Press, puis envoyez-la de votre propre courriel.',
+      'Write a pitch to a contact in Communication, then send it from your own email.',
+      'Rédigez une proposition à un contact dans Communication, puis envoyez-la de votre propre courriel.',
     ),
     Msg(
-      'Press opens your mail app with the pitch filled in; Press itself never sends. Mark it sent, then record how it went.',
-      'Press ouvre votre application de courriel avec la proposition remplie; Press n’envoie jamais rien. Marquez-la comme envoyée, puis notez le résultat.',
+      'Communication opens your mail app with the pitch filled in; Communication itself never sends. Mark it sent, then record how it went.',
+      'Communication ouvre votre application de courriel avec la proposition remplie; Communication n’envoie jamais rien. Marquez-la comme envoyée, puis notez le résultat.',
     ),
   ),
   'Press kit assets': About(
@@ -336,7 +336,7 @@ const _press = <String, About>{
   ),
 }; // [FR self-authored]
 
-// ----------------------------------------------------------------- Ops --
+// ----------------------------------------------------------------- Gestion --
 
 const _ops = <String, About>{
   'Minutes, resolutions and registers': About(
@@ -355,8 +355,8 @@ const _ops = <String, About>{
       'Chaque société et partie de votre groupe, et qui détient quelle part de quoi.',
     ),
     Msg(
-      'It’s shown as a tree of holdings. Ops refuses a loop, so no company can end up owning itself.',
-      'Le tout s’affiche en arbre de détention. Ops refuse les boucles : aucune société ne peut finir par se détenir elle-même.',
+      'It’s shown as a tree of holdings. Gestion refuses a loop, so no company can end up owning itself.',
+      'Le tout s’affiche en arbre de détention. Gestion refuse les boucles : aucune société ne peut finir par se détenir elle-même.',
     ),
   ),
   'Accounts, deals and capital calls': About(
@@ -411,12 +411,12 @@ const _ops = <String, About>{
   ),
   'Drafts handed to your own mail': About(
     Msg(
-      'Write a message to a contact in Ops, then send it from your own email.',
-      'Rédigez un message à un contact dans Ops, puis envoyez-le de votre propre courriel.',
+      'Write a message to a contact in Gestion, then send it from your own email.',
+      'Rédigez un message à un contact dans Gestion, puis envoyez-le de votre propre courriel.',
     ),
     Msg(
-      'Ops opens your mail app with the draft filled in and never sends anything itself. It’s recorded as sent only when you say you sent it.',
-      'Ops ouvre votre application de courriel avec l’ébauche remplie et n’envoie jamais rien. Il n’est noté comme envoyé que lorsque vous le dites.',
+      'Gestion opens your mail app with the draft filled in and never sends anything itself. It’s recorded as sent only when you say you sent it.',
+      'Gestion ouvre votre application de courriel avec l’ébauche remplie et n’envoie jamais rien. Il n’est noté comme envoyé que lorsque vous le dites.',
     ),
   ),
   'Workflow runs and approvals': About(
@@ -441,8 +441,8 @@ const _ops = <String, About>{
   ),
   'Entities': About(
     Msg(
-      'The companies, trusts and other entities you manage in Ops.',
-      'Les sociétés, fiducies et autres entités que vous gérez dans Ops.',
+      'The companies, trusts and other entities you manage in Gestion.',
+      'Les sociétés, fiducies et autres entités que vous gérez dans Gestion.',
     ),
     Msg(
       'On Growth and Professional, you can add entities beyond the limit.',
@@ -492,7 +492,7 @@ const _ops = <String, About>{
   ),
 }; // [FR self-authored]
 
-// ------------------------------------------------------------- Sentinel --
+// ------------------------------------------------------------- Contrôle --
 
 const _sentinel = <String, About>{
   'Verified assets': About(
@@ -501,8 +501,8 @@ const _sentinel = <String, About>{
       'Les domaines, serveurs et services dont vous avez prouvé qu’ils sont à vous.',
     ),
     Msg(
-      'Prove one with a DNS TXT record or a file challenge, then Sentinel can watch it.',
-      'Prouvez-le avec un enregistrement DNS TXT ou un fichier de vérification, puis Sentinel peut le surveiller.',
+      'Prove one with a DNS TXT record or a file challenge, then Contrôle can watch it.',
+      'Prouvez-le avec un enregistrement DNS TXT ou un fichier de vérification, puis Contrôle peut le surveiller.',
     ),
   ),
   'Passive DNS, certificate and header checks': About(
@@ -567,8 +567,8 @@ const _sentinel = <String, About>{
   ),
   'Verification required before active probes': About(
     Msg(
-      'Sentinel only probes an asset after you’ve proven it’s yours.',
-      'Sentinel ne sonde un actif qu’après que vous avez prouvé qu’il est à vous.',
+      'Contrôle only probes an asset after you’ve proven it’s yours.',
+      'Contrôle ne sonde un actif qu’après que vous avez prouvé qu’il est à vous.',
     ),
     Msg(
       'A probe against an unproven or private address is refused, and the refusal is logged.',
@@ -577,18 +577,18 @@ const _sentinel = <String, About>{
   ),
   'Read-only checks, never remediation': About(
     Msg(
-      'Sentinel looks and reports; it never changes your systems.',
-      'Sentinel observe et rapporte; il ne modifie jamais vos systèmes.',
+      'Contrôle looks and reports; it never changes your systems.',
+      'Contrôle observe et rapporte; il ne modifie jamais vos systèmes.',
     ),
     Msg(
-      'Fixing a finding is yours to do. Sentinel checks again and closes it once it’s gone.',
-      'Corriger un constat vous revient. Sentinel vérifie de nouveau et le ferme une fois réglé.',
+      'Fixing a finding is yours to do. Contrôle checks again and closes it once it’s gone.',
+      'Corriger un constat vous revient. Contrôle vérifie de nouveau et le ferme une fois réglé.',
     ),
   ),
   'Sweep frequency': About(
     Msg(
-      'How often Sentinel runs your checks on its own.',
-      'La fréquence à laquelle Sentinel lance vos vérifications de lui-même.',
+      'How often Contrôle runs your checks on its own.',
+      'La fréquence à laquelle Contrôle lance vos vérifications de lui-même.',
     ),
     Msg(
       'Watch shows when the sweep last ran, and Run the checks starts one now.',
@@ -638,8 +638,8 @@ const _sentinel = <String, About>{
   ),
   'Every probe and refusal logged': About(
     Msg(
-      'Each probe Sentinel runs, and each one it refuses, is written to the asset’s probe log.',
-      'Chaque sonde que Sentinel lance, et chaque sonde qu’il refuse, est inscrite au journal de l’actif.',
+      'Each probe Contrôle runs, and each one it refuses, is written to the asset’s probe log.',
+      'Chaque sonde que Contrôle lance, et chaque sonde qu’il refuse, est inscrite au journal de l’actif.',
     ),
     Msg(
       'Open the asset to see exactly what was checked, and when.',
@@ -648,7 +648,7 @@ const _sentinel = <String, About>{
   ),
 }; // [FR self-authored]
 
-// ------------------------------------------------------------- Wellness --
+// ------------------------------------------------------------- Santé --
 
 const _wellness = <String, About>{
   'Check-ins, habits and journal': About(
@@ -713,8 +713,8 @@ const _wellness = <String, About>{
   ),
   'Crisis check and the 9-8-8 card': About(
     Msg(
-      'If something you write suggests you may be in crisis, Wellness shows fixed words of support and the 9-8-8 line.',
-      'Si ce que vous écrivez laisse croire que vous êtes en crise, Mieux-être affiche des mots de soutien fixes et la ligne 9-8-8.',
+      'If something you write suggests you may be in crisis, Santé shows fixed words of support and the 9-8-8 line.',
+      'Si ce que vous écrivez laisse croire que vous êtes en crise, Santé affiche des mots de soutien fixes et la ligne 9-8-8.',
     ),
     Msg(
       'The check runs on your device and never waits on the network. It’s never counted or charged for.',
@@ -733,8 +733,8 @@ const _wellness = <String, About>{
   ),
   'Encrypted backup across your devices': About(
     Msg(
-      'An encrypted backup of your Wellness record, kept with Dutiva so it follows you to your other devices.',
-      'Une sauvegarde chiffrée de votre dossier Mieux-être, gardée chez Dutiva pour vous suivre sur vos autres appareils.',
+      'An encrypted backup of your Santé record, kept with Dutiva so it follows you to your other devices.',
+      'Une sauvegarde chiffrée de votre dossier Santé, gardée chez Dutiva pour vous suivre sur vos autres appareils.',
     ),
     Msg(
       'Sign in on another device, and your record comes with you.',
@@ -822,8 +822,8 @@ const _invest = <String, About>{
       'Préparez une opération, puis prenez le temps d’y réfléchir, approuvez-la ou annulez-la.',
     ),
     Msg(
-      'Invest never trades for you. You make the trade with your broker, then record it here.',
-      'Invest ne fait jamais d’opération pour vous. Vous la faites chez votre courtier, puis la consignez ici.',
+      'Investissement never trades for you. You make the trade with your broker, then record it here.',
+      'Investissement ne fait jamais d’opération pour vous. Vous la faites chez votre courtier, puis la consignez ici.',
     ),
   ),
   'Watchlist': About(
@@ -868,7 +868,7 @@ const _invest = <String, About>{
   ),
 }; // [FR self-authored]
 
-// -------------------------------------------------------------- Library --
+// -------------------------------------------------------------- Archive --
 
 const _library = <String, About>{
   'Documents, books, photos, audio and video': About(
@@ -883,8 +883,8 @@ const _library = <String, About>{
   ),
   'Open and play them in the app, where you left off': About(
     Msg(
-      'Read, view and play your files inside Library.',
-      'Lisez, regardez et écoutez vos fichiers dans Bibliothèque.',
+      'Read, view and play your files inside Archive.',
+      'Lisez, regardez et écoutez vos fichiers dans Archive.',
     ),
     Msg(
       'Books open chapter by chapter, and video and audio pick up where you left off.',
@@ -914,8 +914,8 @@ const _library = <String, About>{
       'Ce qui est gardé sur votre appareil s’ouvre sans connexion.',
     ),
     Msg(
-      'Library works from your device first, and syncs when you’re back online.',
-      'Bibliothèque fonctionne d’abord à partir de votre appareil, et se synchronise au retour de la connexion.',
+      'Archive works from your device first, and syncs when you’re back online.',
+      'Archive fonctionne d’abord à partir de votre appareil, et se synchronise au retour de la connexion.',
     ),
   ),
   'Items on your device or own storage': About(
@@ -974,7 +974,7 @@ const _library = <String, About>{
   ),
 }; // [FR self-authored]
 
-// -------------------------------------------------------------- Careers --
+// -------------------------------------------------------------- Carrières --
 
 const _careers = <String, About>{
   'Profile and résumé': About(
@@ -1508,8 +1508,8 @@ const _hr = <String, About>{
   ),
   'Help Centre': About(
     Msg(
-      'Articles on using Dutiva HR, open to anyone.',
-      'Des articles sur l’utilisation de Dutiva RH, ouverts à tous.',
+      'Articles on using Dutiva Personnel, open to anyone.',
+      'Des articles sur l’utilisation de Dutiva Personnel, ouverts à tous.',
     ),
     Msg(
       'Read them on this site, in English or French, with no account needed.',

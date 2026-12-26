@@ -131,8 +131,8 @@ class Chrome {
 
   /// What the sharing picture (assets/social.png) shows, for its alt text.
   static const socialAlt = Msg(
-    'Dutiva: bilingual apps for work and life, made in Canada',
-    'Dutiva : des applications bilingues pour le travail et le quotidien, conçues au Canada',
+    'Dutiva — Clarity for the decisions that matter. For organizations and individuals.',
+    'Dutiva — La clarté pour les décisions qui comptent. Pour les organisations et les particuliers.',
   ); // [FR self-authored]
   static const menu = Msg('Menu', 'Menu');
   static const copyright = Msg(
@@ -140,10 +140,9 @@ class Chrome {
     '© 2026 Dutiva Canada Inc. Tous droits réservés.',
   );
   static const built = Msg(
-    'Canadian apps for people and organizations, in English and French. Made in Ottawa.',
+    'Canadian software, made in Ottawa.',
     // [FR self-authored]
-    'Des applications canadiennes pour les personnes et les organisations, en français et en '
-        'anglais. Conçues à Ottawa.',
+    'Des logiciels canadiens, conçus à Ottawa.',
   );
   static const siteNote = Msg(
     'This site sets no cookies and runs no trackers.',
@@ -196,15 +195,21 @@ String renderPage(
   String alt(Lang x) =>
       '<link rel="alternate" hreflang="${x.htmlLang}" href="$origin${page.path.of(x)}">';
 
-  // The header: the two sides first, as a bank shows personal and business,
-  // then help and the company. The page's own side is marked.
+  // One platform navigation; the individual side is a first-class direct
+  // destination, labelled as the side itself is ("For you"): "Personnel"
+  // would collide with Dutiva Personnel, the HR product (2026-12-24).
   String navItem(Msg label, Msg to, bool current) =>
       '<li><a href="${to.of(l)}"${current ? ' aria-current="page"' : ''}>${esc(label.of(l))}</a></li>';
   final nav = [
-    navItem(Chrome.products, const Msg('/#products', '/fr#products'), false),
-    for (final s in Side.values) navItem(s.label, s.path, page.side == s),
+    navItem(const Msg('Products', 'Produits'), const Msg('/#products', '/fr#products'), false),
+    navItem(const Msg('For you', 'Pour vous'), Side.you.path, page.side == Side.you),
+    navItem(
+      const Msg('Pricing', 'Tarifs'),
+      const Msg('/plans', '/fr/forfaits'),
+      path == (l.french ? '/fr/forfaits' : '/plans'),
+    ),
+    navItem(const Msg('FAQ', 'FAQ'), const Msg('/#platform-faq', '/fr#platform-faq'), false),
     navItem(Chrome.help, Chrome.helpPath, path == Chrome.helpPath.of(l)),
-    navItem(Chrome.about, Chrome.aboutPath, path == Chrome.aboutPath.of(l)),
   ].join();
   final theme = assets['theme.js']!;
   final footerTop = page.minimalFooter
@@ -227,7 +232,11 @@ ${footer.map((g) => _footerGroup(g, l, assets)).join('\n')}
   final footerLanguage = page.minimalFooter
       ? ''
       : '<p class="copy foot-lang"><a href="$otherPath" hreflang="${l.other.htmlLang}" lang="${l.other.htmlLang}">${esc(Chrome.readIn.of(l))}</a></p>';
-  final bodyClasses = [if (page.serifTitles) 'serif', if (page.fillViewport) 'page-fill'].join(' ');
+  final bodyClasses = [
+    if (path == homePath) 'platform-home',
+    if (page.serifTitles) 'serif',
+    if (page.fillViewport) 'page-fill',
+  ].join(' ');
 
   return '''<!doctype html>
 <html lang="${l.htmlLang}">
@@ -372,11 +381,21 @@ $inner
 </section>''';
 }
 
-/// A titled section of the page.
-String section(Lang l, Msg title, String inner, {Msg? intro, String? id, bool tint = false}) =>
+/// A titled section of the page. [titleSuffix] is trusted HTML placed
+/// inside the heading after the title — a section-wide chip, for instance,
+/// said once here instead of repeated on every row below.
+String section(
+  Lang l,
+  Msg title,
+  String inner, {
+  Msg? intro,
+  String? id,
+  bool tint = false,
+  String? titleSuffix,
+}) =>
     '''<section class="band${tint ? ' tint' : ''}"${id == null ? '' : ' id="$id"'}>
 <div class="wrap">
-<h2>${esc(title.of(l))}</h2>
+<h2>${esc(title.of(l))}${titleSuffix ?? ''}</h2>
 ${intro == null ? '' : '<p class="intro">${esc(intro.of(l))}</p>'}
 $inner
 </div>

@@ -17,12 +17,12 @@ final hrApp = hr.app!;
 /// HR's legal hub, carried onto this site (hr_pages.dart, ADR-0027).
 const hrLegal = Msg('/legal', '/fr/juridique');
 
-/// The Careers band: HR's own words for its job board (src/seo/routes.ts,
-/// `careers`), pointing at the Careers app (ADR-0026).
+/// The Carrières band: Personnel's own words for its job board (src/seo/routes.ts,
+/// `careers`), pointing at the Carrières app (ADR-0026).
 String careersBand(Lang l) => section(
   l,
-  const Msg('Dutiva Careers', 'Dutiva Carrières'),
-  '<p>${esc(const Msg('Browse open roles from Canadian employers hiring through Dutiva. Create a candidate profile and apply with optional AI-assisted resume and interview tools.', 'Parcourez les postes ouverts d’employeurs canadiens via Dutiva. Créez un profil et postulez avec des outils IA optionnels pour le CV et l’entretien.').of(l))}</p>'
+  const Msg.same('Dutiva Carrières'),
+  '<p>${esc(const Msg('Browse open roles from Canadian employers hiring through Dutiva. Create a candidate profile and apply with optional AI-assisted resume and interview tools.', 'Parcourez les postes ouverts d’employeurs canadiens qui recrutent avec Dutiva. Créez un profil et postulez avec des outils IA optionnels pour le CV et l’entretien.').of(l))}</p>'
   '<div class="actions">${button(careersApp, const Msg('Browse open roles', 'Parcourir les postes ouverts').of(l))}</div>', // [FR self-authored]
   intro: const Msg(
     'Where people looking for work find the roles you post.',
@@ -129,10 +129,7 @@ final hrPage = Page(
             const Msg('Browse templates', 'Parcourir les modèles').of(l),
           ),
           button(hrApp, const Msg('Sign in', 'Se connecter').of(l)),
-          button(
-            const Msg('/pricing', '/fr/tarifs').of(l),
-            const Msg('See plans', 'Voir les forfaits').of(l),
-          ),
+          button(hr.pricingPath.of(l), const Msg('See plans', 'Voir les forfaits').of(l)),
         ].join(),
       ),
       '<div class="wrap">${notice(l, hrDisclaimer)}</div>',
@@ -317,7 +314,7 @@ final hrPage = Page(
           // the page leaves out: the full legal hub, pricing and the comparisons.
           '<ul class="link-row">${[
             (hrLegal, const Msg('Legal policies, privacy and terms', 'Politiques juridiques, confidentialité et conditions')), // [FR self-authored]
-            (const Msg('/pricing', '/fr/tarifs'), const Msg('Full pricing and plan comparison', 'Tarifs complets et comparaison des forfaits')), // [FR self-authored]
+            (hr.pricingPath, const Msg('Full pricing and plan comparison', 'Tarifs complets et comparaison des forfaits')), // [FR self-authored]
             (const Msg('/vs/hrdownloads', '/fr/vs/hrdownloads'), const Msg('Dutiva vs Citation Canada', 'Dutiva face à Citation Canada')),
             (const Msg('/vs/sixfifty', '/fr/vs/sixfifty'), const Msg('Dutiva vs SixFifty', 'Dutiva face à SixFifty')),
           ].map((e) => '<li><a href="${e.$1.of(l)}">${esc(e.$2.of(l))}</a></li>').join()}'

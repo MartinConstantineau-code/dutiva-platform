@@ -101,7 +101,11 @@ String _t(Object? s, Lang l) =>
     esc(s as String).replaceAllMapped(_money, (m) => formatMoney(m[2]!, m[1]!, french: l.french));
 
 String _href(Object? to) {
-  final h = to as String;
+  final h = switch (to as String) {
+    '/pricing' => '/hr/pricing',
+    '/fr/tarifs' => '/fr/rh/tarifs',
+    final other => other,
+  };
   return h.startsWith('http') ? '${esc(h)}" rel="noopener' : esc(h);
 }
 

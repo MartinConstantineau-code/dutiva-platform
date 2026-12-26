@@ -102,22 +102,22 @@ final securityPage = Page(
         _Guard(
           Msg('In your browser too', 'Dans votre navigateur aussi'), // [FR self-authored]
           Msg(
-            'Dutiva HR, Careers and Library keep their copy in your browser encrypted the same '
+            'Dutiva Personnel, Carrières and Archive keep their copy in your browser encrypted the same '
                 'way, under a key kept for that app’s own address alone.',
             // [FR self-authored]
-            'Dutiva RH, Carrières et Bibliothèque gardent leur copie dans votre navigateur, '
+            'Dutiva Personnel, Carrières et Archive gardent leur copie dans votre navigateur, '
                 'chiffrée de la même façon, sous une clé réservée à l’adresse de cette '
                 'application.',
           ),
         ),
         _Guard(
-          Msg('Library seals each file first', 'Bibliothèque scelle chaque fichier d’abord'),
+          Msg('Archive seals each file first', 'Archive scelle chaque fichier d’abord'),
           // [FR self-authored]
           Msg(
-            'A file you add to Dutiva Library is sealed on your device (XChaCha20-Poly1305) '
+            'A file you add to Dutiva Archive is sealed on your device (XChaCha20-Poly1305) '
                 'before it is kept or sent anywhere.',
             // [FR self-authored]
-            'Un fichier ajouté à Dutiva Bibliothèque est scellé sur votre appareil '
+            'Un fichier ajouté à Dutiva Archive est scellé sur votre appareil '
                 '(XChaCha20-Poly1305) avant d’être gardé ou envoyé où que ce soit.',
           ),
         ),
@@ -172,10 +172,10 @@ final securityPage = Page(
           ),
           // [FR self-authored]
           Msg(
-            'An organization that offers its people Dutiva Wellness never sees their '
+            'An organization that offers its people Dutiva Santé never sees their '
                 'check-ins, habits or journal entries.',
             // [FR self-authored]
-            'Une organisation qui offre Dutiva Mieux-être à son personnel ne voit jamais ses '
+            'Une organisation qui offre Dutiva Santé à son personnel ne voit jamais ses '
                 'bilans, ses habitudes ni ses entrées de journal.',
           ),
         ),
@@ -283,12 +283,12 @@ final securityPage = Page(
           Msg('In Canada', 'Au Canada'),
           Msg(
             'Every Dutiva app that keeps your data on a server keeps it in a database in Canada: '
-                'Dutiva HR and Careers, Wellness, Invest, Press, Ops and Sentinel. Library keeps '
+                'Dutiva Personnel and Carrières, Santé, Investissement, Communication, Gestion and Contrôle. Archive keeps '
                 'your files on your device.',
             // [FR self-authored]
             'Chaque application Dutiva qui conserve vos données sur un serveur les garde dans '
-                'une base de données au Canada : Dutiva RH et Carrières, Mieux-être, Placements, '
-                'Presse, Opérations et Sentinel. Bibliothèque garde vos fichiers sur votre '
+                'une base de données au Canada : Dutiva Personnel et Carrières, Santé, '
+                'Investissement, Communication, Gestion et Contrôle. Archive garde vos fichiers sur votre '
                 'appareil.',
           ),
         ),
@@ -313,10 +313,10 @@ final securityPage = Page(
         // [FR self-authored]
         'Chaque application, page et avis est rédigé en français et en anglais.',
       ), Msg(
-        'Dutiva HR publishes how it meets Canada’s federal privacy law (PIPEDA) and Quebec’s '
+        'Dutiva Personnel publishes how it meets Canada’s federal privacy law (PIPEDA) and Quebec’s '
             'Law 25, who processes data for it, and how it makes the app accessible.',
         // [FR self-authored]
-        'Dutiva RH publie comment elle respecte la loi fédérale sur la protection des '
+        'Dutiva Personnel publie comment elle respecte la loi fédérale sur la protection des '
             'renseignements personnels (LPRPDE) et la Loi 25 du Québec, qui traite des données '
             'pour elle, et comment elle rend l’application accessible.',
       )])}\n'
@@ -339,10 +339,10 @@ final securityPage = Page(
         'Chaque application fonctionne à sa propre adresse (hr.dutiva.ca, library.dutiva.ca, '
             'etc.) : les pages d’une application ne peuvent pas lire le stockage d’une autre.',
       ), Msg(
-        'The pages of Dutiva HR, Careers and Library run only scripts Dutiva serves itself, '
+        'The pages of Dutiva Personnel, Carrières and Archive run only scripts Dutiva serves itself, '
             'and can’t be shown inside another site.',
         // [FR self-authored]
-        'Les pages de Dutiva RH, Carrières et Bibliothèque n’exécutent que des scripts servis '
+        'Les pages de Dutiva Personnel, Carrières et Archive n’exécutent que des scripts servis '
             'par Dutiva, et ne peuvent pas être affichées dans un autre site.',
       ), Msg(
         'This site sets no cookies and runs no trackers.',
@@ -369,7 +369,7 @@ final securityPage = Page(
     ),
     '''<section class="band closing">
 <div class="wrap">
-<h2>${esc(const Msg('Found a problem?', 'Vous avez trouvé un problème?').of(l))}</h2>
+<h2>${esc(const Msg('Found a problem?', 'Vous avez trouvé un problème ?').of(l))}</h2>
 <p>${esc(const Msg('If you think you’ve found a security problem in a Dutiva app or site, write to security@dutiva.ca with what you found and how to see it. Please give us a chance to fix it before you share it. We read every report.', 'Si vous croyez avoir trouvé un problème de sécurité dans une application ou un site Dutiva, écrivez à security@dutiva.ca en décrivant ce que vous avez trouvé et comment le voir. Laissez-nous le temps de le corriger avant de le rendre public. Nous lisons chaque signalement.').of(l))}</p>
 <div class="actions">${button(securityReport.of(l), const Msg('Report a security problem', 'Signaler un problème de sécurité').of(l), primary: true)}</div>
 </div>

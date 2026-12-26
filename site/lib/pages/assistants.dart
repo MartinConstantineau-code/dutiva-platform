@@ -45,8 +45,8 @@ const assistants = [
       'Keeps track with you. Mira remembers what you logged and points back at patterns, so '
           'the record doesn’t sit there unread.',
       // [FR self-authored]
-      'Fait le suivi avec vous. Mira se souvient de ce que vous avez noté et signale des '
-          'patterns, pour que votre suivi ne reste pas lettre morte.',
+      'Fait le suivi avec vous. Mira se souvient de ce que vous avez noté et signale les '
+          'motifs qui se répètent, pour que votre suivi ne reste pas lettre morte.',
     ),
   ),
   Assistant(

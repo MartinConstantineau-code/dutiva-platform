@@ -57,6 +57,7 @@ class Product {
     required this.path,
     required this.area,
     required this.oneLine,
+    required this.tagline,
     required this.access,
     required this.assistant,
     required this.side,
@@ -77,9 +78,16 @@ class Product {
   final Msg name;
   final Msg path;
 
+  /// Every product has the same bilingual pricing route convention.
+  Msg get pricingPath => Msg('${path.en}/pricing', '${path.fr}/tarifs');
+
   /// What the product is about, in a word or two, for the home page.
   final Msg area;
   final Msg oneLine;
+
+  /// The product's voice in a line, over its description in the home
+  /// page's suite rows (the founder, 2026-12-24).
+  final Msg tagline;
   final Access access;
 
   /// The assistant's name, the same in both languages; empty for none.
@@ -105,19 +113,24 @@ class Product {
   final String? app;
 }
 
-/// Dutiva Careers, the candidate's side of the HR product (ADR-0026): the
+/// Dutiva Carrières, the candidate's side of the Personnel product (ADR-0026): the
 /// job board for people looking for work, in its own app.
 const careersApp = 'https://careers.dutiva.ca/app';
 
 const hr = Product(
   id: 'hr',
-  name: Msg('Dutiva HR', 'Dutiva RH'),
+  name: Msg.same('Dutiva Personnel'),
   path: Msg('/hr', '/fr/rh'),
   area: Msg('People and policies', 'Personnel et politiques'), // [FR self-authored]
   oneLine: Msg(
-    'Ask an HR question, get grounded guidance, and leave with a document ready for review.',
-    'Posez une question RH, obtenez des conseils ancrés dans les lois applicables et repartez '
-        'avec un document prêt à réviser.',
+    'Grounded guidance for the people who make your organization work.',
+    // [FR self-authored]
+    'Des conseils fondés sur les règles, pour les gens qui font marcher votre organisation.',
+  ),
+  tagline: Msg(
+    'Navigate the rules. Build the culture.',
+    // [FR self-authored]
+    'Déchiffrer les règles. Bâtir la culture.',
   ),
   access: Access.open,
   assistant: 'Ellis',
@@ -128,14 +141,18 @@ const hr = Product(
 
 const invest = Product(
   id: 'invest',
-  name: Msg.same('Dutiva Novera'),
+  name: Msg.same('Dutiva Investissement'),
   path: Msg('/novera', '/fr/novera'),
   area: Msg('Your portfolio', 'Votre portefeuille'), // [FR self-authored]
   oneLine: Msg(
-    'Write down why you own each investment, and see in plain words whether that reason '
-        'still holds.',
-    'Notez pourquoi vous détenez chaque placement, et voyez en mots simples si cette raison '
-        'tient toujours.',
+    'Track your investments. Understand your thesis. In plain words, always.',
+    // [FR self-authored]
+    'Suivez vos placements. Comprenez votre thèse. En mots simples, toujours.',
+  ),
+  tagline: Msg(
+    'Clarity for your wealth.',
+    // [FR self-authored]
+    'La clarté pour votre patrimoine.',
   ),
   access: Access.invite,
   assistant: 'Tally',
@@ -146,15 +163,18 @@ const invest = Product(
 
 const wellness = Product(
   id: 'wellness',
-  name: Msg('Dutiva Wellness', 'Dutiva Mieux-être'),
+  name: Msg.same('Dutiva Santé'),
   path: Msg('/wellness', '/fr/mieux-etre'),
   area: Msg('Wellbeing', 'Mieux-être'), // [FR self-authored]
   oneLine: Msg(
-    'Check in each day, keep up your habits and write in a private journal, with Mira keeping '
-        'track alongside you.',
+    'Habits, journals, and check-ins. No employer access. No judgment.',
     // [FR self-authored]
-    'Faites le point chaque jour, gardez vos habitudes et écrivez dans un journal privé, avec '
-        'Mira qui fait le suivi avec vous.',
+    'Habitudes, journal et bilans. Aucun accès de l’employeur. Aucun jugement.',
+  ),
+  tagline: Msg(
+    'Your private space. Your wellbeing.',
+    // [FR self-authored]
+    'Votre espace privé. Votre bien-être.',
   ),
   access: Access.open,
   assistant: 'Mira',
@@ -166,15 +186,18 @@ const wellness = Product(
 
 const press = Product(
   id: 'press',
-  name: Msg('Dutiva Press', 'Dutiva Presse'),
+  name: Msg.same('Dutiva Communication'),
   path: Msg('/press', '/fr/presse'),
   area: Msg('Press and communications', 'Presse et communications'), // [FR self-authored]
   oneLine: Msg(
-    'A press desk where you plan campaigns, write releases in English and French, keep your '
-        'media contacts and track your coverage.',
+    'Plan, publish, and listen. From the first draft to the final headline.',
     // [FR self-authored]
-    'Un bureau de presse où planifier vos campagnes, rédiger vos communiqués en français et en '
-        'anglais, garder vos contacts médias et suivre vos retombées.',
+    'Planifier, publier, écouter. Du premier jet à la manchette finale.',
+  ),
+  tagline: Msg(
+    'Your voice. Amplified.',
+    // [FR self-authored]
+    'Votre voix. Amplifiée.',
   ),
   access: Access.open,
   assistant: 'Paige',
@@ -186,15 +209,18 @@ const press = Product(
 
 const ops = Product(
   id: 'ops',
-  name: Msg('Dutiva Ops', 'Dutiva Opérations'),
+  name: Msg.same('Dutiva Gestion'),
   path: Msg('/ops', '/fr/ops'),
   area: Msg('Business operations', 'Opérations'), // [FR self-authored]
   oneLine: Msg(
-    'One place for the records your organization runs on: contacts, work, documents, finance '
-        'and governance.',
+    'Contacts, finances, governance. All in one place, so you can move with clarity.',
     // [FR self-authored]
-    'Un seul endroit pour les dossiers sur lesquels repose votre organisation : contacts, '
-        'travail, documents, finances et gouvernance.',
+    'Contacts, finances, gouvernance. Tout au même endroit, pour avancer avec clarté.',
+  ),
+  tagline: Msg(
+    'The central nervous system of your organization.',
+    // [FR self-authored]
+    'Le système nerveux central de votre organisation.',
   ),
   access: Access.open,
   assistant: 'Helm',
@@ -206,15 +232,18 @@ const ops = Product(
 
 const sentinel = Product(
   id: 'sentinel',
-  name: Msg.same('Dutiva Sentinel'),
+  name: Msg.same('Dutiva Contrôle'),
   path: Msg('/sentinel', '/fr/sentinel'),
   area: Msg('Security checks', 'Vérifications de sécurité'), // [FR self-authored]
   oneLine: Msg(
-    'Keep a register of what your organization owns, have it checked on a schedule, and read '
-        'what the checks find.',
+    'Asset registers, scheduled security checks and a record of what they find.',
     // [FR self-authored]
-    'Tenez un registre de ce que votre organisation possède, faites-le vérifier selon un '
-        'horaire et lisez ce que les vérifications trouvent.',
+    'Registres d’actifs, vérifications de sécurité planifiées et suivi des constats.',
+  ),
+  tagline: Msg(
+    'Know what you own. Protect what matters.',
+    // [FR self-authored]
+    'Sachez ce que vous possédez. Protégez ce qui compte.',
   ),
   access: Access.open,
   assistant: 'Vigil',
@@ -224,7 +253,7 @@ const sentinel = Product(
   mark: 'marks/sentinel.webp',
 );
 
-/// What Press, Ops and Sentinel keep: since 2026-11-28 each runs on its own
+/// What Communication, Gestion and Contrôle keep: since 2026-11-28 each runs on its own
 /// live backend, with email sign-in (docs/wiki/Roadmap.md).
 const _emptyBuild = Msg(
   'Sign in with your email. What you enter is saved to your organization’s account.',
@@ -235,20 +264,23 @@ const _emptyBuild = Msg(
 
 const products = [hr, invest, wellness, press, ops, sentinel];
 
-/// Dutiva Library (Dutiva Bibliothèque, ADR-0028): a private vault for a person's own files. Its
+/// Dutiva Archive (Dutiva Archive, ADR-0028): a private vault for a person's own files. Its
 /// testing build keeps real files on the device. It has no fact sheet yet,
 /// so its page (pages/library.dart) claims only what is built.
 const library = Product(
   id: 'library',
-  name: Msg('Dutiva Library', 'Dutiva Bibliothèque'),
+  name: Msg.same('Dutiva Archive'),
   path: Msg('/library', '/fr/bibliotheque'),
   area: Msg('Your files', 'Vos fichiers'), // [FR self-authored]
   oneLine: Msg(
-    'A private place for your own documents, books, films, music and photos, encrypted on '
-        'your device.',
+    'Documents, books, films, music and photos, encrypted on your device.',
     // [FR self-authored]
-    'Un endroit privé pour vos propres documents, livres, films, musique et photos, chiffrés '
-        'sur votre appareil.',
+    'Documents, livres, films, musique et photos, chiffrés sur votre appareil.',
+  ),
+  tagline: Msg(
+    'Your files. Yours alone.',
+    // [FR self-authored]
+    'Vos fichiers. Rien qu’à vous.',
   ),
   access: Access.preview,
   assistant: '',
@@ -262,27 +294,31 @@ const library = Product(
   ),
 );
 
-/// Dutiva Careers, listed beside the products: the candidate's side of HR
+/// Dutiva Talent, listed beside the products: the candidate's side of HR
 /// (ADR-0026). Its page (pages/support.dart) took over the address HR's
 /// React job board had (ADR-0027, Amended 2026-11-26).
 const careers = Product(
   id: 'careers',
-  name: Msg('Dutiva Careers', 'Dutiva Carrières'),
+  name: Msg.same('Dutiva Carrières'),
   path: Msg('/careers', '/fr/carrieres'),
   area: Msg('Your next job', 'Votre prochain emploi'), // [FR self-authored]
   oneLine: Msg(
-    'Open roles from Canadian employers hiring through Dutiva. Build your profile once and '
-        'apply.',
+    'Find roles from Canadian employers. Build your profile once. Apply everywhere.',
     // [FR self-authored]
-    'Des postes ouverts d’employeurs canadiens qui recrutent avec Dutiva. Créez votre profil '
-        'une fois et postulez.',
+    'Trouvez des postes chez des employeurs canadiens. Créez votre profil une fois. Postulez '
+        'partout.',
+  ),
+  tagline: Msg(
+    'Your next step. Simplified.',
+    // [FR self-authored]
+    'Votre prochaine étape. Simplifiée.',
   ),
   access: Access.open,
   assistant: '',
   side: Side.you,
   app: careersApp,
   // Its mark, the briefcase on the signal green the app draws
-  // (tool/brand_icons.py careers), at 128 px, as Library's is.
+  // (tool/brand_icons.py careers), at 128 px, as Archive's is.
   mark: 'marks/careers.webp',
 );
 
@@ -311,12 +347,25 @@ Msg sideAndStatus(Product p, {Msg? access, List<Msg> extra = const []}) {
   return Msg(parts((m) => m.en).join(' · '), parts((m) => m.fr).join(' · '));
 }
 
-/// A product's chips: its stage (while in development), then how to get in.
-String productChips(Lang l, Product p) {
+/// Whether every listed product is still in development. While it is, the
+/// stage is said once a page by [stageLine] and the per-item chips carry
+/// only how to get in, which genuinely differs app to app (the founder,
+/// 2026-12-23: better than repeating it a million times). The day one app
+/// opens, the stage chips return per item and the mixed stage line names
+/// them — nothing else needs editing.
+bool get allInDevelopment =>
+    [...products, careers, library].every((p) => p.stage == Stage.development);
+
+/// A product's chips: its stage where stages differ, then how to get in.
+/// [extra] appends one more chip inside the row — the plans catalogue marks
+/// each group's prices Early preview this way, once beside the app's name
+/// instead of on every card (the founder, 2026-12-24).
+String productChips(Lang l, Product p, {String? extra}) {
   final s = p.stage.label;
-  return s == null
-      ? '<span class="chip-row">${chip(l, p.access.label, p.access.kind)}</span>'
-      : chips(l, s, p.access.label, p.access.kind);
+  final row = s == null || allInDevelopment
+      ? '<span class="chip-row">${chip(l, p.access.label, p.access.kind)}'
+      : '<span class="chip-row">${chip(l, s, 'early')}${chip(l, p.access.label, p.access.kind)}';
+  return '$row${extra ?? ''}</span>';
 }
 
 /// The side pages' line about stage: said once for all of a page's apps,
@@ -326,10 +375,11 @@ Msg? stageLine(Iterable<Product> ps) {
   if (dev == 0) return null;
   return dev == ps.length
       ? const Msg(
-          'Every app here is in development, so each will change as we build it.',
+          'All apps shown here are in active development and will continue to evolve as we '
+              'build them.',
           // [FR self-authored]
-          'Toutes les applications ici sont en développement : chacune changera au fil de notre '
-              'travail.',
+          'Toutes les applications présentées ici sont en développement actif et continueront '
+              'd’évoluer à mesure que nous les bâtissons.',
         )
       : const Msg(
           'Apps marked In development will change as we build them.',
@@ -338,7 +388,8 @@ Msg? stageLine(Iterable<Product> ps) {
         );
 }
 
-/// A product's name as the header and footer show it. The names are final
-/// (2026-11-29, docs/brand/product-names.md): "Dutiva" and one word, the
-/// word in French where it describes the product (Quebec's Charter).
+/// A product's name as the header and footer show it. The marketing names
+/// are final (2026-12-24 amendment, docs/brand/product-names.md): "Dutiva"
+/// and one word, the same in both languages; internal identifiers and
+/// service addresses keep the earlier names until migration is approved.
 Msg navLabel(Product p) => p.name;

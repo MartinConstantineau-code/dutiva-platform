@@ -1,5 +1,5 @@
-// The three products in development: Dutiva Press (ADR-0022), Dutiva Ops
-// (ADR-0023) and Dutiva Sentinel (ADR-0024). Each is being built and is not
+// The three products in development: Dutiva Communication (ADR-0022), Dutiva Gestion
+// (ADR-0023) and Dutiva Contrôle (ADR-0024). Each is being built and is not
 // open yet: the pages say what it will be from its fact sheet, in the
 // future tense where it is not built, with no date, no price and no
 // waitlist (none exists). Claims follow each repo's docs/FACTS.md.
@@ -123,11 +123,11 @@ const _opsCards = <Card>[
     Msg('Relationships', 'Relations'), // [FR self-authored]
     Msg(
       'Contacts, organizations and opportunities, plus the correspondence you log. Helm '
-          'can draft a message for you, but Dutiva Ops only records it. It never sends '
+          'can draft a message for you, but Dutiva Gestion only records it. It never sends '
           'anything.',
       // [FR self-authored]
       'Contacts, organisations et occasions, ainsi que la correspondance que vous '
-          'consignez. Helm peut rédiger un message pour vous, mais Dutiva Opérations ne fait que le '
+          'consignez. Helm peut rédiger un message pour vous, mais Dutiva Gestion ne fait que le '
           'consigner. Il n’envoie jamais rien.',
     ),
   ),
@@ -229,13 +229,13 @@ const _sentinelCards = <Card>[
   ),
 ];
 
-// ------------------------------------------------------------------ Press --
+// ------------------------------------------------------------------ Communication --
 
-/// Press's standing disclaimer (FACTS.md), near every call to action.
+/// Communication's standing disclaimer (FACTS.md), near every call to action.
 const pressDisclaimer = Msg(
-  'Dutiva Press is a planning and tracking desk. It records what you intend to publish — it '
+  'Dutiva Communication is a planning and tracking desk. It records what you intend to publish — it '
       'never posts, sends or publishes anything on its own.',
-  'Dutiva Presse est un bureau de planification et de suivi. Il consigne ce que vous comptez '
+  'Dutiva Communicatione est un bureau de planification et de suivi. Il consigne ce que vous comptez '
       'publier — il ne publie, n’envoie ni ne diffuse rien lui-même.',
 );
 
@@ -245,9 +245,9 @@ final pressPage = Page(
   side: Side.organizations,
   serifTitles: true,
   title: const Msg(
-    'Dutiva Press — a bilingual press release and media relations desk',
+    'Dutiva Communication — a bilingual press release and media relations desk',
     // [FR self-authored]
-    'Dutiva Presse — un bureau de presse bilingue : communiqués et relations médias',
+    'Dutiva Communicatione — un bureau de presse bilingue : communiqués et relations médias',
   ),
   description: const Msg(
     'A bilingual press desk, in development: PR campaigns, press releases in English and '
@@ -292,14 +292,14 @@ final pressPage = Page(
   ].join('\n'),
 );
 
-// -------------------------------------------------------------------- Ops --
+// -------------------------------------------------------------------- Gestion --
 
-/// Ops's required framing (FACTS.md).
+/// Gestion's required framing (FACTS.md).
 const opsDisclaimer = Msg(
-  'Dutiva Ops is operational record-keeping and workflow tooling — not accounting, legal, or '
+  'Dutiva Gestion is operational record-keeping and workflow tooling — not accounting, legal, or '
       'professional advice.',
   // [FR self-authored]
-  'Dutiva Opérations est un outil de tenue de dossiers opérationnels et de gestion du travail — ce '
+  'Dutiva Gestion est un outil de tenue de dossiers opérationnels et de gestion du travail — ce '
       'n’est pas un conseil comptable, juridique ni professionnel.',
 );
 
@@ -309,9 +309,9 @@ final opsPage = Page(
   side: Side.organizations,
   serifTitles: true,
   title: const Msg(
-    'Dutiva Ops — records and operations software for organizations',
+    'Dutiva Gestion — records and operations software for organizations',
     // [FR self-authored]
-    'Dutiva Opérations — logiciel de dossiers et d’opérations pour les organisations',
+    'Dutiva Gestion — logiciel de dossiers et d’opérations pour les organisations',
   ),
   description: const Msg(
     'Operations software, in development, where an organization will keep the records it '
@@ -356,14 +356,14 @@ final opsPage = Page(
   ].join('\n'),
 );
 
-// --------------------------------------------------------------- Sentinel --
+// --------------------------------------------------------------- Contrôle --
 
-/// Sentinel's required framing (FACTS.md).
+/// Contrôle's required framing (FACTS.md).
 const sentinelDisclaimer = Msg(
-  'Dutiva Sentinel is informational and educational tooling — it detects and reports; it does '
+  'Dutiva Contrôle is informational and educational tooling — it detects and reports; it does '
       'not guarantee security, and Dutiva is not a managed security provider.',
   // [FR self-authored]
-  'Dutiva Sentinel est un outil d’information et d’éducation — il détecte et rapporte; il ne '
+  'Dutiva Contrôle est un outil d’information et d’éducation — il détecte et rapporte; il ne '
       'garantit pas la sécurité, et Dutiva n’est pas un fournisseur de services de sécurité '
       'gérés.',
 );
@@ -373,9 +373,9 @@ final sentinelPage = Page(
   path: sentinel.path,
   side: Side.organizations,
   title: const Msg(
-    'Dutiva Sentinel — an asset register with scheduled security checks',
+    'Dutiva Contrôle — an asset register with scheduled security checks',
     // [FR self-authored]
-    'Dutiva Sentinel — registre d’actifs et vérifications de sécurité planifiées',
+    'Dutiva Contrôle — registre d’actifs et vérifications de sécurité planifiées',
   ),
   description: const Msg(
     'In development: register what your organization owns, from domains and hosts to '
@@ -397,10 +397,10 @@ final sentinelPage = Page(
       ),
       const [
         Msg(
-          'Dutiva Sentinel keeps a register of what your organization owns, checks it on a '
+          'Dutiva Contrôle keeps a register of what your organization owns, checks it on a '
               'schedule, and tells you what it finds.',
           // [FR self-authored]
-          'Dutiva Sentinel tient un registre de ce que votre organisation possède, le vérifie '
+          'Dutiva Contrôle tient un registre de ce que votre organisation possède, le vérifie '
               'selon un horaire et vous dit ce qu’il trouve.',
         ),
       ],
@@ -408,7 +408,7 @@ final sentinelPage = Page(
     '<div class="wrap">${notice(l, sentinelDisclaimer)}</div>',
     section(
       l,
-      const Msg('What it does', 'Ce qu’il fait'), // [FR self-authored]
+      const Msg('What it does', 'Ce que ça fait'), // [FR self-authored]
       cards(l, _sentinelCards.take(3).toList()),
     ),
     section(

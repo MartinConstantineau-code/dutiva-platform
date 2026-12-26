@@ -10,7 +10,7 @@ String _mark(Product p, {int size = 48}) =>
     '<img${p.id == 'hr' ? ' class="tile"' : ''} src="{asset:${p.mark}}" alt="" '
     'width="$size" height="$size">';
 
-/// One app's card, linking to its page (or, for Careers, its app).
+/// One app's card, linking to its page (or, for Carrières, its app).
 String appCard(Lang l, Product p) {
   final external = p.path.of(l).startsWith('http');
   final note = p.previewNote == null
@@ -52,8 +52,6 @@ String moreFrom(Lang l, Product self) {
 /// Jump to this product's full proposed plans and comparisons. The plans
 /// are not sold on these pages; the existing pricing data remains canonical.
 String productPlansLink(Lang l, Product p) => button(
-  p.id == 'hr'
-      ? const Msg('/pricing', '/fr/tarifs').of(l)
-      : '${const Msg('/plans', '/fr/forfaits').of(l)}#plan-${p.id}',
+  p.pricingPath.of(l),
   const Msg('See plans', 'Voir les forfaits').of(l),
 ); // [FR self-authored]

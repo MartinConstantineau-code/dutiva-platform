@@ -109,9 +109,12 @@ String priceHtml(Plan p, Lang l) {
   }
   final monthly = '<p class="price">$amount<span class="per">${esc(_perMonth.of(l))}</span></p>';
   if (p.free) return monthly;
+  // The two-months-free arithmetic is said once a page, in the quiet money
+  // line above the cards (the founder, 2026-12-24); the card carries only
+  // what differs — the price itself.
   final year = const Msg(
-    'or {y} a year, two months free',
-    'ou {y} par année, deux mois gratuits',
+    'or {y} a year',
+    'ou {y} par année',
   ).of(l).replaceAll('{y}', formatMoney(p.yearly, 'CAD', french: l.french));
   return '$monthly\n<p class="fine">${esc(year)}</p>';
 } // [FR self-authored]
@@ -122,9 +125,10 @@ String planCards(Lang l, List<Plan> plans, {String Function(Plan)? action, Strin
       .map((p) {
         return [
           '<li class="card plan${p.popular ? ' popular' : ''}">',
-          // Every app is new (the founder, 2026-11-25): every plan says so.
-          '<p class="chip-row">${chip(l, earlyPreview, 'early')}'
-              '${p.popular ? chip(l, _popular, 'open') : ''}</p>',
+          // The early preview is said once at the group or page head, never
+          // per card (the founder, 2026-12-24); Most popular stays — it
+          // marks one card among the rest.
+          if (p.popular) '<p class="chip-row">${chip(l, _popular, 'open')}</p>',
           '<$heading>${esc(p.name.of(l))}</$heading>',
           priceHtml(p, l),
           '<p>${esc(p.forWhom.of(l))}</p>',
@@ -667,8 +671,8 @@ const bundles = [
   Bundle(
     name: Msg('Any 2 apps', 'Deux applications au choix'),
     includes: Msg(
-      'Two paid plans from the same side: for you, or for organizations. Any monthly plan counts, HR Scale and Partner too; the Careers 3-month pass doesn’t.',
-      'Deux forfaits payants du même côté : pour vous, ou pour les organisations. Tout forfait mensuel compte, y compris Scale et Partner de RH; le laissez-passer de 3 mois de Carrières, non.',
+      'Two paid plans from the same side: for you, or for organizations. Any monthly plan counts, Personnel Scale and Partner too; the Carrières 3-month pass doesn’t.',
+      'Deux forfaits payants du même côté : pour vous, ou pour les organisations. Tout forfait mensuel compte, y compris Scale et Partner de Personnel; le laissez-passer de 3 mois de Carrières, non.',
     ),
     needs: [],
     minApps: 2,
@@ -687,8 +691,8 @@ const bundles = [
   Bundle(
     name: Msg('Personal Pass', 'Laissez-passer personnel'),
     includes: Msg(
-      'Wellness Plus, Novera Plus, Library 200 GB and Careers Plus.',
-      'Mieux-être Plus, Novera Plus, Bibliothèque 200 Go et Carrières Plus.',
+      'Santé Plus, Investissement Plus, Archive 200 GB and Carrières Plus.',
+      'Santé Plus, Investissement Plus, Archive 200 Go et Carrières Plus.',
     ),
     needs: _personal,
     yearly: '219',
@@ -697,8 +701,8 @@ const bundles = [
   Bundle(
     name: Msg('Business Suite Starter', 'Suite Affaires Starter'),
     includes: Msg(
-      'HR, Press, Ops and Sentinel, all at Starter.',
-      'RH, Presse, Opérations et Sentinel, tous à Starter.',
+      'Personnel, Communication, Gestion and Contrôle, all at Starter.',
+      'Personnel, Communication, Gestion et Contrôle, tous à Starter.',
     ),
     needs: _business,
     yearly: '690',

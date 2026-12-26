@@ -124,7 +124,40 @@ String comparisonTable(Lang l, Ladder ladder, List<CompareGroup> groups) {
       '<thead><tr>$head</tr></thead>\n$body\n</table></div>';
 } // [FR self-authored]
 
-// --------------------------------------------------------------- Press --
+/// Compare semantic bilingual values, not Msg object identity. Nothing is
+/// inferred or added to a plan; this is a projection of the full matrix.
+Object _valueKey(Object cell) => cell is Msg ? (cell.en, cell.fr) : cell;
+
+bool variesByPlan(CompareRow row) => row.cells.map(_valueKey).toSet().length > 1;
+
+String planDifferences(Lang l, Ladder ladder, List<CompareGroup> groups) {
+  final rows = groups.expand((g) => g.rows).where(variesByPlan);
+  if (rows.isEmpty) {
+    return '<p>${esc(const Msg('These plans have the same listed features.', 'Ces forfaits ont les mêmes fonctionnalités présentées.').of(l))}</p>';
+  }
+  const caption = Msg('What changes between plans', 'Ce qui change entre les forfaits');
+  String cell(Object c) => switch (c) {
+    true => esc(const Msg('Included', 'Inclus').of(l)),
+    false => esc(const Msg('Not included', 'Non inclus').of(l)),
+    final Msg m => esc(m.of(l)),
+    _ => throw StateError('Unexpected comparison cell'),
+  };
+  return '<div class="table-wrap" tabindex="0" role="region" aria-label="${esc(caption.of(l))}">'
+      '<table class="compare plan-differences${ladder.product.id == 'hr' ? ' hr-compare' : ''}">'
+      '<caption class="sr">${esc(caption.of(l))}</caption><thead><tr>'
+      '<th scope="col">${esc(const Msg('Features and limits', 'Fonctionnalités et limites').of(l))}</th>'
+      '${ladder.plans.map((p) => '<th scope="col">${esc(p.name.of(l))}</th>').join()}'
+      '</tr></thead><tbody>'
+      '${rows.map((r) => '<tr class="difference-row"><th scope="row">${esc(r.label.of(l))}</th>${r.cells.map((c) => '<td>${cell(c)}</td>').join()}</tr>').join()}'
+      '</tbody></table></div>';
+} // [FR self-authored]
+
+String comparisonLegend(Lang l) =>
+    '<p class="fine comparison-legend"><span class="yes" aria-hidden="true"></span> '
+    '${esc(const Msg('Included', 'Inclus').of(l))} '
+    '<span class="no" aria-hidden="true"></span> ${esc(const Msg('Not included', 'Non inclus').of(l))}</p>';
+
+// --------------------------------------------------------------- Communication --
 
 final _press = [
   const CompareGroup(Msg('The desk', 'Le bureau'), [
@@ -202,7 +235,7 @@ final _press = [
   CompareGroup(_helpHeading, [_help(4)]),
 ]; // [FR self-authored]
 
-// ----------------------------------------------------------------- Ops --
+// ----------------------------------------------------------------- Gestion --
 
 final _ops = [
   const CompareGroup(Msg('Records and work', 'Documents et travail'), [
@@ -286,7 +319,7 @@ final _ops = [
   CompareGroup(_helpHeading, [_help(4)]),
 ]; // [FR self-authored]
 
-// ------------------------------------------------------------- Sentinel --
+// ------------------------------------------------------------- Contrôle --
 
 final _sentinel = [
   const CompareGroup(Msg('Estate and findings', 'Parc et constats'), [
@@ -387,7 +420,7 @@ final _sentinel = [
   CompareGroup(_helpHeading, [_help(4)]),
 ]; // [FR self-authored]
 
-// ------------------------------------------------------------- Wellness --
+// ------------------------------------------------------------- Santé --
 
 final _wellness = [
   const CompareGroup(Msg('Your private record', 'Votre dossier privé'), [
@@ -484,7 +517,7 @@ final _invest = [
   CompareGroup(_helpHeading, [_help(2)]),
 ]; // [FR self-authored]
 
-// -------------------------------------------------------------- Library --
+// -------------------------------------------------------------- Archive --
 
 final _library = [
   CompareGroup(const Msg('Your shelf', 'Votre tablette'), [
@@ -539,7 +572,7 @@ final _library = [
   CompareGroup(_helpHeading, [_help(4)]),
 ]; // [FR self-authored]
 
-// -------------------------------------------------------------- Careers --
+// -------------------------------------------------------------- Carrières --
 
 final _careers = [
   const CompareGroup(Msg('Your search', 'Votre recherche'), [

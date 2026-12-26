@@ -67,17 +67,17 @@ const cardIcons = {
   'Say why you own it': _pen,
   'Answer a few questions': _question,
   'See where each one stands': _gauge,
-  // Careers: how it works.
+  // Carrières: how it works.
   'Browse': _search,
   'Create a profile': _user,
   'Apply': _send,
-  // Wellness: what it does.
+  // Santé: what it does.
   'Check in, keep habits': _checks,
   'A private journal': _book,
   'Trends, not verdicts': _trend,
   'Mira keeps track with you': _heart,
   'A moderated community': _people,
-  // Library: what it does.
+  // Archive: what it does.
   'Everything on one shelf': _shelf,
   'Open them in the app': _play,
   'Find what you kept': _search,
@@ -94,7 +94,7 @@ const cardIcons = {
   'Work': _checks,
   'Records': _folder,
   'Entities': _building,
-  // Sentinel: what it does.
+  // Contrôle: what it does.
   'Estate': _server,
   'Watch': _eye,
   'Findings': _flag,

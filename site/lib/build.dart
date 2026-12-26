@@ -22,6 +22,7 @@ import 'pages/security.dart';
 import 'pages/support.dart';
 import 'pages/wellness.dart';
 import 'products.dart';
+import 'pricing.dart' show ladders;
 import 'site.dart';
 
 /// The site's pages, home first, then HR's carried pages (hr_pages.dart).
@@ -47,7 +48,7 @@ List<Page> pages(Map<String, String> assets, {String root = '.'}) => [
   jurisdictionPage,
   careersPage,
   plansPage,
-  pricingPage,
+  for (final ladder in ladders) productPricingPage(ladder),
   for (final p in hrPages(root: root)) p.page,
 ];
 
@@ -67,7 +68,7 @@ List<FooterGroup> get footerGroups => [
 ];
 
 /// A product's name in the footer, without the company's name its column
-/// already carries: "HR", "Wellness", "Bibliothèque".
+/// already carries: "Personnel", "Santé", "Archive".
 Msg footerName(Product p) {
   String short(String n) => n.replaceFirst(RegExp(r'^Dutiva '), '').replaceFirst(' Dutiva', '');
   return Msg(short(p.name.en), short(p.name.fr));
@@ -99,12 +100,12 @@ final _companyGroups = [
   FooterGroup(Msg('Privacy and policies', 'Confidentialité et politiques'), [
     // [FR self-authored]
     NavLink(
-      Msg('HR policies', 'Politiques RH'),
+      Msg('Personnel policies', 'Politiques de Personnel'),
       Msg('/legal', '/fr/juridique'),
       mark: 'marks/dutiva.webp',
     ),
     NavLink(
-      Msg('Invest privacy', 'Confidentialité, Placements'),
+      Msg('Investissement privacy', 'Confidentialité, Investissement'),
       Msg(
         'https://invest.dutiva.ca/legal/privacy',
         'https://invest.dutiva.ca/legal/privacy?lang=fr',
@@ -112,7 +113,7 @@ final _companyGroups = [
       mark: 'marks/invest.webp',
     ),
     NavLink(
-      Msg('Wellness privacy', 'Confidentialité, Mieux-être'),
+      Msg('Santé privacy', 'Confidentialité, Santé'),
       Msg('https://wellness.dutiva.ca/privacy', 'https://wellness.dutiva.ca/fr/confidentialite'),
       mark: 'marks/wellness.webp',
     ),
@@ -128,6 +129,8 @@ final _companyGroups = [
 /// hash in the name so they can be cached forever.
 const assetSources = [
   'fonts/Lora.woff2',
+  'fonts/Manrope-400.woff',
+  'fonts/Manrope-700.woff',
   'marks/dutiva.webp',
   'marks/invest.webp',
   'marks/wellness.webp',
@@ -214,7 +217,9 @@ Map<String, List<int>> buildSite({String root = '.'}) {
       File('$root/assets/tokens.css').readAsStringSync() +
           File('$root/assets/site.css')
               .readAsStringSync()
-              .replaceAll('__LORA__', assets['fonts/Lora.woff2']!),
+              .replaceAll('__LORA__', assets['fonts/Lora.woff2']!)
+              .replaceAll('__MANROPE_400__', assets['fonts/Manrope-400.woff']!)
+              .replaceAll('__MANROPE_700__', assets['fonts/Manrope-700.woff']!),
     ),
   );
   assets['site.css'] = _hashed('site.css', css);
