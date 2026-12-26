@@ -271,6 +271,7 @@ def is_rust_workspace_input(path: str) -> bool:
         "tool/gates.sh",
         "tool/gen_crisis.dart",
         "tool/pre_push_scoped.sh",
+        "tool/run_scoped.sh",
         "tool/vault_snapshot_blockdevice_test.py",
     }
     return (

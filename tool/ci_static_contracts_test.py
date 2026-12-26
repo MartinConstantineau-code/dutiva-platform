@@ -265,6 +265,7 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIsNotNone(rust)
         self.assertIn('- core/**/*\n', rust)
         self.assertIn('- packages/dutiva_bridge/rust/**/*\n', rust)
+        self.assertIn('- tool/gen_*_bridge.sh\n', rust)
         self.assertIn('- tool/gate_scope.py\n', rust)
         self.assertIn('- tool/gates.sh --rust-workspace\n', rust)
         rust_features = ci_job(ci, 'gates-rust-features')

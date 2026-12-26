@@ -343,6 +343,7 @@ gates-rust:
     - rust-toolchain.toml
     - tool/check_product_features.sh
     - tool/fetch_libjxl.sh
+    - tool/gen_*_bridge.sh
     - tool/gate_scope.py
     - tool/gates.sh
     - tool/pre_push_scoped.sh

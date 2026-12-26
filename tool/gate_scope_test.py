@@ -71,6 +71,8 @@ class GateScopeTest(unittest.TestCase):
         self.assertTrue(gate_scope.affects_rust(['core/dutiva-core/src/lib.rs'])[0])
         self.assertTrue(gate_scope.affects_rust(['packages/dutiva_bridge/rust/Cargo.toml'])[0])
         self.assertTrue(gate_scope.affects_rust(['tool/gen_crisis.dart'])[0])
+        self.assertTrue(gate_scope.affects_rust(['tool/run_scoped.sh'])[0])
+        self.assertTrue(gate_scope.affects_rust_product('invest', ['tool/run_scoped.sh'])[0])
 
 
     def test_rust_product_scope_isolates_product_bridge_inputs(self):
