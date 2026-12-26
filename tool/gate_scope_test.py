@@ -108,6 +108,21 @@ class GateScopeTest(unittest.TestCase):
             else:
                 os.environ['CI_COMMIT_TAG'] = old
 
+
+    def test_non_incremental_pipeline_sources_fail_open(self):
+        old_source = os.environ.get('CI_PIPELINE_SOURCE')
+        old_tag = os.environ.pop('CI_COMMIT_TAG', None)
+        os.environ['CI_PIPELINE_SOURCE'] = 'web'
+        try:
+            self.assertIsNone(gate_scope.changed_files())
+        finally:
+            if old_source is None:
+                os.environ.pop('CI_PIPELINE_SOURCE', None)
+            else:
+                os.environ['CI_PIPELINE_SOURCE'] = old_source
+            if old_tag is not None:
+                os.environ['CI_COMMIT_TAG'] = old_tag
+
     def test_scope_machine_inputs_fail_open_everywhere(self):
         for path in ('tool/gate_scope.py', 'tool/run_scoped.sh'):
             self.assertTrue(gate_scope.affects_member('apps/invest', [path])[0], path)

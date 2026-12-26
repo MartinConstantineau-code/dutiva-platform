@@ -105,6 +105,12 @@ def changed_files() -> list[str] | None:
     # trustworthy before revision they must run the full conservative surface.
     if os.environ.get("CI_COMMIT_TAG"):
         return None
+    # Only pushes and merge requests carry trustworthy incremental revision
+    # input. Manual, scheduled, API/trigger and parent pipelines are full
+    # validation runs, not a diff against the checkout's own merge base.
+    source = os.environ.get("CI_PIPELINE_SOURCE")
+    if source and source not in {"push", "merge_request_event"}:
+        return None
 
     base = diff_base()
     if not base:
