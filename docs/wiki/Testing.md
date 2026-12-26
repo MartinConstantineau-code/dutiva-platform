@@ -357,6 +357,12 @@ only with a signed-in run.
 
 ## Before committing
 
+Product-local work should start with the scoped gates rather than the full
+sweep: `tool/gates_app.sh <product>` for one app,
+`tool/gates_backend.sh <product>` for one backend, and
+`tool/gates_member.sh <workspace-member>` for one Flutter app/package. The
+full matrix below remains the shared-change and release sweep.
+
 From [`AGENTS.md`](../../AGENTS.md):
 
 ```bash

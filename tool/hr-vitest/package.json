@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "vitest run --config vite.config.ts"
+    "test": "vitest run --config vite.config.ts",
+    "test:hr": "vitest run --config vite.config.hr.ts",
+    "test:invest": "vitest run --config vite.config.invest.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",

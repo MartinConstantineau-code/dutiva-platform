@@ -108,7 +108,12 @@ case "$mode" in
   hr-vitest)
     require node
     require npm
-    (cd tool/hr-vitest && npm ci --ignore-scripts >/dev/null && npm test)
+    bash tool/gates_backend.sh hr vitest
+    ;;
+  invest-vitest)
+    require node
+    require npm
+    bash tool/gates_backend.sh invest vitest
     ;;
   hr-scanner)
     require node
@@ -238,7 +243,7 @@ case "$mode" in
     fi
     ;;
   *)
-    echo "Usage: bash tool/backend_checks_local.sh {integrity|library-live|sentinel-live|hr-advisor-live|invest-postgrest|invest-browser-export|press-postgrest|wellness-postgrest|library-supabase|hr-legacy-boundary|hr-node|invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql|library-sql|hr-proposal-sql|hr-full-sql|hr-candidate-sql|hr-vitest|hr-scanner|hr-deno|invest-deno|wellness-deno|ops-deno|press-deno|sentinel-deno|library-deno}" >&2
+    echo "Usage: bash tool/backend_checks_local.sh {integrity|library-live|sentinel-live|hr-advisor-live|invest-postgrest|invest-browser-export|press-postgrest|wellness-postgrest|library-supabase|hr-legacy-boundary|hr-node|invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql|library-sql|hr-proposal-sql|hr-full-sql|hr-candidate-sql|hr-vitest|invest-vitest|hr-scanner|hr-deno|invest-deno|wellness-deno|ops-deno|press-deno|sentinel-deno|library-deno}" >&2
     exit 2
     ;;
 esac
