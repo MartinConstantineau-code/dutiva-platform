@@ -5631,6 +5631,13 @@ mod tests {
     fn an_organization_closes_by_typed_name_and_can_be_kept_before_purge() {
         let fake = Fake::default();
         let (core, org) = desk(&fake);
+        let queued = core
+            .press()
+            .press_save_campaign(&PressCampaign {
+                name: "Queued before closing".into(),
+                ..PressCampaign::default()
+            })
+            .unwrap();
         assert_eq!(
             refused(core.press().press_close_organization("wrong")),
             "wrong_name"
@@ -5641,6 +5648,11 @@ mod tests {
         assert!(m.closing);
         assert_eq!(m.purge_after.as_deref(), Some(purge_after.as_str()));
         assert_eq!(
+            core.press().press_campaigns().unwrap()[0].name,
+            "Queued before closing",
+            "a closing desk remains readable for export"
+        );
+        assert_eq!(
             refused(core.press().press_save_campaign(&PressCampaign {
                 name: "Too late".into(),
                 ..PressCampaign::default()
@@ -5648,9 +5660,29 @@ mod tests {
             "organization_closing"
         );
         core.sync().unwrap();
+        assert!(
+            !fake
+                .0
+                .lock()
+                .unwrap()
+                .tables
+                .get("press_campaigns")
+                .is_some_and(|rows| rows.contains_key(&queued)),
+            "a write queued before closing is held locally, not admitted while closing"
+        );
+        assert!(
+            core.press().press_campaigns().unwrap()[0].sync.pending,
+            "the held write survives the closing sync for recovery"
+        );
         core.press().press_cancel_organization_close(&org).unwrap();
         let m = core.press().press_active_membership().unwrap().unwrap();
         assert!(!m.closing);
+        core.sync().unwrap();
+        assert_eq!(
+            fake.0.lock().unwrap().tables["press_campaigns"][&queued]["name"],
+            json!("Queued before closing"),
+            "cancellation lets the pre-closing queued write finish"
+        );
         core.press()
             .press_save_campaign(&PressCampaign {
                 name: "Kept".into(),

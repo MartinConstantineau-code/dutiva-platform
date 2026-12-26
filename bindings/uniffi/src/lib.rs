@@ -11566,6 +11566,9 @@ pub struct OpsTask {
     pub overdue: bool,
     /// When it was made.
     pub created_at: Option<String>,
+    /// Only the device's preview of a plan activation; read-only until the
+    /// server-derived task replaces it.
+    pub activation_preview: bool,
     /// Changed here and not yet accepted by the server.
     pub pending_sync: bool,
     /// The server's refusal code, if any.
@@ -11590,6 +11593,7 @@ fn ops_task_out(x: dutiva_core::ops_work::OpsTask) -> OpsTask {
         recurrence_until: x.recurrence_until,
         overdue: x.overdue,
         created_at: x.created_at,
+        activation_preview: x.activation_preview,
     }
 }
 
@@ -11609,6 +11613,7 @@ fn ops_task_in(x: OpsTask) -> dutiva_core::ops_work::OpsTask {
         recurrence_until: x.recurrence_until,
         overdue: x.overdue,
         created_at: x.created_at,
+        activation_preview: x.activation_preview,
         sync: dutiva_core::ops::OpsSyncState::default(),
     }
 }

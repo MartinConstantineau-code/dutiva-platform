@@ -90,6 +90,10 @@ pub struct OpsTask {
     pub overdue: bool,
     /// When it was made.
     pub created_at: Option<String>,
+    /// Only the device's preview of a plan activation; read-only until the
+    /// server-derived task replaces it.
+    #[serde(skip)]
+    pub activation_preview: bool,
     /// Its sync state.
     #[serde(skip)]
     pub sync: OpsSyncState,
@@ -260,6 +264,10 @@ impl OpsCoreRef<'_> {
             .filter_map(|(v, s)| {
                 let mut t: OpsTask = serde_json::from_value(v.clone()).ok()?;
                 (t.recurrence_every, t.recurrence_unit, t.recurrence_until) = recurrence_of(&v);
+                t.activation_preview = v
+                    .get(crate::ops::ACTIVATION_PREVIEW)
+                    .and_then(Value::as_bool)
+                    == Some(true);
                 t.overdue = t.is_open()
                     && t.due_at
                         .as_deref()
@@ -286,7 +294,7 @@ impl OpsCoreRef<'_> {
     /// blocked; done and cancelled are final.
     ///
     /// # Errors
-    /// `InvalidOps` (`not_allowed`, `blank_title`, `too_long`,
+    /// `InvalidOps` (`not_allowed`, `immutable`, `blank_title`, `too_long`,
     /// `bad_status`, `bad_priority`, `bad_source`, `bad_recurrence`,
     /// `bad_date`, `bad_member`, `not_found`, `no_organization`).
     pub(crate) fn ops_save_task(&self, t: &OpsTask) -> Result<String> {
@@ -297,7 +305,16 @@ impl OpsCoreRef<'_> {
                 return Err(invalid("bad_status"));
             }
         } else {
-            let before: OpsTask = self.ops_get(Kind::Task, &t.id)?;
+            let before_body = self.ops_body(Kind::Task, &t.id)?;
+            if before_body
+                .get(crate::ops::ACTIVATION_PREVIEW)
+                .and_then(Value::as_bool)
+                == Some(true)
+            {
+                return Err(invalid("immutable"));
+            }
+            let before: OpsTask =
+                serde_json::from_value(before_body).map_err(|_| invalid("not_found"))?;
             if !task_moves(&before.status, &status) {
                 return Err(invalid("bad_status"));
             }
@@ -430,6 +447,7 @@ impl OpsCoreRef<'_> {
                     "priority": "normal",
                     "source_type": "plan_step",
                     "source_id": s.id,
+                    crate::ops::ACTIVATION_PREVIEW: true,
                     "recurrence": Value::Null,
                     "links": [],
                     "created_at": now,
@@ -649,7 +667,7 @@ impl OpsCoreRef<'_> {
     /// here. Its id.
     ///
     /// # Errors
-    /// `InvalidOps` (`not_allowed`, `bad_subject`, `too_long`,
+    /// `InvalidOps` (`not_allowed`, `immutable`, `bad_subject`, `too_long`,
     /// `not_found`, `no_organization`).
     pub(crate) fn ops_request_approval(
         &self,
@@ -669,6 +687,9 @@ impl OpsCoreRef<'_> {
             .ok_or_else(|| invalid("bad_subject"))?;
         if !self.ops_reaches(kind)? || !self.ops_exists(kind, &subject)? {
             return Err(invalid("not_found"));
+        }
+        if self.ops_is_activation_preview(kind, &subject)? {
+            return Err(invalid("immutable"));
         }
         self.ops_save(
             Kind::Approval,
@@ -753,7 +774,7 @@ impl OpsCoreRef<'_> {
         let to = fmt(now + time::Duration::days(7));
         let mut out = Vec::new();
         for t in self.ops_tasks()? {
-            if !t.overdue || !t.is_open() {
+            if !t.overdue || !t.is_open() || t.activation_preview {
                 continue;
             }
             if t.assignee_member_id.is_some() && t.assignee_member_id != me {
@@ -1111,6 +1132,22 @@ mod tests {
         assert_eq!(review.source_type.as_deref(), Some("plan_step"));
         assert_eq!(review.source_id.as_deref(), Some(review_step.as_str()));
         assert_eq!(review.assignee_member_id, me);
+        assert!(review.activation_preview);
+        assert_eq!(
+            refused(core.ops().ops_set_task_status(&review.id, "done")),
+            "immutable",
+            "a preview is evidence of activation, not a server task the client may write"
+        );
+        assert_eq!(
+            refused(core.ops().ops_request_approval("tasks", &review.id, "")),
+            "immutable",
+            "a preview is not yet a record another row may point to"
+        );
+        assert_eq!(
+            refused(core.ops().ops_delete_record("task", &review.id)),
+            "immutable",
+            "a preview is not deleted as if it were a server task"
+        );
         let p = core.ops().ops_plans().unwrap().remove(0);
         assert_eq!(p.status, "active");
         assert!(p.activated_at.is_some());
@@ -1147,7 +1184,9 @@ mod tests {
                 "the server's activation transaction derives them"
             );
         }
-        assert_eq!(core.ops().ops_tasks().unwrap().len(), 3);
+        let settled = core.ops().ops_tasks().unwrap();
+        assert_eq!(settled.len(), 3);
+        assert!(settled.iter().all(|task| !task.activation_preview));
         core.ops().ops_move_plan_step(&kick, 1).unwrap();
         // A new step at the end, offline, while the others move.
         let wrap = core.ops().ops_save_plan_step(&step("Wrap up", 40)).unwrap();
@@ -1456,6 +1495,39 @@ mod tests {
             .find(|t| t.title == "Renew insurance")
             .unwrap();
         assert_eq!(t.due_at.as_deref(), Some("2020-01-01T12:00:00Z"));
+    }
+
+    #[test]
+    #[cfg(feature = "agent")]
+    fn helm_does_not_offer_activation_preview_tasks() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let me = core.ops().ops_my_member_id().unwrap();
+        let id = uuid::Uuid::new_v4().to_string();
+        core.db()
+            .ops_put_quiet(
+                Kind::Task,
+                &org,
+                &id,
+                &json!({
+                    "id": id,
+                    "organization_id": org,
+                    "title": "Preview",
+                    "assignee_member_id": me,
+                    "due_at": "2020-01-01T12:00:00Z",
+                    "status": "open",
+                    "priority": "normal",
+                    "source_type": "plan_step",
+                    "source_id": uuid::Uuid::new_v4().to_string(),
+                    crate::ops::ACTIVATION_PREVIEW: true,
+                    "created_at": "2020-01-01T12:00:00Z",
+                }),
+            )
+            .unwrap();
+
+        core.agent_set_level("prepare").unwrap();
+
+        assert_eq!(core.agent_run().unwrap().proposed, 0);
     }
 
     #[test]

@@ -155,7 +155,7 @@ and the log.
   (pending first; a manager or above who didn't ask decides, once; the
   core's `approval_not_own` and `approval_needs_manager` in words),
   plans with ordered steps (numbered by their visible order, never sync's parking value; moved up and down, `ops_move_plan_step`)
-  and Activate on a start day (the open form shows the act at once; each step a task; "no steps" refused),
+  and Activate on a start day (the open form shows the act at once; each step a read-only preview task until activation is accepted; "no steps" refused),
   workflows (steps one per line, a schedule, paused or running), **Start
   it now** on a running one (`ops_start_workflow`, online), about one
   record or none (a kind, then the record), and their runs as the server
@@ -197,7 +197,15 @@ and the log.
   the core's note in the reader's language (`ops_invitation_mailto`: the
   organization, the role, the sign-in address and the address to sign in
   with; the app hard-codes none of it); open invitations to write again
-  or withdraw; the audit trail. Others see the team and that owners and
+  or withdraw; the audit trail is kept only while the member manages the
+  team. When an owner or admin narrows a member's modules or write power, the
+  member's next door read removes what is no longer reached. Server Helm cache
+  and assistant evidence leave too unless the action is known to belong to a
+  module still reached. Work queued in a module they still read stays on the
+  device but is not sent while they may not write or delete it; it can finish
+  if that power returns. A held step deletion keeps the plan's ordering and
+  activation waiting too, because the server still has that step.
+  Others see the team and that owners and
   admins manage it. **Your data**: everything the member reaches, as the
   core's JSON (`ops_export`, with Helm's conversations) or one CSV per
   table (`ops_export_csv`), handed to the platform's share sheet

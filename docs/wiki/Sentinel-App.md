@@ -479,8 +479,9 @@ endpoint implementations do not authorize or perform any client change.
   a finding), language, theme, sensory and access, export (the
   estate as JSON, created owner-only (`0600`) on desktop Linux and macOS
   before bytes are written and atomically replacing the chosen copy, with save
-  failure said in the app), deleting one's own account (the server checks and deletes it in one serialized transaction, never as a last owner), deleting the organization (an owner, by its name, 30
-  days on, taken back with Keep it), leaving (the last owner stays) and
+  failure said in the app), deleting one's own account (the server checks and deletes it in one serialized transaction, never as a last owner), deleting the organization (an owner, by its name: closed to new work at once,
+  still readable for export, queued pre-request writes held for recovery, purged 30
+  days on unless taken back with Keep it), leaving (the last owner stays) and
   signing out. For an owner or admin, Settings also reads the emergency
   managed command-admission pause state and asks explicitly before pausing or
   resuming it. The exact server state is reread after the mutation; unavailable
