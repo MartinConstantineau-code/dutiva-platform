@@ -166,10 +166,15 @@ table, not this page, when a version moves.
   Invest to be rebuilt in the same run, records that in the marker, and
   assembly refuses to reuse the build without the same flag.
   When Invest's site ships, assembly also reads its two
-  `.well-known` verification files: production refuses a missing file,
-  a `REPLACE_WITH_…` placeholder, a malformed Android SHA-256 signing
-  fingerprint or a missing Apple Team ID. HTTP 200 is not evidence that
-  sign-in handoff verification is ready.
+  `.well-known` verification files. Until the native release signing
+  fingerprint and Apple Team ID exist, the paired `REPLACE_WITH_…`
+  placeholders are an explicit deferred state: assembly warns and
+  continues. Production still refuses a missing or malformed JSON file,
+  a wrong app target, a partial migration (only one placeholder
+  replaced), a placeholder left beside a real release identifier, a
+  malformed Android SHA-256 signing fingerprint or a missing Apple Team
+  ID. HTTP 200 is not evidence that sign-in handoff verification is
+  ready.
   `deploy/vercel.dart` writes the
   routing and headers: the site's strict policy, the React CSP read from
   the HR repo's `vercel.json`, and for each app cross-origin isolation, a
@@ -211,7 +216,9 @@ table, not this page, when a version moves.
   validation. A production deploy finishes with `tool/live_smoke.py`, the
   anonymous canonical-host smoke: exact HR/Careers CORS origins, every
   app's security/HSTS headers, the public legal page's tracker-free CSP,
-  and real Invest app-link metadata. The same script is the manual GitLab
+  and Invest app-link metadata — real identifiers once they exist, or
+  the explicitly deferred pre-release placeholder pair until then. The
+  same script is the manual GitLab
   `live-production-smoke` job on `main`. It proves only anonymous browser
   behavior; authenticated journeys, push delivery, physical voice/model
   behavior and rollback rehearsal remain separate runtime evidence.
