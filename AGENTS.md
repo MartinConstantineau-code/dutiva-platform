@@ -21,6 +21,10 @@ Never merge product databases, credentials, or authorization boundaries.
   there is a defect.
 - `docs/adr/` holds the decisions. A change that departs from an ADR
   amends it or adds a new one.
+- `docs/backend/` is the durable backend-architecture documentation home,
+  including the proposed package around ADR-0040. It is documentation, not
+  the `backends/` implementation source; proposals are not operational truth
+  unless and until accepted and implemented.
 - `dart run tool/check_docs.dart` guards links, the wiki index, the
   binding parity rule, and that every core module and error kind is
   documented.

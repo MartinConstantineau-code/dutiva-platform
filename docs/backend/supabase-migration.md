@@ -1,9 +1,22 @@
-# Post-Supabase migration plan
+# Supabase migration plan
 
 **Status:** draft plan for founder review (2026-12-26)
+**Package:** [Backend documentation index](README.md)
 **Decision record:** [ADR-0040](../adr/0040-local-first-bring-your-own-cloud.md)
-**Target architecture:** [post-Supabase target architecture](../specs/post-supabase-target-architecture.md)
-**Documentation impact:** [documentation audit](../drafts/post-supabase-documentation-audit.md)
+**Target architecture:** [backend target architecture](architecture.md)
+**Documentation impact:** [Supabase migration documentation audit](supabase-migration-audit.md)
+
+## Contents
+
+- [1. Migration principles](#1-migration-principles)
+- [2. Workstreams](#2-workstreams)
+- [3. Phases](#3-phases)
+- [4. Product migration matrix](#4-product-migration-matrix)
+- [5. Migration tactics](#5-migration-tactics)
+- [6. Operational requirements before production use](#6-operational-requirements-before-production-use)
+- [7. Risk register](#7-risk-register)
+- [8. Immediate next actions](#8-immediate-next-actions)
+- [9. Done means](#9-done-means)
 
 This plan moves the platform away from Supabase as the backend center without
 pretending the current product backends can simply be switched off. It is

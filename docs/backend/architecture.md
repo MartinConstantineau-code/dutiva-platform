@@ -1,9 +1,26 @@
-# Post-Supabase target architecture
+# Backend target architecture
 
 **Status:** draft target architecture for founder review (2026-12-26)
+**Package:** [Backend documentation index](README.md)
 **Decision record:** [ADR-0040](../adr/0040-local-first-bring-your-own-cloud.md)
-**Migration:** [post-Supabase migration plan](../plans/post-supabase-migration.md)
-**Audit:** [documentation impact audit](../drafts/post-supabase-documentation-audit.md)
+**Migration:** [Supabase migration plan](supabase-migration.md)
+**Audit:** [Supabase migration documentation audit](supabase-migration-audit.md)
+
+## Contents
+
+- [1. Architecture in one paragraph](#1-architecture-in-one-paragraph)
+- [2. Trust zones](#2-trust-zones)
+- [3. Authority model](#3-authority-model)
+- [4. Backend capabilities](#4-backend-capabilities)
+- [5. Bring-your-own-cloud profiles](#5-bring-your-own-cloud-profiles)
+- [6. Synchronization contract](#6-synchronization-contract)
+- [7. Identity and sign-in](#7-identity-and-sign-in)
+- [8. Data classification](#8-data-classification)
+- [9. Product fit](#9-product-fit)
+- [10. Engineering rules](#10-engineering-rules)
+- [11. Verification architecture](#11-verification-architecture)
+- [12. Non-goals](#12-non-goals)
+- [13. Decisions still needed](#13-decisions-still-needed)
 
 This document describes the proposed backend architecture after Dutiva moves
 away from Supabase as the structural center. It is a target, not a statement

@@ -44,6 +44,7 @@ bindings/uniffi/             UniFFI adapter for native clients (watchOS, visionO
                              bindgen/ (the host-only generator)
 docs/adr/                    Architecture decision records
 docs/specs/                  Specs and their schema drafts (memory-record.md)
+docs/backend/                Backend architecture documentation package (target, migration, audit)
 docs/wiki/                   Engineering wiki: how each part works (start at Home.md)
 tool/                        Repo scripts: gates.sh (every check below, the same CI runs),
                              check_docs.dart (wiki and parity drift guard),
@@ -56,7 +57,9 @@ Backend source lives in [`backends/`](backends/README.md) by product,
 preserving isolated Supabase projects and the existing HR/Careers exception.
 The verified production cutover is complete; the product repositories remain
 historical backend evidence and frontend/content inputs. `docs/devin/` holds
-the briefs for each app's and backend's work.
+the briefs for each app's and backend's work. Proposed backend architecture
+documentation is indexed in [`docs/backend/`](docs/backend/README.md); it is
+not current operational truth.
 
 ## Toolchain
 

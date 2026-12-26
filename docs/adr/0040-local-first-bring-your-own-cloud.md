@@ -14,9 +14,18 @@ architecture.
 [ADR-0018](0018-one-ai-pattern.md),
 [ADR-0028](0028-library-native-app.md),
 [ADR-0035](0035-sign-in-and-consolidation.md).
-**Companion documents:** [target architecture](../specs/post-supabase-target-architecture.md),
-[migration plan](../plans/post-supabase-migration.md), and
-[documentation audit](../drafts/post-supabase-documentation-audit.md).
+**Companion documents:** [backend documentation index](../backend/README.md),
+[target architecture](../backend/architecture.md),
+[migration plan](../backend/supabase-migration.md), and
+[documentation audit](../backend/supabase-migration-audit.md).
+
+## Contents
+
+- [Context](#context)
+- [Decision proposed](#decision-proposed)
+- [Consequences](#consequences)
+- [Open questions](#open-questions)
+- [Binding rules once accepted](#binding-rules-once-accepted)
 
 ## Context
 
