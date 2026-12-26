@@ -165,14 +165,16 @@ tool/gates_backend.sh <product> deno           # one backend's Deno check/tests
 tool/gates_backend.sh <product> vitest         # HR/Careers or Invest Vitest contracts
 tool/gates_backend.sh <product> sql            # one backend against disposable PostgreSQL (PG* required)
 tool/gates_member.sh <workspace-member>        # one Flutter app/package format, analyze and tests
+tool/check_product_features.sh <product>       # one product's Rust feature-composition shard
 ```
 
 CI runs these as independent member/product jobs. Job and matrix
-`rules:changes` inputs avoid starting irrelevant products; member and
-product-shell jobs then use `tool/gate_scope.py` for the reverse-dependency
-cases GitLab cannot express. Scoping is conservative: shared
-core/package/build inputs run the dependent jobs, and unknown revision
-input fails open rather than skipping validation.
+`rules:changes` inputs avoid starting irrelevant products; member,
+product-shell and Rust feature-composition jobs then use
+`tool/gate_scope.py` for the reverse-dependency and product-file cases
+GitLab cannot express. Scoping is conservative: shared core/package/build
+inputs run the dependent jobs, and unknown revision input fails open rather
+than skipping validation.
 
 `tool/gates.sh` is the full platform sweep, not the default cost of a
 product-local commit. Use it for broad shared-core, cross-product,
@@ -180,7 +182,9 @@ build-system, deployment or release validation. When that full sweep is
 required, it runs this whole list in order and stops at the first failure.
 The pre-push hook runs `tool/pre_push_scoped.sh`: `--quick-static` for
 pushes with no Rust workspace input, `--quick` when Rust is in scope or the
-input is unclear. Keep the script and this list the same.
+input is unclear. Product-specific bridge inputs limit only the
+feature-composition step to the affected product shard; shared core or
+workspace input keeps the full sweep. Keep the script and this list the same.
 
 ```bash
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test

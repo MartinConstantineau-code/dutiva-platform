@@ -163,16 +163,21 @@ tool/gates_backend.sh invest deno              # one backend's Deno check/tests
 tool/gates_backend.sh invest vitest            # one backend's Vitest contracts
 tool/gates_backend.sh invest sql               # one backend against disposable PostgreSQL
 tool/gates_member.sh apps/invest               # one Flutter workspace member
+tool/check_product_features.sh invest          # one product's Rust feature-composition shard
 ```
 
 `tool/gates.sh` remains the full platform sweep for broad shared-core,
 cross-product, build-system, deployment or release validation (`--quick`
 for the Rust workspace, the generated files and the docs; `--quick-static`
 for the static/generated/docs contracts that do not execute Rust; `--rust` or
-`--dart` for one side). The pre-push hook runs the scoped quick gate,
-in WSL when pushed from Windows: Rust-free static/generated/docs contracts
-every time, plus the Rust workspace only when pushed files can affect it.
-Turn it on once per clone with `git config core.hooksPath .githooks`.
+`--dart` for one side). `tool/check_product_features.sh` defaults to the
+full shared-plus-product sweep and accepts `shared`, one product, or a
+comma-separated product shard list. The pre-push hook runs the scoped quick
+gate, in WSL when pushed from Windows: Rust-free static/generated/docs
+contracts every time, plus the Rust workspace only when pushed files can
+affect it. A product-specific bridge input further limits the feature-composition
+part to that product; shared core or workspace input remains a conservative
+full sweep. Turn it on once per clone with `git config core.hooksPath .githooks`.
 
 ```bash
 cargo test -p dutiva-core --all-features               # core tests (all features: includes the preview book)

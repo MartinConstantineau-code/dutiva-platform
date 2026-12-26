@@ -94,10 +94,12 @@ the full release/shared-change sweep.
   `preview` is separate and composes with the product whose seeded book a
   debug or binding-check build opens. `tool/check_product_features.sh`
   proves each umbrella composes without another product, natively and for
-  the browser target when wasm32 is installed. The Flutter bridge has an
-  empty default feature set: each app's web and native build names its own
-  product feature, and `all-products` is only an explicit aggregate check
-  surface.
+  the browser target when wasm32 is installed. With no argument it runs
+  the shared foundation/aggregate shard and every product; `shared`, one
+  product, or a comma-separated list runs only those composition shards.
+  The Flutter bridge has an empty default feature set: each app's web and
+  native build names its own product feature, and `all-products` is only
+  an explicit aggregate check surface.
 
 - **The web (ADR-0008):** `rustup target add wasm32-unknown-unknown`.
   The core's check (`cargo clippy -p dutiva-core --target

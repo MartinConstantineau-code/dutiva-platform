@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Unit regressions for conservative product-gate scoping."""
 
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -70,6 +71,57 @@ class GateScopeTest(unittest.TestCase):
         self.assertTrue(gate_scope.affects_rust(['core/dutiva-core/src/lib.rs'])[0])
         self.assertTrue(gate_scope.affects_rust(['packages/dutiva_bridge/rust/Cargo.toml'])[0])
         self.assertTrue(gate_scope.affects_rust(['tool/gen_crisis.dart'])[0])
+        self.assertTrue(gate_scope.affects_rust(['tool/run_scoped.sh'])[0])
+        self.assertTrue(gate_scope.affects_rust_product('invest', ['tool/run_scoped.sh'])[0])
+
+
+    def test_rust_product_scope_isolates_product_bridge_inputs(self):
+        files = ['packages/dutiva_bridge/rust/src/api/invest.rs']
+        self.assertTrue(gate_scope.affects_rust_product('shared', files)[0])
+        self.assertTrue(gate_scope.affects_rust_product('invest', files)[0])
+        self.assertFalse(gate_scope.affects_rust_product('wellness', files)[0])
+
+    def test_rust_product_scope_conservatively_shares_core_inputs(self):
+        files = ['core/dutiva-core/src/store.rs']
+        for shard in ('shared',) + gate_scope.PRODUCTS:
+            self.assertTrue(gate_scope.affects_rust_product(shard, files)[0], shard)
+
+    def test_rust_product_scope_maps_product_generated_and_voice_files(self):
+        invest_files = ['packages/dutiva_bridge/rust/src/frb_generated_invest.rs']
+        wellness_files = ['packages/dutiva_bridge/rust/src/api/wellness_voice.rs']
+        binding_files = ['bindings/uniffi/kotlin-invest/ca/dutiva/core/dutiva_uniffi.kt']
+        for files in (invest_files, binding_files):
+            self.assertTrue(gate_scope.affects_rust_product('invest', files)[0])
+            self.assertFalse(gate_scope.affects_rust_product('wellness', files)[0])
+        self.assertTrue(gate_scope.affects_rust_product('wellness', wellness_files)[0])
+        self.assertFalse(gate_scope.affects_rust_product('invest', wellness_files)[0])
+
+
+    def test_tag_pipeline_scope_input_fails_open(self):
+        old = os.environ.get('CI_COMMIT_TAG')
+        os.environ['CI_COMMIT_TAG'] = 'v-test'
+        try:
+            self.assertIsNone(gate_scope.changed_files())
+        finally:
+            if old is None:
+                os.environ.pop('CI_COMMIT_TAG', None)
+            else:
+                os.environ['CI_COMMIT_TAG'] = old
+
+
+    def test_non_incremental_pipeline_sources_fail_open(self):
+        old_source = os.environ.get('CI_PIPELINE_SOURCE')
+        old_tag = os.environ.pop('CI_COMMIT_TAG', None)
+        os.environ['CI_PIPELINE_SOURCE'] = 'web'
+        try:
+            self.assertIsNone(gate_scope.changed_files())
+        finally:
+            if old_source is None:
+                os.environ.pop('CI_PIPELINE_SOURCE', None)
+            else:
+                os.environ['CI_PIPELINE_SOURCE'] = old_source
+            if old_tag is not None:
+                os.environ['CI_COMMIT_TAG'] = old_tag
 
     def test_scope_machine_inputs_fail_open_everywhere(self):
         for path in ('tool/gate_scope.py', 'tool/run_scoped.sh'):
