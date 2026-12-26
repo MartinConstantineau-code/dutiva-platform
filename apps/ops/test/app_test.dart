@@ -487,6 +487,7 @@ void main() {
           priority: 'normal',
           recurrenceUnit: 'week',
           overdue: false,
+          activationPreview: false,
           pendingSync: false,
         ),
       );
@@ -500,6 +501,7 @@ void main() {
           priority: 'high',
           recurrenceUnit: 'week',
           overdue: false,
+          activationPreview: false,
           pendingSync: false,
         ),
       );
@@ -844,6 +846,15 @@ void main() {
       expect(core.taskList.map((t) => t.sourceType).toSet(), {'plan_step'});
       expect(core.taskList.length, 2);
       expect(p.id, core.planList.single.id);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tap(tester, 'task-${core.taskList.first.id}');
+      expect(find.textContaining(w(OpsTasks.previewNote)), findsOneWidget);
+      expect(key('save'), findsNothing);
+      expect(key('task-move-in_progress'), findsNothing);
+      expect(key('ask-approval'), findsNothing);
+      expect(key('delete'), findsNothing);
     });
 
     testWidgets("a step line shows its place, never sync's parking number", (tester) async {
@@ -978,6 +989,7 @@ void main() {
           priority: 'normal',
           recurrenceUnit: 'week',
           overdue: false,
+          activationPreview: false,
           pendingSync: false,
         ),
       );
@@ -1431,6 +1443,7 @@ void main() {
           priority: 'high',
           recurrenceUnit: 'week',
           overdue: false,
+          activationPreview: false,
           pendingSync: false,
         ),
       );

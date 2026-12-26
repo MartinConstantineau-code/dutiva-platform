@@ -337,6 +337,43 @@ assistant proposals in the membership transaction, with the sync path repeating
 that erasure for a shut membership cached by an older client; a device/own Helm
 conversation remains the member's own local conversation.
 
+Press closing and Sentinel deletion-requested states are reversible organization
+lifecycle states rather than member revocation. Their local rows remain readable
+for export during the purge window, new work is refused, writes already queued
+are held rather than admitted, and cancellation lets those queued writes finish.
+If the organization is purged or the membership disappears, the membership
+removal erasure above applies. This boundary and its regressions are recorded in
+[validation 0257](../validation/0257-reversible-close-cache-policy.md).
+
+Ops treats a still-valid member's narrower module grants as member-specific
+authorization reduction rather than a reversible organization lifecycle state.
+Membership replacement physically erases rows no longer reached and applies
+server Helm transcript provenance to the copy already cached: a thread whose
+creation provenance leaves scope goes whole, while a visible thread keeps only
+turns whose message provenance remains reachable. Missing or unknown provenance
+stays only while the member reaches every Ops module. When the module scope
+narrows or is already partial, assistant evidence whose action is not known to
+belong to a still-reachable module is dropped. The owner/admin audit trail is erased
+whenever the member no longer manages the team. A cross-module row stays while
+at least one governing module remains reachable. Server Helm transcript rows
+carry conservative server-written module provenance, and row security redacts a
+row when any provenance module leaves the member's scope; local filtering
+mirrors that boundary because server policy cannot erase copies already written
+to the device. The backend boundary and its reversible widening/narrowing
+evidence are recorded in
+[validation 0259](../validation/0259-helm-transcript-module-provenance.md).
+When only write or delete permission is reduced, the still-readable row and its
+queued mutation stay on the device, but sync holds the mutation until that
+power returns. A held plan-step deletion holds the plan's sibling step writes,
+ordering RPC and activation with it, because the hidden step still occupies a
+server place until the deletion is admitted. While activation is unresolved,
+its marked task previews survive the server task-cache replacement; once the
+server derives the real activation tasks, the previews leave rather than
+duplicate them. A preview is read-only evidence, never a client task write;
+unmarked server-derived tasks continue to refresh normally. This boundary and
+its regressions are recorded in
+[validation 0258](../validation/0258-module-scope-cache-policy.md).
+
 ## HR and Careers capped collection reads
 
 Careers' public postings, candidate-owned applications and export collections

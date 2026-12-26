@@ -468,8 +468,8 @@ impl SentinelCoreRef<'_> {
     /// host, service or deploy (a host's proof is also its addresses').
     ///
     /// # Errors
-    /// `InvalidSentinel` (`bad_method`, `verified`, `archived`, `not_found`);
-    /// the remote's errors.
+    /// `InvalidSentinel` (`bad_method`, `verified`, `archived`, `not_found`,
+    /// `organization_deletion`); the remote's errors.
     pub(crate) fn sentinel_start_verification(
         &self,
         asset_id: &str,
@@ -477,6 +477,8 @@ impl SentinelCoreRef<'_> {
     ) -> Result<SentinelChallenge> {
         let a = self.sentinel_asset(asset_id)?;
         let method = one_of(method, &["dns_txt", "file_challenge"], "bad_method")?;
+        let m = self.sentinel_active()?;
+        Self::sentinel_refuse_deletion_pending(&m)?;
         let out = self.sentinel_rpc(
             "sentinel_start_verification",
             &json!({ "p_asset": a.id, "p_method": method }),

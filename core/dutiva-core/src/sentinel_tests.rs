@@ -22,6 +22,8 @@ const USER: &str = "6f1c1f9e-3b55-4d8a-9a52-0c7d1f0d4a11";
 struct Server {
     /// The member's organizations: id, name, role, scan ceiling.
     orgs: Vec<(String, String, String, u32)>,
+    /// Organizations whose owner asked for deletion.
+    deletion_requested: BTreeSet<String>,
     /// Rows by table, then id.
     tables: BTreeMap<String, BTreeMap<String, Value>>,
     /// Refuse writes to this table with this code.
@@ -455,6 +457,7 @@ impl Remote for Fake {
     )> {
         panic!("Sentinel has no check-ins")
     }
+    #[allow(clippy::too_many_lines)]
     fn rpc(&self, _: &str, name: &str, args: &Value) -> Result<Value> {
         let mut s = self.0.lock().unwrap();
         s.calls.push((name.to_owned(), args.clone()));
@@ -474,7 +477,12 @@ impl Remote for Fake {
                     .iter()
                     .map(|(id, name, role, tier)| {
                         json!({"organization_id": id, "name": name, "role": role,
-                               "scan_max_tier": tier, "deletion_requested_at": null,
+                               "scan_max_tier": tier,
+                               "deletion_requested_at": if s.deletion_requested.contains(id) {
+                                   json!("2026-12-24T00:00:00Z")
+                               } else {
+                                   Value::Null
+                               },
                                "agent_ceiling": {}})
                     })
                     .collect(),
@@ -484,6 +492,28 @@ impl Remote for Fake {
                 let name = args["p_name"].as_str().unwrap().to_owned();
                 s.orgs.push((id.clone(), name, "owner".into(), 1));
                 Ok(json!({"id": id}))
+            }
+            "sentinel_request_deletion" => {
+                let org = args["p_org"].as_str().unwrap_or_default();
+                let typed = args["p_typed_name"].as_str().unwrap_or_default();
+                let Some((_, name, role, _)) = s.orgs.iter().find(|o| o.0 == org) else {
+                    return Ok(json!({"error": "not_allowed"}));
+                };
+                if role != "owner" {
+                    return Ok(json!({"error": "not_allowed"}));
+                }
+                if typed != name {
+                    return Ok(json!({"error": "name_mismatch"}));
+                }
+                s.deletion_requested.insert(org.to_owned());
+                Ok(json!({}))
+            }
+            "sentinel_cancel_deletion" => {
+                let org = args["p_org"].as_str().unwrap_or_default();
+                if !s.deletion_requested.remove(org) {
+                    return Ok(json!({"error": "not_requested"}));
+                }
+                Ok(json!({}))
             }
             "sentinel_row_sync_write" => {
                 let out = row_sync_write(&mut s, args)?;
@@ -865,6 +895,83 @@ fn domain(id: &str) -> SentinelAsset {
         identifier: "maple.ca".into(),
         ..SentinelAsset::default()
     }
+}
+
+#[test]
+fn deletion_request_holds_new_work_and_queued_writes_until_cancelled() {
+    let (fake, core, _) = member("owner");
+    let queued = core.sentinel().sentinel_save_asset(&domain("")).unwrap();
+    assert_eq!(
+        refused(core.sentinel().sentinel_request_deletion("wrong")),
+        "name_mismatch"
+    );
+    core.sentinel().sentinel_request_deletion("Maple").unwrap();
+    let membership = core.sentinel().sentinel_active().unwrap();
+    assert!(membership.deletion_requested_at.is_some());
+    assert_eq!(
+        core.sentinel().sentinel_asset(&queued).unwrap().identifier,
+        "maple.ca",
+        "a deletion-requested estate remains readable for export"
+    );
+    assert_eq!(
+        refused(core.sentinel().sentinel_save_asset(&SentinelAsset {
+            id: queued.clone(),
+            ..domain("")
+        })),
+        "organization_deletion"
+    );
+    assert_eq!(
+        refused(
+            core.sentinel()
+                .sentinel_start_verification(&queued, "dns_txt")
+        ),
+        "organization_deletion"
+    );
+    assert_eq!(
+        refused(
+            core.sentinel()
+                .sentinel_vigil_send(None, "ordinary question", "en", &[])
+        ),
+        "organization_deletion"
+    );
+    fake.0.lock().unwrap().calls.clear();
+    core.sync().unwrap();
+    assert!(
+        !fake
+            .0
+            .lock()
+            .unwrap()
+            .calls
+            .iter()
+            .any(|(name, _)| name == "sentinel_row_sync_write"),
+        "a write queued before deletion is held locally, not admitted while deletion is pending"
+    );
+    assert!(
+        core.sentinel()
+            .sentinel_asset(&queued)
+            .unwrap()
+            .sync
+            .pending,
+        "the held write survives the deletion-window sync for recovery"
+    );
+    core.sentinel().sentinel_cancel_deletion().unwrap();
+    assert!(
+        core.sentinel()
+            .sentinel_active()
+            .unwrap()
+            .deletion_requested_at
+            .is_none()
+    );
+    core.sync().unwrap();
+    assert!(
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .get("sentinel_assets")
+            .is_some_and(|rows| rows.contains_key(&queued)),
+        "cancelling deletion lets the pre-request queued write finish"
+    );
 }
 
 #[test]

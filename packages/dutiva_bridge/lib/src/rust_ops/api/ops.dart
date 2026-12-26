@@ -4128,6 +4128,10 @@ class OpsTask {
   /// When it was made.
   final String? createdAt;
 
+  /// Only the device's preview of a plan activation; read-only until the
+  /// server-derived task replaces it.
+  final bool activationPreview;
+
   /// Changed here and not yet accepted by the server.
   final bool pendingSync;
 
@@ -4148,6 +4152,7 @@ class OpsTask {
     this.recurrenceUntil,
     required this.overdue,
     this.createdAt,
+    required this.activationPreview,
     required this.pendingSync,
     this.syncError,
   });
@@ -4169,6 +4174,7 @@ class OpsTask {
       recurrenceUntil.hashCode ^
       overdue.hashCode ^
       createdAt.hashCode ^
+      activationPreview.hashCode ^
       pendingSync.hashCode ^
       syncError.hashCode;
 
@@ -4190,6 +4196,7 @@ class OpsTask {
           recurrenceUntil == other.recurrenceUntil &&
           overdue == other.overdue &&
           createdAt == other.createdAt &&
+          activationPreview == other.activationPreview &&
           pendingSync == other.pendingSync &&
           syncError == other.syncError;
 }
