@@ -14,11 +14,14 @@ import sys
 import urllib.error
 import urllib.request
 
+import invest_app_links as app_links
+
 APPS = ["hr", "careers", "press", "ops", "sentinel", "library", "wellness", "invest"]
 HR_FUNCTIONS = "https://khtwpxnvziiyplaflwru.supabase.co/functions/v1"
 TIMEOUT = 15
 
 failures: list[str] = []
+deferrals: list[str] = []
 passes = 0
 
 
@@ -31,6 +34,11 @@ def ok(name: str) -> None:
 def fail(name: str, why: str) -> None:
     failures.append(f"{name}: {why}")
     print(f"FAIL {name}: {why}")
+
+
+def defer(name: str, why: str) -> None:
+    deferrals.append(f"{name}: {why}")
+    print(f"deferred {name}: {why}")
 
 
 def request(url: str, method: str = "GET", headers: dict[str, str] | None = None):
@@ -126,7 +134,25 @@ def check_site() -> None:
         ok(name)
 
 
+def validate_assetlinks(name: str, data) -> None:
+    fingerprints = app_links.assetlink_fingerprints(data)
+    if any(re.fullmatch(r"(?:[0-9A-Fa-f]{2}:){31}[0-9A-Fa-f]{2}", fp) for fp in fingerprints):
+        ok(name)
+    else:
+        fail(name, "no SHA-256 signing fingerprint")
+
+
+def validate_aasa(name: str, data) -> None:
+    appids = app_links.aasa_appids(data)
+    if any(re.fullmatch(r"[A-Z0-9]{10}\.ca\.dutiva\.dutivaInvest", appid) for appid in appids):
+        ok(name)
+    else:
+        fail(name, "no Apple Team ID appID")
+
+
 def check_app_links() -> None:
+    texts: dict[str, str] = {}
+    parsed: dict[str, object] = {}
     for file in ("assetlinks.json", "apple-app-site-association"):
         name = f"Invest {file}"
         status, _, body = request(f"https://invest.dutiva.ca/.well-known/{file}")
@@ -134,30 +160,43 @@ def check_app_links() -> None:
         if status != 200:
             fail(name, f"status {status}")
             continue
-        if "REPLACE_WITH" in text:
-            fail(name, "placeholder still deployed")
-            continue
         try:
-            data = json.loads(text)
+            parsed[file] = json.loads(text)
+            texts[file] = text
         except json.JSONDecodeError as e:
             fail(name, f"invalid JSON: {e}")
-            continue
-        if file == "assetlinks.json":
-            fingerprints = [
-                fp
-                for row in data if isinstance(row, dict)
-                for fp in row.get("target", {}).get("sha256_cert_fingerprints", [])
-            ]
-            if not any(re.fullmatch(r"(?:[0-9A-Fa-f]{2}:){31}[0-9A-Fa-f]{2}", fp or "") for fp in fingerprints):
-                fail(name, "no SHA-256 signing fingerprint")
-            else:
-                ok(name)
-        else:
-            encoded = json.dumps(data)
-            if not re.search(r"[A-Z0-9]{10}\.ca\.dutiva\.dutivaInvest", encoded):
-                fail(name, "no Apple Team ID appID")
-            else:
-                ok(name)
+    if len(parsed) != 2:
+        return
+
+    assetlinks = parsed["assetlinks.json"]
+    aasa = parsed["apple-app-site-association"]
+    shape_ok = True
+    if not app_links.assetlink_targets_invest(assetlinks):
+        fail("Invest assetlinks.json", "no ca.dutiva.invest Android target")
+        shape_ok = False
+    if not any(appid.endswith(".ca.dutiva.dutivaInvest") for appid in app_links.aasa_appids(aasa)):
+        fail("Invest apple-app-site-association", "no ca.dutiva.dutivaInvest appID")
+        shape_ok = False
+    if not shape_ok:
+        return
+
+    asset_state = app_links.assetlink_identity_state(assetlinks)
+    aasa_state = app_links.aasa_identity_state(aasa)
+    if asset_state == "placeholder" and aasa_state == "placeholder":
+        defer(
+            "Invest native app links",
+            "release signing fingerprint and Apple Team ID intentionally pending",
+        )
+        return
+    if asset_state == "placeholder" or aasa_state == "placeholder":
+        fail("Invest native app links", "partial migration: exactly one file still has a placeholder")
+        return
+    if asset_state == "mixed" or aasa_state == "mixed":
+        fail("Invest native app links", "a placeholder remains beside a release identifier")
+        return
+
+    validate_assetlinks("Invest assetlinks.json", assetlinks)
+    validate_aasa("Invest apple-app-site-association", aasa)
 
 
 def main() -> int:
@@ -168,7 +207,7 @@ def main() -> int:
     check_model_store()
     check_site()
     check_app_links()
-    print(f"live smoke: {passes} passed, {len(failures)} failed")
+    print(f"live smoke: {passes} passed, {len(failures)} failed, {len(deferrals)} deferred")
     return 1 if failures else 0
 
 

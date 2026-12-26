@@ -246,9 +246,12 @@ adb shell am start -a android.intent.action.VIEW -d "https://invest.dutiva.ca/ap
 On a phone, the same works from the app's system settings: Open by
 default, then add `invest.dutiva.ca`.
 
-**Still open (2026-11-21).** Both site files are live, but each holds a
-placeholder, so neither platform verifies them yet. A link opens the
-app only after the person allows the domain by hand, as above.
+**Deferred until native release identities exist (2026-12-23).** Both
+site files are live, but each holds a placeholder, so neither platform
+verifies them yet. A link opens the app only after the person allows
+the domain by hand, as above. The deploy and live smoke treat exactly
+this paired-placeholder state as deferred rather than an incident;
+replacing only one file is a production error until both validate.
 
 - **iOS:** replace `REPLACE_WITH_TEAM_ID` in
   `public/.well-known/apple-app-site-association` (Invest site repo)
