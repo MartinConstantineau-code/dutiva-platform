@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Runs the scoped quick gates before every push: Rust-free static/generated/docs
 # contracts every time, plus the Rust workspace when pushed files can affect
-# it. Unclear revision input fails open to tool/gates.sh --quick. Turn it on
+# it. Product-specific bridge inputs limit feature-composition validation to
+# that product's shard; shared or unclear revision input fails open to the full
+# conservative sweep. Turn it on
 # once per clone:
 #
 #   git config core.hooksPath .githooks

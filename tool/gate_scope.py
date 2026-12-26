@@ -101,6 +101,11 @@ def changed_files() -> list[str] | None:
     if override is not None:
         return [line.strip() for line in re.split(r"[\n,]", override) if line.strip()]
 
+    # Tags are release evidence, not incremental review feedback: with no
+    # trustworthy before revision they must run the full conservative surface.
+    if os.environ.get("CI_COMMIT_TAG"):
+        return None
+
     base = diff_base()
     if not base:
         return None
@@ -148,11 +153,14 @@ def affects_member(target: str, files: list[str]) -> tuple[bool, str]:
 
 
 def bridge_product_path(path: str, product: str) -> bool:
+    filename = path.rsplit("/", 1)[-1]
     return (
         f"rust_{product}" in path
         or f"frb_generated_{product}.rs" in path
-        or f"/{product}.dart" in path
-        or f"/{product}.rs" in path
+        or filename == f"{product}.dart"
+        or filename.startswith(f"{product}_") and filename.endswith(".dart")
+        or filename == f"{product}.rs"
+        or filename.startswith(f"{product}_") and filename.endswith(".rs")
         or path.endswith(f"gen_{product}_bridge.sh")
     )
 
@@ -248,7 +256,7 @@ def affects_linux(product: str, files: list[str]) -> tuple[bool, str]:
     return False, "no changed Linux app, dependency, core or bridge input affects it"
 
 
-def affects_rust(files: list[str]) -> tuple[bool, str]:
+def is_rust_workspace_input(path: str) -> bool:
     exact = {
         ".cargo/config.toml",
         ".gitlab-ci.yml",
@@ -265,17 +273,60 @@ def affects_rust(files: list[str]) -> tuple[bool, str]:
         "tool/pre_push_scoped.sh",
         "tool/vault_snapshot_blockdevice_test.py",
     }
-    for path in files:
-        if path in exact:
-            return True, f"{path} is Rust workspace build/validation input"
-        if path.startswith((
+    return (
+        path in exact
+        or any(path == f"tool/gen_{product}_bridge.sh" for product in PRODUCTS)
+        or path.startswith((
             ".cargo/",
             "core/",
             "bindings/",
             "packages/dutiva_bridge/rust/",
-        )):
+        ))
+    )
+
+
+def affects_rust(files: list[str]) -> tuple[bool, str]:
+    for path in files:
+        if is_rust_workspace_input(path):
+            if path in {"Cargo.lock", "Cargo.toml", ".gitlab-ci.yml", "deny.toml", "rust-toolchain", "rust-toolchain.toml"} or path.startswith("tool/"):
+                return True, f"{path} is Rust workspace build/validation input"
             return True, f"{path} is Rust workspace input"
     return False, "no changed Rust workspace input affects it"
+
+
+def rust_product_path(path: str, product: str) -> bool:
+    if product == "invest" and path.startswith("bindings/uniffi/kotlin-invest/"):
+        return True
+    return bridge_product_path(path, product) and (
+        path.startswith("packages/dutiva_bridge/rust/")
+        or path.endswith(f"gen_{product}_bridge.sh")
+    )
+
+
+def affects_rust_product(shard: str, files: list[str]) -> tuple[bool, str]:
+    affected, reason = affects_rust(files)
+    if not affected:
+        return False, reason
+    if shard == "shared":
+        return True, "shared foundation, preview and aggregate composition follows every Rust input"
+
+    saw_product_input = False
+    for path in files:
+        if not is_rust_workspace_input(path):
+            continue
+        if rust_product_path(path, shard):
+            saw_product_input = True
+            continue
+        other_product = next(
+            (candidate for candidate in PRODUCTS if candidate != shard and rust_product_path(path, candidate)),
+            None,
+        )
+        if other_product:
+            continue
+        return True, f"{path} is shared Rust input and can affect every product composition"
+    if saw_product_input:
+        return True, f"changed Rust input is specific to {shard}"
+    return False, "changed Rust product input belongs to another product"
 
 
 def affects_backend(product: str, files: list[str]) -> tuple[bool, str]:
@@ -312,8 +363,8 @@ def affects_backend(product: str, files: list[str]) -> tuple[bool, str]:
 
 
 def main() -> int:
-    if len(sys.argv) != 3 or sys.argv[1] not in {"member", "browser", "linux", "backend", "rust"}:
-        print("usage: tool/gate_scope.py <member|browser|linux|backend|rust> <name>", file=sys.stderr)
+    if len(sys.argv) != 3 or sys.argv[1] not in {"member", "browser", "linux", "backend", "rust", "rust-product"}:
+        print("usage: tool/gate_scope.py <member|browser|linux|backend|rust|rust-product> <name>", file=sys.stderr)
         return 64
     kind, name = sys.argv[1:]
     files = changed_files()
@@ -327,6 +378,11 @@ def main() -> int:
         affected, reason = affects_member(name, files)
     elif kind == "rust":
         affected, reason = affects_rust(files)
+    elif kind == "rust-product":
+        if name != "shared" and name not in PRODUCTS:
+            print(f"scope: unknown Rust feature shard {name}", file=sys.stderr)
+            return 64
+        affected, reason = affects_rust_product(name, files)
     elif kind == "browser":
         if name not in PRODUCTS:
             print(f"scope: unknown browser product {name}", file=sys.stderr)

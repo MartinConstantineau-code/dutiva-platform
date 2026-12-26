@@ -7,6 +7,7 @@
 #   tool/gates.sh --quick    # Rust fmt/clippy/test, the generated-file checks and docs
 #   tool/gates.sh --quick-static  # quick static/generated/docs checks that do not execute Rust
 #   tool/gates.sh --rust     # the Rust workspace only
+#   tool/gates.sh --rust-workspace  # workspace-wide Rust gates, without product feature shards (CI)
 #   tool/gates.sh --dart     # the Dart gates only
 #
 # Runs on Linux (WSL here): the Rust tests do not link on a Windows host
@@ -25,13 +26,15 @@ mode="${1:-all}"
 rust=false
 dart=false
 quick=false
+product_features=true
 case "$mode" in
   all) rust=true; dart=true ;;
   --quick) rust=true; dart=true; quick=true ;;
   --quick-static) dart=true; quick=true ;;
   --rust) rust=true ;;
+  --rust-workspace) rust=true; product_features=false ;;
   --dart) dart=true ;;
-  *) echo "usage: tool/gates.sh [--quick|--quick-static|--rust|--dart]" >&2; exit 64 ;;
+  *) echo "usage: tool/gates.sh [--quick|--quick-static|--rust|--rust-workspace|--dart]" >&2; exit 64 ;;
 esac
 
 step() { printf '\n== %s\n' "$*"; }
@@ -49,7 +52,9 @@ if $rust; then
   if ! $quick; then
     run python3 tool/vault_snapshot_blockdevice_test.py
   fi
-  run tool/check_product_features.sh
+  if $product_features; then
+    run tool/check_product_features.sh
+  fi
   # Known vulnerabilities, banned crates and where crates come from (deny.toml).
   # Dependency security is a required gate: a missing checker is a failed
   # environment, never a silent pass.

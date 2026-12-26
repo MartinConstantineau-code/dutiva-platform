@@ -343,13 +343,34 @@ gates-rust:
     - rust-toolchain.toml
     - tool/check_product_features.sh
     - tool/fetch_libjxl.sh
+    - tool/gate_scope.py
     - tool/gates.sh
+    - tool/pre_push_scoped.sh
+    - tool/run_scoped.sh
     - tool/vault_snapshot_blockdevice_test.py
   - if: '$DUTIVA_LOCAL_RUNNER == "1" && $CI_COMMIT_BRANCH'
     changes: *gates-rust-changes
   - if: '$DUTIVA_LOCAL_RUNNER == "1" && $CI_COMMIT_TAG'
   script:
-  - tool/gates.sh --rust
+  - tool/gates.sh --rust-workspace
+
+# Product feature composition is independent of the workspace-wide Rust gate:
+# shared foundation/aggregate evidence and each product compile in parallel.
+# Runtime scoping still skips product shards whose only changed bridge files
+# belong to another product; shared Rust inputs conservatively run them all.
+gates-rust-features:
+  extends: .local-gates
+  rules:
+  - if: '$DUTIVA_LOCAL_RUNNER == "1" && $CI_PIPELINE_SOURCE == "merge_request_event"'
+    changes: *gates-rust-changes
+  - if: '$DUTIVA_LOCAL_RUNNER == "1" && $CI_COMMIT_BRANCH'
+    changes: *gates-rust-changes
+  - if: '$DUTIVA_LOCAL_RUNNER == "1" && $CI_COMMIT_TAG'
+  parallel:
+    matrix:
+    - SHARD: [shared, invest, wellness, hr, careers, press, ops, sentinel, library]
+  script:
+  - tool/run_scoped.sh rust-product "$SHARD" tool/check_product_features.sh "$SHARD"
 
 # The one generated-file check that needs the Flutter workspace resolution.
 # Pure dart:io generation checks stay on shared runners above.
