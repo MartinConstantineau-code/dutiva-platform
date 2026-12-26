@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Runs the quick gates before every push (tool/gates.sh --quick): the
-# Rust workspace's fmt, clippy and tests, the generated-file checks and
-# the docs. Turn it on once per clone:
+# Runs the scoped quick gates before every push: Rust-free static/generated/docs
+# contracts every time, plus the Rust workspace when pushed files can affect
+# it. Unclear revision input fails open to tool/gates.sh --quick. Turn it on
+# once per clone:
 #
 #   git config core.hooksPath .githooks
 #
@@ -13,9 +14,9 @@ top="$(git rev-parse --show-toplevel)"
 case "$(uname -s)" in
   MINGW* | MSYS* | CYGWIN*)
     win="$(cygpath -w "$top")"
-    exec wsl.exe -e bash -lc "cd \"\$(wslpath -a '$win')\" && tool/gates.sh --quick"
+    exec wsl.exe -e bash -lc "cd \"\$(wslpath -a '$win')\" && tool/pre_push_scoped.sh"
     ;;
   *)
-    exec "$top/tool/gates.sh" --quick
+    exec "$top/tool/pre_push_scoped.sh"
     ;;
 esac

@@ -5,6 +5,7 @@
 #
 #   tool/gates.sh            # everything (minutes: the Flutter tests dominate)
 #   tool/gates.sh --quick    # Rust fmt/clippy/test, the generated-file checks and docs
+#   tool/gates.sh --quick-static  # quick static/generated/docs checks that do not execute Rust
 #   tool/gates.sh --rust     # the Rust workspace only
 #   tool/gates.sh --dart     # the Dart gates only
 #
@@ -13,8 +14,8 @@
 # when their inputs are present (June's pinned tree; tool/fetch_libjxl.sh),
 # as AGENTS.md asks whenever that code moved.
 #
-# The pre-push hook (.githooks/pre-push) runs `--quick`; turn it on once
-# per clone with `git config core.hooksPath .githooks`.
+# The pre-push hook (.githooks/pre-push) runs `tool/pre_push_scoped.sh`;
+# turn it on once per clone with `git config core.hooksPath .githooks`.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -27,9 +28,10 @@ quick=false
 case "$mode" in
   all) rust=true; dart=true ;;
   --quick) rust=true; dart=true; quick=true ;;
+  --quick-static) dart=true; quick=true ;;
   --rust) rust=true ;;
   --dart) dart=true ;;
-  *) echo "usage: tool/gates.sh [--quick|--rust|--dart]" >&2; exit 64 ;;
+  *) echo "usage: tool/gates.sh [--quick|--quick-static|--rust|--dart]" >&2; exit 64 ;;
 esac
 
 step() { printf '\n== %s\n' "$*"; }
@@ -98,6 +100,7 @@ if $dart; then
   run python3 backends/hr/scripts/check_legacy_boundary.py
   run python3 backends/hr/scripts/check_legacy_boundary_test.py
   run python3 tool/ci_static_contracts_test.py
+  run python3 tool/gate_scope_test.py
   run python3 tool/test_deploy_immutability.py
   run python3 -m unittest tool/test_vercel_deploy.py
   run python3 tool/test_invest_app_links.py
@@ -109,7 +112,9 @@ if $dart; then
   run dart run tool/gen_mira.dart --check
   run dart run tool/gen_strings.dart --check
   run dart run tool/gen_pronunciation.dart --check
-  run dart run tool/gen_crisis.dart --check
+  if $rust || ! $quick; then
+    run dart run tool/gen_crisis.dart --check
+  fi
   run dart run tool/fr_review.dart --check
   run dart run tool/check_pwa.dart
   run dart run tool/check_voice_builds.dart
@@ -127,28 +132,7 @@ if $dart; then
         if [[ -d test ]]; then flutter test; fi
       )
     done
-    run python3 packages/dutiva_files/tool/filesystem_test.py
-    chrome="${CHROME_EXECUTABLE:-}"
-    if [[ -z "$chrome" ]]; then
-      for candidate in google-chrome chromium chromium-browser; do
-        if command -v "$candidate" >/dev/null 2>&1; then
-          chrome="$(command -v "$candidate")"
-          break
-        fi
-      done
-    fi
-    if [[ -z "$chrome" ]]; then
-      echo "Chrome is required for packages/dutiva_voice/test/browser_speech_test.dart" >&2
-      exit 1
-    fi
-    step "packages/dutiva_voice: browser speech tests (real Chrome)"
-    (
-      cd packages/dutiva_voice
-      CHROME_EXECUTABLE="$chrome" flutter test --platform chrome test/browser_speech_test.dart
-    )
-    run env CHROME_BIN="$chrome" python3 apps/invest/test/browser_vault.py
-    run python3 apps/invest/test/browser_vault_matrix.py
-    run env CHROME_BIN="$chrome" python3 tool/test_cross_product_browser_isolation.py
+    run bash tool/gates_browser_shared.sh
     run bash tool/library_browser_matrix.sh
     run bash tool/invest_browser_preview_matrix.sh
     run bash tool/cross_product_browser_recovery_matrix.sh

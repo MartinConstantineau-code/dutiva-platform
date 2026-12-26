@@ -153,11 +153,26 @@ UniFFI (ADR-0001, section 6).
 
 ## Commands
 
-`tool/gates.sh` runs every check AGENTS.md asks for before a commit, in
-order (`--quick` for the Rust workspace, the generated files and the
-docs; `--rust` or `--dart` for one side). The pre-push hook runs
-`--quick`, in WSL when pushed from Windows; turn it on once per clone
-with `git config core.hooksPath .githooks`.
+Use the narrowest product gate for ordinary work; each app and backend
+validates independently instead of paying the whole platform cost:
+
+```bash
+tool/gates_app.sh invest                       # one app: product bridge composition + its Flutter gate
+tool/gates_app.sh invest --browser             # add only Invest's compiled browser evidence
+tool/gates_backend.sh invest deno              # one backend's Deno check/tests
+tool/gates_backend.sh invest vitest            # one backend's Vitest contracts
+tool/gates_backend.sh invest sql               # one backend against disposable PostgreSQL
+tool/gates_member.sh apps/invest               # one Flutter workspace member
+```
+
+`tool/gates.sh` remains the full platform sweep for broad shared-core,
+cross-product, build-system, deployment or release validation (`--quick`
+for the Rust workspace, the generated files and the docs; `--quick-static`
+for the static/generated/docs contracts that do not execute Rust; `--rust` or
+`--dart` for one side). The pre-push hook runs the scoped quick gate,
+in WSL when pushed from Windows: Rust-free static/generated/docs contracts
+every time, plus the Rust workspace only when pushed files can affect it.
+Turn it on once per clone with `git config core.hooksPath .githooks`.
 
 ```bash
 cargo test -p dutiva-core --all-features               # core tests (all features: includes the preview book)

@@ -88,9 +88,12 @@ transaction, such as concurrent indexes, `VACUUM` and database-level role or
 system operations. These static deployment-auth and migration contracts run in
 `tool/gates.sh` and in the untagged `backend-static-contracts` branch and
 merge-request job; `tool/ci_static_contracts_test.py` pins that executable
-coverage. A configured job is not pipeline evidence: shared-runner quota,
-temporary project-runner validation and the optional local full-gates runner
-remain separate release-readiness evidence concerns.
+coverage. Product SQL, Deno and Vitest validation use the same
+`tool/gates_backend.sh <product>` entrypoint locally and in CI, so one
+backend can be checked without paying for the others. A configured job is
+not pipeline evidence: shared-runner quota, temporary project-runner
+validation and the optional local full-gates runner remain separate
+release-readiness evidence concerns.
 
 Each product's people live only in its own project. There is no shared
 account, and nothing queries, replicates or keys across projects

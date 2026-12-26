@@ -7,6 +7,7 @@ const functionsRoot = path.join(root, 'backends/hr/supabase/functions')
 process.chdir(path.join(root, 'backends/hr'))
 
 export default defineConfig({
+  cacheDir: path.join(root, 'tool/hr-vitest/node_modules/.vitest-cache'),
   resolve: {
     alias: [
       {
@@ -25,6 +26,7 @@ export default defineConfig({
       path.join(root, 'backends/invest/api/cron/**/*.test.ts'),
     ],
     environment: 'node',
+    fsModuleCache: false,
     testTimeout: 20_000,
   },
 })
