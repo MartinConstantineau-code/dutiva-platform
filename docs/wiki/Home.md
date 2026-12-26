@@ -212,6 +212,7 @@ code in this repository. Read it alongside:
   capabilities, member/organization-controlled cloud is first-class, managed
   databases are constrained coordination infrastructure, and Supabase becomes
   one adapter rather than the architecture. Not accepted or built.
+  [Backend architecture package index](../backend/README.md).
 - [ADR-0018](../adr/0018-one-ai-pattern.md) (accepted 2026-11-22):
   one AI pattern for every assistant. `dutiva`, `device` or `own`; the
   core builds every turn; safety before any model; local conversations

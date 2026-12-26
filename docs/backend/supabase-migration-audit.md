@@ -1,9 +1,21 @@
-# Post-Supabase documentation audit
+# Supabase migration documentation audit
 
 **Status:** draft audit for founder review (2026-12-26)
+**Package:** [Backend documentation index](README.md)
 **Decision record:** [ADR-0040](../adr/0040-local-first-bring-your-own-cloud.md)
-**Target architecture:** [post-Supabase target architecture](../specs/post-supabase-target-architecture.md)
-**Migration plan:** [post-Supabase migration plan](../plans/post-supabase-migration.md)
+**Target architecture:** [backend target architecture](architecture.md)
+**Migration plan:** [Supabase migration plan](supabase-migration.md)
+
+## Contents
+
+- [1. Audit method](#1-audit-method)
+- [2. Highest-impact contradictions](#2-highest-impact-contradictions)
+- [3. ADR-by-ADR impact](#3-adr-by-adr-impact)
+- [4. Wiki impact](#4-wiki-impact)
+- [5. Root rules and session-brief impact](#5-root-rules-and-session-brief-impact)
+- [6. Documentation defects found during the audit](#6-documentation-defects-found-during-the-audit)
+- [7. Recommended documentation sequence](#7-recommended-documentation-sequence)
+- [8. What should not change](#8-what-should-not-change)
 
 This audit identifies which existing architecture documentation assumes
 Supabase, a Dutiva-managed database, or server-centric authority, and what
