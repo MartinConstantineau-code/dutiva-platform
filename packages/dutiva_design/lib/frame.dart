@@ -264,7 +264,7 @@ class PageFooter extends StatelessWidget {
                 horizontal: pageInset(box.maxWidth, width) + Space.lg,
                 vertical: Space.sm,
               ),
-              child: SingleChildScrollView(child: child),
+              child: SingleChildScrollView(primary: false, child: child),
             ),
           ),
         ),

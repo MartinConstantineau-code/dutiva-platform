@@ -128,6 +128,32 @@ void main() {
     expect(tester.getRect(find.byKey(const ValueKey('save'))).bottom <= footer.bottom, isTrue);
   });
 
+  testWidgets('a footer on Android does not take the page keyboard scrolling', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    tester.view.physicalSize = const Size(390, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      app(
+        DesktopKeys(
+          child: Focus(
+            autofocus: true,
+            child: DutivaPage(
+              title: 'Tasks',
+              footer: const Text('Save', key: ValueKey('save')),
+              children: [for (var i = 0; i < 60; i++) Text('Row $i')],
+            ),
+          ),
+        ),
+      ),
+    );
+    final position = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+    await tester.pumpAndSettle();
+    expect(position.pixels, greaterThan(0));
+  });
+
   testWidgets('the rail chooses a destination, extends, and keeps a trailing action', (
     tester,
   ) async {
