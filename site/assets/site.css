@@ -2509,6 +2509,7 @@ svg.fi {
 .mock-row { border-bottom: 1px solid var(--line); padding: var(--space-md) 0; }
 .mock-row:last-child { border-bottom: 0; padding-bottom: 0; }
 .mock-row > div { min-width: 0; }
+.mock-row > .mock-status { flex-shrink: 0; overflow-wrap: normal; }
 .mock-row b { display: block; font-size: var(--size-body-small); overflow-wrap: anywhere; line-height: 1.25; }
 .mock-row small { display: block; font-size: var(--size-label-small); color: var(--text3); margin-top: var(--space-xs); line-height: 1.3; }
 .mock-status, .mock-reviewed {
