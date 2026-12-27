@@ -41,11 +41,13 @@ Nova is the implementation path for the merged user-facing assistant product,
 Dutiva Intelligence. Standalone GenAI is not a separate shipping product; it
 remains reference/prototype code whose applicable capabilities are ported into
 the Nova implementation. The first merge increment added local LiteRT-LM image
-inputs for the active prompt and recent image-bearing turns, removing the
-photo-understanding cloud-only restriction while leaving web search as the
-capability that still requires cloud inference. Image files passed to the
-runtime are temporary cache inputs deleted after local inference; they are not
-a plaintext personal-data store. [ADR-0042](../adr/0042-economie-intelligence.md)
+inputs for the active prompt and recent image-bearing turns, plus image
+attachments in requests to a configured local Ollama/OpenAI-compatible server,
+removing the photo-understanding cloud-only restriction while leaving web
+search as the capability that still requires cloud inference. Image files
+passed to the LiteRT-LM runtime are temporary cache inputs deleted after local
+inference, including cancellation; they are not a plaintext personal-data
+store. [ADR-0042](../adr/0042-economie-intelligence.md)
 records the founder's product-level consolidation decision.
 
 KindBudget is the transitional implementation input for Dutiva Économie. Both
