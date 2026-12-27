@@ -1,6 +1,6 @@
 # Wellness: the social feed, design spec
 
-**Status:** Awaiting the founder's sign-off
+**Status:** proposed design spec awaiting the founder's sign-off
 ([ADR-0009](../adr/0009-wellness-feels-social.md); ADR-0007,
 decision 8: designed before built).
 **Covers:** Home as a social feed:

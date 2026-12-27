@@ -80,6 +80,7 @@ acceptance-index:
   stage: test
   image: python:3.13.5
   script:
+  - python3 tool/gen_validation_index.py --check
   - python3 tool/check_acceptance_index.py --matrix-only
   - python3 tool/test_acceptance_index.py
 

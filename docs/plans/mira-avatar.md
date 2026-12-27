@@ -1,12 +1,13 @@
 # Plan: Mira's face, and a video call, in the native Wellness app
 
-**Status:** three decisions answered by the founder (2026-11-12): (1) a
-native port, no web view; (2) her voice is June, behind `portal-voice`
+**Status:** implemented_in_part. Three decisions answered by the founder
+(2026-11-12): (1) a native port, no web view; (2) her voice is June, behind
+`portal-voice`
 on a host in Canada (the GPU is reopened by the listening test); (3) she
 appears in the voice call, on Mira's tab, and in a new video call. C1 is
-built and reviewed, not yet committed, and not yet watched on a device;
+built and reviewed in the repository, and not yet watched on a device;
 the player's clock moved from C1 to C2. C2's core half and app half
-are built (2026-11-12, not yet committed or heard on a device): the
+are built in the repository (2026-11-12, not yet heard on a device): the
 voice sources of [ADR-0004](../adr/0004-voice-sources.md) (proposed),
 the PCM player, the app on the plan, and the recorded pack's place; its
 server and recordings are not (see [Ready for June on the

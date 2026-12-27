@@ -1,7 +1,7 @@
 # ADR-0030: One copy of each model on a device, shared by every Dutiva app
 
 **Status:** Accepted (2026-11-25), with both open questions answered as
-proposed (at the end). Built (2026-11-25, `docs/devin/platform-shared-models.md`):
+proposed (at the end). Built (2026-11-25, `docs/devin/archive/platform-shared-models.md`):
 the store's rules and tests in `dutiva_device_ai` (`model_store.dart`);
 Android's signature-guarded `ContentProvider` and `GemmaFile`'s shared
 lookup; the web origin `deploy/models/` for `models.dutiva.ca` (deploy

@@ -1,5 +1,24 @@
 # Mira's voice
 
+## Contents
+
+- [Where speech goes](#where-speech-goes)
+  - [Generated-speech authorization](#generated-speech-authorization)
+  - [June on the device](#june-on-the-device)
+- [The pieces](#the-pieces)
+- [Exact speech: the wire format](#exact-speech-the-wire-format)
+- [The player](#the-player)
+- [The recorded pack](#the-recorded-pack)
+- [Safety replies: the server's mark](#safety-replies-the-servers-mark)
+- [Exact lines in the app](#exact-lines-in-the-app)
+- [How she says words](#how-she-says-words)
+- [Dictation](#dictation)
+  - [The ear in a browser](#the-ear-in-a-browser)
+- [Read aloud and voice replies](#read-aloud-and-voice-replies)
+- [The call](#the-call)
+- [Platforms](#platforms)
+- [Testing](#testing)
+
 Back to [Home](Home.md). Talking with Mira in Wellness: dictation into
 the app's writing fields, her replies read aloud, the voice call, and
 the video call (her illustrated figure, lip-synced; [the

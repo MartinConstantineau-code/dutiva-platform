@@ -1,5 +1,16 @@
 # HR app
 
+## Contents
+
+- [Scan structure](#scan-structure)
+- [What it shows](#what-it-shows)
+- [Ellis's suggestions](#elliss-suggestions)
+- [The look](#the-look)
+- [Files](#files)
+- [Strings](#strings)
+- [Not yet](#not-yet)
+- [Android and iOS](#android-and-ios)
+
 Back to [Home](Home.md). Dutiva HR's Flutter app (`apps/hr`, package
 `dutiva_hr`), the native HR product of
 [ADR-0019](../adr/0019-hr-press-ops-sentinel-native.md): phone first, a

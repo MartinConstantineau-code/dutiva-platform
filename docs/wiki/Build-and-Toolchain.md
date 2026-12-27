@@ -1,5 +1,17 @@
 # Build and toolchain
 
+## Contents
+
+- [Machines and what runs where](#machines-and-what-runs-where)
+- [Independent product gates](#independent-product-gates)
+- [Setting up a machine](#setting-up-a-machine)
+- [Commands](#commands)
+- [CI](#ci)
+- [Android builds](#android-builds)
+- [Running on an emulator](#running-on-an-emulator)
+- [The Linux build](#the-linux-build)
+- [Generated code](#generated-code)
+
 Back to [Home](Home.md). Every tool and dependency uses its latest
 stable release ([`AGENTS.md`](../../AGENTS.md), Versions). The pinned
 versions are in [`README.md`](../../README.md), Toolchain; update that

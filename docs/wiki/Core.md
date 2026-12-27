@@ -1,5 +1,41 @@
 # Core: `dutiva-core`
 
+## Contents
+
+- [Modules](#modules)
+- [The `Core` API](#the-core-api)
+- [Ledger views](#ledger-views)
+- [Money](#money)
+- [Errors](#errors)
+- [Memory](#memory)
+- [Check-ins](#check-ins)
+- [Steadying](#steadying)
+- [The portfolio](#the-portfolio)
+- [The field guide](#the-field-guide)
+- [Practices](#practices)
+- [Habits and your days](#habits-and-your-days)
+- [The journal, the letter and Your record](#the-journal-the-letter-and-your-record)
+- [Your data](#your-data)
+- [Gentle checks](#gentle-checks)
+- [The community](#the-community)
+- [Mira](#mira)
+- [Mira's voice](#miras-voice)
+- [Check-ups](#check-ups)
+- [The Charter](#the-charter)
+- [Writing the Charter](#writing-the-charter)
+- [Headlines](#headlines)
+- [Tally](#tally)
+  - [One assistant on the device](#one-assistant-on-the-device)
+- [Trades](#trades)
+- [HR](#hr)
+- [Press](#press)
+- [Ops](#ops)
+- [Sentinel](#sentinel)
+- [Careers](#careers)
+- [Library](#library)
+- [The assistant's autonomy](#the-assistants-autonomy)
+- [The preview book](#the-preview-book)
+
 Back to [Home](Home.md). The one library behind every Dutiva app and
 device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 
@@ -1662,7 +1698,7 @@ Sign-out wipes the memberships and records with everything else.
 
 Dutiva Press's desk ([ADR-0022](../adr/0022-press-native.md)),
 `press_workspace`. Every member of an organization reads and writes its
-book; the server's row security decides (Press's repo, `0002_press`).
+book; the server's row security decides (`backends/press`, `0002_press`).
 Internally, Press's crate-private implementation context borrows the shared
 core but exposes only the shared store, session/model and organization
 assistant-ceiling services and Press's remote; it never dereferences to the
@@ -1707,9 +1743,8 @@ closed rather than caching a partial desk.
 ## Ops
 
 Dutiva Ops ([ADR-0023](../adr/0023-ops-native.md)), `ops_workspace`.
-The backend is Ops's repo (`supabase/migrations/0001`–`0004`; its
-`docs/DATA_MODEL.md` says exactly what they build, its RPCs and its
-refusals). Its project waits on a paid Supabase plan, so Ops is tested
+The backend source is `backends/ops`; its migrations, RPCs and refusals
+are the contract. Without the project's build settings, Ops is tested
 over an in-memory fake, as Press is. Internally, Ops's crate-private
 implementation context borrows the shared core but exposes only the shared
 store, account/session/model and organization assistant-ceiling services
@@ -1845,7 +1880,7 @@ person's confirm, a `refused` action carries the gate's code
 
 Dutiva Sentinel's estate ([ADR-0024](../adr/0024-sentinel-native.md)),
 `sentinel_workspace`. Every member of an organization reads its estate;
-what each role may write is the server's (Sentinel's repo, `0002_sentinel`:
+what each role may write is the server's (`backends/sentinel`, `0002_sentinel`:
 column grants and guard triggers), and the core says the same rules first.
 The server writes every verdict: findings and their severities, `resolved`,
 verification and address proofs, control evidence, posture marks, runs and
@@ -2163,7 +2198,9 @@ the organization's holds (`agent_effective`); a kind turned off is not
 proposed, even when asked, what waits in it is withdrawn, and approving
 one is refused (`org_ceiling`), as is letting a kind act that the
 organization keeps below `act`. `agent_settings().org_caps` lists what it
-lowers, for the settings screen to say so. Ops, Press and Sentinel carry the same column in their backend migrations (0007 in each repository).
+lowers, for the settings screen to say so. Ops, Press and Sentinel carry the
+same column in their backend migrations (`0007_organization_agent_ceiling` in
+each backend tree).
 
 | Method | What it does | Errors |
 |---|---|---|

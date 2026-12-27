@@ -9,7 +9,7 @@ validation implements every independent technical prerequisite:
    staging (`memory_consent_cutover_rehearsal.py`), wired into the
    runner-independent `wellness-postgrest` checks.
 2. A **production runbook**
-   (`docs/drafts/memory-consent-v2-production-runbook.md`) with exact
+   (`backends/wellness/docs/memory-consent-v2-production-runbook.md`) with exact
    pre-window, apply, verify, aftercare and restore-based rollback steps.
 3. The **external-processor and consent mapping**
    (`docs/drafts/privacy-processor-consent-mapping.md`) the Law 25/PIPEDA

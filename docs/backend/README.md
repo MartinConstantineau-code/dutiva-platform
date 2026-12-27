@@ -38,8 +38,10 @@ truth while the Supabase compatibility backends are deployed.
   backends until migration evidence says otherwise.
 - `docs/plans/` remains for product feature plans; the Supabase migration plan
   lives here because it is inseparable from the architecture proposal.
-- `docs/drafts/` remains for evidence records, rehearsals and unrelated working
-  drafts; this audit lives here because it is part of the decision package.
+- `docs/validation/` holds dated evidence records and implementation history.
+- `docs/drafts/` remains for unreviewed working drafts and rehearsals; final
+  evidence must graduate to `docs/validation/`. The documentation-system map
+  is [docs/README.md](../README.md).
 
 When the founder accepts, amends or rejects ADR-0040, update the ADR status and
 this package in the same commit. Do not rewrite current wiki truth into target

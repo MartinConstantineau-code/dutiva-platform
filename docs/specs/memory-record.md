@@ -1,7 +1,8 @@
 # Spec: the memory record and its sync rules
 
-**Status:** Implemented in the device core and in both product backend
-repositories, 2026-12-06; live rollout verification is mixed.
+**Status:** implemented_in_part in the device core and in the Invest and
+Wellness backend trees under `backends/`, 2026-12-06; live rollout verification
+is mixed.
 - **Device side: built.** `dutiva-core`'s `memory.rs` and store
   migration 2 (`core/dutiva-core/src/migrations/0002_memory.sql`), tested
   against a fake server; [Core](../wiki/Core.md#memory). On-device memory
@@ -13,7 +14,7 @@ repositories, 2026-12-06; live rollout verification is mixed.
   were applied 2026-11-28.
 - **Invest server side: implemented, live verification open.** Migration
   `0030_invest_memory_vault` implements the vault, `0034` schedules its
-  housekeeping sweep, and `invest-ai` reads it in the backend repository;
+  housekeeping sweep, and `invest-ai` reads it in `backends/invest`;
   live deployment and native sync are not verified from this repository.
 
 **Implements:** [ADR-0001](../adr/0001-native-platform.md), section 4.
@@ -21,8 +22,8 @@ Implementation history and validation evidence are in
 [the ADR-0001 validation record](../validation/0001-native-platform-spike.md).
 **Schema:** the reference drafts [`memory/invest.sql`](memory/invest.sql)
 and [`memory/wellness.sql`](memory/wellness.sql); the authoritative
-implementations are the migrations in the product backend repositories.
-The device's schema is in the core
+implementations are the migrations in the product backend trees under
+`backends/`. The device's schema is in the core
 ([`0002_memory.sql`](../../core/dutiva-core/src/migrations/0002_memory.sql)).
 
 This spec turns the memory record sketched in ADR-0001 into exact
@@ -416,7 +417,7 @@ Done:
 - the device store and rules are built in `dutiva-core`, tested for the
   invariants and merge rules above, and exposed on both binding surfaces;
 - Wellness's vault is applied and its assistant reads the vault context;
-- both backend repositories carry the vault schema, invariants, mirror
+- both backend trees carry the vault schema, invariants, mirror
   mapping and housekeeping implementation, with SQL/function tests.
 
 Still open:

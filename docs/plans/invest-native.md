@@ -1,8 +1,10 @@
 # Plan: the native Invest app, redesigned
 
-Back to [Home](../wiki/Home.md). Status: phase 0 built (2026-11-20);
-phases 1 to 6 built (2026-11-21); phase 7, headlines, built
-(2026-11-22); phase 8, writing the Charter, built (2026-11-22).
+Back to [Home](../wiki/Home.md).
+
+**Status:** historical implementation plan with phases 0–8 recorded as built
+(2026-11-20 to 2026-11-22). The plan remains useful as implementation history
+and for any unfinished parity follow-up; current truth is [Invest app](../wiki/Invest-App.md).
 
 The native Invest app (`apps/invest`) is redesigned from the ground up
 to reach parity with the Invest web app, with the steadying layer of

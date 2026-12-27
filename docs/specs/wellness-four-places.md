@@ -1,7 +1,7 @@
 # Wellness: the four places, design spec
 
-**Status:** Signed off by the founder (2026-11-17), with the open
-questions taken at their defaults (section 10)
+**Status:** accepted design spec, signed off by the founder (2026-11-17),
+with the open questions taken at their defaults (section 10)
 ([ADR-0007](../adr/0007-wellness-social-first.md), decision 8).
 **Covers:** the structure of the whole product. That is the four places
 (Home, Talk, Story, You), the components they share, and the flows

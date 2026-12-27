@@ -1,5 +1,37 @@
 # Sync
 
+## Contents
+
+- [The model](#the-model)
+- [A sync, step by step](#a-sync-step-by-step)
+- [Member-owned row replication](#member-owned-row-replication)
+- [Sentinel risk accepts](#sentinel-risk-accepts)
+- [Compare-write revision chaining](#compare-write-revision-chaining)
+- [Sentinel mutable estate rows](#sentinel-mutable-estate-rows)
+- [Invest Charter drafts](#invest-charter-drafts)
+- [Careers candidate-owned rows](#careers-candidate-owned-rows)
+- [Organization membership reads](#organization-membership-reads)
+- [HR and Careers capped collection reads](#hr-and-careers-capped-collection-reads)
+- [HR employer application-status writes](#hr-employer-application-status-writes)
+- [HR shared rows](#hr-shared-rows)
+- [HR insert-only rows](#hr-insert-only-rows)
+- [Ops document versions](#ops-document-versions)
+- [Ops collaborative rows](#ops-collaborative-rows)
+- [Press mutable desk rows](#press-mutable-desk-rows)
+- [Ops capped collection reads](#ops-capped-collection-reads)
+- [Cancelling a pending entry](#cancelling-a-pending-entry)
+- [Rejected entries](#rejected-entries)
+- [A project behind the client](#a-project-behind-the-client)
+- [Sessions](#sessions)
+- [The `Remote` trait and its error contract](#the-remote-trait-and-its-error-contract)
+- [Over Supabase](#over-supabase)
+- [Memories](#memories)
+- [Journey privacy](#journey-privacy)
+- [Check-ins](#check-ins)
+- [The field guide and the day's mode](#the-field-guide-and-the-days-mode)
+- [Habits, the journal and Your record](#habits-the-journal-and-your-record)
+- [Not built yet](#not-built-yet)
+
 Back to [Home](Home.md). Offline-first sync between one device and one
 product's Supabase project: `api.rs`, `ledger.rs`, `remote.rs` and
 `supabase.rs` in `dutiva-core`.
@@ -778,8 +810,8 @@ memory changes after refreshing the cash ledger
   - the pull first reads `<prefix>_memory_v2_state` for the account epoch,
     then `<prefix>_memory_v2_changes` after the cursor.
 
-  Both backend repositories implement this shape in their memory consent
-  v2 migrations. The migrations add `change_seq` without PostgreSQL's
+  Both product backend trees under `backends/` implement this shape in their
+  memory consent v2 migrations. The migrations add `change_seq` without PostgreSQL's
   volatile-default whole-table rewrite, backfill pre-v2 rows, and are
   tested against rows that existed before the migration. Disposable
   PostgREST evidence covers exact replay, altered-operation conflicts,

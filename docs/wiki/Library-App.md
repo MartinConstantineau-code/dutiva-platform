@@ -1,5 +1,15 @@
 # Library app
 
+## Contents
+
+- [A testing build that keeps real files](#a-testing-build-that-keeps-real-files)
+- [The keys, and where the bytes are](#the-keys-and-where-the-bytes-are)
+- [Places](#places)
+- [Help with tidying](#help-with-tidying)
+- [The web app](#the-web-app)
+- [Tests](#tests)
+- [Android and iOS](#android-and-ios)
+
 Back to [Home](Home.md). Dutiva Library's Flutter app (`apps/library`,
 package `dutiva_library`; Bibliothèque Dutiva in French), a private vault
 for a person's own documents, books, films, music and photos

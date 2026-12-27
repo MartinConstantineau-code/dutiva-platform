@@ -16,7 +16,7 @@ Each product keeps its original `supabase/migrations`, `functions`, `tests`, con
 
 ## Source transfer and current truth
 
-[sources.json](sources.json) pins the six product repository commits and the exact Supabase inventory used for the import. All six pinned Supabase trees and the selected ancillary allowlist were transferred: 887 Supabase files and 65 supporting files (including 29 required Invest shared domain modules). Full pinned byte/mode parity is recorded for 952 files; the live production web/backend cutover, edge-function synchronization, migration-ledger reconciliation and rollback evidence are recorded in [backend-cutover-verification.md](../docs/drafts/backend-cutover-verification.md).
+[sources.json](sources.json) pins the six product repository commits and the exact Supabase inventory used for the import. All six pinned Supabase trees and the selected ancillary allowlist were transferred: 887 Supabase files and 65 supporting files (including 29 required Invest shared domain modules). Full pinned byte/mode parity is recorded for 952 files; the live production web/backend cutover, edge-function synchronization, migration-ledger reconciliation and rollback evidence are recorded in [backend-cutover-verification.md](../docs/validation/backend-cutover-verification.md).
 
 `backends/` is now the deployed backend source of truth. Legacy repositories remain historical backend evidence and, for HR/Wellness/Invest, still supply their public React site or fact-sheet inputs to `tool/deploy_web.sh`; they are not where backend fixes are made. Do not archive or delete source repositories until those remaining frontend/content dependencies and preservation decisions are explicitly resolved.
 

@@ -1,7 +1,8 @@
 # Plan: Mira's voice in the native Wellness app
 
-**Status:** decisions answered by the founder (2026-11-11), each as
-proposed: (1) on the device, then Dutiva's own speech service, the
+**Status:** implemented_in_part. Decisions answered by the founder
+(2026-11-11), each as proposed: (1) on the device, then Dutiva's own speech
+service, the
 platform's cloud recognizer only with "services outside Canada" on,
 otherwise no voice; (2) two releases, A then B; (3) in a call she
 speaks sentence by sentence as the reply streams; (4) the screen stays

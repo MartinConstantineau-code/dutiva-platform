@@ -1,5 +1,8 @@
 # The assistants' portraits
 
+**Status:** active approved site reference asset set (approved 2026-11-30);
+not yet adopted by the apps.
+
 One set of seven, in Mira’s style (2026-11-29; fourth pass; on the site since 2026-11-30).
 Made by `tool/assistant_portraits.py` from Mira's own head in
 `packages/dutiva_mira/art/figure.svg`, so every face shares her shapes.

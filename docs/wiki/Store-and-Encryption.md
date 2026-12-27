@@ -1,5 +1,16 @@
 # Store and encryption
 
+## Contents
+
+- [The cipher: SQLCipher with libtomcrypt](#the-cipher-sqlcipher-with-libtomcrypt)
+- [The key](#the-key)
+- [Schema (version 66)](#schema-version-66)
+- [Migrations](#migrations)
+- [Wipe](#wipe)
+- [What is on disk](#what-is-on-disk)
+  - [Native unreadable-copy recovery](#native-unreadable-copy-recovery)
+  - [Snapshot and recovery safeguards](#snapshot-and-recovery-safeguards)
+
 Back to [Home](Home.md). The on-device database: `store.rs` in
 `dutiva-core`, built on `core/dutiva-sqlcipher`.
 

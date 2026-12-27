@@ -1,0 +1,86 @@
+# Dutiva documentation map
+
+**Status:** current documentation-system guide (2026-12-26)
+
+This is the root map for the repository's documentation. It defines what
+each documentation area is for, what may be treated as truth, and when
+material must move or be retired.
+
+## Start here
+
+1. [The engineering wiki](wiki/Home.md) — how the platform is actually
+   built today.
+2. [The ADR index](adr/README.md) — architectural and product decisions,
+   with proposal/acceptance status separate from implementation evidence.
+3. [The backend architecture package](backend/README.md) — the proposed
+   post-Supabase target architecture and migration package. It is not current
+   operational truth unless accepted and implemented.
+4. [`AGENTS.md`](../AGENTS.md) — binding engineering rules for agents and
+   contributors.
+5. [`backends/README.md`](../backends/README.md) — current backend source
+   ownership, isolation and deployment rules.
+
+## Documentation areas and truth type
+
+| Area | Truth type | Lifecycle rule |
+|---|---|---|
+| `docs/wiki/` | **Current implementation truth.** It describes the code as it is now. | Update in the same commit as the code. A wrong fact is a defect. Do not use it for aspirations except in clearly labeled status/gap sections. |
+| `docs/adr/` | **Decision truth.** ADRs record what the founder decided, proposed, amended or superseded. | Decision status is not implementation status. A departure amends an ADR or adds a new one. |
+| `docs/backend/` | **Backend architecture analysis.** Current content is a proposed target/migration package around ADR-0040. | Keep target, migration and audit language clearly separate from current operational truth. |
+| `docs/specs/` | **Durable contracts.** Interface, format and product contracts that may be proposed, partially implemented or implemented. | Every spec carries its own status. Do not describe the whole directory as either built or unbuilt. |
+| `docs/brand/` | **Product naming and brand truth.** | Treat as binding only to the extent its own decision/date lines say; marketing amendments must stay dated. |
+| `docs/design/` | **Visual design exploration and reference assets.** | A draft or image is not product truth until the wiki, spec or ADR adopts it. |
+| `docs/prototypes/` | **Exploratory prototypes.** | Prototypes inform decisions; they are not implementation evidence or approved product behavior by themselves. |
+| `docs/plans/` | **Active execution plans.** Plans explain how accepted work is intended to land. | Add a status block. Mark completed plans complete and move purely historical execution evidence to `docs/validation/`. |
+| `docs/validation/` | **Evidence.** Test runs, deployment records, acceptance matrices, rehearsal results and historical implementation logs. | Evidence is dated and scoped. Local/synthetic evidence is never rewritten as production truth. |
+| `docs/drafts/` | **Temporary working drafts.** Unreviewed privacy/legal/marketing/input material and unresolved proposals. | A draft must remain clearly labeled. Final evidence and accepted architecture must graduate out of drafts; operational runbooks belong with the backend or operational area they govern. |
+| `docs/devin/` | **Reusable session orientation.** Current shared rules and scoped conventions. | Do not duplicate canonical rules. Point-in-time task prompts belong in `docs/devin/archive/`. |
+| `docs/review/` | **Generated review artifacts.** Reviewer-facing outputs such as the French review list. | Generated files must name their generator and be regenerated rather than hand-edited. |
+
+## Required status vocabulary
+
+Use these truth labels consistently:
+
+- `proposed` — not accepted; no implementation authority by itself.
+- `accepted` — decided; implementation and release evidence remain separate.
+- `accepted in part` — only the named decisions are binding.
+- `implemented_in_part` — implemented in named scoped paths; gaps remain explicit.
+- `implemented_local` — implemented and locally/synthetically verified.
+- `production_verified` — verified in the production environment named in
+  evidence.
+- `superseded` — retained for history; named successor controls.
+- `historical` — evidence or narrative frozen at its date.
+- `active` — current plan or operational document.
+- `draft` — unreviewed working material.
+
+Implementation wording must name evidence rather than imply it. In
+particular, do not write “live”, “done” or “verified” without saying what
+environment and evidence prove it.
+
+## Document-level metadata
+
+Long-lived documents should state near the top:
+
+- **Status/type:** one of the controlled labels above.
+- **Date or last verified:** when the statement was true.
+- **Applies to:** product, backend, platform or document scope.
+- **Evidence:** validation file, test gate or deployment record where one
+  exists.
+
+ADRs already have their own decision metadata. Do not duplicate full ADR
+implementation history into their status line; link validation evidence
+instead.
+
+## Freshness and drift rules
+
+- Current-truth pages must not describe backend source as living in separate
+  product repositories; deployed backend source is under `backends/`.
+- Point-in-time implementation statements must either be updated or moved to
+  dated evidence/history.
+- A document that becomes wrong because of a merge is updated or marked
+  superseded in that merge, not left for a later cleanup.
+- Generated indexes and review artifacts must be reproducible or checked by
+  a tool.
+- `dart run tool/check_docs.dart` is the mechanical floor, not the whole
+  documentation standard. It cannot prove semantic truth; reviewers still
+  need to check whether statements match code and evidence.

@@ -1,5 +1,15 @@
 # Ops app
 
+## Contents
+
+- [The pattern](#the-pattern)
+- [Helm](#helm)
+- [Helm's suggestions on the device](#helms-suggestions-on-the-device)
+- [What it shows](#what-it-shows)
+- [Web](#web)
+- [Tests](#tests)
+- [Android and iOS](#android-and-ios)
+
 Back to [Home](Home.md). Dutiva Ops's Flutter app (`apps/ops`, package
 `dutiva_ops`), the native Ops product of
 [ADR-0023](../adr/0023-ops-native.md): phone first, a rail on wide
@@ -10,7 +20,7 @@ It reads and writes the organization's records through the core's
 reach included, and the app shows its refusal codes in words
 (`OpsRules.codes`, in `package:dutiva_l10n/ops.dart`).
 
-Its backend (its own Supabase project) lives in Ops's repo. Without
+Its backend (its own Supabase project) lives in `backends/ops`. Without
 the project's build settings, the app is built and tested over the
 in-memory fake (`apps/ops/test/fake_core.dart`); a build with no server
 set says so.

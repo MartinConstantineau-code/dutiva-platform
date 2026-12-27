@@ -1,5 +1,14 @@
 # Sentinel app
 
+## Contents
+
+- [What it shows](#what-it-shows)
+- [Vigil's suggestions](#vigils-suggestions)
+- [Native feel](#native-feel)
+- [The web app](#the-web-app)
+- [Tests](#tests)
+- [Android and iOS](#android-and-ios)
+
 Back to [Home](Home.md). Dutiva Sentinel's Flutter app (`apps/sentinel`,
 package `dutiva_sentinel`), the native Sentinel product of
 [ADR-0024](../adr/0024-sentinel-native.md): phone first, a rail on wide

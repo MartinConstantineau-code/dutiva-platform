@@ -1,10 +1,41 @@
 # Backend
 
+## Contents
+
+- [Where the backend lives](#where-the-backend-lives)
+- [Library's local hosted ciphertext path](#librarys-local-hosted-ciphertext-path)
+- [Outbound redirect boundary](#outbound-redirect-boundary)
+- [Organization assistant upstreams](#organization-assistant-upstreams)
+- [Ops Helm execution recovery](#ops-helm-execution-recovery)
+- [HR Advisor execution recovery](#hr-advisor-execution-recovery)
+- [HR signing-invite recovery](#hr-signing-invite-recovery)
+- [Press's edge functions and files](#presss-edge-functions-and-files)
+- [Ops personal erasure](#ops-personal-erasure)
+- [Sentinel managed dispatch and execution recheck](#sentinel-managed-dispatch-and-execution-recheck)
+- [Sentinel enrollment-status polling](#sentinel-enrollment-status-polling)
+- [Sentinel personal erasure](#sentinel-personal-erasure)
+- [Lost-response erasure operation receipts](#lost-response-erasure-operation-receipts)
+- [Native handling of incomplete erasure](#native-handling-of-incomplete-erasure)
+- [Invest internal-tier confirmed identity](#invest-internal-tier-confirmed-identity)
+- [Invest's edge functions](#invests-edge-functions)
+- [Invest's exact decimal arithmetic](#invests-exact-decimal-arithmetic)
+- [What the core calls (Invest)](#what-the-core-calls-invest)
+- [Invest personal erasure](#invest-personal-erasure)
+- [Wellness's edge functions](#wellnesss-edge-functions)
+- [Wellness personal erasure](#wellness-personal-erasure)
+- [HR/Careers personal erasure](#hrcareers-personal-erasure)
+- [HR/Careers candidate-agent contract and spend rail](#hrcareers-candidate-agent-contract-and-spend-rail)
+- [Wellness's social-feed contract](#wellnesss-social-feed-contract)
+- [The contract the core relies on](#the-contract-the-core-relies-on)
+- [Configuration](#configuration)
+- [Status](#status)
+- [Planned](#planned)
+
 Back to [Home](Home.md). Each product keeps its own Supabase project:
 Postgres with row-level security, GoTrue for sign-in, and Deno edge
 functions. There is no backend rebuild or merged database. Since the
 verified production cutover recorded in
-[`backend-cutover-verification.md`](../drafts/backend-cutover-verification.md),
+[`backend-cutover-verification.md`](../validation/backend-cutover-verification.md),
 product-owned backend source lives in this repository under `backends/`:
 a schema, policy or function change is made here, validated locally or in
 CI, then deployed to only that product's project. The legacy product

@@ -1,5 +1,10 @@
 # Tally on the device and on the holder's own model
 
+**Status:** implemented_in_part in the repository with runtime verification
+mixed (2026-12-26). Phases 1–3 are recorded as built; browser WebGPU evidence
+is recorded below, while Android-phone, Apple and Chrome built-in model
+runtime verification remains open.
+
 The plan for [ADR-0015](../adr/0015-invest-tally-own-and-device-models.md).
 Each phase lands whole: core, both bindings, the app, tests, the wiki.
 

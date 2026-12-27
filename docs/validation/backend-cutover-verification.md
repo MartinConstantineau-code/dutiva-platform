@@ -8,7 +8,7 @@ Product runtime boundaries remain separate: HR `khtwpxnvziiyplaflwru`, Invest `a
 
 ## Local acceptance evidence
 
-`docs/drafts/backend-no-ci-verification.md` is the gate log. In summary, the local runner-independent evidence is:
+`docs/validation/backend-no-ci-verification.md` is the gate log. In summary, the local runner-independent evidence is:
 
 - pinned backend import integrity: 952/952 files, zero failures;
 - HR/Careers Node authorization/submission tests: 123/123;
