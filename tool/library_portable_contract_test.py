@@ -17,6 +17,8 @@ class LibraryPortableContractTest(unittest.TestCase):
         identity = script.index("9999_portable_identity.sql")
         self.assertLess(compat, migrations)
         self.assertLess(migrations, identity)
+        self.assertIn('combined="$(mktemp)"', script)
+        self.assertLess(script.index('>"$combined"'), script.index('psql "$1"'))
 
     def test_portable_runtime_has_no_supabase_client_dependency(self):
         for path in (PORTABLE / "functions").glob("*.ts"):
