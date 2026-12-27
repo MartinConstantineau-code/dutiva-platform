@@ -35,7 +35,10 @@ The founder directed implementation of the personal local-first storage study
 on 2026-12-25. The study's central finding was that SQLite fits all five
 personal application domains, but only inside strict boundaries: SQLite is the
 device's transactional store, not the cloud backend and never the object copied
-directly between devices.
+directly between devices. On 2026-12-26 the founder clarified the server-side
+boundary: PostgreSQL remains acceptable where a service database is truly
+justified, but the current direction is to migrate away from Supabase and other
+managed-database dependencies rather than deepen them.
 
 ## Decision
 
@@ -68,12 +71,18 @@ directly between devices.
    holds their metadata, hashes/manifests, ownership, indexing and sync state.
    This keeps backup, deduplication, streaming, eviction and resumable transfer
    tractable.
-6. **SQLite does not replace hosted PostgreSQL where a service backend is
-   required.** Supabase/PostgreSQL remains appropriate for connected-mode
-   multi-user authorization, row-level security, scheduled ingestion, edge
-   functions, transactional RPCs and server-written verdicts. Personal apps
-   minimize required dependence on that backend; organizational products may
-   legitimately depend on it more heavily.
+6. **SQLite does not replace PostgreSQL where a service backend is required.**
+   PostgreSQL remains appropriate for connected-mode multi-user authorization,
+   relational integrity, scheduled ingestion, transactional server operations
+   and server-written verdicts. The target backend shape is portable,
+   self-hostable PostgreSQL rather than a required Supabase or other
+   managed-database service. Existing Supabase/Firebase dependencies are
+   transitional implementation surface, not the architectural goal; new personal
+   product work must not deepen managed-database lock-in, and provider-specific
+   edge/function/RPC behavior must stay isolated behind migration-friendly
+   service boundaries. Personal apps minimize required dependence on any server
+   database; organizational products may legitimately depend on PostgreSQL more
+   heavily.
 7. **User-owned cloud storage is a destination, not a database server.**
    Google Drive, OneDrive, Dropbox, WebDAV/Nextcloud, self-hosted storage and
    Dutiva-managed cloud may store encrypted immutable objects, snapshots and
@@ -116,6 +125,11 @@ directly between devices.
 - Bring-your-own-cloud work begins with backup/restore and one provider
   prototype. It must not begin by copying vault files into a consumer cloud
   folder.
+- Backend migration planning must distinguish PostgreSQL-the-database from
+  Supabase-the-managed-platform. Keeping PostgreSQL where justified does not
+  preserve Supabase as a requirement; managed-database removal needs an explicit
+  inventory and product-by-product migration order rather than a destructive
+  rewrite.
 - Product documentation and privacy copy must distinguish four properties
   that are often conflated: local, encrypted, backed up and synchronized. One
   does not imply the others.
