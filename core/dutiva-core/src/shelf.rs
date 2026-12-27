@@ -3849,6 +3849,8 @@ impl LibraryCoreRef<'_> {
     pub(crate) fn shelf_delete_forever(&self, id: &str) -> Result<Vec<String>> {
         self.shelf_product()?;
         #[cfg(feature = "shelf_own")]
+        let _backup_sequence = lock(&self.shelf_state().backup);
+        #[cfg(feature = "shelf_own")]
         if self.shelf_backup_job()?.is_some() {
             return Err(invalid("busy"));
         }
@@ -3858,6 +3860,8 @@ impl LibraryCoreRef<'_> {
 
     pub(crate) fn shelf_sweep(&self) -> Result<Vec<String>> {
         self.shelf_product()?;
+        #[cfg(feature = "shelf_own")]
+        let _backup_sequence = lock(&self.shelf_state().backup);
         #[cfg(feature = "shelf_own")]
         if self.shelf_backup_job()?.is_some() {
             return Err(invalid("busy"));
@@ -4573,6 +4577,8 @@ impl LibraryCoreRef<'_> {
     ) -> Result<Option<ShelfFile>> {
         self.shelf_product()?;
         #[cfg(feature = "shelf_own")]
+        let _backup_sequence = lock(&self.shelf_state().backup);
+        #[cfg(feature = "shelf_own")]
         if self.shelf_backup_job()?.is_some() {
             return Err(invalid("busy"));
         }
@@ -4611,6 +4617,8 @@ impl LibraryCoreRef<'_> {
 
     pub(crate) fn shelf_recompact_kept(&self, name: &str) -> Result<()> {
         self.shelf_product()?;
+        #[cfg(feature = "shelf_own")]
+        let _backup_sequence = lock(&self.shelf_state().backup);
         #[cfg(feature = "shelf_own")]
         if self.shelf_backup_job()?.is_some() {
             return Err(invalid("busy"));
