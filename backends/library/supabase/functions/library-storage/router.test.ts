@@ -26,6 +26,7 @@ class FakeBackend implements LibraryBackend {
   manifests = new Map<string, ManifestRow>()
   manifestChunks = new Map<string, ManifestChunkRow>()
   chunks = new Map<string, ChunkRow>()
+  chunkReadResults: Array<ChunkRow | null> = []
   deleting = new Set<string>()
   devices = new Set([`${USER}:${DEVICE}`])
   users = new Map([['member-token', USER]])
@@ -79,6 +80,7 @@ class FakeBackend implements LibraryBackend {
   }
 
   chunk(userId: string, chunkId: string): Promise<ChunkRow | null> {
+    if (this.chunkReadResults.length) return Promise.resolve(this.chunkReadResults.shift() ?? null)
     return Promise.resolve(this.chunks.get(`${userId}:${chunkId}`) ?? null)
   }
 
@@ -236,6 +238,30 @@ Deno.test('signs a missing chunk upload without exposing the object secret', asy
     p_manifest_id: MANIFEST,
     p_chunk_id: CHUNK_A,
   })
+})
+
+Deno.test('sign_upload does not issue a capability when completion wins the ledger race', async () => {
+  const { deps, backend } = harness()
+  backend.manifests.set(`${USER}:${MANIFEST}`, manifest())
+  backend.manifestChunks.set(`${USER}:${MANIFEST}:${CHUNK_A}`, {
+    chunk_id: CHUNK_A,
+    sealed_bytes: 100,
+  })
+  backend.chunkReadResults = [
+    null,
+    {
+      chunk_id: CHUNK_A,
+      object_key: `owner/${USER}/chunks/${CHUNK_A}`,
+      sealed_bytes: 100,
+    },
+  ]
+  const res = await handle(
+    request({ action: 'sign_upload', manifestId: MANIFEST, chunkId: CHUNK_A }),
+    deps,
+  )
+  assertEquals(res.status, 200)
+  assertEquals(await res.json(), { ok: true, alreadyPresent: true, sealedBytes: 100 })
+  assertEquals(backend.rpcs.some((row) => row.name === 'shelf_mark_chunk_sign'), true)
 })
 
 Deno.test('sign_upload refuses a chunk already entering deletion before issuing a URL', async () => {

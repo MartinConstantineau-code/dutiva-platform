@@ -162,7 +162,9 @@ fault injection and expected durable evidence. Initial groups:
 - sign before declaration, wrong object byte length, missing object, partial
   object and already-present dedupe;
 - concurrent same-length and different-length first uploads where the fixture
-  can create real concurrency;
+  can create real concurrency, including a completion that commits between
+  upload-signing evidence and capability issuance: no overwriting PUT
+  capability may be issued for that losing generation;
 - commit before/after all chunks, byte-total mismatch, commit retry and use
   of an uncommitted, expired or orphan-cleaned manifest in sync admission;
 - expired committed-but-unadmitted upload cleanup, including deterministic

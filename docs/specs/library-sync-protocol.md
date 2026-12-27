@@ -534,10 +534,13 @@ Request fields: `deviceId`, `manifestId`, `chunkId`.
 
 If any valid recompression generation of the chunk is already ledgered, the
 answer is `{ ok: true, alreadyPresent: true, sealedBytes }` and no object is
-overwritten. Otherwise the endpoint records signing evidence before returning
+overwritten. Otherwise the endpoint records signing evidence, re-checks the
+ledger for a completion that won the race, and only then returns
 `{ ok: true, alreadyPresent: false, url, expiresIn }`; `expiresIn` is 900
-seconds in the reference profile. That evidence delays later object deletion
-until a non-revocable signed PUT can no longer land.
+seconds in the reference profile. If the re-check finds a ledgered generation,
+the answer is dedupe success and no PUT capability is issued. That evidence
+delays later object deletion until a non-revocable signed PUT can no longer
+land.
 
 Signed object URLs are capabilities. Clients accept only HTTPS, or plaintext
 HTTP at reviewed loopback/private test addresses; they reject malformed,

@@ -53,9 +53,11 @@ Body: `manifestId`, `chunkId`.
 
 Returns `alreadyPresent: true` when the chunk id is already ledgered, regardless of which valid
 recompression generation produced the device's sealed copy; the server never overwrites that object
-through an ordinary upload. Otherwise the database first records signing evidence, then the
-function returns a presigned PUT URL valid for 900 seconds. That evidence delays later object
-deletion until the non-revocable signed PUT can no longer land.
+through an ordinary upload. Otherwise the database first records signing evidence and the function
+re-checks the ledger for a completion that won the race before returning a presigned PUT URL valid
+for 900 seconds. A racing ledgered generation receives the same dedupe success without a PUT
+capability. That evidence delays later object deletion until the non-revocable signed PUT can no
+longer land.
 
 ### `complete_chunk`
 
