@@ -8398,6 +8398,11 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
     func shelfBackupRestoreVault(id: String) throws  -> Data
 
     /**
+     * Sweeps expired incomplete backup prefixes without touching complete backups.
+     */
+    func shelfBackupSweep() throws  -> UInt32
+
+    /**
      * Proves bytes read back after writing one restored file part.
      */
     func shelfBackupValidateFilePart(id: String, name: String, index: UInt32, bytes: Data) throws
@@ -9409,6 +9414,18 @@ open func shelfBackupRestoreVault(id: String)throws  -> Data  {
     uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_restore_vault(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Sweeps expired incomplete backup prefixes without touching complete backups.
+     */
+open func shelfBackupSweep()throws  -> UInt32  {
+    return try  FfiConverterUInt32.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_sweep(
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
 }
@@ -84055,6 +84072,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_restore_vault() != 31212) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_sweep() != 15456) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_validate_file_part() != 27198) {

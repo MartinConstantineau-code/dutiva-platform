@@ -1595,6 +1595,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_restore_vault(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_sweep(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_validate_file_part(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_book_chapters(
@@ -3853,6 +3855,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_restore_vault(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_sweep(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Int
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_validate_file_part(`ptr`: Long,`id`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`index`: Int,`bytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_book_chapters(`ptr`: Long,`bytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
@@ -6796,6 +6800,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_restore_vault() and 0xFFFF) != 31212) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_sweep() and 0xFFFF) != 15456) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_validate_file_part() and 0xFFFF) != 27198) {
@@ -19387,6 +19394,11 @@ public interface LibraryCoreInterface {
     fun `shelfBackupRestoreVault`(`id`: kotlin.String): kotlin.ByteArray
 
     /**
+     * Sweeps expired incomplete backup prefixes without touching complete backups.
+     */
+    fun `shelfBackupSweep`(): kotlin.UInt
+
+    /**
      * Proves bytes read back after writing one restored file part.
      */
     fun `shelfBackupValidateFilePart`(`id`: kotlin.String, `name`: kotlin.String, `index`: kotlin.UInt, `bytes`: kotlin.ByteArray)
@@ -20625,6 +20637,23 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
         it,
 
         FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Sweeps expired incomplete backup prefixes without touching complete backups.
+     */
+    @Throws(DutivaException::class)override fun `shelfBackupSweep`(): kotlin.UInt {
+            return FfiConverterUInt.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_sweep(
+        it,
+        _status)
 }
     }
     )

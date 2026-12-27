@@ -6,8 +6,9 @@ multi-device sync authorization.
 
 Current implementation state: `core/dutiva-core/src/shelf_backup.rs` is exposed
 through `LibraryCore` for begin, exact resumable publication, read-back
-validation, cancellation, backup listing/manifest opening, validated part
-retrieval and validated restore inputs. The Flutter bridge and UniFFI adapter
+validation, cancellation, expired incomplete-prefix sweeping, backup
+listing/manifest opening, validated part retrieval and validated restore
+inputs. The Flutter bridge and UniFFI adapter
 mirror that surface. Native and browser vaults both use the same scrubbed
 `SQLCipher` snapshot path: native through a private temporary file, browser
 through a unique memory-VFS database removed after export. The Library app's
@@ -16,16 +17,20 @@ first-run setup can restore a validated backup before the first vault opens;
 browser first-run setup can do the same before the first OPFS vault is
 published. On both platform families the vault is published only after every
 external sealed file is written and read back. Browser restore replaces the
-library-items key inside the vault's first-publication Web Lock. Core tests
-assemble a real restored vault/files and open the content, and the browser
+library-items key inside the vault's first-publication Web Lock. Opening the
+app's Backup screen also invokes best-effort sweep of incomplete prefixes
+after the conservative 24-hour grace period. Core tests assemble a real
+restored vault/files and open the content, prove expired-prefix sweeping
+without deletion of complete/recent/foreign/active objects, and the browser
 matrix opens restored content in Chromium, Firefox and WebKit.
-`tool/library_s3_provider_test.py` proves the publication and validated
-restore-input path against a disposable pinned `rclone serve s3` fixture,
-including SigV4 object round trips and wrong-secret refusal; it is S3-shaped
-provider evidence, not production validation of a third-party provider.
-Incomplete-prefix retention sweeping and production provider validation of
-expiry/revocation, quota, consistency and cost remain unfinished; this
-document is therefore not evidence that the whole milestone is complete.
+`tool/library_s3_provider_test.py` proves the publication, validated
+restore-input and incomplete-prefix sweep paths against a disposable pinned
+`rclone serve s3` fixture, including SigV4 object round trips and wrong-secret
+refusal; it is S3-shaped provider evidence, not production validation of a
+third-party provider.
+Production provider validation of expiry/revocation, quota, consistency and
+cost remains unfinished; this document is therefore not evidence that the
+whole milestone is complete.
 
 This is Library's point-in-time encrypted backup/export object format. It uses
 member-controlled object storage only. It is **not** interactive sync, does not
@@ -273,7 +278,10 @@ Incomplete backup prefixes with no active local job are garbage. A sweep may
 remove them after a conservative grace period of at least 24 hours. It must
 never remove a prefix with a valid complete manifest unless the person explicitly
 deletes that backup. Retention count/policy is a later product decision, not
-implicit garbage collection.
+implicit garbage collection. In this object-only slice the grace comparison uses
+the backup identifier's UTC start time and the sweeping device's clock; it is a
+conservative mitigation, not a distributed cross-device active-job lock or a
+trusted-server-time proof.
 
 ## 6. Restore
 

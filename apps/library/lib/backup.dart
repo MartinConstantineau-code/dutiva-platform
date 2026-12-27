@@ -54,6 +54,12 @@ class _BackupScreenState extends State<BackupScreen> {
       _error = null;
     });
     try {
+      try {
+        await workspace.backupSweep();
+      } on Object {
+        // Expired-garbage cleanup is maintenance. Its failure must not hide
+        // complete backups that are still readable; it is retried here later.
+      }
       final backups = await workspace.backupList();
       if (mounted) setState(() => _backups = backups);
     } on Object catch (e) {

@@ -228,6 +228,9 @@ abstract class LibraryCore implements RustOpaqueInterface {
   /// Downloads the validated scrubbed vault snapshot for an empty-library restore.
   Future<Uint8List> shelfBackupRestoreVault({required String id});
 
+  /// Sweeps expired incomplete backup prefixes without touching complete backups.
+  Future<int> shelfBackupSweep();
+
   /// Proves bytes read back after writing one restored file part.
   Future<void> shelfBackupValidateFilePart({
     required String id,

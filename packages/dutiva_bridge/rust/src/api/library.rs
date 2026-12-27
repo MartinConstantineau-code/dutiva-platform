@@ -517,6 +517,11 @@ impl LibraryCore {
         Ok(self.0.shelf_backup_cancel()?)
     }
 
+    /// Sweeps expired incomplete backup prefixes without touching complete backups.
+    pub fn shelf_backup_sweep(&self) -> Result<u32, Failure> {
+        Ok(self.0.shelf_backup_sweep()?)
+    }
+
     /// Validates read-back objects, writes the manifest last, and closes the job.
     pub fn shelf_backup_finish(&self) -> Result<BackupInfo, Failure> {
         Ok(self.0.shelf_backup_finish()?)

@@ -104,7 +104,10 @@ def main():
                 )
         finally:
             subprocess.run(["docker", "stop", container], check=False, capture_output=True)
-    print("library_s3_provider_test: live SigV4 round trip and backup restore validation passed")
+    print(
+        "library_s3_provider_test: live SigV4 round trip, backup restore validation "
+        "and incomplete-prefix sweep passed"
+    )
 
 
 if __name__ == "__main__":

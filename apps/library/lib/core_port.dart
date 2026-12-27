@@ -152,6 +152,7 @@ abstract interface class CorePort {
   Future<BackupJob> backupPutVaultPart(int index);
   Future<BackupJob> backupPutFilePart(String name, int index, int count, Uint8List bytes);
   Future<void> backupCancel();
+  Future<int> backupSweep();
   Future<BackupInfo> backupFinish();
   Future<List<BackupInfo>> backupList();
   Future<BackupManifest> backupManifest(String id);
@@ -404,6 +405,9 @@ class BridgeCore implements CorePort {
 
   @override
   Future<void> backupCancel() => _core.shelfBackupCancel();
+
+  @override
+  Future<int> backupSweep() => _core.shelfBackupSweep();
 
   @override
   Future<BackupInfo> backupFinish() => _core.shelfBackupFinish();

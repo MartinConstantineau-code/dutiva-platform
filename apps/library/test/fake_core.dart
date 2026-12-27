@@ -58,6 +58,8 @@ class FakeCore implements CorePort {
   BackupJob? backupJobValue;
   final backupInfos = <BackupInfo>[];
   final backupCancelled = <String>[];
+  var backupSweeps = 0;
+  var backupSweepFails = false;
   final backupVaultPuts = <int>[];
   final backupFilePuts = <String, Uint8List>{};
   String? email;
@@ -230,6 +232,13 @@ class FakeCore implements CorePort {
     if (backupJobValue == null) _refuse('not_found');
     backupCancelled.add(backupJobValue!.id);
     backupJobValue = null;
+  }
+
+  @override
+  Future<int> backupSweep() async {
+    backupSweeps += 1;
+    if (backupSweepFails) _refuse('offline');
+    return 0;
   }
 
   @override
