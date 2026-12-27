@@ -579,7 +579,10 @@ ScrollPosition? _scrolled() {
   final context = primaryFocus?.context;
   if (context == null) return null;
   final scrollable = Scrollable.maybeOf(context);
-  if (scrollable != null && scrollable.position.axis == Axis.vertical) return scrollable.position;
+  if (scrollable != null && scrollable.position.axis == Axis.vertical) {
+    final position = scrollable.position;
+    if (position.maxScrollExtent > position.minScrollExtent) return position;
+  }
   final primary = PrimaryScrollController.maybeOf(context);
   if (primary == null || !primary.hasClients) return null;
   final positions = primary.positions.where((p) => p.axis == Axis.vertical);

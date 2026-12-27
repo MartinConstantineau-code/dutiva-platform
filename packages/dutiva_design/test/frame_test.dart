@@ -154,6 +154,34 @@ void main() {
     expect(position.pixels, greaterThan(0));
   });
 
+  testWidgets('focus in a small footer still leaves page keyboard scrolling', (tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final node = FocusNode();
+    addTearDown(node.dispose);
+    await tester.pumpWidget(
+      app(
+        DesktopKeys(
+          child: DutivaPage(
+            title: 'Tasks',
+            footer: Focus(
+              focusNode: node,
+              child: const Text('Save', key: ValueKey('save')),
+            ),
+            children: [for (var i = 0; i < 80; i++) Text('Row $i')],
+          ),
+        ),
+      ),
+    );
+    node.requestFocus();
+    await tester.pump();
+    final position = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+    await tester.pumpAndSettle();
+    expect(position.pixels, greaterThan(0));
+  });
+
   testWidgets('the rail chooses a destination, extends, and keeps a trailing action', (
     tester,
   ) async {
