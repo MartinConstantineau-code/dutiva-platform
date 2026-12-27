@@ -37,6 +37,7 @@ else:
 EN = {
     "error": "This browser’s encrypted copy couldn’t be opened.",
     "start": "Start fresh on this browser",
+    "empty": "Start empty",
     "body": "Starting fresh erases only this browser’s encrypted copy.",
     "cancel": "Cancel",
     "unsupported": (
@@ -65,6 +66,7 @@ EN = {
 FR = {
     "error": "La copie chiffrée de ce navigateur n’a pas pu être ouverte.",
     "start": "Repartir à neuf sur ce navigateur",
+    "empty": "Commencer vide",
     "body": "Repartir à neuf efface seulement la copie chiffrée de ce navigateur.",
     "cancel": "Annuler",
     "unsupported": (
@@ -530,6 +532,14 @@ class CrossProductBrowserRecoveryTests(unittest.TestCase):
                         try:
                             base = f"http://127.0.0.1:{server.server_port}"
                             goto_page(page, base + "/app/", wait_until="domcontentloaded")
+                            if product == "library":
+                                # Library offers object-backup restore before a
+                                # fresh boot. This drill is the vault keeper's
+                                # durable-save retry, so choose an empty local
+                                # library first.
+                                page.get_by_role(
+                                    "button", name=copy["empty"], exact=True
+                                ).click()
                             warning = page.locator("flt-semantics").get_by_text(
                                 copy["save"], exact=True
                             ).first

@@ -144,14 +144,17 @@ It starts empty; no app ships a demo in any build.
   core's durable `DLB1` publication, reading sealed local files in at most
   8 MiB parts, showing durable progress, cancelling an incomplete prefix or
   listing completed backups. Operational credentials are deliberately not in
-  the backup. On native platforms, when no vault file exists the first screen
-  offers Start empty or Restore a backup. Restore asks for the recovery code
-  and object-storage location/credentials, uses them only in an in-memory
-  core reader, lists complete backups, writes and validates every external
-  sealed file first, and publishes the validated vault snapshot last; an
-  interrupted restore therefore leaves no database and can resume valid
-  ciphertext files on the next first run. Browser publication uses the same
-  core backup path; browser restore is not yet implemented.
+  the backup. When no vault exists — no vault file on a native platform, or
+  no browser OPFS vault — the first screen offers Start empty or Restore a
+  backup. Restore asks for the recovery code and object-storage
+  location/credentials, uses them only in an in-memory core reader, lists
+  complete backups, writes and validates every external sealed file first,
+  and publishes the validated vault snapshot last; an interrupted restore
+  therefore leaves no database and can resume valid ciphertext files on the
+  next first run. Browser restore publishes files through OPFS whole-file
+  replacement and replaces the library-items key inside the same Web Lock as
+  first vault publication, so a concurrent fresh boot cannot keep a key for
+  a different vault. Browser publication uses the same core backup path.
 - **Decrypted copies** (`PlainOut`): a video, a song or a PDF opens from a
   copy the platform's player can read, dropped on close: in a browser a
   Blob behind a `blob:` address (each chunk its own part, so the bytes

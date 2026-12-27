@@ -17,41 +17,32 @@ Future<bool> firstRunRestoreOffered() async {
 LibraryFirstRunRestore firstRunRestore(Future<void> Function() initRust) =>
     _IoFirstRunRestore(initRust);
 
-/// The small part of the in-memory core restore orchestration uses. Tests
-/// drive it with a fake; production uses `LibraryCore` itself.
-abstract interface class BackupRestoreReader {
-  Future<List<BackupInfo>> list();
-  Future<BackupManifest> manifest(String backupId);
-  Future<Uint8List> restoreVault(String backupId);
-  Future<Uint8List> restoreFilePart(String backupId, String name, int index);
-  Future<void> validateFilePart(String backupId, String name, int index, Uint8List bytes);
-}
+class _IoRestoreFile implements BackupRestoreFile {
+  _IoRestoreFile(this.file);
 
-typedef BackupRestoreReaderFactory = Future<BackupRestoreReader> Function(
-  String recoveryCode,
-  BackupAccess access,
-);
-
-class _CoreBackupRestoreReader implements BackupRestoreReader {
-  _CoreBackupRestoreReader(this.core);
-  final LibraryCore core;
+  final File file;
 
   @override
-  Future<List<BackupInfo>> list() => core.shelfBackupList();
+  Future<int> length() => file.length();
 
   @override
-  Future<BackupManifest> manifest(String backupId) => core.shelfBackupManifest(id: backupId);
+  Future<Uint8List> read(int offset, int length) async {
+    final raf = await file.open();
+    try {
+      await raf.setPosition(offset);
+      return await raf.read(length);
+    } finally {
+      await raf.close();
+    }
+  }
 
   @override
-  Future<Uint8List> restoreVault(String backupId) => core.shelfBackupRestoreVault(id: backupId);
+  Future<void> delete() async {
+    if (await file.exists()) await file.delete();
+  }
 
   @override
-  Future<Uint8List> restoreFilePart(String backupId, String name, int index) =>
-      core.shelfBackupRestoreFilePart(id: backupId, name: name, index: index);
-
-  @override
-  Future<void> validateFilePart(String backupId, String name, int index, Uint8List bytes) =>
-      core.shelfBackupValidateFilePart(id: backupId, name: name, index: index, bytes: bytes);
+  Future<void> write(Stream<Uint8List> chunks) => writeOwnerOnlyStream(file.path, chunks);
 }
 
 class _IoFirstRunRestore implements LibraryFirstRunRestore {
@@ -77,18 +68,7 @@ class _IoFirstRunRestore implements LibraryFirstRunRestore {
   Future<BackupRestoreReader> _reader(String recoveryCode, BackupAccess access) async {
     if (_readerFactory case final factory?) return factory(recoveryCode, access);
     await _initRust();
-    final key = await LibraryCore.shelfRecoveryKeyBytes(code: recoveryCode);
-    final reader = await LibraryCore.openBackupReader(libraryKey: key);
-    await reader.shelfOwnSet(
-      url: access.url,
-      bucket: access.bucket,
-      prefix: access.prefix,
-      region: access.region,
-      keyId: access.keyId,
-      secret: access.secret,
-      byDefault: false,
-    );
-    return _CoreBackupRestoreReader(reader);
+    return coreBackupRestoreReader(recoveryCode, access);
   }
 
   @override
@@ -97,34 +77,11 @@ class _IoFirstRunRestore implements LibraryFirstRunRestore {
     return reader.list();
   }
 
-  Future<File> _sealedFile(String name) async {
+  Future<BackupRestoreFile> _sealedFile(String name) async {
     final support = await (_supportDirectory?.call() ?? getApplicationSupportDirectory());
     final dir = Directory('${support.path}/library');
     await createOwnerOnlyDirectory(dir.path);
-    return File('${dir.path}/$name');
-  }
-
-  Future<bool> _fileValid(
-    BackupRestoreReader reader,
-    String backupId,
-    BackupFile file,
-    File target,
-  ) async {
-    if (!await target.exists() || await target.length() != file.len) return false;
-    final raf = await target.open();
-    try {
-      for (var index = 0; index < file.parts.length; index++) {
-        final part = file.parts[index];
-        final bytes = await raf.read(part.len);
-        if (bytes.length != part.len) return false;
-        await reader.validateFilePart(backupId, file.name, index, bytes);
-      }
-      return true;
-    } on Object {
-      return false;
-    } finally {
-      await raf.close();
-    }
+    return _IoRestoreFile(File('${dir.path}/$name'));
   }
 
   @override
@@ -150,28 +107,15 @@ class _IoFirstRunRestore implements LibraryFirstRunRestore {
     done++;
     progress(done, total);
 
-    for (final file in manifest.files) {
-      final target = await _sealedFile(file.name);
-      if (await _fileValid(reader, backupId, file, target)) {
-        done += file.parts.length;
-        progress(done, total);
-        continue;
-      }
-      if (await target.exists()) await target.delete();
-      Stream<Uint8List> download() async* {
-        for (var index = 0; index < file.parts.length; index++) {
-          final part = await reader.restoreFilePart(backupId, file.name, index);
-          yield part;
-          done++;
-          progress(done, total);
-        }
-      }
-
-      await writeOwnerOnlyStream(target.path, download());
-      if (!await _fileValid(reader, backupId, file, target)) {
-        throw StateError('restore_write_unreadable');
-      }
-    }
+    done = await restoreBackupFiles(
+      reader: reader,
+      backupId: backupId,
+      manifest: manifest,
+      targetFor: _sealedFile,
+      progress: progress,
+      done: done,
+      total: total,
+    );
 
     // Keep the library key before publishing its vault. If interrupted after
     // this, the absent vault still brings back first-run restore; if after

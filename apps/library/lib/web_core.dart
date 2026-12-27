@@ -10,19 +10,24 @@ export 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere;
 
 /// Opens Library's core in the browser.
 Future<LibraryCore> openWebCore({String? supabaseUrl, String? anonKey}) async {
-  final libraryKey = await webVaultKey('library-items');
   return openProductWebVault<LibraryCore>(
     name: 'library',
     dbPath: '/library.db',
-    open: (dbPath, key) => supabaseUrl == null || anonKey == null
-        ? LibraryCore.openLibrary(dbPath: dbPath, key: key, libraryKey: libraryKey)
-        : LibraryCore.openHosted(
-            dbPath: dbPath,
-            key: key,
-            libraryKey: libraryKey,
-            url: supabaseUrl,
-            anonKey: anonKey,
-          ),
+    // Read or create the item key only after the vault window lock is held:
+    // first-run restore replaces that key under the same lock before saving
+    // the restored vault, so a concurrent boot cannot keep a stale key.
+    open: (dbPath, key) async {
+      final libraryKey = await webVaultKey('library-items');
+      return supabaseUrl == null || anonKey == null
+          ? LibraryCore.openLibrary(dbPath: dbPath, key: key, libraryKey: libraryKey)
+          : LibraryCore.openHosted(
+              dbPath: dbPath,
+              key: key,
+              libraryKey: libraryKey,
+              url: supabaseUrl,
+              anonKey: anonKey,
+            );
+    },
     restore: (dbPath, bytes) => LibraryCore.restoreVaultSnapshot(dbPath: dbPath, bytes: bytes),
     snapshot: (core) => core.vaultSnapshot(),
     changes: (core) => core.vaultChanges(),

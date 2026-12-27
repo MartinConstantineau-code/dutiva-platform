@@ -70,7 +70,7 @@ Future<void> main() async {
   // The look while the app is closed, scheduled where the member turned it on.
   await initBackgroundLook(backgroundLookDispatcher);
   GlideBinding.appReducedMotion = () => prefs.access.reduceMotion;
-  final firstRunOffered = !kIsWeb && await firstRunRestoreOffered();
+  final firstRunOffered = await firstRunRestoreOffered();
   final firstRunGate = Completer<void>();
   var firstRunReleased = false;
   void releaseFirstRun() {

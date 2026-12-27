@@ -21,6 +21,8 @@ dependencies:
     path: ../dutiva_l10n
   lucide_icons_flutter: ^4.0.2
   material_ui: ^1.11.1
+  # Web Locks coordinate first-run vault replacement with open vault windows.
+  web: ^1.1.2
 
 dev_dependencies:
   flutter_test:

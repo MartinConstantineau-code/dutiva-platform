@@ -13,16 +13,19 @@ mirror that surface. Native and browser vaults both use the same scrubbed
 through a unique memory-VFS database removed after export. The Library app's
 native Settings screen can publish/resume/cancel and list backups, and native
 first-run setup can restore a validated backup before the first vault opens;
-the vault is published only after every external sealed file is written and
-read back. Core tests assemble a real restored vault/files and open the
-content. `tool/library_s3_provider_test.py` proves the publication and
-validated restore-input path against a disposable pinned `rclone serve s3`
-fixture, including SigV4 object round trips and wrong-secret refusal; it is
-S3-shaped provider evidence, not production validation of a third-party
-provider. Browser restore, incomplete-prefix retention sweeping and
-production provider validation of expiry/revocation, quota, consistency and
-cost remain unfinished; this document is therefore not evidence that the whole
-milestone is complete.
+browser first-run setup can do the same before the first OPFS vault is
+published. On both platform families the vault is published only after every
+external sealed file is written and read back. Browser restore replaces the
+library-items key inside the vault's first-publication Web Lock. Core tests
+assemble a real restored vault/files and open the content, and the browser
+matrix opens restored content in Chromium, Firefox and WebKit.
+`tool/library_s3_provider_test.py` proves the publication and validated
+restore-input path against a disposable pinned `rclone serve s3` fixture,
+including SigV4 object round trips and wrong-secret refusal; it is S3-shaped
+provider evidence, not production validation of a third-party provider.
+Incomplete-prefix retention sweeping and production provider validation of
+expiry/revocation, quota, consistency and cost remain unfinished; this
+document is therefore not evidence that the whole milestone is complete.
 
 This is Library's point-in-time encrypted backup/export object format. It uses
 member-controlled object storage only. It is **not** interactive sync, does not
