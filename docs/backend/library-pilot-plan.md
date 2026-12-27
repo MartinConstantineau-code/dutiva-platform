@@ -225,7 +225,9 @@ implementation rather than the object-only backup/export milestone:
    tombstone retention and provider hidden-version disclosure.
 8. **Provider/cost evidence:** choose the first disposable object provider
    only after technical requirements and cost evidence are reviewed. Do not
-   implement multiple providers simultaneously.
+   implement multiple providers simultaneously. The reviewed evidence and
+   validation shape are in [Library object-provider evidence](library-provider-evidence.md);
+   the provider choice itself remains open.
 
 ## 7. Non-goals for this pilot
 

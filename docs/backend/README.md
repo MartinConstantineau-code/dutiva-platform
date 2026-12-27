@@ -33,7 +33,10 @@ truth while the Supabase compatibility backends are deployed.
 7. [Library pilot preparation](library-pilot-plan.md) — the approved pilot
    direction, scope, evidence requirements and founder decisions that remain
    before endpoint/interactive-sync implementation.
-8. [Library `DLB1` backup format](../specs/library-backup-format.md) — the
+8. [Library object-provider evidence](library-provider-evidence.md) — the
+   reviewed first-validation provider facts, limitations and required
+   disposable evidence shape before a real-account validation decision.
+9. [Library `DLB1` backup format](../specs/library-backup-format.md) — the
    object-only encrypted backup/export contract for the first
    implementation milestone.
 
