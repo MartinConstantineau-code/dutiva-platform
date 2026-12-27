@@ -76,6 +76,14 @@ def psql_scalar(pg_uri, sql):
     return result.stdout.strip()
 
 
+class NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+JSON_OPENER = urllib.request.build_opener(NoRedirectHandler)
+
+
 def endpoint_url_allowed(value, name):
     parsed = urllib.parse.urlparse(value)
     if parsed.username or parsed.password or parsed.query or parsed.fragment:
@@ -102,7 +110,7 @@ def post_json(url, body, headers=None, timeout=15):
         headers={"content-type": "application/json", **(headers or {})},
     )
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as res:
+        with JSON_OPENER.open(req, timeout=timeout) as res:
             return res.status, json.loads(res.read())
     except urllib.error.HTTPError as err:
         try:

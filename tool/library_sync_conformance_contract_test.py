@@ -76,6 +76,8 @@ class LibrarySyncConformanceContractTest(unittest.TestCase):
         self.assertNotIn("reference-local conformance extraction is not implemented yet", source)
         self.assertIn("--destructive-member-fixture", source)
         self.assertIn("other profile mutates and erases", source)
+        self.assertIn("class NoRedirectHandler", source)
+        self.assertIn("JSON_OPENER.open", source)
 
 
 if __name__ == "__main__":
