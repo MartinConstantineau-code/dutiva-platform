@@ -1,5 +1,21 @@
 # Design system: `dutiva_design`
 
+## Contents
+
+- [One token source, every client](#one-token-source-every-client)
+- [Rules](#rules)
+- [Cognitive accessibility](#cognitive-accessibility)
+- [Native feel](#native-feel)
+- [Colour tokens](#colour-tokens)
+- [Status colours](#status-colours)
+- [Type](#type)
+- [Shape, spacing, layout, motion](#shape-spacing-layout-motion)
+- [On a computer](#on-a-computer)
+  - [A conversation (`dutiva_assistant`, the Advisor audit, 2026-11-30)](#a-conversation-dutiva_assistant-the-advisor-audit-2026-11-30)
+- [Theme](#theme)
+- [On the watch](#on-the-watch)
+- [Wellness](#wellness)
+
 Back to [Home](Home.md). Colour, type, shape, spacing and motion for
 every Dutiva client (`packages/dutiva_design`).
 

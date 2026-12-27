@@ -1,5 +1,29 @@
 # Wellness app: `apps/wellness`
 
+## Contents
+
+- [What it is today](#what-it-is-today)
+- [The scan structure](#the-scan-structure)
+- [Structure (`lib/`)](#structure-lib)
+- [The check-in](#the-check-in)
+- [Mira](#mira)
+- [Arriving, pauses, practices and paths](#arriving-pauses-practices-and-paths)
+- [Home's social feed](#homes-social-feed)
+- [The community](#the-community)
+- [Small kindnesses and your days](#small-kindnesses-and-your-days)
+- [Mira's suggestions](#miras-suggestions)
+- [Your record](#your-record)
+- [Your data](#your-data)
+- [Mira & your data](#mira--your-data)
+  - [Her voice: the member's own provider](#her-voice-the-members-own-provider)
+  - [Own server at boot](#own-server-at-boot)
+- [The library](#the-library)
+- [The app lock](#the-app-lock)
+- [The field guide](#the-field-guide)
+- [Icon and launch screen](#icon-and-launch-screen)
+- [Running it](#running-it)
+- [Tests](#tests)
+
 Back to [Home](Home.md). Dutiva Wellness's native Flutter app (iOS,
 Android, Googlebook OS and Chromebook through the Android build, Linux),
 over the same core as Invest. It is Wellness's own app: its own store

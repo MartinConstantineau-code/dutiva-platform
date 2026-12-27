@@ -1,5 +1,7 @@
 # Product names
 
+**Status:** active product naming truth (last amended 2026-12-24).
+
 The official names of Dutiva's products. Use these everywhere a product is
 named: the site, the apps, email, store listings, legal pages and press.
 

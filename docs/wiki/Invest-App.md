@@ -1,5 +1,33 @@
 # Invest app
 
+## Contents
+
+- [Files](#files)
+- [Boot](#boot)
+- [`CorePort` and `Book`](#coreport-and-book)
+- [Screens](#screens)
+  - [Navigation](#navigation)
+  - [Sign-in](#sign-in)
+  - [Ledger](#ledger)
+  - [Record cash](#record-cash)
+  - [Today and steadying](#today-and-steadying)
+  - [Check-ups](#check-ups)
+  - [The Charter and drop mode](#the-charter-and-drop-mode)
+  - [Tally](#tally)
+  - [Trades](#trades)
+  - [The portfolio](#the-portfolio)
+  - [Memories](#memories)
+  - [Your data](#your-data)
+  - [You](#you)
+- [Tally's suggestions](#tallys-suggestions)
+- [The app lock](#the-app-lock)
+- [Failures into words](#failures-into-words)
+- [Formatting](#formatting)
+- [Preview mode](#preview-mode)
+- [On the web](#on-the-web)
+- [Icons and assets](#icons-and-assets)
+  - [Typed financial numbers](#typed-financial-numbers)
+
 Back to [Home](Home.md). Dutiva Invest's Flutter app (`apps/invest`,
 package `dutiva_invest`, application id `ca.dutiva.invest`). It runs on
 iOS, Android (also the Googlebook OS and Chromebook build) and Linux.

@@ -9,7 +9,11 @@
 // 3. a public `Core` method is missing from either binding adapter, or
 //    from docs/wiki/Core.md (the parity rule in AGENTS.md);
 // 4. a module in core/dutiva-core/src is not named in docs/wiki/Core.md;
-// 5. a `CoreError` variant is not named in docs/wiki/Core.md.
+// 5. a `CoreError` variant is not named in docs/wiki/Core.md;
+// 6. an ADR is missing from the ADR index, statuses drift in the canonical
+//    index, a long wiki page lacks Contents, long-lived document metadata
+//    drifts, current-truth backend ownership wording regresses, or a
+//    validation record is unindexed.
 
 import 'dart:io';
 
@@ -21,7 +25,9 @@ String read(String path) => File(path).readAsStringSync();
 /// Every Markdown file the repo owns: docs/ and the READMEs and AGENTS.md
 /// outside generated or vendored folders.
 List<File> markdownFiles() {
-  final skip = RegExp(r'(^|/)(\.git|build|\.dart_tool|cargokit|ios|target|\.gradle|\.build|third_party|node_modules)(/|$)');
+  final skip = RegExp(
+    r'(^|/)(\.git|build|\.dart_tool|cargokit|ios|target|\.gradle|\.build|third_party|node_modules)(/|$)',
+  );
   final found = <File>[];
   // Skipped folders are never entered: a build tree's paths can be too long
   // to list on Windows.
@@ -195,6 +201,166 @@ void checkErrors() {
   }
 }
 
+/// Structural documentation-system checks that complement link checking.
+/// These guards keep decision status, evidence indexes and current backend
+/// location wording from drifting independently. The ADR index is canonical;
+/// the wiki Home page links it rather than copying every status.
+void checkDocumentationSystem() {
+  for (final required in ['docs/README.md', 'docs/adr/README.md', 'docs/validation/README.md']) {
+    if (!File(required).existsSync()) {
+      fail(required, 'required documentation index/map is missing');
+    }
+  }
+  if (failures.isNotEmpty) return;
+
+  final home = read('docs/wiki/Home.md');
+  final adrIndex = read('docs/adr/README.md');
+  final validationIndex = read('docs/validation/README.md');
+  if (!home.contains('../adr/README.md')) {
+    fail('docs/wiki/Home.md', 'wiki Home does not link the canonical ADR index');
+  }
+
+  final adrFiles =
+      Directory('docs/adr')
+          .listSync()
+          .whereType<File>()
+          .where((f) => RegExp(r'^\d{4}-.+\.md$').hasMatch(f.uri.pathSegments.last))
+          .toList()
+        ..sort((a, b) => a.uri.pathSegments.last.compareTo(b.uri.pathSegments.last));
+
+  final indexNumbers = RegExp(
+    r'^\| \[ADR-(\d{4})\]',
+    multiLine: true,
+  ).allMatches(adrIndex).map((m) => m.group(1)!).toList();
+  final sortedIndexNumbers = [...indexNumbers]..sort();
+  if (indexNumbers.join(',') != sortedIndexNumbers.join(',')) {
+    fail('docs/adr/README.md', 'ADR index rows are not in numeric order');
+  }
+  final indexRows = RegExp(
+    r'^\| \[ADR-\d{4}\]\([^\)]+\) \|[^\n]+$',
+    multiLine: true,
+  ).allMatches(adrIndex).map((m) => m.group(0)!).toList();
+  for (final row in indexRows) {
+    if (!RegExp(r'20\d{2}-\d{2}-\d{2}\s*\|$').hasMatch(row)) {
+      fail('docs/adr/README.md', 'an ADR index row has no ISO decision/status date');
+    }
+  }
+
+  for (final file in adrFiles) {
+    final name = file.uri.pathSegments.last;
+    final num = name.substring(0, 4);
+    if (!adrIndex.contains(']($name)')) {
+      fail('docs/adr/README.md', 'ADR-$num is not linked in the decision index');
+    }
+
+    final source = file.readAsStringSync();
+    final status =
+        RegExp(r'\*\*Status:\*\*\s*([^\n]+)').firstMatch(source)?.group(1)?.toLowerCase() ?? '';
+    String? expected;
+    if (status.startsWith('accepted in part')) {
+      expected = 'accepted in part';
+    } else if (status.startsWith('accepted for hr')) {
+      expected = 'accepted for hr';
+    } else if (status.startsWith('accepted long-term')) {
+      expected = 'accepted';
+    } else if (status.startsWith('accepted')) {
+      expected = 'accepted';
+    } else if (status.startsWith('proposed')) {
+      expected = 'proposed';
+    }
+    if (expected != null) {
+      final row = RegExp(
+        '^\\| \\[ADR-$num\\]\\(${RegExp.escape(name)}\\)\\s*\\|[^\\|]*\\|\\s*([^\\|]+)\\|',
+        multiLine: true,
+      ).firstMatch(adrIndex);
+      final indexedStatus = row?.group(1)?.trim().toLowerCase() ?? '';
+      if (row == null || !indexedStatus.startsWith(expected)) {
+        fail('docs/adr/README.md', 'ADR-$num index status does not match its ADR status');
+      }
+    }
+  }
+
+  for (final file in Directory('docs/wiki').listSync().whereType<File>()) {
+    final name = file.uri.pathSegments.last;
+    if (!name.endsWith('.md')) continue;
+    final text = file.readAsStringSync();
+    if (text.split('\n').length >= 250 && !text.contains('## Contents')) {
+      fail('docs/wiki/$name', 'long wiki page has no Contents section');
+    }
+  }
+
+  const metadataDirs = {
+    'docs/plans': false,
+    'docs/specs': false,
+    'docs/backend': false,
+    'docs/brand': false,
+    'docs/design': true,
+  };
+  const controlledStatuses = {
+    'proposed',
+    'accepted',
+    'implemented_in_part',
+    'implemented_local',
+    'production_verified',
+    'superseded',
+    'historical',
+    'active',
+    'draft',
+  };
+  for (final entry in metadataDirs.entries) {
+    final dir = entry.key;
+    for (final file in Directory(
+      dir,
+    ).listSync(recursive: entry.value, followLinks: false).whereType<File>()) {
+      final name = file.uri.pathSegments.last;
+      if (!name.endsWith('.md')) continue;
+      if (name == 'README.md' && dir != 'docs/design') continue;
+      final rel = _rel(file.path);
+      final text = file.readAsStringSync();
+      final head = text.length <= 1200 ? text : text.substring(0, 1200);
+      final status = RegExp(
+        r'\*\*Status:\*\*\s*([^\s(.,;]+)',
+        caseSensitive: false,
+      ).firstMatch(head)?.group(1)?.toLowerCase();
+      if (status == null) {
+        fail(rel, 'long-lived document has no Status metadata near the top');
+      } else if (!controlledStatuses.contains(status)) {
+        fail(rel, 'Status metadata does not start with a controlled truth label');
+      }
+    }
+  }
+
+  final staleCurrentTruth = {
+    'backend is Ops\'s repo': 'backend source is under backends/, not a product repo',
+    'lives in Ops\'s repo': 'backend source is under backends/, not a product repo',
+    'project waits on a paid Supabase plan': 'Press/Ops/Sentinel projects exist after cutover',
+    'each product repo keeps only its own backend': 'pre-consolidation backend ownership wording',
+    'product backend repositories': 'backend source is under backends/',
+    'merged backend repositories': 'backend source is under backends/',
+  };
+  for (final file in Directory('docs/wiki').listSync().whereType<File>()) {
+    final name = file.uri.pathSegments.last;
+    if (!name.endsWith('.md')) continue;
+    final text = file.readAsStringSync();
+    for (final entry in staleCurrentTruth.entries) {
+      if (text.contains(entry.key)) {
+        fail('docs/wiki/$name', 'stale current-truth wording: ${entry.key} (${entry.value})');
+      }
+    }
+  }
+
+  for (final file
+      in Directory('docs/validation')
+          .listSync(recursive: true, followLinks: false)
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.md') && f.uri.pathSegments.last != 'README.md')) {
+    final rel = file.path.replaceFirst('docs/validation/', '').replaceAll('\\', '/');
+    if (!validationIndex.contains(']($rel)')) {
+      fail('docs/validation/README.md', 'validation record `$rel` is not indexed');
+    }
+  }
+}
+
 void main(List<String> args) {
   final adrOnly = args.length == 1 && args.single == '--adr-links-only';
   if (args.isNotEmpty && !adrOnly) {
@@ -217,6 +383,7 @@ void main(List<String> args) {
     checkParity();
     checkModules();
     checkErrors();
+    checkDocumentationSystem();
   }
   if (failures.isNotEmpty) {
     stderr.writeln('check_docs: ${failures.length} problem(s):');

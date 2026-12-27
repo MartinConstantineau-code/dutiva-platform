@@ -1,5 +1,17 @@
 # Memory and AI
 
+## Contents
+
+- [Why memory is at the center](#why-memory-is-at-the-center)
+- [What exists today](#what-exists-today)
+- [The memory record](#the-memory-record)
+- [The rules](#the-rules)
+- [Versioned consent and reconciliation](#versioned-consent-and-reconciliation)
+- [The encryption boundary](#the-encryption-boundary)
+- [Cloud inference](#cloud-inference)
+- [On the device](#on-the-device)
+- [Next steps](#next-steps)
+
 Back to [Home](Home.md).
 
 > **Status: the device side and both backend schemas are built; rollout
@@ -14,7 +26,7 @@ Back to [Home](Home.md).
 >   through the native app has not been watched end to end.
 > - **Invest:** `0030_invest_memory_vault` implements
 >   `invest_memory_items`, `0034_memory_housekeeping_cron` schedules its
->   sweep, and `invest-ai` reads the vault in the backend repository.
+>   sweep, and `invest-ai` reads the vault in `backends/invest`.
 >   Live deployment and native sync remain unverified from this repo.
 > - **Screens:** the Invest app's Memories screen
 >   ([Invest app](Invest-App.md#memories)) works on the device and the
@@ -39,7 +51,7 @@ the Invest companion (Tally) both draw on it.
 
 Both products now have the vault shape beside their legacy memory tables:
 
-- **Invest:** the backend repository carries `invest_memory_items`
+- **Invest:** `backends/invest` carries `invest_memory_items`
   (migration `0030_invest_memory_vault`), with legacy `invest_memories`
   mirrored during cutover and `invest_memory_housekeeping` scheduled by
   migration `0034`. `invest-ai` reads confirmed, consented, unexpired
@@ -227,8 +239,8 @@ those items.
 - **Cost control:** a model tier per route, prompt budgets, per-member
   and global spend caps that fail to a clear "try later" state, and
   token and cost telemetry per route, never message bodies. The Wellness
-  and Invest backend repos now implement the price/cost telemetry and
-  ceiling machinery; active budget values, alerts and provider enablement
+  and Invest backend trees under `backends/` now implement the price/cost
+  telemetry and ceiling machinery; active budget values, alerts and provider enablement
   remain rollout configuration and verification.
 - **Evals gate every model or provider change.**
 

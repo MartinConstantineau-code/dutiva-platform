@@ -1,7 +1,7 @@
 # Brand and editorial refinement — December 2026
 
 **Status:** implemented in the site generator; awaiting review in the
-merge request. December 23, 2026. Follows the founder's comprehensive
+merge request, dated 2026-12-23. Follows the founder's comprehensive
 brand and marketing copy refinement direction of the same day, which
 superseded the morning's store-first tagline.
 

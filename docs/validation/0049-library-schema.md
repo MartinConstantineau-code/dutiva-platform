@@ -2,7 +2,7 @@
 
 ## Scope and authorization
 
-ADR-0028 step 4 and `docs/devin/backend-library.md` authorize local
+ADR-0028 step 4 and `docs/devin/archive/backend-library.md` authorize local
 preparation of Library's own backend schema. This slice creates only source
 and disposable-database evidence. It does **not** create a Supabase project,
 apply a production migration, create a Backblaze B2 bucket, deploy a

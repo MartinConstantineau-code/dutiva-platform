@@ -2,7 +2,9 @@
 
 The native Dutiva platform: one Rust core, thin clients for every device.
 The decision behind it is [ADR-0001](docs/adr/0001-native-platform.md);
-how it is built is in the [engineering wiki](docs/wiki/Home.md).
+how it is built is in the [engineering wiki](docs/wiki/Home.md); the
+documentation areas and their truth types are mapped in
+[docs/README.md](docs/README.md).
 
 ```
 core/dutiva-core/            Rust: encrypted store, ledger, sync, Supabase client (no UI, no platform SDK)
@@ -25,9 +27,9 @@ apps/wellness/               Dutiva Wellness — Flutter (iOS, Android, Googlebo
 apps/hr/                     Dutiva HR (ADR-0019, ADR-0020) — Flutter, phone first; served in the browser today
 apps/careers/                Dutiva Careers (ADR-0026): the candidate's app, on HR's project — Flutter, in the browser today
 apps/library/                Dutiva Library (ADR-0028): a private, encrypted vault for a person's own files — local/testing by default, compile-time hosted sync capable, with no hosted project yet
-apps/ops/                    Dutiva Ops (ADR-0023) — Flutter; a testing build, backend source staged in backends/ops
+apps/ops/                    Dutiva Ops (ADR-0023) — Flutter; backend source in backends/ops
 apps/press/                  Dutiva Press (ADR-0022) — Flutter; its backend lives in backends/press
-apps/sentinel/               Dutiva Sentinel (ADR-0024) — Flutter; a testing build, backend source staged in backends/sentinel
+apps/sentinel/               Dutiva Sentinel (ADR-0024) — Flutter; backend source in backends/sentinel
 packages/dutiva_access/      Sensory and access settings, the same in every app (ADR-0017)
 packages/dutiva_device_ai/   A model on this device for an app's assistant (ADR-0018), and the shared model store (ADR-0030)
 packages/dutiva_mira/        Mira, Wellness's illustrated guide: her figure, office and rig, drawn in code
@@ -42,9 +44,11 @@ bindings/uniffi/             UniFFI adapter for native clients (watchOS, visionO
                              Android XR): src/ (Rust), kotlin/ and swift/ (generated),
                              swift-check/ (the Swift bindings and design tokens run under Swift Testing),
                              bindgen/ (the host-only generator)
-docs/adr/                    Architecture decision records
-docs/specs/                  Specs and their schema drafts (memory-record.md)
+docs/                       Documentation map and documentation-system rules (README.md)
+docs/adr/                    Architecture decision records (README.md indexes them)
+docs/specs/                  Durable specs and their schema drafts (memory-record.md)
 docs/backend/                Backend architecture documentation package (target, migration, audit)
+docs/validation/             Dated validation and production evidence (README.md indexes it)
 docs/wiki/                   Engineering wiki: how each part works (start at Home.md)
 tool/                        Repo scripts: gates.sh (every check below, the same CI runs),
                              check_docs.dart (wiki and parity drift guard),
@@ -57,7 +61,8 @@ Backend source lives in [`backends/`](backends/README.md) by product,
 preserving isolated Supabase projects and the existing HR/Careers exception.
 The verified production cutover is complete; the product repositories remain
 historical backend evidence and frontend/content inputs. `docs/devin/` holds
-the briefs for each app's and backend's work. Proposed backend architecture
+reusable session orientation; `docs/devin/archive/` contains historical task
+briefs. Proposed backend architecture
 documentation is indexed in [`docs/backend/`](docs/backend/README.md); it is
 not current operational truth.
 
@@ -70,7 +75,7 @@ Always the latest stable release of each tool. Verified 2026-11-27:
 | Rust | 1.100.1 (edition 2024) |
 | Flutter / Dart | 3.50.3 / 3.14.3 |
 | flutter_rust_bridge (crate, Dart, codegen) | 2.13.0, pinned together |
-| Android SDK (`C:\Users\Marti\src\android-sdk`) | platform 37.2, build-tools 37.0.0, platform-tools 37.0.1, command-line tools 23.0 |
+| Android SDK | platform 37.2, build-tools 37.0.0, platform-tools 37.0.1, command-line tools 23.0 |
 | Android NDK / CMake | 30.0.16248370 / 4.1.2 |
 | cargo-ndk | 4.1.2 (Rust targets: aarch64, x86_64, armv7 Android) |
 | Java (Gradle) | Corretto 25 LTS |
@@ -188,7 +193,8 @@ cargo clippy --workspace --all-features --all-targets -- -D warnings
 flutter pub get                                        # resolve the Dart workspace
 flutter analyze apps packages/dutiva_design packages/dutiva_l10n packages/dutiva_bridge packages/dutiva_carry
 cd apps/invest && flutter test                         # app tests (and apps/wellness)
-dart run tool/check_docs.dart                          # docs: links, index, binding parity
+dart run tool/check_docs.dart                          # docs: links, index, binding parity and documentation-system structure
+python3 tool/gen_validation_index.py --check             # validation evidence index is current
 dart run tool/check_assistant.dart                     # the assistant: shared pieces and words in every app
 dart run tool/gen_tokens.dart                          # after editing packages/dutiva_design/tokens (--check verifies)
 dart run tool/gen_strings.dart                         # after changing a string a native client uses (--check verifies)

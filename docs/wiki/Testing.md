@@ -1,5 +1,17 @@
 # Testing
 
+## Contents
+
+- [Where each thing is tested](#where-each-thing-is-tested)
+- [Live backend launch checks](#live-backend-launch-checks)
+- [The core](#the-core)
+- [The app](#the-app)
+- [The shared packages](#the-shared-packages)
+- [On a device](#on-a-device)
+- [Names against a real project, without an account](#names-against-a-real-project-without-an-account)
+- [The docs check](#the-docs-check)
+- [Before committing](#before-committing)
+
 Back to [Home](Home.md). Each rule is tested once, in the layer that
 owns it: domain rules in Rust, screens in Dart, the bindings in the
 languages that use them.
@@ -67,7 +79,7 @@ project URL and publishable key embedded; production deployment of the
 combined site still needs the full HR React build path.
 
 2026-11-28, round-2 confirmation — the three projects were checked
-against their merged backend repositories. Press, Ops and Sentinel each
+against their merged backend trees under `backends/`. Press, Ops and Sentinel each
 report migrations `0001`–`0008`; every expected function is deployed;
 `press-desk-daily`/`press-desk-feeds`, `ops-sweep` and
 `sentinel-bot-daily` are scheduled; email one-time-code auth points at
@@ -354,6 +366,13 @@ only with a signed-in run.
   is not named in [Core](Core.md).
 - **An error kind is undocumented:** a `CoreError` variant is not named
   in [Core](Core.md).
+- **The documentation system drifts:** an ADR is missing from the canonical
+  ADR index or its status disagrees, a long wiki page lacks Contents,
+  current-truth backend ownership wording regresses, a plan/spec/backend/brand/design
+  document lacks controlled Status metadata, or a validation record is missing
+  from the validation index. `python3
+  tool/gen_validation_index.py --check` verifies that the generated
+  validation index is current.
 
 ## Before committing
 
@@ -370,6 +389,7 @@ cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 dart format --set-exit-if-changed lib test   # per app or package; width 100
 flutter analyze && flutter test              # per app or package
 dart run tool/check_docs.dart
+python3 tool/gen_validation_index.py --check
 dart run tool/gen_tokens.dart --check
 dart run tool/gen_strings.dart --check
 dart run tool/gen_pronunciation.dart --check

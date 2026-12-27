@@ -142,9 +142,9 @@ Impact labels:
 | `AGENTS.md` | **Amend after acceptance** | Keep core/thin-client/server-verdict rules, but refine “server writes verdicts” into content/order/verdict authority. Change backend consolidation language away from Supabase-centric permanence. |
 | `README.md` | **Amend after acceptance** | Backend source location and commands remain current now; add target references only once accepted. Configuration no longer always means Supabase URL/anon key. |
 | `backends/README.md` | **Amend/rename later** | Currently defines product backends as Supabase trees. During migration it should distinguish compatibility backends, adapters and managed control-plane source. |
-| `docs/devin/shared-rules.md` | **Amend** | “Each product's backend is its own Supabase project” becomes outdated as a rule. Keep isolation/secrets/self-serve rules. |
-| `docs/devin/supabase-conventions.md` | **Retitle/scope** | Keep as Supabase compatibility-backend conventions, not “every Dutiva backend.” Add backend-neutral protocol conventions separately. |
-| `docs/devin/backend-*.md` | **Audit individually** | Each product brief likely names Supabase validation/deploy assumptions. Keep for live compatibility work; add migration scope only after product decisions. |
+| `docs/devin/shared-rules.md` | **Amend after acceptance** | It now separates current backend source from the proposed target. After acceptance, update its backend orientation from compatibility projects to the accepted capability model; keep isolation/secrets/self-serve rules. |
+| `docs/devin/supabase-conventions.md` | **Scoped; replace/augment later** | It is already scoped as Supabase compatibility-backend conventions. After acceptance, add backend-neutral protocol conventions rather than widening this file. |
+| `docs/devin/archive/backend-*.md` | **Historical** | Each archived product brief names point-in-time Supabase validation/deploy assumptions. Do not use them as current instructions; extract still-valid conventions into current scoped documentation after checking the code. |
 | `.gitlab-ci.yml`, `tool/gates_backend.sh`, backend scripts | **Implementation impact later** | Current gates validate Supabase migrations/functions. New adapter/protocol gates must be added rather than deleting live compatibility coverage prematurely. |
 
 ## 6. Documentation defects found during the audit

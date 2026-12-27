@@ -1,5 +1,8 @@
 # Dutiva HR's own mark (drafts)
 
+**Status:** draft candidates for founder review (2026-11-30); nothing here
+ships until one is chosen and generated into the brand tooling.
+
 Three candidates for HR's app mark, for the founder's review (the 2026-11-30
 audit: HR uses the company's leaf, so "Dutiva HR" and "Dutiva" look the same
 in app lists and the footer). Each is drawn like the rest of the set

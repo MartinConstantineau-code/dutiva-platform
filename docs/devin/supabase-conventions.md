@@ -1,14 +1,18 @@
-# Supabase conventions for every Dutiva backend
+# Supabase compatibility-backend conventions
 
-Paste this after `shared-rules.md` in every backend session.
+Paste this after `shared-rules.md` in a session that changes one of the
+current Supabase compatibility backends. These conventions are scoped to the
+deployed Supabase architecture; they are not the post-Supabase target
+architecture proposed in ADR-0040.
 
 ---
 
 Every Dutiva product has its own Supabase project (Postgres with
-row-level security, GoTrue sign-in, Deno edge functions), kept in its
-own repository. The native apps reach it only through the Rust core;
-the core's requests are the contract. Read `docs/wiki/Backend.md` and
-`docs/wiki/Sync.md` in the platform repository before you start.
+row-level security, GoTrue sign-in, Deno edge functions). Its source lives
+in the platform repository under `backends/<product>` after the verified
+cutover. The native apps reach it only through the Rust core; the core's
+requests are the contract. Read `docs/wiki/Backend.md`, `docs/wiki/Sync.md`
+and `backends/README.md` before you start.
 
 ## Region, projects, environments
 
@@ -17,7 +21,8 @@ the core's requests are the contract. Read `docs/wiki/Backend.md` and
 - One project per product. Never query, replicate or key across
   projects; never add a shared service between them.
 - Work against the local stack (`supabase start`) and a scratch branch.
-  Nothing is applied to the live project from a session: a migration
+  Nothing is applied to the live project from a session unless the founder
+  explicitly authorizes that exact operational action: ordinarily a migration
   ends in a merge request, and the founder applies it.
 
 ## Migrations
@@ -36,7 +41,7 @@ the core's requests are the contract. Read `docs/wiki/Backend.md` and
   (`core/dutiva-core/src/<domain>*.rs` for `/rest/v1/`, `/functions/v1/`,
   `/rpc/`, `/storage/v1/`) and the app's fake
   (`apps/<app>/test/fake_core.dart`) for refusal codes. A rename needs a
-  core change in the same release, in both repositories.
+  core change in the same release.
 
 ## Row-level security
 
@@ -87,9 +92,9 @@ Both are tested.
 
 ## Done means
 
-Migrations and functions in a merge request; `supabase db reset` passes
-locally; the RLS enumeration test and function tests pass; the core's
-tests that name this product still pass against the local stack where
-the platform's testing page says how; a README section lists every
-function action, its body, its answer and its refusal codes; and the
-founder actions are listed with exact commands.
+Migrations and functions in a merge request; the narrowest relevant
+`tool/gates_backend.sh <product>` modes pass; the RLS enumeration test and
+function tests pass; the core's tests that name this product still pass
+against the local stack where the platform's testing page says how; a
+README section lists every function action, its body, its answer and its
+refusal codes; and the founder actions are listed with exact commands.

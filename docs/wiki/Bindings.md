@@ -1,5 +1,13 @@
 # Bindings
 
+## Contents
+
+- [The parity rule](#the-parity-rule)
+- [Shared types](#shared-types)
+- [Flutter: `packages/dutiva_bridge`](#flutter-packagesdutiva_bridge)
+- [Native: `bindings/uniffi`](#native-bindingsuniffi)
+- [How each binding is checked](#how-each-binding-is-checked)
+
 Back to [Home](Home.md). Two adapters expose the same core: one for the
 Flutter apps, one for native Swift and Kotlin clients. Neither holds a
 rule; each converts types and errors. Product facades still delegate
