@@ -23,12 +23,28 @@ class BackupScreen extends StatefulWidget {
 }
 
 class _BackupScreenState extends State<BackupScreen> {
+  final _errorKey = GlobalKey();
   List<BackupInfo>? _backups;
   Msg? _error;
   bool _loading = false;
   bool _loadQueued = false;
 
   Workspace get workspace => widget.workspace;
+
+  void _fail(Msg error) {
+    if (!mounted) return;
+    setState(() => _error = error);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final errorContext = _errorKey.currentContext;
+      if (mounted && errorContext != null) {
+        Scrollable.ensureVisible(
+          errorContext,
+          duration: const Duration(milliseconds: 250),
+          alignment: 0.2,
+        );
+      }
+    });
+  }
 
   void _loadWhenReady() {
     if (workspace.own == null || _backups != null || _loading || _loadQueued || _error != null) {
@@ -63,7 +79,7 @@ class _BackupScreenState extends State<BackupScreen> {
       final backups = await workspace.backupList();
       if (mounted) setState(() => _backups = backups);
     } on Object catch (e) {
-      if (mounted) setState(() => _error = backupFailureWords(e));
+      _fail(backupFailureWords(e));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -75,7 +91,7 @@ class _BackupScreenState extends State<BackupScreen> {
       await _load();
       if (mounted) say(context, context.t(LibraryCommon.backupDone));
     } on Object catch (e) {
-      if (mounted) setState(() => _error = backupFailureWords(e));
+      _fail(backupFailureWords(e));
     }
   }
 
@@ -91,7 +107,7 @@ class _BackupScreenState extends State<BackupScreen> {
     try {
       await workspace.backupCancel();
     } on Object catch (e) {
-      if (mounted) setState(() => _error = backupFailureWords(e));
+      _fail(backupFailureWords(e));
     }
   }
 
@@ -108,6 +124,17 @@ class _BackupScreenState extends State<BackupScreen> {
         children: [
           Quiet(context.t(LibraryCommon.backupBody)),
           const SizedBox(height: Space.lg),
+          if (_error case final error?) ...[
+            SizedBox(
+              key: _errorKey,
+              width: double.infinity,
+              child: Text(
+                context.t(error),
+                key: const ValueKey('backup-error'),
+                style: TextStyle(color: DutivaTokens.of(context).status('broken')),
+              ),
+            ),
+          ],
           if (workspace.own == null) ...[
             Quiet(context.t(LibraryCommon.backupNeedsOwn)),
             const SizedBox(height: Space.md),
@@ -165,14 +192,6 @@ class _BackupScreenState extends State<BackupScreen> {
                     title: Text(formatBackupLine(context, backup)),
                   ),
             ],
-          ],
-          if (_error case final error?) ...[
-            const SizedBox(height: Space.lg),
-            Text(
-              context.t(error),
-              key: const ValueKey('backup-error'),
-              style: TextStyle(color: DutivaTokens.of(context).status('broken')),
-            ),
           ],
         ],
       );

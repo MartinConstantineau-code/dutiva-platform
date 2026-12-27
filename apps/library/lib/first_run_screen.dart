@@ -23,6 +23,7 @@ class FirstRunScreen extends StatefulWidget {
 }
 
 class _FirstRunScreenState extends State<FirstRunScreen> {
+  final _errorKey = GlobalKey();
   final _recovery = TextEditingController();
   final _url = TextEditingController();
   final _bucket = TextEditingController();
@@ -63,6 +64,21 @@ class _FirstRunScreenState extends State<FirstRunScreen> {
       _keyId.text.trim().isNotEmpty &&
       _secret.text.isNotEmpty;
 
+  void _fail(Msg error) {
+    if (!mounted) return;
+    setState(() => _error = error);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final errorContext = _errorKey.currentContext;
+      if (mounted && errorContext != null) {
+        Scrollable.ensureVisible(
+          errorContext,
+          duration: const Duration(milliseconds: 250),
+          alignment: 0.2,
+        );
+      }
+    });
+  }
+
   Future<void> _find() async {
     if (_busy) return;
     setState(() {
@@ -76,7 +92,7 @@ class _FirstRunScreenState extends State<FirstRunScreen> {
       if (!mounted) return;
       setState(() => _backups = backups);
     } on Object catch (e) {
-      if (mounted) setState(() => _error = backupFailureWords(e));
+      _fail(backupFailureWords(e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -103,12 +119,8 @@ class _FirstRunScreenState extends State<FirstRunScreen> {
       });
       widget.finish();
     } on Object catch (e) {
-      if (mounted) {
-        setState(() {
-          _error = backupFailureWords(e);
-          _restoring = false;
-        });
-      }
+      if (mounted) setState(() => _restoring = false);
+      _fail(backupFailureWords(e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -238,10 +250,14 @@ class _FirstRunScreenState extends State<FirstRunScreen> {
       ],
       if (_error case final error?) ...[
         const SizedBox(height: Space.lg),
-        Text(
-          context.t(error),
-          key: const ValueKey('first-run-error'),
-          style: TextStyle(color: DutivaTokens.of(context).status('broken')),
+        SizedBox(
+          key: _errorKey,
+          width: double.infinity,
+          child: Text(
+            context.t(error),
+            key: const ValueKey('first-run-error'),
+            style: TextStyle(color: DutivaTokens.of(context).status('broken')),
+          ),
         ),
       ],
     ];

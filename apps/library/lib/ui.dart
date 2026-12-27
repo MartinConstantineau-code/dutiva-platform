@@ -84,16 +84,19 @@ String formatBytes(int bytes, {required bool french}) {
   return french ? '${n.replaceAll('.', ',')} ${fr[u]}' : '$n ${en[u]}';
 }
 
-/// One complete backup's date, encrypted-file count and size.
-String formatBackupLine(BuildContext context, BackupInfo backup) =>
-    context.tf(LibraryCommon.backupLine, {
-      'date': backup.createdAt.replaceFirst('T', ' ').substring(0, 19),
-      'files': context.tf(
-        plural(backup.files, LibraryCommon.backupFileOne, LibraryCommon.backupFileMany),
-        {'n': '${backup.files}'},
-      ),
-      'size': formatBytes(backup.bytes, french: context.isFrench),
-    });
+/// One complete backup's date, encrypted-file count and size. A narrow line
+/// may wrap between fields, but never between a size's number and its unit.
+String formatBackupLine(BuildContext context, BackupInfo backup) {
+  final size = formatBytes(backup.bytes, french: context.isFrench).replaceFirst(' ', ' ');
+  return context.tf(LibraryCommon.backupLine, {
+    'date': backup.createdAt.replaceFirst('T', ' ').substring(0, 19),
+    'files': context.tf(
+      plural(backup.files, LibraryCommon.backupFileOne, LibraryCommon.backupFileMany),
+      {'n': '${backup.files}'},
+    ),
+    'size': size,
+  });
+}
 
 /// A playing time: `4:05`, `1:02:09`.
 String formatClock(Duration d) {
