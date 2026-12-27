@@ -138,6 +138,16 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   /// The file being added, while one is.
   final adding = ValueNotifier<Adding?>(null);
 
+  /// The active object-only backup job, restored exactly after interruption.
+  BackupJob? backupJob;
+
+  /// How many vault/file parts that job has in all, for its progress bar.
+  int backupTotalParts = 0;
+
+  /// Whether this process is publishing the job now. The durable job remains
+  /// resumable after an offline failure or restart.
+  bool backupRunning = false;
+
   final _thumbs = <String, Uint8List?>{};
 
   /// An orphan sealed file survived its deletion and its immediate retry.
@@ -151,14 +161,20 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   /// Removes what waited out Recently deleted, and any file no item needs
   /// (an import the app was closed in the middle of), then reads the shelf.
   Future<void> load() async {
-    // Expired trash is metadata-first too: once `core.sweep` removes those
-    // rows, its files are ordinary orphans for the same retryable sweep.
-    await core.sweep();
-    try {
-      await _sweepFiles();
-    } on ShelfFileDeleteFailure {
-      // Cleanup is still owed, but it must not lock the person out of the
-      // encrypted library. Settings carries the honest incomplete state.
+    // An interrupted backup pins its point-in-time files until it is finished
+    // or cancelled. Sweeping then would either be refused by the core or, for
+    // local orphan cleanup, mistake those pinned names for garbage.
+    final backupActive = await core.backupJob() != null;
+    if (!backupActive) {
+      // Expired trash is metadata-first too: once `core.sweep` removes those
+      // rows, its files are ordinary orphans for the same retryable sweep.
+      await core.sweep();
+      try {
+        await _sweepFiles();
+      } on ShelfFileDeleteFailure {
+        // Cleanup is still owed, but it must not lock the person out of the
+        // encrypted library. Settings carries the honest incomplete state.
+      }
     }
     await _syncQuiet();
     await _agentQuiet();
@@ -197,10 +213,81 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     usage = await core.usage();
     settings = await core.settings();
     own = await core.ownSite();
+    backupJob = await core.backupJob();
+    backupTotalParts = 0;
+    if (backupJob case final job?) {
+      try {
+        backupTotalParts = await _backupTotalParts(job);
+      } on Object {
+        // A damaged/missing ciphertext file must not make the whole library
+        // unreadable. Backup publication reports it when the person resumes.
+      }
+    }
     agent = await core.agentSettings();
     proposals = await core.agentProposals();
     notifyListeners();
   }
+
+  // ── object-only backup ───────────────────────────────────────────
+
+  Future<int> _backupTotalParts(BackupJob job) async {
+    var total = job.vaultParts;
+    for (final name in job.files) {
+      final len = await files.length(name);
+      total += (len + job.partSize - 1) ~/ job.partSize;
+    }
+    return total;
+  }
+
+  /// Publishes or exactly resumes the durable object-only backup job. Every
+  /// part is ciphertext already sealed by the core; interrupted jobs keep
+  /// their completion rows and byte-identical retry in the core.
+  Future<BackupInfo> backupNow() async {
+    if (backupRunning) throw StateError('backup_busy');
+    backupRunning = true;
+    notifyListeners();
+    try {
+      var job = await core.backupBegin();
+      backupJob = job;
+      backupTotalParts = await _backupTotalParts(job);
+      notifyListeners();
+      for (var index = 0; index < job.vaultParts; index++) {
+        job = await core.backupPutVaultPart(index);
+        backupJob = job;
+        notifyListeners();
+      }
+      for (final name in job.files) {
+        final len = await files.length(name);
+        final count = (len + job.partSize - 1) ~/ job.partSize;
+        for (var index = 0; index < count; index++) {
+          final at = index * job.partSize;
+          final take = min(job.partSize, len - at);
+          final bytes = await files.read(name, at, take);
+          job = await core.backupPutFilePart(name, index, count, bytes);
+          backupJob = job;
+          notifyListeners();
+        }
+      }
+      final info = await core.backupFinish();
+      backupJob = null;
+      backupTotalParts = 0;
+      return info;
+    } finally {
+      backupRunning = false;
+      notifyListeners();
+    }
+  }
+
+  /// Cancels the active incomplete backup exactly, object by object.
+  Future<void> backupCancel() async {
+    await core.backupCancel();
+    backupJob = null;
+    backupTotalParts = 0;
+    notifyListeners();
+  }
+
+  /// Complete backups visible under this library's own-storage root.
+  Future<List<BackupInfo>> backupList() => core.backupList();
 
   // ── the library key ───────────────────────────────────────────────
 

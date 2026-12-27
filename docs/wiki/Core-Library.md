@@ -49,12 +49,14 @@ shared store access, the Library-backend check and the shelf state they
 use. The shelf assistant proposal, action and undo rules sit on that
 context rather than the monolithic `Core`.
 
-The first object-only backup implementation (`shelf_backup.rs`) is also
-crate-internal for now. Its durable publication, exact cancellation and
-validated restore-input tests are implementation evidence for the approved
-first pilot milestone, not a public API, binding, UI or production/provider
-validation. Do not mistake the primitive for released interactive sync or a
-finished backup UI.
+The first object-only backup implementation (`shelf_backup.rs`) is public on
+`LibraryCore` and mirrored by both binding surfaces. Its durable publication,
+exact cancellation and validated restore-input tests are implementation evidence
+for the approved first pilot milestone, not production/provider validation. Backup publication is native-only for now; the
+browser begin path refuses `not_supported`. Do not mistake the API for released
+interactive sync. The native app now has Settings publication and first-run
+restore orchestration; browser backup and provider validation remain separate
+unfinished evidence.
 
 Every method in this table is on `dutiva_core::LibraryCore`. The Flutter
 adapter exposes it as `LibraryCore`; so does the UniFFI adapter for Kotlin
@@ -63,6 +65,7 @@ and Swift.
 | Method | Does | Fails with |
 |---|---|---|
 | `shelf_recovery_code()` | The library key encoded as the person's recovery code (`DLR1`), grouped for print or a password manager. | `InvalidShelf` (`not_library`), `Store` |
+| `shelf_backup_begin()` / `shelf_backup_job()` / `shelf_backup_put_vault_part(index)` / `shelf_backup_put_file_part(name, index, count, bytes)` / `shelf_backup_cancel()` / `shelf_backup_finish()` / `shelf_backup_list()` / `shelf_backup_manifest(id)` / `shelf_backup_part(id, object)` / `shelf_backup_restore_vault(id)` / `shelf_backup_restore_file_part(id, name, index)` / `shelf_backup_validate_file_part(id, name, index, bytes)` | Object-only point-in-time backup (`DLB1`): begin/resume one durable publication job, publish validated vault and external ciphertext parts exactly, cancel an incomplete prefix or finish by read-back-validating every object before the sealed manifest lands last; list/open complete backups and retrieve validated restore input. Vault restore input is refused for a non-empty target (`not_empty`); it is only bytes for the caller's empty-vault replacement orchestration, not an in-place core restore. Operational secrets are scrubbed before publication, so object-storage credentials and hosted sessions/device registration must be re-established after restore. Native publication only for now. | `Rejected` (`not_set`), `InvalidShelf` (`busy`, `not_found`, `out_of_order`, `bad_name`, `unreadable`, `backup_changed`, `backup_complete`, `incomplete`, `not_empty`, `not_supported`), `Offline`, `Store` |
 | `shelf_recovery_key_bytes(code)` / `shelf_adopt_recovery_code(code)` | Decoding a recovery code for the platform key store, and adopting it in an entirely empty vault (no item, collection, membership, chunk, own item/tomb, hosted collection/item/upload/rewrite row, advanced hosted sync cursor or durable hosted device-registration evidence; not while an import, stream or object-only backup publication is open). Signing in alone does not count because auth/session ownership is not key-sealed. Import and backup publication starts are serialized against the key change so one cannot slip between the empty check and adoption. Adoption writes the key-check probe and rekeys the empty vault's SQLCipher store, but never rewraps anything another key made. | `InvalidShelf` (`bad_code`, `not_empty`, `busy`, `not_library`) |
 | `shelf_transfer_begin()` | Starts receiving on an empty vault: a ten-minute, one-time hybrid X25519 + ML-KEM-768 invitation (`DLT1`) kept only in memory. | `InvalidShelf` (`not_empty`, `not_library`), `Store` |
 | `shelf_transfer_offer(invitation)` | On the device already holding the library, wraps the library key for that invitation as a transfer code (`DLT2`). Neither code carries the key unwrapped; the app shows invitation and transfer checks for the person to compare because either copied code can be substituted. | `InvalidShelf` (`bad_code`, `bad_transfer`, `not_library`) |

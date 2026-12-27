@@ -2,7 +2,7 @@
 //! how much Library's help may do. It adapts the owned
 //! `dutiva_core::LibraryCore` (ADR-0031); no rule lives here.
 
-use crate::api::core::Failure;
+use crate::api::core::{Failure, FailureKind};
 use flutter_rust_bridge::frb;
 use std::path::Path;
 
@@ -21,7 +21,59 @@ pub use dutiva_core::shelf::{
     ShelfFile, ShelfFilter, ShelfFragment, ShelfHit, ShelfImport, ShelfItem, ShelfPiece,
     ShelfPosition, ShelfSettings, ShelfSpan, ShelfStream, ShelfUsage,
 };
+pub use dutiva_core::shelf_backup::{
+    BackupFile, BackupInfo, BackupJob, BackupManifest, BackupPart, BackupPayload,
+};
 pub use dutiva_core::shelf_own::{OwnSite, OwnSync};
+
+#[frb(mirror(BackupPart))]
+pub struct _BackupPart {
+    pub object: String,
+    pub len: u64,
+    pub blake3: String,
+}
+
+#[frb(mirror(BackupPayload))]
+pub struct _BackupPayload {
+    pub len: u64,
+    pub parts: Vec<BackupPart>,
+}
+
+#[frb(mirror(BackupFile))]
+pub struct _BackupFile {
+    pub name: String,
+    pub len: u64,
+    pub parts: Vec<BackupPart>,
+}
+
+#[frb(mirror(BackupManifest))]
+pub struct _BackupManifest {
+    pub v: u8,
+    pub created_at: String,
+    pub store_key: String,
+    pub scrubbed: Vec<String>,
+    pub vault: BackupPayload,
+    pub files: Vec<BackupFile>,
+}
+
+#[frb(mirror(BackupInfo))]
+pub struct _BackupInfo {
+    pub id: String,
+    pub created_at: String,
+    pub files: u32,
+    pub bytes: u64,
+}
+
+#[frb(mirror(BackupJob))]
+pub struct _BackupJob {
+    pub id: String,
+    pub created_at: String,
+    pub files: Vec<String>,
+    pub vault_len: u64,
+    pub vault_parts: u32,
+    pub uploaded_parts: u32,
+    pub part_size: u32,
+}
 
 #[frb(mirror(ShelfChapter))]
 pub struct _ShelfChapter {
@@ -227,6 +279,15 @@ impl LibraryCore {
         DutivaLibraryCore::restore_vault_snapshot(Path::new(&db_path), &bytes).map_err(Into::into)
     }
 
+    /// Opens a temporary in-memory restore reader for validated backup downloads.
+    pub fn open_backup_reader(library_key: Vec<u8>) -> Result<Self, Failure> {
+        let library_key: [u8; 32] = library_key.try_into().map_err(|_| Failure {
+            kind: FailureKind::InvalidShelf,
+            code: "bad_key".into(),
+        })?;
+        Ok(Self(DutivaLibraryCore::open_backup_reader(&library_key)?))
+    }
+
     /// Opens Dutiva Library with its store key and item key.
     pub fn open_library(
         db_path: String,
@@ -421,6 +482,87 @@ impl LibraryCore {
     /// Opens a transfer reply on the receiving device and adopts its key.
     pub fn shelf_transfer_accept(&self, offer: String) -> Result<(), Failure> {
         Ok(self.0.shelf_transfer_accept(&offer)?)
+    }
+
+    /// Starts an object-only backup, or resumes its interrupted durable job.
+    pub fn shelf_backup_begin(&self) -> Result<BackupJob, Failure> {
+        Ok(self.0.shelf_backup_begin()?)
+    }
+
+    /// The active interrupted backup job, if one exists.
+    pub fn shelf_backup_job(&self) -> Result<Option<BackupJob>, Failure> {
+        Ok(self.0.shelf_backup_job()?)
+    }
+
+    /// Publishes one captured vault-snapshot part.
+    pub fn shelf_backup_put_vault_part(&self, index: u32) -> Result<BackupJob, Failure> {
+        Ok(self.0.shelf_backup_put_vault_part(index)?)
+    }
+
+    /// Validates and publishes one external sealed-file part.
+    pub fn shelf_backup_put_file_part(
+        &self,
+        name: String,
+        index: u32,
+        count: u32,
+        bytes: Vec<u8>,
+    ) -> Result<BackupJob, Failure> {
+        Ok(self
+            .0
+            .shelf_backup_put_file_part(&name, index, count, &bytes)?)
+    }
+
+    /// Cancels the active incomplete backup exactly.
+    pub fn shelf_backup_cancel(&self) -> Result<(), Failure> {
+        Ok(self.0.shelf_backup_cancel()?)
+    }
+
+    /// Validates read-back objects, writes the manifest last, and closes the job.
+    pub fn shelf_backup_finish(&self) -> Result<BackupInfo, Failure> {
+        Ok(self.0.shelf_backup_finish()?)
+    }
+
+    /// Lists complete backups under this library's own-storage root.
+    pub fn shelf_backup_list(&self) -> Result<Vec<BackupInfo>, Failure> {
+        Ok(self.0.shelf_backup_list()?)
+    }
+
+    /// Opens and validates one complete backup manifest.
+    pub fn shelf_backup_manifest(&self, id: String) -> Result<BackupManifest, Failure> {
+        Ok(self.0.shelf_backup_manifest(&id)?)
+    }
+
+    /// Reads one manifest-named object part with hash validation.
+    pub fn shelf_backup_part(&self, id: String, object: String) -> Result<Vec<u8>, Failure> {
+        Ok(self.0.shelf_backup_part(&id, &object)?)
+    }
+
+    /// Downloads the validated scrubbed vault snapshot for an empty-library restore.
+    pub fn shelf_backup_restore_vault(&self, id: String) -> Result<Vec<u8>, Failure> {
+        Ok(self.0.shelf_backup_restore_vault(&id)?)
+    }
+
+    /// Downloads one validated external sealed-file part for a restore.
+    pub fn shelf_backup_restore_file_part(
+        &self,
+        id: String,
+        name: String,
+        index: u32,
+    ) -> Result<Vec<u8>, Failure> {
+        Ok(self.0.shelf_backup_restore_file_part(&id, &name, index)?)
+    }
+
+    /// Proves bytes read back after writing one restored file part.
+    pub fn shelf_backup_validate_file_part(
+        &self,
+        id: String,
+        name: String,
+        index: u32,
+        bytes: Vec<u8>,
+    ) -> Result<(), Failure> {
+        Ok(self
+            .0
+            .shelf_backup_validate_file_part(&id, &name, index, &bytes)?)
     }
 
     /// The vault's bytes at rest, still encrypted, every change in them,

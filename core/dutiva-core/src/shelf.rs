@@ -1172,6 +1172,24 @@ impl LibraryCore {
         Self::with_store(store, library_key.expose())
     }
 
+    /// Opens a temporary in-memory Library restore reader. It can configure
+    /// person-owned object storage, list backups, open manifests and download
+    /// validated restore input without writing those operational credentials
+    /// into a vault file. It is not a persistent library and must not be used
+    /// for ordinary items.
+    ///
+    /// # Errors
+    /// Any SQLite or random-source failure.
+    #[cfg(feature = "shelf_own")]
+    pub fn open_backup_reader(library_key: &[u8; 32]) -> Result<Self> {
+        let mut store_key = [0; 32];
+        getrandom::fill(&mut store_key).map_err(|_| CoreError::Store("random".into()))?;
+        Self::with_store(
+            crate::store::Store::open_in_memory(&store_key)?,
+            library_key,
+        )
+    }
+
     fn open_store(
         db_path: &std::path::Path,
         key: &[u8; 32],
@@ -1578,6 +1596,166 @@ impl LibraryCore {
     #[cfg(all(test, feature = "agent"))]
     pub(crate) fn agent_run_at(&self, now: time::OffsetDateTime) -> Result<crate::agent::AgentRun> {
         self.core.agent_run_at(now)
+    }
+
+    /// Starts an object-only backup, or returns the interrupted job exactly
+    /// as the encrypted vault recorded it. The job captures one consistent
+    /// snapshot and file inventory; the app publishes only ciphertext bytes.
+    ///
+    /// # Errors
+    /// `Rejected("not_set")` before own object storage is configured,
+    /// `InvalidShelf("busy")` while an import, recompaction, hosted rewrite
+    /// or incompatible key lifecycle is open, or a store/network failure.
+    #[cfg(feature = "shelf_own")]
+    pub fn shelf_backup_begin(&self) -> Result<crate::shelf_backup::BackupJob> {
+        self.borrow().shelf_backup_begin()
+    }
+
+    /// The interrupted backup publication job, if one is active.
+    ///
+    /// # Errors
+    /// A store failure or corrupt durable job state.
+    #[cfg(feature = "shelf_own")]
+    pub fn shelf_backup_job(&self) -> Result<Option<crate::shelf_backup::BackupJob>> {
+        self.borrow().shelf_backup_job()
+    }
+
+    /// Publishes one part of the vault snapshot captured by the active job.
+    ///
+    /// # Errors
+    /// `not_found` without an active job, `out_of_order` for a part outside
+    /// the captured snapshot, `backup_changed` if object-storage location or
+    /// retry bytes changed, `Offline` for an uncertain object write, or a
+    /// store/network failure.
+    #[cfg(feature = "shelf_own")]
+    pub fn shelf_backup_put_vault_part(
+        &self,
+        index: u32,
+    ) -> Result<crate::shelf_backup::BackupJob> {
+        self.borrow().shelf_backup_put_vault_part(index)
+    }
+
+    /// Validates and publishes one part of an external sealed file named by
+    /// the active job. `count` is the app's exact part count for that file;
+    /// every non-final part must have the job's full `part_size`.
+    ///
+    /// # Errors
+    /// `not_found`, `bad_name`, `unreadable`, `backup_changed`, `Offline`,
+    /// or a store/network failure.
+    #[cfg(feature = "shelf_own")]
+    pub fn shelf_backup_put_file_part(
+        &self,
+        name: &str,
+        index: u32,
+        count: u32,
+        bytes: &[u8],
+    ) -> Result<crate::shelf_backup::BackupJob> {
+        self.borrow()
+            .shelf_backup_put_file_part(name, index, count, bytes)
+    }
+
+    /// Cancels the active incomplete backup exactly, removing only objects
+    /// below its prefix before removing local job state. A backup whose
+    /// manifest already exists is never cancelled as incomplete.
+    ///
+    /// # Errors
+    /// `not_found` without an active job, `backup_complete` once its manifest
+    /// exists, `incomplete` if foreign objects remain below the prefix,
+    /// `Offline`, or a store/network failure.
+    #[cfg(feature = "shelf_own")]
+    pub fn shelf_backup_cancel(&self) -> Result<()> {
+        self.borrow().shelf_backup_cancel()
+    }
+
+    /// Validates every uploaded object by reading it back, writes the sealed
+    /// manifest last and closes the durable job. Retrying after a lost answer
+    /// publishes byte-identical ciphertext and manifest bytes.
+    ///
+    /// # Errors
+    /// `incomplete` until every part is uploaded, `unreadable` for damaged or
+    /// inconsistent ciphertext, `backup_changed` after object-storage location
+    /// changes, `Offline`, or a store/network failure.
+    #[cfg(feature = "shelf_own")]
+    pub fn shelf_backup_finish(&self) -> Result<crate::shelf_backup::BackupInfo> {
+        self.borrow().shelf_backup_finish()
+    }
+
+    /// Lists every complete backup visible under this library's own-storage
+    /// root, newest first.
+    ///
+    /// # Errors
+    /// `not_set` before own storage is configured, `unreadable` for a manifest
+    /// that does not authenticate or validate, `Offline`, or a network failure.
+    #[cfg(feature = "shelf_own")]
+    pub fn shelf_backup_list(&self) -> Result<Vec<crate::shelf_backup::BackupInfo>> {
+        self.borrow().shelf_backup_list()
+    }
+
+    /// Opens and validates one complete backup's sealed manifest.
+    ///
+    /// # Errors
+    /// `not_found` for a malformed/absent backup, `unreadable` for a manifest
+    /// that does not authenticate or validate, `Offline`, or a network failure.
+    #[cfg(feature = "shelf_own")]
+    pub fn shelf_backup_manifest(&self, id: &str) -> Result<crate::shelf_backup::BackupManifest> {
+        self.borrow().shelf_backup_manifest(id)
+    }
+
+    /// Reads one object part named by a validated manifest, proving its exact
+    /// length and BLAKE3 ciphertext digest before handing it to the app.
+    ///
+    /// # Errors
+    /// `not_found`, `unreadable`, `Offline`, or a network failure.
+    #[cfg(feature = "shelf_own")]
+    pub fn shelf_backup_part(&self, id: &str, object: &str) -> Result<Vec<u8>> {
+        self.borrow().shelf_backup_part(id, object)
+    }
+
+    /// Downloads the whole scrubbed vault snapshot for a restore, validating
+    /// every part. This only produces restore input for an empty replacement
+    /// library: the caller closes this core, publishes the bytes before the
+    /// vault is opened again, then restores the manifest's external files.
+    ///
+    /// # Errors
+    /// `not_empty` when this library already holds content or sync evidence,
+    /// `not_found`, `unreadable`, `Offline`, or a store/network failure.
+    #[cfg(feature = "shelf_own")]
+    pub fn shelf_backup_restore_vault(&self, id: &str) -> Result<Vec<u8>> {
+        self.borrow().shelf_backup_restore_vault(id)
+    }
+
+    /// Downloads one validated ciphertext part of an external file for a
+    /// restore. The app writes it under the file name already present in the
+    /// validated manifest, in part order.
+    ///
+    /// # Errors
+    /// `not_found`, `unreadable`, `Offline`, or a network failure.
+    #[cfg(feature = "shelf_own")]
+    pub fn shelf_backup_restore_file_part(
+        &self,
+        id: &str,
+        name: &str,
+        index: u32,
+    ) -> Result<Vec<u8>> {
+        self.borrow()
+            .shelf_backup_restore_file_part(id, name, index)
+    }
+
+    /// Proves bytes read back after the app writes one restored file part.
+    ///
+    /// # Errors
+    /// `not_found` or `unreadable` when the bytes are not exactly the
+    /// manifest's validated ciphertext for that part, or a network failure.
+    #[cfg(feature = "shelf_own")]
+    pub fn shelf_backup_validate_file_part(
+        &self,
+        id: &str,
+        name: &str,
+        index: u32,
+        bytes: &[u8],
+    ) -> Result<()> {
+        self.borrow()
+            .shelf_backup_validate_file_part(id, name, index, bytes)
     }
 
     /// The vault's bytes at rest, for the app to keep.
@@ -3052,7 +3230,7 @@ impl LibraryCoreRef<'_> {
 
     // ── recovery and device transfer ─────────────────────────────────
 
-    fn shelf_empty(&self) -> Result<bool> {
+    pub(crate) fn shelf_empty(&self) -> Result<bool> {
         let db = self.db();
         for table in [
             "shelf_items",

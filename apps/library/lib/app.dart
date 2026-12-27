@@ -28,6 +28,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core_port.dart';
+import 'first_run.dart';
+import 'first_run_screen.dart';
 import 'shell.dart';
 import 'ui.dart';
 import 'workspace.dart';
@@ -119,6 +121,8 @@ class LibraryApp extends StatefulWidget {
     this.reboot,
     this.writeLibraryKey,
     this.quarantineDeviceCopy,
+    this.firstRunRestore,
+    this.firstRunReady,
     this.web = false,
     this.hosted = false,
     this.places,
@@ -136,6 +140,12 @@ class LibraryApp extends StatefulWidget {
   /// Moves this device's unreadable encrypted shelf copy aside, without
   /// deleting it. Null in the browser and in tests outside native recovery.
   final Future<void> Function()? quarantineDeviceCopy;
+
+  /// Native first-run restore, only while no vault file exists.
+  final LibraryFirstRunRestore? firstRunRestore;
+
+  /// Lets the gated boot begin after Start empty or a completed restore.
+  final void Function()? firstRunReady;
   final Prefs prefs;
 
   /// In a browser: the key's notice adds the browser's limits.
@@ -158,6 +168,7 @@ class _LibraryAppState extends State<LibraryApp> {
   late final _delegate = PlacesDelegate(places: _places, builder: _home);
   late final ValueNotifier<Future<Workspace>> _bootFuture = ValueNotifier(widget.boot);
   Prefs get prefs => widget.prefs;
+  bool _firstRunDone = false;
   bool get web => widget.web;
   bool get hosted => widget.hosted;
 
@@ -260,63 +271,75 @@ class _LibraryAppState extends State<LibraryApp> {
     },
   );
 
-  Widget _home(BuildContext context) => ValueListenableBuilder<Future<Workspace>>(
-    valueListenable: _bootFuture,
-    builder: (context, boot, _) => FutureBuilder<Workspace>(
-      future: boot,
-      builder: (context, snap) {
-        if (snap.hasError) {
-          return switch (snap.error) {
-            VaultOpenElsewhere() => const _Message(
-              LibraryCommon.openElsewhere,
-              action: LibraryCommon.useHere,
-              onAction: _useHere,
-            ),
-            Failure(kind: FailureKind.invalidShelf, code: 'wrong_key') => _Message(
-              LibraryCommon.wrongKey,
-              action: widget.writeLibraryKey == null ? null : LibraryCommon.useRecovery,
-              onAction: widget.writeLibraryKey == null ? null : () => _recoverKey(context),
-            ),
-            WebVaultUnsupportedFailure() => const _Message(FrameText.browserCopyUnsupported),
-            WebVaultOpenFailure(:final vaultName) => _Message(
-              FrameText.browserCopyNotOpened,
-              recovery: VaultRecoveryButton(vaultName: vaultName),
-            ),
-            NativeKeyStoreFailure() => const _Message(FrameText.keyStoreNotUsed),
-            Failure(kind: FailureKind.storeLocked)
-                when widget.quarantineDeviceCopy != null && widget.reboot != null =>
-              _Message(
-                FrameText.deviceCopyNotOpened,
-                recovery: DeviceVaultRecoveryButton(reset: _resetDeviceCopy),
+  Widget _home(BuildContext context) {
+    final firstRun = widget.firstRunRestore;
+    if (firstRun != null && !_firstRunDone) {
+      return FirstRunScreen(
+        restore: firstRun,
+        finish: () {
+          widget.firstRunReady?.call();
+          if (mounted) setState(() => _firstRunDone = true);
+        },
+      );
+    }
+    return ValueListenableBuilder<Future<Workspace>>(
+      valueListenable: _bootFuture,
+      builder: (context, boot, _) => FutureBuilder<Workspace>(
+        future: boot,
+        builder: (context, snap) {
+          if (snap.hasError) {
+            return switch (snap.error) {
+              VaultOpenElsewhere() => const _Message(
+                LibraryCommon.openElsewhere,
+                action: LibraryCommon.useHere,
+                onAction: _useHere,
               ),
-            _ => const _Message(LibraryCommon.storeError),
-          };
-        }
-        final w = snap.data;
-        if (w == null) {
-          return const Scaffold(body: Center(child: CircularProgressIndicator.adaptive()));
-        }
-        // Any input resets how long the app has been idle (recompaction
-        // waits for idle).
-        return SyncTriggers(
-          sync: w.sync,
-          child: Listener(
-            onPointerDown: (_) => w.touch(),
-            onPointerSignal: (_) => w.touch(),
-            child: Focus(
-              canRequestFocus: false,
-              skipTraversal: true,
-              onKeyEvent: (_, _) {
-                w.touch();
-                return KeyEventResult.ignored;
-              },
-              child: Shell(places: _places, prefs: prefs, workspace: w, web: web),
+              Failure(kind: FailureKind.invalidShelf, code: 'wrong_key') => _Message(
+                LibraryCommon.wrongKey,
+                action: widget.writeLibraryKey == null ? null : LibraryCommon.useRecovery,
+                onAction: widget.writeLibraryKey == null ? null : () => _recoverKey(context),
+              ),
+              WebVaultUnsupportedFailure() => const _Message(FrameText.browserCopyUnsupported),
+              WebVaultOpenFailure(:final vaultName) => _Message(
+                FrameText.browserCopyNotOpened,
+                recovery: VaultRecoveryButton(vaultName: vaultName),
+              ),
+              NativeKeyStoreFailure() => const _Message(FrameText.keyStoreNotUsed),
+              Failure(kind: FailureKind.storeLocked)
+                  when widget.quarantineDeviceCopy != null && widget.reboot != null =>
+                _Message(
+                  FrameText.deviceCopyNotOpened,
+                  recovery: DeviceVaultRecoveryButton(reset: _resetDeviceCopy),
+                ),
+              _ => const _Message(LibraryCommon.storeError),
+            };
+          }
+          final w = snap.data;
+          if (w == null) {
+            return const Scaffold(body: Center(child: CircularProgressIndicator.adaptive()));
+          }
+          // Any input resets how long the app has been idle (recompaction
+          // waits for idle).
+          return SyncTriggers(
+            sync: w.sync,
+            child: Listener(
+              onPointerDown: (_) => w.touch(),
+              onPointerSignal: (_) => w.touch(),
+              child: Focus(
+                canRequestFocus: false,
+                skipTraversal: true,
+                onKeyEvent: (_, _) {
+                  w.touch();
+                  return KeyEventResult.ignored;
+                },
+                child: Shell(places: _places, prefs: prefs, workspace: w, web: web),
+              ),
             ),
-          ),
-        );
-      },
-    ),
-  );
+          );
+        },
+      ),
+    );
+  }
 }
 
 /// The recovery-code field used when the platform key no longer opens the

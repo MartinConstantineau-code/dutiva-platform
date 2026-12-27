@@ -28,6 +28,13 @@ abstract interface class ShelfFiles {
   /// Keeps [bytes] as the file [name], replacing one there.
   Future<void> put(String name, Uint8List bytes);
 
+  /// Streams [chunks] as the file [name], replacing one there only when the
+  /// stream completes. Large restored files never have to be whole in memory.
+  Future<void> putStream(String name, Stream<Uint8List> chunks);
+
+  /// The file [name]'s exact length in bytes.
+  Future<int> length(String name);
+
   /// [length] bytes of the file [name] from [offset]; the whole file when
   /// [length] is 0 (a `shelf@2` chunk, whose size recompaction may change).
   Future<Uint8List> read(String name, int offset, int length);
@@ -86,6 +93,22 @@ class MemoryFiles implements ShelfFiles {
 
   @override
   Future<void> put(String name, Uint8List bytes) async => files[name] = bytes;
+
+  @override
+  Future<void> putStream(String name, Stream<Uint8List> chunks) async {
+    final out = BytesBuilder(copy: false);
+    await for (final chunk in chunks) {
+      out.add(chunk);
+    }
+    files[name] = out.takeBytes();
+  }
+
+  @override
+  Future<int> length(String name) async {
+    final f = files[name];
+    if (f == null) throw StateError('no file');
+    return f.length;
+  }
 
   @override
   Future<Uint8List> read(String name, int offset, int length) async {

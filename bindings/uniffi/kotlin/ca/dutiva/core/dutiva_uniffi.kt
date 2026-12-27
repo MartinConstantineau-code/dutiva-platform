@@ -1573,6 +1573,30 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_adopt_recovery_code(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_begin(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_cancel(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_finish(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_job(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_list(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_manifest(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_part(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_put_file_part(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_put_vault_part(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_restore_file_part(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_restore_vault(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_validate_file_part(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_book_chapters(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_collections(
@@ -2999,6 +3023,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_librarycore_open(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_constructor_librarycore_open_backup_reader(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_librarycore_open_hosted(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_lipsyncline_device(
@@ -3729,6 +3755,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_constructor_librarycore_open(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`libraryKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Long
+    external fun uniffi_dutiva_uniffi_fn_constructor_librarycore_open_backup_reader(`libraryKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Long
     external fun uniffi_dutiva_uniffi_fn_constructor_librarycore_open_hosted(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`libraryKey`: RustBuffer.ByValue,`url`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Long
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_accept_link(`ptr`: Long,`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
@@ -3802,6 +3830,30 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_request_code(`ptr`: Long,`email`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_adopt_recovery_code(`ptr`: Long,`code`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_begin(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_cancel(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_finish(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_job(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_list(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_manifest(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_part(`ptr`: Long,`id`: RustBuffer.ByValue,`object`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_put_file_part(`ptr`: Long,`name`: RustBuffer.ByValue,`index`: Int,`count`: Int,`bytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_put_vault_part(`ptr`: Long,`index`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_restore_file_part(`ptr`: Long,`id`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`index`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_restore_vault(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_validate_file_part(`ptr`: Long,`id`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`index`: Int,`bytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_book_chapters(`ptr`: Long,`bytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
@@ -6713,6 +6765,42 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_adopt_recovery_code() and 0xFFFF) != 3605) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_begin() and 0xFFFF) != 23235) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_cancel() and 0xFFFF) != 53809) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_finish() and 0xFFFF) != 11108) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_job() and 0xFFFF) != 48578) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_list() and 0xFFFF) != 33348) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_manifest() and 0xFFFF) != 12885) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_part() and 0xFFFF) != 30332) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_put_file_part() and 0xFFFF) != 32513) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_put_vault_part() and 0xFFFF) != 33296) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_restore_file_part() and 0xFFFF) != 58660) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_restore_vault() and 0xFFFF) != 31212) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_validate_file_part() and 0xFFFF) != 27198) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_book_chapters() and 0xFFFF) != 61950) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -8850,6 +8938,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_librarycore_open() and 0xFFFF) != 38799) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_constructor_librarycore_open_backup_reader() and 0xFFFF) != 46540) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_librarycore_open_hosted() and 0xFFFF) != 61638) {
@@ -19241,6 +19332,66 @@ public interface LibraryCoreInterface {
     fun `shelfAdoptRecoveryCode`(`code`: kotlin.String)
 
     /**
+     * Starts an object-only backup, or resumes its interrupted durable job.
+     */
+    fun `shelfBackupBegin`(): BackupJob
+
+    /**
+     * Cancels the active incomplete backup exactly.
+     */
+    fun `shelfBackupCancel`()
+
+    /**
+     * Validates read-back objects, writes the manifest last, and closes the job.
+     */
+    fun `shelfBackupFinish`(): BackupInfo
+
+    /**
+     * The active interrupted backup job, if one exists.
+     */
+    fun `shelfBackupJob`(): BackupJob?
+
+    /**
+     * Lists complete backups under this library's own-storage root.
+     */
+    fun `shelfBackupList`(): List<BackupInfo>
+
+    /**
+     * Opens and validates one complete backup manifest.
+     */
+    fun `shelfBackupManifest`(`id`: kotlin.String): BackupManifest
+
+    /**
+     * Reads one manifest-named object part with hash validation.
+     */
+    fun `shelfBackupPart`(`id`: kotlin.String, `object`: kotlin.String): kotlin.ByteArray
+
+    /**
+     * Validates and publishes one external sealed-file part.
+     */
+    fun `shelfBackupPutFilePart`(`name`: kotlin.String, `index`: kotlin.UInt, `count`: kotlin.UInt, `bytes`: kotlin.ByteArray): BackupJob
+
+    /**
+     * Publishes one captured vault-snapshot part.
+     */
+    fun `shelfBackupPutVaultPart`(`index`: kotlin.UInt): BackupJob
+
+    /**
+     * Downloads one validated external sealed-file part for a restore.
+     */
+    fun `shelfBackupRestoreFilePart`(`id`: kotlin.String, `name`: kotlin.String, `index`: kotlin.UInt): kotlin.ByteArray
+
+    /**
+     * Downloads the validated scrubbed vault snapshot for an empty-library restore.
+     */
+    fun `shelfBackupRestoreVault`(`id`: kotlin.String): kotlin.ByteArray
+
+    /**
+     * Proves bytes read back after writing one restored file part.
+     */
+    fun `shelfBackupValidateFilePart`(`id`: kotlin.String, `name`: kotlin.String, `index`: kotlin.UInt, `bytes`: kotlin.ByteArray)
+
+    /**
      * A book's chapters, from its whole file.
      */
     fun `shelfBookChapters`(`bytes`: kotlin.ByteArray): List<ShelfChapter>
@@ -20284,6 +20435,224 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
 
 
     /**
+     * Starts an object-only backup, or resumes its interrupted durable job.
+     */
+    @Throws(DutivaException::class)override fun `shelfBackupBegin`(): BackupJob {
+            return FfiConverterTypeBackupJob.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_begin(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Cancels the active incomplete backup exactly.
+     */
+    @Throws(DutivaException::class)override fun `shelfBackupCancel`()
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_cancel(
+        it,
+        _status)
+}
+    }
+
+
+
+
+    /**
+     * Validates read-back objects, writes the manifest last, and closes the job.
+     */
+    @Throws(DutivaException::class)override fun `shelfBackupFinish`(): BackupInfo {
+            return FfiConverterTypeBackupInfo.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_finish(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The active interrupted backup job, if one exists.
+     */
+    @Throws(DutivaException::class)override fun `shelfBackupJob`(): BackupJob? {
+            return FfiConverterOptionalTypeBackupJob.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_job(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Lists complete backups under this library's own-storage root.
+     */
+    @Throws(DutivaException::class)override fun `shelfBackupList`(): List<BackupInfo> {
+            return FfiConverterSequenceTypeBackupInfo.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_list(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Opens and validates one complete backup manifest.
+     */
+    @Throws(DutivaException::class)override fun `shelfBackupManifest`(`id`: kotlin.String): BackupManifest {
+            return FfiConverterTypeBackupManifest.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_manifest(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Reads one manifest-named object part with hash validation.
+     */
+    @Throws(DutivaException::class)override fun `shelfBackupPart`(`id`: kotlin.String, `object`: kotlin.String): kotlin.ByteArray {
+            return FfiConverterByteArray.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_part(
+        it,
+
+        FfiConverterString.lower(`id`),
+        FfiConverterString.lower(`object`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Validates and publishes one external sealed-file part.
+     */
+    @Throws(DutivaException::class)override fun `shelfBackupPutFilePart`(`name`: kotlin.String, `index`: kotlin.UInt, `count`: kotlin.UInt, `bytes`: kotlin.ByteArray): BackupJob {
+            return FfiConverterTypeBackupJob.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_put_file_part(
+        it,
+
+        FfiConverterString.lower(`name`),
+        FfiConverterUInt.lower(`index`),
+        FfiConverterUInt.lower(`count`),
+        FfiConverterByteArray.lower(`bytes`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Publishes one captured vault-snapshot part.
+     */
+    @Throws(DutivaException::class)override fun `shelfBackupPutVaultPart`(`index`: kotlin.UInt): BackupJob {
+            return FfiConverterTypeBackupJob.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_put_vault_part(
+        it,
+
+        FfiConverterUInt.lower(`index`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Downloads one validated external sealed-file part for a restore.
+     */
+    @Throws(DutivaException::class)override fun `shelfBackupRestoreFilePart`(`id`: kotlin.String, `name`: kotlin.String, `index`: kotlin.UInt): kotlin.ByteArray {
+            return FfiConverterByteArray.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_restore_file_part(
+        it,
+
+        FfiConverterString.lower(`id`),
+        FfiConverterString.lower(`name`),
+        FfiConverterUInt.lower(`index`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Downloads the validated scrubbed vault snapshot for an empty-library restore.
+     */
+    @Throws(DutivaException::class)override fun `shelfBackupRestoreVault`(`id`: kotlin.String): kotlin.ByteArray {
+            return FfiConverterByteArray.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_restore_vault(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Proves bytes read back after writing one restored file part.
+     */
+    @Throws(DutivaException::class)override fun `shelfBackupValidateFilePart`(`id`: kotlin.String, `name`: kotlin.String, `index`: kotlin.UInt, `bytes`: kotlin.ByteArray)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_validate_file_part(
+        it,
+
+        FfiConverterString.lower(`id`),
+        FfiConverterString.lower(`name`),
+        FfiConverterUInt.lower(`index`),
+        FfiConverterByteArray.lower(`bytes`),_status)
+}
+    }
+
+
+
+
+    /**
      * A book's chapters, from its whole file.
      */
     @Throws(DutivaException::class)override fun `shelfBookChapters`(`bytes`: kotlin.ByteArray): List<ShelfChapter> {
@@ -21247,6 +21616,25 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
 
         FfiConverterString.lower(`dbPath`),
         FfiConverterByteArray.lower(`key`),
+        FfiConverterByteArray.lower(`libraryKey`),_status)
+}
+    )
+    }
+
+
+
+    /**
+     * Opens a temporary in-memory restore reader for validated backup downloads.
+     *
+     * # Errors
+     * `InvalidShelf` `bad_key` for a malformed key, or a store/random failure.
+     */
+    @Throws(DutivaException::class) fun `openBackupReader`(`libraryKey`: kotlin.ByteArray): LibraryCore {
+            return FfiConverterTypeLibraryCore.lift(
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_constructor_librarycore_open_backup_reader(
+
+
         FfiConverterByteArray.lower(`libraryKey`),_status)
 }
     )
@@ -41145,6 +41533,392 @@ public object FfiConverterTypeAssistantTurn: FfiConverterRustBuffer<AssistantTur
             FfiConverterOptionalString.write(value.`replyId`, buf)
             FfiConverterSequenceTypeChatLine.write(value.`lines`, buf)
             FfiConverterOptionalString.write(value.`safetyReply`, buf)
+    }
+}
+
+
+
+/**
+ * One external sealed item file in a backup.
+ */
+data class BackupFile (
+    /**
+     * The opaque local ciphertext file name (`<chunk>.chunk` or `<item>.shelf`).
+     */
+    var `name`: kotlin.String
+    ,
+    /**
+     * The assembled ciphertext file length in bytes.
+     */
+    var `len`: kotlin.ULong
+    ,
+    /**
+     * Its object parts in assembly order.
+     */
+    var `parts`: List<BackupPart>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBackupFile: FfiConverterRustBuffer<BackupFile> {
+    override fun read(buf: ByteBuffer): BackupFile {
+        return BackupFile(
+            FfiConverterString.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterSequenceTypeBackupPart.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BackupFile) = (
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterULong.allocationSize(value.`len`) +
+            FfiConverterSequenceTypeBackupPart.allocationSize(value.`parts`)
+    )
+
+    override fun write(value: BackupFile, buf: ByteBuffer) {
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterULong.write(value.`len`, buf)
+            FfiConverterSequenceTypeBackupPart.write(value.`parts`, buf)
+    }
+}
+
+
+
+/**
+ * A complete backup, as a picker can show it.
+ */
+data class BackupInfo (
+    /**
+     * The backup id shown in its object prefix.
+     */
+    var `id`: kotlin.String
+    ,
+    /**
+     * When its manifest was sealed, as RFC 3339 UTC.
+     */
+    var `createdAt`: kotlin.String
+    ,
+    /**
+     * How many external sealed files it carries.
+     */
+    var `files`: kotlin.UInt
+    ,
+    /**
+     * The combined vault and external ciphertext bytes.
+     */
+    var `bytes`: kotlin.ULong
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBackupInfo: FfiConverterRustBuffer<BackupInfo> {
+    override fun read(buf: ByteBuffer): BackupInfo {
+        return BackupInfo(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterULong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BackupInfo) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`createdAt`) +
+            FfiConverterUInt.allocationSize(value.`files`) +
+            FfiConverterULong.allocationSize(value.`bytes`)
+    )
+
+    override fun write(value: BackupInfo, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`createdAt`, buf)
+            FfiConverterUInt.write(value.`files`, buf)
+            FfiConverterULong.write(value.`bytes`, buf)
+    }
+}
+
+
+
+/**
+ * An active backup publication job.
+ */
+data class BackupJob (
+    /**
+     * The active backup id.
+     */
+    var `id`: kotlin.String
+    ,
+    /**
+     * When publication began, as RFC 3339 UTC.
+     */
+    var `createdAt`: kotlin.String
+    ,
+    /**
+     * The external sealed file names the app must publish.
+     */
+    var `files`: List<kotlin.String>
+    ,
+    /**
+     * The captured vault snapshot length in bytes.
+     */
+    var `vaultLen`: kotlin.ULong
+    ,
+    /**
+     * How many vault parts the core itself publishes.
+     */
+    var `vaultParts`: kotlin.UInt
+    ,
+    /**
+     * How many parts already have durable completion rows.
+     */
+    var `uploadedParts`: kotlin.UInt
+    ,
+    /**
+     * The largest part size the app may use.
+     */
+    var `partSize`: kotlin.UInt
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBackupJob: FfiConverterRustBuffer<BackupJob> {
+    override fun read(buf: ByteBuffer): BackupJob {
+        return BackupJob(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BackupJob) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`createdAt`) +
+            FfiConverterSequenceString.allocationSize(value.`files`) +
+            FfiConverterULong.allocationSize(value.`vaultLen`) +
+            FfiConverterUInt.allocationSize(value.`vaultParts`) +
+            FfiConverterUInt.allocationSize(value.`uploadedParts`) +
+            FfiConverterUInt.allocationSize(value.`partSize`)
+    )
+
+    override fun write(value: BackupJob, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`createdAt`, buf)
+            FfiConverterSequenceString.write(value.`files`, buf)
+            FfiConverterULong.write(value.`vaultLen`, buf)
+            FfiConverterUInt.write(value.`vaultParts`, buf)
+            FfiConverterUInt.write(value.`uploadedParts`, buf)
+            FfiConverterUInt.write(value.`partSize`, buf)
+    }
+}
+
+
+
+/**
+ * The plaintext shape sealed inside a complete backup manifest.
+ */
+data class BackupManifest (
+    /**
+     * The `DLB1` manifest version.
+     */
+    var `v`: kotlin.UByte
+    ,
+    /**
+     * When the manifest was sealed, as RFC 3339 UTC.
+     */
+    var `createdAt`: kotlin.String
+    ,
+    /**
+     * The library store-shape marker carried by version 1.
+     */
+    var `storeKey`: kotlin.String
+    ,
+    /**
+     * The operational secret classes removed before publication.
+     */
+    var `scrubbed`: List<kotlin.String>
+    ,
+    /**
+     * The scrubbed encrypted vault snapshot payload.
+     */
+    var `vault`: BackupPayload
+    ,
+    /**
+     * Every external sealed item file needed with that snapshot.
+     */
+    var `files`: List<BackupFile>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBackupManifest: FfiConverterRustBuffer<BackupManifest> {
+    override fun read(buf: ByteBuffer): BackupManifest {
+        return BackupManifest(
+            FfiConverterUByte.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterTypeBackupPayload.read(buf),
+            FfiConverterSequenceTypeBackupFile.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BackupManifest) = (
+            FfiConverterUByte.allocationSize(value.`v`) +
+            FfiConverterString.allocationSize(value.`createdAt`) +
+            FfiConverterString.allocationSize(value.`storeKey`) +
+            FfiConverterSequenceString.allocationSize(value.`scrubbed`) +
+            FfiConverterTypeBackupPayload.allocationSize(value.`vault`) +
+            FfiConverterSequenceTypeBackupFile.allocationSize(value.`files`)
+    )
+
+    override fun write(value: BackupManifest, buf: ByteBuffer) {
+            FfiConverterUByte.write(value.`v`, buf)
+            FfiConverterString.write(value.`createdAt`, buf)
+            FfiConverterString.write(value.`storeKey`, buf)
+            FfiConverterSequenceString.write(value.`scrubbed`, buf)
+            FfiConverterTypeBackupPayload.write(value.`vault`, buf)
+            FfiConverterSequenceTypeBackupFile.write(value.`files`, buf)
+    }
+}
+
+
+
+/**
+ * One ciphertext object part named by a backup manifest.
+ */
+data class BackupPart (
+    /**
+     * The object path below the backup prefix.
+     */
+    var `object`: kotlin.String
+    ,
+    /**
+     * Its exact ciphertext length in bytes.
+     */
+    var `len`: kotlin.ULong
+    ,
+    /**
+     * The lowercase hexadecimal BLAKE3 digest of those ciphertext bytes.
+     */
+    var `blake3`: kotlin.String
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBackupPart: FfiConverterRustBuffer<BackupPart> {
+    override fun read(buf: ByteBuffer): BackupPart {
+        return BackupPart(
+            FfiConverterString.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BackupPart) = (
+            FfiConverterString.allocationSize(value.`object`) +
+            FfiConverterULong.allocationSize(value.`len`) +
+            FfiConverterString.allocationSize(value.`blake3`)
+    )
+
+    override fun write(value: BackupPart, buf: ByteBuffer) {
+            FfiConverterString.write(value.`object`, buf)
+            FfiConverterULong.write(value.`len`, buf)
+            FfiConverterString.write(value.`blake3`, buf)
+    }
+}
+
+
+
+/**
+ * A backup payload assembled from object parts.
+ */
+data class BackupPayload (
+    /**
+     * The assembled payload length in bytes.
+     */
+    var `len`: kotlin.ULong
+    ,
+    /**
+     * Its object parts in assembly order.
+     */
+    var `parts`: List<BackupPart>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBackupPayload: FfiConverterRustBuffer<BackupPayload> {
+    override fun read(buf: ByteBuffer): BackupPayload {
+        return BackupPayload(
+            FfiConverterULong.read(buf),
+            FfiConverterSequenceTypeBackupPart.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BackupPayload) = (
+            FfiConverterULong.allocationSize(value.`len`) +
+            FfiConverterSequenceTypeBackupPart.allocationSize(value.`parts`)
+    )
+
+    override fun write(value: BackupPayload, buf: ByteBuffer) {
+            FfiConverterULong.write(value.`len`, buf)
+            FfiConverterSequenceTypeBackupPart.write(value.`parts`, buf)
     }
 }
 
@@ -77295,6 +78069,38 @@ public object FfiConverterOptionalTypeAssistantTurn: FfiConverterRustBuffer<Assi
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeBackupJob: FfiConverterRustBuffer<BackupJob?> {
+    override fun read(buf: ByteBuffer): BackupJob? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeBackupJob.read(buf)
+    }
+
+    override fun allocationSize(value: BackupJob?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeBackupJob.allocationSize(value)
+        }
+    }
+
+    override fun write(value: BackupJob?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeBackupJob.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypeBiText: FfiConverterRustBuffer<BiText?> {
     override fun read(buf: ByteBuffer): BiText? {
         if (buf.get().toInt() == 0) {
@@ -78941,6 +79747,90 @@ public object FfiConverterSequenceTypeAlertRule: FfiConverterRustBuffer<List<Ale
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeAlertRule.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeBackupFile: FfiConverterRustBuffer<List<BackupFile>> {
+    override fun read(buf: ByteBuffer): List<BackupFile> {
+        val len = buf.getInt()
+        return List<BackupFile>(len) {
+            FfiConverterTypeBackupFile.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<BackupFile>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeBackupFile.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<BackupFile>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeBackupFile.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeBackupInfo: FfiConverterRustBuffer<List<BackupInfo>> {
+    override fun read(buf: ByteBuffer): List<BackupInfo> {
+        val len = buf.getInt()
+        return List<BackupInfo>(len) {
+            FfiConverterTypeBackupInfo.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<BackupInfo>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeBackupInfo.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<BackupInfo>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeBackupInfo.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeBackupPart: FfiConverterRustBuffer<List<BackupPart>> {
+    override fun read(buf: ByteBuffer): List<BackupPart> {
+        val len = buf.getInt()
+        return List<BackupPart>(len) {
+            FfiConverterTypeBackupPart.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<BackupPart>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeBackupPart.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<BackupPart>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeBackupPart.write(it, buf)
         }
     }
 }

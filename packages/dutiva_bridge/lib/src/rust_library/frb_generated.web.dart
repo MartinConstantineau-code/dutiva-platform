@@ -66,7 +66,28 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
   AgentStep dco_decode_agent_step(dynamic raw);
 
   @protected
+  BackupFile dco_decode_backup_file(dynamic raw);
+
+  @protected
+  BackupInfo dco_decode_backup_info(dynamic raw);
+
+  @protected
+  BackupJob dco_decode_backup_job(dynamic raw);
+
+  @protected
+  BackupManifest dco_decode_backup_manifest(dynamic raw);
+
+  @protected
+  BackupPart dco_decode_backup_part(dynamic raw);
+
+  @protected
+  BackupPayload dco_decode_backup_payload(dynamic raw);
+
+  @protected
   bool dco_decode_bool(dynamic raw);
+
+  @protected
+  BackupJob dco_decode_box_autoadd_backup_job(dynamic raw);
 
   @protected
   LibraryDeviceRegistration dco_decode_box_autoadd_library_device_registration(dynamic raw);
@@ -141,6 +162,15 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
   List<AgentStep> dco_decode_list_agent_step(dynamic raw);
 
   @protected
+  List<BackupFile> dco_decode_list_backup_file(dynamic raw);
+
+  @protected
+  List<BackupInfo> dco_decode_list_backup_info(dynamic raw);
+
+  @protected
+  List<BackupPart> dco_decode_list_backup_part(dynamic raw);
+
+  @protected
   List<LibraryDevice> dco_decode_list_library_device(dynamic raw);
 
   @protected
@@ -175,6 +205,9 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
 
   @protected
   String? dco_decode_opt_String(dynamic raw);
+
+  @protected
+  BackupJob? dco_decode_opt_box_autoadd_backup_job(dynamic raw);
 
   @protected
   LibraryDeviceRegistration? dco_decode_opt_box_autoadd_library_device_registration(dynamic raw);
@@ -308,7 +341,28 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
   AgentStep sse_decode_agent_step(SseDeserializer deserializer);
 
   @protected
+  BackupFile sse_decode_backup_file(SseDeserializer deserializer);
+
+  @protected
+  BackupInfo sse_decode_backup_info(SseDeserializer deserializer);
+
+  @protected
+  BackupJob sse_decode_backup_job(SseDeserializer deserializer);
+
+  @protected
+  BackupManifest sse_decode_backup_manifest(SseDeserializer deserializer);
+
+  @protected
+  BackupPart sse_decode_backup_part(SseDeserializer deserializer);
+
+  @protected
+  BackupPayload sse_decode_backup_payload(SseDeserializer deserializer);
+
+  @protected
   bool sse_decode_bool(SseDeserializer deserializer);
+
+  @protected
+  BackupJob sse_decode_box_autoadd_backup_job(SseDeserializer deserializer);
 
   @protected
   LibraryDeviceRegistration sse_decode_box_autoadd_library_device_registration(
@@ -385,6 +439,15 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
   List<AgentStep> sse_decode_list_agent_step(SseDeserializer deserializer);
 
   @protected
+  List<BackupFile> sse_decode_list_backup_file(SseDeserializer deserializer);
+
+  @protected
+  List<BackupInfo> sse_decode_list_backup_info(SseDeserializer deserializer);
+
+  @protected
+  List<BackupPart> sse_decode_list_backup_part(SseDeserializer deserializer);
+
+  @protected
   List<LibraryDevice> sse_decode_list_library_device(SseDeserializer deserializer);
 
   @protected
@@ -419,6 +482,9 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
 
   @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
+
+  @protected
+  BackupJob? sse_decode_opt_box_autoadd_backup_job(SseDeserializer deserializer);
 
   @protected
   LibraryDeviceRegistration? sse_decode_opt_box_autoadd_library_device_registration(
@@ -557,7 +623,28 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
   void sse_encode_agent_step(AgentStep self, SseSerializer serializer);
 
   @protected
+  void sse_encode_backup_file(BackupFile self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_backup_info(BackupInfo self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_backup_job(BackupJob self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_backup_manifest(BackupManifest self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_backup_part(BackupPart self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_backup_payload(BackupPayload self, SseSerializer serializer);
+
+  @protected
   void sse_encode_bool(bool self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_backup_job(BackupJob self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_library_device_registration(
@@ -638,6 +725,15 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
   void sse_encode_list_agent_step(List<AgentStep> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_backup_file(List<BackupFile> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_backup_info(List<BackupInfo> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_backup_part(List<BackupPart> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_library_device(List<LibraryDevice> self, SseSerializer serializer);
 
   @protected
@@ -675,6 +771,9 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
 
   @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_backup_job(BackupJob? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_library_device_registration(
