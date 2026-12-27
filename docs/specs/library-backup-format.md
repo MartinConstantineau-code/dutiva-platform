@@ -47,8 +47,11 @@ object.
 The vault snapshot is scrubbed before publication. It must not become a
 credential bundle: hosted session tokens and owner session identity, the
 object-storage access key id and secret, member-owned inference/speech endpoint
-keys, hosted device registration material, and pending hosted device
-rename/revocation exact-retry markers are removed from the snapshot. Library
+keys, hosted device registration material, pending hosted device
+rename/revocation exact-retry markers, and the durable hosted account-erasure
+receipt are removed from the snapshot. That receipt can resume erasure without a
+normal session, so it is an operational credential rather than library content.
+Library
 content metadata, item place, settings and non-secret sync reconciliation state
 remain so the library can reopen with its content intact. Hosted synchronization
 is not credential- or device-continuity: after re-registration the normal hosted
@@ -132,6 +135,7 @@ The plaintext object has this logical shape:
   "created_at": "RFC 3339 UTC completion time",
   "store_key": "library-v1",
   "scrubbed": [
+    "hosted_account_operations",
     "hosted_device_registration",
     "hosted_session",
     "member_endpoint_credentials",
@@ -169,10 +173,11 @@ Rules:
   relying on a legacy random store key must be migrated before backup; it must
   not be exported as if the recovery code alone could open it.
 - `scrubbed` is a sorted list of operational credential classes removed before
-  publication. Version 1 requires exactly the four classes shown. A reader
+  publication. Version 1 requires exactly the five classes shown. A reader
   treats a missing or unknown class as a format error rather than guessing
   whether credentials survived in the backup. `member_endpoint_credentials`
-  covers member-owned inference/speech API keys when present.
+  covers member-owned inference/speech API keys when present;
+  `hosted_account_operations` covers the durable hosted account-erasure receipt.
 - `len` is the ciphertext byte length of the concatenated payload.
 - `blake3` is the lowercase hexadecimal BLAKE3 hash of that exact object part's
   ciphertext bytes. Part hashes, lengths and ordering together validate the
@@ -207,11 +212,13 @@ The vault snapshot is captured before file publication begins. Later library
 writes do not join the backup. Because item plaintext and chunk identities are
 immutable after import, copying them after the vault snapshot preserves the
 snapshot's meaning. `shelf@2` recompaction may change a chunk's ciphertext
-generation without changing its id or plaintext; the backup writer must still
-authenticate the bytes it publishes, and once a part generation is recorded for the job an
-exact retry may not silently replace it with a different generation. If a
-needed payload is missing or no longer valid, the backup fails closed; it must
-not silently omit the payload or substitute another object.
+generation without changing its id or plaintext. The native writer therefore
+defers recompaction and final file deletion while a backup job is active. It
+must still authenticate the bytes it publishes, and once a part generation is
+recorded for the job an exact retry may not silently replace it with a
+different generation. If a needed payload is missing or no longer valid, the
+backup fails closed; it must not silently omit the payload or substitute
+another object.
 
 ## 5. Exact retry and interruption
 
@@ -281,9 +288,9 @@ Required sequence:
 7. Only after open/verification succeeds may temporary files be removed.
 
 Restored items come back with the metadata and deletion state represented by
-the scrubbed snapshot. Object-storage credentials, hosted sessions and hosted
-device registration do not come back; the person explicitly re-establishes
-those after the library opens. Items whose ciphertext objects are absent or
+the scrubbed snapshot. Object-storage credentials, hosted sessions, hosted
+device registration and hosted account-operation receipts do not come back;
+the person explicitly re-establishes those after the library opens. Items whose ciphertext objects are absent or
 invalid are not half-restored: the restore fails before publication.
 
 Non-empty restore, selective item restore, merge conflict handling and

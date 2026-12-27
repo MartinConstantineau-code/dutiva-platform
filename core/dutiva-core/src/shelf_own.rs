@@ -96,6 +96,7 @@ impl crate::shelf::LibraryCoreRef<'_> {
         by_default: bool,
     ) -> Result<OwnSite> {
         self.shelf_product()?;
+        let _configuration_sequence = lock(&self.shelf_state().own_sync);
         let prefix = prefix.trim().trim_matches('/').to_owned();
         // A folder is literal S3 key text, but the URL path treats bare
         // dot segments as navigation. Refuse them rather than signing a
@@ -161,6 +162,7 @@ impl crate::shelf::LibraryCoreRef<'_> {
 
     pub(crate) fn shelf_own_clear(&self) -> Result<()> {
         self.shelf_product()?;
+        let _configuration_sequence = lock(&self.shelf_state().own_sync);
         let db = self.db();
         for k in [
             META_URL,

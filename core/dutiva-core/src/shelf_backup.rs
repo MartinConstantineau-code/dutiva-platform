@@ -24,7 +24,8 @@ use crate::shelf::{LibraryCoreRef, invalid, lock};
 pub(crate) const PART_MAX: usize = 8 * 1024 * 1024;
 const MAGIC: &[u8; 4] = b"DLB1";
 const MANIFEST_AD: &str = "dutiva library backup manifest v1";
-const SCRUBBED: [&str; 4] = [
+const SCRUBBED: [&str; 5] = [
+    "hosted_account_operations",
     "hosted_device_registration",
     "hosted_session",
     "member_endpoint_credentials",
@@ -145,16 +146,25 @@ impl LibraryCoreRef<'_> {
     pub(crate) fn shelf_backup_begin(&self) -> Result<BackupJob> {
         self.shelf_product()?;
         let _backup = lock(&self.shelf_state().backup);
+        let _own_sequence = lock(&self.shelf_state().own_sync);
         // Beginning holds the key lifecycle until the durable job exists:
         // adopting another library key may not race between the snapshot and
         // insertion, because the snapshot and manifest are key-bound.
         let _key_lifecycle = lock(&self.shelf_state().key_lifecycle);
         let site = self.current_backup_site()?;
-        if self.shelf_state().has_imports() {
-            return Err(invalid("busy"));
-        }
         if let Some(job) = self.backup_job()? {
             return Ok(job);
+        }
+        if self.shelf_state().has_imports() || self.shelf_state().has_recompactions() {
+            return Err(invalid("busy"));
+        }
+        let pending_rewrite: i64 = self.db().conn.query_row(
+            "SELECT EXISTS(SELECT 1 FROM shelf_hosted_rewrites LIMIT 1)",
+            [],
+            |r| r.get(0),
+        )?;
+        if pending_rewrite != 0 {
+            return Err(invalid("busy"));
         }
 
         let (snapshot, key, files) = {
@@ -216,6 +226,7 @@ impl LibraryCoreRef<'_> {
     /// Publishes one vault part from the snapshot captured in the job.
     pub(crate) fn shelf_backup_put_vault_part(&self, index: u32) -> Result<BackupJob> {
         let _backup = lock(&self.shelf_state().backup);
+        let _own_sequence = lock(&self.shelf_state().own_sync);
         let row = self.backup_job_row()?.ok_or_else(|| invalid("not_found"))?;
         self.check_backup_site(&row)?;
         let count = part_count(row.vault.len())?;
@@ -238,6 +249,7 @@ impl LibraryCoreRef<'_> {
         bytes: &[u8],
     ) -> Result<BackupJob> {
         let _backup = lock(&self.shelf_state().backup);
+        let _own_sequence = lock(&self.shelf_state().own_sync);
         let row = self.backup_job_row()?.ok_or_else(|| invalid("not_found"))?;
         self.check_backup_site(&row)?;
         if !row.files.iter().any(|f| f.name == name) {
@@ -260,11 +272,16 @@ impl LibraryCoreRef<'_> {
     /// once its manifest exists, because by then publication had finished.
     pub(crate) fn shelf_backup_cancel(&self) -> Result<()> {
         let _backup = lock(&self.shelf_state().backup);
+        let _own_sequence = lock(&self.shelf_state().own_sync);
         let row = self.backup_job_row()?.ok_or_else(|| invalid("not_found"))?;
         self.check_backup_site(&row)?;
         let root = self.backup_root(&row.id)?;
         let s3 = self.own_s3()?;
-        for key in s3.list(&root)? {
+        let keys = s3.list(&root)?;
+        if keys.iter().any(|key| key == &format!("{root}manifest")) {
+            return Err(invalid("backup_complete"));
+        }
+        for key in keys {
             if key.starts_with(&root) {
                 s3.delete(&key)?;
             }
@@ -286,6 +303,7 @@ impl LibraryCoreRef<'_> {
     /// Writes the sealed manifest after every part and closes the durable job.
     pub(crate) fn shelf_backup_finish(&self) -> Result<BackupInfo> {
         let _backup = lock(&self.shelf_state().backup);
+        let _own_sequence = lock(&self.shelf_state().own_sync);
         let row = self.backup_job_row()?.ok_or_else(|| invalid("not_found"))?;
         self.check_backup_site(&row)?;
         let parts = self.backup_part_rows(&row.id)?;
@@ -329,6 +347,7 @@ impl LibraryCoreRef<'_> {
     /// Every complete backup visible under this library's own-storage root.
     pub(crate) fn shelf_backup_list(&self) -> Result<Vec<BackupInfo>> {
         self.shelf_product()?;
+        let _own_sequence = lock(&self.shelf_state().own_sync);
         let root = format!("{}backups/", self.own_root()?);
         let mut out = Vec::new();
         for key in self.own_s3()?.list(&root)? {
@@ -356,6 +375,11 @@ impl LibraryCoreRef<'_> {
     /// Opens and validates one complete backup's manifest.
     pub(crate) fn shelf_backup_manifest(&self, id: &str) -> Result<BackupManifest> {
         self.shelf_product()?;
+        let _own_sequence = lock(&self.shelf_state().own_sync);
+        self.open_backup_manifest(id)
+    }
+
+    fn open_backup_manifest(&self, id: &str) -> Result<BackupManifest> {
         if !valid_backup_id(id) {
             return Err(invalid("not_found"));
         }
@@ -367,7 +391,9 @@ impl LibraryCoreRef<'_> {
     /// Reads one object part named by a validated manifest, proving its size
     /// and ciphertext hash before handing it to the app.
     pub(crate) fn shelf_backup_part(&self, id: &str, object: &str) -> Result<Vec<u8>> {
-        let manifest = self.shelf_backup_manifest(id)?;
+        self.shelf_product()?;
+        let _own_sequence = lock(&self.shelf_state().own_sync);
+        let manifest = self.open_backup_manifest(id)?;
         let part = manifest
             .vault
             .parts
@@ -1338,6 +1364,8 @@ mod tests {
                 .unwrap();
             db.meta_set(crate::shelf::HOSTED_DEVICE_CIPHER, Some("cipher"))
                 .unwrap();
+            db.meta_set("erasure_operation", Some("hosted-erasure-receipt-xyz"))
+                .unwrap();
         }
         let text = b"The notary confirmed the estate backup fixture.";
         let (item, mut files) = import_file(&core, "letter.txt", text);
@@ -1390,6 +1418,7 @@ mod tests {
                 b"backup-key-id".as_slice(),
                 b"member-endpoint-secret-xyz".as_slice(),
                 b"member-voice-secret-xyz".as_slice(),
+                b"hosted-erasure-receipt-xyz".as_slice(),
                 b"token".as_slice(),
                 b"SQLite format 3".as_slice(),
             ] {
@@ -1479,6 +1508,7 @@ mod tests {
             assert_eq!(db.meta_get(crate::shelf_own::META_SECRET).unwrap(), None);
             assert_eq!(db.meta_get("own_model_key").unwrap(), None);
             assert_eq!(db.meta_get("own_voice_key").unwrap(), None);
+            assert_eq!(db.meta_get("erasure_operation").unwrap(), None);
         }
     }
 
@@ -1523,6 +1553,10 @@ mod tests {
             first.id
         );
         let first_manifest = s3.get(&manifest_key, None).unwrap();
+        assert_eq!(
+            code(resumed_core.borrow().shelf_backup_cancel().unwrap_err()),
+            "backup_complete"
+        );
         s3.set_fail_manifest_after_write(false);
         let done = resumed_core.borrow().shelf_backup_finish().unwrap();
         assert_eq!(done.id, first.id);
@@ -1590,12 +1624,15 @@ mod tests {
         )
         .unwrap();
         core.shelf_delete(&item.id).unwrap();
-        core.shelf_delete_forever(&item.id).unwrap();
+        assert_eq!(
+            code(core.shelf_delete_forever(&item.id).unwrap_err()),
+            "busy"
+        );
         let (later, _) = import_file(&core, "later.txt", b"after the backup began");
 
-        // Publication still uses the job captured before those writes. The
-        // file bytes are immutable ciphertext the app already holds, so their
-        // later local deletion does not rewrite backup history.
+        // Publication still uses the job captured before those writes; final
+        // deletion is deferred so the app cannot remove a payload the backup
+        // still needs.
         for index in 0..job.vault_parts {
             core.borrow().shelf_backup_put_vault_part(index).unwrap();
         }
@@ -1739,6 +1776,56 @@ mod tests {
     }
 
     #[test]
+    fn an_active_backup_defers_recompaction() {
+        let s3 = MemS3::new();
+        let dir = TestDir::new("recompaction-busy");
+        let core = device(&dir.path(), &s3);
+        let (_item, files) = import_file(
+            &core,
+            "book.txt",
+            b"compressible text ".repeat(20_000).as_slice(),
+        );
+        core.borrow().shelf_backup_begin().unwrap();
+        assert_eq!(
+            core.shelf_recompact_due(true, true, crate::shelf::RECOMPACT_IDLE_SECS)
+                .unwrap(),
+            Vec::<String>::new()
+        );
+        let (name, bytes) = files.iter().next().unwrap();
+        assert_eq!(
+            code(core.shelf_recompact_chunk(name, bytes).unwrap_err()),
+            "busy"
+        );
+        assert_eq!(code(core.shelf_recompact_kept(name).unwrap_err()), "busy");
+        core.borrow().shelf_backup_cancel().unwrap();
+        assert!(
+            core.shelf_recompact_due(true, true, crate::shelf::RECOMPACT_IDLE_SECS)
+                .unwrap()
+                .contains(name)
+        );
+    }
+
+    #[test]
+    fn an_active_backup_defers_final_file_deletion() {
+        let s3 = MemS3::new();
+        let dir = TestDir::new("deletion-busy");
+        let core = device(&dir.path(), &s3);
+        let (item, _files) = import_file(&core, "gone.txt", b"gone".as_slice());
+        core.shelf_delete(&item.id).unwrap();
+        core.borrow().shelf_backup_begin().unwrap();
+        assert_eq!(
+            code(core.shelf_delete_forever(&item.id).unwrap_err()),
+            "busy"
+        );
+        assert_eq!(code(core.shelf_sweep().unwrap_err()), "busy");
+        core.borrow().shelf_backup_cancel().unwrap();
+        assert_ne!(
+            core.shelf_delete_forever(&item.id).unwrap(),
+            Vec::<String>::new()
+        );
+    }
+
+    #[test]
     fn rotating_object_storage_credentials_does_not_change_a_backup() {
         let dir = TestDir::new("credential-rotation");
         let s3 = MemS3::new();
@@ -1872,20 +1959,21 @@ mod tests {
     #[test]
     fn the_manifest_golden_vector_opens_and_tampering_fails_closed() {
         const GOLDEN: &str = concat!(
-            "444c42319b59fdf205d28851ae88c5fc15ece67b0be76f49e4d0cf8f5fdb916de75fbd24d15fef3e68bd287a757dce9e",
-            "b32a33f6ff1b514405cb26cc91a4c264756d074c5c7400dbba3dd28b96899ecb0c47e4d51df9fcec7a7551af77db1aef",
-            "09ebbb4e8d454d011f2997fd91c26de331620e2b54b76cf34a1534723e59d6a5e23799c36f60381af94c58d421190560",
-            "0dbb8699f297488747a6ad2c5f338d903060702ce6f49bd1a133aad15ab55e3a449ea2b54f043172252087f158618c10",
-            "dfad28cad2fed9b37791dc655d5dea3cab7a73fb2ed89b5114c9c66cf1709d35e921cc7890ba17989897ea1a48904587",
-            "1926458d57a82289723dbba07485b450bc2c7f9db4205bb606b6a3b013d8a5cb3f152c110a6976b2c6fc20044636ef59",
-            "34d06ee92a342116bb64f45fd28c1fdccd472c2c63a9f5e5d56ff24567525fee80bc2620913b23db952596d0753948f3",
-            "50f40d165fd47754f5be59e99ccb0b21cbce7642706c033c4f67f2cef14909ef85de5e1c607453c51ae1f1d463e8553f",
-            "76b12ae3a9782b44918c731b4ae2654a51a11ccd9a3a9f8fde8928a00ff97ddfb007d8afe5420d79f15bedb9462b73e5",
-            "55fdb7915e5507655948d65cb58f2d8051d69b0f374288d6fb209377e58a008e29163c2b801a3d9453e761939b3b97ed",
-            "17537caab8f5cd6b6aea66ed914fc4ec459469f928948885297fa7f49bf925c5b24e12b8c4bc99e2aeaa2b4edc6c0420",
-            "94b33c46216b6f78f7209f923cfc143bf14e5e07b9a3bb7cee3d66714e17f29ed67cca8a01ed589d016d8d82445da132",
-            "65d46467880c333b1ada6813d18ba9b931b104b24b16d19ce001a51eab5d71e27fe1843ee88d2776e89d75974a1278a7",
-            "7abe0eec4a9ca09ee772d38325faa8292a3772aff2c420dd0035b8ca7ee2857a33db60fa8f353acbd8fa021b53",
+            "444c42312eaed09c0ba9210ad05d3da4ad6692ddbee325ec4290696ee7589613773c9807efbda64ab509f1dd7be4acb9",
+            "b71c9db0a6e4629926f3808dcbbce33b80973eedebaec693302973932e69ced99d8e5ec469be03c377081fe478528ce4",
+            "249f873faaebb0fbb9bc4e0bc9575bd413bd6bbe88c2dde3393f0e4a4ec9402b3ca91abeb84fc4fe00220a64d49b0bbb",
+            "2a5b11a815be976356c1cb1a476e7af3410a6b6fa71f68c197d8d3dd0f665aa34115a8b1d55f4554b26213c9e84ad1c4",
+            "086850fc61d4140865c5092b27e8c3d87dd70ef7cc57752d846d142a6bfaac6c3dcfdb38b47760323899d952a6b3bb0d",
+            "e16a4f3b61328ef89a4f9311f817776d5fcfc225a4de620c0dd0daa3cdc454416b63736818b87c1b8e60347afd5537ab",
+            "813751daca083b180fa3b09c94b330f8e5e1b2082432b78fe97c9341981837f6b37c3345cc7b831c4d01de78eda5b6d9",
+            "55f41b3c49c56fe4ff57bb8c9312c644c3053b7e785dfdf45c24f11756ea8246cc66d5b2978bc4b3c16eb33e129f7472",
+            "843dc37d13f8082db1fd036d7dae079139782e032c2c763f49f4565c30ef5e8f8cd338e4fa6d9cf4eb4dd5f41de00422",
+            "be22e515c89bbef4262f7b3398d8dad59f0f2c09a35f1f5e9ccfeb42e7b4d52b598c3c86bbaf822241e23c9ca4f22ca4",
+            "5799cb18bd8e292e1c779e062d7d14f473d1f5a2eeeed089014191633ffd5e3606a287904040059460fc6cbd86f428c8",
+            "3af3d41c70b97055168a474a78863534873494d3476f5402032a709391118ade432997cd982c4d2ceb4bf036b93dc847",
+            "997ab8d74750974547d0c4e4310c902e03a60dc610ba22979909816c81a88044b8176b88aa59598139949a9286a369e7",
+            "a8606596489ef6c8a85be6fd1c1a6c2b3215a46b293482bdf22518bb7b39b6fde48394fafbd81f54692da86ef8c9d5db",
+            "36ae75e35e4e949aa640adea2216c98ee1896a7e577a8fe1f4",
         );
         let bytes = crate::shelf::unhex(GOLDEN).unwrap();
         let key = crate::shelf_crypt::SecretKey::from_bytes([9u8; 32]);

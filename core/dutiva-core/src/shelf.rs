@@ -628,9 +628,9 @@ pub(crate) struct Shelf {
     recompacted: Mutex<HashMap<ChunkId, u32>>,
     /// A receiving device's one-time transfer secret and when it expires.
     transfer: Mutex<Option<(crate::shelf_key::TransferSecrets, web_time::Instant)>>,
-    /// Key adoption against import starts. An import is registered before
-    /// this guard is released, so adoption either refuses it as busy or the
-    /// import starts under the adopted key.
+    /// Key adoption against import and backup-publication starts. The
+    /// operation is registered before this guard is released, so adoption
+    /// either refuses it as busy or it starts under the adopted key.
     pub(crate) key_lifecycle: Mutex<()>,
     /// The `own` place's storage client, built once (`shelf_own.rs`), and
     /// the one sync allowed to run at a time. Push/pull/garbage collection
@@ -661,6 +661,11 @@ pub(crate) struct Shelf {
 impl Shelf {
     pub(crate) fn has_imports(&self) -> bool {
         !lock(&self.imports).is_empty()
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn has_recompactions(&self) -> bool {
+        !lock(&self.recompacted).is_empty()
     }
 }
 
@@ -2382,6 +2387,8 @@ impl LibraryCoreRef<'_> {
         // library state survive in memory.
         let mut transfer = lock(&self.shelf_state().transfer);
         #[cfg(feature = "shelf_own")]
+        let _backup_sequence = lock(&self.shelf_state().backup);
+        #[cfg(feature = "shelf_own")]
         let _own_sequence = lock(&self.shelf_state().own_sync);
         #[cfg(feature = "shelf_own")]
         let mut own_s3 = lock(&self.shelf_state().own_s3);
@@ -3841,12 +3848,20 @@ impl LibraryCoreRef<'_> {
 
     pub(crate) fn shelf_delete_forever(&self, id: &str) -> Result<Vec<String>> {
         self.shelf_product()?;
+        #[cfg(feature = "shelf_own")]
+        if self.shelf_backup_job()?.is_some() {
+            return Err(invalid("busy"));
+        }
         self.deleted_only(id)?;
         self.remove_items(&[id.to_owned()])
     }
 
     pub(crate) fn shelf_sweep(&self) -> Result<Vec<String>> {
         self.shelf_product()?;
+        #[cfg(feature = "shelf_own")]
+        if self.shelf_backup_job()?.is_some() {
+            return Err(invalid("busy"));
+        }
         let now = OffsetDateTime::now_utc();
         let gone: Vec<String> = {
             let db = self.db();
@@ -4285,6 +4300,10 @@ impl LibraryCoreRef<'_> {
         if !(charging && unmetered && idle_secs >= RECOMPACT_IDLE_SECS) {
             return Ok(Vec::new());
         }
+        #[cfg(feature = "shelf_own")]
+        if self.shelf_backup_job()?.is_some() {
+            return Ok(Vec::new());
+        }
         let ids: Vec<Vec<u8>> = {
             let db = self.db();
             let mut stmt = db
@@ -4553,6 +4572,10 @@ impl LibraryCoreRef<'_> {
         sealed: &[u8],
     ) -> Result<Option<ShelfFile>> {
         self.shelf_product()?;
+        #[cfg(feature = "shelf_own")]
+        if self.shelf_backup_job()?.is_some() {
+            return Err(invalid("busy"));
+        }
         let id = self.held_chunk(name)?;
         let protected = self.synced_chunk_protected(&id)?;
         if protected {
@@ -4588,6 +4611,10 @@ impl LibraryCoreRef<'_> {
 
     pub(crate) fn shelf_recompact_kept(&self, name: &str) -> Result<()> {
         self.shelf_product()?;
+        #[cfg(feature = "shelf_own")]
+        if self.shelf_backup_job()?.is_some() {
+            return Err(invalid("busy"));
+        }
         let id = self.held_chunk(name)?;
         let len = lock(&self.shelf_state().recompacted)
             .remove(&id)
