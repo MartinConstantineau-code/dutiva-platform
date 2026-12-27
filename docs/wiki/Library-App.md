@@ -510,7 +510,7 @@ Firefox installs, a film over a few hundred megabytes, and WebM or HEVC films
 
 ## Tests
 
-128 widget tests (`apps/library/test`, the matrix-expanded cases
+152 widget tests (`apps/library/test`, the matrix-expanded cases
 included) over `FakeCore` (an in-memory `CorePort` whose sealing is the
 identity) and `MemoryFiles`:
 every place at phone and laptop sizes, in English and French, light and
@@ -524,8 +524,9 @@ a file no item owns removed on open; a transient final-delete file
 failure retried before completion, a lasting one reported without
 locking the library out and recovered by maintenance, with its Settings
 warning; browser publication of an encrypted object-only backup, no plaintext in
-the storage fixture, and the completed backup still listed after the browser
-profile closes and reopens; the PNG switch only
+the storage fixture, the completed backup still listed after the browser
+profile closes and reopens, and replacement-profile first-run restore opening
+the decrypted item again; the PNG switch only
 where the build repacks, in each language; a JPEG kept as JPEG XL read
 whole through the core; recompaction waiting for charging, an unmetered
 network and two idle minutes, writing and reporting what the core hands
@@ -562,4 +563,7 @@ low-importance notification, never what it is
 (`lib/background_look.dart`, `dutiva_notice`; [ADR-0034](../adr/0034-assistant-autonomy.md)).
 Off by default. Checked on an Android 17 emulator: the closed look opened the
 same encrypted library, and tapping the quiet word opened the waiting
-suggestions.
+suggestions. On an Android 16/API 36 emulator, object-only backup publication,
+replacement-device restore through the kernel's no-replace rename, relaunch of
+the restored encrypted library, and the first-use automatic recovery-code
+dialog were checked end to end.

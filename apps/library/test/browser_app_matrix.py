@@ -805,10 +805,22 @@ class LibraryBrowserMatrixTests(unittest.TestCase):
                 )
                 own_tile.wait_for(state="visible", timeout=10000)
                 own_tile.click()
-                for label in ("Server address", "Bucket", "Access key", "Secret key"):
+                # Flutter's browser semantics input does not expose an initial
+                # controller value until that field receives focus. Focus each
+                # field before reading it. The non-secret location returns with
+                # the library; the credential fields are the scrubbed secrets.
+                expected_values = {
+                    "Server address": endpoint,
+                    "Bucket": "shelf",
+                    "Access key": "",
+                    "Secret key": "",
+                }
+                for label, expected in expected_values.items():
                     field = restore_page.locator(f'input[aria-label="{label}"]')
                     field.wait_for(state="attached", timeout=10000)
-                    self.assertEqual(field.evaluate("e => e.value"), "", label)
+                    field.click()
+                    restore_page.wait_for_timeout(150)
+                    self.assertEqual(field.evaluate("e => e.value"), expected, label)
 
     def test_unreadable_vault_recovery_requires_confirmation_and_is_accessible(self):
         for browser_name in BROWSERS:
