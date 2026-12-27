@@ -496,40 +496,40 @@ fun NovaApp(startAction: String? = null) {
             }
             if (preset != null) {
                 val temporaryImagePaths = mutableListOf<String>()
-                val histTurns = mutableListOf<ca.dutiva.nova.ondevice.HistoryTurn>()
-                for (turn in historySnapshot.takeLast(10)) {
-                    val turnImagePath = turn.imageDataUrl?.let { dataUrl ->
-                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                            writeImageDataUrlToCache(context, turn.id, dataUrl)
-                        }
-                    }
-                    turnImagePath?.let(temporaryImagePaths::add)
-                    histTurns.add(ca.dutiva.nova.ondevice.HistoryTurn(turn.role, turn.text, turnImagePath))
-                }
-                val promptImagePath = imageDataUrl?.let { dataUrl ->
-                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                        writeImageDataUrlToCache(context, userMsg.id, dataUrl)
-                    }
-                }
-                promptImagePath?.let(temporaryImagePaths::add)
-                val modelFile = java.io.File(onDeviceEngine.modelsDir(), preset.fileName)
-                var lastLen = 0
-                val localTools = ca.dutiva.nova.ondevice.LocalTools(
-                    onRemember = { fact ->
-                        if (memories.none { it.equals(fact, ignoreCase = true) }) {
-                            memories.add(fact)
-                            repo.saveMemories(memories)
-                        }
-                    },
-                    onForget = { q ->
-                        memories.removeAll { it.contains(q, ignoreCase = true) }
-                        repo.saveMemories(memories)
-                    },
-                )
-                val provider = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                    com.google.ai.edge.litertlm.tool(localTools)
-                }
                 try {
+                    val histTurns = mutableListOf<ca.dutiva.nova.ondevice.HistoryTurn>()
+                    for (turn in historySnapshot.takeLast(10)) {
+                        val turnImagePath = turn.imageDataUrl?.let { dataUrl ->
+                            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                writeImageDataUrlToCache(context, turn.id, dataUrl)
+                            }
+                        }
+                        turnImagePath?.let(temporaryImagePaths::add)
+                        histTurns.add(ca.dutiva.nova.ondevice.HistoryTurn(turn.role, turn.text, turnImagePath))
+                    }
+                    val promptImagePath = imageDataUrl?.let { dataUrl ->
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            writeImageDataUrlToCache(context, userMsg.id, dataUrl)
+                        }
+                    }
+                    promptImagePath?.let(temporaryImagePaths::add)
+                    val modelFile = java.io.File(onDeviceEngine.modelsDir(), preset.fileName)
+                    var lastLen = 0
+                    val localTools = ca.dutiva.nova.ondevice.LocalTools(
+                        onRemember = { fact ->
+                            if (memories.none { it.equals(fact, ignoreCase = true) }) {
+                                memories.add(fact)
+                                repo.saveMemories(memories)
+                            }
+                        },
+                        onForget = { q ->
+                            memories.removeAll { it.contains(q, ignoreCase = true) }
+                            repo.saveMemories(memories)
+                        },
+                    )
+                    val provider = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                        com.google.ai.edge.litertlm.tool(localTools)
+                    }
                     onDeviceEngine.streamChat(modelFile.absolutePath, sysPrompt, histTurns, displayPrompt, promptImagePath, provider)
                         .collect { snapshot ->
                             val delta = snapshot.drop(lastLen)
