@@ -760,6 +760,7 @@ def reference_local_fixture():
             "-e", "PGRST_DB_ANON_ROLE=anon",
             "-e", f"PGRST_JWT_SECRET={live_fixture.JWT_SECRET}",
             "-e", f"PGRST_SERVER_PORT={rest_port}",
+            "-e", "PGRST_SERVER_HOST=127.0.0.1",
             "postgrest/postgrest:v14.1",
         ], check=True, stdout=subprocess.DEVNULL)
         for _ in range(60):

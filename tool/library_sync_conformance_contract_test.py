@@ -80,6 +80,7 @@ class LibrarySyncConformanceContractTest(unittest.TestCase):
         self.assertIn("JSON_OPENER.open", source)
         self.assertIn("200 <= put_status < 300", source)
         self.assertIn("PutNoContentObjectStore", source)
+        self.assertIn("PGRST_SERVER_HOST=127.0.0.1", source)
 
 
 if __name__ == "__main__":
