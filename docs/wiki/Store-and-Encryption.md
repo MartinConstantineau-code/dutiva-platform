@@ -4,7 +4,7 @@
 
 - [The cipher: SQLCipher with libtomcrypt](#the-cipher-sqlcipher-with-libtomcrypt)
 - [The key](#the-key)
-- [Schema (version 66)](#schema-version-66)
+- [Schema](#schema)
 - [Migrations](#migrations)
 - [Wipe](#wipe)
 - [What is on disk](#what-is-on-disk)

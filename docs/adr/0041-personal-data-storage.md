@@ -1,4 +1,4 @@
-# ADR-0040: Encrypted SQLite as the personal-data store, user-owned sync as a protocol
+# ADR-0041: Encrypted SQLite as the personal-data store, user-owned sync as a protocol
 
 **Status:** Accepted (2026-12-25)
 **Date:** 2026-12-25
@@ -14,7 +14,9 @@ own product decisions.
 [ADR-0005](0005-local-first.md) (offline is whole),
 [ADR-0012](0012-wellness-own-model-own-storage.md) (member-controlled storage),
 [ADR-0028](0028-library-native-app.md) (Library's key recovery and object
-layout), and [ADR-0031](0031-per-product-cores.md) (per-product cores).
+layout), [ADR-0031](0031-per-product-cores.md) (per-product cores), and
+[ADR-0040](0040-local-first-bring-your-own-cloud.md) (the proposed
+backend-neutral local-first cloud boundary).
 
 ## Context
 
@@ -38,7 +40,9 @@ device's transactional store, not the cloud backend and never the object copied
 directly between devices. On 2026-12-26 the founder clarified the server-side
 boundary: PostgreSQL remains acceptable where a service database is truly
 justified, but the current direction is to migrate away from Supabase and other
-managed-database dependencies rather than deepen them.
+managed-database dependencies rather than deepen them. ADR-0040 carries the
+broader proposed backend-neutral architecture; this ADR binds the personal
+storage/sync contract that must survive that migration.
 
 ## Decision
 

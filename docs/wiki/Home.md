@@ -52,6 +52,9 @@ points are:
 - [ADR-0031](../adr/0031-per-product-cores.md): per-product core surfaces.
 - [ADR-0040](../adr/0040-local-first-bring-your-own-cloud.md): the proposed
   post-Supabase backend direction and its documentation package.
+- [ADR-0041](../adr/0041-personal-data-storage.md): encrypted SQLite as the
+  personal-data store, with live database-file synchronization prohibited and
+  backup/recovery before interactive bring-your-own-cloud sync.
 
 An ADR's status is a decision status only. Implementation and production
 verification belong in the wiki and validation evidence, not in compressed
