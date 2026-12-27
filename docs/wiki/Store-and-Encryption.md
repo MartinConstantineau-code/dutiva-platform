@@ -226,7 +226,10 @@ only the product vault name and diagnostic cause type. Each app then offers
 the shared bilingual "start fresh" recovery action, which erases only that
 browser's encrypted copy after explicit confirmation; it never resets
 automatically and never treats an unrelated startup failure as permission to
-erase. In Invest this means the passkey reset callback is passed through only
+erase. The reset leaves only a one-reload browser hint distinguishing that
+explicit fresh start from a never-started replacement browser; Library uses
+the hint to boot empty rather than asking its first-run restore question
+again. In Invest this means the passkey reset callback is passed through only
 when the failure is a `WebVaultOpenFailure`; ordinary network/store startup
 failures have no destructive browser-vault action. An unexpected erasure
 failure is caught and shown beside the action in the member's language instead

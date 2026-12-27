@@ -73,6 +73,23 @@ extension type _Location(JSObject _) implements JSObject {
 /// browsers, so absence is false rather than an interop type failure.
 bool webVaultCrossOriginIsolated() => _crossOriginIsolated?.toDart == true;
 
+String _resetHint(String name) => 'dutiva-vault-reset-$name';
+
+/// Consumes the one-reload hint left by confirmed destructive vault recovery.
+/// Library uses it so “start fresh” really starts fresh instead of re-asking
+/// the first-run empty-or-restore question after the reload.
+bool consumeWebVaultResetHint(String name) {
+  try {
+    final key = _resetHint(name);
+    final storage = web.window.sessionStorage;
+    if (storage.getItem(key) != '1') return false;
+    storage.removeItem(key);
+    return true;
+  } on Object {
+    return false;
+  }
+}
+
 /// Whether a non-empty saved vault exists for [name]. An absent or zero-length
 /// file is first-run state; a non-empty unreadable one is never overwritten.
 Future<bool> webVaultExists(String name) async {
@@ -166,6 +183,11 @@ Future<void> resetWebVault(
     if (!(await store.forgetIfClosed().toDart).toDart) throw const VaultOpenElsewhere();
   } else {
     await store.forget().toDart;
+  }
+  try {
+    web.window.sessionStorage.setItem(_resetHint(name), '1');
+  } on Object {
+    // Storage can be blocked; the reload remains safe, only less specific.
   }
   await beforeReload?.call();
   _location.reload();

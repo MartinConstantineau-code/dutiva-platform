@@ -8,6 +8,7 @@ import 'first_run.dart';
 
 Future<bool> firstRunRestoreOffered() async {
   if (!webVaultCrossOriginIsolated()) return false;
+  if (consumeWebVaultResetHint('library')) return false;
   return !(await webVaultExists('library'));
 }
 

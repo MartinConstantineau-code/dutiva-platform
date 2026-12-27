@@ -277,6 +277,16 @@ def fill_field(page, label, text):
     page.keyboard.type(text, delay=5)
 
 
+def recovery_code_from_page(page, timeout=10):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        match = re.search(r"DLR1(?:-[A-Z2-7]{5})+", page.locator("body").inner_text())
+        if match:
+            return match.group(0)
+        time.sleep(0.2)
+    return None
+
+
 def semantic_button(page, name):
     button = page.get_by_role("button", name=name, exact=True)
     return button
@@ -661,11 +671,8 @@ class LibraryBrowserMatrixTests(unittest.TestCase):
                 wait_for_button(page, "Start empty").click()
                 wait_for_button(page, "I understand").click()
                 page.get_by_text("Recovery code", exact=True).wait_for(timeout=10000)
-                recovery = re.search(
-                    r"DLR1(?:-[A-Z2-7]{5})+", page.locator("body").inner_text()
-                )
-                self.assertIsNotNone(recovery)
-                recovery_code = recovery.group(0)
+                recovery_code = recovery_code_from_page(page)
+                self.assertIsNotNone(recovery_code)
                 semantic_button(page, "Close").click()
 
                 with page.expect_file_chooser(timeout=10000) as chooser_info:
@@ -736,13 +743,13 @@ class LibraryBrowserMatrixTests(unittest.TestCase):
                 backup_tile = page.get_by_role("button", name=re.compile("^Backup"))
                 backup_tile.wait_for(state="visible", timeout=10000)
                 backup_tile.click()
-                backup_id = re.search(r"/backups/([^/]+)/manifest$", manifests[0]).group(1)
-                stamp = backup_id[1:15]
-                shown = (
-                    f"{stamp[0:4]}-{stamp[4:6]}-{stamp[6:8]} "
-                    f"{stamp[8:10]}:{stamp[10:12]}:{stamp[12:14]}"
-                )
-                page.get_by_text(re.compile(re.escape(shown))).wait_for(timeout=45000)
+                # Backup ids carry the job's start time, while a manifest shows
+                # its finish time. They can cross a second boundary; one listed
+                # localized timestamp is the evidence needed here because the
+                # fixture above already proved exactly one manifest exists.
+                page.get_by_text(
+                    re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}")
+                ).wait_for(timeout=45000)
 
                 # A replacement browser profile has no vault. It must offer
                 # restore before the first boot, publish external ciphertext
@@ -764,7 +771,7 @@ class LibraryBrowserMatrixTests(unittest.TestCase):
                 fill_field(restore_page, "Access key", "browser-test")
                 fill_field(restore_page, "Secret key", "browser-secret")
                 restore_page.get_by_role("button", name="Find backups", exact=True).click()
-                choice = restore_page.get_by_role("radio", name=re.compile(re.escape(shown)))
+                choice = restore_page.get_by_role("radio").first
                 choice.wait_for(state="visible", timeout=45000)
                 choice.click()
                 restore_page.get_by_role(
@@ -773,11 +780,9 @@ class LibraryBrowserMatrixTests(unittest.TestCase):
 
                 wait_for_button(restore_page, "I understand").click()
                 restore_page.get_by_text("Recovery code", exact=True).wait_for(timeout=10000)
-                restored_recovery = re.search(
-                    r"DLR1(?:-[A-Z2-7]{5})+", restore_page.locator("body").inner_text()
-                )
+                restored_recovery = recovery_code_from_page(restore_page)
                 self.assertIsNotNone(restored_recovery)
-                self.assertEqual(restored_recovery.group(0), recovery_code)
+                self.assertEqual(restored_recovery, recovery_code)
                 semantic_button(restore_page, "Close").click()
 
                 item = restore_page.get_by_role(
@@ -803,7 +808,7 @@ class LibraryBrowserMatrixTests(unittest.TestCase):
                 for label in ("Server address", "Bucket", "Access key", "Secret key"):
                     field = restore_page.locator(f'input[aria-label="{label}"]')
                     field.wait_for(state="attached", timeout=10000)
-                    self.assertEqual(field.get_attribute("value"), "", label)
+                    self.assertEqual(field.evaluate("e => e.value"), "", label)
 
     def test_unreadable_vault_recovery_requires_confirmation_and_is_accessible(self):
         for browser_name in BROWSERS:

@@ -29,6 +29,9 @@ Future<void> resetWebVault(
 /// Only the web build has browser cross-origin isolation state.
 bool webVaultCrossOriginIsolated() => false;
 
+/// Only the web build carries destructive-recovery hints across a reload.
+bool consumeWebVaultResetHint(String name) => false;
+
 /// Only the web build has a browser vault file to inspect.
 Future<bool> webVaultExists(String name) async => false;
 

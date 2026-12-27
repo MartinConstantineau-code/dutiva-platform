@@ -62,7 +62,9 @@ It starts empty; no app ships a demo in any build.
   different key is refused (`wrong_key`) before anything is read.
   Browser “start fresh” resets the vault snapshot and its store key but keeps
   this same install's library key, so the recovery code the member was already
-  shown still matches the install. The sealed payload files do not survive as
+  shown still matches the install. That explicit reset leaves a one-reload
+  browser hint, so the fresh boot does not re-ask the replacement-browser
+  empty-or-restore question. The sealed payload files do not survive as
   readable library content: their metadata is gone with the vault, the fresh
   shelf's orphan sweep removes their OPFS files before it finishes loading,
   and a failed removal remains visible in Settings until it is cleaned up.
