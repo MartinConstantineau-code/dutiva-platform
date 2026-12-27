@@ -499,8 +499,8 @@ abstract final class LibraryCommon {
   static const ownKeyId = Msg('Access key', 'Clé d’accès'); // [FR self-authored]
   static const ownSecret = Msg('Secret key', 'Clé secrète'); // [FR self-authored]
   static const ownSecretKept = Msg(
-    'A key is already kept — enter a new one only to change it',
-    'Une clé est déjà gardée — saisissez-en une nouvelle seulement pour la changer',
+    'A key is already kept — enter it again if the server, bucket, folder or access key changes',
+    'Une clé est déjà gardée — saisissez-la de nouveau si le serveur, le compartiment, le dossier ou la clé d’accès change',
   ); // [FR self-authored]
   static const ownByDefault = Msg(
     'Keep new files on your server',

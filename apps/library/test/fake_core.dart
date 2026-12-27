@@ -3,6 +3,7 @@
 // here; the real sealing, the kinds and every rule are the core's, tested
 // in Rust (`shelf.rs`, `shelf_crypt.rs`).
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
@@ -60,6 +61,10 @@ class FakeCore implements CorePort {
   final backupCancelled = <String>[];
   var backupSweeps = 0;
   var backupSweepFails = false;
+  var backupListFails = false;
+  var backupVaultWaits = false;
+  var backupVaultFails = false;
+  final backupVaultRelease = Completer<void>();
   final backupVaultPuts = <int>[];
   final backupFilePuts = <String, Uint8List>{};
   String? email;
@@ -217,6 +222,8 @@ class FakeCore implements CorePort {
 
   @override
   Future<BackupJob> backupPutVaultPart(int index) async {
+    if (backupVaultWaits) await backupVaultRelease.future;
+    if (backupVaultFails) throw const Failure(kind: FailureKind.offline, code: '');
     backupVaultPuts.add(index);
     return _advanceBackup();
   }
@@ -256,7 +263,10 @@ class FakeCore implements CorePort {
   }
 
   @override
-  Future<List<BackupInfo>> backupList() async => backupInfos;
+  Future<List<BackupInfo>> backupList() async {
+    if (backupListFails) throw const Failure(kind: FailureKind.offline, code: '');
+    return backupInfos;
+  }
 
   @override
   Future<BackupManifest> backupManifest(String id) async => BackupManifest(

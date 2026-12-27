@@ -196,14 +196,15 @@ class DutivaPage extends StatelessWidget {
       body: SafeArea(
         top: !appBar,
         bottom: false,
-        child: foot == null
-            ? page
-            : Column(
-                children: [
-                  Expanded(child: page),
-                  PageFooter(width: width, child: foot),
-                ],
-              ),
+        // Keep the page inside the same column whether the footer exists
+        // or appears later: moving the scrollable through the tree drops
+        // its position.
+        child: Column(
+          children: [
+            Expanded(child: page),
+            if (foot != null) PageFooter(width: width, child: foot),
+          ],
+        ),
       ),
     );
   }
@@ -246,20 +247,25 @@ class PageFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: t.floor,
-        border: Border(top: BorderSide(color: t.line)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: LayoutBuilder(
-          builder: (context, box) => Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: pageInset(box.maxWidth, width) + Space.lg,
-              vertical: Space.sm,
+    return ConstrainedBox(
+      // A footer stays useful because it is small. At large text in a
+      // short window it may scroll itself rather than consume the page.
+      constraints: BoxConstraints(maxHeight: MediaQuery.heightOf(context) * 0.4),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: t.floor,
+          border: Border(top: BorderSide(color: t.line)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: LayoutBuilder(
+            builder: (context, box) => Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: pageInset(box.maxWidth, width) + Space.lg,
+                vertical: Space.sm,
+              ),
+              child: SingleChildScrollView(primary: false, child: child),
             ),
-            child: child,
           ),
         ),
       ),
@@ -573,7 +579,11 @@ ScrollPosition? _scrolled() {
   final context = primaryFocus?.context;
   if (context == null) return null;
   final scrollable = Scrollable.maybeOf(context);
-  if (scrollable != null && scrollable.position.axis == Axis.vertical) return scrollable.position;
+  if (scrollable != null && scrollable.position.axis == Axis.vertical) {
+    final position = scrollable.position;
+    if (position.maxScrollExtent > position.minScrollExtent) return position;
+    if (context.findAncestorWidgetOfExactType<PageFooter>() == null) return null;
+  }
   final primary = PrimaryScrollController.maybeOf(context);
   if (primary == null || !primary.hasClients) return null;
   final positions = primary.positions.where((p) => p.axis == Axis.vertical);
