@@ -1712,6 +1712,16 @@ class NovaRepository(
             return obj
         }
 
+        fun streamErrorMessage(obj: JSONObject): String? {
+            val error = obj.opt("error") ?: return null
+            val text = when (error) {
+                is String -> error
+                is JSONObject -> error.optString("message").ifBlank { error.toString() }
+                else -> error.toString()
+            }
+            return text.takeIf { it.isNotBlank() }
+        }
+
         fun buildMessages(includeHistoryImages: Boolean): JSONArray {
             val msgs = JSONArray()
             msgs.put(JSONObject().put("role", "system").put("content", sys))
@@ -1758,6 +1768,7 @@ class NovaRepository(
                         val data = trimmed.removePrefix("data:").trim()
                         if (data == "[DONE]") break
                         val obj = runCatching { JSONObject(data) }.getOrNull() ?: continue
+                        streamErrorMessage(obj)?.let { throw IllegalStateException("Local server stream error: $it") }
                         val token = obj.optJSONArray("choices")?.optJSONObject(0)
                             ?.optJSONObject("delta")?.optString("content").orEmpty()
                         if (token.isNotEmpty()) {
@@ -1766,6 +1777,7 @@ class NovaRepository(
                         }
                     } else {
                         val obj = runCatching { JSONObject(trimmed) }.getOrNull() ?: continue
+                        streamErrorMessage(obj)?.let { throw IllegalStateException("Local server stream error: $it") }
                         val token = obj.optJSONObject("message")?.optString("content").orEmpty()
                         if (token.isNotEmpty()) {
                             out.append(token)
