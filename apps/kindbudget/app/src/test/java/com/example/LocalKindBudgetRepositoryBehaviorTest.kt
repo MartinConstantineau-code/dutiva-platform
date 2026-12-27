@@ -50,7 +50,7 @@ class LocalKindBudgetRepositoryBehaviorTest : KindBudgetCoreRepositoryBehaviorTe
     )
   }
 
-  override suspend fun seedCashAccount(ownerId: String, accountId: String, balance: Double) {
+  override suspend fun seedCashAccount(ownerId: String, accountId: String, balanceCents: Long) {
     val now = Timestamp(Date(1_000L))
     store.upsert(ownerId, listOf(LocalDocumentWrite(
       LocalFinanceCollections.CASH_ACCOUNTS,
@@ -60,20 +60,20 @@ class LocalKindBudgetRepositoryBehaviorTest : KindBudgetCoreRepositoryBehaviorTe
         userId = ownerId,
         name = "Chequing",
         accountType = CashAccountType.CHEQUING.name,
-        balance = balance,
+        balanceCents = balanceCents,
         createdAt = now,
         updatedAt = now,
       )),
     )))
   }
 
-  override suspend fun reconcileCashAccount(ownerId: String, accountId: String, balance: Double, cutoffMillis: Long) {
+  override suspend fun reconcileCashAccount(ownerId: String, accountId: String, balanceCents: Long, cutoffMillis: Long) {
     val account = cashAccount(ownerId, accountId) ?: error("Missing account $accountId")
     store.upsert(ownerId, listOf(LocalDocumentWrite(
       LocalFinanceCollections.CASH_ACCOUNTS,
       accountId,
       LocalFinanceSerialization.encodeCashAccount(account.copy(
-        balance = balance,
+        balanceCents = balanceCents,
         lastReconciledAtMillis = cutoffMillis,
       )),
     )))
@@ -94,7 +94,7 @@ class LocalKindBudgetRepositoryBehaviorTest : KindBudgetCoreRepositoryBehaviorTe
         id = ruleId,
         userId = ownerId,
         title = "Paycheque",
-        amount = 1000.0,
+        amountCents = testCents(1000.0),
         entryType = TransactionEntryType.INCOME.name,
         categoryId = "income",
         categoryName = "Income",

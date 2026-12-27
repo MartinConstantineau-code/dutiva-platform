@@ -44,23 +44,89 @@ internal object FinanceBackupCodec {
         return FinanceBackup(json.getString("owner"), json.getLong("createdAtMillis"), (0 until array.length()).map {
             val row = array.getJSONObject(it)
             val fields = row.getJSONObject("fields")
-            BackupRecord(BackupCollection.valueOf(row.getString("collection")), row.getString("id"),
-                fields.keys().asSequence().associateWith { key -> fields.get(key).let { value -> if (value == JSONObject.NULL) null else value } })
+            val collection = BackupCollection.valueOf(row.getString("collection"))
+            val rawFields = fields.keys().asSequence().associateWith { key ->
+                fields.get(key).let { value -> if (value == JSONObject.NULL) null else value }
+            }
+            BackupRecord(collection, row.getString("id"), migrateLegacyExactMoneyFields(collection, rawFields))
         }).also { it.validate() }
+    }
+
+    /**
+     * Version-1 files written before the exact-runtime migration used decimal dollar/percent keys.
+     * Convert those serialized values once, fail closed on fractional cents, and never keep both
+     * representations in the restored record.
+     */
+    private fun migrateLegacyExactMoneyFields(collection: BackupCollection, fields: Map<String, Any?>): Map<String, Any?> {
+        val migrated = fields.toMutableMap()
+        fun money(centsKey: String, legacyKey: String, signed: Boolean = false) {
+            if (!migrated.containsKey(legacyKey)) return
+            val raw = migrated.remove(legacyKey)
+            val converted = raw?.let {
+                require(it is Number) { "Legacy backup money value must be numeric" }
+                val decimal = java.math.BigDecimal(it.toString())
+                if (signed) com.example.finance.BudgetMoney.exactSignedCents(decimal)
+                else com.example.finance.BudgetMoney.nonNegativeCents(decimal)
+            }
+            val exact = migrated[centsKey]
+            if (exact != null) {
+                require(exact is Number && converted != null && exact.toLong() == converted) {
+                    "Conflicting legacy and exact backup money values"
+                }
+            } else {
+                migrated[centsKey] = converted
+            }
+        }
+        fun percent(basisPointsKey: String, legacyKey: String) {
+            if (!migrated.containsKey(legacyKey)) return
+            val raw = migrated.remove(legacyKey)
+            require(raw is Number) { "Legacy backup percentage value must be numeric" }
+            val converted = com.example.finance.BudgetMoney.exactBasisPoints(java.math.BigDecimal(raw.toString()))
+            val exact = migrated[basisPointsKey]
+            if (exact != null) {
+                require(exact is Number && exact.toLong() == converted) { "Conflicting legacy and exact backup percentage values" }
+            } else {
+                migrated[basisPointsKey] = converted
+            }
+        }
+        when (collection) {
+            BackupCollection.BUDGETS -> money("monthlyLimitCents", "monthlyLimit")
+            BackupCollection.CASH_ACCOUNTS -> {
+                money("balanceCents", "balance", signed = true)
+                money("creditLimitCents", "creditLimit")
+            }
+            BackupCollection.RECURRING_RULES -> money("amountCents", "amount")
+            BackupCollection.TRANSACTIONS -> money("amountCents", "amount")
+            BackupCollection.SAVINGS -> {
+                money("targetAmountCents", "targetAmount")
+                money("currentAmountCents", "currentAmount")
+            }
+            BackupCollection.DEBTS -> {
+                money("originalBalanceCents", "originalBalance")
+                money("currentBalanceCents", "currentBalance")
+                percent("aprBasisPoints", "aprPercent")
+                money("minimumPaymentCents", "minimumPayment")
+            }
+            BackupCollection.REMINDERS -> money("amountCents", "amount")
+            BackupCollection.REGISTERED_ACCOUNTS,
+            BackupCollection.REGISTERED_ENTRIES,
+            BackupCollection.FORECAST_EVENTS -> Unit
+        }
+        return migrated
     }
 }
 
 internal enum class BackupCollection(val path: String, val required: Set<String>, val optional: Set<String> = emptySet()) {
-    BUDGETS("budgets", setOf("name", "iconKey", "colorKey", "monthlyLimit")),
-    CASH_ACCOUNTS("cashAccounts", setOf("name", "accountType", "balance", "creditLimit", "defaultAccount", "lastReconciledAtMillis")),
-    RECURRING_RULES("recurringRules", setOf("title", "amount", "entryType", "categoryId", "categoryName", "accountId", "cadence", "nextDueAtMillis", "autoLogEnabled", "active", "lastLoggedPeriodKey"),
+    BUDGETS("budgets", setOf("name", "iconKey", "colorKey", "monthlyLimitCents")),
+    CASH_ACCOUNTS("cashAccounts", setOf("name", "accountType", "balanceCents", "creditLimitCents", "defaultAccount", "lastReconciledAtMillis")),
+    RECURRING_RULES("recurringRules", setOf("title", "amountCents", "entryType", "categoryId", "categoryName", "accountId", "cadence", "nextDueAtMillis", "autoLogEnabled", "active", "lastLoggedPeriodKey"),
         setOf("anchorDayOfMonth")),
-    TRANSACTIONS("transactions", setOf("title", "amount", "categoryId", "categoryName", "moodTag", "occurredAtMillis"),
+    TRANSACTIONS("transactions", setOf("title", "amountCents", "categoryId", "categoryName", "moodTag", "occurredAtMillis"),
         setOf("note", "entryType", "isPreTaxIncome", "isTaxDeductible", "taxCategory", "accountId", "accountBalanceDeltaCents", "linkedDebtId", "transferToAccountId", "debtBalanceReductionCents")),
-    SAVINGS("savingsGoals", setOf("name", "iconKey", "targetAmount", "currentAmount", "highestMilestonePct"),
+    SAVINGS("savingsGoals", setOf("name", "iconKey", "targetAmountCents", "currentAmountCents", "highestMilestonePct"),
         setOf("targetDateMillis")),
-    DEBTS("debts", setOf("name", "originalBalance", "currentBalance", "aprPercent", "minimumPayment", "dueDayOfMonth", "paidOff"), setOf("statementClosedEpochDay", "statementDueEpochDay")),
-    REMINDERS("reminders", setOf("name", "amount", "dueDayOfMonth", "isFreeTrial", "trialEndMillis", "handled"), setOf("lastHandledMonthKey")),
+    DEBTS("debts", setOf("name", "originalBalanceCents", "currentBalanceCents", "aprBasisPoints", "minimumPaymentCents", "dueDayOfMonth", "paidOff"), setOf("statementClosedEpochDay", "statementDueEpochDay")),
+    REMINDERS("reminders", setOf("name", "amountCents", "dueDayOfMonth", "isFreeTrial", "trialEndMillis", "handled"), setOf("lastHandledMonthKey")),
     REGISTERED_ACCOUNTS("registeredFinance", setOf("recordType", "name", "type")),
     REGISTERED_ENTRIES("registeredFinance", setOf("recordType", "type", "accountId", "kind", "amountCents", "date")),
     FORECAST_EVENTS("plannedEvents", setOf("title", "dateDay", "kind", "amountCents", "reviewed", "revision", "editToken"));
@@ -80,22 +146,26 @@ internal data class BackupRecord(val collection: BackupCollection, val id: Strin
                 value is Number && value.toDouble() == value.toLong().toDouble() && value.toLong() >= 0L
             "accountBalanceDeltaCents" ->
                 value is Number && value.toDouble() == value.toLong().toDouble() && kotlin.math.abs(value.toLong()) <= 1_000_000_000L
-            "balance" ->
-                value is Number && kotlin.math.abs(value.toDouble()) <= 10_000_000.0
-            "monthlyLimit", "amount", "targetAmount", "currentAmount", "originalBalance", "currentBalance", "minimumPayment", "aprPercent", "creditLimit" ->
-                value is Number && value.toDouble() >= 0.0
+            "balanceCents" ->
+                value is Number && value.toDouble() == value.toLong().toDouble() && kotlin.math.abs(value.toLong()) <= 1_000_000_000L
+            "creditLimitCents" ->
+                value is Number && value.toDouble() == value.toLong().toDouble() && value.toLong() in 0L..1_000_000_000L
+            "aprBasisPoints" ->
+                value is Number && value.toDouble() == value.toLong().toDouble() && value.toLong() in 0L..10_000L
+            "monthlyLimitCents", "targetAmountCents", "currentAmountCents", "originalBalanceCents", "currentBalanceCents", "minimumPaymentCents" ->
+                value is Number && value.toDouble() == value.toLong().toDouble() && value.toLong() >= 0L
             "isPreTaxIncome", "isTaxDeductible", "paidOff", "isFreeTrial", "handled", "reviewed", "defaultAccount", "autoLogEnabled", "active" -> value is Boolean
             else -> (value == null && key in setOf("note", "taxCategory", "accountId")) || (value is String && value.length <= 200)
         } })
         if (collection == BackupCollection.CASH_ACCOUNTS) {
             require(fields["accountType"] in setOf("CHEQUING", "CREDIT_CARD", "SAVINGS", "CASH"))
-            require((fields["creditLimit"] as Number).toDouble() <= 10_000_000.0)
+            require((fields["creditLimitCents"] as Number).toLong() <= 1_000_000_000L)
             // CREDIT_CARD balances are signed: positive is debt and negative is an issuer credit.
         }
         if (collection == BackupCollection.RECURRING_RULES) {
             require(fields["entryType"] in setOf("EXPENSE", "REFUND", "INCOME"))
             require(fields["cadence"] in setOf("WEEKLY", "BIWEEKLY", "SEMIMONTHLY", "MONTHLY"))
-            (fields["amount"] as Number).toDouble().let { amount -> require(amount > 0.0 && amount <= 1_000_000.0) }
+            (fields["amountCents"] as Number).toLong().let { amount -> require(amount > 0L && amount <= 100_000_000L) }
             require((fields["nextDueAtMillis"] as Number).toLong() > 0L)
             (fields["anchorDayOfMonth"] as? Number)?.toLong()?.let { require(it in 1L..31L) }
             require((fields["lastLoggedPeriodKey"] as String).length <= 20)
@@ -118,7 +188,7 @@ internal data class BackupRecord(val collection: BackupCollection, val id: Strin
         if (collection == BackupCollection.TRANSACTIONS && "debtBalanceReductionCents" in fields) {
             require(!((fields["linkedDebtId"] as? String).isNullOrBlank()))
             com.example.finance.PersonalCashPlan.debtReductionCents(
-                com.example.finance.BudgetMoney.positiveCents((fields["amount"] as Number).toDouble()),
+                (fields["amountCents"] as Number).toLong(),
                 (fields.getValue("debtBalanceReductionCents") as Number).toLong())
         }
         if (collection.registered) {

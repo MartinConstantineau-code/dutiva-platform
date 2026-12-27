@@ -25,7 +25,7 @@ private fun TodayAccessiblePreview() = PreviewToday(dark = true)
 private fun PreviewToday(dark: Boolean) {
     val state = KindBudgetUiState.Ready(
         profile = UserProfile(userId = "preview", displayName = "Preview", onboardingCompleted = true),
-        budgets = listOf(BudgetCategory(id = "sample", userId = "preview", name = "Essentials", monthlyLimit = 600.0)),
+        budgets = listOf(BudgetCategory(id = "sample", userId = "preview", name = "Essentials", monthlyLimitCents = 60_000L)),
         transactions = emptyList(), savingsGoals = emptyList(), debts = emptyList(),
         impulseItems = emptyList(), reminders = emptyList(), debtStrategy = DebtStrategy.SNOWBALL
     )

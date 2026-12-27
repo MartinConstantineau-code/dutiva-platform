@@ -31,7 +31,7 @@ object CsvExportUtils {
         transactions: List<SpendTransaction>,
         savingsGoals: List<SavingsGoal>,
         periodLabel: String,
-        taxSetAsidePercent: Double = 25.0
+        taxSetAsideBasisPoints: Long = 2_500L
     ): String {
         val dateFmt = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US)
         val sb = StringBuilder()
@@ -48,7 +48,7 @@ object CsvExportUtils {
                     escapeCsv(tx.title),
                     escapeCsv(tx.categoryName),
                     escapeCsv(entryLabel),
-                    "%.2f".format(Locale.US, tx.amount),
+                    "%.2f".format(Locale.US, tx.amountCents / 100.0),
                     escapeCsv(tx.parsedMoodTag().label),
                     if (tx.isTaxDeductible) "Yes" else "No",
                     escapeCsv(tx.taxCategory),
@@ -61,22 +61,22 @@ object CsvExportUtils {
         val deductibleTxs = transactions.filter {
             it.parsedEntryType() == TransactionEntryType.EXPENSE && it.isTaxDeductible
         }
-        val preTaxIncomeCents = com.example.finance.BudgetMoney.sum(transactions
+        val preTaxIncomeCents = transactions
             .filter { it.parsedEntryType() == TransactionEntryType.INCOME && it.isPreTaxIncome }
-            .map { it.amount })
+            .fold(0L) { total, tx -> Math.addExact(total, tx.amountCents) }
         if (deductibleTxs.isNotEmpty() || preTaxIncomeCents > 0L) {
-            val totalDeductibleCents = com.example.finance.BudgetMoney.sum(deductibleTxs.map { it.amount })
-            val reserveCents = com.example.finance.BudgetMoney.reserve(preTaxIncomeCents, taxSetAsidePercent)
+            val totalDeductibleCents = deductibleTxs.fold(0L) { total, tx -> Math.addExact(total, tx.amountCents) }
+            val reserveCents = com.example.finance.BudgetMoney.reserve(preTaxIncomeCents, taxSetAsideBasisPoints)
             sb.appendLine()
             sb.appendLine("Section,Tax Metric,Amount (CAD)")
             sb.appendLine("Tax Summary,Total Expenses Flagged for Tax Review,${"%.2f".format(Locale.US, com.example.finance.BudgetMoney.dollars(totalDeductibleCents))}")
             sb.appendLine("Tax Summary,Total Untaxed Income Logged,${"%.2f".format(Locale.US, com.example.finance.BudgetMoney.dollars(preTaxIncomeCents))}")
-            sb.appendLine("Tax Summary,Planning Tax Reserve (${"%.0f".format(Locale.US, taxSetAsidePercent)}%),${"%.2f".format(Locale.US, com.example.finance.BudgetMoney.dollars(reserveCents))}")
+            sb.appendLine("Tax Summary,Planning Tax Reserve (${"%.2f".format(Locale.US, taxSetAsideBasisPoints / 100.0).trimEnd('0').trimEnd('.')}%),${"%.2f".format(Locale.US, com.example.finance.BudgetMoney.dollars(reserveCents))}")
             deductibleTxs.groupBy { it.taxCategory?.takeIf { c -> c.isNotBlank() } ?: "Uncategorized" }
                 .entries
-                .sortedByDescending { it.value.fold(0L) { sum, tx -> sum + com.example.finance.BudgetMoney.cents(tx.amount) } }
+                .sortedByDescending { it.value.fold(0L) { sum, tx -> Math.addExact(sum, tx.amountCents) } }
                 .forEach { (cat, list) ->
-                    val categoryCents = com.example.finance.BudgetMoney.sum(list.map { it.amount })
+                    val categoryCents = list.fold(0L) { total, tx -> Math.addExact(total, tx.amountCents) }
                     sb.appendLine("Tax Review Category,${escapeCsv(cat)},${"%.2f".format(Locale.US, com.example.finance.BudgetMoney.dollars(categoryCents))}")
                 }
         }
@@ -90,8 +90,8 @@ object CsvExportUtils {
                     listOf(
                         "Savings Jar",
                         escapeCsv(goal.name),
-                        "%.2f".format(Locale.US, goal.currentAmount),
-                        "%.2f".format(Locale.US, goal.targetAmount),
+                        "%.2f".format(Locale.US, goal.currentAmountCents / 100.0),
+                        "%.2f".format(Locale.US, goal.targetAmountCents / 100.0),
                         "$pct%"
                     ).joinToString(",")
                 )

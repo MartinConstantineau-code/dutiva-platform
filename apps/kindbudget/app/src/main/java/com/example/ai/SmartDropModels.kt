@@ -7,7 +7,7 @@ import java.util.UUID
 data class SmartDropExpenseDraft(
     val id: String = UUID.randomUUID().toString(),
     val title: String,
-    val amount: Double,
+    val amountCents: Long,
     val categoryName: String,
     val moodTag: MoodTag,
     val occurredDateIso: String? = null,
@@ -24,7 +24,7 @@ data class SmartDropExpenseDraft(
 data class SmartDropBillDraft(
     val id: String = UUID.randomUUID().toString(),
     val name: String,
-    val amount: Double,
+    val amountCents: Long,
     val dueDayOfMonth: Long,
     val isFreeTrial: Boolean = false,
     val trialDaysFromNow: Int? = null,
@@ -35,8 +35,8 @@ data class SmartDropBillDraft(
 data class SmartDropSavingsDraft(
     val id: String = UUID.randomUUID().toString(),
     val jarName: String,
-    val amount: Double,
-    val targetAmount: Double? = null,
+    val amountCents: Long,
+    val targetAmountCents: Long? = null,
     val isNewJar: Boolean = false,
     val matchedGoalId: String? = null,
     val note: String? = null,
@@ -46,9 +46,9 @@ data class SmartDropSavingsDraft(
 data class SmartDropDebtDraft(
     val id: String = UUID.randomUUID().toString(),
     val name: String,
-    val amount: Double,
-    val aprPercent: Double = 0.0,
-    val minimumPayment: Double = 0.0,
+    val amountCents: Long,
+    val aprBasisPoints: Long = 0L,
+    val minimumPaymentCents: Long = 0L,
     val dueDayOfMonth: Long = 15L,
     val isPaymentOnExisting: Boolean = false,
     val matchedDebtId: String? = null,
@@ -59,13 +59,13 @@ data class SmartDropBucketDraft(
     val id: String = UUID.randomUUID().toString(),
     val name: String,
     val iconKey: String = "wallet",
-    val monthlyLimit: Double,
+    val monthlyLimitCents: Long,
     val selected: Boolean = true
 )
 
 data class SmartDropIncomeDraft(
     val sourceLabel: String,
-    val monthlyAmount: Double,
+    val monthlyAmountCents: Long,
     val selected: Boolean = true
 )
 

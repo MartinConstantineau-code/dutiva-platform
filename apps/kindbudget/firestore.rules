@@ -64,14 +64,14 @@ service cloud.firestore {
 
     function isValidUserProfile(data, userId) {
       return data.keys().hasAll([
-               'userId', 'displayName', 'monthlyIncome', 'sparkTokens',
-               'totalTokensEarned', 'totalImpulseSaved', 'activeAnimation',
+               'userId', 'displayName', 'monthlyIncomeCents', 'sparkTokens',
+               'totalTokensEarned', 'totalImpulseSavedCents', 'activeAnimation',
                'unlockedAnimations', 'lowStimMode', 'focusMode',
                'defaultCoolingHours', 'createdAt', 'updatedAt'
              ]) &&
              data.keys().hasOnly([
-               'userId', 'displayName', 'monthlyIncome', 'incomeBaselineMonthly', 'sparkTokens',
-               'totalTokensEarned', 'totalImpulseSaved', 'activeAnimation',
+               'userId', 'displayName', 'monthlyIncomeCents', 'incomeBaselineMonthlyCents', 'sparkTokens',
+               'totalTokensEarned', 'totalImpulseSavedCents', 'activeAnimation',
                'unlockedAnimations', 'lowStimMode', 'focusMode',
                'defaultCoolingHours', 'calmPalette', 'themeMode',
                'dyslexiaSpacing', 'textScaleLevel', 'hapticsEnabled',
@@ -79,16 +79,16 @@ service cloud.firestore {
                'showLoggingStrip', 'showImpulseCard', 'showSnapshotTrio',
                'showRecentMoments', 'showSavingsReminderCard', 'showStreakCalendar',
                'reserveBillsInSafeToSpend', 'recentCheckInDays',
-               'gentleRemindersEnabled', 'taxAwareEnabled', 'taxSetAsidePercent', 'canadianProvinceCode', 'personalHomeMode', 'showRewardFeedback',
+               'gentleRemindersEnabled', 'taxAwareEnabled', 'taxSetAsideBasisPoints', 'canadianProvinceCode', 'personalHomeMode', 'showRewardFeedback',
                'createdAt', 'updatedAt'
              ]) &&
              data.userId is string && data.userId == userId &&
              data.displayName is string && data.displayName.size() <= 60 &&
-             data.monthlyIncome is number && data.monthlyIncome >= 0 && data.monthlyIncome <= 10000000 &&
-             (!('incomeBaselineMonthly' in data) || (data.incomeBaselineMonthly is number && data.incomeBaselineMonthly >= 0 && data.incomeBaselineMonthly <= 10000000)) &&
+             data.monthlyIncomeCents is int && data.monthlyIncomeCents >= 0 && data.monthlyIncomeCents <= 1000000000 &&
+             (!('incomeBaselineMonthlyCents' in data) || (data.incomeBaselineMonthlyCents is int && data.incomeBaselineMonthlyCents >= 0 && data.incomeBaselineMonthlyCents <= 1000000000)) &&
              data.sparkTokens is int && data.sparkTokens >= 0 && data.sparkTokens <= 10000000 &&
              data.totalTokensEarned is int && data.totalTokensEarned >= 0 && data.totalTokensEarned <= 10000000 &&
-             data.totalImpulseSaved is number && data.totalImpulseSaved >= 0 && data.totalImpulseSaved <= 10000000 &&
+             data.totalImpulseSavedCents is int && data.totalImpulseSavedCents >= 0 && data.totalImpulseSavedCents <= 1000000000 &&
              data.activeAnimation is string && data.activeAnimation.size() <= 30 && isValidAnimationId(data.activeAnimation) &&
              data.unlockedAnimations is list && data.unlockedAnimations.size() >= 1 && data.unlockedAnimations.size() <= 10 &&
              (data.unlockedAnimations.size() == 0 || data.unlockedAnimations[0] is string) &&
@@ -117,7 +117,7 @@ service cloud.firestore {
              (!('recentCheckInDays' in data) || (data.recentCheckInDays is list && data.recentCheckInDays.size() <= 35)) &&
              (!('gentleRemindersEnabled' in data) || data.gentleRemindersEnabled is bool) &&
              (!('taxAwareEnabled' in data) || data.taxAwareEnabled is bool) &&
-             (!('taxSetAsidePercent' in data) || (data.taxSetAsidePercent is number && data.taxSetAsidePercent >= 0 && data.taxSetAsidePercent <= 60)) &&
+             (!('taxSetAsideBasisPoints' in data) || (data.taxSetAsideBasisPoints is int && data.taxSetAsideBasisPoints >= 0 && data.taxSetAsideBasisPoints <= 6000)) &&
              (!('canadianProvinceCode' in data) || (data.canadianProvinceCode is string &&
                data.canadianProvinceCode in ['', 'AB', 'BC', 'MB', 'NB', 'NL', 'NS', 'NT', 'NU', 'ON', 'PE', 'QC', 'SK', 'YT'])) &&
              isValidTimestamp(data.createdAt) &&
@@ -126,27 +126,27 @@ service cloud.firestore {
 
     function isValidBudgetCategory(data, userId) {
       return data.keys().hasAll([
-               'userId', 'name', 'iconKey', 'colorKey', 'monthlyLimit', 'createdAt', 'updatedAt'
+               'userId', 'name', 'iconKey', 'colorKey', 'monthlyLimitCents', 'createdAt', 'updatedAt'
              ]) &&
              data.keys().hasOnly([
-               'userId', 'name', 'iconKey', 'colorKey', 'monthlyLimit', 'createdAt', 'updatedAt'
+               'userId', 'name', 'iconKey', 'colorKey', 'monthlyLimitCents', 'createdAt', 'updatedAt'
              ]) &&
              data.userId is string && data.userId == userId &&
              data.name is string && data.name.size() >= 1 && data.name.size() <= 40 &&
              data.iconKey is string && data.iconKey.size() >= 1 && data.iconKey.size() <= 30 &&
              data.colorKey is string && data.colorKey.size() >= 1 && data.colorKey.size() <= 20 &&
-             data.monthlyLimit is number && data.monthlyLimit > 0 && data.monthlyLimit <= 1000000 &&
+             data.monthlyLimitCents is int && data.monthlyLimitCents > 0 && data.monthlyLimitCents <= 100000000 &&
              isValidTimestamp(data.createdAt) &&
              isValidTimestamp(data.updatedAt);
     }
 
     function isValidSpendTransaction(data, userId) {
       return data.keys().hasAll([
-               'userId', 'title', 'amount', 'categoryId', 'categoryName',
+               'userId', 'title', 'amountCents', 'categoryId', 'categoryName',
                'moodTag', 'occurredAtMillis', 'createdAt', 'updatedAt'
              ]) &&
              data.keys().hasOnly([
-               'userId', 'title', 'amount', 'categoryId', 'categoryName',
+               'userId', 'title', 'amountCents', 'categoryId', 'categoryName',
                'moodTag', 'note', 'occurredAtMillis', 'entryType',
                'isPreTaxIncome', 'isTaxDeductible', 'taxCategory',
                'accountId', 'accountBalanceDeltaCents', 'linkedDebtId',
@@ -154,7 +154,7 @@ service cloud.firestore {
              ]) &&
              data.userId is string && data.userId == userId &&
              data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
-             data.amount is number && data.amount > 0 && data.amount <= 1000000 &&
+             data.amountCents is int && data.amountCents > 0 && data.amountCents <= 100000000 &&
              data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 128 &&
              data.categoryName is string && data.categoryName.size() >= 1 && data.categoryName.size() <= 40 &&
              data.moodTag is string && data.moodTag.size() <= 20 && isValidMoodTag(data.moodTag) &&
@@ -170,7 +170,7 @@ service cloud.firestore {
              (!('debtBalanceReductionCents' in data) || (
                'linkedDebtId' in data && data.linkedDebtId is string && isValidId(data.linkedDebtId) &&
                data.debtBalanceReductionCents is int && data.debtBalanceReductionCents >= 0 &&
-               data.debtBalanceReductionCents <= data.amount * 100 + 0.001
+               data.debtBalanceReductionCents <= data.amountCents
              )) &&
              data.occurredAtMillis is int && data.occurredAtMillis > 0 &&
              isValidTimestamp(data.createdAt) &&
@@ -179,18 +179,18 @@ service cloud.firestore {
 
     function isValidSavingsGoal(data, userId) {
       return data.keys().hasAll([
-               'userId', 'name', 'iconKey', 'targetAmount', 'currentAmount',
+               'userId', 'name', 'iconKey', 'targetAmountCents', 'currentAmountCents',
                'highestMilestonePct', 'createdAt', 'updatedAt'
              ]) &&
              data.keys().hasOnly([
-               'userId', 'name', 'iconKey', 'targetAmount', 'currentAmount',
+               'userId', 'name', 'iconKey', 'targetAmountCents', 'currentAmountCents',
                'highestMilestonePct', 'targetDateMillis', 'createdAt', 'updatedAt'
              ]) &&
              data.userId is string && data.userId == userId &&
              data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
              data.iconKey is string && data.iconKey.size() >= 1 && data.iconKey.size() <= 30 &&
-             data.targetAmount is number && data.targetAmount > 0 && data.targetAmount <= 10000000 &&
-             data.currentAmount is number && data.currentAmount >= 0 && data.currentAmount <= 10000000 &&
+             data.targetAmountCents is int && data.targetAmountCents > 0 && data.targetAmountCents <= 1000000000 &&
+             data.currentAmountCents is int && data.currentAmountCents >= 0 && data.currentAmountCents <= 1000000000 &&
              data.highestMilestonePct is int && data.highestMilestonePct in [0, 25, 50, 75, 100] &&
              (!('targetDateMillis' in data) || (data.targetDateMillis is int && data.targetDateMillis >= 0)) &&
              isValidTimestamp(data.createdAt) &&
@@ -199,22 +199,22 @@ service cloud.firestore {
 
     function isValidDebtItem(data, userId) {
       return data.keys().hasAll([
-               'userId', 'name', 'originalBalance', 'currentBalance',
-               'aprPercent', 'minimumPayment', 'dueDayOfMonth', 'paidOff',
+               'userId', 'name', 'originalBalanceCents', 'currentBalanceCents',
+               'aprBasisPoints', 'minimumPaymentCents', 'dueDayOfMonth', 'paidOff',
                'createdAt', 'updatedAt'
              ]) &&
              data.keys().hasOnly([
-               'userId', 'name', 'originalBalance', 'currentBalance',
-               'aprPercent', 'minimumPayment', 'dueDayOfMonth', 'paidOff',
+               'userId', 'name', 'originalBalanceCents', 'currentBalanceCents',
+               'aprBasisPoints', 'minimumPaymentCents', 'dueDayOfMonth', 'paidOff',
                'lastPaidMonthKey', 'statementClosedEpochDay', 'statementDueEpochDay',
                'createdAt', 'updatedAt'
              ]) &&
              data.userId is string && data.userId == userId &&
              data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
-             data.originalBalance is number && data.originalBalance > 0 && data.originalBalance <= 10000000 &&
-             data.currentBalance is number && data.currentBalance >= 0 && data.currentBalance <= 10000000 &&
-             data.aprPercent is number && data.aprPercent >= 0 && data.aprPercent <= 100 &&
-             data.minimumPayment is number && data.minimumPayment >= 0 && data.minimumPayment <= 1000000 &&
+             data.originalBalanceCents is int && data.originalBalanceCents > 0 && data.originalBalanceCents <= 1000000000 &&
+             data.currentBalanceCents is int && data.currentBalanceCents >= 0 && data.currentBalanceCents <= 1000000000 &&
+             data.aprBasisPoints is int && data.aprBasisPoints >= 0 && data.aprBasisPoints <= 10000 &&
+             data.minimumPaymentCents is int && data.minimumPaymentCents >= 0 && data.minimumPaymentCents <= 100000000 &&
              data.dueDayOfMonth is int && data.dueDayOfMonth >= 1 && data.dueDayOfMonth <= 31 &&
              data.paidOff is bool &&
              (!('lastPaidMonthKey' in data) || (data.lastPaidMonthKey is string && data.lastPaidMonthKey.size() <= 10)) &&
@@ -230,18 +230,18 @@ service cloud.firestore {
 
     function isValidImpulseItem(data, userId) {
       return data.keys().hasAll([
-               'userId', 'itemName', 'estimatedPrice', 'categoryName',
+               'userId', 'itemName', 'estimatedPriceCents', 'categoryName',
                'reasonOne', 'reasonTwo', 'reasonThree', 'coolingHours',
                'startedAtMillis', 'unlockAtMillis', 'status', 'createdAt', 'updatedAt'
              ]) &&
              data.keys().hasOnly([
-               'userId', 'itemName', 'estimatedPrice', 'categoryName',
+               'userId', 'itemName', 'estimatedPriceCents', 'categoryName',
                'reasonOne', 'reasonTwo', 'reasonThree', 'coolingHours',
                'startedAtMillis', 'unlockAtMillis', 'status', 'createdAt', 'updatedAt'
              ]) &&
              data.userId is string && data.userId == userId &&
              data.itemName is string && data.itemName.size() >= 1 && data.itemName.size() <= 80 &&
-             data.estimatedPrice is number && data.estimatedPrice > 0 && data.estimatedPrice <= 1000000 &&
+             data.estimatedPriceCents is int && data.estimatedPriceCents > 0 && data.estimatedPriceCents <= 100000000 &&
              data.categoryName is string && data.categoryName.size() >= 1 && data.categoryName.size() <= 40 &&
              data.reasonOne is string && data.reasonOne.size() >= 1 && data.reasonOne.size() <= 160 &&
              data.reasonTwo is string && data.reasonTwo.size() >= 1 && data.reasonTwo.size() <= 160 &&
@@ -256,17 +256,17 @@ service cloud.firestore {
 
     function isValidSubscriptionReminder(data, userId) {
       return data.keys().hasAll([
-               'userId', 'name', 'amount', 'dueDayOfMonth',
+               'userId', 'name', 'amountCents', 'dueDayOfMonth',
                'isFreeTrial', 'trialEndMillis', 'handled', 'createdAt', 'updatedAt'
              ]) &&
              data.keys().hasOnly([
-               'userId', 'name', 'amount', 'dueDayOfMonth',
+               'userId', 'name', 'amountCents', 'dueDayOfMonth',
                'isFreeTrial', 'trialEndMillis', 'handled', 'lastHandledMonthKey',
                'createdAt', 'updatedAt'
              ]) &&
              data.userId is string && data.userId == userId &&
              data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
-             data.amount is number && data.amount >= 0 && data.amount <= 1000000 &&
+             data.amountCents is int && data.amountCents >= 0 && data.amountCents <= 100000000 &&
              data.dueDayOfMonth is int && data.dueDayOfMonth >= 1 && data.dueDayOfMonth <= 31 &&
              data.isFreeTrial is bool &&
              data.trialEndMillis is int && data.trialEndMillis >= 0 &&
@@ -286,18 +286,18 @@ service cloud.firestore {
 
     function isValidCashAccount(data, userId) {
       return data.keys().hasAll([
-               'userId', 'name', 'accountType', 'balance', 'creditLimit',
+               'userId', 'name', 'accountType', 'balanceCents', 'creditLimitCents',
                'defaultAccount', 'lastReconciledAtMillis', 'createdAt', 'updatedAt'
              ]) &&
              data.keys().hasOnly([
-               'userId', 'name', 'accountType', 'balance', 'creditLimit',
+               'userId', 'name', 'accountType', 'balanceCents', 'creditLimitCents',
                'defaultAccount', 'lastReconciledAtMillis', 'createdAt', 'updatedAt'
              ]) &&
              data.userId is string && data.userId == userId &&
              data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
              data.accountType is string && isValidCashAccountType(data.accountType) &&
-             data.balance is number && data.balance >= -10000000 && data.balance <= 10000000 &&
-             data.creditLimit is number && data.creditLimit >= 0 && data.creditLimit <= 10000000 &&
+             data.balanceCents is int && data.balanceCents >= -1000000000 && data.balanceCents <= 1000000000 &&
+             data.creditLimitCents is int && data.creditLimitCents >= 0 && data.creditLimitCents <= 1000000000 &&
              data.defaultAccount is bool &&
              data.lastReconciledAtMillis is int && data.lastReconciledAtMillis >= 0 &&
              isValidTimestamp(data.createdAt) &&
@@ -310,18 +310,18 @@ service cloud.firestore {
 
     function isValidRecurringRule(data, userId) {
       return data.keys().hasAll([
-               'userId', 'title', 'amount', 'entryType', 'categoryId', 'categoryName',
+               'userId', 'title', 'amountCents', 'entryType', 'categoryId', 'categoryName',
                'accountId', 'cadence', 'nextDueAtMillis', 'autoLogEnabled', 'active',
                'lastLoggedPeriodKey', 'createdAt', 'updatedAt'
              ]) &&
              data.keys().hasOnly([
-               'userId', 'title', 'amount', 'entryType', 'categoryId', 'categoryName',
+               'userId', 'title', 'amountCents', 'entryType', 'categoryId', 'categoryName',
                'accountId', 'cadence', 'nextDueAtMillis', 'anchorDayOfMonth', 'autoLogEnabled', 'active',
                'lastLoggedPeriodKey', 'createdAt', 'updatedAt'
              ]) &&
              data.userId is string && data.userId == userId &&
              data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
-             data.amount is number && data.amount > 0 && data.amount <= 1000000 &&
+             data.amountCents is int && data.amountCents > 0 && data.amountCents <= 100000000 &&
              data.entryType is string && data.entryType in ['EXPENSE', 'INCOME', 'REFUND'] &&
              data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 128 &&
              data.categoryName is string && data.categoryName.size() >= 1 && data.categoryName.size() <= 40 &&
@@ -341,7 +341,7 @@ service cloud.firestore {
                'userId', 'isUser', 'text', 'actionExecuted', 'sentAtMillis', 'createdAt', 'updatedAt'
              ]) &&
              data.keys().hasOnly([
-               'userId', 'isUser', 'text', 'actionType', 'actionTitle', 'actionAmount',
+               'userId', 'isUser', 'text', 'actionType', 'actionTitle', 'actionAmountCents',
                'actionCategory', 'actionExecuted', 'sentAtMillis', 'createdAt', 'updatedAt'
              ]) &&
              data.userId is string && data.userId == userId &&
@@ -349,7 +349,7 @@ service cloud.firestore {
              data.text is string && data.text.size() >= 1 && data.text.size() <= 4000 &&
              (!('actionType' in data) || data.actionType == null || (data.actionType is string && isValidCoachActionType(data.actionType))) &&
              (!('actionTitle' in data) || data.actionTitle == null || (data.actionTitle is string && data.actionTitle.size() <= 80)) &&
-             (!('actionAmount' in data) || data.actionAmount == null || (data.actionAmount is number && data.actionAmount > 0 && data.actionAmount <= 1000000)) &&
+             (!('actionAmountCents' in data) || data.actionAmountCents == null || (data.actionAmountCents is int && data.actionAmountCents > 0 && data.actionAmountCents <= 100000000)) &&
              (!('actionCategory' in data) || data.actionCategory == null || (data.actionCategory is string && data.actionCategory.size() <= 40)) &&
              data.actionExecuted is bool &&
              data.sentAtMillis is int && data.sentAtMillis > 0 &&
@@ -480,19 +480,19 @@ service cloud.firestore {
                        (
                          // Action: Update preferences, sensory settings, tax, theme & Fresh Start
                          incoming().diff(existing()).affectedKeys().hasOnly([
-                           'displayName', 'monthlyIncome', 'incomeBaselineMonthly', 'lowStimMode', 'focusMode',
+                           'displayName', 'monthlyIncomeCents', 'incomeBaselineMonthlyCents', 'lowStimMode', 'focusMode',
                            'defaultCoolingHours', 'calmPalette', 'themeMode',
                            'dyslexiaSpacing', 'textScaleLevel', 'hapticsEnabled',
                            'onboardingCompleted', 'freshStartMillis', 'freshStartResetsNumbers', 'paydayCadence',
                            'showLoggingStrip', 'showImpulseCard', 'showSnapshotTrio',
                            'showRecentMoments', 'showSavingsReminderCard', 'showStreakCalendar',
                            'reserveBillsInSafeToSpend', 'recentCheckInDays',
-                           'gentleRemindersEnabled', 'taxAwareEnabled', 'taxSetAsidePercent', 'canadianProvinceCode', 'personalHomeMode', 'showRewardFeedback',
+                           'gentleRemindersEnabled', 'taxAwareEnabled', 'taxSetAsideBasisPoints', 'canadianProvinceCode', 'personalHomeMode', 'showRewardFeedback',
                            'updatedAt'
                          ]) ||
                          // Action: Reward tokens & impulse savings credit
                          incoming().diff(existing()).affectedKeys().hasOnly([
-                           'sparkTokens', 'totalTokensEarned', 'totalImpulseSaved', 'updatedAt'
+                           'sparkTokens', 'totalTokensEarned', 'totalImpulseSavedCents', 'updatedAt'
                          ]) ||
                          // Action: Unlock or equip celebration animation
                          incoming().diff(existing()).affectedKeys().hasOnly([
@@ -552,7 +552,7 @@ service cloud.firestore {
                          incoming().userId == existing().userId &&
                          incoming().createdAt == existing().createdAt &&
                          incoming().diff(existing()).affectedKeys().hasOnly([
-                           'name', 'iconKey', 'colorKey', 'monthlyLimit', 'updatedAt'
+                           'name', 'iconKey', 'colorKey', 'monthlyLimitCents', 'updatedAt'
                          ]);
 
         allow delete: if isOwner(userId) && isValidId(budgetId);
@@ -573,7 +573,7 @@ service cloud.firestore {
                          incoming().userId == existing().userId &&
                          incoming().createdAt == existing().createdAt &&
                          incoming().diff(existing()).affectedKeys().hasOnly([
-                           'title', 'amount', 'categoryId', 'categoryName',
+                           'title', 'amountCents', 'categoryId', 'categoryName',
                            'moodTag', 'note', 'occurredAtMillis', 'entryType',
                            'isPreTaxIncome', 'isTaxDeductible', 'taxCategory',
                            'accountBalanceDeltaCents', 'updatedAt'
@@ -599,11 +599,11 @@ service cloud.firestore {
                          (
                            // Action: Deposit / withdraw / update milestone progress
                            incoming().diff(existing()).affectedKeys().hasOnly([
-                             'currentAmount', 'highestMilestonePct', 'updatedAt'
+                             'currentAmountCents', 'highestMilestonePct', 'updatedAt'
                            ]) ||
                            // Action: Edit savings jar details
                            incoming().diff(existing()).affectedKeys().hasOnly([
-                             'name', 'iconKey', 'targetAmount', 'currentAmount',
+                             'name', 'iconKey', 'targetAmountCents', 'currentAmountCents',
                              'highestMilestonePct', 'targetDateMillis', 'updatedAt'
                            ])
                          );
@@ -628,16 +628,16 @@ service cloud.firestore {
                          (
                            // Action: Log debt payment
                            incoming().diff(existing()).affectedKeys().hasOnly([
-                             'currentBalance', 'paidOff', 'lastPaidMonthKey', 'updatedAt'
+                             'currentBalanceCents', 'paidOff', 'lastPaidMonthKey', 'updatedAt'
                            ]) ||
                            // Action: Record statement dates & minimum payment
                            incoming().diff(existing()).affectedKeys().hasOnly([
-                             'statementClosedEpochDay', 'statementDueEpochDay', 'minimumPayment', 'updatedAt'
+                             'statementClosedEpochDay', 'statementDueEpochDay', 'minimumPaymentCents', 'updatedAt'
                            ]) ||
                            // Action: Edit debt terms
                            incoming().diff(existing()).affectedKeys().hasOnly([
-                             'name', 'originalBalance', 'currentBalance', 'aprPercent',
-                             'minimumPayment', 'dueDayOfMonth', 'statementClosedEpochDay',
+                             'name', 'originalBalanceCents', 'currentBalanceCents', 'aprBasisPoints',
+                             'minimumPaymentCents', 'dueDayOfMonth', 'statementClosedEpochDay',
                              'statementDueEpochDay', 'paidOff', 'lastPaidMonthKey', 'updatedAt'
                            ])
                          );
@@ -693,7 +693,7 @@ service cloud.firestore {
                          incoming().userId == existing().userId &&
                          incoming().createdAt == existing().createdAt &&
                          incoming().diff(existing()).affectedKeys().hasOnly([
-                           'name', 'amount', 'dueDayOfMonth', 'isFreeTrial',
+                           'name', 'amountCents', 'dueDayOfMonth', 'isFreeTrial',
                            'trialEndMillis', 'handled', 'lastHandledMonthKey', 'updatedAt'
                          ]);
 
@@ -710,7 +710,7 @@ service cloud.firestore {
                          isValidCoachChatEntry(incoming(), userId) &&
                          incoming().actionExecuted == false &&
                          (!incoming().isUser || !incoming().keys().hasAny([
-                           'actionType', 'actionTitle', 'actionAmount', 'actionCategory'
+                           'actionType', 'actionTitle', 'actionAmountCents', 'actionCategory'
                          ]));
 
         allow update: if isOwner(userId) &&
@@ -721,10 +721,10 @@ service cloud.firestore {
                          existing().isUser == false &&
                          existing().actionExecuted == false &&
                          incoming().actionExecuted == true &&
-                         existing().keys().hasAll(['actionType', 'actionTitle', 'actionAmount', 'actionCategory']) &&
+                         existing().keys().hasAll(['actionType', 'actionTitle', 'actionAmountCents', 'actionCategory']) &&
                          existing().actionType is string &&
                          existing().actionTitle is string && existing().actionTitle.size() > 0 &&
-                         existing().actionAmount is number && existing().actionAmount > 0 &&
+                         existing().actionAmountCents is int && existing().actionAmountCents > 0 &&
                          existing().actionCategory is string && existing().actionCategory.size() > 0 &&
                          incoming().diff(existing()).affectedKeys().hasOnly([
                            'actionExecuted', 'updatedAt'
@@ -748,7 +748,7 @@ service cloud.firestore {
                          incoming().userId == existing().userId &&
                          incoming().createdAt == existing().createdAt &&
                          incoming().diff(existing()).affectedKeys().hasOnly([
-                           'name', 'balance', 'creditLimit', 'defaultAccount',
+                           'name', 'balanceCents', 'creditLimitCents', 'defaultAccount',
                            'lastReconciledAtMillis', 'updatedAt'
                          ]);
 
@@ -770,7 +770,7 @@ service cloud.firestore {
                          incoming().userId == existing().userId &&
                          incoming().createdAt == existing().createdAt &&
                          incoming().diff(existing()).affectedKeys().hasOnly([
-                           'title', 'amount', 'entryType', 'categoryId', 'categoryName',
+                           'title', 'amountCents', 'entryType', 'categoryId', 'categoryName',
                            'accountId', 'cadence', 'nextDueAtMillis', 'anchorDayOfMonth', 'autoLogEnabled',
                            'active', 'lastLoggedPeriodKey', 'updatedAt'
                          ]);

@@ -6,7 +6,7 @@ data class DebtPaymentOutcome(
     val paidOff: Boolean,
     val createdTransactionId: String? = null,
     val previousLastPaidMonthKey: String = "",
-    val balanceReductionAmount: Double = 0.0
+    val balanceReductionAmountCents: Long = 0L
 )
 
 data class BillHandlingResult(val changed: Boolean, val expense: SpendTransaction? = null)
@@ -33,8 +33,8 @@ interface KindBudgetCoreRepository {
 
     suspend fun updatePreferences(
         userId: String,
-        monthlyIncome: Double? = null,
-        incomeBaselineMonthly: Double? = null,
+        monthlyIncomeCents: Long? = null,
+        incomeBaselineMonthlyCents: Long? = null,
         lowStimMode: Boolean? = null,
         focusMode: Boolean? = null,
         defaultCoolingHours: Long? = null,
@@ -57,24 +57,24 @@ interface KindBudgetCoreRepository {
         recentCheckInDays: List<String>? = null,
         gentleRemindersEnabled: Boolean? = null,
         taxAwareEnabled: Boolean? = null,
-        taxSetAsidePercent: Double? = null,
+        taxSetAsideBasisPoints: Long? = null,
         canadianProvinceCode: String? = null,
         showRewardFeedback: Boolean? = null
     ): Result<Unit>
 
-    suspend fun awardTokens(userId: String, deltaTokens: Long, extraImpulseSaved: Double = 0.0): Result<Unit>
+    suspend fun awardTokens(userId: String, deltaTokens: Long, extraImpulseSavedCents: Long = 0L): Result<Unit>
     suspend fun unlockAndEquipAnimation(userId: String, animation: RewardAnimation, currentProfile: UserProfile): Result<Unit>
 
-    suspend fun addBudgetCategory(userId: String, name: String, iconKey: String, colorKey: String, monthlyLimit: Double): Result<String>
+    suspend fun addBudgetCategory(userId: String, name: String, iconKey: String, colorKey: String, monthlyLimitCents: Long): Result<String>
     suspend fun seedCalmStarterBuckets(userId: String): Result<Unit>
-    suspend fun updateBudgetLimit(userId: String, budgetId: String, monthlyLimit: Double): Result<Unit>
-    suspend fun transferBudgetBetweenBuckets(userId: String, fromBucket: BudgetCategory, toBucket: BudgetCategory, amount: Double): Result<Unit>
+    suspend fun updateBudgetLimit(userId: String, budgetId: String, monthlyLimitCents: Long): Result<Unit>
+    suspend fun transferBudgetBetweenBuckets(userId: String, fromBucket: BudgetCategory, toBucket: BudgetCategory, amountCents: Long): Result<Unit>
     suspend fun deleteBudgetCategory(userId: String, budgetId: String): Result<Unit>
 
     suspend fun addTransaction(
         userId: String,
         title: String,
-        amount: Double,
+        amountCents: Long,
         categoryId: String,
         categoryName: String,
         moodTag: MoodTag,
@@ -96,7 +96,7 @@ interface KindBudgetCoreRepository {
         userId: String,
         transactionId: String,
         title: String,
-        amount: Double,
+        amountCents: Long,
         categoryId: String,
         categoryName: String,
         moodTag: MoodTag,
@@ -114,33 +114,33 @@ interface KindBudgetCoreRepository {
         userId: String,
         name: String,
         iconKey: String,
-        targetAmount: Double,
-        initialAmount: Double,
+        targetAmountCents: Long,
+        initialAmountCents: Long,
         targetDateMillis: Long = 0L
     ): Result<String>
 
-    suspend fun contributeToSavingsGoal(userId: String, goal: SavingsGoal, depositAmount: Double): Result<Long>
-    suspend fun revertSavingsContribution(userId: String, goalId: String, amountToSubtract: Double): Result<Unit>
+    suspend fun contributeToSavingsGoal(userId: String, goal: SavingsGoal, depositAmountCents: Long): Result<Long>
+    suspend fun revertSavingsContribution(userId: String, goalId: String, amountToSubtractCents: Long): Result<Unit>
     suspend fun deleteSavingsGoal(userId: String, goalId: String): Result<Unit>
 
     suspend fun addDebt(
         userId: String,
         name: String,
-        originalBalance: Double,
-        currentBalance: Double,
-        aprPercent: Double,
-        minimumPayment: Double,
+        originalBalanceCents: Long,
+        currentBalanceCents: Long,
+        aprBasisPoints: Long,
+        minimumPaymentCents: Long,
         dueDayOfMonth: Long
     ): Result<String>
 
     suspend fun logDebtPayment(
         userId: String,
         debt: DebtItem,
-        paymentAmount: Double,
+        paymentAmountCents: Long,
         fromAccountId: String? = null,
         budgetCategoryId: String? = null,
         budgetCategoryName: String? = null,
-        balanceReductionAmount: Double? = null
+        balanceReductionAmountCents: Long? = null
     ): Result<DebtPaymentOutcome>
 
     suspend fun recordDebtStatement(
@@ -148,13 +148,13 @@ interface KindBudgetCoreRepository {
         debt: DebtItem,
         statementClosedEpochDay: Long,
         statementDueEpochDay: Long,
-        minimumPayment: Double
+        minimumPaymentCents: Long
     ): Result<Unit>
 
     suspend fun revertDebtPayment(
         userId: String,
         debtId: String,
-        amountToAddBack: Double,
+        amountToAddBackCents: Long,
         linkedTransactionId: String? = null,
         previousLastPaidMonthKey: String = ""
     ): Result<Unit>
@@ -164,7 +164,7 @@ interface KindBudgetCoreRepository {
     suspend fun createImpulsePause(
         userId: String,
         itemName: String,
-        estimatedPrice: Double,
+        estimatedPriceCents: Long,
         categoryName: String,
         reasonOne: String,
         reasonTwo: String,
@@ -182,7 +182,7 @@ interface KindBudgetCoreRepository {
     suspend fun addSubscriptionReminder(
         userId: String,
         name: String,
-        amount: Double,
+        amountCents: Long,
         dueDayOfMonth: Long,
         isFreeTrial: Boolean,
         trialEndMillis: Long,
@@ -207,7 +207,7 @@ interface KindBudgetCoreRepository {
         text: String,
         actionType: CoachActionType? = null,
         actionTitle: String? = null,
-        actionAmount: Double? = null,
+        actionAmountCents: Long? = null,
         actionCategory: String? = null,
         sentAtMillis: Long = System.currentTimeMillis(),
         messageId: String? = null
@@ -216,5 +216,5 @@ interface KindBudgetCoreRepository {
     suspend fun confirmCoachAction(userId: String, confirmation: CoachConfirmation): Result<CoachActionReceipt>
     suspend fun reverseCoachAction(userId: String, confirmation: CoachConfirmation, receipt: CoachActionReceipt, undo: Boolean): Result<Unit>
     suspend fun clearCoachMessages(userId: String): Result<Unit>
-    suspend fun resetAllFinancialNumbers(userId: String, nowMillis: Long, newBaselineBudget: Double? = null): Result<Unit>
+    suspend fun resetAllFinancialNumbers(userId: String, nowMillis: Long, newBaselineBudgetCents: Long? = null): Result<Unit>
 }

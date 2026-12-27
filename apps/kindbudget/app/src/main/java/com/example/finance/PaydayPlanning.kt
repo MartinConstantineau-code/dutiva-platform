@@ -52,10 +52,8 @@ data class PaydayPlan(
 fun parsePaydayCents(raw: String, locale: Locale = CanadianLocale.current()): Long? =
     parseRegisteredCents(raw, locale)?.takeIf { it <= MAX_PAYDAY_CENTS }
 
-/** Existing expense records are Double, while new plans use exact integer cents. */
-fun existingAmountCents(amount: Double): Long? = if (!amount.isFinite() || amount <= 0.0) null else
-    runCatching { BigDecimal.valueOf(amount).movePointRight(2).setScale(0, RoundingMode.HALF_UP).longValueExact() }
-        .getOrNull()?.takeIf { it in 1..MAX_PAYDAY_CENTS }
+/** Existing records already carry exact cents; this validator keeps the same bound at domain boundaries. */
+fun existingAmountCents(amountCents: Long): Long? = amountCents.takeIf { it in 1..MAX_PAYDAY_CENTS }
 
 fun paydayAmountInput(cents: Long): String = BigDecimal.valueOf(cents, 2).toPlainString().let {
     if (CanadianLocale.current().language == "fr") it.replace('.', ',') else it

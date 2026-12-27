@@ -64,7 +64,7 @@ enum class AiInferenceSource {
 
 data class ParsedSpendDraft(
     val title: String,
-    val amount: Double,
+    val amountCents: Long,
     val categoryName: String,
     val moodTag: MoodTag,
     val note: String? = null
@@ -77,7 +77,7 @@ data class BrainDumpParseResult(
 
 data class ParsedReceiptDraft(
     val merchant: String,
-    val totalAmount: Double,
+    val totalAmountCents: Long,
     val categoryName: String,
     val moodTag: MoodTag,
     val itemSummary: String
@@ -91,7 +91,7 @@ data class CoachChatTurn(
 data class CoachSuggestedAction(
     val type: CoachActionType,
     val title: String,
-    val amount: Double,
+    val amountCents: Long,
     val categoryName: String
 )
 
@@ -405,17 +405,17 @@ class KindBudgetAiService {
             for (i in 0 until arr.length()) {
                 val obj = arr.optJSONObject(i) ?: continue
                 val title = obj.optString("title", "").trim().take(80)
-                val amount = obj.optDouble("amount", 0.0)
-                if (title.isNotEmpty() && amount > 0.0) {
+                val amountCents = parseCoachAmount(obj.opt("amount")?.toString().orEmpty())
+                if (title.isNotEmpty() && amountCents != null) {
                     val category = obj.optString("categoryName", "General").trim().ifEmpty { "General" }.take(40)
                     val mood = MoodTag.fromRaw(obj.optString("moodTag", MoodTag.PLANNED.name))
                     val note = if (obj.isNull("note")) null else obj.optString("note", "").trim().take(180).takeIf { it.isNotEmpty() }
-                    results.add(ParsedSpendDraft(title, amount, category, mood, note))
+                    results.add(ParsedSpendDraft(title, amountCents, category, mood, note))
                 }
             }
         }
         val cleanedSummary = root.optString("cleanedTranscript", "").trim().ifBlank {
-            results.joinToString(", ") { "$${"%.2f".format(it.amount)} ${it.title}" }
+            results.joinToString(", ") { "$${"%.2f".format(it.amountCents / 100.0)} ${it.title}" }
         }
         return BrainDumpParseResult(cleanedTranscript = cleanedSummary, items = results)
     }
@@ -463,33 +463,34 @@ class KindBudgetAiService {
 
         val obj = JSONObject(jsonString)
         val merchant = obj.optString("merchant", "Receipt Purchase").trim().ifEmpty { "Receipt Purchase" }.take(80)
-        val total = obj.optDouble("totalAmount", 0.0).coerceAtLeast(0.0)
+        val totalCents = parseCoachAmount(obj.opt("totalAmount")?.toString().orEmpty())
+            ?: throw IllegalStateException("Couldn't read a receipt total. Try a clearer photo or enter the amount manually.")
         val category = obj.optString("categoryName", "General").trim().ifEmpty { "General" }.take(40)
         val mood = MoodTag.fromRaw(obj.optString("moodTag", MoodTag.ESSENTIAL.name))
         val summary = obj.optString("itemSummary", "").trim().take(180)
-        return ParsedReceiptDraft(merchant, total, category, mood, summary)
+        return ParsedReceiptDraft(merchant, totalCents, category, mood, summary)
     }
 
     suspend fun streamKindMirrorReflection(
         itemName: String,
-        price: Double,
+        priceCents: Long,
         reasons: List<String>,
-        safeToSpendToday: Double,
+        safeToSpendTodayCents: Long?,
         topSavingsGoal: SavingsGoal?,
         preferOnDevice: Boolean = true,
         onPartialText: (String) -> Unit
     ): String {
-        val jarContext = if (topSavingsGoal != null && topSavingsGoal.targetAmount > 0.0) {
-            val pctGain = ((price / topSavingsGoal.targetAmount) * 100.0).toInt().coerceAtLeast(1)
-            "Their favorite savings jar is '${topSavingsGoal.name}' ($${"%.0f".format(topSavingsGoal.currentAmount)} / $${"%.0f".format(topSavingsGoal.targetAmount)}); skipping this would boost it by ~$pctGain%."
+        val jarContext = if (topSavingsGoal != null && topSavingsGoal.targetAmountCents > 0L) {
+            val pctGain = ((priceCents * 100L) / topSavingsGoal.targetAmountCents).toInt().coerceAtLeast(1)
+            "Their favorite savings jar is '${topSavingsGoal.name}' ($${"%.0f".format(topSavingsGoal.currentAmountCents / 100.0)} / $${"%.0f".format(topSavingsGoal.targetAmountCents / 100.0)}); skipping this would boost it by ~$pctGain%."
         } else {
             "They don't have an active savings jar yet."
         }
 
         val prompt = """
             The user paused an unplanned purchase in their ADHD Impulse Shield and wrote 3 reasons they want it.
-            Item: "$itemName" ($${"%.2f".format(price)})
-            Daily budget estimate: ${if (safeToSpendToday.isFinite()) "CAD %.2f".format(safeToSpendToday) else "Unavailable; do not infer affordability."}
+            Item: "$itemName" ($${"%.2f".format(priceCents / 100.0)})
+            Daily budget estimate: ${safeToSpendTodayCents?.let { "CAD %.2f".format(it / 100.0) } ?: "Unavailable; do not infer affordability."}
             $jarContext
             Their 3 reasons:
             1. ${reasons.getOrElse(0) { "" }}
@@ -498,7 +499,7 @@ class KindBudgetAiService {
 
             Write a brief, warm, zero-shame "Kind Mirror" reflection (3 short bullet points, max 95 words total):
             • Validate their pause as a win and gently notice whether their reasons lean toward lasting usefulness/joy OR a quick stress/boredom dopamine hit.
-            • Translate $${"%.2f".format(price)} into a concrete perspective (their Safe-to-Spend days or progress on their savings jar).
+            • Translate $${"%.2f".format(priceCents / 100.0)} into a concrete perspective (their Safe-to-Spend days or progress on their savings jar).
             • Offer one calm question to revisit when the cooling timer ends.
         """.trimIndent()
 
@@ -522,41 +523,7 @@ class KindBudgetAiService {
         preferOnDevice: Boolean = true,
         onPartialText: (String) -> Unit
     ): String {
-        val sevenDaysAgo = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(7)
-        val weekTx = state.transactions.filter { it.occurredAtMillis >= sevenDaysAgo }
-        val weekTotal = weekTx.sumOf { it.amount }
-        val topBuckets = weekTx
-            .groupBy { it.categoryName.ifBlank { "General" } }
-            .mapValues { (_, list) -> list.sumOf { it.amount } }
-            .entries
-            .sortedByDescending { it.value }
-            .take(3)
-            .joinToString(", ") { "${it.key} ($${"%.0f".format(it.value)})" }
-            .ifBlank { "None logged yet" }
-
-        val moodSummary = weekTx
-            .groupBy { it.parsedMoodTag().label }
-            .entries
-            .joinToString(", ") { "${it.key}: ${it.value.size}" }
-            .ifBlank { "No entries yet" }
-
-        val resistedCount = state.pastImpulseItems.count { it.status == "RESISTED" }
-
-        val prompt = """
-            Write a warm, shame-free "Weekly Gentle Money Story" for an ADHD/neurodivergent user.
-            Last 7 days stats:
-            - Logged entries: ${weekTx.size} (total $${"%.2f".format(weekTotal)})
-            - Top spending buckets: $topBuckets
-            - Mood/intention mix: $moodSummary
-            - Monthly budget remaining: ${if (state.confirmedEstimate) "CAD %.2f".format(state.remainingThisMonth) else "Unavailable or unconfirmed; do not infer available funds."}
-            - Recorded savings allocations (not extra cash): $${"%.2f".format(state.totalSavedAcrossJars)} across ${state.savingsGoals.size} jars
-            - Impulse Shield pauses resisted: $resistedCount ($${"%.2f".format(state.profile.totalImpulseSaved)} saved)
-
-            Format (strictly concise, max 110 words):
-            - A warm 3-sentence story celebrating their awareness, wins, and gentle patterns (no red-alert scolding!).
-            - Finish with a single line starting with "Tiny focus for next week:" giving one tiny, doable, low-overwhelm idea.
-        """.trimIndent()
-
+        val prompt = buildWeeklyMoneyStoryPrompt(state)
         val primary = if (preferOnDevice) primaryHybridProseModel else primaryProseModel
         val fallback = if (preferOnDevice) fallbackHybridProseModel else fallbackProseModel
         return runWithFallback(primary, fallback) { model ->
@@ -818,9 +785,13 @@ class KindBudgetAiService {
             "No custom buckets yet"
         } else {
             state.budgets.take(10).joinToString("; ") { bucket ->
-                val spent = state.spentForCategory(bucket)
-                val left = bucket.monthlyLimit - spent
-                "${bucket.name}: $${"%.2f".format(java.util.Locale.US, spent)}/$${"%.2f".format(java.util.Locale.US, bucket.monthlyLimit)} ($${"%.2f".format(java.util.Locale.US, left)} left)"
+                val spentCents = state.spentForCategoryCents(bucket)
+                if (spentCents == null) {
+                    "${bucket.name}: spending total unavailable"
+                } else {
+                    val leftCents = bucket.monthlyLimitCents - spentCents
+                    "${bucket.name}: $${"%.2f".format(java.util.Locale.US, spentCents / 100.0)}/$${"%.2f".format(java.util.Locale.US, bucket.monthlyLimitCents / 100.0)} ($${"%.2f".format(java.util.Locale.US, leftCents / 100.0)} left)"
+                }
             }
         } }
         val limitCuesSnapshot by lazy { if (state.budgetLimitCues.isEmpty()) {
@@ -831,29 +802,29 @@ class KindBudgetAiService {
             }
         } }
         val recentSpends by lazy { state.transactions.take(8).joinToString("; ") { tx ->
-            "${tx.title} (${tx.parsedEntryType().label} $${"%.2f".format(java.util.Locale.US, tx.amount)}, ${tx.categoryName}, ${tx.parsedMoodTag().label})"
+            "${tx.title} (${tx.parsedEntryType().label} $${"%.2f".format(java.util.Locale.US, tx.amountCents / 100.0)}, ${tx.categoryName}, ${tx.parsedMoodTag().label})"
         }.ifBlank { "No entries logged yet" } }
         val coolingSnapshot by lazy { if (state.activeCoolingItems.isEmpty()) {
             "None active"
         } else {
-            state.activeCoolingItems.take(4).joinToString("; ") { "${it.itemName} ($${"%.2f".format(java.util.Locale.US, it.estimatedPrice)})" }
+            state.activeCoolingItems.take(4).joinToString("; ") { "${it.itemName} ($${"%.2f".format(java.util.Locale.US, it.estimatedPriceCents / 100.0)})" }
         } }
         val goalsSnapshot by lazy { if (state.savingsGoals.isEmpty()) {
             "None yet"
         } else {
             state.savingsGoals.take(5).joinToString("; ") { g ->
                 val pct = (g.progressFraction() * 100f).toInt()
-                "${g.name}: $${"%.2f".format(java.util.Locale.US, g.currentAmount)}/$${"%.2f".format(java.util.Locale.US, g.targetAmount)} ($pct%)"
+                "${g.name}: $${"%.2f".format(java.util.Locale.US, g.currentAmountCents / 100.0)}/$${"%.2f".format(java.util.Locale.US, g.targetAmountCents / 100.0)} ($pct%)"
             }
         } }
-        val activeDebts by lazy { state.sortedDebts.filter { !it.paidOff && it.currentBalance > 0.0 } }
+        val activeDebts by lazy { state.sortedDebts.filter { !it.paidOff && it.currentBalanceCents > 0L } }
         val debtsSnapshot by lazy { if (activeDebts.isEmpty()) {
             "No active debts logged"
         } else {
-            "Total $${"%.2f".format(java.util.Locale.US, state.totalDebtRemaining)} (${state.debtStrategy.label}): " +
+            "Total $${"%.2f".format(java.util.Locale.US, (state.totalDebtRemainingCents ?: 0L) / 100.0)} (${state.debtStrategy.label}): " +
                 activeDebts.take(5).joinToString("; ") { d ->
                     val assessment = com.example.finance.PersonalCashPlan.debtMinimum(d, state.transactions, state.asOfMillis)
-                    "${d.name} $${"%.2f".format(java.util.Locale.US, d.currentBalance)} @ ${"%.1f".format(java.util.Locale.US, d.aprPercent)}% APR (stated min $${"%.2f".format(java.util.Locale.US, d.minimumPayment)}; remaining reserve ${assessment?.remainingCents?.let { "$" + "%.2f".format(java.util.Locale.US, it / 100.0) } ?: "unknown"}; ${if (assessment?.statementBased == true) "statement date recorded" else "estimated cycle"}${if (assessment?.refreshNeeded == true) ", refresh statement" else ""})"
+                    "${d.name} $${"%.2f".format(java.util.Locale.US, d.currentBalanceCents / 100.0)} @ ${"%.1f".format(java.util.Locale.US, d.aprBasisPoints / 100.0)}% APR (stated min $${"%.2f".format(java.util.Locale.US, d.minimumPaymentCents / 100.0)}; remaining reserve ${assessment?.remainingCents?.let { "$" + "%.2f".format(java.util.Locale.US, it / 100.0) } ?: "unknown"}; ${if (assessment?.statementBased == true) "statement date recorded" else "estimated cycle"}${if (assessment?.refreshNeeded == true) ", refresh statement" else ""})"
                 }
         } }
         val radarAlertsSnapshot by lazy { if (state.radarSummary.alerts.isEmpty()) {
@@ -861,7 +832,7 @@ class KindBudgetAiService {
         } else {
             state.radarSummary.alerts.take(5).joinToString("; ") { alert ->
                 val timing = alert.daysUntil?.let { if (it == 0) "today" else "in ${it}d" } ?: "recurring"
-                "${alert.title} ($${"%.2f".format(java.util.Locale.US, alert.amount)}, $timing)"
+                "${alert.title} ($${"%.2f".format(java.util.Locale.US, alert.amountCents / 100.0)}, $timing)"
             }
         } }
         val patternsSnapshot by lazy { if (state.adhdPatterns.isEmpty()) {
@@ -870,7 +841,7 @@ class KindBudgetAiService {
             state.adhdPatterns.joinToString("; ") { "${it.title}: ${it.headlineMetric}" }
         } }
         val taxLine by lazy { if (state.profile.taxAwareEnabled) {
-            "- Tax-Aware Mode: ON (${"%.0f".format(java.util.Locale.US, state.profile.taxSetAsidePercent)}% reserve on pre-tax income; $${"%.2f".format(java.util.Locale.US, state.taxSetAsideThisMonth)} set aside this month; $${"%.2f".format(java.util.Locale.US, state.ytdTaxDeductibleTotal)} YTD transactions flagged for tax review)"
+            "- Tax-Aware Mode: ON (${"%.0f".format(java.util.Locale.US, state.profile.taxSetAsideBasisPoints / 100.0)}% reserve on pre-tax income; $${"%.2f".format(java.util.Locale.US, (state.taxSetAsideThisMonthCents ?: 0L) / 100.0)} set aside this month; $${"%.2f".format(java.util.Locale.US, (state.ytdTaxDeductibleTotalCents ?: 0L) / 100.0)} YTD transactions flagged for tax review)"
         } else {
             "- Tax-Aware Mode: OFF (can be enabled anytime in Settings)"
         } }
@@ -888,7 +859,7 @@ class KindBudgetAiService {
             }
             listOf(CanadianAccountType.TFSA, CanadianAccountType.FHSA, CanadianAccountType.RRSP).forEach { type ->
                 CanadianRegisteredPlanRules.limitFor(type, ruleDate)?.let { limit ->
-                    appendLine("- ${type.name} reference: CAD ${limit.amountCad} for ${limit.source.validFrom.year}; ${limit.description}. This is NOT the user's personal room. Source: ${limit.source.officialUrl}")
+                    appendLine("- ${type.name} reference: CAD ${"%.2f".format(java.util.Locale.US, limit.amountCents / 100.0)} for ${limit.source.validFrom.year}; ${limit.description}. This is NOT the user's personal room. Source: ${limit.source.officialUrl}")
                 }
             }
             appendLine("- If no verified rule exists for the relevant date, do not use old limits as current. Direct the user to the official source.")
@@ -897,10 +868,10 @@ class KindBudgetAiService {
             appendLine("- Record sync status: ${state.syncStatus}; do not treat cached or pending records as confirmed.")
             if (state.confirmedEstimate && budgetRelevant) {
                 appendLine("- Budget estimate computed as of epoch milliseconds ${state.asOfMillis}.")
-                appendLine("- Daily budget estimate (not a bank balance): CAD ${"%.2f".format(java.util.Locale.US, state.safeToSpendToday)}")
-                appendLine("- Monthly plan: CAD ${"%.2f".format(java.util.Locale.US, state.totalSpentThisMonth)} net spent of CAD ${"%.2f".format(java.util.Locale.US, state.totalMonthlyBudget)} (CAD ${"%.2f".format(java.util.Locale.US, state.remainingThisMonth)} remaining; recorded income is separate, not added to plan).")
-                if (state.profile.incomeBaselineMonthly > 0.0) {
-                    appendLine("- Member-entered monthly take-home income baseline estimate: CAD ${"%.2f".format(java.util.Locale.US, state.profile.incomeBaselineMonthly)}; not verified live income and not the monthly spending plan.")
+                appendLine("- Daily budget estimate (not a bank balance): CAD ${"%.2f".format(java.util.Locale.US, ((state.safeToSpendTodayCents ?: 0L) / 100.0))}")
+                appendLine("- Monthly plan: CAD ${"%.2f".format(java.util.Locale.US, ((state.totalSpentThisMonthCents ?: 0L) / 100.0))} net spent of CAD ${"%.2f".format(java.util.Locale.US, ((state.totalMonthlyBudgetCents ?: 0L) / 100.0))} (CAD ${"%.2f".format(java.util.Locale.US, ((state.remainingThisMonthCents ?: 0L) / 100.0))} remaining; recorded income is separate, not added to plan).")
+                if (state.profile.incomeBaselineMonthlyCents > 0L) {
+                    appendLine("- Member-entered monthly take-home income baseline estimate: CAD ${"%.2f".format(java.util.Locale.US, (state.profile.incomeBaselineMonthlyCents / 100.0))}; not verified live income and not the monthly spending plan.")
                 } else if (paydayRelevant || mentions("income", "revenu", "salary", "salaire")) {
                     appendLine("- Monthly take-home income baseline is not recorded; do not infer it from the spending plan.")
                 }
@@ -909,7 +880,7 @@ class KindBudgetAiService {
                 if (afterCommitments != null) {
                     appendLine("- Manually observed cash after known commitments and card reserve: CAD ${"%.2f".format(java.util.Locale.US, com.example.finance.BudgetMoney.dollars(afterCommitments))}; estimate only, not a live bank balance. Daily pace is capped by this value.")
                 } else appendLine("- Cash after commitments is unknown or stale. Do not say a purchase is affordable from budget room.")
-                appendLine("- Budget bill reserve: CAD ${"%.2f".format(java.util.Locale.US, state.reservedUpcomingBills)}; obligations may be incomplete. Prioritize necessities and verified commitments.")
+                appendLine("- Budget bill reserve: CAD ${"%.2f".format(java.util.Locale.US, ((state.reservedUpcomingBillsCents ?: 0L) / 100.0))}; obligations may be incomplete. Prioritize necessities and verified commitments.")
             } else appendLine("- Budget estimate omitted or unconfirmed; do NOT infer affordability or available cash.")
             if (confirmed && taxRelevant) appendLine(taxLine)
             if (confirmed && bucketRelevant) {
@@ -925,21 +896,21 @@ class KindBudgetAiService {
             if (confirmed && state.accountSyncStatus == com.example.data.FinancialSyncStatus.CONFIRMED && accountRelevant && cashAccounts.isNotEmpty()) {
                 val acctSummary = computeAccountSummary(cashAccounts)
                 val acctList = cashAccounts.take(6).joinToString("; ") {
-                    "${it.name} (${it.parsedType().shortLabel}): CAD ${"%.2f".format(java.util.Locale.US, it.balance)}"
+                    "${it.name} (${it.parsedType().shortLabel}): CAD ${"%.2f".format(java.util.Locale.US, (it.balanceCents / 100.0))}"
                 }
                 val reserveNote = if (!acctSummary.hasCreditCardBalance) {
                     "No credit card balance owed"
                 } else if (acctSummary.isCreditCardCovered) {
                     "Credit card payoff reserve 100% covered by liquid cash"
                 } else {
-                    "Credit card payoff reserve shortfall of CAD ${"%.2f".format(java.util.Locale.US, acctSummary.creditCardShortfall)}"
+                    "Credit card payoff reserve shortfall of CAD ${"%.2f".format(java.util.Locale.US, acctSummary.creditCardShortfallCents / 100.0)}"
                 }
-                appendLine("- Manually tracked accounts (not a live bank balance; freshness unverified): $acctList | Liquid cash CAD ${"%.2f".format(java.util.Locale.US, acctSummary.totalLiquidCash)}, CC owed CAD ${"%.2f".format(java.util.Locale.US, acctSummary.totalCreditCardOwed)} ($reserveNote)")
+                appendLine("- Manually tracked accounts (not a live bank balance; freshness unverified): $acctList | Liquid cash CAD ${"%.2f".format(java.util.Locale.US, acctSummary.totalLiquidCashCents / 100.0)}, CC owed CAD ${"%.2f".format(java.util.Locale.US, acctSummary.totalCreditCardOwedCents / 100.0)} ($reserveNote)")
             }
             val nextPayday = if (confirmed && state.scheduleSyncStatus == com.example.data.FinancialSyncStatus.CONFIRMED && paydayRelevant) findNextPayday(recurringRules, state.asOfMillis) else null
             if (nextPayday != null) {
                 val timing = if (nextPayday.daysUntil == 0) "today" else "in ${nextPayday.daysUntil} day(s)"
-                appendLine("- Next scheduled paycheck: ${nextPayday.title} (CAD ${"%.2f".format(java.util.Locale.US, nextPayday.amount)}) $timing")
+                appendLine("- Next scheduled paycheck: ${nextPayday.title} (CAD ${"%.2f".format(java.util.Locale.US, nextPayday.amountCents / 100.0)}) $timing")
             }
             if (olderConversationDigest.isNotBlank()) {
                 appendLine()
@@ -1056,7 +1027,7 @@ class KindBudgetAiService {
         val category = match.groupValues[4].trim()
         val action = if (type != null && title.isNotEmpty() && title.length <= 80 &&
             amount != null && category.isNotEmpty() && category.length <= 40) {
-            CoachSuggestedAction(type = type, title = title, amount = BudgetMoney.dollars(amount), categoryName = category)
+            CoachSuggestedAction(type = type, title = title, amountCents = amount, categoryName = category)
         } else null
         return CoachReplyResult(
             replyText = cleanText.ifEmpty { if (action != null) "Review this proposed action before recording it." else "" },
@@ -1070,6 +1041,44 @@ class KindBudgetAiService {
         private const val FAST_FALLBACK_TIMEOUT_MS = 20_000L
         private const val PRIMARY_TIMEOUT_MS = 25_000L
         private const val FALLBACK_TIMEOUT_MS = 35_000L
+
+
+        internal fun buildWeeklyMoneyStoryPrompt(state: KindBudgetUiState.Ready): String {
+            val sevenDaysAgo = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(7)
+            val weekTx = state.transactions.filter { it.occurredAtMillis >= sevenDaysAgo }
+            val weekTotalCents = weekTx.fold(0L) { total, tx -> Math.addExact(total, tx.amountCents) }
+            val topBuckets = weekTx
+                .groupBy { it.categoryName.ifBlank { "General" } }
+                .mapValues { (_, list) -> list.fold(0L) { total, tx -> Math.addExact(total, tx.amountCents) } }
+                .entries
+                .sortedByDescending { it.value }
+                .take(3)
+                .joinToString(", ") { "${it.key} ($${"%.0f".format(it.value / 100.0)})" }
+                .ifBlank { "None logged yet" }
+
+            val moodSummary = weekTx
+                .groupBy { it.parsedMoodTag().label }
+                .entries
+                .joinToString(", ") { "${it.key}: ${it.value.size}" }
+                .ifBlank { "No entries yet" }
+
+            val resistedCount = state.pastImpulseItems.count { it.status == "RESISTED" }
+
+            return """
+                Write a warm, shame-free "Weekly Gentle Money Story" for an ADHD/neurodivergent user.
+                Last 7 days stats:
+                - Logged entries: ${weekTx.size} (total $${"%.2f".format(weekTotalCents / 100.0)})
+                - Top spending buckets: $topBuckets
+                - Mood/intention mix: $moodSummary
+                - Monthly budget remaining: ${if (state.confirmedEstimate) "CAD %.2f".format(((state.remainingThisMonthCents ?: 0L) / 100.0)) else "Unavailable or unconfirmed; do not infer available funds."}
+                - Recorded savings allocations (not extra cash): $${"%.2f".format((state.totalSavedAcrossJarsCents ?: 0L) / 100.0)} across ${state.savingsGoals.size} jars
+                - Impulse Shield pauses resisted: $resistedCount ($${"%.2f".format((state.profile.totalImpulseSavedCents / 100.0))} saved)
+
+                Format (strictly concise, max 110 words):
+                - A warm 3-sentence story celebrating their awareness, wins, and gentle patterns (no red-alert scolding!).
+                - Finish with a single line starting with "Tiny focus for next week:" giving one tiny, doable, low-overwhelm idea.
+            """.trimIndent()
+        }
 
         private val TRANSIENT_HTTP_STATUS_REGEX = Regex("\\b(?:429|503|504)\\b")
         private val NON_TRANSIENT_HTTP_STATUS_REGEX = Regex("\\b(?:400|401|403)\\b")
@@ -1122,7 +1131,7 @@ class KindBudgetAiService {
             RegexOption.IGNORE_CASE
         )
         private val LOCAL_MONEY_REGEX = Regex(
-            "(?i)(?:\\$|cad\\s*\\$?|ca\\$)\\s*([0-9]+(?:,[0-9]{3})*(?:\\.[0-9]{1,2})?)|\\b([0-9]+\\.[0-9]{1,2})\\b"
+            "(?i)(?:\\$|cad\\s*\\$?|ca\\$)\\s*([0-9]+(?:,[0-9]{3})*(?:\\.[0-9]+)?)|\\b([0-9]+\\.[0-9]+)\\b"
         )
         private val LABELED_RECEIPT_TOTAL_REGEX = Regex(
             "(?im)^\\s*(?:grand\\s+total|total(?:\\s+(?:paid|purchase|amount))?|amount\\s+due|balance\\s+due)\\D{0,24}(?:\\$\\s*)?(\\d+\\.\\d{2})\\s*$"
@@ -1200,14 +1209,14 @@ class KindBudgetAiService {
             for (segment in segments) {
                 val match = LOCAL_MONEY_REGEX.find(segment) ?: continue
                 val amountText = match.groupValues[1].ifBlank { match.groupValues[2] }.replace(",", "")
-                val amount = amountText.toDoubleOrNull()?.takeIf { it in 0.01..100_000.0 } ?: continue
+                val amountCents = parseCoachAmount(amountText)?.takeIf { it <= 10_000_000L } ?: continue
                 val before = segment.substring(0, match.range.first)
                 val after = segment.substring(match.range.last + 1)
                 val title = cleanLocalItemTitle(after).ifBlank { cleanLocalItemTitle(before) }
                 if (title.isBlank()) continue
                 items += ParsedSpendDraft(
                     title = title,
-                    amount = amount,
+                    amountCents = amountCents,
                     categoryName = guessLocalBudgetCategory(title, bucketNames),
                     moodTag = localMoodForTitle(title),
                     note = "Parsed on-device"
@@ -1217,7 +1226,7 @@ class KindBudgetAiService {
             val moneyMentions = LOCAL_MONEY_REGEX.findAll(text).count()
             if (items.size < moneyMentions) return null
             return BrainDumpParseResult(
-                cleanedTranscript = items.joinToString(", ") { "$${"%.2f".format(it.amount)} ${it.title}" },
+                cleanedTranscript = items.joinToString(", ") { "$${"%.2f".format(it.amountCents / 100.0)} ${it.title}" },
                 items = items
             )
         }
@@ -1229,7 +1238,7 @@ class KindBudgetAiService {
             bucketNames: List<String>
         ): ParsedReceiptDraft? {
             val totalMatch = LABELED_RECEIPT_TOTAL_REGEX.findAll(onDeviceOcrText).lastOrNull() ?: return null
-            val total = totalMatch.groupValues[1].toDoubleOrNull()?.takeIf { it in 0.01..10_000.0 } ?: return null
+            val totalCents = parseCoachAmount(totalMatch.groupValues[1])?.takeIf { it <= 1_000_000L } ?: return null
             val ignoredLine = Regex(
                 "(?i)total|subtotal|tax|gst|hst|pst|qst|receipt|invoice|date|time|cashier|card|visa|master|debit|credit|change|tender|thank|welcome|store\\s*#|\\b\\d{2}[/-]\\d{2}[/-]\\d{2,4}\\b"
             )
@@ -1242,7 +1251,7 @@ class KindBudgetAiService {
                 ?: "Receipt Purchase"
             return ParsedReceiptDraft(
                 merchant = merchant,
-                totalAmount = total,
+                totalAmountCents = totalCents,
                 categoryName = guessLocalBudgetCategory(merchant, bucketNames),
                 moodTag = localMoodForTitle(merchant),
                 itemSummary = "Parsed on-device from receipt OCR"

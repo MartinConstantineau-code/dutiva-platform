@@ -46,69 +46,66 @@ class PersonalMoneyFeaturesTest {
     fun accountSummary_computesLiquidCashAndCreditCardPayoffReserve() {
         val covered = computeAccountSummary(
             listOf(
-                CashAccount(id = "a1", name = "TD Chequing", accountType = CashAccountType.CHEQUING.name, balance = 1400.0),
-                CashAccount(id = "a2", name = "Wallet Cash", accountType = CashAccountType.CASH.name, balance = 100.0),
-                CashAccount(id = "a3", name = "RBC Visa", accountType = CashAccountType.CREDIT_CARD.name, balance = 450.0, creditLimit = 3000.0),
-                CashAccount(id = "a4", name = "EQ Savings", accountType = CashAccountType.SAVINGS.name, balance = 2500.0)
+                CashAccount(id = "a1", name = "TD Chequing", accountType = CashAccountType.CHEQUING.name, balanceCents = testCents(1400.0)),
+                CashAccount(id = "a2", name = "Wallet Cash", accountType = CashAccountType.CASH.name, balanceCents = testCents(100.0)),
+                CashAccount(id = "a3", name = "RBC Visa", accountType = CashAccountType.CREDIT_CARD.name, balanceCents = testCents(450.0), creditLimitCents = testCents(3000.0)),
+                CashAccount(id = "a4", name = "EQ Savings", accountType = CashAccountType.SAVINGS.name, balanceCents = testCents(2500.0))
             )
         )
-        assertEquals(1500.0, covered.totalLiquidCash, 0.01)
-        assertEquals(450.0, covered.totalCreditCardOwed, 0.01)
-        assertEquals(2500.0, covered.totalSavingsCash, 0.01)
-        assertEquals(1050.0, covered.netSpendableCash, 0.01)
+        assertEquals(150_000L, covered.totalLiquidCashCents)
+        assertEquals(45_000L, covered.totalCreditCardOwedCents)
+        assertEquals(250_000L, covered.totalSavingsCashCents)
+        assertEquals(105_000L, covered.netSpendableCashCents)
         assertTrue(covered.isCreditCardCovered)
-        assertEquals(0.0, covered.creditCardShortfall, 0.01)
+        assertEquals(0L, covered.creditCardShortfallCents)
         assertEquals(1f, covered.coverageFraction, 0.001f)
 
         val shortfall = computeAccountSummary(
             listOf(
-                CashAccount(id = "a1", name = "Chequing", accountType = CashAccountType.CHEQUING.name, balance = 200.0),
-                CashAccount(id = "a2", name = "Mastercard", accountType = CashAccountType.CREDIT_CARD.name, balance = 500.0)
+                CashAccount(id = "a1", name = "Chequing", accountType = CashAccountType.CHEQUING.name, balanceCents = testCents(200.0)),
+                CashAccount(id = "a2", name = "Mastercard", accountType = CashAccountType.CREDIT_CARD.name, balanceCents = testCents(500.0))
             )
         )
         assertFalse(shortfall.isCreditCardCovered)
-        assertEquals(300.0, shortfall.creditCardShortfall, 0.01)
+        assertEquals(30_000L, shortfall.creditCardShortfallCents)
         assertEquals(0.4f, shortfall.coverageFraction, 0.01f)
     }
 
     @Test
     fun applyTransactionToAccountBalance_handlesAssetsAndCreditCardsCorrectly() {
-        val chequing = CashAccount(id = "c1", accountType = CashAccountType.CHEQUING.name, balance = 100.0)
+        val chequing = CashAccount(id = "c1", accountType = CashAccountType.CHEQUING.name, balanceCents = testCents(100.0))
         // Chequing decreases on expense, increases on income & refund
-        assertEquals(85.0, applyTransactionToAccountBalance(chequing, 15.0, TransactionEntryType.EXPENSE), 0.01)
-        assertEquals(350.0, applyTransactionToAccountBalance(chequing, 250.0, TransactionEntryType.INCOME), 0.01)
-        assertEquals(120.0, applyTransactionToAccountBalance(chequing, 20.0, TransactionEntryType.REFUND), 0.01)
+        assertEquals(8_500L, applyTransactionToAccountBalance(chequing, 1_500L, TransactionEntryType.EXPENSE))
+        assertEquals(35_000L, applyTransactionToAccountBalance(chequing, 25_000L, TransactionEntryType.INCOME))
+        assertEquals(12_000L, applyTransactionToAccountBalance(chequing, 2_000L, TransactionEntryType.REFUND))
 
         // Credit card signed balance increases on expense and decreases through zero on refund,
         // preserving an issuer credit instead of erasing an over-refund.
-        val visa = CashAccount(id = "v1", accountType = CashAccountType.CREDIT_CARD.name, balance = 120.0)
-        val smallVisa = CashAccount(id = "v2", accountType = CashAccountType.CREDIT_CARD.name, balance = 20.0)
-        assertEquals(165.0, applyTransactionToAccountBalance(visa, 45.0, TransactionEntryType.EXPENSE), 0.01)
-        assertEquals(90.0, applyTransactionToAccountBalance(visa, 30.0, TransactionEntryType.REFUND), 0.01)
-        assertEquals(-30.0, applyTransactionToAccountBalance(smallVisa, 50.0, TransactionEntryType.REFUND), 0.01)
+        val visa = CashAccount(id = "v1", accountType = CashAccountType.CREDIT_CARD.name, balanceCents = testCents(120.0))
+        val smallVisa = CashAccount(id = "v2", accountType = CashAccountType.CREDIT_CARD.name, balanceCents = testCents(20.0))
+        assertEquals(16_500L, applyTransactionToAccountBalance(visa, 4_500L, TransactionEntryType.EXPENSE))
+        assertEquals(9_000L, applyTransactionToAccountBalance(visa, 3_000L, TransactionEntryType.REFUND))
+        assertEquals(-3_000L, applyTransactionToAccountBalance(smallVisa, 5_000L, TransactionEntryType.REFUND))
     }
 
 
     @Test
     fun transactionAccountDeltas_supportExactAtomicReversalIncludingCreditCardCredits() {
-        val chequing = CashAccount(id = "c1", accountType = CashAccountType.CHEQUING.name, balance = 100.0)
-        val expenseDelta = transactionAccountBalanceDeltaCents(chequing, 15.25, TransactionEntryType.EXPENSE)
+        val chequing = CashAccount(id = "c1", accountType = CashAccountType.CHEQUING.name, balanceCents = testCents(100.0))
+        val expenseDelta = transactionAccountBalanceDeltaCents(chequing, 1_525L, TransactionEntryType.EXPENSE)
         assertEquals(-1525L, expenseDelta)
-        val afterExpense = chequing.copy(balance = 84.75)
-        assertEquals(100.0, reverseTransactionAccountDelta(afterExpense, expenseDelta), 0.0001)
+        val afterExpense = chequing.copy(balanceCents = testCents(84.75))
+        assertEquals(10_000L, reverseTransactionAccountDelta(afterExpense, expenseDelta))
 
-        val visa = CashAccount(id = "v1", accountType = CashAccountType.CREDIT_CARD.name, balance = 20.0)
-        val signedRefundDelta = transactionAccountBalanceDeltaCents(visa, 50.0, TransactionEntryType.REFUND)
+        val visa = CashAccount(id = "v1", accountType = CashAccountType.CREDIT_CARD.name, balanceCents = testCents(20.0))
+        val signedRefundDelta = transactionAccountBalanceDeltaCents(visa, 5_000L, TransactionEntryType.REFUND)
         assertEquals(-5000L, signedRefundDelta)
-        val afterRefund = visa.copy(balance = -30.0)
-        assertEquals(20.0, reverseTransactionAccountDelta(afterRefund, signedRefundDelta), 0.0001)
-
-        val legacy = CashAccount(id = "legacy", accountType = CashAccountType.CHEQUING.name, balance = 10.005)
-        assertEquals(-99L, transactionAccountBalanceDeltaCents(legacy, 0.99, TransactionEntryType.EXPENSE))
+        val afterRefund = visa.copy(balanceCents = testCents(-30.0))
+        assertEquals(2_000L, reverseTransactionAccountDelta(afterRefund, signedRefundDelta))
 
         // Transfer debits chequing/asset accounts and reduces credit card balances owed
-        assertEquals(-12500L, transactionAccountBalanceDeltaCents(chequing, 125.0, TransactionEntryType.TRANSFER))
-        assertEquals(-2500L, transactionAccountBalanceDeltaCents(visa, 25.0, TransactionEntryType.TRANSFER))
+        assertEquals(-12500L, transactionAccountBalanceDeltaCents(chequing, 12_500L, TransactionEntryType.TRANSFER))
+        assertEquals(-2500L, transactionAccountBalanceDeltaCents(visa, 2_500L, TransactionEntryType.TRANSFER))
         assertEquals(TransactionEntryType.TRANSFER, TransactionEntryType.fromRaw("TRANSFER"))
     }
 
@@ -117,12 +114,12 @@ class PersonalMoneyFeaturesTest {
         val accountAfterExpense = CashAccount(
             id = "c1",
             accountType = CashAccountType.CHEQUING.name,
-            balance = 80.0,
+            balanceCents = testCents(80.0),
             lastReconciledAtMillis = 2_000L
         )
         val postCutoffExpense = SpendTransaction(
             id = "t1",
-            amount = 20.0,
+            amountCents = testCents(20.0),
             entryType = TransactionEntryType.EXPENSE.name,
             occurredAtMillis = 3_000L,
             accountId = "c1",
@@ -132,14 +129,14 @@ class PersonalMoneyFeaturesTest {
         val movedBeforeCutoff = planEditedTransactionAccountState(
             account = accountAfterExpense,
             existing = postCutoffExpense,
-            exactAmount = 20.0,
+            exactAmountCents = 2_000L,
             entryType = TransactionEntryType.EXPENSE,
             requestedOccurredAtMillis = 1_000L
         )
         assertNull(movedBeforeCutoff.nextDeltaCents)
-        assertEquals(100.0, movedBeforeCutoff.nextBalance!!, 0.0001)
+        assertEquals(10_000L, movedBeforeCutoff.nextBalanceCents!!)
 
-        val accountAtCutoff = accountAfterExpense.copy(balance = 100.0)
+        val accountAtCutoff = accountAfterExpense.copy(balanceCents = testCents(100.0))
         val preCutoffExpense = postCutoffExpense.copy(
             occurredAtMillis = 1_000L,
             accountBalanceDeltaCents = null
@@ -147,33 +144,33 @@ class PersonalMoneyFeaturesTest {
         val movedAfterCutoff = planEditedTransactionAccountState(
             account = accountAtCutoff,
             existing = preCutoffExpense,
-            exactAmount = 20.0,
+            exactAmountCents = 2_000L,
             entryType = TransactionEntryType.EXPENSE,
             requestedOccurredAtMillis = 3_000L
         )
         assertEquals(-2_000L, movedAfterCutoff.nextDeltaCents)
-        assertEquals(80.0, movedAfterCutoff.nextBalance!!, 0.0001)
+        assertEquals(8_000L, movedAfterCutoff.nextBalanceCents!!)
 
         val amountEdited = planEditedTransactionAccountState(
             account = accountAfterExpense,
             existing = postCutoffExpense,
-            exactAmount = 10.0,
+            exactAmountCents = 1_000L,
             entryType = TransactionEntryType.EXPENSE,
             requestedOccurredAtMillis = 3_000L
         )
         assertEquals(-1_000L, amountEdited.nextDeltaCents)
-        assertEquals(90.0, amountEdited.nextBalance!!, 0.0001)
+        assertEquals(9_000L, amountEdited.nextBalanceCents!!)
 
         val legacyPostCutoff = postCutoffExpense.copy(accountBalanceDeltaCents = null)
         val legacyNotInferred = planEditedTransactionAccountState(
             account = accountAfterExpense,
             existing = legacyPostCutoff,
-            exactAmount = 20.0,
+            exactAmountCents = 2_000L,
             entryType = TransactionEntryType.EXPENSE,
             requestedOccurredAtMillis = 3_000L
         )
         assertNull(legacyNotInferred.nextDeltaCents)
-        assertNull(legacyNotInferred.nextBalance)
+        assertNull(legacyNotInferred.nextBalanceCents)
     }
 
     @Test
@@ -246,7 +243,7 @@ class PersonalMoneyFeaturesTest {
         val paycheck = RecurringRule(
             id = "r1",
             title = "Paycheck",
-            amount = 2100.0,
+            amountCents = testCents(2100.0),
             entryType = TransactionEntryType.INCOME.name,
             cadence = RecurringCadence.BIWEEKLY.name,
             nextDueAtMillis = inFiveDays,
@@ -256,7 +253,7 @@ class PersonalMoneyFeaturesTest {
         val dueBill = RecurringRule(
             id = "r2",
             title = "Rogers Internet",
-            amount = 79.0,
+            amountCents = testCents(79.0),
             entryType = TransactionEntryType.EXPENSE.name,
             cadence = RecurringCadence.MONTHLY.name,
             nextDueAtMillis = yesterday,
@@ -291,15 +288,15 @@ class PersonalMoneyFeaturesTest {
         val reminder = SubscriptionReminder(
             id = "bill1",
             name = "Rogers Internet",
-            amount = 79.99,
+            amountCents = testCents(79.99),
             dueDayOfMonth = 15L
         )
 
-        assertEquals("bill1", findExactBillReminderMatch(listOf(reminder), " rogers   internet ", 79.99, dueAt)?.id)
-        assertNull(findExactBillReminderMatch(listOf(reminder.copy(amount = 79.98)), "Rogers Internet", 79.99, dueAt))
-        assertNull(findExactBillReminderMatch(listOf(reminder.copy(dueDayOfMonth = 16L)), "Rogers Internet", 79.99, dueAt))
-        assertNull(findExactBillReminderMatch(listOf(reminder.copy(isFreeTrial = true)), "Rogers Internet", 79.99, dueAt))
-        assertNull(findExactBillReminderMatch(listOf(reminder, reminder.copy(id = "bill2")), "Rogers Internet", 79.99, dueAt))
+        assertEquals("bill1", findExactBillReminderMatch(listOf(reminder), " rogers   internet ", 7_999L, dueAt)?.id)
+        assertNull(findExactBillReminderMatch(listOf(reminder.copy(amountCents = testCents(79.98))), "Rogers Internet", 7_999L, dueAt))
+        assertNull(findExactBillReminderMatch(listOf(reminder.copy(dueDayOfMonth = 16L)), "Rogers Internet", 7_999L, dueAt))
+        assertNull(findExactBillReminderMatch(listOf(reminder.copy(isFreeTrial = true)), "Rogers Internet", 7_999L, dueAt))
+        assertNull(findExactBillReminderMatch(listOf(reminder, reminder.copy(id = "bill2")), "Rogers Internet", 7_999L, dueAt))
     }
 
     @Test
@@ -311,14 +308,14 @@ class PersonalMoneyFeaturesTest {
         val debt = DebtItem(
             id = "debt1",
             name = "RBC Visa",
-            currentBalance = 1200.0,
-            minimumPayment = 45.0,
+            currentBalanceCents = testCents(1200.0),
+            minimumPaymentCents = testCents(45.0),
             dueDayOfMonth = 15L
         )
         val rule = RecurringRule(
             id = "rule1",
             title = " rbc   visa ",
-            amount = 45.0,
+            amountCents = testCents(45.0),
             entryType = TransactionEntryType.EXPENSE.name,
             cadence = RecurringCadence.MONTHLY.name,
             nextDueAtMillis = dueAt,
@@ -327,7 +324,7 @@ class PersonalMoneyFeaturesTest {
         )
 
         assertTrue(com.example.finance.PersonalCashPlan.isExactDebtMinimumSchedule(rule, debt, emptyList(), dueAt - 1L))
-        assertFalse(com.example.finance.PersonalCashPlan.isExactDebtMinimumSchedule(rule.copy(amount = 44.99), debt, emptyList(), dueAt - 1L))
+        assertFalse(com.example.finance.PersonalCashPlan.isExactDebtMinimumSchedule(rule.copy(amountCents = testCents(44.99)), debt, emptyList(), dueAt - 1L))
         assertFalse(com.example.finance.PersonalCashPlan.isExactDebtMinimumSchedule(rule.copy(title = "Visa payment"), debt, emptyList(), dueAt - 1L))
         assertFalse(com.example.finance.PersonalCashPlan.isExactDebtMinimumSchedule(rule.copy(cadence = RecurringCadence.WEEKLY.name), debt, emptyList(), dueAt - 1L))
         assertFalse(com.example.finance.PersonalCashPlan.isExactDebtMinimumSchedule(rule.copy(anchorDayOfMonth = 16), debt, emptyList(), dueAt - 1L))
@@ -341,7 +338,7 @@ class PersonalMoneyFeaturesTest {
         assertTrue(InteracTextParser.looksLikeBankOrInteracAlert(sentText))
         val sent = InteracTextParser.parse(sentText, buckets)
         assertNotNull(sent)
-        assertEquals(64.50, sent!!.amount, 0.01)
+        assertEquals(6_450L, sent!!.amountCents)
         assertEquals(TransactionEntryType.EXPENSE, sent.entryType)
         assertEquals(CashAccountType.CHEQUING, sent.suggestedAccountType)
 
@@ -349,14 +346,14 @@ class PersonalMoneyFeaturesTest {
         assertTrue(InteracTextParser.looksLikeBankOrInteracAlert(receivedText))
         val received = InteracTextParser.parse(receivedText, buckets)
         assertNotNull(received)
-        assertEquals(120.0, received!!.amount, 0.01)
+        assertEquals(12_000L, received!!.amountCents)
         assertEquals(TransactionEntryType.INCOME, received.entryType)
 
         val cardAlert = "Scotiabank Alert: A purchase of $18.75 at Tim Hortons was charged to your Visa card ending in 4321."
         assertTrue(InteracTextParser.looksLikeBankOrInteracAlert(cardAlert))
         val card = InteracTextParser.parse(cardAlert, buckets)
         assertNotNull(card)
-        assertEquals(18.75, card!!.amount, 0.01)
+        assertEquals(1_875L, card!!.amountCents)
         assertEquals(TransactionEntryType.EXPENSE, card.entryType)
         assertEquals(CashAccountType.CREDIT_CARD, card.suggestedAccountType)
         assertEquals("Dining & Coffee", card.suggestedCategory)
@@ -377,7 +374,7 @@ class PersonalMoneyFeaturesTest {
         assertNotNull(bucketAction)
         assertEquals(CoachActionType.UPDATE_BUCKET_LIMIT, bucketAction!!.type)
         assertEquals("Groceries", bucketAction.title)
-        assertEquals(650.0, bucketAction.amount, 0.01)
+        assertEquals(65_000L, bucketAction.amountCents)
         assertFalse(bucketReply.replyText.contains("[[ACTION:"))
 
         val monthlyReply = ai.parseCoachReply(
@@ -387,7 +384,7 @@ class PersonalMoneyFeaturesTest {
         val monthlyAction = monthlyReply.suggestedAction
         assertNotNull(monthlyAction)
         assertEquals(CoachActionType.UPDATE_MONTHLY_BUDGET, monthlyAction!!.type)
-        assertEquals(3400.0, monthlyAction.amount, 0.01)
+        assertEquals(340_000L, monthlyAction.amountCents)
 
         assertEquals(
             "Here is your reply",

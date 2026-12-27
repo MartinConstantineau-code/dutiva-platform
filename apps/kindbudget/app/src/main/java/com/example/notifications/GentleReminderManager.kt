@@ -132,14 +132,14 @@ object GentleReminderManager {
         // 3. Schedule 1 gentle 3-day check-in nudge for the savings jar closest to its next micro-milestone
         val spotlight = savingsGoals
             .mapNotNull { goal ->
-                val next = SavingsMilestones.nextUpcoming(goal.progressFraction()) ?: return@mapNotNull null
-                Triple(goal, next, SavingsMilestones.amountNeededFor(goal, next))
+                val next = SavingsMilestones.nextUpcoming(goal.progressPercentInt() / 100f) ?: return@mapNotNull null
+                Triple(goal, next, SavingsMilestones.amountNeededCentsFor(goal, next))
             }
             .minByOrNull { (_, _, needed) -> needed }
 
         if (spotlight != null) {
             val (goal, nextMilestone, needed) = spotlight
-            val pct = (goal.progressFraction() * 100f).toInt()
+            val pct = goal.progressPercentInt()
             scheduleInexact(
                 context = context,
                 alarmManager = alarmManager,
@@ -268,11 +268,11 @@ object GentleReminderManager {
                 }
                 val body = when (cue.tier) {
                     BudgetLimitTier.SHIFTED ->
-                        context.getString(R.string.notif_budget_shifted_body, cue.bucket.name, formatCurrency(abs(cue.remaining), false))
+                        context.getString(R.string.notif_budget_shifted_body, cue.bucket.name, formatCurrency(abs(cue.remainingCents), false))
                     BudgetLimitTier.NEAR_CAP ->
-                        context.getString(R.string.notif_budget_near_body, cue.bucket.name, formatCurrency(cue.remaining.coerceAtLeast(0.0), false))
+                        context.getString(R.string.notif_budget_near_body, cue.bucket.name, formatCurrency(cue.remainingCents.coerceAtLeast(0L), false))
                     BudgetLimitTier.APPROACHING ->
-                        context.getString(R.string.notif_budget_approaching_body, formatCurrency(cue.remaining, false), cue.bucket.name)
+                        context.getString(R.string.notif_budget_approaching_body, formatCurrency(cue.remainingCents, false), cue.bucket.name)
                 }
                 val stableId = BUDGET_GROUP_NOTIFICATION_ID + 1 + (cue.bucket.id.hashCode() and 0x3FF)
                 postGentleBudgetNotification(

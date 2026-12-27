@@ -182,6 +182,14 @@ class SmartDropAiSorter {
         createModel("gemini-3.5-flash-lite", ThinkingLevel.MINIMAL)
     }
 
+    private fun jsonMoneyCents(obj: JSONObject, key: String, minCents: Long, maxCents: Long): Long? = runCatching {
+        com.example.finance.BudgetMoney.exactSignedCents(java.math.BigDecimal(obj.opt(key)?.toString().orEmpty()))
+    }.getOrNull()?.takeIf { it in minCents..maxCents }
+
+    private fun jsonBasisPoints(obj: JSONObject, key: String): Long = runCatching {
+        com.example.finance.BudgetMoney.exactBasisPoints(java.math.BigDecimal(obj.opt(key)?.toString() ?: "0"))
+    }.getOrDefault(0L).coerceIn(0L, 10_000L)
+
     suspend fun analyzeUniversalDrop(
         payload: UniversalDropPayload,
         state: KindBudgetUiState.Ready
@@ -191,22 +199,22 @@ class SmartDropAiSorter {
         val bucketsContext = if (state.budgets.isEmpty()) {
             "None created yet (suggest up to 4 calm flexible buckets if helpful)"
         } else {
-            state.budgets.joinToString(", ") { "${it.name} ($${"%.0f".format(it.monthlyLimit)}/mo)" }
+            state.budgets.joinToString(", ") { "${it.name} ($${"%.0f".format(it.monthlyLimitCents / 100.0)}/mo)" }
         }
         val jarsContext = if (state.savingsGoals.isEmpty()) {
             "None yet"
         } else {
-            state.savingsGoals.joinToString(", ") { "${it.name} ($${"%.0f".format(it.currentAmount)}/$${"%.0f".format(it.targetAmount)})" }
+            state.savingsGoals.joinToString(", ") { "${it.name} ($${"%.0f".format(it.currentAmountCents / 100.0)}/$${"%.0f".format(it.targetAmountCents / 100.0)})" }
         }
         val debtsContext = if (state.debts.isEmpty()) {
             "None yet"
         } else {
-            state.debts.joinToString(", ") { "${it.name} ($${"%.0f".format(it.currentBalance)} bal)" }
+            state.debts.joinToString(", ") { "${it.name} ($${"%.0f".format(it.currentBalanceCents / 100.0)} bal)" }
         }
         val billsContext = if (state.reminders.isEmpty()) {
             "None yet"
         } else {
-            state.reminders.joinToString(", ") { "${it.name} ($${"%.2f".format(it.amount)}, day ${it.dueDayOfMonth})" }
+            state.reminders.joinToString(", ") { "${it.name} ($${"%.2f".format(it.amountCents / 100.0)}, day ${it.dueDayOfMonth})" }
         }
 
         val promptText = """
@@ -218,9 +226,9 @@ class SmartDropAiSorter {
             - Existing Savings Jars: [$jarsContext]
             - Existing Debts: [$debtsContext]
             - Existing Radar Bills/Trials: [$billsContext]
-            - Current Monthly Income Baseline: $${"%.2f".format(state.profile.incomeBaselineMonthly)}
-            - Fallback Monthly Plan/Budget: $${"%.2f".format(state.profile.monthlyIncome)}
-            - Tax-Aware Mode: ${if (state.profile.taxAwareEnabled) "ON (withholding target ${"%.0f".format(state.profile.taxSetAsidePercent)}%)" else "OFF"}
+            - Current Monthly Income Baseline: $${"%.2f".format(state.profile.incomeBaselineMonthlyCents / 100.0)}
+            - Fallback Monthly Plan/Budget: $${"%.2f".format(state.profile.monthlyIncomeCents / 100.0)}
+            - Tax-Aware Mode: ${if (state.profile.taxAwareEnabled) "ON (withholding target ${"%.0f".format(state.profile.taxSetAsideBasisPoints / 100.0)}%)" else "OFF"}
 
             Sorting & Quality Rules:
             1. DEDUPLICATE across scrolling video frames or multiple screenshots! If the same transaction/date/amount appears in Frame 1 and Frame 2, emit it ONLY ONCE.
@@ -288,8 +296,8 @@ class SmartDropAiSorter {
             for (i in 0 until expensesArr.length()) {
                 val obj = expensesArr.optJSONObject(i) ?: continue
                 val title = obj.optString("title", "").trim().take(80)
-                val amount = obj.optDouble("amount", 0.0)
-                if (title.isEmpty() || (runCatching { com.example.finance.BudgetMoney.positiveCents(amount) }.getOrNull() ?: 0L) !in 1L..100_000_000L) continue
+                val amountCents = jsonMoneyCents(obj, "amount", 1L, 100_000_000L) ?: continue
+                if (title.isEmpty()) continue
 
                 val rawCategory = obj.optString("categoryName", "General").trim().ifEmpty { "General" }.take(40)
                 val matchedBucket = state.budgets.firstOrNull {
@@ -311,11 +319,11 @@ class SmartDropAiSorter {
                     obj.optString("taxCategory", "").trim().take(40).takeIf { it.isNotEmpty() }
                 }
 
-                val dedupeKey = "${title.lowercase()}|${"%.2f".format(amount)}|${iso.orEmpty()}|${entryType.name}"
+                val dedupeKey = "${title.lowercase()}|$amountCents|${iso.orEmpty()}|${entryType.name}"
                 if (!seenExpenseKeys.add(dedupeKey)) continue
 
                 val isExistingDuplicate = state.transactions.any { existing ->
-                    val sameAmt = abs(existing.amount - amount) < 0.02
+                    val sameAmt = existing.amountCents == amountCents
                     val similarTitle = existing.title.equals(title, ignoreCase = true) ||
                         existing.title.lowercase().contains(title.lowercase().take(10)) ||
                         title.lowercase().contains(existing.title.lowercase().take(10))
@@ -326,7 +334,7 @@ class SmartDropAiSorter {
                 expenses.add(
                     SmartDropExpenseDraft(
                         title = title,
-                        amount = amount,
+                        amountCents = amountCents,
                         categoryName = matchedBucket,
                         moodTag = mood,
                         occurredDateIso = iso,
@@ -350,7 +358,7 @@ class SmartDropAiSorter {
             for (i in 0 until billsArr.length()) {
                 val obj = billsArr.optJSONObject(i) ?: continue
                 val name = obj.optString("name", "").trim().take(60)
-                val amount = obj.optDouble("amount", 0.0).coerceIn(0.0, 1_000_000.0)
+                val amountCents = jsonMoneyCents(obj, "amount", 0L, 100_000_000L) ?: continue
                 if (name.isEmpty()) continue
                 if (!seenBills.add(name.lowercase())) continue
 
@@ -358,12 +366,12 @@ class SmartDropAiSorter {
                 val isFreeTrial = obj.optBoolean("isFreeTrial", false)
                 val trialDays = if (obj.isNull("trialDaysFromNow")) null else obj.optInt("trialDaysFromNow", -1).takeIf { it in 1..365 }
                 val isExistingDuplicate = state.reminders.any { rem ->
-                    rem.name.equals(name, ignoreCase = true) && abs(rem.amount - amount) < 0.50
+                    rem.name.equals(name, ignoreCase = true) && rem.amountCents == amountCents
                 }
                 bills.add(
                     SmartDropBillDraft(
                         name = name,
-                        amount = amount,
+                        amountCents = amountCents,
                         dueDayOfMonth = dueDay,
                         isFreeTrial = isFreeTrial,
                         trialDaysFromNow = trialDays,
@@ -380,18 +388,18 @@ class SmartDropAiSorter {
             for (i in 0 until savingsArr.length()) {
                 val obj = savingsArr.optJSONObject(i) ?: continue
                 val jarName = obj.optString("jarName", "").trim().take(60)
-                val amount = obj.optDouble("amount", 0.0)
-                if (jarName.isEmpty() || amount <= 0.0 || amount > 10_000_000.0) continue
+                val amountCents = jsonMoneyCents(obj, "amount", 1L, 1_000_000_000L) ?: continue
+                if (jarName.isEmpty()) continue
 
                 val matchedGoal = state.savingsGoals.filter { it.name.equals(jarName, ignoreCase = true) }.singleOrNull()
-                val rawTarget = if (obj.isNull("targetAmount")) null else obj.optDouble("targetAmount", 0.0).takeIf { it > 0.0 }
+                val rawTargetCents = if (obj.isNull("targetAmount")) null else jsonMoneyCents(obj, "targetAmount", 1L, 1_000_000_000L)
                 val note = if (obj.isNull("note")) null else obj.optString("note", "").trim().take(120).takeIf { it.isNotEmpty() }
 
                 savings.add(
                     SmartDropSavingsDraft(
                         jarName = matchedGoal?.name ?: jarName,
-                        amount = amount,
-                        targetAmount = rawTarget,
+                        amountCents = amountCents,
+                        targetAmountCents = rawTargetCents,
                         isNewJar = matchedGoal == null,
                         matchedGoalId = matchedGoal?.id,
                         note = note,
@@ -407,23 +415,23 @@ class SmartDropAiSorter {
             for (i in 0 until debtsArr.length()) {
                 val obj = debtsArr.optJSONObject(i) ?: continue
                 val name = obj.optString("name", "").trim().take(60)
-                val amount = obj.optDouble("amount", 0.0)
-                if (name.isEmpty() || amount <= 0.0 || amount > 10_000_000.0) continue
+                val amountCents = jsonMoneyCents(obj, "amount", 1L, 1_000_000_000L) ?: continue
+                if (name.isEmpty()) continue
 
                 val matchedDebt = state.debts.filter { it.name.equals(name, ignoreCase = true) }.singleOrNull()
                 if (obj.optBoolean("isPaymentOnExisting", false) && matchedDebt == null) continue
                 val isPayment = matchedDebt != null && obj.optBoolean("isPaymentOnExisting", false)
                 if (matchedDebt != null && !isPayment) continue // observed balance is not a payment or duplicate debt
-                val apr = obj.optDouble("aprPercent", 0.0).coerceIn(0.0, 100.0)
-                val minPay = obj.optDouble("minimumPayment", 0.0).coerceIn(0.0, 1_000_000.0)
+                val aprBasisPoints = jsonBasisPoints(obj, "aprPercent")
+                val minimumPaymentCents = jsonMoneyCents(obj, "minimumPayment", 0L, 100_000_000L) ?: 0L
                 val dueDay = obj.optLong("dueDayOfMonth", 15L).coerceIn(1L, 31L)
 
                 debts.add(
                     SmartDropDebtDraft(
                         name = matchedDebt?.name ?: name,
-                        amount = amount,
-                        aprPercent = apr,
-                        minimumPayment = minPay,
+                        amountCents = amountCents,
+                        aprBasisPoints = aprBasisPoints,
+                        minimumPaymentCents = minimumPaymentCents,
                         dueDayOfMonth = dueDay,
                         isPaymentOnExisting = isPayment,
                         matchedDebtId = matchedDebt?.id,
@@ -439,8 +447,8 @@ class SmartDropAiSorter {
             for (i in 0 until bucketsArr.length()) {
                 val obj = bucketsArr.optJSONObject(i) ?: continue
                 val name = obj.optString("name", "").trim().take(40)
-                val limit = obj.optDouble("monthlyLimit", 0.0)
-                if (name.isEmpty() || limit <= 0.0 || limit > 1_000_000.0) continue
+                val limitCents = jsonMoneyCents(obj, "monthlyLimit", 1L, 100_000_000L) ?: continue
+                if (name.isEmpty()) continue
                 val alreadyExists = state.budgets.any { it.name.equals(name, ignoreCase = true) }
                 if (alreadyExists) continue
                 val iconKey = obj.optString("iconKey", "wallet").trim().ifEmpty { "wallet" }
@@ -448,7 +456,7 @@ class SmartDropAiSorter {
                     SmartDropBucketDraft(
                         name = name,
                         iconKey = iconKey,
-                        monthlyLimit = limit,
+                        monthlyLimitCents = limitCents,
                         selected = false
                     )
                 )
@@ -458,9 +466,9 @@ class SmartDropAiSorter {
         val incomeObj = if (root.isNull("incomeUpdate")) null else root.optJSONObject("incomeUpdate")
         val incomeUpdate = incomeObj?.let { obj ->
             val label = obj.optString("sourceLabel", "Paycheck").trim().ifEmpty { "Paycheck" }.take(60)
-            val amt = obj.optDouble("monthlyAmount", 0.0)
-            if (amt > 0.0 && amt <= 10_000_000.0) {
-                SmartDropIncomeDraft(sourceLabel = label, monthlyAmount = amt, selected = false)
+            val amountCents = jsonMoneyCents(obj, "monthlyAmount", 1L, 1_000_000_000L)
+            if (amountCents != null) {
+                SmartDropIncomeDraft(sourceLabel = label, monthlyAmountCents = amountCents, selected = false)
             } else null
         }
 

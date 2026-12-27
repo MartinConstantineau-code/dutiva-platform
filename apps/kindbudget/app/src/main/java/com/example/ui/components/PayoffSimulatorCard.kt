@@ -61,7 +61,7 @@ fun SavingsTimelineSimulatorCard(
     modifier: Modifier = Modifier
 ) {
     val activeGoals = remember(goals) {
-        goals.filter { it.targetAmount > it.currentAmount }
+        goals.filter { it.targetAmountCents > it.currentAmountCents }
     }
     if (activeGoals.isEmpty()) return
 
@@ -72,14 +72,14 @@ fun SavingsTimelineSimulatorCard(
     val monthlyContribution = monthlyContributionSliderState.value
 
     val selectedGoal = activeGoals.firstOrNull { it.id == selectedGoalId }
-    val remaining = if (selectedGoal != null) {
-        (selectedGoal.targetAmount - selectedGoal.currentAmount).coerceAtLeast(0.0)
+    val remainingCents = if (selectedGoal != null) {
+        (selectedGoal.targetAmountCents - selectedGoal.currentAmountCents).coerceAtLeast(0L)
     } else {
-        activeGoals.sumOf { (it.targetAmount - it.currentAmount).coerceAtLeast(0.0) }
+        activeGoals.sumOf { (it.targetAmountCents - it.currentAmountCents).coerceAtLeast(0L) }
     }
-    val roundedMonthly = (monthlyContribution / 5f).roundToInt() * 5
-    val effectiveMonthly = roundedMonthly.coerceAtLeast(10).toDouble()
-    val monthsToGoal = ceil(remaining / effectiveMonthly).toInt().coerceAtLeast(1)
+    val roundedMonthlyCents = ((monthlyContribution.toDouble() * 100.0) / 500.0).roundToInt() * 500
+    val effectiveMonthlyCents = roundedMonthlyCents.coerceAtLeast(1_000).toLong()
+    val monthsToGoal = ((remainingCents + effectiveMonthlyCents - 1L) / effectiveMonthlyCents).toInt().coerceAtLeast(1)
     val projectedDate = remember(monthsToGoal) { formatFutureMonth(monthsToGoal) }
 
     var expanded by remember { mutableStateOf(false) }
@@ -129,7 +129,7 @@ fun SavingsTimelineSimulatorCard(
                         text = if (expanded) {
                             "Slide to explore target dates — zero pressure"
                         } else {
-                            "Reach 100% by $projectedDate at +${formatCurrency(effectiveMonthly, false)}/mo"
+                            "Reach 100% by $projectedDate at +${formatCurrency(effectiveMonthlyCents, false)}/mo"
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -188,7 +188,7 @@ fun SavingsTimelineSimulatorCard(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            text = "+${formatCurrency(effectiveMonthly, false)}/mo",
+                            text = "+${formatCurrency(effectiveMonthlyCents, false)}/mo",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
@@ -230,80 +230,84 @@ fun SavingsTimelineSimulatorCard(
 
 internal data class DebtSimulationResult(
     val months: Int,
-    val totalInterest: Double,
+    val totalInterestCents: Long,
     val hitCap: Boolean
 )
 
 internal fun simulateDebtPayoff(
     debts: List<DebtItem>,
     strategy: DebtStrategy,
-    extraMonthlyPayment: Double
+    extraMonthlyCentsPaymentCents: Long
 ): DebtSimulationResult {
-    val active = debts.filter { !it.paidOff && it.currentBalance > 0.0 }
-    if (active.isEmpty()) return DebtSimulationResult(0, 0.0, false)
+    val active = debts.filter { !it.paidOff && it.currentBalanceCents > 0L }
+    if (active.isEmpty()) return DebtSimulationResult(0, 0L, false)
 
     data class WorkingDebt(
-        var balance: Double,
-        val aprPercent: Double,
-        val minPay: Double
+        var balanceCents: Long,
+        val aprBasisPoints: Long,
+        val minPayCents: Long
     )
+
+    fun monthlyInterestCents(balanceCents: Long, aprBasisPoints: Long): Long =
+        java.math.BigDecimal.valueOf(balanceCents)
+            .multiply(java.math.BigDecimal.valueOf(aprBasisPoints))
+            .divide(java.math.BigDecimal.valueOf(120_000L), 0, java.math.RoundingMode.HALF_UP)
+            .longValueExact()
 
     val ordered = active.sortedWith(
         compareBy<DebtItem> { debt ->
             when (strategy) {
-                DebtStrategy.SNOWBALL -> debt.currentBalance
-                DebtStrategy.AVALANCHE -> -debt.aprPercent
+                DebtStrategy.SNOWBALL -> debt.currentBalanceCents
+                DebtStrategy.AVALANCHE -> -debt.aprBasisPoints
             }
         }
     ).map {
+        val fallbackMinimum = ((it.currentBalanceCents * 3L) / 100L).coerceAtLeast(1_500L)
         WorkingDebt(
-            balance = it.currentBalance,
-            aprPercent = it.aprPercent.coerceAtLeast(0.0),
-            minPay = if (it.minimumPayment > 0.0) it.minimumPayment else (it.currentBalance * 0.03).coerceAtLeast(15.0)
+            balanceCents = it.currentBalanceCents,
+            aprBasisPoints = it.aprBasisPoints.coerceAtLeast(0L),
+            minPayCents = if (it.minimumPaymentCents > 0L) it.minimumPaymentCents else fallbackMinimum
         )
     }.toMutableList()
 
     var months = 0
-    var totalInterest = 0.0
+    var totalInterestCents = 0L
     val maxMonths = 360
 
-    while (ordered.any { it.balance > 0.01 } && months < maxMonths) {
+    while (ordered.any { it.balanceCents > 0L } && months < maxMonths) {
         months++
-        var extraPool = extraMonthlyPayment.coerceAtLeast(0.0)
+        var extraPoolCents = extraMonthlyCentsPaymentCents.coerceAtLeast(0L)
 
-        // 1. Accrue monthly interest & apply minimum payments
         for (debt in ordered) {
-            if (debt.balance <= 0.01) {
-                extraPool += debt.minPay // Roll freed minimum into snowball/avalanche pool!
+            if (debt.balanceCents <= 0L) {
+                extraPoolCents += debt.minPayCents
                 continue
             }
-            val monthlyInterest = debt.balance * (debt.aprPercent / 100.0 / 12.0)
-            totalInterest += monthlyInterest
-            debt.balance += monthlyInterest
+            val monthlyInterestCents = monthlyInterestCents(debt.balanceCents, debt.aprBasisPoints)
+            totalInterestCents += monthlyInterestCents
+            debt.balanceCents += monthlyInterestCents
 
-            val payment = minOf(debt.balance, debt.minPay)
-            debt.balance -= payment
-            if (debt.balance <= 0.01) {
-                extraPool += (debt.minPay - payment).coerceAtLeast(0.0)
-                debt.balance = 0.0
+            val paymentCents = minOf(debt.balanceCents, debt.minPayCents)
+            debt.balanceCents -= paymentCents
+            if (debt.balanceCents <= 0L) {
+                extraPoolCents += (debt.minPayCents - paymentCents).coerceAtLeast(0L)
+                debt.balanceCents = 0L
             }
         }
 
-        // 2. Apply extra pool to highest-priority remaining debt
         for (debt in ordered) {
-            if (extraPool <= 0.01) break
-            if (debt.balance <= 0.01) continue
-            val applied = minOf(debt.balance, extraPool)
-            debt.balance -= applied
-            extraPool -= applied
-            if (debt.balance <= 0.01) debt.balance = 0.0
+            if (extraPoolCents <= 0L) break
+            if (debt.balanceCents <= 0L) continue
+            val appliedCents = minOf(debt.balanceCents, extraPoolCents)
+            debt.balanceCents -= appliedCents
+            extraPoolCents -= appliedCents
         }
     }
 
     return DebtSimulationResult(
         months = months,
-        totalInterest = totalInterest,
-        hitCap = ordered.any { it.balance > 0.01 }
+        totalInterestCents = totalInterestCents,
+        hitCap = ordered.any { it.balanceCents > 0L }
     )
 }
 
@@ -313,23 +317,23 @@ fun DebtPayoffSimulatorCard(
     strategy: DebtStrategy,
     modifier: Modifier = Modifier
 ) {
-    val activeDebts = remember(debts) { debts.filter { !it.paidOff && it.currentBalance > 0.0 } }
+    val activeDebts = remember(debts) { debts.filter { !it.paidOff && it.currentBalanceCents > 0L } }
     if (activeDebts.isEmpty()) return
 
     val extended = LocalKindBudgetColors.current
     val extraPaymentSliderState = rememberSliderState(value = 50f, trackRange = 0f..500f)
     val extraSlider = extraPaymentSliderState.value
-    val extraMonthly = ((extraSlider / 10f).roundToInt() * 10).toDouble()
+    val extraMonthlyCents = ((extraSlider.toDouble() * 100.0) / 1_000.0).roundToInt().toLong() * 1_000L
 
     val baseline = remember(activeDebts, strategy) {
-        simulateDebtPayoff(activeDebts, strategy, 0.0)
+        simulateDebtPayoff(activeDebts, strategy, 0L)
     }
-    val boosted = remember(activeDebts, strategy, extraMonthly) {
-        simulateDebtPayoff(activeDebts, strategy, extraMonthly)
+    val boosted = remember(activeDebts, strategy, extraMonthlyCents) {
+        simulateDebtPayoff(activeDebts, strategy, extraMonthlyCents)
     }
 
     val monthsSaved = (baseline.months - boosted.months).coerceAtLeast(0)
-    val interestSaved = (baseline.totalInterest - boosted.totalInterest).coerceAtLeast(0.0)
+    val interestSavedCents = (baseline.totalInterestCents - boosted.totalInterestCents).coerceAtLeast(0L)
 
     var expanded by remember { mutableStateOf(false) }
 
@@ -379,7 +383,7 @@ fun DebtPayoffSimulatorCard(
                             "Using ${strategy.label} order — preview faster freedom"
                         } else {
                             val eta = if (boosted.hitCap) "30+ yrs" else formatMonthsDuration(boosted.months)
-                            "Debt-free in $eta with +${formatCurrency(extraMonthly, false)}/mo"
+                            "Debt-free in $eta with +${formatCurrency(extraMonthlyCents, false)}/mo"
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -410,7 +414,7 @@ fun DebtPayoffSimulatorCard(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            text = "+${formatCurrency(extraMonthly, false)}/mo",
+                            text = "+${formatCurrency(extraMonthlyCents, false)}/mo",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
@@ -445,7 +449,7 @@ fun DebtPayoffSimulatorCard(
                         )
                         SimulatorMetricPill(
                             label = "Interest Saved",
-                            value = formatCurrency(interestSaved, false),
+                            value = formatCurrency(interestSavedCents, false),
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f)

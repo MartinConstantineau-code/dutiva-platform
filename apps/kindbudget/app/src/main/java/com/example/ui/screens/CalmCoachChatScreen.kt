@@ -1385,8 +1385,8 @@ private fun ChatBubbleRow(
                                                 Text(
                                                     text = stringResource(
                                                         R.string.coach_amount_change,
-                                                        formatCurrency(BudgetMoney.dollars(beforeCents)),
-                                                        formatCurrency(BudgetMoney.dollars(afterCents))
+                                                        formatCurrency(beforeCents),
+                                                        formatCurrency(afterCents)
                                                     ),
                                                     style = MaterialTheme.typography.labelMedium,
                                                     color = MaterialTheme.colorScheme.primary,
@@ -1425,7 +1425,7 @@ private fun ChatBubbleRow(
                                     }
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        text = formatCurrency(confirmation?.amount ?: action.amount),
+                                        text = formatCurrency(confirmation?.amountCents ?: action.amountCents),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.primary

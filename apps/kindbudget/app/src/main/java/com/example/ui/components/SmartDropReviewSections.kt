@@ -407,7 +407,7 @@ private fun ExpenseDraftRow(
         Spacer(modifier = Modifier.width(8.dp))
         val isCredit = draft.entryType != TransactionEntryType.EXPENSE
         Text(
-            text = (if (isCredit) "+" else "") + formatCurrency(draft.amount),
+            text = (if (isCredit) "+" else "") + formatCurrency(draft.amountCents),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
             color = when {
@@ -462,7 +462,7 @@ private fun BillDraftRow(
         }
         Spacer(modifier = Modifier.width(8.dp))
         Text(
-            text = if (draft.amount > 0.0) "${formatCurrency(draft.amount)}/mo" else "Trial",
+            text = if (draft.amountCents > 0L) "${formatCurrency(draft.amountCents)}/mo" else "Trial",
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
             maxLines = 1
@@ -494,7 +494,7 @@ private fun SavingsDraftRow(
             )
             Text(
                 text = if (draft.isNewJar) {
-                    val target = draft.targetAmount
+                    val target = draft.targetAmountCents
                     if (target == null) "Needs a goal target — add manually" else "New jar (goal ${formatCurrency(target, false)})"
                 } else {
                     "Adds directly to existing savings jar"
@@ -507,7 +507,7 @@ private fun SavingsDraftRow(
         }
         Spacer(modifier = Modifier.width(8.dp))
         Text(
-            text = "+${formatCurrency(draft.amount)}",
+            text = "+${formatCurrency(draft.amountCents)}",
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,
@@ -543,7 +543,7 @@ private fun DebtDraftRow(
             } else {
                 buildString {
                     append("New debt")
-                    if (draft.aprPercent > 0.0) append(" • ${"%.1f".format(draft.aprPercent)}% APR")
+                    if (draft.aprBasisPoints > 0L) append(" • ${"%.1f".format(draft.aprBasisPoints / 100.0)}% APR")
                     append(" • Due day ${draft.dueDayOfMonth}")
                 }
             }
@@ -557,7 +557,7 @@ private fun DebtDraftRow(
         }
         Spacer(modifier = Modifier.width(8.dp))
         Text(
-            text = formatCurrency(draft.amount),
+            text = formatCurrency(draft.amountCents),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
             maxLines = 1
@@ -596,7 +596,7 @@ private fun SuggestedBucketRow(
         }
         Spacer(modifier = Modifier.width(8.dp))
         Text(
-            text = "${formatCurrency(draft.monthlyLimit, false)}/mo",
+            text = "${formatCurrency(draft.monthlyLimitCents, false)}/mo",
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
             maxLines = 1
@@ -636,7 +636,7 @@ private fun IncomeDraftRow(
         }
         Spacer(modifier = Modifier.width(8.dp))
         Text(
-            text = "${formatCurrency(draft.monthlyAmount, false)}/mo",
+            text = "${formatCurrency(draft.monthlyAmountCents, false)}/mo",
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,

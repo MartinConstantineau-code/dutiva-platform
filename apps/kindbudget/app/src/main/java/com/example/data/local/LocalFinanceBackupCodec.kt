@@ -72,47 +72,45 @@ internal object LocalBackupPayloadValidator {
     }
 
     private fun validateFinancialBounds(collection: String, payload: JSONObject) {
-        fun finite(key: String): Double {
-            val value = payload.optDouble(key)
-            require(value.isFinite()) { "Backup financial value is not finite" }
-            return value
+        fun nonnegativeCents(key: String, maximumCents: Long = 1_000_000_000L) {
+            require(payload.optLong(key) in 0..maximumCents) { "Backup financial value is outside supported bounds" }
         }
-        fun nonnegative(key: String, maximum: Double = 10_000_000.0) {
-            require(finite(key) in 0.0..maximum) { "Backup financial value is outside supported bounds" }
+        fun nonnegativeBasisPoints(key: String, maximumBasisPoints: Long) {
+            require(payload.optLong(key) in 0..maximumBasisPoints) { "Backup financial percentage is outside supported bounds" }
         }
         when (collection) {
             LocalFinanceCollections.PROFILE -> {
-                nonnegative("monthlyIncome")
-                nonnegative("incomeBaselineMonthly")
-                nonnegative("totalImpulseSaved")
-                nonnegative("taxSetAsidePercent", 60.0)
+                nonnegativeCents("monthlyIncomeCents")
+                nonnegativeCents("incomeBaselineMonthlyCents")
+                nonnegativeCents("totalImpulseSavedCents")
+                nonnegativeBasisPoints("taxSetAsideBasisPoints", 6_000L)
             }
-            LocalFinanceCollections.BUDGETS -> nonnegative("monthlyLimit")
+            LocalFinanceCollections.BUDGETS -> nonnegativeCents("monthlyLimitCents")
             LocalFinanceCollections.TRANSACTIONS -> {
-                nonnegative("amount")
+                nonnegativeCents("amountCents")
                 require(kotlin.math.abs(payload.optLong("accountBalanceDeltaCents")) <= 1_000_000_000L) { "Backup account delta is outside supported bounds" }
                 require(payload.optLong("debtBalanceReductionCents") in 0..1_000_000_000L) { "Backup debt reduction is outside supported bounds" }
             }
             LocalFinanceCollections.SAVINGS_GOALS -> {
-                nonnegative("targetAmount")
-                nonnegative("currentAmount")
+                nonnegativeCents("targetAmountCents")
+                nonnegativeCents("currentAmountCents")
             }
             LocalFinanceCollections.DEBTS -> {
-                nonnegative("originalBalance")
-                nonnegative("currentBalance")
-                nonnegative("minimumPayment")
-                nonnegative("aprPercent", 100.0)
+                nonnegativeCents("originalBalanceCents")
+                nonnegativeCents("currentBalanceCents")
+                nonnegativeCents("minimumPaymentCents")
+                nonnegativeBasisPoints("aprBasisPoints", 10_000L)
             }
-            LocalFinanceCollections.IMPULSE_ITEMS -> nonnegative("estimatedPrice")
-            LocalFinanceCollections.REMINDERS -> nonnegative("amount")
+            LocalFinanceCollections.IMPULSE_ITEMS -> nonnegativeCents("estimatedPriceCents")
+            LocalFinanceCollections.REMINDERS -> nonnegativeCents("amountCents")
             LocalFinanceCollections.COACH_MESSAGES -> {
-                if (!payload.isNull("actionAmount")) nonnegative("actionAmount")
+                if (!payload.isNull("actionAmountCents")) nonnegativeCents("actionAmountCents")
             }
             LocalFinanceCollections.CASH_ACCOUNTS -> {
-                require(kotlin.math.abs(finite("balance")) <= 10_000_000.0) { "Backup account balance is outside supported bounds" }
-                nonnegative("creditLimit")
+                require(kotlin.math.abs(payload.optLong("balanceCents")) <= 1_000_000_000L) { "Backup account balance is outside supported bounds" }
+                nonnegativeCents("creditLimitCents")
             }
-            LocalFinanceCollections.RECURRING_RULES -> nonnegative("amount")
+            LocalFinanceCollections.RECURRING_RULES -> nonnegativeCents("amountCents")
             "registeredFinance" -> when (payload.optString("recordType")) {
                 "entry" -> {
                     val entry = LocalFinanceSerialization.decodeRegisteredEntry(payload)
@@ -228,14 +226,17 @@ internal object LocalFinanceBackupCodec {
         require(array.length() <= MAX_DOCUMENTS)
         return LocalFinanceBackup(json.getString("owner"), json.getLong("createdAtMillis"), (0 until array.length()).map {
             val row = array.getJSONObject(it)
+            val collection = row.getString("collection")
+            val payloadJson = row.getJSONObject("payload").toString()
+            val deleted = row.getBoolean("deleted")
             LocalBackupDocument(
-                collection = row.getString("collection"),
+                collection = collection,
                 documentId = row.getString("id"),
-                payloadJson = row.getJSONObject("payload").toString(),
+                payloadJson = if (deleted) payloadJson else LocalFinanceSerialization.canonicalPayloadJson(collection, payloadJson),
                 createdAtMillis = row.getLong("createdAtMillis"),
                 updatedAtMillis = row.getLong("updatedAtMillis"),
                 revision = row.getLong("revision"),
-                deleted = row.getBoolean("deleted"),
+                deleted = deleted,
             )
         }).also { it.validate() }
     }

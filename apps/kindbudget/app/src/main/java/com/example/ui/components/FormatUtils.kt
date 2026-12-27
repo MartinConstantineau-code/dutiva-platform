@@ -46,8 +46,8 @@ import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
 
-fun formatCurrency(amount: Double, showCents: Boolean = true): String =
-    CanadianLocale.formatCurrency(amount, showCents)
+fun formatCurrency(amountCents: Long, showCents: Boolean = true): String =
+    CanadianLocale.formatCurrency(amountCents, showCents)
 
 fun formatShortDate(millis: Long): String {
     if (millis <= 0L) return "Today"
@@ -218,10 +218,10 @@ fun EmptyCalmCard(
     }
 }
 
-fun shameFreeBudgetStatus(remaining: Double, limit: Double): String {
-    if (limit <= 0.0) return "Flexible bucket"
+fun shameFreeBudgetStatus(remainingCents: Long, limitCents: Long): String {
+    if (limitCents <= 0L) return "Flexible bucket"
     return when {
-        remaining >= 0.0 -> "${formatCurrency(remaining)} left this month"
-        else -> "Shifted by ${formatCurrency(abs(remaining))} — adjust anytime"
+        remainingCents >= 0L -> "${formatCurrency(remainingCents)} left this month"
+        else -> "Shifted by ${formatCurrency(abs(remainingCents))} — adjust anytime"
     }
 }

@@ -136,11 +136,9 @@ fun forecastRoomChecks(events: List<ForecastEvent>, today: LocalDate, snapshots:
 data class GoalPace(val gapCents: Long, val target: LocalDate?, val weeklyCents: Long?)
 
 /** A mathematical pace to a chosen deadline, not a recommendation to transfer money or a return forecast. */
-fun goalPace(targetAmount: Double, saved: Double, target: LocalDate?, today: LocalDate): GoalPace? = runCatching {
-    val targetCents = BudgetMoney.cents(targetAmount)
-    val savedCents = BudgetMoney.cents(saved)
-    require(targetCents > 0L)
-    val gap = (targetCents - savedCents).coerceAtLeast(0L)
+fun goalPace(targetAmountCents: Long, savedCents: Long, target: LocalDate?, today: LocalDate): GoalPace? = runCatching {
+    require(targetAmountCents > 0L)
+    val gap = (targetAmountCents - savedCents).coerceAtLeast(0L)
     val days = target?.let { ChronoUnit.DAYS.between(today, it) }
     val weekly = if (gap > 0 && days != null && days > 0) {
         // Round up; if the deadline is less than a week away, the entire gap is the pace.

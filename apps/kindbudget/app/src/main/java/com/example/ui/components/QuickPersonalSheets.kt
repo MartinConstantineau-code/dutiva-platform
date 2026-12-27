@@ -81,7 +81,7 @@ fun InstantInteracLogSheet(
     onLogParsed: (
         entry: ParsedInteracEntry,
         title: String,
-        amount: Double,
+        amountCents: Long,
         entryType: TransactionEntryType,
         categoryId: String?,
         categoryName: String?,
@@ -109,7 +109,7 @@ fun InstantInteracLogSheet(
     LaunchedEffect(parsed) {
         if (parsed != null) {
             editableTitle = parsed.title
-            editableAmount = "%.2f".format(parsed.amount)
+            editableAmount = "%.2f".format(parsed.amountCents / 100.0)
             editableType = parsed.entryType
             selectedBucketId = budgets.firstOrNull {
                 it.name.equals(parsed.suggestedCategory, ignoreCase = true)
@@ -276,21 +276,21 @@ fun InstantInteracLogSheet(
                             }
                         }
 
-                        val finalAmt = parseCanadianAmount(editableAmount) ?: 0.0
+                        val finalAmtCents = parseCanadianAmountCents(editableAmount) ?: 0L
                         Button(
                             onClick = {
                                 val chosenBucket = budgets.firstOrNull { it.id == selectedBucketId }
                                 onLogParsed(
                                     parsed,
                                     editableTitle.trim().ifBlank { parsed.title },
-                                    finalAmt,
+                                    finalAmtCents,
                                     editableType,
                                     chosenBucket?.id,
                                     chosenBucket?.name,
                                     selectedAccountId
                                 )
                             },
-                            enabled = finalAmt > 0.0,
+                            enabled = finalAmtCents > 0L,
                             shape = RoundedCornerShape(16.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -299,7 +299,7 @@ fun InstantInteracLogSheet(
                         ) {
                             Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Log ${formatCurrency(finalAmt)} Now")
+                            Text("Log ${formatCurrency(finalAmtCents)} Now")
                         }
                     }
                 }

@@ -66,14 +66,14 @@ class FirestoreKindBudgetRepositoryBehaviorTest : KindBudgetCoreRepositoryBehavi
   @Test
   fun `firestore linked card payment update and delete keep both balances linked`() = behaviorTest {
     val (repository, ownerId) = newSubject()
-    seedAccount(ownerId, "chequing", CashAccountType.CHEQUING, 874.50)
-    seedAccount(ownerId, "card", CashAccountType.CREDIT_CARD, 74.50)
+    seedAccount(ownerId, "chequing", CashAccountType.CHEQUING, 87_450L)
+    seedAccount(ownerId, "card", CashAccountType.CREDIT_CARD, 7_450L)
     firestore.collection("users").document(ownerId)
       .collection("transactions").document("payment")
       .set(hashMapOf(
         "userId" to ownerId,
         "title" to "Card payment: Visa",
-        "amount" to 125.50,
+        "amountCents" to 12_550L,
         "categoryId" to "transfer",
         "categoryName" to "Transfer",
         "moodTag" to MoodTag.PLANNED.name,
@@ -93,7 +93,7 @@ class FirestoreKindBudgetRepositoryBehaviorTest : KindBudgetCoreRepositoryBehavi
       userId = ownerId,
       transactionId = "payment",
       title = "Card payment: Visa",
-      amount = 100.0,
+      amountCents = testCents(100.0),
       categoryId = "transfer",
       categoryName = "Transfer",
       moodTag = MoodTag.PLANNED,
@@ -101,23 +101,23 @@ class FirestoreKindBudgetRepositoryBehaviorTest : KindBudgetCoreRepositoryBehavi
       entryType = TransactionEntryType.TRANSFER,
       occurredAtMillis = 1_700_000_000_000L,
     ).requireSuccess()
-    org.junit.Assert.assertEquals(900.0, cashAccount(ownerId, "chequing")!!.balance, 0.000001)
-    org.junit.Assert.assertEquals(100.0, cashAccount(ownerId, "card")!!.balance, 0.000001)
+    org.junit.Assert.assertEquals(90_000L, cashAccount(ownerId, "chequing")!!.balanceCents)
+    org.junit.Assert.assertEquals(10_000L, cashAccount(ownerId, "card")!!.balanceCents)
 
     repository.deleteTransaction(ownerId, "payment").requireSuccess()
-    org.junit.Assert.assertEquals(1000.0, cashAccount(ownerId, "chequing")!!.balance, 0.000001)
-    org.junit.Assert.assertEquals(200.0, cashAccount(ownerId, "card")!!.balance, 0.000001)
+    org.junit.Assert.assertEquals(100_000L, cashAccount(ownerId, "chequing")!!.balanceCents)
+    org.junit.Assert.assertEquals(20_000L, cashAccount(ownerId, "card")!!.balanceCents)
   }
 
-  private suspend fun seedAccount(ownerId: String, accountId: String, type: CashAccountType, balance: Double) {
+  private suspend fun seedAccount(ownerId: String, accountId: String, type: CashAccountType, balanceCents: Long) {
     firestore.collection("users").document(ownerId)
       .collection("cashAccounts").document(accountId)
       .set(hashMapOf(
         "userId" to ownerId,
         "name" to accountId,
         "accountType" to type.name,
-        "balance" to balance,
-        "creditLimit" to 0.0,
+        "balanceCents" to balanceCents,
+        "creditLimitCents" to 0L,
         "defaultAccount" to false,
         "lastReconciledAtMillis" to 0L,
         "createdAt" to FieldValue.serverTimestamp(),
@@ -131,15 +131,15 @@ class FirestoreKindBudgetRepositoryBehaviorTest : KindBudgetCoreRepositoryBehavi
     return substring(0, separator) to substring(separator + 1).toInt()
   }
 
-  override suspend fun seedCashAccount(ownerId: String, accountId: String, balance: Double) {
+  override suspend fun seedCashAccount(ownerId: String, accountId: String, balanceCents: Long) {
     firestore.collection("users").document(ownerId)
       .collection("cashAccounts").document(accountId)
       .set(hashMapOf(
         "userId" to ownerId,
         "name" to "Chequing",
         "accountType" to CashAccountType.CHEQUING.name,
-        "balance" to balance,
-        "creditLimit" to 0.0,
+        "balanceCents" to balanceCents,
+        "creditLimitCents" to 0L,
         "defaultAccount" to false,
         "lastReconciledAtMillis" to 0L,
         "createdAt" to FieldValue.serverTimestamp(),
@@ -147,11 +147,11 @@ class FirestoreKindBudgetRepositoryBehaviorTest : KindBudgetCoreRepositoryBehavi
       )).await()
   }
 
-  override suspend fun reconcileCashAccount(ownerId: String, accountId: String, balance: Double, cutoffMillis: Long) {
+  override suspend fun reconcileCashAccount(ownerId: String, accountId: String, balanceCents: Long, cutoffMillis: Long) {
     firestore.collection("users").document(ownerId)
       .collection("cashAccounts").document(accountId)
       .update(mapOf(
-        "balance" to balance,
+        "balanceCents" to balanceCents,
         "lastReconciledAtMillis" to cutoffMillis,
         "updatedAt" to FieldValue.serverTimestamp(),
       )).await()
@@ -171,7 +171,7 @@ class FirestoreKindBudgetRepositoryBehaviorTest : KindBudgetCoreRepositoryBehavi
       .set(hashMapOf(
         "userId" to ownerId,
         "title" to "Paycheque",
-        "amount" to 1000.0,
+        "amountCents" to 100_000L,
         "entryType" to TransactionEntryType.INCOME.name,
         "categoryId" to "income",
         "categoryName" to "Income",

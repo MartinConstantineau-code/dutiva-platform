@@ -24,7 +24,7 @@ object PersonalCashPlan {
             relevant.any { it.lastReconciledAtMillis <= 0L || it.lastReconciledAtMillis > asOf ||
                 date(it.lastReconciledAtMillis).plusDays(MAX_BALANCE_AGE_DAYS) < date(asOf) }) return null
         relevant.fold(0L) { sum, account ->
-            val balance = BudgetMoney.signedCents(account.balance)
+            val balance = account.balanceCents
             Math.addExact(sum, if (account.parsedType().isLiability) -balance.coerceAtLeast(0L) else balance)
         }
     }.getOrNull()
@@ -32,11 +32,11 @@ object PersonalCashPlan {
     /** Jars are allocations, not new assets. Protect the part not covered by recently
      * reconciled savings accounts (already excluded from liquid spending cash). */
     fun uncoveredSavingsCents(goals: List<SavingsGoal>, accounts: List<CashAccount>, asOf: Long): Long {
-        val allocated = BudgetMoney.sum(goals.map { it.currentAmount })
+        val allocated = goals.fold(0L) { total, goal -> Math.addExact(total, goal.currentAmountCents) }
         val coverage = accounts.filter { it.parsedType() == CashAccountType.SAVINGS &&
             it.lastReconciledAtMillis in 1..asOf &&
             date(it.lastReconciledAtMillis).plusDays(MAX_BALANCE_AGE_DAYS) >= date(asOf) }
-            .fold(0L) { total, account -> Math.addExact(total, BudgetMoney.signedCents(account.balance).coerceAtLeast(0L)) }
+            .fold(0L) { total, account -> Math.addExact(total, account.balanceCents.coerceAtLeast(0L)) }
         return (allocated - coverage).coerceAtLeast(0L)
     }
 
@@ -53,7 +53,7 @@ object PersonalCashPlan {
             val day = date(tx.occurredAtMillis)
             val exact = candidates.filter { bill ->
                 bill.name.trim().equals(tx.title.trim(), ignoreCase = true) &&
-                    existingAmountCents(bill.amount)?.let { it == existingAmountCents(tx.amount) } == true &&
+                    bill.amountCents == tx.amountCents &&
                     PaydayObligations.dueDate(month, bill.dueDayOfMonth.toInt()) == day
             }
             exact.singleOrNull()?.id
@@ -68,8 +68,8 @@ object PersonalCashPlan {
     fun debtMinimum(debt: DebtItem, transactions: List<SpendTransaction>, asOf: Long): DebtMinimum? = runCatching {
         val today = date(asOf)
         val month = YearMonth.from(today)
-        val required = BudgetMoney.cents(debt.minimumPayment)
-        val balance = BudgetMoney.cents(debt.currentBalance)
+        val required = debt.minimumPaymentCents
+        val balance = debt.currentBalanceCents
         val closed = debt.statementClosedEpochDay?.let(LocalDate::ofEpochDay)
         val due = debt.statementDueEpochDay?.let(LocalDate::ofEpochDay)
         val validStatement = closed != null && due != null && closed < due && closed <= today
@@ -79,7 +79,8 @@ object PersonalCashPlan {
                 if (validStatement) date(it.occurredAtMillis) > requireNotNull(closed)
                 else YearMonth.from(date(it.occurredAtMillis)) == month
         }
-        val unpaid = (required - BudgetMoney.sum(payments.map { it.amount })).coerceAtLeast(0L)
+        val paidCents = payments.fold(0L) { total, payment -> Math.addExact(total, payment.amountCents) }
+        val unpaid = (required - paidCents).coerceAtLeast(0L)
         val refresh = validStatement && today > requireNotNull(due)
         // After a paid statement expires, the next minimum is unknown. Reserve the last minimum
         // as a conservative planning allowance rather than certifying a new statement as paid.
@@ -96,9 +97,9 @@ object PersonalCashPlan {
     fun debtReferences(debts: List<DebtItem>, transactions: List<SpendTransaction>, asOf: Long, through: LocalDate): List<DatedObligation> {
         val today = date(asOf)
         if (!PaydayPlan.validDates(today, through)) return emptyList()
-        return debts.filter { !it.paidOff && it.currentBalance > 0 }.flatMap { debt ->
+        return debts.filter { !it.paidOff && it.currentBalanceCents > 0L }.flatMap { debt ->
             val assessment = debtMinimum(debt, transactions, asOf) ?: return@flatMap emptyList()
-            val nominal = minOf(BudgetMoney.cents(debt.minimumPayment), BudgetMoney.cents(debt.currentBalance))
+            val nominal = minOf(debt.minimumPaymentCents, debt.currentBalanceCents)
             val base = RecurringObligation(debt.id, debt.name, ObligationKind.DEBT_MINIMUM, debt.dueDayOfMonth.toInt(), nominal)
             val actual = if (assessment.remainingCents > 0L && assessment.due <= through)
                 listOf(DatedObligation(base.copy(amountCents = assessment.remainingCents), assessment.due, assessment.due < today))
@@ -122,9 +123,9 @@ object PersonalCashPlan {
     fun isExactDebtMinimumSchedule(rule: RecurringRule, debt: DebtItem, transactions: List<SpendTransaction>, asOf: Long): Boolean {
         if (!rule.active || rule.parsedEntryType() != TransactionEntryType.EXPENSE ||
             rule.parsedCadence() != RecurringCadence.MONTHLY || debt.paidOff) return false
-        val ruleCents = existingAmountCents(rule.amount) ?: return false
-        val balance = runCatching { BudgetMoney.cents(debt.currentBalance) }.getOrNull() ?: return false
-        val minimum = runCatching { BudgetMoney.cents(debt.minimumPayment) }.getOrNull() ?: return false
+        val ruleCents = rule.amountCents
+        val balance = debt.currentBalanceCents
+        val minimum = debt.minimumPaymentCents
         if (ruleCents != minOf(balance, minimum)) return false
         fun normalized(value: String) = value.trim().lowercase(java.util.Locale.ROOT).replace(Regex("\\s+"), " ")
         if (normalized(rule.title) != normalized(debt.name)) return false
@@ -140,7 +141,7 @@ object PersonalCashPlan {
     fun scheduledFlows(rules: List<RecurringRule>, today: LocalDate, through: LocalDate): List<ForecastFlow> {
         val flows = mutableListOf<ForecastFlow>()
         for (rule in rules.filter { it.active && it.nextDueAtMillis > 0 && it.parsedEntryType() in setOf(TransactionEntryType.EXPENSE, TransactionEntryType.INCOME) }) {
-            val cents = existingAmountCents(rule.amount) ?: continue
+            val cents = rule.amountCents.takeIf { it in 1..MAX_PAYDAY_CENTS } ?: continue
             var due = rule.nextDueAtMillis
             var iterations = 0
             while (date(due) <= through && iterations++ < 520) {

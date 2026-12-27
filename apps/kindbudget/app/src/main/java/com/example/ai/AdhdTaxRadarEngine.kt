@@ -23,7 +23,7 @@ enum class RadarKind {
 data class RadarAlert(
     val id: String,
     val title: String,
-    val amount: Double,
+    val amountCents: Long,
     val daysUntil: Int?,
     val subtitle: String,
     val kind: RadarKind,
@@ -35,7 +35,7 @@ data class RadarAlert(
 data class AdhdTaxRadarSummary(
     val alerts: List<RadarAlert>,
     val urgentCount: Int,
-    val monthlyRecurringTotal: Double,
+    val monthlyRecurringTotalCents: Long,
     val detectedRecurringCount: Int
 )
 
@@ -85,7 +85,7 @@ object AdhdTaxRadarEngine {
                 RadarAlert(
                     id = "rem_${rem.id}",
                     title = rem.name,
-                    amount = rem.amount,
+                    amountCents = rem.amountCents,
                     daysUntil = daysLeft,
                     subtitle = label,
                     kind = if (rem.isFreeTrial) RadarKind.FREE_TRIAL else RadarKind.TRACKED_BILL,
@@ -101,12 +101,12 @@ object AdhdTaxRadarEngine {
             val minimum = assessment?.remainingCents
             val due = assessment?.due ?: PaydayObligations.dueDate(YearMonth.from(today), debt.dueDayOfMonth.coerceIn(1L, 31L).toInt())
             val daysLeft = ChronoUnit.DAYS.between(today, due).toInt().coerceAtLeast(0)
-            if (daysLeft <= 10 && (minimum == null || minimum > 0 || debt.minimumPayment <= 0.0)) {
+            if (daysLeft <= 10 && (minimum == null || minimum > 0 || debt.minimumPaymentCents <= 0L)) {
                 alerts.add(
                     RadarAlert(
                         id = "debt_${debt.id}",
                         title = "${debt.name} (Min Pay)",
-                        amount = minimum?.let { com.example.finance.BudgetMoney.dollars(it) } ?: 0.0,
+                        amountCents = minimum ?: 0L,
                         daysUntil = daysLeft,
                         subtitle = if (assessment?.refreshNeeded == true) {
                             "Review your latest statement and any outstanding payment"
@@ -129,17 +129,15 @@ object AdhdTaxRadarEngine {
         val trackedNames = reminders.map { normalizeName(it.name) }.toSet()
         val lookback = nowMillis - TimeUnit.DAYS.toMillis(120)
         val grouped = transactions
-            .filter { it.parsedEntryType() == TransactionEntryType.EXPENSE && it.amount.isFinite() && it.amount > 0 &&
+            .filter { it.parsedEntryType() == TransactionEntryType.EXPENSE && it.amountCents > 0L &&
                 it.occurredAtMillis in lookback..nowMillis }
             .groupBy { normalizeName(it.title) }
         var detectedCount = 0
 
         grouped.forEach { (normKey, list) ->
             if (normKey.isBlank() || trackedNames.contains(normKey)) return@forEach
-            val amountCents = list.mapNotNull { tx -> runCatching { com.example.finance.BudgetMoney.cents(tx.amount) }.getOrNull() }
-            if (amountCents.size != list.size) return@forEach
+            val amountCents = list.map { it.amountCents }
             val avgAmountCents = amountCents.fold(0L) { sum, cents -> Math.addExact(sum, cents) } / amountCents.size
-            val avgAmount = com.example.finance.BudgetMoney.dollars(avgAmountCents)
             val toleranceCents = maxOf(300L, avgAmountCents * 15L / 100L)
             val similarAmounts = list.size >= 2 && amountCents.all { abs(it - avgAmountCents) <= toleranceCents }
             val dates = list.map { Instant.ofEpochMilli(it.occurredAtMillis).atZone(ZoneId.systemDefault()).toLocalDate() }.distinct().sorted()
@@ -152,7 +150,7 @@ object AdhdTaxRadarEngine {
                 detectedCount++
                 val sample = list.first()
                 val subtitle = if (similarAmounts) {
-                    "Spotted ${list.size}x locally (~$${"%.0f".format(avgAmount)}) — track on radar?"
+                    "Spotted ${list.size}x locally (~$${"%.0f".format(avgAmountCents / 100.0)}) — track on radar?"
                 } else {
                     "Looks like a recurring subscription — tap to track due day"
                 }
@@ -160,7 +158,7 @@ object AdhdTaxRadarEngine {
                     RadarAlert(
                         id = "det_$normKey",
                         title = sample.title,
-                        amount = avgAmount,
+                        amountCents = avgAmountCents,
                         daysUntil = null,
                         subtitle = subtitle,
                         kind = RadarKind.DETECTED_RECURRING,
@@ -173,20 +171,17 @@ object AdhdTaxRadarEngine {
         val sorted = alerts.sortedWith(
             compareByDescending<RadarAlert> { it.needsAttentionSoon }
                 .thenBy { it.daysUntil ?: 999 }
-                .thenByDescending { it.amount }
+                .thenByDescending { it.amountCents }
         )
 
-        val monthlyTotal = runCatching {
-            com.example.finance.BudgetMoney.dollars(
-                com.example.finance.BudgetMoney.sum(reminders.filter { !it.isFreeTrial }.map { it.amount })
-            )
-        }.getOrDefault(Double.NaN)
+        val monthlyTotalCents = reminders.filter { !it.isFreeTrial }
+            .fold(0L) { total, reminder -> Math.addExact(total, reminder.amountCents) }
         val urgentCount = sorted.count { it.needsAttentionSoon }
 
         return AdhdTaxRadarSummary(
             alerts = sorted,
             urgentCount = urgentCount,
-            monthlyRecurringTotal = monthlyTotal,
+            monthlyRecurringTotalCents = monthlyTotalCents,
             detectedRecurringCount = detectedCount
         )
     }

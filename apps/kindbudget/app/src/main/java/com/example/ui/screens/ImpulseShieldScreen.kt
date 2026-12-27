@@ -231,7 +231,7 @@ fun ImpulseShieldScreen(
                                             color = MaterialTheme.colorScheme.onPrimaryContainer
                                         )
                                         Text(
-                                            text = formatCurrency(state.profile.totalImpulseSaved),
+                                            text = formatCurrency(state.profile.totalImpulseSavedCents),
                                             style = MaterialTheme.typography.titleLarge,
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -351,12 +351,12 @@ fun ImpulseShieldScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        text = "Awesome pause! You'll save ${formatCurrency(item.estimatedPrice)} and earn +50 Spark Tokens.",
+                        text = "Awesome pause! You'll save ${formatCurrency(item.estimatedPriceCents)} and earn +50 Spark Tokens.",
                         style = MaterialTheme.typography.bodyMedium
                     )
                     if (state.savingsGoals.isNotEmpty()) {
                         Text(
-                            text = "Optional: Roll ${formatCurrency(item.estimatedPrice)} straight into a Savings Jar?",
+                            text = "Optional: Roll ${formatCurrency(item.estimatedPriceCents)} straight into a Savings Jar?",
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -367,7 +367,7 @@ fun ImpulseShieldScreen(
                                     onClick = {
                                         chosenGoal = if (chosenGoal?.id == goal.id) null else goal
                                     },
-                                    label = { Text("${goal.name} (${formatCurrency(goal.currentAmount, false)}/${formatCurrency(goal.targetAmount, false)})") }
+                                    label = { Text("${goal.name} (${formatCurrency(goal.currentAmountCents, false)}/${formatCurrency(goal.targetAmountCents, false)})") }
                                 )
                             }
                         }
@@ -463,7 +463,7 @@ private fun CoolingImpulseCard(
                     )
                 }
                 Text(
-                    text = formatCurrency(item.estimatedPrice),
+                    text = formatCurrency(item.estimatedPriceCents),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
@@ -551,7 +551,7 @@ private fun CoolingImpulseCard(
                 Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Skip & Save ${formatCurrency(item.estimatedPrice, false)} (+50)",
+                    text = "Skip & Save ${formatCurrency(item.estimatedPriceCents, false)} (+50)",
                     maxLines = 1,
                     softWrap = false,
                     overflow = TextOverflow.Ellipsis
@@ -832,7 +832,7 @@ private fun PastImpulseRow(
                     }
                 }
                 Text(
-                    text = "${formatCurrency(item.estimatedPrice)} • ${formatShortDate(item.startedAtMillis)}",
+                    text = "${formatCurrency(item.estimatedPriceCents)} • ${formatShortDate(item.startedAtMillis)}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

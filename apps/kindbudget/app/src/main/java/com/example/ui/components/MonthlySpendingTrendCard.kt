@@ -69,7 +69,7 @@ private enum class TrendRange(val months: Int, val label: String) {
 private data class MonthlyTrendPoint(
     val shortLabel: String,
     val fullLabel: String,
-    val totalAmount: Double,
+    val totalAmountCents: Long,
     val transactionCount: Int,
     val topCategory: String?,
     val isCurrentMonth: Boolean
@@ -78,7 +78,7 @@ private data class MonthlyTrendPoint(
 @Composable
 fun MonthlySpendingTrendCard(
     transactions: List<SpendTransaction>,
-    monthlyBudget: Double,
+    monthlyBudgetCents: Long,
     lowStimMode: Boolean,
     modifier: Modifier = Modifier
 ) {
@@ -105,33 +105,33 @@ fun MonthlySpendingTrendCard(
         label = "monthlyTrendReveal"
     )
 
-    val activeMonths = remember(points) { points.filter { it.totalAmount > 0.0 } }
-    val monthlyAvg = remember(activeMonths) {
-        if (activeMonths.isEmpty()) 0.0 else activeMonths.sumOf { it.totalAmount } / activeMonths.size
+    val activeMonths = remember(points) { points.filter { it.totalAmountCents > 0L } }
+    val monthlyAvgCents = remember(activeMonths) {
+        if (activeMonths.isEmpty()) 0L else activeMonths.sumOf { it.totalAmountCents } / activeMonths.size
     }
     val currentMonthPoint = points.lastOrNull()
     val previousMonthPoint = points.getOrNull(points.size - 2)
     val deltaLabel = remember(currentMonthPoint, previousMonthPoint) {
         when {
             currentMonthPoint == null -> "Ready when you log"
-            previousMonthPoint == null || (previousMonthPoint.totalAmount <= 0.0 && currentMonthPoint.totalAmount <= 0.0) ->
+            previousMonthPoint == null || (previousMonthPoint.totalAmountCents <= 0L && currentMonthPoint.totalAmountCents <= 0L) ->
                 "Growing your trend"
-            previousMonthPoint.totalAmount <= 0.0 -> "First active month"
+            previousMonthPoint.totalAmountCents <= 0L -> "First active month"
             else -> {
-                val diff = currentMonthPoint.totalAmount - previousMonthPoint.totalAmount
+                val diff = currentMonthPoint.totalAmountCents - previousMonthPoint.totalAmountCents
                 when {
-                    abs(diff) < 1.0 -> "Steady vs ${previousMonthPoint.shortLabel}"
-                    diff < 0.0 -> "${formatCurrency(abs(diff), false)} less vs ${previousMonthPoint.shortLabel}"
+                    kotlin.math.abs(diff) < 100L -> "Steady vs ${previousMonthPoint.shortLabel}"
+                    diff < 0L -> "${formatCurrency(abs(diff), false)} less vs ${previousMonthPoint.shortLabel}"
                     else -> "+${formatCurrency(diff, false)} vs ${previousMonthPoint.shortLabel}"
                 }
             }
         }
     }
 
-    val maxSpend = points.maxOfOrNull { it.totalAmount } ?: 0.0
-    val chartCeiling = remember(maxSpend, monthlyBudget) {
-        val rawMax = max(maxSpend, if (monthlyBudget > 0.0) monthlyBudget else 0.0)
-        if (rawMax <= 0.0) 100.0 else rawMax * 1.15
+    val maxSpend = points.maxOfOrNull { it.totalAmountCents } ?: 0L
+    val chartCeilingCents = remember(maxSpend, monthlyBudgetCents) {
+        val rawMax = maxOf(maxSpend, if (monthlyBudgetCents > 0L) monthlyBudgetCents else 0L)
+        if (rawMax <= 0L) 10_000L else (rawMax * 115L) / 100L
     }
 
     val lineColor = MaterialTheme.colorScheme.primary
@@ -235,7 +235,7 @@ fun MonthlySpendingTrendCard(
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = formatCurrency(monthlyAvg, false),
+                            text = formatCurrency(monthlyAvgCents, false),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
@@ -309,21 +309,21 @@ fun MonthlySpendingTrendCard(
                         Spacer(modifier = Modifier.width(10.dp))
                         Column(horizontalAlignment = Alignment.End) {
                             Text(
-                                text = formatCurrency(activePoint.totalAmount),
+                                text = formatCurrency(activePoint.totalAmountCents),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary
                             )
-                            if (monthlyBudget > 0.0 && activePoint.totalAmount > 0.0) {
-                                val diff = monthlyBudget - activePoint.totalAmount
+                            if (monthlyBudgetCents > 0L && activePoint.totalAmountCents > 0L) {
+                                val diff = monthlyBudgetCents - activePoint.totalAmountCents
                                 Text(
-                                    text = if (diff >= 0.0) {
+                                    text = if (diff >= 0L) {
                                         "${formatCurrency(diff, false)} under pace"
                                     } else {
                                         "${formatCurrency(abs(diff), false)} above pace"
                                     },
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = if (diff >= 0.0) {
+                                    color = if (diff >= 0L) {
                                         MaterialTheme.colorScheme.onSurfaceVariant
                                     } else {
                                         extended.gentleAlert
@@ -350,13 +350,13 @@ fun MonthlySpendingTrendCard(
                     horizontalAlignment = Alignment.End
                 ) {
                     Text(
-                        text = compactDollarAxis(chartCeiling),
+                        text = compactDollarAxis(chartCeilingCents),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1
                     )
                     Text(
-                        text = compactDollarAxis(chartCeiling / 2.0),
+                        text = compactDollarAxis(chartCeilingCents / 2L),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1
@@ -421,8 +421,8 @@ fun MonthlySpendingTrendCard(
                     }
 
                     // Monthly budget reference line (dashed gold)
-                    if (monthlyBudget > 0.0 && monthlyBudget <= chartCeiling) {
-                        val budgetY = baselineY - ((monthlyBudget / chartCeiling).toFloat() * chartH)
+                    if (monthlyBudgetCents > 0L && monthlyBudgetCents <= chartCeilingCents) {
+                        val budgetY = baselineY - ((monthlyBudgetCents.toDouble() / chartCeilingCents.toDouble()).toFloat() * chartH)
                         drawLine(
                             color = budgetLineColor.copy(alpha = 0.85f),
                             start = Offset(padX, budgetY),
@@ -435,7 +435,7 @@ fun MonthlySpendingTrendCard(
                     val stepX = if (points.size > 1) chartW / (points.size - 1) else 0f
                     val coords = points.mapIndexed { idx, pt ->
                         val x = padX + stepX * idx
-                        val ratio = (pt.totalAmount / chartCeiling).toFloat().coerceIn(0f, 1f) * animProgress
+                        val ratio = (pt.totalAmountCents.toDouble() / chartCeilingCents.toDouble()).toFloat().coerceIn(0f, 1f) * animProgress
                         val y = baselineY - ratio * chartH
                         Offset(x, y)
                     }
@@ -511,7 +511,7 @@ fun MonthlySpendingTrendCard(
                                 radius = 2.6.dp.toPx(),
                                 center = pt
                             )
-                        } else if (points[idx].totalAmount > 0.0 || points.size <= 6) {
+                        } else if (points[idx].totalAmountCents > 0L || points.size <= 6) {
                             drawCircle(
                                 color = surfaceColor,
                                 radius = 4.5.dp.toPx(),
@@ -575,10 +575,10 @@ fun MonthlySpendingTrendCard(
                     color = lineColor,
                     label = "Monthly spend"
                 )
-                if (monthlyBudget > 0.0) {
+                if (monthlyBudgetCents > 0L) {
                     LegendSwatch(
                         color = budgetLineColor,
-                        label = "Budget pace (${formatCurrency(monthlyBudget, false)})"
+                        label = "Budget pace (${formatCurrency(monthlyBudgetCents, false)})"
                     )
                 }
             }
@@ -632,16 +632,16 @@ private fun buildMonthlyTrendPoints(
         }
         val key = cal.get(Calendar.YEAR) * 100 + cal.get(Calendar.MONTH)
         val list = groupedByMonth[key].orEmpty()
-        val total = list.sumOf { it.amount }
+        val total = list.sumOf { it.amountCents }
         val topCategory = list
             .groupBy { it.categoryName.ifBlank { "General" } }
-            .maxByOrNull { (_, txs) -> txs.sumOf { it.amount } }
+            .maxByOrNull { (_, txs) -> txs.sumOf { it.amountCents } }
             ?.key
         val date = Date(cal.timeInMillis)
         MonthlyTrendPoint(
             shortLabel = shortFmt.format(date).take(3),
             fullLabel = fullFmt.format(date),
-            totalAmount = total,
+            totalAmountCents = total,
             transactionCount = list.size,
             topCategory = topCategory,
             isCurrentMonth = monthsAgo == 0
@@ -649,10 +649,11 @@ private fun buildMonthlyTrendPoints(
     }
 }
 
-private fun compactDollarAxis(value: Double): String {
+private fun compactDollarAxis(valueCents: Long): String {
+    val dollars = valueCents / 100.0
     return when {
-        value >= 10_000.0 -> "$${"%.0f".format(value / 1000.0)}k"
-        value >= 1_000.0 -> "$${"%.1f".format(value / 1000.0)}k"
-        else -> "$${value.roundToInt()}"
+        dollars >= 10_000.0 -> "$${"%.0f".format(dollars / 1000.0)}k"
+        dollars >= 1_000.0 -> "$${"%.1f".format(dollars / 1000.0)}k"
+        else -> "$${(valueCents / 100L).toInt()}"
     }
 }

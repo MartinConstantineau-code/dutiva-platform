@@ -82,7 +82,7 @@ fun ReceiptScannerSheet(
     onScanBitmap: (Bitmap) -> Unit,
     onConfirmLog: (
         title: String,
-        amount: Double,
+        amountCents: Long,
         categoryId: String,
         categoryName: String,
         moodTag: MoodTag,
@@ -112,18 +112,17 @@ fun ReceiptScannerSheet(
     var splitRows by remember { mutableStateOf<List<EditableSplitRow>>(emptyList()) }
     var nextRowId by remember { mutableIntStateOf(1) }
 
-    fun initializeSplitRows(total: Double, primaryCategory: String) {
+    fun initializeSplitRows(totalCents: Long, primaryCategory: String) {
         val firstBucket = budgets.firstOrNull {
             it.name.equals(primaryCategory, ignoreCase = true)
         }?.name ?: budgets.firstOrNull()?.name ?: "General"
         val secondBucket = budgets.firstOrNull {
             !it.name.equals(firstBucket, ignoreCase = true)
         }?.name ?: "General"
-        val totalCents = com.example.finance.BudgetMoney.positiveCents(total)
         val firstCents = (totalCents + 1L) / 2L
         val secondCents = totalCents - firstCents
-        val firstHalf = com.example.finance.BudgetMoney.dollars(firstCents)
-        val secondHalf = com.example.finance.BudgetMoney.dollars(secondCents)
+        val firstHalf = firstCents / 100.0
+        val secondHalf = secondCents / 100.0
         splitRows = listOf(
             EditableSplitRow(1, firstBucket, if (firstCents > 0L) "%.2f".format(firstHalf) else ""),
             EditableSplitRow(2, secondBucket, if (secondCents > 0L) "%.2f".format(secondHalf) else "")
@@ -134,8 +133,8 @@ fun ReceiptScannerSheet(
     LaunchedEffect(receiptState) {
         if (receiptState is ReceiptScanUiState.Ready) {
             merchant = receiptState.draft.merchant
-            amountText = if (receiptState.draft.totalAmount > 0.0) {
-                "%.2f".format(receiptState.draft.totalAmount)
+            amountText = if (receiptState.draft.totalAmountCents > 0L) {
+                "%.2f".format(receiptState.draft.totalAmountCents / 100.0)
             } else {
                 ""
             }
@@ -357,7 +356,7 @@ fun ReceiptScannerSheet(
                         modifier = Modifier.fillMaxWidth()
                     )
 
-                    val parsedAmount = parseCanadianAmount(amountText) ?: 0.0
+                    val parsedAmountCents = parseCanadianAmountCents(amountText) ?: 0L
 
                     if (budgets.size >= 2) {
                         Row(
@@ -375,7 +374,7 @@ fun ReceiptScannerSheet(
                                 onClick = {
                                     splitMode = !splitMode
                                     if (splitMode && splitRows.size < 2) {
-                                        initializeSplitRows(parsedAmount, selectedCategoryName)
+                                        initializeSplitRows(parsedAmountCents, selectedCategoryName)
                                     }
                                 },
                                 leadingIcon = {
@@ -406,12 +405,9 @@ fun ReceiptScannerSheet(
                     }
 
                     val splitSumCents = splitRows.fold(0L) { sum, row ->
-                        parseCanadianAmount(row.amountText)?.let { sum + com.example.finance.BudgetMoney.cents(it) } ?: sum
+                        parseCanadianAmountCents(row.amountText)?.let { sum + it } ?: sum
                     }
-                    val parsedAmountCents = runCatching { com.example.finance.BudgetMoney.cents(parsedAmount) }.getOrDefault(0L)
-                    val remainingCents = parsedAmountCents - splitSumCents
-                    val splitSum = com.example.finance.BudgetMoney.dollars(splitSumCents)
-                    val remaining = com.example.finance.BudgetMoney.dollars(remainingCents)
+                                        val remainingCents = parsedAmountCents - splitSumCents
 
                     if (splitMode && budgets.size >= 2) {
                         Surface(
@@ -429,16 +425,16 @@ fun ReceiptScannerSheet(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "Allocated: ${formatCurrency(splitSum)}",
+                                        text = "Allocated: ${formatCurrency(splitSumCents)}",
                                         style = MaterialTheme.typography.labelLarge,
                                         fontWeight = FontWeight.SemiBold
                                     )
                                     Text(
                                         text = when {
-                                            parsedAmount <= 0.0 -> "Enter amounts"
+                                            parsedAmountCents <= 0L -> "Enter amounts"
                                             remainingCents == 0L -> "Matches total"
-                                            remainingCents > 0L -> "${formatCurrency(remaining)} left"
-                                            else -> "${formatCurrency(kotlin.math.abs(remaining))} over"
+                                            remainingCents > 0L -> "${formatCurrency(remainingCents)} left"
+                                            else -> "${formatCurrency(kotlin.math.abs(remainingCents))} over"
                                         },
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.SemiBold,
@@ -520,7 +516,7 @@ fun ReceiptScannerSheet(
                                             val suggestedBucket = budgets.firstOrNull {
                                                 it.name.lowercase() !in usedNames
                                             }?.name ?: budgets.first().name
-                                            val prefill = if (remainingCents > 0L) "%.2f".format(remaining) else ""
+                                            val prefill = if (remainingCents > 0L) "%.2f".format(remainingCents / 100.0) else ""
                                             splitRows = splitRows + EditableSplitRow(
                                                 rowId = nextRowId,
                                                 categoryName = suggestedBucket,
@@ -586,15 +582,15 @@ fun ReceiptScannerSheet(
 
                     val validSplitEntries = remember(splitRows, budgets) {
                         splitRows.mapNotNull { row ->
-                            val amt = parseCanadianAmount(row.amountText)
-                            if (amt != null && amt > 0.0) {
+                            val amt = parseCanadianAmountCents(row.amountText)
+                            if (amt != null && amt > 0L) {
                                 val matched = budgets.firstOrNull {
                                     it.name.equals(row.categoryName, ignoreCase = true)
                                 }
                                 ReceiptSplitEntry(
                                     categoryId = matched?.id ?: "general",
                                     categoryName = matched?.name ?: row.categoryName,
-                                    amount = amt
+                                    amountCents = amt
                                 )
                             } else null
                         }
@@ -602,7 +598,7 @@ fun ReceiptScannerSheet(
                     val canConfirm = if (splitMode) {
                         merchant.isNotBlank() && validSplitEntries.size >= 2 && remainingCents == 0L
                     } else {
-                        merchant.isNotBlank() && parsedAmount > 0.0
+                        merchant.isNotBlank() && parsedAmountCents > 0L
                     }
 
                     Button(
@@ -617,7 +613,7 @@ fun ReceiptScannerSheet(
                                 }
                                 onConfirmLog(
                                     cleanMerchant,
-                                    parsedAmount,
+                                    parsedAmountCents,
                                     matched?.id ?: "general",
                                     matched?.name ?: selectedCategoryName,
                                     selectedMood,

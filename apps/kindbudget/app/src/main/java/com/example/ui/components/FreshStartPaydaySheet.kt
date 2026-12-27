@@ -30,10 +30,10 @@ import java.util.Date
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FreshStartPaydaySheet(
-    currentMonthlyIncome: Double,
+    currentMonthlyIncomeCents: Long,
     hasCategoryBudget: Boolean,
     freshStartMillis: Long = 0L,
-    onFreshStart: (Double?, FreshStartMode) -> Unit,
+    onFreshStart: (Long?, FreshStartMode) -> Unit,
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberBottomSheetState(
@@ -43,7 +43,7 @@ fun FreshStartPaydaySheet(
     var selectedMode by remember { mutableStateOf(FreshStartMode.ROUTINE_ONLY) }
     var baselineText by remember { mutableStateOf("") }
     var confirmed by remember { mutableStateOf(false) }
-    val parsed = if (baselineText.isBlank() || hasCategoryBudget) null else parsePaydayCents(baselineText)?.div(100.0)
+    val parsed = if (baselineText.isBlank() || hasCategoryBudget) null else parsePaydayCents(baselineText)
     val valid = baselineText.isBlank() || hasCategoryBudget || parsed != null
     val activeSinceText = remember(freshStartMillis) {
         if (freshStartMillis > 0L) {
@@ -130,7 +130,7 @@ fun FreshStartPaydaySheet(
             if (hasCategoryBudget) {
                 Text(stringResource(R.string.payday_reset_categories), style = MaterialTheme.typography.bodySmall)
             } else {
-                Text(stringResource(R.string.payday_reset_current, CanadianLocale.formatCurrency(currentMonthlyIncome)))
+                Text(stringResource(R.string.payday_reset_current, CanadianLocale.formatCurrency(currentMonthlyIncomeCents)))
                 OutlinedTextField(
                     value = baselineText,
                     onValueChange = { baselineText = it; confirmed = false },

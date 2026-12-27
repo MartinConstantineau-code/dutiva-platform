@@ -2,8 +2,7 @@ package com.example.finance
 
 import java.math.BigDecimal
 import java.math.RoundingMode
-import kotlin.math.expm1
-import kotlin.math.ln1p
+import java.math.MathContext
 
 object CanadianMortgagePlanning {
     const val RULE_YEAR = 2026
@@ -35,12 +34,35 @@ object CanadianMortgagePlanning {
         ) return null
         if (principalCents == 0L) return 0L
         val months = amortizationYears * 12
-        val rate = annualRatePercent.toDouble() / 200.0
-        val monthly = expm1(ln1p(rate) / 6.0)
-        val payment = if (monthly == 0.0) principalCents.toDouble() / months
-            else principalCents * monthly / -expm1(-months * ln1p(monthly))
-        if (!payment.isFinite() || payment < 0) return null
-        return BigDecimal.valueOf(payment).setScale(0, RoundingMode.HALF_UP).longValueExact()
+        val principal = BigDecimal.valueOf(principalCents)
+        if (annualRatePercent.compareTo(BigDecimal.ZERO) == 0) {
+            return principal.divide(BigDecimal.valueOf(months.toLong()), 0, RoundingMode.HALF_UP).longValueExact()
+        }
+        val mc = MathContext(40, RoundingMode.HALF_UP)
+        val twiceYearlyRate = annualRatePercent.divide(BigDecimal("200"), mc)
+        val monthlyGrowth = sixthRoot(BigDecimal.ONE.add(twiceYearlyRate), mc)
+        val monthlyRate = monthlyGrowth.subtract(BigDecimal.ONE)
+        val totalGrowth = monthlyGrowth.pow(months, mc)
+        val denominator = BigDecimal.ONE.subtract(BigDecimal.ONE.divide(totalGrowth, mc))
+        if (denominator.compareTo(BigDecimal.ZERO) <= 0) return null
+        return principal.multiply(monthlyRate).divide(denominator, mc)
+            .setScale(0, RoundingMode.HALF_UP).longValueExact()
+    }
+    /** Deterministic high-precision sixth root for the statutory twice-yearly-to-monthly rate conversion. */
+    private fun sixthRoot(value: BigDecimal, mc: MathContext): BigDecimal {
+        require(value > BigDecimal.ZERO)
+        var estimate = BigDecimal.ONE
+        val five = BigDecimal.valueOf(5L)
+        val six = BigDecimal.valueOf(6L)
+        val tolerance = BigDecimal("1e-35")
+        repeat(100) {
+            val next = estimate.multiply(five)
+                .add(value.divide(estimate.pow(5, mc), mc))
+                .divide(six, mc)
+            if (next.subtract(estimate).abs() < tolerance) return next
+            estimate = next
+        }
+        return estimate
     }
 }
 

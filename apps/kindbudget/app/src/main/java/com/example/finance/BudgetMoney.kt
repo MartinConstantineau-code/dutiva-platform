@@ -3,47 +3,33 @@ package com.example.finance
 import java.math.BigDecimal
 import java.math.RoundingMode
 
-/** Legacy Firestore amounts are CAD doubles. Round each record once, then calculate in cents. */
+/** Exact fixed-point money helpers. Runtime monetary values are integer cents or basis points. */
 object BudgetMoney {
-    fun cents(amount: Double): Long {
-        require(amount.isFinite() && amount >= 0.0) { "Invalid recorded money amount." }
-        return BigDecimal.valueOf(amount).movePointRight(2).setScale(0, RoundingMode.HALF_UP).longValueExact()
-    }
-
-    /** Signed cents for reading legacy doubles; each record is rounded once before exact-cent arithmetic. */
-    fun signedCents(amount: Double): Long {
-        require(amount.isFinite()) { "Invalid recorded money amount." }
-        return BigDecimal.valueOf(amount).movePointRight(2).setScale(0, RoundingMode.HALF_UP).longValueExact()
-    }
-
-    /** Exact signed cents for newly written money; unlike [cents], legacy values are never rounded here. */
-    fun exactSignedCents(amount: Double): Long {
-        require(amount.isFinite()) { "Invalid recorded money amount." }
-        val scaled = BigDecimal.valueOf(amount).movePointRight(2)
+    /** Exact signed cents for decimal input that does not fit in a Kotlin floating-point literal. */
+    fun exactSignedCents(amount: BigDecimal): Long {
+        val scaled = amount.movePointRight(2)
         require(scaled.stripTrailingZeros().scale() <= 0) { "Enter an amount with at most two decimal places." }
         return scaled.longValueExact()
     }
 
-    fun nonNegativeCents(amount: Double): Long = exactSignedCents(amount).also {
+    fun nonNegativeCents(amount: BigDecimal): Long = exactSignedCents(amount).also {
         require(it >= 0L) { "Enter an amount of zero or more." }
     }
 
-    fun positiveCents(amount: Double): Long = nonNegativeCents(amount).also {
+    fun positiveCents(amount: BigDecimal): Long = nonNegativeCents(amount).also {
         require(it > 0L) { "Enter a positive amount with at most two decimal places." }
     }
 
+    /** Exact basis points: 25.25% is 2525 basis points. */
+    fun exactBasisPoints(percent: BigDecimal): Long {
+        val scaled = percent.movePointRight(2)
+        require(scaled.stripTrailingZeros().scale() <= 0) { "Enter a percentage with at most two decimal places." }
+        return scaled.longValueExact()
+    }
+
+    fun percentFromBasisPoints(basisPoints: Long): Double = basisPoints / 100.0
+
     fun dollars(cents: Long): Double = cents / 100.0
-    fun sum(amounts: Iterable<Double>): Long = amounts.fold(0L) { total, amount ->
-        Math.addExact(total, cents(amount))
-    }
-
-
-    /** Sums valid finite non-negative amounts in exact cents, skipping malformed legacy values. */
-    fun sumSafe(amounts: Iterable<Double>): Long = amounts.fold(0L) { total, amount ->
-        if (!amount.isFinite() || amount <= 0.0) total
-        else Math.addExact(total, cents(amount))
-    }
-
     /** Integer-exact floor percentage, avoiding floating-point truncation artifacts. */
     fun percentFloor(numeratorCents: Long, denominatorCents: Long): Int {
         if (denominatorCents <= 0L || numeratorCents <= 0L) return 0
@@ -54,9 +40,9 @@ object BudgetMoney {
         return pct.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
     }
 
-    fun reserve(cents: Long, percent: Double): Long {
-        require(percent.isFinite() && percent in 0.0..100.0) { "Invalid tax reserve percentage." }
-        return BigDecimal.valueOf(cents).multiply(BigDecimal.valueOf(percent)).movePointLeft(2)
+    fun reserve(cents: Long, basisPoints: Long): Long {
+        require(basisPoints in 0L..10_000L) { "Invalid tax reserve percentage." }
+        return BigDecimal.valueOf(cents).multiply(BigDecimal.valueOf(basisPoints)).movePointLeft(4)
             .setScale(0, RoundingMode.CEILING).longValueExact()
     }
 

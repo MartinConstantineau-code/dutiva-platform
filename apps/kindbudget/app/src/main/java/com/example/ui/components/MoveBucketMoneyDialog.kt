@@ -29,7 +29,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.BudgetCategory
-import kotlin.math.ceil
 
 /**
  * Zero-shame ADHD bucket rebalancing dialog ("Roll with the Punches").
@@ -39,11 +38,11 @@ import kotlin.math.ceil
 @Composable
 fun MoveBucketMoneyDialog(
     budgets: List<BudgetCategory>,
-    spentByBucketId: Map<String, Double>,
+    spentByBucketId: Map<String, Long>,
     initialTargetBucket: BudgetCategory? = null,
-    initialAmount: Double? = null,
+    initialAmountCents: Long? = null,
     onDismiss: () -> Unit,
-    onConfirmTransfer: (from: BudgetCategory, to: BudgetCategory, amount: Double) -> Unit
+    onConfirmTransfer: (from: BudgetCategory, to: BudgetCategory, amountCents: Long) -> Unit
 ) {
     if (budgets.size < 2) {
         onDismiss()
@@ -51,12 +50,12 @@ fun MoveBucketMoneyDialog(
     }
 
     val defaultTarget = initialTargetBucket ?: budgets.maxByOrNull {
-        (spentByBucketId[it.id] ?: 0.0) - it.monthlyLimit
+        (spentByBucketId[it.id] ?: 0L) - it.monthlyLimitCents
     } ?: budgets.first()
 
     val defaultSource = budgets
         .filter { it.id != defaultTarget.id }
-        .maxByOrNull { it.monthlyLimit - (spentByBucketId[it.id] ?: 0.0) }
+        .maxByOrNull { it.monthlyLimitCents - (spentByBucketId[it.id] ?: 0L) }
         ?: budgets.first { it.id != defaultTarget.id }
 
     var fromBucketId by remember(defaultSource.id) { mutableStateOf(defaultSource.id) }
@@ -64,19 +63,19 @@ fun MoveBucketMoneyDialog(
 
     val fromBucket = budgets.firstOrNull { it.id == fromBucketId } ?: defaultSource
     val toBucket = budgets.firstOrNull { it.id == toBucketId } ?: defaultTarget
-    val maxTransferable = (fromBucket.monthlyLimit - 1.0).coerceAtLeast(0.0)
+    val maxTransferableCents = (fromBucket.monthlyLimitCents - 100L).coerceAtLeast(0L)
 
-    val suggestedStart = remember(initialAmount, maxTransferable) {
-        val raw = initialAmount?.takeIf { it > 0.0 }?.let { ceil(it) } ?: 25.0
-        raw.coerceAtMost(maxTransferable.coerceAtLeast(1.0)).toInt().toString()
+    val suggestedStart = remember(initialAmountCents, maxTransferableCents) {
+        val rawCents = initialAmountCents?.takeIf { it > 0L }?.let { ((it + 99L) / 100L) * 100L } ?: 2_500L
+        (rawCents.coerceAtMost(maxTransferableCents.coerceAtLeast(100L)) / 100L).toInt().toString()
     }
     var amountText by remember(suggestedStart) { mutableStateOf(suggestedStart) }
 
-    val parsedAmount = parseCanadianAmount(amountText)
+    val parsedAmount = parseCanadianAmountCents(amountText)
     val valid = fromBucket.id != toBucket.id &&
         parsedAmount != null &&
-        parsedAmount > 0.0 &&
-        parsedAmount <= maxTransferable
+        parsedAmount > 0L &&
+        parsedAmount <= maxTransferableCents
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -102,7 +101,7 @@ fun MoveBucketMoneyDialog(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     budgets.forEach { bucket ->
-                        val avail = (bucket.monthlyLimit - (spentByBucketId[bucket.id] ?: 0.0)).coerceAtLeast(0.0)
+                        val avail = (bucket.monthlyLimitCents - (spentByBucketId[bucket.id] ?: 0L)).coerceAtLeast(0L)
                         FilterChip(
                             selected = bucket.id == fromBucket.id,
                             onClick = {
@@ -143,7 +142,7 @@ fun MoveBucketMoneyDialog(
                     onValueChange = { amountText = it },
                     label = { Text(stringResource(R.string.ui_amount_to_move)) },
                     supportingText = {
-                        Text("Up to ${formatCurrency(maxTransferable, false)} available from ${fromBucket.name}")
+                        Text("Up to ${formatCurrency(maxTransferableCents, false)} available from ${fromBucket.name}")
                     },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),

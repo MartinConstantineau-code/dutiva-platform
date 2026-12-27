@@ -86,7 +86,7 @@ fun DailyCheckInRitualSheet(
     onMarkBillHandled: (SubscriptionReminder, Boolean) -> Unit,
     onOpenBucketsTab: () -> Unit,
     onOpenPaydayRitual: () -> Unit,
-    onBoostSavings: (SavingsGoal, Double) -> Unit,
+    onBoostSavings: (SavingsGoal, Long) -> Unit,
     onCompleteCheckIn: (noSpendDay: Boolean) -> Unit
 ) {
     val sheetState = rememberBottomSheetState(
@@ -102,7 +102,7 @@ fun DailyCheckInRitualSheet(
 
     val totalSteps = 4
     val overBudgetBuckets = remember(state.budgets, state.thisMonthTransactions) {
-        state.budgets.filter { state.spentForCategory(it) > it.monthlyLimit }
+        state.budgets.filter { state.spentForCategoryCents(it)?.let { spent -> spent > it.monthlyLimitCents } == true }
     }
     val soonBills = remember(state.upcomingBillsThisMonth) {
         state.upcomingBillsThisMonth.take(3)
@@ -211,7 +211,7 @@ fun DailyCheckInRitualSheet(
                                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                                     )
                                     Text(
-                                        text = if (state.confirmedEstimate) formatCurrency(state.safeToSpendToday) else "—",
+                                        text = if (state.confirmedEstimate) state.safeToSpendTodayCents?.let(::formatCurrency) ?: "—" else "—",
                                         style = MaterialTheme.typography.displaySmall,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -219,11 +219,11 @@ fun DailyCheckInRitualSheet(
                                     Text(
                                         text = if (!state.confirmedEstimate) {
                                             androidx.compose.ui.res.stringResource(com.example.R.string.reliability_unavailable)
-                                        } else if (state.reservedUpcomingBills > 0.0) {
+                                        } else if ((state.reservedUpcomingBillsCents ?: 0L) > 0L) {
                                             stringResource(
                                                 R.string.checkin_days_left_bills,
                                                 state.daysLeftInMonth,
-                                                formatCurrency(state.reservedUpcomingBills, false)
+                                                formatCurrency(state.reservedUpcomingBillsCents ?: 0L, false)
                                             )
                                         } else {
                                             stringResource(R.string.checkin_days_left_breath, state.daysLeftInMonth)
@@ -318,7 +318,7 @@ fun DailyCheckInRitualSheet(
                                             modifier = Modifier.heightIn(min = 48.dp)
                                         ) {
                                             Text(
-                                                text = "${fav.title} • ${formatCurrency(fav.amount, false)}",
+                                                text = "${fav.title} • ${formatCurrency(fav.amountCents, false)}",
                                                 softWrap = true
                                             )
                                         }
@@ -401,7 +401,7 @@ fun DailyCheckInRitualSheet(
                                                         softWrap = true
                                                     )
                                                     Text(
-                                                        text = stringResource(R.string.checkin_bill_due, formatCurrency(bill.amount, false), bill.dueDayOfMonth),
+                                                        text = stringResource(R.string.checkin_bill_due, formatCurrency(bill.amountCents, false), bill.dueDayOfMonth),
                                                         style = MaterialTheme.typography.bodySmall,
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                                     )
@@ -421,7 +421,7 @@ fun DailyCheckInRitualSheet(
 
                                 if (overBudgetBuckets.isNotEmpty()) {
                                     val firstOver = overBudgetBuckets.first()
-                                    val diff = state.spentForCategory(firstOver) - firstOver.monthlyLimit
+                                    val diff = (state.spentForCategoryCents(firstOver) ?: firstOver.monthlyLimitCents) - firstOver.monthlyLimitCents
                                     Surface(
                                         shape = RoundedCornerShape(16.dp),
                                         color = extended.gentleAlertContainer,
@@ -478,7 +478,7 @@ fun DailyCheckInRitualSheet(
                             )
                             if (savingsSpotlight != null) {
                                 val (goal, next) = savingsSpotlight
-                                val needed = SavingsMilestones.amountNeededFor(goal, next)
+                                val needed = SavingsMilestones.amountNeededCentsFor(goal, next)
                                 Surface(
                                     shape = RoundedCornerShape(18.dp),
                                     color = extended.sparkGoldContainer.copy(alpha = 0.8f),
@@ -513,7 +513,7 @@ fun DailyCheckInRitualSheet(
                                         }
                                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                             FilledTonalButton(
-                                                onClick = { onBoostSavings(goal, 5.0) },
+                                                onClick = { onBoostSavings(goal, 500L) },
                                                 shape = RoundedCornerShape(14.dp),
                                                 modifier = Modifier
                                                     .weight(1f)
@@ -521,7 +521,7 @@ fun DailyCheckInRitualSheet(
                                             ) {
                                                 Text(stringResource(R.string.ui_5_boost), softWrap = true)
                                             }
-                                            if (needed in 1.0..25.0) {
+                                            if (needed in 1L..2_500L) {
                                                 Button(
                                                     onClick = { onBoostSavings(goal, needed) },
                                                     shape = RoundedCornerShape(14.dp),

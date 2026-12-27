@@ -25,7 +25,7 @@ object RecurringAutoLogScheduler {
         }
         val now = System.currentTimeMillis()
         val nextDue = rules
-            .filter { it.active && it.autoLogEnabled && it.amount > 0.0 && it.nextDueAtMillis > 0L }
+            .filter { it.active && it.autoLogEnabled && it.amountCents > 0L && it.nextDueAtMillis > 0L }
             .minOfOrNull { it.nextDueAtMillis }
         if (nextDue == null) {
             cancel(context)

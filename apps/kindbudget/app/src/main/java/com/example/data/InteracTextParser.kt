@@ -4,7 +4,7 @@ import java.util.Locale
 
 data class ParsedInteracEntry(
     val title: String,
-    val amount: Double,
+    val amountCents: Long,
     val entryType: TransactionEntryType,
     val suggestedCategory: String,
     val suggestedAccountType: CashAccountType,
@@ -41,8 +41,10 @@ object InteracTextParser {
 
         val lower = text.lowercase(Locale.ROOT)
         val amountMatch = AMOUNT_REGEX.find(text) ?: BARE_AMOUNT_AFTER_VERB.find(text) ?: return null
-        val amount = amountMatch.groupValues[1].replace(",", "").toDoubleOrNull()
-        if (amount == null || amount <= 0.0 || amount > 1_000_000.0) return null
+        val amountCents = runCatching {
+            com.example.finance.BudgetMoney.exactSignedCents(java.math.BigDecimal(amountMatch.groupValues[1].replace(",", "")))
+        }.getOrNull()
+        if (amountCents == null || amountCents !in 1..100_000_000L) return null
 
         val isInterac = "interac" in lower || "e-transfer" in lower || "etransfer" in lower
         val isRefund = "refund" in lower || "credited back" in lower || "return from" in lower || "cashback" in lower
@@ -106,7 +108,7 @@ object InteracTextParser {
 
         return ParsedInteracEntry(
             title = title,
-            amount = amount,
+            amountCents = amountCents,
             entryType = entryType,
             suggestedCategory = suggestedCategory,
             suggestedAccountType = suggestedAccountType,

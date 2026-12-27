@@ -7,8 +7,8 @@ import com.example.finance.CanadianLocale
 import com.example.finance.CanadianProvince
 import com.example.finance.CanadianRegisteredPlanRules
 import com.example.finance.CanadianSalesTax
-import com.example.ui.components.evaluateAmountExpression
-import com.example.ui.components.parseCanadianAmount
+import com.example.ui.components.evaluateAmountExpressionCents
+import com.example.ui.components.parseCanadianAmountCents
 import org.junit.Assert.*
 import org.junit.Test
 import java.math.BigDecimal
@@ -43,9 +43,9 @@ class CanadianFinanceTest {
     }
 
     @Test fun statutoryReferenceLimitsNeverPretendToBePersonalRoom() {
-        assertEquals(7000L, CanadianRegisteredPlanRules.limitFor(CanadianAccountType.TFSA, date)!!.amountCad)
-        assertEquals(8000L, CanadianRegisteredPlanRules.limitFor(CanadianAccountType.FHSA, date)!!.amountCad)
-        assertEquals(33810L, CanadianRegisteredPlanRules.limitFor(CanadianAccountType.RRSP, date)!!.amountCad)
+        assertEquals(700_000L, CanadianRegisteredPlanRules.limitFor(CanadianAccountType.TFSA, date)!!.amountCents)
+        assertEquals(800_000L, CanadianRegisteredPlanRules.limitFor(CanadianAccountType.FHSA, date)!!.amountCents)
+        assertEquals(3_381_000L, CanadianRegisteredPlanRules.limitFor(CanadianAccountType.RRSP, date)!!.amountCents)
         assertNull(CanadianRegisteredPlanRules.limitFor(CanadianAccountType.TFSA, date.plusYears(1)))
         assertNull(CanadianRegisteredPlanRules.limitFor(CanadianAccountType.RDSP, date))
         assertEquals("CELIAPP", CanadianAccountType.FHSA.abbreviation(Locale.CANADA_FRENCH))
@@ -55,14 +55,14 @@ class CanadianFinanceTest {
     @Test fun cadFormattingAndDecimalParsingAreLocaleAware() {
         assertEquals(Locale.CANADA, CanadianLocale.current(Locale.US))
         assertEquals(Locale.CANADA_FRENCH, CanadianLocale.current(Locale.FRANCE))
-        assertEquals("$1,234.56", CanadianLocale.formatCurrency(1234.56, locale = Locale.US))
-        assertTrue(CanadianLocale.formatCurrency(12.50, locale = Locale.CANADA_FRENCH).contains("12,50"))
-        assertEquals(12.5, parseCanadianAmount("12,50", Locale.CANADA_FRENCH)!!, 0.001)
-        assertEquals(1234.56, parseCanadianAmount("1\u202f234,56", Locale.CANADA_FRENCH)!!, 0.001)
-        assertEquals(16.75, evaluateAmountExpression("12,50 + 4,25", Locale.CANADA_FRENCH)!!, 0.001)
-        assertEquals(1000.5, parseCanadianAmount("1,000.50", Locale.CANADA)!!, 0.001)
-        assertNull(parseCanadianAmount("12,50", Locale.CANADA))
-        assertNull(parseCanadianAmount("12 + 4", Locale.CANADA))
+        assertEquals("$1,234.56", CanadianLocale.formatCurrency(123456L, locale = Locale.US))
+        assertTrue(CanadianLocale.formatCurrency(1250L, locale = Locale.CANADA_FRENCH).contains("12,50"))
+        assertEquals(1250L, parseCanadianAmountCents("12,50", Locale.CANADA_FRENCH)!!)
+        assertEquals(123456L, parseCanadianAmountCents("1\u202f234,56", Locale.CANADA_FRENCH)!!)
+        assertEquals(1675L, evaluateAmountExpressionCents("12,50 + 4,25", Locale.CANADA_FRENCH)!!)
+        assertEquals(100050L, parseCanadianAmountCents("1,000.50", Locale.CANADA)!!)
+        assertNull(parseCanadianAmountCents("12,50", Locale.CANADA))
+        assertNull(parseCanadianAmountCents("12 + 4", Locale.CANADA))
     }
 
     @Test fun aiContextSetsCanadianBoundaries() {

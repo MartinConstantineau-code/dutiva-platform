@@ -1,6 +1,7 @@
 package com.example
 
 import com.example.data.*
+import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -50,16 +51,16 @@ class FinanceBackupCodecTest {
     @Test fun cashAccountsRecurringRulesAndLinkedTransactionsRoundTrip() {
         val rows = listOf(
             BackupRecord(BackupCollection.CASH_ACCOUNTS, "cash", mapOf(
-                "name" to "Main Chequing", "accountType" to "CHEQUING", "balance" to 125.5,
-                "creditLimit" to 0.0, "defaultAccount" to true, "lastReconciledAtMillis" to 12L,
+                "name" to "Main Chequing", "accountType" to "CHEQUING", "balanceCents" to 12_550L,
+                "creditLimitCents" to 0L, "defaultAccount" to true, "lastReconciledAtMillis" to 12L,
                 "createdAt" to 1L, "updatedAt" to 2L)),
             BackupRecord(BackupCollection.RECURRING_RULES, "rule", mapOf(
-                "title" to "Rent", "amount" to 1200.0, "entryType" to "EXPENSE",
+                "title" to "Rent", "amountCents" to 120_000L, "entryType" to "EXPENSE",
                 "categoryId" to "housing", "categoryName" to "Housing", "accountId" to "cash",
                 "cadence" to "MONTHLY", "nextDueAtMillis" to 99L, "autoLogEnabled" to true,
                 "active" to true, "lastLoggedPeriodKey" to "", "createdAt" to 1L, "updatedAt" to 2L)),
             BackupRecord(BackupCollection.TRANSACTIONS, "tx", mapOf(
-                "title" to "Rent", "amount" to 1200.0, "categoryId" to "housing",
+                "title" to "Rent", "amountCents" to 120_000L, "categoryId" to "housing",
                 "categoryName" to "Housing", "moodTag" to "ESSENTIAL", "occurredAtMillis" to 88L,
                 "accountId" to "cash", "accountBalanceDeltaCents" to -120000L,
                 "createdAt" to 1L, "updatedAt" to 2L))
@@ -70,6 +71,83 @@ class FinanceBackupCodecTest {
         )
         assertEquals(-120000L, (decoded.records[2].fields["accountBalanceDeltaCents"] as Number).toLong())
         assertEquals("MONTHLY", decoded.records[1].fields["cadence"])
+    }
+
+
+    @Test fun legacyDecimalBackupFieldsMigrateOnceToExactCents() {
+        val records = org.json.JSONArray()
+        fun row(collection: String, id: String, fields: JSONObject) {
+            records.put(JSONObject().put("collection", collection).put("id", id).put("fields", fields))
+        }
+        row("BUDGETS", "budget", JSONObject(mapOf(
+            "name" to "Groceries", "iconKey" to "groceries", "colorKey" to "sage",
+            "monthlyLimit" to 425.75, "createdAt" to 1L, "updatedAt" to 2L)))
+        row("CASH_ACCOUNTS", "cash", JSONObject(mapOf(
+            "name" to "Card", "accountType" to "CREDIT_CARD", "balance" to -20.25,
+            "creditLimit" to 1500.0, "defaultAccount" to false, "lastReconciledAtMillis" to 12L,
+            "createdAt" to 1L, "updatedAt" to 2L)))
+        row("TRANSACTIONS", "tx", JSONObject(mapOf(
+            "title" to "Coffee", "amount" to 6.5, "categoryId" to "dining", "categoryName" to "Dining",
+            "moodTag" to "TREAT", "occurredAtMillis" to 88L, "createdAt" to 1L, "updatedAt" to 2L)))
+        row("SAVINGS", "goal", JSONObject(mapOf(
+            "name" to "Emergency", "iconKey" to "shield", "targetAmount" to 123.45,
+            "currentAmount" to 25.67, "highestMilestonePct" to 20L, "createdAt" to 1L, "updatedAt" to 2L)))
+        row("DEBTS", "debt", JSONObject(mapOf(
+            "name" to "Visa", "originalBalance" to 1234.56, "currentBalance" to 1188.89,
+            "aprPercent" to 19.99, "minimumPayment" to 45.67, "dueDayOfMonth" to 12L,
+            "paidOff" to false, "createdAt" to 1L, "updatedAt" to 2L)))
+        row("REMINDERS", "bill", JSONObject(mapOf(
+            "name" to "Phone", "amount" to 87.65, "dueDayOfMonth" to 14L, "isFreeTrial" to false,
+            "trialEndMillis" to 0L, "handled" to false, "createdAt" to 1L, "updatedAt" to 2L)))
+        row("RECURRING_RULES", "rule", JSONObject(mapOf(
+            "title" to "Rent", "amount" to 1200.0, "entryType" to "EXPENSE", "categoryId" to "housing",
+            "categoryName" to "Housing", "accountId" to "cash", "cadence" to "MONTHLY",
+            "nextDueAtMillis" to 99L, "autoLogEnabled" to true, "active" to true,
+            "lastLoggedPeriodKey" to "", "createdAt" to 1L, "updatedAt" to 2L)))
+
+        val legacyJson = JSONObject()
+            .put("version", 1)
+            .put("owner", "owner-1")
+            .put("createdAtMillis", 3L)
+            .put("records", records)
+        val encrypted = PassphraseBackupCrypto.encrypt(
+            legacyJson.toString().toByteArray(Charsets.UTF_8),
+            password,
+            "KINDBUDGET-BACKUP-1".toByteArray(Charsets.US_ASCII),
+            FinanceBackupCodec.MAX_FILE_BYTES
+        )
+
+        val decoded = FinanceBackupCodec.decrypt(encrypted, password)
+        fun field(index: Int, key: String) = (decoded.records[index].fields[key] as Number).toLong()
+        assertEquals(42_575L, field(0, "monthlyLimitCents"))
+        assertEquals(-2_025L, field(1, "balanceCents"))
+        assertEquals(150_000L, field(1, "creditLimitCents"))
+        assertEquals(650L, field(2, "amountCents"))
+        assertEquals(12_345L, field(3, "targetAmountCents"))
+        assertEquals(2_567L, field(3, "currentAmountCents"))
+        assertEquals(118_889L, field(4, "currentBalanceCents"))
+        assertEquals(1_999L, field(4, "aprBasisPoints"))
+        assertEquals(4_567L, field(4, "minimumPaymentCents"))
+        assertEquals(8_765L, field(5, "amountCents"))
+        assertEquals(120_000L, field(6, "amountCents"))
+        assertTrue(decoded.records.all { row -> row.fields.keys.none { it in setOf("monthlyLimit", "balance", "creditLimit", "amount", "targetAmount", "currentAmount", "originalBalance", "currentBalance", "aprPercent", "minimumPayment") } })
+    }
+
+    @Test fun legacyFractionalOrConflictingBackupMoneyFailsClosed() {
+        fun encryptedTransaction(amountValue: Any, exactValue: Any? = null): ByteArray {
+            val fields = JSONObject(mapOf(
+                "title" to "Coffee", "amount" to amountValue, "categoryId" to "dining", "categoryName" to "Dining",
+                "moodTag" to "TREAT", "occurredAtMillis" to 88L, "createdAt" to 1L, "updatedAt" to 2L))
+            if (exactValue != null) fields.put("amountCents", exactValue)
+            val legacyJson = JSONObject().put("version", 1).put("owner", "owner-1").put("createdAtMillis", 3L)
+                .put("records", org.json.JSONArray().put(JSONObject().put("collection", "TRANSACTIONS").put("id", "tx").put("fields", fields)))
+            return PassphraseBackupCrypto.encrypt(
+                legacyJson.toString().toByteArray(Charsets.UTF_8), password,
+                "KINDBUDGET-BACKUP-1".toByteArray(Charsets.US_ASCII), FinanceBackupCodec.MAX_FILE_BYTES)
+        }
+
+        assertTrue(runCatching { FinanceBackupCodec.decrypt(encryptedTransaction(10.005), password) }.isFailure)
+        assertTrue(runCatching { FinanceBackupCodec.decrypt(encryptedTransaction(10.0, 999L), password) }.isFailure)
     }
 
     @Test fun invalidIdsUnknownFieldsAndDuplicatePathsAreRejected() {

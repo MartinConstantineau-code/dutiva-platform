@@ -1,6 +1,5 @@
 package com.example.data
 
-import com.example.finance.BudgetMoney
 import androidx.annotation.Keep
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentId
@@ -43,8 +42,8 @@ data class CashAccount(
      * For CHEQUING, SAVINGS, CASH: current positive cash balance on hand (may be negative for overdraft).
      * For CREDIT_CARD: positive balance is the amount owed; negative balance is an issuer credit from refunds or overpayment.
      */
-    val balance: Double = 0.0,
-    val creditLimit: Double = 0.0,
+    val balanceCents: Long = 0L,
+    val creditLimitCents: Long = 0L,
     val defaultAccount: Boolean = false,
     val lastReconciledAtMillis: Long = 0L,
     @ServerTimestamp val createdAt: Timestamp? = null,
@@ -54,18 +53,18 @@ data class CashAccount(
 }
 
 data class AccountSummary(
-    val totalLiquidCash: Double,
-    val totalSavingsCash: Double,
-    val totalCreditCardOwed: Double,
-    val creditCardPayoffReserve: Double,
-    val creditCardShortfall: Double,
-    val netSpendableCash: Double
+    val totalLiquidCashCents: Long,
+    val totalSavingsCashCents: Long,
+    val totalCreditCardOwedCents: Long,
+    val creditCardPayoffReserveCents: Long,
+    val creditCardShortfallCents: Long,
+    val netSpendableCashCents: Long
 ) {
-    val hasCreditCardBalance: Boolean get() = totalCreditCardOwed > 0.005
-    val isCreditCardCovered: Boolean get() = creditCardShortfall <= 0.005
+    val hasCreditCardBalance: Boolean get() = totalCreditCardOwedCents > 0L
+    val isCreditCardCovered: Boolean get() = creditCardShortfallCents <= 0L
     val coverageFraction: Float
-        get() = if (totalCreditCardOwed <= 0.005) 1f
-        else (creditCardPayoffReserve / totalCreditCardOwed).toFloat().coerceIn(0f, 1f)
+        get() = if (totalCreditCardOwedCents <= 0L) 1f
+        else (creditCardPayoffReserveCents.toDouble() / totalCreditCardOwedCents.toDouble()).toFloat().coerceIn(0f, 1f)
 }
 
 fun computeAccountSummary(accounts: List<CashAccount>): AccountSummary {
@@ -73,8 +72,7 @@ fun computeAccountSummary(accounts: List<CashAccount>): AccountSummary {
     var savingsCents = 0L
     var ccOwedCents = 0L
     for (account in accounts) {
-        if (!account.balance.isFinite()) continue
-        val cents = BudgetMoney.signedCents(account.balance)
+        val cents = account.balanceCents
         when (account.parsedType()) {
             CashAccountType.CHEQUING, CashAccountType.CASH -> liquidCents += cents
             CashAccountType.SAVINGS -> savingsCents += cents
@@ -86,12 +84,12 @@ fun computeAccountSummary(accounts: List<CashAccount>): AccountSummary {
     val shortfallCents = (ccOwedCents - positiveLiquidCents).coerceAtLeast(0L)
     val netSpendableCents = liquidCents - ccOwedCents
     return AccountSummary(
-        totalLiquidCash = BudgetMoney.dollars(liquidCents),
-        totalSavingsCash = BudgetMoney.dollars(savingsCents),
-        totalCreditCardOwed = BudgetMoney.dollars(ccOwedCents),
-        creditCardPayoffReserve = BudgetMoney.dollars(reserveCents),
-        creditCardShortfall = BudgetMoney.dollars(shortfallCents),
-        netSpendableCash = BudgetMoney.dollars(netSpendableCents)
+        totalLiquidCashCents = liquidCents,
+        totalSavingsCashCents = savingsCents,
+        totalCreditCardOwedCents = ccOwedCents,
+        creditCardPayoffReserveCents = reserveCents,
+        creditCardShortfallCents = shortfallCents,
+        netSpendableCashCents = netSpendableCents
     )
 }
 
@@ -103,11 +101,10 @@ fun computeAccountSummary(accounts: List<CashAccount>): AccountSummary {
  */
 fun transactionAccountBalanceDeltaCents(
     account: CashAccount,
-    amount: Double,
+    amountCents: Long,
     entryType: TransactionEntryType
 ): Long {
-    val amountCents = BudgetMoney.cents(amount)
-    val balanceCents = BudgetMoney.signedCents(account.balance)
+    val balanceCents = account.balanceCents
     val updatedCents = if (account.parsedType().isLiability) {
         when (entryType) {
             TransactionEntryType.EXPENSE -> balanceCents + amountCents
@@ -125,14 +122,12 @@ fun transactionAccountBalanceDeltaCents(
 
 fun applyTransactionToAccountBalance(
     account: CashAccount,
-    amount: Double,
+    amountCents: Long,
     entryType: TransactionEntryType
-): Double = BudgetMoney.dollars(
-    BudgetMoney.signedCents(account.balance) + transactionAccountBalanceDeltaCents(account, amount, entryType)
-)
+): Long = account.balanceCents + transactionAccountBalanceDeltaCents(account, amountCents, entryType)
 
-fun reverseTransactionAccountDelta(account: CashAccount, deltaCents: Long): Double =
-    BudgetMoney.dollars(BudgetMoney.signedCents(account.balance) - deltaCents)
+fun reverseTransactionAccountDelta(account: CashAccount, deltaCents: Long): Long =
+    account.balanceCents - deltaCents
 
 /** Whether a stored entry still participates in the account's post-reconciliation balance. */
 fun transactionHasPostReconciliationBalanceEffect(account: CashAccount, transaction: SpendTransaction): Boolean =
@@ -140,7 +135,7 @@ fun transactionHasPostReconciliationBalanceEffect(account: CashAccount, transact
 
 data class EditedTransactionAccountState(
     val nextDeltaCents: Long?,
-    val nextBalance: Double?
+    val nextBalanceCents: Long?
 )
 
 /**
@@ -151,7 +146,7 @@ data class EditedTransactionAccountState(
 fun planEditedTransactionAccountState(
     account: CashAccount,
     existing: SpendTransaction,
-    exactAmount: Double,
+    exactAmountCents: Long,
     entryType: TransactionEntryType,
     requestedOccurredAtMillis: Long?
 ): EditedTransactionAccountState {
@@ -159,18 +154,18 @@ fun planEditedTransactionAccountState(
     val effectiveOccurredAt = requestedOccurredAtMillis?.takeIf { it > 0L } ?: existing.occurredAtMillis
     val previousDelta = existing.accountBalanceDeltaCents
     val hadBalanceEffect = previousDelta != null && existing.occurredAtMillis > cutoff
-    val reversedBalance = if (hadBalanceEffect) {
+    val reversedBalanceCents = if (hadBalanceEffect) {
         reverseTransactionAccountDelta(account, previousDelta)
-    } else account.balance
-    val reversedAccount = account.copy(balance = reversedBalance)
+    } else account.balanceCents
+    val reversedAccount = account.copy(balanceCents = reversedBalanceCents)
     val canEstablishEffect = previousDelta != null || existing.occurredAtMillis <= cutoff
     val nextDelta = if (effectiveOccurredAt > cutoff && canEstablishEffect) {
-        transactionAccountBalanceDeltaCents(reversedAccount, exactAmount, entryType)
+        transactionAccountBalanceDeltaCents(reversedAccount, exactAmountCents, entryType)
     } else null
-    val nextBalance = if (hadBalanceEffect || nextDelta != null) {
-        BudgetMoney.dollars(BudgetMoney.signedCents(reversedAccount.balance) + (nextDelta ?: 0L))
+    val nextBalanceCents = if (hadBalanceEffect || nextDelta != null) {
+        reversedAccount.balanceCents + (nextDelta ?: 0L)
     } else null
-    return EditedTransactionAccountState(nextDelta, nextBalance)
+    return EditedTransactionAccountState(nextDelta, nextBalanceCents)
 }
 
 private fun reminderMatchName(raw: String): String =
@@ -184,19 +179,17 @@ private fun reminderMatchName(raw: String): String =
 fun findExactBillReminderMatch(
     reminders: List<SubscriptionReminder>,
     title: String,
-    amount: Double,
+    amountCents: Long,
     dueAtMillis: Long
 ): SubscriptionReminder? {
-    if (title.isBlank() || dueAtMillis <= 0L) return null
-    val amountCents = runCatching { BudgetMoney.exactSignedCents(amount) }.getOrNull()
-        ?.takeIf { it > 0L } ?: return null
+    if (title.isBlank() || dueAtMillis <= 0L || amountCents <= 0L) return null
     val wantedName = reminderMatchName(title)
     val dueDay = localDayOfMonth(dueAtMillis)
     return reminders.filter { reminder ->
         !reminder.isFreeTrial &&
             reminder.dueDayOfMonth.toInt() == dueDay &&
             reminderMatchName(reminder.name) == wantedName &&
-            runCatching { BudgetMoney.exactSignedCents(reminder.amount) }.getOrNull() == amountCents
+            reminder.amountCents == amountCents
     }.singleOrNull()
 }
 
@@ -218,7 +211,7 @@ data class RecurringRule(
     @DocumentId val id: String = "",
     val userId: String = "",
     val title: String = "",
-    val amount: Double = 0.0,
+    val amountCents: Long = 0L,
     val entryType: String = TransactionEntryType.EXPENSE.name,
     val categoryId: String = "",
     val categoryName: String = "General",
@@ -321,7 +314,7 @@ fun advanceNextDueMillis(currentDueMillis: Long, cadence: RecurringCadence, anch
 
 data class NextPaydayInfo(
     val title: String,
-    val amount: Double,
+    val amountCents: Long,
     val daysUntil: Int,
     val dueAtMillis: Long
 )
@@ -357,7 +350,7 @@ fun findNextPayday(
     val daysUntil = max(0, localDayDifference(todayStart, dueDayStart))
     return NextPaydayInfo(
         title = nearestRule.title,
-        amount = nearestRule.amount,
+        amountCents = nearestRule.amountCents,
         daysUntil = daysUntil,
         dueAtMillis = nearestDueAtMillis
     )
@@ -373,7 +366,7 @@ fun findDueAutoLogRules(
     return rules.filter { rule ->
         rule.active &&
             rule.autoLogEnabled &&
-            rule.amount > 0.0 &&
+            rule.amountCents > 0L &&
             rule.nextDueAtMillis > 0L &&
             rule.nextDueAtMillis <= nowMillis &&
             rule.lastLoggedPeriodKey != recurringPeriodKey(rule.nextDueAtMillis)

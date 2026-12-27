@@ -17,11 +17,10 @@ object SafeToSpendWidgetStore {
     private const val PREFS_NAME = "kindbudget_safe_to_spend_widget"
     private const val MAX_AGE_MILLIS = 60 * 60 * 1000L
 
-    fun update(context: Context, userId: String, safeToSpendToday: Double,
-               remainingThisMonth: Double, daysLeftInMonth: Int,
+    fun update(context: Context, userId: String, safeToSpendTodayCents: Long,
+               remainingThisMonthCents: Long, daysLeftInMonth: Int,
                nowMillis: Long = System.currentTimeMillis()) {
-        if (!safeToSpendToday.isFinite() || !remainingThisMonth.isFinite() ||
-            userId != currentOwner(context)) {
+        if (userId != currentOwner(context)) {
             clear(context)
             return
         }
@@ -29,7 +28,7 @@ object SafeToSpendWidgetStore {
             clear()
             putString("owner", userId)
             putLong("confirmedAt", nowMillis)
-            putString("safe_amount", CanadianLocale.formatCurrency(safeToSpendToday.coerceAtLeast(0.0)))
+            putString("safe_amount", CanadianLocale.formatCurrency(safeToSpendTodayCents.coerceAtLeast(0L)))
         }
         SafeToSpendWidgetProvider.refreshAll(context)
     }

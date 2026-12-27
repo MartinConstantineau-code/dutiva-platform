@@ -34,3 +34,15 @@ This evidence proves only source transfer fidelity at the recorded commits.
 It does not prove the imported apps build in the platform toolchain, do not
 merge their open draft pull requests, and does not validate production auth,
 sync, backup, provider or backend behavior.
+
+## Draft-stack port evidence: KindBudget
+
+On the `devin/1798338200-port-kindbudget-sync-drafts` branch, the consolidated
+diff from KindBudget source `main` commit
+`3455069fb679a9c36bc8aca6f224cc9d7abd63d1` to the top unmerged draft head
+`2ee879292647e9e00dad3500eb54d614493f9ddb` (`devin/1798325200-kindbudget-sync-compaction`,
+PR #29, including the PR #21–#29 stack) was applied under `apps/kindbudget/`.
+The resulting tracked file set, working-tree bytes and executable modes were
+compared with that source head: 281 files, zero mismatches. This is preservation
+evidence only; it does not merge the draft pull requests or revalidate Google
+OAuth/Drive behavior.

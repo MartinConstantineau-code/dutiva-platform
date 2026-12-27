@@ -27,13 +27,10 @@ import com.example.data.ThemeMode
 import com.example.data.TransactionEntryType
 import com.example.data.UserProfile
 import com.example.data.currentCalendarMonthKey
-import com.example.data.exactCoachCents
-import com.example.data.exactStoredCoachCents
 import com.example.data.planEditedTransactionAccountState
 import com.example.data.reverseTransactionAccountDelta
 import com.example.data.transactionAccountBalanceDeltaCents
 import com.example.data.transactionHasPostReconciliationBalanceEffect
-import com.example.finance.BudgetMoney
 import com.example.finance.CanadianProvince
 import com.example.finance.PersonalCashPlan
 import com.google.firebase.Timestamp
@@ -142,11 +139,11 @@ class LocalKindBudgetRepository(
                     id = userId,
                     userId = userId,
                     displayName = displayName.trim().take(60),
-                    monthlyIncome = 0.0,
-                    incomeBaselineMonthly = 0.0,
+                    monthlyIncomeCents = 0L,
+                    incomeBaselineMonthlyCents = 0L,
                     sparkTokens = 25L,
                     totalTokensEarned = 25L,
-                    totalImpulseSaved = 0.0,
+                    totalImpulseSavedCents = 0L,
                     activeAnimation = RewardAnimation.STARBURST.name,
                     unlockedAnimations = listOf(RewardAnimation.STARBURST.name),
                     lowStimMode = false,
@@ -173,7 +170,7 @@ class LocalKindBudgetRepository(
                     recentCheckInDays = emptyList(),
                     gentleRemindersEnabled = false,
                     taxAwareEnabled = false,
-                    taxSetAsidePercent = 25.0,
+                    taxSetAsideBasisPoints = 2_500L,
                     canadianProvinceCode = "",
                     createdAt = now,
                     updatedAt = now,
@@ -184,8 +181,8 @@ class LocalKindBudgetRepository(
 
     override suspend fun updatePreferences(
         userId: String,
-        monthlyIncome: Double?,
-        incomeBaselineMonthly: Double?,
+        monthlyIncomeCents: Long?,
+        incomeBaselineMonthlyCents: Long?,
         lowStimMode: Boolean?,
         focusMode: Boolean?,
         defaultCoolingHours: Long?,
@@ -208,20 +205,14 @@ class LocalKindBudgetRepository(
         recentCheckInDays: List<String>?,
         gentleRemindersEnabled: Boolean?,
         taxAwareEnabled: Boolean?,
-        taxSetAsidePercent: Double?,
+        taxSetAsideBasisPoints: Long?,
         canadianProvinceCode: String?,
         showRewardFeedback: Boolean?
     ): Result<Unit> = guard {
         store.transact(userId) { tx ->
             val existing = tx.profile(userId) ?: defaultProfile(userId, "Friend")
-            if (monthlyIncome != null) {
-                val cents = BudgetMoney.nonNegativeCents(monthlyIncome)
-                require(cents <= 1_000_000_000L) { "Monthly budget must be between 0 and 10,000,000" }
-            }
-            if (incomeBaselineMonthly != null) {
-                val cents = BudgetMoney.nonNegativeCents(incomeBaselineMonthly)
-                require(cents <= 1_000_000_000L) { "Monthly income baseline must be between 0 and 10,000,000" }
-            }
+            if (monthlyIncomeCents != null) require(monthlyIncomeCents in 0..1_000_000_000L) { "Monthly budget must be between 0 and 10,000,000" }
+            if (incomeBaselineMonthlyCents != null) require(incomeBaselineMonthlyCents in 0..1_000_000_000L) { "Monthly income baseline must be between 0 and 10,000,000" }
             if (defaultCoolingHours != null) require(defaultCoolingHours in 1L..168L) { "Cooling hours must be between 1 and 168" }
             if (textScaleLevel != null) require(textScaleLevel in 0L..2L) { "Text scale level must be 0..2" }
             if (freshStartMillis != null) require(freshStartMillis >= 0L) { "Fresh start millis must be non-negative" }
@@ -229,8 +220,8 @@ class LocalKindBudgetRepository(
                 require(canadianProvinceCode.isEmpty() || CanadianProvince.fromCode(canadianProvinceCode) != null)
             }
             writeProfile(tx, existing.copy(
-                monthlyIncome = monthlyIncome?.let { BudgetMoney.dollars(BudgetMoney.nonNegativeCents(it)) } ?: existing.monthlyIncome,
-                incomeBaselineMonthly = incomeBaselineMonthly?.let { BudgetMoney.dollars(BudgetMoney.nonNegativeCents(it)) } ?: existing.incomeBaselineMonthly,
+                monthlyIncomeCents = monthlyIncomeCents ?: existing.monthlyIncomeCents,
+                incomeBaselineMonthlyCents = incomeBaselineMonthlyCents ?: existing.incomeBaselineMonthlyCents,
                 lowStimMode = lowStimMode ?: existing.lowStimMode,
                 focusMode = focusMode ?: existing.focusMode,
                 personalHomeMode = focusMode?.let { if (it) "FOCUS" else "DETAIL" } ?: existing.personalHomeMode,
@@ -255,22 +246,22 @@ class LocalKindBudgetRepository(
                 recentCheckInDays = recentCheckInDays?.map { it.trim().take(12) }?.filter { it.isNotEmpty() }?.distinct()?.takeLast(35) ?: existing.recentCheckInDays,
                 gentleRemindersEnabled = gentleRemindersEnabled ?: existing.gentleRemindersEnabled,
                 taxAwareEnabled = taxAwareEnabled ?: existing.taxAwareEnabled,
-                taxSetAsidePercent = taxSetAsidePercent?.coerceIn(0.0, 60.0) ?: existing.taxSetAsidePercent,
+                taxSetAsideBasisPoints = taxSetAsideBasisPoints?.coerceIn(0L, 6_000L) ?: existing.taxSetAsideBasisPoints,
                 canadianProvinceCode = canadianProvinceCode ?: existing.canadianProvinceCode,
                 updatedAt = timestampNow(),
             ))
         }
     }
 
-    override suspend fun awardTokens(userId: String, deltaTokens: Long, extraImpulseSaved: Double): Result<Unit> = guard {
+    override suspend fun awardTokens(userId: String, deltaTokens: Long, extraImpulseSavedCents: Long): Result<Unit> = guard {
         require(deltaTokens >= 0L) { "Delta tokens must be non-negative" }
-        require(extraImpulseSaved >= 0.0) { "Impulse saved must be non-negative" }
+        require(extraImpulseSavedCents >= 0L) { "Impulse saved must be non-negative" }
         store.transact(userId) { tx ->
             val profile = tx.profile(userId) ?: defaultProfile(userId, "Friend")
             writeProfile(tx, profile.copy(
                 sparkTokens = profile.sparkTokens + deltaTokens,
                 totalTokensEarned = profile.totalTokensEarned + deltaTokens,
-                totalImpulseSaved = if (extraImpulseSaved > 0.0) profile.totalImpulseSaved + extraImpulseSaved else profile.totalImpulseSaved,
+                totalImpulseSavedCents = if (extraImpulseSavedCents > 0L) profile.totalImpulseSavedCents + extraImpulseSavedCents else profile.totalImpulseSavedCents,
                 updatedAt = timestampNow(),
             ))
         }
@@ -289,11 +280,10 @@ class LocalKindBudgetRepository(
         }
     }
 
-    override suspend fun addBudgetCategory(userId: String, name: String, iconKey: String, colorKey: String, monthlyLimit: Double): Result<String> = guard {
+    override suspend fun addBudgetCategory(userId: String, name: String, iconKey: String, colorKey: String, monthlyLimitCents: Long): Result<String> = guard {
         val cleanName = name.trim().take(40)
         require(cleanName.isNotEmpty()) { "Bucket name cannot be empty" }
-        val limitCents = BudgetMoney.positiveCents(monthlyLimit)
-        require(limitCents <= 100_000_000L) { "Limit must be positive" }
+        require(monthlyLimitCents in 1..100_000_000L) { "Limit must be positive" }
         val id = LocalFinanceStore.newDocumentId()
         val now = timestampNow()
         store.transact(userId) { tx ->
@@ -303,7 +293,7 @@ class LocalKindBudgetRepository(
                 name = cleanName,
                 iconKey = iconKey.trim().ifEmpty { "groceries" }.take(30),
                 colorKey = colorKey.trim().ifEmpty { "sage" }.take(20),
-                monthlyLimit = BudgetMoney.dollars(limitCents),
+                monthlyLimitCents = monthlyLimitCents,
                 createdAt = now,
                 updatedAt = now,
             ))
@@ -314,47 +304,47 @@ class LocalKindBudgetRepository(
     override suspend fun seedCalmStarterBuckets(userId: String): Result<Unit> = guard {
         val french = java.util.Locale.getDefault().language == "fr"
         val starters = listOf(
-            Triple(if (french) "Essentiels et factures" else "Essentials & Bills", "home", 1100.0) to "sage",
-            Triple(if (french) "Épicerie et alimentation" else "Groceries & Food", "groceries", 450.0) to "honey",
-            Triple(if (french) "Plaisir et dopamine" else "Fun & Dopamine", "sparkles", 200.0) to "lavender",
-            Triple(if (french) "Santé et soins" else "Health & Care", "heart", 150.0) to "terracotta",
-            Triple(if (french) "Réserve flexible" else "Flexible Buffer", "umbrella", 200.0) to "sage"
+            Triple(if (french) "Essentiels et factures" else "Essentials & Bills", "home", 110_000L) to "sage",
+            Triple(if (french) "Épicerie et alimentation" else "Groceries & Food", "groceries", 45_000L) to "honey",
+            Triple(if (french) "Plaisir et dopamine" else "Fun & Dopamine", "sparkles", 20_000L) to "lavender",
+            Triple(if (french) "Santé et soins" else "Health & Care", "heart", 15_000L) to "terracotta",
+            Triple(if (french) "Réserve flexible" else "Flexible Buffer", "umbrella", 20_000L) to "sage"
         )
         store.transact(userId) { tx ->
             starters.forEach { (triple, color) ->
                 val now = timestampNow()
                 writeBudget(tx, BudgetCategory(
                     id = LocalFinanceStore.newDocumentId(), userId = userId, name = triple.first,
-                    iconKey = triple.second, colorKey = color, monthlyLimit = triple.third,
+                    iconKey = triple.second, colorKey = color, monthlyLimitCents = triple.third,
                     createdAt = now, updatedAt = now,
                 ))
             }
         }
     }
 
-    override suspend fun updateBudgetLimit(userId: String, budgetId: String, monthlyLimit: Double): Result<Unit> = guard {
+    override suspend fun updateBudgetLimit(userId: String, budgetId: String, monthlyLimitCents: Long): Result<Unit> = guard {
         require(budgetId.isNotBlank()) { "Budget ID is required" }
-        val limitCents = BudgetMoney.positiveCents(monthlyLimit)
-        require(limitCents <= 100_000_000L) { "Limit must be positive" }
+        require(monthlyLimitCents in 1..100_000_000L) { "Limit must be positive" }
         store.transact(userId) { tx ->
             val budget = tx.budget(budgetId) ?: throw IllegalStateException("Budget no longer exists.")
-            writeBudget(tx, budget.copy(monthlyLimit = BudgetMoney.dollars(limitCents), updatedAt = timestampNow()))
+            writeBudget(tx, budget.copy(monthlyLimitCents = monthlyLimitCents, updatedAt = timestampNow()))
         }
     }
 
-    override suspend fun transferBudgetBetweenBuckets(userId: String, fromBucket: BudgetCategory, toBucket: BudgetCategory, amount: Double): Result<Unit> = guard {
+    override suspend fun transferBudgetBetweenBuckets(userId: String, fromBucket: BudgetCategory, toBucket: BudgetCategory, amountCents: Long): Result<Unit> = guard {
         require(fromBucket.id.isNotBlank() && toBucket.id.isNotBlank()) { "Both buckets must be valid." }
         require(fromBucket.id != toBucket.id) { "Pick two different buckets to transfer between." }
-        val moved = BudgetMoney.positiveCents(amount)
+        val moved = amountCents
+        require(moved > 0L) { "Amount must be positive" }
         store.transact(userId) { tx ->
             val from = tx.budget(fromBucket.id) ?: throw IllegalStateException("Source bucket no longer exists.")
             val to = tx.budget(toBucket.id) ?: throw IllegalStateException("Receiving bucket no longer exists.")
-            val fromCents = BudgetMoney.cents(from.monthlyLimit)
-            val toCents = BudgetMoney.cents(to.monthlyLimit)
+            val fromCents = from.monthlyLimitCents
+            val toCents = to.monthlyLimitCents
             require(fromCents - moved >= 1L) { "Leave at least one cent in the source bucket." }
             require(toCents <= 100_000_000L - moved) { "The receiving bucket would exceed its limit." }
-            writeBudget(tx, from.copy(monthlyLimit = BudgetMoney.dollars(fromCents - moved), updatedAt = timestampNow()))
-            writeBudget(tx, to.copy(monthlyLimit = BudgetMoney.dollars(toCents + moved), updatedAt = timestampNow()))
+            writeBudget(tx, from.copy(monthlyLimitCents = fromCents - moved, updatedAt = timestampNow()))
+            writeBudget(tx, to.copy(monthlyLimitCents = toCents + moved, updatedAt = timestampNow()))
         }
     }
 
@@ -368,7 +358,7 @@ class LocalKindBudgetRepository(
     override suspend fun addTransaction(
         userId: String,
         title: String,
-        amount: Double,
+        amountCents: Long,
         categoryId: String,
         categoryName: String,
         moodTag: MoodTag,
@@ -387,9 +377,7 @@ class LocalKindBudgetRepository(
     ): Result<String> = guard {
         val cleanTitle = title.trim().take(80)
         require(cleanTitle.isNotEmpty()) { "Title cannot be empty" }
-        val amountCents = BudgetMoney.positiveCents(amount)
-        require(amountCents <= 100_000_000L) { "Amount must be positive" }
-        val exactAmount = BudgetMoney.dollars(amountCents)
+        require(amountCents in 1..100_000_000L) { "Amount must be positive" }
         val safeOccurredAt = occurredAtMillis.takeIf { it > 0L } ?: System.currentTimeMillis()
         val id = LocalFinanceStore.newDocumentId()
         val cleanNote = note?.trim()?.take(200)?.takeIf { it.isNotEmpty() }
@@ -408,14 +396,14 @@ class LocalKindBudgetRepository(
                 require(recurringExpectedDueAtMillis != null && rule.nextDueAtMillis == recurringExpectedDueAtMillis) {
                     "This schedule changed. Review it again."
                 }
-                require(rule.title == cleanTitle && rule.amount == exactAmount && rule.entryType == entryType.name &&
+                require(rule.title == cleanTitle && rule.amountCents == amountCents && rule.entryType == entryType.name &&
                     rule.categoryId == cleanCategoryId && rule.categoryName == cleanCategoryName && rule.accountId == accountId.orEmpty()) {
                     "This schedule changed. Review it again."
                 }
                 require(rule.lastLoggedPeriodKey != recurringPeriodKey) { "This scheduled occurrence was already logged." }
                 rule
             }
-            val requestedAccountDelta = account?.let { accountBalanceDeltaOverrideCents ?: transactionAccountBalanceDeltaCents(it, exactAmount, entryType) }
+            val requestedAccountDelta = account?.let { accountBalanceDeltaOverrideCents ?: transactionAccountBalanceDeltaCents(it, amountCents, entryType) }
             val accountDelta = if (account != null && safeOccurredAt > account.lastReconciledAtMillis) {
                 requestedAccountDelta
             } else {
@@ -426,7 +414,7 @@ class LocalKindBudgetRepository(
                 id = id,
                 userId = userId,
                 title = cleanTitle,
-                amount = exactAmount,
+                amountCents = amountCents,
                 categoryId = cleanCategoryId,
                 categoryName = cleanCategoryName,
                 moodTag = moodTag.name,
@@ -443,7 +431,7 @@ class LocalKindBudgetRepository(
             ))
             if (account != null && accountDelta != null) {
                 writeCashAccount(tx, account.copy(
-                    balance = BudgetMoney.dollars(BudgetMoney.signedCents(account.balance) + accountDelta),
+                    balanceCents = account.balanceCents + accountDelta,
                     updatedAt = now,
                 ))
             }
@@ -462,7 +450,7 @@ class LocalKindBudgetRepository(
         userId: String,
         transactionId: String,
         title: String,
-        amount: Double,
+        amountCents: Long,
         categoryId: String,
         categoryName: String,
         moodTag: MoodTag,
@@ -476,9 +464,7 @@ class LocalKindBudgetRepository(
         val cleanTitle = title.trim().take(80)
         require(transactionId.isNotBlank()) { "Transaction ID is required" }
         require(cleanTitle.isNotEmpty()) { "Title cannot be empty" }
-        val amountCents = BudgetMoney.positiveCents(amount)
-        require(amountCents <= 100_000_000L) { "Amount must be positive" }
-        val exactAmount = BudgetMoney.dollars(amountCents)
+        require(amountCents in 1..100_000_000L) { "Amount must be positive" }
         val cleanNote = note?.trim()?.take(200)?.takeIf { it.isNotEmpty() }
         val cleanTaxCat = if (isTaxDeductible && entryType == TransactionEntryType.EXPENSE) taxCategory?.trim()?.take(40)?.takeIf { it.isNotEmpty() } else null
         store.transact(userId) { tx ->
@@ -494,28 +480,28 @@ class LocalKindBudgetRepository(
                 require(account != null && transferAccount != null) {
                     "A linked payment account is missing. Reconcile it manually instead of editing."
                 }
-                val accountState = planEditedTransactionAccountState(account, existing, exactAmount, entryType, occurredAtMillis)
-                val transferState = planEditedTransactionAccountState(transferAccount, existing, exactAmount, entryType, occurredAtMillis)
+                val accountState = planEditedTransactionAccountState(account, existing, amountCents, entryType, occurredAtMillis)
+                val transferState = planEditedTransactionAccountState(transferAccount, existing, amountCents, entryType, occurredAtMillis)
                 require(accountState.nextDeltaCents == transferState.nextDeltaCents) {
                     "This payment crosses different reconciliation dates. Reconcile the accounts instead of editing it."
                 }
                 nextDelta = accountState.nextDeltaCents
-                accountState.nextBalance?.let { balance ->
-                    writeCashAccount(tx, account.copy(balance = balance, updatedAt = now))
+                accountState.nextBalanceCents?.let { balanceCents ->
+                    writeCashAccount(tx, account.copy(balanceCents = balanceCents, updatedAt = now))
                 }
-                transferState.nextBalance?.let { balance ->
-                    writeCashAccount(tx, transferAccount.copy(balance = balance, updatedAt = now))
+                transferState.nextBalanceCents?.let { balanceCents ->
+                    writeCashAccount(tx, transferAccount.copy(balanceCents = balanceCents, updatedAt = now))
                 }
             } else if (account != null) {
-                val accountState = planEditedTransactionAccountState(account, existing, exactAmount, entryType, occurredAtMillis)
+                val accountState = planEditedTransactionAccountState(account, existing, amountCents, entryType, occurredAtMillis)
                 nextDelta = accountState.nextDeltaCents
-                accountState.nextBalance?.let { balance ->
-                    writeCashAccount(tx, account.copy(balance = balance, updatedAt = now))
+                accountState.nextBalanceCents?.let { balanceCents ->
+                    writeCashAccount(tx, account.copy(balanceCents = balanceCents, updatedAt = now))
                 }
             }
             writeTransaction(tx, existing.copy(
                 title = cleanTitle,
-                amount = exactAmount,
+                amountCents = amountCents,
                 categoryId = categoryId.ifBlank { "general" }.take(128),
                 categoryName = categoryName.trim().ifEmpty { "General" }.take(40),
                 moodTag = moodTag.name,
@@ -550,11 +536,11 @@ class LocalKindBudgetRepository(
                     "This payment crosses different reconciliation dates. Reconcile the accounts instead of deleting it."
                 }
                 if (accountHasEffect && delta != null) {
-                    writeCashAccount(tx, account.copy(balance = reverseTransactionAccountDelta(account, delta), updatedAt = now))
-                    writeCashAccount(tx, transferAccount.copy(balance = reverseTransactionAccountDelta(transferAccount, delta), updatedAt = now))
+                    writeCashAccount(tx, account.copy(balanceCents = reverseTransactionAccountDelta(account, delta), updatedAt = now))
+                    writeCashAccount(tx, transferAccount.copy(balanceCents = reverseTransactionAccountDelta(transferAccount, delta), updatedAt = now))
                 }
             } else if (account != null && delta != null && transactionHasPostReconciliationBalanceEffect(account, existing)) {
-                writeCashAccount(tx, account.copy(balance = reverseTransactionAccountDelta(account, delta), updatedAt = now))
+                writeCashAccount(tx, account.copy(balanceCents = reverseTransactionAccountDelta(account, delta), updatedAt = now))
             }
         }
     }
@@ -563,16 +549,16 @@ class LocalKindBudgetRepository(
         userId: String,
         name: String,
         iconKey: String,
-        targetAmount: Double,
-        initialAmount: Double,
+        targetAmountCents: Long,
+        initialAmountCents: Long,
         targetDateMillis: Long
     ): Result<String> = guard {
         val cleanName = name.trim().take(60)
         require(cleanName.isNotEmpty()) { "Goal name cannot be empty" }
-        val targetCents = BudgetMoney.positiveCents(targetAmount)
-        require(targetCents <= 1_000_000_000L) { "Target must be positive" }
-        val initialCents = BudgetMoney.nonNegativeCents(initialAmount)
-        require(initialCents <= targetCents) { "Starting savings cannot exceed the goal target." }
+        val targetCents = targetAmountCents
+        require(targetCents in 1..1_000_000_000L) { "Target must be positive" }
+        val initialCents = initialAmountCents
+        require(initialCents in 0..targetCents) { "Starting savings cannot exceed the goal target." }
         val pct = ((initialCents * 100L) / targetCents).toInt()
         val initialMilestone = when {
             pct >= 100 -> 100L
@@ -587,7 +573,7 @@ class LocalKindBudgetRepository(
             writeSavingsGoal(tx, SavingsGoal(
                 id = id, userId = userId, name = cleanName,
                 iconKey = iconKey.trim().ifEmpty { "savings" }.take(30),
-                targetAmount = BudgetMoney.dollars(targetCents), currentAmount = BudgetMoney.dollars(initialCents),
+                targetAmountCents = targetCents, currentAmountCents = initialCents,
                 highestMilestonePct = initialMilestone, targetDateMillis = targetDateMillis.coerceAtLeast(0L),
                 createdAt = now, updatedAt = now,
             ))
@@ -595,20 +581,20 @@ class LocalKindBudgetRepository(
         id
     }
 
-    override suspend fun contributeToSavingsGoal(userId: String, goal: SavingsGoal, depositAmount: Double): Result<Long> = guard {
+    override suspend fun contributeToSavingsGoal(userId: String, goal: SavingsGoal, depositAmountCents: Long): Result<Long> = guard {
         require(goal.id.isNotBlank()) { "Goal ID is required" }
-        val deposit = BudgetMoney.positiveCents(depositAmount)
-        require(deposit <= 100_000_000L)
+        val deposit = depositAmountCents
+        require(deposit in 1..100_000_000L)
         store.transact(userId) { tx ->
             val latest = tx.savingsGoal(goal.id) ?: throw IllegalStateException("Savings goal no longer exists.")
-            val current = BudgetMoney.cents(latest.currentAmount)
-            val target = BudgetMoney.cents(latest.targetAmount)
+            val current = latest.currentAmountCents
+            val target = latest.targetAmountCents
             require(current <= 1_000_000_000L - deposit) { "Deposit would exceed the savings limit." }
             val updated = current + deposit
             val reached = milestone(updated, target)
             val previous = latest.highestMilestonePct
             writeSavingsGoal(tx, latest.copy(
-                currentAmount = BudgetMoney.dollars(updated),
+                currentAmountCents = updated,
                 highestMilestonePct = maxOf(previous, reached),
                 updatedAt = timestampNow(),
             ))
@@ -616,16 +602,17 @@ class LocalKindBudgetRepository(
         }
     }
 
-    override suspend fun revertSavingsContribution(userId: String, goalId: String, amountToSubtract: Double): Result<Unit> = guard {
-        val subtract = BudgetMoney.positiveCents(amountToSubtract)
+    override suspend fun revertSavingsContribution(userId: String, goalId: String, amountToSubtractCents: Long): Result<Unit> = guard {
+        val subtract = amountToSubtractCents
+        require(subtract > 0L) { "Amount must be positive" }
         store.transact(userId) { tx ->
             val latest = tx.savingsGoal(goalId) ?: throw IllegalStateException("Savings goal no longer exists.")
-            val current = BudgetMoney.cents(latest.currentAmount)
-            val target = BudgetMoney.cents(latest.targetAmount)
+            val current = latest.currentAmountCents
+            val target = latest.targetAmountCents
             require(current >= subtract) { "Savings balance has changed; this undo cannot be applied." }
             val updated = current - subtract
             writeSavingsGoal(tx, latest.copy(
-                currentAmount = BudgetMoney.dollars(updated),
+                currentAmountCents = updated,
                 highestMilestonePct = milestone(updated, target),
                 updatedAt = timestampNow(),
             ))
@@ -642,29 +629,28 @@ class LocalKindBudgetRepository(
     override suspend fun addDebt(
         userId: String,
         name: String,
-        originalBalance: Double,
-        currentBalance: Double,
-        aprPercent: Double,
-        minimumPayment: Double,
+        originalBalanceCents: Long,
+        currentBalanceCents: Long,
+        aprBasisPoints: Long,
+        minimumPaymentCents: Long,
         dueDayOfMonth: Long
     ): Result<String> = guard {
         val cleanName = name.trim().take(60)
         require(cleanName.isNotEmpty()) { "Debt name cannot be empty" }
-        val originalCents = BudgetMoney.positiveCents(originalBalance)
-        require(originalCents <= 1_000_000_000L) { "Balance must be positive" }
-        val currentCents = BudgetMoney.nonNegativeCents(currentBalance)
-        require(currentCents <= originalCents) { "Current balance cannot exceed the original balance." }
-        val minCents = BudgetMoney.nonNegativeCents(minimumPayment)
-        require(minCents <= 100_000_000L) { "Minimum payment is too large." }
+        val originalCents = originalBalanceCents
+        require(originalCents in 1..1_000_000_000L) { "Balance must be positive" }
+        val currentCents = currentBalanceCents
+        require(currentCents in 0..originalCents) { "Current balance cannot exceed the original balance." }
+        val minCents = minimumPaymentCents
+        require(minCents in 0..100_000_000L) { "Minimum payment is too large." }
         val id = LocalFinanceStore.newDocumentId()
         val now = timestampNow()
-        val safeCurrent = BudgetMoney.dollars(currentCents)
         store.transact(userId) { tx ->
             writeDebt(tx, DebtItem(
                 id = id, userId = userId, name = cleanName,
-                originalBalance = BudgetMoney.dollars(originalCents), currentBalance = safeCurrent,
-                aprPercent = aprPercent.coerceIn(0.0, 100.0), minimumPayment = BudgetMoney.dollars(minCents),
-                dueDayOfMonth = dueDayOfMonth.coerceIn(1L, 31L), paidOff = safeCurrent <= 0.0,
+                originalBalanceCents = originalCents, currentBalanceCents = currentCents,
+                aprBasisPoints = aprBasisPoints.coerceIn(0L, 10_000L), minimumPaymentCents = minCents,
+                dueDayOfMonth = dueDayOfMonth.coerceIn(1L, 31L), paidOff = currentCents == 0L,
                 createdAt = now, updatedAt = now,
             ))
         }
@@ -674,16 +660,16 @@ class LocalKindBudgetRepository(
     override suspend fun logDebtPayment(
         userId: String,
         debt: DebtItem,
-        paymentAmount: Double,
+        paymentAmountCents: Long,
         fromAccountId: String?,
         budgetCategoryId: String?,
         budgetCategoryName: String?,
-        balanceReductionAmount: Double?
+        balanceReductionAmountCents: Long?
     ): Result<DebtPaymentOutcome> = guard {
         require(debt.id.isNotBlank()) { "Debt ID is required" }
-        val paid = BudgetMoney.positiveCents(paymentAmount)
-        require(paid <= 100_000_000L)
-        val requestedReduction = balanceReductionAmount?.let { BudgetMoney.nonNegativeCents(it) }
+        val paid = paymentAmountCents
+        require(paid in 1..100_000_000L)
+        val requestedReduction = balanceReductionAmountCents
         val reduction = PersonalCashPlan.debtReductionCents(paid, requestedReduction)
         val cleanAccountId = fromAccountId?.trim()?.takeIf { it.isNotEmpty() }
         val cleanBudgetId = budgetCategoryId?.trim()?.takeIf { it.isNotEmpty() }
@@ -693,7 +679,7 @@ class LocalKindBudgetRepository(
         val paidMonthKey = currentCalendarMonthKey()
         store.transact(userId) { tx ->
             val latest = tx.debt(debt.id) ?: throw IllegalStateException("Debt no longer exists.")
-            val current = BudgetMoney.cents(latest.currentBalance)
+            val current = latest.currentBalanceCents
             require(reduction <= current) { "Balance reduction exceeds the latest debt balance. Review the amount." }
             val account = cleanAccountId?.let {
                 val loaded = tx.cashAccount(it) ?: throw IllegalStateException("Selected account no longer exists.")
@@ -701,22 +687,22 @@ class LocalKindBudgetRepository(
                 loaded
             }
             val updatedAccountCents = account?.let {
-                val nextCents = BudgetMoney.signedCents(it.balance) - paid
+                val nextCents = it.balanceCents - paid
                 require(abs(nextCents) <= 1_000_000_000L) { "Account balance is too large." }
                 nextCents
             }
             val updated = current - reduction
             val now = timestampNow()
             writeDebt(tx, latest.copy(
-                currentBalance = BudgetMoney.dollars(updated), paidOff = updated == 0L,
+                currentBalanceCents = updated, paidOff = updated == 0L,
                 lastPaidMonthKey = paidMonthKey, updatedAt = now,
             ))
             if (account != null && updatedAccountCents != null) {
-                writeCashAccount(tx, account.copy(balance = BudgetMoney.dollars(updatedAccountCents), updatedAt = now))
+                writeCashAccount(tx, account.copy(balanceCents = updatedAccountCents, updatedAt = now))
             }
             writeTransaction(tx, SpendTransaction(
                 id = transactionId, userId = userId, title = "Debt payment: ${latest.name}".take(80),
-                amount = BudgetMoney.dollars(paid),
+                amountCents = paid,
                 categoryId = if (hasBudget) cleanBudgetId.take(128) else "transfer",
                 categoryName = if (hasBudget) cleanBudgetName.take(40) else "Transfer",
                 moodTag = MoodTag.PLANNED.name, note = "Logged from Debt Plan", occurredAtMillis = System.currentTimeMillis(),
@@ -730,7 +716,7 @@ class LocalKindBudgetRepository(
                 paidOff = updated == 0L,
                 createdTransactionId = transactionId,
                 previousLastPaidMonthKey = latest.lastPaidMonthKey,
-                balanceReductionAmount = BudgetMoney.dollars(reduction),
+                balanceReductionAmountCents = reduction,
             )
         }
     }
@@ -740,7 +726,7 @@ class LocalKindBudgetRepository(
         debt: DebtItem,
         statementClosedEpochDay: Long,
         statementDueEpochDay: Long,
-        minimumPayment: Double
+        minimumPaymentCents: Long
     ): Result<Unit> = guard {
         require(debt.id.isNotBlank()) { "Debt ID is required" }
         val todayEpochDay = java.time.LocalDate.now().toEpochDay()
@@ -748,14 +734,14 @@ class LocalKindBudgetRepository(
         require(statementDueEpochDay > statementClosedEpochDay && statementDueEpochDay <= statementClosedEpochDay + 90L) {
             "Statement due date must be within 90 days after the closing date."
         }
-        val minCents = BudgetMoney.nonNegativeCents(minimumPayment)
-        require(minCents <= 100_000_000L) { "Minimum payment must be valid." }
+        val minCents = minimumPaymentCents
+        require(minCents in 0..100_000_000L) { "Minimum payment must be valid." }
         store.transact(userId) { tx ->
             val latest = tx.debt(debt.id) ?: throw IllegalStateException("Debt no longer exists.")
             writeDebt(tx, latest.copy(
                 statementClosedEpochDay = statementClosedEpochDay,
                 statementDueEpochDay = statementDueEpochDay,
-                minimumPayment = BudgetMoney.dollars(minCents),
+                minimumPaymentCents = minCents,
                 updatedAt = timestampNow(),
             ))
         }
@@ -764,27 +750,28 @@ class LocalKindBudgetRepository(
     override suspend fun revertDebtPayment(
         userId: String,
         debtId: String,
-        amountToAddBack: Double,
+        amountToAddBackCents: Long,
         linkedTransactionId: String?,
         previousLastPaidMonthKey: String
     ): Result<Unit> = guard {
-        val add = BudgetMoney.nonNegativeCents(amountToAddBack)
+        val add = amountToAddBackCents
+        require(add >= 0L) { "Amount must be non-negative" }
         store.transact(userId) { tx ->
             val latest = tx.debt(debtId) ?: throw IllegalStateException("Debt no longer exists.")
-            val current = BudgetMoney.cents(latest.currentBalance)
+            val current = latest.currentBalanceCents
             require(current <= 1_000_000_000L - add) { "Undo would exceed the debt balance limit." }
             val linkedTx = linkedTransactionId?.trim()?.takeIf { it.isNotEmpty() }?.let { tx.transaction(it) }
             val linkedAccount = linkedTx?.accountId?.takeIf { it.isNotBlank() }?.let { tx.cashAccount(it) }
             val updated = current + add
             val now = timestampNow()
             writeDebt(tx, latest.copy(
-                currentBalance = BudgetMoney.dollars(updated), paidOff = updated == 0L,
+                currentBalanceCents = updated, paidOff = updated == 0L,
                 lastPaidMonthKey = previousLastPaidMonthKey.take(10), updatedAt = now,
             ))
             if (linkedTransactionId != null) tx.deleteDocument(LocalFinanceCollections.TRANSACTIONS, linkedTransactionId)
             val linkedDelta = linkedTx?.accountBalanceDeltaCents
             if (linkedAccount != null && linkedDelta != null) {
-                writeCashAccount(tx, linkedAccount.copy(balance = reverseTransactionAccountDelta(linkedAccount, linkedDelta), updatedAt = now))
+                writeCashAccount(tx, linkedAccount.copy(balanceCents = reverseTransactionAccountDelta(linkedAccount, linkedDelta), updatedAt = now))
             }
         }
     }
@@ -799,7 +786,7 @@ class LocalKindBudgetRepository(
     override suspend fun createImpulsePause(
         userId: String,
         itemName: String,
-        estimatedPrice: Double,
+        estimatedPriceCents: Long,
         categoryName: String,
         reasonOne: String,
         reasonTwo: String,
@@ -815,8 +802,8 @@ class LocalKindBudgetRepository(
         val r3 = reasonThree.trim().take(160)
         val safeHours = coolingHours.coerceIn(1L, 168L)
         require(cleanName.isNotEmpty()) { "Item name cannot be empty" }
-        val priceCents = BudgetMoney.positiveCents(estimatedPrice)
-        require(priceCents <= 100_000_000L) { "Estimated price must be positive" }
+        val priceCents = estimatedPriceCents
+        require(priceCents in 1..100_000_000L) { "Estimated price must be positive" }
         require(r1.isNotEmpty() && r2.isNotEmpty() && r3.isNotEmpty()) {
             "Please enter all three reasons before starting the cooling timer"
         }
@@ -827,7 +814,7 @@ class LocalKindBudgetRepository(
         store.transact(userId) { tx ->
             writeImpulse(tx, ImpulseItem(
                 id = id, userId = userId, itemName = cleanName,
-                estimatedPrice = BudgetMoney.dollars(priceCents),
+                estimatedPriceCents = priceCents,
                 categoryName = categoryName.trim().ifEmpty { "Fun & Dopamine" }.take(40),
                 reasonOne = r1, reasonTwo = r2, reasonThree = r3,
                 coolingHours = safeHours, startedAtMillis = nowMillis, unlockAtMillis = unlockAt,
@@ -868,7 +855,7 @@ class LocalKindBudgetRepository(
     override suspend fun addSubscriptionReminder(
         userId: String,
         name: String,
-        amount: Double,
+        amountCents: Long,
         dueDayOfMonth: Long,
         isFreeTrial: Boolean,
         trialEndMillis: Long,
@@ -877,12 +864,12 @@ class LocalKindBudgetRepository(
     ): Result<String> = guard {
         val cleanName = name.trim().take(60)
         require(cleanName.isNotEmpty()) { "Reminder name cannot be empty" }
-        require(amount in 0.0..1_000_000.0) { "Amount must be non-negative" }
+        require(amountCents in 0..100_000_000L) { "Amount must be non-negative" }
         val id = LocalFinanceStore.newDocumentId()
         val now = timestampNow()
         store.transact(userId) { tx ->
             writeReminder(tx, SubscriptionReminder(
-                id = id, userId = userId, name = cleanName, amount = amount,
+                id = id, userId = userId, name = cleanName, amountCents = amountCents,
                 dueDayOfMonth = dueDayOfMonth.coerceIn(1L, 31L), isFreeTrial = isFreeTrial,
                 trialEndMillis = trialEndMillis.coerceAtLeast(0L), handled = handled,
                 lastHandledMonthKey = lastHandledMonthKey.take(10), createdAt = now, updatedAt = now,
@@ -904,17 +891,17 @@ class LocalKindBudgetRepository(
         store.transact(userId) { tx ->
             val current = tx.reminder(reminder.id) ?: throw IllegalStateException("Reminder no longer exists")
             if (current.isHandledForMonth(month)) return@transact BillHandlingResult(false)
-            check(current.name == reminder.name && current.amount == reminder.amount &&
+            check(current.name == reminder.name && current.amountCents == reminder.amountCents &&
                 current.dueDayOfMonth == reminder.dueDayOfMonth && current.isFreeTrial == reminder.isFreeTrial &&
                 current.trialEndMillis == reminder.trialEndMillis) { "Reminder changed; review it again" }
             var expense: SpendTransaction? = null
             if (logExpense) {
-                require(!current.isFreeTrial && current.amount > 0.0 && current.amount <= 1_000_000.0)
+                require(!current.isFreeTrial && current.amountCents in 1..100_000_000L)
                 val id = LocalFinanceStore.newDocumentId()
                 val now = timestampNow()
                 val item = SpendTransaction(
                     id = id, userId = userId, title = current.name.trim().take(80),
-                    amount = current.amount, categoryId = categoryId.ifBlank { "general" }.take(128),
+                    amountCents = current.amountCents, categoryId = categoryId.ifBlank { "general" }.take(128),
                     categoryName = categoryName.trim().ifEmpty { "General" }.take(40),
                     moodTag = MoodTag.ESSENTIAL.name, note = "Payment recorded from bill reminder",
                     occurredAtMillis = nowMillis, entryType = TransactionEntryType.EXPENSE.name,
@@ -950,7 +937,7 @@ class LocalKindBudgetRepository(
         text: String,
         actionType: CoachActionType?,
         actionTitle: String?,
-        actionAmount: Double?,
+        actionAmountCents: Long?,
         actionCategory: String?,
         sentAtMillis: Long,
         messageId: String?
@@ -959,15 +946,15 @@ class LocalKindBudgetRepository(
         require(cleanText.isNotEmpty()) { "Chat message cannot be empty" }
         val id = messageId ?: LocalFinanceStore.newDocumentId()
         require(id.isNotBlank() && '/' !in id) { "Invalid Coach message ID" }
-        val validAction = !isUser && actionType != null && actionAmount != null &&
-            exactCoachCents(actionAmount) != null && !actionTitle.isNullOrBlank() &&
+        val validAction = !isUser && actionType != null && actionAmountCents != null &&
+            actionAmountCents in 1L..100_000_000L && !actionTitle.isNullOrBlank() &&
             actionTitle.length <= 80 && !actionCategory.isNullOrBlank() && actionCategory.length <= 40
         val now = timestampNow()
         val proposed = CoachChatEntry(
             id = id, userId = userId, isUser = isUser, text = cleanText,
             actionType = if (validAction) actionType.name else null,
             actionTitle = if (validAction) actionTitle.trim() else null,
-            actionAmount = if (validAction) actionAmount else null,
+            actionAmountCents = if (validAction) actionAmountCents else null,
             actionCategory = if (validAction) actionCategory.trim() else null,
             actionExecuted = false,
             sentAtMillis = sentAtMillis.coerceAtLeast(1L),
@@ -995,7 +982,7 @@ class LocalKindBudgetRepository(
             val message = tx.coachMessage(draft.messageId)
             require(message != null && !message.isUser && message.actionType == draft.type.name &&
                 message.actionTitle == draft.title && message.actionCategory == draft.proposedCategory &&
-                message.actionAmount?.let(::exactCoachCents) == draft.amountCents) {
+                message.actionAmountCents == draft.amountCents) {
                 "This Coach action is no longer available."
             }
             check(!message.actionExecuted) { "This Coach action was already confirmed." }
@@ -1039,10 +1026,10 @@ class LocalKindBudgetRepository(
                         loaded
                     } else null
                     if (account != null) {
-                        val delta = transactionAccountBalanceDeltaCents(account, draft.amount, TransactionEntryType.EXPENSE)
+                        val delta = transactionAccountBalanceDeltaCents(account, draft.amountCents, TransactionEntryType.EXPENSE)
                         accountBalanceDeltaCents = delta
                         writeCashAccount(tx, account.copy(
-                            balance = BudgetMoney.dollars(BudgetMoney.signedCents(account.balance) + delta),
+                            balanceCents = account.balanceCents + delta,
                             updatedAt = now,
                         ))
                     }
@@ -1055,8 +1042,8 @@ class LocalKindBudgetRepository(
                 CoachActionType.SAVINGS_DEPOSIT -> {
                     val latest = tx.savingsGoal(target.id)
                     require(latest != null && latest.name == target.name) { "The goal changed. Review again." }
-                    val prior = requireNotNull(exactStoredCoachCents(latest.currentAmount))
-                    val goal = requireNotNull(exactStoredCoachCents(latest.targetAmount))
+                    val prior = latest.currentAmountCents
+                    val goal = latest.targetAmountCents
                     require(prior == target.expectedCents) { "The savings amount changed. Review again." }
                     require(prior <= 1_000_000_000L - draft.amountCents) { "Deposit would exceed the savings limit." }
                     val next = prior + draft.amountCents
@@ -1074,24 +1061,24 @@ class LocalKindBudgetRepository(
                         else -> micro?.bonusTokens ?: 0L
                     }
                     writeSavingsGoal(tx, latest.copy(
-                        currentAmount = BudgetMoney.dollars(next), highestMilestonePct = nextMilestone, updatedAt = now,
+                        currentAmountCents = next, highestMilestonePct = nextMilestone, updatedAt = now,
                     ))
                 }
                 CoachActionType.UPDATE_BUCKET_LIMIT -> {
                     val latest = tx.budget(target.id)
                     require(latest != null && latest.name == target.name &&
-                        exactStoredCoachCents(latest.monthlyLimit) == target.expectedCents) {
+                        latest.monthlyLimitCents == target.expectedCents) {
                         "The budget limit changed. Review again."
                     }
-                    writeBudget(tx, latest.copy(monthlyLimit = draft.amount, updatedAt = now))
+                    writeBudget(tx, latest.copy(monthlyLimitCents = draft.amountCents, updatedAt = now))
                 }
                 CoachActionType.UPDATE_MONTHLY_BUDGET -> {
                     require(target.id == "incomeBaselineMonthly")
                     val latest = profile
-                    require(latest != null && exactStoredCoachCents(latest.incomeBaselineMonthly) == target.expectedCents) {
+                    require(latest != null && latest.incomeBaselineMonthlyCents == target.expectedCents) {
                         "The monthly income baseline changed. Review again."
                     }
-                    writeProfile(tx, latest.copy(incomeBaselineMonthly = draft.amount, updatedAt = now))
+                    writeProfile(tx, latest.copy(incomeBaselineMonthlyCents = draft.amountCents, updatedAt = now))
                 }
             }
 
@@ -1150,7 +1137,7 @@ class LocalKindBudgetRepository(
                         }
                         if (account != null && receipt.accountBalanceDeltaCents != null) {
                             writeCashAccount(tx, account.copy(
-                                balance = reverseTransactionAccountDelta(account, receipt.accountBalanceDeltaCents),
+                                balanceCents = reverseTransactionAccountDelta(account, receipt.accountBalanceDeltaCents),
                                 updatedAt = timestampNow(),
                             ))
                         }
@@ -1170,7 +1157,7 @@ class LocalKindBudgetRepository(
                         if (draft.type == CoachActionType.LOG_SPEND && draft.accountId != null && receipt.accountBalanceDeltaCents != null) {
                             require(account != null && account.name == draft.accountName) { changed }
                             writeCashAccount(tx, account.copy(
-                                balance = BudgetMoney.dollars(BudgetMoney.signedCents(account.balance) + receipt.accountBalanceDeltaCents),
+                                balanceCents = account.balanceCents + receipt.accountBalanceDeltaCents,
                                 updatedAt = timestampNow(),
                             ))
                         }
@@ -1184,23 +1171,23 @@ class LocalKindBudgetRepository(
                     when (draft.type) {
                         CoachActionType.SAVINGS_DEPOSIT -> {
                             val latest = tx.savingsGoal(target.id)
-                            require(latest != null && latest.name == target.name && exactStoredCoachCents(latest.currentAmount) == expectedLive) { changed }
-                            val goal = requireNotNull(exactStoredCoachCents(latest.targetAmount))
+                            require(latest != null && latest.name == target.name && latest.currentAmountCents == expectedLive) { changed }
+                            val goal = latest.targetAmountCents
                             writeSavingsGoal(tx, latest.copy(
-                                currentAmount = BudgetMoney.dollars(amount),
+                                currentAmountCents = amount,
                                 highestMilestonePct = maxOf(latest.highestMilestonePct, milestone(amount, goal)),
                                 updatedAt = timestampNow(),
                             ))
                         }
                         CoachActionType.UPDATE_BUCKET_LIMIT -> {
                             val latest = tx.budget(target.id)
-                            require(latest != null && latest.name == target.name && exactStoredCoachCents(latest.monthlyLimit) == expectedLive) { changed }
-                            writeBudget(tx, latest.copy(monthlyLimit = BudgetMoney.dollars(amount), updatedAt = timestampNow()))
+                            require(latest != null && latest.name == target.name && latest.monthlyLimitCents == expectedLive) { changed }
+                            writeBudget(tx, latest.copy(monthlyLimitCents = amount, updatedAt = timestampNow()))
                         }
                         else -> {
                             val latest = tx.profile(userId)
-                            require(latest != null && exactStoredCoachCents(latest.incomeBaselineMonthly) == expectedLive) { changed }
-                            writeProfile(tx, latest.copy(incomeBaselineMonthly = BudgetMoney.dollars(amount), updatedAt = timestampNow()))
+                            require(latest != null && latest.incomeBaselineMonthlyCents == expectedLive) { changed }
+                            writeProfile(tx, latest.copy(incomeBaselineMonthlyCents = amount, updatedAt = timestampNow()))
                         }
                     }
                 }
@@ -1216,12 +1203,10 @@ class LocalKindBudgetRepository(
         }
     }
 
-    override suspend fun resetAllFinancialNumbers(userId: String, nowMillis: Long, newBaselineBudget: Double?): Result<Unit> = guard {
+    override suspend fun resetAllFinancialNumbers(userId: String, nowMillis: Long, newBaselineBudgetCents: Long?): Result<Unit> = guard {
         require(nowMillis >= 0L) { "Fresh start millis must be non-negative" }
-        val normalizedBaseline = newBaselineBudget?.let {
-            val cents = BudgetMoney.nonNegativeCents(it)
-            require(cents <= 1_000_000_000L) { "Monthly budget must be between 0 and 10,000,000" }
-            BudgetMoney.dollars(cents)
+        val normalizedBaselineCents = newBaselineBudgetCents?.also {
+            require(it in 0..1_000_000_000L) { "Monthly budget must be between 0 and 10,000,000" }
         }
         store.transact(userId) { tx ->
             listOf(
@@ -1238,15 +1223,15 @@ class LocalKindBudgetRepository(
             val now = timestampNow()
             tx.listDocuments(LocalFinanceCollections.SAVINGS_GOALS).forEach { doc ->
                 val goal = decodeSavingsGoal(doc)
-                writeSavingsGoal(tx, goal.copy(currentAmount = 0.0, highestMilestonePct = 0L, updatedAt = now))
+                writeSavingsGoal(tx, goal.copy(currentAmountCents = 0L, highestMilestonePct = 0L, updatedAt = now))
             }
             tx.listDocuments(LocalFinanceCollections.CASH_ACCOUNTS).forEach { doc ->
                 val account = decodeCashAccount(doc)
-                writeCashAccount(tx, account.copy(balance = 0.0, lastReconciledAtMillis = nowMillis, updatedAt = now))
+                writeCashAccount(tx, account.copy(balanceCents = 0L, lastReconciledAtMillis = nowMillis, updatedAt = now))
             }
             val profile = tx.profile(userId) ?: defaultProfile(userId, "Friend")
             writeProfile(tx, profile.copy(
-                monthlyIncome = normalizedBaseline ?: profile.monthlyIncome,
+                monthlyIncomeCents = normalizedBaselineCents ?: profile.monthlyIncomeCents,
                 freshStartMillis = nowMillis,
                 freshStartResetsNumbers = false,
                 updatedAt = now,
@@ -1265,7 +1250,7 @@ class LocalKindBudgetRepository(
         id = "coach_${draft.messageId}",
         userId = userId,
         title = draft.title.trim(),
-        amount = draft.amount,
+        amountCents = draft.amountCents,
         categoryId = draft.target.id,
         categoryName = category,
         moodTag = MoodTag.PLANNED.name,
@@ -1290,7 +1275,7 @@ class LocalKindBudgetRepository(
         id = "coach_${draft.messageId}",
         userId = userId,
         itemName = draft.title.trim(),
-        estimatedPrice = draft.amount,
+        estimatedPriceCents = draft.amountCents,
         categoryName = category,
         reasonOne = "Paused from Calm Coach",
         reasonTwo = "Time to consider the purchase",
@@ -1328,8 +1313,8 @@ class LocalKindBudgetRepository(
         val now = timestampNow()
         return UserProfile(
             id = userId, userId = userId, displayName = displayName.trim().take(60),
-            monthlyIncome = 0.0, incomeBaselineMonthly = 0.0, sparkTokens = 25L, totalTokensEarned = 25L,
-            totalImpulseSaved = 0.0, activeAnimation = RewardAnimation.STARBURST.name,
+            monthlyIncomeCents = 0L, incomeBaselineMonthlyCents = 0L, sparkTokens = 25L, totalTokensEarned = 25L,
+            totalImpulseSavedCents = 0L, activeAnimation = RewardAnimation.STARBURST.name,
             unlockedAnimations = listOf(RewardAnimation.STARBURST.name), focusMode = true,
             personalHomeMode = "FOCUS", defaultCoolingHours = 24L,
             calmPalette = com.example.data.CalmPalette.SAGE.name, themeMode = ThemeMode.SYSTEM.name,

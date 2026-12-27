@@ -105,7 +105,7 @@ fun findClosestMilestoneSpotlight(
     return goals
         .mapNotNull { goal ->
             val next = SavingsMilestones.nextUpcoming(goal.progressFraction()) ?: return@mapNotNull null
-            Triple(goal, next, SavingsMilestones.amountNeededFor(goal, next))
+            Triple(goal, next, SavingsMilestones.amountNeededCentsFor(goal, next))
         }
         .minByOrNull { (_, _, needed) -> needed }
         ?.let { (goal, next, _) -> goal to next }
@@ -134,7 +134,7 @@ fun findQuietSavingsGoal(
 fun OverviewSavingsVisualReminderCard(
     goals: List<SavingsGoal>,
     lowStimMode: Boolean,
-    onQuickBoost: (SavingsGoal, Double) -> Unit,
+    onQuickBoost: (SavingsGoal, Long) -> Unit,
     onNavigateToGoals: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -206,7 +206,7 @@ fun OverviewSavingsVisualReminderCard(
     val fraction = featuredGoal.progressFraction()
     val pct = (fraction * 100f).toInt()
     val amountToNext = remember(featuredGoal, nextMilestone) {
-        nextMilestone?.let { SavingsMilestones.amountNeededFor(featuredGoal, it) } ?: 0.0
+        nextMilestone?.let { SavingsMilestones.amountNeededCentsFor(featuredGoal, it) } ?: 0L
     }
     val quietDays = remember(featuredGoal.updatedAt, featuredGoal.createdAt) {
         savingsGoalDaysSinceUpdate(featuredGoal)
@@ -214,13 +214,13 @@ fun OverviewSavingsVisualReminderCard(
     val isAllComplete = nextMilestone == null
 
     val quickBoostAmount = remember(amountToNext, isAllComplete) {
-        if (!isAllComplete && amountToNext in 1.0..25.0) amountToNext else 5.0
+        if (!isAllComplete && amountToNext in 1L..2_500L) amountToNext else 500L
     }
     val quickBoostLabel = when {
         isAllComplete -> stringResource(R.string.savings_visual_all_complete)
-        amountToNext in 1.0..25.0 -> stringResource(
+        amountToNext in 1L..2_500L -> stringResource(
             R.string.savings_visual_hit_percent,
-            nextMilestone?.percent ?: 0,
+            nextMilestone.percent,
             formatCurrency(amountToNext, false)
         )
         else -> stringResource(R.string.savings_visual_spark_boost)
@@ -332,7 +332,7 @@ fun OverviewSavingsVisualReminderCard(
                         )
                     }
                     Text(
-                        text = stringResource(R.string.savings_visual_amount_of_target, formatCurrency(featuredGoal.currentAmount, false), formatCurrency(featuredGoal.targetAmount, false)),
+                        text = stringResource(R.string.savings_visual_amount_of_target, formatCurrency(featuredGoal.currentAmountCents, false), formatCurrency(featuredGoal.targetAmountCents, false)),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -417,7 +417,7 @@ fun OverviewSavingsVisualReminderCard(
 fun SavingsGentleReminderBanner(
     goals: List<SavingsGoal>,
     gentleRemindersEnabled: Boolean,
-    onQuickBoost: (SavingsGoal, Double) -> Unit,
+    onQuickBoost: (SavingsGoal, Long) -> Unit,
     onOpenCalmSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -483,7 +483,7 @@ fun SavingsGentleReminderBanner(
 
             if (spotlight != null) {
                 val (goal, milestone) = spotlight
-                val needed = SavingsMilestones.amountNeededFor(goal, milestone)
+                val needed = SavingsMilestones.amountNeededCentsFor(goal, milestone)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -576,7 +576,7 @@ fun SavingsGentleReminderBanner(
                         )
                     }
                     OutlinedButton(
-                        onClick = { onQuickBoost(quietGoal, 5.0) },
+                        onClick = { onQuickBoost(quietGoal, 500L) },
                         shape = RoundedCornerShape(14.dp),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                         modifier = Modifier

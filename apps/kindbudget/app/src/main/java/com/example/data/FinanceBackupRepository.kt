@@ -30,8 +30,8 @@ internal fun backupRestorePayload(record: BackupRecord, uid: String): Map<String
             "createdAt", "updatedAt" -> Timestamp(Date((value as Number).toLong()))
             "occurredAtMillis", "targetDateMillis", "dueDayOfMonth", "trialEndMillis", "highestMilestonePct", "amountCents", "dateDay", "revision", "lastReconciledAtMillis", "nextDueAtMillis", "anchorDayOfMonth", "accountBalanceDeltaCents", "debtBalanceReductionCents", "statementClosedEpochDay", "statementDueEpochDay" ->
                 (value as Number).toLong()
-            "monthlyLimit", "amount", "targetAmount", "currentAmount", "originalBalance", "currentBalance",
-            "minimumPayment", "aprPercent", "creditLimit", "balance" -> (value as Number).toDouble()
+            "monthlyLimitCents", "targetAmountCents", "currentAmountCents", "originalBalanceCents", "currentBalanceCents",
+            "minimumPaymentCents", "aprBasisPoints", "creditLimitCents", "balanceCents" -> (value as Number).toLong()
             else -> value
         }
     }

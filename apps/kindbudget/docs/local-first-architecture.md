@@ -13,8 +13,13 @@ financial-safety rules in `docs/personal-reliability-phase-6.md` or the Canada p
    owner as continuity metadata; linking never rewrites the local owner silently.
 3. Cloud sign-out does not lock the user out of their data. Cloud account removal is a
    separate destructive action and must use the existing backup/export confirmation path.
-4. A second device starts with its own local owner until the user explicitly links or
-   migrates it. The app must never merge two owners automatically.
+4. A second device starts with its own local owner until the user explicitly links it with
+   the shared sync passphrase. The app must never merge two owners automatically.
+5. Explicit sync linking does not rewrite either device's local owner. Inside encrypted sync
+   objects, operations use one shared random vault-owner identity. At the
+   vault boundary, each device translates only contract-level owner fields (`id`, `userId`, and
+   an owner-shaped profile document ID) between that shared identity and its own local owner.
+   The shared identity is random vault metadata, not either device owner and not a cloud account.
 
 ## Local system of record
 
@@ -30,16 +35,25 @@ financial-safety rules in `docs/personal-reliability-phase-6.md` or the Canada p
   received operation IDs.
 - `sync_conflicts`: conflict evidence preserved for user review instead of silent
   last-write-wins resolution.
-- `sync_state`: per-owner sync clock, parent batch and observed device-head state.
+- `sync_state`: per-owner, per-vault sync clock, parent batch and observed device-head state.
 
 The same-transaction document+outbox rule is the core invariant: a crash may lose an
 in-flight UI action, but it must not create a committed local write that future cloud sync
 cannot discover. Multi-document financial writes must use one store transaction.
 
-JSON payloads are versioned (`payloadVersion = 1`) and bounded. The document-store schema
-therefore need not change for ordinary domain-field additions. Collection-specific codecs
-must preserve exact cent semantics by writing the already-normalized numeric values and
-must never reparse formatted currency text.
+JSON payloads are versioned and bounded. Current writers emit `payloadVersion = 2`, in
+which user-entered money is integer cents and user-entered percentages are integer basis
+points. Runtime models, public repository APIs, calculations, backup payloads, cloud
+representation and UI state use the same exact integer fields; decimal conversion occurs
+only at input, display, prompt, CSV and legacy hash/migration compatibility boundaries.
+Version-1 payloads used decimal dollars/percentages. Live migration to schema version 3
+rewrites non-deleted version-1 documents in place, records scanned/rewritten/tombstone counts in
+`migration:exactMoneyPayloadV2`, and fails closed rather than rounding fractional cents.
+Unpublished mutation payloads are immutable history and are not rewritten; receivers
+canonicalize legacy payloads when applying them. The document-store schema therefore need
+not change for ordinary domain-field additions. Collection-specific codecs must preserve
+exact cent semantics by writing the already-normalized numeric values and must never
+reparse formatted currency text.
 
 ## Sync and conflict rules
 
@@ -51,25 +65,53 @@ protocol.txt
 keys/vault.key
 epochs/1/batches/<batch-id>.op
 epochs/1/heads/<device-id>.head
+epochs/1/devices/<device-id>.device
+epochs/1/revocations/<device-id>.revocation
+epochs/1/snapshots/<snapshot-id>.snap
+epochs/1/snapshot-acks/<snapshot-id>/<device-id>.ack
 ```
 
 Each batch is a bounded JSON operation list encrypted with a random vault key using
 AES-256-GCM; the vault key itself is wrapped with the user's explicit pairing passphrase
-using PBKDF2-HMAC-SHA256 (600,000 iterations) and AES-256-GCM. A provider can observe object
+using PBKDF2-HMAC-SHA256 (600,000 iterations) and AES-256-GCM. The same wrapped object carries
+a random stable `sync_<32 hex>` vault-owner identity, so future key rotation can preserve the
+dataset identity while changing the encryption key. It never exposes either device's random local
+owner inside the vault. A provider can observe object
 names, sizes, timing and approximate operation counts, but not plaintext financial records.
 
 Publishing drains `local_mutations` in creation order, chunks them without splitting an
 atomic transaction group, writes the immutable batch before the per-device head, uses a
 deterministic batch ID derived from device/Lamport clock/parent/mutation IDs, and acknowledges outbox rows
 only after the head write. A new publish extends the visible provider head when one exists, even if a previous
-local acknowledgement was interrupted. If a head write fails before becoming visible, the unreferenced batch may
+local acknowledgement was interrupted. Interrupted-chain recovery may reuse a local parent only when that parent
+was written by the same device identity; a genuinely new device identity starts its own root chain rather than
+linking through another device's batches. A manual sync cycle drains the mutation queue present when it starts,
+across as many bounded batches as necessary. If a head write fails before becoming visible, the unreferenced batch may
 remain as object garbage; retrying the unchanged outbox and unchanged sync clock reuses the same batch plaintext
 and object ID rather than duplicating financial operations. If the head did become visible but acknowledgement
 failed, retry extends that visible chain with the same idempotent operation IDs and receivers skip duplicates
-exactly once. A single atomic group may contain at most 500 operations in this v1 foundation;
-larger bulk/destructive local actions still commit locally, but publishing fails closed rather
-than sending a partial group. Multi-batch atomic groups or reset/snapshot operations are required
-before treating very large resets as synchronizable production actions.
+exactly once.
+
+
+Each paired installation also has a stable random sync device identity and an ECDSA P-256 signing key.
+The private signing key is stored only in Android-Keystore-wrapped device configuration. Registration is
+a signed encrypted self-attestation object under `devices/`, including a non-authoritative device label
+for user-facing revocation management; mutable per-device heads are signed over the
+device ID, batch ID, sequence, Lamport clock and update timestamp. Batch plaintext remains unsigned so
+interrupted deterministic retries stay byte-identical. Receivers require a registered key, verify every
+head signature and durably checkpoint the first public-key fingerprint they observe for each device. A
+changed registration key then fails closed instead of silently replacing the writer. Revocation is a
+separate signed immutable object written by another active registered device. It binds the target head
+sequence/batch ID observed by the revoker; operations at or before that point remain part of history,
+while the target cannot publish further heads and any post-revocation head advancement fails closed on
+receivers. Unpairing remains local-only and is not revocation.
+
+This device layer provides continuity and attribution inside a shared vault; it is not a provider access
+control boundary. Every member with the vault passphrase/key can still overwrite or delete provider
+objects, so a malicious vault member can cause fail-closed denial of sync. A fresh device that has not yet
+checkpointed a device key trusts the first valid registration it sees for that device. Provider object
+replacement after checkpointing is detected. These boundaries are why provider compromise must still be
+treated as an integrity/availability threat even though plaintext remains encrypted.
 
 Pulling decrypts per-device heads, verifies that a head is stored under its declared device
 ID, follows each linear immutable parent chain, rejects cycles, missing batch objects,
@@ -85,8 +127,14 @@ Remote application is conflict-preserving rather than last-write-wins:
   validated as one atomic unit before any write in that group is applied;
 - an upsert applies only when both its base revision and canonical base-payload hash match
   the current document, including an exact synchronized tombstone when recreating a deleted
-  document. A canonically identical resulting payload is accepted as an idempotent no-op,
-  and successful application installs the operation's validated resulting revision;
+  document. The hash normalizes top-level `id`/`userId` ownership metadata because document identity
+  is already carried by the mutation key and ownership is normalized at the vault boundary. A
+  version-insensitively identical resulting payload is accepted as an idempotent no-op,
+  and successful application installs the operation's validated resulting revision. Payload
+  hashes use a version-insensitive semantic shape so exact-cent migration does not
+  invalidate pending mutation lineage; hashes are compatibility evidence only, never the
+  stored financial representation. Remote upserts are stored in current payload form after
+  exact conversion, while their immutable operation payloads remain unchanged;
 - a delete applies only against the exact current non-deleted revision and canonical
   base-payload hash, except that a backup-derived tombstone snapshot (`baseRevision = 0`)
   is an idempotent no-op on a device that never had the document;
@@ -97,53 +145,90 @@ Remote application is conflict-preserving rather than last-write-wins:
   atomically. They carry the restored document's final revision so two empty devices
   restored from the same backup converge on the same revision rather than diverging merely
   because revision history is not portable.
+- user review converts a conflicted remote transaction into a new atomic upsert/delete resolution
+  transaction, never a partial subset. Each operation is based on the exact remote result being
+  resolved and also carries the exact local revision/payload hash shown in the review. Receivers may
+  supersede either reviewed state, but not a third state;
+  unresolved or concurrent competing resolutions therefore become new conflicts rather than being
+  silently merged. Resolution transactions inherit the same 10,000-operation and 32 MiB plaintext
+  ceilings and fail closed before any local resolution write if they exceed either ceiling. A
+  successfully applied resolution clears superseded conflict rows for the resolved remote transaction (or the legacy singleton evidence row when no transaction identity exists). When
+  matching the opposite device’s fork instead, it clears that fork’s transaction evidence only after
+  every final document state in that fork is covered by the resolution, so a one-document resolution
+  cannot hide the unreviewed companion records of a transfer. If independently reviewed resolutions
+  choose the same payload at different revisions, receivers converge on the highest result revision
+  because the user-visible content is already identical. Conflict evidence is scoped to its sync vault;
+  rows from another vault are never shown or resolved into the active vault. Legacy rows without a
+  vault identity are fail-closed legacy evidence and are not actionable in a newly paired vault.
+  The resolving device must still publish the operation: resolution is local-first, not a hidden
+  cloud write. Epoch-3 batches carry this metadata so pre-resolution readers fail closed.
 
-### Defined production extension: atomic groups, reset snapshots and retention
+### Atomic groups, reset snapshots and retention
 
-This subsection is the design target, not current v1 behavior: the implementation still
-fails closed when one atomic group cannot fit in one batch. The production direction is
-multi-batch atomic groups for financially meaningful local transactions. Reset snapshots are
-a migration/compaction mechanism, not a way to weaken financial conflict rules or hide
-partial application.
+Batch format epoch 2 is the current writer epoch for ordinary operations, and epoch 3 is used when
+an operation carries conflict-resolution metadata. Epoch-1 and epoch-2 batches remain readable so a
+vault can upgrade in place, but exact-cent payload schema 3, multi-batch atomic groups and explicit
+resolution operations are not safe for pre-upgrade readers to interpret. Because those readers reject
+an unsupported epoch before applying a chain, they fail closed until upgraded rather than silently
+ignoring metadata or financial precision. The `epochs/1` object-layout prefix is unchanged; the batch
+epoch is a reader-compatibility gate, not a vault layout generation. Ordinary operations omit empty
+resolution fields and keep payload schema version 3 so an interrupted pre-upgrade batch retry remains
+byte-for-byte identical after the conflict-resolution upgrade; only batches carrying resolution
+metadata use payload schema version 4.
 
-A multi-batch atomic group uses the existing mutation `transactionId` as its durable group
-identity. Before publication, the publisher materializes the complete local group in outbox
-order. Ordinary operations ahead of it are first published in earlier complete batches; the
-multi-batch group is then split into consecutive part batches. Every part batch is pure: it contains
-operations from exactly one multi-batch group, at most 500 operations, and the existing
-per-batch plaintext ceiling. Each part carries immutable `atomicGroup` metadata containing
-the group ID, zero-based part index, total part count and total operation count. Operations
-within the group remain in exact outbox order. The publisher computes every deterministic
-part-batch ID before writing, writes the immutable part objects, and only then publishes the
-per-device head at the final part. Part clocks are consecutive increasing Lamport values and
-the head clock is the final part's clock. Operations after the group remain unpublished until
-that final head exists. No intermediate head may expose a prefix of the group.
-If publication is interrupted before that head is visible, exact retry reuses the same
-part plaintext/object IDs; orphaned unreferenced objects are garbage, not financial history.
-If the visible head already proves that publication completed, retry acknowledges the local
-outbox instead of publishing duplicate operations. The proof is either a deterministic final
-part ID recomputed from the durable pre-publication parent in local sync state or exact
-operation IDs decoded from the visible tip chain; a mismatch is not treated as proof.
 
-A receiving device reconstructs each device's chain before application. It rejects a chain
-when a multi-batch group is missing a part, repeats or reuses a group ID outside its single
-contiguous part run, has inconsistent part/operation counts, exceeds the aggregate ceiling,
-or contains operations outside the pure part batch. Operations are ordered as atomic units:
-the group inherits the deterministic ordering position of its first operation, operations
-inside the group keep their encoded order, and concurrent operations from other devices are
-ordered entirely before or after the group rather than interleaving inside it. The existing
-base-revision/base-payload-hash validation then accepts or rejects the whole group in one
-local database transaction; a rejected group is preserved as conflict evidence exactly like a
-single-batch atomic group. The initial aggregate ceiling is 10,000 operations or 32 MiB of
-plaintext operation JSON, whichever is lower. A larger destructive action must use an explicit
-reset/migration flow; it must never be published as a partial operation prefix.
+Atomic transaction groups that cannot fit in one operation batch are published as consecutive
+pure part batches rather than as a partial prefix. The publisher materializes the complete local
+transaction group in outbox order, publishes ordinary operations ahead of it separately, splits
+the group into parts of at most 500 operations within the per-part plaintext budget, and writes
+every immutable part object before exposing only the final part in the device head. Each part
+carries immutable `atomicGroup` metadata (group ID, zero-based part index, total part count and
+total operation count), part clocks are consecutive Lamport values, and the head sequence advances
+by the number of chain batches. Interrupted publication retries deterministically reuse the same
+part object IDs; if the visible final head proves completion, retry acknowledges the local outbox
+without writing duplicate operations. Receivers validate a complete contiguous part run, consistent
+metadata, consecutive clocks, pure part contents, the 10,000-operation ceiling and the 32 MiB
+aggregate plaintext-operation ceiling before application. Multi-batch groups order as atomic units
+at the deterministic position of their first part, so concurrent operations from other devices do
+not interleave inside the group; existing base-revision/base-payload-hash validation then accepts
+or rejects the group as one financial unit. Backup-derived restore mutations intentionally keep
+independent operation IDs rather than being combined into one multi-batch financial group.
 
-A reset snapshot is an immutable encrypted manifest plus content-addressed encrypted chunks.
-The manifest records protocol/epoch, snapshot ID, schema versions, creation time, the vector
+Manual retention compaction uses signed state checkpoints rather than deleting log history blindly. A checkpoint
+is created only after the writing device completes a sync cycle, has no unpublished operations and has no
+unresolved conflicts. It contains the canonical shared-owner document state, exact revisions/tombstones, the
+signed per-device head sequence/batch/Lamport boundary it covers, and the registered device set at creation.
+The snapshot is encrypted like other vault objects, signed by the writing device, bounded at 5,000 documents
+and 16 MiB of plaintext JSON; larger vaults fail closed rather than partially compacting. Snapshot plaintext is
+validated against the same collection codecs as portable backups, so a fresh receiver does not install opaque
+or malformed financial state.
+
+After any successful pull whose observed heads cover a snapshot, a device writes a signed acknowledgement
+binding that exact snapshot digest. Compaction deletes covered operation batches only when every active
+device registered at snapshot creation has acknowledged it; devices already revoked are excluded because
+they are not expected to return. A batch is eligible only when its device Lamport clock is at or below the
+covered boundary, so a concurrent post-snapshot publication or head-write race cannot make a new object
+eligible. Once acknowledgements are complete, older unselected snapshots and their acknowledgement objects
+are removed; acknowledgements for the selected snapshot remain as compact audit metadata.
+
+A fresh device may install a snapshot only when its local store is empty or contains only the untouched,
+unpublished system-generated onboarding profile. Installation writes documents as already-synchronized state
+without manufacturing local outbox operations, preserving exact revisions and tombstones for subsequent
+conflict validation. Chain validation then starts at the signed boundary rather than requiring pre-snapshot
+objects. A never-synced device with user data that joins only after compaction cannot use the snapshot without
+overwriting that data, so it fails closed instead of silently replacing or merging unreviewed state. Devices
+that were registered before compaction are protected by the acknowledgement gate, but the user-facing compaction
+confirmation still directs the user to synchronize current devices first because provider/device failures can
+leave acknowledgements pending indefinitely. Snapshots signed by since-revoked devices are ignored for new
+checkpoint selection. A snapshot whose writer was later revoked remains usable only when its required active-device acknowledgements are complete, because those acknowledgements are the evidence that the checkpoint was accepted before deletion; unacknowledged post-revocation snapshots are ignored. Malformed usable-signer snapshots fail closed.
+
+Reset snapshots beyond this bounded v1 remain a migration/compaction design target. A chunked
+reset snapshot should use an immutable encrypted manifest plus content-addressed encrypted chunks.
+The manifest should record protocol/epoch, snapshot ID, schema versions, creation time, the vector
 of per-device head batch IDs/sequences included in the snapshot, ordered chunk object IDs and
 SHA-256 plaintext hashes, and per-document metadata (`collection`, `documentId`, revision,
-deletion state and payload hash). Payloads live only in bounded chunks, so manifest size does
-not grow linearly with payload bytes. Snapshot objects are immutable and discovered by listing
+deletion state and payload hash). Payloads should live only in bounded chunks, so manifest size does
+not grow linearly with payload bytes. Snapshot objects must be immutable and discovered by listing
 the snapshot prefix; competing snapshots whose vectors are incomparable fail closed rather than
 using last-write-wins. A snapshot is either complete and authenticated or it is not used at all.
 Snapshot creation must quiesce or account for the local outbox: unpublished local mutation
@@ -153,33 +238,39 @@ heads.
 Seeding a new empty vault or replacement provider may use a snapshot because there is no
 existing target lineage to conflict with. The seeding operation must still validate every
 chunk/hash and install the snapshot atomically before the vault is offered for pairing.
-Compaction inside a live vault is stricter: objects or tombstones older than a snapshot may
-be deleted only after device registration/signing exists, the snapshot's vector is durable,
-and every enrolled active device has either written a device-namespaced acknowledgement for
-that vector or been explicitly expired/revoked. Wall-clock age alone is never sufficient
-tombstone-retention proof because a
-restored or offline device may still need the old operation history. Until those enrollment
-and acknowledgement semantics exist, retention is fail-closed: batch objects, heads and
-tombstones are retained rather than compacted.
-
 Provider migration does not rewrite the old vault. It creates a replacement vault, seeds it
 from a complete local snapshot, and requires explicit user pairing. Preserved document
 revisions remain compatibility metadata, not proof that no intervening history existed.
 Concurrent or previously published divergent lineages remain conflict-preserving; a snapshot
 must not silently overwrite them.
 
-This is a foundation, not production sync. It is not currently wired to a user-facing pairing
-screen, background worker, Google Drive/provider adapter, device registration/signing,
-revocation, conflict-resolution UI, snapshot/compaction, multi-batch atomic transaction groups
-or cross-device owner-linking flow.
-The reference filesystem transport's conditional writes are process-local test semantics, not
-provider-enforced compare-and-swap. The shared vault key authenticates ciphertext but does not
-yet attribute individual writes to a device signature. A fresh device that has never observed
-a head cannot detect that the provider already rolled that head back. A backup restored into
+This is a foundation, not production sync. Vault-boundary owner linking is implemented and
+cross-owner convergence/conflict tests pass. A Google Drive object-storage adapter now implements
+resumable encrypted-object uploads, paging, checksum validation, duplicate fail-closed behavior,
+token invalidation/retry and Play-services OAuth authorization plumbing. A local-owner pairing
+screen now distinguishes explicit vault creation from joining, binds the selected Google account,
+stores the vault key only in Android-Keystore-wrapped device configuration, and exposes manual
+synchronization plus explicit conflict review/resolution controls. The random sync device identity is stable for the app installation and intentionally
+survives unpairing, because unpairing is not remote revocation and the local mutation lineage belongs
+to the same device. Sync clocks, parent batches and observed head checkpoints are scoped by vault-owner
+identity, so reusing that stable device identity in an independent vault cannot overwrite another vault's
+rollback/fork evidence. When a joining device first imports a remote profile lineage, one narrow bootstrap
+case is resolved atomically: an untouched, unpublished, exactly default system-generated local profile
+is superseded so the existing budget settings can import. Any user edit, additional local document or
+previously published local lineage remains conflict-preserving rather than being overwritten. It has not
+yet run against a real Google account, automatic background sync is
+not enabled, while vault migration/reset republishing remains absent. Manual signed snapshot compaction exists
+with the acknowledgement and fail-closed joining boundaries described above. The reference
+filesystem transport's conditional writes are process-local test semantics, and Google Drive provides no documented
+create-if-absent or compare-and-swap guarantee for this design. Device signatures authenticate mutable
+heads against registered keys, but the shared vault key still cannot prevent a vault member or provider
+from deleting or replacing objects. A fresh device that has never observed
+a head cannot detect that the provider already rolled that head back beyond the signed head evidence
+currently visible. A backup restored into
 an existing synchronization lineage is a new fork when that lineage has advanced after the
 backup; revision numbers are preserved for fresh-vault convergence, not as proof of missing
-intervening history. Financial records remain
-non-collaborative: concurrent revision forks require review rather than automatic merging.
+intervening history. Financial records
+remain non-collaborative: concurrent revision forks require review rather than automatic merging.
 Wall-clock timestamps in synchronized document metadata are monotonic compatibility values,
 not causal ordering proof; Lamport clocks carry sync ordering. Schema v1 mutation rows created
 before base-payload hashes existed are backfilled from intact local mutation chains during the
@@ -253,7 +344,9 @@ derived from the user's passphrase by PBKDF2-HMAC-SHA256 with 600,000 iterations
 salt and IV are authenticated as additional data. The format accepts at most 16 MiB and 5,000
 documents, embeds a coverage map, validates every collection, document ID, payload, timestamp,
 revision, canonical collection codec shape and supported financial bound, and is detected by its
-authenticated header rather than by file name.
+authenticated header rather than by file name. Version-1 backup payloads are migrated to
+the current exact-cent representation during authenticated decryption; a fractional-cent
+legacy value makes the backup unreadable rather than being silently rounded.
 
 Restore is portable across fresh local installs. The random backup owner ID is rewritten to the
 current local owner in owner-scoped `id`/`userId` payload fields and in the profile document ID;
@@ -279,8 +372,8 @@ backup was made; this is why the UI requires passphrase entry, preview counts an
 ### Phase 5 — optional cloud continuity
 
 - Wire the object-sync foundation into explicit pairing, a production provider adapter,
-  authenticated sync worker, outage/backoff behavior, conflict review, and cross-device
-  owner linking/migration.
+  authenticated sync worker, outage/backoff behavior, conflict review, and any needed
+  cloud-owner import/migration.
 - Keep Firebase AI/cloud AI strictly as fallback for features that cannot run locally.
 
 ## Security and privacy boundaries

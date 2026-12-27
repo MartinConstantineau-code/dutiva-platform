@@ -67,11 +67,11 @@ enum class BudgetLimitTier(val priority: Int) {
 
 data class BudgetLimitCue(
     val bucket: BudgetCategory,
-    val spent: Double,
-    val limit: Double,
+    val spentCents: Long,
+    val limitCents: Long,
     val ratio: Float,
     val percent: Int,
-    val remaining: Double,
+    val remainingCents: Long,
     val tier: BudgetLimitTier,
     val shortChipLabel: String,
     val gentleMessage: String
@@ -89,20 +89,16 @@ internal fun isFixedBillBucketName(name: String): Boolean {
 
 fun evaluateBudgetLimitCue(
     bucket: BudgetCategory,
-    spent: Double,
+    spentCents: Long,
     monthProgressFraction: Float? = null
 ): BudgetLimitCue? {
-    if (!bucket.monthlyLimit.isFinite() || !spent.isFinite() || bucket.monthlyLimit <= 0.0 || spent <= 0.0) {
-        return null
-    }
-    val limitCents = runCatching { BudgetMoney.cents(bucket.monthlyLimit) }.getOrNull() ?: return null
-    val spentCents = runCatching { BudgetMoney.cents(spent) }.getOrNull() ?: return null
+    val limitCents = bucket.monthlyLimitCents
+    if (limitCents <= 0L || spentCents <= 0L) return null
     if (limitCents <= 0L || spentCents <= 0L) return null
 
     val ratio = (spentCents.toDouble() / limitCents.toDouble()).toFloat()
     val pct = BudgetMoney.percentFloor(spentCents, limitCents)
     val remainingCents = limitCents - spentCents
-    val remaining = BudgetMoney.dollars(remainingCents)
 
     val isFixedBill = monthProgressFraction != null && isFixedBillBucketName(bucket.name)
     if (isFixedBill && spentCents <= limitCents) {
@@ -127,8 +123,8 @@ fun evaluateBudgetLimitCue(
         ratio <= monthProgressFraction
 
     val chipLabel = when (tier) {
-        BudgetLimitTier.SHIFTED -> "Shifted +${formatCurrency(abs(remaining), false)}"
-        BudgetLimitTier.NEAR_CAP -> "Near cushion • ${formatCurrency(remaining.coerceAtLeast(0.0), false)} left"
+        BudgetLimitTier.SHIFTED -> "Shifted +${formatCurrency(kotlin.math.abs(remainingCents), false)}"
+        BudgetLimitTier.NEAR_CAP -> "Near cushion • ${formatCurrency(remainingCents.coerceAtLeast(0L), false)} left"
         BudgetLimitTier.APPROACHING -> when {
             isEarlyFastBurn -> "Fast pace • $pct%"
             isOnPaceLateMonth -> "On pace • $pct%"
@@ -138,26 +134,26 @@ fun evaluateBudgetLimitCue(
 
     val message = when (tier) {
         BudgetLimitTier.SHIFTED ->
-            "${bucket.name} shifted by ${formatCurrency(abs(remaining), false)} — zero guilt, borrow room from another bucket in 1 tap."
+            "${bucket.name} shifted by ${formatCurrency(kotlin.math.abs(remainingCents), false)} — zero guilt, borrow room from another bucket in 1 tap."
         BudgetLimitTier.NEAR_CAP ->
-            "${bucket.name} is right near its cushion (${formatCurrency(remaining.coerceAtLeast(0.0), false)} left) — slow down or shift room."
+            "${bucket.name} is right near its cushion (${formatCurrency(remainingCents.coerceAtLeast(0L), false)} left) — slow down or shift room."
         BudgetLimitTier.APPROACHING -> when {
             isEarlyFastBurn ->
-                "${bucket.name} is already at $pct% early in the month — ${formatCurrency(remaining, false)} left to pace gently."
+                "${bucket.name} is already at $pct% early in the month — ${formatCurrency(remainingCents.coerceAtLeast(0L), false)} left to pace gently."
             isOnPaceLateMonth ->
-                "${bucket.name} is right on pace at $pct% near month-end — ${formatCurrency(remaining, false)} still left."
+                "${bucket.name} is right on pace at $pct% near month-end — ${formatCurrency(remainingCents.coerceAtLeast(0L), false)} still left."
             else ->
-                "${bucket.name} is at $pct% — ${formatCurrency(remaining, false)} left to pace gently this month."
+                "${bucket.name} is at $pct% — ${formatCurrency(remainingCents.coerceAtLeast(0L), false)} left to pace gently this month."
         }
     }
 
     return BudgetLimitCue(
         bucket = bucket,
-        spent = BudgetMoney.dollars(spentCents),
-        limit = BudgetMoney.dollars(limitCents),
+        spentCents = spentCents,
+        limitCents = limitCents,
         ratio = ratio,
         percent = pct,
-        remaining = remaining,
+        remainingCents = remainingCents,
         tier = tier,
         shortChipLabel = chipLabel,
         gentleMessage = message
@@ -167,7 +163,7 @@ fun evaluateBudgetLimitCue(
 fun computeBudgetLimitCues(
     budgets: List<BudgetCategory>,
     monthProgressFraction: Float? = null,
-    spentLookup: (BudgetCategory) -> Double
+    spentLookup: (BudgetCategory) -> Long
 ): List<BudgetLimitCue> {
     return budgets
         .mapNotNull { bucket -> evaluateBudgetLimitCue(bucket, spentLookup(bucket), monthProgressFraction) }
@@ -579,10 +575,10 @@ fun BucketCushionCueStrip(
 @Composable
 fun InlineLogBudgetCuePill(
     bucket: BudgetCategory,
-    projectedSpent: Double,
+    projectedSpentCents: Long,
     modifier: Modifier = Modifier
 ) {
-    val cue = evaluateBudgetLimitCue(bucket, projectedSpent) ?: return
+    val cue = evaluateBudgetLimitCue(bucket, projectedSpentCents) ?: return
     val extended = LocalKindBudgetColors.current
     val (bg, fg, accent) = when (cue.tier) {
         BudgetLimitTier.SHIFTED -> Triple(extended.gentleAlertContainer, extended.onGentleAlertContainer, extended.gentleAlert)

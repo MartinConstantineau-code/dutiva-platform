@@ -28,8 +28,11 @@ current production local-owner path uses a SQLCipher-encrypted Room document sto
 outbox and device-local identity for core budgeting workflows. Google sign-in and Firestore
 remain a separate cloud-owner path; local-owner portable encrypted backup/restore is available.
 A tested `dosync/1` object-sync foundation now provides encrypted immutable operation batches,
-exact retry, atomic transaction-group application and conflict preservation, but it is not yet
-wired to a production provider adapter, pairing UI, background worker or owner-linking flow.
+exact retry, atomic transaction-group application, conflict preservation and vault-boundary
+owner linking, plus a Google Drive object-storage adapter with just-in-time OAuth authorization
+support. Local-owner devices can explicitly create or join an encrypted sync vault and run manual
+sync; automatic background sync, device revocation and conflict-resolution UI are not enabled yet.
+Real-account Drive validation requires the OAuth setup in `docs/google-drive-sync-setup.md`.
 See `docs/local-first-architecture.md` for the current degradation boundaries.
 
 ## Developer documentation
@@ -44,6 +47,7 @@ See `docs/local-first-architecture.md` for the current degradation boundaries.
 | 6 | [Daily-use reliability and recovery](docs/personal-reliability-phase-6.md) |
 | 7 | [Forecasts, dated plans and goal pacing](docs/personal-forecast-phase-7.md) |
 | Local-first architecture | [Local-first account/data architecture](docs/local-first-architecture.md) |
+| Google Drive sync | [Google Drive provider setup](docs/google-drive-sync-setup.md) |
 | UI | [Calm design and accessibility guide](docs/design-guide.md) |
 
 ## Project structure

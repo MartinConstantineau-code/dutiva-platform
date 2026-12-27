@@ -10,7 +10,7 @@ import com.example.finance.CanadianLocale
  * Supports +, -, *, /, parentheses-free left-to-right with standard * and / precedence.
  * Returns null if the string cannot be parsed into a valid finite number.
  */
-fun evaluateAmountExpression(raw: String, locale: Locale = CanadianLocale.current()): Double? {
+fun evaluateAmountExpressionCents(raw: String, locale: Locale = CanadianLocale.current()): Long? {
     // Do not strip arbitrary commas: French 12,50 must never become 1,250 CAD.
     var invalid = false
     val normalized = Regex("[0-9.,]+").replace(raw) { token ->
@@ -38,8 +38,8 @@ fun evaluateAmountExpression(raw: String, locale: Locale = CanadianLocale.curren
     if (cleaned.isEmpty()) return null
 
     // Fast path for a plain decimal number
-    cleaned.toDoubleOrNull()?.let { plain ->
-        return if (plain.isFinite()) roundTwoDecimals(plain) else null
+    runCatching { BigDecimal(cleaned) }.getOrNull()?.let { plain ->
+        return exactPlainInputCents(plain)
     }
 
     // Only allow digits, decimal point, and +, -, *, /
@@ -70,16 +70,15 @@ fun evaluateAmountExpression(raw: String, locale: Locale = CanadianLocale.curren
     while (idx < tokens.size) {
         val tok = tokens[idx]
         if (tok == "*" || tok == "/") {
-            val left = collapsed.removeAt(collapsed.lastIndex).toDoubleOrNull() ?: return null
-            val right = tokens.getOrNull(idx + 1)?.toDoubleOrNull() ?: return null
+            val left = runCatching { BigDecimal(collapsed.removeAt(collapsed.lastIndex)) }.getOrNull() ?: return null
+            val right = runCatching { BigDecimal(tokens.getOrNull(idx + 1) ?: return null) }.getOrNull() ?: return null
             val res = if (tok == "*") {
-                left * right
+                left.multiply(right)
             } else {
-                if (right == 0.0) return null
-                left / right
+                if (right.compareTo(BigDecimal.ZERO) == 0) return null
+                left.divide(right, 10, RoundingMode.HALF_UP)
             }
-            if (!res.isFinite()) return null
-            collapsed.add(res.toString())
+            collapsed.add(res.stripTrailingZeros().toPlainString())
             idx += 2
         } else {
             collapsed.add(tok)
@@ -88,26 +87,25 @@ fun evaluateAmountExpression(raw: String, locale: Locale = CanadianLocale.curren
     }
 
     // Second pass: + and -
-    var total = collapsed.firstOrNull()?.toDoubleOrNull() ?: return null
+    var total = runCatching { BigDecimal(collapsed.firstOrNull() ?: return null) }.getOrNull() ?: return null
     var i = 1
     while (i < collapsed.size) {
         val op = collapsed[i]
-        val rhs = collapsed.getOrNull(i + 1)?.toDoubleOrNull() ?: return null
+        val rhs = runCatching { BigDecimal(collapsed.getOrNull(i + 1) ?: return null) }.getOrNull() ?: return null
         total = when (op) {
-            "+" -> total + rhs
-            "-" -> total - rhs
+            "+" -> total.add(rhs)
+            "-" -> total.subtract(rhs)
             else -> return null
         }
-        if (!total.isFinite()) return null
         i += 2
     }
-    return roundTwoDecimals(total)
+    return roundedExpressionCents(total)
 }
 
 /** Locale-aware amount field without arithmetic. */
-fun parseCanadianAmount(raw: String, locale: Locale = CanadianLocale.current()): Double? {
+fun parseCanadianAmountCents(raw: String, locale: Locale = CanadianLocale.current()): Long? {
     if (isMathExpression(raw)) return null
-    return evaluateAmountExpression(raw, locale)
+    return evaluateAmountExpressionCents(raw, locale)
 }
 
 /**
@@ -119,12 +117,35 @@ fun isMathExpression(raw: String): Boolean {
     return trimmed.drop(1).any { it in "+-*/xX×÷" }
 }
 
-private fun roundTwoDecimals(value: Double): Double {
-    return BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP).toDouble()
+private fun exactPlainInputCents(value: BigDecimal): Long? = runCatching {
+    value.movePointRight(2).setScale(0, RoundingMode.UNNECESSARY).longValueExact()
+}.getOrNull()
+
+private fun roundedExpressionCents(value: BigDecimal): Long? = runCatching {
+    value.setScale(2, RoundingMode.HALF_UP).movePointRight(2).longValueExact()
+}.getOrNull()
+
+
+/** Scales exact cents by an exact rational UI helper ratio, rounding only the final half-cent half-up. */
+internal fun scaledAmountCents(amountCents: Long, numerator: Long, denominator: Long): Long? = runCatching {
+    require(denominator > 0L)
+    BigDecimal.valueOf(amountCents)
+        .multiply(BigDecimal.valueOf(numerator))
+        .divide(BigDecimal.valueOf(denominator), 0, RoundingMode.HALF_UP)
+        .longValueExact()
+}.getOrNull()
+
+/** Suggest at most half of exact unspent room for rollover, preferring a $10 minimum without exceeding available room. */
+internal fun suggestedRolloverCents(unspentRoomCents: Long): Long {
+    if (unspentRoomCents <= 0L) return 0L
+    return (unspentRoomCents / 2L).coerceAtLeast(1_000L).coerceAtMost(unspentRoomCents)
 }
 
-fun formatExpressionPreview(value: Double): String {
-    return "= " + CanadianLocale.formatCurrency(value)
+/** Decimal input representation of exact cents; parsing converts back once at the input boundary. */
+fun amountInputString(amountCents: Long): String = BigDecimal.valueOf(amountCents, 2).toPlainString()
+
+fun formatExpressionPreview(valueCents: Long): String {
+    return "= " + CanadianLocale.formatCurrency(valueCents)
 }
 
 /** Converts local noon/midnight on a calendar date into the UTC-midnight timestamp DatePicker expects. */

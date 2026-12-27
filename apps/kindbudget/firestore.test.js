@@ -24,10 +24,10 @@ function validProfilePayload(uid, ts = pastTimestamp()) {
   return {
     userId: uid,
     displayName: "Alice",
-    monthlyIncome: 2400.0,
+    monthlyIncomeCents: 240000,
     sparkTokens: 25,
     totalTokensEarned: 25,
-    totalImpulseSaved: 0.0,
+    totalImpulseSavedCents: 0,
     activeAnimation: "STARBURST",
     unlockedAnimations: ["STARBURST"],
     lowStimMode: false,
@@ -105,13 +105,13 @@ test("UserProfile: owner can create, update preferences, award tokens, unlock an
 
   // Actual income baseline is optional and separate from the legacy monthly-plan field.
   await assertSucceeds(aliceDb.collection("users").doc(ALICE_UID).update({
-    incomeBaselineMonthly: 3100.25, updatedAt: pastTimestamp(950),
+    incomeBaselineMonthlyCents: 310025, updatedAt: pastTimestamp(950),
   }));
   await assertFails(aliceDb.collection("users").doc(ALICE_UID).update({
-    incomeBaselineMonthly: -1, updatedAt: pastTimestamp(940),
+    incomeBaselineMonthlyCents: -1, updatedAt: pastTimestamp(940),
   }));
   await assertFails(aliceDb.collection("users").doc(ALICE_UID).update({
-    incomeBaselineMonthly: "3100", updatedAt: pastTimestamp(930),
+    incomeBaselineMonthlyCents: "3100", updatedAt: pastTimestamp(930),
   }));
 
   // Canadian province is optional, owner-set, and never an arbitrary value.
@@ -147,7 +147,7 @@ test("UserProfile: owner can create, update preferences, award tokens, unlock an
     aliceDb.collection("users").doc(ALICE_UID).update({
       sparkTokens: 85,
       totalTokensEarned: 85,
-      totalImpulseSaved: 64.5,
+      totalImpulseSavedCents: 6450,
       updatedAt: pastTimestamp(500),
     })
   );
@@ -205,7 +205,7 @@ test("Budgets & Transactions: owner CRUD & list queries succeed; invalid payload
         name: "Groceries & Food",
         iconKey: "groceries",
         colorKey: "honey",
-        monthlyLimit: 450.0,
+        monthlyLimitCents: 45000,
         createdAt: created,
         updatedAt: created,
       })
@@ -218,7 +218,7 @@ test("Budgets & Transactions: owner CRUD & list queries succeed; invalid payload
       .collection("budgets")
       .doc("b_food")
       .update({
-        monthlyLimit: 500.0,
+        monthlyLimitCents: 50000,
         updatedAt: pastTimestamp(1000),
       })
   );
@@ -233,7 +233,7 @@ test("Budgets & Transactions: owner CRUD & list queries succeed; invalid payload
       .set({
         userId: ALICE_UID,
         title: "Matcha latte",
-        amount: 6.5,
+        amountCents: 650,
         categoryId: "b_food",
         categoryName: "Groceries & Food",
         moodTag: "TREAT",
@@ -265,7 +265,7 @@ test("Budgets & Transactions: owner CRUD & list queries succeed; invalid payload
         id: "tx_bad",
         userId: ALICE_UID,
         title: "Bad payload",
-        amount: 10.0,
+        amountCents: 1000,
         categoryId: "b_food",
         categoryName: "Groceries & Food",
         moodTag: "PLANNED",
@@ -284,7 +284,7 @@ test("Budgets & Transactions: owner CRUD & list queries succeed; invalid payload
       .set({
         userId: ALICE_UID,
         title: "Future tampered",
-        amount: 10.0,
+        amountCents: 1000,
         categoryId: "b_food",
         categoryName: "Groceries & Food",
         moodTag: "PLANNED",
@@ -292,6 +292,32 @@ test("Budgets & Transactions: owner CRUD & list queries succeed; invalid payload
         createdAt: new Date(Date.now() + 60000),
         updatedAt: new Date(Date.now() + 60000),
       })
+  );
+
+  // Exact-cent schema rejects fractional monetary values even when numerically positive.
+  await assertFails(
+    aliceDb.collection("users").doc(ALICE_UID).collection("budgets").doc("b_fractional").set({
+      userId: ALICE_UID,
+      name: "Fractional",
+      iconKey: "groceries",
+      colorKey: "honey",
+      monthlyLimitCents: 450.5,
+      createdAt: created,
+      updatedAt: created,
+    })
+  );
+  await assertFails(
+    aliceDb.collection("users").doc(ALICE_UID).collection("transactions").doc("tx_fractional").set({
+      userId: ALICE_UID,
+      title: "Fractional",
+      amountCents: 6.5,
+      categoryId: "b_food",
+      categoryName: "Groceries & Food",
+      moodTag: "TREAT",
+      occurredAtMillis: Date.now() - 2000,
+      createdAt: created,
+      updatedAt: created,
+    })
   );
 });
 
@@ -309,8 +335,8 @@ test("SavingsGoals & Debts: owner milestone and payment updates succeed; invalid
         userId: ALICE_UID,
         name: "Calm Cushion",
         iconKey: "savings",
-        targetAmount: 500.0,
-        currentAmount: 100.0,
+        targetAmountCents: 50000,
+        currentAmountCents: 10000,
         highestMilestonePct: 0,
         createdAt: created,
         updatedAt: created,
@@ -324,7 +350,7 @@ test("SavingsGoals & Debts: owner milestone and payment updates succeed; invalid
       .collection("savingsGoals")
       .doc("goal_1")
       .update({
-        currentAmount: 150.0,
+        currentAmountCents: 15000,
         highestMilestonePct: 25,
         updatedAt: pastTimestamp(1000),
       })
@@ -339,10 +365,10 @@ test("SavingsGoals & Debts: owner milestone and payment updates succeed; invalid
       .set({
         userId: ALICE_UID,
         name: "Starter Card",
-        originalBalance: 800.0,
-        currentBalance: 400.0,
-        aprPercent: 19.99,
-        minimumPayment: 35.0,
+        originalBalanceCents: 80000,
+        currentBalanceCents: 40000,
+        aprBasisPoints: 1999,
+        minimumPaymentCents: 3500,
         dueDayOfMonth: 18,
         paidOff: false,
         createdAt: created,
@@ -357,7 +383,7 @@ test("SavingsGoals & Debts: owner milestone and payment updates succeed; invalid
       .collection("debts")
       .doc("debt_1")
       .update({
-        currentBalance: 0.0,
+        currentBalanceCents: 0,
         paidOff: true,
         updatedAt: pastTimestamp(500),
       })
@@ -371,7 +397,7 @@ test("SavingsGoals & Debts: owner milestone and payment updates succeed; invalid
       .collection("savingsGoals")
       .doc("goal_1")
       .update({
-        currentAmount: 200.0,
+        currentAmountCents: 20000,
         highestMilestonePct: 33,
         updatedAt: pastTimestamp(200),
       })
@@ -393,7 +419,7 @@ test("ImpulseItems: create with 3 reasons, extend cooling, resolve terminal stat
       .set({
         userId: ALICE_UID,
         itemName: "Mechanical Keyboard",
-        estimatedPrice: 129.0,
+        estimatedPriceCents: 12900,
         categoryName: "Fun & Dopamine",
         reasonOne: "Tactile click helps me focus",
         reasonTwo: "Current keyboard is worn",
@@ -457,7 +483,7 @@ test("ImpulseItems: create with 3 reasons, extend cooling, resolve terminal stat
       .set({
         userId: ALICE_UID,
         itemName: "Sneakers",
-        estimatedPrice: 95.0,
+        estimatedPriceCents: 9500,
         categoryName: "Fun & Dopamine",
         reasonOne: "Cute",
         reasonTwo: "On sale",
@@ -486,7 +512,7 @@ test("SubscriptionReminders: owner can create, mark handled, and list; cross-use
       .set({
         userId: ALICE_UID,
         name: "Streaming Free Trial",
-        amount: 15.99,
+        amountCents: 1599,
         dueDayOfMonth: 22,
         isFreeTrial: true,
         trialEndMillis: Date.now() + 3 * 86400000,
@@ -525,7 +551,7 @@ test("SubscriptionReminders: owner can create, mark handled, and list; cross-use
       .set({
         userId: ALICE_UID,
         name: "Bad Day",
-        amount: 10.0,
+        amountCents: 1000,
         dueDayOfMonth: 45,
         isFreeTrial: false,
         trialEndMillis: 0,
@@ -553,7 +579,7 @@ test("CoachMessages: owner can save turns, confirm action card, list, and clear;
         text: "That iced matcha easily fits your Safe-to-Spend today!",
         actionType: "LOG_SPEND",
         actionTitle: "Iced Matcha",
-        actionAmount: 6.5,
+        actionAmountCents: 650,
         actionCategory: "Groceries & Food",
         actionExecuted: false,
         sentAtMillis: Date.now() - 2000,
@@ -700,20 +726,20 @@ test("Bill handling: reminder and optional expense can commit together, invalid 
   const expense = user.collection("transactions").doc("atomic_payment");
   const whenCreated = pastTimestamp(2000);
   await assertSucceeds(reminder.set({
-    userId: ALICE_UID, name: "Phone", amount: 50, dueDayOfMonth: 10,
+    userId: ALICE_UID, name: "Phone", amountCents: 5000, dueDayOfMonth: 10,
     isFreeTrial: false, trialEndMillis: 0, handled: false, lastHandledMonthKey: "",
     createdAt: whenCreated, updatedAt: whenCreated
   }));
   const update = {handled: true, lastHandledMonthKey: "2026-12", updatedAt: pastTimestamp(1000)};
   const entry = {
-    userId: ALICE_UID, title: "Phone", amount: 50, categoryId: "general",
+    userId: ALICE_UID, title: "Phone", amountCents: 5000, categoryId: "general",
     categoryName: "Essentials & Bills", moodTag: "ESSENTIAL", occurredAtMillis: Date.now() - 1000,
     entryType: "EXPENSE", isPreTaxIncome: false, isTaxDeductible: false,
     note: "Payment recorded from bill reminder", createdAt: whenCreated, updatedAt: whenCreated
   };
   const rejected = aliceDb.batch();
   rejected.update(reminder, update);
-  rejected.set(expense, {...entry, amount: -1});
+  rejected.set(expense, {...entry, amountCents: -1});
   await assertFails(rejected.commit());
   const assert = require("node:assert/strict");
   assert.equal((await reminder.get()).data().handled, false);
@@ -723,7 +749,7 @@ test("Bill handling: reminder and optional expense can commit together, invalid 
   accepted.set(expense, entry);
   await assertSucceeds(accepted.commit());
   assert.equal((await reminder.get()).data().handled, true);
-  assert.equal((await expense.get()).data().amount, 50);
+  assert.equal((await expense.get()).data().amountCents, 5000);
 });
 
 test("Forecast assumptions: ownership, exact cents, schema, revision and deletion", async () => {
@@ -769,12 +795,12 @@ test("Coach expense: parallel confirmations consume one action and create one ex
   await assertSucceeds(user.set(validProfilePayload(ALICE_UID, created)));
   await assertSucceeds(message.set({
     userId: ALICE_UID, isUser: false, text: "Confirm this expense.",
-    actionType: "LOG_SPEND", actionTitle: "Coffee", actionAmount: 6.5,
+    actionType: "LOG_SPEND", actionTitle: "Coffee", actionAmountCents: 650,
     actionCategory: "Food", actionExecuted: false,
     sentAtMillis: Date.now() - 1000, createdAt: created, updatedAt: created
   }));
   const payload = {
-    userId: ALICE_UID, title: "Coffee", amount: 6.5, categoryId: "general",
+    userId: ALICE_UID, title: "Coffee", amountCents: 650, categoryId: "general",
     categoryName: "Food", moodTag: "PLANNED", occurredAtMillis: Date.now() - 1000,
     entryType: "EXPENSE", isPreTaxIncome: false, isTaxDeductible: false,
     note: "Logged from Calm Money Coach", createdAt: created, updatedAt: created
@@ -783,7 +809,7 @@ test("Coach expense: parallel confirmations consume one action and create one ex
     const current = await tx.get(message);
     const profile = await tx.get(user);
     if (current.data().actionExecuted) return false;
-    tx.set(expense, {...payload, amount});
+    tx.set(expense, {...payload, amountCents: amount});
     tx.update(user, {sparkTokens: profile.data().sparkTokens + 15,
       totalTokensEarned: profile.data().totalTokensEarned + 15, updatedAt: pastTimestamp(500)});
     tx.update(message, {actionExecuted: true, updatedAt: pastTimestamp(500)});
@@ -794,12 +820,12 @@ test("Coach expense: parallel confirmations consume one action and create one ex
   assert.equal((await message.get()).data().actionExecuted, false);
   assert.equal((await expense.get()).exists, false);
   assert.equal((await user.get()).data().sparkTokens, 25);
-  const results = await Promise.allSettled([confirm(6.5), confirm(6.5)]);
+  const results = await Promise.allSettled([confirm(650), confirm(650)]);
   assert.equal(results.filter(r => r.status === "fulfilled" && r.value === true).length, 1);
   assert.equal(results.filter(r =>
     r.status === "rejected" && r.reason?.code !== "permission-denied"
   ).length, 0);
-  assert.equal((await expense.get()).data().amount, 6.5);
+  assert.equal((await expense.get()).data().amountCents, 650);
   assert.equal((await message.get()).data().actionExecuted, true);
   assert.equal((await user.get()).data().sparkTokens, 40);
   assert.equal((await user.get()).data().totalTokensEarned, 40);
@@ -816,21 +842,21 @@ test("Coach reviewed balance changes: one confirmation, stale review rejected, a
   await assertSucceeds(user.set(validProfilePayload(ALICE_UID, created)));
   await assertSucceeds(bucket.set({
     userId: ALICE_UID, name: "Food", iconKey: "food", colorKey: "green",
-    monthlyLimit: 300, createdAt: created, updatedAt: created
+    monthlyLimitCents: 30000, createdAt: created, updatedAt: created
   }));
   await assertSucceeds(savings.set({
-    userId: ALICE_UID, name: "Trip", iconKey: "travel", targetAmount: 400,
-    currentAmount: 20, highestMilestonePct: 0, createdAt: created, updatedAt: created
+    userId: ALICE_UID, name: "Trip", iconKey: "travel", targetAmountCents: 40000,
+    currentAmountCents: 2000, highestMilestonePct: 0, createdAt: created, updatedAt: created
   }));
   for (const {type, target, field, before, after, bad} of [
-    {type:"UPDATE_BUCKET_LIMIT", target:bucket, field:"monthlyLimit", before:300, after:350.25, bad:-1},
-    {type:"SAVINGS_DEPOSIT", target:savings, field:"currentAmount", before:20, after:30.25, bad:-2},
-    {type:"UPDATE_MONTHLY_BUDGET", target:user, field:"monthlyIncome", before:2400, after:2500.25, bad:-1}
+    {type:"UPDATE_BUCKET_LIMIT", target:bucket, field:"monthlyLimitCents", before:30000, after:35025, bad:-1},
+    {type:"SAVINGS_DEPOSIT", target:savings, field:"currentAmountCents", before:2000, after:3025, bad:-2},
+    {type:"UPDATE_MONTHLY_BUDGET", target:user, field:"monthlyIncomeCents", before:240000, after:250025, bad:-1}
   ]) {
     const card = user.collection("coachMessages").doc(type);
     await assertSucceeds(card.set({
       userId: ALICE_UID, isUser: false, text: "Review this amount.", actionType:type,
-      actionTitle:"Review", actionAmount:10.25, actionCategory:"Food", actionExecuted:false,
+      actionTitle:"Review", actionAmountCents:1025, actionCategory:"Food", actionExecuted:false,
       sentAtMillis:Date.now()-1000, createdAt:created, updatedAt:created
     }));
     const confirm = (expected, next) => alice.runTransaction(async tx => {
@@ -872,11 +898,11 @@ test("Coach reviewed impulse pause: one card and one valid cooling record", asyn
   const now = Date.now() - 1000;
   await assertSucceeds(card.set({
     userId:ALICE_UID, isUser:false, text:"Review a pause.", actionType:"IMPULSE_PAUSE",
-    actionTitle:"Keyboard", actionAmount:129.99, actionCategory:"General",
+    actionTitle:"Keyboard", actionAmountCents:12999, actionCategory:"General",
     actionExecuted:false, sentAtMillis:now, createdAt:created, updatedAt:created
   }));
   const payload = {
-    userId:ALICE_UID, itemName:"Keyboard", estimatedPrice:129.99, categoryName:"General",
+    userId:ALICE_UID, itemName:"Keyboard", estimatedPriceCents:12999, categoryName:"General",
     reasonOne:"Paused from Calm Coach", reasonTwo:"Time to consider the purchase",
     reasonThree:"Review after the timer", coolingHours:24, startedAtMillis:now,
     unlockAtMillis:now+86400000, status:"COOLING", createdAt:created, updatedAt:created
@@ -892,7 +918,7 @@ test("Coach reviewed impulse pause: one card and one valid cooling record", asyn
   assert.equal(result.filter(r =>
     r.status === "rejected" && r.reason?.code !== "permission-denied"
   ).length, 0);
-  assert.equal((await ref.get()).data().estimatedPrice, 129.99);
+  assert.equal((await ref.get()).data().estimatedPriceCents, 12999);
   assert.equal((await card.get()).data().actionExecuted, true);
   await assertSucceeds(ref.delete());
   assert.equal((await card.get()).data().actionExecuted, true);
@@ -907,17 +933,17 @@ test("Credit card issuer credits remain signed and owner-only", async () => {
     userId: ALICE_UID,
     name: "Visa",
     accountType: "CREDIT_CARD",
-    balance: -30.0,
-    creditLimit: 3000.0,
+    balanceCents: -3000,
+    creditLimitCents: 300000,
     defaultAccount: false,
     lastReconciledAtMillis: 1,
     createdAt: created,
     updatedAt: created,
   };
   await assertSucceeds(account.set(payload));
-  await assertSucceeds(account.update({ balance: 20.0, updatedAt: pastTimestamp(900) }));
-  await assertSucceeds(account.update({ balance: -5.25, updatedAt: pastTimestamp(800) }));
-  await assertFails(account.update({ balance: -10000000.01, updatedAt: pastTimestamp(700) }));
+  await assertSucceeds(account.update({ balanceCents: 2000, updatedAt: pastTimestamp(900) }));
+  await assertSucceeds(account.update({ balanceCents: -525, updatedAt: pastTimestamp(800) }));
+  await assertFails(account.update({ balanceCents: -1000000001, updatedAt: pastTimestamp(700) }));
   await assertFails(bobDb.collection("users").doc(ALICE_UID).collection("cashAccounts").doc("card_credit").get());
 });
 
@@ -932,8 +958,8 @@ test("Linked account transactions: schema accepts atomic balance linkage and kee
     userId: ALICE_UID,
     name: "Main Chequing",
     accountType: "CHEQUING",
-    balance: 100.0,
-    creditLimit: 0.0,
+    balanceCents: 10000,
+    creditLimitCents: 0,
     defaultAccount: true,
     lastReconciledAtMillis: 0,
     createdAt: created,
@@ -944,7 +970,7 @@ test("Linked account transactions: schema accepts atomic balance linkage and kee
     tx.set(txDoc, {
       userId: ALICE_UID,
       title: "Groceries",
-      amount: 12.5,
+      amountCents: 1250,
       categoryId: "b_food",
       categoryName: "Groceries & Food",
       moodTag: "ESSENTIAL",
@@ -955,11 +981,11 @@ test("Linked account transactions: schema accepts atomic balance linkage and kee
       createdAt: created,
       updatedAt: created,
     });
-    tx.update(account, { balance: 87.5, updatedAt: pastTimestamp(900) });
+    tx.update(account, { balanceCents: 8750, updatedAt: pastTimestamp(900) });
   }));
 
   await assertSucceeds(txDoc.update({
-    amount: 15.0,
+    amountCents: 1500,
     accountBalanceDeltaCents: -1500,
     updatedAt: pastTimestamp(800),
   }));
@@ -971,7 +997,7 @@ test("Linked account transactions: schema accepts atomic balance linkage and kee
   await assertSucceeds(user.collection("recurringRules").doc("rule_rent").set({
     userId: ALICE_UID,
     title: "Rent",
-    amount: 1200.0,
+    amountCents: 120000,
     entryType: "EXPENSE",
     categoryId: "b_home",
     categoryName: "Home",
@@ -989,7 +1015,7 @@ test("Linked account transactions: schema accepts atomic balance linkage and kee
   await assertFails(user.collection("recurringRules").doc("rule_bad_anchor").set({
     userId: ALICE_UID,
     title: "Bad anchor",
-    amount: 20.0,
+    amountCents: 2000,
     entryType: "EXPENSE",
     categoryId: "b_home",
     categoryName: "Home",
@@ -1007,7 +1033,7 @@ test("Linked account transactions: schema accepts atomic balance linkage and kee
   await assertSucceeds(user.collection("transactions").doc("tx_transfer").set({
     userId: ALICE_UID,
     title: "Card payment",
-    amount: 75.0,
+    amountCents: 7500,
     categoryId: "transfer",
     categoryName: "Transfer",
     moodTag: "ESSENTIAL",
@@ -1022,7 +1048,7 @@ test("Linked account transactions: schema accepts atomic balance linkage and kee
   await assertFails(user.collection("recurringRules").doc("rule_transfer").set({
     userId: ALICE_UID,
     title: "Invalid transfer rule",
-    amount: 50.0,
+    amountCents: 5000,
     entryType: "TRANSFER",
     categoryId: "transfer",
     categoryName: "Transfer",
@@ -1043,8 +1069,8 @@ test("Debt statement dates and explicit balance reduction must be internally con
   const user = db.collection("users").doc(ALICE_UID);
   const created = pastTimestamp(5000);
   const debt = {
-    userId: ALICE_UID, name: "Card", originalBalance: 1000, currentBalance: 600,
-    aprPercent: 20, minimumPayment: 50, dueDayOfMonth: 21, paidOff: false,
+    userId: ALICE_UID, name: "Card", originalBalanceCents: 100000, currentBalanceCents: 60000,
+    aprBasisPoints: 2000, minimumPaymentCents: 5000, dueDayOfMonth: 21, paidOff: false,
     createdAt: created, updatedAt: created,
     statementClosedEpochDay: 20700, statementDueEpochDay: 20725,
   };
@@ -1052,7 +1078,7 @@ test("Debt statement dates and explicit balance reduction must be internally con
   await assertFails(user.collection("debts").doc("bad").set({...debt, statementDueEpochDay: 20699}));
   await assertFails(user.collection("debts").doc("bad2").set({...debt, statementDueEpochDay: 20800}));
   const payment = {
-    userId: ALICE_UID, title: "Debt payment", amount: 50, categoryId: "transfer", categoryName: "Transfer",
+    userId: ALICE_UID, title: "Debt payment", amountCents: 5000, categoryId: "transfer", categoryName: "Transfer",
     moodTag: "PLANNED", entryType: "TRANSFER", occurredAtMillis: Date.now()-1000,
     createdAt: created, updatedAt: created, linkedDebtId: "d1", debtBalanceReductionCents: 3500,
   };
@@ -1072,11 +1098,11 @@ test("Atomic import receipt is owner-scoped and immutable except one undo transi
   const row = {fingerprint: "a".repeat(64), createdAt: stamp(), undone: false, changes: [{collection: "transactions", id: "sd_receipt1_tx", created: true, before: null}],
     expenses: 1, bills: 0, savings: 0, debts: 0, buckets: 0, income: false};
   const txRef = alice.collection("users").doc(ALICE_UID).collection("transactions").doc("sd_receipt1_tx");
-  const transaction = {userId: ALICE_UID,title: "Lunch",amount: 12.50,categoryId: "general",categoryName: "General",
+  const transaction = {userId: ALICE_UID,title: "Lunch",amountCents: 1250,categoryId: "general",categoryName: "General",
     moodTag: "PLANNED",occurredAtMillis: Date.now()-1000,createdAt: stamp(),updatedAt: stamp()};
   const invalidBatch = alice.batch();
   invalidBatch.set(ref,row);
-  invalidBatch.set(txRef,{...transaction,amount: -1});
+  invalidBatch.set(txRef,{...transaction,amountCents: -1});
   await assertFails(invalidBatch.commit());
   if ((await ref.get()).exists) throw new Error("Receipt committed without valid transaction");
   const batch = alice.batch();
@@ -1106,7 +1132,7 @@ test("Shared server timestamp sentinel resolves identically for atomic receipt f
     expenses: 1, bills: 0, savings: 0, debts: 0, buckets: 0, income: false,
   });
   batch.set(txRef, {
-    userId: ALICE_UID, title: "Lunch", amount: 12.5, categoryId: "general", categoryName: "General",
+    userId: ALICE_UID, title: "Lunch", amountCents: 1250, categoryId: "general", categoryName: "General",
     moodTag: "PLANNED", entryType: "EXPENSE", occurredAtMillis: Date.now() - 1000,
     createdAt: stamp, updatedAt: stamp,
   });
@@ -1153,7 +1179,7 @@ test("Operation journals are immutable owner-scoped batch receipts with validate
   batch.set(transactionRef, {
     userId: ALICE_UID,
     title: "Lunch",
-    amount: 12.5,
+    amountCents: 1250,
     categoryId: "general",
     categoryName: "General",
     moodTag: "PLANNED",
