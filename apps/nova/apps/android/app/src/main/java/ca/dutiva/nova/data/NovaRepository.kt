@@ -1680,7 +1680,6 @@ class NovaRepository(
         val isOpenAiCompat = base.endsWith("/v1") || base.contains("/v1/")
         val endpoint = URL(if (isOpenAiCompat) "$base/chat/completions" else "$base/api/chat")
 
-        val msgs = JSONArray()
         val sys = buildString {
             append(systemInstruction)
             if (ragContext.isNotBlank()) {
@@ -1713,66 +1712,94 @@ class NovaRepository(
             return obj
         }
 
-        msgs.put(JSONObject().put("role", "system").put("content", sys))
-        history.takeLast(12).forEach { m ->
-            val role = if (m.role == "assistant") "assistant" else "user"
-            val image = if (role == "user") validImage(m.imageDataUrl) else null
-            if (!m.isError && (m.text.isNotBlank() || image != null)) {
-                msgs.put(chatMessage(role, m.text, image))
-            }
-        }
-        msgs.put(chatMessage("user", message, imageDataUrl))
-
-        val payload = JSONObject()
-            .put("model", model)
-            .put("messages", msgs)
-            .put("stream", true)
-
-        val conn = (endpoint.openConnection() as HttpURLConnection).apply {
-            requestMethod = "POST"
-            setRequestProperty("Content-Type", "application/json")
-            connectTimeout = 10_000
-            readTimeout = 120_000
-            doOutput = true
-        }
-        try {
-            OutputStreamWriter(conn.outputStream).use { it.write(payload.toString()) }
-            val code = conn.responseCode
-            if (code !in 200..299) {
-                val errBody = runCatching { BufferedReader(InputStreamReader(conn.errorStream)).use { it.readText() } }.getOrDefault("")
-                throw IllegalStateException("Local server HTTP $code ${errBody.take(120)}")
-            }
-            val reader = BufferedReader(InputStreamReader(conn.inputStream))
-            val out = StringBuilder()
-            while (true) {
-                coroutineContext.ensureActive()
-                val rawLine = reader.readLine() ?: break
-                val trimmed = rawLine.trim()
-                if (trimmed.isEmpty()) continue
-                if (isOpenAiCompat) {
-                    if (!trimmed.startsWith("data:")) continue
-                    val data = trimmed.removePrefix("data:").trim()
-                    if (data == "[DONE]") break
-                    val obj = runCatching { JSONObject(data) }.getOrNull() ?: continue
-                    val token = obj.optJSONArray("choices")?.optJSONObject(0)
-                        ?.optJSONObject("delta")?.optString("content").orEmpty()
-                    if (token.isNotEmpty()) {
-                        out.append(token)
-                        onToken(token)
-                    }
-                } else {
-                    val obj = runCatching { JSONObject(trimmed) }.getOrNull() ?: continue
-                    val token = obj.optJSONObject("message")?.optString("content").orEmpty()
-                    if (token.isNotEmpty()) {
-                        out.append(token)
-                        onToken(token)
-                    }
-                    if (obj.optBoolean("done", false)) break
+        fun buildMessages(includeHistoryImages: Boolean): JSONArray {
+            val msgs = JSONArray()
+            msgs.put(JSONObject().put("role", "system").put("content", sys))
+            history.takeLast(12).forEach { m ->
+                val role = if (m.role == "assistant") "assistant" else "user"
+                val image = if (includeHistoryImages && role == "user") validImage(m.imageDataUrl) else null
+                if (!m.isError && (m.text.isNotBlank() || image != null)) {
+                    msgs.put(chatMessage(role, m.text, image))
                 }
             }
-            out.toString()
-        } finally {
-            runCatching { conn.disconnect() }
+            msgs.put(chatMessage("user", message, imageDataUrl))
+            return msgs
+        }
+
+        fun streamOnce(includeHistoryImages: Boolean): String {
+            val payload = JSONObject()
+                .put("model", model)
+                .put("messages", buildMessages(includeHistoryImages))
+                .put("stream", true)
+
+            val conn = (endpoint.openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                setRequestProperty("Content-Type", "application/json")
+                connectTimeout = 10_000
+                readTimeout = 120_000
+                doOutput = true
+            }
+            try {
+                OutputStreamWriter(conn.outputStream).use { it.write(payload.toString()) }
+                val code = conn.responseCode
+                if (code !in 200..299) {
+                    val errBody = runCatching { BufferedReader(InputStreamReader(conn.errorStream)).use { it.readText() } }.getOrDefault("")
+                    throw IllegalStateException("Local server HTTP $code ${errBody.take(120)}")
+                }
+                val reader = BufferedReader(InputStreamReader(conn.inputStream))
+                val out = StringBuilder()
+                while (true) {
+                    coroutineContext.ensureActive()
+                    val rawLine = reader.readLine() ?: break
+                    val trimmed = rawLine.trim()
+                    if (trimmed.isEmpty()) continue
+                    if (isOpenAiCompat) {
+                        if (!trimmed.startsWith("data:")) continue
+                        val data = trimmed.removePrefix("data:").trim()
+                        if (data == "[DONE]") break
+                        val obj = runCatching { JSONObject(data) }.getOrNull() ?: continue
+                        val token = obj.optJSONArray("choices")?.optJSONObject(0)
+                            ?.optJSONObject("delta")?.optString("content").orEmpty()
+                        if (token.isNotEmpty()) {
+                            out.append(token)
+                            onToken(token)
+                        }
+                    } else {
+                        val obj = runCatching { JSONObject(trimmed) }.getOrNull() ?: continue
+                        val token = obj.optJSONObject("message")?.optString("content").orEmpty()
+                        if (token.isNotEmpty()) {
+                            out.append(token)
+                            onToken(token)
+                        }
+                        if (obj.optBoolean("done", false)) break
+                    }
+                }
+                return out.toString()
+            } finally {
+                runCatching { conn.disconnect() }
+            }
+        }
+
+        fun isImageCapabilityError(error: IllegalStateException): Boolean {
+            val messageText = error.message.orEmpty()
+            val code = Regex("Local server HTTP (\\d+)").find(messageText)
+                ?.groupValues?.get(1)?.toIntOrNull()
+            return code == 400 || code == 422 ||
+                messageText.contains("image", ignoreCase = true) ||
+                messageText.contains("vision", ignoreCase = true)
+        }
+
+        val hasHistoryImages = history.any { it.role != "assistant" && validImage(it.imageDataUrl) != null }
+        if (validImage(imageDataUrl) == null && hasHistoryImages) {
+            try {
+                streamOnce(includeHistoryImages = true)
+            } catch (error: IllegalStateException) {
+                if (!isImageCapabilityError(error)) throw error
+                streamOnce(includeHistoryImages = false)
+            }
+        } else {
+            streamOnce(includeHistoryImages = true)
         }
     }
+
 }
