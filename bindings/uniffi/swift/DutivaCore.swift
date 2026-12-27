@@ -8343,6 +8343,66 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
     func shelfAdoptRecoveryCode(code: String) throws
 
     /**
+     * Starts an object-only backup, or resumes its interrupted durable job.
+     */
+    func shelfBackupBegin() throws  -> BackupJob
+
+    /**
+     * Cancels the active incomplete backup exactly.
+     */
+    func shelfBackupCancel() throws
+
+    /**
+     * Validates read-back objects, writes the manifest last, and closes the job.
+     */
+    func shelfBackupFinish() throws  -> BackupInfo
+
+    /**
+     * The active interrupted backup job, if one exists.
+     */
+    func shelfBackupJob() throws  -> BackupJob?
+
+    /**
+     * Lists complete backups under this library's own-storage root.
+     */
+    func shelfBackupList() throws  -> [BackupInfo]
+
+    /**
+     * Opens and validates one complete backup manifest.
+     */
+    func shelfBackupManifest(id: String) throws  -> BackupManifest
+
+    /**
+     * Reads one manifest-named object part with hash validation.
+     */
+    func shelfBackupPart(id: String, object: String) throws  -> Data
+
+    /**
+     * Validates and publishes one external sealed-file part.
+     */
+    func shelfBackupPutFilePart(name: String, index: UInt32, count: UInt32, bytes: Data) throws  -> BackupJob
+
+    /**
+     * Publishes one captured vault-snapshot part.
+     */
+    func shelfBackupPutVaultPart(index: UInt32) throws  -> BackupJob
+
+    /**
+     * Downloads one validated external sealed-file part for a restore.
+     */
+    func shelfBackupRestoreFilePart(id: String, name: String, index: UInt32) throws  -> Data
+
+    /**
+     * Downloads the validated scrubbed vault snapshot for an empty-library restore.
+     */
+    func shelfBackupRestoreVault(id: String) throws  -> Data
+
+    /**
+     * Proves bytes read back after writing one restored file part.
+     */
+    func shelfBackupValidateFilePart(id: String, name: String, index: UInt32, bytes: Data) throws
+
+    /**
      * A book's chapters, from its whole file.
      */
     func shelfBookChapters(bytes: Data) throws  -> [ShelfChapter]
@@ -9191,6 +9251,164 @@ open func shelfAdoptRecoveryCode(code: String)throws   {try rustCallWithError(Ff
     uniffi_dutiva_uniffi_fn_method_librarycore_shelf_adopt_recovery_code(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(code),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Starts an object-only backup, or resumes its interrupted durable job.
+     */
+open func shelfBackupBegin()throws  -> BackupJob  {
+    return try  FfiConverterTypeBackupJob_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_begin(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Cancels the active incomplete backup exactly.
+     */
+open func shelfBackupCancel()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_cancel(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Validates read-back objects, writes the manifest last, and closes the job.
+     */
+open func shelfBackupFinish()throws  -> BackupInfo  {
+    return try  FfiConverterTypeBackupInfo_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_finish(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The active interrupted backup job, if one exists.
+     */
+open func shelfBackupJob()throws  -> BackupJob?  {
+    return try  FfiConverterOptionTypeBackupJob.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_job(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Lists complete backups under this library's own-storage root.
+     */
+open func shelfBackupList()throws  -> [BackupInfo]  {
+    return try  FfiConverterSequenceTypeBackupInfo.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_list(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Opens and validates one complete backup manifest.
+     */
+open func shelfBackupManifest(id: String)throws  -> BackupManifest  {
+    return try  FfiConverterTypeBackupManifest_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_manifest(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Reads one manifest-named object part with hash validation.
+     */
+open func shelfBackupPart(id: String, object: String)throws  -> Data  {
+    return try  FfiConverterData.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_part(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(object),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Validates and publishes one external sealed-file part.
+     */
+open func shelfBackupPutFilePart(name: String, index: UInt32, count: UInt32, bytes: Data)throws  -> BackupJob  {
+    return try  FfiConverterTypeBackupJob_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_put_file_part(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(name),
+        FfiConverterUInt32.lower(index),
+        FfiConverterUInt32.lower(count),
+        FfiConverterData.lower(bytes),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Publishes one captured vault-snapshot part.
+     */
+open func shelfBackupPutVaultPart(index: UInt32)throws  -> BackupJob  {
+    return try  FfiConverterTypeBackupJob_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_put_vault_part(
+            self.uniffiCloneHandle(),
+        FfiConverterUInt32.lower(index),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Downloads one validated external sealed-file part for a restore.
+     */
+open func shelfBackupRestoreFilePart(id: String, name: String, index: UInt32)throws  -> Data  {
+    return try  FfiConverterData.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_restore_file_part(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(name),
+        FfiConverterUInt32.lower(index),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Downloads the validated scrubbed vault snapshot for an empty-library restore.
+     */
+open func shelfBackupRestoreVault(id: String)throws  -> Data  {
+    return try  FfiConverterData.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_restore_vault(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Proves bytes read back after writing one restored file part.
+     */
+open func shelfBackupValidateFilePart(id: String, name: String, index: UInt32, bytes: Data)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_shelf_backup_validate_file_part(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(name),
+        FfiConverterUInt32.lower(index),
+        FfiConverterData.lower(bytes),uniffiCallStatus
     )
 }
 }
@@ -25357,6 +25575,550 @@ public func FfiConverterTypeAssistantTurn_lift(_ buf: RustBuffer) throws -> Assi
 #endif
 public func FfiConverterTypeAssistantTurn_lower(_ value: AssistantTurn) -> RustBuffer {
     return FfiConverterTypeAssistantTurn.lower(value)
+}
+
+
+/**
+ * One external sealed item file in a backup.
+ */
+public struct BackupFile: Equatable, Hashable {
+    /**
+     * The opaque local ciphertext file name (`<chunk>.chunk` or `<item>.shelf`).
+     */
+    public var name: String
+    /**
+     * The assembled ciphertext file length in bytes.
+     */
+    public var len: UInt64
+    /**
+     * Its object parts in assembly order.
+     */
+    public var parts: [BackupPart]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The opaque local ciphertext file name (`<chunk>.chunk` or `<item>.shelf`).
+         */name: String,
+        /**
+         * The assembled ciphertext file length in bytes.
+         */len: UInt64,
+        /**
+         * Its object parts in assembly order.
+         */parts: [BackupPart]) {
+        self.name = name
+        self.len = len
+        self.parts = parts
+    }
+
+
+
+
+}
+
+#if compiler(>=6)
+extension BackupFile: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeBackupFile: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> BackupFile {
+        return
+            try BackupFile(
+                name: FfiConverterString.read(from: &buf),
+                len: FfiConverterUInt64.read(from: &buf),
+                parts: FfiConverterSequenceTypeBackupPart.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: BackupFile, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterUInt64.write(value.len, into: &buf)
+        FfiConverterSequenceTypeBackupPart.write(value.parts, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBackupFile_lift(_ buf: RustBuffer) throws -> BackupFile {
+    return try FfiConverterTypeBackupFile.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBackupFile_lower(_ value: BackupFile) -> RustBuffer {
+    return FfiConverterTypeBackupFile.lower(value)
+}
+
+
+/**
+ * A complete backup, as a picker can show it.
+ */
+public struct BackupInfo: Equatable, Hashable {
+    /**
+     * The backup id shown in its object prefix.
+     */
+    public var id: String
+    /**
+     * When its manifest was sealed, as RFC 3339 UTC.
+     */
+    public var createdAt: String
+    /**
+     * How many external sealed files it carries.
+     */
+    public var files: UInt32
+    /**
+     * The combined vault and external ciphertext bytes.
+     */
+    public var bytes: UInt64
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The backup id shown in its object prefix.
+         */id: String,
+        /**
+         * When its manifest was sealed, as RFC 3339 UTC.
+         */createdAt: String,
+        /**
+         * How many external sealed files it carries.
+         */files: UInt32,
+        /**
+         * The combined vault and external ciphertext bytes.
+         */bytes: UInt64) {
+        self.id = id
+        self.createdAt = createdAt
+        self.files = files
+        self.bytes = bytes
+    }
+
+
+
+
+}
+
+#if compiler(>=6)
+extension BackupInfo: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeBackupInfo: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> BackupInfo {
+        return
+            try BackupInfo(
+                id: FfiConverterString.read(from: &buf),
+                createdAt: FfiConverterString.read(from: &buf),
+                files: FfiConverterUInt32.read(from: &buf),
+                bytes: FfiConverterUInt64.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: BackupInfo, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.createdAt, into: &buf)
+        FfiConverterUInt32.write(value.files, into: &buf)
+        FfiConverterUInt64.write(value.bytes, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBackupInfo_lift(_ buf: RustBuffer) throws -> BackupInfo {
+    return try FfiConverterTypeBackupInfo.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBackupInfo_lower(_ value: BackupInfo) -> RustBuffer {
+    return FfiConverterTypeBackupInfo.lower(value)
+}
+
+
+/**
+ * An active backup publication job.
+ */
+public struct BackupJob: Equatable, Hashable {
+    /**
+     * The active backup id.
+     */
+    public var id: String
+    /**
+     * When publication began, as RFC 3339 UTC.
+     */
+    public var createdAt: String
+    /**
+     * The external sealed file names the app must publish.
+     */
+    public var files: [String]
+    /**
+     * The captured vault snapshot length in bytes.
+     */
+    public var vaultLen: UInt64
+    /**
+     * How many vault parts the core itself publishes.
+     */
+    public var vaultParts: UInt32
+    /**
+     * How many parts already have durable completion rows.
+     */
+    public var uploadedParts: UInt32
+    /**
+     * The largest part size the app may use.
+     */
+    public var partSize: UInt32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The active backup id.
+         */id: String,
+        /**
+         * When publication began, as RFC 3339 UTC.
+         */createdAt: String,
+        /**
+         * The external sealed file names the app must publish.
+         */files: [String],
+        /**
+         * The captured vault snapshot length in bytes.
+         */vaultLen: UInt64,
+        /**
+         * How many vault parts the core itself publishes.
+         */vaultParts: UInt32,
+        /**
+         * How many parts already have durable completion rows.
+         */uploadedParts: UInt32,
+        /**
+         * The largest part size the app may use.
+         */partSize: UInt32) {
+        self.id = id
+        self.createdAt = createdAt
+        self.files = files
+        self.vaultLen = vaultLen
+        self.vaultParts = vaultParts
+        self.uploadedParts = uploadedParts
+        self.partSize = partSize
+    }
+
+
+
+
+}
+
+#if compiler(>=6)
+extension BackupJob: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeBackupJob: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> BackupJob {
+        return
+            try BackupJob(
+                id: FfiConverterString.read(from: &buf),
+                createdAt: FfiConverterString.read(from: &buf),
+                files: FfiConverterSequenceString.read(from: &buf),
+                vaultLen: FfiConverterUInt64.read(from: &buf),
+                vaultParts: FfiConverterUInt32.read(from: &buf),
+                uploadedParts: FfiConverterUInt32.read(from: &buf),
+                partSize: FfiConverterUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: BackupJob, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.createdAt, into: &buf)
+        FfiConverterSequenceString.write(value.files, into: &buf)
+        FfiConverterUInt64.write(value.vaultLen, into: &buf)
+        FfiConverterUInt32.write(value.vaultParts, into: &buf)
+        FfiConverterUInt32.write(value.uploadedParts, into: &buf)
+        FfiConverterUInt32.write(value.partSize, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBackupJob_lift(_ buf: RustBuffer) throws -> BackupJob {
+    return try FfiConverterTypeBackupJob.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBackupJob_lower(_ value: BackupJob) -> RustBuffer {
+    return FfiConverterTypeBackupJob.lower(value)
+}
+
+
+/**
+ * The plaintext shape sealed inside a complete backup manifest.
+ */
+public struct BackupManifest: Equatable, Hashable {
+    /**
+     * The `DLB1` manifest version.
+     */
+    public var v: UInt8
+    /**
+     * When the manifest was sealed, as RFC 3339 UTC.
+     */
+    public var createdAt: String
+    /**
+     * The library store-shape marker carried by version 1.
+     */
+    public var storeKey: String
+    /**
+     * The operational secret classes removed before publication.
+     */
+    public var scrubbed: [String]
+    /**
+     * The scrubbed encrypted vault snapshot payload.
+     */
+    public var vault: BackupPayload
+    /**
+     * Every external sealed item file needed with that snapshot.
+     */
+    public var files: [BackupFile]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The `DLB1` manifest version.
+         */v: UInt8,
+        /**
+         * When the manifest was sealed, as RFC 3339 UTC.
+         */createdAt: String,
+        /**
+         * The library store-shape marker carried by version 1.
+         */storeKey: String,
+        /**
+         * The operational secret classes removed before publication.
+         */scrubbed: [String],
+        /**
+         * The scrubbed encrypted vault snapshot payload.
+         */vault: BackupPayload,
+        /**
+         * Every external sealed item file needed with that snapshot.
+         */files: [BackupFile]) {
+        self.v = v
+        self.createdAt = createdAt
+        self.storeKey = storeKey
+        self.scrubbed = scrubbed
+        self.vault = vault
+        self.files = files
+    }
+
+
+
+
+}
+
+#if compiler(>=6)
+extension BackupManifest: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeBackupManifest: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> BackupManifest {
+        return
+            try BackupManifest(
+                v: FfiConverterUInt8.read(from: &buf),
+                createdAt: FfiConverterString.read(from: &buf),
+                storeKey: FfiConverterString.read(from: &buf),
+                scrubbed: FfiConverterSequenceString.read(from: &buf),
+                vault: FfiConverterTypeBackupPayload.read(from: &buf),
+                files: FfiConverterSequenceTypeBackupFile.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: BackupManifest, into buf: inout [UInt8]) {
+        FfiConverterUInt8.write(value.v, into: &buf)
+        FfiConverterString.write(value.createdAt, into: &buf)
+        FfiConverterString.write(value.storeKey, into: &buf)
+        FfiConverterSequenceString.write(value.scrubbed, into: &buf)
+        FfiConverterTypeBackupPayload.write(value.vault, into: &buf)
+        FfiConverterSequenceTypeBackupFile.write(value.files, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBackupManifest_lift(_ buf: RustBuffer) throws -> BackupManifest {
+    return try FfiConverterTypeBackupManifest.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBackupManifest_lower(_ value: BackupManifest) -> RustBuffer {
+    return FfiConverterTypeBackupManifest.lower(value)
+}
+
+
+/**
+ * One ciphertext object part named by a backup manifest.
+ */
+public struct BackupPart: Equatable, Hashable {
+    /**
+     * The object path below the backup prefix.
+     */
+    public var object: String
+    /**
+     * Its exact ciphertext length in bytes.
+     */
+    public var len: UInt64
+    /**
+     * The lowercase hexadecimal BLAKE3 digest of those ciphertext bytes.
+     */
+    public var blake3: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The object path below the backup prefix.
+         */object: String,
+        /**
+         * Its exact ciphertext length in bytes.
+         */len: UInt64,
+        /**
+         * The lowercase hexadecimal BLAKE3 digest of those ciphertext bytes.
+         */blake3: String) {
+        self.object = object
+        self.len = len
+        self.blake3 = blake3
+    }
+
+
+
+
+}
+
+#if compiler(>=6)
+extension BackupPart: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeBackupPart: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> BackupPart {
+        return
+            try BackupPart(
+                object: FfiConverterString.read(from: &buf),
+                len: FfiConverterUInt64.read(from: &buf),
+                blake3: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: BackupPart, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.object, into: &buf)
+        FfiConverterUInt64.write(value.len, into: &buf)
+        FfiConverterString.write(value.blake3, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBackupPart_lift(_ buf: RustBuffer) throws -> BackupPart {
+    return try FfiConverterTypeBackupPart.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBackupPart_lower(_ value: BackupPart) -> RustBuffer {
+    return FfiConverterTypeBackupPart.lower(value)
+}
+
+
+/**
+ * A backup payload assembled from object parts.
+ */
+public struct BackupPayload: Equatable, Hashable {
+    /**
+     * The assembled payload length in bytes.
+     */
+    public var len: UInt64
+    /**
+     * Its object parts in assembly order.
+     */
+    public var parts: [BackupPart]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The assembled payload length in bytes.
+         */len: UInt64,
+        /**
+         * Its object parts in assembly order.
+         */parts: [BackupPart]) {
+        self.len = len
+        self.parts = parts
+    }
+
+
+
+
+}
+
+#if compiler(>=6)
+extension BackupPayload: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeBackupPayload: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> BackupPayload {
+        return
+            try BackupPayload(
+                len: FfiConverterUInt64.read(from: &buf),
+                parts: FfiConverterSequenceTypeBackupPart.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: BackupPayload, into buf: inout [UInt8]) {
+        FfiConverterUInt64.write(value.len, into: &buf)
+        FfiConverterSequenceTypeBackupPart.write(value.parts, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBackupPayload_lift(_ buf: RustBuffer) throws -> BackupPayload {
+    return try FfiConverterTypeBackupPayload.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBackupPayload_lower(_ value: BackupPayload) -> RustBuffer {
+    return FfiConverterTypeBackupPayload.lower(value)
 }
 
 
@@ -73185,6 +73947,30 @@ fileprivate struct FfiConverterOptionTypeAssistantTurn: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeBackupJob: FfiConverterRustBuffer {
+    typealias SwiftType = BackupJob?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeBackupJob.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeBackupJob.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeBiText: FfiConverterRustBuffer {
     typealias SwiftType = BiText?
 
@@ -74459,6 +75245,81 @@ fileprivate struct FfiConverterSequenceTypeAlertRule: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeAlertRule.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeBackupFile: FfiConverterRustBuffer {
+    typealias SwiftType = [BackupFile]
+
+    public static func write(_ value: [BackupFile], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeBackupFile.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [BackupFile] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [BackupFile]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeBackupFile.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeBackupInfo: FfiConverterRustBuffer {
+    typealias SwiftType = [BackupInfo]
+
+    public static func write(_ value: [BackupInfo], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeBackupInfo.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [BackupInfo] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [BackupInfo]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeBackupInfo.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeBackupPart: FfiConverterRustBuffer {
+    typealias SwiftType = [BackupPart]
+
+    public static func write(_ value: [BackupPart], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeBackupPart.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [BackupPart] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [BackupPart]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeBackupPart.read(from: &buf))
         }
         return seq
     }
@@ -83146,6 +84007,42 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_adopt_recovery_code() != 3605) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_begin() != 23235) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_cancel() != 53809) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_finish() != 11108) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_job() != 48578) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_list() != 33348) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_manifest() != 12885) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_part() != 30332) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_put_file_part() != 32513) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_put_vault_part() != 33296) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_restore_file_part() != 58660) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_restore_vault() != 31212) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_backup_validate_file_part() != 27198) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_book_chapters() != 61950) {

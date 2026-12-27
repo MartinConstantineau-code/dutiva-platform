@@ -12130,11 +12130,96 @@ pub use dutiva_core::shelf::{
     ShelfPosition, ShelfSettings, ShelfSpan, ShelfStream, ShelfUsage,
 };
 #[cfg(feature = "library")]
+pub use dutiva_core::shelf_backup::{
+    BackupFile, BackupInfo, BackupJob, BackupManifest, BackupPart, BackupPayload,
+};
+#[cfg(feature = "library")]
 pub use dutiva_core::shelf_own::{OwnSite, OwnSync};
 
 // UniFFI's remote records mirror the shared facade types. The shapes are
 // compile-checked because deserialization constructs those types; unlike
 // the old adapter records, no field-by-field conversion is needed.
+/// One ciphertext object part named by a backup manifest.
+#[cfg(feature = "library")]
+#[uniffi::remote(Record)]
+pub struct BackupPart {
+    /// The object path below the backup prefix.
+    pub object: String,
+    /// Its exact ciphertext length in bytes.
+    pub len: u64,
+    /// The lowercase hexadecimal BLAKE3 digest of those ciphertext bytes.
+    pub blake3: String,
+}
+/// A backup payload assembled from object parts.
+#[cfg(feature = "library")]
+#[uniffi::remote(Record)]
+pub struct BackupPayload {
+    /// The assembled payload length in bytes.
+    pub len: u64,
+    /// Its object parts in assembly order.
+    pub parts: Vec<BackupPart>,
+}
+/// One external sealed item file in a backup.
+#[cfg(feature = "library")]
+#[uniffi::remote(Record)]
+pub struct BackupFile {
+    /// The opaque local ciphertext file name (`<chunk>.chunk` or `<item>.shelf`).
+    pub name: String,
+    /// The assembled ciphertext file length in bytes.
+    pub len: u64,
+    /// Its object parts in assembly order.
+    pub parts: Vec<BackupPart>,
+}
+/// The plaintext shape sealed inside a complete backup manifest.
+#[cfg(feature = "library")]
+#[uniffi::remote(Record)]
+pub struct BackupManifest {
+    /// The `DLB1` manifest version.
+    pub v: u8,
+    /// When the manifest was sealed, as RFC 3339 UTC.
+    pub created_at: String,
+    /// The library store-shape marker carried by version 1.
+    pub store_key: String,
+    /// The operational secret classes removed before publication.
+    pub scrubbed: Vec<String>,
+    /// The scrubbed encrypted vault snapshot payload.
+    pub vault: BackupPayload,
+    /// Every external sealed item file needed with that snapshot.
+    pub files: Vec<BackupFile>,
+}
+/// A complete backup, as a picker can show it.
+#[cfg(feature = "library")]
+#[uniffi::remote(Record)]
+pub struct BackupInfo {
+    /// The backup id shown in its object prefix.
+    pub id: String,
+    /// When its manifest was sealed, as RFC 3339 UTC.
+    pub created_at: String,
+    /// How many external sealed files it carries.
+    pub files: u32,
+    /// The combined vault and external ciphertext bytes.
+    pub bytes: u64,
+}
+/// An active backup publication job.
+#[cfg(feature = "library")]
+#[uniffi::remote(Record)]
+pub struct BackupJob {
+    /// The active backup id.
+    pub id: String,
+    /// When publication began, as RFC 3339 UTC.
+    pub created_at: String,
+    /// The external sealed file names the app must publish.
+    pub files: Vec<String>,
+    /// The captured vault snapshot length in bytes.
+    pub vault_len: u64,
+    /// How many vault parts the core itself publishes.
+    pub vault_parts: u32,
+    /// How many parts already have durable completion rows.
+    pub uploaded_parts: u32,
+    /// The largest part size the app may use.
+    pub part_size: u32,
+}
+
 /// A book's chapter, as the reader shows it.
 #[cfg(feature = "library")]
 #[uniffi::remote(Record)]
@@ -20072,6 +20157,87 @@ impl LibraryCore {
     /// Adopts a recovery code's key in this empty vault.
     pub fn shelf_adopt_recovery_code(&self, code: String) -> Result<()> {
         Ok(self.0.shelf_adopt_recovery_code(&code)?)
+    }
+
+    /// Starts an object-only backup, or resumes its interrupted durable job.
+    pub fn shelf_backup_begin(&self) -> Result<BackupJob> {
+        Ok(self.0.shelf_backup_begin()?)
+    }
+
+    /// The active interrupted backup job, if one exists.
+    pub fn shelf_backup_job(&self) -> Result<Option<BackupJob>> {
+        Ok(self.0.shelf_backup_job()?)
+    }
+
+    /// Publishes one captured vault-snapshot part.
+    pub fn shelf_backup_put_vault_part(&self, index: u32) -> Result<BackupJob> {
+        Ok(self.0.shelf_backup_put_vault_part(index)?)
+    }
+
+    /// Validates and publishes one external sealed-file part.
+    pub fn shelf_backup_put_file_part(
+        &self,
+        name: String,
+        index: u32,
+        count: u32,
+        bytes: Vec<u8>,
+    ) -> Result<BackupJob> {
+        Ok(self
+            .0
+            .shelf_backup_put_file_part(&name, index, count, &bytes)?)
+    }
+
+    /// Cancels the active incomplete backup exactly.
+    pub fn shelf_backup_cancel(&self) -> Result<()> {
+        Ok(self.0.shelf_backup_cancel()?)
+    }
+
+    /// Validates read-back objects, writes the manifest last, and closes the job.
+    pub fn shelf_backup_finish(&self) -> Result<BackupInfo> {
+        Ok(self.0.shelf_backup_finish()?)
+    }
+
+    /// Lists complete backups under this library's own-storage root.
+    pub fn shelf_backup_list(&self) -> Result<Vec<BackupInfo>> {
+        Ok(self.0.shelf_backup_list()?)
+    }
+
+    /// Opens and validates one complete backup manifest.
+    pub fn shelf_backup_manifest(&self, id: String) -> Result<BackupManifest> {
+        Ok(self.0.shelf_backup_manifest(&id)?)
+    }
+
+    /// Reads one manifest-named object part with hash validation.
+    pub fn shelf_backup_part(&self, id: String, object: String) -> Result<Vec<u8>> {
+        Ok(self.0.shelf_backup_part(&id, &object)?)
+    }
+
+    /// Downloads the validated scrubbed vault snapshot for an empty-library restore.
+    pub fn shelf_backup_restore_vault(&self, id: String) -> Result<Vec<u8>> {
+        Ok(self.0.shelf_backup_restore_vault(&id)?)
+    }
+
+    /// Downloads one validated external sealed-file part for a restore.
+    pub fn shelf_backup_restore_file_part(
+        &self,
+        id: String,
+        name: String,
+        index: u32,
+    ) -> Result<Vec<u8>> {
+        Ok(self.0.shelf_backup_restore_file_part(&id, &name, index)?)
+    }
+
+    /// Proves bytes read back after writing one restored file part.
+    pub fn shelf_backup_validate_file_part(
+        &self,
+        id: String,
+        name: String,
+        index: u32,
+        bytes: Vec<u8>,
+    ) -> Result<()> {
+        Ok(self
+            .0
+            .shelf_backup_validate_file_part(&id, &name, index, &bytes)?)
     }
 
     /// Starts receiving the library key on this device; the code is the

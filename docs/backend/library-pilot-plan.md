@@ -246,9 +246,10 @@ implementation rather than the object-only backup/export milestone:
    implementation contract. This milestone must not synchronize live database
    files and must not claim interactive multi-device sync. As of 2026-12-27 the
    native core publication/validation/cancellation primitives and validated
-   restore inputs exist crate-internally with real restore evidence; public
-   bindings, app orchestration/UI, browser support, incomplete-prefix retention
-   sweeping and production/provider validation remain open.
+   restore inputs are public on `LibraryCore` and mirrored in both bindings
+   with real restore evidence; app orchestration/UI, browser publication
+   support, incomplete-prefix retention sweeping and production/provider
+   validation remain open.
 2. Write the portable synchronization protocol specification and golden
    vectors before refactoring interactive sync in the core.
 3. Build the conformance harness against the existing disposable reference

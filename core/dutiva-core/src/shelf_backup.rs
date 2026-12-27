@@ -6,10 +6,6 @@
 //! the core names. The manifest is written last; until then a backup prefix is
 //! private garbage, never a backup.
 
-// This slice is deliberately crate-internal until the app bindings expose it;
-// without any production caller the compiler would otherwise reject the seam.
-#![allow(dead_code)]
-
 use std::collections::BTreeSet;
 
 use rusqlite::params;
@@ -34,56 +30,82 @@ const SCRUBBED: [&str; 5] = [
 
 /// A backup object part as the sealed manifest records it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub(crate) struct BackupPart {
-    pub(crate) object: String,
-    pub(crate) len: u64,
-    pub(crate) blake3: String,
+pub struct BackupPart {
+    /// The object path below the backup prefix.
+    pub object: String,
+    /// Its exact ciphertext length in bytes.
+    pub len: u64,
+    /// The lowercase hexadecimal BLAKE3 digest of those ciphertext bytes.
+    pub blake3: String,
 }
 
 /// A payload assembled from backup object parts.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub(crate) struct BackupPayload {
-    pub(crate) len: u64,
-    pub(crate) parts: Vec<BackupPart>,
+pub struct BackupPayload {
+    /// The assembled payload length in bytes.
+    pub len: u64,
+    /// Its object parts in assembly order.
+    pub parts: Vec<BackupPart>,
 }
 
 /// One external ciphertext file in a backup.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub(crate) struct BackupFile {
-    pub(crate) name: String,
-    pub(crate) len: u64,
-    pub(crate) parts: Vec<BackupPart>,
+pub struct BackupFile {
+    /// The opaque local ciphertext file name (`<chunk>.chunk` or `<item>.shelf`).
+    pub name: String,
+    /// The assembled ciphertext file length in bytes.
+    pub len: u64,
+    /// Its object parts in assembly order.
+    pub parts: Vec<BackupPart>,
 }
 
 /// The plaintext shape sealed inside the manifest object.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub(crate) struct BackupManifest {
-    pub(crate) v: u8,
-    pub(crate) created_at: String,
-    pub(crate) store_key: String,
-    pub(crate) scrubbed: Vec<String>,
-    pub(crate) vault: BackupPayload,
-    pub(crate) files: Vec<BackupFile>,
+pub struct BackupManifest {
+    /// The `DLB1` manifest version.
+    pub v: u8,
+    /// When the manifest was sealed, as RFC 3339 UTC.
+    pub created_at: String,
+    /// The library store-shape marker carried by version 1.
+    pub store_key: String,
+    /// The operational secret classes removed before publication.
+    pub scrubbed: Vec<String>,
+    /// The scrubbed encrypted vault snapshot payload.
+    pub vault: BackupPayload,
+    /// Every external sealed item file needed with that snapshot.
+    pub files: Vec<BackupFile>,
 }
 
 /// A complete backup, as a picker can show it.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct BackupInfo {
-    pub(crate) id: String,
-    pub(crate) created_at: String,
-    pub(crate) files: u32,
-    pub(crate) bytes: u64,
+pub struct BackupInfo {
+    /// The backup id shown in its object prefix.
+    pub id: String,
+    /// When its manifest was sealed, as RFC 3339 UTC.
+    pub created_at: String,
+    /// How many external sealed files it carries.
+    pub files: u32,
+    /// The combined vault and external ciphertext bytes.
+    pub bytes: u64,
 }
 
 /// An active backup publication job.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct BackupJob {
-    pub(crate) id: String,
-    pub(crate) created_at: String,
-    pub(crate) files: Vec<String>,
-    pub(crate) vault_len: u64,
-    pub(crate) vault_parts: u32,
-    pub(crate) uploaded_parts: u32,
+pub struct BackupJob {
+    /// The active backup id.
+    pub id: String,
+    /// When publication began, as RFC 3339 UTC.
+    pub created_at: String,
+    /// The external sealed file names the app must publish.
+    pub files: Vec<String>,
+    /// The captured vault snapshot length in bytes.
+    pub vault_len: u64,
+    /// How many vault parts the core itself publishes.
+    pub vault_parts: u32,
+    /// How many parts already have durable completion rows.
+    pub uploaded_parts: u32,
+    /// The largest part size the app may use.
+    pub part_size: u32,
 }
 
 /// What the job needs to authenticate one external file, captured in the
@@ -404,15 +426,87 @@ impl LibraryCoreRef<'_> {
         if object.contains("..") || object.starts_with('/') {
             return Err(invalid("not_found"));
         }
+        self.validated_backup_part(id, part)
+    }
+
+    /// Downloads and validates one manifest-named object part.
+    fn validated_backup_part(&self, id: &str, part: &BackupPart) -> Result<Vec<u8>> {
         let bytes = self
             .own_s3()?
-            .get(&format!("{}{object}", self.backup_root(id)?), None)?;
-        if u64::try_from(bytes.len()).unwrap_or(u64::MAX) != part.len
-            || blake3::hash(&bytes).to_hex().as_str() != part.blake3
-        {
+            .get(&format!("{}{}", self.backup_root(id)?, part.object), None)?;
+        validate_part_bytes(part, &bytes)?;
+        Ok(bytes)
+    }
+
+    /// Downloads the whole scrubbed vault snapshot for a restore, validating
+    /// every part against the authenticated manifest. The target library must
+    /// still be empty; the bytes are only the restore input. The caller closes
+    /// this core, publishes them as the vault before opening again, then
+    /// restores the external sealed files named by the manifest.
+    pub(crate) fn shelf_backup_restore_vault(&self, id: &str) -> Result<Vec<u8>> {
+        self.shelf_product()?;
+        let _own_sequence = lock(&self.shelf_state().own_sync);
+        if !self.shelf_empty()? {
+            return Err(invalid("not_empty"));
+        }
+        let manifest = self.open_backup_manifest(id)?;
+        let mut out = Vec::new();
+        for part in &manifest.vault.parts {
+            out.extend_from_slice(&self.validated_backup_part(id, part)?);
+        }
+        if u64::try_from(out.len()).unwrap_or(u64::MAX) != manifest.vault.len || out.is_empty() {
             return Err(invalid("unreadable"));
         }
-        Ok(bytes)
+        Ok(out)
+    }
+
+    /// Downloads one part of an external sealed file for a restore. The
+    /// manifest is opened and validated every time, and the object bytes are
+    /// proven against its length and BLAKE3 digest before the app may write
+    /// them under the file name it already knows.
+    pub(crate) fn shelf_backup_restore_file_part(
+        &self,
+        id: &str,
+        name: &str,
+        index: u32,
+    ) -> Result<Vec<u8>> {
+        self.shelf_product()?;
+        let _own_sequence = lock(&self.shelf_state().own_sync);
+        let manifest = self.open_backup_manifest(id)?;
+        let part = manifest
+            .files
+            .iter()
+            .find(|file| file.name == name)
+            .and_then(|file| file.parts.get(usize::try_from(index).ok()?))
+            .ok_or_else(|| invalid("not_found"))?;
+        self.validated_backup_part(id, part)
+    }
+
+    /// Proves bytes read back after the app writes one restored file part.
+    /// A matching hash means they are exactly the ciphertext bytes whose
+    /// cryptographic shape was validated before the manifest was published;
+    /// a `.chunk` is opened again as an additional local-write check.
+    pub(crate) fn shelf_backup_validate_file_part(
+        &self,
+        id: &str,
+        name: &str,
+        index: u32,
+        bytes: &[u8],
+    ) -> Result<()> {
+        self.shelf_product()?;
+        let _own_sequence = lock(&self.shelf_state().own_sync);
+        let manifest = self.open_backup_manifest(id)?;
+        let part = manifest
+            .files
+            .iter()
+            .find(|file| file.name == name)
+            .and_then(|file| file.parts.get(usize::try_from(index).ok()?))
+            .ok_or_else(|| invalid("not_found"))?;
+        validate_part_bytes(part, bytes)?;
+        if extension_is(name, "chunk") {
+            validate_chunk_file(&self.pack_keys()?, name, bytes)?;
+        }
+        Ok(())
     }
 
     /// Proves the objects the manifest is about to name. The object store
@@ -628,6 +722,7 @@ impl LibraryCoreRef<'_> {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn backup_files(db: &crate::store::Store) -> Result<Vec<BackupJobFile>> {
     let mut files: Vec<BackupJobFile> = {
         let mut stmt = db
@@ -772,6 +867,7 @@ fn job(row: &JobRow, uploaded: i64) -> BackupJob {
         vault_len: row.vault.len() as u64,
         vault_parts: part_count(row.vault.len()).unwrap_or(0),
         uploaded_parts: u32::try_from(uploaded).unwrap_or(u32::MAX),
+        part_size: u32::try_from(PART_MAX).unwrap_or(u32::MAX),
     }
 }
 
@@ -1305,20 +1401,20 @@ mod tests {
     }
 
     fn publish_backup(core: &LibraryCore, files: &HashMap<String, Vec<u8>>) -> BackupInfo {
-        let job = core.borrow().shelf_backup_begin().unwrap();
+        let job = core.shelf_backup_begin().unwrap();
+        assert_eq!(job.part_size as usize, PART_MAX);
         for index in 0..job.vault_parts {
-            core.borrow().shelf_backup_put_vault_part(index).unwrap();
+            core.shelf_backup_put_vault_part(index).unwrap();
         }
         for name in &job.files {
             let bytes = &files[name];
             let count = u32::try_from(bytes.len().div_ceil(PART_MAX)).unwrap();
             for (index, part) in bytes.chunks(PART_MAX).enumerate() {
-                core.borrow()
-                    .shelf_backup_put_file_part(name, u32::try_from(index).unwrap(), count, part)
+                core.shelf_backup_put_file_part(name, u32::try_from(index).unwrap(), count, part)
                     .unwrap();
             }
         }
-        core.borrow().shelf_backup_finish().unwrap()
+        core.shelf_backup_finish().unwrap()
     }
 
     fn read_back(
@@ -1432,31 +1528,43 @@ mod tests {
             }
         }
 
-        let mut vault = Vec::new();
-        for part in &manifest.vault.parts {
-            vault.extend(
-                core.borrow()
-                    .shelf_backup_part(&info.id, &part.object)
-                    .unwrap(),
-            );
-        }
+        let not_empty = core.shelf_backup_restore_vault(&info.id).unwrap_err();
+        assert_eq!(code(not_empty), "not_empty");
+        let input_dir = TestDir::new("restore-input");
+        let input = device(&input_dir.path(), &s3);
+        let vault = input.shelf_backup_restore_vault(&info.id).unwrap();
         assert_eq!(vault.len() as u64, manifest.vault.len);
         let restored_files: HashMap<String, Vec<u8>> = manifest
             .files
             .iter()
             .map(|file| {
                 let mut bytes = Vec::new();
-                for part in &file.parts {
-                    bytes.extend(
-                        core.borrow()
-                            .shelf_backup_part(&info.id, &part.object)
-                            .unwrap(),
-                    );
+                for index in 0..file.parts.len() {
+                    let index = u32::try_from(index).unwrap();
+                    let part = input
+                        .shelf_backup_restore_file_part(&info.id, &file.name, index)
+                        .unwrap();
+                    input
+                        .shelf_backup_validate_file_part(&info.id, &file.name, index, &part)
+                        .unwrap();
+                    let mut damaged = part.clone();
+                    damaged[0] ^= 1;
+                    let damage = input
+                        .shelf_backup_validate_file_part(&info.id, &file.name, index, &damaged)
+                        .unwrap_err();
+                    assert_eq!(code(damage), "unreadable");
+                    bytes.extend(part);
                 }
                 assert_eq!(bytes.len() as u64, file.len);
                 (file.name.clone(), bytes)
             })
             .collect();
+        let missing = input
+            .shelf_backup_restore_file_part(&info.id, "missing.chunk", 0)
+            .unwrap_err();
+        assert_eq!(code(missing), "not_found");
+        drop(input);
+        drop(input_dir);
 
         let wrong_dir = TestDir::new("wrong-key");
         LibraryCore::restore_vault_snapshot(&wrong_dir.path(), &vault).unwrap();

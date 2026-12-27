@@ -180,6 +180,56 @@ abstract class LibraryCore implements RustOpaqueInterface {
   /// Adopts a recovery code's key in this empty vault.
   Future<void> shelfAdoptRecoveryCode({required String code});
 
+  /// Starts an object-only backup, or resumes its interrupted durable job.
+  Future<BackupJob> shelfBackupBegin();
+
+  /// Cancels the active incomplete backup exactly.
+  Future<void> shelfBackupCancel();
+
+  /// Validates read-back objects, writes the manifest last, and closes the job.
+  Future<BackupInfo> shelfBackupFinish();
+
+  /// The active interrupted backup job, if one exists.
+  Future<BackupJob?> shelfBackupJob();
+
+  /// Lists complete backups under this library's own-storage root.
+  Future<List<BackupInfo>> shelfBackupList();
+
+  /// Opens and validates one complete backup manifest.
+  Future<BackupManifest> shelfBackupManifest({required String id});
+
+  /// Reads one manifest-named object part with hash validation.
+  Future<Uint8List> shelfBackupPart({required String id, required String object});
+
+  /// Validates and publishes one external sealed-file part.
+  Future<BackupJob> shelfBackupPutFilePart({
+    required String name,
+    required int index,
+    required int count,
+    required List<int> bytes,
+  });
+
+  /// Publishes one captured vault-snapshot part.
+  Future<BackupJob> shelfBackupPutVaultPart({required int index});
+
+  /// Downloads one validated external sealed-file part for a restore.
+  Future<Uint8List> shelfBackupRestoreFilePart({
+    required String id,
+    required String name,
+    required int index,
+  });
+
+  /// Downloads the validated scrubbed vault snapshot for an empty-library restore.
+  Future<Uint8List> shelfBackupRestoreVault({required String id});
+
+  /// Proves bytes read back after writing one restored file part.
+  Future<void> shelfBackupValidateFilePart({
+    required String id,
+    required String name,
+    required int index,
+    required List<int> bytes,
+  });
+
   /// A book's chapters, from its whole file.
   Future<List<ShelfChapter>> shelfBookChapters({required List<int> bytes});
 
@@ -400,6 +450,173 @@ abstract class LibraryCore implements RustOpaqueInterface {
 
   /// Verifies the emailed sign-in code.
   Future<void> verifyCode({required String email, required String code});
+}
+
+class BackupFile {
+  final String name;
+  final int len;
+  final List<BackupPart> parts;
+
+  const BackupFile({required this.name, required this.len, required this.parts});
+
+  @override
+  int get hashCode => name.hashCode ^ len.hashCode ^ parts.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BackupFile &&
+          runtimeType == other.runtimeType &&
+          name == other.name &&
+          len == other.len &&
+          parts == other.parts;
+}
+
+class BackupInfo {
+  final String id;
+  final String createdAt;
+  final int files;
+  final int bytes;
+
+  const BackupInfo({
+    required this.id,
+    required this.createdAt,
+    required this.files,
+    required this.bytes,
+  });
+
+  @override
+  int get hashCode => id.hashCode ^ createdAt.hashCode ^ files.hashCode ^ bytes.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BackupInfo &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          createdAt == other.createdAt &&
+          files == other.files &&
+          bytes == other.bytes;
+}
+
+class BackupJob {
+  final String id;
+  final String createdAt;
+  final List<String> files;
+  final int vaultLen;
+  final int vaultParts;
+  final int uploadedParts;
+  final int partSize;
+
+  const BackupJob({
+    required this.id,
+    required this.createdAt,
+    required this.files,
+    required this.vaultLen,
+    required this.vaultParts,
+    required this.uploadedParts,
+    required this.partSize,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      createdAt.hashCode ^
+      files.hashCode ^
+      vaultLen.hashCode ^
+      vaultParts.hashCode ^
+      uploadedParts.hashCode ^
+      partSize.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BackupJob &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          createdAt == other.createdAt &&
+          files == other.files &&
+          vaultLen == other.vaultLen &&
+          vaultParts == other.vaultParts &&
+          uploadedParts == other.uploadedParts &&
+          partSize == other.partSize;
+}
+
+class BackupManifest {
+  final int v;
+  final String createdAt;
+  final String storeKey;
+  final List<String> scrubbed;
+  final BackupPayload vault;
+  final List<BackupFile> files;
+
+  const BackupManifest({
+    required this.v,
+    required this.createdAt,
+    required this.storeKey,
+    required this.scrubbed,
+    required this.vault,
+    required this.files,
+  });
+
+  @override
+  int get hashCode =>
+      v.hashCode ^
+      createdAt.hashCode ^
+      storeKey.hashCode ^
+      scrubbed.hashCode ^
+      vault.hashCode ^
+      files.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BackupManifest &&
+          runtimeType == other.runtimeType &&
+          v == other.v &&
+          createdAt == other.createdAt &&
+          storeKey == other.storeKey &&
+          scrubbed == other.scrubbed &&
+          vault == other.vault &&
+          files == other.files;
+}
+
+class BackupPart {
+  final String object;
+  final int len;
+  final String blake3;
+
+  const BackupPart({required this.object, required this.len, required this.blake3});
+
+  @override
+  int get hashCode => object.hashCode ^ len.hashCode ^ blake3.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BackupPart &&
+          runtimeType == other.runtimeType &&
+          object == other.object &&
+          len == other.len &&
+          blake3 == other.blake3;
+}
+
+class BackupPayload {
+  final int len;
+  final List<BackupPart> parts;
+
+  const BackupPayload({required this.len, required this.parts});
+
+  @override
+  int get hashCode => len.hashCode ^ parts.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BackupPayload &&
+          runtimeType == other.runtimeType &&
+          len == other.len &&
+          parts == other.parts;
 }
 
 class LibraryDevice {

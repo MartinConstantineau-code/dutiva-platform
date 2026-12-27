@@ -1,17 +1,20 @@
 # Spec: Library object-only backup format `DLB1`
 
 **Status:** implemented_in_part implementation contract for the approved first
-Library pilot milestone (2026-12-27); no production deployment, no public
-binding/UI, and no interactive multi-device sync authorization.
+Library pilot milestone (2026-12-27); no production deployment, no app UI, and
+no interactive multi-device sync authorization.
 
-Current implementation state: `core/dutiva-core/src/shelf_backup.rs` is a
-crate-internal native core seam for begin, exact resumable publication,
-read-back validation, cancellation, backup listing/manifest opening and
-validated part retrieval. Its tests assemble a real restored vault/files and
-open the content. Automated app restore orchestration, public bindings, UI,
-browser support, incomplete-prefix retention sweeping and production/provider
-validation remain unfinished; this document is therefore not evidence that the
-whole milestone is complete.
+Current implementation state: `core/dutiva-core/src/shelf_backup.rs` is exposed
+through `LibraryCore` for begin, exact resumable publication, read-back
+validation, cancellation, backup listing/manifest opening, validated part
+retrieval and validated restore inputs. The Flutter bridge and UniFFI adapter
+mirror that surface. Backup publication remains native-only for now: the
+browser begin path refuses `not_supported` rather than publishing unscrubbed
+state. Core tests assemble a real restored vault/files and open the content.
+Automated app restore orchestration, UI, browser publication support,
+incomplete-prefix retention sweeping and production/provider validation remain
+unfinished; this document is therefore not evidence that the whole milestone is
+complete.
 
 This is Library's point-in-time encrypted backup/export object format. It uses
 member-controlled object storage only. It is **not** interactive sync, does not

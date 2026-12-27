@@ -244,7 +244,7 @@ pub mod sentinel_vigil;
 #[cfg(feature = "shelf")]
 pub mod shelf;
 #[cfg(feature = "shelf_own")]
-pub(crate) mod shelf_backup;
+pub mod shelf_backup;
 #[cfg(feature = "shelf")]
 pub mod shelf_crypt;
 #[cfg(feature = "shelf")]
