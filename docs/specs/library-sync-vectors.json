@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "canonicalBase64": [
+    {
+      "name": "empty string is canonical base64 but not a valid ciphertext envelope",
+      "input": "",
+      "valid": true,
+      "decodedHex": ""
+    },
+    {
+      "name": "one byte with two zero padding characters",
+      "input": "eA==",
+      "valid": true,
+      "decodedHex": "78"
+    },
+    {
+      "name": "two bytes with one zero padding character",
+      "input": "eHg=",
+      "valid": true,
+      "decodedHex": "7878"
+    },
+    {
+      "name": "three bytes without padding",
+      "input": "eHh4",
+      "valid": true,
+      "decodedHex": "787878"
+    },
+    {
+      "name": "forty byte ciphertext-shaped payload",
+      "input": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJw==",
+      "valid": true,
+      "decodedHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627"
+    },
+    {
+      "name": "length must divide by four",
+      "input": "eHh",
+      "valid": false
+    },
+    {
+      "name": "whitespace is not canonical",
+      "input": "eHh4\n",
+      "valid": false
+    },
+    {
+      "name": "interior padding is not canonical",
+      "input": "eH==eA==",
+      "valid": false
+    },
+    {
+      "name": "excess padding is not canonical",
+      "input": "eHh4=",
+      "valid": false
+    },
+    {
+      "name": "URL-safe minus is not canonical",
+      "input": "eHh-",
+      "valid": false
+    },
+    {
+      "name": "unused bits must be zero with two padding characters",
+      "input": "eB==",
+      "valid": false
+    },
+    {
+      "name": "unused bits must be zero with one padding character",
+      "input": "AAB=",
+      "valid": false
+    },
+    {
+      "name": "zero unused bits with one padding character",
+      "input": "AAA=",
+      "valid": true,
+      "decodedHex": "0000"
+    }
+  ],
+  "uuidNormalization": [
+    {
+      "input": "00000000-0000-0000-0000-000000000201",
+      "canonical": "00000000-0000-0000-0000-000000000201"
+    },
+    {
+      "input": "00000000-0000-0000-0000-0000000002AA",
+      "canonical": "00000000-0000-0000-0000-0000000002aa"
+    }
+  ],
+  "fingerprints": [
+    {
+      "kind": "syncWrite",
+      "targetKind": "item",
+      "targetId": "00000000-0000-0000-0000-000000000201",
+      "writeKind": "upsert",
+      "baseRevision": null,
+      "ciphertextBase64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJw==",
+      "ciphertextSha256": "5faa4eec3611556812c2d74b437c8c49add3f910f10063d801441f7d75cd5e3b",
+      "manifestId": "00000000-0000-0000-0000-000000000501",
+      "canonicalJson": "{\"v\":2,\"targetKind\":\"item\",\"targetId\":\"00000000-0000-0000-0000-000000000201\",\"writeKind\":\"upsert\",\"baseRevision\":null,\"ciphertextSha256\":\"5faa4eec3611556812c2d74b437c8c49add3f910f10063d801441f7d75cd5e3b\",\"manifestId\":\"00000000-0000-0000-0000-000000000501\"}",
+      "sha256": "0026c66d07246ed8bdd29c8ff54235ca919b4c193eb398ec66591bec6e8d3713"
+    },
+    {
+      "kind": "syncWrite",
+      "targetKind": "collection",
+      "targetId": "00000000-0000-0000-0000-000000000401",
+      "writeKind": "delete",
+      "baseRevision": 7,
+      "ciphertextBase64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJw==",
+      "ciphertextSha256": "5faa4eec3611556812c2d74b437c8c49add3f910f10063d801441f7d75cd5e3b",
+      "manifestId": null,
+      "canonicalJson": "{\"v\":2,\"targetKind\":\"collection\",\"targetId\":\"00000000-0000-0000-0000-000000000401\",\"writeKind\":\"delete\",\"baseRevision\":7,\"ciphertextSha256\":\"5faa4eec3611556812c2d74b437c8c49add3f910f10063d801441f7d75cd5e3b\",\"manifestId\":null}",
+      "sha256": "bf3857ce71ce339388daa9e414eb168daf0773c92390a38befd6650d7df4233b"
+    },
+    {
+      "kind": "deviceRename",
+      "targetDeviceId": "00000000-0000-0000-0000-000000000102",
+      "ciphertextBase64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJw==",
+      "ciphertextSha256": "5faa4eec3611556812c2d74b437c8c49add3f910f10063d801441f7d75cd5e3b",
+      "canonicalJson": "{\"v\":1,\"targetDeviceId\":\"00000000-0000-0000-0000-000000000102\",\"ciphertextSha256\":\"5faa4eec3611556812c2d74b437c8c49add3f910f10063d801441f7d75cd5e3b\"}",
+      "sha256": "dafabe0764e35d1a231993fd91919c3d327651ed0f727be64e415dd9be607a30"
+    },
+    {
+      "kind": "deviceRevocation",
+      "targetDeviceId": "00000000-0000-0000-0000-000000000102",
+      "canonicalJson": "{\"v\":1,\"action\":\"revoke_device\",\"targetDeviceId\":\"00000000-0000-0000-0000-000000000102\"}",
+      "sha256": "cbef9b7c79e76829b636c65f16e98b9a46f7e8b6e30e11cd088316c6b09df2c8"
+    },
+    {
+      "kind": "recoveryEnvelope",
+      "ciphertextBase64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJw==",
+      "ciphertextSha256": "5faa4eec3611556812c2d74b437c8c49add3f910f10063d801441f7d75cd5e3b",
+      "sha256": "5faa4eec3611556812c2d74b437c8c49add3f910f10063d801441f7d75cd5e3b"
+    }
+  ]
+}

@@ -1,6 +1,14 @@
 import { assertEquals, assertStringIncludes } from '@std/assert'
 import { RpcError, type SyncBackend } from './backend.ts'
-import { handle, type SyncDeps, syncPayloadHash } from './router.ts'
+import {
+  canonicalBase64,
+  handle,
+  recoveryPayloadHash,
+  renamePayloadHash,
+  revocationPayloadHash,
+  type SyncDeps,
+  syncPayloadHash,
+} from './router.ts'
 
 const USER = '00000000-0000-0000-0000-000000000001'
 const ITEM = '00000000-0000-0000-0000-000000000201'
@@ -360,6 +368,65 @@ Deno.test('payload fingerprint vectors cover every base64 padding shape', async 
     ]
   ) {
     assertEquals(await syncPayloadHash({ ...base, ciphertext }), hash)
+  }
+})
+
+type FingerprintVector =
+  | {
+    kind: 'syncWrite'
+    targetKind: string
+    targetId: string
+    writeKind: string
+    baseRevision: number | null
+    ciphertextBase64: string
+    manifestId: string | null
+    sha256: string
+  }
+  | {
+    kind: 'deviceRename'
+    targetDeviceId: string
+    ciphertextBase64: string
+    sha256: string
+  }
+  | { kind: 'deviceRevocation'; targetDeviceId: string; sha256: string }
+  | { kind: 'recoveryEnvelope'; ciphertextBase64: string; sha256: string }
+
+type VectorFile = {
+  version: number
+  canonicalBase64: Array<{ name: string; input: string; valid: boolean }>
+  fingerprints: FingerprintVector[]
+}
+
+Deno.test('reference implementation matches checked-in protocol golden vectors', async () => {
+  const vectorPath = new URL(
+    '../../../../../docs/specs/library-sync-vectors.json',
+    import.meta.url,
+  )
+  const vectors = JSON.parse(await Deno.readTextFile(vectorPath)) as VectorFile
+  assertEquals(vectors.version, 1)
+  for (const row of vectors.canonicalBase64) {
+    assertEquals(canonicalBase64(row.input), row.valid, row.name)
+  }
+  for (const row of vectors.fingerprints) {
+    if (row.kind === 'syncWrite') {
+      assertEquals(
+        await syncPayloadHash({
+          targetKind: row.targetKind,
+          targetId: row.targetId,
+          writeKind: row.writeKind,
+          baseRevision: row.baseRevision,
+          ciphertext: row.ciphertextBase64,
+          manifestId: row.manifestId,
+        }),
+        row.sha256,
+      )
+    } else if (row.kind === 'deviceRename') {
+      assertEquals(await renamePayloadHash(row.targetDeviceId, row.ciphertextBase64), row.sha256)
+    } else if (row.kind === 'deviceRevocation') {
+      assertEquals(await revocationPayloadHash(row.targetDeviceId), row.sha256)
+    } else {
+      assertEquals(await recoveryPayloadHash(row.ciphertextBase64), row.sha256)
+    }
   }
 })
 

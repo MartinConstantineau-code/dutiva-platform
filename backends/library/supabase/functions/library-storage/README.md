@@ -53,9 +53,11 @@ Body: `manifestId`, `chunkId`.
 
 Returns `alreadyPresent: true` when the chunk id is already ledgered, regardless of which valid
 recompression generation produced the device's sealed copy; the server never overwrites that object
-through an ordinary upload. Otherwise the database first records signing evidence, then the
-function returns a presigned PUT URL valid for 900 seconds. That evidence delays later object
-deletion until the non-revocable signed PUT can no longer land.
+through an ordinary upload. Otherwise the database first records signing evidence and the function
+re-checks the ledger for a completion that won the race before returning a presigned PUT URL valid
+for 900 seconds. A racing ledgered generation receives the same dedupe success without a PUT
+capability. That evidence delays later object deletion until the non-revocable signed PUT can no
+longer land.
 
 ### `complete_chunk`
 
@@ -106,6 +108,18 @@ Body: `chunkId`.
 Returns a presigned GET URL valid for 900 seconds when the caller's ledger contains the chunk. A
 chunk with pending deletion evidence is `chunk_deleting`.
 
+### `export_chunks`
+
+Body: optional `afterChunkId` (default `null`) and optional `limit` (default `128`, maximum
+`256`), plus the active `deviceId` required of non-erasure actions.
+
+Returns ledgered ciphertext chunks in ascending chunk-id order. Each row carries only the opaque
+chunk id, exact sealed byte count and a presigned GET URL valid for 900 seconds. `cursor` is the
+last returned chunk id, or the incoming cursor when the page is empty. `complete` is false when
+another chunk remains beyond the page; an empty page is complete because there is no later key to
+continue from. Malformed input or malformed/noncanonical ledger object-key state fails closed
+rather than signing exportable content.
+
 ### `cleanup_status`
 
 Body: `itemIds`, one to 200 distinct item UUIDs.
@@ -139,19 +153,23 @@ Body: `itemId`.
 For a tombstoned item, the function first captures and removes the item's references; for a live
 item it uses only replacement references already captured by sync admission and never captures the
 item's current content. It writes durable deletion outbox rows, claims a bounded batch of at most 16
-objects, issues signed DELETEs, and removes chunk ledger rows only after object deletion succeeds or
-the object is already absent. `remaining` is the user-wide pending count and `itemRemaining` the
+objects, verifies every claimed row as that member/chunk's canonical or rewrite object key before
+mutation, issues signed DELETEs, and removes chunk ledger rows only after object deletion succeeds
+or the object is already absent. `remaining` is the user-wide pending count and `itemRemaining` the
 exact per-item count; a client with pending evidence must repeat the action until the per-item count
-is zero. External failure is retryable `deletion_incomplete`; usage remains counted until confirmed
-removal.
+is zero. External failure is retryable `deletion_incomplete`; malformed deletion evidence fails
+closed as `storage_read_failed`; usage remains counted until confirmed removal.
 
 ## Refusal codes
 
 - `bad_json` (400), `invalid_request` (400), `method_not_allowed` (405), `too_large` (413)
-- `not_signed_in` (401), `account_required` (403), `forbidden` (403)
-- `manifest_not_found` (404), `item_not_found` (404), `chunk_not_found` (404)
+- `not_signed_in` (401), `account_required` (403), `forbidden` (403),
+  `device_not_registered` (403)
+- `manifest_not_found` (404), `item_not_found` (404), `chunk_not_found` (404),
+  `rewrite_not_found` (404), `erasure_not_found` (404)
 - `invalid_manifest` (400), `invalid_chunk_batch` (400), `invalid_deletion_claim` (400),
-  `invalid_cleanup_status` (400)
+  `invalid_cleanup_status` (400), `invalid_export` (400), `invalid_erasure` (400),
+  `invalid_rewrite` (400)
 - `operation_conflict` (409), `manifest_not_open` (409), `manifest_expired` (409),
   `manifest_overflow` (409)
 - `unexpected_chunk` (409), `upload_incomplete` (409), `quota_exceeded` (409), `chunk_deleting`
@@ -162,7 +180,7 @@ removal.
   `rewrite_incomplete` (409)
 - `rate_limited` (429)
 - `server_misconfigured` (500), `storage_unavailable` (503), `storage_write_failed` (503),
-  `deletion_incomplete` (503), `erasure_incomplete` (503)
+  `deletion_incomplete` (503), `erasure_incomplete` (503), `storage_read_failed` (503)
 
 ## Upload allowance admission
 
@@ -179,8 +197,9 @@ move into usage when completion ledgering succeeds, and end when the upload is c
 
 Per member: 60 open uploads, 600 chunk batches, 5,000 upload signatures, 5,000 completions, 5,000
 rewrite signatures, 5,000 rewrite completions, 120 commits, 10,000 download signatures, 120
-deletion actions and 600 batched cleanup-status reads per hour. These are abuse ceilings, not
-product plan limits; stored bytes remain governed by the fixed 5 GB allowance.
+deletion actions, 600 batched cleanup-status reads, 600 object-export pages and 12 erasure actions
+per hour. These are abuse ceilings, not product plan limits; stored bytes remain governed by the
+fixed 5 GB allowance.
 
 ## Deliberate boundaries
 
