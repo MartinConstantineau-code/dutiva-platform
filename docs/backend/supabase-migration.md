@@ -350,18 +350,22 @@ per capability when that capability no longer depends on Supabase.
 2. **Technical answer documented:** the [Library pilot inventory](library-pilot-inventory.md)
    records that object storage alone is sufficient only for immutable
    ciphertext artifacts or a deliberately narrowed single-writer/manual mode,
-   not for full multi-device Library sync. The founder still must approve the
-   first full bring-your-own-cloud profile in the [Library pilot preparation](library-pilot-plan.md).
-3. **Pilot scope drafted, approval pending:** review and approve or amend the
-   [Library pilot preparation](library-pilot-plan.md) before implementation.
+   not for full multi-device Library sync.
+3. **Pilot direction approved:** the founder approved object storage plus a
+   small sync endpoint as the first full bring-your-own-cloud target, with
+   object-only encrypted backup/export implemented first; see the
+   [Library pilot preparation](library-pilot-plan.md). Endpoint ownership,
+   identity/pairing, credential custody, provider and retention decisions
+   remain open.
 4. **Library review done:** use the [Library pilot hosted-capability inventory](library-pilot-inventory.md)
    as the Library implementation baseline. Heuristic classifications for other
    products in the [Phase 0 managed-backend inventory](phase0-managed-backend-inventory.md)
    still need product-specific review before use as implementation truth.
-5. Write the portable synchronization protocol specification and golden
-   vectors before refactoring the core.
-6. Keep this package marked draft until the remaining first-profile,
-   accountless-use and product-classification decisions are made.
+5. Implement and validate the object-only encrypted backup/export milestone;
+   then write the portable synchronization protocol specification and golden
+   vectors before refactoring interactive sync in the core.
+6. Keep this package marked draft until the remaining endpoint, accountless-use
+   and product-classification decisions are made.
 
 ## 9. Done means
 

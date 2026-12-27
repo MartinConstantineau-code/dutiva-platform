@@ -13,8 +13,8 @@ use crate::error::{CoreError, Result};
 use crate::remote::{Remote, Session};
 use crate::store::Store;
 
-const SESSION_KEY: &str = "session";
-const OWNER_KEY: &str = "owner_user_id";
+pub(crate) const SESSION_KEY: &str = "session";
+pub(crate) const OWNER_KEY: &str = "owner_user_id";
 const LAST_SYNC_KEY: &str = "last_sync_at";
 /// Renew the access token this many seconds before it expires.
 const REFRESH_MARGIN_S: i64 = 120;

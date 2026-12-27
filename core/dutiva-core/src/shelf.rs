@@ -628,10 +628,10 @@ pub(crate) struct Shelf {
     recompacted: Mutex<HashMap<ChunkId, u32>>,
     /// A receiving device's one-time transfer secret and when it expires.
     transfer: Mutex<Option<(crate::shelf_key::TransferSecrets, web_time::Instant)>>,
-    /// Key adoption against import starts. An import is registered before
-    /// this guard is released, so adoption either refuses it as busy or the
-    /// import starts under the adopted key.
-    key_lifecycle: Mutex<()>,
+    /// Key adoption against import and backup-publication starts. The
+    /// operation is registered before this guard is released, so adoption
+    /// either refuses it as busy or it starts under the adopted key.
+    pub(crate) key_lifecycle: Mutex<()>,
     /// The `own` place's storage client, built once (`shelf_own.rs`), and
     /// the one sync allowed to run at a time. Push/pull/garbage collection
     /// is a sequence, not independent operations: two overlapping runs can
@@ -640,6 +640,11 @@ pub(crate) struct Shelf {
     pub(crate) own_s3: Mutex<Option<std::sync::Arc<dyn crate::shelf_s3::S3>>>,
     #[cfg(feature = "shelf_own")]
     pub(crate) own_sync: Mutex<()>,
+    /// One object-only backup publication/cancellation sequence at a time.
+    /// Network writes are exact, but exactness must not depend on the app
+    /// serializing concurrent backup calls for the same vault.
+    #[cfg(feature = "shelf_own")]
+    pub(crate) backup: Mutex<()>,
     /// The Dutiva-hosted network sequence allowed to run at a time. Metadata
     /// pull/push is server-ordered, and object-session mutation/download
     /// confirmation must not race the metadata writes that depend on it.
@@ -651,6 +656,17 @@ pub(crate) struct Shelf {
     /// Hosted device inventory mutations. A durable exact operation must not
     /// race a second operation for the same device in this vault.
     pub(crate) hosted_devices: Mutex<()>,
+}
+
+impl Shelf {
+    pub(crate) fn has_imports(&self) -> bool {
+        !lock(&self.imports).is_empty()
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn has_recompactions(&self) -> bool {
+        !lock(&self.recompacted).is_empty()
+    }
 }
 
 /// An item's format, `shelf@1` header, wrapped file key and sealed
@@ -711,11 +727,11 @@ pub(crate) const LARGE_UPLOAD_BYTES: u64 = 100_000_000;
 /// once before the first network call: a random nonce regenerated on retry
 /// would look like a different device to the server.
 pub(crate) const HOSTED_DEVICE_ID: &str = "library_hosted_device_id";
-const HOSTED_DEVICE_LABEL: &str = "library_hosted_device_label";
-const HOSTED_DEVICE_CIPHER: &str = "library_hosted_device_cipher";
-const HOSTED_DEVICE_REGISTERED: &str = "library_hosted_device_registered";
-const HOSTED_DEVICE_RENAME_PREFIX: &str = "library_hosted_device_rename:";
-const HOSTED_DEVICE_REVOKE_PREFIX: &str = "library_hosted_device_revoke:";
+pub(crate) const HOSTED_DEVICE_LABEL: &str = "library_hosted_device_label";
+pub(crate) const HOSTED_DEVICE_CIPHER: &str = "library_hosted_device_cipher";
+pub(crate) const HOSTED_DEVICE_REGISTERED: &str = "library_hosted_device_registered";
+pub(crate) const HOSTED_DEVICE_RENAME_PREFIX: &str = "library_hosted_device_rename:";
+pub(crate) const HOSTED_DEVICE_REVOKE_PREFIX: &str = "library_hosted_device_revoke:";
 const MAX_DEVICE_LABEL: usize = 80;
 
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -3104,6 +3120,10 @@ impl LibraryCoreRef<'_> {
         {
             return Err(invalid("busy"));
         }
+        #[cfg(feature = "shelf_own")]
+        if self.shelf_backup_job()?.is_some() {
+            return Err(invalid("busy"));
+        }
         if !self.shelf_empty()? {
             return Err(invalid("not_empty"));
         }
@@ -3826,12 +3846,24 @@ impl LibraryCoreRef<'_> {
 
     pub(crate) fn shelf_delete_forever(&self, id: &str) -> Result<Vec<String>> {
         self.shelf_product()?;
+        #[cfg(feature = "shelf_own")]
+        let _backup_sequence = lock(&self.shelf_state().backup);
+        #[cfg(feature = "shelf_own")]
+        if self.shelf_backup_job()?.is_some() {
+            return Err(invalid("busy"));
+        }
         self.deleted_only(id)?;
         self.remove_items(&[id.to_owned()])
     }
 
     pub(crate) fn shelf_sweep(&self) -> Result<Vec<String>> {
         self.shelf_product()?;
+        #[cfg(feature = "shelf_own")]
+        let _backup_sequence = lock(&self.shelf_state().backup);
+        #[cfg(feature = "shelf_own")]
+        if self.shelf_backup_job()?.is_some() {
+            return Err(invalid("busy"));
+        }
         let now = OffsetDateTime::now_utc();
         let gone: Vec<String> = {
             let db = self.db();
@@ -4270,6 +4302,10 @@ impl LibraryCoreRef<'_> {
         if !(charging && unmetered && idle_secs >= RECOMPACT_IDLE_SECS) {
             return Ok(Vec::new());
         }
+        #[cfg(feature = "shelf_own")]
+        if self.shelf_backup_job()?.is_some() {
+            return Ok(Vec::new());
+        }
         let ids: Vec<Vec<u8>> = {
             let db = self.db();
             let mut stmt = db
@@ -4538,6 +4574,12 @@ impl LibraryCoreRef<'_> {
         sealed: &[u8],
     ) -> Result<Option<ShelfFile>> {
         self.shelf_product()?;
+        #[cfg(feature = "shelf_own")]
+        let _backup_sequence = lock(&self.shelf_state().backup);
+        #[cfg(feature = "shelf_own")]
+        if self.shelf_backup_job()?.is_some() {
+            return Err(invalid("busy"));
+        }
         let id = self.held_chunk(name)?;
         let protected = self.synced_chunk_protected(&id)?;
         if protected {
@@ -4573,6 +4615,12 @@ impl LibraryCoreRef<'_> {
 
     pub(crate) fn shelf_recompact_kept(&self, name: &str) -> Result<()> {
         self.shelf_product()?;
+        #[cfg(feature = "shelf_own")]
+        let _backup_sequence = lock(&self.shelf_state().backup);
+        #[cfg(feature = "shelf_own")]
+        if self.shelf_backup_job()?.is_some() {
+            return Err(invalid("busy"));
+        }
         let id = self.held_chunk(name)?;
         let len = lock(&self.shelf_state().recompacted)
             .remove(&id)
