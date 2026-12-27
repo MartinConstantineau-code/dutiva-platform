@@ -2387,8 +2387,6 @@ impl LibraryCoreRef<'_> {
         // library state survive in memory.
         let mut transfer = lock(&self.shelf_state().transfer);
         #[cfg(feature = "shelf_own")]
-        let _backup_sequence = lock(&self.shelf_state().backup);
-        #[cfg(feature = "shelf_own")]
         let _own_sequence = lock(&self.shelf_state().own_sync);
         #[cfg(feature = "shelf_own")]
         let mut own_s3 = lock(&self.shelf_state().own_s3);
