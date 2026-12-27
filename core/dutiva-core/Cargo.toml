@@ -343,6 +343,11 @@ ml-kem = { version = "0.3.8", default-features = false, features = ["alloc", "ze
 # shelf transfer invitations in the browser app.
 web-time = { version = "1.1.0", optional = true }
 
+[target.'cfg(target_os = "android")'.dependencies]
+# Android SELinux denies hard links in app-private storage; vault publication
+# uses the kernel's no-replace rename there instead.
+rustix = { version = "1.1.7", default-features = false, features = ["std", "fs"] }
+
 # On a device: SQLCipher with libtomcrypt (no OpenSSL): rusqlite links
 # `sqlcipher`, which dutiva-sqlcipher builds. bundled_bindings: no bindgen
 # at build time.
