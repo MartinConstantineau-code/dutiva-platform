@@ -24,6 +24,9 @@ truth while the Supabase compatibility backends are deployed.
 4. [Documentation audit](supabase-migration-audit.md) — which existing ADRs,
    wiki pages, root rules and session briefs must be amended, superseded or
    read differently under the accepted direction.
+5. [Phase 0 managed-backend inventory](phase0-managed-backend-inventory.md) —
+   the initial static capability/verdict inventory and machine-readable object
+   ledger for the current compatibility backends.
 
 ## Document boundaries
 
@@ -43,6 +46,7 @@ truth while the Supabase compatibility backends are deployed.
   evidence must graduate to `docs/validation/`. The documentation-system map
   is [docs/README.md](../README.md).
 
-When the founder accepts, amends or rejects ADR-0040, update the ADR status and
-this package in the same commit. Do not rewrite current wiki truth into target
-aspiration before implementation evidence exists.
+ADR-0040 was accepted on 2026-12-26. Future amendments or rejection of that
+direction must update the ADR status and this package in the same commit. Do
+not rewrite current wiki truth into target aspiration before implementation
+evidence exists.
