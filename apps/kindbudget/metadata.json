@@ -1,0 +1,6 @@
+{
+  "name": "KindBudget",
+  "description": "A calm, shame-free budgeting, spending, savings, and debt tracking app designed for ADHD and neurodivergent minds.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

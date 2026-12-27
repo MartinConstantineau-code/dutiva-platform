@@ -1,0 +1,16 @@
+<resources>
+    <string name="reliability_pending">Des modifications attendent la synchronisation. Cette estimation peut changer.</string>
+    <string name="reliability_cached">Données enregistrées. Cette estimation peut ne plus être à jour.</string>
+    <string name="reliability_retry">Réessayer la synchronisation</string>
+    <string name="reliability_unavailable">Estimation indisponible</string>
+    <string name="reliability_review_amounts">Vérifiez les montants enregistrés avant d’utiliser cette estimation.</string>
+    <string name="reliability_income_separate">Les revenus enregistrés sont suivis séparément et ne sont pas ajoutés au budget mensuel. Modifiez le budget au besoin.</string>
+    <string name="reliability_purchase_sync">Synchronisez vos données avant de vous fier à une estimation d’achat.</string>
+    <string name="reliability_widget_synced_at">À %1$s · Ouvrir pour actualiser</string>
+    <string name="widget_safe_to_spend_label">Estimation du budget quotidien</string>
+    <string name="widget_safe_to_spend_desc">Estimation du budget récemment confirmée et raccourcis de saisie.</string>
+    <string name="widget_safe_to_spend_eyebrow">Budget quotidien estimé</string>
+    <string name="widget_default_amount">—</string>
+    <string name="widget_default_subtitle">Ouvrir KindBudget pour actualiser</string>
+    <string name="backup_linked_conflict">Les soldes, activités ou opérations récurrentes liés ne peuvent pas être restaurés ensemble en toute sécurité. Les données existantes ne sont pas remplacées. Vérifiez les éléments liés ou utilisez une sauvegarde complète.</string>
+</resources>

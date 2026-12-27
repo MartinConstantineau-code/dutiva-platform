@@ -308,4 +308,5 @@ the evidence.
 | [cloud-off-review.md](cloud-off-review.md) | Cloud-off review: server calls that still reach outside | review/history | 2026-11-28 |
 | [implementation-log.md](implementation-log.md) | Implementation log | implementation history | 2026-12-26 |
 | [personal-ai-reuse-review.md](personal-ai-reuse-review.md) | Personal AI reuse review — 2026-12-08 | review/history | 2026-12-08 |
+| [personal-app-source-import.md](personal-app-source-import.md) | Validation: personal app source import | review/history | 2026-12-27 |
 | [site-deploy-2026-12-23.md](site-deploy-2026-12-23.md) | Surgical site deployment — 2026-12-23 (verification record) | deployment evidence | 2026-12-23 |

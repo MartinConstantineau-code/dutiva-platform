@@ -10,7 +10,10 @@
 The native Dutiva platform: one Rust core, one shared Flutter codebase
 and thin clients over it for phones, laptops, watches and, later,
 headsets. It powers eight independently distributed standalone products:
-Wellness, Invest, HR, Careers, Library, Press, Ops and Sentinel.
+Wellness, Invest, HR, Careers, Library, Press, Ops and Sentinel. The
+repository also carries three transitional imported personal-app
+implementations (KindBudget, Nova and standalone GenAI) as consolidation
+inputs; they are not core-native products.
 
 This wiki documents **how the platform is actually built**, as of the
 code in this repository.
@@ -79,6 +82,7 @@ change. `dart run tool/check_docs.dart` catches the drift it can detect
 | [Careers app](Careers-App.md) | The Careers Flutter app (ADR-0026): the candidate's board, applications, Claire and profile, the résumé read on the device, the agent set up here and run on the server |
 | [Wellness app](Wellness-App.md) | The Wellness Flutter app: its own account and vault, Today, what Mira knows, the preview vault |
 | [Wear OS](Wear-OS.md) | The native watch client over UniFFI, and the JVM and Swift checks |
+| [Imported personal apps](Imported-personal-apps.md) | The transferred KindBudget, Nova and standalone GenAI source snapshots, their exact pins, operating boundary and unmerged draft-pull-request caveats |
 | [Design system](Design-System.md) | `dutiva_design`: tokens, themes, spacing, layout rules |
 | [Unifying the look](Unifying-the-Look.md) | The brief for redesigning any app to the shared look (ADR-0017): what to read, what is decided, what is open, the rules, what done means |
 | [Internationalization](Internationalization.md) | `dutiva_l10n`: en/fr pairs, placeholders, money and date formats |

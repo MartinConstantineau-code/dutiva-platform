@@ -1,0 +1,803 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HARDENED HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidAnimationId(anim) {
+      return anim in ['STARBURST', 'LEAF_SHOWER', 'FIREFLY_GLOW', 'AURORA_RIPPLE', 'CONFETTI_BLOOM'];
+    }
+
+    function isValidMoodTag(tag) {
+      return tag in ['PLANNED', 'ESSENTIAL', 'TREAT', 'IMPULSE'];
+    }
+
+    function isValidImpulseStatus(status) {
+      return status in ['COOLING', 'RESISTED', 'PURCHASED'];
+    }
+
+    // --- ENTITY VALIDATION BLUEPRINTS ---
+
+    function isValidCalmPalette(p) {
+      return p in ['SAGE', 'SAND', 'MIST', 'LAVENDER', 'TERRACOTTA', 'FOREST'];
+    }
+
+    function isValidThemeMode(m) {
+      return m in ['SYSTEM', 'LIGHT', 'DARK'];
+    }
+
+    function isValidPaydayCadence(c) {
+      return c in ['MONTHLY', 'BIWEEKLY', 'WEEKLY', 'VARIABLE'];
+    }
+
+    function isValidEntryType(t) {
+      return t in ['EXPENSE', 'INCOME', 'REFUND', 'TRANSFER'];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+               'userId', 'displayName', 'monthlyIncome', 'sparkTokens',
+               'totalTokensEarned', 'totalImpulseSaved', 'activeAnimation',
+               'unlockedAnimations', 'lowStimMode', 'focusMode',
+               'defaultCoolingHours', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'displayName', 'monthlyIncome', 'incomeBaselineMonthly', 'sparkTokens',
+               'totalTokensEarned', 'totalImpulseSaved', 'activeAnimation',
+               'unlockedAnimations', 'lowStimMode', 'focusMode',
+               'defaultCoolingHours', 'calmPalette', 'themeMode',
+               'dyslexiaSpacing', 'textScaleLevel', 'hapticsEnabled',
+               'onboardingCompleted', 'freshStartMillis', 'freshStartResetsNumbers', 'paydayCadence',
+               'showLoggingStrip', 'showImpulseCard', 'showSnapshotTrio',
+               'showRecentMoments', 'showSavingsReminderCard', 'showStreakCalendar',
+               'reserveBillsInSafeToSpend', 'recentCheckInDays',
+               'gentleRemindersEnabled', 'taxAwareEnabled', 'taxSetAsidePercent', 'canadianProvinceCode', 'personalHomeMode', 'showRewardFeedback',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == userId &&
+             data.displayName is string && data.displayName.size() <= 60 &&
+             data.monthlyIncome is number && data.monthlyIncome >= 0 && data.monthlyIncome <= 10000000 &&
+             (!('incomeBaselineMonthly' in data) || (data.incomeBaselineMonthly is number && data.incomeBaselineMonthly >= 0 && data.incomeBaselineMonthly <= 10000000)) &&
+             data.sparkTokens is int && data.sparkTokens >= 0 && data.sparkTokens <= 10000000 &&
+             data.totalTokensEarned is int && data.totalTokensEarned >= 0 && data.totalTokensEarned <= 10000000 &&
+             data.totalImpulseSaved is number && data.totalImpulseSaved >= 0 && data.totalImpulseSaved <= 10000000 &&
+             data.activeAnimation is string && data.activeAnimation.size() <= 30 && isValidAnimationId(data.activeAnimation) &&
+             data.unlockedAnimations is list && data.unlockedAnimations.size() >= 1 && data.unlockedAnimations.size() <= 10 &&
+             (data.unlockedAnimations.size() == 0 || data.unlockedAnimations[0] is string) &&
+             data.unlockedAnimations.hasOnly(['STARBURST', 'LEAF_SHOWER', 'FIREFLY_GLOW', 'AURORA_RIPPLE', 'CONFETTI_BLOOM']) &&
+             data.lowStimMode is bool &&
+             data.focusMode is bool &&
+             data.defaultCoolingHours is int && data.defaultCoolingHours >= 1 && data.defaultCoolingHours <= 168 &&
+             (!('calmPalette' in data) || (data.calmPalette is string && isValidCalmPalette(data.calmPalette))) &&
+             (!('themeMode' in data) || (data.themeMode is string && isValidThemeMode(data.themeMode))) &&
+             (!('dyslexiaSpacing' in data) || data.dyslexiaSpacing is bool) &&
+             (!('textScaleLevel' in data) || (data.textScaleLevel is int && data.textScaleLevel >= 0 && data.textScaleLevel <= 2)) &&
+             (!('hapticsEnabled' in data) || data.hapticsEnabled is bool) &&
+             (!('onboardingCompleted' in data) || data.onboardingCompleted is bool) &&
+             (!('freshStartMillis' in data) || (data.freshStartMillis is int && data.freshStartMillis >= 0)) &&
+             (!('freshStartResetsNumbers' in data) || data.freshStartResetsNumbers is bool) &&
+             (!('paydayCadence' in data) || (data.paydayCadence is string && isValidPaydayCadence(data.paydayCadence))) &&
+             (!('showLoggingStrip' in data) || data.showLoggingStrip is bool) &&
+             (!('showImpulseCard' in data) || data.showImpulseCard is bool) &&
+             (!('showSnapshotTrio' in data) || data.showSnapshotTrio is bool) &&
+             (!('showRecentMoments' in data) || data.showRecentMoments is bool) &&
+             (!('showSavingsReminderCard' in data) || data.showSavingsReminderCard is bool) &&
+             (!('showStreakCalendar' in data) || data.showStreakCalendar is bool) &&
+             (!('personalHomeMode' in data) || (data.personalHomeMode is string && data.personalHomeMode in ['FOCUS', 'DETAIL'])) &&
+             (!('showRewardFeedback' in data) || data.showRewardFeedback is bool) &&
+             (!('reserveBillsInSafeToSpend' in data) || data.reserveBillsInSafeToSpend is bool) &&
+             (!('recentCheckInDays' in data) || (data.recentCheckInDays is list && data.recentCheckInDays.size() <= 35)) &&
+             (!('gentleRemindersEnabled' in data) || data.gentleRemindersEnabled is bool) &&
+             (!('taxAwareEnabled' in data) || data.taxAwareEnabled is bool) &&
+             (!('taxSetAsidePercent' in data) || (data.taxSetAsidePercent is number && data.taxSetAsidePercent >= 0 && data.taxSetAsidePercent <= 60)) &&
+             (!('canadianProvinceCode' in data) || (data.canadianProvinceCode is string &&
+               data.canadianProvinceCode in ['', 'AB', 'BC', 'MB', 'NB', 'NL', 'NS', 'NT', 'NU', 'ON', 'PE', 'QC', 'SK', 'YT'])) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBudgetCategory(data, userId) {
+      return data.keys().hasAll([
+               'userId', 'name', 'iconKey', 'colorKey', 'monthlyLimit', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'name', 'iconKey', 'colorKey', 'monthlyLimit', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 40 &&
+             data.iconKey is string && data.iconKey.size() >= 1 && data.iconKey.size() <= 30 &&
+             data.colorKey is string && data.colorKey.size() >= 1 && data.colorKey.size() <= 20 &&
+             data.monthlyLimit is number && data.monthlyLimit > 0 && data.monthlyLimit <= 1000000 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSpendTransaction(data, userId) {
+      return data.keys().hasAll([
+               'userId', 'title', 'amount', 'categoryId', 'categoryName',
+               'moodTag', 'occurredAtMillis', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'title', 'amount', 'categoryId', 'categoryName',
+               'moodTag', 'note', 'occurredAtMillis', 'entryType',
+               'isPreTaxIncome', 'isTaxDeductible', 'taxCategory',
+               'accountId', 'accountBalanceDeltaCents', 'linkedDebtId',
+               'debtBalanceReductionCents', 'transferToAccountId', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.amount is number && data.amount > 0 && data.amount <= 1000000 &&
+             data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 128 &&
+             data.categoryName is string && data.categoryName.size() >= 1 && data.categoryName.size() <= 40 &&
+             data.moodTag is string && data.moodTag.size() <= 20 && isValidMoodTag(data.moodTag) &&
+             (!('note' in data) || data.note == null || (data.note is string && data.note.size() <= 200)) &&
+             (!('entryType' in data) || (data.entryType is string && isValidEntryType(data.entryType))) &&
+             (!('isPreTaxIncome' in data) || data.isPreTaxIncome is bool) &&
+             (!('isTaxDeductible' in data) || data.isTaxDeductible is bool) &&
+             (!('taxCategory' in data) || data.taxCategory == null || (data.taxCategory is string && data.taxCategory.size() <= 40)) &&
+             (!('accountId' in data) || data.accountId == null || (data.accountId is string && data.accountId.size() <= 128)) &&
+             (!('accountBalanceDeltaCents' in data) || data.accountBalanceDeltaCents == null || data.accountBalanceDeltaCents is int) &&
+             (!('linkedDebtId' in data) || data.linkedDebtId == null || (data.linkedDebtId is string && isValidId(data.linkedDebtId))) &&
+             (!('transferToAccountId' in data) || data.transferToAccountId == null || (data.transferToAccountId is string && isValidId(data.transferToAccountId))) &&
+             (!('debtBalanceReductionCents' in data) || (
+               'linkedDebtId' in data && data.linkedDebtId is string && isValidId(data.linkedDebtId) &&
+               data.debtBalanceReductionCents is int && data.debtBalanceReductionCents >= 0 &&
+               data.debtBalanceReductionCents <= data.amount * 100 + 0.001
+             )) &&
+             data.occurredAtMillis is int && data.occurredAtMillis > 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSavingsGoal(data, userId) {
+      return data.keys().hasAll([
+               'userId', 'name', 'iconKey', 'targetAmount', 'currentAmount',
+               'highestMilestonePct', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'name', 'iconKey', 'targetAmount', 'currentAmount',
+               'highestMilestonePct', 'targetDateMillis', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             data.iconKey is string && data.iconKey.size() >= 1 && data.iconKey.size() <= 30 &&
+             data.targetAmount is number && data.targetAmount > 0 && data.targetAmount <= 10000000 &&
+             data.currentAmount is number && data.currentAmount >= 0 && data.currentAmount <= 10000000 &&
+             data.highestMilestonePct is int && data.highestMilestonePct in [0, 25, 50, 75, 100] &&
+             (!('targetDateMillis' in data) || (data.targetDateMillis is int && data.targetDateMillis >= 0)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDebtItem(data, userId) {
+      return data.keys().hasAll([
+               'userId', 'name', 'originalBalance', 'currentBalance',
+               'aprPercent', 'minimumPayment', 'dueDayOfMonth', 'paidOff',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'name', 'originalBalance', 'currentBalance',
+               'aprPercent', 'minimumPayment', 'dueDayOfMonth', 'paidOff',
+               'lastPaidMonthKey', 'statementClosedEpochDay', 'statementDueEpochDay',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             data.originalBalance is number && data.originalBalance > 0 && data.originalBalance <= 10000000 &&
+             data.currentBalance is number && data.currentBalance >= 0 && data.currentBalance <= 10000000 &&
+             data.aprPercent is number && data.aprPercent >= 0 && data.aprPercent <= 100 &&
+             data.minimumPayment is number && data.minimumPayment >= 0 && data.minimumPayment <= 1000000 &&
+             data.dueDayOfMonth is int && data.dueDayOfMonth >= 1 && data.dueDayOfMonth <= 31 &&
+             data.paidOff is bool &&
+             (!('lastPaidMonthKey' in data) || (data.lastPaidMonthKey is string && data.lastPaidMonthKey.size() <= 10)) &&
+             (('statementClosedEpochDay' in data) == ('statementDueEpochDay' in data)) &&
+             (!('statementClosedEpochDay' in data) || (
+               data.statementClosedEpochDay is int && data.statementClosedEpochDay >= 10957 && data.statementClosedEpochDay <= 47846 &&
+               data.statementDueEpochDay is int && data.statementDueEpochDay > data.statementClosedEpochDay &&
+               data.statementDueEpochDay <= data.statementClosedEpochDay + 90
+             )) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidImpulseItem(data, userId) {
+      return data.keys().hasAll([
+               'userId', 'itemName', 'estimatedPrice', 'categoryName',
+               'reasonOne', 'reasonTwo', 'reasonThree', 'coolingHours',
+               'startedAtMillis', 'unlockAtMillis', 'status', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'itemName', 'estimatedPrice', 'categoryName',
+               'reasonOne', 'reasonTwo', 'reasonThree', 'coolingHours',
+               'startedAtMillis', 'unlockAtMillis', 'status', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == userId &&
+             data.itemName is string && data.itemName.size() >= 1 && data.itemName.size() <= 80 &&
+             data.estimatedPrice is number && data.estimatedPrice > 0 && data.estimatedPrice <= 1000000 &&
+             data.categoryName is string && data.categoryName.size() >= 1 && data.categoryName.size() <= 40 &&
+             data.reasonOne is string && data.reasonOne.size() >= 1 && data.reasonOne.size() <= 160 &&
+             data.reasonTwo is string && data.reasonTwo.size() >= 1 && data.reasonTwo.size() <= 160 &&
+             data.reasonThree is string && data.reasonThree.size() >= 1 && data.reasonThree.size() <= 160 &&
+             data.coolingHours is int && data.coolingHours >= 1 && data.coolingHours <= 168 &&
+             data.startedAtMillis is int && data.startedAtMillis > 0 &&
+             data.unlockAtMillis is int && data.unlockAtMillis >= data.startedAtMillis &&
+             data.status is string && data.status.size() <= 20 && isValidImpulseStatus(data.status) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSubscriptionReminder(data, userId) {
+      return data.keys().hasAll([
+               'userId', 'name', 'amount', 'dueDayOfMonth',
+               'isFreeTrial', 'trialEndMillis', 'handled', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'name', 'amount', 'dueDayOfMonth',
+               'isFreeTrial', 'trialEndMillis', 'handled', 'lastHandledMonthKey',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             data.amount is number && data.amount >= 0 && data.amount <= 1000000 &&
+             data.dueDayOfMonth is int && data.dueDayOfMonth >= 1 && data.dueDayOfMonth <= 31 &&
+             data.isFreeTrial is bool &&
+             data.trialEndMillis is int && data.trialEndMillis >= 0 &&
+             data.handled is bool &&
+             (!('lastHandledMonthKey' in data) || (data.lastHandledMonthKey is string && data.lastHandledMonthKey.size() <= 10)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCoachActionType(t) {
+      return t in ['LOG_SPEND', 'IMPULSE_PAUSE', 'SAVINGS_DEPOSIT', 'UPDATE_BUCKET_LIMIT', 'UPDATE_MONTHLY_BUDGET'];
+    }
+
+    function isValidCashAccountType(t) {
+      return t in ['CHEQUING', 'CREDIT_CARD', 'SAVINGS', 'CASH'];
+    }
+
+    function isValidCashAccount(data, userId) {
+      return data.keys().hasAll([
+               'userId', 'name', 'accountType', 'balance', 'creditLimit',
+               'defaultAccount', 'lastReconciledAtMillis', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'name', 'accountType', 'balance', 'creditLimit',
+               'defaultAccount', 'lastReconciledAtMillis', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             data.accountType is string && isValidCashAccountType(data.accountType) &&
+             data.balance is number && data.balance >= -10000000 && data.balance <= 10000000 &&
+             data.creditLimit is number && data.creditLimit >= 0 && data.creditLimit <= 10000000 &&
+             data.defaultAccount is bool &&
+             data.lastReconciledAtMillis is int && data.lastReconciledAtMillis >= 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidRecurringCadence(c) {
+      return c in ['WEEKLY', 'BIWEEKLY', 'SEMIMONTHLY', 'MONTHLY'];
+    }
+
+    function isValidRecurringRule(data, userId) {
+      return data.keys().hasAll([
+               'userId', 'title', 'amount', 'entryType', 'categoryId', 'categoryName',
+               'accountId', 'cadence', 'nextDueAtMillis', 'autoLogEnabled', 'active',
+               'lastLoggedPeriodKey', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'title', 'amount', 'entryType', 'categoryId', 'categoryName',
+               'accountId', 'cadence', 'nextDueAtMillis', 'anchorDayOfMonth', 'autoLogEnabled', 'active',
+               'lastLoggedPeriodKey', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.amount is number && data.amount > 0 && data.amount <= 1000000 &&
+             data.entryType is string && data.entryType in ['EXPENSE', 'INCOME', 'REFUND'] &&
+             data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 128 &&
+             data.categoryName is string && data.categoryName.size() >= 1 && data.categoryName.size() <= 40 &&
+             data.accountId is string && data.accountId.size() <= 128 &&
+             data.cadence is string && isValidRecurringCadence(data.cadence) &&
+             data.nextDueAtMillis is int && data.nextDueAtMillis > 0 &&
+             (!('anchorDayOfMonth' in data) || (data.anchorDayOfMonth is int && data.anchorDayOfMonth >= 1 && data.anchorDayOfMonth <= 31)) &&
+             data.autoLogEnabled is bool &&
+             data.active is bool &&
+             data.lastLoggedPeriodKey is string && data.lastLoggedPeriodKey.size() <= 20 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCoachChatEntry(data, userId) {
+      return data.keys().hasAll([
+               'userId', 'isUser', 'text', 'actionExecuted', 'sentAtMillis', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'isUser', 'text', 'actionType', 'actionTitle', 'actionAmount',
+               'actionCategory', 'actionExecuted', 'sentAtMillis', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == userId &&
+             data.isUser is bool &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 4000 &&
+             (!('actionType' in data) || data.actionType == null || (data.actionType is string && isValidCoachActionType(data.actionType))) &&
+             (!('actionTitle' in data) || data.actionTitle == null || (data.actionTitle is string && data.actionTitle.size() <= 80)) &&
+             (!('actionAmount' in data) || data.actionAmount == null || (data.actionAmount is number && data.actionAmount > 0 && data.actionAmount <= 1000000)) &&
+             (!('actionCategory' in data) || data.actionCategory == null || (data.actionCategory is string && data.actionCategory.size() <= 40)) &&
+             data.actionExecuted is bool &&
+             data.sentAtMillis is int && data.sentAtMillis > 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function validRegisteredType(value) {
+      return value is string && value in ['TFSA', 'FHSA', 'RRSP'];
+    }
+
+    function validRegisteredDate(value) {
+      return value is string && value.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+    }
+
+    function validRegisteredCents(value, min) {
+      return value is int && value >= min && value <= 100000000000;
+    }
+
+    function validRegisteredAccount(data, id) {
+      return data.keys().hasOnly(['recordType', 'name', 'type']) &&
+        data.recordType == 'account' && !id.matches('^room_.*') &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 60 &&
+        validRegisteredType(data.type);
+    }
+
+    function validRegisteredRoom(data, id) {
+      return data.keys().hasOnly(['recordType', 'type', 'amountCents', 'asOf']) &&
+        data.recordType == 'room' && validRegisteredType(data.type) &&
+        id == 'room_' + data.type && validRegisteredDate(data.asOf) &&
+        validRegisteredCents(data.amountCents, 0);
+    }
+
+    function validRegisteredEntry(data, id, userId) {
+      let accountPath = /databases/$(database)/documents/users/$(userId)/registeredFinance/$(data.accountId);
+      return data.keys().hasOnly(['recordType', 'accountId', 'type', 'kind', 'amountCents', 'date']) &&
+        data.recordType == 'entry' && !id.matches('^room_.*') &&
+        validRegisteredType(data.type) && isValidId(data.accountId) &&
+        data.kind in ['CONTRIBUTION', 'WITHDRAWAL', 'DIRECT_SAME_TYPE_TRANSFER', 'RRSP_TO_FHSA_TRANSFER', 'NEEDS_REVIEW'] &&
+        (data.kind != 'RRSP_TO_FHSA_TRANSFER' || data.type == 'FHSA') &&
+        validRegisteredCents(data.amountCents, 1) && validRegisteredDate(data.date) &&
+        exists(accountPath) && get(accountPath).data.recordType == 'account' && get(accountPath).data.type == data.type;
+    }
+
+
+    function isValidPaydayCents(value) {
+      return value is int && value >= 0 && value <= 1000000000;
+    }
+
+    function isValidPaydayPlan(data) {
+      return data.keys().hasAll(['startDay', 'throughDay', 'cashCents', 'revision', 'editToken', 'billsCents', 'debtCents', 'essentialsCents', 'taxCents', 'bufferCents', 'savingsCents', 'tfsaCents', 'fhsaCents', 'rrspCents', 'otherInvestmentsCents']) &&
+             data.keys().hasOnly(['startDay', 'throughDay', 'cashCents', 'revision', 'editToken', 'billsCents', 'debtCents', 'essentialsCents', 'taxCents', 'bufferCents', 'savingsCents', 'tfsaCents', 'fhsaCents', 'rrspCents', 'otherInvestmentsCents']) &&
+             data.startDay is int && data.startDay >= 10957 && data.startDay <= 47846 &&
+             data.throughDay is int && data.throughDay >= data.startDay &&
+             data.throughDay <= 47846 && data.throughDay - data.startDay <= 62 &&
+             data.revision is int && data.revision >= 1 && data.revision <= 1000000000 &&
+             data.editToken is string && data.editToken.matches('^[a-f0-9]{32}$') &&
+               isValidPaydayCents(data.cashCents) &&
+               isValidPaydayCents(data.billsCents) &&
+               isValidPaydayCents(data.debtCents) &&
+               isValidPaydayCents(data.essentialsCents) &&
+               isValidPaydayCents(data.taxCents) &&
+               isValidPaydayCents(data.bufferCents) &&
+               isValidPaydayCents(data.savingsCents) &&
+               isValidPaydayCents(data.tfsaCents) &&
+               isValidPaydayCents(data.fhsaCents) &&
+               isValidPaydayCents(data.rrspCents) &&
+               isValidPaydayCents(data.otherInvestmentsCents);
+    }
+
+    function isValidForecastEvent(data, userId) {
+      return data.keys().hasAll(['userId', 'title', 'dateDay', 'kind', 'amountCents', 'reviewed', 'revision', 'editToken', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['userId', 'title', 'dateDay', 'kind', 'amountCents', 'reviewed', 'revision', 'editToken', 'createdAt', 'updatedAt']) &&
+             data.userId == userId && data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.dateDay is int && data.dateDay >= 10957 && data.dateDay <= 47846 &&
+             data.kind in ['EXPENSE', 'INCOME', 'TAX_RESERVE', 'SAVINGS', 'TFSA', 'FHSA', 'RRSP'] &&
+             data.amountCents is int && data.amountCents >= 1 && data.amountCents <= 1000000000 &&
+             data.reviewed is bool && data.revision is int && data.revision >= 1 && data.revision <= 1000000000 &&
+             data.editToken is string && data.editToken.matches('^[a-f0-9]{32}$') &&
+             isValidTimestamp(data.createdAt) && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSmartDropReceipt(data) {
+      return data.keys().hasAll([
+               'fingerprint', 'createdAt', 'undone', 'changes',
+               'expenses', 'bills', 'savings', 'debts', 'buckets', 'income'
+             ]) &&
+             data.keys().hasOnly([
+               'fingerprint', 'createdAt', 'undone', 'changes',
+               'expenses', 'bills', 'savings', 'debts', 'buckets', 'income'
+             ]) &&
+             data.fingerprint is string && data.fingerprint.matches('^[a-f0-9]{64}$') &&
+             isValidTimestamp(data.createdAt) &&
+             data.undone == false &&
+             data.changes is list && data.changes.size() >= 1 && data.changes.size() <= 200 &&
+             data.expenses is int && data.expenses >= 0 && data.expenses <= 100 &&
+             data.bills is int && data.bills >= 0 && data.bills <= 100 &&
+             data.savings is int && data.savings >= 0 && data.savings <= 100 &&
+             data.debts is int && data.debts >= 0 && data.debts <= 100 &&
+             data.buckets is int && data.buckets >= 0 && data.buckets <= 100 &&
+             data.income is bool;
+    }
+
+    function isValidOperationJournal(data, userId) {
+      return data.keys().hasAll(['userId', 'kind', 'itemCount', 'payloadHash', 'createdAt']) &&
+             data.keys().hasOnly(['userId', 'kind', 'itemCount', 'payloadHash', 'createdAt']) &&
+             data.userId is string && data.userId == userId &&
+             data.kind is string && data.kind in ['transaction_batch', 'receipt_split'] &&
+             data.itemCount is int && data.itemCount >= 1 && data.itemCount <= 100 &&
+             data.payloadHash is string && data.payloadHash.matches('^[a-f0-9]{64}$') &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    // --- USER ROOT & SUBCOLLECTIONS ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Action: Update preferences, sensory settings, tax, theme & Fresh Start
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'displayName', 'monthlyIncome', 'incomeBaselineMonthly', 'lowStimMode', 'focusMode',
+                           'defaultCoolingHours', 'calmPalette', 'themeMode',
+                           'dyslexiaSpacing', 'textScaleLevel', 'hapticsEnabled',
+                           'onboardingCompleted', 'freshStartMillis', 'freshStartResetsNumbers', 'paydayCadence',
+                           'showLoggingStrip', 'showImpulseCard', 'showSnapshotTrio',
+                           'showRecentMoments', 'showSavingsReminderCard', 'showStreakCalendar',
+                           'reserveBillsInSafeToSpend', 'recentCheckInDays',
+                           'gentleRemindersEnabled', 'taxAwareEnabled', 'taxSetAsidePercent', 'canadianProvinceCode', 'personalHomeMode', 'showRewardFeedback',
+                           'updatedAt'
+                         ]) ||
+                         // Action: Reward tokens & impulse savings credit
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'sparkTokens', 'totalTokensEarned', 'totalImpulseSaved', 'updatedAt'
+                         ]) ||
+                         // Action: Unlock or equip celebration animation
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'sparkTokens', 'activeAnimation', 'unlockedAnimations', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // A planning-only snapshot; no transaction writes, account identifiers or credentials.
+      match /paydayPlans/{planId} {
+        allow get: if isOwner(userId) && isValidId(userId) && planId == 'current';
+        allow list: if false;
+        allow create: if isOwner(userId) && isValidId(userId) && planId == 'current' &&
+          isValidPaydayPlan(incoming()) && incoming().revision == 1;
+        allow update: if isOwner(userId) && isValidId(userId) && planId == 'current' &&
+          isValidPaydayPlan(incoming()) && incoming().revision == existing().revision + 1 && incoming().editToken != existing().editToken;
+        allow delete: if isOwner(userId) && isValidId(userId) && planId == 'current';
+      }
+
+      // Date-based assumptions, never real money movements.
+      match /plannedEvents/{eventId} {
+        allow get, list: if isOwner(userId) && isValidId(userId);
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(eventId) &&
+          isValidForecastEvent(incoming(), userId) && incoming().revision == 1;
+        allow update: if isOwner(userId) && isValidId(userId) && isValidId(eventId) &&
+          isValidForecastEvent(incoming(), userId) && incoming().createdAt == existing().createdAt &&
+          incoming().revision == existing().revision + 1 && incoming().editToken != existing().editToken;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(eventId);
+      }
+
+      // Budget Categories
+      // No bank identifiers, credentials, diagnoses, extra fields, or cross-user references.
+      match /registeredFinance/{recordId} {
+        allow get, list: if isOwner(userId) && isValidId(userId);
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(recordId) &&
+          ((incoming().recordType == 'account' && validRegisteredAccount(incoming(), recordId)) ||
+           (incoming().recordType == 'room' && validRegisteredRoom(incoming(), recordId)) ||
+           (incoming().recordType == 'entry' && validRegisteredEntry(incoming(), recordId, userId)));
+        // Records are immutable except an explicitly refreshed room check.
+        allow update: if isOwner(userId) && isValidId(userId) && isValidId(recordId) &&
+          existing().recordType == 'room' && validRegisteredRoom(incoming(), recordId);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(recordId);
+      }
+
+      match /budgets/{budgetId} {
+        allow get: if isOwner(userId) && isValidId(budgetId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(budgetId) &&
+                         isValidBudgetCategory(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(budgetId) &&
+                         isValidBudgetCategory(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'iconKey', 'colorKey', 'monthlyLimit', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(budgetId);
+      }
+
+      // Spending Transactions
+      match /transactions/{transactionId} {
+        allow get: if isOwner(userId) && isValidId(transactionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(transactionId) &&
+                         isValidSpendTransaction(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(transactionId) &&
+                         isValidSpendTransaction(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'amount', 'categoryId', 'categoryName',
+                           'moodTag', 'note', 'occurredAtMillis', 'entryType',
+                           'isPreTaxIncome', 'isTaxDeductible', 'taxCategory',
+                           'accountBalanceDeltaCents', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(transactionId);
+      }
+
+      // Savings Goals
+      match /savingsGoals/{goalId} {
+        allow get: if isOwner(userId) && isValidId(goalId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(goalId) &&
+                         isValidSavingsGoal(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(goalId) &&
+                         isValidSavingsGoal(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           // Action: Deposit / withdraw / update milestone progress
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'currentAmount', 'highestMilestonePct', 'updatedAt'
+                           ]) ||
+                           // Action: Edit savings jar details
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'name', 'iconKey', 'targetAmount', 'currentAmount',
+                             'highestMilestonePct', 'targetDateMillis', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(goalId);
+      }
+
+      // Debts
+      match /debts/{debtId} {
+        allow get: if isOwner(userId) && isValidId(debtId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(debtId) &&
+                         isValidDebtItem(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(debtId) &&
+                         isValidDebtItem(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           // Action: Log debt payment
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'currentBalance', 'paidOff', 'lastPaidMonthKey', 'updatedAt'
+                           ]) ||
+                           // Action: Record statement dates & minimum payment
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'statementClosedEpochDay', 'statementDueEpochDay', 'minimumPayment', 'updatedAt'
+                           ]) ||
+                           // Action: Edit debt terms
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'name', 'originalBalance', 'currentBalance', 'aprPercent',
+                             'minimumPayment', 'dueDayOfMonth', 'statementClosedEpochDay',
+                             'statementDueEpochDay', 'paidOff', 'lastPaidMonthKey', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(debtId);
+      }
+
+      // Impulse Shield Paused Purchases
+      match /impulseItems/{impulseId} {
+        allow get: if isOwner(userId) && isValidId(impulseId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(impulseId) &&
+                         isValidImpulseItem(incoming(), userId) &&
+                         incoming().status == 'COOLING';
+
+        allow update: if isOwner(userId) &&
+                         isValidId(impulseId) &&
+                         isValidImpulseItem(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         existing().status == 'COOLING' &&
+                         (
+                           // Action: Resolve impulse as RESISTED or PURCHASED (terminal state)
+                           (
+                             incoming().status in ['RESISTED', 'PURCHASED'] &&
+                             incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+                           ) ||
+                           // Action: Extend cooling timer while still cooling
+                           (
+                             incoming().status == 'COOLING' &&
+                             incoming().unlockAtMillis >= existing().unlockAtMillis &&
+                             incoming().diff(existing()).affectedKeys().hasOnly(['coolingHours', 'unlockAtMillis', 'updatedAt'])
+                           )
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(impulseId);
+      }
+
+      // Subscription & Free Trial Reminders (ADHD Tax Radar)
+      match /reminders/{reminderId} {
+        allow get: if isOwner(userId) && isValidId(reminderId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(reminderId) &&
+                         isValidSubscriptionReminder(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(reminderId) &&
+                         isValidSubscriptionReminder(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'amount', 'dueDayOfMonth', 'isFreeTrial',
+                           'trialEndMillis', 'handled', 'lastHandledMonthKey', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(reminderId);
+      }
+
+      // Calm Money Coach Chat History
+      match /coachMessages/{messageId} {
+        allow get: if isOwner(userId) && isValidId(messageId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(messageId) &&
+                         isValidCoachChatEntry(incoming(), userId) &&
+                         incoming().actionExecuted == false &&
+                         (!incoming().isUser || !incoming().keys().hasAny([
+                           'actionType', 'actionTitle', 'actionAmount', 'actionCategory'
+                         ]));
+
+        allow update: if isOwner(userId) &&
+                         isValidId(messageId) &&
+                         isValidCoachChatEntry(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         existing().isUser == false &&
+                         existing().actionExecuted == false &&
+                         incoming().actionExecuted == true &&
+                         existing().keys().hasAll(['actionType', 'actionTitle', 'actionAmount', 'actionCategory']) &&
+                         existing().actionType is string &&
+                         existing().actionTitle is string && existing().actionTitle.size() > 0 &&
+                         existing().actionAmount is number && existing().actionAmount > 0 &&
+                         existing().actionCategory is string && existing().actionCategory.size() > 0 &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'actionExecuted', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(messageId);
+      }
+
+      // Real Cash, Chequing, Savings & Credit Card Account Balances
+      match /cashAccounts/{accountId} {
+        allow get: if isOwner(userId) && isValidId(accountId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(accountId) &&
+                         isValidCashAccount(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(accountId) &&
+                         isValidCashAccount(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'balance', 'creditLimit', 'defaultAccount',
+                           'lastReconciledAtMillis', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(accountId);
+      }
+
+      // Auto-Logging Recurring Bills & Paychecks
+      match /recurringRules/{ruleId} {
+        allow get: if isOwner(userId) && isValidId(ruleId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(ruleId) &&
+                         isValidRecurringRule(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(ruleId) &&
+                         isValidRecurringRule(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'amount', 'entryType', 'categoryId', 'categoryName',
+                           'accountId', 'cadence', 'nextDueAtMillis', 'anchorDayOfMonth', 'autoLogEnabled',
+                           'active', 'lastLoggedPeriodKey', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(ruleId);
+      }
+
+      // Atomic Smart Drop receipts: owner-scoped, immutable except single undo transition
+      match /smartDropReceipts/{receiptId} {
+        allow get, list: if isOwner(userId) && isValidId(userId);
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(receiptId) &&
+                         isValidSmartDropReceipt(incoming());
+        allow update: if isOwner(userId) && isValidId(userId) && isValidId(receiptId) &&
+                         existing().undone == false &&
+                         incoming().undone == true &&
+                         isValidTimestamp(incoming().undoneAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['undone', 'undoneAt']);
+        allow delete: if false;
+      }
+
+      // Immutable owner-scoped operation journals for atomic batch writes
+      match /operationJournals/{journalId} {
+        allow get, list: if isOwner(userId) && isValidId(userId);
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(journalId) &&
+                         isValidOperationJournal(incoming(), userId);
+        allow update, delete: if false;
+      }
+    }
+  }
+}

@@ -30,6 +30,14 @@ apps/library/                Dutiva Library (ADR-0028): a private, encrypted vau
 apps/ops/                    Dutiva Ops (ADR-0023) — Flutter; backend source in backends/ops
 apps/press/                  Dutiva Press (ADR-0022) — Flutter; its backend lives in backends/press
 apps/sentinel/               Dutiva Sentinel (ADR-0024) — Flutter; backend source in backends/sentinel
+apps/kindbudget/             Transitional standalone KindBudget Android source imported from GitHub;
+                             consolidation input, not yet a core-native product app
+apps/nova/                   Transitional Nova web/PWA and Android assistant source imported from GitHub;
+                             the user-facing assistant consolidation input, not yet core-native
+apps/genai/                  Standalone GenAI reference/prototype source imported from GitHub;
+                             extraction/reference only under Nova-first consolidation
+apps/imported-personal-sources.json  Exact source commits, file/byte counts and unmerged draft-pull-request
+                             heads for those three imported personal app implementations
 packages/dutiva_access/      Sensory and access settings, the same in every app (ADR-0017)
 packages/dutiva_device_ai/   A model on this device for an app's assistant (ADR-0018), and the shared model store (ADR-0030)
 packages/dutiva_mira/        Mira, Wellness's illustrated guide: her figure, office and rig, drawn in code

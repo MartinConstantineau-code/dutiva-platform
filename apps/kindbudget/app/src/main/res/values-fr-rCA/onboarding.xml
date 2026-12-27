@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_step">Étape %1$d de 3</string>
+    <string name="onboarding_selected">Sélectionné</string>
+    <string name="onboarding_friend">ami</string>
+    <string name="onboarding_welcome_title">Bienvenue, %1$s</string>
+    <string name="onboarding_welcome_subtitle">Choisissez une apparence apaisante et facile à regarder. Vous pourrez la changer en tout temps.</string>
+    <string name="onboarding_dyslexia_title">Espacement adapté à la dyslexie</string>
+    <string name="onboarding_dyslexia_subtitle">Lettres plus espacées et lignes plus hautes pour une lecture plus calme.</string>
+    <string name="onboarding_low_stim_title">Mode à faible stimulation</string>
+    <string name="onboarding_low_stim_subtitle">Contraste plus doux et célébrations sans mouvement.</string>
+    <string name="onboarding_payday_title">Votre rythme de paie</string>
+    <string name="onboarding_payday_subtitle">De simples estimations suffisent — KindBudget s’adapte aussi aux revenus irréguliers.</string>
+    <string name="onboarding_payday_question">À quelle fréquence l’argent entre-t-il habituellement?</string>
+    <string name="payday_cadence_monthly">Mensuel</string>
+    <string name="payday_cadence_biweekly">Aux deux semaines</string>
+    <string name="payday_cadence_weekly">Hebdomadaire</string>
+    <string name="payday_cadence_variable">Variable</string>
+    <string name="payday_hint_monthly">Rythme budgétaire stable une fois par mois</string>
+    <string name="payday_hint_biweekly">Aux deux semaines — coussin plus stable pour les factures</string>
+    <string name="payday_hint_weekly">Points hebdomadaires et rythme plus rapproché</string>
+    <string name="payday_hint_variable">Revenus irréguliers ou indépendants — référence souple</string>
+    <string name="onboarding_starter_buckets_title">Charger 5 catégories de départ apaisantes</string>
+    <string name="onboarding_starter_buckets_subtitle">Essentiels et factures, épicerie, plaisir et dopamine, santé et soins, puis réserve flexible.</string>
+    <string name="onboarding_shield_title">Bouclier anti-impulsion et première tirelire</string>
+    <string name="onboarding_shield_subtitle">Choisissez un délai de réflexion pour les achats imprévus et créez une tirelire facultative.</string>
+    <string name="onboarding_cooling_timer">Délai de réflexion du bouclier anti-impulsion</string>
+    <string name="onboarding_cooling_recommended">24 h (recommandé)</string>
+    <string name="onboarding_cooling_hours">%1$d h</string>
+    <string name="onboarding_starter_jar_title">Créer une première tirelire d’épargne? (facultatif)</string>
+    <string name="starter_jar_emergency">Coussin d’urgence</string>
+    <string name="starter_jar_peace">Tranquillité d’esprit</string>
+    <string name="starter_jar_joy">Plaisirs et passe-temps</string>
+    <string name="onboarding_goal_amount">Objectif : %1$s</string>
+    <string name="palette_sage_label">Sauge douce</string>
+    <string name="palette_sand_label">Sable chaud</string>
+    <string name="palette_mist_label">Brume froide</string>
+    <string name="palette_lavender_label">Lavande du crépuscule</string>
+    <string name="palette_terracotta_label">Argile du couchant</string>
+    <string name="palette_forest_label">Cèdre de minuit</string>
+    <string name="palette_sage_mood">Botanique</string>
+    <string name="palette_sand_mood">Avoine chaude</string>
+    <string name="palette_mist_mood">Verre de mer</string>
+    <string name="palette_lavender_mood">Crépuscule</string>
+    <string name="palette_terracotta_mood">Argile chaleureuse</string>
+    <string name="palette_forest_mood">Cèdre profond</string>
+</resources>

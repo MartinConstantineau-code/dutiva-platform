@@ -1,0 +1,24 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="ca_financial_settings">Paramètres financiers canadiens</string>
+    <string name="ca_base_currency">Devise de base : dollar canadien (CAD)</string>
+    <string name="ca_province_purpose">Choisissez une province ou un territoire pour les estimations facultatives des taxes sur les achats. Ce choix ne détermine pas votre résidence fiscale.</string>
+    <string name="ca_province_not_set">Province ou territoire non défini</string>
+    <string name="ca_standard_tax_rate">Taxe de vente standard : %1$s %% (taux vérifiés le %2$s).</string>
+    <string name="ca_tax_unavailable">Aucun taux standard vérifié pour cette date. Entrez plutôt le montant réel.</string>
+    <string name="ca_cra_tax_rates">Taux officiels de l’ARC</string>
+    <string name="ca_show_accounts">Explorer les types de comptes canadiens</string>
+    <string name="ca_hide_accounts">Masquer les types de comptes</string>
+    <string name="ca_account_reference_note">À titre informatif seulement. Les plafonds de cotisation ne sont pas vos droits de cotisation personnels. Vérifiez auprès de l’ARC et dans vos relevés. Aucun compte n’est créé.</string>
+    <string name="ca_cra_account_rules">Règles officielles : %1$s</string>
+    <string name="ca_price_cad">Prix (CAD)</string>
+    <string name="ca_add_sales_tax">Estimer les taxes standard : %1$s</string>
+    <string name="ca_standard_tax_note">Activez seulement si le prix exclut les taxes et que les taux standard s’appliquent au lieu de fourniture. Les exemptions et remboursements ne sont pas compris.</string>
+    <string name="ca_purchase_tax_total">Taxes estimées : %1$s · Total estimé : %2$s</string>
+    <string name="ca_use_actual_total">Aperçu seulement. Entrez le total réel du reçu avec les taxes et désactivez l’estimation pour enregistrer l’achat ou un transfert d’épargne.</string>
+    <string name="ca_use_entered_total">Utiliser plutôt le montant saisi</string>
+    <string name="ca_choose_province">Pour estimer les taxes de vente, choisissez une province ou un territoire dans les paramètres financiers canadiens.</string>
+    <string name="ca_log_actual_purchase">Enregistrer l’achat réel</string>
+    <string name="ca_tfsa_annual_limit" tools:ignore="PluralsCandidate">Plafond annuel %2$d : %1$s (pas les droits personnels)</string>
+    <string name="ca_fhsa_first_year" tools:ignore="PluralsCandidate">Droits de participation la première année %2$d : %1$s (pas les droits restants)</string>
+    <string name="ca_rrsp_ceiling" tools:ignore="PluralsCandidate">Plafond annuel %2$d : %1$s (pas les droits de cotisation ni le maximum déductible personnels)</string>
+</resources>
