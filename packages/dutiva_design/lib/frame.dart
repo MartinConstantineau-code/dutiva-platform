@@ -247,20 +247,25 @@ class PageFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: t.floor,
-        border: Border(top: BorderSide(color: t.line)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: LayoutBuilder(
-          builder: (context, box) => Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: pageInset(box.maxWidth, width) + Space.lg,
-              vertical: Space.sm,
+    return ConstrainedBox(
+      // A footer stays useful because it is small. At large text in a
+      // short window it may scroll itself rather than consume the page.
+      constraints: BoxConstraints(maxHeight: MediaQuery.heightOf(context) * 0.4),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: t.floor,
+          border: Border(top: BorderSide(color: t.line)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: LayoutBuilder(
+            builder: (context, box) => Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: pageInset(box.maxWidth, width) + Space.lg,
+                vertical: Space.sm,
+              ),
+              child: SingleChildScrollView(child: child),
             ),
-            child: child,
           ),
         ),
       ),

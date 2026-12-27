@@ -61,6 +61,7 @@ void main() {
       ),
     );
     final before = tester.getRect(find.byKey(const ValueKey('save')));
+    expect(tester.getRect(find.byType(PageFooter)).height, lessThan(100));
     await tester.dragFrom(const Offset(30, 600), const Offset(0, -400));
     await tester.pumpAndSettle();
     expect(tester.getRect(find.byKey(const ValueKey('save'))), before);
@@ -92,6 +93,39 @@ void main() {
     await tester.pumpAndSettle();
     final after = tester.state<ScrollableState>(find.byType(Scrollable).first).position.pixels;
     expect(after, closeTo(before, 0.1));
+  });
+
+  testWidgets('a tall footer leaves the page reachable in a short window', (tester) async {
+    const small = Size(390, 320);
+    tester.view.physicalSize = small;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      app(
+        DutivaPage(
+          title: 'Tasks',
+          footer: const SizedBox(
+            height: 600,
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: Text('Save', key: ValueKey('save')),
+            ),
+          ),
+          children: [for (var i = 0; i < 60; i++) Text('Row $i')],
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getRect(find.byType(PageFooter)).height,
+      lessThanOrEqualTo(small.height * 0.4 + 0.1),
+    );
+    expect(tester.getRect(find.byType(Scrollable).first).height, greaterThan(0));
+    final footer = tester.getRect(find.byType(PageFooter));
+    expect(tester.getRect(find.byKey(const ValueKey('save'))).bottom > footer.bottom, isTrue);
+    await tester.dragFrom(footer.center, const Offset(0, -600));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byKey(const ValueKey('save'))).bottom <= footer.bottom, isTrue);
   });
 
   testWidgets('the rail chooses a destination, extends, and keeps a trailing action', (
