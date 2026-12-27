@@ -182,7 +182,7 @@ fn memvfs() -> Result<sqlite_wasm_rs::vfs::memvfs::MemVfsUtil> {
 }
 
 #[cfg(target_arch = "wasm32")]
-fn read_file(path: &str) -> Result<Vec<u8>> {
+pub(crate) fn read_file(path: &str) -> Result<Vec<u8>> {
     use sqlite_wasm_rs::vfs::transfer::DbTransfer;
     memvfs()?
         .export_db(path)
@@ -190,7 +190,7 @@ fn read_file(path: &str) -> Result<Vec<u8>> {
 }
 
 #[cfg(target_arch = "wasm32")]
-fn write_file_once(path: &Path, bytes: &[u8]) -> Result<()> {
+pub(crate) fn write_file_once(path: &Path, bytes: &[u8]) -> Result<()> {
     use sqlite_wasm_rs::vfs::VfsFilesManager;
     use sqlite_wasm_rs::vfs::transfer::DbTransfer;
     let vfs = memvfs()?;
@@ -203,6 +203,25 @@ fn write_file_once(path: &Path, bytes: &[u8]) -> Result<()> {
     // Encrypted pages: imported as they are, header unread.
     vfs.import_db_unchecked(name, bytes)
         .map_err(|e| CoreError::Store(e.to_string()))
+}
+
+#[cfg(all(target_arch = "wasm32", feature = "shelf_own"))]
+pub(crate) fn remove_file(path: &Path) -> Result<()> {
+    use sqlite_wasm_rs::vfs::VfsFilesManager;
+    let vfs = memvfs()?;
+    let name = path
+        .to_str()
+        .ok_or_else(|| CoreError::Store("path".into()))?;
+    for candidate in [
+        name.to_string(),
+        format!("{name}-wal"),
+        format!("{name}-shm"),
+    ] {
+        if vfs.remove(&candidate).is_err() {
+            return Err(CoreError::Store("memory_vfs_remove".into()));
+        }
+    }
+    Ok(())
 }
 
 #[cfg(test)]

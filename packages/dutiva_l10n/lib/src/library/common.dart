@@ -244,10 +244,6 @@ abstract final class LibraryCommon {
     'Une copie est déjà en cours.',
   ); // [FR self-authored]
 
-  static const backupNotSupported = Msg(
-    'Backup is not available in this browser yet.',
-    'La copie de secours n’est pas encore disponible dans ce navigateur.',
-  ); // [FR self-authored]
   static const backupChanged = Msg(
     'Your storage location changed while this backup was incomplete. Enter the original location again to resume or cancel it.',
     'Votre emplacement de stockage a changé pendant que cette copie était incomplète. Entrez de nouveau l’emplacement d’origine pour la reprendre ou l’annuler.',

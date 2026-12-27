@@ -663,7 +663,6 @@ impl Shelf {
         !lock(&self.imports).is_empty()
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
     pub(crate) fn has_recompactions(&self) -> bool {
         !lock(&self.recompacted).is_empty()
     }

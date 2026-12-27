@@ -150,8 +150,8 @@ It starts empty; no app ships a demo in any build.
   core reader, lists complete backups, writes and validates every external
   sealed file first, and publishes the validated vault snapshot last; an
   interrupted restore therefore leaves no database and can resume valid
-  ciphertext files on the next first run. Browser backup/restore is not yet
-  implemented and the core refuses browser publication with `not_supported`.
+  ciphertext files on the next first run. Browser publication uses the same
+  core backup path; browser restore is not yet implemented.
 - **Decrypted copies** (`PlainOut`): a video, a song or a PDF opens from a
   copy the platform's player can read, dropped on close: in a browser a
   Blob behind a `blob:` address (each chunk its own part, so the bytes
@@ -518,7 +518,9 @@ recovery code, and recovery/transfer adoption persisting the platform key;
 a file no item owns removed on open; a transient final-delete file
 failure retried before completion, a lasting one reported without
 locking the library out and recovered by maintenance, with its Settings
-warning; the PNG switch only
+warning; browser publication of an encrypted object-only backup, no plaintext in
+the storage fixture, and the completed backup still listed after the browser
+profile closes and reopens; the PNG switch only
 where the build repacks, in each language; a JPEG kept as JPEG XL read
 whole through the core; recompaction waiting for charging, an unmetered
 network and two idle minutes, writing and reporting what the core hands
@@ -529,8 +531,9 @@ before the server forgets it), new items going there by default, and the
 server's refusals in words. The real rules are tested in Rust
 (`shelf.rs`, `shelf_crypt.rs`, `shelf_own.rs` — 28 own-sync tests over an
 in-memory `S3` fake simulating two devices, including version-1 records,
-plus a live SigV4 round-trip against a real server, `shelf_s3.rs`'s
-ignored `live_round_trip`) and from Kotlin and Swift through UniFFI.
+plus live SigV4 object and backup/restore-input round trips against a
+disposable pinned `rclone serve s3` fixture, run by
+`tool/library_s3_provider_test.py`) and from Kotlin and Swift through UniFFI.
 
 ## Android and iOS
 

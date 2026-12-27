@@ -50,7 +50,6 @@ Msg failureWords(Object e) => switch (e) {
 /// need their backup meaning rather than the shelf's item/key meaning.
 Msg backupFailureWords(Object e) {
   const backupCodes = <String, Msg>{
-    'not_supported': LibraryCommon.backupNotSupported,
     'backup_changed': LibraryCommon.backupChanged,
     'backup_complete': LibraryCommon.backupAlreadyComplete,
     'not_found': LibraryCommon.backupNotFound,
