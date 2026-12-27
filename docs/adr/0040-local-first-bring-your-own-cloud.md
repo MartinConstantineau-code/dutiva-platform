@@ -1,6 +1,6 @@
 # ADR-0040: Local-first backends and bring-your-own-cloud
 
-**Status:** Proposed (2026-12-26), for the founder's acceptance
+**Status:** Accepted (2026-12-26)
 **Date:** 2026-12-26
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** every Dutiva product, its backend, synchronization,
@@ -22,10 +22,10 @@ architecture.
 ## Contents
 
 - [Context](#context)
-- [Decision proposed](#decision-proposed)
+- [Decision](#decision)
 - [Consequences](#consequences)
 - [Open questions](#open-questions)
-- [Binding rules once accepted](#binding-rules-once-accepted)
+- [Binding rules](#binding-rules)
 
 ## Context
 
@@ -53,11 +53,11 @@ end-to-end encrypted own-storage route. What is missing is a backend-neutral
 platform architecture: today's sync, admission, auth, RLS, edge-function,
 migration and validation contracts are still written around Supabase.
 
-This ADR proposes the replacement boundary. It does **not** authorize an
-immediate production migration, a specific provider, a new protocol
-implementation, or the removal of any live backend.
+This ADR establishes the replacement boundary. Acceptance does **not**
+authorize an immediate production migration, a specific provider, a new
+protocol implementation, or the removal of any live backend.
 
-## Decision proposed
+## Decision
 
 ### 1. The encrypted local vault is the center of every product
 
@@ -279,7 +279,7 @@ termination.
 14. Which existing public/community features cannot be reasonably provided in
     a bring-your-own-cloud deployment, and how are those limits disclosed?
 
-## Binding rules once accepted
+## Binding rules
 
 - Local-first is the default; a backend dependency must be justified per
   capability.

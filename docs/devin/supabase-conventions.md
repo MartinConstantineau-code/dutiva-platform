@@ -3,7 +3,7 @@
 Paste this after `shared-rules.md` in a session that changes one of the
 current Supabase compatibility backends. These conventions are scoped to the
 deployed Supabase architecture; they are not the post-Supabase target
-architecture proposed in ADR-0040.
+direction accepted in ADR-0040.
 
 ---
 

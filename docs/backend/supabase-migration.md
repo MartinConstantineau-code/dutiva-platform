@@ -1,6 +1,6 @@
 # Supabase migration plan
 
-**Status:** draft plan for founder review (2026-12-26)
+**Status:** draft implementation plan under accepted ADR-0040 (2026-12-26)
 **Package:** [Backend documentation index](README.md)
 **Decision record:** [ADR-0040](../adr/0040-local-first-bring-your-own-cloud.md)
 **Target architecture:** [backend target architecture](architecture.md)
@@ -18,10 +18,11 @@
 - [8. Immediate next actions](#8-immediate-next-actions)
 - [9. Done means](#9-done-means)
 
-This plan moves the platform away from Supabase as the backend center without
-pretending the current product backends can simply be switched off. It is
-adapter-first, evidence-gated and product-specific. Until a phase is complete,
-the current Supabase projects remain live compatibility backends. Their present
+This plan moves the platform away from Supabase as the backend center under
+the accepted ADR-0040 direction without pretending the current product backends
+can simply be switched off. It is adapter-first, evidence-gated and
+product-specific. Until a phase is complete, the current Supabase projects
+remain live compatibility backends. Their present
 managed cost/shape is a legacy migration condition, not evidence that the
 target architecture permits permanent paid database dependence.
 
@@ -67,9 +68,13 @@ target architecture permits permanent paid database dependence.
 **Goal:** turn the direction into exact product requirements before writing
 migration code.
 
-- Accept, amend or reject ADR-0040.
+- Accept, amend or reject ADR-0040. **Done:** ADR-0040 was accepted on
+  2026-12-26.
 - Inventory every edge function, RPC, table, cron, bucket, webhook, auth use,
   push token store, billing entitlement and public route by capability.
+  **Initial static inventory done:** [Phase 0 managed-backend inventory](phase0-managed-backend-inventory.md)
+  and its machine-readable ledger. Its object classifications remain heuristic
+  pending product review.
 - Classify each as: removable, localizable, ciphertext-syncable,
   member/organization controllable, managed-only, or unresolved.
 - Inventory verdicts separately from ordinary replicated rows.
@@ -340,15 +345,18 @@ per capability when that capability no longer depends on Supabase.
 
 ## 8. Immediate next actions
 
-1. Founder review of ADR-0040 and the open questions.
+1. **Done:** founder accepted ADR-0040 on 2026-12-26; its open questions
+   remain implementation decisions rather than acceptance blockers.
 2. Decide the first bring-your-own-cloud profile and whether object storage
    alone is ever sufficient for multi-device writes.
 3. Approve the Library pilot scope as the first implementation target.
-4. Commission the capability/verdict inventory for every product backend.
+4. **Initial inventory done:** review and correct the heuristic product/object
+   classifications in the [Phase 0 managed-backend inventory](phase0-managed-backend-inventory.md)
+   before using them as implementation truth.
 5. Write the portable synchronization protocol specification and golden
    vectors before refactoring the core.
-6. Update accepted documentation only after the ADR decision is made; until
-   then, keep this package marked proposed/draft.
+6. Keep this package marked draft until the remaining first-profile,
+   accountless-use and product-classification decisions are made.
 
 ## 9. Done means
 

@@ -45,7 +45,7 @@ The authoritative text is always the linked ADR. When the table and an ADR disag
 | [ADR-0037](0037-sentinel-managed-protection.md) | Sentinel as an authorized security control plane | Accepted long-term direction; implementation evidence pending | 2026-12-08 |
 | [ADR-0038](0038-cognitive-accessibility.md) | Cognitive accessibility as shared platform behavior | Accepted | 2026-12-11 |
 | [ADR-0039](0039-post-quantum-cryptography.md) | Post-quantum cryptography as hybrid migration, never solo substitution | Accepted | 2026-12-24 |
-| [ADR-0040](0040-local-first-bring-your-own-cloud.md) | Local-first backends and bring-your-own-cloud | Proposed | 2026-12-26 |
+| [ADR-0040](0040-local-first-bring-your-own-cloud.md) | Local-first backends and bring-your-own-cloud | Accepted | 2026-12-26 |
 | [ADR-0041](0041-personal-data-storage.md) | Encrypted SQLite as the personal-data store; user-owned sync as a protocol | Accepted | 2026-12-25 |
 
 ## Reading rules
@@ -54,5 +54,5 @@ The authoritative text is always the linked ADR. When the table and an ADR disag
 - `Accepted` means the decision is binding; it does not prove implementation, deployment or release.
 - `Accepted in part` and product-scoped acceptance bind only the parts named in the ADR.
 - Implementation claims inside older ADR status paragraphs are historical unless linked validation evidence verifies them.
-- ADR-0040 is a proposed target architecture. Until accepted and implemented, current backend truth remains the deployed compatibility architecture documented in the wiki and `backends/`.
+- ADR-0040 is the accepted target direction, but acceptance is not implementation or production migration authorization. Until implemented and verified, current backend truth remains the deployed compatibility architecture documented in the wiki and `backends/`.
 - ADR-0041 binds the personal storage/sync contract independently of that backend migration: encrypted SQLite locally, no live database-file synchronization, user-owned cloud as encrypted object storage, and backup/recovery before interactive sync.

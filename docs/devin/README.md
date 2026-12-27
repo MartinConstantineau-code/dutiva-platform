@@ -9,8 +9,8 @@ This directory separates reusable session rules from historical task briefs.
   instead of copying them.
 - [supabase-conventions.md](supabase-conventions.md) — conventions for the
   current Supabase compatibility backends under `backends/`. Its scope is
-  compatibility-backend work only, not the post-Supabase target architecture
-  proposed in ADR-0040.
+  compatibility-backend work only, not the post-Supabase target direction
+  accepted in ADR-0040.
 
 ## Historical briefs
 

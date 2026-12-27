@@ -50,8 +50,9 @@ points are:
 - [ADR-0018](../adr/0018-one-ai-pattern.md): one assistant pattern across
   device, member-owned and Dutiva-managed execution.
 - [ADR-0031](../adr/0031-per-product-cores.md): per-product core surfaces.
-- [ADR-0040](../adr/0040-local-first-bring-your-own-cloud.md): the proposed
-  post-Supabase backend direction and its documentation package.
+- [ADR-0040](../adr/0040-local-first-bring-your-own-cloud.md): the accepted
+  post-Supabase backend direction and its target/migration documentation
+  package.
 - [ADR-0041](../adr/0041-personal-data-storage.md): encrypted SQLite as the
   personal-data store, with live database-file synchronization prohibited and
   backup/recovery before interactive bring-your-own-cloud sync.
