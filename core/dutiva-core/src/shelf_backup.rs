@@ -151,20 +151,7 @@ struct PartRow {
 }
 
 impl LibraryCoreRef<'_> {
-    /// Browser vaults do not yet have a filesystem-shaped encrypted snapshot
-    /// scrub path. Backup refuses explicitly there rather than weakening the
-    /// format or publishing unscrubbed operational state.
-    #[cfg(target_arch = "wasm32")]
-    pub(crate) fn shelf_backup_begin(&self) -> Result<BackupJob> {
-        self.shelf_product()?;
-        if self.shelf_state().has_imports() {
-            return Err(invalid("busy"));
-        }
-        Err(invalid("not_supported"))
-    }
-
     /// Starts a backup, or returns the interrupted one exactly as recorded.
-    #[cfg(not(target_arch = "wasm32"))]
     pub(crate) fn shelf_backup_begin(&self) -> Result<BackupJob> {
         self.shelf_product()?;
         let _backup = lock(&self.shelf_state().backup);
@@ -722,7 +709,6 @@ impl LibraryCoreRef<'_> {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 fn backup_files(db: &crate::store::Store) -> Result<Vec<BackupJobFile>> {
     let mut files: Vec<BackupJobFile> = {
         let mut stmt = db
@@ -1140,9 +1126,34 @@ fn scrubbed_snapshot(snapshot: &[u8], key: &[u8; 32]) -> Result<Vec<u8>> {
     outcome
 }
 
+/// The browser's memory VFS is still filesystem-shaped to SQLite: importing
+/// the encrypted snapshot under a unique name lets the same SQL scrub run
+/// there without writing plaintext or credentials anywhere.
+#[cfg(target_arch = "wasm32")]
+fn scrubbed_snapshot(snapshot: &[u8], key: &[u8; 32]) -> Result<Vec<u8>> {
+    let name = format!("/dutiva-library-backup-scrub-{}.db", Uuid::new_v4());
+    let path = std::path::Path::new(&name);
+    crate::snapshot::write_file_once(path, snapshot)?;
+    let outcome = (|| {
+        let mut conn = open_scrub_connection(path, key)?;
+        scrub_open_connection(&mut conn)?;
+        drop(conn);
+        crate::snapshot::read_file(&name)
+    })();
+    let _ = crate::snapshot::remove_file(path);
+    outcome
+}
+
 #[cfg(not(target_arch = "wasm32"))]
 fn scrub_snapshot_file(path: &std::path::Path, key: &[u8; 32]) -> Result<Vec<u8>> {
-    let mut conn = rusqlite::Connection::open(path)?;
+    let mut conn = open_scrub_connection(path, key)?;
+    scrub_open_connection(&mut conn)?;
+    drop(conn);
+    std::fs::read(path).map_err(|e| CoreError::Store(e.kind().to_string()))
+}
+
+fn open_scrub_connection(path: &std::path::Path, key: &[u8; 32]) -> Result<rusqlite::Connection> {
+    let conn = rusqlite::Connection::open(path)?;
     conn.execute_batch(&format!(
         "PRAGMA key = \"x'{}'\"; PRAGMA secure_delete = ON;",
         crate::store::hex(key)
@@ -1151,6 +1162,10 @@ fn scrub_snapshot_file(path: &std::path::Path, key: &[u8; 32]) -> Result<Vec<u8>
         r.get::<_, i64>(0)
     })
     .map_err(|_| CoreError::StoreLocked)?;
+    Ok(conn)
+}
+
+fn scrub_open_connection(conn: &mut rusqlite::Connection) -> Result<()> {
     {
         let tx = conn.transaction()?;
         for key_name in [
@@ -1190,8 +1205,7 @@ fn scrub_snapshot_file(path: &std::path::Path, key: &[u8; 32]) -> Result<Vec<u8>
     if busy != 0 || frames != checkpointed {
         return Err(CoreError::Store("snapshot_checkpoint_busy".into()));
     }
-    drop(conn);
-    std::fs::read(path).map_err(|e| CoreError::Store(e.kind().to_string()))
+    Ok(())
 }
 
 // ---------------------------------------------------------------- tests
@@ -2063,6 +2077,77 @@ mod tests {
         assert!(
             open_manifest(&crate::shelf_crypt::SecretKey::from_bytes(LIB), &corrupted).is_err()
         );
+    }
+
+    /// The live provider check the in-memory fake cannot prove: `SigV4`,
+    /// list paging, range-capable object reads, exact object bytes and a
+    /// wrong-secret refusal against a real S3-shaped server. Create its
+    /// bucket first, then run:
+    /// `DUTIVA_OWN_E2E=http://127.0.0.1:9100,bucket,key,secret cargo test
+    /// -p dutiva-core --features shelf_own live_backup_round_trip -- --ignored`.
+    #[test]
+    #[ignore = "needs a live S3 server; DUTIVA_OWN_E2E=url,bucket,key,secret"]
+    fn live_backup_round_trip() {
+        let cfg = std::env::var("DUTIVA_OWN_E2E").expect("url,bucket,key,secret");
+        let mut parts = cfg.splitn(4, ',');
+        let (url, bucket, key_id, secret) = (
+            parts.next().unwrap(),
+            parts.next().unwrap(),
+            parts.next().unwrap(),
+            parts.next().unwrap(),
+        );
+        let dir = TestDir::new("live");
+        let core = LibraryCore::open(&dir.path(), &[1; 32], &LIB).unwrap();
+        core.shelf_own_set(url, bucket, "live-backup", "", key_id, secret, false)
+            .unwrap();
+        core.shelf_own_test().unwrap();
+
+        let (_item, files) = import_file(&core, "provider.txt", b"live provider backup fixture");
+        let info = publish_backup(&core, &files);
+        let reader = LibraryCore::open_backup_reader(&LIB).unwrap();
+        reader
+            .shelf_own_set(url, bucket, "live-backup", "", key_id, secret, false)
+            .unwrap();
+        assert!(
+            reader
+                .shelf_backup_list()
+                .unwrap()
+                .iter()
+                .any(|found| found.id == info.id)
+        );
+        let manifest = reader.borrow().shelf_backup_manifest(&info.id).unwrap();
+        let restored_vault = reader
+            .borrow()
+            .shelf_backup_restore_vault(&info.id)
+            .unwrap();
+        assert_ne!(restored_vault.len(), 0);
+        for file in &manifest.files {
+            for index in 0..file.parts.len() {
+                let bytes = reader
+                    .borrow()
+                    .shelf_backup_restore_file_part(
+                        &info.id,
+                        &file.name,
+                        u32::try_from(index).unwrap(),
+                    )
+                    .unwrap();
+                reader
+                    .borrow()
+                    .shelf_backup_validate_file_part(
+                        &info.id,
+                        &file.name,
+                        u32::try_from(index).unwrap(),
+                        &bytes,
+                    )
+                    .unwrap();
+            }
+        }
+
+        reader
+            .shelf_own_set(url, bucket, "live-backup", "", key_id, "wrong", false)
+            .unwrap();
+        let err = reader.shelf_backup_list().unwrap_err();
+        assert!(matches!(err, CoreError::Rejected(refusal) if refusal == "wrong_key"));
     }
 
     fn code(err: CoreError) -> String {

@@ -19,13 +19,17 @@ storage surface Library uses; WebKit's ephemeral profile is not.
 
 from functools import partial
 from importlib.metadata import version as package_version
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, SimpleHTTPRequestHandler, ThreadingHTTPServer
 import re
+import ssl
+import subprocess
 import tempfile
+import time
 from pathlib import Path
 from threading import Thread
 import unittest
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, unquote, urlparse
+from xml.sax.saxutils import escape as xml_escape
 import sys
 
 from playwright.sync_api import sync_playwright
@@ -110,6 +114,167 @@ def stop_server(server):
     server.shutdown()
     server.server_close()
     server.web_root.cleanup()
+
+
+class OwnS3Handler(BaseHTTPRequestHandler):
+    """A small in-memory S3-shaped fixture for the browser's real fetch path.
+
+    It deliberately does not mint or verify credentials: the product core signs
+    requests; this fixture exists to prove browser fetch/CORS behavior and the
+    exact objects published. Real-provider signature validation is a separate
+    gate.
+    """
+
+    def log_message(self, *_args):
+        pass
+
+    def end_headers(self):
+        self.send_header("Access-Control-Allow-Origin", "*")
+        super().end_headers()
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_header(
+            "Access-Control-Allow-Headers",
+            "authorization, range, x-amz-date, x-amz-content-sha256",
+        )
+        self.send_header("Access-Control-Allow-Methods", "GET, PUT, DELETE, OPTIONS")
+        self.send_header("Access-Control-Max-Age", "600")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def _key(self):
+        parsed = urlparse(self.path)
+        parts = parsed.path.split("/", 2)
+        if len(parts) < 2 or parts[1] != self.server.bucket:
+            return None, parsed
+        key = unquote(parts[2]) if len(parts) == 3 else ""
+        return key, parsed
+
+    def _send_empty(self, status):
+        self.send_response(status)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def do_PUT(self):
+        key, _parsed = self._key()
+        length = int(self.headers.get("Content-Length", "0"))
+        body = self.rfile.read(length)
+        if key is None or not key or not self.headers.get("Authorization", "").startswith(
+            "AWS4-HMAC-SHA256 "
+        ):
+            self._send_empty(403)
+            return
+        self.server.objects[key] = body
+        self._send_empty(200)
+
+    def do_DELETE(self):
+        key, _parsed = self._key()
+        if key is None or not self.headers.get("Authorization", "").startswith(
+            "AWS4-HMAC-SHA256 "
+        ):
+            self._send_empty(403)
+            return
+        if key in self.server.objects:
+            del self.server.objects[key]
+        self._send_empty(204)
+
+    def do_GET(self):
+        key, parsed = self._key()
+        if key is None or not self.headers.get("Authorization", "").startswith(
+            "AWS4-HMAC-SHA256 "
+        ):
+            self._send_empty(403)
+            return
+        query = parse_qs(parsed.query)
+        if key == "" and query.get("list-type") == ["2"]:
+            prefix = query.get("prefix", [""])[0]
+            keys = sorted(k for k in self.server.objects if k.startswith(prefix))
+            max_keys = int(query.get("max-keys", ["1000"])[0])
+            keys = keys[:max_keys]
+            body = (
+                '<?xml version="1.0" encoding="UTF-8"?>'
+                "<ListBucketResult>"
+                + "".join(f"<Contents><Key>{xml_escape(k)}</Key></Contents>" for k in keys)
+                + "</ListBucketResult>"
+            ).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/xml")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if key not in self.server.objects:
+            self._send_empty(404)
+            return
+        body = self.server.objects[key]
+        range_header = self.headers.get("Range", "")
+        if range_header.startswith("bytes="):
+            start = int(range_header[6:].split("-", 1)[0])
+            body = body[start:]
+        self.send_response(200)
+        self.send_header("Content-Type", "application/octet-stream")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+
+def serve_own_s3():
+    tls_dir = tempfile.TemporaryDirectory()
+    key_path = Path(tls_dir.name) / "key.pem"
+    cert_path = Path(tls_dir.name) / "cert.pem"
+    subprocess.run(
+        [
+            "openssl",
+            "req",
+            "-x509",
+            "-newkey",
+            "rsa:2048",
+            "-nodes",
+            "-keyout",
+            str(key_path),
+            "-out",
+            str(cert_path),
+            "-days",
+            "1",
+            "-subj",
+            "/CN=127.0.0.1",
+            "-addext",
+            "subjectAltName=IP:127.0.0.1",
+        ],
+        check=True,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    server = ThreadingHTTPServer(("127.0.0.1", 0), OwnS3Handler)
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(cert_path, key_path)
+    server.socket = context.wrap_socket(server.socket, server_side=True)
+    server.bucket = "shelf"
+    server.objects = {}
+    server.tls_dir = tls_dir
+    thread = Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    return server
+
+
+def stop_own_s3(server):
+    server.shutdown()
+    server.server_close()
+    server.tls_dir.cleanup()
+
+
+def fill_field(page, label, text):
+    # Flutter web's editable input is the reliable target; the semantic
+    # textbox is a separate accessibility node and clicking it can race the
+    # hidden-input focus handoff.
+    field = page.locator(f'input[aria-label="{label}"]')
+    field.wait_for(state="attached", timeout=10000)
+    field.click()
+    # Flutter swaps its hidden editing input after the click; typing at
+    # once can lose the first key event to the previous field.
+    page.wait_for_timeout(150)
+    page.keyboard.type(text, delay=5)
 
 
 def semantic_button(page, name):
@@ -291,7 +456,9 @@ class LibraryBrowserMatrixTests(unittest.TestCase):
         cls.playwright = sync_playwright().start()
         cls.addClassCleanup(cls.playwright.stop)
 
-    def open_page(self, browser_name, url, *, locale="en-CA", profile=None):
+    def open_page(
+        self, browser_name, url, *, locale="en-CA", profile=None, ignore_https_errors=False
+    ):
         profile = profile or tempfile.TemporaryDirectory()
         permissions = (
             ["clipboard-read", "clipboard-write"] if browser_name == "chromium" else []
@@ -304,6 +471,7 @@ class LibraryBrowserMatrixTests(unittest.TestCase):
             locale=locale,
             viewport={"width": 1280, "height": 720},
             permissions=permissions,
+            ignore_https_errors=ignore_https_errors,
         )
         page = context.pages[0] if context.pages else context.new_page()
         page.goto(url, wait_until="domcontentloaded", timeout=60000)
@@ -466,6 +634,108 @@ class LibraryBrowserMatrixTests(unittest.TestCase):
                 entries = opfs_scan(page)
                 self.assertFalse(any(row["plaintext"] for row in entries), entries)
                 context.close()
+
+
+    def test_browser_backup_publication_matrix(self):
+        # The fixture's certificate is self-signed, so the browser context ignores
+        # trust errors. This proves fetch/CORS/object behavior in the release web
+        # app; public certificate-chain validation belongs to provider evidence.
+        backup_url = self.isolated_url.replace("localhost", "127.0.0.1")
+        for browser_name in BROWSERS:
+            with self.subTest(browser=browser_name):
+                own = serve_own_s3()
+                self.addCleanup(stop_own_s3, own)
+                endpoint = f"https://127.0.0.1:{own.server_port}"
+                profile = tempfile.TemporaryDirectory()
+                self.addCleanup(profile.cleanup)
+                fixture_dir = tempfile.TemporaryDirectory()
+                self.addCleanup(fixture_dir.cleanup)
+                fixture_path = Path(fixture_dir.name) / FIXTURE_NAME
+                fixture_path.write_bytes((PLAINTEXT + "\n").encode())
+
+                _profile, context, page = self.open_page(
+                    browser_name, backup_url, profile=profile, ignore_https_errors=True
+                )
+                self.addCleanup(context.close)
+                wait_for_button(page, "I understand").click()
+                page.get_by_text("Recovery code", exact=True).wait_for(timeout=10000)
+                semantic_button(page, "Close").click()
+
+                with page.expect_file_chooser(timeout=10000) as chooser_info:
+                    wait_for_button(page, "Add files").click()
+                chooser_info.value.set_files(str(fixture_path))
+                manual = page.get_by_role("button", name=re.compile("^Just let me work"))
+                manual.first.wait_for(timeout=45000)
+                manual.first.click()
+                page.get_by_role(
+                    "button", name=re.compile(f"^{re.escape(FIXTURE_TITLE)},")
+                ).wait_for(timeout=45000)
+
+                page.keyboard.press("Alt+4")
+                own_tile = page.get_by_role("button", name=re.compile("^Your own storage"))
+                own_tile.wait_for(state="visible", timeout=10000)
+                own_tile.click()
+                fill_field(page, "Server address", endpoint)
+                fill_field(page, "Bucket", "shelf")
+                fill_field(page, "Access key", "browser-test")
+                fill_field(page, "Secret key", "browser-secret")
+                page.get_by_role("button", name="Save", exact=True).click()
+                page.get_by_text("Saved", exact=True).first.wait_for(timeout=10000)
+
+                page.get_by_role("button", name="Back", exact=True).first.click()
+                backup_tile = page.get_by_role("button", name=re.compile("^Backup"))
+                backup_tile.wait_for(state="visible", timeout=10000)
+                backup_tile.click()
+                wait_for_button(page, "Back up now").click()
+
+                deadline = time.monotonic() + 60
+                manifests = []
+                while time.monotonic() < deadline:
+                    manifests = [
+                        key
+                        for key in own.objects
+                        if "/backups/" in key and key.endswith("/manifest")
+                    ]
+                    if manifests:
+                        break
+                    time.sleep(0.2)
+                self.assertEqual(len(manifests), 1, sorted(own.objects))
+                root = manifests[0][: -len("manifest")]
+                keys = sorted(own.objects)
+                self.assertTrue(any(key == root + "vault/00000000" for key in keys), keys)
+                self.assertTrue(
+                    any(
+                        key.startswith(root + "files/")
+                        and key.endswith("/00000000")
+                        and (".shelf/" in key or ".chunk/" in key)
+                        for key in keys
+                    ),
+                    keys,
+                )
+                marker = PLAINTEXT.encode()
+                self.assertFalse(any(marker in body for body in own.objects.values()))
+                page.get_by_text("Backup complete.", exact=True).first.wait_for(timeout=10000)
+
+                # Closing and reopening the same browser profile must reopen
+                # the same browser vault and list the completed backup from
+                # object storage, not only from memory.
+                page.wait_for_timeout(2500)
+                context.close()
+                _profile, context, page = self.open_page(
+                    browser_name, backup_url, profile=profile, ignore_https_errors=True
+                )
+                page.get_by_text(FIXTURE_TITLE).wait_for(timeout=45000)
+                page.keyboard.press("Alt+4")
+                backup_tile = page.get_by_role("button", name=re.compile("^Backup"))
+                backup_tile.wait_for(state="visible", timeout=10000)
+                backup_tile.click()
+                backup_id = re.search(r"/backups/([^/]+)/manifest$", manifests[0]).group(1)
+                stamp = backup_id[1:15]
+                shown = (
+                    f"{stamp[0:4]}-{stamp[4:6]}-{stamp[6:8]} "
+                    f"{stamp[8:10]}:{stamp[10:12]}:{stamp[12:14]}"
+                )
+                page.get_by_text(re.compile(re.escape(shown))).wait_for(timeout=45000)
 
     def test_unreadable_vault_recovery_requires_confirmation_and_is_accessible(self):
         for browser_name in BROWSERS:

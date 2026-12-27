@@ -1887,11 +1887,6 @@ void main() {
   });
 
   test('backup failures use backup meanings, not item or key meanings', () {
-    final unsupported = backupFailureWords(
-      const Failure(kind: FailureKind.invalidShelf, code: 'not_supported'),
-    );
-    expect(unsupported.en, contains('not available in this browser'));
-    expect(unsupported.fr, contains('pas encore disponible'));
     final changed = backupFailureWords(
       const Failure(kind: FailureKind.invalidShelf, code: 'backup_changed'),
     );

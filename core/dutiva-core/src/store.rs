@@ -422,7 +422,7 @@ impl Store {
         Ok(())
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(any(not(target_arch = "wasm32"), feature = "shelf_own"))]
     pub(crate) fn key_copy(&self) -> [u8; 32] {
         *self
             .key
