@@ -293,7 +293,7 @@ def case_object_roundtrip(ctx):
     )
     need(status == 200 and signed.get("alreadyPresent") is False and signed.get("url"), "sign_upload failed", (status, {k: v for k, v in signed.items() if k != "url"}))
     put_status, _, _ = object_request("PUT", signed["url"], ctx.sealed)
-    need(put_status == 200, "signed object PUT failed", put_status)
+    need(200 <= put_status < 300, "signed object PUT failed", put_status)
     status, completed = ctx.request(
         "storage", "complete_chunk", ctx.endpoints.token,
         manifestId=ctx.manifest_id,
@@ -535,7 +535,7 @@ def portable_local_fixture():
 
         object_port = free_port()
         ObjectStore.objects.clear()
-        objects = ThreadingHTTPServer(("127.0.0.1", object_port), ObjectStore)
+        objects = ThreadingHTTPServer(("127.0.0.1", object_port), PutNoContentObjectStore)
         threading.Thread(target=objects.serve_forever, daemon=True).start()
 
         portable_port = free_port()
@@ -618,6 +618,15 @@ def reference_member_jwt(sub, token_id, expires_at):
         hashlib.sha256,
     ).digest()
     return (header + b"." + payload + b"." + base64.urlsafe_b64encode(signature).rstrip(b"=")).decode()
+
+
+class PutNoContentObjectStore(ObjectStore):
+    """Object double variant proving endpoints/clients accept a 204 PUT."""
+
+    def send_response(self, code, message=None):
+        if self.command == "PUT" and code == 200:
+            code = 204
+        super().send_response(code, message)
 
 
 class ReferenceConformanceProxy(live_fixture.SupabaseShapeProxy):
@@ -775,7 +784,7 @@ def reference_local_fixture():
 
         object_port = free_port()
         ObjectStore.objects.clear()
-        objects = ThreadingHTTPServer(("127.0.0.1", object_port), ObjectStore)
+        objects = ThreadingHTTPServer(("127.0.0.1", object_port), PutNoContentObjectStore)
         threading.Thread(target=objects.serve_forever, daemon=True).start()
 
         member = reference_member_jwt(user_id, "active", 1899000000)

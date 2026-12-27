@@ -78,6 +78,8 @@ class LibrarySyncConformanceContractTest(unittest.TestCase):
         self.assertIn("other profile mutates and erases", source)
         self.assertIn("class NoRedirectHandler", source)
         self.assertIn("JSON_OPENER.open", source)
+        self.assertIn("200 <= put_status < 300", source)
+        self.assertIn("PutNoContentObjectStore", source)
 
 
 if __name__ == "__main__":
