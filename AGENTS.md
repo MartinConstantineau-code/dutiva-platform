@@ -13,6 +13,14 @@ source. See [backend consolidation](backends/README.md) and the
 [cutover verification record](docs/validation/backend-cutover-verification.md).
 Never merge product databases, credentials, or authorization boundaries.
 
+`apps/kindbudget/`, `apps/nova/` and `apps/genai/` are exact transitional
+snapshots imported from GitHub for consolidation. They are not core-native
+product apps and do not weaken the architecture rules below: do not expand
+their Firebase/Supabase or other managed-backend dependence, do not treat
+standalone GenAI as the user-facing assistant product, and do not copy
+their temporary patterns into core-native apps. New consolidation work on
+them belongs in this repository, not in the legacy source repositories.
+
 ## Docs
 
 - `docs/wiki/` is the engineering wiki (`Home.md` indexes it): how the

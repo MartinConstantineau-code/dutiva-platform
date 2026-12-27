@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_step">Step %1$d of 3</string>
+    <string name="onboarding_selected">Selected</string>
+    <string name="onboarding_friend">Friend</string>
+    <string name="onboarding_welcome_title">Welcome, %1$s</string>
+    <string name="onboarding_welcome_subtitle">Pick a calm look that feels easiest on your eyes. You can switch anytime.</string>
+    <string name="onboarding_dyslexia_title">Dyslexia-Friendly Spacing</string>
+    <string name="onboarding_dyslexia_subtitle">Wider letter spacing and taller line height for calmer scanning.</string>
+    <string name="onboarding_low_stim_title">Low-Stimulation Mode</string>
+    <string name="onboarding_low_stim_subtitle">Softer contrast and motion-free celebrations.</string>
+    <string name="onboarding_payday_title">Your Payday Rhythm</string>
+    <string name="onboarding_payday_subtitle">Rough estimates are totally fine — KindBudget adapts to irregular income too.</string>
+    <string name="onboarding_payday_question">How often does money usually come in?</string>
+    <string name="payday_cadence_monthly">Monthly</string>
+    <string name="payday_cadence_biweekly">Biweekly</string>
+    <string name="payday_cadence_weekly">Weekly</string>
+    <string name="payday_cadence_variable">Variable</string>
+    <string name="payday_hint_monthly">Steady once-a-month budget rhythm</string>
+    <string name="payday_hint_biweekly">Every two weeks — smooth bill buffer</string>
+    <string name="payday_hint_weekly">Weekly check-ins and quick pacing</string>
+    <string name="payday_hint_variable">Freelance or irregular income — flexible baseline</string>
+    <string name="onboarding_starter_buckets_title">Load 5 Calm Starter Buckets</string>
+    <string name="onboarding_starter_buckets_subtitle">Essentials and bills, groceries, fun and dopamine, health and care, and flexible buffer.</string>
+    <string name="onboarding_shield_title">Impulse Shield &amp; First Jar</string>
+    <string name="onboarding_shield_subtitle">Set a gentle buffer for unplanned buys and plant one optional savings jar.</string>
+    <string name="onboarding_cooling_timer">Default Impulse Shield cooling timer</string>
+    <string name="onboarding_cooling_recommended">24h (Recommended)</string>
+    <string name="onboarding_cooling_hours">%1$dh</string>
+    <string name="onboarding_starter_jar_title">Plant a starter Savings Jar? (Optional)</string>
+    <string name="starter_jar_emergency">Emergency Cushion</string>
+    <string name="starter_jar_peace">Peace of Mind</string>
+    <string name="starter_jar_joy">Joy &amp; Hobby Fund</string>
+    <string name="onboarding_goal_amount">Goal: %1$s</string>
+    <string name="palette_sage_label">Soft Sage</string>
+    <string name="palette_sand_label">Warm Sand</string>
+    <string name="palette_mist_label">Cool Mist</string>
+    <string name="palette_lavender_label">Dusk Lavender</string>
+    <string name="palette_terracotta_label">Sunset Clay</string>
+    <string name="palette_forest_label">Midnight Cedar</string>
+    <string name="palette_sage_mood">Botanical</string>
+    <string name="palette_sand_mood">Warm Oat</string>
+    <string name="palette_mist_mood">Sea-Glass</string>
+    <string name="palette_lavender_mood">Twilight</string>
+    <string name="palette_terracotta_mood">Cozy Clay</string>
+    <string name="palette_forest_mood">Deep Cedar</string>
+</resources>

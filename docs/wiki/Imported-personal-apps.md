@@ -1,0 +1,58 @@
+# Imported personal app implementations
+
+**Status:** implemented_in_part source snapshot transfer (2026-12-27)
+**Applies to:** `apps/kindbudget/`, `apps/nova/`, `apps/genai/`
+**Machine-readable manifest:** [`apps/imported-personal-sources.json`](../../apps/imported-personal-sources.json)
+**Evidence:** [Personal app source import validation](../validation/personal-app-source-import.md)
+
+## What is here
+
+Three GitHub-hosted personal app repositories were transferred into this
+repository as exact tracked-file snapshots of their `main` branches:
+
+| Target | Source repository | Source commit | Product status |
+|---|---|---|---|
+| `apps/kindbudget/` | [`MartinConstantineau-code/KindBudget`](https://github.com/MartinConstantineau-code/KindBudget) | `3455069fb679a9c36bc8aca6f224cc9d7abd63d1` | Transitional standalone KindBudget Android implementation |
+| `apps/nova/` | [`MartinConstantineau-code/genai-assistant`](https://github.com/MartinConstantineau-code/genai-assistant) | `4a2d4c499b96bb37d34572c22422fe9b37def7a1` | Transitional Nova web/PWA and Android assistant implementation |
+| `apps/genai/` | [`MartinConstantineau-code/GenAI`](https://github.com/MartinConstantineau-code/GenAI) | `44e882ceefb9ca2e01b367babee45884ef9609a4` | Standalone GenAI reference/prototype, not the user-facing assistant product |
+
+The transfer is a snapshot, not a Git-history import. Source branch/tag
+history and unmerged draft pull-request branches remain in the source
+repositories. The manifest records the exact source commits, file counts,
+byte counts and the unmerged draft pull-request heads known at transfer
+time.
+
+## Operating boundary
+
+These directories are consolidation and migration inputs. They are **not**
+core-native Dutiva product apps: they do not use `dutiva-core`, the shared
+Flutter shell, the shared design/l10n packages, or the platform's per-product
+backend layout. Their presence does not amend ADR-0001, ADR-0002, ADR-0031
+or ADR-0040, and it does not authorize expanding Firebase, Supabase or other
+managed-database dependence.
+
+New consolidation work should happen here rather than in the source GitHub
+repositories after this import lands. The source repositories remain
+non-deleted preservation and draft-pull-request evidence; do not make the
+same product change in both places. Do not archive or delete them until the
+remaining draft branches and preservation decision are explicitly resolved.
+
+Nova is the user-facing assistant implementation. Standalone GenAI remains
+reference/prototype code for extraction and comparison; do not invest in it
+as a separate product unless the founder reverses the Nova-first
+consolidation direction.
+
+## Import-specific cautions
+
+- `apps/nova/apps/android/local.properties` is part of the source snapshot
+  and contains only a machine-local SDK path. It is not a secret, but it is
+  not portable configuration either; remove or replace it when the Android
+  build is integrated into the platform toolchain.
+- Large media, WASM and Android runtime artifacts were copied because they
+  are tracked source inputs in the original repositories. Their presence is
+  preservation, not a decision that the same binary distribution method is
+  correct for the platform.
+- KindBudget's open draft sync stack and standalone GenAI's open draft
+  encryption/backup pull requests were not merged by this transfer. The
+  manifest records their heads so the work can be ported or consciously
+  abandoned later.

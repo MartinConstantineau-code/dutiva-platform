@@ -1,0 +1,40 @@
+<resources>
+    <string name="backup_title">Encrypted backup</string>
+    <string name="backup_back">Back</string>
+    <string name="backup_scope">Save an encrypted copy of buckets, cash accounts, recurring schedules, transactions, savings, debts, reminders, TFSA, FHSA and RRSP account and activity records, and planned items. Choose where the file is stored.</string>
+    <string name="backup_excludes">Room checks, payday plans, profile settings, impulse history, AI chats and attachments are not included. Records are fetched from the server, but not all at the exact same instant.</string>
+    <string name="backup_scope_local">Save an encrypted copy of every local record stored by KindBudget on this device, including buckets, accounts, schedules, transactions, savings, debts, reminders, registered finance records, payday plans, profile settings, impulse history, AI coach records and deletion tombstones. Choose where the file is stored.</string>
+    <string name="backup_excludes_local">Attachments and other large files stored outside the local database are not included. The backup is a consistent local snapshot; synchronization outbox entries are recreated during restore.</string>
+    <string name="backup_restore_note_local">Restore adds missing record IDs only and never replaces existing records. It runs in one atomic local transaction: if interrupted, nothing is partially written. The random on-device owner ID is rewritten so a fresh local install can restore the backup. Only restore a trusted backup you intend to use; records deleted after it was created can return.</string>
+    <string name="backup_failed_local">Could not finish. Check file access and available storage, then try again.</string>
+    <string name="backup_open_failed_local">Could not open or review this backup. Check the passphrase and file, then try again.</string>
+    <string name="backup_create">Create backup</string>
+    <string name="backup_restore">Open backup to restore</string>
+    <string name="backup_passphrase_hint">Use a unique passphrase of at least 12 characters. Keep it somewhere safe: KindBudget cannot recover it. The file is encrypted before being saved.</string>
+    <string name="backup_passphrase">Passphrase</string>
+    <string name="backup_repeat">Repeat passphrase</string>
+    <string name="backup_choose_file">Choose backup file</string>
+    <string name="backup_working">Working with your backup…</string>
+    <string name="backup_exported">Encrypted file saved. Keep the passphrase separately.</string>
+    <string name="backup_failed">Could not finish. Check your connection, file access and sync status, then try again.</string>
+    <string name="backup_open_failed">Could not open or review this backup. Check the passphrase, file, signed-in account and connection.</string>
+    <string name="backup_review">Review before restoring</string>
+    <plurals name="backup_missing_count">
+        <item quantity="one">%1$d missing record</item>
+        <item quantity="other">%1$d missing records</item>
+    </plurals>
+    <plurals name="backup_existing_count">
+        <item quantity="one">%1$d existing record will be kept</item>
+        <item quantity="other">%1$d existing records will be kept</item>
+    </plurals>
+    <string name="backup_restore_note">Restore adds missing record IDs only. It never replaces existing IDs. Restoring registered activity clears its room check; verify room again. Recreated planned items keep their dates, amounts and Reviewed status, but their internal revision counter restarts at 1. Restore works in batches. If interrupted, open the same backup and review again before retrying.</string>
+    <string name="backup_restore_missing">Restore missing records</string>
+    <plurals name="backup_restored">
+        <item quantity="one">%1$d record restored. Existing records were kept.</item>
+        <item quantity="other">%1$d records restored. Existing records were kept.</item>
+    </plurals>
+    <string name="backup_partial">Restore did not finish or could not be confirmed. Some batches may have been saved. Re-check and resume safely without re-selecting the file.</string>
+    <string name="backup_partial_created">Restore did not finish. Confirmed additions kept: %1$d. Other writes may still need verification. Re-preview the same backup before retrying.</string>
+    <string name="backup_resume_review">Re-check &amp; resume</string>
+    <string name="backup_cancel">Cancel</string>
+</resources>

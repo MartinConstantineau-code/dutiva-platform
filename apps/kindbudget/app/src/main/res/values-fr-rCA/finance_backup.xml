@@ -1,0 +1,43 @@
+<resources>
+    <string name="backup_title">Sauvegarde chiffrée</string>
+    <string name="backup_back">Retour</string>
+    <string name="backup_scope">Enregistrez une copie chiffrée des enveloppes, des comptes, des horaires récurrents, des opérations, de l’épargne, des dettes, des rappels, des comptes et opérations CELI, CELIAPP et REER, ainsi que des éléments prévus. Choisissez où enregistrer le fichier.</string>
+    <string name="backup_excludes">Les vérifications des droits de cotisation, plans de paie, paramètres, historique des achats impulsifs, discussions IA et pièces jointes sont exclus. Les données proviennent du serveur, mais pas toutes au même instant.</string>
+    <string name="backup_scope_local">Enregistrez une copie chiffrée de tous les enregistrements locaux conservés par KindBudget sur cet appareil, y compris les enveloppes, comptes, horaires, opérations, épargne, dettes, rappels, enregistrements CELI, CELIAPP et REER, plans de paie, paramètres de profil, historique des achats impulsifs, enregistrements du coach IA et marqueurs de suppression. Choisissez où enregistrer le fichier.</string>
+    <string name="backup_excludes_local">Les pièces jointes et autres gros fichiers conservés hors de la base locale sont exclus. La sauvegarde est un instantané local cohérent ; les entrées de file de synchronisation sont recréées pendant la restauration.</string>
+    <string name="backup_restore_note_local">La restauration ajoute seulement les identifiants manquants et ne remplace jamais les enregistrements existants. Elle s’exécute dans une transaction locale atomique : en cas d’interruption, rien n’est écrit partiellement. L’identifiant aléatoire du propriétaire local est réécrit afin qu’une nouvelle installation locale puisse restaurer la sauvegarde. Restaurez seulement une sauvegarde fiable que vous souhaitez utiliser; les enregistrements supprimés après sa création peuvent réapparaître.</string>
+    <string name="backup_failed_local">Impossible de terminer. Vérifiez l’accès au fichier et l’espace disponible, puis réessayez.</string>
+    <string name="backup_open_failed_local">Impossible d’ouvrir ou de vérifier la sauvegarde. Vérifiez la phrase secrète et le fichier, puis réessayez.</string>
+    <string name="backup_create">Créer une sauvegarde</string>
+    <string name="backup_restore">Ouvrir une sauvegarde à restaurer</string>
+    <string name="backup_passphrase_hint">Utilisez une phrase secrète unique d’au moins 12 caractères. Conservez-la en lieu sûr : KindBudget ne peut pas la récupérer. Le fichier est chiffré avant son enregistrement.</string>
+    <string name="backup_passphrase">Phrase secrète</string>
+    <string name="backup_repeat">Confirmer la phrase secrète</string>
+    <string name="backup_choose_file">Choisir le fichier</string>
+    <string name="backup_working">Traitement de la sauvegarde…</string>
+    <string name="backup_exported">Fichier chiffré enregistré. Conservez la phrase secrète séparément.</string>
+    <string name="backup_failed">Impossible de terminer. Vérifiez la connexion, l’accès au fichier et la synchronisation, puis réessayez.</string>
+    <string name="backup_open_failed">Impossible d’ouvrir ou de vérifier la sauvegarde. Vérifiez la phrase secrète, le fichier, le compte connecté et la connexion.</string>
+    <string name="backup_review">Vérifier avant la restauration</string>
+    <plurals name="backup_missing_count">
+        <item quantity="one">%1$d enregistrement manquant</item>
+        <item quantity="other">%1$d enregistrements manquants</item>
+        <item quantity="many">%1$d enregistrements manquants</item>
+    </plurals>
+    <plurals name="backup_existing_count">
+        <item quantity="one">%1$d enregistrement existant sera conservé</item>
+        <item quantity="other">%1$d enregistrements existants seront conservés</item>
+        <item quantity="many">%1$d enregistrements existants seront conservés</item>
+    </plurals>
+    <string name="backup_restore_note">Seuls les identifiants manquants sont restaurés. Les données existantes ne sont jamais remplacées. La restauration d’opérations enregistrées efface la vérification des droits de cotisation; vérifiez-les de nouveau. Les éléments prévus recréés conservent leurs dates, montants et états « Révisé », mais leur compteur interne de version repart à 1. La restauration se fait par lots. En cas d’interruption, ouvrez le même fichier et vérifiez avant de réessayer.</string>
+    <string name="backup_restore_missing">Restaurer les enregistrements manquants</string>
+    <plurals name="backup_restored">
+        <item quantity="one">%1$d enregistrement restauré. Les données existantes ont été conservées.</item>
+        <item quantity="other">%1$d enregistrements restaurés. Les données existantes ont été conservées.</item>
+        <item quantity="many">%1$d enregistrements restaurés. Les données existantes ont été conservées.</item>
+    </plurals>
+    <string name="backup_partial">La restauration est incomplète ou non confirmée. Certains lots ont peut-être été enregistrés. Revérifiez et reprenez en toute sécurité sans rouvrir le fichier.</string>
+    <string name="backup_partial_created">La restauration est incomplète. Ajouts confirmés conservés : %1$d. D’autres écritures peuvent nécessiter une vérification. Prévisualisez la même sauvegarde avant de réessayer.</string>
+    <string name="backup_resume_review">Revérifier et reprendre</string>
+    <string name="backup_cancel">Annuler</string>
+</resources>

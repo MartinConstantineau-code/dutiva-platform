@@ -1,0 +1,99 @@
+{
+  "status": "implemented_in_part snapshot transfer",
+  "imported_on": "2026-12-27",
+  "transfer_model": "exact tracked-file snapshot of each source repository main branch; full Git branch/tag history and unmerged draft pull requests are not imported",
+  "parity_rule": "target files must match the source main tree working-tree bytes and executable modes exactly at the recorded commits; Git blob representation follows platform .gitattributes",
+  "sources": [
+    {
+      "name": "kindbudget",
+      "source_repository": "https://github.com/MartinConstantineau-code/KindBudget",
+      "source_ref": "main",
+      "source_commit": "3455069fb679a9c36bc8aca6f224cc9d7abd63d1",
+      "source_tree": "2e0d5813910824beb93d74cc829dafe0ec16b317",
+      "target_path": "apps/kindbudget",
+      "tracked_file_count": 259,
+      "tracked_bytes": 74847826,
+      "open_unmerged_draft_pull_request_heads": [
+        {
+          "pr": 21,
+          "branch": "devin/1798350000-kindbudget-owner-linking",
+          "head": "8ab306cb2aa95f5c0c4e7471260dd09ac7e9cac8"
+        },
+        {
+          "pr": 22,
+          "branch": "devin/1798287285-kindbudget-drive-adapter",
+          "head": "3c15a2ac92b86aaf37ed157ab7f617fffb3ba4d0"
+        },
+        {
+          "pr": 23,
+          "branch": "devin/1798292339-kindbudget-drive-pairing",
+          "head": "93b49cc37e1aced64eb595101841a537de7e469e"
+        },
+        {
+          "pr": 24,
+          "branch": "devin/1798299652-kindbudget-exact-money",
+          "head": "d5789eb56487b7899faaabfa017e163cc1e309c9"
+        },
+        {
+          "pr": 25,
+          "branch": "devin/1798300982-kindbudget-atomic-groups",
+          "head": "39c64b63ba8af3de85465a96a4b038fba3a6f3ea"
+        },
+        {
+          "pr": 26,
+          "branch": "devin/1798303232-kindbudget-conflict-resolution",
+          "head": "7000dfed7d9be580f4c8ad972e2bc6b2950c4bc0"
+        },
+        {
+          "pr": 27,
+          "branch": "devin/1798311280-kindbudget-exact-runtime",
+          "head": "82b2d8914eb09271c3355b85bea24c5d20b3e0cc"
+        },
+        {
+          "pr": 28,
+          "branch": "devin/1798322493-kindbudget-device-registry",
+          "head": "b95e60b517625e25b516677fe866aa0222339f0d"
+        },
+        {
+          "pr": 29,
+          "branch": "devin/1798325200-kindbudget-sync-compaction",
+          "head": "2ee879292647e9e00dad3500eb54d614493f9ddb"
+        }
+      ]
+    },
+    {
+      "name": "nova",
+      "source_repository": "https://github.com/MartinConstantineau-code/genai-assistant",
+      "source_ref": "main",
+      "source_commit": "4a2d4c499b96bb37d34572c22422fe9b37def7a1",
+      "source_tree": "74f13e1ad1ab129929011f3ff900eedc70912f82",
+      "target_path": "apps/nova",
+      "tracked_file_count": 113,
+      "tracked_bytes": 57182497,
+      "open_unmerged_draft_pull_request_heads": []
+    },
+    {
+      "name": "genai",
+      "source_repository": "https://github.com/MartinConstantineau-code/GenAI",
+      "source_ref": "main",
+      "source_commit": "44e882ceefb9ca2e01b367babee45884ef9609a4",
+      "source_tree": "9b36881414f74326ae1c1382c37ccb48da73eb81",
+      "target_path": "apps/genai",
+      "tracked_file_count": 63,
+      "tracked_bytes": 54565717,
+      "open_unmerged_draft_pull_request_heads": [
+        {
+          "pr": 3,
+          "branch": "devin/1798259250-genai-sqlcipher",
+          "head": "f1426f75b1e6aaba43a7ea011d74e8a72c41197c"
+        },
+        {
+          "pr": 4,
+          "branch": "devin/1798266500-genai-local-backup",
+          "head": "2e5e2ced00ad412c595944d32eaaada1ede49867"
+        }
+      ]
+    }
+  ],
+  "operational_boundary": "imports preserve source for consolidation and migration work; they are transitional standalone implementations, not yet core-native Dutiva product apps, and this transfer does not delete/archive the source repositories or merge their draft pull requests"
+}

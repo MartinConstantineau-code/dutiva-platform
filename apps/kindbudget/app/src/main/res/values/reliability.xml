@@ -1,0 +1,11 @@
+<resources>
+    <string name="reliability_pending">Changes are waiting to sync. This estimate may change.</string>
+    <string name="reliability_cached">Showing saved data. This estimate may be out of date.</string>
+    <string name="reliability_retry">Retry sync</string>
+    <string name="reliability_unavailable">Estimate unavailable</string>
+    <string name="reliability_review_amounts">Review your recorded amounts before using the estimate.</string>
+    <string name="reliability_income_separate">Recorded income is tracked separately, not added to your monthly plan. Adjust the plan yourself when needed.</string>
+    <string name="reliability_purchase_sync">Sync your data before relying on a purchase estimate.</string>
+    <string name="reliability_widget_synced_at">As of %1$s · Open to refresh</string>
+    <string name="backup_linked_conflict">Linked balances, activity or schedules could not be restored together safely. Existing data was not overwritten. Review the linked records or use a complete backup.</string>
+</resources>

@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">KindBudget</string>
+    <string name="widget_safe_to_spend_label">Daily budget estimate</string>
+    <string name="widget_safe_to_spend_desc">Shows a recently confirmed daily budget estimate and logging shortcuts.</string>
+    <string name="widget_safe_to_spend_eyebrow">Daily budget estimate</string>
+    <string name="widget_default_amount">—</string>
+    <string name="widget_default_subtitle">Open KindBudget to refresh</string>
+    <string name="widget_voice_dump_label">Voice</string>
+    <string name="widget_voice_dump_cd">Launch VoiceDump to speak an expense</string>
+    <string name="widget_quick_log_label">Quick Log</string>
+    <string name="widget_quick_log_cd">Open Quick Money Log to add an expense, refund, or income</string>
+    <string name="widget_smart_drop_label">Smart Drop</string>
+    <string name="widget_smart_drop_cd">Open Smart Drop to import screenshots, receipts, or PDFs</string>
+</resources>

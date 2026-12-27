@@ -1,0 +1,467 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_0_00" formatted="false">0,00</string>
+    <string name="ui_1_tap_savings_sweep" formatted="false">Transfert d’épargne en un toucher</string>
+    <string name="ui_20" formatted="false">+20 $</string>
+    <string name="ui_24h" formatted="false">+24 h</string>
+    <string name="ui_250" formatted="false">250</string>
+    <string name="ui_49_00_90_2" formatted="false">49,00 ou 90/2</string>
+    <string name="ui_5" formatted="false">+5 $</string>
+    <string name="ui_500" formatted="false">500</string>
+    <string name="ui_5_boost" formatted="false">Boost de 5 $</string>
+    <string name="ui_85" formatted="false">85</string>
+    <string name="ui_account_name" formatted="false">Nom du compte</string>
+    <string name="ui_add" formatted="false">Ajouter</string>
+    <string name="ui_add_2" formatted="false">Ajouter…</string>
+    <string name="ui_add_another_bucket_split" formatted="false">Ajouter une autre répartition d’enveloppe</string>
+    <string name="ui_add_debt" formatted="false">Ajouter une dette</string>
+    <string name="ui_add_first_account" formatted="false">Ajouter un premier compte</string>
+    <string name="ui_add_real_account" formatted="false">Ajouter un compte réel</string>
+    <string name="ui_add_to_radar" formatted="false">Ajouter au radar</string>
+    <string name="ui_add_widget" formatted="false">Ajouter un widget</string>
+    <string name="ui_all_buckets" formatted="false">Toutes les enveloppes</string>
+    <string name="ui_all_jars" formatted="false">Toutes les jarres</string>
+    <string name="ui_all_moods" formatted="false">Toutes les humeurs</string>
+    <string name="ui_already_saved" formatted="false">Déjà économisé ($)</string>
+    <string name="ui_amount" formatted="false">Montant ($)</string>
+    <string name="ui_amount_2" formatted="false">Montant</string>
+    <string name="ui_amount_to_move" formatted="false">Montant à transférer ($)</string>
+    <string name="ui_amount_to_sweep" formatted="false">Montant à transférer ($)</string>
+    <string name="ui_anything_helpful_to_remember" formatted="false">Quelque chose d’utile à retenir ?</string>
+    <string name="ui_apr" formatted="false">Taux annuel (%)</string>
+    <string name="ui_auto_log_when_due" formatted="false">Enregistrer automatiquement à l’échéance</string>
+    <string name="ui_back" formatted="false">Retour</string>
+    <string name="ui_bucket" formatted="false">Enveloppe</string>
+    <string name="ui_bucket_name" formatted="false">Nom de l’enveloppe</string>
+    <string name="ui_cancel" formatted="false">Annuler</string>
+    <string name="ui_celebrate_save" formatted="false">Célébrez et économisez !</string>
+    <string name="ui_change_date" formatted="false">Modifier la date</string>
+    <string name="ui_clean_sort" formatted="false">Nettoyer et trier</string>
+    <string name="ui_clear" formatted="false">Effacer</string>
+    <string name="ui_clear_filters" formatted="false">Effacer les filtres</string>
+    <string name="ui_clipboard" formatted="false">Presse-papiers</string>
+    <string name="ui_close" formatted="false">Fermer</string>
+    <string name="ui_complete_25_sparks" formatted="false">Terminer (+25 étincelles)</string>
+    <string name="ui_continue" formatted="false">Continuer</string>
+    <string name="ui_copy_monthly_snapshot" formatted="false">Copier l’instantané mensuel</string>
+    <string name="ui_create" formatted="false">Créer</string>
+    <string name="ui_create_my_own_bucket" formatted="false">Créer ma propre enveloppe</string>
+    <string name="ui_create_savings_jar" formatted="false">Créer une jarre d’épargne</string>
+    <string name="ui_credit_limit_optional" formatted="false">Limite de crédit (facultatif)</string>
+    <string name="ui_csv" formatted="false">CSV</string>
+    <string name="ui_current_balance" formatted="false">Solde courant ($)</string>
+    <string name="ui_cushion_to_roll_over" formatted="false">Coussin à reporter ($)</string>
+    <string name="ui_customize" formatted="false">Personnaliser</string>
+    <string name="ui_debt_name" formatted="false">Nom de la dette</string>
+    <string name="ui_delete" formatted="false">Supprimer</string>
+    <string name="ui_delete_bucket" formatted="false">Supprimer l’enveloppe</string>
+    <string name="ui_done" formatted="false">Terminé</string>
+    <string name="ui_drop_different_files" formatted="false">Déposer d’autres fichiers</string>
+    <string name="ui_drop_more" formatted="false">Déposer d’autres éléments</string>
+    <string name="ui_due_day_month_1_31" formatted="false">Jour d’échéance du mois (1–31)</string>
+    <string name="ui_duplicate" formatted="false">Dupliquer</string>
+    <string name="ui_e_g_3000" formatted="false">ex. : 3000</string>
+    <string name="ui_e_g_6_50_ice_matcha_44" formatted="false">ex. : 6,50 matcha glacé, 44 Loblaws, 18 essence</string>
+    <string name="ui_e_g_calm_emergency_cushion" formatted="false">ex. : Coussin d’urgence tranquille</string>
+    <string name="ui_e_g_cozy_credit_card" formatted="false">ex. : Carte de crédit principale</string>
+    <string name="ui_e_g_cozy_mechanical_keyboard" formatted="false">ex. : Clavier mécanique confortable</string>
+    <string name="ui_e_g_cozy_treats_hobbies" formatted="false">ex. : Petits plaisirs et loisirs</string>
+    <string name="ui_e_g_interac_e_transfer_you_sent" formatted="false">ex. : Virement Interac : vous avez envoyé 45,00 $ à Alex</string>
+    <string name="ui_e_g_main_chequing_visa" formatted="false">ex. : Compte-chèques principal ou Visa</string>
+    <string name="ui_e_g_streaming_trial_gym" formatted="false">ex. : Essai de streaming, gym</string>
+    <string name="ui_edit_entry" formatted="false">Modifier l’entrée</string>
+    <string name="ui_edit_entry_2" formatted="false">Modifier l’entrée</string>
+    <string name="ui_edit_monthly_limit" formatted="false">Modifier la limite mensuelle</string>
+    <string name="ui_equip" formatted="false">Équiper</string>
+    <string name="ui_equipped" formatted="false">Équipé</string>
+    <string name="ui_estimated_price" formatted="false">Prix estimé ($)</string>
+    <string name="ui_export_expenses_savings_csv" formatted="false">Exporter les dépenses et l’épargne en CSV</string>
+    <string name="ui_export_tax_ready_csv" formatted="false">Exporter un fichier CSV prêt à l’impôt</string>
+    <string name="ui_free_trial" formatted="false">Essai gratuit</string>
+    <string name="ui_general" formatted="false">Général</string>
+    <string name="ui_gentle_insights" formatted="false">Observations en douceur</string>
+    <string name="ui_get" formatted="false">Obtenir</string>
+    <string name="ui_go_to_debt_plan" formatted="false">Voir le plan de remboursement</string>
+    <string name="ui_goal_name" formatted="false">Nom de l’objectif</string>
+    <string name="ui_headphones" formatted="false">Écouteurs</string>
+    <string name="ui_how_often_will_i_realistically_use_it" formatted="false">À quelle fréquence l’utiliseriez-vous vraiment ?</string>
+    <string name="ui_interac_bank_message" formatted="false">Message Interac ou bancaire</string>
+    <string name="ui_item" formatted="false">Article</string>
+    <string name="ui_item_optional" formatted="false">Article (facultatif)</string>
+    <string name="ui_item_store_source" formatted="false">Article, magasin ou source</string>
+    <string name="ui_keep_cooling" formatted="false">Poursuivre la pause</string>
+    <string name="ui_keep_waiting" formatted="false">Continuer à attendre</string>
+    <string name="ui_later" formatted="false">Plus tard</string>
+    <string name="ui_load_5_calm_starter_buckets" formatted="false">Charger 5 enveloppes calmes de départ</string>
+    <string name="ui_log_again" formatted="false">Enregistrer de nouveau</string>
+    <string name="ui_log_expense" formatted="false">Enregistrer une dépense</string>
+    <string name="ui_log_moment_15_sparks" formatted="false">Enregistrer un moment (+15 Sparks)</string>
+    <string name="ui_log_now" formatted="false">Enregistrer maintenant</string>
+    <string name="ui_log_payment" formatted="false">Enregistrer le paiement</string>
+    <string name="ui_log_purchase_anyway" formatted="false">Enregistrer l’achat quand même</string>
+    <string name="ui_log_refund" formatted="false">Enregistrer le remboursement</string>
+    <string name="ui_log_refund_2" formatted="false">Enregistrer le remboursement</string>
+    <string name="ui_log_transaction" formatted="false">Enregistrer une transaction</string>
+    <string name="ui_match_bank" formatted="false">Rapprocher le compte</string>
+    <string name="ui_match_now" formatted="false">Rapprocher maintenant</string>
+    <string name="ui_min_pay" formatted="false">Paiement min. ($)</string>
+    <string name="ui_monthly_bill" formatted="false">Facture mensuelle</string>
+    <string name="ui_monthly_due_day_131" formatted="false">Jour d’échéance mensuel (1–31)</string>
+    <string name="ui_monthly_target" formatted="false">Objectif mensuel ($)</string>
+    <string name="ui_move" formatted="false">Transférer</string>
+    <string name="ui_move_10_sparks" formatted="false">Transférer (+10 Sparks)</string>
+    <string name="ui_move_bucket_room" formatted="false">Transfert entre enveloppes</string>
+    <string name="ui_move_room" formatted="false">Espace de transfert</string>
+    <string name="ui_multiple_items_send_to_smart_drop_ai" formatted="false">Plusieurs éléments ? Envoyer à Smart Drop AI</string>
+    <string name="ui_new_flexible_bucket" formatted="false">Nouvelle enveloppe flexible</string>
+    <string name="ui_new_jar" formatted="false">Nouvelle jarre</string>
+    <string name="ui_new_monthly_target" formatted="false">Nouvel objectif mensuel ($)</string>
+    <string name="ui_new_savings_jar" formatted="false">Nouvelle jarre d’épargne</string>
+    <string name="ui_next" formatted="false">Suivant</string>
+    <string name="ui_none" formatted="false">Aucun</string>
+    <string name="ui_note_optional" formatted="false">Remarque (facultatif)</string>
+    <string name="ui_optional_gentle_note" formatted="false">Note douce en option</string>
+    <string name="ui_paste" formatted="false">Coller</string>
+    <string name="ui_paste_bank_alert_receipt_bill_text" formatted="false">Coller l’alerte bancaire, le reçu ou le texte de la facture</string>
+    <string name="ui_pause_24h" formatted="false">Pause 24 h</string>
+    <string name="ui_pay_card" formatted="false">Payer la carte</string>
+    <string name="ui_paycheck" formatted="false">Paie</string>
+    <string name="ui_payment_amount" formatted="false">Montant du paiement ($)</string>
+    <string name="ui_payment_cannot_be_more_than_card_balance" formatted="false">Le paiement ne peut pas dépasser le solde de la carte.</string>
+    <string name="ui_photo_library" formatted="false">Photothèque</string>
+    <string name="ui_plant" formatted="false">Faire pousser</string>
+    <string name="ui_plant_jar" formatted="false">Créer la jarre</string>
+    <string name="ui_preview" formatted="false">Aperçu</string>
+    <string name="ui_price" formatted="false">Prix</string>
+    <string name="ui_quick_item_summary_optional" formatted="false">Résumé rapide des articles (facultatif)</string>
+    <string name="ui_real_balance" formatted="false">Solde réel ($)</string>
+    <string name="ui_reason_1" formatted="false">Raison 1</string>
+    <string name="ui_reason_2" formatted="false">Raison 2</string>
+    <string name="ui_reason_3" formatted="false">Raison 3</string>
+    <string name="ui_record_payment" formatted="false">Enregistrer le paiement</string>
+    <string name="ui_recurring_bill" formatted="false">Facture récurrente</string>
+    <string name="ui_redo" formatted="false">Rétablir</string>
+    <string name="ui_refresh" formatted="false">Actualiser</string>
+    <string name="ui_renewal_price" formatted="false">Prix de renouvellement ($)</string>
+    <string name="ui_repeats" formatted="false">Fréquence</string>
+    <string name="ui_reset" formatted="false">Réinitialiser</string>
+    <string name="ui_review_buckets_move_room" formatted="false">Enveloppes et transferts</string>
+    <string name="ui_roll_over" formatted="false">Reporter</string>
+    <string name="ui_roll_over_bucket_cushion" formatted="false">Reporter le coussin de l’enveloppe</string>
+    <string name="ui_roll_over_room" formatted="false">Espace des reports</string>
+    <string name="ui_save" formatted="false">Enregistrer</string>
+    <string name="ui_save_account" formatted="false">Enregistrer le compte</string>
+    <string name="ui_save_all_history_csv" formatted="false">Enregistrer tout l’historique (.csv)</string>
+    <string name="ui_save_changes" formatted="false">Enregistrer les modifications</string>
+    <string name="ui_save_csv_file" formatted="false">Sauvegarder le fichier .csv</string>
+    <string name="ui_save_schedule" formatted="false">Enregistrer la planification</string>
+    <string name="ui_scan_another" formatted="false">Scanner un autre</string>
+    <string name="ui_schedule" formatted="false">Planification</string>
+    <string name="ui_schedule_first_item" formatted="false">Planifier le premier élément</string>
+    <string name="ui_schedule_paycheck_bill" formatted="false">Planifier une paie ou une facture</string>
+    <string name="ui_service_bill_name" formatted="false">Nom du service ou de la facture</string>
+    <string name="ui_set_date" formatted="false">Définir la date</string>
+    <string name="ui_setup_wizard" formatted="false">Assistant de configuration</string>
+    <string name="ui_share_csv" formatted="false">Partager CSV</string>
+    <string name="ui_show_colours" formatted="false">Afficher les couleurs</string>
+    <string name="ui_sign_out" formatted="false">Se déconnecter</string>
+    <string name="ui_skip" formatted="false">Ignorer</string>
+    <string name="ui_skip_for_now" formatted="false">Ignorer pour l’instant</string>
+    <string name="ui_skip_save" formatted="false">Ignorer et enregistrer</string>
+    <string name="ui_sort_automatically" formatted="false">Trier automatiquement</string>
+    <string name="ui_speak" formatted="false">Parler</string>
+    <string name="ui_speak_quick_voicedump" formatted="false">Dicter un VoiceDump rapide</string>
+    <string name="ui_store_merchant" formatted="false">Magasin ou commerçant</string>
+    <string name="ui_sweep_now" formatted="false">Transférer maintenant</string>
+    <string name="ui_sweep_to_jar" formatted="false">Transférer vers la jarre</string>
+    <string name="ui_take_photo" formatted="false">Prendre une photo</string>
+    <string name="ui_target_amount" formatted="false">Montant cible ($)</string>
+    <string name="ui_tax" formatted="false">Impôt</string>
+    <string name="ui_test_nudge" formatted="false">Tester la notification</string>
+    <string name="ui_timer_still_cooling" formatted="false">La pause est encore active</string>
+    <string name="ui_title" formatted="false">Titre</string>
+    <string name="ui_today" formatted="false">Aujourd’hui</string>
+    <string name="ui_total_amount" formatted="false">Montant total ($)</string>
+    <string name="ui_track_debt" formatted="false">Suivre une dette</string>
+    <string name="ui_track_on_radar" formatted="false">Suivre sur le radar</string>
+    <string name="ui_try_again" formatted="false">Réessayer</string>
+    <string name="ui_try_another_drop" formatted="false">Essayer un autre dépôt</string>
+    <string name="ui_try_kind_mirror_again" formatted="false">Essayez à nouveau Kind Mirror</string>
+    <string name="ui_undo" formatted="false">Annuler l’action</string>
+    <string name="ui_undo_this_smart_drop_batch" formatted="false">Annuler ce lot de dépôt intelligent</string>
+    <string name="ui_update_account_balance" formatted="false">Mettre à jour le solde du compte</string>
+    <string name="ui_view_entries_in_log" formatted="false">Afficher les entrées du journal</string>
+    <string name="ui_view_expenses" formatted="false">Afficher les dépenses</string>
+    <string name="ui_view_radar" formatted="false">Voir le radar</string>
+    <string name="ui_view_savings_debt" formatted="false">Afficher l’épargne et les dettes</string>
+    <string name="ui_watch_trial_bill" formatted="false">Surveiller un essai ou une facture</string>
+    <string name="ui_what_are_you_tempted_to_buy" formatted="false">Qu’avez-vous envie d’acheter ?</string>
+    <string name="ui_what_did_you_spend_on" formatted="false">Pour quoi avez-vous dépensé ?</string>
+    <string name="ui_what_problem_joy_does_it_solve" formatted="false">Quel problème règle-t-il, ou quelle joie apporte-t-il ?</string>
+    <string name="ui_yesterday" formatted="false">Hier</string>
+    <string name="ui_delete_account_title" formatted="false">Supprimer %1$s?</string>
+    <string name="ui_delete_account_body" formatted="false">Cela supprime le compte et son solde suivi de KindBudget. Les horaires d’enregistrement automatique liés à ce compte seront aussi supprimés. Les transactions existantes restent dans votre historique.</string>
+    <string name="ui_delete_schedule_title" formatted="false">Supprimer %1$s?</string>
+    <string name="ui_delete_schedule_body" formatted="false">Cela arrête les enregistrements automatiques futurs et supprime l’horaire. Les transactions déjà enregistrées restent dans votre historique.</string>
+    <string name="ui_search_transactions" formatted="false">Rechercher des opérations</string>
+    <string name="ui_pick_date" formatted="false">Choisir une date</string>
+    <string name="ui_use_date" formatted="false">Utiliser cette date</string>
+    <string name="ui_delete_account_cd" formatted="false">Supprimer %1$s</string>
+    <string name="ui_recorded_spending" formatted="false">Dépenses enregistrées</string>
+    <string name="ui_credited_suffix" formatted="false"> · +%1$s crédité</string>
+    <string name="ui_amount_left" formatted="false">%1$s restant</string>
+    <string name="ui_amount_over" formatted="false">+%1$s de trop</string>
+    <string name="ui_voice" formatted="false">Voix</string>
+    <string name="ui_scan" formatted="false">Scanner</string>
+    <string name="ui_sort_newest" formatted="false">Récent</string>
+    <string name="ui_sort_highest" formatted="false">Montant le plus élevé</string>
+    <string name="ui_sort_lowest" formatted="false">Montant le plus faible</string>
+    <string name="ui_filter" formatted="false">Filtrer</string>
+    <string name="ui_filter_count" formatted="false">Filtrer (%1$d)</string>
+    <string name="ui_select" formatted="false">Sélectionner</string>
+    <string name="ui_selection_count" formatted="false">%1$d sur %2$d sélectionnées</string>
+    <string name="ui_select_all" formatted="false">Tout sélectionner</string>
+    <string name="ui_clear_selection" formatted="false">Tout désélectionner</string>
+    <string name="ui_filter_all" formatted="false">Tout</string>
+    <string name="ui_filter_expenses" formatted="false">Dépenses</string>
+    <string name="ui_filter_refunds" formatted="false">Remboursements</string>
+    <string name="ui_filter_income" formatted="false">Revenus</string>
+    <string name="ui_filter_tax_review" formatted="false">Révision fiscale</string>
+    <string name="ui_sort_format" formatted="false">Tri : %1$s</string>
+    <plurals name="ui_transaction_entries">
+        <item quantity="one">%1$d opération</item>
+        <item quantity="many">%1$d opérations</item>
+        <item quantity="other">%1$d opérations</item>
+    </plurals>
+    <string name="ui_good_morning" formatted="false">Bonjour</string>
+    <string name="ui_good_afternoon" formatted="false">Bonjour</string>
+    <string name="ui_good_evening" formatted="false">Bonsoir</string>
+    <string name="ui_greeting_name" formatted="false">%1$s, %2$s</string>
+    <string name="ui_welcome_back" formatted="false">Bon retour — reprenez calmement ici</string>
+    <string name="ui_focus" formatted="false">Focus</string>
+    <string name="ui_full" formatted="false">Complet</string>
+    <string name="ui_track_real_balances" formatted="false">Suivre les soldes réels et la réserve</string>
+    <string name="ui_track_real_balances_subtitle" formatted="false">Chèques, cartes, comptant et factures</string>
+    <string name="ui_net_spendable_amount" formatted="false">Net disponible · %1$s</string>
+    <string name="ui_liquid_card_covered" formatted="false">Liquide %1$s · Carte %2$s couverte</string>
+    <string name="ui_card_reserve_short" formatted="false">Réserve de carte insuffisante de %1$s</string>
+    <string name="ui_check_in" formatted="false">Suivi</string>
+    <string name="ui_quick_shortcuts" formatted="false">Raccourcis rapides</string>
+    <string name="ui_interac_text" formatted="false">Interac / Texto</string>
+    <string name="ui_real_balances" formatted="false">Soldes réels</string>
+    <string name="ui_check" formatted="false">Vérifier</string>
+    <string name="ui_auto_log_rules" formatted="false">Règles automatiques</string>
+    <string name="ui_days_short" formatted="false">%1$d j</string>
+    <string name="ui_due" formatted="false">Dû</string>
+    <string name="ui_instant_interac_bank_text_log" formatted="false">Journal instantané Interac / texto bancaire</string>
+    <string name="ui_real_balances_auto_log_schedule" formatted="false">Soldes réels et horaire automatique</string>
+    <string name="ui_grown" formatted="false">cumulé</string>
+    <string name="ui_savings_garden" formatted="false">Jardin d’épargne</string>
+    <string name="ui_plant_first_jar" formatted="false">Créez votre première jarre pour la voir grandir</string>
+    <string name="ui_micro_wins_format" formatted="false">%1$d / %2$d micro-victoires</string>
+    <string name="ui_savings_target_known_format" formatted="false">sur %1$s · %2$d %% · %3$d tirelires</string>
+    <string name="ui_savings_milestones_reached_format" formatted="false">%1$d / %2$d étapes franchies</string>
+    <string name="ui_savings_gentle_quote" formatted="false">Chaque petit pas compte, même les jours où vous ne pouvez rien ajouter.</string>
+    <string name="ui_show_another_affirmation" formatted="false">Afficher une autre affirmation douce</string>
+    <string name="ui_registered_account_types" formatted="false">CELI · CELIAPP · REER</string>
+    <string name="ui_planning_shortcuts" formatted="false">Docs · Maison · Retraite</string>
+    <string name="ui_real_balances_auto_log" formatted="false">Soldes réels et journal auto</string>
+    <string name="ui_net_spendable_savings_format" formatted="false">Net disponible %1$s · Épargne %2$s</string>
+    <string name="ui_track_accounts_bills" formatted="false">Comptes, cartes et factures</string>
+    <string name="ui_hide_payday_savings_simulator" formatted="false">Masquer le simulateur d’épargne</string>
+    <string name="ui_payday_savings_simulator" formatted="false">Simulateur d’épargne de paie</string>
+    <string name="ui_your_savings_jars" formatted="false">Vos jarres d’épargne</string>
+    <string name="ui_eight_micro_milestones" formatted="false">8 micro-étapes douces par jarre</string>
+    <string name="ui_plant_first_savings_jar" formatted="false">Créez votre première jarre d’épargne</string>
+    <string name="ui_first_savings_jar_message" formatted="false">Commencez avec un coussin pour imprévus, un fonds de paix ou un plaisir sans culpabilité. Chaque jarre débloque 8 micro-étapes avec des affirmations douces et des jetons bonus!</string>
+    <string name="ui_next_win_spotlight" formatted="false">Prochaine victoire</string>
+    <string name="ui_reminders_active_manage" formatted="false">Rappels doux actifs — toucher pour gérer</string>
+    <string name="ui_enable_gentle_nudges" formatted="false">Activer les rappels doux</string>
+    <string name="ui_unlocks_milestone_format" formatted="false">%1$s débloque %2$s (%3$d %%)</string>
+    <string name="ui_all_jars_complete" formatted="false">Toutes les jarres sont à 100 %! Ouvrez-en une ci-dessous pour revivre la célébration.</string>
+    <string name="ui_quiet_days_format" formatted="false">%1$s • tranquille depuis %2$d j</string>
+    <string name="ui_quiet_boost_hint" formatted="false">Zéro culpabilité — même +5 $ la fait briller.</string>
+    <string name="ui_entries_in_month_format" formatted="false">%1$s en %2$s%3$s</string>
+    <plurals name="ui_savings_target_across_jars">
+        <item quantity="one">sur %1$s dans %2$d jarre</item>
+                <item quantity="many">sur %1$s dans %2$d jarres</item>
+                <item quantity="other">sur %1$s dans %2$d jarres</item>
+    </plurals>
+    <string name="ui_mood_planned" formatted="false">Prévu</string>
+    <string name="ui_mood_essential" formatted="false">Essentiel</string>
+    <string name="ui_mood_treat" formatted="false">Plaisir</string>
+    <string name="ui_mood_impulse" formatted="false">Impulsif</string>
+    <string name="ui_mood_planned_hint" formatted="false">Bien sur la bonne voie</string>
+    <string name="ui_mood_essential_hint" formatted="false">Prendre soin de l’essentiel</string>
+    <string name="ui_mood_treat_hint" formatted="false">Dépense joyeuse et intentionnelle</string>
+    <string name="ui_mood_impulse_hint" formatted="false">Remarqué avec gentillesse — sans honte</string>
+    <string name="ui_refund_badge" formatted="false">Remboursement</string>
+    <string name="ui_pre_tax_badge" formatted="false">Avant impôt</string>
+    <string name="ui_income_badge" formatted="false">Revenu</string>
+    <string name="ui_tax_badge" formatted="false">Impôt</string>
+    <string name="ui_expense_badge" formatted="false">Dépense</string>
+    <string name="ui_transfer_badge" formatted="false">Virement</string>
+    <string name="ui_filter_transfers" formatted="false">Virements</string>
+    <string name="ui_date_label_format" formatted="false">Date : %1$s</string>
+    <string name="ui_credit_back_bucket" formatted="false">Créditer à la catégorie</string>
+    <string name="ui_budget_bucket" formatted="false">Catégorie de budget</string>
+    <string name="ui_mood_tag_label" formatted="false">Étiquette d’humeur</string>
+    <string name="ui_flag_tax_review" formatted="false">Marquer pour révision fiscale</string>
+    <string name="ui_untaxed_income_title" formatted="false">Revenu non imposé ou autonome</string>
+    <string name="ui_untaxed_income_sub" formatted="false">Met de côté votre pourcentage budgétaire choisi, pas une cotisation fiscale</string>
+    <string name="ui_more_actions_cd" formatted="false">Plus d’actions pour %1$s</string>
+
+    <string name="ui_debt_total_remaining" formatted="false">DETTE TOTALE RESTANTE</string>
+    <string name="ui_debt_payoff_order" formatted="false">Ordre de remboursement</string>
+    <string name="ui_debt_snowball" formatted="false">Boule de neige</string>
+    <string name="ui_debt_avalanche" formatted="false">Avalanche</string>
+    <string name="ui_debt_snowball_sub" formatted="false">Plus petit solde d’abord pour garder l’élan</string>
+    <string name="ui_debt_avalanche_sub" formatted="false">Taux d’intérêt le plus élevé d’abord pour économiser</string>
+    <string name="ui_debt_active_title" formatted="false">Dettes actives</string>
+    <string name="ui_debt_active_subtitle" formatted="false">Des échéances claires évitent les frais de retard</string>
+    <string name="ui_debt_empty_title" formatted="false">Aucune dette suivie</string>
+    <string name="ui_debt_empty_message" formatted="false">Ajoutez vos cartes de crédit, prêts ou achats différés pour voir vos échéances d’un coup d’œil et célébrer chaque paiement.</string>
+    <string name="ui_debt_paid_off" formatted="false">PAYÉE</string>
+    <string name="ui_debt_focus_next" formatted="false">PRIORITÉ</string>
+    <string name="ui_debt_apr_min_format" formatted="false">%1$.1f %% TAP • Min %2$s</string>
+    <string name="ui_debt_crushed_format" formatted="false">%1$d %% remboursé</string>
+    <string name="ui_debt_zero_balance_done" formatted="false">Solde zéro — bravo!</string>
+    <string name="ui_debt_pay_title" formatted="false">Payer %1$s</string>
+    <string name="ui_debt_pay_subtitle" formatted="false">Restant : %1$s • Min : %2$s</string>
+    <string name="ui_debt_pay_confirm" formatted="false">Enregistrer (+25 jetons)</string>
+    <string name="ui_debt_pay_exceeds_balance" formatted="false">La réduction ne peut pas dépasser le solde enregistré restant.</string>
+    <string name="ui_debt_from_account_label" formatted="false">Payer depuis un compte (facultatif)</string>
+    <string name="ui_debt_no_account" formatted="false">Dette seulement</string>
+    <string name="ui_debt_also_budget_label" formatted="false">Compter aussi dans une catégorie du budget</string>
+    <string name="ui_debt_transfer_hint" formatted="false">Les paiements liés à un compte seulement sont inscrits comme Virement afin de ne pas compter vos dépenses deux fois.</string>
+    <string name="ui_debt_delete_cd" formatted="false">Supprimer %1$s</string>
+    <string name="ui_savings_add_title" formatted="false">Ajouter à %1$s</string>
+    <string name="ui_savings_add_subtitle" formatted="false">Gagnez +20 jetons (plus les bonus d’étapes!)</string>
+    <string name="ui_savings_add_confirm" formatted="false">Ajouter le dépôt</string>
+
+    <string name="ui_acct_header_title" formatted="false">Soldes et journal auto</string>
+    <string name="ui_acct_header_subtitle" formatted="false">Soldes réels, réserve de carte et entrées planifiées</string>
+    <string name="ui_acct_back_cd" formatted="false">Retour</string>
+    <string name="ui_acct_tab_balances" formatted="false">Soldes réels</string>
+    <string name="ui_acct_tab_schedule" formatted="false">Horaire auto</string>
+    <string name="ui_acct_net_spendable_cap" formatted="false">ARGENT NET DISPONIBLE</string>
+    <string name="ui_acct_card_covered" formatted="false">Carte couverte</string>
+    <string name="ui_acct_reserve_short" formatted="false">Réserve courte</string>
+    <string name="ui_acct_chequing_cash" formatted="false">Chèques et comptant</string>
+    <string name="ui_acct_credit_cards" formatted="false">Cartes de crédit</string>
+    <string name="ui_acct_savings" formatted="false">Épargne</string>
+    <string name="ui_acct_payoff_reserve" formatted="false">Réserve de paiement des cartes</string>
+    <string name="ui_acct_covered_msg" formatted="false">Votre compte-chèques et comptant couvrent entièrement le solde de vos cartes de crédit.</string>
+    <string name="ui_acct_shortfall_msg" formatted="false">Ajoutez %1$s à votre compte-chèques pour couvrir votre carte au complet.</string>
+    <string name="ui_acct_your_accounts" formatted="false">Vos comptes</string>
+    <string name="ui_acct_your_accounts_sub" formatted="false">Touchez Ajuster à la banque en tout temps pour concilier en 1 étape</string>
+    <string name="ui_acct_empty_title" formatted="false">Suivez chèques, cartes et comptant</string>
+    <string name="ui_acct_empty_msg" formatted="false">Gardez un portrait calme et manuel de votre compte-chèques, comptant et cartes — aucun mot de passe bancaire requis.</string>
+    <string name="ui_acct_checked_format" formatted="false">%1$s • Vérifié le %2$s</string>
+    <string name="ui_acct_type_chequing" formatted="false">Chèques</string>
+    <string name="ui_acct_type_credit_card" formatted="false">Carte de crédit</string>
+    <string name="ui_acct_type_savings" formatted="false">Épargne</string>
+    <string name="ui_acct_type_cash" formatted="false">Comptant</string>
+    <string name="ui_acct_credit_signed_hint">Utilisez un montant négatif seulement si l’émetteur vous doit un crédit.</string>
+    <string name="ui_acct_balance_owed" formatted="false">Solde dû actuel ($)</string>
+    <string name="ui_acct_balance_current" formatted="false">Solde actuel ($)</string>
+    <string name="ui_acct_match_title" formatted="false">Ajuster %1$s</string>
+    <string name="ui_acct_match_tracked" formatted="false">Suivi actuel : %1$s. Entrez ce que votre banque affiche.</string>
+    <string name="ui_acct_match_diff" formatted="false">Écart : %1$s%2$s</string>
+    <string name="ui_acct_match_log_adj" formatted="false">Enregistrer aussi l’écart dans Activité</string>
+    <string name="ui_acct_pay_card_title" formatted="false">Payer %1$s</string>
+    <string name="ui_acct_pay_card_from" formatted="false">Payer depuis :</string>
+    <string name="ui_acct_pay_card_transfer_note" formatted="false">Inscrit comme Virement dans Activité afin de ne pas compter vos dépenses deux fois.</string>
+    <string name="ui_acct_payday_today" formatted="false">C’est jour de paie aujourd’hui!</string>
+    <string name="ui_acct_payday_tomorrow" formatted="false">Jour de paie demain</string>
+    <string name="ui_acct_payday_days" formatted="false">%1$d jours avant la paie</string>
+    <string name="ui_acct_payday_meta" formatted="false">%1$s • %2$s • synchronisé avec Disponible sur Accueil</string>
+    <string name="ui_acct_sched_title" formatted="false">Paies et factures planifiées</string>
+    <string name="ui_acct_sched_sub" formatted="false">Les entrées dues s’enregistrent automatiquement une fois par cycle</string>
+    <string name="ui_acct_sched_empty_title" formatted="false">Mettez paies et loyer en pilote auto</string>
+    <string name="ui_acct_sched_empty_msg" formatted="false">Planifiez votre paie aux deux semaines, votre loyer ou vos factures une fois. KindBudget les inscrit à l’échéance et met à jour votre décompte de paie.</string>
+    <string name="ui_acct_sched_next_format" formatted="false">Prochain : %1$s</string>
+    <string name="ui_acct_sched_next_date_label" formatted="false">Prochaine date : %1$s</string>
+    <string name="ui_acct_sched_autolog" formatted="false">Journal auto</string>
+    <string name="ui_acct_sched_delete_cd" formatted="false">Supprimer %1$s</string>
+    <string name="ui_acct_sched_paycheck_name" formatted="false">Nom de la paie</string>
+    <string name="ui_acct_sched_bill_name" formatted="false">Nom de la facture</string>
+    <string name="ui_acct_sched_paycheck_hint" formatted="false">ex. Paie principale</string>
+    <string name="ui_acct_sched_bill_hint" formatted="false">ex. Loyer, Hydro, Téléphone</string>
+    <string name="ui_acct_sched_today" formatted="false">Aujourd’hui</string>
+    <string name="ui_acct_sched_tomorrow" formatted="false">Demain</string>
+    <string name="ui_acct_sched_in_days" formatted="false">Dans %1$d j</string>
+    <string name="ui_acct_cadence_short_weekly" formatted="false">Hebdo</string>
+    <string name="ui_acct_cadence_short_biweekly" formatted="false">Aux 2 sem.</string>
+    <string name="ui_acct_cadence_short_semimonthly" formatted="false">1er et 15</string>
+    <string name="ui_acct_cadence_short_monthly" formatted="false">Mensuel</string>
+
+    <string name="notif_channel_name" formatted="false">Rappels doux</string>
+    <string name="notif_channel_desc" formatted="false">Alertes facultatives et sans culpabilité pour vos coussins budgétaires, minuteries Bouclier, factures et objectifs d’épargne.</string>
+    <string name="notif_impulse_title" formatted="false">Bouclier terminé : %1$s</string>
+    <string name="notif_impulse_body" formatted="false">Votre pause est terminée. En avez-vous encore envie, ou passer votre tour pour +50 jetons?</string>
+    <string name="notif_radar_trial_label" formatted="false">Rappel d’essai gratuit</string>
+    <string name="notif_radar_bill_label" formatted="false">Rappel de renouvellement</string>
+    <string name="notif_radar_title" formatted="false">%1$s : %2$s</string>
+    <string name="notif_radar_body" formatted="false">%1$s. Touchez pour marquer comme réglé.</string>
+    <string name="notif_savings_title" formatted="false">Petit coucou de %1$s</string>
+    <string name="notif_savings_body" formatted="false">Vous êtes à %1$d %% — %2$s débloque %3$s (%4$d %%). Sans presse, même 5 $ garde l’élan vivant.</string>
+    <string name="notif_test_title" formatted="false">Rappel doux KindBudget</string>
+    <string name="notif_test_short" formatted="false">Tout est prêt — petits rappels calmes pour vos budgets, pauses, factures et épargne.</string>
+    <string name="notif_test_big" formatted="false">Tout est prêt — nous vous ferons un signe discret lorsqu’une catégorie approche son coussin, qu’une pause se termine ou qu’une facture approche.</string>
+    <string name="notif_budget_group_title" formatted="false">Vérification douce sur %1$d catégories</string>
+    <string name="notif_budget_group_extra" formatted="false"> +%1$d autres</string>
+    <string name="notif_budget_group_body" formatted="false">%1$s%2$s approchent de leur coussin mensuel. Zéro culpabilité — touchez pour ajuster en douceur.</string>
+    <string name="notif_budget_shifted_title" formatted="false">Plan déplacé dans %1$s — sans culpabilité</string>
+    <string name="notif_budget_near_title" formatted="false">Vérification de coussin : %1$s</string>
+    <string name="notif_budget_approaching_title" formatted="false">Petit rappel : %1$s (%2$d %%)</string>
+    <string name="notif_budget_shifted_body" formatted="false">%1$s a dépassé sa cible de %2$s. Touchez pour déplacer de la marge d’une autre catégorie en 1 geste.</string>
+    <string name="notif_budget_near_body" formatted="false">Il reste %2$s dans %1$s ce mois-ci — ralentissez ou ajustez en douceur.</string>
+    <string name="notif_budget_approaching_body" formatted="false">Il vous reste %1$s dans %2$s ce mois-ci — de la place pour avancer calmement.</string>
+    <string name="notif_fallback_title" formatted="false">Petit suivi KindBudget</string>
+    <string name="notif_fallback_body" formatted="false">Aucune pression — touchez quand vous avez un moment calme.</string>
+    <string name="notif_recurring_auto_note" formatted="false">Journalisé automatiquement (%1$s)</string>
+    <string name="ui_debt_statement_refresh">Vérifier le dernier relevé</string>
+    <string name="ui_debt_statement_due">Relevé dû le %1$s</string>
+    <string name="ui_debt_due_estimate">Échéance estimée — vérifier le relevé</string>
+    <string name="ui_debt_record_statement">Mettre à jour le relevé</string>
+    <string name="ui_debt_min_remaining">Minimum restant à réserver : %1$s</string>
+    <string name="ui_debt_split_payment">Une partie du paiement ne réduit pas le solde suivi</string>
+    <string name="ui_debt_balance_reduction">Montant réduisant le solde ($)</string>
+    <string name="ui_debt_split_hint">Utilisez le paiement complet si les intérêts et frais sont déjà inclus dans le solde suivi; sinon, indiquez la réduction réelle du solde.</string>
+    <string name="ui_debt_statement_hint">Utilisez les dates et le minimum du dernier relevé. Les paiements antérieurs ne sont pas déduits par supposition. Dates : AAAA-MM-JJ.</string>
+    <string name="ui_debt_statement_closed">Date de clôture du relevé</string>
+    <string name="ui_debt_statement_due_input">Date d’échéance du paiement</string>
+    <string name="ui_debt_statement_minimum">Minimum du relevé ($)</string>
+    <string name="ui_smart_drop_atomic_saved">Toutes les modifications sélectionnées sont enregistrées ensemble.</string>
+    <string name="ui_recurring_radar_match_warning" formatted="false">Radar suit aussi %1$s. La journalisation automatique ne vérifie pas le paiement — examinez la facture Radar avant de la marquer comme réglée, sinon elle pourrait être réservée deux fois.</string>
+    <string name="ui_recurring_auto_logged_count" formatted="false">Éléments prévus journalisés à temps : %1$d</string>
+    <string name="ui_recurring_manual_note" formatted="false">Journalisé depuis une règle récurrente</string>
+    <string name="ui_recurring_scheduled" formatted="false">%1$s planifié (%2$s).</string>
+    <string name="ui_impulse_allocation_unconfirmed" formatted="false">L’achat peut être évité, mais l’argent disponible n’est pas confirmé; aucune allocation d’épargne ne sera enregistrée.</string>
+    <string name="ui_impulse_allocation_recorded" formatted="false">Allocation enregistrée dans %1$s. Aucun argent n’a été transféré.</string>
+    <string name="ui_impulse_expense_avoided" formatted="false">Achat évité — dépense estimée évitée, pas un dépôt.</string>
+    <string name="ui_impulse_allocation_affirmation" formatted="false">Un achat mis en pause devient une allocation intentionnelle.</string>
+    <string name="braindump_title" formatted="false">Décharge vocale</string>
+    <string name="braindump_subtitle" formatted="false">Parlez naturellement (ex. « 6 50 matcha glacé ») — KindBudget nettoie les mots, prix et catégories.</string>
+    <string name="braindump_close_cd" formatted="false">Fermer la décharge vocale</string>
+    <string name="braindump_speech_prompt" formatted="false">Dites vos achats (ex. 6 50 matcha glacé)…</string>
+    <string name="braindump_mic_unavailable" formatted="false">La dictée vocale n’est pas disponible sur cet appareil — l’écriture fonctionne très bien aussi!</string>
+    <string name="braindump_other_matches" formatted="false">Autres interprétations vocales (touchez pour choisir) :</string>
+    <string name="braindump_sorting_title" formatted="false">Tri de vos dépenses…</string>
+    <string name="braindump_sorting_subtitle" formatted="false">Nettoyage des mots, correction des prix et correspondance des catégories</string>
+    <string name="braindump_saving_title" formatted="false">Enregistrement des entrées révisées…</string>
+    <string name="braindump_saving_subtitle" formatted="false">Gardez ce panneau ouvert pendant que KindBudget confirme un seul lot atomique</string>
+    <string name="braindump_cleaned_sorted" formatted="false">Nettoyé et trié</string>
+    <string name="braindump_ready_count" formatted="false">Prêt à journaliser (%1$d)</string>
+    <string name="braindump_tap_pencil" formatted="false">Touchez le crayon pour ajuster</string>
+    <string name="braindump_category_bucket" formatted="false">Catégorie</string>
+    <string name="braindump_mood_tag" formatted="false">État d’esprit</string>
+    <string name="braindump_edit_cd" formatted="false">Modifier %1$s</string>
+    <string name="braindump_remove_cd" formatted="false">Retirer %1$s</string>
+    <string name="braindump_log_entries" formatted="false">Journaliser %1$d (+%2$d étincelles)</string>
+    <string name="mood_planned" formatted="false">Prévu</string>
+    <string name="mood_essential" formatted="false">Essentiel</string>
+    <string name="mood_treat" formatted="false">Plaisir</string>
+    <string name="mood_impulse" formatted="false">Impulsion</string>
+</resources>

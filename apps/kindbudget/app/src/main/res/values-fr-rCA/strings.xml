@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">KindBudget</string>
+    <string name="widget_voice_dump_label">Voix</string>
+    <string name="widget_voice_dump_cd">Ouvrir la saisie vocale pour décrire une dépense</string>
+    <string name="widget_quick_log_label">Saisie rapide</string>
+    <string name="widget_quick_log_cd">Ouvrir la saisie rapide pour ajouter une dépense, un remboursement ou un revenu</string>
+    <string name="widget_smart_drop_label">Import intelligent</string>
+    <string name="widget_smart_drop_cd">Ouvrir l’import intelligent pour importer des captures d’écran, reçus ou PDF</string>
+</resources>

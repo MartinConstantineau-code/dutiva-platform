@@ -1,0 +1,24 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="ca_financial_settings">Canadian financial settings</string>
+    <string name="ca_base_currency">Base currency: Canadian dollar (CAD)</string>
+    <string name="ca_province_purpose">Choose a province or territory for optional purchase tax estimates. This does not establish your tax residence.</string>
+    <string name="ca_province_not_set">Province or territory not set</string>
+    <string name="ca_standard_tax_rate">Standard sales tax: %1$s%%. Rates verified %2$s.</string>
+    <string name="ca_tax_unavailable">A verified standard sales tax rate is unavailable for this date. Enter the actual total instead.</string>
+    <string name="ca_cra_tax_rates">Official CRA sales tax rates</string>
+    <string name="ca_show_accounts">Explore Canadian account types</string>
+    <string name="ca_hide_accounts">Hide account types</string>
+    <string name="ca_account_reference_note">Account reference only. Contribution limits are not your personal remaining room. Verify with CRA and your account records. This does not create an account.</string>
+    <string name="ca_cra_account_rules">Official %1$s rules</string>
+    <string name="ca_price_cad">Price (CAD)</string>
+    <string name="ca_add_sales_tax">Estimate standard sales tax in %1$s</string>
+    <string name="ca_standard_tax_note">Turn on only if the price excludes tax and standard rates apply in this place of supply. Exemptions and rebates are not included.</string>
+    <string name="ca_purchase_tax_total">Estimated tax %1$s · Estimated total %2$s</string>
+    <string name="ca_use_actual_total">Preview only. Enter the actual tax-inclusive receipt total and turn off the estimate to log a purchase or savings transfer.</string>
+    <string name="ca_use_entered_total">Use entered total instead</string>
+    <string name="ca_choose_province">For optional sales tax estimates, choose a province or territory in Canadian financial settings.</string>
+    <string name="ca_log_actual_purchase">Log actual purchase</string>
+    <string name="ca_tfsa_annual_limit" tools:ignore="PluralsCandidate">%2$d annual dollar limit: %1$s (not personal room)</string>
+    <string name="ca_fhsa_first_year" tools:ignore="PluralsCandidate">%2$d first-year participation room: %1$s (not personal remaining room)</string>
+    <string name="ca_rrsp_ceiling" tools:ignore="PluralsCandidate">%2$d annual dollar ceiling: %1$s (not personal deduction or contribution room)</string>
+</resources>
