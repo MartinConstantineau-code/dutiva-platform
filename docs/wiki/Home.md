@@ -202,6 +202,17 @@ code in this repository. Read it alongside:
   trend) and exit (thesis break, trailing line, cap), how much (A6 caps),
   orders still waiting for a yes, and a track record on every call.
   [Plan](../plans/invest-calls.md); not built.
+- [ADR-0039](../adr/0039-post-quantum-cryptography.md) (accepted
+  2026-12-24): post-quantum migration is hybrid, never solo substitution:
+  Library device transfer uses hybrid X25519 + ML-KEM-768, and Sentinel's
+  managed signing migrates toward hybrid Ed25519 + ML-DSA-65.
+- [ADR-0040](../adr/0040-local-first-bring-your-own-cloud.md) (proposed
+  2026-12-26): local-first backends and bring-your-own-cloud. The encrypted
+  local vault becomes the center, backend services become replaceable
+  capabilities, member/organization-controlled cloud is first-class, managed
+  databases are constrained coordination infrastructure, and Supabase becomes
+  one adapter rather than the architecture. Not accepted or built.
+  [Backend architecture package index](../backend/README.md).
 - [ADR-0018](../adr/0018-one-ai-pattern.md) (accepted 2026-11-22):
   one AI pattern for every assistant. `dutiva`, `device` or `own`; the
   core builds every turn; safety before any model; local conversations
@@ -242,7 +253,7 @@ change. `dart run tool/check_docs.dart` catches the drift it can detect
 | [Mira's voice](Voice.md) | Dictation, read aloud, the voice call and the video call (her lip-synced figure) in Wellness: where speech goes (ADR-0003), the core's rules, `dutiva_voice`, `dutiva_mira`, the app |
 | [Carrying memories](Carrying-Memories.md) | One memory from one Dutiva app to another, by the member's hand: the core's rules, `dutiva_carry`, the shared words, each app's screens |
 | [Memory and AI](Memory-and-AI.md) | The memory record and cloud inference: device/core and backend implementations, with live rollout verification mixed |
-| [Backend](Backend.md) | What the core calls on Supabase, and what stays in the product repos |
+| [Backend](Backend.md) | The current product Supabase backends, what the core calls, and their validation/deployment boundaries |
 | [Build and toolchain](Build-and-Toolchain.md) | Versions, machine setup, every build, running on emulators |
 | [Testing](Testing.md) | What is tested where, fakes, the preview book, the pre-commit gate |
 | [Roadmap](Roadmap.md) | What is done, what is next, what is waiting on something |

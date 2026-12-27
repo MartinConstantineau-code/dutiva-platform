@@ -66,6 +66,7 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('- python3 tool/check_copyable_text.py\n', job)
         self.assertIn('- python3 tool/check_copyable_text_test.py\n', job)
         self.assertIn('- python3 tool/ci_static_contracts_test.py\n', job)
+        self.assertIn('- python3 tool/gate_scope_test.py\n', job)
 
     def test_shared_runner_job_executes_acceptance_index_contracts(self):
         ci = (ROOT / '.gitlab-ci.yml').read_text()
@@ -94,21 +95,25 @@ class CiStaticContractsTest(unittest.TestCase):
         ci = (ROOT / '.gitlab-ci.yml').read_text()
         job = ci_job(ci, 'backend-scratch-sql')
         self.assertIsNotNone(job)
-        self.assertIn('scratch createdb backend_metadata_usage_test\n', job)
+        self.assertIn('bash tool/gates_backend.sh "$PRODUCT" sql', job)
+        backend = (ROOT / 'tool' / 'gates_backend.sh').read_text()
+        self.assertIn('run fresh_db backend_metadata_usage_test\n', backend)
         self.assertIn(
-            'scratch psql -X -v ON_ERROR_STOP=1 -d backend_metadata_usage_test '
+            'run psql -X -v ON_ERROR_STOP=1 -d backend_metadata_usage_test '
             '-f backends/library/supabase/tests/library_metadata_usage_test.sql\n',
-            job,
+            backend,
         )
         self.assertIn(
-            'scratch bash backends/library/supabase/tests/library_metadata_usage_race.sh\n',
-            job,
+            'run bash backends/library/supabase/tests/library_metadata_usage_race.sh\n',
+            backend,
         )
 
     def test_hr_deno_job_executes_edge_transport_contracts(self):
         ci = (ROOT / '.gitlab-ci.yml').read_text()
         job = ci_job(ci, 'backend-hr-deno')
         self.assertIsNotNone(job)
+        self.assertIn('bash tool/gates_backend.sh hr deno', job)
+        backend = (ROOT / 'tool' / 'gates_backend.sh').read_text()
         for contract in (
             '_shared/cloudOff_test.ts',
             '_shared/modelUpstreamRedirect_test.ts',
@@ -116,22 +121,24 @@ class CiStaticContractsTest(unittest.TestCase):
             '_shared/requestEnvelope_test.ts',
             'support-attachment-scan/scanUrl_test.ts',
         ):
-            self.assertIn(contract, job)
-        self.assertIn('--allow-net=127.0.0.1', job)
+            self.assertIn(contract, backend)
+        self.assertIn('--allow-net=127.0.0.1', backend)
 
     def test_hr_sql_job_executes_advisor_proposal_and_race_contracts(self):
         ci = (ROOT / '.gitlab-ci.yml').read_text()
         job = ci_job(ci, 'backend-hr-sql')
         self.assertIsNotNone(job)
-        self.assertIn('scratch createdb backend_proposals\n', job)
+        self.assertIn('bash tool/gates_backend.sh hr sql', job)
+        backend = (ROOT / 'tool' / 'gates_backend.sh').read_text()
+        self.assertIn('run fresh_db backend_proposals\n', backend)
         self.assertIn(
-            'scratch env PGDATABASE=backend_proposals psql -X -v ON_ERROR_STOP=1 '
+            'run env PGDATABASE=backend_proposals psql -X -v ON_ERROR_STOP=1 '
             '-f backends/hr/supabase/tests/advisor_agent_proposals.test.sql\n',
-            job,
+            backend,
         )
         self.assertIn(
-            'scratch env PGDATABASE=backend_proposals bash backends/hr/supabase/tests/advisor_proposal_race.sh\n',
-            job,
+            'run env PGDATABASE=backend_proposals bash backends/hr/supabase/tests/advisor_proposal_race.sh\n',
+            backend,
         )
 
     def test_hr_legacy_boundary_is_a_local_and_shared_runner_contract(self):
@@ -173,17 +180,150 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('PRODUCT: [ops, press, sentinel, library]', ci)
         self.assertNotIn('backend-sentinel-deno:', ci)
 
+    def test_product_scoped_app_backend_and_member_gates_exist(self):
+        app = (ROOT / 'tool' / 'gates_app.sh').read_text()
+        backend = (ROOT / 'tool' / 'gates_backend.sh').read_text()
+        member = (ROOT / 'tool' / 'gates_member.sh').read_text()
+        products = ('invest', 'wellness', 'hr', 'careers', 'press', 'ops', 'sentinel', 'library')
+        for product in products:
+            self.assertIn(product, app)
+            self.assertIn(product, backend)
+        self.assertIn('cargo check -q -p dutiva_bridge --no-default-features --features "$product"', app)
+        self.assertIn('bash tool/gates_member.sh "apps/$product"', app)
+        self.assertIn('cross_product_browser_recovery_matrix.sh --apps "$product"', app)
+        self.assertIn('linux_native_runtime.sh --apps "$product"', app)
+        self.assertIn('grep -qx "  - $member" pubspec.yaml', member)
+        self.assertIn('flutter pub get', member)
+        self.assertIn('flutter analyze', member)
+        self.assertIn('flutter test', member)
+        for command in ('static', 'deno', 'sql', 'vitest', 'all'):
+            self.assertIn(command, backend)
+        self.assertIn('DUTIVA_BACKEND_SCRATCH_OK=1', backend)
+        self.assertIn('backends/$product/supabase/functions', backend)
+        scope_test = (ROOT / 'tool' / 'gate_scope_test.py').read_text()
+        self.assertIn('test_browser_scope_isolates_product_apps', scope_test)
+        self.assertIn('test_backend_scope_isolates_product_sources', scope_test)
+        gates = (ROOT / 'tool' / 'gates.sh').read_text()
+        self.assertIn('run python3 tool/gate_scope_test.py', gates)
+        self.assertIn('--quick-static) dart=true; quick=true ;;', gates)
+        self.assertIn('--rust-workspace) rust=true; product_features=false ;;', gates)
+        self.assertIn('if $product_features; then\n    run tool/check_product_features.sh\n  fi', gates)
+        self.assertIn('if $rust || ! $quick; then\n    run dart run tool/gen_crisis.dart --check\n  fi', gates)
+        features = (ROOT / 'tool' / 'check_product_features.sh').read_text()
+        self.assertIn('DUTIVA_PRODUCT_FEATURE_SHARDS', features)
+        self.assertIn('shards=(shared "${products[@]}")', features)
+        self.assertIn('check_shared_shard', features)
+        self.assertIn('check_product_shard "$shard"', features)
+        self.assertIn('cargo check -q -p dutiva-uniffi --no-default-features --features "$product,preview"', features)
+        pre_push = (ROOT / 'tool' / 'pre_push_scoped.sh').read_text()
+        self.assertIn('python3 tool/gate_scope.py rust workspace', pre_push)
+        self.assertIn('python3 tool/gate_scope.py rust-product "$product" >/dev/null', pre_push)
+        self.assertIn('export DUTIVA_PRODUCT_FEATURE_SHARDS=', pre_push)
+        self.assertIn('mode=--quick-static', pre_push)
+        self.assertIn('run_gate tool/gates.sh "$mode"', pre_push)
+        self.assertIn('cannot scope pushed files; running full quick gates', pre_push)
+        self.assertIn('scope resolver failed ($scope_rc); running full quick gates', pre_push)
+        run_scoped = (ROOT / 'tool' / 'run_scoped.sh').read_text()
+        self.assertIn('scope resolver failed ($scope_rc); running fail-open', run_scoped)
+
+    def test_local_ci_shards_dart_members_and_product_browser_builds_independently(self):
+        ci = (ROOT / '.gitlab-ci.yml').read_text()
+        self.assertNotIn('gates-dart:\n', ci)
+        member_job = ci_job(ci, 'gates-dart-member')
+        self.assertIsNotNone(member_job)
+        self.assertIn('extends: .local-gates', member_job)
+        self.assertIn('- tool/run_scoped.sh member "$MEMBER" tool/gates_member.sh "$MEMBER"\n', member_job)
+        members = [
+            line.strip()[2:]
+            for line in (ROOT / 'pubspec.yaml').read_text().splitlines()
+            if line.startswith('  - ')
+        ]
+        for member in members:
+            self.assertIn(f'- {member}\n', member_job)
+        for name, command in (
+            ('gates-browser-shared', 'bash tool/gates_browser_shared.sh'),
+            ('gates-browser-library', 'bash tool/library_browser_matrix.sh'),
+            ('gates-browser-invest-preview', 'bash tool/invest_browser_preview_matrix.sh'),
+        ):
+            job = ci_job(ci, name)
+            self.assertIsNotNone(job)
+            self.assertIn('extends: .local-gates', job)
+            self.assertIn(command, job)
+        recovery = ci_job(ci, 'gates-browser-recovery')
+        self.assertIsNotNone(recovery)
+        self.assertIn('PRODUCT: [careers, hr, invest, library, ops, press, sentinel, wellness]', recovery)
+        self.assertIn('- tool/run_scoped.sh browser "$PRODUCT" bash tool/cross_product_browser_recovery_matrix.sh --apps "$PRODUCT"\n', recovery)
+        linux = ci_job(ci, 'gates-linux-native')
+        self.assertIsNotNone(linux)
+        self.assertIn('PRODUCT: [invest, wellness]', linux)
+        self.assertIn('- tool/run_scoped.sh linux "$PRODUCT" bash tool/linux_native_runtime.sh --apps "$PRODUCT"\n', linux)
+        self.assertIn('- $MEMBER/**/*\n', member_job)
+        self.assertIn('- packages/**/*\n', member_job)
+        self.assertIn('- apps/$PRODUCT/**/*\n', recovery)
+        self.assertIn('- tool/linux_native_runtime.py\n', linux)
+        rust = ci_job(ci, 'gates-rust')
+        self.assertIsNotNone(rust)
+        self.assertIn('- core/**/*\n', rust)
+        self.assertIn('- packages/dutiva_bridge/rust/**/*\n', rust)
+        self.assertIn('- tool/gen_*_bridge.sh\n', rust)
+        self.assertIn('- tool/gate_scope.py\n', rust)
+        self.assertIn('- tool/gates.sh --rust-workspace\n', rust)
+        rust_features = ci_job(ci, 'gates-rust-features')
+        self.assertIsNotNone(rust_features)
+        self.assertIn('SHARD: [shared, invest, wellness, hr, careers, press, ops, sentinel, library]', rust_features)
+        self.assertIn('- tool/run_scoped.sh rust-product "$SHARD" tool/check_product_features.sh "$SHARD"\n', rust_features)
+        self.assertIn('changes: *gates-rust-changes', rust_features)
+        generated = ci_job(ci, 'gates-generated-strings')
+        self.assertIsNotNone(generated)
+        self.assertIn('- dart run tool/gen_strings.dart --check\n', generated)
+
+    def test_backend_ci_delegates_to_the_same_product_scoped_gate(self):
+        ci = (ROOT / '.gitlab-ci.yml').read_text()
+        for name in ('backend-scratch-sql', 'backend-deno-contracts', 'backend-hr-deno', 'backend-product-deno', 'backend-hr-sql'):
+            self.assertIsNotNone(ci_job(ci, name), name)
+        self.assertIn('bash tool/gates_backend.sh "$PRODUCT" sql', ci_job(ci, 'backend-scratch-sql'))
+        self.assertIn('bash tool/gates_backend.sh "$PRODUCT" deno', ci_job(ci, 'backend-deno-contracts'))
+        self.assertIn('bash tool/gates_backend.sh hr deno', ci_job(ci, 'backend-hr-deno'))
+        self.assertIn('bash tool/gates_backend.sh "$PRODUCT" deno', ci_job(ci, 'backend-product-deno'))
+        self.assertIn('bash tool/gates_backend.sh hr sql', ci_job(ci, 'backend-hr-sql'))
+        for name in ('backend-scratch-sql', 'backend-deno-contracts', 'backend-product-deno'):
+            job = ci_job(ci, name)
+            self.assertIn('- backends/$PRODUCT/**/*\n', job)
+            self.assertIn("if: '$CI_PIPELINE_SOURCE == \"merge_request_event\"'", job)
+            self.assertNotIn('rules: *branch-or-merge-request', job)
+        for name in ('backend-hr-deno', 'backend-hr-sql', 'backend-hr-vitest'):
+            job = ci_job(ci, name)
+            self.assertIn('- backends/hr/**/*\n', job)
+            self.assertNotIn('rules: *branch-or-merge-request', job)
+        self.assertIn('bash tool/gates_backend.sh hr vitest', ci_job(ci, 'backend-hr-vitest'))
+        invest_vitest = ci_job(ci, 'backend-invest-vitest')
+        self.assertIsNotNone(invest_vitest)
+        self.assertIn('bash tool/gates_backend.sh invest vitest', invest_vitest)
+        self.assertIn('- backends/invest/**/*\n', invest_vitest)
+        hr_config = (ROOT / 'tool' / 'hr-vitest' / 'vite.config.hr.ts').read_text()
+        invest_config = (ROOT / 'tool' / 'hr-vitest' / 'vite.config.invest.ts').read_text()
+        self.assertIn('backends/hr/supabase/functions/**/*.test.ts', hr_config)
+        self.assertNotIn('backends/invest/api/cron', hr_config)
+        self.assertIn('backends/invest/api/cron/**/*.test.ts', invest_config)
+        self.assertNotIn('backends/hr/supabase/functions', invest_config)
+
     def test_local_full_gates_execute_owner_only_filesystem_contracts(self):
         gates = (ROOT / 'tool' / 'gates.sh').read_text()
         agents = (ROOT / 'AGENTS.md').read_text()
         files = (ROOT / 'packages/dutiva_files/lib/src/files_io.dart').read_text()
         harness = (ROOT / 'packages/dutiva_files/tool/filesystem_test.py').read_text()
-        for command in (
-            'run python3 tool/vault_snapshot_blockdevice_test.py',
-            'run python3 packages/dutiva_files/tool/filesystem_test.py',
-        ):
-            self.assertIn(command, gates)
-            self.assertLess(gates.index('if ! $quick; then'), gates.index(command))
+        shared = (ROOT / 'tool' / 'gates_browser_shared.sh').read_text()
+        self.assertIn('run python3 tool/vault_snapshot_blockdevice_test.py', gates)
+        self.assertLess(
+            gates.index('if ! $quick; then'),
+            gates.index('run python3 tool/vault_snapshot_blockdevice_test.py'),
+        )
+        self.assertIn('run python3 packages/dutiva_files/tool/filesystem_test.py', shared)
+        self.assertIn('run bash tool/gates_browser_shared.sh', gates)
+        self.assertLess(
+            gates.index('if ! $quick; then'),
+            gates.index('run bash tool/gates_browser_shared.sh'),
+        )
         self.assertIn('python3 tool/vault_snapshot_blockdevice_test.py', agents)
         self.assertIn('python3 packages/dutiva_files/tool/filesystem_test.py', agents)
         self.assertIn('final result = renameAt2(-100, source, -100, target, 1);', files)
@@ -194,9 +334,11 @@ class CiStaticContractsTest(unittest.TestCase):
 
     def test_local_full_gates_execute_the_real_browser_voice_contract(self):
         gates = (ROOT / 'tool' / 'gates.sh').read_text()
-        self.assertIn('CHROME_EXECUTABLE="$chrome"', gates)
-        self.assertIn('flutter test --platform chrome test/browser_speech_test.dart', gates)
-        self.assertIn('python3 tool/test_cross_product_browser_isolation.py', gates)
+        shared = (ROOT / 'tool' / 'gates_browser_shared.sh').read_text()
+        self.assertIn('run bash tool/gates_browser_shared.sh', gates)
+        self.assertIn('CHROME_EXECUTABLE="$chrome"', shared)
+        self.assertIn('flutter test --platform chrome test/browser_speech_test.dart', shared)
+        self.assertIn('python3 tool/test_cross_product_browser_isolation.py', shared)
 
     def test_browser_harnesses_retry_only_process_startup_crashes(self):
         support = (ROOT / 'tool' / 'browser_test_support.py').read_text()
@@ -232,10 +374,10 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIsNotNone(local)
         self.assertIn('tags: [dutiva-local]', local)
         self.assertIn('- if: $DUTIVA_LOCAL_RUNNER == "1"', local)
-        job = ci_job(ci, 'gates-dart')
+        job = ci_job(ci, 'gates-browser-library')
         self.assertIsNotNone(job)
         self.assertIn('extends: .local-gates', job)
-        self.assertIn('- tool/gates.sh --dart\n', job)
+        self.assertIn('- tool/run_scoped.sh browser library bash tool/library_browser_matrix.sh\n', job)
 
     def test_local_full_gates_execute_invest_browser_preview_matrix(self):
         gates = (ROOT / 'tool' / 'gates.sh').read_text()
@@ -263,11 +405,16 @@ class CiStaticContractsTest(unittest.TestCase):
             gates.index('if ! $quick; then'),
             gates.index('run bash tool/cross_product_browser_recovery_matrix.sh'),
         )
-        self.assertIn('for app in careers hr invest library ops press sentinel wellness; do', script)
+        self.assertIn('apps=(careers hr invest library ops press sentinel wellness)', script)
+        self.assertIn('for app in "${apps[@]}"; do', script)
+        self.assertIn('IFS=, read -ra apps', script)
+        self.assertIn('export DUTIVA_BROWSER_PRODUCTS=', script)
         self.assertIn(
-            'PRODUCTS = ("careers", "hr", "invest", "library", "ops", "press", "sentinel", "wellness")',
+            'ALL_PRODUCTS = ("careers", "hr", "invest", "library", "ops", "press", "sentinel", "wellness")',
             matrix,
         )
+        self.assertIn('os.environ.get("DUTIVA_BROWSER_PRODUCTS", "")', matrix)
+        self.assertIn('PRODUCTS = tuple(product for product in ALL_PRODUCTS if product in _selected_products)', matrix)
         self.assertIn('bash tool/build_web_core.sh "$app"', script)
         self.assertIn('flutter build web --release --wasm --no-web-resources-cdn --base-href /app/', script)
         self.assertIn('--dart-define=SUPABASE_URL=http://127.0.0.1:1', script)
@@ -3722,16 +3869,21 @@ class CiStaticContractsTest(unittest.TestCase):
 
     def test_local_full_gates_execute_browser_vault_contracts(self):
         gates = (ROOT / 'tool' / 'gates.sh').read_text()
+        shared = (ROOT / 'tool' / 'gates_browser_shared.sh').read_text()
         agents = (ROOT / 'AGENTS.md').read_text()
-        self.assertIn('run env CHROME_BIN="$chrome" python3 apps/invest/test/browser_vault.py', gates)
-        self.assertIn('run python3 apps/invest/test/browser_vault_matrix.py', gates)
+        self.assertIn('run bash tool/gates_browser_shared.sh', gates)
+        self.assertIn('run env CHROME_BIN="$chrome" python3 apps/invest/test/browser_vault.py', shared)
+        self.assertIn('run python3 apps/invest/test/browser_vault_matrix.py', shared)
         for command in (
             'python3 apps/invest/test/browser_vault.py',
             'python3 apps/invest/test/browser_vault_matrix.py',
             'bash tool/linux_native_runtime.sh',
         ):
             self.assertIn(command, agents)
-            self.assertLess(gates.index('if ! $quick; then'), gates.index(command))
+        self.assertLess(
+            gates.index('if ! $quick; then'),
+            gates.index('run bash tool/gates_browser_shared.sh'),
+        )
         self.assertIn('run bash tool/linux_native_runtime.sh', gates)
 
     def test_shared_runner_browser_vault_contract_inputs(self):

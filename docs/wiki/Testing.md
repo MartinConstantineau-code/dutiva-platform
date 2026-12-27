@@ -31,7 +31,7 @@ languages that use them.
 | Swift tokens | 6 Swift Testing tests (`swift-check`, `DesignTokenTests`) | Both products' generated Swift tokens against their JSON |
 | Wear app | 4 unit tests (`MoneyTest.kt`) | Plain Kotlin |
 | Docs | `tool/check_docs.dart` | The wiki and the code |
-| Product feature composition | `tool/check_product_features.sh`, including `tool/remote_feature_parity_test.py` | Each product umbrella compiles alone; the real Supabase adapter's method gates match the `Remote` trait so a product build cannot silently fall back to an offline default |
+| Product feature composition | `tool/check_product_features.sh`, including `tool/remote_feature_parity_test.py` | Each product umbrella compiles alone; the real Supabase adapter's method gates match the `Remote` trait so a product build cannot silently fall back to an offline default. The script's `shared` and per-product shards are the same units CI runs in parallel |
 | Cross-product isolation | `tool/check_cross_product_isolation.py`, `tool/cross_product_isolation_test.py` and `tool/test_cross_product_browser_isolation.py` | Source-controlled Android/iOS/browser container boundaries plus a real-browser vault namespace probe: unique Android/iOS application ids, no shared user/keychain/app-group entitlement, product-scoped browser vault and service-worker namespaces |
 | The assistant | `tool/check_assistant.dart` | Every app draws the shared assistant pieces and words each action the core can propose |
 | Generated tokens | `tool/gen_tokens.dart --check` | The token source and its outputs |
@@ -357,6 +357,12 @@ only with a signed-in run.
 
 ## Before committing
 
+Product-local work should start with the scoped gates rather than the full
+sweep: `tool/gates_app.sh <product>` for one app,
+`tool/gates_backend.sh <product>` for one backend, and
+`tool/gates_member.sh <workspace-member>` for one Flutter app/package. The
+full matrix below remains the shared-change and release sweep.
+
 From [`AGENTS.md`](../../AGENTS.md):
 
 ```bash
@@ -375,3 +381,8 @@ The required `core-regressions` job executes the core library tests with
 all product features and the seeded preview when core or Cargo inputs
 change, even when the full local Rust and Flutter runner is not enabled.
 It does not replace the full device, binding and browser release matrix.
+On the optional local runner, `gates-rust` owns workspace-wide Rust checks
+while `gates-rust-features` runs the shared foundation/aggregate shard and
+product composition shards as independent matrix jobs. Product-specific
+bridge inputs skip unrelated product shards; shared core or workspace input
+runs them conservatively.

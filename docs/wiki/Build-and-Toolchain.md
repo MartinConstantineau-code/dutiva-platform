@@ -18,12 +18,32 @@ table, not this page, when a version moves.
 | Acceptance-index and pure Dart static/generated-file checks | GitLab CI's untagged shared or project runner capacity, or Linux locally | They are seconds-long merge contracts and do not wait for the optional full-gates runner; Flutter-dependent generation checks remain in the full gates. |
 | Browser voice/player regression | Linux with Chrome, through the full gates | Runs `packages/dutiva_voice/test/browser_speech_test.dart` in real Chrome; the normal VM package suite does not execute it. |
 | Browser own-endpoint transport regression | GitLab CI's pinned Playwright image, or Linux with Playwright browsers locally | Runs the exact embedded worker against synthetic loopback fixtures in Chromium and WebKit, plus the Node lifecycle harness in its own shared-runner job. |
-| Library browser runtime/accessibility matrix | Linux with the repository Flutter/Rust toolchain and Playwright browsers locally, or the optional local full-gates CI runner | `tool/library_browser_matrix.sh` rebuilds the current release-WASM web core/application and covers Chromium, Firefox and WebKit persistent profiles, cross-origin-isolation failure behavior, OPFS ciphertext, keyboard activation, localization, text-viewer semantics and Chromium keyboard/pointer-copy evidence. Full local gates run it; the optional `gates-dart` local-runner CI job executes those same gates. |
-| Cross-product browser-vault recovery matrix | Linux with the repository Flutter/Rust toolchain and Playwright browsers locally, or the optional local full-gates CI runner | `tool/cross_product_browser_recovery_matrix.sh` rebuilds every product's current release-WASM web core/application with synthetic unreachable-loopback server configuration, seeds an unreadable product vault, and proves confirmed recovery, erasure-failure recovery and missing-isolation fail-closed behavior in Chromium, Firefox and WebKit. Firefox runs in French; Chromium and WebKit run in English. Cancellation must preserve the unreadable bytes and wrapping key, while confirmation must replace both and return the product to its fresh sign-in or home screen with a ciphertext vault. A forced OPFS removal failure must show the localized failure explanation, preserve the unreadable bytes/key, and then recover on retry; a separate partial-erasure drill removes the vault file, forces key deletion to fail, and proves the retry completes without misleading success. It also reconstructs valid-ciphertext/missing-key, missing-vault/surviving-key and valid-ciphertext/malformed-key states in Wellness across real browser restarts, requiring exact preservation where ciphertext remains and no destructive action when only the vault file is absent. Wellness carries that generic drill because Library's effective store key is derived separately (`library-items`); Library's product-named key is legacy migration input. A non-isolated origin must show the bilingual unsupported-setup explanation and must never offer destructive vault recovery. The matrix also forces an initial OPFS write failure in every product, requires the persistent localized save warning and browser-accessible retry, proves exact ciphertext survival across tab close/reopen, and requires no redundant rewrite of unchanged durable bytes. Full local gates run it; the optional `gates-dart` local-runner CI job executes those same gates. |
+| Library browser runtime/accessibility matrix | Linux with the repository Flutter/Rust toolchain and Playwright browsers locally, or the optional local full-gates CI runner | `tool/library_browser_matrix.sh` rebuilds the current release-WASM web core/application and covers Chromium, Firefox and WebKit persistent profiles, cross-origin-isolation failure behavior, OPFS ciphertext, keyboard activation, localization, text-viewer semantics and Chromium keyboard/pointer-copy evidence. Full local gates run it; the optional `gates-browser-library` local-runner CI job executes the same gate when Library inputs change. |
+| Cross-product browser-vault recovery matrix | Linux with the repository Flutter/Rust toolchain and Playwright browsers locally, or the optional local full-gates CI runner | `tool/cross_product_browser_recovery_matrix.sh` rebuilds every product's current release-WASM web core/application with synthetic unreachable-loopback server configuration, seeds an unreadable product vault, and proves confirmed recovery, erasure-failure recovery and missing-isolation fail-closed behavior in Chromium, Firefox and WebKit. Firefox runs in French; Chromium and WebKit run in English. Cancellation must preserve the unreadable bytes and wrapping key, while confirmation must replace both and return the product to its fresh sign-in or home screen with a ciphertext vault. A forced OPFS removal failure must show the localized failure explanation, preserve the unreadable bytes/key, and then recover on retry; a separate partial-erasure drill removes the vault file, forces key deletion to fail, and proves the retry completes without misleading success. It also reconstructs valid-ciphertext/missing-key, missing-vault/surviving-key and valid-ciphertext/malformed-key states in Wellness across real browser restarts, requiring exact preservation where ciphertext remains and no destructive action when only the vault file is absent. Wellness carries that generic drill because Library's effective store key is derived separately (`library-items`); Library's product-named key is legacy migration input. A non-isolated origin must show the bilingual unsupported-setup explanation and must never offer destructive vault recovery. The matrix also forces an initial OPFS write failure in every product, requires the persistent localized save warning and browser-accessible retry, proves exact ciphertext survival across tab close/reopen, and requires no redundant rewrite of unchanged durable bytes. Full local gates run it; the optional `gates-browser-recovery` local-runner CI matrix executes only the affected product shard when its inputs change. |
 | Kotlin binding check | Any JDK machine | `:core-check` needs no Android SDK. |
 | Swift binding check | Linux or macOS | Swift 6.4.2 on Linux. |
 | iOS | macOS | Xcode 26.6 and CocoaPods 1.17.0; debug builds run here. A simulator runtime check needs the normal signed debug build: `--no-codesign` compiles, but its keychain use fails with `errSecMissingEntitlement`. The wasm gate needs Homebrew LLVM because Apple clang has no wasm target. |
 | watchOS, visionOS | macOS (a hosted runner) | Not set up yet. |
+
+## Independent product gates
+
+Ordinary product work does not need the full platform sweep. Use
+`tool/gates_app.sh <product>` for one app's product-only bridge composition
+and Flutter member gate, `tool/gates_backend.sh <product>` for one backend,
+and `tool/gates_member.sh <workspace-member>` for one app or package. Backend
+`vitest` mode covers HR/Careers and Invest without coupling them together. Add
+`--browser` to the app gate when compiled browser-shell behavior changed; it
+builds only that product's browser shell. The cross-product recovery matrix
+also accepts `--apps <product>` (or a comma list) for the same shard directly.
+
+CI mirrors that shape: Flutter member jobs, backend SQL/Deno jobs and the
+heavy browser-shell matrices are independent. Job and matrix `rules:changes`
+inputs avoid starting irrelevant products; member and product-shell jobs
+then use `tool/gate_scope.py` for reverse-dependency cases GitLab cannot
+express. Product-local app/backend files run only their own jobs; shared
+core, package, bridge, build and validation inputs conservatively run
+dependents; unresolved revision input fails open. `tool/gates.sh` remains
+the full release/shared-change sweep.
 
 ## Setting up a machine
 
@@ -74,10 +94,12 @@ table, not this page, when a version moves.
   `preview` is separate and composes with the product whose seeded book a
   debug or binding-check build opens. `tool/check_product_features.sh`
   proves each umbrella composes without another product, natively and for
-  the browser target when wasm32 is installed. The Flutter bridge has an
-  empty default feature set: each app's web and native build names its own
-  product feature, and `all-products` is only an explicit aggregate check
-  surface.
+  the browser target when wasm32 is installed. With no argument it runs
+  the shared foundation/aggregate shard and every product; `shared`, one
+  product, or a comma-separated list runs only those composition shards.
+  The Flutter bridge has an empty default feature set: each app's web and
+  native build names its own product feature, and `all-products` is only
+  an explicit aggregate check surface.
 
 - **The web (ADR-0008):** `rustup target add wasm32-unknown-unknown`.
   The core's check (`cargo clippy -p dutiva-core --target

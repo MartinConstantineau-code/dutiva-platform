@@ -21,6 +21,10 @@ Never merge product databases, credentials, or authorization boundaries.
   there is a defect.
 - `docs/adr/` holds the decisions. A change that departs from an ADR
   amends it or adds a new one.
+- `docs/backend/` is the durable backend-architecture documentation home,
+  including the proposed package around ADR-0040. It is documentation, not
+  the `backends/` implementation source; proposals are not operational truth
+  unless and until accepted and implemented.
 - `dart run tool/check_docs.dart` guards links, the wiki index, the
   binding parity rule, and that every core module and error kind is
   documented.
@@ -153,9 +157,38 @@ dependency, take the current stable and state why it is needed.
 
 ## Before committing
 
-`tool/gates.sh` runs this whole list in order and stops at the first
-failure (`--quick` is what the pre-push hook runs). Keep the script and
-this list the same.
+Use the narrowest gate that covers the change. Do not serialize the whole
+platform for a product-local edit:
+
+```bash
+tool/gates_app.sh <product>                    # one app's bridge composition + Flutter member gate
+tool/gates_app.sh <product> --browser          # add only that app's compiled browser shell evidence
+tool/gates_app.sh <product> --linux            # Invest/Wellness real Linux runtime drill
+tool/gates_backend.sh <product> static         # one backend's static contracts
+tool/gates_backend.sh <product> deno           # one backend's Deno check/tests
+tool/gates_backend.sh <product> vitest         # HR/Careers or Invest Vitest contracts
+tool/gates_backend.sh <product> sql            # one backend against disposable PostgreSQL (PG* required)
+tool/gates_member.sh <workspace-member>        # one Flutter app/package format, analyze and tests
+tool/check_product_features.sh <product>       # one product's Rust feature-composition shard
+```
+
+CI runs these as independent member/product jobs. Job and matrix
+`rules:changes` inputs avoid starting irrelevant products; member,
+product-shell and Rust feature-composition jobs then use
+`tool/gate_scope.py` for the reverse-dependency and product-file cases
+GitLab cannot express. Scoping is conservative: shared core/package/build
+inputs run the dependent jobs, and unknown revision input fails open rather
+than skipping validation.
+
+`tool/gates.sh` is the full platform sweep, not the default cost of a
+product-local commit. Use it for broad shared-core, cross-product,
+build-system, deployment or release validation. When that full sweep is
+required, it runs this whole list in order and stops at the first failure.
+The pre-push hook runs `tool/pre_push_scoped.sh`: `--quick-static` for
+pushes with no Rust workspace input, `--quick` when Rust is in scope or the
+input is unclear. Product-specific bridge inputs limit only the
+feature-composition step to the affected product shard; shared core or
+workspace input keeps the full sweep. Keep the script and this list the same.
 
 ```bash
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
@@ -190,10 +223,12 @@ python3 tool/backend_project_isolation_test.py   # mutation-sensitive backend pr
 python3 backends/hr/scripts/check_legacy_boundary.py   # no new legacy cross-product table, scheduler or edge surface in HR
 python3 backends/hr/scripts/check_legacy_boundary_test.py   # mutation-sensitive HR legacy-boundary guard regression
 python3 tool/ci_static_contracts_test.py   # static contracts are executable local and shared-runner merge gates
+python3 tool/gate_scope_test.py   # conservative product/backend gate scoping regressions
 python3 tool/test_deploy_immutability.py   # deployment inputs are exact committed revisions, including SHA-256 sibling pins
 python3 -m unittest tool/test_vercel_deploy.py   # immutable Vercel file-upload/deployment state machine
 python3 tool/test_invest_app_links.py   # Invest native app-link deferral, migration and live-smoke policy regressions
 dart run tool/check_assistant.dart
+dart run tool/check_wording.dart   # shared wording rules across the apps
 python3 tool/check_copyable_text.py   # copyable read-only text uses the browser-accessible shared component
 python3 tool/check_copyable_text_test.py
 dart run tool/gen_tokens.dart --check

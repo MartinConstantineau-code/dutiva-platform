@@ -9,6 +9,7 @@ compiled-shell matrix covers both catalogue languages without doubling it.
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
 import tempfile
 import time
 import unittest
@@ -20,7 +21,19 @@ from playwright.sync_api import sync_playwright
 from browser_test_support import launch_persistent_context
 
 ROOT = Path(__file__).resolve().parents[1]
-PRODUCTS = ("careers", "hr", "invest", "library", "ops", "press", "sentinel", "wellness")
+ALL_PRODUCTS = ("careers", "hr", "invest", "library", "ops", "press", "sentinel", "wellness")
+_selected_products = tuple(
+    product.strip()
+    for product in os.environ.get("DUTIVA_BROWSER_PRODUCTS", "").split(",")
+    if product.strip()
+)
+if _selected_products:
+    unknown = sorted(set(_selected_products) - set(ALL_PRODUCTS))
+    if unknown:
+        raise RuntimeError(f"unknown browser recovery products: {unknown}")
+    PRODUCTS = tuple(product for product in ALL_PRODUCTS if product in _selected_products)
+else:
+    PRODUCTS = ALL_PRODUCTS
 EN = {
     "error": "This browser’s encrypted copy couldn’t be opened.",
     "start": "Start fresh on this browser",
@@ -578,6 +591,7 @@ class CrossProductBrowserRecoveryTests(unittest.TestCase):
         self.assertEqual(len(covered), 3 * len(PRODUCTS))
         print(f"browser save retry coverage count: {len(covered)}")
 
+    @unittest.skipUnless("wellness" in PRODUCTS, "Wellness browser shell was not built in this product shard")
     def test_historical_partial_vault_states_fail_closed(self):
         # Wellness uses exactly the shared vault key named after the product.
         # Library is not a substitute for this generic drill: its product key
@@ -706,6 +720,7 @@ class CrossProductBrowserRecoveryTests(unittest.TestCase):
         self.assertEqual(len(covered), 9)
         print(f"browser historical partial coverage count: {len(covered)}")
 
+    @unittest.skipUnless("library" in PRODUCTS, "Library browser shell was not built in this product shard")
     def test_partial_erasure_retry_recovers(self):
         product = "library"
         covered = []

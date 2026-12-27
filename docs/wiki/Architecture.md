@@ -62,9 +62,9 @@ Architecture rules):
 | `pubspec.yaml` | The Dart pub workspace: one lockfile for every app and package. |
 | `Cargo.toml` | The Cargo workspace: every crate above, shared lints and the release profile. |
 
-Backends are **not** here. Supabase migrations, RLS policies and edge
-functions stay in the product repos (`dutiva-canada/invest`,
-`dutiva-canada/wellness`). See [Backend](Backend.md).
+Product backend source lives in `backends/` after the verified cutover:
+each product's Supabase migrations, RLS policies, edge functions and tests
+remain isolated by project. See [Backend](Backend.md).
 
 ## Cargo features: one core, sliced per device
 
