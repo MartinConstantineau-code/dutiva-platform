@@ -145,7 +145,10 @@ It starts empty; no app ships a demo in any build.
   configured, Settings gains Backup. The app starts or exactly resumes the
   core's durable `DLB1` publication, reading sealed local files in at most
   8 MiB parts, showing durable progress, cancelling an incomplete prefix or
-  listing completed backups. Operational credentials are deliberately not in
+  listing completed backups. Opening Backup also asks the core for best-effort
+  cleanup of incomplete backup prefixes older than 24 hours; complete backup
+  manifests, unknown foreign objects and the active local job are never
+  removed by that cleanup. Operational credentials are deliberately not in
   the backup. When no vault exists — no vault file on a native platform, or
   no browser OPFS vault — the first screen offers Start empty or Restore a
   backup. Restore asks for the recovery code and object-storage
@@ -510,7 +513,7 @@ Firefox installs, a film over a few hundred megabytes, and WebM or HEVC films
 
 ## Tests
 
-152 widget tests (`apps/library/test`, the matrix-expanded cases
+153 widget tests (`apps/library/test`, the matrix-expanded cases
 included) over `FakeCore` (an in-memory `CorePort` whose sealing is the
 identity) and `MemoryFiles`:
 every place at phone and laptop sizes, in English and French, light and
@@ -525,8 +528,9 @@ failure retried before completion, a lasting one reported without
 locking the library out and recovered by maintenance, with its Settings
 warning; browser publication of an encrypted object-only backup, no plaintext in
 the storage fixture, the completed backup still listed after the browser
-profile closes and reopens, and replacement-profile first-run restore opening
-the decrypted item again; the PNG switch only
+profile closes and reopens, replacement-profile first-run restore opening
+the decrypted item again, and expired-prefix cleanup never hiding a complete
+backup when that maintenance fails; the PNG switch only
 where the build repacks, in each language; a JPEG kept as JPEG XL read
 whole through the core; recompaction waiting for charging, an unmetered
 network and two idle minutes, writing and reporting what the core hands
@@ -537,8 +541,8 @@ before the server forgets it), new items going there by default, and the
 server's refusals in words. The real rules are tested in Rust
 (`shelf.rs`, `shelf_crypt.rs`, `shelf_own.rs` — 28 own-sync tests over an
 in-memory `S3` fake simulating two devices, including version-1 records,
-plus live SigV4 object and backup/restore-input round trips against a
-disposable pinned `rclone serve s3` fixture, run by
+plus live SigV4 object, backup/restore-input and incomplete-prefix sweep
+round trips against a disposable pinned `rclone serve s3` fixture, run by
 `tool/library_s3_provider_test.py`) and from Kotlin and Swift through UniFFI.
 
 ## Android and iOS

@@ -10,6 +10,7 @@ use std::collections::BTreeSet;
 
 use rusqlite::params;
 use serde::{Deserialize, Serialize};
+use time::format_description::well_known::Rfc3339;
 use uuid::Uuid;
 
 use crate::api::now_rfc3339;
@@ -307,6 +308,65 @@ impl LibraryCoreRef<'_> {
         tx.execute("DELETE FROM shelf_backup_jobs WHERE id = ?1", [&row.id])?;
         tx.commit()?;
         Ok(())
+    }
+
+    /// Sweeps incomplete backup prefixes old enough that no ordinary
+    /// publication should still be using them. Complete manifests and unknown
+    /// foreign objects are never deleted; a still-active local job is protected
+    /// regardless of age. Object deletion is idempotent, so an interrupted
+    /// sweep is simply run again.
+    pub(crate) fn shelf_backup_sweep(&self) -> Result<u32> {
+        self.shelf_product()?;
+        let _backup = lock(&self.shelf_state().backup);
+        let _own_sequence = lock(&self.shelf_state().own_sync);
+        let root = format!("{}backups/", self.own_root()?);
+        let s3 = self.own_s3()?;
+        let keys = s3.list(&root)?;
+        let active = self.backup_job_row()?.map(|row| row.id);
+        let cutoff_at = time::OffsetDateTime::now_utc() - time::Duration::hours(24);
+        let cutoff_rfc = cutoff_at.format(&Rfc3339).unwrap_or_default();
+        let cutoff: String = crate::shelf_own::stamp(&cutoff_rfc)
+            .chars()
+            .take(20)
+            .collect();
+        let mut prefixes = BTreeSet::new();
+        for key in keys {
+            let Some(rest) = key.strip_prefix(&root) else {
+                continue;
+            };
+            let Some((id, leaf)) = rest.split_once('/') else {
+                continue;
+            };
+            if !leaf.is_empty() && valid_backup_id(id) {
+                prefixes.insert(id.to_owned());
+            }
+        }
+
+        let mut removed = 0u32;
+        for id in prefixes {
+            if active.as_deref() == Some(id.as_str()) || !backup_id_before(&id, &cutoff) {
+                continue;
+            }
+            let prefix = format!("{root}{id}/");
+            let objects = s3.list(&prefix)?;
+            if objects.is_empty()
+                || objects
+                    .iter()
+                    .any(|key| key == &format!("{prefix}manifest"))
+            {
+                continue;
+            }
+            for key in objects {
+                if key.starts_with(&prefix) {
+                    s3.delete(&key)?;
+                }
+            }
+            if !s3.list(&prefix)?.is_empty() {
+                return Err(invalid("incomplete"));
+            }
+            removed = removed.saturating_add(1);
+        }
+        Ok(removed)
     }
 
     /// Writes the sealed manifest after every part and closes the durable job.
@@ -906,6 +966,10 @@ fn valid_file_name(name: &str) -> bool {
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))
         && (extension_is(name, "chunk") || extension_is(name, "shelf"))
+}
+
+fn backup_id_before(id: &str, cutoff: &str) -> bool {
+    valid_backup_id(id) && cutoff.len() == 20 && id.len() >= 21 && &id[1..21] < cutoff
 }
 
 fn valid_backup_id(id: &str) -> bool {
@@ -1884,6 +1948,92 @@ mod tests {
     }
 
     #[test]
+    fn sweeping_removes_only_expired_incomplete_prefixes() {
+        let s3 = MemS3::new();
+        let dir = TestDir::new("backup-sweep");
+        let core = device(&dir.path(), &s3);
+        let (_, files) = import_file(&core, "letter.txt", b"backup sweep fixture");
+        let done = publish_backup(&core, &files);
+        let root = format!("{}backups/", core.borrow().own_root().unwrap());
+        let uuid = "6a5d3e47-5761-40c3-844c-54856af65714";
+        let old = format!("b20251226000000000000-{uuid}");
+        let recent_at = (time::OffsetDateTime::now_utc() - time::Duration::hours(1))
+            .format(&Rfc3339)
+            .unwrap();
+        let recent_stamp: String = crate::shelf_own::stamp(&recent_at)
+            .chars()
+            .take(20)
+            .collect();
+        let recent = format!("b{recent_stamp}-{uuid}");
+        let foreign = format!("{root}not-a-backup/vault/00000000");
+        {
+            let mut objects = s3.map.lock().unwrap();
+            objects.insert(
+                format!("{root}{old}/vault/00000000"),
+                b"old garbage".to_vec(),
+            );
+            objects.insert(
+                format!("{root}{old}/files/a.chunk/00000000"),
+                b"old garbage".to_vec(),
+            );
+            objects.insert(
+                format!("{root}{recent}/vault/00000000"),
+                b"recent garbage".to_vec(),
+            );
+            objects.insert(foreign.clone(), b"foreign".to_vec());
+        }
+
+        // An uncertain or interrupted attempt leaves the same idempotent
+        // cleanup work for the next run instead of a separate repair state.
+        s3.set_fail(true);
+        assert!(core.borrow().shelf_backup_sweep().is_err());
+        assert_eq!(s3.keys(&format!("{root}{old}/")).len(), 2);
+        s3.set_fail(false);
+
+        assert_eq!(core.borrow().shelf_backup_sweep().unwrap(), 1);
+        assert!(
+            s3.get(&format!("{root}{old}/vault/00000000"), None)
+                .is_err()
+        );
+        assert!(
+            s3.get(&format!("{root}{old}/files/a.chunk/00000000"), None)
+                .is_err()
+        );
+        assert_eq!(
+            s3.get(&format!("{root}{recent}/vault/00000000"), None)
+                .unwrap(),
+            b"recent garbage"
+        );
+        assert_eq!(s3.get(&foreign, None).unwrap(), b"foreign");
+        assert!(s3.get(&format!("{root}{}/manifest", done.id), None).is_ok());
+        assert_eq!(core.borrow().shelf_backup_list().unwrap()[0].id, done.id);
+        assert_eq!(core.borrow().shelf_backup_sweep().unwrap(), 0);
+    }
+
+    #[test]
+    fn sweeping_never_removes_the_active_local_job_prefix() {
+        let s3 = MemS3::new();
+        let dir = TestDir::new("backup-sweep-active");
+        let core = device(&dir.path(), &s3);
+        let job = core.borrow().shelf_backup_begin().unwrap();
+        let old = "b20251226000000000000-6a5d3e47-5761-40c3-844c-54856af65714";
+        core.borrow()
+            .db()
+            .conn
+            .execute(
+                "UPDATE shelf_backup_jobs SET id = ?2 WHERE id = ?1",
+                params![job.id, old],
+            )
+            .unwrap();
+        let root = format!("{}backups/{old}/", core.borrow().own_root().unwrap());
+        let key = format!("{root}vault/00000000");
+        s3.put(&key, b"active job bytes").unwrap();
+
+        assert_eq!(core.borrow().shelf_backup_sweep().unwrap(), 0);
+        assert_eq!(s3.get(&key, None).unwrap(), b"active job bytes");
+    }
+
+    #[test]
     fn an_active_backup_blocks_empty_vault_key_adoption() {
         let s3 = MemS3::new();
         let dir = TestDir::new("adoption-busy");
@@ -2142,6 +2292,28 @@ mod tests {
                     .unwrap();
             }
         }
+
+        let root = core.borrow().own_root().unwrap();
+        let s3 = core.borrow().own_s3().unwrap();
+        let old_incomplete = "b20000101000000000000-00000000-0000-4000-8000-000000000000";
+        let old_complete = "b20000101000000000001-00000000-0000-4000-8000-000000000000";
+        let incomplete_prefix = format!("{root}backups/{old_incomplete}/");
+        let complete_prefix = format!("{root}backups/{old_complete}/");
+        s3.put(&format!("{incomplete_prefix}vault/00000000"), b"garbage")
+            .unwrap();
+        s3.put(&format!("{complete_prefix}vault/00000000"), b"kept")
+            .unwrap();
+        s3.put(&format!("{complete_prefix}manifest"), b"kept")
+            .unwrap();
+        assert_eq!(core.shelf_backup_sweep().unwrap(), 1);
+        assert_eq!(s3.list(&incomplete_prefix).unwrap(), Vec::<String>::new());
+        assert_eq!(
+            s3.list(&complete_prefix).unwrap(),
+            vec![
+                format!("{complete_prefix}manifest"),
+                format!("{complete_prefix}vault/00000000"),
+            ]
+        );
 
         reader
             .shelf_own_set(url, bucket, "live-backup", "", key_id, "wrong", false)

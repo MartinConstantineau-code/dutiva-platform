@@ -235,8 +235,8 @@ abstract final class LibraryCommon {
     'Pas encore de copie complète.',
   ); // [FR self-authored]
   static const backupBody = Msg(
-    'A backup copies only encrypted files and records. Your storage password, Dutiva session and device registration are not in it; after restoring, you enter those again. On a replacement device, choose Restore a backup before starting empty.',
-    'Une copie ne contient que des fichiers et des enregistrements chiffrés. Votre mot de passe de stockage, votre session Dutiva et l’enregistrement de l’appareil n’y sont pas; après restauration, vous les entrez de nouveau. Sur un appareil de remplacement, choisissez Restaurer une copie avant de commencer vide.',
+    'A backup copies only encrypted files and records. Your storage password, Dutiva session and device registration are not in it; after restoring, you enter those again. On a replacement device, choose Restore a backup before starting empty. Unfinished encrypted objects left for more than a day may be removed when this page opens; that cleanup never removes a complete backup.',
+    'Une copie ne contient que des fichiers et des enregistrements chiffrés. Votre mot de passe de stockage, votre session Dutiva et l’enregistrement de l’appareil n’y sont pas; après restauration, vous les entrez de nouveau. Sur un appareil de remplacement, choisissez Restaurer une copie avant de commencer vide. Les objets chiffrés non terminés laissés depuis plus d’un jour peuvent être supprimés à l’ouverture de cette page; ce nettoyage ne supprime jamais une copie complète.',
   ); // [FR self-authored]
   static const backupDone = Msg('Backup complete.', 'Copie terminée.'); // [FR self-authored]
   static const backupBusy = Msg(

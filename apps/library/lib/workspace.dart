@@ -286,6 +286,10 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     notifyListeners();
   }
 
+  /// Best-effort expired incomplete-prefix cleanup. The core decides what is
+  /// safe to remove; the app does not infer backup state from object names.
+  Future<int> backupSweep() => core.backupSweep();
+
   /// Complete backups visible under this library's own-storage root.
   Future<List<BackupInfo>> backupList() => core.backupList();
 

@@ -1666,6 +1666,21 @@ impl LibraryCore {
         self.borrow().shelf_backup_cancel()
     }
 
+    /// Sweeps expired incomplete backup prefixes without touching complete
+    /// backup manifests or unknown foreign objects. A prefix is eligible only
+    /// after a conservative 24-hour grace period; a still-active local job is
+    /// never swept. Returned count is the number of incomplete prefixes whose
+    /// objects were removed completely.
+    ///
+    /// # Errors
+    /// `Rejected("not_set")` before own object storage is configured,
+    /// `incomplete` if objects appear or remain below a swept prefix,
+    /// `Offline`, or a store/network failure.
+    #[cfg(feature = "shelf_own")]
+    pub fn shelf_backup_sweep(&self) -> Result<u32> {
+        self.borrow().shelf_backup_sweep()
+    }
+
     /// Validates every uploaded object by reading it back, writes the sealed
     /// manifest last and closes the durable job. Retrying after a lost answer
     /// publishes byte-identical ciphertext and manifest bytes.

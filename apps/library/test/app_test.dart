@@ -1953,6 +1953,7 @@ void main() {
       await openBackup(tester);
       expect(find.text(LibraryCommon.backupBody.en), findsOneWidget);
       expect(find.text(LibraryCommon.backupNone.en), findsOneWidget);
+      expect(p.core.backupSweeps, 1);
       await tap(tester, 'backup-now');
       expect(p.core.backupInfos, hasLength(1));
       expect(p.core.backupVaultPuts, [0]);
@@ -2001,6 +2002,21 @@ void main() {
       expect(p.core.backupCancelled, ['b-test']);
       expect(p.workspace.backupJob, isNull);
       expect(find.text(LibraryCommon.backupNow.en), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a cleanup failure does not hide complete backups', (tester) async {
+      final p = await pumpApp(tester);
+      await p.workspace.ownSave('https://minio.example.com', 'shelf', '', '', 'K', 's', true);
+      p.core.backupInfos.add(
+        const BackupInfo(id: 'b-test', createdAt: '2026-12-27T12:00:00Z', files: 1, bytes: 128),
+      );
+      p.core.backupSweepFails = true;
+      await tester.pumpAndSettle();
+      await openBackup(tester);
+      expect(p.core.backupSweeps, 1);
+      expect(find.byKey(const ValueKey('backup-b-test')), findsOneWidget);
+      expect(find.byKey(const ValueKey('backup-error')), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
