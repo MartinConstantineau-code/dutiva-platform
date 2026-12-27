@@ -113,6 +113,14 @@ The dated text below preserves decision history; later accepted amendments gover
    `all_templates_visible`. That entitlement split must change before a
    plan is sold.
 
+   **Implementation note, 2026-12-27:** Dutiva Économie and Dutiva
+   Intelligence join the preview-only menu with proposed, unapproved prices:
+   Économie Plus CA$5.99 a month (40 Coach server turns a day) and
+   Intelligence Plus CA$9.99 a month (60 Intelligence server turns a day).
+   They are early-preview rows only, consistent with the 2026-11-26 display
+   amendment: no sale, checkout, activation, entitlement enforcement or date
+   is authorized by their presence.
+
 7. **Price stability: no scheduled increases.** Prices change only when
    the margin guard says so (a plan's worst-case margin below 20%, or a
    change in a provider's price, the exchange rate or a store fee), never

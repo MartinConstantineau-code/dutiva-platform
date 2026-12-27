@@ -1,6 +1,6 @@
 # Architecture decision records
 
-**Status:** current decision index (2026-12-26). This table indexes decision truth only; implementation and production evidence are tracked separately in `docs/validation/` and the wiki.
+**Status:** current decision index (2026-12-27). This table indexes decision truth only; implementation and production evidence are tracked separately in `docs/validation/` and the wiki.
 
 The authoritative text is always the linked ADR. When the table and an ADR disagree, the ADR wins and the table is a documentation defect.
 
@@ -47,6 +47,7 @@ The authoritative text is always the linked ADR. When the table and an ADR disag
 | [ADR-0039](0039-post-quantum-cryptography.md) | Post-quantum cryptography as hybrid migration, never solo substitution | Accepted | 2026-12-24 |
 | [ADR-0040](0040-local-first-bring-your-own-cloud.md) | Local-first backends and bring-your-own-cloud | Accepted | 2026-12-26 |
 | [ADR-0041](0041-personal-data-storage.md) | Encrypted SQLite as the personal-data store; user-owned sync as a protocol | Accepted | 2026-12-25 |
+| [ADR-0042](0042-economie-intelligence.md) | Dutiva Économie and Dutiva Intelligence join the personal product family; Nova and GenAI are one assistant product | Accepted | 2026-12-27 |
 
 ## Reading rules
 

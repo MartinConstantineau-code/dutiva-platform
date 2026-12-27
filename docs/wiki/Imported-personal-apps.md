@@ -14,7 +14,7 @@ repository as exact tracked-file snapshots of their `main` branches:
 |---|---|---|---|
 | `apps/kindbudget/` | [`MartinConstantineau-code/KindBudget`](https://github.com/MartinConstantineau-code/KindBudget) | `3455069fb679a9c36bc8aca6f224cc9d7abd63d1` | Transitional standalone KindBudget Android implementation |
 | `apps/nova/` | [`MartinConstantineau-code/genai-assistant`](https://github.com/MartinConstantineau-code/genai-assistant) | `4a2d4c499b96bb37d34572c22422fe9b37def7a1` | Transitional Nova web/PWA and Android assistant implementation |
-| `apps/genai/` | [`MartinConstantineau-code/GenAI`](https://github.com/MartinConstantineau-code/GenAI) | `44e882ceefb9ca2e01b367babee45884ef9609a4` | Standalone GenAI reference/prototype, not the user-facing assistant product |
+| `apps/genai/` | [`MartinConstantineau-code/GenAI`](https://github.com/MartinConstantineau-code/GenAI) | `44e882ceefb9ca2e01b367babee45884ef9609a4` | Standalone GenAI reference/prototype for the merged Dutiva Intelligence product, not a separate user-facing product |
 
 The transfer is a snapshot, not a Git-history import. Source branch/tag
 history and unmerged draft pull-request branches remain in the source
@@ -37,10 +37,20 @@ non-deleted preservation and draft-pull-request evidence; do not make the
 same product change in both places. Do not archive or delete them until the
 remaining draft branches and preservation decision are explicitly resolved.
 
-Nova is the user-facing assistant implementation. Standalone GenAI remains
-reference/prototype code for extraction and comparison; do not invest in it
-as a separate product unless the founder reverses the Nova-first
-consolidation direction.
+Nova is the implementation path for the merged user-facing assistant product,
+Dutiva Intelligence. Standalone GenAI is not a separate shipping product; it
+remains reference/prototype code whose applicable capabilities are ported into
+the Nova implementation. The first merge increment added local LiteRT-LM image
+inputs for the active prompt and recent image-bearing turns, removing the
+photo-understanding cloud-only restriction while leaving web search as the
+capability that still requires cloud inference. Image files passed to the
+runtime are temporary cache inputs deleted after local inference; they are not
+a plaintext personal-data store. [ADR-0042](../adr/0042-economie-intelligence.md)
+records the founder's product-level consolidation decision.
+
+KindBudget is the transitional implementation input for Dutiva Économie. Both
+new personal products remain in development and must follow ADR-0041's
+encrypted-local-storage and backup/sync boundaries as consolidation continues.
 
 ## Import-specific cautions
 

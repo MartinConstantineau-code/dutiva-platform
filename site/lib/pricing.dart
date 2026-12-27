@@ -19,7 +19,18 @@ import 'site.dart';
 /// The products whose prices are public: every app, as an early preview
 /// (the founder, 2026-11-26, amending ADR-0033). None is on sale yet: no
 /// page offers a way to buy or switch to a plan.
-const pricesLive = {'hr', 'press', 'ops', 'sentinel', 'wellness', 'invest', 'library', 'careers'};
+const pricesLive = {
+  'hr',
+  'press',
+  'ops',
+  'sentinel',
+  'wellness',
+  'invest',
+  'economie',
+  'intelligence',
+  'library',
+  'careers',
+};
 
 /// The bundles, shown as an early preview (the founder, 2026-11-26). They
 /// can be bought only once the pass service exists (ADR-0033, decision 6);
@@ -540,6 +551,77 @@ const investLadder = Ladder(invest, [
   ),
 ]); // [FR self-authored]
 
+const economieLadder = Ladder(economie, [
+  Plan(
+    name: Msg('Free', 'Gratuit'),
+    monthly: '0',
+    forWhom: Msg(
+      'For a calm daily budget and your first plans.',
+      'Pour un budget quotidien apaisé et vos premiers plans.',
+    ), // [FR self-authored]
+    features: [
+      Msg(
+        'Today, Activity, Goals, Insights and Plan ahead',
+        'Aujourd’hui, Activité, Objectifs, Perspectives et Planifier',
+      ),
+      Msg(
+        'Coach on your device or your own model, unlimited',
+        'Coach sur votre appareil ou votre propre modèle, sans limite',
+      ),
+      Msg('10 Coach server turns a day', '10 échanges serveur avec Coach par jour'),
+      Msg('Encrypted local backup and restore', 'Sauvegarde et restauration locales chiffrées'),
+    ],
+  ),
+  Plan(
+    name: Msg('Plus', 'Plus'),
+    monthly: '5.99',
+    forWhom: Msg(
+      'For more coaching and managed backup across your devices.',
+      'Pour plus d’accompagnement et une sauvegarde gérée sur vos appareils.',
+    ), // [FR self-authored]
+    features: [
+      Msg('Everything in Free', 'Tout ce que comprend Gratuit'),
+      Msg('40 Coach server turns a day', '40 échanges serveur avec Coach par jour'),
+      Msg(
+        'Managed encrypted backup across your devices',
+        'Sauvegarde chiffrée gérée sur vos appareils',
+      ),
+    ],
+  ),
+]); // [FR self-authored]
+
+const intelligenceLadder = Ladder(intelligence, [
+  Plan(
+    name: Msg('Free', 'Gratuit'),
+    monthly: '0',
+    forWhom: Msg(
+      'For a private assistant on your own device.',
+      'Pour un assistant privé sur votre propre appareil.',
+    ), // [FR self-authored]
+    features: [
+      Msg(
+        'Chat, photos, documents, memory and voice on your device or your own model, unlimited',
+        'Clavardage, photos, documents, mémoire et voix sur votre appareil ou votre propre modèle, sans limite',
+      ),
+      Msg('10 Intelligence server turns a day', '10 échanges serveur avec Intelligence par jour'),
+      Msg('Encrypted local backup and restore', 'Sauvegarde et restauration locales chiffrées'),
+    ],
+  ),
+  Plan(
+    name: Msg('Plus', 'Plus'),
+    monthly: '9.99',
+    forWhom: Msg(
+      'For more cloud fallback and sync across your devices.',
+      'Pour plus de repli infonuagique et la synchronisation entre vos appareils.',
+    ), // [FR self-authored]
+    features: [
+      Msg('Everything in Free', 'Tout ce que comprend Gratuit'),
+      Msg('60 Intelligence server turns a day', '60 échanges serveur avec Intelligence par jour'),
+      Msg('Sync across your devices', 'Synchronisation entre vos appareils'),
+    ],
+  ),
+]); // [FR self-authored]
+
 const libraryLadder = Ladder(
   library,
   [
@@ -646,6 +728,8 @@ const ladders = [
   sentinelLadder,
   wellnessLadder,
   investLadder,
+  economieLadder,
+  intelligenceLadder,
   libraryLadder,
   careersLadder,
 ];

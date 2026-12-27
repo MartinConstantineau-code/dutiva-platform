@@ -12,6 +12,8 @@ import 'pages/assistants.dart';
 import 'pages/changes.dart';
 import 'pages/bands.dart';
 import 'pages/coming.dart';
+import 'pages/economie.dart';
+import 'pages/intelligence.dart';
 import 'pages/sides.dart';
 import 'pages/home.dart';
 import 'pages/hr.dart';
@@ -36,6 +38,8 @@ List<Page> pages(Map<String, String> assets, {String root = '.'}) => [
   hrPage,
   investPage,
   wellnessPage,
+  economiePage,
+  intelligencePage,
   pressPage,
   opsPage,
   sentinelPage,
@@ -134,6 +138,8 @@ const assetSources = [
   'marks/dutiva.webp',
   'marks/invest.webp',
   'marks/wellness.webp',
+  'marks/economie.webp',
+  'marks/intelligence.webp',
   'marks/sentinel.webp',
   'marks/library.webp',
   'marks/careers.webp',

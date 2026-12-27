@@ -72,6 +72,22 @@
 <xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/wellness"/>
 <xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/mieux-etre"/>
 </url>
+<url><loc>https://dutiva.ca/economy</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/economy"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/economie"/>
+</url>
+<url><loc>https://dutiva.ca/fr/economie</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/economy"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/economie"/>
+</url>
+<url><loc>https://dutiva.ca/intelligence</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/intelligence"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/intelligence"/>
+</url>
+<url><loc>https://dutiva.ca/fr/intelligence</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/intelligence"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/intelligence"/>
+</url>
 <url><loc>https://dutiva.ca/press</loc>
 <xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/press"/>
 <xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/presse"/>
@@ -215,6 +231,22 @@
 <url><loc>https://dutiva.ca/fr/novera/tarifs</loc>
 <xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/novera/pricing"/>
 <xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/novera/tarifs"/>
+</url>
+<url><loc>https://dutiva.ca/economy/pricing</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/economy/pricing"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/economie/tarifs"/>
+</url>
+<url><loc>https://dutiva.ca/fr/economie/tarifs</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/economy/pricing"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/economie/tarifs"/>
+</url>
+<url><loc>https://dutiva.ca/intelligence/pricing</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/intelligence/pricing"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/intelligence/tarifs"/>
+</url>
+<url><loc>https://dutiva.ca/fr/intelligence/tarifs</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/intelligence/pricing"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/intelligence/tarifs"/>
 </url>
 <url><loc>https://dutiva.ca/library/pricing</loc>
 <xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/library/pricing"/>

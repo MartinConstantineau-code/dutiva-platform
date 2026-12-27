@@ -78,12 +78,19 @@ List<CompareGroup>? comparisonGroups(String product) => switch (product) {
   'sentinel' => _sentinel,
   'wellness' => _wellness,
   'invest' => _invest,
+  'economie' => _economie,
+  'intelligence' => _intelligence,
   'library' => _library,
   'careers' => _careers,
   _ => null,
 };
 
-String comparisonTable(Lang l, Ladder ladder, List<CompareGroup> groups) {
+String comparisonTable(
+  Lang l,
+  Ladder ladder,
+  List<CompareGroup> groups, {
+  AboutRenderer? aboutRenderer,
+}) {
   const caption = Msg(
     'Compare what each plan includes.',
     'Comparez ce que chaque forfait comprend.',
@@ -94,11 +101,9 @@ String comparisonTable(Lang l, Ladder ladder, List<CompareGroup> groups) {
     for (final p in ladder.plans) '<th scope="col">${esc(p.name.of(l))}</th>',
   ].join();
   String cell(Object c) => switch (c) {
-    true =>
-      '<span class="yes" role="img" aria-label="${esc(const Msg('Included', 'Inclus').of(l))}"></span>',
-    false =>
-      '<span class="no" role="img" aria-label="${esc(const Msg('Not included', 'Non inclus').of(l))}"></span>',
-    final Msg m => esc(m.of(l)),
+    true => '<td class="yi" aria-label="${esc(const Msg('Yes', 'Oui').of(l))}"></td>',
+    false => '<td class="ni" aria-label="${esc(const Msg('No', 'Non').of(l))}"></td>',
+    final Msg m => '<td>${esc(m.of(l))}</td>',
     _ => throw StateError('plan table: a cell is a bool or a Msg'),
   };
   var n = 0;
@@ -109,10 +114,13 @@ String comparisonTable(Lang l, Ladder ladder, List<CompareGroup> groups) {
               if (r.cells.length != ladder.plans.length) {
                 throw StateError('plan table: ${r.label.en} has the wrong number of cells');
               }
-              final id = 'about-${ladder.product.id}-${n++}';
-              final th = featureWithAbout(l, id, r.label, aboutFor(ladder.product.id, r.label));
+              final about = aboutFor(ladder.product.id, r.label);
+              final th = aboutRenderer == null
+                  ? featureWithAbout(l, 'about-${ladder.product.id}-${n++}', r.label, about)
+                  : aboutRenderer.feature(l, r.label, about);
+              n++;
               return '<tr><th scope="row">$th</th>'
-                  '${r.cells.map((c) => '<td>${cell(c)}</td>').join()}</tr>';
+                  '${r.cells.map(cell).join()}</tr>';
             })
             .join('\n');
         return '<tbody><tr class="group"><th scope="rowgroup" colspan="$width">'
@@ -517,6 +525,148 @@ final _invest = [
   CompareGroup(_helpHeading, [_help(2)]),
 ]; // [FR self-authored]
 
+// -------------------------------------------------------------- Économie --
+
+final _economie = [
+  const CompareGroup(Msg('Your budget', 'Votre budget'), [
+    CompareRow(
+      Msg(
+        'Daily budget estimate and one next action',
+        'Estimation budgétaire quotidienne et une prochaine action',
+      ),
+      _yes2,
+    ),
+    CompareRow(
+      Msg(
+        'Spending, income, refunds and categories',
+        'Dépenses, revenus, remboursements et catégories',
+      ),
+      _yes2,
+    ),
+    CompareRow(
+      Msg('Savings, debts and contribution tracking', 'Épargne, dettes et suivi des contributions'),
+      _yes2,
+    ),
+    CompareRow(
+      Msg(
+        'Dated forecasts and plan-ahead scenarios',
+        'Prévisions datées et scénarios de planification',
+      ),
+      _yes2,
+    ),
+    CompareRow(
+      Msg(
+        'Registered-account contribution records',
+        'Registres de contributions aux comptes enregistrés',
+      ),
+      _yes2,
+    ),
+    CompareRow(Msg('Export your records', 'Exporter vos données'), _yes2),
+  ]),
+  CompareGroup(const Msg('Coach and privacy', 'Coach et vie privée'), [
+    CompareRow(
+      Msg(
+        'Coach on your device or your own model',
+        'Coach sur votre appareil ou votre propre modèle',
+      ),
+      [_unlimited, _unlimited],
+    ),
+    CompareRow(const Msg('Coach server turns', 'Échanges serveur avec Coach'), [
+      Msg('10 / day', '10 / jour'),
+      Msg('40 / day', '40 / jour'),
+    ]),
+    CompareRow(
+      Msg(
+        'Spending notes and simple receipts read on your device first',
+        'Notes de dépenses et reçus simples lus sur votre appareil d’abord',
+      ),
+      _yes2,
+    ),
+    CompareRow(
+      Msg('Encrypted local backup and restore', 'Sauvegarde et restauration locales chiffrées'),
+      _yes2,
+    ),
+    CompareRow(
+      Msg(
+        'Managed encrypted backup across your devices',
+        'Sauvegarde chiffrée gérée sur vos appareils',
+      ),
+      [false, true],
+    ),
+    CompareRow(
+      Msg('Export and deletion when you leave', 'Export et suppression à votre départ'),
+      _yes2,
+    ),
+  ]),
+  CompareGroup(_helpHeading, [_help(2)]),
+]; // [FR self-authored]
+
+// ----------------------------------------------------------- Intelligence --
+
+final _intelligence = [
+  const CompareGroup(Msg('Your assistant', 'Votre assistant'), [
+    CompareRow(
+      Msg(
+        'Text chat on your device or your own model',
+        'Clavardage texte sur votre appareil ou votre propre modèle',
+      ),
+      [_unlimited, _unlimited],
+    ),
+    CompareRow(
+      Msg(
+        'Photo understanding on your device first',
+        'Compréhension des photos sur votre appareil d’abord',
+      ),
+      _yes2,
+    ),
+    CompareRow(
+      Msg(
+        'Documents and notes searched for context',
+        'Documents et notes consultés pour le contexte',
+      ),
+      _yes2,
+    ),
+    CompareRow(
+      Msg('Memory you review and control', 'Une mémoire que vous révisez et contrôlez'),
+      _yes2,
+    ),
+    CompareRow(Msg('Voice input and spoken replies', 'Saisie vocale et réponses parlées'), _yes2),
+    CompareRow(Msg('Reminders and routines', 'Rappels et routines'), _yes2),
+  ]),
+  CompareGroup(const Msg('Cloud and sync', 'Infonuagique et synchronisation'), [
+    CompareRow(const Msg('Intelligence server turns', 'Échanges serveur avec Intelligence'), [
+      Msg('10 / day', '10 / jour'),
+      Msg('60 / day', '60 / jour'),
+    ]),
+    CompareRow(
+      Msg(
+        'Cloud fallback when local inference cannot answer',
+        'Repli infonuagique quand l’inférence locale ne peut pas répondre',
+      ),
+      _yes2,
+    ),
+    CompareRow(
+      Msg('Cloud sync off by default', 'Synchronisation infonuagique inactive par défaut'),
+      _yes2,
+    ),
+    CompareRow(Msg('Sync across your devices', 'Synchronisation entre vos appareils'), [
+      false,
+      true,
+    ]),
+  ]),
+  const CompareGroup(Msg('Control', 'Contrôle'), [
+    CompareRow(
+      Msg('Encrypted local backup and restore', 'Sauvegarde et restauration locales chiffrées'),
+      _yes2,
+    ),
+    CompareRow(
+      Msg('Export and deletion when you leave', 'Export et suppression à votre départ'),
+      _yes2,
+    ),
+  ]),
+  CompareGroup(_helpHeading, [_help(2)]),
+]; // [FR self-authored]
+
 // -------------------------------------------------------------- Archive --
 
 final _library = [
@@ -740,6 +890,40 @@ List<Highlight> highlights(String product) => switch (product) {
     ),
     Highlight(Msg('Daily headlines', 'Manchettes du jour'), 'Full daily headlines'),
     Highlight(Msg('Alerts', 'Alertes'), 'Active alerts'),
+  ],
+  'economie' => const [
+    Highlight(Msg('Daily budget', 'Budget quotidien'), 'Daily budget estimate and one next action'),
+    Highlight(Msg('Dated plans', 'Plans datés'), 'Dated forecasts and plan-ahead scenarios'),
+    Highlight(
+      Msg('Goals and debts', 'Objectifs et dettes'),
+      'Savings, debts and contribution tracking',
+    ),
+    Highlight(
+      Msg('On-device receipts', 'Reçus sur l’appareil'),
+      'Spending notes and simple receipts read on your device first',
+    ),
+    Highlight(Msg('Coach server turns', 'Échanges serveur avec Coach'), 'Coach server turns'),
+    Highlight(
+      Msg('Encrypted backup', 'Sauvegarde chiffrée'),
+      'Managed encrypted backup across your devices',
+    ),
+  ],
+  'intelligence' => const [
+    Highlight(
+      Msg('On-device chat', 'Clavardage sur l’appareil'),
+      'Text chat on your device or your own model',
+    ),
+    Highlight(
+      Msg('Photo understanding', 'Compréhension des photos'),
+      'Photo understanding on your device first',
+    ),
+    Highlight(
+      Msg('Documents as context', 'Documents en contexte'),
+      'Documents and notes searched for context',
+    ),
+    Highlight(Msg('Voice', 'Voix'), 'Voice input and spoken replies'),
+    Highlight(Msg('Server turns', 'Échanges serveur'), 'Intelligence server turns'),
+    Highlight(Msg('Sync', 'Synchronisation'), 'Sync across your devices'),
   ],
   'library' => const [
     Highlight(Msg('Any file', 'Tout fichier'), 'Documents, books, photos, audio and video'),

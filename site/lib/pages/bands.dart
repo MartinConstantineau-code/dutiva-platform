@@ -85,6 +85,18 @@ final _bands = {
           '911 en cas de danger immédiat.',
     ),
   ),
+  'economie': _Band(economie, [
+    _Link(
+      const Msg('Write to us', 'Nous écrire'), // [FR self-authored]
+      Msg.same('mailto:support@dutiva.ca?subject=${Uri.encodeComponent(economie.name.en)}'),
+    ),
+  ], note: economie.previewNote),
+  'intelligence': _Band(intelligence, [
+    _Link(
+      const Msg('Write to us', 'Nous écrire'), // [FR self-authored]
+      Msg.same('mailto:support@dutiva.ca?subject=${Uri.encodeComponent(intelligence.name.en)}'),
+    ),
+  ], note: intelligence.previewNote),
   'careers': const _Band(careers, [
     _Link(
       Msg('Browse open roles', 'Parcourir les postes ouverts'),
@@ -188,6 +200,16 @@ final _help = <Product, (List<_Link>, Msg?)>{
     ],
     null,
   ),
+  for (final p in [economie, intelligence])
+    p: (
+      [
+        _Link(
+          const Msg('Write to support@dutiva.ca', 'Écrire à support@dutiva.ca'),
+          Msg.same('mailto:support@dutiva.ca?subject=${Uri.encodeComponent(p.name.en)}'),
+        ),
+      ],
+      p.previewNote,
+    ),
   for (final p in [library, press, ops, sentinel])
     p: (
       [

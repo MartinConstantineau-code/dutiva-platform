@@ -17,7 +17,7 @@ Never merge product databases, credentials, or authorization boundaries.
 snapshots imported from GitHub for consolidation. They are not core-native
 product apps and do not weaken the architecture rules below: do not expand
 their Firebase/Supabase or other managed-backend dependence, do not treat
-standalone GenAI as the user-facing assistant product, and do not copy
+standalone GenAI as a separate user-facing assistant product, and do not copy
 their temporary patterns into core-native apps. New consolidation work on
 them belongs in this repository, not in the legacy source repositories.
 

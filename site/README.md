@@ -8,7 +8,7 @@ the platform's Dart workspace).
 
 ```
 lib/site.dart          Lang, Msg (en/fr pairs), the page layout and components
-lib/products.dart      The six products, their paths, status and marks
+lib/products.dart      The ten products, their paths, status and marks
 lib/money.dart         formatMoney, a port of the platform's (never a bare $)
 lib/pricing.dart       Every app's plans and the bundles, each app's prices switched on
                        one at a time (pricesLive; ADR-0033)
@@ -31,29 +31,33 @@ test/site_test.dart    Links, hreflang, money, emoji, size, each product's claim
 | Home | `/` | `/fr` |
 | For you | `/for-you` | `/fr/pour-vous` |
 | For organizations | `/for-organizations` | `/fr/pour-les-organisations` |
-| Dutiva (HR) | `/hr` | `/fr/rh` |
-| Dutiva Novera (formerly Invest) | `/novera` | `/fr/novera` |
-| Dutiva Wellness | `/wellness` | `/fr/mieux-etre` |
-| Dutiva Press | `/press` | `/fr/presse` |
-| Dutiva Ops | `/ops` | `/fr/ops` |
-| Dutiva Sentinel | `/sentinel` | `/fr/sentinel` |
-| Dutiva Careers | `/careers` | `/fr/carrieres` |
-| Dutiva Library | `/library` | `/fr/bibliotheque` |
-| HR pricing | `/hr/pricing` | `/fr/rh/tarifs` |
-| Novera pricing | `/novera/pricing` | `/fr/novera/tarifs` |
-| Wellness pricing | `/wellness/pricing` | `/fr/mieux-etre/tarifs` |
-| Press pricing | `/press/pricing` | `/fr/presse/tarifs` |
-| Ops pricing | `/ops/pricing` | `/fr/ops/tarifs` |
-| Sentinel pricing | `/sentinel/pricing` | `/fr/sentinel/tarifs` |
-| Careers pricing | `/careers/pricing` | `/fr/carrieres/tarifs` |
-| Library pricing | `/library/pricing` | `/fr/bibliotheque/tarifs` |
+| Dutiva Personnel | `/hr` | `/fr/rh` |
+| Dutiva Investissement | `/novera` | `/fr/novera` |
+| Dutiva Santé | `/wellness` | `/fr/mieux-etre` |
+| Dutiva Économie | `/economy` | `/fr/economie` |
+| Dutiva Intelligence | `/intelligence` | `/fr/intelligence` |
+| Dutiva Communication | `/press` | `/fr/presse` |
+| Dutiva Gestion | `/ops` | `/fr/ops` |
+| Dutiva Contrôle | `/sentinel` | `/fr/sentinel` |
+| Dutiva Carrières | `/careers` | `/fr/carrieres` |
+| Dutiva Archive | `/library` | `/fr/bibliotheque` |
+| Personnel pricing | `/hr/pricing` | `/fr/rh/tarifs` |
+| Investissement pricing | `/novera/pricing` | `/fr/novera/tarifs` |
+| Santé pricing | `/wellness/pricing` | `/fr/mieux-etre/tarifs` |
+| Économie pricing | `/economy/pricing` | `/fr/economie/tarifs` |
+| Intelligence pricing | `/intelligence/pricing` | `/fr/intelligence/tarifs` |
+| Communication pricing | `/press/pricing` | `/fr/presse/tarifs` |
+| Gestion pricing | `/ops/pricing` | `/fr/ops/tarifs` |
+| Contrôle pricing | `/sentinel/pricing` | `/fr/sentinel/tarifs` |
+| Carrières pricing | `/careers/pricing` | `/fr/carrieres/tarifs` |
+| Archive pricing | `/library/pricing` | `/fr/bibliotheque/tarifs` |
 | Plans for every app | `/plans` | `/fr/forfaits` |
 | Privacy on this site | `/privacy` | `/fr/confidentialite` |
 | Security and trust | `/security` | `/fr/securite` |
 | HR's pages (carried) | `/about`, `/legal/*`, `/help/*`, `/guides/*`, `/blog/*`, … | HR's French slugs, unchanged |
 
 The old HR pricing addresses redirect to the canonical product pricing page.
-All eight dedicated pages and the catalogue render their comparisons from
+All ten dedicated pages and the catalogue render their comparisons from
 the same plan data and full feature matrices; the differences-only view
 does not change any entitlements or sale status. The home presents the
 founder's shared-store direction without claiming an implemented unified

@@ -53,8 +53,8 @@ const _questions = [
   Card(
     Msg('Can I use Dutiva as an individual?', 'Puis-je utiliser Dutiva à titre personnel ?'),
     Msg(
-      'Yes. Santé, Investissement, Archive and Carrières are made for you personally — you’ll find them under For you.',
-      'Oui. Santé, Investissement, Archive et Carrières sont conçus pour vous — vous les trouverez dans la section Pour vous.',
+      'Yes. Santé, Investissement, Économie, Intelligence, Archive and Carrières are made for you personally — you’ll find them under For you.',
+      'Oui. Santé, Investissement, Économie, Intelligence, Archive et Carrières sont conçus pour vous — vous les trouverez dans la section Pour vous.',
     ),
   ),
   Card(
@@ -87,8 +87,8 @@ Page homePage(Map<String, String> assets) => Page(
     'Dutiva | La clarté pour les décisions qui comptent',
   ),
   description: const Msg(
-    'Thoughtfully designed products and services for organizations and individuals, built in Canada with privacy at their core: HR, communications, operations, security, wellbeing, careers, an investment journal and personal files, in English and French.',
-    'Des outils soigneusement conçus pour les organisations et les particuliers, bâtis au Canada, la vie privée au cœur de leur conception : RH, communications, opérations, sécurité, mieux-être, carrières, placements et fichiers personnels.',
+    'Thoughtfully designed Canadian software for organizations and individuals, private by design: HR, communications, operations, security, wellbeing, budgeting, a personal assistant, careers, investing and files, in English and French.',
+    'Des logiciels canadiens soigneusement conçus pour les organisations et les particuliers, privés par conception : RH, communications, opérations, sécurité, mieux-être, budget, assistant personnel, carrières, placements et fichiers.',
   ),
   jsonLd: (l) => jsonEncode({
     '@context': 'https://schema.org',
@@ -124,9 +124,9 @@ ${_value(l, _device, const Msg('Your records, on your device', 'Vos dossiers, su
     '''<section class="platform-personal" id="personal"><div class="wrap"><div class="platform-personal-panel">
 <div><p class="platform-personal-label">${_icon(_person)}${_t(l, const Msg('Personal', 'Personnel'))}</p>
 <h2>${_t(l, const Msg('Everything personal. In good order.', 'Tout ce qui compte pour vous. En bon ordre.'))}</h2>
-<p>${_t(l, const Msg('Your journal, your portfolio, your files and your career. Private to you.', 'Votre journal, votre portefeuille, vos fichiers et votre carrière. Privés, et à vous seul.'))}</p>
+<p>${_t(l, const Msg('Your journal, your budget, your assistant, your portfolio, your files and your career. Private to you.', 'Votre journal, votre budget, votre assistant, votre portefeuille, vos fichiers et votre carrière. Privés, et à vous seul.'))}</p>
 <p class="platform-personal-apps">${[
-      for (final a in const [wellness, invest, library, careers]) '<a href="${esc(a.path.of(l))}">${esc(a.name.of(l).replaceFirst('Dutiva ', ''))}</a>',
+      for (final a in const [wellness, invest, economie, intelligence, library, careers]) '<a href="${esc(a.path.of(l))}">${esc(a.name.of(l).replaceFirst('Dutiva ', ''))}</a>',
     ].join(' · ')}</p></div>
 ${button(Side.you.path.of(l), const Msg('Explore Personal', 'Explorer la section personnelle').of(l), primary: true)}
 </div></div></section>''',

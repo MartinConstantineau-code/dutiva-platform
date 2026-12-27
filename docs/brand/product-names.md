@@ -1,6 +1,6 @@
 # Product names
 
-**Status:** active product naming truth (last amended 2026-12-24).
+**Status:** active product naming truth (last amended 2026-12-27).
 
 The official names of Dutiva's products. Use these everywhere a product is
 named: the site, the apps, email, store listings, legal pages and press.
@@ -12,6 +12,10 @@ App strings, service addresses and internal identifiers retain the earlier
 names (Invest/Placements, and the per-app codebases) until a separate
 migration is approved.
 
+Marketing amendment 2026-12-27 (the founder): KindBudget is named Dutiva
+Économie; the merged Nova and GenAI assistant product is named Dutiva
+Intelligence.
+
 | Name (both languages) | Domain | Earlier name |
 |---|---|---|
 | Dutiva Personnel | HR | Dutiva HR / Dutiva RH |
@@ -22,6 +26,8 @@ migration is approved.
 | Dutiva Investissement | Investments | Dutiva Novera (Invest) |
 | Dutiva Contrôle | Oversight | Dutiva Sentinel |
 | Dutiva Archive | Documents | Dutiva Library / Dutiva Bibliothèque |
+| Dutiva Économie | Budgeting | KindBudget |
+| Dutiva Intelligence | Personal assistant | Nova and GenAI |
 
 ## Rules
 
@@ -34,7 +40,7 @@ migration is approved.
 - **Short forms** (in navigation, inside a sentence once the full name has
   appeared): drop "Dutiva" and keep the word — "Personnel", "Santé",
   "Communication", "Carrières", "Gestion", "Investissement", "Contrôle",
-  "Archive" — in English and French text alike.
+  "Archive", "Économie", "Intelligence" — in English and French text alike.
 - Plan names follow the product: marketing uses "Investissement Plus",
   "Santé Plus" and the like in both languages. Existing in-app plan names
   remain until the app migration.

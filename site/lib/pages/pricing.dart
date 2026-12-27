@@ -625,7 +625,7 @@ const _howPlansWork = [
   ),
 ]; // [FR self-authored] // [FR self-authored]
 
-String _appPlans(Lang l, Ladder ladder) {
+String _appPlans(Lang l, Ladder ladder, {AboutRenderer? aboutRenderer}) {
   final p = ladder.product;
   // Early preview marks prices, once beside the app's name — so only a
   // group whose prices show carries it.
@@ -642,7 +642,7 @@ String _appPlans(Lang l, Ladder ladder) {
     return '$head\n<p>${esc(later.of(l))}</p>'; // [FR self-authored]
   }
   final plans = p.id == 'hr' ? ladder.plans.take(4).toList() : ladder.plans;
-  final table = _quickView(l, ladder, _comparisonFor(p.id));
+  final table = _quickView(l, ladder, _comparisonFor(p.id), aboutRenderer: aboutRenderer);
   // The early-preview line is said once, at the top of the page, not under
   // every app (the 2026-11-30 audit).
   // Each plan's title nests under the app's heading.
@@ -654,7 +654,12 @@ String _appPlans(Lang l, Ladder ladder) {
 /// the app's mark, its prices at a glance, what it does in short and its key
 /// features, and the whole comparison under See all details. The browser's
 /// own popover and a `<details>`: no script.
-String _quickView(Lang l, Ladder ladder, List<CompareGroup> groups) {
+String _quickView(
+  Lang l,
+  Ladder ladder,
+  List<CompareGroup> groups, {
+  AboutRenderer? aboutRenderer,
+}) {
   final p = ladder.product;
   final id = 'plans-${p.id}';
   final paid = ladder.plans.where((x) => !x.free).toList()
@@ -706,9 +711,9 @@ String _quickView(Lang l, Ladder ladder, List<CompareGroup> groups) {
       '<details class="quick-all"><summary>${esc(const Msg('See all details', 'Voir tous les détails').of(l))}</summary>\n'
       '<h3>${esc(_differenceHeading.of(l))}</h3>${_differences(l, ladder)}'
       '<h3>${esc(const Msg('Full feature comparison', 'Comparaison complète des fonctionnalités').of(l))}</h3>'
-      '${p.id == 'hr' ? planCards(l, [hrScale, hrPartner], heading: 'h4') + _hrComparison(l) : comparisonLegend(l) + comparisonTable(l, ladder, groups)}\n'
+      '${p.id == 'hr' ? planCards(l, [hrScale, hrPartner], heading: 'h4') + _hrComparison(l) : comparisonLegend(l) + comparisonTable(l, ladder, groups, aboutRenderer: aboutRenderer)}\n'
       '</details>\n'
-      '<button class="about-close" popovertarget="$id" popovertargetaction="hide">'
+      '<button class="about-close" popovertarget="$id">'
       '${esc(const Msg('Close', 'Fermer').of(l))}</button>\n'
       '</div>';
 } // [FR self-authored]
@@ -764,6 +769,7 @@ final plansPage = Page(
   ), // [FR self-authored]
   body: (l) {
     final shown = shownBundles;
+    final aboutRenderer = AboutRenderer();
     return [
       hero(
         l: l,
@@ -811,14 +817,17 @@ final plansPage = Page(
         Side.organizations.label,
         ladders
             .where((x) => x.product.side == Side.organizations)
-            .map((x) => _appPlans(l, x))
+            .map((x) => _appPlans(l, x, aboutRenderer: aboutRenderer))
             .join('\n'),
         tint: true,
       ),
       section(
         l,
         Side.you.label,
-        ladders.where((x) => x.product.side == Side.you).map((x) => _appPlans(l, x)).join('\n'),
+        ladders
+            .where((x) => x.product.side == Side.you)
+            .map((x) => _appPlans(l, x, aboutRenderer: aboutRenderer))
+            .join('\n'),
       ),
       if (shown.isNotEmpty)
         section(
@@ -834,6 +843,7 @@ final plansPage = Page(
           tint: true,
           id: 'bundles',
         ), // [FR self-authored]
+      aboutRenderer.html,
     ].join('\n');
   },
 ); // [FR self-authored]

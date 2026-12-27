@@ -45,6 +45,16 @@ String longDay(String iso, Lang l) {
 /// Newest first. Add to the top; never rewrite an entry once published.
 const changes = [
   _Change(
+    '2026-12-27',
+    [economie, intelligence],
+    Msg('Two personal products join the site', 'Deux produits personnels se joignent au site'),
+    Msg(
+      'Dutiva Économie and Dutiva Intelligence now have their own pages, illustrative previews and early-preview plan comparisons. Économie is the personal budgeting product; Intelligence is the merged Nova and GenAI assistant product.',
+      // [FR self-authored]
+      'Dutiva Économie et Dutiva Intelligence ont maintenant leurs propres pages, aperçus illustratifs et comparaisons de forfaits en avant-première. Économie est le produit budgétaire personnel; Intelligence est le produit d’assistant issu de la fusion de Nova et GenAI.',
+    ),
+  ),
+  _Change(
     '2026-12-23',
     [],
     Msg(

@@ -223,7 +223,9 @@ String _svg(Lang l, Mock m) {
       ..write(_r('a', _pad, y + 8, _inner, 38, 19))
       ..write(_t('w', _w / 2, y + 32, m.button!.of(l), anchor: 'middle'));
   }
-  if (_misfits.isNotEmpty) throw StateError('mocks.dart: ${_misfits.join('; ')}');
+  if (_misfits.isNotEmpty) {
+    throw StateError('mocks.dart: ${_misfits.join('; ')}');
+  }
   final label = Msg(
     'A simplified drawing of ${m.product.name.en}: ${m.screen.en}',
     'Un dessin simplifié de ${m.product.name.fr} : ${m.screen.fr}',
@@ -282,6 +284,25 @@ const wellnessMock = Mock(wellness, Msg('Today', 'Aujourd’hui'), [
   Row(Msg('Water with lunch', 'De l’eau au dîner'), check: true),
   Bubble(Msg('Mira: want to write it down?', 'Mira : l’écrire ?'), lines: 1),
 ], button: Msg('Open your journal', 'Ouvrir votre journal'));
+
+const economieMock = Mock(economie, Msg('Today', 'Aujourd’hui'), [
+  Row(
+    Msg('Daily budget', 'Budget quotidien'),
+    sub: Msg('One next action', 'Une prochaine action'),
+    chip: Msg('Quiet', 'Calme'),
+  ),
+  Row(Msg('Groceries', 'Épicerie'), sub: Msg('Recorded', 'Consigné')),
+  Row(Msg('Winter savings', 'Épargne d’hiver'), sub: Msg('Goal active', 'Objectif actif')),
+], button: Msg('Plan ahead', 'Planifier'));
+
+const intelligenceMock = Mock(intelligence, Msg('Assistant', 'Assistant'), [
+  Bubble(Msg('What does this photo show?', 'Que montre cette photo ?'), mine: true),
+  Bubble(
+    Msg('A shelf with three labelled boxes.', 'Une tablette aux boîtes étiquetées.'),
+    lines: 1,
+  ),
+  Row(Msg('Call the clinic', 'Appeler la clinique'), sub: Msg('Tomorrow at 9:00', 'Demain à 9 h')),
+], button: Msg('Ask Intelligence', 'Demander à Intelligence'));
 
 const libraryMock = Mock(library, Msg('Your shelf', 'Votre rayon'), [
   Pills([Msg('All', 'Tout'), Msg('Books', 'Livres'), Msg('Video', 'Vidéo')]),

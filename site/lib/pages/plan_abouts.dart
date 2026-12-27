@@ -23,25 +23,61 @@ const _goodToKnow = Msg('Good to know.', 'Bon à savoir.');
 const _close = Msg('Close', 'Fermer');
 const _aboutLabel = Msg('About: ', 'À propos : ');
 
-/// A row header's name, with its ⓘ and the box it opens.
-String featureWithAbout(Lang l, String id, Msg label, About? a) {
-  final name = esc(label.of(l));
-  if (a == null) return name;
-  String part(Msg head, Msg body) =>
-      '<p><strong>${esc(head.of(l))}</strong> ${esc(body.of(l))}</p>';
+String _aboutTrigger(Lang l, String id, String name) {
   // The ⓘ stays with the name's last word, never alone on a line.
   final cut = name.lastIndexOf(' ');
   final lead = cut < 0 ? '' : name.substring(0, cut + 1);
   final last = cut < 0 ? name : name.substring(cut + 1);
   return '$lead<span class="nowrap">$last<button class="about-btn" popovertarget="$id" '
-      'aria-label="${esc(_aboutLabel.of(l))}$name">i</button></span>'
-      '<div id="$id" popover class="about" role="dialog" aria-labelledby="$id-t">'
+      'aria-label="${esc(_aboutLabel.of(l))}$name">i</button></span>';
+}
+
+String _aboutBox(Lang l, String id, String name, About a) {
+  String part(Msg head, Msg body) =>
+      '<p><strong>${esc(head.of(l))}</strong> ${esc(body.of(l))}</p>';
+  return '<div id="$id" popover class="about" role="dialog" aria-labelledby="$id-t">'
       '<p class="about-title" id="$id-t">$name</p>'
       '${part(_whatIs, a.what)}${part(_howWorks, a.how)}'
       '${a.note == null ? '' : part(_goodToKnow, a.note!)}'
-      '<button class="about-close" popovertarget="$id" '
-      'popovertargetaction="hide">${esc(_close.of(l))}</button></div>';
+      '<button class="about-close" popovertarget="$id">${esc(_close.of(l))}</button></div>';
+}
+
+/// A row header's name, with its ⓘ and the box it opens.
+String featureWithAbout(Lang l, String id, Msg label, About? a) {
+  final name = esc(label.of(l));
+  if (a == null) return name;
+  return '${_aboutTrigger(l, id, name)}${_aboutBox(l, id, name, a)}';
 } // [FR self-authored]
+
+/// Renders each identical feature explanation once in a long catalogue. Every
+/// row keeps its own button; rows with the same label and explanation target
+/// the same browser-native popover. The boxes render once at page level rather
+/// than inside one product's closed quick view.
+class AboutRenderer {
+  var _next = 0;
+  final _ids = <String, String>{};
+  final _boxes = <String>[];
+
+  String get html => _boxes.join('\n');
+
+  String feature(Lang l, Msg label, About? a) {
+    final name = esc(label.of(l));
+    if (a == null) return name;
+    String text(Msg m) => '${m.en}\u0000${m.fr}';
+    final key = [
+      text(label),
+      text(a.what),
+      text(a.how),
+      if (a.note != null) text(a.note!),
+    ].join('\u0001');
+    final existing = _ids[key];
+    if (existing != null) return _aboutTrigger(l, existing, name);
+    final id = 'about-shared-${_next++}';
+    _ids[key] = id;
+    _boxes.add(_aboutBox(l, id, name, a));
+    return _aboutTrigger(l, id, name);
+  }
+}
 
 // ------------------------------------------------------- shared by apps --
 
@@ -165,6 +201,8 @@ final _abouts = <String, Map<String, About>>{
   'sentinel': {..._assistant('Vigil', team: true), ..._sentinel},
   'wellness': {..._assistant('Mira', daily: true), ..._wellness},
   'invest': {..._assistant('Tally', daily: true), ..._invest},
+  'economie': {..._assistant('Coach', daily: true), ..._economie},
+  'intelligence': {..._assistant('Intelligence', daily: true), ..._intelligence},
   'library': {'Written help in English or French': _helpAbout, ..._library},
   'careers': {..._assistant('Claire'), ..._careers},
   'hr': _hr,
@@ -864,6 +902,206 @@ const _invest = <String, About>{
     Msg(
       'It doesn’t tell you what to buy or sell. Decisions stay yours.',
       'Il ne vous dit pas quoi acheter ou vendre. Les décisions vous reviennent.',
+    ),
+  ),
+}; // [FR self-authored]
+
+// -------------------------------------------------------------- Économie --
+
+const _economie = <String, About>{
+  'Daily budget estimate and one next action': About(
+    Msg(
+      'A simple picture of what you can spend today, with one useful next step.',
+      'Un portrait simple de ce que vous pouvez dépenser aujourd’hui, avec une prochaine étape utile.',
+    ),
+    Msg(
+      'The estimate uses the budget entries and assumptions you recorded. It is a planning aid, not a bank balance.',
+      'L’estimation utilise les entrées budgétaires et les hypothèses que vous avez consignées. C’est une aide à la planification, pas un solde bancaire.',
+    ),
+  ),
+  'Spending, income, refunds and categories': About(
+    Msg(
+      'Your money activity, sorted into categories you control.',
+      'Vos mouvements d’argent, classés dans des catégories que vous contrôlez.',
+    ),
+    Msg(
+      'Add entries yourself or capture simple notes and receipts. Nothing moves in a bank account.',
+      'Ajoutez des entrées vous-même ou capturez des notes et des reçus simples. Aucun mouvement n’a lieu dans un compte bancaire.',
+    ),
+  ),
+  'Savings, debts and contribution tracking': About(
+    Msg(
+      'Goals for money you want to save, debts you want to reduce and contributions you want to remember.',
+      'Des objectifs pour l’argent à épargner, les dettes à réduire et les contributions à retenir.',
+    ),
+    Msg(
+      'Record progress yourself; the app shows pacing and what remains.',
+      'Consignez vos progrès vous-même; l’application montre le rythme et ce qui reste.',
+    ),
+  ),
+  'Dated forecasts and plan-ahead scenarios': About(
+    Msg(
+      'A way to test what your cash picture could look like over the next days or weeks.',
+      'Une façon d’évaluer ce que votre portrait de liquidités pourrait donner au fil des prochains jours ou des prochaines semaines.',
+    ),
+    Msg(
+      'Enter a starting amount and dated assumptions. A scenario never becomes a transaction.',
+      'Saisissez un montant de départ et des hypothèses datées. Un scénario ne devient jamais une opération.',
+    ),
+  ),
+  'Registered-account contribution records': About(
+    Msg(
+      'Records you keep for Canadian registered accounts such as a TFSA, RRSP or FHSA.',
+      'Des registres que vous gardez pour les comptes enregistrés canadiens comme le CÉLI, le REER ou le CÉLIAPP.',
+    ),
+    Msg(
+      'They help you track what you recorded; they are not tax calculations or filings.',
+      'Ils vous aident à suivre ce que vous avez consigné; ce ne sont ni des calculs ni des déclarations fiscales.',
+    ),
+  ),
+  'Export your records': About(
+    Msg(
+      'Take the budgeting records you entered with you.',
+      'Emportez les données budgétaires que vous avez saisies.',
+    ),
+    Msg(
+      'Exports are for portability and backup. You never pay to leave.',
+      'Les exports servent à la portabilité et à la sauvegarde. Vous ne payez jamais pour partir.',
+    ),
+  ),
+  'Spending notes and simple receipts read on your device first': About(
+    Msg(
+      'Simple spending notes and receipts with a clear final-total line are first interpreted on your device.',
+      'Les notes de dépenses simples et les reçus dont la ligne de total final est claire sont d’abord interprétés sur votre appareil.',
+    ),
+    Msg(
+      'Cloud assistance is only a fallback for ambiguous language, complex receipts or coach replies you ask for.',
+      'L’aide infonuagique n’est qu’un repli pour la langue ambiguë, les reçus complexes ou les réponses de Coach que vous demandez.',
+    ),
+  ),
+  'Encrypted local backup and restore': About(
+    Msg(
+      'A passphrase-protected copy of your local budgeting record.',
+      'Une copie de votre dossier budgétaire local, protégée par une phrase secrète.',
+    ),
+    Msg(
+      'You choose the passphrase when exporting. Restore checks the package before putting records back.',
+      'Vous choisissez la phrase secrète lors de l’export. La restauration vérifie l’ensemble avant de remettre les données.',
+    ),
+  ),
+  'Managed encrypted backup across your devices': About(
+    Msg(
+      'A Dutiva-managed encrypted backup that can move your budgeting record between devices you own.',
+      'Une sauvegarde chiffrée gérée par Dutiva qui peut transporter votre dossier budgétaire entre les appareils que vous possédez.',
+    ),
+    Msg(
+      'The contents stay encrypted in transit and at rest; only your chosen recovery secret can open them. Local exports and backup or sync storage you control yourself are not metered.',
+      'Le contenu reste chiffré pendant le transport et au repos; seul votre secret de récupération peut l’ouvrir. Les exports locaux et la sauvegarde ou la synchronisation dans un stockage que vous contrôlez ne sont pas comptés.',
+    ),
+  ),
+}; // [FR self-authored]
+
+// ----------------------------------------------------------- Intelligence --
+
+const _intelligence = <String, About>{
+  'Text chat on your device or your own model': About(
+    Msg(
+      'Conversation with Intelligence using a model on your device or one you connect yourself.',
+      'Une conversation avec Intelligence au moyen d’un modèle sur votre appareil ou d’un modèle que vous branchez vous-même.',
+    ),
+    Msg(
+      'When that path answers, the conversation does not need Dutiva’s cloud.',
+      'Quand cette voie répond, la conversation n’a pas besoin de l’infonuagique de Dutiva.',
+    ),
+  ),
+  'Photo understanding on your device first': About(
+    Msg(
+      'Attach a photo and ask about it. A vision-capable local model tries first.',
+      'Joignez une photo et posez une question à son sujet. Un modèle local à vision essaie d’abord.',
+    ),
+    Msg(
+      'Cloud vision is a fallback when local inference cannot finish, not the first path.',
+      'La vision infonuagique est un repli quand l’inférence locale ne peut pas terminer, pas la première voie.',
+    ),
+  ),
+  'Documents and notes searched for context': About(
+    Msg(
+      'Relevant excerpts from documents and notes you add can ground an answer.',
+      'Des extraits pertinents des documents et notes que vous ajoutez peuvent étayer une réponse.',
+    ),
+    Msg(
+      'Extraction and retrieval are local first; only the excerpts needed for a reply become context.',
+      'L’extraction et la recherche sont locales d’abord; seuls les extraits nécessaires à une réponse deviennent du contexte.',
+    ),
+  ),
+  'Memory you review and control': About(
+    Msg(
+      'Facts the assistant remembers for later conversations.',
+      'Des faits dont l’assistant se souvient pour les conversations suivantes.',
+    ),
+    Msg(
+      'You can ask it to remember or forget facts, and encrypted backups exclude sync credentials and other secrets.',
+      'Vous pouvez lui demander de retenir ou d’oublier des faits, et les sauvegardes chiffrées excluent les identifiants de synchronisation et autres secrets.',
+    ),
+  ),
+  'Voice input and spoken replies': About(
+    Msg(
+      'Speak to the assistant and hear replies aloud where the device supports it.',
+      'Parlez à l’assistant et écoutez les réponses à voix haute lorsque l’appareil le permet.',
+    ),
+    Msg(
+      'On-device speech paths are preferred where available; cloud speech is fallback or a cloud capability.',
+      'Les voies vocales sur l’appareil sont privilégiées lorsqu’elles existent; la voix infonuagique est un repli ou une capacité infonuagique.',
+    ),
+  ),
+  'Reminders and routines': About(
+    Msg(
+      'One-time reminders, recurring routines and a morning briefing.',
+      'Des rappels uniques, des routines récurrentes et un briefing du matin.',
+    ),
+    Msg(
+      'Routines that need the server run there; personal records remain local unless you turn sync on.',
+      'Les routines qui ont besoin du serveur y sont exécutées; les données personnelles restent locales sauf si vous activez la synchronisation.',
+    ),
+  ),
+  'Cloud fallback when local inference cannot answer': About(
+    Msg(
+      'When the local model is missing, unsuitable or unable to finish, a cloud model may answer instead.',
+      'Quand le modèle local est absent, inadapté ou incapable de terminer, un modèle infonuagique peut répondre à sa place.',
+    ),
+    Msg(
+      'The fallback is explicit in the product design. Cloud-only capabilities still need the cloud.',
+      'Le repli est explicite dans la conception du produit. Les capacités propres à l’infonuagique exigent encore l’infonuagique.',
+    ),
+  ),
+  'Cloud sync off by default': About(
+    Msg(
+      'Conversations, memory, documents and wellbeing entries stay on the device unless you pair sync yourself.',
+      'Les conversations, la mémoire, les documents et les entrées de bien-être restent sur l’appareil sauf si vous jumelez vous-même la synchronisation.',
+    ),
+    Msg(
+      'Turning sync on is a separate action. Restoring a backup does not turn it back on.',
+      'Activer la synchronisation est un geste distinct. Restaurer une sauvegarde ne la réactive pas.',
+    ),
+  ),
+  'Sync across your devices': About(
+    Msg(
+      'A paid-plan commitment for keeping chosen assistant data aligned across devices you pair.',
+      'Un engagement du forfait payant pour garder les données d’assistant choisies alignées entre les appareils que vous jumelez.',
+    ),
+    Msg(
+      'Sync remains optional and separate from local use; the product still works without it.',
+      'La synchronisation reste optionnelle et distincte de l’usage local; le produit fonctionne sans elle.',
+    ),
+  ),
+  'Encrypted local backup and restore': About(
+    Msg(
+      'A passphrase-protected export of the local assistant record.',
+      'Un export du dossier local de l’assistant, protégé par une phrase secrète.',
+    ),
+    Msg(
+      'Restore validates the package, keeps deletion tombstones and refuses conflicting rows atomically.',
+      'La restauration valide l’ensemble, conserve les marqueurs de suppression et refuse les lignes conflictuelles de façon atomique.',
     ),
   ),
 }; // [FR self-authored]

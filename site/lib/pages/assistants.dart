@@ -9,10 +9,14 @@ import '../site.dart';
 
 /// One assistant: its name, its app and its line.
 class Assistant {
-  const Assistant(this.name, this.product, this.line);
+  const Assistant(this.name, this.product, this.line, {this.asset});
   final String name;
   final Product product;
   final Msg line;
+
+  /// Overrides the drawn portrait; Coach uses Économie's product mark until a
+  /// portrait joins the approved drawn set.
+  final String? asset;
 }
 
 const assistants = [
@@ -61,6 +65,18 @@ const assistants = [
     ),
   ),
   Assistant(
+    'Coach',
+    economie,
+    Msg(
+      'Optional. Coach can help record spending, read simple notes and receipts, and suggest '
+          'the next step. Budget actions wait for your confirmation.',
+      // [FR self-authored]
+      'Optionnel. Coach peut aider à consigner les dépenses, lire des notes et reçus simples '
+          'et suggérer la prochaine étape. Les actions budgétaires attendent votre confirmation.',
+    ),
+    asset: 'marks/economie.webp',
+  ),
+  Assistant(
     'Paige',
     press,
     Msg(
@@ -89,11 +105,12 @@ const assistants = [
   ),
 ];
 
-/// The portrait's asset: the drawn set's file for this assistant.
-String portraitAsset(Assistant a) => 'assistants/${a.name.toLowerCase()}.webp';
+/// The portrait's asset: the drawn set's file for this assistant, or its
+/// documented interim product mark.
+String portraitAsset(Assistant a) => a.asset ?? 'assistants/${a.name.toLowerCase()}.webp';
 
-/// The portrait, ringed in its app's colour. Its name is the heading beside
-/// it, so the picture itself says nothing more to a screen reader.
+/// The portrait or interim mark, ringed in its app's colour. Its name is the
+/// heading beside it, so the picture itself says nothing more to a screen reader.
 String portrait(Assistant a) =>
     '<img class="portrait" src="{asset:${portraitAsset(a)}}" alt="" width="112" height="112" '
     'loading="lazy">';
@@ -116,10 +133,10 @@ final assistantsPage = Page(
     'Les assistants des applications Dutiva | Dutiva',
   ), // [FR self-authored]
   description: const Msg(
-    'Seven assistants, one in each Dutiva app. They draft and point things out. You decide, '
+    'The named assistants across Dutiva apps. They draft and point things out. You decide, '
         'and you choose how much each one may do.',
     // [FR self-authored]
-    'Sept assistants, un dans chaque application Dutiva. Ils rédigent et signalent des choses. '
+    'Les assistants nommés des applications Dutiva. Ils rédigent et signalent des choses. '
         'Vous décidez, et vous choisissez ce que chacun peut faire.',
   ),
   body: (l) => [
@@ -128,10 +145,10 @@ final assistantsPage = Page(
       title: const Msg('Meet the assistants', 'Les assistants'),
       lead: [
         const Msg(
-          'Each Dutiva app has an assistant with a name of its own. They draft and point things '
+          'The named assistants across Dutiva apps each have a name of their own. They draft and point things '
               'out. You decide.',
           // [FR self-authored]
-          'Chaque application Dutiva a son assistant, avec son propre nom. Ils rédigent et vous '
+          'Les assistants nommés des applications Dutiva portent chacun leur propre nom. Ils rédigent et vous '
               'signalent des choses. Vous décidez.',
         ),
         ?stageLine(assistants.map((a) => a.product)),

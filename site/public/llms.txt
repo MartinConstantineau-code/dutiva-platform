@@ -9,6 +9,8 @@ Each product is listed by its English name, then its French one. Each app has it
 - [Dutiva Santé (Dutiva Santé)](https://dutiva.ca/wellness): Habits, journals, and check-ins. No employer access. No judgment.
 - [Dutiva Carrières (Dutiva Carrières)](https://dutiva.ca/careers): Find roles from Canadian employers. Build your profile once. Apply everywhere.
 - [Dutiva Investissement (Dutiva Investissement)](https://dutiva.ca/novera): Track your investments. Understand your thesis. In plain words, always.
+- [Dutiva Économie (Dutiva Économie)](https://dutiva.ca/economy): A calm budget, daily cash picture and dated plans, kept private on your device first.
+- [Dutiva Intelligence (Dutiva Intelligence)](https://dutiva.ca/intelligence): Chat, photos, documents, memory, voice and reminders — on your device first, with cloud only as fallback.
 - [Dutiva Archive (Dutiva Archive)](https://dutiva.ca/library): Documents, books, films, music and photos, encrypted on your device.
 
 ## For organizations

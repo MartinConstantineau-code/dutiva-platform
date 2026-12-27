@@ -147,7 +147,7 @@ void main() {
       expect(h, isNot(contains('featured-preview')));
       expect(h, isNot(contains('data-product="hr"')));
       final views = h.split('id="products"').last.split('</section>').first;
-      expect(RegExp('<li class="portfolio-row"').allMatches(views).length, 8);
+      expect(RegExp('<li class="portfolio-row"').allMatches(views).length, 10);
       expect(views, contains(const Msg('The Dutiva suite', 'La suite Dutiva').of(l)));
       for (final p in [...products, careers, library]) {
         expect(views, contains('href="${p.path.of(l)}"'), reason: p.id);
@@ -269,7 +269,7 @@ void main() {
           expect(src, matches(RegExp(r'^/assets/theme\.[0-9a-f]+\.js$')), reason: e.key);
         }
       }
-      // One cached stylesheet, with the editorial portfolio and eight
+      // One cached stylesheet, with the editorial portfolio and ten
       // distinct, responsive HTML preview scenes (December 2026 redesign).
       if (e.key.endsWith('.css')) expect(e.value.length, lessThan(58 * 1024));
       if (e.key.endsWith('.js')) expect(e.value.length, lessThan(2 * 1024));
@@ -278,10 +278,13 @@ void main() {
 
   group('each product page holds to its fact sheet', () {
     /// The text a page's rules are checked on: its main, both languages,
-    /// with its standing disclaimer removed (a disclaimer may name what the
-    /// product is not).
+    /// before the cross-product links at the end, with its standing disclaimer
+    /// removed (a disclaimer may name what the product is not). Another app's
+    /// card must not make this page claim that app's features.
     String body(Product p, Lang l, [List<Msg> keep = const []]) {
       var t = mainText(fileFor(p.path.of(l)));
+      final more = t.indexOf(l.french ? 'Plus de Dutiva' : 'More from Dutiva');
+      if (more >= 0) t = t.substring(0, more);
       for (final m in keep) {
         t = t.replaceAll(m.of(l), ' ');
       }
@@ -961,14 +964,16 @@ void main() {
           expect(catalogue, contains('href="${p.pricingPath.of(l)}"'));
           expect(dedicated, contains('class="compare plan-differences'));
           expect(dedicated, contains(esc(previewNote.of(l))));
-          final oldRows = RegExp(r'<tr><th scope="row">[\s\S]*?</tr>')
-              .allMatches(catalogue)
-              .map((r) => r[0]!)
+          List<String> semanticRows(String source) => RegExp(r'<tr><th scope="row">[\s\S]*?</tr>')
+              .allMatches(source)
+              .map(
+                (r) => r[0]!
+                    .replaceAll(RegExp('<button class="about-btn"[\\s\\S]*?</button>'), '')
+                    .replaceAll(RegExp('<div id="about-[\\s\\S]*?</div>'), ''),
+              )
               .toList();
-          final newRows = RegExp(r'<tr><th scope="row">[\s\S]*?</tr>')
-              .allMatches(dedicated)
-              .map((r) => r[0]!)
-              .toList();
+          final oldRows = semanticRows(catalogue);
+          final newRows = semanticRows(dedicated);
           expect(newRows, oldRows, reason: p.id);
           final changes = RegExp(r'<tr class="difference-row">[\s\S]*?</tr>')
               .allMatches(dedicated)
@@ -1033,17 +1038,20 @@ void main() {
           final h = html[file]!;
           final rows = RegExp(r'<tr><th scope="row">([\s\S]*?)</th>').allMatches(h).toList();
           expect(rows, isNotEmpty, reason: file);
+          final popoverTarget = RegExp(r'popovertarget="([^"]+)" aria-label');
           for (final r in rows) {
             expect(r[1], contains('class="about-btn"'), reason: '$file: ${r[1]!.split('<').first}');
-            expect(r[1], contains(const Msg('What it is.', 'Ce que c’est.').of(l)), reason: file);
+            final id = popoverTarget.firstMatch(r[1]!)![1]!;
+            final popover = RegExp('id="$id" popover[\\s\\S]*?</div>').firstMatch(h)![0]!;
+            expect(
+              popover,
+              contains(const Msg('What it is.', 'Ce que c’est.').of(l)),
+              reason: '$file: $id',
+            );
           }
-          final targets = RegExp(r'popovertarget="([^"]+)" aria-label')
-              .allMatches(h)
-              .map((m) => m[1]!)
-              .toList();
+          final targets = popoverTarget.allMatches(h).map((m) => m[1]!).toList();
           expect(targets.length, rows.length, reason: file);
-          expect(targets.toSet().length, targets.length, reason: '$file: ids are unique');
-          for (final id in targets) {
+          for (final id in targets.toSet()) {
             expect(RegExp('id="$id" popover').allMatches(h).length, 1, reason: '$file: $id');
           }
         }
@@ -1384,8 +1392,12 @@ void main() {
       );
     });
 
-    test('the assistants page names every assistant, each with its portrait', () {
-      final named = {for (final p in products) p.assistant, 'Claire'};
+    test('the assistants page names every assistant, each with its portrait or interim mark', () {
+      final named = {
+        for (final p in products)
+          if (p.assistant.isNotEmpty) p.assistant,
+        'Claire',
+      };
       expect(assistants.map((a) => a.name).toSet(), named);
       for (final l in Lang.values) {
         final h = html[fileFor(assistantsPath.of(l))]!;
@@ -1394,7 +1406,7 @@ void main() {
           expect(h, contains('href="${a.product.path.of(l)}"'), reason: a.name);
         }
         expect(
-          RegExp('<img class="portrait" src="/assets/assistants/').allMatches(h).length,
+          RegExp('<img class="portrait" src="/assets/(assistants|marks)/').allMatches(h).length,
           assistants.length,
         );
         expect(h, isNot(contains('docs/design/assistants')));

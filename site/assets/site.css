@@ -1189,6 +1189,28 @@ h2 .chip {
   border-top: 2px solid var(--text3);
 }
 
+/* Boolean comparison cells keep their accessible name on the cell itself;
+   the pseudo-element is the same check or dash the legend draws. */
+.yi::after,
+.ni::after {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.yi::after {
+  width: 5px;
+  height: 10px;
+  border: solid var(--signal);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translateY(-1px);
+}
+
+.ni::after {
+  width: 10px;
+  border-top: 2px solid var(--text3);
+}
+
 .sr {
   position: absolute;
   width: 1px;

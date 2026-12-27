@@ -52,7 +52,7 @@ val MODEL_PRESETS = listOf(
     ),
 )
 
-data class HistoryTurn(val role: String, val text: String)
+data class HistoryTurn(val role: String, val text: String, val imagePath: String? = null)
 
 /**
  * On-device inference through LiteRT-LM — Nova's free, offline, private core.
@@ -271,12 +271,18 @@ class OnDeviceEngine(private val context: Context) {
         systemInstruction: String,
         history: List<HistoryTurn>,
         prompt: String,
+        imagePath: String? = null,
         toolProvider: com.google.ai.edge.litertlm.ToolProvider? = null,
     ): Flow<String> = callbackFlow {
         val eng = withContext(Dispatchers.Default) { ensureEngine(modelPath) }
         val sampler = SamplerConfig(40, 0.95, 0.7, 0)
         val initialMessages = history.takeLast(8).map { turn ->
-            if (turn.role == "user") Message.user(turn.text) else Message.model(turn.text)
+            val contents = if (turn.imagePath == null) {
+                Contents.of(turn.text)
+            } else {
+                Contents.of(listOf(Content.ImageFile(turn.imagePath), Content.Text(turn.text.ifBlank { "Image" })))
+            }
+            if (turn.role == "user") Message.user(contents) else Message.model(turn.text)
         }
         val config = ConversationConfig(
             systemInstruction = Contents.of(systemInstruction),
@@ -290,8 +296,13 @@ class OnDeviceEngine(private val context: Context) {
             val acc = StringBuilder()
             val done = java.util.concurrent.CountDownLatch(1)
             var streamError: Throwable? = null
+            val promptContents = if (imagePath == null) {
+                Contents.of(prompt)
+            } else {
+                Contents.of(listOf(Content.ImageFile(imagePath), Content.Text(prompt.ifBlank { "Describe this image." })))
+            }
             conversation.sendMessageStream(
-                prompt,
+                promptContents,
                 object : MessageCallback {
                     override fun onMessage(message: Message) {
                         val text = (message.contents?.contents ?: emptyList())
