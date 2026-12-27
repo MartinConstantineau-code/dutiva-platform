@@ -2485,6 +2485,7 @@ svg.fi {
 }
 .mock-banner { display: flex; align-items: start; justify-content: space-between; gap: var(--space-md); margin-bottom: var(--space-lg); }
 .mock-banner > div { min-width: 0; }
+.mock-banner > .mock-status { flex-shrink: 0; overflow-wrap: normal; }
 .mock-reviewed { flex-shrink: 0; overflow-wrap: normal; }
 .mock-banner h3, .wellness-greeting h3 { font-size: clamp(22px, 2.5vw, 32px); margin-bottom: var(--space-xs); }
 .mock-quick-grid {
