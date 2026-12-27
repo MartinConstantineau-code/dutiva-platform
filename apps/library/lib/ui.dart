@@ -258,17 +258,20 @@ class LibraryScreen extends StatelessWidget {
     required this.title,
     required this.children,
     this.actions = const [],
+    this.footer,
   });
 
   final String title;
   final List<Widget> children;
   final List<Widget> actions;
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) => DutivaPage(
     title: title,
     actions: actions,
     padding: const EdgeInsets.all(Space.lg),
+    footer: footer,
     children: children,
   );
 }

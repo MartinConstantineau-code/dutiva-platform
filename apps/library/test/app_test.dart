@@ -2007,13 +2007,48 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('a backup load failure is scrolled into view', (tester) async {
+    testWidgets('a backup load failure stays visible', (tester) async {
       const small = Size(390, 500);
       final p = await pumpApp(tester, size: small);
       await p.workspace.ownSave('https://minio.example.com', 'shelf', '', '', 'K', 's', true);
       p.core.backupListFails = true;
       await tester.pumpAndSettle();
       await openBackup(tester);
+      final error = find.byKey(const ValueKey('backup-error'));
+      expect(error, findsOneWidget);
+      final rect = tester.getRect(error);
+      expect(rect.top >= 0, isTrue);
+      expect(rect.bottom <= small.height, isTrue);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('an upload failure stays visible from deep in backup history', (tester) async {
+      const small = Size(390, 500);
+      final p = await pumpApp(tester, size: small, files: [('a.txt', text('hello'))]);
+      addTearDown(() {
+        if (!p.core.backupVaultRelease.isCompleted) p.core.backupVaultRelease.complete();
+      });
+      await p.workspace.ownSave('https://minio.example.com', 'shelf', '', '', 'K', 's', true);
+      for (var index = 0; index < 20; index++) {
+        p.core.backupInfos.add(
+          BackupInfo(
+            id: 'b-history-$index',
+            createdAt: '2026-12-27T12:00:00Z',
+            files: 1,
+            bytes: 128,
+          ),
+        );
+      }
+      p.core.backupVaultWaits = true;
+      await tester.pumpAndSettle();
+      await openBackup(tester);
+      await reveal(tester, find.byKey(const ValueKey('backup-now')));
+      await tester.tap(find.byKey(const ValueKey('backup-now')));
+      await tester.pump();
+      await reveal(tester, find.byKey(const ValueKey('backup-b-history-19')));
+      p.core.backupVaultFails = true;
+      p.core.backupVaultRelease.complete();
+      await tester.pumpAndSettle();
       final error = find.byKey(const ValueKey('backup-error'));
       expect(error, findsOneWidget);
       final rect = tester.getRect(error);

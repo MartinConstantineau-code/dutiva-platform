@@ -23,7 +23,6 @@ class BackupScreen extends StatefulWidget {
 }
 
 class _BackupScreenState extends State<BackupScreen> {
-  final _errorKey = GlobalKey();
   List<BackupInfo>? _backups;
   Msg? _error;
   bool _loading = false;
@@ -32,18 +31,7 @@ class _BackupScreenState extends State<BackupScreen> {
   Workspace get workspace => widget.workspace;
 
   void _fail(Msg error) {
-    if (!mounted) return;
-    setState(() => _error = error);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final errorContext = _errorKey.currentContext;
-      if (mounted && errorContext != null) {
-        Scrollable.ensureVisible(
-          errorContext,
-          duration: const Duration(milliseconds: 250),
-          alignment: 0.2,
-        );
-      }
-    });
+    if (mounted) setState(() => _error = error);
   }
 
   void _loadWhenReady() {
@@ -119,22 +107,22 @@ class _BackupScreenState extends State<BackupScreen> {
       final job = workspace.backupJob;
       final total = workspace.backupTotalParts;
       final progress = job == null || total == 0 ? null : job.uploadedParts / total;
+      final error = _error;
       return LibraryScreen(
         title: context.t(LibraryCommon.backup),
+        footer: error == null
+            ? null
+            : SizedBox(
+                width: double.infinity,
+                child: Text(
+                  context.t(error),
+                  key: const ValueKey('backup-error'),
+                  style: TextStyle(color: DutivaTokens.of(context).status('broken')),
+                ),
+              ),
         children: [
           Quiet(context.t(LibraryCommon.backupBody)),
           const SizedBox(height: Space.lg),
-          if (_error case final error?) ...[
-            SizedBox(
-              key: _errorKey,
-              width: double.infinity,
-              child: Text(
-                context.t(error),
-                key: const ValueKey('backup-error'),
-                style: TextStyle(color: DutivaTokens.of(context).status('broken')),
-              ),
-            ),
-          ],
           if (workspace.own == null) ...[
             Quiet(context.t(LibraryCommon.backupNeedsOwn)),
             const SizedBox(height: Space.md),
