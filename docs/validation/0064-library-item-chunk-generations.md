@@ -26,7 +26,7 @@ limited to identity of an already-ledgered chunk.
 
 `library_sync_test.sql` now replays the complete migration chain through the
 new migration and carries the positive recompacted-generation admission
-regression. [Backend](../wiki/Backend.md#librarys-local-hosted-ciphertext-path)
+regression. [Backend](../wiki/Backend-Library.md#librarys-local-hosted-ciphertext-path)
 records the invariant.
 
 ## Evidence

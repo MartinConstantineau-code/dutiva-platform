@@ -1,5 +1,12 @@
 # Backend import verification and cutover gates (2026-12-08)
 
+<!-- evidence-metadata
+date: 2026-12-08
+environment: production
+result: passed
+products: hr, careers, invest, wellness, press, ops, sentinel
+-->
+
 ## Final position
 
 The backend consolidation is merged and the production web/backend cutover has been executed without GitLab CI runners. Canonical MR !147 merged into `main` as `ecb52c8825f43454e6d8908d134cae8377d8379e`; follow-up production-cutover fixes include `7468949` (`0255` replayability) and `05fcfa0` (function import maps). Fork-only continuation MR !150 was closed as superseded.

@@ -29,6 +29,16 @@ ACCEPTANCE_CONTRACTS = (
     'python3 tool/test_acceptance_index.py',
 )
 
+def wiki_text(name: str) -> str:
+    """Read a wiki reference together with its ownership-split detail pages."""
+    wiki = ROOT / 'docs' / 'wiki'
+    base = wiki / name
+    prefix = name[:-3] + '-'
+    parts = [base]
+    parts.extend(sorted(wiki.glob(prefix + '*.md')))
+    return '\n'.join(path.read_text() for path in parts)
+
+
 def without_comment_lines(source: str) -> str:
     return '\n'.join(line for line in source.splitlines() if not line.strip().startswith('//'))
 
@@ -171,7 +181,7 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('--object-format="$format"', checkout)
         self.assertIn('cat-file -t "$sha")" != commit', checkout)
         self.assertEqual(ci.count('bash tool/checkout_pinned_source.sh'), 3)
-        wiki = (ROOT / 'docs' / 'wiki' / 'Build-and-Toolchain.md').read_text()
+        wiki = wiki_text('Build-and-Toolchain.md')
         self.assertIn('exact full 40- or 64-character commit object IDs', wiki)
         self.assertNotIn('exact 40-character revisions', wiki)
 
@@ -1177,8 +1187,8 @@ class CiStaticContractsTest(unittest.TestCase):
         facade = (ROOT / 'core' / 'dutiva-core' / 'src' / 'wellness_facade.rs').read_text()
         bridge = (ROOT / 'packages' / 'dutiva_bridge' / 'rust' / 'src' / 'api' / 'wellness.rs').read_text()
         uniffi = (ROOT / 'bindings' / 'uniffi' / 'src' / 'lib.rs').read_text()
-        core_wiki = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
-        backend_wiki = (ROOT / 'docs' / 'wiki' / 'Backend.md').read_text()
+        core_wiki = wiki_text('Core.md')
+        backend_wiki = wiki_text('Backend.md')
 
         self.assertIn('pub(crate) fn rfc3339_day_in_zone', member_zone)
         self.assertIn('to_zoned_datetime(zone.clone()).date().to_string()', member_zone)
@@ -1996,7 +2006,7 @@ class CiStaticContractsTest(unittest.TestCase):
         migration = (ROOT / 'backends' / 'wellness' / 'supabase' / 'migrations' / '20261223010000_one_active_path_per_member.sql').read_text()
         sql_test = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'active_path_server.test.sql').read_text()
         harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'member_row_sync_postgrest.py').read_text()
-        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        core_doc = wiki_text('Core.md')
 
         self.assertIn('create unique index if not exists portal_path_enrollments_one_active_per_member', migration)
         self.assertIn('on public.portal_path_enrollments (user_id)', migration)
@@ -2026,8 +2036,8 @@ class CiStaticContractsTest(unittest.TestCase):
         supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
         probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_row_sync_probe.rs').read_text()
         harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'member_row_sync_postgrest.py').read_text()
-        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
-        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+        core_doc = wiki_text('Core.md')
+        sync_doc = wiki_text('Sync.md')
 
         for needle in (
             'fn get_path_enrollment_pages',
@@ -2067,8 +2077,8 @@ class CiStaticContractsTest(unittest.TestCase):
         supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
         probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_row_sync_probe.rs').read_text()
         harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'member_row_sync_postgrest.py').read_text()
-        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
-        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+        core_doc = wiki_text('Core.md')
+        sync_doc = wiki_text('Sync.md')
 
         for needle in (
             'portal_exercises?select=id,slug,title,summary,steps,category',
@@ -2107,8 +2117,8 @@ class CiStaticContractsTest(unittest.TestCase):
         supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
         probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'invest_row_sync_probe.rs').read_text()
         harness = (ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'row_sync_postgrest.py').read_text()
-        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
-        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+        core_doc = wiki_text('Core.md')
+        sync_doc = wiki_text('Sync.md')
 
         for needle in (
             'fn get_created_uuid_pages',
@@ -2151,8 +2161,8 @@ class CiStaticContractsTest(unittest.TestCase):
         supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
         probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'invest_row_sync_probe.rs').read_text()
         harness = (ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'row_sync_postgrest.py').read_text()
-        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
-        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+        core_doc = wiki_text('Core.md')
+        sync_doc = wiki_text('Sync.md')
 
         for needle in (
             'invest_positions?select=id,account_id,asset_class,symbol',
@@ -2181,8 +2191,8 @@ class CiStaticContractsTest(unittest.TestCase):
         supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
         probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'invest_row_sync_probe.rs').read_text()
         harness = (ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'row_sync_postgrest.py').read_text()
-        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
-        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+        core_doc = wiki_text('Core.md')
+        sync_doc = wiki_text('Sync.md')
 
         for needle in (
             'feature = "checkups"',
@@ -2222,8 +2232,8 @@ class CiStaticContractsTest(unittest.TestCase):
         supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
         probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'invest_row_sync_probe.rs').read_text()
         harness = (ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'row_sync_postgrest.py').read_text()
-        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
-        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+        core_doc = wiki_text('Core.md')
+        sync_doc = wiki_text('Sync.md')
 
         for needle in (
             'PRICE_SYMBOLS_PER_REQUEST: usize = 32',
@@ -2249,7 +2259,7 @@ class CiStaticContractsTest(unittest.TestCase):
         supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
         probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'invest_row_sync_probe.rs').read_text()
         harness = (ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'row_sync_postgrest.py').read_text()
-        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        core_doc = wiki_text('Core.md')
 
         for needle in (
             'fn fetch_thread',
@@ -2276,8 +2286,8 @@ class CiStaticContractsTest(unittest.TestCase):
         supabase = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
         probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'invest_row_sync_probe.rs').read_text()
         harness = (ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'row_sync_postgrest.py').read_text()
-        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
-        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+        core_doc = wiki_text('Core.md')
+        sync_doc = wiki_text('Sync.md')
 
         for needle in (
             'fn get_created_key_pages',
@@ -2313,8 +2323,8 @@ class CiStaticContractsTest(unittest.TestCase):
         probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'invest_row_sync_probe.rs').read_text()
         harness = (ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'row_sync_postgrest.py').read_text()
         migration = (ROOT / 'backends' / 'invest' / 'supabase' / 'migrations' / '0074_invest_market_news_latest_rpc.sql').read_text()
-        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
-        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+        core_doc = wiki_text('Core.md')
+        sync_doc = wiki_text('Sync.md')
 
         for needle in (
             '"invest_market_news_latest"',
@@ -2355,8 +2365,8 @@ class CiStaticContractsTest(unittest.TestCase):
         probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_row_sync_probe.rs').read_text()
         harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'member_row_sync_postgrest.py').read_text()
         migration = (ROOT / 'backends' / 'wellness' / 'supabase' / 'migrations' / '20261223020000_path_step_atomic_writes.sql').read_text()
-        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
-        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+        core_doc = wiki_text('Core.md')
+        sync_doc = wiki_text('Sync.md')
 
         self.assertIn('.write_path_step(t, enrollment_id, position, done)', practice)
         set_step = practice[practice.index('pub(crate) fn set_path_step'):practice.index('pub(crate) fn leave_path')]
@@ -2392,7 +2402,7 @@ class CiStaticContractsTest(unittest.TestCase):
     def test_member_copy_export_uses_complete_keyset_pages(self):
         account = (ROOT / 'core' / 'dutiva-core' / 'src' / 'account.rs').read_text()
         api = (ROOT / 'core' / 'dutiva-core' / 'src' / 'api.rs').read_text()
-        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        core_doc = wiki_text('Core.md')
         readme = (ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'README.md').read_text()
         harness = (
             ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'export_paging_postgrest.py'
@@ -2446,8 +2456,8 @@ class CiStaticContractsTest(unittest.TestCase):
         probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'press_paging_probe.rs').read_text()
         harness = (ROOT / 'backends' / 'press' / 'supabase' / 'tests' / 'press_paging_postgrest.py').read_text()
         backend = (ROOT / 'tool' / 'backend_checks_local.sh').read_text()
-        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
-        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+        core_doc = wiki_text('Core.md')
+        sync_doc = wiki_text('Sync.md')
         validation = (ROOT / 'docs' / 'validation' / '0216-press-desk-keyset-pagination.md').read_text()
 
         for needle in (
@@ -2491,8 +2501,8 @@ class CiStaticContractsTest(unittest.TestCase):
         harness = (ROOT / 'backends' / 'hr' / 'supabase' / 'tests' / 'hr_careers_paging_postgrest.py').read_text()
         backend = (ROOT / 'tool' / 'backend_checks_local.sh').read_text()
         apply_sql = (ROOT / 'tool' / 'backend_hr_apply_sql.py').read_text()
-        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
-        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+        core_doc = wiki_text('Core.md')
+        sync_doc = wiki_text('Sync.md')
         validation = (ROOT / 'docs' / 'validation' / '0218-hr-careers-keyset-pagination.md').read_text()
 
         for needle in (
@@ -2555,8 +2565,8 @@ class CiStaticContractsTest(unittest.TestCase):
         probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'ops_paging_probe.rs').read_text()
         harness = (ROOT / 'backends' / 'ops' / 'supabase' / 'tests' / 'ops_paging_postgrest.py').read_text()
         backend = (ROOT / 'tool' / 'backend_checks_local.sh').read_text()
-        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
-        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+        core_doc = wiki_text('Core.md')
+        sync_doc = wiki_text('Sync.md')
         validation = (ROOT / 'docs' / 'validation' / '0219-ops-keyset-pagination.md').read_text()
 
         for needle in (
@@ -2600,8 +2610,8 @@ class CiStaticContractsTest(unittest.TestCase):
         probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_memory_paging_probe.rs').read_text()
         harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'memory_paging_postgrest.py').read_text()
         backend = (ROOT / 'tool' / 'backend_checks_local.sh').read_text()
-        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
-        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+        core_doc = wiki_text('Core.md')
+        sync_doc = wiki_text('Sync.md')
         validation = (ROOT / 'docs' / 'validation' / '0220-memory-change-sequence-pagination.md').read_text()
 
         pull = api[api.index('fn pull_memories'):api.index('fn erasure_operation_id')]
@@ -2649,7 +2659,7 @@ class CiStaticContractsTest(unittest.TestCase):
         probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_conversation_paging_probe.rs').read_text()
         harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'conversation_paging_postgrest.py').read_text()
         backend = (ROOT / 'tool' / 'backend_checks_local.sh').read_text()
-        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        core_doc = wiki_text('Core.md')
         note_ui = (ROOT / 'apps' / 'wellness' / 'lib' / 'notes_screen.dart').read_text()
         mira_ui = (ROOT / 'apps' / 'wellness' / 'lib' / 'mira.dart').read_text()
         mira_ui_test = (ROOT / 'apps' / 'wellness' / 'test' / 'mira_data_test.dart').read_text()
@@ -2746,7 +2756,7 @@ class CiStaticContractsTest(unittest.TestCase):
         probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_inbox_preview_paging_probe.rs').read_text()
         harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'inbox_preview_paging_postgrest.py').read_text()
         backend = (ROOT / 'tool' / 'backend_checks_local.sh').read_text()
-        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        core_doc = wiki_text('Core.md')
         validation = (ROOT / 'docs' / 'validation' / '0222-inbox-preview-keyset-paging.md').read_text()
 
         for source in (notes, mira):
@@ -2799,7 +2809,7 @@ class CiStaticContractsTest(unittest.TestCase):
         mira = (ROOT / 'core' / 'dutiva-core' / 'src' / 'mira.rs').read_text()
         api = (ROOT / 'core' / 'dutiva-core' / 'src' / 'api.rs').read_text()
         harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'thread_list_paging_postgrest.py').read_text()
-        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        core_doc = wiki_text('Core.md')
         validation = (ROOT / 'docs' / 'validation' / '0226-thread-list-keyset-paging.md').read_text()
 
         for needle in (
@@ -2939,7 +2949,7 @@ class CiStaticContractsTest(unittest.TestCase):
         ops_harness = (ROOT / 'backends' / 'ops' / 'supabase' / 'tests' / 'ops_paging_postgrest.py').read_text()
         hr_harness = (ROOT / 'backends' / 'hr' / 'supabase' / 'tests' / 'hr_careers_paging_postgrest.py').read_text()
         validation = (ROOT / 'docs' / 'validation' / '0229-invitation-keyset-paging.md').read_text()
-        wiki = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        wiki = wiki_text('Core.md')
 
         for source, helper, regression in (
             (press, 'fn press_invitation_rows(&self, org: Uuid)', 'a_capped_press_invitation_page_still_lists_every_invitation'),
@@ -2988,7 +2998,7 @@ class CiStaticContractsTest(unittest.TestCase):
         live_probe = (ROOT / 'core' / 'dutiva-core' / 'src' / 'supabase.rs').read_text()
         harness = (ROOT / 'backends' / 'sentinel' / 'supabase' / 'tests' / 'sentinel_invitations_paging_postgrest.py').read_text()
         validation = (ROOT / 'docs' / 'validation' / '0230-sentinel-invitation-keyset-paging.md').read_text()
-        wiki = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        wiki = wiki_text('Core.md')
 
         for needle in (
             'fn sentinel_invitation_rows(&self, org: Uuid)',
@@ -3030,7 +3040,7 @@ class CiStaticContractsTest(unittest.TestCase):
         shelf = (ROOT / 'core' / 'dutiva-core' / 'src' / 'shelf.rs').read_text()
         harness = (ROOT / 'backends' / 'library' / 'supabase' / 'tests' / 'library_device_paging_postgrest.py').read_text()
         validation = (ROOT / 'docs' / 'validation' / '0231-library-device-keyset-paging.md').read_text()
-        wiki = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        wiki = wiki_text('Core.md')
 
         for needle in (
             'after_device_id: Option<&str>',
@@ -3075,7 +3085,7 @@ class CiStaticContractsTest(unittest.TestCase):
         harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'saved_posts_paging_postgrest.py').read_text()
         probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_saved_posts_paging_probe.rs').read_text()
         validation = (ROOT / 'docs' / 'validation' / '0232-saved-post-keyset-paging.md').read_text()
-        wiki = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        wiki = wiki_text('Core.md')
 
         for needle in (
             'fn saved_post_rows(&self)',
@@ -3120,7 +3130,7 @@ class CiStaticContractsTest(unittest.TestCase):
         harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'shared_checkins_paging_postgrest.py').read_text()
         probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_shared_checkins_paging_probe.rs').read_text()
         validation = (ROOT / 'docs' / 'validation' / '0234-shared-checkin-keyset-paging.md').read_text()
-        wiki = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        wiki = wiki_text('Core.md')
 
         for needle in (
             'fn shared_checkin_rows(&self, cutoff: &str)',
@@ -3164,7 +3174,7 @@ class CiStaticContractsTest(unittest.TestCase):
         harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'profile_paging_postgrest.py').read_text()
         probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_profile_paging_probe.rs').read_text()
         validation = (ROOT / 'docs' / 'validation' / '0236-profile-keyset-paging.md').read_text()
-        wiki = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        wiki = wiki_text('Core.md')
 
         for needle in (
             'fn profile_post_rows(&self, handle: &str)',
@@ -3207,7 +3217,7 @@ class CiStaticContractsTest(unittest.TestCase):
         harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'thread_paging_postgrest.py').read_text()
         probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_thread_paging_probe.rs').read_text()
         validation = (ROOT / 'docs' / 'validation' / '0245-thread-reply-keyset-paging.md').read_text()
-        wiki = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        wiki = wiki_text('Core.md')
 
         for needle in (
             'fn thread_reply_rows(&self, post_id: &str)',
@@ -3250,7 +3260,7 @@ class CiStaticContractsTest(unittest.TestCase):
         harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'room_paging_postgrest.py').read_text()
         probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_room_paging_probe.rs').read_text()
         validation = (ROOT / 'docs' / 'validation' / '0246-room-thread-keyset-paging.md').read_text()
-        wiki = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        wiki = wiki_text('Core.md')
 
         for needle in (
             'order=pinned.desc,published_at.desc.nullslast,id.desc&limit={limit}',
@@ -3331,8 +3341,8 @@ class CiStaticContractsTest(unittest.TestCase):
         harness = (ROOT / 'backends' / 'wellness' / 'supabase' / 'tests' / 'feed_paging_postgrest.py').read_text()
         probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'wellness_feed_paging_probe.rs').read_text()
         validation = (ROOT / 'docs' / 'validation' / '0247-feed-pool-keyset-paging.md').read_text()
-        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
-        backend_doc = (ROOT / 'docs' / 'wiki' / 'Backend.md').read_text()
+        core_doc = wiki_text('Core.md')
+        backend_doc = wiki_text('Backend.md')
 
         for needle in (
             'fn pool_cursor_args(before: Option<&str>)',
@@ -3471,8 +3481,8 @@ class CiStaticContractsTest(unittest.TestCase):
         probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'press_paging_probe.rs').read_text()
         harness = (ROOT / 'backends' / 'press' / 'supabase' / 'tests' / 'press_paging_postgrest.py').read_text()
         validation = (ROOT / 'docs' / 'validation' / '0237-press-suggestion-keyset-paging.md').read_text()
-        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
-        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+        core_doc = wiki_text('Core.md')
+        sync_doc = wiki_text('Sync.md')
 
         for needle in (
             'fn press_suggestion_rows(&self, session: &mut Session, org_id: &Uuid)',
@@ -3511,7 +3521,7 @@ class CiStaticContractsTest(unittest.TestCase):
         ops_harness = (ROOT / 'backends' / 'ops' / 'supabase' / 'tests' / 'ops_paging_postgrest.py').read_text()
         sentinel_harness = (ROOT / 'backends' / 'sentinel' / 'supabase' / 'tests' / 'sentinel_membership_ceiling_postgrest.py').read_text()
         validation = (ROOT / 'docs' / 'validation' / '0235-membership-agent-ceiling-completeness.md').read_text()
-        wiki = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        wiki = wiki_text('Core.md')
 
         self.assertNotIn('/rest/v1/organizations?select=id,agent_ceiling', ops)
         self.assertNotIn('/rest/v1/organizations?select=id,agent_ceiling', sentinel)
@@ -3554,7 +3564,7 @@ class CiStaticContractsTest(unittest.TestCase):
         tests = (ROOT / 'core' / 'dutiva-core' / 'src' / 'sentinel_tests.rs').read_text()
         harness = (ROOT / 'backends' / 'sentinel' / 'supabase' / 'tests' / 'sentinel_estate_paging_postgrest.py').read_text()
         validation = (ROOT / 'docs' / 'validation' / '0233-sentinel-estate-keyset-paging.md').read_text()
-        wiki = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
+        wiki = wiki_text('Core.md')
 
         for needle in (
             'order=id.asc&limit=500',
@@ -3591,7 +3601,7 @@ class CiStaticContractsTest(unittest.TestCase):
         notes = (ROOT / 'apps' / 'wellness' / 'lib' / 'notes_screen.dart').read_text()
         app_test = (ROOT / 'apps' / 'wellness' / 'test' / 'app_test.dart').read_text()
         mira_test = (ROOT / 'apps' / 'wellness' / 'test' / 'mira_data_test.dart').read_text()
-        wiki = (ROOT / 'docs' / 'wiki' / 'Wellness-App.md').read_text()
+        wiki = wiki_text('Wellness-App.md')
         overlap_validation = (ROOT / 'docs' / 'validation' / '0223-conversation-overlap-pagination.md').read_text()
         continuity_validation = (ROOT / 'docs' / 'validation' / '0224-conversation-page-continuity.md').read_text()
 
@@ -3636,7 +3646,7 @@ class CiStaticContractsTest(unittest.TestCase):
         notes = (ROOT / 'apps' / 'wellness' / 'lib' / 'notes_screen.dart').read_text()
         mira_test = (ROOT / 'apps' / 'wellness' / 'test' / 'mira_data_test.dart').read_text()
         app_test = (ROOT / 'apps' / 'wellness' / 'test' / 'app_test.dart').read_text()
-        wiki = (ROOT / 'docs' / 'wiki' / 'Wellness-App.md').read_text()
+        wiki = wiki_text('Wellness-App.md')
         validation = (ROOT / 'docs' / 'validation' / '0225-conversation-history-completion.md').read_text()
 
         for needle in (
@@ -3676,8 +3686,8 @@ class CiStaticContractsTest(unittest.TestCase):
         account = (ROOT / 'core' / 'dutiva-core' / 'src' / 'account.rs').read_text()
         row_harness = (ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'row_sync_postgrest.py').read_text()
         export_harness = (ROOT / 'backends' / 'invest' / 'supabase' / 'tests' / 'export_paging_postgrest.py').read_text()
-        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
-        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+        core_doc = wiki_text('Core.md')
+        sync_doc = wiki_text('Sync.md')
         validation = (ROOT / 'docs' / 'validation' / '0217-keyset-logic-tree-encoding.md').read_text()
 
         for needle in (
@@ -3717,7 +3727,7 @@ class CiStaticContractsTest(unittest.TestCase):
         ops = (ROOT / 'core' / 'dutiva-core' / 'src' / 'ops.rs').read_text()
         careers = (ROOT / 'core' / 'dutiva-core' / 'src' / 'careers.rs').read_text()
         hr = (ROOT / 'core' / 'dutiva-core' / 'src' / 'hr_work.rs').read_text()
-        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+        sync_doc = wiki_text('Sync.md')
         validation = (ROOT / 'docs' / 'validation' / '0238-malformed-collection-shape-fail-closed.md').read_text()
 
         self.assertIn('let Some(page) = page.as_array() else {', press)
@@ -3743,8 +3753,8 @@ class CiStaticContractsTest(unittest.TestCase):
         hr = (ROOT / 'core' / 'dutiva-core' / 'src' / 'hr_work.rs').read_text()
         probe = (ROOT / 'core' / 'dutiva-core' / 'examples' / 'hr_paging_probe.rs').read_text()
         harness = (ROOT / 'backends' / 'hr' / 'supabase' / 'tests' / 'hr_careers_paging_postgrest.py').read_text()
-        core_doc = (ROOT / 'docs' / 'wiki' / 'Core.md').read_text()
-        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+        core_doc = wiki_text('Core.md')
+        sync_doc = wiki_text('Sync.md')
         validation = (ROOT / 'docs' / 'validation' / '0239-hr-law-update-keyset-paging.md').read_text()
 
         self.assertIn('&order=id.asc&limit={SYNC_PAGE}', hr)
@@ -3777,7 +3787,7 @@ class CiStaticContractsTest(unittest.TestCase):
         ops = (ROOT / 'core' / 'dutiva-core' / 'src' / 'ops.rs').read_text()
         sentinel = (ROOT / 'core' / 'dutiva-core' / 'src' / 'sentinel.rs').read_text()
         sentinel_tests = (ROOT / 'core' / 'dutiva-core' / 'src' / 'sentinel_tests.rs').read_text()
-        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+        sync_doc = wiki_text('Sync.md')
         validation = (ROOT / 'docs' / 'validation' / '0240-membership-shape-fail-closed.md').read_text()
 
         self.assertIn('if !rows.is_array() {', hr)
@@ -3804,7 +3814,7 @@ class CiStaticContractsTest(unittest.TestCase):
 
     def test_ops_team_shape_fails_closed(self):
         ops = (ROOT / 'core' / 'dutiva-core' / 'src' / 'ops.rs').read_text()
-        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+        sync_doc = wiki_text('Sync.md')
         validation = (ROOT / 'docs' / 'validation' / '0241-ops-team-shape-fail-closed.md').read_text()
 
         self.assertIn('let Some(rows) = rows.as_array() else {', ops)
@@ -3823,7 +3833,7 @@ class CiStaticContractsTest(unittest.TestCase):
         ops = (ROOT / 'core' / 'dutiva-core' / 'src' / 'ops.rs').read_text()
         sentinel = (ROOT / 'core' / 'dutiva-core' / 'src' / 'sentinel.rs').read_text()
         sentinel_tests = (ROOT / 'core' / 'dutiva-core' / 'src' / 'sentinel_tests.rs').read_text()
-        sync_doc = (ROOT / 'docs' / 'wiki' / 'Sync.md').read_text()
+        sync_doc = wiki_text('Sync.md')
         validation = (ROOT / 'docs' / 'validation' / '0242-membership-row-shape-fail-closed.md').read_text()
 
         self.assertIn('fn parse_memberships(rows: &Value) -> Result<Vec<HrMembership>>', hr)

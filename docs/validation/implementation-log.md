@@ -1,5 +1,12 @@
 # Implementation log
 
+<!-- evidence-metadata
+date: 2026-12-26
+environment: unspecified
+result: informational
+products: hr, careers, invest, wellness, press, ops, sentinel, library
+-->
+
 **Status:** historical implementation evidence moved from
 [the roadmap](../wiki/Roadmap.md) on 2026-12-26. Entries are dated completion
 notes, not current implementation truth. Current truth belongs in the wiki;
@@ -99,7 +106,7 @@ current remaining work belongs in the roadmap.
   on founder Android Firebase configuration, Apple/Firebase secrets and iOS signing.
 
 - Invest Check-ups takes the web app's D42 holdings triage in the native app ([Invest
-  app](../wiki/Invest-App.md#check-ups)): one next step, state cards as overview and filters, fixed
+  app](../wiki/Invest-App-Screens.md#check-ups)): one next step, state cards as overview and filters, fixed
   collapsible Needs you / Waiting on the app / On track groups, search, a persisted compact-row
   choice, progressive disclosure and rows that open the existing detailed card inline. Server
   statuses, scheduling and writes stay in the core/server; the change is Flutter/catalogue/tests only.
@@ -465,8 +472,8 @@ current remaining work belongs in the roadmap.
   device are unchanged.
 
 - Invest's check-ups carry their structure, goals, topics and history in the app
-  ([plan](../plans/invest-native.md), phase 10; [Invest app](../wiki/Invest-App.md#check-ups),
-  [Core](../wiki/Core.md#check-ups)): each card says the **kind of bet**, the **normal drop**, the
+  ([plan](../plans/invest-native.md), phase 10; [Invest app](../wiki/Invest-App-Screens.md#check-ups),
+  [Core](../wiki/Core-Invest.md#check-ups)): each card says the **kind of bet**, the **normal drop**, the
   **next review** (the market's guess marked) and what it isn't betting on, lists **what must go
   right**, what's left **to finish** and what's **worth fixing** (the web's lint, ported to the core
   as `thesis_spec.rs`, so one with something left reads **Not ready** and Today groups it **To
@@ -479,7 +486,7 @@ current remaining work belongs in the roadmap.
   web app.
 
 - Invest writes check-ups, alert rules and accounts in the app ([plan](../plans/invest-native.md),
-  phase 9; [Invest app](../wiki/Invest-App.md#check-ups), [Core](../wiki/Core.md#check-ups)): **Write
+  phase 9; [Invest app](../wiki/Invest-App-Screens.md#check-ups), [Core](../wiki/Core-Invest.md#check-ups)): **Write
   a check-up** for a holding (its reason and role; one per holding; an off-track one asks why it
   changes, kept in its history) with **Edit** and delete; alert rules made, changed, switched on or
   off and deleted, each up to six conditions on the server's seven measures, on everything held and
@@ -545,7 +552,7 @@ current remaining work belongs in the roadmap.
 
 - The organization ceiling reaches Ops, Press and Sentinel
   ([ADR-0034](../adr/0034-assistant-autonomy.md), amended;
-  [Core](../wiki/Core.md#the-assistants-autonomy)): migration 0007 in each backend repository adds the
+  [Core](../wiki/Core-Assistant-Autonomy.md#the-assistants-autonomy)): migration 0007 in each backend repository adds the
   checked `agent_ceiling` object (committed only, never applied by the client); the core reads it with
   the organization record, exposes `*_agent_ceiling` and `*_set_agent_ceiling` in both regenerated
   binding surfaces, and each app's organization settings lets an owner or admin lower exactly the
@@ -693,7 +700,7 @@ current remaining work belongs in the roadmap.
 ## 2026-11-26
 
 - How much each assistant may do ([ADR-0034](../adr/0034-assistant-autonomy.md);
-  [Core](../wiki/Core.md#the-assistants-autonomy); [Library
+  [Core](../wiki/Core-Assistant-Autonomy.md#the-assistants-autonomy); [Library
   app](../wiki/Library-App.md#help-with-tidying)), build steps 1 and 2: the core's `agent.rs` (feature
   `agent`, store migration 33) with the level, the kinds and their ceilings, proposals, approval,
   decline, undo, expiry, the day's limit and the log, 9 Rust tests; both bindings, Dart, Kotlin and
@@ -738,7 +745,7 @@ current remaining work belongs in the roadmap.
   widget-tested at phone and laptop in light and dark. Not yet seen: two apps sharing Gemma on one
   emulator (host memory), the web Gemma path end to end, iOS and macOS (no Mac runner; the App Group
   is a founder action). | ([ADR-0028](../adr/0028-library-native-app.md) steps 2 and 3; [Library
-  app](../wiki/Library-App.md); [Core](../wiki/Core.md#library)). The founder chose to finish the web
+  app](../wiki/Library-App.md); [Core](../wiki/Core-Library.md#library)). The founder chose to finish the web
   app before the Android half of the playback spike. Core `shelf.rs` (feature `shelf`, now in the
   default list; migration 28): `open_library` with no backend (`offline.rs`, moved out of
   `preview.rs`), the library key held in memory and checked, imports judged from the bytes and sealed
@@ -771,7 +778,7 @@ current remaining work belongs in the roadmap.
 
 - One AI pattern for every assistant, built ([ADR-0018](../adr/0018-one-ai-pattern.md) as amended;
   [Memory and AI](../wiki/Memory-and-AI.md#on-the-device);
-  [Core](../wiki/Core.md#one-assistant-on-the-device)): one core module, `assistant.rs`, replaces
+  [Core](../wiki/Core-Invest.md#one-assistant-on-the-device)): one core module, `assistant.rs`, replaces
   `local.rs` and `tally_local.rs` (where the assistant thinks: `dutiva`, `device`, `own`; the person's
   own model private or a cloud provider with their own key, for Mira too; the turn built after the
   crisis check; the conversations in one pair of tables, migration 22, Wellness's `local` migrated to
@@ -782,7 +789,7 @@ current remaining work belongs in the roadmap.
   bindings. Not yet run on a phone or an iPhone.
 
 - The Charter's last two web-only pieces, native: the guided annual review ([Invest
-  app](../wiki/Invest-App.md#the-charter-and-drop-mode); [Core](../wiki/Core.md#writing-the-charter))
+  app](../wiki/Invest-App-Screens.md#the-charter-and-drop-mode); [Core](../wiki/Core-Invest.md#writing-the-charter))
   in the web's order (tests first, goals as the server read them, the drop rehearsed again, what
   changes and why, signing again), due from thirty days before its day as the web's `reviewDue` reads
   it; and quiet hours keeping the device's IANA zone (`iana-time-zone` 0.1.65, in the `charter`
@@ -790,8 +797,8 @@ current remaining work belongs in the roadmap.
   widget tests, Kotlin and Swift checks.
 
 - The native Invest app's redesign, phase 8: writing the Charter ([plan](../plans/invest-native.md);
-  [Invest app](../wiki/Invest-App.md#the-charter-and-drop-mode);
-  [Core](../wiki/Core.md#writing-the-charter)). No holder could write a Charter once sign-in moved to
+  [Invest app](../wiki/Invest-App-Screens.md#the-charter-and-drop-mode);
+  [Core](../wiki/Core-Invest.md#writing-the-charter)). No holder could write a Charter once sign-in moved to
   `/app` (the live database had none). Core `charter_draft.rs` ports the web's body, math, lint (CH1
   to CH25), clause compiler and "what this part becomes"; a draft starts on the server, each edit goes
   through its field's rule on the device and is sent 700 ms later (a sync and signing send it too, so
@@ -801,7 +808,7 @@ current remaining work belongs in the roadmap.
   Both bindings regenerated; 8 Rust tests, 7 widget tests, Kotlin and Swift checks.
 
 - The native Invest app's redesign, phase 7: headlines ([plan](../plans/invest-native.md); [Invest
-  app](../wiki/Invest-App.md#today-and-steadying); [Core](../wiki/Core.md#headlines)). Core `news.rs`
+  app](../wiki/Invest-App-Screens.md#today-and-steadying); [Core](../wiki/Core-Invest.md#headlines)). Core `news.rs`
   (feature `news`, migration 21) reads the shared `invest_market_news` for what is held and watched
   plus the general market, and the holder's muted sources, on every sync; the web's `newsDedupe` rules
   are ported whole (canonical links, junk, mutes by normalized source, same-day clusters with the free
@@ -862,7 +869,7 @@ current remaining work belongs in the roadmap.
   could be "Microsoft Richard").
 
 - The native Invest app's redesign, phase 6: your data, the web and the watch
-  ([plan](../plans/invest-native.md); [Invest app](../wiki/Invest-App.md#your-data); [Wear
+  ([plan](../plans/invest-native.md); [Invest app](../wiki/Invest-App-Screens.md#your-data); [Wear
   OS](../wiki/Wear-OS.md#today-on-the-watch)). The core's export and erasing now serve Invest (every
   table the web's export reads plus check-up answers, a check-up's history and chat attachments'
   records; `delete-account` through `invest-bot`); Your data on Your plan hands the copy to the share
@@ -871,15 +878,15 @@ current remaining work belongs in the roadmap.
   not in its place, since some writing is still the web app's. 1 Rust test, 2 widget tests.
 
 - The native Invest app's redesign, phase 5: the Charter and drop mode
-  ([plan](../plans/invest-native.md); [Invest app](../wiki/Invest-App.md#the-charter-and-drop-mode);
-  [Core](../wiki/Core.md#the-charter)). Core `charter.rs` (feature `charter`, migration 19) reads
+  ([plan](../plans/invest-native.md); [Invest app](../wiki/Invest-App-Screens.md#the-charter-and-drop-mode);
+  [Core](../wiki/Core-Invest.md#the-charter)). Core `charter.rs` (feature `charter`, migration 19) reads
   every version with the server's read and the decision log; drop mode is the server's `stress`
   verdict, and Today then opens with the holder's own words for that drop. Signing a draft, confirming
   or withdrawing a waiting risk edit, answering decisions. Both bindings regenerated; the preview has
   a Charter. 3 Rust tests, 4 widget tests.
 
 - The native Invest app's redesign, phase 4: Tally ([plan](../plans/invest-native.md); [Invest
-  app](../wiki/Invest-App.md#tally); [Core](../wiki/Core.md#tally)). Core `tally.rs` (feature `tally`,
+  app](../wiki/Invest-App-Screens.md#tally); [Core](../wiki/Core-Invest.md#tally)). Core `tally.rs` (feature `tally`,
   migration 18) reads conversations, messages and the review inbox on each sync; a message goes
   through `crisis_signal` first and a crisis turn is never sent (fixed words, the 9-8-8 and 911
   route); a turn through `invest-ai` `chat` lands as filed; reactions, undo, accept and dismiss. In
@@ -888,7 +895,7 @@ current remaining work belongs in the roadmap.
   and review inbox, strings ported (`InvestTally`). 3 Rust tests, 4 widget tests.
 
 - The native Invest app's redesign, phase 3: trades ([plan](../plans/invest-native.md); [Invest
-  app](../wiki/Invest-App.md#trades); [Core](../wiki/Core.md#trades)). Core `trades.rs` (feature
+  app](../wiki/Invest-App-Screens.md#trades); [Core](../wiki/Core-Invest.md#trades)). Core `trades.rs` (feature
   `trades`, migration 17) reads orders, fills, the watchlist, recurring contributions and scenarios on
   each sync; drafts, approves and cancels; records a trade through `execute-order` with the Charter's
   out-of-plan gate read as an outcome (a twenty-word reason, then the cooling-off, D34), a past trade
@@ -911,7 +918,7 @@ current remaining work belongs in the roadmap.
   installing not yet seen. Not served: it replaces the Invest repo's web app at parity (phase 6).
 
 - The native Invest app's redesign, phase 2: check-ups ([plan](../plans/invest-native.md); [Invest
-  app](../wiki/Invest-App.md#check-ups); [Core](../wiki/Core.md#check-ups)). Core `checkups.rs`
+  app](../wiki/Invest-App-Screens.md#check-ups); [Core](../wiki/Core-Invest.md#check-ups)). Core `checkups.rs`
   (feature `checkups`, migration 16) reads every check-up, its answers, goals, topics, alerts and
   alert rules with their runs on each sync; ports the web's scheduling of each business check and
   which status to show, with the reason as parts; answers through `answer-check`, questions through
@@ -921,7 +928,7 @@ current remaining work belongs in the roadmap.
   Rust tests, 6 widget tests (57 in all). Not seen on a device.
 
 - Mira's voice on the member's own provider ([ADR-0014](../adr/0014-wellness-own-voice.md);
-  [Core](../wiki/Core.md#miras-voice); [Wellness](../wiki/Wellness-App.md)): `own_voice.rs` (any
+  [Core](../wiki/Core-Wellness.md#miras-voice); [Wellness](../wiki/Wellness-App.md)): `own_voice.rs` (any
   `OpenAI` audio API: `https` with the member's own key, or `http` at a private address; the key in
   the vault, never read back; two switches; `own@1` as the call's voice, each sentence's lip track
   estimated; transcription as an upload, else JSON), in both bindings with Dart, Kotlin and Swift
@@ -929,7 +936,7 @@ current remaining work belongs in the roadmap.
   computer" presets. 8 Rust tests, 3 app tests. Not heard against a real provider.
 
 - The native Invest app's redesign, phase 1: reading the portfolio ([plan](../plans/invest-native.md);
-  [Invest app](../wiki/Invest-App.md#the-portfolio); [Core](../wiki/Core.md#the-portfolio)). In the
+  [Invest app](../wiki/Invest-App-Screens.md#the-portfolio); [Core](../wiki/Core-Invest.md#the-portfolio)). In the
   core, `portfolio.rs` (feature `portfolio`, migration 15): each Invest sync reads holdings, their
   prices, exchange rates, the whole book's daily values, the XEQT.TO closes and the overnight
   insights, whole, and keeps them for offline reading; the book is marked by the web's `markBook`
@@ -1045,7 +1052,7 @@ current remaining work belongs in the roadmap.
   square read as an unticked box. 1 new Wellness app test.
 
 - The Wellness web app on CanvasKit, and Mira still where she's small
-  ([Wellness](../wiki/Wellness-App.md#running-it)): skwasm crashed drawing Mira's figure (Flutter
+  ([Wellness](../wiki/Wellness-App-Running.md#running-it)): skwasm crashed drawing Mira's figure (Flutter
   3.47.9's engine; reproduced in Chrome with and without a GPU), which Phase 1 put on Home, so
   signed-in Chrome, Edge and Android visits froze; CanvasKit draws it cleanly. Measured at phone size
   with the CPU slowed 4x: idle on Home and Talk went from about 16 frames a second to 56, and in
@@ -1107,7 +1114,7 @@ current remaining work belongs in the roadmap.
   once more on the page's thread.
 
 - Wellness's member app is the native web app, live at `wellness.dutiva.ca/app`
-  ([ADR-0008](../adr/0008-web-apps.md); [Wellness](../wiki/Wellness-App.md#running-it)); the landing
+  ([ADR-0008](../adr/0008-web-apps.md); [Wellness](../wiki/Wellness-App-Running.md#running-it)); the landing
   pages, the privacy policy and the staff console stay on the Wellness repo's site. Two faults the
   local checks missed, found live and fixed: the strict policy forbade the eval flutter_rust_bridge's
   loader needs (rolled back within minutes, then allowed on `/app` only), and the core sent request
@@ -1116,13 +1123,13 @@ current remaining work belongs in the roadmap.
   two inline scripts moved to `web/boot.js`; the manifest is relative to wherever the app is served;
   reminders hide when the build has no push key (the live site has none).
 
-- The web's worker pool starts small ([Wellness](../wiki/Wellness-App.md#running-it)):
+- The web's worker pool starts small ([Wellness](../wiki/Wellness-App-Running.md#running-it)):
   `tool/frb_pool.dart` rewrites flutter_rust_bridge's generated handler after codegen so the web pool
   starts with two workers, not one per CPU thread (it still grows when all are busy); `--check` in the
   pre-commit gate. Vault ready 403–445 ms against 484–1001 ms, five loads each in Chrome.
 
 - A speed pass on the Wellness web app (the founder's direction: super fast, C or C++ wherever it
-  helps; [Wellness](../wiki/Wellness-App.md#running-it)): `wasm-opt -O3` (Binaryen) on the release
+  helps; [Wellness](../wiki/Wellness-App-Running.md#running-it)): `wasm-opt -O3` (Binaryen) on the release
   core, 8% smaller raw; the page preloads the core, the compiled app and the renderer together; the
   core starts after the first frame. First frame 320–440 ms (was 470–590) and the vault ready 570–740
   ms, warm, on this laptop. Not done: a smaller worker pool at start, and the same pass on a device.
@@ -1135,7 +1142,7 @@ current remaining work belongs in the roadmap.
   waits on the server.
 
 - Reminders in the Wellness app, delivered by Web Push ([ADR-0008](../adr/0008-web-apps.md), decision
-  3; [Wellness](../wiki/Wellness-App.md#running-it)): `RemindersCard` on You in the web's words (the
+  3; [Wellness](../wiki/Wellness-App-Running.md#running-it)): `RemindersCard` on You in the web's words (the
   switches, the time, the days, a quiet week; blocked, unsupported and failed saves each said), the
   browser subscribed on the first switch and forgotten when both are off (`web/push.js`,
   `push_offer*.dart`), the address and keys kept through the core. Offered only where a push can
@@ -1149,7 +1156,7 @@ current remaining work belongs in the roadmap.
   and the browser's subscription come next.
 
 - The app lock and carrying in the browser ([ADR-0008](../adr/0008-web-apps.md), decision 3;
-  [Wellness](../wiki/Wellness-App.md#running-it)): the lock is a passkey on the device's own
+  [Wellness](../wiki/Wellness-App-Running.md#running-it)): the lock is a passkey on the device's own
   authenticator (`web/passkey_lock.js`; `web_lock*.dart` and `app_lock.dart` kept identical in
   Invest), offered only where the browser has one; `CarryInbox` receives through the manifest's share
   target (`?text=`, read once, the address cleared; 1 test), sending already goes through the
@@ -1157,7 +1164,7 @@ current remaining work belongs in the roadmap.
   itself not triggered in checks.
 
 - The installable Wellness web app ([ADR-0008](../adr/0008-web-apps.md), decision 2;
-  [Wellness](../wiki/Wellness-App.md#running-it)): an offline shell (`web/sw.js`: pages network-first
+  [Wellness](../wiki/Wellness-App-Running.md#running-it)): an offline shell (`web/sw.js`: pages network-first
   with the cached app as fallback, the app's files cache-first, other origins never touched) stamped
   by `tool/web_shell.dart` after each build with a hashed version and a precache list; the renderer
   served from the app (`--no-web-resources-cdn`); an install card in You (`web/install.js`, the
@@ -1214,7 +1221,7 @@ current remaining work belongs in the roadmap.
   columns, Story's Add, the stream's "New posts" line.
 
 - The crisis check in every composer ([ADR-0007](../adr/0007-wellness-social-first.md), decision 5;
-  [Wellness](../wiki/Wellness-App.md#the-community)): posts, replies, edits, private notes, note
+  [Wellness](../wiki/Wellness-App-Experience.md#the-community)): posts, replies, edits, private notes, note
   requests and check-in shares ask the core's `crisis_signal` on the device before sending, and the
   support card shows at once, offline included; a failed send keeps the words; the edit sheet now
   meets a server crisis hold with the card too (it ignored it). 6 new Wellness app tests (237 in all).
@@ -1231,7 +1238,7 @@ current remaining work belongs in the roadmap.
   updated to match. Nothing built yet.
 
 - An unsent crisis turn survives a restart ([ADR-0005](../adr/0005-local-first.md), decision 3;
-  [Core](../wiki/Core.md#mira), [Wellness](../wiki/Wellness-App.md)): the vault holds one per thread
+  [Core](../wiki/Core-Wellness.md#mira), [Wellness](../wiki/Wellness-App.md)): the vault holds one per thread
   (`mira_unsent`, `mira_unsent_photos`, migration 9) with the words, language, photos as blobs and
   flags, written before the send is tried and local only; `mira_hold_unsent` / `mira_unsent` /
   `mira_clear_unsent` / `mira_retry_unsent` in both bindings, only a crisis signal held, erasure and
@@ -1257,7 +1264,7 @@ current remaining work belongs in the roadmap.
 ## 2026-11-15
 
 - A crisis turn never waits on the network ([ADR-0005](../adr/0005-local-first.md), decision 3;
-  [Core](../wiki/Core.md#mira), [Mira's voice](../wiki/Voice.md#safety-replies-the-servers-mark)):
+  [Core](../wiki/Core-Wellness.md#mira), [Mira's voice](../wiki/Voice.md#safety-replies-the-servers-mark)):
   `safety.rs`, the server's `detectCrisis` ported as a pure rule over `src/data/crisis.json` (EN and
   FR, the obfuscations and the benign cases alike, case for case), `crisis_signal`, `thread_crisis`
   (the 4-message window) and `think_source` (the seam a later device model enters through — a crisis

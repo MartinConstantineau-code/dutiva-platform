@@ -37,7 +37,7 @@ them belongs in this repository, not in the legacy source repositories.
   binding parity rule, documentation-system structure, and that every core
   module and error kind is documented.
   `python3 tool/gen_validation_index.py --check` keeps the validation
-  evidence index fresh.
+  evidence index and machine-readable register fresh.
 - `dart run tool/check_assistant.dart` keeps the assistant one product:
   every app draws the shared pieces and words every action the core can
   propose (ADR-0034).
@@ -216,7 +216,7 @@ python3 apps/invest/test/browser_vault.py   # browser-vault WebAuthn/locking/quo
 python3 apps/invest/test/browser_vault_matrix.py   # browser-vault OPFS/key persistence and erasure in Chromium/Firefox/WebKit
 python3 tool/test_cross_product_browser_isolation.py   # product vault namespaces stay isolated in a real browser, including mutation detection
 dart run tool/check_docs.dart     # from the repo root
-python3 tool/gen_validation_index.py --check   # validation evidence index is current
+python3 tool/gen_validation_index.py --check   # validation evidence index/register are current
 python3 tool/backend_edge_config_test.py   # reviewed public/in-band edge deployment auth boundaries
 python3 tool/sentinel_config_test.py   # Sentinel managed/probe in-band deployment auth boundaries
 python3 tool/press_ops_migration_contract_test.py   # Press/Ops migration runner transaction boundary

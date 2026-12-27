@@ -125,14 +125,14 @@ Impact labels:
 | Page | Impact | Required treatment |
 |---|---|---|
 | `docs/wiki/Backend.md` | **Major rewrite/split** | Preserve as “current Supabase compatibility backend” during migration. Add a new backend-neutral capability/protocol page for the target. Do not erase operational detail while Supabase remains live. |
-| `docs/wiki/Architecture.md` | **Amend now and again at acceptance** | Fix the current stale “backends are not here” section now. After acceptance, update diagrams/layers so Supabase is an adapter rather than the defining backend layer. |
+| `docs/wiki/Architecture.md` | **Amend as migration lands** | Keep the corrected current `backends/` source truth. As implementation lands, update diagrams/layers so Supabase is an adapter rather than the defining backend layer. |
 | `docs/wiki/Sync.md` | **Major rewrite/split** | Separate portable sync invariants from Supabase transport details. Existing exact-retry/admission/tombstone semantics mostly survive and become conformance requirements. |
 | `docs/wiki/Core.md` | **Amend** | `supabase.rs`, `remote.rs`, row sync, assistant/backend calls and product facade descriptions need backend-neutral capability language as code changes. |
 | `docs/wiki/Store-and-Encryption.md` | **Interpret** | Mostly unaffected; local encrypted vault becomes even more central. Update references that assume server restore is always available. |
 | `docs/wiki/Memory-and-AI.md` | **Amend** | Already aligned on device inference and vault-only vectors. Rewrite cloud inference rollout assumptions around optional managed gateways and own/device routes. |
-| `docs/wiki/Home.md` | **Amend** | ADR summaries and the one-paragraph platform shape currently center Supabase sync. Update once ADR-0040 is accepted. |
+| `docs/wiki/Home.md` | **Amend as migration lands** | The one-paragraph platform shape still centers Supabase sync because that is current implementation truth. Update it when implementation evidence changes, not merely because the target is accepted. |
 | Product app pages | **Amend as each product migrates** | Each product page must state local/accountless/own-cloud/managed behavior after implementation, not before. |
-| `docs/wiki/Roadmap.md` | **Amend** | Add migration phases only after founder acceptance and scope decision. |
+| `docs/wiki/Roadmap.md` | **Amend** | Add migration phases after the founder chooses implementation scope and sequencing; acceptance alone is not implementation authorization. |
 | `docs/wiki/Testing.md` | **Amend** | Add adapter conformance harness and migration/evidence requirements. |
 | `docs/wiki/Build-and-Toolchain.md` | **Amend later** | Current backend validation/deployment commands are Supabase-specific and remain true for compatibility backends until adapters exist. |
 
@@ -140,11 +140,11 @@ Impact labels:
 
 | Document | Impact | Required treatment |
 |---|---|---|
-| `AGENTS.md` | **Amend after acceptance** | Keep core/thin-client/server-verdict rules, but refine “server writes verdicts” into content/order/verdict authority. Change backend consolidation language away from Supabase-centric permanence. |
-| `README.md` | **Amend after acceptance** | Backend source location and commands remain current now; add target references only once accepted. Configuration no longer always means Supabase URL/anon key. |
+| `AGENTS.md` | **Amend as implementation lands** | Keep core/thin-client/server-verdict rules, but refine “server writes verdicts” into content/order/verdict authority as the new capability model is implemented. Change backend consolidation language away from Supabase-centric permanence only with the code/docs that make it true. |
+| `README.md` | **Amend as implementation lands** | Backend source location and commands remain current now. Configuration stops always meaning Supabase URL/anon key only when alternative adapters are implemented. |
 | `backends/README.md` | **Amend/rename later** | Currently defines product backends as Supabase trees. During migration it should distinguish compatibility backends, adapters and managed control-plane source. |
-| `docs/devin/shared-rules.md` | **Amend after acceptance** | It now separates current backend source from the proposed target. After acceptance, update its backend orientation from compatibility projects to the accepted capability model; keep isolation/secrets/self-serve rules. |
-| `docs/devin/supabase-conventions.md` | **Scoped; replace/augment later** | It is already scoped as Supabase compatibility-backend conventions. After acceptance, add backend-neutral protocol conventions rather than widening this file. |
+| `docs/devin/shared-rules.md` | **Amend as implementation lands** | It now separates current backend source from the accepted target. Update its backend orientation from compatibility projects to the capability model as adapters are implemented; keep isolation/secrets/self-serve rules. |
+| `docs/devin/supabase-conventions.md` | **Scoped; replace/augment later** | It is already scoped as Supabase compatibility-backend conventions. As implementation lands, add backend-neutral protocol conventions rather than widening this file. |
 | `docs/devin/archive/backend-*.md` | **Historical** | Each archived product brief names point-in-time Supabase validation/deploy assumptions. Do not use them as current instructions; extract still-valid conventions into current scoped documentation after checking the code. |
 | `.gitlab-ci.yml`, `tool/gates_backend.sh`, backend scripts | **Implementation impact later** | Current gates validate Supabase migrations/functions. New adapter/protocol gates must be added rather than deleting live compatibility coverage prematurely. |
 
@@ -169,7 +169,7 @@ These defects are independent of whether ADR-0040 is accepted:
 1. Fix the present-tense backend-source contradiction without changing
    accepted architecture (done in this package).
 2. Founder review of ADR-0040 and its open questions.
-3. If accepted, amend ADR-0001, ADR-0005, ADR-0012, ADR-0018 and ADR-0035
+3. Because ADR-0040 is accepted, amend ADR-0001, ADR-0005, ADR-0012, ADR-0018 and ADR-0035
    first because they frame the platform-level direction.
 4. Add the backend-neutral protocol spec before rewriting product backend
    docs, so product pages have precise vocabulary.

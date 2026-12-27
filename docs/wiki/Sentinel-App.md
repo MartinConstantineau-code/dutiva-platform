@@ -16,7 +16,7 @@ windows, and the same app installed from the browser
 ([ADR-0008](../adr/0008-web-apps.md)). Self-serve for any organization.
 It reads and writes the estate through the core's `sentinel_workspace`
 feature (`sentinel.rs` and `sentinel_book.rs`, see
-[Core](Core.md#sentinel)); every rule is the core's, every verdict the
+[Core](Core-Sentinel.md#sentinel)); every rule is the core's, every verdict the
 server's, and the app shows the core's refusal codes in words
 (`SentinelRules.codes`).
 
@@ -510,7 +510,7 @@ endpoint implementations do not authorize or perform any client change.
 
 [ADR-0034](../adr/0034-assistant-autonomy.md); `lib/assistant.dart` over
 the shared screens of `dutiva_assistant`, the core's `agent.rs` and
-`sentinel_book.rs` (see [Core](Core.md#the-assistants-autonomy)). Once
+`sentinel_book.rs` (see [Core](Core-Assistant-Autonomy.md#the-assistants-autonomy)). Once
 the estate has an asset or a finding, Watch asks once how much Vigil
 should do (not in focus). At "Do the legwork for me" Vigil prepares the
 renewal of an attestation about to lapse and shows the review queue's

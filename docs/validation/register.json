@@ -1,0 +1,4722 @@
+{
+  "controlled_vocabulary": {
+    "environment": [
+      "disposable",
+      "local",
+      "mixed",
+      "preview",
+      "production",
+      "synthetic",
+      "unspecified"
+    ],
+    "products": [
+      "hr",
+      "careers",
+      "invest",
+      "wellness",
+      "press",
+      "ops",
+      "sentinel",
+      "library"
+    ],
+    "result": [
+      "failed",
+      "informational",
+      "mixed",
+      "passed",
+      "see-record",
+      "superseded"
+    ]
+  },
+  "generated_by": "python3 tool/gen_validation_index.py",
+  "record_count": 284,
+  "records": [
+    {
+      "commit": null,
+      "date": "2026-11-09",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0001-native-platform-spike.md",
+      "products": [
+        "invest"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation: ADR-0001 native-platform spike and implementation evidence"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-06",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0001-platform-decision-history.md",
+      "products": [
+        "hr",
+        "careers",
+        "invest",
+        "wellness",
+        "press",
+        "ops",
+        "sentinel",
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Historical decision record: ADR-0001"
+    },
+    {
+      "commit": null,
+      "date": "2026-11-21",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0004-voice-history.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Historical decision and validation record: ADR-0004"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0008-browser-own-transport.md",
+      "products": [],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Browser own-endpoint transport validation"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-16",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0009-ai-gateway-request-limits.md",
+      "products": [
+        "invest"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "AI gateway request-body limits \u2014 2026-12-16"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-16",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0010-sentinel-edge-request-limits.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Sentinel edge request-body limits \u2014 2026-12-16"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-16",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0011-press-ops-edge-request-limits.md",
+      "products": [
+        "press",
+        "ops"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Press/Ops edge request-body limits \u2014 2026-12-16"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-16",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0012-wellness-edge-request-limits.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Wellness edge request-body limits \u2014 2026-12-16"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-16",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0013-hr-json-request-limits.md",
+      "products": [
+        "hr",
+        "careers",
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "HR/Careers and Sentinel-probe JSON request limits \u2014 2026-12-16"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-16",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0014-raw-webhook-request-limits.md",
+      "products": [
+        "hr",
+        "invest"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Raw webhook/request body limits"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-16",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0015-org-assistant-upstream-limits.md",
+      "products": [
+        "press",
+        "ops",
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Organization-assistant upstream response limits"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-16",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0016-hr-upstream-response-limits.md",
+      "products": [
+        "hr"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "HR model-upstream response limits"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-16",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0017-wellness-invest-upstream-response-limits.md",
+      "products": [
+        "invest",
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Wellness and Invest model-upstream response limits"
+    },
+    {
+      "commit": null,
+      "date": "2026-11-22",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0018-assistant-history.md",
+      "products": [
+        "invest",
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Historical decision and implementation record: ADR-0018"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-16",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0019-live-web-response-limits.md",
+      "products": [
+        "hr",
+        "wellness",
+        "press"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Live-web response limits"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-16",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0020-invest-market-web-response-limits.md",
+      "products": [
+        "invest"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Invest market and web response limits"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-16",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0021-sentinel-source-response-limits.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Sentinel source response limits"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-16",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0022-hr-public-upstream-response-limits.md",
+      "products": [
+        "hr"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "HR public upstream response limits"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0023-fixed-provider-response-limits.md",
+      "products": [
+        "hr",
+        "wellness",
+        "press"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0023 \u2014 fixed-provider upstream response limits"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0024-upstream-timeout-boundaries.md",
+      "products": [
+        "hr",
+        "invest",
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0024 \u2014 fixed-provider upstream timeout boundaries"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0025-law-redirect-and-speech-stream-boundaries.md",
+      "products": [],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0025 \u2014 law redirect and generated-speech stream boundaries"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0026-web-push-endpoint-boundary.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0026 \u2014 web-push endpoint network boundary"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0027-sql-harness-and-realized-export.md",
+      "products": [
+        "invest"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0027 \u2014 SQL harness version and realized-export boundaries"
+    },
+    {
+      "commit": null,
+      "date": "2026-11-24",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0028-library-validation.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Library implementation and playback validation"
+    },
+    {
+      "commit": null,
+      "date": "2026-11-24",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0029-shelf-validation.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Shelf compression and reconstruction validation"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0030-bedrock-stream-response-limits.md",
+      "products": [
+        "invest",
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0030 \u2014 Bedrock stream response limits"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-03",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0031-product-core-migration.md",
+      "products": [
+        "wellness",
+        "press",
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation and migration history: ADR-0031"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0032-eval-response-limits.md",
+      "products": [
+        "press",
+        "ops"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0032 \u2014 assistant eval response limits"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0033-backfill-response-limits.md",
+      "products": [
+        "invest"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0033 \u2014 Invest alert-backfill transport limits"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-03",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0034-autonomy-history.md",
+      "products": [
+        "hr",
+        "careers",
+        "invest",
+        "wellness",
+        "press",
+        "ops",
+        "sentinel",
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Historical decision and implementation record: ADR-0034"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0034-browser-vault-quota.md",
+      "products": [
+        "invest"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0034 \u2014 browser-vault quota failure"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0035-browser-vault-matrix.md",
+      "products": [
+        "invest"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0035 \u2014 browser-vault compatibility matrix smoke"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-05",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0035-identity-rehearsal-validation.md",
+      "products": [
+        "invest",
+        "wellness"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Identity provider rehearsal evidence"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0036-advisor-recovery-authority.md",
+      "products": [
+        "hr"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0036 \u2014 Advisor recovery authority recheck"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-14",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0037-sentinel-integration-handoff.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "ADR-0037 integration handoff \u2014 managed protection"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0037-sentinel-management-foundation.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Sentinel managed protection: engineering foundation"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0038-advisor-grouped-external-recovery.md",
+      "products": [
+        "hr"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0038 \u2014 Advisor grouped external-effect recovery"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0039-agent-uncertain-application.md",
+      "products": [
+        "hr"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0039 \u2014 Uncertain agent application must not be hidden"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "local",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0040-advisor-execution-in-progress.md",
+      "products": [
+        "hr"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0040 \u2014 Advisor execution-in-progress classification"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0041-advisor-proposal-races.md",
+      "products": [
+        "hr"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0041 \u2014 Advisor proposal race execution evidence"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0042-ops-execution-in-progress.md",
+      "products": [
+        "ops"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0042 \u2014 Ops Helm execution-in-progress classification"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0043-attachment-scanner-url.md",
+      "products": [],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0043 \u2014 support attachment scanner endpoint URL"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0044-mira-web-endpoint-urls.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0044 \u2014 Mira web search/fetch endpoint URLs"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0045-provider-chain-endpoints.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0045 \u2014 Wellness provider-chain endpoint URLs"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0046-invest-provider-endpoints.md",
+      "products": [
+        "invest",
+        "wellness"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0046 \u2014 Invest provider endpoint URLs"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0047-shared-model-provider-endpoints.md",
+      "products": [
+        "hr",
+        "press",
+        "ops",
+        "sentinel"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0047 \u2014 Press/Ops/Sentinel/HR model provider endpoint URLs"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0048-endpoint-authority-shape.md",
+      "products": [
+        "hr",
+        "invest",
+        "wellness",
+        "press",
+        "ops",
+        "sentinel"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0048 \u2014 canonical endpoint URL authorities"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0049-library-schema.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0049 \u2014 Library hosted-storage schema foundation"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-17",
+      "environment": "disposable",
+      "explicit_fields": [
+        "date",
+        "environment",
+        "products",
+        "result"
+      ],
+      "kind": "focused validation",
+      "metadata_source": "explicit",
+      "path": "0050-library-storage.md",
+      "products": [
+        "library"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0050: Library ciphertext object sessions"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-17",
+      "environment": "disposable",
+      "explicit_fields": [
+        "date",
+        "environment",
+        "products",
+        "result"
+      ],
+      "kind": "focused validation",
+      "metadata_source": "explicit",
+      "path": "0051-library-sync.md",
+      "products": [
+        "library"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0051: Library ciphertext sync admission and feed"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-17",
+      "environment": "local",
+      "explicit_fields": [
+        "date",
+        "environment",
+        "products",
+        "result"
+      ],
+      "kind": "focused validation",
+      "metadata_source": "explicit",
+      "path": "0052-library-local-end-to-end.md",
+      "products": [
+        "library"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0052: Library local end-to-end ciphertext sync"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-17",
+      "environment": "disposable",
+      "explicit_fields": [
+        "date",
+        "environment",
+        "products",
+        "result"
+      ],
+      "kind": "focused validation",
+      "metadata_source": "explicit",
+      "path": "0053-library-export-erasure.md",
+      "products": [
+        "library"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0053: Library ciphertext export and account-data erasure"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-17",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0054-library-lifecycle-sweep.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0054: Library ciphertext-object lifecycle sweep"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-17",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0055-library-recovery-envelope.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0055: Library wrapped recovery-envelope writes"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-17",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0056-library-cors-founder-actions.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0056: Library browser CORS and founder-action runbook"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-17",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0057-library-sweep-scheduler.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0057: Library lifecycle-sweep database scheduler"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-17",
+      "environment": "local",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0058-library-recompaction.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0058: Library hosted recompaction object generations"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-17",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0059-library-hosted-sign-in.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0059: Library hosted sign-in foundation"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-17",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0060-library-hosted-device-registration.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0060: Library hosted device registration"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-17",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0061-library-hosted-device-inventory.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0061: Library hosted device inventory"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-18",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0062-library-hosted-collection-sync.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0062: Library hosted collection sync"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-18",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0063-library-hosted-object-upload.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0063: Library hosted object upload"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-18",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0064-library-item-chunk-generations.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0064: Library item chunk generations"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-18",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0065-library-hosted-object-download.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0065: Library hosted object download"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-18",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0066-library-hosted-cache-repair.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0066: Library hosted cache repair"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-18",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0067-library-hosted-sync-pass.md",
+      "products": [
+        "library"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0067: Library hosted sync pass"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-18",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0068-library-hosted-item-state.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0068: Library hosted item state foundation"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-18",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0069-library-hosted-item-sync.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0069: Library hosted item metadata sync"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-18",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0070-library-committed-upload-lifecycle.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0070: Library committed-upload object lifecycle"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-18",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0071-library-object-cleanup-orchestration.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0071: Library hosted object-cleanup orchestration"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-18",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0072-library-replacement-object-cleanup.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0072: Library replacement object cleanup"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-18",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0073-library-hosted-recompaction-client.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0073: Library hosted recompaction client"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-18",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0074-library-hosted-activation-ui.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0074: Library hosted activation UI"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-18",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0075-library-hosted-device-inventory-ui.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0075: Library hosted device inventory and activation key guard"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-18",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0076-library-hosted-safe-sign-out.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0076: Library hosted safe sign-out"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-18",
+      "environment": "local",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0077-library-hosted-key-adoption.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0077: Library hosted second-device key adoption"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-18",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0078-dependency-security-gate.md",
+      "products": [],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0078: dependency-security gate"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-18",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0079-snapshot-test-temp-hygiene.md",
+      "products": [
+        "invest"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0079: Snapshot test temporary-file hygiene"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-18",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0080-library-hosted-two-device-transfer.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0080: Library hosted two-device transfer in the browser"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-18",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0081-library-device-rename.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0081: Library hosted device rename"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-18",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0082-library-independent-item-sync.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0082: Library independent hosted item sync"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-18",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0083-library-large-upload-metered.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0083: Library large uploads on metered networks"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-18",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0084-library-auth-erasure.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0084: Library Auth-user erasure"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-19",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0085-library-self-serve-erasure.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0085: Library self-serve hosted erasure"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-19",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0086-library-pending-erasure.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0086: Library erasure from pending device activation"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-19",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0087-library-device-revocation.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0087: Library hosted device revocation"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-19",
+      "environment": "local",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0088-library-revoked-device-recovery.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0088: Library revoked-device recovery"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-19",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0089-invest-realized-export-boundaries.md",
+      "products": [
+        "invest"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0089: Invest realized-export boundaries"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-19",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0090-library-pulled-upload-completion.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0090: Library pulled-item upload completion"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-19",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0091-invest-realized-export-malformed-rows.md",
+      "products": [
+        "invest"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0091: Invest realized-export malformed rows"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-19",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0092-invest-realized-export-snapshot-concurrency.md",
+      "products": [
+        "invest"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0092: Invest realized-export snapshot concurrency"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-19",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0093-invest-realized-export-auth-expiry.md",
+      "products": [
+        "invest"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0093: Invest realized-export authentication expiry"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-19",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0094-sentinel-firewall-external-network-loss.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0094: Sentinel firewall external-network-loss recovery"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-19",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0095-wellness-journal-letter-local-day.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0095: Wellness journal letter member-local days"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-19",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0096-wellness-mira-device-timezone.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0096: Wellness Mira device-calendar time zones"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-19",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0097-wellness-server-ordered-sync-concurrency.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0097: Wellness server-ordered sync concurrency"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-19",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0098-wellness-member-row-postgrest-tombstone-race.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0098: Wellness member-row PostgREST tombstone race"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-19",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0099-wellness-member-sync-exact-receipts.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0099: Wellness member-sync exact operation receipts"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-19",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0100-native-vault-restore-filesystem.md",
+      "products": [],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0100: native vault restore filesystem safety"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-19",
+      "environment": "local",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0101-native-vault-file-permissions.md",
+      "products": [],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0101: native SQLCipher vault file permissions"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-19",
+      "environment": "local",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0102-owner-only-member-files.md",
+      "products": [
+        "invest",
+        "wellness",
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0102: owner-only member files on native desktops"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-19",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0103-owner-only-product-exports.md",
+      "products": [
+        "careers",
+        "invest",
+        "wellness",
+        "press",
+        "sentinel",
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0103: owner-only Careers, Press and Sentinel exports"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0104-browser-startup-reset-scope.md",
+      "products": [
+        "invest"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0104: browser startup reset scope"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-19",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0105-sentinel-managed-enrollment-status.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0105: Sentinel managed-enrollment status read model"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-19",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0106-sentinel-managed-product-control.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0106: Sentinel managed-enrollment product control"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-19",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0107-sentinel-managed-offboarding.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0107: Sentinel managed-asset offboarding product control"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-19",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0108-sentinel-managed-audit-export.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0108: Sentinel managed-audit export product integration"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-19",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0109-sentinel-managed-plan-read-model.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0109: Sentinel managed-plan review read model"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-19",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0110-sentinel-managed-plan-review-surface.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0110: Sentinel managed-plan review product surface"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-19",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0111-sentinel-managed-plan-approval-actions.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0111: Sentinel managed-plan approval actions"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0112-sentinel-managed-review-reservation.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0112: Sentinel managed-plan review reservation"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0113-sentinel-managed-execution-pause.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0113: Sentinel emergency managed-execution pause control"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0114-sentinel-agent-enrollment-key.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0114: Sentinel agent enrollment key custody and proof"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0115-sentinel-agent-enrollment-renewal.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0115: Sentinel agent enrollment-renewal proof"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0116-sentinel-agent-receipt-proof.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0116: Sentinel agent signed-receipt proof"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0117-sentinel-agent-command-verification.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0117: Sentinel agent signed-command verification"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0118-sentinel-agent-command-replay.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0118: Sentinel agent verified-command replay state"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0119-sentinel-agent-rotation-proof.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0119: Sentinel agent enrollment-rotation proof"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0120-sentinel-agent-rotation-custody.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0120: Sentinel agent rotation custody replacement"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0121-sentinel-agent-renewal-retry.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0121: Sentinel agent durable renewal retry"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0122-sentinel-enrollment-expiry.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0122: Sentinel enrollment expiry for renewal scheduling"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0123-sentinel-enrollment-schedule.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0123: Sentinel durable enrollment renewal schedule input"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0124-sentinel-agent-command-work.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0124: Sentinel agent command-work binding"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0125-sentinel-signed-firewall-execution.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0125: Sentinel signed loopback-firewall execution in the disposable lab"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0126-sentinel-truthful-receipt-lifecycle.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0126: Sentinel truthful outcomes and signed receipt lifecycle"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0127-sentinel-signed-work-interruption-recovery.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0127: Sentinel signed-work interruption recovery"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0128-sentinel-signer-trust-pinning.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0128: Sentinel local signer-trust pinning"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0129-sentinel-signer-revocation.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0129: Sentinel local signer revocation"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0130-hr-advisor-live-recovery.md",
+      "products": [
+        "hr"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0130: HR Advisor live edge recovery"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0131-sentinel-signed-rollback.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0131: Sentinel signed loopback rollback"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0132-sentinel-dispatch-transport.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0132: Sentinel disposable dispatcher transport"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0133-sentinel-transported-receipt.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0133: Sentinel transported signed receipt"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0134-sentinel-post-claim-cancellation.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0134: Sentinel post-claim cancellation refusal"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0135-sentinel-nonterminal-receipt-progression.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0135: Sentinel nonterminal receipt progression"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0136-invest-row-sync-admission-race.md",
+      "products": [
+        "invest"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0136: Invest row-sync admission race"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0137-sentinel-execution-precheck-channel.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0137: Sentinel execution-time precheck channel"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0138-invest-internal-tier-confirmed-identity.md",
+      "products": [
+        "invest"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0138: Invest internal-tier confirmed identity"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0139-invest-internal-tier-export-role-freshness.md",
+      "products": [
+        "invest"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0139: Invest internal-tier export and role freshness"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0140-cross-product-isolation-boundaries.md",
+      "products": [
+        "invest",
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0140: cross-product isolation boundaries"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0141-backend-project-isolation.md",
+      "products": [
+        "hr",
+        "careers",
+        "invest",
+        "wellness",
+        "press"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0141: backend project and HR legacy execution isolation"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0142-invest-export-calendar-zone.md",
+      "products": [
+        "invest"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0142: Invest export calendar zone and binding parity"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0143-sentinel-renewal-scheduler-step.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0143: Sentinel enrollment-renewal scheduler step"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0144-sentinel-renewal-service-loop.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0144: Sentinel enrollment-renewal service loop"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0145-sentinel-enrollment-status-polling.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0145: Sentinel enrollment-status polling"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0146-sentinel-renewal-status-service.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0146: Sentinel renewal service status integration"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0147-cross-product-browser-matrix.md",
+      "products": [
+        "invest",
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0147: cross-product browser isolation matrix"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0148-library-canada-east-config.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0148: Library Canada East object configuration"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0149-library-upload-quota-reservation.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0149: Library open-upload quota reservation"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "local",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0150-library-browser-runtime-isolation.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0150: Library browser runtime, isolation failure classification and text accessibility"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0151-library-hosted-usage-presentation.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0151: Library server-backed hosted usage presentation"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-20",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0152-library-copyable-browser-text.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0152: Library copyable browser text accessibility"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-21",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0153-cross-product-copyable-browser-text.md",
+      "products": [
+        "invest",
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0153: cross-product copyable browser text"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-21",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0154-controlled-ci-secret-scan.md",
+      "products": [
+        "hr"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0154: controlled CI execution and secret-scan remediation"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-21",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0155-library-metadata-usage-measurement.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0155: Library encrypted metadata-byte measurement"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-21",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0156-library-browser-matrix-gate-wiring.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0156: Library browser matrix gate wiring"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-21",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0157-browser-vault-save-warning-accessibility.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0157: browser-vault save-warning accessibility and retry durability"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-21",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0158-browser-vault-gate-wiring.md",
+      "products": [
+        "invest"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0158: browser-vault regression gate wiring and recovery proof"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-21",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0159-cross-product-browser-recovery-localization.md",
+      "products": [
+        "hr",
+        "careers",
+        "invest",
+        "wellness",
+        "press",
+        "ops",
+        "sentinel",
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0159: cross-product browser recovery localization coverage"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-21",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0160-invest-browser-preview-export-zone.md",
+      "products": [
+        "invest"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0160: Invest browser-preview gate wiring and export date-line proof"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-21",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0161-invest-signed-browser-export-zone.md",
+      "products": [
+        "invest"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0161: signed-in Invest release-browser export zone"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-21",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0162-invest-fill-currency-and-export-wiring.md",
+      "products": [
+        "invest"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0162: Invest fill currency and export wiring"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-21",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0163-invest-fill-currency-preservation.md",
+      "products": [
+        "invest"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0163: Invest fill currency preservation and export"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-21",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0164-invest-numeric-input-boundaries.md",
+      "products": [
+        "invest"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0164: Invest numeric-input precision and boundaries"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-21",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0165-postgres-readiness-hardening.md",
+      "products": [],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0165: disposable PostgreSQL durable readiness"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-21",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0166-browser-vault-write-interruption.md",
+      "products": [],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0166: browser-vault write interruption"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-21",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0167-library-pointer-copy.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0167: Library browser pointer-drag copy"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-21",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0168-cross-product-release-browser-recovery.md",
+      "products": [
+        "hr",
+        "careers",
+        "invest",
+        "wellness",
+        "press",
+        "ops",
+        "sentinel",
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0168: cross-product release browser-vault recovery"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-21",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0169-cross-product-browser-unsupported-setup.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0169: cross-product release browser unsupported setup"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-21",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0170-browser-vault-erasure-failure.md",
+      "products": [],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0170: browser vault erasure-failure recovery"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-21",
+      "environment": "local",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0171-browser-vault-partial-states.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0171: browser vault historical partial states"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-21",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0172-controlled-shell-runner-gates.md",
+      "products": [],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0172: controlled local shell-runner gates"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-21",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0173-browser-vault-save-retry.md",
+      "products": [
+        "press",
+        "library"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0173: browser vault durable-save retry"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-21",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0174-wellness-real-core-postgrest.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0174: real Wellness core through PostgREST"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-21",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0175-wellness-multidevice-convergence.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0175: Wellness multi-device journal convergence"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-21",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0176-wellness-journal-conditional-writes.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0176: Wellness journal conditional writes"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-21",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0177-wellness-record-conditional-writes.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0177: Wellness record conditional writes"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-21",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0178-wellness-guide-conditional-writes.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0178: Wellness field-guide conditional writes"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-21",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0179-wellness-habit-conditional-writes.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0179: Wellness habit conditional writes"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-21",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0180-wellness-habit-tick-conditional-writes.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0180: Wellness habit-tick conditional writes"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-21",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0181-wellness-checkin-conditional-writes.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0181: Wellness check-in and day-mode conditional writes"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-22",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0182-wellness-journey-conditional-writes.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0182: Wellness journey-consent conditional writes"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-22",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0183-wellness-legacy-cutover-controls.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0183: Wellness legacy-cutover measurement and dormant enforcement"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-22",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0184-native-device-vault-recovery.md",
+      "products": [],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0184: native device-vault recovery"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-22",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0185-invest-cash-amount-boundaries.md",
+      "products": [
+        "invest"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0185: Invest cash and recurring amount boundaries"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-22",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0186-owner-only-atomic-publication-durability.md",
+      "products": [
+        "library"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0186: owner-only atomic publication and durability"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-22",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0187-invest-split-position-numeric-boundary.md",
+      "products": [
+        "invest"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0187 \u2014 Invest split and position numeric database boundary"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-22",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0188-wellness-legacy-journal-iana-days.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0188 \u2014 Legacy Wellness journal dates use historical member calendar rules"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-22",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0189-deployment-sha256-pin-checkout.md",
+      "products": [
+        "hr",
+        "invest",
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0189: SHA-256 deployment pin checkout"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-22",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0190-native-linux-key-store-fail-closed.md",
+      "products": [
+        "invest",
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0190: native Linux key-store failures fail closed"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-22",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0191-wellness-journal-conflict-visibility.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0191: Wellness journal conflict visibility"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-22",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0192-wellness-journal-conflict-resolution.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0192: Wellness journal conflict resolution evidence"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-22",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0193-native-linux-runtime-required-gate.md",
+      "products": [],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0193: native Linux runtime drill is a required gate"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-22",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0194-wellness-record-conflict-resolution.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0194: Wellness record conflict resolution evidence"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-22",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0195-wellness-record-conflict-visibility.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0195: Wellness record conflict visibility evidence"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-22",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0196-wellness-guide-conflict-visibility.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0196: Wellness guide-line conflict visibility evidence"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-22",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0197-wellness-guide-conflict-resolution.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0197: Wellness guide conflict resolution evidence"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-22",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0198-wellness-journey-conflict-resolution.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0198: Wellness journey-consent conflict resolution evidence"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-23",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0199-wellness-journey-conflict-visibility.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0199: Wellness journey-consent conflict visibility evidence"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-23",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0200-wellness-checkin-conflict-visibility.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0200: Wellness check-in/day-mode conflict visibility evidence"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-23",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0201-wellness-checkin-conflict-resolution.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0201: Wellness check-in/day-mode conflict-resolution evidence"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-23",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0202-wellness-habit-conflict-visibility.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0202: Wellness habit-row/tick conflict visibility"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-23",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0203-wellness-habit-conflict-resolution.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0203: Wellness habit-row/tick conflict-resolution prerequisites"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-23",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0204-wellness-collection-pagination.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0204: Wellness member-row collection pagination"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-23",
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0205-wellness-active-path-server-authority.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0205: Wellness active-path server authority"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-23",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0206-wellness-path-enrollment-pagination.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0206: Wellness path-enrolment pagination"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-23",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0207-wellness-practice-catalogue-pagination.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0207: Wellness practice-catalogue pagination"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-23",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0208-invest-collection-pagination.md",
+      "products": [
+        "invest"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0208: Invest collection pagination"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0209-wellness-path-step-atomic-writes.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0209: Wellness path-step atomic writes"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0210-invest-checkups-collection-pagination.md",
+      "products": [
+        "invest"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0210: Invest check-up collection pagination"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0211-invest-market-price-chunking.md",
+      "products": [
+        "invest"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0211: Invest market-price chunking"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0212-invest-tally-transcript-pagination.md",
+      "products": [
+        "invest"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0212: Invest Tally transcript pagination"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0213-invest-account-charter-mute-pagination.md",
+      "products": [
+        "invest"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0213: Invest account, Charter and mute pagination"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0214-invest-news-server-scoped-read.md",
+      "products": [
+        "invest"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0214 \u2014 Invest news scope is read on the server"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0215-invest-export-keyset-pagination.md",
+      "products": [
+        "invest"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0215 \u2014 member-copy export keyset pagination"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0216-press-desk-keyset-pagination.md",
+      "products": [
+        "press"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0216 \u2014 Press desk reads complete keyset pages"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0217-keyset-logic-tree-encoding.md",
+      "products": [],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0217 \u2014 Keyset logic-tree cursors encode punctuation as data"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0218-hr-careers-keyset-pagination.md",
+      "products": [
+        "hr",
+        "careers"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0218 \u2014 Careers and HR complete id-keyset paging"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0219-ops-keyset-pagination.md",
+      "products": [
+        "ops"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0219 \u2014 Ops complete id-keyset paging"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0220-memory-change-sequence-pagination.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0220 \u2014 memory change-sequence complete paging"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0221-conversation-backward-keyset-pagination.md",
+      "products": [],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0221 \u2014 conversation backward keyset pagination"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0222-inbox-preview-keyset-paging.md",
+      "products": [],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0222 \u2014 inbox preview keyset paging"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0223-conversation-overlap-pagination.md",
+      "products": [],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0223 \u2014 conversation overlap pagination"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0224-conversation-page-continuity.md",
+      "products": [],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0224 \u2014 conversation page continuity"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0225-conversation-history-completion.md",
+      "products": [],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0225 \u2014 conversation history completion"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0226-thread-list-keyset-paging.md",
+      "products": [],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0226 \u2014 thread-list keyset paging"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0227-blocked-member-keyset-paging.md",
+      "products": [],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0227 \u2014 blocked-member keyset paging"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0228-note-request-keyset-paging.md",
+      "products": [],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0228 \u2014 private-note request keyset paging"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0229-invitation-keyset-paging.md",
+      "products": [
+        "hr",
+        "press",
+        "ops"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0229 \u2014 invitation keyset paging"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0230-sentinel-invitation-keyset-paging.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0230: Sentinel open-invitation keyset paging"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0231-library-device-keyset-paging.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0231: Library hosted-device keyset paging"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0232-saved-post-keyset-paging.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0232: Wellness saved-post keyset paging"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0233-sentinel-estate-keyset-paging.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0233: Sentinel estate keyset paging"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0234-shared-checkin-keyset-paging.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0234: Wellness shared-checkin keyset paging"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0235-membership-agent-ceiling-completeness.md",
+      "products": [
+        "ops",
+        "sentinel"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0235: organization ceilings arrive with memberships"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0236-profile-keyset-paging.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0236: Wellness profile keyset paging"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0237-press-suggestion-keyset-paging.md",
+      "products": [
+        "press"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0237: Press pending-suggestion keyset paging"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "local",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0238-malformed-collection-shape-fail-closed.md",
+      "products": [
+        "hr",
+        "careers",
+        "press",
+        "ops"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0238: malformed collection shape fails closed"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0239-hr-law-update-keyset-paging.md",
+      "products": [
+        "hr"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0239: HR law-update keyset paging"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0240-membership-shape-fail-closed.md",
+      "products": [
+        "hr",
+        "careers",
+        "press",
+        "ops",
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0240: organization-membership shape fails closed"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0241-ops-team-shape-fail-closed.md",
+      "products": [
+        "ops"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0241: Ops team shape fails closed"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0242-membership-row-shape-fail-closed.md",
+      "products": [
+        "hr",
+        "careers",
+        "press",
+        "ops",
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0242: organization-membership row shape fails closed"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-24",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0243-deployment-revision-object-id-docs.md",
+      "products": [],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0243: deployment revision object-ID documentation"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-24",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0244-main-integration-migration-chain.md",
+      "products": [
+        "invest"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0244: main integration and Invest migration-chain ordering"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0245-thread-reply-keyset-paging.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0245: Wellness thread-reply keyset paging"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0246-room-thread-keyset-paging.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0246: Wellness room-thread keyset paging"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0247-feed-pool-keyset-paging.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0247: Wellness feed-pool keyset paging"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "disposable",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0248-room-cursor-ordering-completion.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0248: Wellness room cursor ordering completion"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0249-sweep-scan-keyset-paging.md",
+      "products": [
+        "hr",
+        "ops"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0249: Ops/HR sweep scan keyset paging"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-28",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0250-invest-realized-export-count-matrix.md",
+      "products": [
+        "invest"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0250 \u2014 Invest realized-export fill-count matrix"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-24",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0251-invest-export-zone-override.md",
+      "products": [
+        "invest"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0251 \u2014 Invest realized export: member-chosen year zone at export time"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0252-memory-consent-cutover-rehearsal.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0252 \u2014 memory consent-v2 production-cutover rehearsal and privacy review package"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-24",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0253-shelf-hybrid-transfer.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0253 \u2014 hybrid X25519 + ML-KEM-768 Library device transfer (ADR-0039)"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0254-sentinel-command-hybrid-signature.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0254 \u2014 Sentinel command-chain hybrid signature migration"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0255-sentinel-device-chain-hybrid.md",
+      "products": [
+        "sentinel"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0255 \u2014 Sentinel device-chain hybrid signature migration"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-24",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0256-membership-revocation-stale-cache.md",
+      "products": [
+        "hr",
+        "press",
+        "ops",
+        "sentinel"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0256 \u2014 Organization membership revocation and stale-cache enforcement"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-25",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0257-reversible-close-cache-policy.md",
+      "products": [
+        "press",
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0257 \u2014 Reversible organization closing/deletion cache policy"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-25",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0258-module-scope-cache-policy.md",
+      "products": [
+        "press",
+        "ops",
+        "sentinel"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0258 \u2014 Ops member module-scope cache policy"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-25",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "focused validation",
+      "metadata_source": "inferred",
+      "path": "0259-helm-transcript-module-provenance.md",
+      "products": [
+        "ops"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation 0259 \u2014 Helm transcript module provenance and redaction"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-07",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "ADR acceptance/history",
+      "metadata_source": "inferred",
+      "path": "adr-compliance-round-11.md",
+      "products": [
+        "hr",
+        "careers",
+        "invest",
+        "wellness",
+        "press"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Architecture compliance traceability \u2014 round 11"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-08",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "ADR acceptance/history",
+      "metadata_source": "inferred",
+      "path": "adr-engineering-continuation.md",
+      "products": [],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Engineering continuation \u2014 2026-12-08"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-06",
+      "environment": "mixed",
+      "explicit_fields": [
+        "date",
+        "environment",
+        "products",
+        "result"
+      ],
+      "kind": "ADR acceptance/history",
+      "metadata_source": "explicit",
+      "path": "adr-final-acceptance.md",
+      "products": [
+        "hr",
+        "careers",
+        "invest",
+        "wellness",
+        "press",
+        "ops",
+        "sentinel",
+        "library"
+      ],
+      "result": "informational",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Architectural acceptance evidence snapshot \u2014 ADR-0001\u20130036, 2026-12"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-08",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "ADR acceptance/history",
+      "metadata_source": "inferred",
+      "path": "adr-phase-h-closure.md",
+      "products": [
+        "hr",
+        "invest",
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Architectural acceptance closure \u2014 phase H, 2026-12-08"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-08",
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "ADR acceptance/history",
+      "metadata_source": "inferred",
+      "path": "adr-phases-j-q-verification.md",
+      "products": [
+        "hr",
+        "invest",
+        "wellness",
+        "press",
+        "ops",
+        "sentinel",
+        "library"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "ADR closure J\u2013Q \u2014 independent bounded verification, 2026-12-08"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "ADR acceptance/history",
+      "metadata_source": "inferred",
+      "path": "adr-reconciliation-audit.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Dutiva ADR reconciliation \u2014 audit register"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "ADR acceptance/history",
+      "metadata_source": "inferred",
+      "path": "adr-round-10-test-gates.md",
+      "products": [
+        "hr"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Round 10 \u2014 deletion acknowledgement integrity and explicit test gates"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "ADR acceptance/history",
+      "metadata_source": "inferred",
+      "path": "adr-round-12-contracts.md",
+      "products": [
+        "invest",
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Round 12 \u2014 coordinated authorization contracts and implementation candidates"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "ADR acceptance/history",
+      "metadata_source": "inferred",
+      "path": "adr-round-13-compatibility.md",
+      "products": [
+        "invest",
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Round 13 \u2014 versioned creation and migration compatibility"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "ADR acceptance/history",
+      "metadata_source": "inferred",
+      "path": "adr-round-14-client-privacy.md",
+      "products": [],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Round 14 \u2014 rejected privacy operations and client integration gate"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "ADR acceptance/history",
+      "metadata_source": "inferred",
+      "path": "adr-round-4-backend-enforcement.md",
+      "products": [],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Round 4 \u2014 platform, voice and backend enforcement audit"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "ADR acceptance/history",
+      "metadata_source": "inferred",
+      "path": "adr-round-5-remediation.md",
+      "products": [
+        "hr",
+        "careers",
+        "invest",
+        "wellness"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Round 5 \u2014 implementation remediation and remaining verification"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "ADR acceptance/history",
+      "metadata_source": "inferred",
+      "path": "adr-round-6-authorization.md",
+      "products": [
+        "hr",
+        "careers"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Round 6 \u2014 authorization integrity and cross-device consent design"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "ADR acceptance/history",
+      "metadata_source": "inferred",
+      "path": "adr-round-7-verification.md",
+      "products": [
+        "hr",
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Round 7 \u2014 transactional consent, settlement integrity and executable contract fixtures"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "ADR acceptance/history",
+      "metadata_source": "inferred",
+      "path": "adr-round-8-integration.md",
+      "products": [
+        "hr",
+        "invest"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Round 8 \u2014 consolidate reviews and validate transactional consent"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "ADR acceptance/history",
+      "metadata_source": "inferred",
+      "path": "adr-round-9-release-handoff.md",
+      "products": [
+        "hr"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Round 9 \u2014 replay and ambiguous delivery integrity; release handoff"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "environment": "synthetic",
+      "explicit_fields": [],
+      "kind": "ADR acceptance/history",
+      "metadata_source": "inferred",
+      "path": "adr-rounds-15-20-closure.md",
+      "products": [
+        "hr",
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Rounds 15\u201320 \u2014 finite closure program: execution evidence and open release gates"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-08",
+      "environment": "production",
+      "explicit_fields": [
+        "date",
+        "environment",
+        "products",
+        "result"
+      ],
+      "kind": "backend consolidation",
+      "metadata_source": "explicit",
+      "path": "backend-cutover-verification.md",
+      "products": [
+        "hr",
+        "careers",
+        "invest",
+        "wellness",
+        "press",
+        "ops",
+        "sentinel"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Backend import verification and cutover gates (2026-12-08)"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-08",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "backend consolidation",
+      "metadata_source": "inferred",
+      "path": "backend-monorepo-consolidation.md",
+      "products": [
+        "library"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Backend source consolidation \u2014 implementation decision and cutover checklist"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-15",
+      "environment": "local",
+      "explicit_fields": [
+        "date",
+        "environment",
+        "products",
+        "result"
+      ],
+      "kind": "backend consolidation",
+      "metadata_source": "explicit",
+      "path": "backend-no-ci-verification.md",
+      "products": [
+        "hr",
+        "careers",
+        "invest",
+        "wellness",
+        "press",
+        "ops",
+        "sentinel",
+        "library"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "No-CI backend verification \u2014 2026-12-08"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-23",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "review/history",
+      "metadata_source": "inferred",
+      "path": "brand-editorial-refinement.md",
+      "products": [],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Brand and editorial refinement \u2014 December 2026"
+    },
+    {
+      "commit": null,
+      "date": "2026-11-28",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "review/history",
+      "metadata_source": "inferred",
+      "path": "cloud-off-review.md",
+      "products": [
+        "wellness"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Cloud-off review: server calls that still reach outside"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-26",
+      "environment": "unspecified",
+      "explicit_fields": [
+        "date",
+        "environment",
+        "products",
+        "result"
+      ],
+      "kind": "implementation history",
+      "metadata_source": "explicit",
+      "path": "implementation-log.md",
+      "products": [
+        "hr",
+        "careers",
+        "invest",
+        "wellness",
+        "press",
+        "ops",
+        "sentinel",
+        "library"
+      ],
+      "result": "informational",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Implementation log"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-08",
+      "environment": "unspecified",
+      "explicit_fields": [],
+      "kind": "review/history",
+      "metadata_source": "inferred",
+      "path": "personal-ai-reuse-review.md",
+      "products": [
+        "hr"
+      ],
+      "result": "see-record",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Personal AI reuse review \u2014 2026-12-08"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-27",
+      "environment": "local",
+      "explicit_fields": [],
+      "kind": "review/history",
+      "metadata_source": "inferred",
+      "path": "personal-app-source-import.md",
+      "products": [],
+      "result": "informational",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Validation: personal app source import"
+    },
+    {
+      "commit": null,
+      "date": "2026-12-26",
+      "environment": "production",
+      "explicit_fields": [
+        "date",
+        "environment",
+        "products",
+        "result"
+      ],
+      "kind": "deployment evidence",
+      "metadata_source": "explicit",
+      "path": "site-deploy-2026-12-23.md",
+      "products": [
+        "hr",
+        "careers",
+        "invest",
+        "wellness",
+        "press",
+        "ops",
+        "sentinel",
+        "library"
+      ],
+      "result": "passed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Surgical site deployment \u2014 2026-12-23 (verification record)"
+    }
+  ],
+  "schema": "dutiva-validation-register@1"
+}

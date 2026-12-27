@@ -56,7 +56,7 @@ docs/                       Documentation map and documentation-system rules (RE
 docs/adr/                    Architecture decision records (README.md indexes them)
 docs/specs/                  Durable specs and their schema drafts (memory-record.md)
 docs/backend/                Backend architecture documentation package (target, migration, audit)
-docs/validation/             Dated validation and production evidence (README.md indexes it)
+docs/validation/             Dated validation and production evidence (README.md and register.json index it)
 docs/wiki/                   Engineering wiki: how each part works (start at Home.md)
 tool/                        Repo scripts: gates.sh (every check below, the same CI runs),
                              check_docs.dart (wiki and parity drift guard),
@@ -202,7 +202,7 @@ flutter pub get                                        # resolve the Dart worksp
 flutter analyze apps packages/dutiva_design packages/dutiva_l10n packages/dutiva_bridge packages/dutiva_carry
 cd apps/invest && flutter test                         # app tests (and apps/wellness)
 dart run tool/check_docs.dart                          # docs: links, index, binding parity and documentation-system structure
-python3 tool/gen_validation_index.py --check             # validation evidence index is current
+python3 tool/gen_validation_index.py --check             # validation evidence index/register are current
 dart run tool/check_assistant.dart                     # the assistant: shared pieces and words in every app
 dart run tool/gen_tokens.dart                          # after editing packages/dutiva_design/tokens (--check verifies)
 dart run tool/gen_strings.dart                         # after changing a string a native client uses (--check verifies)
