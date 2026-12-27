@@ -46,6 +46,16 @@ String longDay(String iso, Lang l) {
 const changes = [
   _Change(
     '2026-12-27',
+    [press],
+    Msg('Press titles fit small phones', 'Les titres de Presse s’ajustent aux petits téléphones'),
+    Msg(
+      'A long Press page title now fits its width instead of clipping on a narrow phone screen.',
+      // [FR self-authored]
+      'Un long titre de la page Presse s’ajuste maintenant à sa largeur au lieu d’être tronqué sur un téléphone étroit.',
+    ),
+  ),
+  _Change(
+    '2026-12-27',
     [economie, intelligence],
     Msg('Two personal products join the site', 'Deux produits personnels se joignent au site'),
     Msg(
