@@ -639,6 +639,8 @@ mod tests {
     /// environment:
     /// `DUTIVA_OWN_E2E=http://127.0.0.1:9100,bucket,key,secret cargo test
     /// -p dutiva-core --features shelf_own live_round_trip -- --ignored`.
+    /// Set `DUTIVA_OWN_REGION` when the provider is not the client's
+    /// `us-east-1` default.
     #[test]
     #[ignore = "needs a live S3 server; DUTIVA_OWN_E2E=url,bucket,key,secret"]
     fn live_round_trip() {
@@ -650,7 +652,8 @@ mod tests {
             parts.next().unwrap(),
             parts.next().unwrap(),
         );
-        let s3 = HttpS3::new(url, bucket, "", key_id, secret).unwrap();
+        let region = std::env::var("DUTIVA_OWN_REGION").unwrap_or_default();
+        let s3 = HttpS3::new(url, bucket, &region, key_id, secret).unwrap();
         s3.check().unwrap();
         // A key with a space and a non-ASCII name: the encoder's real work.
         let key = "e2e/probe-✓ file.chunk";
@@ -661,7 +664,7 @@ mod tests {
         assert!(s3.list("e2e/").unwrap().iter().any(|k| k == key));
         let err = s3.get("e2e/absent.chunk", None).err().unwrap();
         assert!(matches!(err, CoreError::Rejected(c) if c == "not_found"));
-        let wrong = HttpS3::new(url, bucket, "", key_id, "wrong").unwrap();
+        let wrong = HttpS3::new(url, bucket, &region, key_id, "wrong").unwrap();
         let err = wrong.check().err().unwrap();
         assert!(matches!(err, CoreError::Rejected(c) if c == "wrong_key"));
         s3.delete(key).unwrap();
