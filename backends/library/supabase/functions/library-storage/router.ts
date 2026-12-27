@@ -786,6 +786,12 @@ async function deleteItemChunks(
     )
     let deleted = 0
     for (const row of claimed) {
+      if (
+        !isChunkId(row.chunk_id) || typeof row.object_key !== 'string' ||
+        !validChunkObjectKey(caller.userId, row.chunk_id, row.object_key)
+      ) {
+        return fail('storage_read_failed', 503)
+      }
       let res: Response
       try {
         const url = await presignObject(config, 'DELETE', row.object_key, deps.now(), 300)

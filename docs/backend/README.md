@@ -36,6 +36,15 @@ truth while the Supabase compatibility backends are deployed.
 8. [Library `DLB1` backup format](../specs/library-backup-format.md) — the
    object-only encrypted backup/export contract for the first
    implementation milestone.
+9. [Library `DLS1` synchronization protocol](../specs/library-sync-protocol.md) —
+   the proposed backend-neutral interactive-sync extraction and canonical
+   vector corpus.
+10. [Library synchronization endpoint conformance design](library-sync-conformance.md) —
+    how reference, portable and adversarial endpoint evidence must be proven
+    before client integration.
+11. [Library synchronization alternatives evaluation](library-sync-alternatives.md) —
+    why established replication/sync libraries are references rather than
+    drop-in replacements for `DLS1`.
 
 ## Document boundaries
 

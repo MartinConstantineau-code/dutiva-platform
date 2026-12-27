@@ -519,6 +519,20 @@ Deno.test('deletion claims, deletes, finishes and reports remaining objects', as
   )
 })
 
+Deno.test('delete_item_chunks refuses a non-canonical object key before object mutation', async () => {
+  const { deps, backend, calls } = harness()
+  backend.rpcAnswers['shelf_prepare_item_chunk_deletion'] = 1
+  backend.rpcAnswers['shelf_claim_object_deletions'] = [{
+    chunk_id: CHUNK_A,
+    object_key: 'shared/not-a-member-chunk',
+  }]
+  const res = await handle(request({ action: 'delete_item_chunks', itemId: ITEM }), deps)
+  assertEquals(res.status, 503)
+  assertEquals(await errorOf(res), 'storage_read_failed')
+  assertEquals(calls.filter((call) => call.method === 'DELETE').length, 0)
+  assertEquals(backend.rpcs.some((row) => row.name === 'shelf_finish_object_deletion'), false)
+})
+
 Deno.test('a failed object deletion is retryable and does not finish the ledger', async () => {
   const { deps, backend } = harness(() => Promise.resolve(new Response(null, { status: 500 })))
   backend.rpcAnswers['shelf_prepare_item_chunk_deletion'] = 1

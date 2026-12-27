@@ -96,6 +96,7 @@ if $dart; then
   run python3 tool/invest_migration_contract_test.py
   run python3 tool/wellness_migration_contract_test.py
   run python3 tool/library_migration_contract_test.py
+  run python3 tool/library_sync_vector_test.py
   run python3 tool/migration_contract_scanner_test.py
   run python3 tool/request_envelope_contract_test.py
   run python3 tool/sentinel_migration_contract_test.py
