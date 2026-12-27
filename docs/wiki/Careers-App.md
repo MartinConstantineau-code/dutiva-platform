@@ -14,7 +14,7 @@ sign-in of its own (`CareersCore.openCareers`, its own key in the platform's
 secure store, `careers.db`; never the HR app's). It reads and writes the
 candidate's records through the core's `careers` and `resume` features
 (`careers.rs`, `careers_more.rs`, `careers_claire.rs`,
-`careers_resume.rs`; see [Core](Core.md#careers)). Every rule is the
+`careers_resume.rs`; see [Core](Core-Careers.md#careers)). Every rule is the
 core's, every verdict the server's, and the app shows the core's refusal
 codes in words (`CareersRules.codes`). The public job board stays
 crawlable HTML on the website; the app is the signed-in side.
@@ -129,7 +129,7 @@ titles) with Wellness's feature tokens alongside for the banner's colours
 ## Claire's suggestions
 
 [ADR-0034](../adr/0034-assistant-autonomy.md); the core's `agent.rs` and
-`careers_more.rs` (see [Core](Core.md#the-assistants-autonomy)). Once the
+`careers_more.rs` (see [Core](Core-Assistant-Autonomy.md#the-assistants-autonomy)). Once the
 candidate has a profile, the board asks once how much Claire should do.
 At "Do the legwork for me" each package the job-search agent prepared
 waits on the board as a suggestion: "Do it" sends it, "No, thanks" skips

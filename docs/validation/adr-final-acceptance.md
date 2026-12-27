@@ -1,5 +1,12 @@
 # Architectural acceptance evidence snapshot — ADR-0001–0036, 2026-12
 
+<!-- evidence-metadata
+date: 2026-12-06
+environment: mixed
+result: informational
+products: hr, careers, invest, wellness, press, ops, sentinel, library
+-->
+
 **Status:** dated acceptance snapshot for ADR-0001 through ADR-0036; implementation evidence substantially updated; **not production-certified**. This matrix separates accepted binding requirements from proposed, superseded, deferred and historical material. It does not mark a requirement verified merely because an ADR, implementation, test source or merge exists. Local and disposable-environment evidence is architectural evidence, not proof of production deployment. ADR-0037 and later are outside this snapshot and require their own evidence index entries.
 
 ## Pinned tested repositories

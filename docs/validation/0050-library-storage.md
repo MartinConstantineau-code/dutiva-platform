@@ -1,5 +1,12 @@
 # Validation 0050: Library ciphertext object sessions
 
+<!-- evidence-metadata
+date: 2026-12-17
+environment: disposable
+result: passed
+products: library
+-->
+
 Date: 2026-12-17. This record covers the local `library-storage` slice only.
 It is not deployment, Backblaze B2, Canada-region, client integration or
 release evidence.

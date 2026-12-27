@@ -27,7 +27,7 @@ on every screen (`TestingNotice`), and every item kept on this device only.
 Unlike Press, Ops and Sentinel's testing builds (ADR-0027, decision 5), it
 runs the real core and keeps what is added: a vault that forgot its files
 on reload would test nothing. `LibraryCore::open` opens it with an
-always-offline backend ([Core](Core.md#library)).
+always-offline backend ([Core](Core-Library.md#library)).
 
 A build given `SUPABASE_URL` and `SUPABASE_ANON_KEY` at compile time opens
 `LibraryCore::open_hosted` instead and drops the no-account testing notice:
@@ -387,7 +387,7 @@ and on the French review list. Sizes read the person's way
 ## Help with tidying
 
 Library's assistant settings ([ADR-0034](../adr/0034-assistant-autonomy.md);
-`assistant.dart` over the shared screens of `dutiva_assistant`; the core's `agent.rs`, see [Core](Core.md#the-assistants-autonomy)).
+`assistant.dart` over the shared screens of `dutiva_assistant`; the core's `agent.rs`, see [Core](Core-Assistant-Autonomy.md#the-assistants-autonomy)).
 Once the key's notice is read and a first file is kept, the shelf asks
 once how much Alma should do: "Just let me work" (`off`), "Help when I
 ask" (`suggest`, the default until answered) or "Do the legwork for me"

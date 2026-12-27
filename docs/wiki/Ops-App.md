@@ -16,7 +16,7 @@ Back to [Home](Home.md). Dutiva Ops's Flutter app (`apps/ops`, package
 windows, and the same app installed from the browser
 ([ADR-0008](../adr/0008-web-apps.md)). Self-serve for any organization.
 It reads and writes the organization's records through the core's
-`ops_workspace` feature ([Core](Core.md#ops)); every rule is the core's,
+`ops_workspace` feature ([Core](Core-Ops.md#ops)); every rule is the core's,
 reach included, and the app shows its refusal codes in words
 (`OpsRules.codes`, in `package:dutiva_l10n/ops.dart`).
 
@@ -67,7 +67,7 @@ Built as Press is ([Press app](Press-App.md)): `core_port.dart`
 ## Helm
 
 Helm (ADR-0023, decision 5; [ADR-0018](../adr/0018-one-ai-pattern.md)) is
-the core's (`ops_helm.rs`, [Core](Core.md#ops)): the app writes no prompt
+the core's (`ops_helm.rs`, [Core](Core-Ops.md#ops)): the app writes no prompt
 and reads no reply. Built as Paige is ([Press app](Press-App.md)):
 
 - **The button** (`helm.dart`, `HelmButton`, a ship's wheel) at the top of
@@ -115,7 +115,7 @@ and reads no reply. Built as Paige is ([Press app](Press-App.md)):
 
 [ADR-0034](../adr/0034-assistant-autonomy.md), step 5; `assistant.dart`
 over the shared screens of `dutiva_assistant`, the core's `agent.rs` and
-`ops_work.rs` (see [Core](Core.md#the-assistants-autonomy)), apart from
+`ops_work.rs` (see [Core](Core-Assistant-Autonomy.md#the-assistants-autonomy)), apart from
 Helm's server inbox. Once the organization has a record, Home asks once
 how much Helm should do (not in focus). At "Do the legwork for me" he
 prepares, on Home: moving the member's own late task a week on (undoable

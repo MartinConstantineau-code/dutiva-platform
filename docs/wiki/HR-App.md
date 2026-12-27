@@ -260,7 +260,7 @@ and the model choices found for a member-owned endpoint.
 
 [ADR-0034](../adr/0034-assistant-autonomy.md), step 4 (amended: on the
 device); `assistant.dart`, the shared screens of `dutiva_assistant`, the
-core's `agent.rs` (see [Core](Core.md#the-assistants-autonomy)). Once the
+core's `agent.rs` (see [Core](Core-Assistant-Autonomy.md#the-assistants-autonomy)). Once the
 workspace has a person or a case, Home asks once how much Ellis
 should do (not in focus, which keeps Home to what is due). At "Do the
 legwork for me" the core looks each time the device's copy is read
