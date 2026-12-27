@@ -1671,6 +1671,7 @@ class NovaRepository(
         history: List<NovaMessage>,
         systemInstruction: String,
         ragContext: String = "",
+        imageDataUrl: String? = null,
         onToken: (String) -> Unit,
     ): String = withContext(Dispatchers.IO) {
         val base = localServerUrl.trim().trimEnd('/')
@@ -1687,13 +1688,40 @@ class NovaRepository(
                 append(ragContext)
             }
         }
+        fun validImage(dataUrl: String?): String? =
+            dataUrl?.takeIf { it.startsWith("data:image/") && it.contains(',') }
+
+        fun contentFor(text: String, image: String?): Any {
+            if (!isOpenAiCompat || image == null) return text
+            return JSONArray()
+                .put(JSONObject().put("type", "text").put("text", text))
+                .put(
+                    JSONObject()
+                        .put("type", "image_url")
+                        .put("image_url", JSONObject().put("url", image)),
+                )
+        }
+
+        fun chatMessage(role: String, text: String, imageData: String?): JSONObject {
+            val image = validImage(imageData)
+            val obj = JSONObject()
+                .put("role", role)
+                .put("content", contentFor(text, image))
+            if (!isOpenAiCompat && role == "user" && image != null) {
+                obj.put("images", JSONArray().put(image.substringAfter(',')))
+            }
+            return obj
+        }
+
         msgs.put(JSONObject().put("role", "system").put("content", sys))
         history.takeLast(12).forEach { m ->
-            if (!m.isError && m.text.isNotBlank()) {
-                msgs.put(JSONObject().put("role", if (m.role == "assistant") "assistant" else "user").put("content", m.text))
+            val role = if (m.role == "assistant") "assistant" else "user"
+            val image = if (role == "user") validImage(m.imageDataUrl) else null
+            if (!m.isError && (m.text.isNotBlank() || image != null)) {
+                msgs.put(chatMessage(role, m.text, image))
             }
         }
-        msgs.put(JSONObject().put("role", "user").put("content", message))
+        msgs.put(chatMessage("user", message, imageDataUrl))
 
         val payload = JSONObject()
             .put("model", model)

@@ -551,6 +551,7 @@ fun NovaApp(startAction: String? = null) {
                     history = historySnapshot,
                     systemInstruction = repo.buildSystemInstruction(memories),
                     ragContext = ragBlock,
+                    imageDataUrl = imageDataUrl,
                     onToken = { token -> patchShell(token) },
                 )
             } else {
