@@ -46,3 +46,15 @@ The resulting tracked file set, working-tree bytes and executable modes were
 compared with that source head: 281 files, zero mismatches. This is preservation
 evidence only; it does not merge the draft pull requests or revalidate Google
 OAuth/Drive behavior.
+
+## Draft-stack port evidence: standalone GenAI
+
+On the `devin/1798338400-port-genai-drafts` branch, the consolidated diff from
+standalone GenAI source `main` commit
+`44e882ceefb9ca2e01b367babee45884ef9609a4` to the top unmerged draft head
+`2e5e2ced00ad412c595944d32eaaada1ede49867` (`devin/1798266500-genai-local-backup`,
+PR #4, including the PR #3–#4 stack) was applied under `apps/genai/`. The
+resulting tracked file set, working-tree bytes and executable modes were
+compared with that source head: 72 files, zero mismatches. This is preservation
+evidence only; it does not merge the draft pull requests or reverse the
+Nova-first product-consolidation decision.

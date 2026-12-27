@@ -20,6 +20,9 @@ customizable assistant modes, and opt-in cloud-synced conversation history.
   message, delete, full local history
 - **Cloud sync** — optional Google sign-in syncs conversations to
   Firestore (`users/{uid}/conversations/...`), union-merged across devices
+- **Encrypted backup** — Settings exports a user-chosen-passphrase backup of
+  conversations, image attachments and non-secret settings, with validated
+  non-destructive restore
 
 ## Setup
 
@@ -74,7 +77,7 @@ The chat itself never requires Firebase — only cloud sync does.
 ai/GeminiService.kt        REST+SSE streaming against the Gemini Developer API
 ondevice/OnDeviceEngine.kt LiteRT-LM local model download + streaming inference
 data/AssistantMode.kt      mode presets + system instructions
-data/db/                   Room entities, DAO, database
+data/db/                   SQLCipher-encrypted Room entities, DAO, database
 data/ChatRepository.kt     local persistence logic
 data/SettingsRepository.kt DataStore settings
 sync/CloudSync.kt          Firestore push/pull (inert without google-services.json)
@@ -92,6 +95,17 @@ Design notes:
 - Images are stored app-privately and sent as inline JPEG base64
   (downscaled to 1024px) only when using the Gemini cloud fallback; they
   never sync to the cloud.
+- Local conversation history is SQLCipher-encrypted. The database passphrase
+  is random, wrapped with Android Keystore, and never stored as plaintext
+  application data. Keystore wrapping is device-bound, so portable recovery
+  uses the explicit encrypted backup flow rather than copying the database file.
+- Settings → Encrypted backup uses PBKDF2-HMAC-SHA256 and AES-256-GCM with a
+  user-chosen passphrase. Restore validates the package, inserts missing rows
+  without overwriting existing rows, refuses conflicting rows atomically, and
+  restores image attachments into app-private storage. Sync credentials are
+  excluded and cloud sync stays off until explicitly re-enabled. Android OS
+  Auto Backup is disabled so device-bound keys and sync identifiers are not
+  silently copied to a provider-controlled backup service.
 - Cloud sync merges per-conversation by `updatedAt` (last write wins) —
   personal sync, not collaboration.
 

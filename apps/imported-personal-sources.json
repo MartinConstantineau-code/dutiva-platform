@@ -101,7 +101,16 @@
           "branch": "devin/1798266500-genai-local-backup",
           "head": "2e5e2ced00ad412c595944d32eaaada1ede49867"
         }
-      ]
+      ],
+      "ported_unmerged_draft_stack": {
+        "pull_requests": "3-4 consolidated",
+        "source_base_commit": "44e882ceefb9ca2e01b367babee45884ef9609a4",
+        "source_top_branch": "devin/1798266500-genai-local-backup",
+        "source_top_commit": "2e5e2ced00ad412c595944d32eaaada1ede49867",
+        "port_model": "single preservation branch applying the consolidated main-to-top diff; individual PR branch/review granularity remains in the source repository",
+        "target_file_count_at_top": 72,
+        "parity": "working-tree bytes, executable modes and tracked file set match the source top commit exactly"
+      }
     }
   ],
   "operational_boundary": "imports preserve source for consolidation and migration work; they are transitional standalone implementations, not yet core-native Dutiva product apps, and this transfer does not delete/archive the source repositories or merge their draft pull requests"
