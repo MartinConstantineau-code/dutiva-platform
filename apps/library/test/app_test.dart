@@ -1846,7 +1846,9 @@ void main() {
       await see(tester, LibraryCommon.ownIntro.fr);
       // The kept key isn't read back; the field only offers to change it.
       await scrollTo(tester, 'own-secret');
-      expect(find.text(LibraryCommon.ownSecretKept.fr), findsOneWidget);
+      final kept = find.text(LibraryCommon.ownSecretKept.fr);
+      expect(kept, findsOneWidget);
+      expect(tester.getSize(kept).height, greaterThan(30));
       await scrollTo(tester, 'own-test');
       expect(find.text(LibraryCommon.ownTest.fr), findsOneWidget);
       await scrollTo(tester, 'own-forget');
@@ -2046,9 +2048,13 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('backup-now')));
       await tester.pump();
       await reveal(tester, find.byKey(const ValueKey('backup-b-history-19')));
+      final beforeFailure = tester.state<ScrollableState>(screenScrollable()).position.pixels;
+      expect(beforeFailure, greaterThan(0));
       p.core.backupVaultFails = true;
       p.core.backupVaultRelease.complete();
       await tester.pumpAndSettle();
+      final afterFailure = tester.state<ScrollableState>(screenScrollable()).position.pixels;
+      expect(afterFailure, closeTo(beforeFailure, 0.1));
       final error = find.byKey(const ValueKey('backup-error'));
       expect(error, findsOneWidget);
       final rect = tester.getRect(error);

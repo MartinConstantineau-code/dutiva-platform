@@ -196,14 +196,15 @@ class DutivaPage extends StatelessWidget {
       body: SafeArea(
         top: !appBar,
         bottom: false,
-        child: foot == null
-            ? page
-            : Column(
-                children: [
-                  Expanded(child: page),
-                  PageFooter(width: width, child: foot),
-                ],
-              ),
+        // Keep the page inside the same column whether the footer exists
+        // or appears later: moving the scrollable through the tree drops
+        // its position.
+        child: Column(
+          children: [
+            Expanded(child: page),
+            if (foot != null) PageFooter(width: width, child: foot),
+          ],
+        ),
       ),
     );
   }

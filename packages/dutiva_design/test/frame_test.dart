@@ -66,6 +66,34 @@ void main() {
     expect(tester.getRect(find.byKey(const ValueKey('save'))), before);
   });
 
+  testWidgets('a footer appearing later keeps the scroll position', (tester) async {
+    tester.view.physicalSize = const Size(390, 500);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final show = ValueNotifier(false);
+    await tester.pumpWidget(
+      app(
+        ValueListenableBuilder<bool>(
+          valueListenable: show,
+          builder: (context, visible, _) => DutivaPage(
+            title: 'Tasks',
+            footer: visible ? const Text('Save', key: ValueKey('save')) : null,
+            children: [for (var i = 0; i < 60; i++) Text('Row $i')],
+          ),
+        ),
+      ),
+    );
+    final position = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+    await tester.dragFrom(const Offset(30, 400), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    final before = position.pixels;
+    expect(before, greaterThan(0));
+    show.value = true;
+    await tester.pumpAndSettle();
+    final after = tester.state<ScrollableState>(find.byType(Scrollable).first).position.pixels;
+    expect(after, closeTo(before, 0.1));
+  });
+
   testWidgets('the rail chooses a destination, extends, and keeps a trailing action', (
     tester,
   ) async {
