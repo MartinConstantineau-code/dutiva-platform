@@ -1,6 +1,6 @@
 # Library pilot preparation
 
-**Status:** draft pilot preparation awaiting founder decisions (2026-12-27)
+**Status:** accepted pilot direction; endpoint/provider decisions remain open (2026-12-27)
 **Package:** [Backend documentation index](README.md)
 **Decision record:** [ADR-0040](../adr/0040-local-first-bring-your-own-cloud.md)
 **Migration plan:** [Supabase migration plan](supabase-migration.md)
@@ -28,10 +28,12 @@ the target architecture and because it is still greenfield:
 The pilot's purpose is to avoid creating the first production dependency in
 the wrong shape. It is not to migrate live data.
 
-## 2. Recommended first bring-your-own-cloud profile
+## 2. Approved first bring-your-own-cloud target
 
-Recommended pilot profile: **encrypted object storage plus a small
-protocol-correct sync endpoint**.
+Approved pilot target: **encrypted object storage plus a small
+protocol-correct sync endpoint**. The founder approved this target on
+2026-12-27, with object-only encrypted backup/export as the first
+implementation milestone before interactive sync.
 
 - The object store stores immutable ciphertext chunks/backup/export objects.
   It is not a database and receives no plaintext metadata.
@@ -56,6 +58,14 @@ object-only Library mode must therefore be one of:
 
 It must not be presented as full multi-device sync.
 
+Library already has an ADR-0028 `own` S3-compatible mirror in the core/app:
+sealed chunks, item/collection records and tombs under member-controlled object
+storage, with no Dutiva account. That existing route is useful evidence and
+implementation substrate, but it is a mutable last-writer-wins mirror rather
+than a point-in-time backup or the approved full sync target. The first
+milestone is therefore specifically **immutable encrypted backup/export and
+restore evidence**, not another name for the existing mirror.
+
 ## 3. Accountless baseline
 
 The pilot baseline is local Library use with no Dutiva account and no hosted
@@ -71,10 +81,11 @@ explicit. A member must be able to:
 Any feature that cannot work without a hosted service must be named in the
 interface and documentation rather than hidden.
 
-## 4. Proposed pilot scope
+## 4. Pilot scope
 
-The pilot scope below is preparation scope for founder approval, not approved
-implementation scope.
+The full target profile and first backup/export milestone are approved. The
+detailed endpoint ownership, identity/pairing, credential custody, provider and
+retention choices below remain open and gate endpoint/interactive-sync work.
 
 ### 4.1 Protocol extraction before refactoring
 
@@ -182,14 +193,15 @@ Native evidence must use real platform key storage and file/network behavior
 where applicable. Local mock evidence does not prove production provider
 behavior.
 
-## 6. Explicit founder decisions before implementation
+## 6. Explicit founder decisions
 
 These decisions materially change privacy, cost or operational responsibility.
-They should be answered before implementation starts:
+The first is decided; the rest gate endpoint and interactive-sync
+implementation rather than the object-only backup/export milestone:
 
-1. **Profile approval:** approve object storage plus small sync endpoint as
-   the first full bring-your-own-cloud profile, or explicitly narrow the
-   pilot to object-only backup/export.
+1. **Done:** the founder approved object storage plus a small sync endpoint as
+   the first full bring-your-own-cloud target, with object-only encrypted
+   backup/export implemented first.
 2. **Endpoint ownership:** choose the first endpoint shape. Options include a
    member-operated small service, a Dutiva-documented self-hosted portable
    PostgreSQL service, a constrained managed ordering service, or a local-only
@@ -227,18 +239,26 @@ They should be answered before implementation starts:
 - no promise that object storage alone provides multi-device sync;
 - no weakening of product isolation or cross-product data boundaries.
 
-## 8. Immediate implementation sequence after approval
+## 8. Immediate implementation sequence
 
-1. Write the portable synchronization protocol specification and golden
-   vectors before refactoring the core.
-2. Build the conformance harness against the existing disposable reference
+1. Implement and validate object-only encrypted backup/export first, using
+   the [`DLB1` backup format](../specs/library-backup-format.md) as the
+   implementation contract. This milestone must not synchronize live database
+   files and must not claim interactive multi-device sync. As of 2026-12-27 the
+   native core publication/validation/cancellation primitives and validated
+   restore inputs exist crate-internally with real restore evidence; public
+   bindings, app orchestration/UI, browser support, incomplete-prefix retention
+   sweeping and production/provider validation remain open.
+2. Write the portable synchronization protocol specification and golden
+   vectors before refactoring interactive sync in the core.
+3. Build the conformance harness against the existing disposable reference
    implementation.
-3. Implement the narrowest member-controlled endpoint adapter needed by the
+4. Implement the narrowest member-controlled endpoint adapter needed by the
    approved profile.
-4. Prove backup/recovery and second-device activation before interactive
+5. Prove backup/recovery and second-device activation before interactive
    multi-device sync expansion.
-5. Only then integrate the Library client behind explicit configuration.
-6. Keep any Dutiva-hosted compatibility deployment optional, isolated and
+6. Only then integrate the Library client behind explicit configuration.
+7. Keep any Dutiva-hosted compatibility deployment optional, isolated and
    evidence-gated.
 
 ## 9. Exit evidence

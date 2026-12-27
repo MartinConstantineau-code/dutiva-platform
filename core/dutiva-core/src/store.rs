@@ -247,6 +247,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0080_checkin_conflict_copies.sql"),
     // 81 — conflicted habit rows and tick rows keep resolution evidence
     include_str!("migrations/0081_habit_conflict_copies.sql"),
+    // 82 — durable object-only Library backup publication jobs
+    include_str!("migrations/0082_shelf_backup.sql"),
 ];
 
 /// An open, unlocked database.
@@ -283,6 +285,7 @@ DELETE FROM press_memberships; DELETE FROM press_records;
 DELETE FROM ops_memberships; DELETE FROM ops_records;
 DELETE FROM sentinel_memberships; DELETE FROM sentinel_records;
 DELETE FROM careers_records; DELETE FROM row_outbox;
+DELETE FROM shelf_backup_parts; DELETE FROM shelf_backup_jobs;
 DELETE FROM shelf_hosted_rewrites; DELETE FROM shelf_hosted_upload_chunks;
 DELETE FROM shelf_hosted_uploads; DELETE FROM shelf_hosted_items;
 DELETE FROM shelf_hosted_collections; DELETE FROM shelf_hosted_cursor;

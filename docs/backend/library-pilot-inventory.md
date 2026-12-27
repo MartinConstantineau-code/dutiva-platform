@@ -41,6 +41,28 @@ therefore not “move live Library data off Supabase”. It is **choose the corr
 first hosted/member-controlled architecture before any production dependency is
 created**.
 
+Separately from that hosted backend source, the current Library core and app
+already implement ADR-0028 decision 14's `own` S3-compatible route. That route
+stores member-managed object credentials in the encrypted vault, writes sealed
+chunks plus sealed item/collection records and tombs under the member's prefix,
+and involves no Dutiva account. It is important evidence for the object-storage
+adapter, but it is neither the approved backup milestone nor the full sync
+target:
+
+- it is a mutable mirror, not a point-in-time backup: replaced record
+  generations, expired tombs and unreferenced chunks are swept, so a later
+  deletion or replacement can remove the very state recovery would need;
+- it uses last-writer-wins on sealed `updated_at` values over object listing,
+  not transactional compare-write admission or server/member-endpoint ordering;
+- device clocks and object-store listing behavior therefore remain correctness
+  boundaries for multi-device writes;
+- device-only items are not complete in the mirror unless their chunks and
+  records have been moved or uploaded there.
+
+The first backup/export implementation must therefore add immutable
+point-in-time recovery evidence rather than recreate or merely rename this
+existing mirror.
+
 ## 3. Inventory totals and provider coupling
 
 | Surface | Count / state |

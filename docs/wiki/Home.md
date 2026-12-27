@@ -29,8 +29,9 @@ code in this repository.
   production evidence.
 - `docs/specs/`: durable product and format contracts. Their own status
   lines say whether they are proposed, partially implemented or implemented;
-  see [the memory record](../specs/memory-record.md) and
-  [Library's `shelf` formats](../specs/shelf-format.md).
+  see [the memory record](../specs/memory-record.md),
+  [Library's `shelf` formats](../specs/shelf-format.md) and the
+  [Library object-only backup format](../specs/library-backup-format.md).
 - Each product's fact sheet for what the product may claim: HR
   `docs/CANONICAL_FACTS.md` in `dutiva-canada/hr`; Invest `docs/FACTS.md`
   in `dutiva-canada/invest`; Wellness `docs/CANONICAL_FACTS.md` in

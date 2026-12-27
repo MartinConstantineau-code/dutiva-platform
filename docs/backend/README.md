@@ -30,9 +30,12 @@ truth while the Supabase compatibility backends are deployed.
 6. [Library pilot hosted-capability inventory](library-pilot-inventory.md) —
    the reviewed Library-specific implementation baseline and object-storage
    boundary for the first pilot.
-7. [Library pilot preparation](library-pilot-plan.md) — the draft pilot
-   profile, scope, evidence requirements and founder decisions that remain
-   before implementation.
+7. [Library pilot preparation](library-pilot-plan.md) — the approved pilot
+   direction, scope, evidence requirements and founder decisions that remain
+   before endpoint/interactive-sync implementation.
+8. [Library `DLB1` backup format](../specs/library-backup-format.md) — the
+   object-only encrypted backup/export contract for the first
+   implementation milestone.
 
 ## Document boundaries
 

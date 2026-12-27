@@ -52,12 +52,12 @@ use crate::shelf_s3::{HttpS3, S3};
 /// Meta keys for the person's own storage: the secret stays in the
 /// encrypted store (the vault) and is never read back — `has_key` is
 /// what the app sees, as `own_voice` does.
-const META_URL: &str = "own_url";
-const META_BUCKET: &str = "own_bucket";
-const META_PREFIX: &str = "own_prefix";
-const META_REGION: &str = "own_region";
-const META_KEY: &str = "own_key_id";
-const META_SECRET: &str = "own_secret";
+pub(crate) const META_URL: &str = "own_url";
+pub(crate) const META_BUCKET: &str = "own_bucket";
+pub(crate) const META_PREFIX: &str = "own_prefix";
+pub(crate) const META_REGION: &str = "own_region";
+pub(crate) const META_KEY: &str = "own_key_id";
+pub(crate) const META_SECRET: &str = "own_secret";
 const META_PLACE: &str = "own_place_default";
 
 pub use dutiva_types::shelf_own::{OwnSite, OwnSync};
@@ -316,7 +316,7 @@ impl crate::shelf::LibraryCoreRef<'_> {
         Ok(s3)
     }
 
-    fn own_root(&self) -> Result<String> {
+    pub(crate) fn own_root(&self) -> Result<String> {
         let lib = crate::shelf::hex(&blake3::hash(self.library_key()?.expose()).as_bytes()[..16]);
         let prefix = self.db().meta_get(META_PREFIX)?.unwrap_or_default();
         let prefix = if prefix.is_empty() {
