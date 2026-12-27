@@ -6005,7 +6005,7 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `LibraryCommon.backupNow` | Back up now | Copier maintenant | _not shown yet_ |
 | `LibraryCommon.backupResume` | Resume backup | Reprendre la copie | _not shown yet_ |
 | `LibraryCommon.backupCancel` | Cancel backup | Annuler la copie | _not shown yet_ |
-| `LibraryCommon.backupCancelBody` | Cancel this incomplete backup and remove its unfinished encrypted objects? Complete backups are not removed. | Annuler cette copie incomplète et supprimer ses objets chiffrés non terminés ? Les copies complètes ne sont pas supprimées. | _not shown yet_ |
+| `LibraryCommon.backupCancelBody` | Cancel this incomplete backup and remove its unfinished encrypted objects? Complete backups are not removed. | Annuler cette copie incomplète et supprimer ses objets chiffrés non terminés? Les copies complètes ne sont pas supprimées. | _not shown yet_ |
 | `LibraryCommon.backupProgress` | {done} of {total} encrypted parts | {done} sur {total} parties chiffrées | _not shown yet_ |
 | `LibraryCommon.backupNone` | No complete backup yet. | Pas encore de copie complète. | _not shown yet_ |
 | `LibraryCommon.backupBody` | A backup copies only encrypted files and records. Your storage password, Dutiva session and device registration are not in it; after restoring, you enter those again. On a replacement device, choose Restore a backup before starting empty. | Une copie ne contient que des fichiers et des enregistrements chiffrés. Votre mot de passe de stockage, votre session Dutiva et l’enregistrement de l’appareil n’y sont pas; après restauration, vous les entrez de nouveau. Sur un appareil de remplacement, choisissez Restaurer une copie avant de commencer vide. | _not shown yet_ |

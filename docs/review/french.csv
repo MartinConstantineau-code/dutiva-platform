@@ -5941,7 +5941,7 @@ Les publications qui enfreignent les règles peuvent être retenues, retirées o
 "Dutiva Library","LibraryCommon.backupNow","Back up now","Copier maintenant","",,
 "Dutiva Library","LibraryCommon.backupResume","Resume backup","Reprendre la copie","",,
 "Dutiva Library","LibraryCommon.backupCancel","Cancel backup","Annuler la copie","",,
-"Dutiva Library","LibraryCommon.backupCancelBody","Cancel this incomplete backup and remove its unfinished encrypted objects? Complete backups are not removed.","Annuler cette copie incomplète et supprimer ses objets chiffrés non terminés ? Les copies complètes ne sont pas supprimées.","",,
+"Dutiva Library","LibraryCommon.backupCancelBody","Cancel this incomplete backup and remove its unfinished encrypted objects? Complete backups are not removed.","Annuler cette copie incomplète et supprimer ses objets chiffrés non terminés? Les copies complètes ne sont pas supprimées.","",,
 "Dutiva Library","LibraryCommon.backupProgress","{done} of {total} encrypted parts","{done} sur {total} parties chiffrées","",,
 "Dutiva Library","LibraryCommon.backupNone","No complete backup yet.","Pas encore de copie complète.","",,
 "Dutiva Library","LibraryCommon.backupBody","A backup copies only encrypted files and records. Your storage password, Dutiva session and device registration are not in it; after restoring, you enter those again. On a replacement device, choose Restore a backup before starting empty.","Une copie ne contient que des fichiers et des enregistrements chiffrés. Votre mot de passe de stockage, votre session Dutiva et l’enregistrement de l’appareil n’y sont pas; après restauration, vous les entrez de nouveau. Sur un appareil de remplacement, choisissez Restaurer une copie avant de commencer vide.","",,

@@ -224,7 +224,7 @@ abstract final class LibraryCommon {
   static const backupCancel = Msg('Cancel backup', 'Annuler la copie'); // [FR self-authored]
   static const backupCancelBody = Msg(
     'Cancel this incomplete backup and remove its unfinished encrypted objects? Complete backups are not removed.',
-    'Annuler cette copie incomplète et supprimer ses objets chiffrés non terminés ? Les copies complètes ne sont pas supprimées.',
+    'Annuler cette copie incomplète et supprimer ses objets chiffrés non terminés? Les copies complètes ne sont pas supprimées.',
   ); // [FR self-authored]
   static const backupProgress = Msg(
     '{done} of {total} encrypted parts',
