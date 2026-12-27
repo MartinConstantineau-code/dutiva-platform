@@ -80,6 +80,7 @@ Future<Pumped> pumpApp(
   LibraryKeyWriter? saveLibraryKey,
   bool hosted = false,
   bool backupActive = false,
+  PrefWriter? prefWrite,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -114,6 +115,7 @@ Future<Pumped> pumpApp(
     locale: french ? supportedLocales.last : supportedLocales.first,
     themeMode: theme,
     keyNoticeRead: keyRead,
+    write: prefWrite ?? (key, value) async {},
   );
   await tester.pumpWidget(LibraryApp(boot: Future.value(workspace), prefs: prefs, hosted: hosted));
   await tester.pumpAndSettle();
@@ -297,6 +299,23 @@ void main() {
     await tester.tap(find.text(LibraryCommon.close.en));
     await tester.pumpAndSettle();
     expect(find.text(FakeCore.fakeRecoveryCode), findsNothing);
+  });
+
+  testWidgets('a slow key-notice write still gives the recovery code', (tester) async {
+    final write = Completer<void>();
+    await pumpApp(
+      tester,
+      keyRead: false,
+      prefWrite: (key, value) => key == keyNoticeKey ? write.future : Future.value(),
+    );
+    await tester.tap(find.byKey(const ValueKey('key-agree')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('key-notice')), findsNothing);
+    write.complete();
+    await tester.pumpAndSettle();
+    expectStaticSelectable(tester, FakeCore.fakeRecoveryCode);
+    await tester.tap(find.text(LibraryCommon.close.en));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('recovery and device transfer adopt the key and persist it', (tester) async {

@@ -127,8 +127,8 @@ fn write_file_once(path: &Path, bytes: &[u8]) -> Result<()> {
     {
         return Ok(());
     }
-    // Write beside the target, then publish with an atomic no-replace link.
-    // A filesystem without hard-link support fails safely, without a partial vault.
+    // Write beside the target, then publish with atomic no-replace placement.
+    // Unsupported filesystems fail safely, without a partial vault.
     let temp = path.with_extension(format!("restore-{}.tmp", uuid::Uuid::new_v4()));
     let mut open = std::fs::OpenOptions::new();
     open.write(true).create_new(true);
@@ -143,13 +143,40 @@ fn write_file_once(path: &Path, bytes: &[u8]) -> Result<()> {
     let written = file.write_all(bytes).and_then(|()| file.sync_all());
     drop(file);
     let result = written
-        .and_then(|()| match std::fs::hard_link(&temp, path) {
-            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => Ok(()),
-            other => other,
-        })
+        .and_then(|()| publish_without_replacing(&temp, path))
         .and_then(|()| sync_parent(path));
     let _ = std::fs::remove_file(&temp);
     result.map_err(|e| CoreError::Store(e.kind().to_string()))
+}
+
+/// Publish the complete temporary file without replacing a vault that appeared
+/// first. Hard links give that no-replace atomicity on desktop Unix. Android's
+/// `SELinux` policy denies them in app-private storage, so there the kernel's
+/// no-replace rename is the publication primitive instead.
+#[cfg(all(not(target_arch = "wasm32"), not(target_os = "android")))]
+fn publish_without_replacing(temp: &Path, path: &Path) -> std::io::Result<()> {
+    match std::fs::hard_link(temp, path) {
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => Ok(()),
+        other => other,
+    }
+}
+
+/// Android's kernel supports `renameat2(RENAME_NOREPLACE)` even though its
+/// `SELinux` policy forbids the hard-link publication used above. The operation
+/// is atomic and fails rather than replacing a vault that won the race.
+#[cfg(target_os = "android")]
+fn publish_without_replacing(temp: &Path, path: &Path) -> std::io::Result<()> {
+    match rustix::fs::renameat_with(
+        rustix::fs::CWD,
+        temp,
+        rustix::fs::CWD,
+        path,
+        rustix::fs::RenameFlags::NOREPLACE,
+    ) {
+        Ok(()) => Ok(()),
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => Ok(()),
+        Err(e) => Err(e.into()),
+    }
 }
 
 /// Publish the directory entry before the temporary name is removed. On the

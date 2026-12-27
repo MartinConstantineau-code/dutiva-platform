@@ -26,6 +26,22 @@ Future<void> resetWebVault(
   Future<void> Function()? beforeReload,
 }) async {}
 
+/// Only the web build has browser cross-origin isolation state.
+bool webVaultCrossOriginIsolated() => false;
+
+/// Only the web build carries destructive-recovery hints across a reload.
+bool consumeWebVaultResetHint(String name) => false;
+
+/// Only the web build has a browser vault file to inspect.
+Future<bool> webVaultExists(String name) async => false;
+
+/// Only the web build has a browser vault file to publish.
+Future<void> writeFreshWebVault(
+  String name,
+  Uint8List bytes, {
+  Future<void> Function()? beforeSave,
+}) => throw UnsupportedError('writeFreshWebVault runs only in the browser');
+
 /// Only the web build keeps keys in the browser.
 Future<Uint8List> webVaultKey(String name) =>
     throw UnsupportedError('webVaultKey runs only in the browser');

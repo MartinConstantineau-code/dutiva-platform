@@ -40,7 +40,7 @@ class ShelfScreen extends StatelessWidget {
         slivers: [
           if (!prefs.keyNoticeRead)
             SliverToBoxAdapter(
-              child: KeyNotice(prefs: prefs, workspace: w, web: web),
+              child: KeyNotice(prefs: prefs, workspace: w, web: web, dialogContext: context),
             ),
           // Library's help (ADR-0034): asked once, after the key's notice
           // and the first file; then what it suggests, waiting for the person.
@@ -113,9 +113,21 @@ Future<void> addFiles(BuildContext context, Workspace w, Prefs prefs, {bool web 
 
 /// What the key means, said once before anything is added.
 class KeyNotice extends StatelessWidget {
-  const KeyNotice({super.key, required this.prefs, required this.workspace, this.web = false});
+  const KeyNotice({
+    super.key,
+    required this.prefs,
+    required this.workspace,
+    required this.dialogContext,
+    this.web = false,
+  });
   final Prefs prefs;
   final Workspace workspace;
+
+  /// A context above the notice itself. Marking the notice read removes this
+  /// widget; a slow platform preference write may let that rebuild happen
+  /// before the continuation, so the notice's own context can be unmounted
+  /// before the recovery dialog opens.
+  final BuildContext dialogContext;
   final bool web;
 
   @override
@@ -153,7 +165,9 @@ class KeyNotice extends StatelessWidget {
                 onPressed: () async {
                   Feel.commit();
                   await prefs.readKeyNotice();
-                  if (context.mounted) await showRecoveryCode(context, workspace);
+                  if (dialogContext.mounted) {
+                    await showRecoveryCode(dialogContext, workspace);
+                  }
                 },
                 child: Text(context.t(LibraryCommon.keyAgree)),
               ),

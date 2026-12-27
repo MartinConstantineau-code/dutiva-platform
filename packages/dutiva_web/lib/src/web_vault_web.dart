@@ -31,6 +31,7 @@ import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 
 import 'package:flutter/foundation.dart';
+import 'package:web/web.dart' as web;
 
 import 'web_vault_common.dart';
 
@@ -65,6 +66,62 @@ external _Location get _location;
 
 extension type _Location(JSObject _) implements JSObject {
   external void reload();
+}
+
+/// Whether this browser context has the cross-origin isolation the vault's
+/// compiled core requires. The raw window property may be absent in older
+/// browsers, so absence is false rather than an interop type failure.
+bool webVaultCrossOriginIsolated() => _crossOriginIsolated?.toDart == true;
+
+String _resetHint(String name) => 'dutiva-vault-reset-$name';
+
+/// Consumes the one-reload hint left by confirmed destructive vault recovery.
+/// Library uses it so “start fresh” really starts fresh instead of re-asking
+/// the first-run empty-or-restore question after the reload.
+bool consumeWebVaultResetHint(String name) {
+  try {
+    final key = _resetHint(name);
+    final storage = web.window.sessionStorage;
+    if (storage.getItem(key) != '1') return false;
+    storage.removeItem(key);
+    return true;
+  } on Object {
+    return false;
+  }
+}
+
+/// Whether a non-empty saved vault exists for [name]. An absent or zero-length
+/// file is first-run state; a non-empty unreadable one is never overwritten.
+Future<bool> webVaultExists(String name) async {
+  final saved = (await _vault(name).load().toDart)?.toDart;
+  return saved != null && saved.isNotEmpty;
+}
+
+/// Saves [bytes] only while no saved vault exists, under the same Web Lock
+/// open vault windows use. First-run restore uses this before the ordinary
+/// boot claims the vault; it fails closed instead of overwriting another
+/// window's first save.
+Future<void> writeFreshWebVault(
+  String name,
+  Uint8List bytes, {
+  Future<void> Function()? beforeSave,
+}) async {
+  if (bytes.isEmpty) throw ArgumentError.value(bytes.length, 'bytes', 'empty vault');
+  final store = _vault(name);
+  Future<void> writeIfEmpty() async {
+    final existing = (await store.load().toDart)?.toDart;
+    if (existing != null && existing.isNotEmpty) throw StateError('vault_not_empty');
+    await beforeSave?.call();
+    await store.save(bytes.toJS).toDart;
+  }
+
+  final callback = ((web.Lock? lock) {
+    if (lock == null) throw const VaultOpenElsewhere();
+    return writeIfEmpty().toJS;
+  }).toJS;
+  await web.window.navigator.locks
+      .request('dutiva-vault-$name', web.LockOptions(ifAvailable: true), callback)
+      .toDart;
 }
 
 /// Opens a product core in the browser, with its vault as the member left
@@ -126,6 +183,11 @@ Future<void> resetWebVault(
     if (!(await store.forgetIfClosed().toDart).toDart) throw const VaultOpenElsewhere();
   } else {
     await store.forget().toDart;
+  }
+  try {
+    web.window.sessionStorage.setItem(_resetHint(name), '1');
+  } on Object {
+    // Storage can be blocked; the reload remains safe, only less specific.
   }
   await beforeReload?.call();
   _location.reload();

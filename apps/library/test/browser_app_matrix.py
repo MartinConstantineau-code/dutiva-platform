@@ -268,13 +268,23 @@ def fill_field(page, label, text):
     # Flutter web's editable input is the reliable target; the semantic
     # textbox is a separate accessibility node and clicking it can race the
     # hidden-input focus handoff.
-    field = page.locator(f'input[aria-label="{label}"]')
+    field = page.locator(f'input[aria-label="{label}"], textarea[aria-label="{label}"]')
     field.wait_for(state="attached", timeout=10000)
     field.click()
     # Flutter swaps its hidden editing input after the click; typing at
     # once can lose the first key event to the previous field.
     page.wait_for_timeout(150)
     page.keyboard.type(text, delay=5)
+
+
+def recovery_code_from_page(page, timeout=10):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        match = re.search(r"DLR1(?:-[A-Z2-7]{5})+", page.locator("body").inner_text())
+        if match:
+            return match.group(0)
+        time.sleep(0.2)
+    return None
 
 
 def semantic_button(page, name):
@@ -506,6 +516,7 @@ class LibraryBrowserMatrixTests(unittest.TestCase):
                 profile, context, page = self.open_page(
                     browser_name, self.isolated_url, profile=profile
                 )
+                wait_for_button(page, "Start empty").click()
                 understand = wait_for_button(page, "I understand")
                 assert_first_party_resources(self, page, self.isolated_url)
                 self.assertEqual(understand.get_attribute("tabindex"), "0")
@@ -657,8 +668,11 @@ class LibraryBrowserMatrixTests(unittest.TestCase):
                     browser_name, backup_url, profile=profile, ignore_https_errors=True
                 )
                 self.addCleanup(context.close)
+                wait_for_button(page, "Start empty").click()
                 wait_for_button(page, "I understand").click()
                 page.get_by_text("Recovery code", exact=True).wait_for(timeout=10000)
+                recovery_code = recovery_code_from_page(page)
+                self.assertIsNotNone(recovery_code)
                 semantic_button(page, "Close").click()
 
                 with page.expect_file_chooser(timeout=10000) as chooser_info:
@@ -719,7 +733,7 @@ class LibraryBrowserMatrixTests(unittest.TestCase):
                 # Closing and reopening the same browser profile must reopen
                 # the same browser vault and list the completed backup from
                 # object storage, not only from memory.
-                page.wait_for_timeout(2500)
+                page.evaluate("async () => await dutivaVaultFlush()")
                 context.close()
                 _profile, context, page = self.open_page(
                     browser_name, backup_url, profile=profile, ignore_https_errors=True
@@ -729,13 +743,84 @@ class LibraryBrowserMatrixTests(unittest.TestCase):
                 backup_tile = page.get_by_role("button", name=re.compile("^Backup"))
                 backup_tile.wait_for(state="visible", timeout=10000)
                 backup_tile.click()
-                backup_id = re.search(r"/backups/([^/]+)/manifest$", manifests[0]).group(1)
-                stamp = backup_id[1:15]
-                shown = (
-                    f"{stamp[0:4]}-{stamp[4:6]}-{stamp[6:8]} "
-                    f"{stamp[8:10]}:{stamp[10:12]}:{stamp[12:14]}"
+                # Backup ids carry the job's start time, while a manifest shows
+                # its finish time. They can cross a second boundary; one listed
+                # localized timestamp is the evidence needed here because the
+                # fixture above already proved exactly one manifest exists.
+                page.get_by_text(
+                    re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}")
+                ).wait_for(timeout=45000)
+
+                # A replacement browser profile has no vault. It must offer
+                # restore before the first boot, publish external ciphertext
+                # before the vault, replace the item key inside the vault
+                # window lock, and then open the restored library. The first
+                # run's recovery-code dialog is itself evidence the key and
+                # vault belong together.
+                context.close()
+                restore_profile = tempfile.TemporaryDirectory()
+                self.addCleanup(restore_profile.cleanup)
+                _profile, restore_context, restore_page = self.open_page(
+                    browser_name, backup_url, profile=restore_profile, ignore_https_errors=True
                 )
-                page.get_by_text(re.compile(re.escape(shown))).wait_for(timeout=45000)
+                self.addCleanup(restore_context.close)
+                wait_for_button(restore_page, "Restore a backup").click()
+                fill_field(restore_page, "Recovery code", recovery_code)
+                fill_field(restore_page, "Server address", endpoint)
+                fill_field(restore_page, "Bucket", "shelf")
+                fill_field(restore_page, "Access key", "browser-test")
+                fill_field(restore_page, "Secret key", "browser-secret")
+                restore_page.get_by_role("button", name="Find backups", exact=True).click()
+                choice = restore_page.get_by_role("radio").first
+                choice.wait_for(state="visible", timeout=45000)
+                choice.click()
+                restore_page.get_by_role(
+                    "button", name="Restore this backup", exact=True
+                ).click()
+
+                wait_for_button(restore_page, "I understand").click()
+                restore_page.get_by_text("Recovery code", exact=True).wait_for(timeout=10000)
+                restored_recovery = recovery_code_from_page(restore_page)
+                self.assertIsNotNone(restored_recovery)
+                self.assertEqual(restored_recovery, recovery_code)
+                semantic_button(restore_page, "Close").click()
+
+                item = restore_page.get_by_role(
+                    "button", name=re.compile(f"^{re.escape(FIXTURE_TITLE)},")
+                )
+                item.wait_for(state="visible", timeout=45000)
+                item.click()
+                open_button = wait_for_button(restore_page, "Open")
+                open_button.click()
+                restore_page.get_by_text(PLAINTEXT).wait_for(timeout=15000)
+                entries = opfs_scan(restore_page)
+                self.assertFalse(any(row["plaintext"] for row in entries), entries)
+
+                # Operational object-storage credentials are scrubbed from
+                # the backup. The restored browser vault opens its storage
+                # form empty rather than silently restoring that secret bundle.
+                restore_page.keyboard.press("Alt+4")
+                own_tile = restore_page.get_by_role(
+                    "button", name=re.compile("^Your own storage")
+                )
+                own_tile.wait_for(state="visible", timeout=10000)
+                own_tile.click()
+                # Flutter's browser semantics input does not expose an initial
+                # controller value until that field receives focus. Focus each
+                # field before reading it. The non-secret location returns with
+                # the library; the credential fields are the scrubbed secrets.
+                expected_values = {
+                    "Server address": endpoint,
+                    "Bucket": "shelf",
+                    "Access key": "",
+                    "Secret key": "",
+                }
+                for label, expected in expected_values.items():
+                    field = restore_page.locator(f'input[aria-label="{label}"]')
+                    field.wait_for(state="attached", timeout=10000)
+                    field.click()
+                    restore_page.wait_for_timeout(150)
+                    self.assertEqual(field.evaluate("e => e.value"), expected, label)
 
     def test_unreadable_vault_recovery_requires_confirmation_and_is_accessible(self):
         for browser_name in BROWSERS:
@@ -745,6 +830,7 @@ class LibraryBrowserMatrixTests(unittest.TestCase):
                 profile, context, page = self.open_page(
                     browser_name, self.isolated_url, profile=profile
                 )
+                wait_for_button(page, "Start empty").click()
                 wait_for_button(page, "I understand").click()
                 page.get_by_text("Recovery code", exact=True).wait_for(timeout=10000)
                 semantic_button(page, "Close").click()
@@ -816,6 +902,7 @@ class LibraryBrowserMatrixTests(unittest.TestCase):
         profile, context, page = self.open_page("chromium", self.isolated_url, locale="fr-CA")
         self.addCleanup(context.close)
         self.addCleanup(profile.cleanup)
+        wait_for_button(page, "Commencer vide").click()
         wait_for_button(page, "Je comprends")
         body = page.locator("body").inner_text()
         self.assertIn("Avant d’ajouter quoi que ce soit", body)

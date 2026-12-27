@@ -226,7 +226,10 @@ only the product vault name and diagnostic cause type. Each app then offers
 the shared bilingual "start fresh" recovery action, which erases only that
 browser's encrypted copy after explicit confirmation; it never resets
 automatically and never treats an unrelated startup failure as permission to
-erase. In Invest this means the passkey reset callback is passed through only
+erase. The reset leaves only a one-reload browser hint distinguishing that
+explicit fresh start from a never-started replacement browser; Library uses
+the hint to boot empty rather than asking its first-run restore question
+again. In Invest this means the passkey reset callback is passed through only
 when the failure is a `WebVaultOpenFailure`; ordinary network/store startup
 failures have no destructive browser-vault action. An unexpected erasure
 failure is caught and shown beside the action in the member's language instead
@@ -234,8 +237,10 @@ of disappearing as an unhandled asynchronous error, without claiming whether
 the copy was erased, and the action can be tried again. Native snapshot restore
 writes to a sibling temporary file with
 owner-only Unix permissions (`0600`), fsyncs it, publishes it without
-replacing an existing vault, and fsyncs the containing directory. Disposable
-loop-device regression proves exact restored bytes and mode on ext4,
+replacing an existing vault, and fsyncs the containing directory. Desktop Unix
+publishes through an atomic no-replace hard link; Android uses the kernel's
+no-replace rename because SELinux denies hard links in app-private storage.
+Disposable loop-device regression proves exact restored bytes and mode on ext4,
 fail-closed behavior without a partial vault on vfat (no hard links) or a
 full ext4 filesystem, and that a killed restore leaves no target and does not
 block a later retry. Native snapshot export uses SQLite's online backup API

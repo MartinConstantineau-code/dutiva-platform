@@ -54,10 +54,10 @@ The first object-only backup implementation (`shelf_backup.rs`) is public on
 exact cancellation and validated restore-input tests are implementation evidence
 for the approved first pilot milestone, not production/provider validation. Native and browser publication share the same
 scrubbed snapshot contract. Do not mistake the API for released interactive
-sync. The native app now has Settings publication and first-run restore
-orchestration; browser restore and production provider validation remain
-separate unfinished evidence. The disposable pinned rclone fixture is narrower
-S3-shaped evidence only.
+sync. The app now has Settings publication and first-run restore
+orchestration on native platforms and in the browser; production provider
+validation remains separate unfinished evidence. The disposable pinned rclone
+fixture is narrower S3-shaped evidence only.
 
 Every method in this table is on `dutiva_core::LibraryCore`. The Flutter
 adapter exposes it as `LibraryCore`; so does the UniFFI adapter for Kotlin

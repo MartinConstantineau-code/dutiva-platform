@@ -62,7 +62,9 @@ It starts empty; no app ships a demo in any build.
   different key is refused (`wrong_key`) before anything is read.
   Browser “start fresh” resets the vault snapshot and its store key but keeps
   this same install's library key, so the recovery code the member was already
-  shown still matches the install. The sealed payload files do not survive as
+  shown still matches the install. That explicit reset leaves a one-reload
+  browser hint, so the fresh boot does not re-ask the replacement-browser
+  empty-or-restore question. The sealed payload files do not survive as
   readable library content: their metadata is gone with the vault, the fresh
   shelf's orphan sweep removes their OPFS files before it finishes loading,
   and a failed removal remains visible in Settings until it is cleaned up.
@@ -144,14 +146,17 @@ It starts empty; no app ships a demo in any build.
   core's durable `DLB1` publication, reading sealed local files in at most
   8 MiB parts, showing durable progress, cancelling an incomplete prefix or
   listing completed backups. Operational credentials are deliberately not in
-  the backup. On native platforms, when no vault file exists the first screen
-  offers Start empty or Restore a backup. Restore asks for the recovery code
-  and object-storage location/credentials, uses them only in an in-memory
-  core reader, lists complete backups, writes and validates every external
-  sealed file first, and publishes the validated vault snapshot last; an
-  interrupted restore therefore leaves no database and can resume valid
-  ciphertext files on the next first run. Browser publication uses the same
-  core backup path; browser restore is not yet implemented.
+  the backup. When no vault exists — no vault file on a native platform, or
+  no browser OPFS vault — the first screen offers Start empty or Restore a
+  backup. Restore asks for the recovery code and object-storage
+  location/credentials, uses them only in an in-memory core reader, lists
+  complete backups, writes and validates every external sealed file first,
+  and publishes the validated vault snapshot last; an interrupted restore
+  therefore leaves no database and can resume valid ciphertext files on the
+  next first run. Browser restore publishes files through OPFS whole-file
+  replacement and replaces the library-items key inside the same Web Lock as
+  first vault publication, so a concurrent fresh boot cannot keep a key for
+  a different vault. Browser publication uses the same core backup path.
 - **Decrypted copies** (`PlainOut`): a video, a song or a PDF opens from a
   copy the platform's player can read, dropped on close: in a browser a
   Blob behind a `blob:` address (each chunk its own part, so the bytes
@@ -505,7 +510,7 @@ Firefox installs, a film over a few hundred megabytes, and WebM or HEVC films
 
 ## Tests
 
-128 widget tests (`apps/library/test`, the matrix-expanded cases
+152 widget tests (`apps/library/test`, the matrix-expanded cases
 included) over `FakeCore` (an in-memory `CorePort` whose sealing is the
 identity) and `MemoryFiles`:
 every place at phone and laptop sizes, in English and French, light and
@@ -519,8 +524,9 @@ a file no item owns removed on open; a transient final-delete file
 failure retried before completion, a lasting one reported without
 locking the library out and recovered by maintenance, with its Settings
 warning; browser publication of an encrypted object-only backup, no plaintext in
-the storage fixture, and the completed backup still listed after the browser
-profile closes and reopens; the PNG switch only
+the storage fixture, the completed backup still listed after the browser
+profile closes and reopens, and replacement-profile first-run restore opening
+the decrypted item again; the PNG switch only
 where the build repacks, in each language; a JPEG kept as JPEG XL read
 whole through the core; recompaction waiting for charging, an unmetered
 network and two idle minutes, writing and reporting what the core hands
@@ -557,4 +563,7 @@ low-importance notification, never what it is
 (`lib/background_look.dart`, `dutiva_notice`; [ADR-0034](../adr/0034-assistant-autonomy.md)).
 Off by default. Checked on an Android 17 emulator: the closed look opened the
 same encrypted library, and tapping the quiet word opened the waiting
-suggestions.
+suggestions. On an Android 16/API 36 emulator, object-only backup publication,
+replacement-device restore through the kernel's no-replace rename, relaunch of
+the restored encrypted library, and the first-use automatic recovery-code
+dialog were checked end to end.
