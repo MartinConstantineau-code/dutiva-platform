@@ -18,7 +18,7 @@ Back to [Home](Home.md).
 > verification is mixed.** The memory record is specified in
 > [the memory record spec](../specs/memory-record.md).
 > - **Built:** the device's store and rules, in `dutiva-core`
->   ([Core](Core.md#memory), [Sync](Sync.md#memories)), with both binding
+>   ([Core](Core.md#memory), [Sync](Sync-Wellness.md#memories)), with both binding
 >   surfaces.
 > - **Wellness:** `portal_memory_items` is live since 2026-11-20;
 >   `mira-chat` reads `portal_memory_context`; the housekeeping and
@@ -29,7 +29,7 @@ Back to [Home](Home.md).
 >   sweep, and `invest-ai` reads the vault in `backends/invest`.
 >   Live deployment and native sync remain unverified from this repo.
 > - **Screens:** the Invest app's Memories screen
->   ([Invest app](Invest-App.md#memories)) works on the device and the
+>   ([Invest app](Invest-App-Screens.md#memories)) works on the device and the
 >   preview book; its live sync is unverified.
 >
 > The `ai` feature now carries device-only neural memory embeddings and

@@ -365,7 +365,7 @@ surfaces:
 - `assistant_context(limit)`: the rows section 5 allows, for the client
   to send with a turn.
 
-See [Core](../wiki/Core.md#memory) and [Sync](../wiki/Sync.md#memories).
+See [Core](../wiki/Core.md#memory) and [Sync](../wiki/Sync-Wellness.md#memories).
 
 What the build does for the answers in section 9:
 

@@ -144,7 +144,7 @@ delegates, and a resolution callback: a French system locale gives
 `fr-CA`, anything else `en-CA`. The member can override the system in
 You (follow the system, English, French). The choice is stored
 outside the encrypted portfolio copy, so it applies before sign-in and
-after sign-out ([Invest app](Invest-App.md#you)).
+after sign-out ([Invest app](Invest-App-Screens.md#you)).
 
 ## Money and dates (`formatMoney`, `formatMonth`, `formatWhen`, `formatDay`, `formatPct`)
 

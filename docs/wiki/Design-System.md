@@ -377,7 +377,7 @@ Each app's `test/desktop_test.dart` checks them at a wide window.
 
 The app passes `dutivaTheme(DutivaTokens.light, Brightness.light)` and
 the dark equivalent to `MaterialApp`, and the member picks the mode on
-You ([Invest app](Invest-App.md#you)).
+You ([Invest app](Invest-App-Screens.md#you)).
 
 ## On the watch
 

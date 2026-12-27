@@ -12,8 +12,8 @@
 // 5. a `CoreError` variant is not named in docs/wiki/Core.md;
 // 6. an ADR is missing from the ADR index, statuses drift in the canonical
 //    index, a long wiki page lacks Contents, long-lived document metadata
-//    drifts, current-truth backend ownership wording regresses, or a
-//    validation record is unindexed.
+//    drifts, current-truth backend ownership wording regresses, a validation
+//    record is unindexed, or the machine-readable validation register is absent.
 
 import 'dart:io';
 
@@ -96,10 +96,22 @@ void checkLinks(List<File> files) {
 
 void checkIndex() {
   final home = read('docs/wiki/Home.md');
+  const splitParents = {
+    'Core-': 'Core.md',
+    'Backend-': 'Backend.md',
+    'Sync-': 'Sync.md',
+    'Invest-App-': 'Invest-App.md',
+    'Wellness-App-': 'Wellness-App.md',
+  };
   for (final f in Directory('docs/wiki').listSync().whereType<File>()) {
     final name = f.uri.pathSegments.last;
     if (!name.endsWith('.md') || name == 'Home.md') continue;
     if (!home.contains('($name)')) fail('docs/wiki/Home.md', 'page $name is not in the index');
+    for (final entry in splitParents.entries) {
+      if (name.startsWith(entry.key) && !read('docs/wiki/${entry.value}').contains('($name)')) {
+        fail('docs/wiki/${entry.value}', 'split page $name is not linked from its parent');
+      }
+    }
   }
 }
 
@@ -206,7 +218,12 @@ void checkErrors() {
 /// location wording from drifting independently. The ADR index is canonical;
 /// the wiki Home page links it rather than copying every status.
 void checkDocumentationSystem() {
-  for (final required in ['docs/README.md', 'docs/adr/README.md', 'docs/validation/README.md']) {
+  for (final required in [
+    'docs/README.md',
+    'docs/adr/README.md',
+    'docs/validation/README.md',
+    'docs/validation/register.json',
+  ]) {
     if (!File(required).existsSync()) {
       fail(required, 'required documentation index/map is missing');
     }
@@ -216,6 +233,16 @@ void checkDocumentationSystem() {
   final home = read('docs/wiki/Home.md');
   final adrIndex = read('docs/adr/README.md');
   final validationIndex = read('docs/validation/README.md');
+  final validationRegister = read('docs/validation/register.json');
+  if (!validationRegister.contains('dutiva-validation-register@1')) {
+    fail('docs/validation/register.json', 'validation register schema marker is missing');
+  }
+  if (!validationIndex.contains('register.json')) {
+    fail(
+      'docs/validation/README.md',
+      'validation index does not link the machine-readable register',
+    );
+  }
   if (!home.contains('../adr/README.md')) {
     fail('docs/wiki/Home.md', 'wiki Home does not link the canonical ADR index');
   }

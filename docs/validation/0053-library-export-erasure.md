@@ -1,5 +1,12 @@
 # Validation 0053: Library ciphertext export and account-data erasure
 
+<!-- evidence-metadata
+date: 2026-12-17
+environment: disposable
+result: passed
+products: library
+-->
+
 Date: 2026-12-17. This record covers ADR-0028 step 5's local backend slice:
 member ciphertext/object export and erasure of Library's product rows and
 chunk objects. It is not production deployment, B2 behavior, Auth identity

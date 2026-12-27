@@ -57,6 +57,16 @@ Implementation wording must name evidence rather than imply it. In
 particular, do not write “live”, “done” or “verified” without saying what
 environment and evidence prove it.
 
+## Wiki splitting rule
+
+Large wiki references are split by ownership, not by arbitrary length alone.
+A parent page keeps the shared contract, orientation and links; a child page
+carries one product, backend surface, synchronization surface or coherent
+screen group. Every child page links back to its parent and to
+[the wiki home](wiki/Home.md), and the parent links every child. Do not copy
+the same rules into both places: the child owns the detail, the parent owns
+the shared contract.
+
 ## Document-level metadata
 
 Long-lived documents should state near the top:
@@ -70,6 +80,37 @@ Long-lived documents should state near the top:
 ADRs already have their own decision metadata. Do not duplicate full ADR
 implementation history into their status line; link validation evidence
 instead.
+
+## Validation evidence metadata
+
+New validation records should carry a machine-readable metadata block near
+the top:
+
+```text
+<!-- evidence-metadata
+date: 2026-12-26
+environment: local
+result: passed
+products: invest, wellness
+commit: exact-source-commit-or-omit
+-->
+```
+
+Controlled values are defined by `tool/gen_validation_index.py` and copied
+into `docs/validation/register.json`. Keep them narrow:
+
+- `environment`: `production`, `preview`, `local`, `disposable`, `synthetic`,
+  `mixed`, or `unspecified`.
+- `result`: `passed`, `failed`, `mixed`, `informational`, `superseded`, or
+  `see-record`.
+- `products`: comma-separated product ids (`hr`, `careers`, `invest`,
+  `wellness`, `press`, `ops`, `sentinel`, `library`).
+
+The generator still indexes older records without a block. Their inferred
+fields are navigation signals only; they do not upgrade local evidence into
+production proof and do not replace reading the record. Backfill an explicit
+block when relying on a record for a release, deployment, migration or
+architectural decision.
 
 ## Freshness and drift rules
 

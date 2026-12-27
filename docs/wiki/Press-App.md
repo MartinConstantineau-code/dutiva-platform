@@ -153,7 +153,7 @@ never sends, posts or publishes for anyone.
 
 [ADR-0034](../adr/0034-assistant-autonomy.md), step 5; `assistant.dart`
 over the shared screens of `dutiva_assistant`, the core's `agent.rs` and
-`press_desk.rs` (see [Core](Core.md#the-assistants-autonomy)). Once the
+`press_desk.rs` (see [Core](Core-Assistant-Autonomy.md#the-assistants-autonomy)). Once the
 desk has a record, the Desk asks once how much Paige should do (not in
 focus). At "Do the legwork for me" she prepares there: a follow-up whose
 day has come (Do it opens the pitch), marking a campaign past its end

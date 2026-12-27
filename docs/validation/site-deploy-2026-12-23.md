@@ -1,5 +1,12 @@
 # Surgical site deployment — 2026-12-23 (verification record)
 
+<!-- evidence-metadata
+date: 2026-12-26
+environment: production
+result: passed
+products: hr, careers, invest, wellness, press, ops, sentinel, library
+-->
+
 **Status: live in production.** dutiva.ca serves the store-first editorial
 redesign (branch `design/store-first-landing-review`, head `5f798c96`,
 including the pricing-page batch — sized plan grids, single-said money
