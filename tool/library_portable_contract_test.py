@@ -48,6 +48,10 @@ class LibraryPortableContractTest(unittest.TestCase):
         self.assertIn("LIBRARY_PG_URL is required", server)
         self.assertNotIn("service_role_key", server.lower())
 
+    def test_postgres_connection_does_not_inherit_database_datestyle(self):
+        backend = (PORTABLE / "functions" / "postgres_backend.ts").read_text()
+        self.assertIn("DateStyle: 'ISO'", backend)
+
 
 if __name__ == "__main__":
     unittest.main()

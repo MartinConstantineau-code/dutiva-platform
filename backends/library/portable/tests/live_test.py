@@ -133,6 +133,8 @@ def main():
         revoked_token = secrets.token_urlsafe(32)
         revoked_hash = hashlib.sha256(revoked_token.encode()).hexdigest()
         psql(admin_uri, f"alter role service_role login password '{service_password}';")
+        # The endpoint must not inherit operator/database display settings.
+        psql(admin_uri, "alter database postgres set DateStyle = 'SQL, DMY';")
         psql(admin_uri, (
             "select public.library_portable_provision_member("
             f"'{USER}', '{token_hash}', null);"

@@ -247,6 +247,9 @@ export class PostgresLibraryBackend implements SyncBackend, LibraryBackend, Swee
 export function postgresBackend(connectionString: string): PostgresLibraryBackend {
   const sql = postgres(connectionString, {
     max: 4,
+    connection: {
+      DateStyle: 'ISO',
+    },
     types: {
       int8: { from: [20], parse: parseSafeBigint },
       timestamp: { from: [1114], parse: parseTimestamp },
