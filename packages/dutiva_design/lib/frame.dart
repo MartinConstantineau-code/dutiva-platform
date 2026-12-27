@@ -582,6 +582,7 @@ ScrollPosition? _scrolled() {
   if (scrollable != null && scrollable.position.axis == Axis.vertical) {
     final position = scrollable.position;
     if (position.maxScrollExtent > position.minScrollExtent) return position;
+    if (context.findAncestorWidgetOfExactType<PageFooter>() == null) return null;
   }
   final primary = PrimaryScrollController.maybeOf(context);
   if (primary == null || !primary.hasClients) return null;

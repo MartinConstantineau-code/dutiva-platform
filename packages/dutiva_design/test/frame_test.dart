@@ -182,6 +182,48 @@ void main() {
     expect(position.pixels, greaterThan(0));
   });
 
+  testWidgets('focus in a fitting side list does not scroll another pane', (tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final node = FocusNode();
+    addTearDown(node.dispose);
+    await tester.pumpWidget(
+      app(
+        DesktopKeys(
+          child: Scaffold(
+            body: Row(
+              children: [
+                SizedBox(
+                  width: 240,
+                  child: ListView(
+                    primary: false,
+                    children: [
+                      Focus(focusNode: node, child: const Text('Employee')),
+                      const Text('Second employee'),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: ListView(
+                    primary: true,
+                    children: [for (var i = 0; i < 100; i++) Text('Form row $i')],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    node.requestFocus();
+    await tester.pump();
+    final form = tester.state<ScrollableState>(find.byType(Scrollable).last).position;
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+    await tester.pumpAndSettle();
+    expect(form.pixels, 0);
+  });
+
   testWidgets('the rail chooses a destination, extends, and keeps a trailing action', (
     tester,
   ) async {
