@@ -1442,6 +1442,14 @@ mod tests {
     }
 
     #[test]
+    fn a_backup_reader_is_memory_only_and_empty() {
+        let reader = LibraryCore::open_backup_reader(&LIB).unwrap();
+        assert!(reader.shelf_backup_job().unwrap().is_none());
+        let missing = reader.shelf_backup_list().unwrap_err();
+        assert!(matches!(missing, CoreError::Rejected(code) if code == "not_set"));
+    }
+
+    #[test]
     #[allow(clippy::too_many_lines)] // one restore journey proves the privacy boundary end to end
     fn a_backup_restores_a_fresh_library_without_operational_credentials() {
         let s3 = MemS3::new();

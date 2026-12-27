@@ -15,6 +15,12 @@ export 'package:dutiva_bridge/library.dart'
         AgentRun,
         AgentSettings,
         AgentStep,
+        BackupFile,
+        BackupInfo,
+        BackupJob,
+        BackupManifest,
+        BackupPart,
+        BackupPayload,
         LibraryCore,
         LibraryDevice,
         LibraryDeviceRegistration,
@@ -137,6 +143,21 @@ abstract interface class CorePort {
   Future<void> ownPut(String name, Uint8List bytes);
   Future<Uint8List> fetch(String id, int index);
   Future<OwnSync> ownSync();
+
+  // Object-only backup publication and restore input (`DLB1`). The core
+  // validates ciphertext and durable exactness; the app only reads local
+  // sealed files, moves the parts named, and shows progress.
+  Future<BackupJob> backupBegin();
+  Future<BackupJob?> backupJob();
+  Future<BackupJob> backupPutVaultPart(int index);
+  Future<BackupJob> backupPutFilePart(String name, int index, int count, Uint8List bytes);
+  Future<void> backupCancel();
+  Future<BackupInfo> backupFinish();
+  Future<List<BackupInfo>> backupList();
+  Future<BackupManifest> backupManifest(String id);
+  Future<Uint8List> backupRestoreVault(String id);
+  Future<Uint8List> backupRestoreFilePart(String id, String name, int index);
+  Future<void> backupValidateFilePart(String id, String name, int index, Uint8List bytes);
 
   // Dutiva-hosted sign-in and this device's exact registration state. The
   // session lives in the encrypted vault; labels leave the device only as
@@ -367,6 +388,42 @@ class BridgeCore implements CorePort {
 
   @override
   Future<OwnSync> ownSync() => _core.shelfOwnSync();
+
+  @override
+  Future<BackupJob> backupBegin() => _core.shelfBackupBegin();
+
+  @override
+  Future<BackupJob?> backupJob() => _core.shelfBackupJob();
+
+  @override
+  Future<BackupJob> backupPutVaultPart(int index) => _core.shelfBackupPutVaultPart(index: index);
+
+  @override
+  Future<BackupJob> backupPutFilePart(String name, int index, int count, Uint8List bytes) =>
+      _core.shelfBackupPutFilePart(name: name, index: index, count: count, bytes: bytes);
+
+  @override
+  Future<void> backupCancel() => _core.shelfBackupCancel();
+
+  @override
+  Future<BackupInfo> backupFinish() => _core.shelfBackupFinish();
+
+  @override
+  Future<List<BackupInfo>> backupList() => _core.shelfBackupList();
+
+  @override
+  Future<BackupManifest> backupManifest(String id) => _core.shelfBackupManifest(id: id);
+
+  @override
+  Future<Uint8List> backupRestoreVault(String id) => _core.shelfBackupRestoreVault(id: id);
+
+  @override
+  Future<Uint8List> backupRestoreFilePart(String id, String name, int index) =>
+      _core.shelfBackupRestoreFilePart(id: id, name: name, index: index);
+
+  @override
+  Future<void> backupValidateFilePart(String id, String name, int index, Uint8List bytes) =>
+      _core.shelfBackupValidateFilePart(id: id, name: name, index: index, bytes: bytes);
 
   @override
   Future<void> requestCode(String email) => _core.requestCode(email: email);

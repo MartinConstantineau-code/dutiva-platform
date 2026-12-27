@@ -139,6 +139,12 @@ abstract class LibraryCore implements RustOpaqueInterface {
   /// Object bytes for a dirty item must be committed before its item upsert.
   Future<LibraryMetadataSync> librarySyncMetadata();
 
+  /// Opens a temporary in-memory restore reader for validated backup downloads.
+  static Future<LibraryCore> openBackupReader({required List<int> libraryKey}) => RustLibLibrary
+      .instance
+      .api
+      .crateApiLibraryLibraryCoreOpenBackupReader(libraryKey: libraryKey);
+
   /// Opens Dutiva Library against its Supabase project. Until a
   /// founder-authorized project exists, callers use a disposable local
   /// project's URL and anon key.

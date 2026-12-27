@@ -46,6 +46,24 @@ Msg failureWords(Object e) => switch (e) {
   _ => LibraryCommon.failed,
 };
 
+/// Backup and first-run restore failures, where the core's general codes
+/// need their backup meaning rather than the shelf's item/key meaning.
+Msg backupFailureWords(Object e) {
+  const backupCodes = <String, Msg>{
+    'not_supported': LibraryCommon.backupNotSupported,
+    'backup_changed': LibraryCommon.backupChanged,
+    'backup_complete': LibraryCommon.backupAlreadyComplete,
+    'not_found': LibraryCommon.backupNotFound,
+    'unreadable': LibraryCommon.backupUnreadable,
+    'incomplete': LibraryCommon.backupCancelIncomplete,
+    'not_empty': LibraryCommon.backupRestoreNotEmpty,
+  };
+  return switch (e) {
+    Failure(kind: FailureKind.invalidShelf, :final code) => backupCodes[code] ?? failureWords(e),
+    _ => failureWords(e),
+  };
+}
+
 /// A short word in a snackbar, replacing the one showing.
 void say(BuildContext context, String text, {SnackBarAction? action}) =>
     ScaffoldMessenger.of(context)
@@ -66,6 +84,17 @@ String formatBytes(int bytes, {required bool french}) {
   // French: a decimal comma and a no-break space before the unit.
   return french ? '${n.replaceAll('.', ',')} ${fr[u]}' : '$n ${en[u]}';
 }
+
+/// One complete backup's date, encrypted-file count and size.
+String formatBackupLine(BuildContext context, BackupInfo backup) =>
+    context.tf(LibraryCommon.backupLine, {
+      'date': backup.createdAt.replaceFirst('T', ' ').substring(0, 19),
+      'files': context.tf(
+        plural(backup.files, LibraryCommon.backupFileOne, LibraryCommon.backupFileMany),
+        {'n': '${backup.files}'},
+      ),
+      'size': formatBytes(backup.bytes, french: context.isFrench),
+    });
 
 /// A playing time: `4:05`, `1:02:09`.
 String formatClock(Duration d) {

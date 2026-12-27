@@ -1172,6 +1172,24 @@ impl LibraryCore {
         Self::with_store(store, library_key.expose())
     }
 
+    /// Opens a temporary in-memory Library restore reader. It can configure
+    /// person-owned object storage, list backups, open manifests and download
+    /// validated restore input without writing those operational credentials
+    /// into a vault file. It is not a persistent library and must not be used
+    /// for ordinary items.
+    ///
+    /// # Errors
+    /// Any SQLite or random-source failure.
+    #[cfg(feature = "shelf_own")]
+    pub fn open_backup_reader(library_key: &[u8; 32]) -> Result<Self> {
+        let mut store_key = [0; 32];
+        getrandom::fill(&mut store_key).map_err(|_| CoreError::Store("random".into()))?;
+        Self::with_store(
+            crate::store::Store::open_in_memory(&store_key)?,
+            library_key,
+        )
+    }
+
     fn open_store(
         db_path: &std::path::Path,
         key: &[u8; 32],

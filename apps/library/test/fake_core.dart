@@ -54,6 +54,12 @@ class FakeCore implements CorePort {
   var hostedUsageAllowanceBytes = 5000000000;
   Object? hostedUsageFailure;
   final hostedUsageCalls = <String>[];
+  var backupPartSize = 8 * 1024 * 1024;
+  BackupJob? backupJobValue;
+  final backupInfos = <BackupInfo>[];
+  final backupCancelled = <String>[];
+  final backupVaultPuts = <int>[];
+  final backupFilePuts = <String, Uint8List>{};
   String? email;
   String? deviceLabel;
   String? currentDeviceServerLabel;
@@ -171,6 +177,96 @@ class FakeCore implements CorePort {
   var keyAdoptions = 0;
 
   bool get _libraryEmpty => _items.isEmpty && _collections.isEmpty;
+
+  @override
+  Future<BackupJob> backupBegin() async {
+    if (site == null) throw const Failure(kind: FailureKind.rejected, code: 'not_set');
+    if (backupJobValue != null) return backupJobValue!;
+    final job = BackupJob(
+      id: 'b-test',
+      createdAt: _stamp(),
+      files: await files(),
+      vaultLen: 128,
+      vaultParts: 1,
+      uploadedParts: 0,
+      partSize: backupPartSize,
+    );
+    backupJobValue = job;
+    return job;
+  }
+
+  @override
+  Future<BackupJob?> backupJob() async => backupJobValue;
+
+  BackupJob _advanceBackup() {
+    final current = backupJobValue ?? _refuse('not_found');
+    final next = BackupJob(
+      id: current.id,
+      createdAt: current.createdAt,
+      files: current.files,
+      vaultLen: current.vaultLen,
+      vaultParts: current.vaultParts,
+      uploadedParts: current.uploadedParts + 1,
+      partSize: current.partSize,
+    );
+    backupJobValue = next;
+    return next;
+  }
+
+  @override
+  Future<BackupJob> backupPutVaultPart(int index) async {
+    backupVaultPuts.add(index);
+    return _advanceBackup();
+  }
+
+  @override
+  Future<BackupJob> backupPutFilePart(String name, int index, int count, Uint8List bytes) async {
+    backupFilePuts['$name/$index'] = Uint8List.fromList(bytes);
+    return _advanceBackup();
+  }
+
+  @override
+  Future<void> backupCancel() async {
+    if (backupJobValue == null) _refuse('not_found');
+    backupCancelled.add(backupJobValue!.id);
+    backupJobValue = null;
+  }
+
+  @override
+  Future<BackupInfo> backupFinish() async {
+    final job = backupJobValue ?? _refuse('not_found');
+    final info = BackupInfo(
+      id: job.id,
+      createdAt: _stamp(),
+      files: job.files.length,
+      bytes: job.vaultLen,
+    );
+    backupInfos.add(info);
+    backupJobValue = null;
+    return info;
+  }
+
+  @override
+  Future<List<BackupInfo>> backupList() async => backupInfos;
+
+  @override
+  Future<BackupManifest> backupManifest(String id) async => BackupManifest(
+    v: 1,
+    createdAt: _stamp(),
+    storeKey: 'library-v1',
+    scrubbed: const [],
+    vault: const BackupPayload(len: 1, parts: []),
+    files: const [],
+  );
+
+  @override
+  Future<Uint8List> backupRestoreVault(String id) async => Uint8List(1);
+
+  @override
+  Future<Uint8List> backupRestoreFilePart(String id, String name, int index) async => Uint8List(1);
+
+  @override
+  Future<void> backupValidateFilePart(String id, String name, int index, Uint8List bytes) async {}
 
   @override
   Future<void> requestCode(String address) async {

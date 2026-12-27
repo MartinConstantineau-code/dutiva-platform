@@ -8757,6 +8757,21 @@ public static func `open`(dbPath: String, key: Data, libraryKey: Data)throws  ->
 }
 
     /**
+     * Opens a temporary in-memory restore reader for validated backup downloads.
+     *
+     * # Errors
+     * `InvalidShelf` `bad_key` for a malformed key, or a store/random failure.
+     */
+public static func openBackupReader(libraryKey: Data)throws  -> LibraryCore  {
+    return try  FfiConverterTypeLibraryCore_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_constructor_librarycore_open_backup_reader(
+        FfiConverterData.lower(libraryKey),uniffiCallStatus
+    )
+})
+}
+
+    /**
      * Opens Dutiva Library against its Supabase project. Until a
      * founder-authorized project exists, callers use a disposable local
      * project's URL and anon key.
@@ -86182,6 +86197,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_constructor_librarycore_open() != 38799) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_constructor_librarycore_open_backup_reader() != 46540) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_constructor_librarycore_open_hosted() != 61638) {

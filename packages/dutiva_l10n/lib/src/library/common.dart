@@ -176,6 +176,103 @@ abstract final class LibraryCommon {
     'Cet appareil utilise maintenant la même clé de bibliothèque.',
   ); // [FR self-authored]
 
+  // First-run restore and object-only backup.
+  static const firstRunTitle = Msg(
+    'Start this device',
+    'Configurer cet appareil',
+  ); // [FR self-authored]
+  static const firstRunBody = Msg(
+    'Start with an empty encrypted library, or restore one from a backup in your own storage. Restore needs your recovery code and that storage’s credentials.',
+    'Commencez avec une bibliothèque chiffrée vide, ou restaurez-en une depuis une copie dans votre propre stockage. La restauration demande votre code de récupération et les identifiants de ce stockage.',
+  ); // [FR self-authored]
+  static const startEmpty = Msg('Start empty', 'Commencer vide'); // [FR self-authored]
+  static const restoreBackup = Msg('Restore a backup', 'Restaurer une copie'); // [FR self-authored]
+  static const restoreAccessBody = Msg(
+    'The backup opens only with your recovery code. Storage credentials are used in memory to download it; they are not restored with the library.',
+    'La copie ne s’ouvre qu’avec votre code de récupération. Les identifiants de stockage servent en mémoire à la télécharger; ils ne sont pas restaurés avec la bibliothèque.',
+  ); // [FR self-authored]
+  static const findBackups = Msg('Find backups', 'Chercher les copies'); // [FR self-authored]
+  static const noBackups = Msg(
+    'No complete backup was found there.',
+    'Aucune copie complète n’a été trouvée à cet endroit.',
+  ); // [FR self-authored]
+  static const backupLine = Msg(
+    '{date} · {files} · {size}',
+    '{date} · {files} · {size}',
+  ); // [FR self-authored]
+  static const backupFileOne = Msg('{n} file', '{n} fichier'); // [FR self-authored]
+  static const backupFileMany = Msg('{n} files', '{n} fichiers'); // [FR self-authored]
+  static const restoreSelected = Msg(
+    'Restore this backup',
+    'Restaurer cette copie',
+  ); // [FR self-authored]
+  static const restoringBackup = Msg(
+    'Restoring… {done} of {total}',
+    'Restauration… {done} sur {total}',
+  ); // [FR self-authored]
+  static const backup = Msg('Backup', 'Copie de secours'); // [FR self-authored]
+  static const backupHint = Msg(
+    'Keep an encrypted point-in-time copy in your own storage',
+    'Gardez une copie chiffrée à un moment donné dans votre propre stockage',
+  ); // [FR self-authored]
+  static const backupNeedsOwn = Msg(
+    'Set up your own storage before backing up.',
+    'Configurez votre propre stockage avant de faire une copie.',
+  ); // [FR self-authored]
+  static const backupNow = Msg('Back up now', 'Copier maintenant'); // [FR self-authored]
+  static const backupResume = Msg('Resume backup', 'Reprendre la copie'); // [FR self-authored]
+  static const backupCancel = Msg('Cancel backup', 'Annuler la copie'); // [FR self-authored]
+  static const backupCancelBody = Msg(
+    'Cancel this incomplete backup and remove its unfinished encrypted objects? Complete backups are not removed.',
+    'Annuler cette copie incomplète et supprimer ses objets chiffrés non terminés ? Les copies complètes ne sont pas supprimées.',
+  ); // [FR self-authored]
+  static const backupProgress = Msg(
+    '{done} of {total} encrypted parts',
+    '{done} sur {total} parties chiffrées',
+  ); // [FR self-authored]
+  static const backupNone = Msg(
+    'No complete backup yet.',
+    'Pas encore de copie complète.',
+  ); // [FR self-authored]
+  static const backupBody = Msg(
+    'A backup copies only encrypted files and records. Your storage password, Dutiva session and device registration are not in it; after restoring, you enter those again. On a replacement device, choose Restore a backup before starting empty.',
+    'Une copie ne contient que des fichiers et des enregistrements chiffrés. Votre mot de passe de stockage, votre session Dutiva et l’enregistrement de l’appareil n’y sont pas; après restauration, vous les entrez de nouveau. Sur un appareil de remplacement, choisissez Restaurer une copie avant de commencer vide.',
+  ); // [FR self-authored]
+  static const backupDone = Msg('Backup complete.', 'Copie terminée.'); // [FR self-authored]
+  static const backupBusy = Msg(
+    'A backup is already running.',
+    'Une copie est déjà en cours.',
+  ); // [FR self-authored]
+
+  static const backupNotSupported = Msg(
+    'Backup is not available in this browser yet.',
+    'La copie de secours n’est pas encore disponible dans ce navigateur.',
+  ); // [FR self-authored]
+  static const backupChanged = Msg(
+    'Your storage location changed while this backup was incomplete. Enter the original location again to resume or cancel it.',
+    'Votre emplacement de stockage a changé pendant que cette copie était incomplète. Entrez de nouveau l’emplacement d’origine pour la reprendre ou l’annuler.',
+  ); // [FR self-authored]
+  static const backupAlreadyComplete = Msg(
+    'That backup is already complete; it is not removed as an incomplete one.',
+    'Cette copie est déjà complète; elle n’est pas supprimée comme une copie incomplète.',
+  ); // [FR self-authored]
+  static const backupNotFound = Msg(
+    'That backup or unfinished backup was not found.',
+    'Cette copie ou cette copie non terminée n’a pas été trouvée.',
+  ); // [FR self-authored]
+  static const backupUnreadable = Msg(
+    'That encrypted backup or one of its files does not check out. Nothing unreadable was restored.',
+    'Cette copie chiffrée ou l’un de ses fichiers ne correspond pas. Rien d’illisible n’a été restauré.',
+  ); // [FR self-authored]
+  static const backupCancelIncomplete = Msg(
+    'Some unfinished backup objects could not be removed. Check the storage connection and try cancelling again.',
+    'Certains objets de copie non terminés n’ont pas pu être supprimés. Vérifiez la connexion au stockage et réessayez d’annuler.',
+  ); // [FR self-authored]
+  static const backupRestoreNotEmpty = Msg(
+    'Restore is only offered before this device has a library. Nothing was overwritten.',
+    'La restauration n’est proposée qu’avant que cet appareil ait une bibliothèque. Rien n’a été remplacé.',
+  ); // [FR self-authored]
+
   // Dutiva-hosted encrypted sync. It is optional; local-only use and the
   // person's own server remain first-class (ADR-0028).
   static const hostedSync = Msg('Dutiva sync', 'Synchronisation Dutiva'); // [FR self-authored]

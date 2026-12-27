@@ -20002,6 +20002,23 @@ impl LibraryCore {
         Ok(Arc::new(Self(core)))
     }
 
+    /// Opens a temporary in-memory restore reader for validated backup downloads.
+    ///
+    /// # Errors
+    /// `InvalidShelf` `bad_key` for a malformed key, or a store/random failure.
+    #[uniffi::constructor]
+    pub fn open_backup_reader(library_key: Vec<u8>) -> Result<Arc<Self>> {
+        let library_key: [u8; 32] =
+            library_key
+                .try_into()
+                .map_err(|_| DutivaError::InvalidShelf {
+                    code: "bad_key".into(),
+                })?;
+        Ok(Arc::new(Self(
+            dutiva_core::LibraryCore::open_backup_reader(&library_key)?,
+        )))
+    }
+
     /// Opens Dutiva Library against its Supabase project. Until a
     /// founder-authorized project exists, callers use a disposable local
     /// project's URL and anon key.

@@ -2,7 +2,7 @@
 //! how much Library's help may do. It adapts the owned
 //! `dutiva_core::LibraryCore` (ADR-0031); no rule lives here.
 
-use crate::api::core::Failure;
+use crate::api::core::{Failure, FailureKind};
 use flutter_rust_bridge::frb;
 use std::path::Path;
 
@@ -277,6 +277,15 @@ impl LibraryCore {
     /// Puts a vault's saved bytes back before it is opened (the browser).
     pub fn restore_vault_snapshot(db_path: String, bytes: Vec<u8>) -> Result<(), Failure> {
         DutivaLibraryCore::restore_vault_snapshot(Path::new(&db_path), &bytes).map_err(Into::into)
+    }
+
+    /// Opens a temporary in-memory restore reader for validated backup downloads.
+    pub fn open_backup_reader(library_key: Vec<u8>) -> Result<Self, Failure> {
+        let library_key: [u8; 32] = library_key.try_into().map_err(|_| Failure {
+            kind: FailureKind::InvalidShelf,
+            code: "bad_key".into(),
+        })?;
+        Ok(Self(DutivaLibraryCore::open_backup_reader(&library_key)?))
     }
 
     /// Opens Dutiva Library with its store key and item key.

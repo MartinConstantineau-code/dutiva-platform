@@ -138,6 +138,20 @@ It starts empty; no app ships a demo in any build.
   unmetered). Library has no device build yet, and `battery_plus` can't
   join the workspace (its Linux part needs an older `dbus` than
   Wellness's `wakelock_plus`), so a device answers no for now.
+- **Object-only backup and first-run restore** (`backup.dart`,
+  `first_run*.dart`; the core's `shelf_backup.rs`): once Your own storage is
+  configured, Settings gains Backup. The app starts or exactly resumes the
+  core's durable `DLB1` publication, reading sealed local files in at most
+  8 MiB parts, showing durable progress, cancelling an incomplete prefix or
+  listing completed backups. Operational credentials are deliberately not in
+  the backup. On native platforms, when no vault file exists the first screen
+  offers Start empty or Restore a backup. Restore asks for the recovery code
+  and object-storage location/credentials, uses them only in an in-memory
+  core reader, lists complete backups, writes and validates every external
+  sealed file first, and publishes the validated vault snapshot last; an
+  interrupted restore therefore leaves no database and can resume valid
+  ciphertext files on the next first run. Browser backup/restore is not yet
+  implemented and the core refuses browser publication with `not_supported`.
 - **Decrypted copies** (`PlainOut`): a video, a song or a PDF opens from a
   copy the platform's player can read, dropped on close: in a browser a
   Blob behind a `blob:` address (each chunk its own part, so the bytes

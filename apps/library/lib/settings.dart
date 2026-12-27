@@ -14,6 +14,7 @@ import 'key.dart';
 
 import 'app.dart';
 import 'assistant.dart';
+import 'backup.dart';
 import 'deleted.dart';
 import 'hosted.dart';
 import 'own.dart';
@@ -151,6 +152,16 @@ class SettingsScreen extends StatelessWidget {
                     builder: (_) => OwnScreen(workspace: workspace, web: web),
                   ),
                 ),
+              ),
+              ListTile(
+                key: const ValueKey('backup'),
+                leading: const Icon(LucideIcons.archive),
+                title: Text(context.t(LibraryCommon.backup)),
+                subtitle: Text(context.t(LibraryCommon.backupHint)),
+                trailing: const Icon(LucideIcons.chevronRight),
+                onTap: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute<void>(builder: (_) => BackupScreen(workspace: workspace))),
               ),
               ListTile(
                 key: const ValueKey('recently-deleted'),

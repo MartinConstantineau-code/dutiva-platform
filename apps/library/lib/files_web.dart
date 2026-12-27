@@ -48,6 +48,29 @@ class _WebFiles implements ShelfFiles {
   }
 
   @override
+  Future<void> putStream(String name, Stream<Uint8List> chunks) async {
+    final dir = await _folder();
+    final handle = await dir.getFileHandle(name, web.FileSystemGetFileOptions(create: true)).toDart;
+    final w = await handle.createWritable().toDart;
+    try {
+      await for (final chunk in chunks) {
+        await w.write(chunk.toJS).toDart;
+      }
+    } on Object {
+      await w.abort().toDart;
+      rethrow;
+    }
+    await w.close().toDart;
+  }
+
+  @override
+  Future<int> length(String name) async {
+    final dir = await _folder();
+    final handle = await dir.getFileHandle(name).toDart;
+    return (await handle.getFile().toDart).size;
+  }
+
+  @override
   Future<Uint8List> read(String name, int offset, int length) async {
     final dir = await _folder();
     final handle = await dir.getFileHandle(name).toDart;

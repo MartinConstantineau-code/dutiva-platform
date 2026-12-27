@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dutiva_vault/dutiva_vault.dart';
@@ -9,10 +10,12 @@ import 'package:dutiva_l10n/library.dart';
 import 'package:dutiva_library/app.dart';
 import 'package:dutiva_web/web_vault.dart' show WebVaultOpenFailure, WebVaultUnsupportedFailure;
 import 'package:dutiva_library/core_port.dart'
-    show Failure, FailureKind, LibraryDevice, LibraryMetadataSync, LibraryHostedUpload;
+    show BackupInfo, Failure, FailureKind, LibraryDevice, LibraryMetadataSync, LibraryHostedUpload;
 import 'package:dutiva_library/device_state.dart';
 import 'package:dutiva_library/files.dart';
-import 'package:dutiva_library/ui.dart' show failureWords, formatBytes, formatClock;
+import 'package:dutiva_library/first_run.dart';
+import 'package:dutiva_library/ui.dart'
+    show backupFailureWords, failureWords, formatBytes, formatClock;
 import 'package:dutiva_library/workspace.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -32,6 +35,38 @@ class Pumped {
   final MemoryFiles files;
 }
 
+class FakeFirstRunRestore implements LibraryFirstRunRestore {
+  final backupsSeen = <String>[];
+  final restored = <String>[];
+  BackupAccess? access;
+
+  static const backup = BackupInfo(
+    id: 'backup-test',
+    createdAt: '2026-12-27T12:00:00Z',
+    files: 2,
+    bytes: 4096,
+  );
+
+  @override
+  Future<List<BackupInfo>> backups(String recoveryCode, BackupAccess access) async {
+    backupsSeen.add(recoveryCode);
+    this.access = access;
+    return const [backup];
+  }
+
+  @override
+  Future<void> restore(
+    String recoveryCode,
+    BackupAccess access,
+    String backupId,
+    RestoreProgress progress,
+  ) async {
+    restored.add(backupId);
+    progress(1, 2);
+    progress(2, 2);
+  }
+}
+
 Future<Pumped> pumpApp(
   WidgetTester tester, {
   Size size = phone,
@@ -44,6 +79,7 @@ Future<Pumped> pumpApp(
   bool agentAsked = true,
   LibraryKeyWriter? saveLibraryKey,
   bool hosted = false,
+  bool backupActive = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -55,6 +91,10 @@ Future<Pumped> pumpApp(
     ..agentChosen = agentAsked;
   final out = FakeOut();
   final mem = MemoryFiles();
+  if (backupActive) {
+    await core.ownSet('https://minio.example.com', 'shelf', '', '', 'K', 's', true);
+    await core.backupBegin();
+  }
   final workspace = Workspace(
     core,
     mem,
@@ -1846,6 +1886,19 @@ void main() {
     });
   });
 
+  test('backup failures use backup meanings, not item or key meanings', () {
+    final unsupported = backupFailureWords(
+      const Failure(kind: FailureKind.invalidShelf, code: 'not_supported'),
+    );
+    expect(unsupported.en, contains('not available in this browser'));
+    expect(unsupported.fr, contains('pas encore disponible'));
+    final changed = backupFailureWords(
+      const Failure(kind: FailureKind.invalidShelf, code: 'backup_changed'),
+    );
+    expect(changed.en, contains('original location'));
+    expect(changed.fr, contains('emplacement d’origine'));
+  });
+
   test('a full hosted allowance is worded without promising instant cleanup', () {
     final words = failureWords(const Failure(kind: FailureKind.rejected, code: 'quota_exceeded'));
     expect(words.en, contains('synced library is full'));
@@ -1869,6 +1922,152 @@ void main() {
     expect(formatBytes(183210477, french: true), '183 Mo');
     expect(formatClock(const Duration(seconds: 245)), '4:05');
     expect(formatClock(const Duration(hours: 1, minutes: 2, seconds: 9)), '1:02:09');
+  });
+
+  group('object-only backup and first-run restore', () {
+    Future<void> openBackup(WidgetTester tester, {bool french = false}) async {
+      await tester.tap(find.text(w(LibraryCommon.settings, french: french)).last);
+      await tester.pumpAndSettle();
+      await tapFound(tester, find.byKey(const ValueKey('backup')));
+    }
+
+    testWidgets('publishes an exact resumable backup and lists it from settings', (tester) async {
+      final p = await pumpApp(tester, files: [('a.txt', text('hello')), ('b.txt', text('world'))]);
+      await p.workspace.ownSave('https://minio.example.com', 'shelf', '', '', 'K', 's', true);
+      p.core.backupPartSize = 4;
+      await tester.pumpAndSettle();
+      await openBackup(tester);
+      expect(find.text(LibraryCommon.backupBody.en), findsOneWidget);
+      expect(find.text(LibraryCommon.backupNone.en), findsOneWidget);
+      await tap(tester, 'backup-now');
+      expect(p.core.backupInfos, hasLength(1));
+      expect(p.core.backupVaultPuts, [0]);
+      expect(
+        p.core.backupFilePuts.keys,
+        unorderedEquals([
+          'item-1-0.piece/0',
+          'item-1-0.piece/1',
+          'item-2-0.piece/0',
+          'item-2-0.piece/1',
+        ]),
+      );
+      expect(p.core.backupFilePuts['item-1-0.piece/0'], text('hell'));
+      expect(p.core.backupFilePuts['item-1-0.piece/1'], text('o'));
+      expect(p.core.backupFilePuts['item-2-0.piece/0'], text('worl'));
+      expect(p.core.backupFilePuts['item-2-0.piece/1'], text('d'));
+      expect(p.workspace.backupJob, isNull);
+      expect(find.text(LibraryCommon.backupNone.en), findsNothing);
+      expect(find.byKey(const ValueKey('backup-b-test')), findsOneWidget);
+      expect(find.textContaining('128 B'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('an interrupted backup does not block opening and resumes honestly', (
+      tester,
+    ) async {
+      final p = await pumpApp(
+        tester,
+        backupActive: true,
+        files: [('a.txt', text('hello')), ('b.txt', text('world'))],
+      );
+      expect(p.workspace.backupJob?.id, 'b-test');
+      expect(p.workspace.backupTotalParts, 1);
+      await openBackup(tester);
+      expect(find.text(LibraryCommon.backupResume.en), findsOneWidget);
+      expect(find.textContaining('0 of 1'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('cancelling an incomplete backup asks once and clears it', (tester) async {
+      final p = await pumpApp(tester, backupActive: true);
+      await openBackup(tester);
+      await tap(tester, 'backup-cancel');
+      expect(find.text(LibraryCommon.backupCancelBody.en), findsOneWidget);
+      await tap(tester, 'confirm-yes');
+      expect(p.core.backupCancelled, ['b-test']);
+      expect(p.workspace.backupJob, isNull);
+      expect(find.text(LibraryCommon.backupNow.en), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the backup screen reads in French dark mode on a laptop', (tester) async {
+      final p = await pumpApp(
+        tester,
+        size: laptop,
+        french: true,
+        theme: ThemeMode.dark,
+        files: [('a.txt', text('hello'))],
+      );
+      await p.workspace.ownSave('https://minio.example.com', 'shelf', '', '', 'K', 's', true);
+      await tester.pumpAndSettle();
+      await openBackup(tester, french: true);
+      expect(find.text(LibraryCommon.backupBody.fr), findsOneWidget);
+      expect(find.text(LibraryCommon.backupNone.fr), findsOneWidget);
+      expect(find.text(LibraryCommon.backupNow.fr), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    Future<(FakeFirstRunRestore, bool Function())> pumpFirstRun(
+      WidgetTester tester, {
+      bool french = false,
+      ThemeMode theme = ThemeMode.light,
+    }) async {
+      tester.view.physicalSize = phone;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final fake = FakeFirstRunRestore();
+      var released = false;
+      final core = FakeCore()..agentChosen = true;
+      final workspace = Workspace(core, MemoryFiles(), FakeOut())..touch();
+      await workspace.load();
+      final boot = Completer<Workspace>();
+      final prefs = Prefs(
+        locale: french ? supportedLocales.last : supportedLocales.first,
+        themeMode: theme,
+      );
+      await tester.pumpWidget(
+        LibraryApp(
+          boot: boot.future,
+          firstRunRestore: fake,
+          firstRunReady: () {
+            released = true;
+            if (!boot.isCompleted) boot.complete(workspace);
+          },
+          prefs: prefs,
+        ),
+      );
+      await tester.pumpAndSettle();
+      return (fake, () => released);
+    }
+
+    testWidgets('first run starts empty without waiting for backup access', (tester) async {
+      final (_, released) = await pumpFirstRun(tester);
+      expect(find.text(LibraryCommon.firstRunBody.en), findsOneWidget);
+      await tap(tester, 'first-start-empty');
+      expect(released(), isTrue);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('first run finds and restores a backup in French dark mode', (tester) async {
+      final (fake, released) = await pumpFirstRun(tester, french: true, theme: ThemeMode.dark);
+      await tap(tester, 'first-restore');
+      await tester.enterText(find.byKey(const ValueKey('first-recovery-code')), 'code');
+      await tester.enterText(
+        find.byKey(const ValueKey('first-own-url')),
+        'https://minio.example.com',
+      );
+      await tester.enterText(find.byKey(const ValueKey('first-own-bucket')), 'shelf');
+      await tester.enterText(find.byKey(const ValueKey('first-own-key-id')), 'K');
+      await tester.enterText(find.byKey(const ValueKey('first-own-secret')), 's');
+      await tap(tester, 'first-find-backups');
+      expect(fake.backupsSeen, ['code']);
+      await tap(tester, 'backup-backup-test');
+      await tap(tester, 'first-restore-selected');
+      expect(fake.restored, ['backup-test']);
+      expect(released(), isTrue);
+      expect(fake.access?.secret, 's');
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('Library’s help (ADR-0034)', () {

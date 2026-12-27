@@ -21,6 +21,7 @@ import 'core_port.dart';
 import 'device_keys.dart';
 import 'device_state.dart';
 import 'files.dart';
+import 'first_run.dart';
 import 'web_core.dart';
 import 'workspace.dart';
 
@@ -69,9 +70,20 @@ Future<void> main() async {
   // The look while the app is closed, scheduled where the member turned it on.
   await initBackgroundLook(backgroundLookDispatcher);
   GlideBinding.appReducedMotion = () => prefs.access.reduceMotion;
+  final firstRunOffered = !kIsWeb && await firstRunRestoreOffered();
+  final firstRunGate = Completer<void>();
+  var firstRunReleased = false;
+  void releaseFirstRun() {
+    if (firstRunReleased) return;
+    firstRunReleased = true;
+    firstRunGate.complete();
+  }
+
   runApp(
     LibraryApp(
-      boot: _boot(),
+      boot: firstRunOffered ? firstRunGate.future.then((_) => _boot()) : _boot(),
+      firstRunRestore: firstRunOffered ? firstRunRestore(_initRust) : null,
+      firstRunReady: releaseFirstRun,
       reboot: _boot,
       quarantineDeviceCopy: kIsWeb
           ? null

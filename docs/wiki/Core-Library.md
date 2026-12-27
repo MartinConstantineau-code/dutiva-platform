@@ -52,10 +52,11 @@ context rather than the monolithic `Core`.
 The first object-only backup implementation (`shelf_backup.rs`) is public on
 `LibraryCore` and mirrored by both binding surfaces. Its durable publication,
 exact cancellation and validated restore-input tests are implementation evidence
-for the approved first pilot milestone, not app orchestration, UI or
-production/provider validation. Backup publication is native-only for now; the
+for the approved first pilot milestone, not production/provider validation. Backup publication is native-only for now; the
 browser begin path refuses `not_supported`. Do not mistake the API for released
-interactive sync or a finished backup UI.
+interactive sync. The native app now has Settings publication and first-run
+restore orchestration; browser backup and provider validation remain separate
+unfinished evidence.
 
 Every method in this table is on `dutiva_core::LibraryCore`. The Flutter
 adapter exposes it as `LibraryCore`; so does the UniFFI adapter for Kotlin

@@ -66,6 +66,15 @@ class _IoFiles implements ShelfFiles {
   }
 
   @override
+  Future<void> putStream(String name, Stream<Uint8List> chunks) async {
+    final f = await _file(name);
+    await writeOwnerOnlyStream(f.path, chunks, replace: true);
+  }
+
+  @override
+  Future<int> length(String name) async => (await _file(name)).length();
+
+  @override
   Future<Uint8List> read(String name, int offset, int length) async {
     if (length == 0) return (await _file(name)).readAsBytes();
     final raf = await (await _file(name)).open();

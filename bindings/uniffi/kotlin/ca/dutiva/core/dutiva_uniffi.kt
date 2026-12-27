@@ -3023,6 +3023,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_librarycore_open(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_constructor_librarycore_open_backup_reader(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_librarycore_open_hosted(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_lipsyncline_device(
@@ -3752,6 +3754,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_free_librarycore(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_constructor_librarycore_open(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`libraryKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Long
+    external fun uniffi_dutiva_uniffi_fn_constructor_librarycore_open_backup_reader(`libraryKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Long
     external fun uniffi_dutiva_uniffi_fn_constructor_librarycore_open_hosted(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`libraryKey`: RustBuffer.ByValue,`url`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Long
@@ -8934,6 +8938,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_librarycore_open() and 0xFFFF) != 38799) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_constructor_librarycore_open_backup_reader() and 0xFFFF) != 46540) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_librarycore_open_hosted() and 0xFFFF) != 61638) {
@@ -21609,6 +21616,25 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
 
         FfiConverterString.lower(`dbPath`),
         FfiConverterByteArray.lower(`key`),
+        FfiConverterByteArray.lower(`libraryKey`),_status)
+}
+    )
+    }
+
+
+
+    /**
+     * Opens a temporary in-memory restore reader for validated backup downloads.
+     *
+     * # Errors
+     * `InvalidShelf` `bad_key` for a malformed key, or a store/random failure.
+     */
+    @Throws(DutivaException::class) fun `openBackupReader`(`libraryKey`: kotlin.ByteArray): LibraryCore {
+            return FfiConverterTypeLibraryCore.lift(
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_constructor_librarycore_open_backup_reader(
+
+
         FfiConverterByteArray.lower(`libraryKey`),_status)
 }
     )
