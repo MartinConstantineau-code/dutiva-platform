@@ -27,6 +27,12 @@ truth while the Supabase compatibility backends are deployed.
 5. [Phase 0 managed-backend inventory](phase0-managed-backend-inventory.md) —
    the initial static capability/verdict inventory and machine-readable object
    ledger for the current compatibility backends.
+6. [Library pilot hosted-capability inventory](library-pilot-inventory.md) —
+   the reviewed Library-specific implementation baseline and object-storage
+   boundary for the first pilot.
+7. [Library pilot preparation](library-pilot-plan.md) — the draft pilot
+   profile, scope, evidence requirements and founder decisions that remain
+   before implementation.
 
 ## Document boundaries
 

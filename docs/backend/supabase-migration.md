@@ -347,12 +347,17 @@ per capability when that capability no longer depends on Supabase.
 
 1. **Done:** founder accepted ADR-0040 on 2026-12-26; its open questions
    remain implementation decisions rather than acceptance blockers.
-2. Decide the first bring-your-own-cloud profile and whether object storage
-   alone is ever sufficient for multi-device writes.
-3. Approve the Library pilot scope as the first implementation target.
-4. **Initial inventory done:** review and correct the heuristic product/object
-   classifications in the [Phase 0 managed-backend inventory](phase0-managed-backend-inventory.md)
-   before using them as implementation truth.
+2. **Technical answer documented:** the [Library pilot inventory](library-pilot-inventory.md)
+   records that object storage alone is sufficient only for immutable
+   ciphertext artifacts or a deliberately narrowed single-writer/manual mode,
+   not for full multi-device Library sync. The founder still must approve the
+   first full bring-your-own-cloud profile in the [Library pilot preparation](library-pilot-plan.md).
+3. **Pilot scope drafted, approval pending:** review and approve or amend the
+   [Library pilot preparation](library-pilot-plan.md) before implementation.
+4. **Library review done:** use the [Library pilot hosted-capability inventory](library-pilot-inventory.md)
+   as the Library implementation baseline. Heuristic classifications for other
+   products in the [Phase 0 managed-backend inventory](phase0-managed-backend-inventory.md)
+   still need product-specific review before use as implementation truth.
 5. Write the portable synchronization protocol specification and golden
    vectors before refactoring the core.
 6. Keep this package marked draft until the remaining first-profile,
