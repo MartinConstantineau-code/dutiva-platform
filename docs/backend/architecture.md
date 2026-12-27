@@ -1,6 +1,6 @@
 # Backend target architecture
 
-**Status:** draft target architecture for founder review (2026-12-26)
+**Status:** draft target architecture under accepted ADR-0040 (2026-12-26)
 **Package:** [Backend documentation index](README.md)
 **Decision record:** [ADR-0040](../adr/0040-local-first-bring-your-own-cloud.md)
 **Migration:** [Supabase migration plan](supabase-migration.md)
@@ -22,10 +22,11 @@
 - [12. Non-goals](#12-non-goals)
 - [13. Decisions still needed](#13-decisions-still-needed)
 
-This document describes the proposed backend architecture after Dutiva moves
-away from Supabase as the structural center. It is a target, not a statement
-about the currently deployed backend. Today's live compatibility backend is
-still the product-scoped Supabase architecture documented in
+This document describes the target backend architecture after Dutiva moves
+away from Supabase as the structural center. ADR-0040 accepts the direction;
+this document's detailed shape remains implementation-planning material, not a
+statement about the currently deployed backend. Today's live compatibility
+backend is still the product-scoped Supabase architecture documented in
 [the backend wiki](../wiki/Backend.md).
 
 ## 1. Architecture in one paragraph

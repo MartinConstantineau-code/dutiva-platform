@@ -1,6 +1,6 @@
 # Supabase migration plan
 
-**Status:** draft plan for founder review (2026-12-26)
+**Status:** draft implementation plan under accepted ADR-0040 (2026-12-26)
 **Package:** [Backend documentation index](README.md)
 **Decision record:** [ADR-0040](../adr/0040-local-first-bring-your-own-cloud.md)
 **Target architecture:** [backend target architecture](architecture.md)
@@ -18,10 +18,11 @@
 - [8. Immediate next actions](#8-immediate-next-actions)
 - [9. Done means](#9-done-means)
 
-This plan moves the platform away from Supabase as the backend center without
-pretending the current product backends can simply be switched off. It is
-adapter-first, evidence-gated and product-specific. Until a phase is complete,
-the current Supabase projects remain live compatibility backends. Their present
+This plan moves the platform away from Supabase as the backend center under
+the accepted ADR-0040 direction without pretending the current product backends
+can simply be switched off. It is adapter-first, evidence-gated and
+product-specific. Until a phase is complete, the current Supabase projects
+remain live compatibility backends. Their present
 managed cost/shape is a legacy migration condition, not evidence that the
 target architecture permits permanent paid database dependence.
 

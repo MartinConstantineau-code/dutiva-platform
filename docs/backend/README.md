@@ -1,20 +1,20 @@
 # Backend architecture documentation
 
-**Status:** durable documentation home; the initial target/migration package
-is proposed for founder review (2026-12-26). At this stage nothing here is
-accepted architecture, production truth or implementation authorization by
-itself.
+**Status:** durable documentation home; ADR-0040 is accepted
+(2026-12-26), while the detailed target-architecture and migration documents
+remain implementation-planning material rather than production truth or
+cutover authorization.
 
 This directory is the long-term home for backend architecture documentation.
 It is separate from `backends/`, which holds product backend implementation
 source, and from `docs/wiki/Backend.md`, which remains current implementation
 truth while the Supabase compatibility backends are deployed.
 
-## Reading order for the current proposal
+## Reading order for the target package
 
 1. [ADR-0040: Local-first backends and bring-your-own-cloud](../adr/0040-local-first-bring-your-own-cloud.md) —
-   the decision being proposed, its consequences, open questions and the rules
-   that become binding only if accepted.
+   the accepted direction, its consequences, open implementation questions and
+   binding rules.
 2. [Target architecture](architecture.md) — what the backend is meant to
    become: trust zones, authority split, capabilities, bring-your-own-cloud
    profiles, synchronization contract, product fit and verification shape.
@@ -23,12 +23,12 @@ truth while the Supabase compatibility backends are deployed.
    cutover.
 4. [Documentation audit](supabase-migration-audit.md) — which existing ADRs,
    wiki pages, root rules and session briefs must be amended, superseded or
-   read differently if the direction is accepted.
+   read differently under the accepted direction.
 
 ## Document boundaries
 
-- `docs/adr/` records decisions. ADR-0040 is the decision record for this
-  proposal.
+- `docs/adr/` records decisions. ADR-0040 is the accepted decision record for
+  this direction.
 - `docs/backend/` holds backend architecture, migration and documentation
   analysis that should remain coherent after the Supabase transition language
   is no longer current.
@@ -37,7 +37,7 @@ truth while the Supabase compatibility backends are deployed.
   [Backend](../wiki/Backend.md) describes the deployed Supabase compatibility
   backends until migration evidence says otherwise.
 - `docs/plans/` remains for product feature plans; the Supabase migration plan
-  lives here because it is inseparable from the architecture proposal.
+  lives here because it is inseparable from the backend target architecture.
 - `docs/validation/` holds dated evidence records and implementation history.
 - `docs/drafts/` remains for unreviewed working drafts and rehearsals; final
   evidence must graduate to `docs/validation/`. The documentation-system map

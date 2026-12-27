@@ -1,6 +1,6 @@
 # Supabase migration documentation audit
 
-**Status:** draft audit for founder review (2026-12-26)
+**Status:** draft documentation audit under accepted ADR-0040 (2026-12-26)
 **Package:** [Backend documentation index](README.md)
 **Decision record:** [ADR-0040](../adr/0040-local-first-bring-your-own-cloud.md)
 **Target architecture:** [backend target architecture](architecture.md)
@@ -19,9 +19,10 @@
 
 This audit identifies which existing architecture documentation assumes
 Supabase, a Dutiva-managed database, or server-centric authority, and what
-must change if the post-Supabase direction is accepted. It does not rewrite
-accepted decisions by itself. Until ADR-0040 or a successor is accepted, the
-current accepted docs remain the operational truth.
+must change under the accepted post-Supabase direction. It does not rewrite
+other accepted decisions by itself. Although ADR-0040 is accepted, the
+deployed Supabase compatibility architecture remains operational truth until
+migration phases are implemented and verified.
 
 ## 1. Audit method
 

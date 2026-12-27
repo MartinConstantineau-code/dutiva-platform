@@ -12,9 +12,9 @@ material must move or be retired.
    built today.
 2. [The ADR index](adr/README.md) — architectural and product decisions,
    with proposal/acceptance status separate from implementation evidence.
-3. [The backend architecture package](backend/README.md) — the proposed
-   post-Supabase target architecture and migration package. It is not current
-   operational truth unless accepted and implemented.
+3. [The backend architecture package](backend/README.md) — the post-Supabase
+   target architecture and migration package under accepted ADR-0040. It is
+   not current operational truth until implemented and verified.
 4. [`AGENTS.md`](../AGENTS.md) — binding engineering rules for agents and
    contributors.
 5. [`backends/README.md`](../backends/README.md) — current backend source
@@ -26,7 +26,7 @@ material must move or be retired.
 |---|---|---|
 | `docs/wiki/` | **Current implementation truth.** It describes the code as it is now. | Update in the same commit as the code. A wrong fact is a defect. Do not use it for aspirations except in clearly labeled status/gap sections. |
 | `docs/adr/` | **Decision truth.** ADRs record what the founder decided, proposed, amended or superseded. | Decision status is not implementation status. A departure amends an ADR or adds a new one. |
-| `docs/backend/` | **Backend architecture analysis.** Current content is a proposed target/migration package around ADR-0040. | Keep target, migration and audit language clearly separate from current operational truth. |
+| `docs/backend/` | **Backend architecture analysis.** Current content is a target/migration package around accepted ADR-0040. | Keep target, migration and audit language clearly separate from current operational truth. |
 | `docs/specs/` | **Durable contracts.** Interface, format and product contracts that may be proposed, partially implemented or implemented. | Every spec carries its own status. Do not describe the whole directory as either built or unbuilt. |
 | `docs/brand/` | **Product naming and brand truth.** | Treat as binding only to the extent its own decision/date lines say; marketing amendments must stay dated. |
 | `docs/design/` | **Visual design exploration and reference assets.** | A draft or image is not product truth until the wiki, spec or ADR adopts it. |
