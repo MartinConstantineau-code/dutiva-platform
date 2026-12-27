@@ -1,7 +1,8 @@
 # Library synchronization endpoint conformance design
 
-**Status:** proposed harness design (2026-12-27); the vector validator is
-implemented, while the endpoint-neutral case runner and adversarial fixtures
+**Status:** implemented_local (2026-12-27); the vector validator and a
+10-case endpoint-neutral runner pass against disposable reference-local and
+portable-local profiles, while most adverse cases and malicious/lossy fixtures
 are not yet implemented.
 **Protocol:** [`DLS1`](../specs/library-sync-protocol.md)
 **Pilot plan:** [Library pilot preparation](library-pilot-plan.md)
@@ -64,8 +65,10 @@ through exact retry and `operation_conflict`.
 
 ## 3. Endpoint-neutral operation runner
 
-Implement `tool/library_sync_conformance.py` as a Python runner with no
-Supabase SDK dependency. Its required inputs are:
+`tool/library_sync_conformance.py` is the initial Python runner. It has no
+Supabase SDK dependency. Its reference-local and portable-local profiles create
+their own disposable database/object/endpoint fixtures; the external `other`
+profile uses these inputs:
 
 ```text
 --sync-base-url <url>
@@ -76,9 +79,19 @@ Supabase SDK dependency. Its required inputs are:
 --report <json path>
 ```
 
+`--sweep-base-url`, `--expired-token`, `--revoked-token` and `--sweep-secret`
+are optional capability inputs. Secret values use `env:NAME`, `file:PATH` or an
+existing file path; literal credentials are rejected. The portable-local
+profile requires only `--fixture-dir` and `--report` because it provisions its
+own disposable credentials. The external profile mutates and then erases the
+supplied member fixture; it requires `--destructive-member-fixture` and must
+never be pointed at production or a member's real account.
+
 Credentials must come from environment/secret references, never command-line
-literals that persist in shell history or test output. The runner treats URLs
-as deployment bindings, not protocol semantics. For member-controlled
+literals that persist in shell history or test output. External endpoint URLs
+must be HTTPS, except loopback HTTP for local fixtures, so member credentials
+are not sent over plaintext network transport. The runner treats URLs as
+deployment bindings, not protocol semantics. For member-controlled
 implementations one base URL may serve both surfaces.
 
 The endpoint fixture owner supplies a small control hook outside the member
@@ -107,10 +120,17 @@ A report with only HTTP 2xx results is not conformance evidence.
 
 ## 4. Case manifest
 
-Use a checked-in machine-readable manifest, proposed as
-`docs/specs/library-sync-conformance-cases.json`, with one entry per case:
-id, protocol section, required capability, seed state, operation sequence,
-fault injection and expected durable evidence. Initial groups:
+[`library-sync-conformance-cases.json`](../specs/library-sync-conformance-cases.json)
+is the checked-in machine-readable manifest, with one entry per case: id,
+protocol section, required capability, dependencies and expected durable
+evidence summary. The implemented subset currently covers inactive-token
+refusal, device registration exact retry/conflict, invalid base64 transport
+refusal, upload open retry/conflict, byte-exact object round trip, sync write
+exact retry/conflict/feed, export metadata, batched cleanup-status transport,
+sweep authorization and the drainage/account-erasure exact-retry path. Every
+implemented case passes in both disposable local profiles. That is a small
+positive/control-hook subset, not full `DLS1` conformance. The remaining
+required groups are:
 
 ### 4.1 Canonical transport and fingerprints
 

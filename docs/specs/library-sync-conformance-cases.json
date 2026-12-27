@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "status": "initial implemented subset; not full DLS1 conformance",
+  "cases": [
+    {
+      "id": "auth.inactive-token-refusals",
+      "protocolSection": "authentication-boundary",
+      "capabilities": ["inactive-tokens"],
+      "dependsOn": [],
+      "summary": "wrong, expired and revoked member credentials are refused before endpoint work"
+    },
+    {
+      "id": "device.registration-exact-retry",
+      "protocolSection": "device-inventory",
+      "capabilities": [],
+      "dependsOn": [],
+      "summary": "unregistered device refusal, registration exact replay and same-device altered-label conflict"
+    },
+    {
+      "id": "transport.invalid-write-base64-refused",
+      "protocolSection": "canonical-transport",
+      "capabilities": [],
+      "dependsOn": ["device.registration-exact-retry"],
+      "summary": "noncanonical ciphertext base64 is rejected before database admission"
+    },
+    {
+      "id": "upload.open-exact-retry-conflict",
+      "protocolSection": "upload-sessions",
+      "capabilities": [],
+      "dependsOn": ["device.registration-exact-retry"],
+      "summary": "open-upload exact retry returns one manifest and altered reuse is operation_conflict"
+    },
+    {
+      "id": "upload.chunk-object-roundtrip",
+      "protocolSection": "upload-sessions",
+      "capabilities": [],
+      "dependsOn": ["upload.open-exact-retry-conflict"],
+      "summary": "declaration, signed PUT, completion retry, commit, signed GET and byte-exact object evidence"
+    },
+    {
+      "id": "sync.write-exact-retry-feed",
+      "protocolSection": "compare-write-and-feed",
+      "capabilities": [],
+      "dependsOn": ["upload.chunk-object-roundtrip"],
+      "summary": "item compare-write exact retry, altered operation conflict and feed/cursor evidence"
+    },
+    {
+      "id": "sync.export-metadata",
+      "protocolSection": "export",
+      "capabilities": [],
+      "dependsOn": ["sync.write-exact-retry-feed"],
+      "summary": "export metadata reflects ciphertext object accounting and device inventory"
+    },
+    {
+      "id": "storage.cleanup-status-array",
+      "protocolSection": "object-lifecycle",
+      "capabilities": [],
+      "dependsOn": ["sync.write-exact-retry-feed"],
+      "summary": "batched cleanup status transport preserves array-valued RPC evidence"
+    },
+    {
+      "id": "sweep.authorization-and-empty-pass",
+      "protocolSection": "lifecycle-worker",
+      "capabilities": ["sweep-secret"],
+      "dependsOn": ["upload.chunk-object-roundtrip"],
+      "summary": "wrong sweep secret is refused and an authorized no-work lifecycle pass succeeds"
+    },
+    {
+      "id": "erasure.drainage-and-exact-retry",
+      "protocolSection": "account-erasure",
+      "capabilities": ["sweep-secret", "control:lifecycle", "control:object-evidence", "control:auth-evidence"],
+      "dependsOn": ["sweep.authorization-and-empty-pass", "sync.export-metadata", "storage.cleanup-status-array"],
+      "summary": "signed-URL drainage delays erasure; accelerated lifecycle control permits object deletion, auth removal and exact unauthenticated receipt retry"
+    }
+  ]
+}

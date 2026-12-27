@@ -254,10 +254,14 @@ implementation rather than the object-only backup/export milestone:
    vectors before refactoring interactive sync in the core. The proposed
    extraction is [`DLS1`](../specs/library-sync-protocol.md), with canonical
    vectors in [`library-sync-vectors.json`](../specs/library-sync-vectors.json);
-   endpoint conformance evidence remains open.
+   an initial conformance subset exists, while full endpoint conformance
+   evidence remains open.
 3. Build the conformance harness against the existing disposable reference
-   implementation, following the proposed
+   implementation, following the
    [endpoint conformance design](library-sync-conformance.md). The initial
+   10-case endpoint-neutral runner is implemented and passes against disposable
+   reference-local and portable-local profiles, but most adverse cases remain
+   open. The initial
    [synchronization alternatives evaluation](library-sync-alternatives.md)
    explains why established replication/sync libraries are design references
    rather than drop-in replacements; revisit that evaluation before choosing

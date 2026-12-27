@@ -40,8 +40,9 @@ truth while the Supabase compatibility backends are deployed.
    the proposed backend-neutral interactive-sync extraction and canonical
    vector corpus.
 10. [Library synchronization endpoint conformance design](library-sync-conformance.md) —
-    how reference, portable and adversarial endpoint evidence must be proven
-    before client integration.
+    the initial endpoint-neutral runner/manifest and how complete reference,
+    portable and adversarial endpoint evidence must still be proven before
+    client integration.
 11. [Library synchronization alternatives evaluation](library-sync-alternatives.md) —
     why established replication/sync libraries are references rather than
     drop-in replacements for `DLS1`.

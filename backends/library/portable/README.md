@@ -26,8 +26,9 @@ exact-operation receipts, object lifecycle transitions and erasure state.
   reimplement compare-write, quota, lifecycle, revision or receipt rules in TypeScript.
 - `functions/server.ts` — one small HTTP server exposing `/sync`, `/storage`, `/sweep` and
   `/health`.
-- `tests/live_test.py` — disposable live smoke fixture. It is adapter evidence only; it is not a
-  substitute for the endpoint-neutral conformance corpus or production-shaped provider validation.
+- `tests/live_test.py` — thin portable-local wrapper around
+  `tool/library_sync_conformance.py`. The resulting 10-case report is portable adapter evidence only;
+  it is not full `DLS1` conformance or production-shaped provider validation.
 
 ## Setup contract
 
