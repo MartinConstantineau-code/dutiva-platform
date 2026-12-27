@@ -631,7 +631,7 @@ pub(crate) struct Shelf {
     /// Key adoption against import starts. An import is registered before
     /// this guard is released, so adoption either refuses it as busy or the
     /// import starts under the adopted key.
-    key_lifecycle: Mutex<()>,
+    pub(crate) key_lifecycle: Mutex<()>,
     /// The `own` place's storage client, built once (`shelf_own.rs`), and
     /// the one sync allowed to run at a time. Push/pull/garbage collection
     /// is a sequence, not independent operations: two overlapping runs can
@@ -3113,6 +3113,10 @@ impl LibraryCoreRef<'_> {
         if !lock(&self.shelf_state().imports).is_empty()
             || !lock(&self.shelf_state().streams).is_empty()
         {
+            return Err(invalid("busy"));
+        }
+        #[cfg(feature = "shelf_own")]
+        if self.shelf_backup_job()?.is_some() {
             return Err(invalid("busy"));
         }
         if !self.shelf_empty()? {

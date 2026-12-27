@@ -145,6 +145,10 @@ impl LibraryCoreRef<'_> {
     pub(crate) fn shelf_backup_begin(&self) -> Result<BackupJob> {
         self.shelf_product()?;
         let _backup = lock(&self.shelf_state().backup);
+        // Beginning holds the key lifecycle until the durable job exists:
+        // adopting another library key may not race between the snapshot and
+        // insertion, because the snapshot and manifest are key-bound.
+        let _key_lifecycle = lock(&self.shelf_state().key_lifecycle);
         let site = self.current_backup_site()?;
         if self.shelf_state().has_imports() {
             return Err(invalid("busy"));
@@ -1710,6 +1714,28 @@ mod tests {
         let done = publish_backup(&core, &files);
         assert!(core.borrow().shelf_backup_cancel().is_err());
         assert_eq!(core.borrow().shelf_backup_list().unwrap()[0].id, done.id);
+    }
+
+    #[test]
+    fn an_active_backup_blocks_empty_vault_key_adoption() {
+        let s3 = MemS3::new();
+        let dir = TestDir::new("adoption-busy");
+        let core = device(&dir.path(), &s3);
+        let job = core.borrow().shelf_backup_begin().unwrap();
+        let other_dir = TestDir::new("adoption-source");
+        let other = device(&other_dir.path(), &MemS3::new());
+        let code_text = other.shelf_recovery_code().unwrap();
+        assert_eq!(
+            code(core.shelf_adopt_recovery_code(&code_text).unwrap_err()),
+            "busy"
+        );
+        assert_eq!(
+            core.borrow().shelf_backup_job().unwrap().unwrap().id,
+            job.id
+        );
+        core.borrow().shelf_backup_cancel().unwrap();
+        core.shelf_adopt_recovery_code(&code_text).unwrap();
+        assert!(core.borrow().shelf_backup_job().unwrap().is_none());
     }
 
     #[test]
