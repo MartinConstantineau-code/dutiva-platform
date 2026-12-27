@@ -23,7 +23,8 @@ WHAT NOVA DOES
 
 • Chat naturally — streaming answers from an on-device language model
 • Voice conversations — speak your question, hear the answer spoken back
-• Photos — share an image and ask questions about it (currently cloud-backed)
+• Photos — share an image and ask questions about it, on device when the
+  vision-capable local model handles the reply
 • Your documents — import PDFs, ebooks (epub) and Word files, then ask
   questions about their contents, with source citations
 • Agent tools — Nova can check the time, do exact arithmetic, remember facts

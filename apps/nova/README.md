@@ -47,4 +47,4 @@ Point `NOVA_SERVER_URL` in `apps/android/app/build.gradle.kts` (or in the Androi
 ### On-device model notes
 - Models download once from HuggingFace (litert-community) into app-private storage (~1.7 GB — use Wi-Fi); downloads are cancellable, resumable, size-checked, and SHA-256-verified before use
 - `apps/android/app/libs/litertlm.aar` is the LiteRT-LM runtime (Apache-2.0, from the flutter_edge_ai distribution)
-- Offline replies use your assistant name + memory facts in the system prompt; vision input, web search, image generation, reminders/routines and deep thinking remain cloud-backed capabilities
+- Offline replies use your assistant name + memory facts in the system prompt; web search, image generation, reminders/routines and deep thinking remain cloud-backed capabilities; photo understanding uses the vision-capable on-device model or your configured local vision server when the local path handles the reply

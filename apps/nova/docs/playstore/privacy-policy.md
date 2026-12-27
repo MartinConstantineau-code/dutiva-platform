@@ -11,8 +11,9 @@ random device key wrapped by Android Keystore. Cross-device cloud sync is off
 by default. Portable backups are user-initiated and protected by a user-chosen
 passphrase; Android OS Auto Backup is disabled. Cloud services are used
 only as a fallback or for capabilities that are explicitly cloud-backed, such
-as web search, image understanding/generation, server reminders/routines and
-optional sync.
+as web search, image generation, server reminders/routines and
+optional sync. Photo understanding can run in the vision-capable on-device
+model when local inference handles the reply.
 
 Nova has no accounts, no analytics, no advertising, and no tracking SDKs.
 
@@ -21,7 +22,7 @@ Nova has no accounts, no analytics, no advertising, and no tracking SDKs.
 | Data | Where it goes |
 |---|---|
 | Chat messages | Processed on-device or by your configured local AI server when available. If local inference is unavailable, they may be sent to the configured Nova server as a cloud fallback. Stored locally on your device unless you explicitly enable cloud sync. |
-| Photos you share | Currently processed through the configured cloud backend when you ask Nova to interpret an image. They are not sent when using text-only local chat. |
+| Photos you share | When the vision-capable on-device model handles the reply, image bytes are decoded to temporary app-private runtime files and deleted after inference; they do not leave the device for that reply. When your configured local AI server handles the reply, the image is sent to that server. If local inference is unavailable or you use a cloud-backed capability, the image may be sent to the configured Nova server as a fallback. They are not sent when using text-only local chat. |
 | Documents you import | Text extraction and document indexing run locally/on-device whenever the format is supported. A document may use the server extraction fallback only when local extraction is unavailable. |
 | Voice input | Android speech recognition is requested with the offline-recognition preference in local-first mode. Depending on the device and recognizer, Android's speech service may still use a platform service. Cloud voice-note transcription is used only in cloud mode or as a fallback. |
 | Spoken replies | Android text-to-speech is used first. Nova's cloud voice endpoint is only a fallback unless you choose local-only speech. |

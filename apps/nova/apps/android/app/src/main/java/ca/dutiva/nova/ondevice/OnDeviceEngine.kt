@@ -52,7 +52,7 @@ val MODEL_PRESETS = listOf(
     ),
 )
 
-data class HistoryTurn(val role: String, val text: String)
+data class HistoryTurn(val role: String, val text: String, val imagePath: String? = null)
 
 /**
  * On-device inference through LiteRT-LM — Nova's free, offline, private core.
@@ -70,6 +70,7 @@ class OnDeviceEngine(private val context: Context) {
     private val engineMutex = Mutex()
     private var engine: Engine? = null
     private var engineModelPath: String? = null
+    private var engineVisionEnabled = false
 
     fun modelsDir(): File = File(context.filesDir, "models").apply { mkdirs() }
 
@@ -228,10 +229,13 @@ class OnDeviceEngine(private val context: Context) {
         }
         engine = null
         engineModelPath = null
+        engineVisionEnabled = false
     }
 
-    private suspend fun ensureEngine(modelPath: String): Engine = engineMutex.withLock {
-        engine?.takeIf { engineModelPath == modelPath && it.isInitialized() }?.let { return it }
+    private suspend fun ensureEngine(modelPath: String, visionEnabled: Boolean = false): Engine = engineMutex.withLock {
+        engine?.takeIf {
+            engineModelPath == modelPath && engineVisionEnabled == visionEnabled && it.isInitialized()
+        }?.let { return it }
         closeEngine()
         val cacheDir = File(context.cacheDir, "litertlm").apply { mkdirs() }.absolutePath
 
@@ -239,6 +243,7 @@ class OnDeviceEngine(private val context: Context) {
             val config = EngineConfig(
                 modelPath = modelPath,
                 backend = backend,
+                visionBackend = if (visionEnabled) backend else null,
                 maxNumTokens = 4096,
                 cacheDir = cacheDir,
             )
@@ -259,6 +264,7 @@ class OnDeviceEngine(private val context: Context) {
         }
         engine = built
         engineModelPath = modelPath
+        engineVisionEnabled = visionEnabled
         built
     }
 
@@ -271,12 +277,19 @@ class OnDeviceEngine(private val context: Context) {
         systemInstruction: String,
         history: List<HistoryTurn>,
         prompt: String,
+        imagePath: String? = null,
         toolProvider: com.google.ai.edge.litertlm.ToolProvider? = null,
     ): Flow<String> = callbackFlow {
-        val eng = withContext(Dispatchers.Default) { ensureEngine(modelPath) }
+        val needsVision = imagePath != null || history.any { it.imagePath != null }
+        val eng = withContext(Dispatchers.Default) { ensureEngine(modelPath, needsVision) }
         val sampler = SamplerConfig(40, 0.95, 0.7, 0)
         val initialMessages = history.takeLast(8).map { turn ->
-            if (turn.role == "user") Message.user(turn.text) else Message.model(turn.text)
+            val contents = if (turn.imagePath == null) {
+                Contents.of(turn.text)
+            } else {
+                Contents.of(listOf(Content.ImageFile(turn.imagePath), Content.Text(turn.text.ifBlank { "Image" })))
+            }
+            if (turn.role == "user") Message.user(contents) else Message.model(turn.text)
         }
         val config = ConversationConfig(
             systemInstruction = Contents.of(systemInstruction),
@@ -290,8 +303,13 @@ class OnDeviceEngine(private val context: Context) {
             val acc = StringBuilder()
             val done = java.util.concurrent.CountDownLatch(1)
             var streamError: Throwable? = null
+            val promptContents = if (imagePath == null) {
+                Contents.of(prompt)
+            } else {
+                Contents.of(listOf(Content.ImageFile(imagePath), Content.Text(prompt.ifBlank { "Describe this image." })))
+            }
             conversation.sendMessageStream(
-                prompt,
+                promptContents,
                 object : MessageCallback {
                     override fun onMessage(message: Message) {
                         val text = (message.contents?.contents ?: emptyList())

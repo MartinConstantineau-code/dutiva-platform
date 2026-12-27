@@ -14,22 +14,23 @@ final youPage = Page(
   side: Side.you,
   serifTitles: true,
   title: const Msg(
-    'Dutiva for you — your wellbeing, your portfolio, your files and your next job',
-    'Dutiva pour vous — mieux-être, portefeuille, fichiers et prochain emploi',
+    'Dutiva for you — wellbeing, money, assistant, portfolio, files and careers',
+    'Dutiva pour vous — mieux-être, budget, assistant, portefeuille, fichiers et carrières',
   ), // [FR self-authored]
   description: const Msg(
-    'Canadian apps for people, in English and French: Dutiva Santé, Dutiva Investissement for your '
+    'Canadian apps for people, in English and French: Dutiva Santé, Dutiva Économie, Dutiva Intelligence, Dutiva Investissement for your '
         'portfolio, Dutiva Carrières for open roles and Dutiva Archive for your own files.',
     // [FR self-authored]
-    'Des applications canadiennes pour les personnes : Dutiva Santé, Dutiva Investissement, '
-        'Dutiva Carrières et Dutiva Archive pour vos propres fichiers.',
+    'Des applications canadiennes pour les personnes : Dutiva Santé, Dutiva Économie, '
+        'Dutiva Intelligence, Dutiva Investissement, Dutiva Carrières et Dutiva Archive pour '
+        'vos propres fichiers.',
   ),
   body: (l) => [
     hero(
       l: l,
       title: const Msg(
-        'Apps for your wellbeing, your investments, your files and your next job.',
-        'Des applications pour votre mieux-être, vos placements, vos fichiers et votre prochain '
+        'Apps for your wellbeing, your money, your assistant, your investments, your files and your next job.',
+        'Des applications pour votre mieux-être, votre budget, votre assistant, vos placements, vos fichiers et votre prochain '
             'emploi.',
       ), // [FR self-authored]
       lead: [
@@ -86,10 +87,10 @@ final youPage = Page(
         Card(
           Msg('You make the decisions', 'C’est vous qui décidez'),
           Msg(
-            'Mira in Santé and Tally in Investissement can write drafts and point things out, but '
+            'Mira in Santé, Intelligence and Tally in Investissement can write drafts and point things out, but '
                 'what you do with them is up to you.',
             // [FR self-authored]
-            'Mira dans Santé et Tally dans Investissement peuvent rédiger et vous signaler des '
+            'Mira dans Santé, Intelligence et Tally dans Investissement peuvent rédiger et vous signaler des '
                 'choses, mais ce que vous en faites ne dépend que de vous.',
           ),
         ),

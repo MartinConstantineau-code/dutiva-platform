@@ -1189,6 +1189,28 @@ h2 .chip {
   border-top: 2px solid var(--text3);
 }
 
+/* Boolean comparison cells keep their accessible name on the cell itself;
+   the pseudo-element is the same check or dash the legend draws. */
+.yi::after,
+.ni::after {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.yi::after {
+  width: 5px;
+  height: 10px;
+  border: solid var(--signal);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translateY(-1px);
+}
+
+.ni::after {
+  width: 10px;
+  border-top: 2px solid var(--text3);
+}
+
 .sr {
   position: absolute;
   width: 1px;
@@ -2350,6 +2372,7 @@ svg.fi {
 .hero:has(.product-preview) h1 {
   font: 750 clamp(42px, 8vw, 82px)/1.01 system-ui, sans-serif;
   letter-spacing: -.06em;
+  overflow-wrap: anywhere;
   text-wrap: balance;
   margin: var(--space-lg) 0 var(--space-xl);
 }
@@ -2463,6 +2486,7 @@ svg.fi {
 }
 .mock-banner { display: flex; align-items: start; justify-content: space-between; gap: var(--space-md); margin-bottom: var(--space-lg); }
 .mock-banner > div { min-width: 0; }
+.mock-banner > .mock-status { flex-shrink: 0; overflow-wrap: normal; }
 .mock-reviewed { flex-shrink: 0; overflow-wrap: normal; }
 .mock-banner h3, .wellness-greeting h3 { font-size: clamp(22px, 2.5vw, 32px); margin-bottom: var(--space-xs); }
 .mock-quick-grid {
@@ -2486,6 +2510,7 @@ svg.fi {
 .mock-row { border-bottom: 1px solid var(--line); padding: var(--space-md) 0; }
 .mock-row:last-child { border-bottom: 0; padding-bottom: 0; }
 .mock-row > div { min-width: 0; }
+.mock-row > .mock-status { flex-shrink: 0; overflow-wrap: normal; }
 .mock-row b { display: block; font-size: var(--size-body-small); overflow-wrap: anywhere; line-height: 1.25; }
 .mock-row small { display: block; font-size: var(--size-label-small); color: var(--text3); margin-top: var(--space-xs); line-height: 1.3; }
 .mock-status, .mock-reviewed {
@@ -2632,7 +2657,7 @@ svg.fi {
   .mock-doc h3 { font-size: var(--size-body-large); }
   .preview-chrome { padding: var(--space-sm); }
   .paper-body { padding: var(--space-lg); }
-  .hero:has(.product-preview) h1 { font-size: clamp(40px, 10vw, 52px); }
+  .hero:has(.product-preview) h1 { font-size: clamp(34px, 10vw, 52px); }
   .paper-top .studio-name { font-size: var(--size-label-small); }
 }
 

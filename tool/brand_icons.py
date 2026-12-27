@@ -155,6 +155,42 @@ MARKS = {
             ('spoke', ((12, 12), 1.9, 8.2, angle), 1.3) for angle in range(0, 360, 45)
         ],
     },
+    # Économie's ledger wallet (2026-12-27): a calm account book with one
+    # coin, money kept in order rather than a bank or investment sign.
+    'economie': {
+        'grid': 24,
+        'radius': 6,
+        'centre': (12, 12),
+        'ground': (0x23, 0x6B, 0x63),
+        'ink': (0xFD, 0xF8, 0xEC),
+        'shapes': [
+            ('rrect_outline', (4.5, 7.25, 15, 11, 2, 1.5)),
+            ('line', ((8, 7.25), (8, 18.25)), 1.2),
+            ('circle', ((14.7, 12.75), 2.1)),
+            ('line', ((6.3, 10.4), (7.7, 10.4)), 1.0),
+            ('line', ((6.3, 13.0), (7.7, 13.0)), 1.0),
+        ],
+    },
+    # Intelligence's constellation (2026-12-27): one central light linked to
+    # smaller points — personal context coming together on the device.
+    'intelligence': {
+        'grid': 24,
+        'radius': 6,
+        'centre': (12, 12),
+        'ground': (0x13, 0x29, 0x4E),
+        'ink': (0xFD, 0xF8, 0xEC),
+        'shapes': [
+            ('line', ((12, 12), (6.4, 7.4)), 1.1),
+            ('line', ((12, 12), (17.7, 6.7)), 1.1),
+            ('line', ((12, 12), (18.3, 16.9)), 1.1),
+            ('line', ((12, 12), (6.2, 17.2)), 1.1),
+            ('circle', ((12, 12), 2.6)),
+            ('circle_outline', ((6.4, 7.4), 1.7, 1.1)),
+            ('circle_outline', ((17.7, 6.7), 1.7, 1.1)),
+            ('circle_outline', ((18.3, 16.9), 1.7, 1.1)),
+            ('circle_outline', ((6.2, 17.2), 1.7, 1.1)),
+        ],
+    },
 }
 
 

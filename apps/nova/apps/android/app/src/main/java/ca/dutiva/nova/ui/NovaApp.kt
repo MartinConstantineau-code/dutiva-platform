@@ -495,38 +495,63 @@ fun NovaApp(startAction: String? = null) {
                 }
             }
             if (preset != null) {
-                val histTurns = historySnapshot.takeLast(10).map {
-                    ca.dutiva.nova.ondevice.HistoryTurn(it.role, it.text)
-                }
-                val modelFile = java.io.File(onDeviceEngine.modelsDir(), preset.fileName)
-                var lastLen = 0
-                val localTools = ca.dutiva.nova.ondevice.LocalTools(
-                    onRemember = { fact ->
-                        if (memories.none { it.equals(fact, ignoreCase = true) }) {
-                            memories.add(fact)
-                            repo.saveMemories(memories)
+                val temporaryImagePaths = mutableListOf<String>()
+                try {
+                    val histTurns = mutableListOf<ca.dutiva.nova.ondevice.HistoryTurn>()
+                    for (turn in historySnapshot.takeLast(10)) {
+                        val turnImagePath = turn.imageDataUrl?.let { dataUrl ->
+                            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                writeImageDataUrlToCache(context, turn.id, dataUrl)
+                            }
                         }
-                    },
-                    onForget = { q ->
-                        memories.removeAll { it.contains(q, ignoreCase = true) }
-                        repo.saveMemories(memories)
-                    },
-                )
-                val provider = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                    com.google.ai.edge.litertlm.tool(localTools)
-                }
-                onDeviceEngine.streamChat(modelFile.absolutePath, sysPrompt, histTurns, displayPrompt, provider)
-                    .collect { snapshot ->
-                        val delta = snapshot.drop(lastLen)
-                        lastLen = snapshot.length
-                        if (delta.isNotEmpty()) patchShell(delta)
+                        turnImagePath?.let(temporaryImagePaths::add)
+                        histTurns.add(ca.dutiva.nova.ondevice.HistoryTurn(turn.role, turn.text, turnImagePath))
                     }
+                    val promptImagePath = imageDataUrl?.let { dataUrl ->
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            writeImageDataUrlToCache(context, userMsg.id, dataUrl)
+                        }
+                    }
+                    promptImagePath?.let(temporaryImagePaths::add)
+                    val modelFile = java.io.File(onDeviceEngine.modelsDir(), preset.fileName)
+                    var lastLen = 0
+                    val localTools = ca.dutiva.nova.ondevice.LocalTools(
+                        onRemember = { fact ->
+                            if (memories.none { it.equals(fact, ignoreCase = true) }) {
+                                memories.add(fact)
+                                repo.saveMemories(memories)
+                            }
+                        },
+                        onForget = { q ->
+                            memories.removeAll { it.contains(q, ignoreCase = true) }
+                            repo.saveMemories(memories)
+                        },
+                    )
+                    val provider = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                        com.google.ai.edge.litertlm.tool(localTools)
+                    }
+                    onDeviceEngine.streamChat(modelFile.absolutePath, sysPrompt, histTurns, displayPrompt, promptImagePath, provider)
+                        .collect { snapshot ->
+                            val delta = snapshot.drop(lastLen)
+                            lastLen = snapshot.length
+                            if (delta.isNotEmpty()) patchShell(delta)
+                        }
+                } finally {
+                    for (path in temporaryImagePaths) {
+                        try {
+                            java.io.File(path).delete()
+                        } catch (_: Exception) {
+                            // Best-effort cleanup of a transient runtime input.
+                        }
+                    }
+                }
             } else if (repo.localServerUrl.isNotBlank()) {
                 repo.streamLocalServerChat(
                     message = displayPrompt,
                     history = historySnapshot,
                     systemInstruction = repo.buildSystemInstruction(memories),
                     ragContext = ragBlock,
+                    imageDataUrl = imageDataUrl,
                     onToken = { token -> patchShell(token) },
                 )
             } else {
@@ -545,7 +570,7 @@ fun NovaApp(startAction: String? = null) {
             var attemptedLocal = false
             try {
                 val hasAnyLocal = onDeviceEngine.downloadedPreset() != null || repo.localServerUrl.isNotBlank()
-                val requiresCloudCapability = !imageDataUrl.isNullOrBlank() || repo.webSearch
+                val requiresCloudCapability = repo.webSearch
                 if (repo.offlineMode && hasAnyLocal && !requiresCloudCapability) {
                     attemptedLocal = true
                     val localError = runCatching { runLocalInference() }.exceptionOrNull()
@@ -639,7 +664,6 @@ fun NovaApp(startAction: String? = null) {
             } catch (err: Exception) {
                 val canFallback = !attemptedLocal &&
                     repo.autoFallbackToLocal &&
-                    imageDataUrl.isNullOrBlank() &&
                     (onDeviceEngine.downloadedPreset() != null || repo.localServerUrl.isNotBlank())
                 if (canFallback) {
                     val fallbackErr = runCatching {
@@ -1324,6 +1348,19 @@ private fun formatNativeToolLabel(toolName: String): String = when (toolName) {
     "get_current_time" -> "Checking time…"
     "calculate" -> "Calculating…"
     else -> "Running ${toolName.replace('_', ' ')}…"
+}
+
+
+private fun writeImageDataUrlToCache(context: android.content.Context, id: String, dataUrl: String): String? {
+    if (!dataUrl.startsWith("data:image/")) return null
+    return runCatching {
+        val bytes = Base64.decode(dataUrl.substringAfter(','), Base64.DEFAULT)
+        val safeId = id.replace(Regex("[^A-Za-z0-9_.-]"), "_")
+        val dir = java.io.File(context.cacheDir, "litert-images").apply { mkdirs() }
+        val file = java.io.File(dir, "$safeId.jpg")
+        if (!file.exists() || file.length() != bytes.size.toLong()) file.writeBytes(bytes)
+        file.absolutePath
+    }.getOrNull()
 }
 
 private fun encodeUriToCompressedDataUrl(context: android.content.Context, uri: Uri): String? {

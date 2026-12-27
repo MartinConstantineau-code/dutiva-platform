@@ -262,7 +262,64 @@ const _emptyBuild = Msg(
       'votre organisation.',
 );
 
-const products = [hr, invest, wellness, press, ops, sentinel];
+/// Dutiva Économie, the personal budgeting app consolidated from KindBudget.
+/// It is presented before sign-in or distribution exists; its page claims only
+/// what the transitional implementation already does.
+const economie = Product(
+  id: 'economie',
+  name: Msg.same('Dutiva Économie'),
+  path: Msg('/economy', '/fr/economie'),
+  area: Msg('Your money', 'Votre argent'), // [FR self-authored]
+  oneLine: Msg(
+    'A calm budget, daily cash picture and dated plans, kept private on your device first.',
+    // [FR self-authored]
+    'Un budget apaisé, un portrait quotidien de votre argent et des plans datés, privés sur votre appareil d’abord.',
+  ),
+  tagline: Msg(
+    'Money in good order. Without the noise.',
+    // [FR self-authored]
+    'Votre argent en bon ordre. Sans le bruit.',
+  ),
+  access: Access.preview,
+  assistant: 'Coach',
+  side: Side.you,
+  mark: 'marks/economie.webp',
+  previewNote: Msg(
+    'There’s no public app or sign-in yet. The consolidation build keeps budgeting records encrypted on the device first; cloud transfer is separate and optional.',
+    // [FR self-authored]
+    'Il n’y a pas encore d’application publique ni de connexion. La version en consolidation garde les données budgétaires chiffrées sur l’appareil d’abord; le transfert infonuagique est distinct et optionnel.',
+  ),
+);
+
+/// Dutiva Intelligence, the personal assistant product formed by merging the
+/// Nova and standalone GenAI implementations.
+const intelligence = Product(
+  id: 'intelligence',
+  name: Msg.same('Dutiva Intelligence'),
+  path: Msg('/intelligence', '/fr/intelligence'),
+  area: Msg('Your assistant', 'Votre assistant'), // [FR self-authored]
+  oneLine: Msg(
+    'Chat, photos, documents, memory, voice and reminders — on your device first, with cloud only as fallback.',
+    // [FR self-authored]
+    'Clavardage, photos, documents, mémoire, voix et rappels — sur votre appareil d’abord, l’infonuagique seulement en repli.',
+  ),
+  tagline: Msg(
+    'Personal intelligence. Private by design.',
+    // [FR self-authored]
+    'Une intelligence personnelle. Privée par conception.',
+  ),
+  access: Access.preview,
+  assistant: '',
+  side: Side.you,
+  mark: 'marks/intelligence.webp',
+  previewNote: Msg(
+    'There’s no public hosted app or sign-in yet. The merged Nova and GenAI implementation is local-first; optional cloud transfer stays off unless you turn it on.',
+    // [FR self-authored]
+    'Il n’y a pas encore d’application hébergée publique ni de connexion. L’implémentation fusionnée de Nova et GenAI est locale d’abord; le transfert infonuagique optionnel reste inactif tant que vous ne l’activez pas.',
+  ),
+);
+
+const products = [hr, invest, wellness, economie, intelligence, press, ops, sentinel];
 
 /// Dutiva Archive (Dutiva Archive, ADR-0028): a private vault for a person's own files. Its
 /// testing build keeps real files on the device. It has no fact sheet yet,
