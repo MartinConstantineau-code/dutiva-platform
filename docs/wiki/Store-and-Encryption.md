@@ -4,7 +4,7 @@
 
 - [The cipher: SQLCipher with libtomcrypt](#the-cipher-sqlcipher-with-libtomcrypt)
 - [The key](#the-key)
-- [Schema (version 66)](#schema-version-66)
+- [Schema](#schema)
 - [Migrations](#migrations)
 - [Wipe](#wipe)
 - [What is on disk](#what-is-on-disk)
@@ -95,7 +95,7 @@ value wrapped by a key from the Android Keystore; the on-device check
 of 2026-11-10 confirmed the database has no readable SQLite header and
 the key is never stored raw ([Roadmap](Roadmap.md)).
 
-## Schema (version 66)
+## Schema
 
 Two kinds of rows live here and never mix:
 
