@@ -1,4 +1,5 @@
-import { RpcError, type SyncBackend } from './backend.ts'
+import type { SyncBackend } from './types.ts'
+import { RpcError } from '../_shared/rpc.ts'
 import { bearer, fail, isUuid, ok } from '../_shared/http.ts'
 import { readJsonObjectAtMost } from '../_shared/httpBody.ts'
 

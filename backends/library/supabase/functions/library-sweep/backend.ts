@@ -1,17 +1,8 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { firstErrorMessage, RpcError } from '../_shared/rpc.ts'
+import type { ErasureOperationRow, SweepBackend } from './types.ts'
 
-export interface ErasureOperationRow {
-  operation_id: string
-  stage: 'objects_pending' | 'finished'
-  chunk_count: number
-  sealed_bytes: number
-}
-
-export interface SweepBackend {
-  rpc<T>(name: string, args: Record<string, unknown>): Promise<T>
-  pendingErasure(userId: string): Promise<ErasureOperationRow | null>
-}
+export type { ErasureOperationRow, SweepBackend } from './types.ts'
 
 export class SupabaseSweepBackend implements SweepBackend {
   constructor(private readonly admin: SupabaseClient) {}
