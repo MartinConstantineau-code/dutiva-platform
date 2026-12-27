@@ -114,7 +114,7 @@ The dated text below preserves decision history; later accepted amendments gover
    plan is sold.
 
    **Implementation note, 2026-12-27:** Dutiva Économie and Dutiva
-   Intelligence join the preview-only menu with proposed, unapproved prices:
+   Intelligence join the preview-only menu with founder-approved prices:
    Économie Plus CA$5.99 a month (40 Coach server turns a day) and
    Intelligence Plus CA$9.99 a month (60 Intelligence server turns a day).
    They are early-preview rows only, consistent with the 2026-11-26 display
