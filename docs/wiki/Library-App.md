@@ -513,7 +513,7 @@ Firefox installs, a film over a few hundred megabytes, and WebM or HEVC films
 
 ## Tests
 
-156 widget tests (`apps/library/test`, the matrix-expanded cases
+157 widget tests (`apps/library/test`, the matrix-expanded cases
 included) over `FakeCore` (an in-memory `CorePort` whose sealing is the
 identity) and `MemoryFiles`:
 every place at phone and laptop sizes, in English and French, light and
@@ -531,14 +531,14 @@ the storage fixture, the completed backup still listed after the browser
 profile closes and reopens, replacement-profile first-run restore opening
 the decrypted item again, and expired-prefix cleanup never hiding a complete
 backup when that maintenance fails; backup failures stay pinned in view,
-first-run failure words are scrolled into view, and backup sizes never break
-their numbers from their units; the PNG switch only where the build repacks,
-in each language; a JPEG kept as JPEG XL read whole through the core;
-recompaction waiting for charging, an unmetered
-network and two idle minutes, writing and reporting what the core hands
-back, and never running where the device can't tell; your own storage:
-set up, tested, forgotten, in French too, an item moved to the server
-and back (a remote-only piece fetched, validated, cached and downloaded
+first-run failure words are scrolled into view, immediately when reduced
+motion asks for that, and backup sizes never break their numbers from their
+units; the PNG switch only where the build repacks, in each language; a JPEG
+kept as JPEG XL read whole through the core; recompaction waiting for
+charging, an unmetered network and two idle minutes, writing and reporting
+what the core hands back, and never running where the device can't tell;
+your own storage: set up, tested, forgotten, in French too, an item moved to
+the server and back (a remote-only piece fetched, validated, cached and downloaded
 before the server forgets it), new items going there by default, and the
 server's refusals in words. The real rules are tested in Rust
 (`shelf.rs`, `shelf_crypt.rs`, `shelf_own.rs` — 28 own-sync tests over an

@@ -72,7 +72,9 @@ class _FirstRunScreenState extends State<FirstRunScreen> {
       if (mounted && errorContext != null) {
         Scrollable.ensureVisible(
           errorContext,
-          duration: const Duration(milliseconds: 250),
+          duration: MediaQuery.disableAnimationsOf(errorContext)
+              ? Duration.zero
+              : const Duration(milliseconds: 250),
           alignment: 0.2,
         );
       }

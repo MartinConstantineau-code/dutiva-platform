@@ -2154,6 +2154,35 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('reduced motion makes first-run failure scrolling immediate', (tester) async {
+      const small = Size(390, 500);
+      tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+        disableAnimations: true,
+      );
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      final (fake, _) = await pumpFirstRun(tester, size: small);
+      fake.failBackups = true;
+      await tap(tester, 'first-restore');
+      await tester.enterText(find.byKey(const ValueKey('first-recovery-code')), 'code');
+      await tester.enterText(
+        find.byKey(const ValueKey('first-own-url')),
+        'https://minio.example.com',
+      );
+      await tester.enterText(find.byKey(const ValueKey('first-own-bucket')), 'shelf');
+      await tester.enterText(find.byKey(const ValueKey('first-own-key-id')), 'K');
+      await tester.enterText(find.byKey(const ValueKey('first-own-secret')), 's');
+      await reveal(tester, find.byKey(const ValueKey('first-find-backups')));
+      await tester.tap(find.byKey(const ValueKey('first-find-backups')));
+      await tester.pump();
+      await tester.pump();
+      final position = tester.state<ScrollableState>(screenScrollable()).position;
+      final immediate = position.pixels;
+      await tester.pumpAndSettle();
+      expect(position.pixels, immediate);
+      expect(find.byKey(const ValueKey('first-run-error')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('first run finds and restores a backup in French dark mode', (tester) async {
       final (fake, released) = await pumpFirstRun(tester, french: true, theme: ThemeMode.dark);
       await tap(tester, 'first-restore');
