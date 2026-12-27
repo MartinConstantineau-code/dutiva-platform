@@ -2,6 +2,7 @@
 // core; this screen only starts it, shows durable progress and lists what is
 // complete. Restore belongs to first-run setup, before any vault is open.
 
+import 'package:dutiva_design/copy_text.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/library.dart';
@@ -114,9 +115,9 @@ class _BackupScreenState extends State<BackupScreen> {
             ? null
             : SizedBox(
                 width: double.infinity,
-                child: Text(
+                child: CopyableText(
                   context.t(error),
-                  key: const ValueKey('backup-error'),
+                  textKey: const ValueKey('backup-error'),
                   style: TextStyle(color: DutivaTokens.of(context).status('broken')),
                 ),
               ),

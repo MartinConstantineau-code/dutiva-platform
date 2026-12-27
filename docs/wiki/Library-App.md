@@ -530,9 +530,9 @@ warning; browser publication of an encrypted object-only backup, no plaintext in
 the storage fixture, the completed backup still listed after the browser
 profile closes and reopens, replacement-profile first-run restore opening
 the decrypted item again, and expired-prefix cleanup never hiding a complete
-backup when that maintenance fails; backup failures stay pinned in view
-without moving deep history, first-run failure words are scrolled into view,
-immediately when reduced motion asks for that, and backup sizes never break
+backup when that maintenance fails; backup failures stay pinned in view,
+copyable and without moving deep history, first-run failure words are scrolled
+into view, immediately when reduced motion asks for that, and backup sizes never break
 their numbers from their units; the PNG switch only where the build repacks,
 in each language; a JPEG kept as JPEG XL read whole through the core; recompaction waiting for
 charging, an unmetered network and two idle minutes, writing and reporting

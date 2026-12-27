@@ -5,6 +5,7 @@ import 'package:dutiva_vault/dutiva_vault.dart';
 
 import 'dart:typed_data';
 
+import 'package:dutiva_design/copy_text.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/library.dart';
 import 'package:dutiva_library/app.dart';
@@ -2057,6 +2058,7 @@ void main() {
       expect(afterFailure, closeTo(beforeFailure, 0.1));
       final error = find.byKey(const ValueKey('backup-error'));
       expect(error, findsOneWidget);
+      expect(find.ancestor(of: error, matching: find.byType(CopyableText)), findsOneWidget);
       final rect = tester.getRect(error);
       expect(rect.top >= 0, isTrue);
       expect(rect.bottom <= small.height, isTrue);
