@@ -188,9 +188,9 @@ const hrGrowth = Plan(
   monthly: '49',
   popular: true,
   forWhom: Msg(
-    'For a growing business that wants HR done the same way every time.',
-    'Pour une entreprise en croissance qui veut faire les RH de la même façon chaque fois.',
-  ),
+    'For a growing business that wants HR done the same way every time, once more than one manager touches HR.',
+    'Pour une entreprise en croissance qui veut faire les RH de la même façon chaque fois, dès que plus d’un gestionnaire y touche.',
+  ), // [FR self-authored]
   features: [
     Msg('5 users, 50 active employees', '5 utilisateurs, 50 employés actifs'),
     Msg(
@@ -277,13 +277,14 @@ const hrLadder = Ladder(
 // ------------------------------------------------------ the other apps --
 // Proposed prices (ADR-0033); each is shown only once its app is switched on.
 
-const _orgFree = Msg('For trying it with a small team.', 'Pour l’essayer en petite équipe.');
-
 const pressLadder = Ladder(press, [
   Plan(
     name: Msg('Free', 'Gratuit'),
     monthly: '0',
-    forWhom: _orgFree,
+    forWhom: Msg(
+      'To try it out, or for the occasional campaign.',
+      'Pour l’essayer, ou pour la campagne occasionnelle.',
+    ), // [FR self-authored]
     features: [
       Msg('1 member, 1 active campaign', '1 membre, 1 campagne active'),
       Msg('25 Paige replies / month', '25 réponses de Paige / mois'),
@@ -309,7 +310,10 @@ const pressLadder = Ladder(press, [
   Plan(
     name: Msg('Growth', 'Growth'),
     monthly: '39',
-    forWhom: Msg('For a small communications team.', 'Pour une petite équipe de communication.'),
+    forWhom: Msg(
+      'For a small communications team with a review step.',
+      'Pour une petite équipe de communication avec une étape de révision.',
+    ), // [FR self-authored]
     features: [
       Msg('8 members, unlimited campaigns', '8 membres, campagnes illimitées'),
       Msg('300 Paige replies / month', '300 réponses de Paige / mois'),
@@ -337,7 +341,10 @@ const opsLadder = Ladder(
     Plan(
       name: Msg('Free', 'Gratuit'),
       monthly: '0',
-      forWhom: Msg('For one entity and its owner.', 'Pour une entité et son propriétaire.'),
+      forWhom: Msg(
+        'To try it out, or for a very small operation.',
+        'Pour l’essayer, ou pour une très petite entreprise.',
+      ), // [FR self-authored]
       features: [
         Msg('1 entity, 2 members', '1 entité, 2 membres'),
         Msg('25 Helm replies / month', '25 réponses de Helm / mois'),
@@ -347,9 +354,9 @@ const opsLadder = Ladder(
       name: Msg('Starter', 'Starter'),
       monthly: '19',
       forWhom: Msg(
-        'For a small business with one entity.',
-        'Pour une petite entreprise à une entité.',
-      ),
+        'For a small business with a team to coordinate.',
+        'Pour une petite entreprise avec une équipe à coordonner.',
+      ), // [FR self-authored]
       features: [
         Msg('1 entity, 5 members', '1 entité, 5 membres'),
         Msg('100 Helm replies / month', '100 réponses de Helm / mois'),
@@ -372,7 +379,10 @@ const opsLadder = Ladder(
     Plan(
       name: Msg('Professional', 'Professional'),
       monthly: '99',
-      forWhom: Msg('For a group of companies.', 'Pour un groupe de sociétés.'),
+      forWhom: Msg(
+        'For a larger group of companies.',
+        'Pour un groupe de sociétés plus important.',
+      ), // [FR self-authored]
       features: [
         Msg('20 entities, 40 members', '20 entités, 40 membres'),
         Msg('800 Helm replies / month', '800 réponses de Helm / mois'),
@@ -394,7 +404,10 @@ const sentinelLadder = Ladder(
     Plan(
       name: Msg('Free', 'Gratuit'),
       monthly: '0',
-      forWhom: Msg('For a small estate.', 'Pour un petit parc.'),
+      forWhom: Msg(
+        'To try it out, or when a weekly check is enough.',
+        'Pour l’essayer, ou quand une vérification hebdomadaire suffit.',
+      ), // [FR self-authored]
       features: [
         Msg('3 verified assets', '3 actifs vérifiés'),
         Msg(
@@ -407,7 +420,10 @@ const sentinelLadder = Ladder(
     Plan(
       name: Msg('Starter', 'Starter'),
       monthly: '29',
-      forWhom: Msg('For a small business online.', 'Pour une petite entreprise en ligne.'),
+      forWhom: Msg(
+        'For a small business that lives online.',
+        'Pour une petite entreprise qui vit en ligne.',
+      ), // [FR self-authored]
       features: [
         Msg('15 verified assets', '15 actifs vérifiés'),
         Msg('100 Vigil replies / month', '100 réponses de Vigil / mois'),
@@ -437,7 +453,10 @@ const sentinelLadder = Ladder(
     Plan(
       name: Msg('Professional', 'Professional'),
       monthly: '149',
-      forWhom: Msg('For a larger estate.', 'Pour un parc plus grand.'),
+      forWhom: Msg(
+        'For a large, fast-moving estate.',
+        'Pour un grand parc qui évolue vite.',
+      ), // [FR self-authored]
       features: [
         Msg('150 verified assets', '150 actifs vérifiés'),
         Msg('Twice-daily sweep', 'Balayage deux fois par jour'),
@@ -528,10 +547,11 @@ const libraryLadder = Ladder(
       name: Msg('Free', 'Gratuit'),
       monthly: '0',
       forWhom: Msg(
-        '5 GB synced, unlimited on your device.',
-        '5 Go synchronisés, sans limite sur votre appareil.',
-      ),
+        'For the documents you need everywhere.',
+        'Pour les documents dont vous avez besoin partout.',
+      ), // [FR self-authored]
       features: [
+        Msg('5 GB synced', '5 Go synchronisés'), // [FR self-authored]
         Msg(
           'Items on your device or your own storage, unlimited',
           'Éléments sur votre appareil ou votre propre stockage, sans limite',

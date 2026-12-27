@@ -1,13 +1,16 @@
 # Surgical site deployment — 2026-12-23 (verification record)
 
 **Status: live in production.** dutiva.ca serves the store-first editorial
-redesign (branch `design/store-first-landing-review`, head `528f92e0`,
+redesign (branch `design/store-first-landing-review`, head `5f798c96`,
 including the pricing-page batch — sized plan grids, single-said money
 facts, dedicated-page jump navs with sticky comparison headers, and the
-bundles signpost — redeployed by the same incremental path) as of
-2026-12-24. Intermediate heads `301c17d1`, `56081695` and `4984f32f` each
+bundles signpost — and the decision-language pricing pass,
+redeployed by the same incremental path) as of 2026-12-26. Intermediate heads `301c17d1`, `56081695` and `4984f32f` each
 shipped the same way: incremental blob upload, byte-exact tree
-verification, promote, production probe in both languages.
+verification, promote, production probe in both languages. On 2026-12-26 the
+branch integrated main upstream (the shared-store direction wording and
+Sentinel's hedged one-liner rode along with the decision-language pricing
+pass, both claim-strength corrections the amendment requires).
 
 ## Why the deploy did not use `tool/deploy_web.sh`
 
